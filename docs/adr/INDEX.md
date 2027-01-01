@@ -176,7 +176,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - [0570 — No no-ride sign stands at a way into a house](0570-no-no-ride-sign-stands-at-a-way-into-a-house.md) · accepted · ways, houses, signs
 - [0414 — The coast stands back from every dry room; decks, bridges and rooms of water keep their water](0414-the-coast-stands-back-from-every-dry-room-decks-bridges-and-rooms-of-w.md) · accepted · land, water, bake
 - [0439 — House kit prototype uses one building plan and measured supports across views](0439-house-kit-prototype-uses-one-building-plan-and-measured-supports-acros.md) · accepted · houses, walls, terrain, doors, instances
-- [0501 — Inside an instance touching rooms are separate buildings unless a hand says one_roof, and indoor rooms meet](0501-inside-an-instance-touching-rooms-are-separate-buildings-unless-a-hand.md) · accepted · rooms, roofs, instances, layout
+- [0501 — Inside an instance touching rooms are separate buildings unless a hand says one_roof, and indoor rooms meet](0501-inside-an-instance-touching-rooms-are-separate-buildings-unless-a-hand.md) · accepted, revised in part by 0621 · rooms, roofs, instances, layout
 - [0171 — Rivendell is shaped from the lore: the trial valley model retired, a deep gorge with falls, parts first, the instance kept](0171-rivendell-valley-from-the-lore-parts-first-instance-kept.md) · accepted · cities, icons, water, land, instances, special-places
 - [0167 — Bree sits at the foot of a gentle Bree-hill with a steep back, ringed by its dike and hedge](0167-bree-on-its-hill-gentle-town-side-steep-back-dike-and-hedge.md) · accepted · cities, icons, land, instances
 - [0502 — Instance, miniature or in place, and which rooms belong to one place](0502-instance-miniature-or-in-place-and-which-rooms-belong-to-one-place.md) · accepted, revised in part by 0583 · instances, miniatures, layout, cities, spaces, map-edits
@@ -208,6 +208,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - [0497 — A front stair stands inside its room's block, or the room's flat ground reaches it at a face](0497-a-front-stair-stands-inside-its-room-s-block-or-the-room-s-flat-ground.md) · accepted · bake, ways
 - [0541 — Every way out of an instance is named, in the room you stand in](0541-every-way-out-of-an-instance-is-named-in-the-room.md) · accepted · instances, ui, discovery
 - [0551 — The flat ground reaches out to every front stair](0551-the-flat-ground-reaches-out-to-every-front-stair.md) · accepted · bake, ways
+- [0621 — Two map rooms may stand under one roof outside a town and three or more go to the user first](0621-two-map-rooms-may-stand-under-one-roof-outside-a-town-and-three-or-mor.md) · accepted · rooms, roofs, houses, instances
 
 ## Models, houses and kits
 
@@ -415,11 +416,11 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **hand**: 0210, 0332, 0487, 0620
 - **heights**: 0005, 0017, 0018, 0103, 0168, 0180, 0203, 0377, 0443, 0451, 0466, 0471, 0543, 0586
 - **hills**: 0443, 0499
-- **houses**: 0062, 0085, 0128, 0134, 0135, 0146, 0163, 0215, 0216, 0231, 0259, 0382, 0384, 0386, 0425, 0439, 0482, 0487, 0505, 0530, 0531, 0542, 0548, 0568, 0570, 0616
+- **houses**: 0062, 0085, 0128, 0134, 0135, 0146, 0163, 0215, 0216, 0231, 0259, 0382, 0384, 0386, 0425, 0439, 0482, 0487, 0505, 0530, 0531, 0542, 0548, 0568, 0570, 0616, 0621
 - **hud**: 0116, 0125, 0184, 0191, 0227, 0246, 0276, 0347, 0381, 0393, 0433, 0469, 0470, 0483, 0488, 0489, 0491, 0520, 0554, 0556, 0564, 0565, 0569, 0571, 0574, 0577, 0579, 0580, 0581, 0584, 0592, 0593, 0595, 0598, 0606, 0608, 0609, 0612, 0613
 - **icons**: 0158, 0167, 0171
 - **input**: 0165, 0213, 0272, 0347, 0463, 0480, 0481, 0483, 0520, 0534, 0554, 0556, 0564, 0574, 0579, 0582, 0598, 0611, 0612, 0613
-- **instances**: 0085, 0087, 0093, 0154, 0158, 0167, 0171, 0439, 0494, 0496, 0501, 0502, 0541, 0583, 0591, 0597
+- **instances**: 0085, 0087, 0093, 0154, 0158, 0167, 0171, 0439, 0494, 0496, 0501, 0502, 0541, 0583, 0591, 0597, 0621
 - **interface**: 0546, 0577
 - **items**: 0606
 - **keys**: 0255
@@ -473,9 +474,9 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **requests**: 0438
 - **review**: 0437
 - **roads**: 0076, 0385
-- **roofs**: 0174, 0259, 0384, 0501, 0530, 0548, 0616
+- **roofs**: 0174, 0259, 0384, 0501, 0530, 0548, 0616, 0621
 - **room-info**: 0491
-- **rooms**: 0108, 0144, 0186, 0190, 0360, 0374, 0375, 0428, 0449, 0476, 0492, 0501, 0508, 0532, 0566
+- **rooms**: 0108, 0144, 0186, 0190, 0360, 0374, 0375, 0428, 0449, 0476, 0492, 0501, 0508, 0532, 0566, 0621
 - **runtime**: 0566, 0615
 - **scale**: 0069, 0091, 0479
 - **secrets**: 0504

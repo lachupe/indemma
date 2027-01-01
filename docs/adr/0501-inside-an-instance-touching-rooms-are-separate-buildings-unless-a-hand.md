@@ -1,5 +1,5 @@
 # 0501 — Inside an instance touching rooms are separate buildings unless a hand says one_roof, and indoor rooms meet
-Status: accepted
+Status: accepted, revised in part by 0621
 Date: 2026-12-21; decisions of 2026-12-11 and 2026-12-19   Decided by: the user (0334's rules drawn by the coordinator from the user's words)
 Tags: rooms, roofs, instances, layout   Tickets: MAPEDIT.1427, MAPEDIT.1428, MAPEDIT.1437, MAPEDIT.1438, MAPEDIT.1471
 
@@ -8,6 +8,8 @@ Note: Accepted (merges accepted decisions; no new decision).
 Note 2026-12-29 (FEAT.896): the decision stands. Where an instance holds several houses, or touching rooms of one house that no way in
 view joins, the hand's `one_roof` names its rooms instead: a list of room groups, and only rooms of one group are joined. No group
 holds two rooms that only a hidden way links.
+
+Note 2027-01-01 (FEAT.944): a hand may also join two rooms of one place by a row of its own, outside a town too, see 0621.
 
 ## Evidence
 - "temple is special case - we know it is one building, we added them into one instance ourself" (2026-12-19). Asked further, the user
