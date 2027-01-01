@@ -1266,7 +1266,7 @@ class Pools(unittest.TestCase):
     every part, the cave shell's own pool through call_cache.recorded(), and the planes' tile and window processes themselves
     (tests/test_planes_tiles.py TileCode). No other pool or fork in the bake."""
 
-    OWN = {"bake/shared/piece_runner.py", "bake/cave_shell/step.py", "bake/planes/planes_faces_stage.py"}
+    OWN = {"bake/shared/beside.py", "bake/shared/piece_runner.py", "bake/cave_shell/step.py", "bake/planes/planes_faces_stage.py"}
 
     def test_no_fork_pool_outside_the_piece_runner(self):
         found = []

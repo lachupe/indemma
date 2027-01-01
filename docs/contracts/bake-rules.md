@@ -135,7 +135,10 @@ have a margin (3.7). A calculation takes no first guess from the last bake, and 
 units wait for each other, the step sets their order itself, on the pool of `piece_runner.pool()`. One exception is decided: a plane tile
 of the land waits for the land of its neighbours, so `planes_faces_stage.py` starts the processes of these tiles and of their windows
 itself (0467). The parent only hands out and collects: what it does itself for every unit is time in which the workers wait.
-*Held in part by* `test_bake_rules_page.OwnProcesses`,
+One long part that is not made of units may run beside the rest of its step, in one process of its own: `beside.Beside`
+(`bake/shared/beside.py`). That module starts the process itself: a pool's executor keeps threads in the step while the step forks its other
+pools, and a process forked while a thread holds a lock keeps the lock. It is started only where nothing the step does until it takes the part writes what the part reads or reads what the part writes.
+*Held in part by* `test_bake_rules_page.OwnProcesses`, `test_beside.Recorded`,
 `test_piece_runner.Runner.test_no_bake_module_makes_a_process_pool_of_its_own`,
 `test_code_ran.Pools.test_no_fork_pool_outside_the_piece_runner`; the parent's work by review. *From* 0467, 0526.
 
@@ -480,7 +483,7 @@ takes the whole map.
 | `8g` | draws the ground and cover pictures for the far view, in Godot | picture |
 | `8f` | draws the land in Godot, far and near, using 7c’s shared plot bounds | tile |
 | `8n` | writes the near land as place pictures, with the patches the game lays when something is found | tile |
-| `8t` | makes ground, trees and props of every room, and the floor numbers of the drawn rooms that need a floor picture (a road, a border, a shore, or a water floor of terrain 4 to 6; a sea bottom needs none), taken from the ground record before any dressing, with the kind the floor is drawn with (a floor the room's words name is CITY on land: the names are the store pieces `room_floor`, put by step 5 from `room_floors.json`, and a changed name wakes that room alone), and without relief, with the open ground, the floor kind and the culture floor of the room (`FloorLook`, shared with the game; false or 0 left out), in Godot | room |
+| `8t` | makes ground, trees and props of every room (a winding stair's opening is cut round in every floor, flat or shaped: the floor fills the corners of its square up to the rim), and the floor numbers of the drawn rooms that need a floor picture (a road, a border, a shore, or a water floor of terrain 4 to 6; a sea bottom needs none), taken from the ground record before any dressing, with the kind the floor is drawn with (a floor the room's words name is CITY on land: the names are the store pieces `room_floor`, put by step 5 from `room_floors.json`, and a changed name wakes that room alone), and without relief, with the open ground, the floor kind and the culture floor of the room (`FloorLook`, shared with the game; false or 0 left out), in Godot | room |
 | `8tp` | packs the room tiles that changed | tile |
 | `8te` | writes the room tiles as one file | file |
 | `8u` | draws where the grounds, roads and shores of a room floor lie, as one small picture | picture |
