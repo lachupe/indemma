@@ -90,6 +90,18 @@
       "113261"
     ],
     "finished": [
+      "11641",
+      "11642",
+      "11643",
+      "11644",
+      "11645",
+      "11646",
+      "11647",
+      "11648",
+      "11649",
+      "11650",
+      "11651",
+      "11652",
       "11680",
       "11679",
       "11678",
@@ -170,6 +182,7 @@
     ]
   },
   "finish_why": {
+    "11641": "MAPEDIT.1836: a flooded burial hall cut under the city, \"tall pillars rise up out of the water ... carved with letters that have been worn away\": worked stone, so its walls run straight. The same shell as the Tube. Undo: drop 11641 to 11652 from finish.finished and this line.",
     "36": "FEAT.912. \"hewn into the solid rock\": cut by tools in a mine, neither natural nor finely finished like the halls. Undo: drop 36 from finish.rough and this line.",
     "60": "FEAT.912 (the user, 2026-12-30: \"Why not use cave code for this?\"); FIX.537, the user's choice for the great cavern's walls: \"Rough natural rock\". Undo: drop the nine from finish.natural, this line, and the frame's rows of only, isles, dark, reach, pits and waves.",
     "61": "FEAT.912 (the user, 2026-12-30: \"Why not use cave code for this?\"); FIX.537, the user's choice for the great cavern's walls: \"Rough natural rock\". Undo: drop the nine from finish.natural, this line, and the frame's rows of only, isles, dark, reach, pits and waves.",
