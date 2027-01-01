@@ -1938,7 +1938,9 @@
     "bake.room_tiles.produce",
     "bake.room_tiles.table_versions"
    ],
-   "imports": {},
+   "imports": {
+    "bake.side_pieces.tile_pieces": "the side tile pieces 7s puts in the store, their one reader: which sides of a room are closed and by what, so the props of a course stand clear of them"
+   },
    "code": {
     "room_tiles": {
      "python": [
