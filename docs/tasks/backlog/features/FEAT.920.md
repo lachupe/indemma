@@ -65,3 +65,7 @@ Asked whether natural caves get the new large, uneven faces or keep today's roun
 ## Note 2027-01-01
 
 Trial 2027-01-01 (game pictures sent to the user, no bake): storage/topics/uneven-poc, settings in caves/export_form.py. Natural caves uneven: blocks about 6.5 by 6.5 by 5 units, 1.7 deep, sides over 0.35, lean 10-20 degrees, shelf rings off. Shape alone was not enough: natural rock's baked mottling (soft 1.0 against 0.3 for hewn) hid it, and the carried lamp casts no shadow. What made it readable: mottling at the hewn level, and baked shade by form (cracks darker, edges lighter). A calmer stone texture changed little, so no texture work is needed. Round caves: rings off, smooth walls. Rule as before: uneven unless the room's text describes round walls. Waits for the user's look.
+
+## Note 2027-01-01
+
+1 Jan 2027, the user on the trial pictures of mountains and caves: 'The results for nigher - mountains or caves - does not feel like a working solution.' Both trials rejected: faces shaded onto the smooth mountain slopes, and the uneven and round cave variants with shading by form. Do not build or land them.
