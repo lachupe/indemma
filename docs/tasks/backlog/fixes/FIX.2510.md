@@ -11,11 +11,12 @@ topic_plan: "self"
 fast_check: "test_cave_shell_corners.py"
 deep_check: "landing gate"
 track: "Bugfixing"
-implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
 landed: "6a35a76aabbb 2027-01-01"
 landed_work: "6a35a76aabbb"
+implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
+review: {"reviewer": "independent reviewer of reviews 392-407", "model": "Fable 5.2", "day": "2027-01-01", "sha": "5d0854601c", "verdict": "land", "check": ["test_cave_shell_corners.py"], "remaining": "Review 401: views after the bake (built sides in caves) are owed; the changed look is the user's to see.", "source": "<storage>/topics/bugfixing-1230/review-392-397.md", "landed": "6a35a76aabbb 2027-01-01", "topic": {}, "recorded_by": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a"}
 stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
+stage_note: "Missing to close: the rest of the work: Review 401: views after the bake (built sides in caves) are owed; the changed look is the user's to see."
 ---
 
 # FIX.2510 — A thin strip of flat cave land shows at the wall foot where a cave meets a cut-out room (5110 north and east)
@@ -45,3 +46,15 @@ Next action: review, then the next bake
 ## Validation
 
 Capture rooms: 5110
+
+## Independent review 2027-01-01 · 5d0854601c · independent reviewer of reviews 392-407
+
+- reviewer: independent reviewer of reviews 392-407
+- model: Fable 5.2
+- day: 2027-01-01
+- sha: 5d0854601c
+- verdict: land
+- check: test_cave_shell_corners.py
+- remaining: Review 401: views after the bake (built sides in caves) are owed; the changed look is the user's to see.
+- source: <storage>/topics/bugfixing-1230/review-392-397.md
+- recorded_by: 2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a
