@@ -12,28 +12,30 @@ verification: {}
 # BAKE.249 — Far view (8f): no work for points without cover, pictures held whole, miniatures compared in their own box
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-31, on the bake's time: "How the heck. We implemented a bunch of NUmpy fixes, which got us to like 20."; on trying changes: "No trials, do and see how it performs in the next bake." The far view was named to the user as the next target.
+Outcome: step 8f does less needless work on one core, with the same bytes. Four parts, each its own commit:
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+1. `cover_field.at_points()`: a point with no cover within REACH gets its zeros without the sum (57.5 % of the near points, 93.9 % of the far ones).
+2. `Window.from_cover()`: contiguous pictures, so a cut no longer copies the whole map's picture.
+3. `minis_of()`: each of the 122 footprints is compared in its own box, not over the whole map.
+4. Clock lines for the digests and for the time Godot waits for inputs (rule 3.6).
+
+Not in this ticket: BAKE.104 (8i's pictures taken over, about 9 s), packing beside the drawing, one Godot start, the card's own 190 s.
+Depends on: none.
+Constraints: docs/contracts/bake-rules.md; every byte of 7c's and 8f's files and pieces the same.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Cover fields, digests and miniature boxes of every tile are equal before and after.
+- The next full bake's step 8f is about 28 s shorter than the 262.9 s of bake1231b (an estimate), and its log says how long Godot waited.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+A test for each of parts 1 to 3 against the plain form (points beside cover, at REACH exactly, in a window's corner, no cover at all). All tiles' fields and digests compared once on the kept world. No trial bake (the user); then the next normal bake.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Study with measurements and what was ruled out: <storage>/topics/far-view-0101/STUDY.md. The card, not the preparation, set the pace of the drawing on 31 December.
 
 ## Handoff / resume
 
