@@ -71,6 +71,7 @@ silver_span_smoke, silver_chains_smoke, deck_one_walk_smoke, test_warm_declared,
 Updated: 2027-01-01
 Commit: feat/edhil-silver-span-0101 @ 21b8ab4c0c
 Implemented: the whole design without the simpler shape at a distance, and the mend after the first look
-Validation: the landing gate passed on 425a256a45; after it a merge of main and the mend, covered by the package's own gate (the coordinator, 5de8e16728d1)
-Next action: the coordinator lands it; in the FIX.2486 looks after the shared bake compare the dashes along the slat lips and the thin lines at the lower edge of the view from above
+Validation: landed on main with package bake0101b (0821cb0411, 2027-01-01). Looks after the bake (storage/topics/edhil-1230/2486-after-bake/look.md):
+the dashes along the slat lips are the same, the thin orange lines at the lower edge are gone.
+Next action: none for the code; the architect closes it
 Blockers / unverified: the cost on a weak GPU. The architect said LAND as shown at 21b8ab4c0c and accepts the fine dashes from above (board 50e6e02e0e65)

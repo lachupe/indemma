@@ -66,6 +66,9 @@ tests.test_open_span_sides, tests.test_cave_shell_overhead, tests.test_cave_shel
 - The rule it rests on, in every ceiling finish: an open side is closed outward from the common edge, 3.93, up by at least 0.35.
   ceiling_opening_smoke holds it (1805 checks).
 
+- Landed with package bake0101b. The look in the baked game, 2027-01-01, five views (storage/topics/edhil-1230/2486-after-bake/look.md): no walls;
+  each bridge sees the other over the water, and both are seen from the water. Fault left: a dry trench in the bank beside 13361's water, FIX.2522.
+
 ### What the bake does (bake rules 8.2 and 8.5)
 
 - Steps woken (python3 -m bake.needs): 3l, 3, 3r, 5, 6e, 6c, 6w, 7k, 8s, 8. In package bake1231b these took about 400 s, 7k 256 of them, 8 70
