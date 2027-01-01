@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "Moria"
 verification: {"scenario": "Walk the planks both ways and up the surviving stair with a supported twenty-person formation"}
 topic_plan: "docs/plan/moria-junctions.md"
 fast_check: "Compare room contacts, standing margins, supported span and stair endpoints"
 deep_check: "Godot sweep both ways, open floor and crowd tests and five normal camera views"
+implementers: ["01a2bd47-5ffd-7e30-b947-3a9dff311031", "Moria"]
+stage: "in-progress"
+branch: "feat/moria-chimney-939"
+worktree: "mume3d-moria-chimney-939"
+assignment: {"session": "01a2bd47-5ffd-7e30-b947-3a9dff311031", "name": "Moria", "machine": "archalpha", "worktree": "mume3d-moria-chimney-939", "branch": "feat/moria-chimney-939", "started": "2027-01-01T08:21:48Z"}
 ---
 
 # FEAT.939 — Moria | Walk Durin's Chimney planks and surviving stair on supported stone in the baked world
