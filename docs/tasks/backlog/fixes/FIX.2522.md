@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "From 13361 looking north and from above the bank reaches the side with no trench"}
+topic_plan: "self"
+fast_check: "tests.test_cave_shell_overhead"
+deep_check: "tests.test_cave_shell_corners"
 ---
 
 # FIX.2522 — The opening in the rock under a bridge digs a dry trench into the bank beside the water (13361)
