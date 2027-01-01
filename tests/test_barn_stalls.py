@@ -15,11 +15,11 @@ LANE = 1.5
 SILL = 1.17
 
 
-def footprint(line: dict, pieces: dict) -> whole_size.Block:
+def footprint(line: dict, pieces: dict, cells: tuple) -> whole_size.Block:
     piece = pieces[line["pieces"][0]]
     scale, turn = line["height"] / piece["height"] / 2, math.radians(line["facing"])
     across, along = abs(math.cos(turn)), abs(math.sin(turn))
-    return whole_size.Block(line["at"][0], -line["at"][1], (across * piece["width"] + along * piece["depth"]) * scale,
+    return whole_size.Block(line["at"][0] * cells[0], -line["at"][1] * cells[1], (across * piece["width"] + along * piece["depth"]) * scale,
                             (along * piece["width"] + across * piece["depth"]) * scale, False, line["height"])
 
 
@@ -28,8 +28,9 @@ class BarnStalls(unittest.TestCase):
     def setUpClass(cls):
         pieces = json.loads((whole_plan.ROOT / "data/props/imported_pieces.json").read_text(encoding="utf-8"))["pieces"]
         cls.lines = json.loads((whole_plan.ROOT / "data/overlays/readings.json").read_text(encoding="utf-8"))["rooms"][BARN]["hand"]
-        cls.blocks = [footprint(line, pieces) for line in cls.lines]
         cls.designs = sorted((whole_plan.ROOT / plots.FOLDER).glob("barn-plank-kept-mannish-*-s1-200x100-0.0.s*.json"))
+        cls.cells = plots.Plot.read(cls.designs[0].stem).size
+        cls.blocks = [footprint(line, pieces, cls.cells) for line in cls.lines]
 
     def test_every_line_is_exact(self):
         self.assertEqual([found for line in self.lines if (found := overlay_check.exact_hand_error(line))], [])
@@ -38,6 +39,7 @@ class BarnStalls(unittest.TestCase):
         self.assertTrue(self.designs)
         for path in self.designs:
             plot = plots.Plot.read(path.stem)
+            self.assertEqual(plot.size, self.cells)
             wide, deep = (whole_plan.CELL * side / 2 + OUT for side in plot.size)
             way = plot.cells[(0, 0)]["south"]
             room = whole_size.Room({"kind": {"is": "barn"}}, whole_plan.Body(wide, wide, deep, deep), [whole_plan.Way("south", way.at, way.width, way.height)], [])
@@ -61,8 +63,17 @@ class BarnStalls(unittest.TestCase):
                 if block.high <= SILL:
                     continue
                 for pane in glass:
-                    if abs(pane["origin"][2]) > whole_plan.CELL / 2:
-                        self.assertFalse(block.z * pane["origin"][2] > 0 and abs(block.x - pane["origin"][0]) < block.half_x + pane["size"][0] / 2)
+                    x, _, z = pane["origin"]
+                    wide = pane["size"][0] / 2
+                    if abs(z) > whole_plan.CELL * self.cells[1] / 2:
+                        self.assertFalse(block.z * z > 0 and abs(block.x - x) < block.half_x + wide)
+                    else:
+                        self.assertFalse(block.x * x > 0 and abs(block.x) > whole_plan.CELL / 2 and abs(block.z - z) < block.half_z + wide)
+
+    def test_the_bays_reach_both_ends(self):
+        half = whole_plan.CELL * self.cells[0] / 2
+        for end in (-1, 1):
+            self.assertLess(half - max(end * block.x + block.half_x for block in self.blocks), LANE)
 
 
 if __name__ == "__main__":
