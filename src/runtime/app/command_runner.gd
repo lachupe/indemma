@@ -1850,7 +1850,9 @@ func open_standing(there: bool, path: String) -> void:
 		files_page.reload_status.text = told
 	for page: Node in [bindings_page, aliases_page, actions_page, line_rules_page, variables_page]:
 		if page != null and (page as Control).is_visible_in_tree():
-			page.get("shell").set_status(told, &"good")
+			var page_shell := page.get("shell") as RuleEditorShell
+			if page_shell != null:
+				page_shell.set_status(told, &"good")
 
 func window(args: String, _values: Dictionary) -> void:
 	var windows: WindowRegistry = ports.ui.hud.menu.windows
