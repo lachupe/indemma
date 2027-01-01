@@ -276,8 +276,9 @@ def variant(args):
 
 def pin(args):
     refuse_pool_words(args.name)
-    if not os.path.exists(os.path.join(ROOT, TRIPO % args.name)):
-        sys.exit("tripo_install.py: no %s (install the body first)" % (TRIPO % args.name))
+    path = next((p % args.name for p in (TRIPO, MAKERS["meshy"]) if os.path.exists(os.path.join(ROOT, p % args.name))), None)
+    if path is None:
+        sys.exit("tripo_install.py: no body %s by Tripo or Meshy (install it first)" % args.name)
     text = open(MOBS, encoding="utf-8").read()
     data = json.loads(text)
     if json.dumps(data, indent=1, ensure_ascii=False) + "\n" != text:
@@ -304,7 +305,7 @@ def pin(args):
         print("%s: %s%s" % (key, args.name, " (was %s)" % old if old else ""))
     with open(MOBS, "w", encoding="utf-8") as f:
         f.write(json.dumps(data, indent=1, ensure_ascii=False) + "\n")
-    made_for.bind(ROOT, "res://" + TRIPO % args.name, mobs=args.mobs, said=args.said or "")
+    made_for.bind(ROOT, "res://" + path, mobs=args.mobs, said=args.said or "")
 
 
 def main():

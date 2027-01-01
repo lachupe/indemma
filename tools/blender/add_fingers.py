@@ -228,6 +228,9 @@ def main():
     bpy.ops.import_scene.gltf(filepath=args.input)
     armature = next(thing for thing in bpy.data.objects if thing.type == "ARMATURE")
     mesh_object = next(thing for thing in bpy.data.objects if thing.type == "MESH" and thing.find_armature() == armature)
+    there = [bone.name for bone in armature.data.bones if short(bone.name).endswith(("HandIndex1", "HandThumb1"))]
+    if there:
+        sys.exit("add_fingers.py: %s has finger bones already: %s" % (args.input, ", ".join(there)))
     node_of, places, near = welded(mesh_object)
     hands = {side: hand(side, armature, mesh_object, node_of, places, near) for side in ("Left", "Right")}
     bpy.context.view_layer.objects.active = armature
