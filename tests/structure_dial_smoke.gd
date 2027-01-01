@@ -1291,6 +1291,11 @@ func roof_ownership_rule() -> void:
 	check_eq(shared["rooms"], ["a", "b"], "A verified footprint can span independent roof records")
 	check_eq(shared["roof"]["ways"], [[cells[1], 3, "lane", true, "b"]], "Only a street door becomes the front")
 	check_eq(single["y"]["roof"]["ways"].size(), 2, "Joining leaves the original roof records untouched")
+	single["y"]["rooms"] = ["b", "b"]
+	single["y"]["cells"] = [cells[1], cells[1] + Vector3i(1, 0, 0)]
+	check_eq(TypedRead.arr(BuildingIndex.join_planned_rooms(["a", "b"], keys, single), "rooms"), ["a", "b", "b"], "A room widened over two cells stays in its house")
+	single["y"]["rooms"] = ["b"]
+	single["y"]["cells"] = [cells[1]]
 	single["y"]["capped"] = [true]
 	check_eq(BuildingIndex.join_planned_rooms(["a", "b"], keys, single)["capped"], [false, true], "A room of another building over a joined house covers it as before")
 	single["y"]["rooms"] = ["b", "loft"]
