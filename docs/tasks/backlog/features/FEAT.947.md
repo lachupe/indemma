@@ -5,11 +5,17 @@ status: "open"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "Godot 4.8 port"
 verification: {"scenario": "tools/quick_gate.sh --landing passes, native GDExtensions (band_body, mumecore_godot) load, and exported build runs cleanly on Godot 4.8-stable"}
 topic_plan: "self"
 fast_check: "Headless import, smoke suite, typing warnings, and native extension load check on Godot 4.8-stable"
 deep_check: "Exported build check, water depth/transparent pass visual check, and pipeline cache/exit check on Godot 4.8-stable"
+implementers: ["Godot 4.8 port"]
+stage: "in-progress"
+branch: "trial/godot-4.8"
+worktree: "mume3d-godot-4.8"
+stage_note: "Experimental branch and worktree ready for Godot 4.8 port"
+assignment: {"session": "Godot 4.8 port", "name": "Godot 4.8 port", "machine": "archalpha", "worktree": "mume3d-godot-4.8", "branch": "trial/godot-4.8", "started": "2027-01-01T20:06:32Z"}
 ---
 
 # FEAT.947 — Port Indemma from Godot 4.7.2 to Godot 4.8
