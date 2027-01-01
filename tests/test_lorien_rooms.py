@@ -16,6 +16,7 @@ sys.path[:0] = [str(ROOT)]
 import numpy as np  # noqa: E402
 
 from bake.shared import way_shape  # noqa: E402
+from tests.hill_ground import grounds  # noqa: E402
 from tools.house_lab import lorien_city as city  # noqa: E402
 from tools.house_lab import lorien_flowers, lorien_grounds, lorien_rooms, part_mesh  # noqa: E402
 from tools.house_lab import lorien_parts as parts  # noqa: E402
@@ -99,6 +100,21 @@ def pierces(first: np.ndarray, second: np.ndarray) -> bool:
 
 
 class LorienRooms(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.grounds = grounds()
+
+    def over_ground(self, room: str, line: dict) -> np.ndarray:
+        """Each vertex of a line by its height over the ground under it: a holder stands at the ground's height at its `at`."""
+        spots = self.placed(line)
+        if room in self.grounds:
+            ground = self.grounds[room]
+            spots[:, 2] += ground(*line["at"]) - ground(spots[:, 0], spots[:, 1])
+        return spots
+
+    def underfoot(self, room: str, line: dict) -> bool:
+        return all(self.imported[name].get("flight") for name in line["pieces"]) and self.over_ground(room, line)[:, 2].max() <= LOW
+
     def setUp(self):
         self.pieces = {key: row for key, row in read("data/props/imported_pieces.json")["pieces"].items() if row.get("kit") == KIT}
         self.rooms = {room: [line for line in row.get("hand", []) if (line.get("pieces") or [""])[0] in (*self.pieces, *SWAPPED.get(room, ()))]
@@ -244,7 +260,7 @@ class LorienRooms(unittest.TestCase):
         for room, lines in self.rooms.items():
             ways = [side for side in OUT if re.search(rf"^exit {side}$", blocks[room], re.M)]
             for line in lines:
-                spots = self.placed(line)
+                spots = self.over_ground(room, line)
                 self.assertLess(np.abs(spots[:, :2]).max(), HALF, (room, line["pieces"]))
                 body = spots[(spots[:, 2] > LOW) & (spots[:, 2] < REACH_UP)]
                 for side in ways:
@@ -257,6 +273,8 @@ class LorienRooms(unittest.TestCase):
             floor = DECK if re.search(r"^id (\d+)$", blocks[room], re.M)[1] in flets else 0.0
             boxes = []
             for line in self.exact.get(room, []):
+                if self.underfoot(room, line):
+                    continue
                 bounds = {name: (self.vertices(name).min(axis=0), self.vertices(name).max(axis=0)) for name in line["pieces"]}
                 boxes += exact_item_world_aabbs(line, [1.0, 1.0], bounds, self.kinds, self.imported, floor)
             if room in self.trees:
@@ -267,6 +285,20 @@ class LorienRooms(unittest.TestCase):
                 for along in np.arange(MIDDLE + 0.6, HALF + 0.6, 0.2):
                     east, north = np.array(OUT[side]) * along
                     self.assertTrue(stand_clear_is_free(boxes, (east, floor, -north)), (room, side, round(float(along), 2)))
+
+    def test_the_steps_of_the_hill_are_let_into_the_ground_that_rises_under_them(self):
+        flights = {(room, line["pieces"][0]): line for room, lines in self.made.items() for line in lines if self.imported[line["pieces"][0]].get("flight")}
+        self.assertEqual({name for _, name in flights}, {"lorien_hill_stair", "lorien_hill_steps"})
+        for (room, name), line in flights.items():
+            spots = self.vertices(name)
+            ground = self.grounds[room]
+            self.assertEqual(line["facing"], 180.0, room)
+            for k in range(lorien_grounds.FLIGHTS[name.removeprefix("lorien_").replace("_", "-")]):
+                back = lorien_grounds.RUN * (k + 1)
+                level = ground(line["at"][0], line["at"][1] + back) - ground(*line["at"])
+                tread = spots[(np.abs(spots[:, 0]) < lorien_grounds.TREAD_HALF - 0.1) & (np.abs(spots[:, 2] + back - lorien_grounds.RUN / 2) < lorien_grounds.RUN / 2 - 0.01), 1].max()
+                self.assertAlmostEqual(tread, level, delta=0.01, msg=(room, k))
+            self.assertLess(self.over_ground(room, line)[:, 2].max(), lorien_grounds.RISE + lorien_grounds.CURB_OVER + 0.01, room)
 
     def test_a_tree_keeps_inside_the_walls_and_off_what_stands_by_it(self):
         self.assertTrue(self.trees)

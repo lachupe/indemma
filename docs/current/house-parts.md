@@ -201,6 +201,7 @@ In the same table `laid` names the rooms whose floor, walls and rails are parts 
 | `lorien_armour_shelf` | south and east edge of the Flet of the Armourers 21983 |
 | `lorien_dye_buckets` | the back of the Tailors' Flet 22028, away from the ladder |
 | `lorien_garden_knot`, `lorien_garden_fields` | the whole floor of Galadriel's Garden, 21958 and 21965: gravel walks edged in marble in a knot, and trodden walks in winding arms. Clumps of elanor and niphredil stand between them (`tools/house_lab/lorien_flowers.py`, kit `lorien-flowers-1230`: cupped stars, nodding bells, buds and leaves, under 500 triangles a clump), each a hand line of the kind `bush` (`flowers` shifts its model aside); `flower_spots()` finds their places. The words' own `flowers` are suppressed, since they would lie on the paths |
+| `lorien_hill_stair`, `lorien_hill_steps` | on the path of 21969 (eight treads) and 21963 (four), only where the `hillside` of `space:lorien` climbs: each tread is level with the ground at its back. Their origin is the front edge of the foot (`foot_at_origin` in `imported_pieces.json`), so a line's `at` names the foot |
 | `lorien_mirror_walk` | At the Mirror of Galadriel 21967: a gravel walk edged in marble, from the foot of the bridge 21966 on its line, into a ring around the basin |
 | `lorien_weapon_rack` | twice by the table of Peleryn of the Guards 21957 |
 | `lorien_round_table` | the Talan of the Council 22019, with eight `m3_elven_chair`; each chair has a line of its own, so each keeps its floor. The table also in 22030 and 22033 |

@@ -1,4 +1,4 @@
-"""The garden paths, bonfire pavement and weapon racks of Caras Galadhon, in the scanned materials of its house kit."""
+"""The hill steps, garden paths, bonfire pavement and weapon racks of Caras Galadhon, in the scanned materials of its house kit."""
 from __future__ import annotations
 
 import argparse
@@ -19,6 +19,31 @@ CELL, KERB_WIDE, KERB_HIGH, KERB_STEP = 0.3, 0.09, 0.075, 0.26
 GRAVEL, TRODDEN = (0.80, 0.73, 0.60), (0.60, 0.50, 0.37)
 PAVED, SOOT = 3.25, (0.2, 0.19, 0.18)
 REACH = 7.45
+RISE, RUN, TREAD_HALF, CURB_HALF, CURB_OVER = 0.0875, 0.5, 1.2, 0.1, 0.045
+FLIGHTS = {"hill-steps": 4, "hill-stair": 8}
+
+
+def course(made, half, top, thick, back, front, cuts):
+    """A course of dressed blocks across the steps, its joints at `cuts`, the edges rounded by wear."""
+    for a, b in pairwise([-half, *cuts, half]):
+        start, end = ((x, top - thick / 2, (back + front) / 2) for x in (a + 0.004, b - 0.004))
+        made.beam(start, end, (0.0, 0.0, 1.0), UP, (front - back) / 2, thick / 2, pale(made.rng, 0.95, 0.035), BASE, made.rng.uniform(0, 9), 3, 0.016, 0.004)
+
+
+def hill_flight(name):
+    """Worn marble steps let into a slope: the foot's front edge at the origin, each tread level with the ground at its back, a curb stone at either end."""
+    made = Fine(name)
+    rng = made.rng
+    for k in range(FLIGHTS[name]):
+        top, front = RISE * (k + 1), -RUN * k
+        cuts = [(shift + rng.uniform(-0.12, 0.12)) * TREAD_HALF for shift in ((-0.38, 0.36) if k % 2 else (0.06,))]
+        course(made, TREAD_HALF, top, 0.05, front - RUN - 0.03, front, cuts)
+        course(made, TREAD_HALF - 0.01, top - 0.045, RISE - 0.045, front - RUN, front - 0.025, [-cut for cut in cuts])
+        for side in (-1.0, 1.0):
+            x = side * (TREAD_HALF + CURB_HALF + rng.uniform(0.0, 0.02))
+            middle = top + CURB_OVER - (RISE + CURB_OVER) / 2
+            made.beam((x, middle, front - RUN + 0.006), (x, middle, front - 0.006), (1.0, 0.0, 0.0), UP, CURB_HALF, (RISE + CURB_OVER) / 2, pale(rng, 0.9, 0.04), BASE, rng.uniform(0, 9), 2, 0.022, 0.004)
+    return made
 
 
 class Paths:
@@ -252,7 +277,7 @@ def weapon_rack(name):
     return made
 
 
-PARTS = {"garden-knot": (garden_knot, STONE), "garden-fields": (garden_fields, STONE), "mirror-walk": (mirror_walk, STONE), "bonfire-stones": (bonfire_stones, STONE), "weapon-rack": (weapon_rack, WOOD)}
+PARTS = {**{name: (hill_flight, STONE) for name in FLIGHTS}, "garden-knot": (garden_knot, STONE), "garden-fields": (garden_fields, STONE), "mirror-walk": (mirror_walk, STONE), "bonfire-stones": (bonfire_stones, STONE), "weapon-rack": (weapon_rack, WOOD)}
 
 
 def made_part(name):
@@ -262,7 +287,7 @@ def made_part(name):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Models the garden paths and pavement of Caras Galadhon (docs/current/house-parts.md)")
+    parser = argparse.ArgumentParser(description="Models the hill steps, garden paths and pavement of Caras Galadhon (docs/current/house-parts.md)")
     parser.add_argument("--out", default=str(FOLDER))
     out = Path(parser.parse_args().out)
     out.mkdir(parents=True, exist_ok=True)

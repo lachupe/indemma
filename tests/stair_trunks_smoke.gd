@@ -3,7 +3,7 @@ extends "res://tests/test_support.gd"
 
 const ReadonlyWorld = preload("res://tests/readonly_world.gd")
 
-const TREE_ROOMS: Array[String] = ["21963", "21969", "21964"]
+const TREE_ROOMS: Array[String] = ["21962", "21970", "21964"]
 const LAID_FLIGHT: String = "fornost_library_portico_steps"
 const FIGURE_WIDE: float = 0.8
 
@@ -101,4 +101,6 @@ func off_plate(point: Vector3, flight: Dictionary) -> float:
 	var at: Array = TypedRead.arr(flight, "at")
 	var offset := Vector3(point.x - float(at[0]), 0.0, point.z + float(at[1]))
 	var own: Vector3 = Basis(Vector3.UP, deg_to_rad(180.0 - TypedRead.num(flight, "facing"))).inverse() * offset
+	if bool(row.get("foot_at_origin", false)):
+		own.z += half.y
 	return Vector2(maxf(absf(own.x) - half.x, 0.0), maxf(absf(own.z) - half.y, 0.0)).length()

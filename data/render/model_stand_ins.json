@@ -653,6 +653,8 @@
     "res://assets/house_parts/lorien_rooms/garden-fields.glb": ["block",[-7.8,-0.02,-7.8],[15.6,0.065,15.6],"367f2a506799246a"],
     "res://assets/house_parts/lorien_rooms/garden-knot.glb": ["block",[-6.7,-0.05,-7.8],[14.5,0.125,14.5],"420ccb6a4271543d"],
     "res://assets/house_parts/lorien_rooms/harp-statue.glb": ["post",[-0.95,0.0,-0.95],[1.9,2.92,1.9],"2a684cab4476a69e"],
+    "res://assets/house_parts/lorien_rooms/hill-stair.glb": ["block",[-1.418,-0.003,-4.0334],[2.8368,0.7499,4.0371],"c61d2b7402007fba"],
+    "res://assets/house_parts/lorien_rooms/hill-steps.glb": ["block",[-1.418,-0.0039,-2.0339],[2.8308,0.4019,2.0364],"2c3c7e9a04295701"],
     "res://assets/house_parts/lorien_rooms/instrument-screen.glb": ["fence",[-1.76,0.0,-0.3],[3.52,2.45,0.6],"c0f663377584c0e0"],
     "res://assets/house_parts/lorien_rooms/marble-harp.glb": ["post",[-0.4096,0.0,-0.17],[0.8096,2.6,0.34],"c79b563edbea3f25"],
     "res://assets/house_parts/lorien_rooms/mirror-walk.glb": ["block",[-7.8,-0.02,-2.29],[10.09,0.095,4.58],"bfdf6e7e4a69fd58"],
