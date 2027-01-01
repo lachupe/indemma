@@ -242,6 +242,7 @@ const KNOB_LEAF_SUNK: float = 0.14
 const KNOB_BACKING: StringName = &"knob_backing"
 const KNOB_BACKING_GAP: float = 0.01
 const KNOB_PROUD_MOST: float = 1.0
+const KNOB_OPEN_LIP: float = 0.05
 
 static func knob_stood(icon: PortalIcon) -> void:
 	if icon == null or not icon.has_meta(KNOB) or not icon.has_meta(MouthFrame.FRAME_OPENING) or not icon.is_inside_tree():
@@ -338,8 +339,7 @@ static func knob_aside(open: AABB, half: float, behind: float, backing: float) -
 	var push := Vector3.ZERO
 	if open.position.x < half and open.end.x > -half:
 		push.x = half - open.position.x if open.get_center().x >= 0.0 else -half - open.end.x
-	if open.get_center().z > -behind:
-		push.z = -behind - open.get_center().z
+	push.z = -behind - KNOB_OPEN_LIP - open.position.z
 	push.z = minf(push.z, backing - minf(open.end.z, open.position.z + KNOB_PROUD_MOST))
 	return push
 
