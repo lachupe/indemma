@@ -9,7 +9,7 @@ import unittest
 
 import numpy as np
 
-from bake.cave_shell import checks, laid_floors, mesh, packing, secrets, step, tone, worked, worked_doors, worked_vaults, worked_walls
+from bake.cave_shell import checks, laid_floors, mesh, packing, secrets, step, tone, worked, worked_doors, worked_slabs, worked_vaults, worked_walls
 from bake.cave_shell import rooms as R
 from bake.cave_shell.field import StoreyField
 from bake.ways import way_records
@@ -38,6 +38,34 @@ def door(p, a, b, side, width=2.75, height=3.4, depth=0.15, upright=False, head=
         window["head"] = head
     p.windows = [*getattr(p, "windows", []), (a, side, window, b), (b, BACK[side], window, a)]
     return p
+
+
+def slabbed(p, a, b, side, shape="open", width=4.0, height=4.15, frame="", hinge="a"):
+    """The place with a moving slab in its way between `a` and `b`, as the way records tell one."""
+    def face(k, to, far):
+        return {"room": k, "dir": to, "far": far, "window": {"at": [0.0, 0.0], "width": width, "height": height, "depth": 0.15}}
+    size = {"shape": shape, "width": width, "height": height}
+    row = {"key": "k", "kind": "door", "drawer": "way_object", "opening": dict(size), "frame": {"file": frame},
+           "leaf": {"kind": "slab", "hinge": hinge, "size": [width, height], "opening": dict(size)}, "faces": {"a": face(a, side, b), "b": face(b, BACK[side], a)}}
+    doc = {"sides": {"rows": {"k": row}}}
+    p.windows, p.framed = way_records.framed_windows(doc, [a, b]), way_records.framed_faces(doc, [a, b])
+    worked_slabs.throats(p)
+    return doc
+
+
+def prism(slab, side, turn=0.0):
+    """The triangles of a slab before the wall across the east side of a room, `turn` radians open."""
+    rim = [(x, h) for x, h in slab.rim if x or not h]
+    rim = np.array([*[(-x, h) for x, h in rim], *rim[::-1]])
+    out = []
+    for deep in (0.0, worked_slabs.THICK):
+        off = (rim[:, 0] - slab.hinge) * np.cos(turn) + deep * np.sin(turn) + slab.hinge
+        away = deep * np.cos(turn) - (rim[:, 0] - slab.hinge) * np.sin(turn)
+        out.append(np.stack([slab.line - away, rim[:, 1], -(slab.door.at + worked_slabs.hand(side) * off)], axis=1))
+    count, (back, front) = len(rim), out
+    fans = [(row[0], row[k], row[k + 1]) for row in out for k in range(1, count - 1)]
+    sides = [tri for k in range(count) for tri in ((back[k], front[k], front[(k + 1) % count]), (back[k], front[(k + 1) % count], back[(k + 1) % count]))]
+    return np.array(fans + sides)
 
 
 def built(p):
@@ -191,6 +219,71 @@ class WorkedRooms(unittest.TestCase):
             windows = [window for _room, _side, window, _far in way_records.framed_windows({"sides": {"rows": {"1|2": made_row}}}, ["1", "2"])]
             self.assertEqual([window.get("seated") for window in windows], seated)
             self.assertEqual([worked_doors.head_of(window) for window in windows], heads)
+
+    def test_a_moving_slab_shuts_a_square_throat_where_nothing_shapes_the_opening(self):
+        for chamber, owner, lap in ((True, "worked", worked_doors.LAP), (True, "rough", worked_doors.LAP), (False, "worked", worked_slabs.LAP_LOW)):
+            p = place([made(1, 10, 10, chamber=chamber), made(2, 11, 10, owner)], [("1", "2")])
+            slabbed(p, "1", "2", "east")
+            f, parts = built(p)
+            self.assertEqual([len(found) for found in mesh.loose_edges(f, parts)], [0, 0])
+            (slab,), amiss = worked_slabs.fits(f)
+            self.assertEqual((amiss, slab.lap, slab.rim), ([], lap, [(0.0, 3.45 + lap), (1.46, 3.45 + lap), (1.46, 0.0)]))
+            tri, shut = faces(parts), prism(slab, (1, 0))
+            x, y = 10.5 * R.CELL, 10.0 * R.CELL
+            for deep in (-0.7, -0.35, 0.0):
+                for way in (-1.0, 1.0):
+                    self.assertAlmostEqual(reach(tri, (x + deep, 1.2, -y), (0.0, 0.0, way)), 1.40, places=2)
+                self.assertAlmostEqual(reach(tri, (x + deep, 1.2, -y), (0.0, 1.0, 0.0)) + 1.2, 3.45, places=2)
+            for off, height in ((1.39, 1.0), (-1.39, 3.0), (0.3, 3.44), (1.38, 3.43), (0.4, 0.035)):
+                for start in ((-0.3, 0.0, 2.0), (0.7, 0.9, 2.5), (0.7, -0.9, 0.4)):
+                    start = np.array([x + start[0], start[2], -(y + start[1])])
+                    way = np.array([x - 0.8, height, -(y + off)]) - start
+                    self.assertGreaterEqual(reach(tri, start, way), 1.0, (off, height))
+                    self.assertLess(reach(np.concatenate([tri, shut]), start, way), 1.2, (off, height))
+
+    def test_a_slab_is_told_and_not_hung_where_its_wall_is_too_low_or_its_turn_is_not_clear(self):
+        low = place([made(1, 10, 10, chamber=False, ceiling=3.3), made(2, 11, 10)], [("1", "2")])
+        slabbed(low, "1", "2", "east")
+        f = StoreyField(low, 0)
+        self.assertEqual((worked_slabs.fits(f)[0], [row[2] for row in worked_slabs.fits(f)[1]]), ([], ["slab"]))
+        self.assertIn(worked_slabs.fits(f)[1][0], worked_walls.unfit(f))
+        self.assertEqual({window["width"] for _k, _side, window, _far in low.windows}, {4.0})
+        p = place([made(1, 10, 10, chamber=False), made(2, 11, 10)], [("1", "2")])
+        slabbed(p, "1", "2", "east")
+        f = StoreyField(p, 0)
+        (slab,), _amiss = worked_slabs.fits(f)
+        self.assertEqual(worked_slabs.checked(f, slab), "")
+        self.assertIn("over it", worked_slabs.checked(f, slab._replace(lap=2.0)))
+        self.assertIn("rock in its way", worked_slabs.checked(f, slab._replace(line=slab.line + 0.3)))
+
+    def test_a_slab_hinged_on_a_wall_that_is_not_worked_leaves_the_opening_alone(self):
+        p = place([made(1, 10, 10), made(2, 11, 10, "rough")], [("1", "2")])
+        slabbed(p, "1", "2", "east", hinge="b")
+        self.assertEqual({(window["width"], window.get("seated")) for _k, _side, window, _far in p.windows}, {(4.0, None)})
+        self.assertEqual(worked_slabs.hung(p), [])
+        p = place([made(1, 10, 10), made(2, 11, 10, "built")], [("1", "2")])
+        slabbed(p, "1", "2", "east")
+        self.assertEqual(worked_slabs.fits(StoreyField(p, 0))[0], [])
+
+    def test_a_slabs_outline_follows_its_openings_own_head(self):
+        for head in ("stepped", "house_parts/dwarven/gate-wide", "house_parts/dwarven/gate"):
+            door_of = worked_doors.Doorway(0.0, 1.4, 3.45, head, 4.3, True)
+            rim = np.array(worked_slabs.rim(door_of, worked_doors.LAP))
+            self.assertAlmostEqual(float(rim[:, 0].max()), 1.46)
+            np.testing.assert_allclose(door_of.out(rim[1:-1, 0], rim[1:-1, 1]), worked_doors.LAP, atol=1e-6)
+
+    def test_the_way_records_carry_what_a_slab_hangs_by(self):
+        p = place([made(1, 10, 10), made(2, 11, 10)], [("1", "2")])
+        doc = slabbed(p, "1", "2", "east")
+        facts = worked_slabs.facts(StoreyField(p, 0))
+        self.assertEqual(way_records.set_shell_slabs(doc, facts), None)
+        row = doc["sides"]["rows"]["k"]
+        self.assertEqual(row["leaf"]["seat"], {"face": "a", "rim": [[0.0, 3.51], [1.46, 3.51], [1.46, 0.0]], "out": 0.81, "thick": 0.48, "hinge": 1.46, "reach": 3.0392})
+        self.assertEqual((row["leaf"]["size"], row["opening"]["width"], row["faces"]["b"]["window"]["height"]), ([2.8, 3.45], 2.8, 3.45))
+        with self.assertRaises(ValueError):
+            way_records.set_shell_slabs(doc, {"k": {**facts["k"], "face": "b"}})
+        way_records.set_shell_slabs(doc, {})
+        self.assertNotIn("seat", row["leaf"])
 
     def test_one_wall_of_rock_stands_between_two_rooms_and_none_past_a_way(self):
         p = door(place([made(1, 10, 10), made(2, 11, 10)], [("1", "2")]), "1", "2", "east", upright=True)

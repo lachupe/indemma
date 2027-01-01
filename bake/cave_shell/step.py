@@ -21,7 +21,7 @@ os.environ.setdefault("OMP_NUM_THREADS", "1")
 os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
 
 from bake.shared import call_cache, code_ran, fault
-from bake.cave_shell import blocks, formations, isles, laid_floors, mesh, openings, packing, pits, ways, rooms as room_data, secrets, shaft_edge, surface, tone, worked_walls, zones
+from bake.cave_shell import blocks, formations, isles, laid_floors, mesh, openings, packing, pits, ways, rooms as room_data, secrets, shaft_edge, surface, tone, worked_slabs, worked_walls, zones
 from bake.tiles import pack
 from bake.cave_shell.field import StoreyField
 from bake.cave_shell.frame_rule import shell_takes
@@ -209,7 +209,7 @@ def tiles_task(place_bytes, spots, storey, cuts, aprons):
 def openings_task(place_bytes, spots, storey, cuts, aprons):
     f = storey_field(placed(place_bytes, spots), storey, cuts, aprons)
     place = f.place
-    out = {"halls": mesh.hearts(f), "clears": {}, "windows": mesh.plain_widths(f, place, storey), "seams": mesh.seam_roofs(f)}
+    out = {"halls": mesh.hearts(f), "clears": {}, "windows": mesh.plain_widths(f, place, storey), "seams": mesh.seam_roofs(f), "slabs": worked_slabs.facts(f)}
     for key, door in place.doors.items():
         room = place.rooms[key.split(":")[0]]
         if room.storey == storey and "clear" not in door:
@@ -418,6 +418,7 @@ def _run(out, only=None, edges=None, map_path=None, jobs=None, ways_store=None):
     widths = {}
     crossings = {}
     supports = {}
+    slabs = {}
     loose = {}
     folds = 0
     unfit = []
@@ -445,6 +446,7 @@ def _run(out, only=None, edges=None, map_path=None, jobs=None, ways_store=None):
             for key, clear in part["clears"].items():
                 doors[key].setdefault("clear", clear)
             widths.update(part.get("windows", {}))
+            slabs.update(part.get("slabs", {}))
             for room, sides in part["seams"].items():
                 row["seams"].setdefault(room, {}).update(sides)
             if part.get("parapets"):
@@ -478,7 +480,7 @@ def _run(out, only=None, edges=None, map_path=None, jobs=None, ways_store=None):
     zones.write(out, standing)
     if ways_store is not None:
         from bake.ways import shell_pieces
-        shell_pieces.step(ways_store, seated, widths, crossings, supports)
+        shell_pieces.step(ways_store, seated, widths, crossings, supports, slabs)
     rooms = sum(len(row["rooms"]) for row in header["frames"].values())
     if store is not None:
         store.prune()

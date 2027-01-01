@@ -6,9 +6,9 @@ from typing import NamedTuple
 
 import numpy as np
 
-from bake.cave_shell import dressing, laid_floors, rooms, worked, worked_vaults
+from bake.cave_shell import dressing, laid_floors, rooms, worked, worked_slabs, worked_vaults
 from bake.cave_shell import field as fields
-from bake.cave_shell.worked_doors import LAP, Doorway, guessed, head_of
+from bake.cave_shell.worked_doors import Doorway, guessed, head_of
 
 BAYS, DECORATED = "bays", "decorated"
 FOOT_RUN = 1.0
@@ -74,8 +74,6 @@ def faces(f, tall_of):
                 wide = door.reveal[-1][0]
                 if told_no_outline:
                     amiss.append((r.id, step, "head", "nothing tells its outline"))
-                if seated and top + LAP > door.tall:
-                    amiss.append((r.id, step, "seat over the head", "%.2f of %.2f" % (door.tall - top, LAP)))
                 near = [other for other in mine if other is not row and max(other[2] - hi, lo - other[3]) < 2.0 * wide]
                 a = 1 if step[0] else 0
                 ends = r.centre[a] - r.half[a] + worked.WALL, r.centre[a] + r.half[a] - worked.WALL
@@ -378,4 +376,4 @@ def cut(f, parts):
 
 def unfit(f):
     """[(room, step of the side, profile, why)] of what the storey's worked rooms leave out for want of room."""
-    return planned(f)[4] + [(r.id, (0, 0), "floor", "%s has no surface here" % laid_floors.held(r)) for r in f.worked if laid_floors.held(r)]
+    return planned(f)[4] + worked_slabs.fits(f)[1] + [(r.id, (0, 0), "floor", "%s has no surface here" % laid_floors.held(r)) for r in f.worked if laid_floors.held(r)]

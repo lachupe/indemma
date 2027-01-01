@@ -19,7 +19,7 @@ from bake.room_rules.room_facts import death_kind
 from bake.shared import vocab
 from bake.shared.cave_way_size import way_radius
 from bake.cave_shell.frame_rule import WET_TERRAINS
-from bake.cave_shell import chasms, isles, laid_floors, pits, space, tight_ways, tone, trunk_hollow, ways, worked
+from bake.cave_shell import chasms, isles, laid_floors, pits, space, tight_ways, tone, trunk_hollow, ways, worked, worked_slabs
 from bake.side_pieces import shell_rock
 from bake.inputs import hillside_spec, room_materials
 from bake.edges.edge_index import edges_by_room, edges_of_rows
@@ -550,10 +550,12 @@ def natural_mouth(place, k, other, step):
 
 
 def supports_of(place):
-    """{row key: (face, room)} the face that carries the support of each framed row whose rock band the shell closes and nobody else frames."""
+    """{row key: (face, room)} the face that carries the support of each framed row whose rock band the shell closes and nobody else frames,
+    but those a moving slab shuts in a worked room (worked_slabs.hung())."""
     out = {}
+    hung = {key for key, *_ in worked_slabs.hung(place)}
     for key, row, name, face in sorted(place.framed, key=lambda item: (item[0], item[2])):
-        if key in out or face.get("falls"):
+        if key in out or key in hung or face.get("falls"):
             continue
         if str(row.get("drawer", "")) not in ("", "way_object"):
             continue
@@ -1222,5 +1224,6 @@ def load_from(inputs) -> Place:
                 if side:
                     place.ribs.append((a.id, b.id, side))
     stand_outside(place, rows, mine)
+    worked_slabs.throats(place)
     place.supports = supports_of(place)
     return place

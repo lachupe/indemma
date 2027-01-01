@@ -1,0 +1,108 @@
+# tier: fast
+extends "res://tests/test_support.gd"
+
+const WayFixture = preload("res://tests/way_fixture.gd")
+const SQUARE: Array = [[0.0, 3.51], [1.46, 3.51], [1.46, 0.0]]
+const STEPPED: Array = [[0.0, 3.48], [1.0515, 3.48], [1.46, 2.8332], [1.46, 0.0]]
+
+var failed: bool = false
+
+func run() -> void:
+	the_slab_lies_shut_on_its_seat()
+	it_turns_one_way_whoever_opens_it()
+	both_rooms_see_it_in_one_place()
+	its_mesh_is_closed_and_faces_out()
+	a_slab_with_no_seat_hangs_as_before()
+	end_test(1 if failed else 0)
+
+func row_of(rim: Array = SQUARE, found_leaf: String = "") -> Dictionary:
+	return WayFixture.row_between("1", 2, "2", {"kind": "slab", "material": "rock", "hinge": "a", "found_leaf": found_leaf, "size": [2.8, 3.45],
+		"opening": {"width": 2.8, "height": 3.45, "depth": 0.15, "shape": "open"},
+		"seat": {"face": "a", "rim": rim, "out": 0.81, "thick": 0.48, "hinge": 1.46, "reach": 3.0392}}, false, 2.8, 3.45, 0.15)
+
+func way_of(row: Dictionary, face: String, floor: float = 0.0) -> WayObject:
+	var way: WayObject = WayObject.make(row, face)
+	root.add_child(way)
+	way.position.y = floor
+	way.draw_state(false, false)
+	return way
+
+func slab_of(way: WayObject) -> MeshInstance3D:
+	var leaves: Array[MeshInstance3D] = WayObject.hung_leaves(way)
+	check_eq(leaves.size(), 1, "one slab hangs")
+	return leaves[0]
+
+func box_of(slab: MeshInstance3D) -> AABB:
+	return slab.transform * slab.mesh.get_aabb()
+
+func near(found: AABB, from: Vector3, to: Vector3, what: String) -> void:
+	check(found.position.distance_to(from) < 0.001 and found.end.distance_to(to) < 0.001, "%s: %s" % [what, found])
+
+func the_slab_lies_shut_on_its_seat() -> void:
+	for rim: Array in [SQUARE, STEPPED]:
+		var way := way_of(row_of(rim), "a", 0.03)
+		var slab := slab_of(way)
+		near(box_of(slab), Vector3(-1.46, -0.03, -1.29), Vector3(1.46, float(rim[0][1]) - 0.03, -0.81), "it stands from the room's zero, its back on the seat")
+		check_eq(slab.find_children(SeatedSlab.BACK, "MeshInstance3D", true, false).size(), 1, "its back has its own stone")
+		var shapes: Array[Node] = way.find_children("*", "CollisionShape3D", true, false)
+		check_eq(shapes.size(), 1, "one box bars the way")
+		way.free()
+	var found := way_of(row_of(SQUARE, "board"), "a")
+	check_eq(found.leaf_kind(), "slab", "it stays the slab it is once it is found")
+	found.free()
+
+func it_turns_one_way_whoever_opens_it() -> void:
+	for away: bool in [false, true]:
+		var way := way_of(row_of(), "a")
+		var slab := slab_of(way)
+		var leaves: Array[MeshInstance3D] = [slab]
+		check(Door.of(slab).fixed, "its hinge is fixed")
+		for angle: float in [0.0, 0.4, 1.0, PI / 2.0]:
+			var edge: Vector3 = Door.of(slab).transform_at(angle) * Vector3(-1.46, 0.0, 0.0)
+			check(edge.distance_to(Vector3(1.46 - 2.92 * cos(angle), 0.0, -0.81 - 2.92 * sin(angle))) < 0.001, "it turns about its edge at %.2f: %s" % [angle, edge])
+		WayLid.swing_leaves(null, leaves, true, false, away)
+		near(box_of(slab), Vector3(1.46, 0.0, -3.73), Vector3(1.94, 3.51, -0.81), "open it stands in its own room beside the way")
+		way.free()
+
+func both_rooms_see_it_in_one_place() -> void:
+	var row := row_of()
+	row["faces"]["a"]["window"]["at"] = [0.0, 0.0]
+	row["faces"]["b"]["window"]["at"] = [0.0, 0.0]
+	row["faces"]["b"][WayObject.APART] = true
+	for open: bool in [false, true]:
+		var boxes: Array[AABB] = []
+		for face: String in ["a", "b"]:
+			var way := way_of(row, face)
+			var slab := slab_of(way)
+			if open:
+				var leaves: Array[MeshInstance3D] = [slab]
+				WayLid.swing_leaves(null, leaves, true, false, face == "b")
+			boxes.append(way.transform * (slab.get_parent() as Node3D).transform * box_of(slab))
+			way.free()
+		near(boxes[1], boxes[0].position, boxes[0].end, "the room across sees the same slab%s" % (" open" if open else ""))
+
+func its_mesh_is_closed_and_faces_out() -> void:
+	for rim: Array in [SQUARE, STEPPED]:
+		var edges: Dictionary[String, int] = {}
+		var volume: float = 0.0
+		for mesh: Mesh in SeatedSlab.meshes({"rim": rim, "thick": 0.48}):
+			var arrays: Array = GpuReadback.arrays(mesh, 0)
+			var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+			var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+			for at: int in range(0, points.size(), 3):
+				check((points[at + 1] - points[at]).cross(points[at + 2] - points[at]).dot(normals[at]) < 0.0, "a side is drawn from outside")
+				volume -= points[at].dot(points[at + 1].cross(points[at + 2])) / 6.0
+				for step: int in 3:
+					var ends: Array[String] = [str(points[at + step].snappedf(0.0001)), str(points[at + (step + 1) % 3].snappedf(0.0001))]
+					ends.sort()
+					edges[ends[0] + ends[1]] = edges.get(ends[0] + ends[1], 0) + 1
+		check(edges.values().all(func(count: int) -> bool: return count == 2), "the slab is closed")
+		check(volume > 4.0 and volume < 2.92 * 3.52 * 0.48, "and solid (%.2f)" % volume)
+
+func a_slab_with_no_seat_hangs_as_before() -> void:
+	var row := row_of()
+	row["leaf"].erase("seat")
+	check(SeatedSlab.seat_of(WayObject.seated_leaf(row, "a")).is_empty(), "no seat is told")
+	row["leaf"]["kind"] = "plank"
+	row["leaf"]["seat"] = {"face": "a"}
+	check(SeatedSlab.seat_of(WayObject.seated_leaf(row, "a")).is_empty(), "only a slab has one")

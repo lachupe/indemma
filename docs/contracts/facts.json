@@ -4278,7 +4278,8 @@
       "src/runtime/rooms/way_looks/growth_look.gd",
       "src/runtime/rooms/way_looks/burrow_look.gd",
       "src/runtime/rooms/way_looks/inlay_look.gd",
-      "src/runtime/rooms/way_looks/rubble_look.gd"
+      "src/runtime/rooms/way_looks/rubble_look.gd",
+      "src/runtime/rooms/way_looks/seated_slab.gd"
      ],
      "known": [],
      "removed_by": "FIX.794 slice 2d (Caves: one drawer, many looks): the leaf-look library under src/runtime/rooms/way_looks/ is WayObject's alone; no second drawer calls it"
@@ -13572,6 +13573,29 @@
     "tests/cave_laid_floor_smoke.gd"
    ],
    "drawn_check": "tests/test_worked_rooms.py test_a_laid_floor_is_the_shell_s_own_cut_at_its_room_s_sides; tests/cave_laid_floor_smoke.gd (a laid gravel floor has a gravel room's numbers and pictures)",
+   "ticket": "FEAT.932",
+   "state": "open"
+  },
+  {
+   "id": "shell.worked_slab",
+   "sees": "what a moving slab before a worked wall of a cave shell room hangs by: the throat cut where nothing shapes its opening, its outline, where its back stands, its hinge and how far it reaches",
+   "stage": "3 bake Python",
+   "owner": "bake/cave_shell/worked_slabs.py:facts",
+   "record": "ways.json.gz: a side row's leaf.seat, with the leaf's size and the windows of its faces",
+   "readers": [
+    "bake/cave_shell/step.py",
+    "bake/ways/shell_pieces.py",
+    "bake/ways/way_records.py",
+    "src/runtime/rooms/way_looks/seated_slab.gd",
+    "src/runtime/rooms/way_object.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_worked_rooms.py",
+    "tests/seated_slab_smoke.gd"
+   ],
+   "drawn_check": "tests/test_worked_rooms.py test_a_moving_slab_shuts_a_square_throat_where_nothing_shapes_the_opening; tests/seated_slab_smoke.gd (the same place from both rooms, shut and open)",
    "ticket": "FEAT.932",
    "state": "open"
   },

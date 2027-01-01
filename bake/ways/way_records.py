@@ -163,6 +163,25 @@ def set_shell_supports(doc, supports):
         row["support"] = {"post": held["post"], "beam": held["beam"], "face": held["face"]}
 
 
+def set_shell_slabs(doc, slabs):
+    """What the game hangs a moving slab of a worked room by (bake/cave_shell/worked_slabs.py facts()), as its leaf's `seat`, and the opening the
+    shell cut for it in the row; every other row has none."""
+    for key, row in sides(doc).items():
+        leaf = row.get("leaf") or {}
+        leaf.pop("seat", None)
+        held = slabs.get(key)
+        if held is None:
+            continue
+        if leaf.get("kind") != "slab" or held["face"] != leaf.get("hinge") or held["face"] not in row.get("faces", {}):
+            raise ValueError("%s: a seat on face %s, which no slab hangs on" % (key, held["face"]))
+        leaf["seat"] = {word: value for word, value in held.items() if word not in ("width", "height")}
+        size = {"width": held["width"], "height": held["height"]}
+        for one in [face.get("window") for face in row["faces"].values()] + [row.get("opening"), leaf.get("opening")]:
+            if isinstance(one, dict):
+                one.update(size)
+        leaf["size"] = [held["width"], held["height"]]
+
+
 def plain_windows(doc, rooms, index=None):
     """[(row key, face, room, its side, window, far room)] of the faces in `rooms` of the side rows (sides()) that stand nothing in their
     opening (no frame, no leaf): where the cave shell's own hollow is the opening, its width the shell's (set_shell_windows())."""
