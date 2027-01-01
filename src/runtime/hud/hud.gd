@@ -133,6 +133,7 @@ var status_corner := StatusCorner.new()
 var link := LinkStatus.new()
 var top_strip := TopStrip.new()
 var pk_pill: PkPill = null
+var _bound_targets: TargetState = null
 var map_row := HBoxContainer.new()
 var map_tools := PanelContainer.new()
 var variables := VariablesLine.new()
@@ -903,6 +904,23 @@ func bind_bars(targets: TargetState, vitals: CharVitals, sheet: CharSheet, char_
 	skill_buttons.bind(targets, send, session_gate)
 	spell_buttons.bind(targets, send, session_gate)
 	extra_buttons.bind(targets, send, session_gate)
+	for row: ActionButtons in [skill_buttons, spell_buttons, extra_buttons]:
+		row.effort_source = stats.effort_for_cast
+		row.effort_mode_of = action_bar.spell_effort_of
+		row.door_source = doors.command_word
+	if not stats.effort_changed.is_connected(_refresh_slot_rows):
+		stats.effort_changed.connect(_refresh_slot_rows)
+	if _bound_targets != null and _bound_targets != targets:
+		if _bound_targets.selection_changed.is_connected(_refresh_slot_rows):
+			_bound_targets.selection_changed.disconnect(_refresh_slot_rows)
+		if _bound_targets.target_changed.is_connected(_refresh_slot_rows_bare):
+			_bound_targets.target_changed.disconnect(_refresh_slot_rows_bare)
+	_bound_targets = targets
+	if targets != null:
+		if not targets.selection_changed.is_connected(_refresh_slot_rows):
+			targets.selection_changed.connect(_refresh_slot_rows)
+		if not targets.target_changed.is_connected(_refresh_slot_rows_bare):
+			targets.target_changed.connect(_refresh_slot_rows_bare)
 	fight_keys().bind(bindings, target, stats.badges, skill_buttons, spell_buttons, targets, session_gate, extra_buttons)
 	orders.bind(targets, send, session_gate, group_state, group)
 	orders.bind_keys(bindings)
@@ -915,6 +933,19 @@ func bind_bars(targets: TargetState, vitals: CharVitals, sheet: CharSheet, char_
 	notices.bind(sheet.affects if sheet != null else null, icons, sheet.needs if sheet != null else null, session_gate,
 		reaction_places.warn)
 	notices.timer_of = effects.countdown
+
+func _refresh_slot_rows(_ignored: Variant = null) -> void:
+	_refresh_slot_rows_bare()
+
+func _refresh_slot_rows_bare() -> void:
+	for row: ActionButtons in [skill_buttons, spell_buttons, extra_buttons]:
+		if row != null:
+			row.refresh()
+	if frame != null:
+		var self_picked: bool = _bound_targets != null and _bound_targets.selection_kind() == TargetState.KIND_SELF
+		if frame.chosen != self_picked:
+			frame.chosen = self_picked
+			frame.queue_redraw()
 
 func bind_profiles(store: ProfileStore) -> void:
 	if store == null:

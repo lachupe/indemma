@@ -204,7 +204,7 @@
 #bind Right on mob=#target $mob
 #bind Right on player=#target $player
 #bind Left on item=#select $item
-#bind Right on item=#examine $item
+#bind Right on item=#target $item
 #bind Double Left on item=#take $item
 # A click on a door's leaf or doorway makes it the current door, as Shift with its keypad direction does (FIX.695).
 #bind Left on door=#var door=$door $dir

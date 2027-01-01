@@ -406,16 +406,11 @@ func clicks(stats: StatsBar) -> void:
 	stats.badges.mood_menu.hide()
 	press_on(stats.effort)
 	await create_timer(HudStyle.DOUBLE_CLICK_SECONDS + 0.15).timeout
-	check(sent == ["change spellcasting quick"], "one click on the effort goes to quick: %s" % [sent])
-	Answers.answer(stats)
-	modes.receive("Char.Vitals", {"spell-effort": "quick"})
-	stats.refresh()
+	check(sent.is_empty() and stats.effort_now() == "quick", "one click on the effort switches client-local speed to quick: %s" % stats.effort_now())
 	sent.clear()
 	press_on(stats.effort)
 	await create_timer(HudStyle.DOUBLE_CLICK_SECONDS + 0.15).timeout
-	check(sent == ["change spellcasting normal"], "and from quick back to normal: %s" % [sent])
-	Answers.answer(stats)
-	stats.refresh()
+	check(sent.is_empty() and stats.effort_now() == "normal", "and from quick back to normal: %s" % stats.effort_now())
 	sent.clear()
 	press_on(stats.effort)
 	press_on(stats.effort, true)

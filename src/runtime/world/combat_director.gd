@@ -378,6 +378,7 @@ func on_room_reset() -> void:
 		targets.drop_pick()
 		if vitals == null or not vitals.engaged():
 			targets.lost = false
+	targets.on_room_changed()
 	targets.track_aim()
 
 func on_room_drawn() -> void:

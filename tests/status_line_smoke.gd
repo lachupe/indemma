@@ -511,9 +511,9 @@ func run() -> void:
 	check(stats.menu.visible and sent_since(mark).is_empty(), "one click on the spellcasting opens every effort")
 	stats.menu.hide()
 	stats.menu.id_pressed.emit(StatsBar.EFFORT_ID + CharModes.SPELL_EFFORTS.find("normal"))
-	check(sent_since(mark) == ["change spellcasting normal"] and stats.waiting("spell-effort") and stats.effort.disabled and stats.effort.text == named(StatsBar.EFFORT_NAME, "quick")
-		and is_equal_approx(stats.effort.modulate.a, HudStyle.HELD_ALPHA), "picking normal sends it, and the effort waits: %s" % [sent_since(mark)])
-	Answers.answer(app.hud)
+	check(sent_since(mark).is_empty() and stats.effort_now() == "normal" and not stats.effort.disabled
+		and stats.effort.text == named(StatsBar.EFFORT_NAME, "normal"),
+		"picking normal updates client-local spellcasting speed without sending to MUME: %s" % [sent_since(mark)])
 	say("Char.Vitals", {"spell-effort": "normal"})
 	check(badges.alertness.visible and badges.alertness.text == "paranoid" and badges.dot.visible, "paranoid alertness stays visible until MUME changes it")
 	Answers.answer(app.hud)

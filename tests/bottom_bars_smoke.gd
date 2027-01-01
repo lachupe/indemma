@@ -159,12 +159,8 @@ func run() -> void:
 	check(stats.menu.item_count == CharModes.SPELL_EFFORTS.size() + 1, "the menu is spellcasting's alone: %d items" % stats.menu.item_count)
 	mark = link.sent.size()
 	stats.menu.id_pressed.emit(StatsBar.EFFORT_ID + CharModes.SPELL_EFFORTS.find("fast"))
-	check(sent_since(mark) == ["change spellcasting fast"] and stats.waiting("spell-effort"),
-		"a spellcasting choice sends change spellcasting, and waits: %s" % [sent_since(mark)])
-	Answers.answer(hud)
-	link.feed([ProtocolFrames.char_vitals({"spell-effort": "fast"})])
-	stats.refresh()
-	check(stats.effort.text == "fast" and stats.effort.visible and not stats.waiting("spell-effort"), "until MUME says so: %s" % stats.effort.text)
+	check(sent_since(mark).is_empty() and stats.effort_now() == "fast" and stats.effort.text == "fast" and stats.effort.visible,
+		"a spellcasting choice updates client-local effort immediately without sending to MUME: %s" % [sent_since(mark)])
 	stats.effort.gui_input.emit(press(MOUSE_BUTTON_RIGHT))
 	check(stats.menu.visible, "a right click on the effort opens the menu too")
 	stats.menu.hide()
@@ -439,8 +435,8 @@ func run() -> void:
 	await click(bash)
 	await click(hud.spell_buttons.buttons[hud.spell_buttons.place_named("magic missile")])
 	await click(hud.spell_buttons.buttons[hud.spell_buttons.place_named("armour")])
-	check(sent_since(mark) == ["bash 2.orc", "cast 'magic missile' 2.orc", "cast 'armour'"],
-		"they send the skill or the spell, at the target where it takes one: %s" % [sent_since(mark)])
+	check(sent_since(mark) == ["bash 2.orc", "cast fast 'magic missile' 2.orc", "cast 'armour'"],
+		"they send the skill or the spell, at the target where it takes one, with HUD speed on combat spells: %s" % [sent_since(mark)])
 
 	app.combat.targets.select(7)
 	await settle(2)

@@ -133,8 +133,13 @@ func target() -> Dictionary:
 func _draw() -> void:
 	var box := Rect2(Vector2.ZERO, size)
 	draw_rect(box, HudStyle.ink(self, &"surface_dense"))
-	var selected: bool = window != null and window.selected_source.get("role") == role and window.selected_source.get("index") == index and window.selected_source.get("tab", "") == tab and not item.is_empty()
-	draw_rect(box.grow(-0.5), HudStyle.ink(self, &"focus" if _accepts or selected else &"outline"), false, 1.0)
+	var targeted: bool = window != null and not item.is_empty() and window.has_method("is_target_source") and bool(window.call("is_target_source", role, index, tab))
+	var selected: bool = window != null and not item.is_empty() and (
+		(window.has_method("is_selected_source") and bool(window.call("is_selected_source", role, index, tab)))
+		or (not window.has_method("is_selected_source") and window.selected_source.get("role") == role
+			and window.selected_source.get("index") == index and window.selected_source.get("tab", "") == tab))
+	var edge_token: StringName = &"danger" if targeted else (&"focus" if _accepts or selected else &"outline")
+	draw_rect(box.grow(-0.5), HudStyle.ink(self, edge_token), false, 2.0 if targeted or selected else 1.0)
 	var font: Font = get_theme_default_font()
 	if not mark.is_empty():
 		draw_string(font, Vector2(6.0, HudStyle.TINY_SIZE + 4.0), mark, HORIZONTAL_ALIGNMENT_LEFT, -1, HudStyle.TINY_SIZE, HudStyle.ink(self, &"text_dim"))

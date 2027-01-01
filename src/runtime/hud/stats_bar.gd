@@ -34,6 +34,7 @@ extends HBoxContainer
 
 ## The group came into view or went out of it: the HUD lays the bottom out again.
 signal shown_changed(on: bool)
+signal effort_changed(word: String)
 
 const REFRESH_SECONDS: float = 0.25
 ## Freshness: drawn fully up to FRESH seconds, fainter up to STALE, faint after.
@@ -91,6 +92,8 @@ var effort := Button.new()
 var menu := PopupMenu.new()
 ## Whether "Mood", "Cast" and "Alert" stand before the values (fit()).
 var named: bool = true
+var local_effort: String = "normal"
+var _effort_picked: bool = false
 var _since: float = 0.0
 var _stat_cell: Button = null
 ## The row's width with the names written, every cell at its widest; -1 until measured.
@@ -377,33 +380,33 @@ func ask_stat(cell: Button) -> bool:
 func press_stat() -> void:
 	press_figures(_stat_cell if _stat_cell != null else figure_cells[FIGURES[0]])
 
-## Every effort, in a menu that opens upward from the effort's cell.
 func open_menu() -> void:
 	var said: String = effort_now()
 	for index: int in range(CharModes.SPELL_EFFORTS.size()):
 		var at: int = menu.get_item_index(EFFORT_ID + index)
-		menu.set_item_disabled(at, CharModes.SPELL_EFFORTS[index] == said or waiting("spell-effort"))
+		menu.set_item_disabled(at, CharModes.SPELL_EFFORTS[index] == said)
 	menu.reset_size()
 	var where: Vector2 = effort.get_global_rect().position - Vector2(0.0, menu.get_contents_minimum_size().y + 4.0)
 	menu.popup(Rect2i(Vector2i(get_viewport().get_final_transform() * where), Vector2i.ZERO))
 
-## One click on the effort: normal from quick, quick from anything else.
 func swap_effort() -> void:
 	var said: String = effort_now()
-	if not said.is_empty():
-		choose_spellcasting("normal" if said == "quick" else "quick")
+	choose_spellcasting("normal" if said == "quick" else "quick")
 
 func choose(id: int) -> void:
 	if id >= EFFORT_ID and id < EFFORT_ID + CharModes.SPELL_EFFORTS.size():
 		choose_spellcasting(CharModes.SPELL_EFFORTS[id - EFFORT_ID])
 
 func choose_spellcasting(word: String) -> void:
-	if waiting("spell-effort") or effort_now() == word:
+	if word not in CharModes.SPELL_EFFORTS:
 		return
-	if CommandButton.send(effort, dispatch.bind("change spellcasting " + word)):
-		refresh()
+	var before: String = effort_now()
+	_effort_picked = true
+	local_effort = word
+	if before != word:
+		effort_changed.emit(word)
+	refresh()
 
-## A step along MUME's spellcasting efforts (`#change cast next|prev`), not wrapping round; nothing while unknown.
 func step_spellcasting(step: int) -> void:
 	var at: int = CharModes.SPELL_EFFORTS.find(effort_now())
 	var to: int = at + step
@@ -483,9 +486,9 @@ func refresh() -> void:
 	for which: String in ["font_color", "font_disabled_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color"]:
 		if effort.get_theme_color(which) != colour:
 			effort.add_theme_color_override(which, colour)
-	effort.disabled = waiting("spell-effort")
-	effort.tooltip_text = "Spellcasting"
-	effort.modulate.a = HudStyle.HELD_ALPHA if waiting("spell-effort") else 1.0
+	effort.disabled = false
+	effort.tooltip_text = "Spellcasting speed ($effort): %s" % effort_now()
+	effort.modulate.a = 1.0
 	# What a click does is the cell's hint; it names the cell where the line does not.
 	KeyHints.set_hint(effort, ModeBadges.PICK_EFFORT if badges.bare else ModeBadges.SWAP_HINT if effort_named() else "cast: " + ModeBadges.SWAP_HINT)
 
@@ -504,8 +507,9 @@ func worded(word: String) -> String:
 
 ## "Cast quick": the spellcasting effort as MUME says it, "normal" too; "Cast —" until it has.
 func effort_text() -> String:
-	var said: String = effort_now()
-	return worded(said if not said.is_empty() else "normal" if badges.bare else UNKNOWN_WORD)
+	if not _effort_picked and (modes == null or modes.word("spell-effort").is_empty()):
+		return worded("normal" if badges.bare else UNKNOWN_WORD)
+	return worded(effort_now())
 
 func describe() -> String:
 	var lines: PackedStringArray = []
@@ -521,7 +525,20 @@ func figure_tooltip(figure: String) -> String:
 	return "%s · %s" % [str(LONG_NAMES.get(figure, figure_label(figure))), "not said yet" if age < 0.0 else "from stat, %s ago" % CharAffects.span(age)]
 
 func effort_now() -> String:
-	return modes.word("spell-effort") if modes != null else ""
+	if not _effort_picked and modes != null:
+		var reported: String = modes.word("spell-effort")
+		if not reported.is_empty():
+			return reported
+	return local_effort
+
+func effort_for_cast() -> String:
+	var eff: String = effort_now()
+	if eff.is_empty() or eff not in CharModes.SPELL_EFFORTS:
+		return ""
+	if eff == "normal":
+		var server: String = modes.word("spell-effort") if modes != null else ""
+		return "normal" if not server.is_empty() and server != "normal" else ""
+	return eff
 
 ## The lists `#cycle` steps through that the stats own (FEAT.478 slice 2, KeyCycles): `cast`, applied through
 ## `#change cast` as a click on the effort is (MUME's `change spellcasting X`), and the mode row's mood and alert; the

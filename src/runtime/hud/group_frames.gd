@@ -73,6 +73,8 @@ class CoreCard extends Control:
 	var member_id: int = 0
 	var colour := GroupState.NO_COLOUR
 	var peril: int = 0
+	var chosen: bool = false
+	var targeted: bool = false
 	var who: String = ""
 	var scale_by: float = 1.0
 	var portrait := UnitFrame.Portrait.new()
@@ -146,6 +148,10 @@ class CoreCard extends Control:
 
 	func _draw() -> void:
 		draw_style_box(HudStyle.panel(Color(HudStyle.ink(self, &"surface_corner"), HudFade.GROUP_ALPHA), UnitFrame.PAD), Rect2(Vector2.ZERO, size))
+		if targeted:
+			draw_rect(Rect2(Vector2.ZERO, size).grow(-1.0), HudStyle.ink(self, &"danger"), false, 2.0)
+		elif chosen:
+			draw_rect(Rect2(Vector2.ZERO, size).grow(-1.0), HudStyle.ink(self, &"focus"), false, 2.0)
 		GroupFrames.draw_name_line(self, name_row(), who, state, sanctuary)
 		GroupFrames.draw_peril(self, peril)
 
@@ -155,6 +161,8 @@ class SmallLine extends Control:
 	var member_id: int = 0
 	var colour := GroupState.NO_COLOUR
 	var peril: int = 0
+	var chosen: bool = false
+	var targeted: bool = false
 	var who: String = ""
 	var hp := VitalBar.new()
 	var mana := VitalBar.new()
@@ -202,6 +210,10 @@ class SmallLine extends Control:
 
 	func _draw() -> void:
 		draw_style_box(HudStyle.panel(Color(HudStyle.ink(self, &"surface_corner"), HudFade.GROUP_ALPHA), UnitFrame.PAD), Rect2(Vector2.ZERO, size))
+		if targeted:
+			draw_rect(Rect2(Vector2.ZERO, size).grow(-1.0), HudStyle.ink(self, &"danger"), false, 2.0)
+		elif chosen:
+			draw_rect(Rect2(Vector2.ZERO, size).grow(-1.0), HudStyle.ink(self, &"focus"), false, 2.0)
 		GroupFrames.draw_name_line(self, name_row(), who, state, sanctuary)
 		GroupFrames.draw_peril(self, peril)
 
@@ -242,6 +254,8 @@ class FollowerLine extends Control:
 	var away: bool = false
 	var flashing: bool = false
 	var peril: int = 0
+	var chosen: bool = false
+	var targeted: bool = false
 	var went: String = ""
 	var hp := VitalBar.new()
 
@@ -297,6 +311,10 @@ class FollowerLine extends Control:
 
 	func _draw() -> void:
 		draw_style_box(HudStyle.panel(Color(HudStyle.ink(self, &"surface_corner"), HudFade.GROUP_ALPHA), UnitFrame.PAD), Rect2(Vector2.ZERO, size))
+		if targeted:
+			draw_rect(Rect2(Vector2.ZERO, size).grow(-1.0), HudStyle.ink(self, &"danger"), false, 2.0)
+		elif chosen:
+			draw_rect(Rect2(Vector2.ZERO, size).grow(-1.0), HudStyle.ink(self, &"focus"), false, 2.0)
 		if flashing or picked:
 			draw_style_box(HudStyle.panel(HudStyle.ground(self, &"partial" if flashing else &"accent", HudStyle.FLASH_ALPHA if flashing else HudStyle.PICKED_ALPHA), UnitFrame.PAD), Rect2(Vector2.ZERO, size))
 		GroupFrames.draw_colour(self, colour, peril)
@@ -480,8 +498,24 @@ func open_profile(store: ProfileStore, profile: Dictionary) -> void:
 	view.open(store, profile)
 
 func bind_fight(source: TargetState) -> void:
+	if targets != null and targets != source:
+		if targets.selection_changed.is_connected(_on_selection_changed):
+			targets.selection_changed.disconnect(_on_selection_changed)
+		if targets.target_changed.is_connected(_on_target_changed):
+			targets.target_changed.disconnect(_on_target_changed)
 	targets = source
+	if targets != null:
+		if not targets.selection_changed.is_connected(_on_selection_changed):
+			targets.selection_changed.connect(_on_selection_changed)
+		if not targets.target_changed.is_connected(_on_target_changed):
+			targets.target_changed.connect(_on_target_changed)
 	watch_room()
+	refresh()
+
+func _on_selection_changed(_info: Dictionary) -> void:
+	refresh()
+
+func _on_target_changed() -> void:
 	refresh()
 
 func watch_room() -> void:
@@ -816,6 +850,9 @@ func place_followers(ids: Array[int], rows: int, top: float, width: float) -> fl
 		line.position = Vector2(0.0, y)
 		line.layout_for(width)
 		line.picked = id == picked
+		var f_occ: int = occupant_of(id)
+		line.chosen = targets != null and f_occ >= 0 and targets.shown_id() == f_occ
+		line.targeted = targets != null and f_occ >= 0 and targets.target_id() == f_occ
 		line.colour = state.colour_of(id) if state != null else GroupState.NO_COLOUR
 		line.flashing = flash_until.has(id)
 		line.peril = GroupState.danger_rank(member) if FollowersState.bound(entry) else 0
@@ -934,6 +971,9 @@ func refresh() -> void:
 			at = grid_origin + Vector2((smalls / grid_rows) * grid_step.x, (smalls % grid_rows) * grid_step.y)
 			smalls += 1
 		item.position = at
+		var occ: int = occupant_of(id)
+		item.set("chosen", targets != null and occ >= 0 and targets.shown_id() == occ)
+		item.set("targeted", targets != null and occ >= 0 and targets.target_id() == occ)
 		item.set("peril", GroupState.danger_rank(member))
 		item.set("colour", state.colour_of(id))
 		item.set("state", avatar_state_of(id))
@@ -1392,14 +1432,14 @@ func pick_member(id: int) -> bool:
 	var occupant: int = occupant_of(id)
 	if occupant < 0:
 		return false
-	targets.select(occupant)
+	targets.show(occupant)
 	return true
 
 func assist_member(id: int) -> bool:
 	var occupant: int = occupant_of(id)
 	if occupant < 0:
 		return false
-	targets.select(occupant)
+	targets.show(occupant)
 	var word: String = targets.chars.target_for(occupant)
 	if word.is_empty():
 		return false
@@ -1407,9 +1447,13 @@ func assist_member(id: int) -> bool:
 	return true
 
 func player_frame_input(event: InputEvent) -> void:
-	if event is InputEventMouseButton and (event as InputEventMouseButton).pressed \
-			and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_RIGHT:
-		open_menu(0, (event as InputEventMouseButton).global_position)
+	if not event is InputEventMouseButton or not (event as InputEventMouseButton).pressed:
+		return
+	var btn: InputEventMouseButton = event
+	if btn.button_index == MOUSE_BUTTON_RIGHT:
+		open_menu(0, btn.global_position)
+	elif btn.button_index == MOUSE_BUTTON_LEFT and targets != null:
+		targets.select_self()
 
 func fought(occupant: int) -> bool:
 	if occupant < 0 or targets == null or targets.chars == null:

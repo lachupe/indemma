@@ -103,6 +103,8 @@ var modern_mode: bool = false
 var classical_peek: bool = false
 var selection: Callable = Callable()
 var target: Callable = Callable()
+var thing_selection: Callable = Callable()
+var thing_target: Callable = Callable()
 var _people: Array[Dictionary] = []
 var _things: Array[Dictionary] = []
 var _observed: bool = true
@@ -960,7 +962,7 @@ func _rebuild_rows() -> void:
 		if not _seen and folk.is_empty():
 			said = TOO_DARK
 		else:
-			things = RoomRows.things(_things, _apart(_unfolded_things, [things_list.picked]))
+			things = RoomRows.things(_things, _apart(_unfolded_things, [things_list.picked, things_list.target]))
 	else:
 		folk = _classic_people(_people)
 		if not _seen and folk.is_empty():
@@ -1276,6 +1278,17 @@ func process_frame_work(delta: float) -> void:
 		people_list.set_picked(picked if picked >= 0 else null)
 		people_list.set_target(aimed if aimed >= 0 else null)
 		if _rows_modern and before != [people_list.picked, people_list.target]:
+			_rebuild_rows()
+	if thing_selection.is_valid() or thing_target.is_valid():
+		var thing_picked: int = TypedRead.int_val(thing_selection.call(), -1) if thing_selection.is_valid() else -1
+		var thing_aimed: int = TypedRead.int_val(thing_target.call(), -1) if thing_target.is_valid() else -1
+		var before_picked: Variant = things_list.picked
+		var before_target: Variant = things_list.target
+		if thing_selection.is_valid():
+			things_list.set_picked(thing_picked if thing_picked >= 0 else null)
+		if thing_target.is_valid():
+			things_list.set_target(thing_aimed if thing_aimed >= 0 else null)
+		if _rows_modern and (before_picked != things_list.picked or before_target != things_list.target):
 			_rebuild_rows()
 	_deadly_left = maxf(_deadly_left - delta, 0.0)
 	if _notice_left <= 0.0:
