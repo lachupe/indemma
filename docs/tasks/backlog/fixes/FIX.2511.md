@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Pull"
 verification: {"test": "unknown_house_smoke passes, no check loosened"}
 topic_plan: "self"
 fast_check: "unknown_house_smoke"
 deep_check: "none: fixture of one smoke only"
+implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "Pull"]
+stage: "in-progress"
+branch: "mapedit/1620-dome-0101"
+worktree: "mume3d-me-fornost1231"
+assignment: {"session": "2e348d3e-1bd7-53f9-a43e-a98404ee970d", "name": "Pull", "machine": "archalpha", "worktree": "mume3d-me-fornost1231", "branch": "mapedit/1620-dome-0101", "started": "2027-01-01T08:38:28Z"}
 ---
 
 # FIX.2511 — unknown_house_smoke reads told[NOBODY] and its fixture does not hold it
