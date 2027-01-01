@@ -57,3 +57,7 @@ The user, 2026-12-30 (to the dwarven architect): 'This is nit only about hewn wa
 ## The user on the previews, 2026-12-31
 
 The user, 2026-12-31, on the plain previews of the tool-cut passage and the orc cave (branch at 546055ed7d): 'The hewn walls look great'. The look of rough and tool-cut walls is accepted. Still open: whether natural caves take the softer larger faces or stay as today.
+
+## The user's answer on natural caves, 2027-01-01
+
+Asked whether natural caves get the new large, uneven faces or keep today's rounded ledges, the user said: "YES, Large and uneven! We want those too! Some round caves happen, i bet as well. Can we have both? And apply where needed?" So natural rock gets large uneven faces, and caves that are round stay round. A census of the room texts (1,907 natural cave rooms): 158 read round or smooth, 102 both, 532 uneven, 1,115 say neither. Smooth or circular in a text often speaks of a floor or a path, so the words pick candidates and the reading decides. The user asked for a trial first: "Do a poc? Show me how it might look like?" Trial pictures, no bake, from the High Worker session.
