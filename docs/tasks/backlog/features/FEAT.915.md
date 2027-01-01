@@ -10,12 +10,13 @@ verification: {"scenario": "A pull into an empty checkout gives the baked world 
 topic_plan: "self"
 fast_check: "python3 -m unittest tests.test_store_check tests.test_store_upload tests.test_release_app_data"
 deep_check: "An already baked world packed, pushed to a local stand-in and pulled into an empty checkout, sha256 compared"
-implementers: ["Repository size review", "Repository sizes", "afbcd126-1744-5fc6-b9a8-1d68f64c9df8"]
 stage: "in-progress"
 branch: "feat/915-store-switch"
 worktree: "mume3d-store-switch"
 stage_note: "Last stage and the code for the switch: release files only, the address in the record, hooks, the switch tool"
 assignment: {"session": "afbcd126-1744-5fc6-b9a8-1d68f64c9df8", "name": "Repository size review", "machine": "archalpha", "worktree": "mume3d-store-switch", "branch": "feat/915-store-switch", "started": "2027-01-01T11:57:18Z"}
+implementers: ["Repository size review", "Repository sizes", "afbcd126-1744-5fc6-b9a8-1d68f64c9df8"]
+review: {"reviewer": "indemma-reviewer (fresh context)", "day": "2027-01-01", "sha": "30d8b2185c3c", "verdict": "land", "check": ["test_store_switch.py", "test_store_upload.py"], "remaining": "the landing with a bake that runs anyway; three small leftovers in the hand-off", "source": "<storage>/fix2397/review915/findings-switch.md", "topic": {}, "recorded_by": "afbcd126-1744-5fc6-b9a8-1d68f64c9df8"}
 ---
 
 # FEAT.915 — Keep every released baked world as a GitHub release file, not on the store branches world and world-prev
@@ -90,7 +91,7 @@ package is queued or running.
 
 ## Handoff / resume
 
-Updated: 2026-12-30
+Updated: 2027-01-01
 Commit: two branches, together byte for byte the reviewed 6cabc23642 (split because a changed land.sh lands alone and this needs a bake: together they would
 cost a bake of their own). A: feat/915-world-files @ 0ffd0abcf5, the release files, the pull and the command, rides with a bake that runs anyway. B:
 feat/915-send-after-landing @ dd30c69b28, land.sh starts the send; after A is on main it lands alone without a bake (merge main, gate). Until B has landed run
@@ -117,9 +118,15 @@ Last stage and the code for the switch: branch feat/915-store-switch, worktree m
 while the gate runs, main is pushed only when it is there, `land.sh` unchanged. The address comes from data/store.json, a guard sits in each store clone,
 `tools/store_switch.py` builds and fills the new repository and changes a clone over. Both small leftovers are done (failed bakes no longer take the places
 of others; a held bake is sent however old it is).
-Rehearsed 2027-01-01 with the real store's content against a local repository: 3453 MB in 4 commits instead of 6396 MB, built in 87 s; 47400 files of main's record
-and of the newest content compared by sha256, 0 bad, none stored twice (`<storage>/fix2397/rehearse.sh`, `check_new.py`).
-Next action: independent review, gate, hand over; it changes tools/store_check.py, so it rides with a bake that runs anyway. Then ask the user for the hour.
+Rehearsed 2027-01-01 with the real store's content against a local repository (code of 793d486110): 3708 MB in 8 commits instead of 6396 MB, built in 101 s; 163719
+files of main's record, of the five releases that still have their bake and of the newest content compared by sha256, 0 bad, none stored twice
+(`<storage>/fix2397/rehearse.sh`, `check_new.py`).
+Review in three rounds (`<storage>/fix2397/review915/findings-switch.md`): hold on 9e7dac3cdf with 8 findings, land on 793d486110, land on 30d8b2185c; every new test fails on
+the code before it. Left, all small, none can land something wrong: a dirty clone at the old address is told both "push" and "clone" once main names the new store; `store_switch.py
+record` in a half-changed clone writes a record that `verify-record` then refuses; a commit made by hand in a clone stopped halfway hides that it stopped (pull then
+advises a push: do not, run `clone` again).
+Landing gate PASSED on 30d8b2185c (19 Python modules, no Godot test), handover_check ok. Handed over 2027-01-01: feat/915-store-switch @ 30d8b2185c3c56d22e9aeb6a35500a50e95b267c.
+Next action: it lands with a bake that runs anyway (only because tools/store_check.py counts as code of step 10; never start a bake for it). Then ask the user for the hour of the switch (FIX.2397).
 Blockers / unverified: a pull that takes its bake from the release file was only tried against the local stand-in, not as a whole against GitHub.
 
 ## Independent review 2026-12-30 · 6cabc236424b · indemma-reviewer (fresh context)
@@ -131,4 +138,15 @@ Blockers / unverified: a pull that takes its bake from the release file was only
 - check: test_store_world_files.py
 - remaining: the store branches go with the switch to the new repository; two small things in the hand-off
 - source: <storage>/fix2397/review915/findings.md
+- recorded_by: afbcd126-1744-5fc6-b9a8-1d68f64c9df8
+
+## Independent review 2027-01-01 · 30d8b2185c3c · indemma-reviewer (fresh context)
+
+- reviewer: indemma-reviewer (fresh context)
+- day: 2027-01-01
+- sha: 30d8b2185c3c
+- verdict: land
+- check: test_store_switch.py, test_store_upload.py
+- remaining: the landing with a bake that runs anyway; three small leftovers in the hand-off
+- source: <storage>/fix2397/review915/findings-switch.md
 - recorded_by: afbcd126-1744-5fc6-b9a8-1d68f64c9df8
