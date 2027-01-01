@@ -6,10 +6,10 @@ import math
 import numpy as np
 
 from bake.room_rules import model_doors
-from bake.shared import exit_rule, way_shape
+from bake.shared import exit_rule
 from bake.shared.grid import CELL_UNITS, LEVEL_HEIGHT
 from bake.ways import wall_pieces, way_records
-from bake.ways.deck_ends import LADDER_HALF, LADDER_LEAST, LADDER_OUT
+from bake.ways.deck_ends import LADDER_HALF, LADDER_LEAST, LADDER_OUT, outer_edge
 from bake.ways.ground_faces import CLIMB_RISE_LEAST
 from bake.ways.way_encode import ARRIVE_MOST, decode
 from bake.ways.way_heights import BY_HAND, BY_LAND, BY_PLANE, BY_SHELL, BY_SPOT, LEAST, MOST_STOREYS, on_land, samples
@@ -306,6 +306,14 @@ def lean_faults(ends, rects=None):
     return out
 
 
+def over_deck(deck, support):
+    """How far a deck ladder's head stands outside the drawn deck's outer face (the face its maker hung it on), under 0 on the deck."""
+    (hx, hy, _), (ox, oy), (dx, dy) = support["line"][0], support["normal"], support["deck"]
+    out, along = (ox, 0.0, -oy), (-oy, 0.0, -ox)
+    east, south = hx - dx, dy - hy
+    return east * out[0] + south * out[2] - outer_edge(deck, along, out, east * along[0] + south * along[2])
+
+
 def ladder_faults(ends, land_at):
     """A bridge's ladder that hangs on the deck, climbs nothing, or runs into the drawn land; `land_at` over [(east, 0, south)]. One over
     water may be shorter than LADDER_LEAST only where it stands on the bed."""
@@ -316,8 +324,8 @@ def ladder_faults(ends, land_at):
             continue
         name = "%s %s" % (room, direction)
         (hx, hy, hz), (fx, fy, fz) = support["line"]
-        (ox, oy), (dx, dy) = support["normal"], support["deck"]
-        if (hx - dx) * ox + (hy - dy) * oy < way_shape.number("deck_width") / 2.0 - SNAP:
+        ox, oy = support["normal"]
+        if over_deck(str(room if direction == "down" else end.get("far", "")), support) < -SNAP:
             out.append("%s: its ladder stands on the deck" % name)
         if hz - fz < LADDER_LEAST - SNAP:
             short[name] = "%s: its ladder climbs %.2f" % (name, hz - fz)
