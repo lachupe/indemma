@@ -428,8 +428,8 @@ def split_at(v, rows, tri, d):
         p, q = new[:len(cut)], new[len(cut):]
         one = np.stack([a, p, q], axis=1)
         two = np.concatenate([np.stack([p, b, c], axis=1), np.stack([p, c, q], axis=1)])
-        above += [one[up], two[np.tile(up, 2)]]
-        below += [one[~up], two[np.tile(~up, 2)]]
+        above += [one[up], two[np.tile(~up, 2)]]
+        below += [one[~up], two[np.tile(up, 2)]]
     return v, rows, np.concatenate(below), np.concatenate(above)
 
 
