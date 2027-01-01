@@ -90,6 +90,13 @@ def growth_of_text(text):
                                if not GROWTH_COMPARISON.search(text, 0, m.start())))
 
 
+PAIR_WORDS = re.compile(r"\b(?:a pair of|two|twin)\b(?:[ ,]+\w+){0,3}?[ ,]+stalactites\b", re.I)
+
+
+def pair_of_text(text):
+    return bool(PAIR_WORDS.search(" ".join(text.split())))
+
+
 def wall_art():
     """{room id: the sides its wall art is on}, from the reading of the rooms' words (keyed_table.WALL_ART, keyed by the game's stable key, each
     naming its room "<id> <name>"). "all" and "any" are every side: which one the game picks is its own."""
@@ -268,6 +275,7 @@ class Room:
     tone: str = ""           # what its text says of its rock (tone.TONES)
     stone: str = ""          # what its text makes its walls: "ice" or "" (tone.stone_of_text(); the frame's stone, tone.stone_of())
     named_growth: tuple = ()
+    paired: bool = False
     big: bool = False              # its words call it big (big_of()): a hall in a hold for big folk
     tight: bool = False
     broad: bool = False
@@ -1183,6 +1191,7 @@ def load_from(inputs) -> Place:
         room.tone = pilot.get("tone", {}).get(k, tone.of_text(names[k].get("desc", "") if k in names else ""))
         room.desc = names[k].get("desc", "") if k in names else ""
         room.named_growth = growth_of_text(names.get(k, {}).get("desc", ""))
+        room.paired = pair_of_text(names.get(k, {}).get("desc", ""))
         room.overlays = tone.overlays_of_text(names[k].get("desc", "") if k in names else "", names[k].get("name", "") if k in names else "")
         room.big = big_of(names[k].get("name", ""), names[k].get("desc", "")) if k in names else False
         room.folk = folk_of(names[k].get("name", ""), names[k].get("area", "")) if k in names else ""

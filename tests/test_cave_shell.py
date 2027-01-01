@@ -14,9 +14,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 from bake import play_zones  # noqa: E402
 from bake.cave_shell import checks, formations, mesh, outline, packing, rooms as R, secrets, space, tone, zones  # noqa: E402, packing
-from bake.cave_shell.field import BUILT_CEILING, STUB_PAST, StoreyField  # noqa: E402
+from bake.cave_shell.field import BUILT_CEILING, STUB_PAST, StoreyField, segment  # noqa: E402
 from bake.tiles import pack  # noqa: E402
-from bake.cave_shell.query import STAND, CaveQuery  # noqa: E402
+from bake.cave_shell.query import STAND, WAY_HALF, CaveQuery  # noqa: E402
 
 
 def room(k, x, y, name="Cavern", owner="natural", chamber=True, **more):
@@ -1561,8 +1561,99 @@ class Rules(unittest.TestCase):
                 grown = {p["kind"].split("_")[0] for p in formations.plan_room(StoreyField(place([drip]), 0), drip)}
                 self.assertTrue(grown and grown <= {"stalactite", "flowstone"})
                 flooded = room(1, 10, 10, named_growth=names, **shape)
-                flooded.terrain = "WATER"
+                flooded.terrain = "UNDERWATER"
                 self.assertEqual(formations.plan_room(StoreyField(place([flooded]), 0), flooded), [])
+
+    def lake(self, seed, terrain="WATER", words="Stalactites hang over a stalagmite and flowstone.", **shape):
+        r = room(seed, 10, 10, named_growth=R.growth_of_text(words), paired=R.pair_of_text(words), **shape)
+        r.terrain = terrain
+        return r
+
+    def over_water(self, p, r):
+        f = StoreyField(p, 0)
+        pieces = formations.plan_room(f, r)
+        self.assertEqual(pieces, formations.plan_room(f, r))
+        kinds = {k.name: k for k in formations.KINDS}
+        cx, cy = r.centre
+        for one in pieces:
+            k = kinds[one["kind"]]
+            self.assertEqual(k.place, "ceiling")
+            x, y = cx + one["x"], cy - one["z"]
+            tip = one["y"] - k.size * one["scale"]
+            self.assertGreaterEqual(tip, formations.LEAST_TIP - 1e-3, "measured from the water, not the bed")
+            near = min((float(segment(np.array([x]), np.array([y]), *line)[0]) for line in f.lines + f.secret_lines), default=1e9)
+            if near - WAY_HALF < k.radius * one["scale"] or np.hypot(x - cx, y - cy) < STAND:
+                self.assertGreaterEqual(tip, formations.HEAD * r.size.head - 1e-3)
+        return pieces
+
+    def test_named_stalactites_hang_over_water(self):
+        for shape in ({}, {"rock": "basalt"}):
+            for seed in range(12):
+                with self.subTest(shape=shape, seed=seed):
+                    r = self.lake(seed, **shape)
+                    self.assertGreaterEqual(len(self.over_water(place([r]), r)), 2)
+                    for words in ("", "Grey columns rise from the water to the ceiling.", "A single stalagmite stands here."):
+                        bare = self.lake(seed, words=words, **shape)
+                        self.assertEqual(self.over_water(place([bare]), bare), [])
+        for terrain, shape in (("UNDERWATER", {}), ("WATER", {"owner": "rough"}), ("WATER", {"wear": "collapsed", "owner": "rough"})):
+            r = self.lake(1, terrain, **shape)
+            self.assertEqual(self.over_water(place([r]), r), [])
+
+    def test_a_named_pair_over_water_is_two_alike_side_by_side(self):
+        for seed in range(12):
+            r = self.lake(seed, words="A pair of large, symmetrical stalactites hang from the ceiling above.", rock="basalt")
+            pair = self.over_water(place([r]), r)
+            self.assertEqual(len(pair), 2)
+            self.assertEqual(*((p["kind"], p["scale"], p["yaw"], p["z"], abs(p["x"])) for p in pair))
+            self.assertEqual(pair[0]["x"], -pair[1]["x"])
+
+    def test_nothing_hangs_over_water_under_a_low_roof(self):
+        r = self.lake(1)
+        p = place([r])
+        with mock.patch.object(formations.mesh, "roof_field", lambda f, X, Y, F, base, seed: np.full(X.shape, r.floor + 1.0)):
+            self.assertEqual(formations.plan_room(StoreyField(p, 0), r), [])
+
+    def test_what_hangs_over_water_keeps_off_a_hidden_way(self):
+        for seed in range(6):
+            r, other = self.lake(seed), room(99, 11, 10)
+            p = place([r, other])
+            p.secrets = [(r.id, (1, 0), "east", other.id)]
+            self.over_water(p, r)
+
+    def test_nothing_hangs_where_a_bridge_opens_the_roof_over_water(self):
+        kinds = {k.name: k for k in formations.KINDS}
+        reach = max(k.radius for k in formations.KINDS if k.place == "ceiling")
+        under, elsewhere = 0, 0
+        for seed in range(12):
+            r = self.lake(seed)
+            deck = room(99, 10, 10, owner="built", bridge=True)
+            deck.storey, deck.width = r.storey + 1, 0.3
+            self.assertTrue(R.deck_over_water(deck, r))
+            x0, y0, x1, y1 = R.overlap(deck, r)
+            for bridged in (False, True):
+                for one in self.over_water(place([r, deck] if bridged else [r]), r):
+                    x, y = r.centre[0] + one["x"], r.centre[1] - one["z"]
+                    within = x0 - reach <= x <= x1 + reach and y0 - reach <= y <= y1 + reach
+                    self.assertIn(one["kind"], kinds)
+                    if bridged:
+                        self.assertFalse(within, one)
+                        elsewhere += 1
+                    else:
+                        under += within
+        self.assertGreater(under, 0, "the lake would hang some there")
+        self.assertGreater(elsewhere, 0)
+
+    def test_a_dry_rooms_growth_takes_nothing_from_the_water_rule(self):
+        words = "A pair of large stalactites hang over a stalagmite."
+        named = R.growth_of_text(words)
+        plain = room(1, 10, 10, named_growth=named)
+        paired = room(1, 10, 10, named_growth=named, paired=R.pair_of_text(words))
+        deck = room(99, 10, 10, owner="built", bridge=True)
+        deck.storey = 1
+        for rooms in ([], [deck]):
+            got = formations.plan_room(StoreyField(place([plain, *rooms]), 0), plain)
+            self.assertGreater(len(got), 2)
+            self.assertEqual(formations.plan_room(StoreyField(place([paired, *rooms]), 0), paired), got)
 
     def test_formations_leave_the_walked_part_free_and_end_above_a_head(self):
         p = place([room(1, 10, 10)])
