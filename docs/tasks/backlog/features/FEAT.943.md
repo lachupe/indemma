@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "House Kit New"
 verification: {"scenario": "The home is drawn by its two plans alone, one round leaf turns on each face, and every other stored house is byte-identical"}
 topic_plan: "self"
 fast_check: "tests/test_hill_home.py, tests/test_hobbit_plans.py, tests/test_smial_rooms.py"
 deep_check: "tests/whole_house_smoke.gd and tests/test_doorway_kits_baked.py on the baked world"
+implementers: ["House Kit New", "b5bb35e7-977c-51c0-8307-92df59a21192"]
+stage: "in-progress"
+branch: "feat/hill-home-114933-0101"
+worktree: "mume3d-hk-halls"
+assignment: {"session": "b5bb35e7-977c-51c0-8307-92df59a21192", "name": "House Kit New", "machine": "archalpha", "worktree": "mume3d-hk-halls", "branch": "feat/hill-home-114933-0101", "started": "2027-01-01T17:17:03Z"}
 ---
 
 # FEAT.943 — Pintsize's home 114933 as the first hobbit hill home, outside and inside
