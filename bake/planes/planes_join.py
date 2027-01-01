@@ -395,9 +395,33 @@ def join_tiles(pf, sb, world, waded, descs, rooms_seen, reaches_before, door_lis
     lap("levels")
     hdoc_rooms = world.load("heights.json")["rooms"]
     surface_doc = world.load("surface.json")
+    from bake.edges import doorways as doorways_
+    no_door = {k for k, p in surface_doc["plates"].items() if "water" in p or p.get("kind") == "bridge"} | {k for k, r in hdoc_rooms.items() if r.get("storey")}
+    from bake.land import aloft_deck
+    from bake.planes import settled_ground
+    from bake.shared.grid import fine_points
+
+    def cell_mask(cells):
+        mask = np.zeros(fine.shape, bool)
+        for cx, cy in sorted(cells):
+            ai0, ai1, aj0, aj1 = fine_points((cx - 0.5, cy - 0.5, 1.0, 1.0), meta["box"])
+            mask[max(aj0, 0):min(aj1, fine.shape[0]), max(ai0, 0):min(ai1, fine.shape[1])] = True
+        return mask
+
+    settled_mask = cell_mask(settled_ground.cells((inputs or {}).get("entrances"), (inputs or {}).get("specs") or ()))
+    aloft_mask = cell_mask(aloft_deck.deck_cells(world.load("heights.json").get("fixed") or {})) | settled_mask
+    aloft_edge = aloft_mask.copy()
+    aloft_edge[1:, :] |= aloft_mask[:-1, :]
+    aloft_edge[:-1, :] |= aloft_mask[1:, :]
+    aloft_edge[:, 1:] |= aloft_mask[:, :-1]
+    aloft_edge[:, :-1] |= aloft_mask[:, 1:]
+    doorway_args = (fine.shape, {k: r["core"] for k, r in hdoc_rooms.items() if r.get("core")},
+                    {k: m.get("exits") for k, m in ((inputs or {}).get("map") or {}).items()},
+                    {str(s["id"]): tuple(s["rect"]) for s in (inputs or {}).get("specs") or ()}, no_door)
+    joints = doorways_.joint_mask(*doorway_args)
     faces.still = still_mask(final > 0, [r["core"] for r in hdoc_rooms.values() if r.get("core")],
                              water_verdict.deck_mask(surface_doc["plates"], meta["box"], fine.shape),
-                             doors_.whole_mask(fine.shape, meta["box"], door_list, hdoc_rooms), channels.mask)
+                             doors_.whole_mask(fine.shape, meta["box"], door_list, hdoc_rooms), channels.mask, joints, settled_mask)
     channels.still = faces.still | faces.mask
     pit_plates = {k: p for k, p in surface_doc["plates"].items() if p.get("kind") != "bridge" and not is_deck(p) and not p.get("afloat")}
     pit_facts = world.load("side_probes.json").get("facts", []) if world.exists("side_probes.json") else []
@@ -473,24 +497,6 @@ def join_tiles(pf, sb, world, waded, descs, rooms_seen, reaches_before, door_lis
             platforms[core[2]:core[3], core[0]:core[1]] = True
     # ... and every doorway between two joined rooms (bake/edges/doorways.py, B7): the walk the tiles held at its grade (5730 E: a face on the cell
     # line south of the doorway nudged a point into it, 10.7 over floors of 5.7)
-    from bake.edges import doorways as doorways_
-    no_door = {k for k, p in surface_doc["plates"].items() if "water" in p or p.get("kind") == "bridge"} | {k for k, r in hdoc_rooms.items() if r.get("storey")}
-    from bake.land import aloft_deck
-    from bake.planes import settled_ground
-    from bake.shared.grid import fine_points
-    aloft_mask = np.zeros(fine.shape, bool)
-    for cx, cy in sorted(aloft_deck.deck_cells(world.load("heights.json").get("fixed") or {})
-                         | settled_ground.cells((inputs or {}).get("entrances"), (inputs or {}).get("specs") or ())):
-        ai0, ai1, aj0, aj1 = fine_points((cx - 0.5, cy - 0.5, 1.0, 1.0), meta["box"])
-        aloft_mask[max(aj0, 0):min(aj1, fine.shape[0]), max(ai0, 0):min(ai1, fine.shape[1])] = True
-    aloft_edge = aloft_mask.copy()
-    aloft_edge[1:, :] |= aloft_mask[:-1, :]
-    aloft_edge[:-1, :] |= aloft_mask[1:, :]
-    aloft_edge[:, 1:] |= aloft_mask[:, :-1]
-    aloft_edge[:, :-1] |= aloft_mask[:, 1:]
-    doorway_args = (fine.shape, {k: r["core"] for k, r in hdoc_rooms.items() if r.get("core")},
-                    {k: m.get("exits") for k, m in ((inputs or {}).get("map") or {}).items()},
-                    {str(s["id"]): tuple(s["rect"]) for s in (inputs or {}).get("specs") or ()}, no_door)
     platforms |= doorways_.map_mask(*doorway_args) | aloft_edge
     unstraightened = sf_.wander_off(fine, meta["box"], surface_doc["plates"], sf_.owned_mask(world, meta), doors=shown, hold=platforms, cuts=cut_bits)
     print("planes and faces: faces off the cell lines: %d runs moved, %d points" % (unstraightened["runs"], unstraightened["points"]), flush=True)
@@ -515,7 +521,7 @@ def join_tiles(pf, sb, world, waded, descs, rooms_seen, reaches_before, door_lis
                                       open_strips) | channels.mask
     held = bank_rule.stand_hold(fine.shape, meta["box"], land_plates, plate_cores, final > 0, pf.FINE) | pits_.held_mask(fine.shape, meta["box"], middles, (), None, pf.FINE) | firm
     faces.release(canyon_beds_to_raise(faces, final))       # (a canyon's bed dry beside water is a bank: raised to the water's edge, FEAT.227; walls and lips stay held)
-    held = held | faces.mask | doorways_.joint_mask(*doorway_args)     # (the sharp faces' points and the joints of touching floors: no bank, side land or tread moves them)
+    held = held | faces.mask | joints     # (the sharp faces' points and the joints of touching floors: no bank, side land or tread moves them)
     bank_report = valleys.settle_courses(bank_rule, fine, final, sheet, held, doc, surface_doc["plates"], meta["box"], inputs, pieces=pieces("banks"))
     print("planes and faces: banks: %(raised)d points raised (the most %(most).2f), %(held)d kept by plates, doors and decks, %(ledge)d on ledges" % bank_report, flush=True)
     lap("banks, valleys.settle_courses")
@@ -550,7 +556,8 @@ def join_tiles(pf, sb, world, waded, descs, rooms_seen, reaches_before, door_lis
     guard = mouth_land.Held(world, fine)
     still = still_mask(final > 0, [r["core"] for r in hdoc_rooms.values() if r.get("core")],
                        water_verdict.deck_mask(surface_doc["plates"], meta["box"], fine.shape),
-                       doors_.whole_mask(fine.shape, meta["box"], shown, world.load("heights.json")["rooms"]), firm, open_strips, channels.mask)
+                       doors_.whole_mask(fine.shape, meta["box"], shown, world.load("heights.json")["rooms"]), firm, open_strips, channels.mask,
+                       joints, settled_mask)
     hold_apart(still, faces, guard, channels)
     added_spikes.cuts = bank_backs.land_cuts(world)
     lap("mouth_land")

@@ -33,7 +33,7 @@ from bake.shared import code_ran, map_seed, paths, pool_size, store
 from bake.shared.land_samples import load_fine
 from bake.shared.world_io import WorldFolder
 from bake.surface import constraint_pieces, surface_bake, surface_io
-from bake.planes import face_kinds, land_features, massifs, planes_faces_stage, planes_join, planes_keep, planes_region, side_kinds, word_cliffs
+from bake.planes import abrupt_face, face_kinds, land_features, massifs, planes_faces_stage, planes_join, planes_keep, planes_region, side_kinds, word_cliffs
 
 
 class CourseLevels(unittest.TestCase):
@@ -306,6 +306,83 @@ class TileReport(unittest.TestCase):
             self.assertLess(after[icon].max(), before[icon].max() + 1.0, icon)
             self.assertEqual((reports[icon]["side_facts"]["met"], reports[icon]["side_facts"]["unmet"]), (1, 0), "the wall stands in its own room's cell")
             self.assertEqual(reports[icon]["side_facts_final"]["by_pass"]["contract"]["met_final"], 1)
+
+    def test_the_join_holds_the_walls_at_the_land_laid_on_them_since_the_tiles(self):
+        class Asked(Exception):
+            pass
+
+        def walled(*given):
+            report, result, timing = solve(*given)
+            wall = {"rows": np.array([52, 52], np.int32), "columns": np.array([60, 61], np.int32),
+                    "values": np.full(2, -50.0, np.float32), "parts": np.array([abrupt_face.WALL, abrupt_face.LIP], np.int8),
+                    "soft": np.zeros(2, bool), "crest": np.zeros(2, bool)}
+            return report, dict(result, held_faces=wall), timing
+
+        def laid(states, world, *given):
+            report = apply(states, world, *given)
+            world.put_fine(np.array(load_fine(world)) + np.float16(3.0), world.load("world.json"))
+            return report
+
+        def joined(pf, sb, world, **args):
+            fine = np.array(load_fine(world))
+            for held in args["held_faces"]:
+                walls.append((held["values"].tolist(), fine[held["rows"], held["columns"]].astype(np.float32).tolist()))
+            raise Asked
+
+        solve, apply, walls = planes_region.run, massifs.apply, []
+        with (tempfile.TemporaryDirectory() as root, mock.patch.object(planes_region, "run", walled),
+              mock.patch.object(massifs, "apply", laid), mock.patch.object(planes_join, "join_tiles", joined),
+              self.assertRaises(Asked)):
+            self.run_stage(Path(root) / "one", 1.0, 1)
+        self.assertTrue(walls)
+        for values, land in walls:
+            self.assertEqual(values, land)
+
+    def touching_stills(self, root):
+        rooms = [{"id": "1", "x": 1, "y": 1, "terrain": "FOREST", "f": 12.0, "name": "Woods", "exits": [("east", ["2"], [])]},
+                 {"id": "2", "x": 2, "y": 1, "terrain": "FOREST", "f": 12.0, "name": "Woods", "exits": [("west", ["1"], [])]},
+                 {"id": "3", "x": 3, "y": 0, "terrain": "WATER", "f": 5.0, "name": "Pond"}]
+        row = {"room": "2", "side": "west", "space": "camp", "main": True, "display": "portal", "icon": "village", "cells": [(1, 2)]}
+        cores = {"1": [7 * 8, 7 * 8 + 6, 7 * 8, 8 * 8], "2": [7 * 8 + 6, 9 * 8, 7 * 8 + 6, 8 * 8 + 6]}
+
+        def joined(pf, sb, world, *given, **named):
+            heights = world.load("heights.json")
+            for rid, core in cores.items():
+                heights["rooms"][rid].update(core=core, inset=[0, 0, 0, 0])
+            world.dump("heights.json", heights)
+            return join(pf, sb, world, *given, **named)
+
+        def first(guard):
+            stills.setdefault("first", guard.still.copy())
+            return pit_keep(guard)
+
+        def second(still, *guards):
+            stills["second"] = still.copy()
+            return hold_apart(still, *guards)
+
+        join, pit_keep, hold_apart, stills = planes_join.join_tiles, abrupt_face.Guard.pit_keep, planes_join.hold_apart, {}
+        with (mock.patch.object(planes_join, "join_tiles", joined), mock.patch.object(abrupt_face.Guard, "pit_keep", first),
+              mock.patch.object(planes_join, "hold_apart", second)):
+            report = json.loads(self.run_stage(root / "one", 1.0, 1, rooms=rooms, size=4, extras={"entrances": [row]})[0])
+        self.assertEqual(report["failed"], [], report["tiles"])
+        self.assertEqual(sorted(stills), ["first", "second"])
+        return stills, cores, {r["id"]: r for r in rooms}
+
+    def test_no_late_settling_moves_a_doorways_joint(self):
+        from bake.edges import doorways
+        with tempfile.TemporaryDirectory() as root:
+            stills, cores, rooms = self.touching_stills(Path(root))
+        joints = doorways.joint_mask(stills["first"].shape, cores, {rid: rooms[rid]["exits"] for rid in cores},
+                                     {rid: (rooms[rid]["x"] - 0.5, rooms[rid]["y"] - 0.5, 1.0, 1.0) for rid in cores})
+        self.assertTrue(joints.any())
+        for name, still in stills.items():
+            self.assertTrue(still[joints].all(), name)
+
+    def test_no_late_settling_moves_a_settlements_own_cell(self):
+        with tempfile.TemporaryDirectory() as root:
+            stills = self.touching_stills(Path(root))[0]
+        for name, still in stills.items():
+            self.assertTrue(still[(8 - 2) * 8:(8 - 2) * 8 + 8, 7 * 8:7 * 8 + 8].all(), name)
 
     def camp_stage(self, root):
         rooms = [{"id": "1", "x": 1, "y": 1, "terrain": "FOREST", "f": 12.0, "name": "Woods"},
