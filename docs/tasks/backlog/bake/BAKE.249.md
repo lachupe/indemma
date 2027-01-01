@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "bake"
 renamed_from: []
-owner: "unassigned"
+owner: "Performance tickets"
 verification: {"measurement": "the next full bake: step 8f against 262.9 s of bake1231b, every verify step green"}
 topic_plan: "self"
 fast_check: "tests of cover_field and far_levels"
 deep_check: "next normal bake (no trial, the user)"
+implementers: ["Performance tickets", "d166a7ab-cd58-5fc9-98a4-64cf6941fdbb"]
+stage: "in-progress"
+branch: "perf/249-far-inputs-0101"
+worktree: "mume3d-far-inputs"
+assignment: {"session": "d166a7ab-cd58-5fc9-98a4-64cf6941fdbb", "name": "Performance tickets", "machine": "archalpha", "worktree": "mume3d-far-inputs", "branch": "perf/249-far-inputs-0101", "started": "2027-01-01T00:21:44Z"}
 ---
 
 # BAKE.249 — Far view (8f): no work for points without cover, pictures held whole, miniatures compared in their own box
