@@ -13,17 +13,17 @@ track: "Bugfixing"
 # FIX.2454 — Stored door answers on exits the map gives no door flag: each decided by the room words, or refused by the check
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: left over from FIX.1664: data/door_reads.json holds answers on exits the map gives no door flag.
+Outcome: on such an exit an answer "door" stays only when its own quote names a door; gate, trapdoor and hatch answers stay as read.
+Depends on: none.
+Constraints: the table is written by tools/readings_exits.py only, never by hand.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: new: door.reading_door_named (tools/readings_exits.py).
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Of the 46 "door" answers on exits without the map's flag, the 13 whose quote names a door are kept and 33 are gone.
+- No other row of the table changes.
 
 ## Validation
 
