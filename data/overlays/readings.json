@@ -1776,7 +1776,8 @@
 			"hand": [{"prop": "wall_lantern", "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: a builder's lantern"}],
 			"curated": true,
 			"masonry": "hewn",
-			"note": "FEAT.844 (Blue Mountains study, 2026-12-23): Cut rock at the rocky landing with a smooth stony floor and wall reinforcements (ADR 0490)."
+			"note": "FEAT.844 (Blue Mountains study, 2026-12-23): Cut rock at the rocky landing with a smooth stony floor and wall reinforcements (ADR 0490).",
+			"materials": {"culture": "dwarven", "evidence": "by hand: FEAT.932 (An Excavated Landing 97404, 2027-01-01): the floor is the smooth stone of the rock, no flagstones and no tiles; the words: \"This rocky landing has a smooth stony floor\" and \"The rest lies bare\". Walls and roof as read before (Y.21). Undo: drop this field", "family": "worked", "floor": "rock", "how": {"culture": "stated", "floor": "stated", "roof": "building", "walls": "stated"}, "roof": "stone", "walls": "hewn_rock"}
 		},
 		"mume:6039312": {
 			"hand": [
