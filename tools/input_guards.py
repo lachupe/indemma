@@ -67,6 +67,14 @@ def _play_zones(map_path, root):
     play_zones.hand_records(hand_layers.read(path).get("play_zones") or [])
 
 
+def _open_floors(map_path, root):
+    from bake import open_floors
+    from bake.inputs import hand_layers
+    from bake.shared import hand_layer_files
+    path = os.path.join(root, os.path.relpath(hand_layer_files.path_of("play_zones"), PROJECT))
+    open_floors.hand_records(hand_layers.read(path).get("open_floors") or [])
+
+
 def _space_lists(map_path, root):
     from bake.verification import space_lists
     space_lists.refuse_unknown(root)
@@ -85,6 +93,7 @@ GUARDS = (
     ("found facts.chamber", "read", "bake.inputs.masonry", _chambers),
     ("hand layers", "read", "bake.inputs.hand_layers", _hand_layers),
     ("play zones", "write", "bake.play_zones", _play_zones),
+    ("open floors", "write", "bake.open_floors", _open_floors),
     ("spaces the hand lists name", "read", "bake.verification.space_lists", _space_lists),
 )
 

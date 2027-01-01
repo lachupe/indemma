@@ -296,7 +296,7 @@ RELEASE_STEPS = {
               writes=("overlay.var",) + tuple(("store", kind) for kind in LAYOUT_KINDS)),
     "8p": Code(entry="bake.people_floor", data=tuple(os.path.relpath(hand_layer_files.path_of(layer), PROJECT) for layer in ("layout", "play_zones")),
                reads=tuple(("store", kind) for kind in (land_surface_pieces.kind("land"), "room_fact", "room.pm", "entry",
-                                                     *LAYOUT_KINDS)),
+                                                     *LAYOUT_KINDS)) + world_files(("play_zones.json",)),
                writes=("people_floors.json", "people_floors.var")),
     "8o": Code(
         entry="bake.ground_owners.ground_owners",

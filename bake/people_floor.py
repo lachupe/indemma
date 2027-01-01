@@ -6,6 +6,10 @@
 The step reads pieces only (the laid land of step 5, the rooms' facts, the map's rooms, the game's layout of step 8, the hand's
 layout) and the hand's play zones. A room with a play zone, a bridge and a room of water get no record.
 
+A room of the hand's `open_floors` (bake/open_floors.py) gets the row's outline and "open": true instead of a measured one, whatever
+kind of room it is: the game holds people and Shift to it. Those rows are checked here against the rooms as they are drawn and step
+7k's play_zones.json; one that cannot stand stops the step.
+
 The record is in the room's own units as bake/play_zones.py's: x east, z south of the room's middle, 16 across the room as it is drawn,
 whatever its size. The ground is measured in map units over that drawn room (its rectangle times its relief scale). `height(xs, zs)`
 gives the ground at arrays of places in map units from the middle, `size` is the drawn room's (width, depth) in map units, `floor` its
@@ -31,7 +35,8 @@ import zlib
 
 import numpy as np
 
-from bake.inputs import hand_layers, input_view
+from bake import open_floors, play_zones
+from bake.inputs import hand_layers, hand_receipts, input_view
 from bake.layout import baked_layout
 from bake.layout.drawn_rooms import LAYOUT_FIELDS, Laid
 from bake.play_zones import FIGURE_ROOM, HALF, area2, edge_distance, hand_records, inside, mask_outline, simple
@@ -285,10 +290,13 @@ def land_rooms(reader):
         def deep(xs, zs, place=place):
             return wading.depths(fine, sheet, box, *place(xs, zs)) > wading.WADE_MOST
 
-        hand = reader.get("entry", input_view.LAYOUT_ROOM + key) or {}
-        placed = hand.get("place", {}).get("spot:player")
+        placed = placed_of(reader, key)
         yield LandRoom(rid, survey[key], (east, north), height, size, float(heights[rid]["floor"]),
                        stand_of(placed), ways_of(facts["sides"], (east, north), size), deep, bool(placed))
+
+
+def placed_of(reader, key):
+    return (reader.get("entry", input_view.LAYOUT_ROOM + key) or {}).get("place", {}).get("spot:player")
 
 
 def stand_of(placed):
@@ -313,12 +321,38 @@ def records(reader, limits=LIMITS):
     return out, dict(none)
 
 
+def open_records(reader, out, say):
+    """{room id: {"zone", "open"}} of the hand's `open_floors`, checked against the rooms of `reader`'s store and OUT's play zones."""
+    named = open_floors.hand_records(hand_layers.read("play_zones").get("open_floors") or ())
+    if not named:
+        return {}
+    held = hand_receipts.rooms_of(reader, named)
+    laid = Laid(baked_layout.read(reader, LAYOUT_FIELDS))
+    rooms = []
+    for rid, name in open_floors.bound(named, held).items():
+        key, facts = held[name]
+        row = named[name]
+        centre, size = drawn_room(laid, reader, rid, reader.get("room.pm", key))
+        sides = {(side, str(target)) for known in ("found", "hidden") for side, way in enumerate(facts["sides"].get(known, []))
+                 for target in way.get("targets") or ()}
+        rooms.append(open_floors.OpenRoom(rid, row["row"], row["zone"], row["stand"] or stand_of(placed_of(reader, key)), laid.frame_of(rid),
+                                          centre, size, sides, facts["bridge"]))
+        if row["stand"]:
+            say("  open floor %s: room %s: its stand point is checked only; the figure keeps the hand's player spot, else the middle" % (row["row"], name))
+    with open(os.path.join(out, play_zones.FILE), encoding="utf-8") as handle:
+        open_floors.check(rooms, set(json.load(handle)["rooms"]))
+    say("  open floors: %d rooms from the hand" % len(rooms))
+    return {room.id: {"zone": room.zone, "open": True} for room in rooms}
+
+
 def write(out, store_file=None, say=print):
     store = Store(store_file or store_path(), create=False)
     try:
+        opened = open_records(store.reader(), out, say)
         rooms, none = records(store.reader())
     finally:
         store.close()
+    rooms.update(opened)
     document = {"schema": 1, "rooms": {rid: rooms[rid] for rid in sorted(rooms, key=int)}}
     path = os.path.join(out, FILE)
     with open(path, "w", encoding="utf-8") as handle:

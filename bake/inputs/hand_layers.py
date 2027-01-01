@@ -396,8 +396,9 @@ def _read_at(real, size, mtime, path):
         room_rows(path, data.get("rooms", {}))
     if "open_water_sides" in data:
         room_rows(path, data["open_water_sides"], metadata=("_comment",))
-    for row in data.get("play_zones") or ():
-        room_rows(path, row.get("rooms", {}))
+    for field in ("play_zones", "open_floors"):
+        for row in data.get(field) or ():
+            room_rows(path, row.get("rooms", {}))
     return data
 
 

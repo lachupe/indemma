@@ -1261,12 +1261,13 @@
   },
   "people_floor": {
    "modules": [
+    "bake.open_floors",
     "bake.people_floor"
    ],
    "imports": {
     "bake.layout.baked_layout": "the layout step's interface: the people's floor reads where each room is drawn and its relief scale",
     "bake.layout.drawn_rooms": "the layout's one answer to the rectangle a room is drawn on (Laid), read by the people's floor",
-    "bake.play_zones": "the zone outline geometry, the reading of the hand's records and FIGURE_ROOM, shared with the play zones"
+    "bake.play_zones": "the zone outline geometry and its checks, the reading of the hand's records and FIGURE_ROOM, shared with the play zones"
    }
   },
   "cave_shell": {
