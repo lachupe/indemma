@@ -44,8 +44,8 @@ func run() -> void:
 	check_lay_order(window, Vector2i(0, 6), true)
 	await check_slow_frames(window)
 	await check_renewal(window)
+	check_houses_end_with_window(window)
 	set_word("")
-	window.queue_free()
 	await process_frame
 	print("Room ladder smoke: " + ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
@@ -466,12 +466,16 @@ func check_house_hung(window: MapWindow) -> void:
 	check(hung_of(town_house(job.view), draft) > 0, "the house that stands is the one laid ahead")
 	check(job.houses == null and job.view.houses_laid.is_empty(), "and nothing keeps its draft")
 
-func stuck(window: MapWindow, job: RoomLadder.Piecework, gate: Semaphore) -> HouseDraft:
+func stuck_draft(gate: Semaphore) -> HouseDraft:
 	var draft := HouseDraft.new("stuck", [], false, true)
 	draft.task = Workers.start(func() -> void:
 		var limit: int = Time.get_ticks_msec() + 30000
 		while not gate.try_wait() and Time.get_ticks_msec() < limit:
 			OS.delay_msec(1))
+	return draft
+
+func stuck(window: MapWindow, job: RoomLadder.Piecework, gate: Semaphore) -> HouseDraft:
+	var draft: HouseDraft = stuck_draft(gate)
 	job.houses.let_go()
 	job.houses.drafts[job.id + HOUSE_SIDE] = draft
 	while window.ladder.building(job.id) and not job.view.tail_next():
@@ -516,6 +520,24 @@ func check_house_dropped(window: MapWindow) -> void:
 	check(not window.ladder.building(job.id) and job.houses == null and draft.task < 0, "a room given up lets its house go")
 	gate.post()
 	window.ladder.settle()
+
+func check_houses_end_with_window(window: MapWindow) -> void:
+	var job: RoomLadder.Piecework = street_job(window)
+	if job == null:
+		window.free()
+		return
+	var gate := Semaphore.new()
+	var drafts: Array[HouseDraft] = [stuck(window, job, gate), stuck_draft(gate)]
+	var ahead: RoomLadder.Piecework = window.ladder.build_ahead(at(Vector2i(6, 6)), window.active_frame, func(_view: MapRoomView) -> void: pass)
+	ahead.houses = HousesAhead.new({})
+	ahead.houses.drafts["stuck"] = drafts[1]
+	Workers.end_all()
+	window.free()
+	check(drafts.all(func(draft: HouseDraft) -> bool: return draft.task < 0), "a freed window lets the houses of its rooms go, those built ahead too")
+	check_eq(Workers.let_go_out(), drafts.size(), "without waiting for them")
+	gate.post(drafts.size())
+	Workers.end_all()
+	check_eq(Workers.let_go_out(), 0, "and the workers end with none of them left")
 
 func check_rungs(window: MapWindow) -> void:
 	var wrong: Array[String] = []

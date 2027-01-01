@@ -64,6 +64,8 @@ func _init(owner_window: MapWindow) -> void:
 	window = owner_window
 
 func unlink() -> void:
+	for job: Piecework in _building.values() + _ahead:
+		_drop_houses(job)
 	resting_pool = null
 	reach_preload = null
 	local_spaces = null
@@ -263,13 +265,14 @@ func build_planned(id: String, frame: StringName) -> MapRoomView:
 		window.finish_shell(job.view, false)
 	return job.view
 
-func build_ahead(id: String, frame: StringName, place: Callable) -> void:
+func build_ahead(id: String, frame: StringName, place: Callable) -> Piecework:
 	var job := Piecework.new()
 	job.id = id
 	job.frame = frame
 	job.place = place
 	job.ahead = true
 	_ahead.append(job)
+	return job
 
 func add_props(view: MapRoomView) -> void:
 	_props.append(view.get_instance_id())
