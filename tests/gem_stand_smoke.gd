@@ -53,6 +53,7 @@ func run() -> void:
 	_beorn_portals()
 	_beorn_granary()
 	_plan_foot()
+	_front_footing()
 	await _gem_warm()
 	_floor_model(surface)
 	_old_drawing(row)
@@ -245,6 +246,35 @@ func _plan_foot() -> void:
 		var reach: float = (node.transform * node.mesh.get_aabb()).position.y if node != null and node.mesh != null else 0.0
 		check(reach <= box.position.y - air - ModelFooting.FOOT_SINK + 0.01, "the foot reaches the lowest land: %.2f, the air under the base %.2f" % [reach, air])
 	way.free()
+
+
+func _front_footing() -> void:
+	var level := func(_at: Vector3) -> float: return 0.0
+	var falling := func(at: Vector3) -> float: return minf(0.0, at.z * 2.0) - 2.0
+	var level_icon: PortalIcon = _fortress()
+	check_eq(FrontFooting.lay(level_icon, level), 0.0, "a house on level land gets no footing")
+	var afloat: PortalIcon = _fortress()
+	afloat.set_meta(BuildingFront.ON_WATER, true)
+	check_eq(FrontFooting.lay(afloat, falling), 0.0, "a house on the water gets no footing")
+	var icon: PortalIcon = _fortress()
+	var was: float = FrontFooting.box_of(FrontFooting.feet_of(icon)).position.y
+	var began: int = Time.get_ticks_usec()
+	check(FrontFooting.lay(icon, falling) > 1.0, "a house over falling land gets a footing")
+	print("front footing: laid in %.2f ms" % ((Time.get_ticks_usec() - began) / 1000.0))
+	var box: AABB = FrontFooting.box_of(FrontFooting.feet_of(icon))
+	var lowest: float = ModelFooting.sample_site(box, Transform3D.IDENTITY, func(at: Vector2) -> float: return float(falling.call(Vector3(at.x, 0.0, at.y)))).x
+	check(box.position.y <= lowest + 0.3, "the footing reaches the lowest land: %.2f, land %.2f, base %.2f" % [box.position.y, lowest, was])
+	check_eq(FrontFooting.lay(icon, falling), 0.0, "a second seat lays no second footing")
+	for made: PortalIcon in [level_icon, afloat, icon]:
+		made.get_parent().free()
+
+
+func _fortress() -> PortalIcon:
+	var way: Entering = Entering.new()
+	var icon := PortalIcon.new()
+	way.add_child(icon)
+	HouseKitCrown.build_portal(icon, "space:the-last-bridge-fortress")
+	return icon
 
 
 ## FIX.603: run pieces keep their own length (within RUN_STRETCH), cover their span, and stay out of the gates' openings.
