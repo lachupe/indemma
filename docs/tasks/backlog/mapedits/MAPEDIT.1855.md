@@ -62,3 +62,7 @@ ticket's evidence, undo and visual status distinct; headless green alone is not 
 ## Validation
 
 Capture rooms: 13165, 13167, 13168, 13169, 13170
+
+## Acceptance
+
+- 13165 has ceiling_rise 4.0, suppress=['torch'], and two dwarven wall torches on solid E/W walls clear of every way. - 13165 murals split relief (band, eye_level, west) and faded fresco (large, upper, east) without both covering all walls. - 13167, 13168, and 13169 murals carry faded wear flags; 13169 stays elven work. - 13170 material evidence cites the room's static words instead of transient contents.
