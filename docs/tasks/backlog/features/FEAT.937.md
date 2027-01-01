@@ -11,10 +11,10 @@ topic_plan: "self"
 fast_check: "silver_span_smoke"
 deep_check: "silver_chains_smoke, deck_one_walk_smoke"
 implementers: ["Ost-in-Edhil worker", "dc73de77-bf43-56c9-b76a-2f66ea4efb29"]
-stage: "in-progress"
-branch: "feat/edhil-silver-span-0101"
+stage: "handed-over"
+branch: "feat/edhil-silver-span-0101@21b8ab4c0c"
 worktree: "mume3d-edhil-silver"
-assignment: {"session": "dc73de77-bf43-56c9-b76a-2f66ea4efb29", "name": "Ost-in-Edhil worker", "machine": "archalpha", "worktree": "mume3d-edhil-silver", "branch": "feat/edhil-silver-span-0101", "started": "2027-01-01T02:02:03Z"}
+assignment: {"session": "dc73de77-bf43-56c9-b76a-2f66ea4efb29", "name": "Ost-in-Edhil worker", "machine": "archalpha", "worktree": "mume3d-edhil-silver", "branch": "feat/edhil-silver-span-0101@21b8ab4c0c", "started": "2027-01-01T14:14:34Z"}
 ---
 
 # FEAT.937 — The two Gilded Suspension Bridges hang from silver chains woven round iron rods (13361, 13367)
