@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "walk_round_smoke: a short last stretch keeps the facing of the stretch before"}
+topic_plan: "self"
+fast_check: "walk_round_smoke"
+deep_check: "landing gate"
 ---
 
 # FIX.2505 — A walk that ends within 10 mm of a floor corner leaves the figure facing its old way
