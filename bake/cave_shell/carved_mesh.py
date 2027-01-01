@@ -59,7 +59,7 @@ def leaks(f, plain, parts):
         x, y = (np.array([c]) for c in r.centre)
         if worn.shares_at(f, x, y)[0] <= 0.0:
             continue
-        eye = np.array([x[0], mesh.heights(f, x, y)[0][0] + EYE, -y[0]])
+        eye = np.array([x[0], mesh.floor_field(f, x, y, f(x, y), mesh.seed_of(f))[0] + EYE, -y[0]])
         passed = (open_rays(parts, eye) > 0) & (open_rays(plain, eye) == 0)
         if passed.any():
             found.append((r.id, int(passed.sum())))

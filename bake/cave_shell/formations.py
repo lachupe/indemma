@@ -11,7 +11,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from bake.cave_shell import isles, mesh, pits, worn_mesh
+from bake.cave_shell import carved_volume, isles, mesh, pits, worn
 from bake.cave_shell import rooms as room_data
 from bake.cave_shell.field import segment
 from bake.cave_shell.query import STAND, WAY_HALF
@@ -23,7 +23,8 @@ TAU = 2.0 * np.pi
 GAP = 0.35            # units between two pieces
 ROOF_LEAN = 2.0       # units a natural wall curls in by its top: what hangs keeps this far in
 WALL_BAND = (0.35, 1.1)
-WALL_FOOT = 1.2       # units over the ground from which what runs down a wall is set against the rock: lower its foot is not carved
+WALL_FOOT = 1.2       # units over the ground from which what runs down a wall is set against the rock
+CARVED_LOOKS = (0.4, 1.2, 2.0)   # units over the ground the carved rock is looked for at, so that nothing grows inside it
 SINK = 0.12           # how far a foot goes into the floor
 ROOF_SINK = 0.25      # how far a top goes into the ceiling
 COLUMN_STRETCH = (0.75, 1.5)
@@ -119,11 +120,25 @@ class RoomGrid:
             self.floor = np.maximum(self.floor, 0.0)
         base = mesh.heights(f, self.X, self.Y)[1]
         self.roof = mesh.roof_field(f, self.X, self.Y, -self.depth, base, mesh.SEED) - r.floor
+        self.clear = self.depth
+        self.rock = self.carved(r)
         self.head = HEAD * r.size.head
         e = 0.1
         gx, gy = -f(self.X + e, self.Y) + f(self.X - e, self.Y), -f(self.X, self.Y + e) + f(self.X, self.Y - e)
         size = np.maximum(np.hypot(gx, gy), 1e-9)
         self.fx, self.fy = gx / size, gy / size
+
+    def carved(self, r):
+        """The carved rock round the room, its roof and walls read into the grid; None where none is carved."""
+        if not worn.on(self.f):
+            return None
+        rock = carved_volume.Around(self.f, r)
+        if not rock.any:
+            return None
+        x, y = self.X.ravel(), self.Y.ravel()
+        self.roof = rock.roof(x, y, (self.roof + r.floor).ravel()).reshape(self.X.shape) - r.floor
+        self.clear = np.minimum(self.depth, rock.nearest(x, y, CARVED_LOOKS).reshape(self.X.shape))
+        return rock
 
 
 def allowed(g, k, scale):
@@ -132,11 +147,11 @@ def allowed(g, k, scale):
     if k.place == "wall":
         return (g.depth >= WALL_BAND[0]) & (g.depth <= WALL_BAND[1]) & (g.off >= radius + k.aisle) & (g.roof - g.floor >= k.size * scale + 0.3)
     if k.place == "floor":
-        return (g.depth >= radius * 0.7 + 0.12 * k.size * scale) & (g.off >= radius + k.aisle)
+        return (g.clear >= radius * 0.7 + 0.12 * k.size * scale) & (g.off >= radius + k.aisle)
     if k.place == "column":
         tall = g.roof - g.floor + SINK + ROOF_SINK
         fit = tall / (k.size * scale)
-        return (g.depth >= radius + ROOF_LEAN * 0.5) & (g.off >= radius + k.aisle) & (fit >= COLUMN_STRETCH[0]) & (fit <= COLUMN_STRETCH[1])
+        return (g.clear >= radius + ROOF_LEAN * 0.5) & (g.off >= radius + k.aisle) & (fit >= COLUMN_STRETCH[0]) & (fit <= COLUMN_STRETCH[1])
     tip = g.roof + ROOF_SINK - k.size * scale
     return (g.depth >= radius + ROOF_LEAN) & (tip - g.floor >= LEAST_TIP) & ((g.off >= radius) | (tip - g.floor >= g.head))
 
@@ -149,7 +164,7 @@ def piece(g, r, k, at, scale, rng):
     if k.place == "wall":
         yaw = float(np.arctan2(g.fx[at], -g.fy[at]))
         into, deep = (float(g.fx[at]), float(g.fy[at])), float(g.depth[at])
-        back = worn_mesh.seat(g.f, x - into[0] * deep, y - into[1] * deep, into, (WALL_FOOT, max(k.size * scale, WALL_FOOT)))
+        back = g.rock.back(x - into[0] * deep, y - into[1] * deep, into, np.linspace(WALL_FOOT, max(k.size * scale, WALL_FOOT), 5)) if g.rock is not None else 0.0
         x, y = x - into[0] * back, y - into[1] * back
     elif k.name == "stalactite_curtain":
         yaw = float(np.arctan2(g.fx[at], -g.fy[at]))

@@ -16,7 +16,7 @@ from bake.cave_shell import mouths as open_mouths
 from bake.cave_shell.distinct import distinct
 from bake.cave_shell.space import dark_over
 from bake.shared.noise import value_noise
-from bake.cave_shell import trunk_hollow, worked, worked_doors, worked_vaults, worked_walls, worn
+from bake.cave_shell import trunk_hollow, worked, worked_doors, worked_vaults, worked_walls
 
 BAND_ROWS = 7
 SINK = 0.7          # the wall's foot below the floor
@@ -847,11 +847,9 @@ def seed_of(f):
 
 
 def roof_field(f, X, Y, F, base, seed):
-    """The cave's rough ceiling over `base`: the plain roof and, in rock nobody cut, the bays and slabs carved into it (worn.rise()). What hangs
-    from it reads this same height."""
+    """The cave's rough ceiling over `base`, before natural rock is carved (carved.py)."""
     limit = roof_limit(f, X, Y)
-    roof = np.minimum(plain_roof(f, X, Y, F, base, seed), limit)
-    return under_limit(f, X, Y, base, roof + worn.rise(f, X, Y, F, roof, limit), limit)
+    return under_limit(f, X, Y, base, np.minimum(plain_roof(f, X, Y, F, base, seed), limit), limit)
 
 
 def plain_roof(f, X, Y, F, base, seed):
@@ -868,14 +866,6 @@ def plain_roof(f, X, Y, F, base, seed):
 def under_limit(f, X, Y, base, roof, limit):
     rough = np.minimum(roof, limit)
     return np.maximum(rough, np.minimum(lofted(f, X, Y, rough), base))
-
-
-def risen(f, x, y):
-    """Units the carving lifts the roof at plan points, or lets it down (worn.rise())."""
-    F, base = f(x, y), heights(f, x, y)[1]
-    limit = roof_limit(f, x, y)
-    plain = np.minimum(plain_roof(f, x, y, F, base, seed_of(f)), limit)
-    return under_limit(f, x, y, base, plain + worn.rise(f, x, y, F, plain, limit), limit) - under_limit(f, x, y, base, plain, limit)
 
 
 def tunnel_section(f, X, Y, F):
@@ -2649,12 +2639,6 @@ def cut_at_lips(f, parts):
 
 
 def build(f, seed=SEED):
-    """The storey's finished mesh as built() gives it, its natural rock not yet carved: its roof is the plain one (worn.plain()), which
-    worn_mesh.carve() lifts once."""
-    return worn.plain(f, lambda: built(f, seed))
-
-
-def built(f, seed):
     """{part: (points, normals, triangles)} of a storey. From above: floor, walls, rim, cap. From inside also: walls_high, ceiling, dark, and beside an open room
     the hill over them. Under the rock: bed.
     A chasm's black bed lies with the ends of the walls (`end`), black from above and from inside alike.

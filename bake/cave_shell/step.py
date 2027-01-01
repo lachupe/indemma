@@ -21,7 +21,7 @@ os.environ.setdefault("OMP_NUM_THREADS", "1")
 os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
 
 from bake.shared import call_cache, code_ran, fault
-from bake.cave_shell import blocks, carved, formations, isles, laid_floors, mesh, openings, packing, pits, ways, rooms as room_data, secrets, shaft_edge, surface, tone, worked_slabs, worked_walls, worn_mesh, zones
+from bake.cave_shell import blocks, carved, carved_mesh, formations, isles, laid_floors, mesh, openings, packing, pits, ways, rooms as room_data, secrets, shaft_edge, tone, worked_slabs, worked_walls, worn, zones
 from bake.tiles import pack
 from bake.cave_shell.field import StoreyField
 from bake.cave_shell.frame_rule import shell_takes
@@ -94,8 +94,12 @@ def storey_parts(f, place, storey):
 
 def built_parts(f, place, storey):
     """The mesh parts of one storey whose ways up are seated: the shell's, a void's column left open down, its ways up and down opened
-    (ways.opened()), tool-cut walls broken into faces (blocks.cut()), natural rock carved (worn_mesh.carve())."""
-    return carved.carve(f, blocks.cut(f, ways.opened(mesh.open_voids(mesh.build(f), f), place, storey)))
+    (ways.opened()), tool-cut walls broken into faces (blocks.cut()), natural rock carved (carved.carve())."""
+    return carved.carve(f, plain_parts(f, place, storey))
+
+
+def plain_parts(f, place, storey):
+    return blocks.cut(f, ways.opened(mesh.open_voids(mesh.build(f), f), place, storey))
 
 
 PLAN_ROOMS = 25
@@ -197,9 +201,11 @@ def door_clear(f, room, word, other):
 def tiles_task(place_bytes, spots, storey, cuts, aprons):
     place = placed(place_bytes, spots)
     f = storey_field(place, storey, cuts, aprons)
-    parts = built_parts(f, place, storey)
+    plain = plain_parts(f, place, storey)
+    holes, folds = mesh.loose_edges(f, plain)
+    parts = carved.carve(f, plain)
     out = {"triangles": sum(len(tri) for _, _, tri in parts.values()), "tiles": []}
-    holes, folds = mesh.loose_edges(f, parts)
+    out["leaks"] = carved_mesh.leaks(f, plain, parts) if worn.on(f) else []
     out["loose"] = [[round(float(c), 1) for c in m] for m in holes]
     out["folds"] = len(folds)
     if f.worked:
@@ -218,7 +224,7 @@ def tiles_task(place_bytes, spots, storey, cuts, aprons):
     parts = laid_floors.lay(f, parts)
     out["laid"] = sorted(name for name in parts if name in packing.LAID)
     for (tx, tz), batches in sorted(packing.tiles_of(parts).items()):
-        raw = packing.pack_tile(batches, lambda v: surface.at(f, v) * (f.carved_shade.at(v)[:, None] if hasattr(f, 'carved_shade') else 1.0), lambda v, floor: tone.layers_at(f, v[:, 0], -v[:, 2], floor))
+        raw = packing.pack_tile(batches, lambda v: carved.shaded(f, v), lambda v, floor: tone.layers_at(f, v[:, 0], -v[:, 2], floor))
         out["tiles"].append(("%d,%d" % (tx, tz), pack.compress(raw), len(raw)))
     return out
 
@@ -403,6 +409,7 @@ class Bake:
 
 
 LOOSE_MOST = 0
+LEAKS_MOST = 60
 
 
 def run(out, only=None, edges=None, map_path=None, jobs=None, ways_store=None, ways_from=None):
@@ -435,7 +442,7 @@ def _run(out, only=None, edges=None, map_path=None, jobs=None, ways_store=None, 
     crossings = {}
     supports = {}
     slabs = {}
-    loose = {}
+    loose, leaks = {}, []
     folds = 0
     unfit = []
 
@@ -479,6 +486,7 @@ def _run(out, only=None, edges=None, map_path=None, jobs=None, ways_store=None, 
             unfit += part.get("unfit", [])
             if part.get("loose"):
                 loose.setdefault(frame, []).extend(part["loose"])
+            leaks += [(rays, frame, storey, room) for room, rays in part.get("leaks", ())]
             cells = {}
             for cell, packed, raw_size in part["tiles"]:
                 cells[cell] = put(packed, raw_size)
@@ -495,6 +503,7 @@ def _run(out, only=None, edges=None, map_path=None, jobs=None, ways_store=None, 
         row["fields"] = put(pack.compress(raw), len(raw))
         header["frames"][frame] = row
     hollow_closed(loose)
+    unbroken(leaks)
     path = os.path.join(out, "cave_shell.bin")
     header_bytes = pack.write_store(path, header, blob)
     zones.write(out, standing)
@@ -517,6 +526,17 @@ def hollow_closed(loose):
         return
     words = "cave_shell: the hollow stands open (FIX.796 step 3, mesh.loose_edges()): %d loose edges in %d frames, the most in %s" % (
         count, len(loose), "; ".join("%s %d (first at %s)" % (k, len(v), v[0]) for k, v in sorted(loose.items(), key=lambda kv: -len(kv[1]))[:5]))
+    if not fault.tell(words):
+        raise ValueError(words)
+
+
+def unbroken(leaks):
+    """[(rays, frame, storey, room)] of the eyes that see out through carved rock (carved_mesh.leaks()), each held to LEAKS_MOST."""
+    found = sorted((row for row in leaks if row[0] > LEAKS_MOST), reverse=True)
+    if not found:
+        return
+    words = "cave_shell: carved rock stands open: %d rooms, the most %s" % (
+        len(found), "; ".join("%s storey %s room %s: %d of %d rays" % (frame, storey, room, rays, 6 * carved_mesh.RAYS ** 2) for rays, frame, storey, room in found[:5]))
     if not fault.tell(words):
         raise ValueError(words)
 

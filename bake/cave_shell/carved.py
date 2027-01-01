@@ -12,7 +12,7 @@ import time
 import numpy as np
 
 from bake.cave_shell import field as fields
-from bake.cave_shell import mesh, worn
+from bake.cave_shell import mesh, surface, worn
 from bake.cave_shell.carved_mesh import borders, joined, pieces, skirt, split_at, thinned
 from bake.cave_shell.carved_volume import COARSE, MARGIN, OVER, SIDE, UNDER, Block, dripstones, most, sampled, top_at, volume_of
 from bake.cave_shell.distinct import distinct
@@ -26,6 +26,7 @@ DARKEST = 0.3               # how light the deepest crevice stays
 HOLLOW_FULL, HOLLOW_PAST, ROOF_OVER = 2.0, 4.0, 1.5     # units round a lower hollow within which the rock over it is lifted, and how far over its roof
 TOP_STEP, TOP_PAST, TOP_LAP = 0.3, 7.0, 0.05
 TOP_LONGEST = 1.6
+LAID = 0.3                  # units within which of a grid's point the plain floor covers it
 
 
 class Sheet:
@@ -72,6 +73,7 @@ def carved(f, parts):
             print("carved", f.place.frame, f.storey, *words, "%.1f s" % (time.time() - clock), flush=True)
     rock = np.concatenate([sampled(parts[name][0], np.asarray(parts[name][2]).reshape(-1, 3), COARSE * 0.7) for name in have])
     rock = np.stack([rock[:, 0], -rock[:, 2], rock[:, 1]], axis=1)
+    ground = plan_of(sampled(parts["floor"][0], np.asarray(parts["floor"][2]).reshape(-1, 3), LAID / 2.0)) if "floor" in parts else np.zeros((0, 3))
     sheet = Sheet(parts)
     for core, window in windows(rock):
         vol = volume_of(f, window, rock)
@@ -86,13 +88,13 @@ def carved(f, parts):
             p = plan_of(parts[name][0])
             mine = in_core(core, p)
             sheet.gone[name][mine] = vol.read(vol.share, p[mine]) > GONE
-        sheet.floors.append(more_floor(f, vol, core))
+        sheet.floors.append(more_floor(ground, vol, core))
         cut_top(vol, core, parts, sheet)
     if not sheet.rows:
         return parts
     v, n, (shade, share, lost), tri = sheet.joined()
     say("fine", len(tri))
-    floor = mesh.heights(f, v[:, 0], v[:, 1])[0]
+    floor = mesh.floor_field(f, v[:, 0], v[:, 1], f(v[:, 0], v[:, 1]), mesh.seed_of(f))
     tri = tri[(v[tri, 2] > floor[tri] - UNDER).any(axis=1)]
     label = pieces(len(v), tri)
     area = np.linalg.norm(np.cross(v[tri[:, 1]] - v[tri[:, 0]], v[tri[:, 2]] - v[tri[:, 0]]), axis=1) / 2
@@ -161,29 +163,40 @@ def core_cells(core, x, y, step):
     return ((j >= core[1] * times) & (j < core[3] * times))[:, None] & ((i >= core[0] * times) & (i < core[2] * times))[None, :]
 
 
-def more_floor(f, vol, core):
-    """The ground past the plain hollow's edge, as far as the carved rock goes back over it."""
+def more_floor(ground, vol, core):
+    """The ground past the plain floor `ground`, as far as the carved rock goes back over it."""
     step = COARSE
     X, Y = np.meshgrid(vol.x, vol.y)
     floor, plain = vol.floor.T, vol.F.T
     at = np.stack([X.ravel(), Y.ravel(), floor.ravel()], axis=1)
     scale = vol.read(vol.share, at + [0, 0, 1.0])
-    near = (plain.ravel() > -0.9) & (plain.ravel() < 6.0) & (scale > KEPT)
+    near = (plain.ravel() > -3.0) & (plain.ravel() < 6.0) & (scale > KEPT)
     hollow = np.zeros(len(at), bool)
     for up in (0.1, 0.8, 1.6):
         hollow[near] |= vol.depth(at[near] + [0, 0, up])[0] < 0.1
     hollow = hollow.reshape(X.shape)
     wide = most(hollow.astype(float), step) > 0
     cells = wide[:-1, :-1] | wide[1:, :-1] | wide[:-1, 1:] | wide[1:, 1:]
-    past = plain > -0.05
-    cells &= past[:-1, :-1] | past[1:, :-1] | past[:-1, 1:] | past[1:, 1:]
+    laid = covered(ground, vol)
+    cells &= ~(laid[:-1, :-1] & laid[1:, :-1] & laid[:-1, 1:] & laid[1:, 1:])
     cells &= core_cells(core, vol.x, vol.y, step)
-    H = mesh.floor_field(f, X, Y, plain, mesh.seed_of(f)) - 0.02
+    H = floor - 0.02
     v, tri = mesh.grid_mesh(X, Y, H, np.ones(X.shape, bool), True, cells)
     tri = np.asarray(tri).reshape(-1, 3)
     used, tri = np.unique(tri, return_inverse=True)
     v, tri = v[used], tri.reshape(-1, 3)
     return v, mesh.normals(v, tri), tri
+
+
+def covered(ground, vol):
+    """Which plan points of the volume's grid (rows by y) the floor sampled at `ground` lies under."""
+    at = np.rint(ground[:, :2] / COARSE)
+    near = np.abs(ground[:, :2] - at * COARSE).max(axis=1) < LAID / 2.0
+    i, j = (at[near].astype(int) - vol.low[:2]).T
+    inside = (i >= 0) & (j >= 0) & (i < vol.shape[0]) & (j < vol.shape[1])
+    out = np.zeros((vol.shape[1], vol.shape[0]), bool)
+    out[j[inside], i[inside]] = True
+    return out
 
 
 def cut_top(vol, core, parts, sheet):
@@ -235,6 +248,12 @@ class Shade:
         return np.array([self.rows.get(tuple(k), 1.0) for k in np.rint(v * 64).astype(np.int64).tolist()])
 
 
+def shaded(f, v):
+    """surface.at() with the crevices of carved rock darker (Shade)."""
+    tones = surface.at(f, v)
+    return tones * f.carved_shade.at(v)[:, None] if hasattr(f, "carved_shade") else tones
+
+
 def roof_round(f, x, y):
     """The highest plain roof of the storey's hollow within HOLLOW_PAST of plan points; -inf off it."""
     near = np.flatnonzero(f(x, y) < HOLLOW_PAST)
@@ -262,7 +281,7 @@ def over_hollows(f, parts):
             if not len(v):
                 continue
             x, y = v[:, 0], -v[:, 2]
-            roof = worn.plain(under, lambda under=under, x=x, y=y: roof_round(under, x, y)) + (low - f.storey) * mesh.LEVEL + ROOF_OVER
+            roof = roof_round(under, x, y) + (low - f.storey) * mesh.LEVEL + ROOF_OVER
             lift = np.maximum(roof - v[:, 1], 0.0)
             if not (lift > 0.0).any():
                 continue

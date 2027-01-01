@@ -7,7 +7,7 @@ import numpy as np
 from bake.cave_shell import mesh, worn
 from bake.cave_shell.carved_mesh import kernel
 from bake.shared import native
-from bake.shared.noise import smoothstep
+from bake.shared.noise import cell_hash, smoothstep
 
 COARSE = 0.6              # units from one depth kept to the next
 TIMES = 3                 # finer the surface is taken at
@@ -26,6 +26,9 @@ LOST_FROM = 2.5           # units under the highest roof near by over which the 
 FOLLOWED = 20             # coarse cells a room's share is followed through its hollow
 STOREYS_NEAR, OTHER_NEAR = 3, 6.0
 SHADES = ((0.5, 0.62), (1.2, 0.62), (2.6, 0.62))
+OUT_MOST = 0.6            # units forward a thing comes where the rock stands out before the plain wall
+WALL_REACH = 4.0          # units the carved wall is looked for behind the plain one
+ROOF_LOOK = 2.2           # units over the ground from which the roof is looked for
 DRIPS = 0.064             # share of the spots 0.4 units apart where one may hang
 WAY_CLEAR, MIDDLE_CLEAR = 1.6, 2.2     # units off a walking line and a room's middle where no dripstone stands
 
@@ -79,7 +82,7 @@ def sampled(v, tri, apart):
     a, b, c = (v[tri[:, k]] for k in range(3))
     size = np.maximum(np.linalg.norm(b - a, axis=1), np.linalg.norm(c - a, axis=1))
     out = []
-    steps = np.clip(np.ceil(size / apart), 1, 12).astype(int)
+    steps = np.clip(np.ceil(size / apart), 1, 40).astype(int)
     for n in np.unique(steps):
         at = steps == n
         for i in range(n + 1):
@@ -107,10 +110,11 @@ class Volume:
         if not self.any:
             return
         F = f(*flat)
-        floor, base = mesh.heights(f, *flat)
+        base = mesh.heights(f, *flat)[1]
+        floor = mesh.floor_field(f, *flat, F, mesh.seed_of(f))
         limit = mesh.roof_limit(f, *flat)
         self.F, self.floor, self.limit = plan(F), plan(floor), plan(limit)
-        self.roof = plan(np.minimum(worn.plain(f, lambda: mesh.plain_roof(f, *flat, F, base, mesh.seed_of(f))), limit))
+        self.roof = plan(np.minimum(mesh.plain_roof(f, *flat, F, base, mesh.seed_of(f)), limit))
         hollow = self.F < 2.0
         if span is None:
             span = (self.floor[hollow].min() - UNDER - 1.0, self.roof[hollow].max() + OVER) if hollow.any() else (0.0, OVER)
@@ -253,7 +257,7 @@ class Block:
         cut = tuple(slice(a - b, c - b + 1) for a, b, c in zip(lo, vol.low, hi, strict=True))
         phi, scale, thick = (finer(a[cut]) for a in (vol.phi, vol.scale, vol.thick))
         self.scale = scale
-        at = np.nonzero((phi > -REACH) & (phi < np.minimum(5.0, 0.45 * thick) + 0.5) & (scale > 0.0))
+        at = np.nonzero((phi > -REACH * scale - 0.5) & (phi < np.minimum(5.0, 0.45 * thick) + 0.5) & (scale > 0.0))
         self.depth, self.wet = phi, np.zeros(phi.shape, "f4")
         for k in range(0, len(at[0]), 400000):
             some = tuple(a[k:k + 400000] for a in at)
@@ -356,12 +360,17 @@ def standing(f, x, y):
     return off > 0.0
 
 
+def told_by(i, j, storey, seed):
+    """0 to 1, by a spot's own number alone."""
+    return np.rint(cell_hash(i, j, storey * 64.0 + seed) * 16777215.0) / 16777215.0
+
+
 def dripstones(vol):
     """[(foot or root, length, width, -1 hanging or 1 standing)] of a storey, each told by its own spot alone."""
     cell = 0.4
     low, size = np.floor(vol.low[:2] * COARSE / cell).astype(int), np.ceil(vol.shape[:2] * COARSE / cell).astype(int)
     I, J = (a.ravel() for a in np.meshgrid(np.arange(size[0]) + low[0], np.arange(size[1]) + low[1], indexing="ij"))
-    told = [worn.hashed(np.stack([I, J, np.full(len(I), vol.f.storey)], axis=1), s) / 16777215.0 for s in range(71, 77)]
+    told = [told_by(I, J, vol.f.storey, seed) for seed in range(71, 77)]
     x, y = (I + told[0]) * cell, (J + told[1]) * cell
     near = told[2] < DRIPS
     x, y, told = x[near], y[near], [t[near] for t in told]
@@ -410,3 +419,40 @@ def volume_of(f, window, rock=None):
 
 def top_at(f, x, y):
     return mesh.rock_top(f, x, y, f(x, y), mesh.seed_of(f))[0]
+
+
+class Around:
+    """The carved rock round one room, for what hangs from it, stands by it or leans on it."""
+
+    def __init__(self, f, r):
+        (cx, cy), (hx, hy) = r.centre, r.half
+        past = MARGIN + int(np.ceil(WALL_REACH / COARSE))
+        self.vol = Volume(f, (*np.floor(np.array([cx - hx, cy - hy]) / COARSE).astype(int) - past, *np.ceil(np.array([cx + hx, cy + hy]) / COARSE).astype(int) + past))
+        self.any = self.vol.any
+
+    def up_to(self, x, y, low, high, step=0.2):
+        """The height of the first rock over each plan point from `low` up, `high` at the most."""
+        rungs = np.arange(0.0, max(float((high - low).max()), step) + step, step)
+        at = np.stack([np.repeat(x, len(rungs)), np.repeat(y, len(rungs)), (low[:, None] + rungs).ravel()], axis=1)
+        rock = self.vol.depth(at)[0].reshape(-1, len(rungs)) >= 0.0
+        return np.minimum(np.where(rock.any(axis=1), low + rungs[rock.argmax(axis=1)], high), high)
+
+    def roof(self, x, y, plain):
+        """The height of the carved roof at plan points, `plain` where none is carved."""
+        ground = self.vol.read_plan(self.vol.floor, np.stack([x, y], axis=1))
+        low = np.minimum(ground + ROOF_LOOK, np.maximum(plain - 1.0, ground))
+        share = self.vol.read(self.vol.share, np.stack([x, y, plain - 0.5], axis=1))
+        return np.where(share > CALM, self.up_to(x, y, low, plain + OVER), plain)
+
+    def nearest(self, x, y, heights):
+        """How far plan points lie from the carved rock at `heights` over the ground: under 0 in it."""
+        ground = self.vol.read_plan(self.vol.floor, np.stack([x, y], axis=1))
+        return np.min([-self.vol.depth(np.stack([x, y, ground + h], axis=1))[0] for h in heights], axis=0)
+
+    def back(self, x, y, into, heights):
+        """Units a thing set against the plain wall at (x, y) goes back to stand at the carved one, `into` the way into the hollow."""
+        ground = float(self.vol.read_plan(self.vol.floor, np.array([[x, y]]))[0])
+        far = np.arange(-1.0, WALL_REACH, 0.1)
+        at = np.stack([np.stack([x - into[0] * far, y - into[1] * far, np.full(len(far), ground + h)], axis=1) for h in heights])
+        rock = self.vol.depth(at.reshape(-1, 3))[0].reshape(len(heights), -1) >= 0.0
+        return max(float(np.median(np.where(rock.any(axis=1), far[rock.argmax(axis=1)], 0.0))), -OUT_MOST)
