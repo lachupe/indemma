@@ -1316,7 +1316,7 @@ class StoreyField:
         hollows of `ways` run, and where a pit, a chasm, an open shaft, a vault or a way that stays where it stands opens the rock."""
         shapes = self.shapes
         opened = np.minimum.reduce([nearest(rect_rows, table, x, y) for table in
-                                    (shapes.worked_open[cut], shapes.seats, shapes.joins, shapes.over, shapes.vaults)])
+                                    (shapes.seats, shapes.joins, shapes.over, shapes.vaults)])
         for rows in (*ways, shapes.apart(x, y)):
             opened = np.minimum(opened, np.minimum.reduce(rows, axis=0, initial=FAR))
         for hollow in [lambda x, y: nearest(ring_rows, shapes.pits, x, y), *shapes.ovals, *shapes.chasms,
@@ -1324,7 +1324,8 @@ class StoreyField:
             opened = np.minimum(opened, hollow(x, y))
         if self.shaft:
             opened = np.minimum(opened, self.shaft.read(x, y))
-        return worked.walled(worked.past(shapes.whole, x, y), d, opened, nearest(rect_rows, shapes.worked_ways[cut], x, y))
+        return worked.walled(worked.past(shapes.whole, x, y), d, opened, nearest(rect_rows, shapes.worked_open[cut], x, y),
+                             nearest(rect_rows, shapes.worked_ways[cut], x, y))
 
     def tunnelled(self, px, py):
         return in_blocks(self.tunnels, px, py)

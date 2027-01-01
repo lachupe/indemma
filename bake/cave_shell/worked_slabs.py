@@ -107,6 +107,25 @@ def hung(place):
     return out
 
 
+def refused(place, sides, name, room):
+    """Why no slab hangs in a way of hung() whatever its rock and its turn are: the room across closes the side, or its floor lies apart. Empty where
+    one may."""
+    from bake.cave_shell import rooms
+    face = sides[name]
+    step = rooms.STEP.get(str(face.get("dir", "")))
+    across = next((place.rooms.get(str(one.get("room"))) for word, one in sides.items() if word != name), None)
+    if step is not None and across is not None and rooms.end_of(place, room.id, across.id, step) == rooms.ROOM_END:
+        return "the room across closes this side with its own walls"
+    if across is not None and abs(across.floor - room.floor) > APART_MOST:
+        return "the floor across lies %.2f %s" % (abs(across.floor - room.floor), "higher" if across.floor > room.floor else "lower")
+    return ""
+
+
+def standing(place):
+    """Those of hung() that are not refused()."""
+    return [row for row in hung(place) if not refused(place, *row[2:])]
+
+
 def shaped(row):
     """Whether a frame or a head of its own shapes the opening of a way."""
     from bake.ways.way_records import HEAD_SHAPES
@@ -118,7 +137,7 @@ def throats(place):
     from bake.cave_shell import field as fields
     from bake.cave_shell import mesh
     cut = {}
-    for _key, row, sides, name, room in hung(place):
+    for _key, row, sides, name, room in standing(place):
         if shaped(row):
             continue
         scale = room.way_frame.shape(1.0)
@@ -154,12 +173,9 @@ def found(f):
         if window is None:
             amiss.append((room.id, step or (0, 0), "slab", "its way crosses no wall here"))
             continue
-        if at[2] is not None and rooms.end_of(place, room.id, at[2].id, step) == rooms.ROOM_END:
-            amiss.append((room.id, step, "slab", "the room across closes this side with its own walls"))
-            continue
-        across = next((place.rooms.get(str(one.get("room"))) for word, one in sides.items() if word != name), None)
-        if across is not None and abs(across.floor - room.floor) > APART_MOST:
-            amiss.append((room.id, step, "slab", "the floor across lies %.2f %s" % (abs(across.floor - room.floor), "higher" if across.floor > room.floor else "lower")))
+        why = refused(place, sides, name, room)
+        if why:
+            amiss.append((room.id, step, "slab", why))
             continue
         a = 1 if step[0] else 0
         wide, high = (room.way_frame.shape(float(window[word])) for word in ("width", "height"))

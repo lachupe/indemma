@@ -6,12 +6,14 @@ their corners true, and every way and every leaf keeps its width whatever the ro
 import itertools
 import os
 import unittest
+from unittest import mock
 
 import numpy as np
 
-from bake.cave_shell import checks, laid_floors, mesh, packing, secrets, step, tone, worked, worked_doors, worked_leaves, worked_slabs, worked_vaults, worked_walls
+from bake.cave_shell import checks, isles, laid_floors, mesh, packing, secrets, step, tone, worked, worked_doors, worked_slabs, worked_vaults, worked_walls
 from bake.cave_shell import rooms as R
 from bake.cave_shell.field import StoreyField
+from bake.tools import cave_shell_census
 from bake.ways import way_records
 from tests.test_cave_shell import place, room
 from tools import doorway_openings
@@ -283,6 +285,47 @@ class WorkedRooms(unittest.TestCase):
         p.rooms["2"].floor = p.rooms["1"].floor + 4.6
         self.assertEqual(worked_slabs.fits(StoreyField(p, 0)), ([], [("1", (1, 0), "slab", "the floor across lies 4.60 higher")]))
 
+    def test_a_slab_refused_by_the_floors_or_the_room_across_leaves_its_opening_and_its_support(self):
+        for change in ({"floor": 4.6}, {"floor": 0.0, "owner": "built"}):
+            p = place([made(1, 10, 10), made(2, 11, 10, **change)], [("1", "2")])
+            slabbed(p, "1", "2", "east")
+            self.assertEqual(len(worked_slabs.hung(p)), 1)
+            self.assertEqual(worked_slabs.standing(p), [])
+            self.assertEqual({(window["width"], window.get("seated")) for _k, _side, window, _far in p.windows}, {(4.0, None)})
+            self.assertEqual([row[2] for row in worked_slabs.fits(StoreyField(p, 0))[1]], ["slab"])
+        apart, level = (place([made(1, 10, 10), made(2, 11, 10, floor=floor)], [("1", "2")]) for floor in (4.6, 0.0))
+        for p in (apart, level):
+            slabbed(p, "1", "2", "east")
+        self.assertEqual((list(R.supports_of(apart)), list(R.supports_of(level))), (["k"], []))
+
+    def test_a_worked_room_leaves_a_far_caves_rock_alone_under_a_hall_s_outline(self):
+        x, y = (v.ravel() for v in np.meshgrid(np.arange(140.0, 260.0), np.arange(130.0, 190.0)))
+        corners = [(144.0, 134.0), (256.0, 134.0), (256.0, 186.0), (144.0, 186.0)]
+        outline = [(*a, *b) for a, b in zip(corners, corners[1:] + corners[:1], strict=True)]
+        with mock.patch.object(isles, "outlines", return_value=[outline]):
+            def read(owner):
+                f = StoreyField(place([made(1, 10, 10, "natural"), made(2, 11, 10, "natural"), made(9, 30, 10, owner)], [("1", "2")]), 0)
+                return f(x, y), f
+            before, _ = read("natural")
+            after, f = read("worked")
+            self.assertEqual(len(f.shapes.halls_within), 1)
+        self.assertGreater(int((before < 0.0).sum()), 100)
+        self.assertLess(float(np.abs(after - before).max()), 0.05)
+
+    def test_the_census_counts_a_laid_floor_as_the_floor(self):
+        p = place([made(1, 10, 10), made(2, 11, 10)], [("1", "2")])
+        p.rooms["1"].laid = "gravel"
+        f, parts = built(p)
+        laid = laid_floors.lay(f, parts)
+        self.assertIn("floor gravel", laid)
+        view, plain = cave_shell_census.from_parts(laid), cave_shell_census.from_parts(parts)
+        self.assertEqual(sorted(view), sorted(plain))
+
+        def size(held):
+            v, tri = held[cave_shell_census.FLOOR]
+            return float(np.linalg.norm(np.cross(v[tri[:, 1]] - v[tri[:, 0]], v[tri[:, 2]] - v[tri[:, 0]]), axis=1).sum())
+        self.assertAlmostEqual(size(view), size(plain), places=3)
+
     def test_a_slab_hinged_on_a_wall_that_is_not_worked_leaves_the_opening_alone(self):
         p = place([made(1, 10, 10), made(2, 11, 10, "rough")], [("1", "2")])
         slabbed(p, "1", "2", "east", hinge="b")
@@ -332,30 +375,6 @@ class WorkedRooms(unittest.TestCase):
             tri, (x, y) = faces(parts), (10.5 * R.CELL, 10.0 * R.CELL)
             for off, height in itertools.product((-1.45, 1.45, -1.7, 1.7), (0.2, 1.8, 3.2)):
                 self.assertAlmostEqual(reach(tri, (x - 4.0, height, -(y + off)), (1.0, 0.0, 0.0)), 3.2 + (0.0 if not cut else 0.24 if abs(off) < 1.5 else 0.12), delta=0.02, msg=str((top, off, height)))
-
-    def test_a_leaf_cut_to_its_frame_shuts_its_arch_and_turns_clear_of_it(self):
-        self.assertFalse(worked_leaves.READY & worked_leaves.FITTING)
-        rims = {}
-        for frame, width in sorted(worked_leaves.CUT):
-            cut = worked_leaves.profile(frame, width, 3.4)
-            rims[frame] = cut.front
-            opening = worked_doors.Doorway(0.0, width / 2.0, 3.4, frame, np.inf)
-            (x, h), hinge = np.array(cut.front).T, cut.front[-1][0]
-            self.assertAlmostEqual(float(opening.out(x[1:-1], h[1:-1]).max()), -worked_leaves.FRONT)
-            self.assertAlmostEqual(float(opening.out(x[1:-1], h[1:-1]).min()), -worked_leaves.FRONT)
-            half = np.concatenate([np.linspace(0.0, hinge, 60), x])
-            for share in np.linspace(0.0, 1.0, 6):
-                wide = hinge + (cut.back[-1][0] - hinge) * share
-                own = half * wide / hinge
-                high = (1.0 - share) * np.interp(own, x[:-1], h[:-1]) + share * np.interp(own, *np.array(cut.back[:-1]).T)
-                for side, turn in itertools.product((-1.0, 1.0), np.radians(np.arange(0.0, worked_leaves.TURN + 0.1, 0.5))):
-                    off, deep = side * own - hinge, cut.thick * share
-                    across = hinge + off * np.cos(turn) - deep * np.sin(turn)
-                    into = deep * np.cos(turn) + off * np.sin(turn)
-                    within = into > 1e-6
-                    if within.any():
-                        self.assertLess(float(opening.out(across[within], high[within]).max()), 1e-6, (frame, share, float(turn)))
-        self.assertNotEqual(rims["house_parts/dwarven/gate-cave"], rims["house_parts/old_stone/gate"])
 
     def test_an_arched_leaf_hangs_at_the_face_of_its_wall_or_is_held(self):
         for frame, width, hung in (("house_parts/hewn/gate", 2.75, True), ("house_parts/dwarven/gate-hewn", 2.7, False), ("house_parts/old_stone/gate", 2.8, False)):

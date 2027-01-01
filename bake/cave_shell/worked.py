@@ -81,10 +81,12 @@ def past(cells, x, y):
     return np.minimum.reduce(np.hypot(np.maximum(qx, 0.0), np.maximum(qy, 0.0)) + np.minimum(np.maximum(qx, qy), 0.0), axis=0)
 
 
-def walled(off, d, opened, ways):
+def walled(off, d, opened, doors, ways):
     """The field `d` with the rooms' own hollows in it and WALL of rock either side of their sides, `off` past() of them, but where `opened`
-    (a field) is hollow. `ways`: the hollow of their openings run on past the wall, where the rock beyond is `d`'s own."""
-    return np.minimum(np.where(off <= 0.0, off + WALL, np.maximum(d, np.minimum(WALL - off, ways))), opened)
+    (a field) is hollow: in the rooms and their walls alone, past those `d` has it already. `doors`: their openings, a little past the wall too.
+    `ways`: the hollow of their openings run on past the wall, where the rock beyond is `d`'s own."""
+    own = np.minimum(np.where(off <= 0.0, off + WALL, np.maximum(d, np.minimum(WALL - off, ways))), doors)
+    return np.where(off < WALL, np.minimum(own, opened), own)
 
 
 def eased(off):

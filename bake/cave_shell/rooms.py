@@ -267,8 +267,8 @@ class Room:
     ground: tuple = ("", "")       # (walls, floor) its words dig through earth or mud (tone.ground_of_text(), FEAT.453 B)
     rock: str = ""
     laid: str = ""
-    paving: tuple = ("", "")       # (its people, the variant its words name) of a paved floor (laid_floors.look_of())
-    floor_read: tuple = None       # laid_floors.read_floor() of it at the frame's load
+    paving: tuple = ("", "")
+    floor_read: tuple = None
     wear: str = ""
     trunk: tuple = ()
     tree: tuple = ("", "")         # (walls, floor) of a tree's hollow: wood inside a trunk, web walls on bark boughs (tone.trees_of_frame(), step 7)
@@ -359,7 +359,7 @@ class Place:
     secrets: list = field(default_factory=list)   # (room, (dx, dy), its direction, other room): an end of a hidden level exit, solid rock here (secrets.py)
     doors: dict = field(default_factory=dict)     # "room:side" -> {leaf, other, clear}: a door of the cave's own rock
     top: float = 2.6                              # how high the rock's top stands over the floor in the map view
-    plain_walls: bool = False                     # its tool-cut walls keep their plain form (blocks.cut())
+    plain_walls: bool = False
     voids: list = field(default_factory=list)     # the deathtraps nobody draws (a fall into a shaft): their cells stay open below them
     closings: list = field(default_factory=list)  # (built room, side, (x0, y0, x1, y1), (dx, dy)): rock the shell closes behind a ruined kit (closing_sides())
     outside: dict = field(default_factory=dict)
@@ -551,9 +551,9 @@ def natural_mouth(place, k, other, step):
 
 def supports_of(place):
     """{row key: (face, room)} the face that carries the support of each framed row whose rock band the shell closes and nobody else frames,
-    but those a moving slab shuts in a worked room (worked_slabs.hung())."""
+    but those a moving slab shuts in a worked room (worked_slabs.standing())."""
     out = {}
-    hung = {key for key, *_ in worked_slabs.hung(place)}
+    hung = {key for key, *_ in worked_slabs.standing(place)}
     for key, row, name, face in sorted(place.framed, key=lambda item: (item[0], item[2])):
         if key in out or key in hung or face.get("falls"):
             continue

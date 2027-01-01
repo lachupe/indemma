@@ -159,7 +159,7 @@ class ShellFile:
         rows = {}
         for at in self.frames[frame].get("storeys", {}).get(str(storey), {}).values():
             for batch, (v, _n, tri, _shade) in packing.unpack_tile(self.raw(at)).items():
-                rows.setdefault(batch, []).append((v, tri))
+                rows.setdefault(counted_as(batch), []).append((v, tri))
         return join(rows)
 
     def secrets(self, frame, storey):
@@ -172,9 +172,14 @@ class ShellFile:
                 continue
             rows = {}
             for batch, (v, _n, tri, _shade) in packing.unpack_tile(self.raw(row["block"])).items():
-                rows.setdefault(batch, []).append((v, tri))
+                rows.setdefault(counted_as(batch), []).append((v, tri))
             out.append((key, tuple(float(c) for c in row["rect"]), join(rows)))
         return out
+
+
+def counted_as(batch):
+    """The batch a triangle is looked at as: a laid floor (laid_floors.py) is the floor."""
+    return FLOOR if batch in packing.LAID.values() else batch
 
 
 def join(rows):
@@ -190,7 +195,10 @@ def join(rows):
 
 def from_parts(parts):
     """{batch: (points, triangles)} of mesh.build()'s parts, as the file holds them (a test's way in)."""
-    return {b: (v, t) for b, (v, _n, t) in packing.one_block(parts).items()}
+    rows = {}
+    for batch, (v, _n, t) in packing.one_block(parts).items():
+        rows.setdefault(counted_as(batch), []).append((v, t))
+    return join(rows)
 
 
 def keep(view, drop):
