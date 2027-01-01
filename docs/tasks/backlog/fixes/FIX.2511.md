@@ -1,21 +1,20 @@
 ---
 id: "FIX.2511"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Pull"
+owner: "unassigned"
 verification: {"test": "unknown_house_smoke passes, no check loosened"}
 topic_plan: "self"
 fast_check: "unknown_house_smoke"
 deep_check: "none: fixture of one smoke only"
 implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "Pull"]
-stage: "handed-over"
-branch: "integration/mapedit-nonbake-0101@6c8b0bbb1eb8a2d41d0a3f6e5e0f2dda27f960fe"
-worktree: "mume3d-me-fornost1231"
-stage_note: "ready for coordinator"
-assignment: {"session": "2e348d3e-1bd7-53f9-a43e-a98404ee970d", "name": "Pull", "machine": "archalpha", "worktree": "mume3d-me-fornost1231", "branch": "integration/mapedit-nonbake-0101@6c8b0bbb1eb8a2d41d0a3f6e5e0f2dda27f960fe", "started": "2027-01-01T16:21:22Z"}
+landed: "562f938e87ca 2027-01-01"
+landed_work: "6c8b0bbb1eb8"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
 ---
 
 # FIX.2511 — unknown_house_smoke reads told[NOBODY] and its fixture does not hold it

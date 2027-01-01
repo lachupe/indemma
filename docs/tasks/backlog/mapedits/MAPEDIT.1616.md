@@ -1,11 +1,11 @@
 ---
 id: "MAPEDIT.1616"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "Pull"
+owner: "unassigned"
 request_id: "d5bbf8c0675c223906948b1ca88250dd"
 requested_at: "2026-12-29T01:04:42Z"
 reporter: "86c4c606"
@@ -13,13 +13,11 @@ verification: {"visual": "113524 shows a whole tunnel with floor, walls and ceil
 topic_plan: "self"
 fast_check: "tests of the changed module"
 deep_check: "landing gate and pictures after the bake"
-review: {"reviewer": "independent reviewer of the cave and door", "model": "opus", "day": "2027-01-01", "sha": "2a62c2003b6e", "verdict": "land", "check": ["instance_surround_smoke"], "remaining": "a picture from the player's place with the ceiling", "source": "<storage>/topics/town-reports-1231/REVIEW-CAVE-DOOR.md", "topic": {}, "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d"}
 implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "7c9c9544-631c-59f0-8b4a-404938212f80", "Pull", "Ten map edits 1227"]
-stage: "handed-over"
-branch: "integration/mapedit-nonbake-0101@6c8b0bbb1eb8a2d41d0a3f6e5e0f2dda27f960fe"
-worktree: "mume3d-me-cavedoor"
-stage_note: "ready for coordinator"
-assignment: {"session": "2e348d3e-1bd7-53f9-a43e-a98404ee970d", "name": "Pull", "machine": "archalpha", "worktree": "mume3d-me-cavedoor", "branch": "integration/mapedit-nonbake-0101@6c8b0bbb1eb8a2d41d0a3f6e5e0f2dda27f960fe", "started": "2027-01-01T16:21:11Z"}
+landed: "8e9e2bf21e34 2027-01-01"
+review: {"reviewer": "independent reviewer of the cave and door", "model": "opus", "day": "2027-01-01", "sha": "2a62c2003b6e", "verdict": "land", "check": ["instance_surround_smoke"], "remaining": "a picture from the player's place with the ceiling", "source": "<storage>/topics/town-reports-1231/REVIEW-CAVE-DOOR.md", "topic": {}, "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d", "landed": "8e9e2bf21e34 2027-01-01"}
+stage: "shots"
+stage_note: "landed 2027-01-01; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: the rest of the work: a picture from the player's place with the ceiling; a review of what landed (it judged 2a62c2003b6e, the work is 8e9e2bf21e34); the picture check (the request stores a camera)"
 ---
 
 # MAPEDIT.1616 — the cave completely broke down
