@@ -257,6 +257,22 @@ func check_leaves() -> void:
 	check(warnings.said.is_empty(), "A pair that fits is hung without a warning: %s" % [warnings.said])
 
 	unhang(way)
+	var boarded := WallKits.leaf_from({"file": "../house_parts/bree/door-leaf", "size": [0.98, 2.66, 0.09], "pair": true})
+	var boards: Mesh = CaveKit.loaded("bree/leaf/door-leaf", boarded.path)
+	if boards != null:
+		WayLid.hang_own_leaf(hall, surface, turn, false, archway, boarded, boards)
+		for leaf: MeshInstance3D in leaves_of(way):
+			var ring := leaf.get_node_or_null("Ring") as MeshInstance3D
+			check(ring != null and leaf.get_child_count() == 1, "%s carries one ring, so it turns with it" % leaf.name)
+			if ring == null:
+				continue
+			var board: AABB = leaf.mesh.get_aabb()
+			var held: AABB = ring.transform * ring.mesh.get_aabb()
+			check(held.position.z < board.position.z and held.end.z > board.end.z, "%s: the ring stands out on both faces: %s on %s" % [leaf.name, held, board])
+			check(held.position.x > board.position.x and held.end.x < board.get_center().x, "%s: by the edge away from the hinge: %s" % [leaf.name, held])
+			var drawn: Basis = (leaf.transform * ring.transform).basis
+			check(absf(drawn.x.length() - drawn.y.length()) < 0.001, "%s: round whatever the leaf is stretched to: %s" % [leaf.name, drawn.get_scale()])
+		unhang(way)
 	var bronze: Array = [0.5, 0.4, 0.3]
 	var tints: Array[Color] = []
 	for hung: Array in [[false, bronze], [true, bronze], [true, []], [false, []]]:

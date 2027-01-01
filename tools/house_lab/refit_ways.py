@@ -38,15 +38,42 @@ def refit(space: str, plan: dict, rows: dict) -> dict:
     return plan | homes.laid(slim, plan["look"]["seed"], plan["door_side"]) | facts
 
 
+def relaid(space: str, plan: dict) -> dict:
+    """The stored plan laid again from its stored look, with every other fact kept."""
+    if "length" not in plan.get("look", {}) or "wall" not in plan["look"]:
+        return plan
+    way = plan["shut"][0]["way"] if plan.get("shut") else None
+    made = homes.laid(homes.Look.from_saved(plan["look"]), plan["look"]["seed"], plan["door_side"], way)
+    if plan["leaf_kind"] == "none":
+        made["placements"] = [row for row in made["placements"] if row["part"] != "door_leaf"]
+    colours = {held: overrides.get("door_window") for held, _, overrides in outer_homes.OPERABLE_HOMES}
+    return plan | outer_homes.with_door_window(made, colours.get(space))
+
+
 def dumped(doc: dict) -> str:
     return json.dumps(doc, separators=(",", ":"))
+
+
+def lay_again(check: bool) -> int:
+    stale = []
+    for path in (outer_crowns.OUT_PATH, outer_homes.OUT_PATH):
+        doc = json.loads(path.read_text(encoding="utf-8"))
+        made = {space: json.loads(json.dumps(relaid(space, plan))) for space, plan in doc["spaces"].items()}
+        stale += [space for space, plan in made.items() if plan != doc["spaces"][space]]
+        if not check:
+            path.write_text(dumped(doc | {"spaces": made}), encoding="utf-8")
+    print(f"{'stale' if check else 'laid again'}: {len(stale)} {' '.join(stale)}")
+    return int(check and bool(stale))
 
 
 def main() -> int:
     ask = argparse.ArgumentParser(description="Gives every outer home the opening and leaf kind of its baked way, its house kept; a barn with a narrower way gets the slim door")
     ask.add_argument("--world", type=Path, default=ROOT, metavar="CHECKOUT", help="the checkout whose data/world is read; without it this one")
     ask.add_argument("--check", action="store_true", help="write nothing, exit 1 where a stored plan does not fit its way")
+    ask.add_argument("--lay", action="store_true", help="lay every stored home again from its stored look, without reading a baked world; for a change of the rule that lays them")
     given = ask.parse_args()
+    if given.lay:
+        return lay_again(given.check)
     rows = way_records.read_sides(way_records.path_in(given.world / "data" / "world"))
     stale = []
     for path in (outer_crowns.OUT_PATH, outer_homes.OUT_PATH):

@@ -121,6 +121,7 @@ func run() -> void:
 	var view: MapRoomView = app.window.views["20"]
 	fits.append(check_box_doorway(view))
 	fits.append(check_box_pair(view))
+	check_box_fittings(view)
 	if NatureKit.available():
 		var bushes: MapRoomView = app.window.views.get("60")
 		var posts: int = 0
@@ -342,6 +343,27 @@ func check_box_doorway(view: MapRoomView) -> String:
 	view.remove_child(frame)
 	frame.free()
 	return "box %.2fx%.2f leaf in a gap of %.2f" % [maxf(open.size.x, open.size.z), open.size.y, gap]
+
+func check_box_fittings(view: MapRoomView) -> void:
+	for room: String in ["117248", "1"]:
+		var frame := Node3D.new()
+		view.add_child(frame)
+		WayLooks.build_box_doorway(view, frame, Transform3D.IDENTITY, false, 1.5 + WayLooks.BOX_REBATE, 2.7, 0.1, true, "", "timber", HouseKitCrown.room_fittings(room))
+		var leaf := frame.get_node_or_null(WayLooks.PIECE) as MeshInstance3D
+		check(leaf != null and frame.get_child_count() == 1, "%s: one leaf hangs in the doorway" % room)
+		if leaf != null:
+			var laid := leaf.get_children().filter(func(piece: Node) -> bool: return piece.has_meta(WayLid.OUTSIDE_BOUNDS))
+			check_eq(laid.size(), 3 if room == "117248" else 0, "%s: its own fittings lie on the leaf itself" % room)
+			var boards := leaf.get_node("Planks") as MeshInstance3D
+			var straps := leaf.get_node("Straps") as MeshInstance3D
+			for piece: MeshInstance3D in laid:
+				var bounds := piece.mesh.get_aabb()
+				var board := boards.mesh.get_aabb()
+				check(bounds.end.z > board.end.z and bounds.position.z > 0.0, "%s: they lie on the outer face alone: %s" % [room, bounds])
+				check(bounds.position.x > board.position.x and bounds.end.x < board.end.x, "%s: within the leaf: %s" % [room, bounds])
+				check(bounds.size.y < 0.1 or bounds.end.z < straps.mesh.get_aabb().end.z, "%s: a cloth lies under the straps: %s" % [room, bounds])
+		view.remove_child(frame)
+		frame.free()
 
 ## FIX.922, Fable's call: a board in an opening wider than DoorwayOpenings.PAIR_WIDTH (a look's 2.7 built gate) is a pair, each half the opening,
 ## hinged on its own jamb at the opening's room face (its depth) and meeting in the middle; both swing into the room and keep inside the gap.

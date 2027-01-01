@@ -515,6 +515,17 @@ func leaf_surfaces() -> void:
 	piece["role"] = "ruined"
 	var gilded := HouseKitCrown.leaf_parts(src, piece, size, pose)
 	check(gilded.size() > drawn.size(), "A leaf with a metal handle is drawn as one mesh per surface")
+	piece["role"] = "leaf"
+	piece["fittings"] = [{"at": [0.4, 0.9, 0.05], "size": [0.78, 0.1, 0.03]}, {"at": [1.39, 0.0, 0.05], "size": [0.2, 0.06, 0.03]}]
+	for axis: float in [1.0, -1.0]:
+		piece["axis"] = axis
+		piece["pivot"] = [-0.75 * axis, 0.0, 0.0]
+		var ironed := HouseKitCrown.leaf_parts(src, piece, size, pose)
+		check_eq(ironed.size(), drawn.size() + 1, "The fittings of a leaf are one more mesh of it")
+		var iron: Array = ironed.back()
+		check(iron[1] == ironed[0][1] and iron[3] == ironed[0][3] and iron[4] == ironed[0][4], "The fittings turn about the hinge of their leaf")
+		var reach := (iron[0] as Mesh).get_aabb()
+		check(absf((reach.position.x if axis > 0.0 else -reach.end.x) - 0.01) < 0.001, "A strap starts at the hinge, on either hand")
 
 
 func squares() -> HouseKitParts.Laid:
