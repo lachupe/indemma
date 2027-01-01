@@ -10,6 +10,7 @@ verification: {"scenario": "Approach 7642 from the west, inspect south door at 7
 topic_plan: "self"
 fast_check: "Run tower geometry checks and generated plan comparisons"
 deep_check: "Inspect landed approach, sentry room and lookout in game"
+track: "House kit"
 ---
 
 # FEAT.934 — Grey Mountains dark tower, slate entrance, sentry murals and lookout
