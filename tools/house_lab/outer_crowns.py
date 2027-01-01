@@ -12,7 +12,7 @@ if not __package__:
 from bake.room_rules.side_records import kit_house
 from bake.ways import way_records
 
-from tools.house_lab import alkarambar, beorn_hall, bree
+from tools.house_lab import alkarambar, beorn_hall, bree, door_iron
 from tools.house_lab import parts as P
 from tools.house_lab import home_site, homes, plan
 from tools.house_lab.plan import Face, Look, Opening, Shared, room
