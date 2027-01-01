@@ -9,7 +9,7 @@ const FIGURE_WIDE: float = 0.8
 
 var catalogue: MapCatalogue
 var overlay: MapOverlay
-var laid_line: Dictionary = {}
+var laid_line: Dictionary[String, Variant] = {}
 
 func _initialize() -> void: call_deferred("run")
 

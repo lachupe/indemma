@@ -25,6 +25,7 @@ func run() -> void:
 	a_mob_under_a_deck_keeps_its_look()
 	a_shadow_sheet_over_the_figure_stays_unseen()
 	an_open_shell_is_not_drawn_again()
+	a_tree_placed_by_hand_is_no_shell()
 	print("fade_callers_smoke: %d checks, %s" % [checks_run, "FAILED" if failed else "passed"])
 	end_test(1 if failed else 0)
 
@@ -225,3 +226,24 @@ func an_open_shell_is_not_drawn_again() -> void:
 	WindowRoofs.open_shell(shell, true, 6.0)
 	check(not is_same(PieceSurfaces.held_of(wall), drawn), "At another floor it is")
 	shell.free()
+
+func a_tree_placed_by_hand_is_no_shell() -> void:
+	for kind: String in [TreeWords.KIND, "tower"]:
+		var view := MapRoomView.new()
+		root.add_child(view)
+		var props := Node3D.new()
+		props.name = "Props"
+		view.add_child(props)
+		var holder := Node3D.new()
+		holder.set_meta("kind", kind)
+		holder.set_meta("exact", true)
+		props.add_child(holder)
+		var crown := MeshInstance3D.new()
+		var mass := BoxMesh.new()
+		mass.size = Vector3(20.0, 24.0, 18.0)
+		crown.mesh = mass
+		crown.position = Vector3(4.0, 12.0, 4.0)
+		holder.add_child(crown)
+		check(WindowRoofs.shells_of(view).is_empty() == (kind == TreeWords.KIND),
+			"A tower round the room is opened as a shell, a tree whose crown spreads over it is not: %s" % kind)
+		view.free()
