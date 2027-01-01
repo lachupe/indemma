@@ -9720,6 +9720,42 @@
    "state": "settled"
   },
   {
+   "id": "way.climbed_piece",
+   "state": "settled",
+   "ticket": "FIX.2262",
+   "drawn_check": "tests/way_grounds_smoke.gd (the word order: rubble, rock, a named rope stays, silent stays; a climb over a pile of rubble draws a piece)",
+   "sees": "which installed piece draws a climb or hole that would otherwise hang a rope: the words of both its rooms that speak of the way, loose rock a rubble slope, climbing on rock a face with holds, a named rope, ladder or piton or nothing said unchanged; with no piece registered nothing changes",
+   "stage": "6 game",
+   "owner": "src/runtime/rooms/way_ground.gd:of",
+   "record": "data/props/way_grounds.json (the words); data/props/ways.json (which sentences speak of the way); data/props/imported_pieces.json (`way` kinds climb_rubble, climb_rock)",
+   "readers": [
+    "src/runtime/rooms/room_ways_builder.gd:climbed_model"
+   ],
+   "mirrors": [],
+   "guards": [
+    "tests/way_grounds_smoke.gd"
+   ],
+   "forbid": []
+  },
+  {
+   "id": "way.rock_top",
+   "state": "settled",
+   "ticket": "FIX.892",
+   "drawn_check": "tests/way_grounds_smoke.gd (the rock under a top room reaches from the foot floor to its floor)",
+   "sees": "a room on the top of a rock that stands over its foot room and is smaller than it: a rock is drawn from the foot floor to the upper floor, and neither way between the two draws anything else; with no piece registered nothing changes",
+   "stage": "6 game",
+   "owner": "src/runtime/rooms/rock_top.gd:foot_of",
+   "record": "data/world/rooms.json.gz (names, sky), the layout's rects and floors; data/props/way_grounds.json `rock_top`; data/props/imported_pieces.json (`way` kind rock_tor)",
+   "readers": [
+    "src/runtime/rooms/room_ways_builder.gd:rock_tor"
+   ],
+   "mirrors": [],
+   "guards": [
+    "tests/way_grounds_smoke.gd"
+   ],
+   "forbid": []
+  },
+  {
    "id": "way.open_air_face",
    "sees": "how a way up with nothing overhead stands: a climb or hole up (way_shapes.json `open_air_faced`) whose room and far room are under the open sky (BakedRooms.look_sky), the far room with none of way_shapes.json `overhead_marks` (a tree, house, bridge, deck, platform, wall top: something drawn above; WayMouth.open_air) and no model of its own is a rock face with its holds, never a rope, frame, slab or railed landing in the air, in the room and on the shaft rim of a way into a local space alike, where the rim is one massive rock from the ground whose top is the landing, rounded at its shoulder, uneven, with worn ledges up its face readable at play distance and drawn in the way pieces' own rock material (FIX.1000 2026-12-20), except a face whose words name timber (FIX.1252), which keeps its timber landing over a timber face; a climb or hole up into a tree (the far room up a tree by its aloft or one_tree mark or by its name: WayMouth.into_tree_of) is never rock-faced: in the room it is a trunk, and its shaft rim, like a tree way's, is a trunk with boughs under the timber landing (FIX.1314); a trapdoor, rope, rope ladder, ladder, tree and any way under a roof keep their own look (ADR 0426)",
    "stage": "6 game",

@@ -5632,6 +5632,65 @@
 				"slope": 0.7
 			}
 		},
+		"way_rubble_climb": {
+			"path": "res://assets/props/own-rock/Way_Rubble_Climb.glb",
+			"width": 2.925,
+			"depth": 4.986,
+			"height": 4.389,
+			"centre": true,
+			"kit": "own-rock",
+			"item": 1,
+			"what": "a climbable slope of heaped boulders, made from installed boulders",
+			"way": {
+				"kind": "climb_rubble",
+				"materials": [
+					"rock"
+				],
+				"run_axis": "z",
+				"rise_toward": -1,
+				"run": 4.986,
+				"across": 2.925,
+				"depth_per_rise": 0.8
+			}
+		},
+		"way_rock_face_holds": {
+			"path": "res://assets/props/own-rock/Way_Rock_Face_Holds.glb",
+			"width": 2.4,
+			"depth": 1.33,
+			"height": 4.6,
+			"centre": true,
+			"kit": "own-rock",
+			"item": 2,
+			"what": "a crag face with worked stone holds, made from installed rock",
+			"way": {
+				"kind": "climb_rock",
+				"materials": [
+					"rock"
+				],
+				"run_axis": "z",
+				"rise_toward": -1,
+				"run": 1.33,
+				"across": 2.4
+			}
+		},
+		"rock_tor_flat_top": {
+			"path": "res://assets/props/own-rock/Rock_Tor_Flat_Top.glb",
+			"width": 9.746,
+			"depth": 8.96,
+			"height": 4.6,
+			"centre": true,
+			"kit": "own-rock",
+			"item": 3,
+			"what": "a sheer rock with a flat walkable top and block steps on its west side, made from installed rock",
+			"way": {
+				"kind": "rock_tor",
+				"materials": [
+					"rock"
+				],
+				"run": 8.0,
+				"across": 8.0
+			}
+		},
 		"way_scree_slope": {
 			"path": "res://assets/props/meshy-ways/Way_Scree_Slope.glb",
 			"width": 2.4,
