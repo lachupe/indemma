@@ -5,12 +5,17 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 track: "Bugfixing"
 verification: {"test": "tests/test_readings_shipped_plain_run.py is green on the landed tree"}
 topic_plan: "self"
 fast_check: "tests/test_readings_shipped_plain_run.py"
 deep_check: "none: no drawn thing changes"
+implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
+stage: "in-progress"
+branch: "fix/land-bake-d-0101"
+worktree: "mume3d-bf-2490"
+assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2490", "branch": "fix/land-bake-d-0101", "started": "2027-01-01T10:49:25Z"}
 ---
 
 # FIX.2454 — Stored door answers on exits the map gives no door flag: each decided by the room words, or refused by the check
