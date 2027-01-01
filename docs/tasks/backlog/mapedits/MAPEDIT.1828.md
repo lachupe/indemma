@@ -14,11 +14,12 @@ fast_check: "the focused tests on the branch"
 deep_check: "the request camera after the bake"
 reporter: "86c4c606"
 landed: "620dd8a96c97 2026-12-31"
-implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "Mapedit and map fixes", "Pull"]
 stage: "in-progress"
 branch: "mapedit/lorien-round-0101"
 worktree: "mume3d-me-banks"
 assignment: {"session": "2e348d3e-1bd7-53f9-a43e-a98404ee970d", "name": "Pull", "machine": "archalpha", "worktree": "mume3d-me-banks", "branch": "mapedit/lorien-round-0101", "started": "2027-01-01T04:58:48Z"}
+implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "Mapedit and map fixes", "Pull"]
+review: {"reviewer": "independent reviewer of the Lorien round", "model": "opus", "day": "2027-01-01", "sha": "4e1fd8734fb4", "verdict": "land", "check": ["test_lorien_rooms.py", "test_hand_flights.py"], "remaining": "lands with the bake; stair_trunks_smoke, miniature remade, pictures", "source": "<storage>/topics/town-reports-1231/REVIEW-LORIEN-ROUND.md", "topic": {}, "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d"}
 ---
 
 # MAPEDIT.1828 — What is this slab stair? we cannot use this crap model, really
@@ -176,3 +177,15 @@ Look at: rooms 21963 and 21969, the steps from the side, eye height
 Pictures:
 - <storage>/tmp/verify-0101b/tickets/MAPEDIT.1828/21963-player.png
 - <storage>/tmp/verify-0101b/tickets/MAPEDIT.1828/21963-overview.png
+
+## Independent review 2027-01-01 · 4e1fd8734fb4 · independent reviewer of the Lorien round
+
+- reviewer: independent reviewer of the Lorien round
+- model: opus
+- day: 2027-01-01
+- sha: 4e1fd8734fb4
+- verdict: land
+- check: test_lorien_rooms.py, test_hand_flights.py
+- remaining: lands with the bake; stair_trunks_smoke, miniature remade, pictures
+- source: <storage>/topics/town-reports-1231/REVIEW-LORIEN-ROUND.md
+- recorded_by: 2e348d3e-1bd7-53f9-a43e-a98404ee970d
