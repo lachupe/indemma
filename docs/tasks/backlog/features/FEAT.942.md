@@ -15,7 +15,7 @@ branch: "feat/targeting-selection-spellcasting"
 worktree: "mume3d-targeting-redesign"
 assignment: {"session": "Targeting & spellcasting redesign", "name": "Targeting & spellcasting redesign", "machine": "archalpha", "worktree": "mume3d-targeting-redesign", "branch": "feat/targeting-selection-spellcasting", "started": "2027-01-01T16:20:38Z"}
 implementers: ["Targeting & spellcasting redesign"]
-review: {"reviewer": "indemma-reviewer-large (pro, pass 2)", "day": "2027-01-01", "sha": "0dcd9ae8adf7", "verdict": "land", "check": ["targeting_selection_spellcasting_smoke", "thing_card_smoke", "loot_dialog_smoke", "unit_frame_smoke", "inventory_smoke", "badges_smoke", "bottom_bars_smoke", "client_bindings_smoke", "follower_frames_smoke", "first_press_smoke", "key_hints_smoke", "status_line_smoke", "action_bar_smoke", "client_settings_smoke", "slot_panel_redesign_smoke", "architecture_smoke", "test_fact_owners.py", "test_hud_style_contract.py"], "source": "<storage>/reviews/feat942-final-0dcd9ae8ad.md", "topic": {}, "recorded_by": "unregistered"}
+review: {"reviewer": "indemma-reviewer-large (pro, pass 2 + delta)", "day": "2027-01-01", "sha": "b1576e44a97d", "verdict": "land", "check": ["targeting_selection_spellcasting_smoke", "thing_card_smoke", "loot_dialog_smoke", "unit_frame_smoke", "inventory_smoke", "badges_smoke", "bottom_bars_smoke", "client_bindings_smoke", "follower_frames_smoke", "first_press_smoke", "key_hints_smoke", "status_line_smoke", "action_bar_smoke", "client_settings_smoke", "slot_panel_redesign_smoke", "architecture_smoke", "test_fact_owners.py", "test_hud_style_contract.py"], "source": "<storage>/reviews/feat942-final-b1576e44a9.md", "topic": {}, "recorded_by": "unregistered"}
 ---
 
 # FEAT.942 — Targeting, unified selection, highlighting, and per-spell casting speed
@@ -65,4 +65,14 @@ Blockers / unverified: live visual look and live MUME responses
 - verdict: land
 - check: targeting_selection_spellcasting_smoke, thing_card_smoke, loot_dialog_smoke, unit_frame_smoke, inventory_smoke, badges_smoke, bottom_bars_smoke, client_bindings_smoke, follower_frames_smoke, first_press_smoke, key_hints_smoke, status_line_smoke, action_bar_smoke, client_settings_smoke, slot_panel_redesign_smoke, architecture_smoke, test_fact_owners.py, test_hud_style_contract.py
 - source: <storage>/reviews/feat942-final-0dcd9ae8ad.md
+- recorded_by: unregistered
+
+## Independent review 2027-01-01 · b1576e44a97d · indemma-reviewer-large (pro, pass 2 + delta)
+
+- reviewer: indemma-reviewer-large (pro, pass 2 + delta)
+- day: 2027-01-01
+- sha: b1576e44a97d
+- verdict: land
+- check: targeting_selection_spellcasting_smoke, thing_card_smoke, loot_dialog_smoke, unit_frame_smoke, inventory_smoke, badges_smoke, bottom_bars_smoke, client_bindings_smoke, follower_frames_smoke, first_press_smoke, key_hints_smoke, status_line_smoke, action_bar_smoke, client_settings_smoke, slot_panel_redesign_smoke, architecture_smoke, test_fact_owners.py, test_hud_style_contract.py
+- source: <storage>/reviews/feat942-final-b1576e44a9.md
 - recorded_by: unregistered
