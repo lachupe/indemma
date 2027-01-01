@@ -5,11 +5,17 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Ost-in-Edhil worker"
 verification: {"visual": "From 13361 looking north and from above the bank reaches the side with no trench"}
 topic_plan: "self"
 fast_check: "tests.test_cave_shell_overhead"
 deep_check: "tests.test_cave_shell_corners"
+implementers: ["Ost-in-Edhil worker", "dc73de77-bf43-56c9-b76a-2f66ea4efb29"]
+stage: "handed-over"
+branch: "feat/edhil-dry-bank-0101@5921236edc"
+worktree: "mume3d-edhil-silver"
+stage_note: "for the next planned bake; gate red only for 101801 (MAPEDIT.1857)"
+assignment: {"session": "dc73de77-bf43-56c9-b76a-2f66ea4efb29", "name": "Ost-in-Edhil worker", "machine": "archalpha", "worktree": "mume3d-edhil-silver", "branch": "feat/edhil-dry-bank-0101@5921236edc", "started": "2027-01-01T20:56:49Z"}
 ---
 
 # FIX.2522 — The opening in the rock under a bridge digs a dry trench into the bank beside the water (13361)
