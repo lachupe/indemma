@@ -5,15 +5,16 @@
 import os
 import sys
 import unittest
+import unittest.mock
 
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from bake import play_zones  # noqa: E402
 from bake.cave_shell import checks, formations, mesh, outline, packing, rooms as R, secrets, space, tone, zones  # noqa: E402, packing
-from bake.cave_shell.field import BUILT_CEILING, STUB_PAST, StoreyField  # noqa: E402
+from bake.cave_shell.field import BUILT_CEILING, STUB_PAST, StoreyField, segment  # noqa: E402
 from bake.tiles import pack  # noqa: E402
-from bake.cave_shell.query import STAND, CaveQuery  # noqa: E402
+from bake.cave_shell.query import STAND, WAY_HALF, CaveQuery  # noqa: E402
 
 
 def room(k, x, y, name="Cavern", owner="natural", chamber=True, **more):
@@ -1530,8 +1531,64 @@ class Rules(unittest.TestCase):
                 grown = {p["kind"].split("_")[0] for p in formations.plan_room(StoreyField(place([drip]), 0), drip)}
                 self.assertTrue(grown and grown <= {"stalactite", "flowstone"})
                 flooded = room(1, 10, 10, named_growth=names, **shape)
-                flooded.terrain = "WATER"
+                flooded.terrain = "UNDERWATER"
                 self.assertEqual(formations.plan_room(StoreyField(place([flooded]), 0), flooded), [])
+
+    def lake(self, seed, terrain="WATER", words="Stalactites hang over a stalagmite and flowstone.", **shape):
+        r = room(seed, 10, 10, named_growth=R.growth_of_text(words), paired=R.pair_of_text(words), **shape)
+        r.terrain = terrain
+        return r
+
+    def over_water(self, p, r):
+        f = StoreyField(p, 0)
+        pieces = formations.plan_room(f, r)
+        self.assertEqual(pieces, formations.plan_room(f, r))
+        kinds = {k.name: k for k in formations.KINDS}
+        cx, cy = r.centre
+        for one in pieces:
+            k = kinds[one["kind"]]
+            self.assertEqual(k.place, "ceiling")
+            x, y = cx + one["x"], cy - one["z"]
+            tip = one["y"] - k.size * one["scale"]
+            self.assertGreaterEqual(tip, formations.LEAST_TIP - 1e-3, "measured from the water, not the bed")
+            near = min((float(segment(np.array([x]), np.array([y]), *line)[0]) for line in f.lines + f.secret_lines), default=1e9)
+            if near - WAY_HALF < k.radius * one["scale"] or np.hypot(x - cx, y - cy) < STAND:
+                self.assertGreaterEqual(tip, formations.HEAD * r.size.head - 1e-3)
+        return pieces
+
+    def test_named_stalactites_hang_over_water(self):
+        for shape in ({}, {"rock": "basalt"}):
+            for seed in range(12):
+                with self.subTest(shape=shape, seed=seed):
+                    r = self.lake(seed, **shape)
+                    self.assertGreaterEqual(len(self.over_water(place([r]), r)), 2)
+                    for words in ("", "Grey columns rise from the water to the ceiling.", "A single stalagmite stands here."):
+                        bare = self.lake(seed, words=words, **shape)
+                        self.assertEqual(self.over_water(place([bare]), bare), [])
+        for terrain, shape in (("UNDERWATER", {}), ("WATER", {"owner": "rough"}), ("WATER", {"wear": "collapsed", "owner": "rough"})):
+            r = self.lake(1, terrain, **shape)
+            self.assertEqual(self.over_water(place([r]), r), [])
+
+    def test_a_named_pair_over_water_is_two_alike_side_by_side(self):
+        for seed in range(12):
+            r = self.lake(seed, words="A pair of large, symmetrical stalactites hang from the ceiling above.", rock="basalt")
+            pair = self.over_water(place([r]), r)
+            self.assertEqual(len(pair), 2)
+            self.assertEqual(*((p["kind"], p["scale"], p["yaw"], p["z"], abs(p["x"])) for p in pair))
+            self.assertEqual(pair[0]["x"], -pair[1]["x"])
+
+    def test_nothing_hangs_over_water_under_a_low_roof(self):
+        r = self.lake(1)
+        p = place([r])
+        with unittest.mock.patch.object(formations.mesh, "roof_field", lambda f, X, Y, F, base, seed: np.full(X.shape, r.floor + 1.0)):
+            self.assertEqual(formations.plan_room(StoreyField(p, 0), r), [])
+
+    def test_what_hangs_over_water_keeps_off_a_hidden_way(self):
+        for seed in range(6):
+            r, other = self.lake(seed), room(99, 11, 10)
+            p = place([r, other])
+            p.secrets = [(r.id, (1, 0), "east", other.id)]
+            self.over_water(p, r)
 
     def test_formations_leave_the_walked_part_free_and_end_above_a_head(self):
         p = place([room(1, 10, 10)])
