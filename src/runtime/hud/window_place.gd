@@ -20,6 +20,7 @@ const BOTTOM_BAND: StringName = &"hud_bottom_band"
 const TOP_BAND: StringName = &"hud_top_band"
 const FILL: StringName = &"hud_window_fill"
 const FULL_HEIGHT: StringName = &"hud_window_full_height"
+const WIDE: StringName = &"hud_window_wide"
 const CORNER: StringName = &"hud_window_corner"
 const CORNER_LEAST := Vector2(320.0, 180.0)
 const BASE_MIN_SIZE: StringName = &"hud_popup_base_min_size"
@@ -310,6 +311,8 @@ func place(panel: Control) -> void:
 		fill(panel)
 	elif panel.has_meta(FULL_HEIGHT):
 		fill_height(panel)
+	elif panel.has_meta(WIDE):
+		place_wide(panel)
 	elif panel.has_meta(CORNER):
 		place_in_corner(panel)
 	else:
@@ -380,6 +383,25 @@ static func set_fill(panel: Control) -> void:
 
 static func set_full_height(panel: Control, margin: float = Hud.MARGIN) -> void:
 	panel.set_meta(FULL_HEIGHT, maxf(margin, 0.0))
+
+static func set_wide(panel: Control) -> void:
+	panel.set_meta(WIDE, true)
+
+func place_wide(panel: Control) -> void:
+	if not is_instance_valid(panel):
+		return
+	if hud.screen == Vector2.ZERO and hud.is_inside_tree():
+		hud.layout()
+	HudStyle.window_type(panel)
+	var area: Rect2 = hud.settings_region()
+	var most_w: float = float(CLASSES[&"workspace"]["most"])
+	var width: float = minf(area.size.x, most_w)
+	var min_w: float = panel.get_combined_minimum_size().x
+	width = minf(maxf(width, min_w), area.size.x)
+	var target_h: float = minf(area.size.y, maxf(panel.get_combined_minimum_size().y, area.size.y * 0.90))
+	var placed: Rect2 = window_rect(area, Vector2(width, target_h).floor())
+	panel.position = placed.position
+	panel.size = placed.size
 
 static func set_corner(panel: Control) -> void:
 	panel.set_meta(CORNER, true)
