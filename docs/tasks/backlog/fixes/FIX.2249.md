@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 verification: {}
 track: "House kit track"
+review: {"reviewer": "closing reviewer", "model": "opus", "day": "2027-01-01", "sha": "b23d4ebf76", "verdict": "land", "check": ["test_room_words_size.py"], "source": "<storage>/topics/bugfixing-1230/REVIEW-closing-0101.md", "topic": {}, "recorded_by": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a"}
 ---
 
 # FIX.2249 — A room takes its size from its own words: huge halls and long corridors no longer fill one cell
@@ -58,3 +59,14 @@ fix/room-size-words-1229 @ 45dff50cbd: 67 rooms take the size their words say; s
 ## Note 2026-12-29, applied
 
 fix/room-size-words-1229 @ 93ec9d30e4: the 12 hand placements applied on the engine (dry run 0, apply 0); full Python run: the same 33 red files as main 00cbffb4b0, plus test_status_disk (unrelated). Merged into integration/house-kit-bake-1229a. Not baked, not seen drawn. Pictures after the bake: 4815, 80015, 119962, 97411, 101422.
+
+## Independent review 2027-01-01 · b23d4ebf76 · closing reviewer
+
+- reviewer: closing reviewer
+- model: opus
+- day: 2027-01-01
+- sha: b23d4ebf76
+- verdict: land
+- check: test_room_words_size.py
+- source: <storage>/topics/bugfixing-1230/REVIEW-closing-0101.md
+- recorded_by: 2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a
