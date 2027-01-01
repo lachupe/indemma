@@ -48,3 +48,7 @@ Fact and owner: hand rows through `tools/place_by_hand/mapedit-20261231-tharbad-
 `data/props/wall_kits.json` `keeps_to_room`; the lining rule `bake/edges/kit_face.py` `kit_behind()`.
 Batch: with MAPEDIT.1837, branch mapedit/sewer-review-1231, for the bake after bake1231b. May also settle the missing doorway walls of FIX.2352
 in the Catacombs.
+
+## Note 2027-01-01
+
+2027-01-01: the Catacombs 11641 to 11652 take the cave shell's straight dressed stone (data/cave_shell_pilot.json finish.finished), as the Tube of the same work, instead of the stated grey wall kit, which would be refused outside the list of old places; 11646 south is an open mouth. In integration/shared-bake-0101 (947751aaf6, 1a7e4c7fd0). After the bake look at the stone, the water, the pillars and the mouth.
