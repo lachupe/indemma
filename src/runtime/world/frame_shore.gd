@@ -4,7 +4,6 @@ const ROUNDING := 0.45
 const SMOOTHINGS: int = 4
 const OWN_FULL: float = 0.5
 const OWN_REACH: float = 1.5
-const GRASS_PIGMENT := Color(0.76, 0.94, 0.65)
 const TREAD_REACH: int = 3
 const TREAD_EDGE: float = 0.0001
 
@@ -64,7 +63,7 @@ static func smoothed(offsets: Dictionary[int, Vector3], links: Dictionary[int, A
 		moved[at] = shift.limit_length(spacing * ROUNDING)
 	return moved
 
-static func own_ground(verts: PackedVector3Array, cols: PackedColorArray, own: Array) -> void:
+static func own_ground(verts: PackedVector3Array, cols: PackedColorArray, marks: Dictionary[int, Vector2], own: Array) -> void:
 	if own.is_empty():
 		return
 	var reach := OWN_REACH * Grid.SIZE
@@ -92,8 +91,9 @@ static func own_ground(verts: PackedVector3Array, cols: PackedColorArray, own: A
 			total += weight
 		if total <= 0.0:
 			continue
-		laid = Color(laid.r / total / GRASS_PIGMENT.r, laid.g / total / GRASS_PIGMENT.g, laid.b / total / GRASS_PIGMENT.b)
-		cols[i] = cols[i].lerp(laid, 1.0 - smoothstep(OWN_FULL * Grid.SIZE, reach, nearest))
+		var share := 1.0 - smoothstep(OWN_FULL * Grid.SIZE, reach, nearest)
+		cols[i] = cols[i].lerp(Color(laid.r / total, laid.g / total, laid.b / total), share)
+		marks[i] = Vector2(0.0, share)
 
 static func falls(waters: PackedByteArray, kinds: PackedByteArray, wide: int, deep: int, levels: Dictionary) -> Array[Dictionary]:
 	var found: Array[Dictionary] = []

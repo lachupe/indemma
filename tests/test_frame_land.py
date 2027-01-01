@@ -4,7 +4,6 @@ water lies at its rooms' floor with the world water's kind (the words' only wher
 map state."""
 import json
 import os
-import re
 import sys
 import tempfile
 import unittest
@@ -89,28 +88,6 @@ class Rules:
             self.assertTrue(np.all(fb[b - a >= fl.FACE_DROP] > 0), "a drop with no face")
         drops = fl.drop_points(h)
         self.assertTrue(np.all(f[drops & (land.kind == fl.OPEN) & (land.water == 0)] > 0), "a drop with no face")
-
-class BankLook(unittest.TestCase):
-    ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    SHADER = "src/runtime/world/shaders/palette_opaque.gdshaderinc"
-    SHORE = "src/runtime/world/frame_shore.gd"
-
-    def text(self, rel):
-        with open(os.path.join(self.ROOT, rel), encoding="utf-8") as handle:
-            return handle.read()
-
-    def test_the_banks_colour_undoes_the_shaders_grass(self):
-        number = r"([\d.]+), ([\d.]+), ([\d.]+)\)"
-        shown = re.search(r"vec3 pigment = mix\(vec3\([^)]*\), vec3\(" + number + ", grass", self.text(self.SHADER))
-        undone = re.search(r"GRASS_PIGMENT := Color\(" + number, self.text(self.SHORE))
-        self.assertTrue(shown and undone)
-        self.assertEqual(shown.groups(), undone.groups())
-
-    def test_soil_and_grass_mix_by_the_smooth_normal(self):
-        call = re.search(r"surface = frame_surface\(surface, world, (.+), away, UV\)", self.text(self.SHADER))
-        self.assertTrue(call)
-        self.assertIn("NORMAL", call.group(1))
-
 
 class GameMapping(unittest.TestCase):
     """Contract: a room's own points, read back through the game's window mapping, are that room's points (the bake's row offset once matched

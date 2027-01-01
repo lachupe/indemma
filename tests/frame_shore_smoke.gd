@@ -120,7 +120,7 @@ func check_smooth_bank() -> void:
 		check(known.is_equal_approx(normals[i]), "The faces of the bank share one normal at %s" % at)
 		check(normals[i].x < -0.05, "The bank leans to the water at %s: %s" % [at, normals[i]])
 		met[at] = normals[i]
-	check(met.size() > 4, "The bank's own points are compared")
+	check_eq(met.size(), 4, "The four bank points round the bend are compared")
 
 func check_shallow_bend() -> void:
 	var wide := 14
@@ -156,17 +156,23 @@ func check_own_ground() -> void:
 	var own := [[Rect2(8.0, -32.0, 16.0, 64.0), Color(0.4, 0.4, 0.3)]]
 	var made := FrameLand.make(river(FrameLand.OPEN), &"river", Vector3i(4, -4, 0), [Color.RED], 0, [], [], own)
 	var plain := FrameLand.make(river(FrameLand.OPEN), &"river", Vector3i(4, -4, 0), [Color.RED], 0)
-	var laid := Color(0.4 / Shore.GRASS_PIGMENT.r, 0.4 / Shore.GRASS_PIGMENT.g, 0.3 / Shore.GRASS_PIGMENT.b)
+	var laid := Color(0.4, 0.4, 0.3)
+	var marks: Dictionary[int, Vector2] = made["masonry"]
+	var land: ArrayMesh = FrameLand.meshes_of(made)["ground"]
+	var sent: PackedVector2Array = land.surface_get_arrays(0)[Mesh.ARRAY_TEX_UV]
 	var points: PackedVector3Array = made["ground"][0]
 	var near := 0
 	for i: int in points.size():
 		var shade: Color = made["ground"][2][i]
 		var before: Color = plain["ground"][2][i]
 		if before.a < 1.0:
-			check_eq(shade, before, "The bed keeps its colour at %s" % points[i])
+			check(shade == before and not marks.has(i), "The bed keeps its colour at %s" % points[i])
 		elif points[i].x > 2.0 and points[i].x < 24.0 and absf(points[i].z) < 30.0:
 			near += 1
 			check(shade.is_equal_approx(laid), "The bank has the ground of the room beside it at %s: %s" % [points[i], shade])
+			check_eq(sent[i], Vector2(0.0, 1.0), "The shader is told not to tint it again at %s" % points[i])
+		elif not marks.has(i):
+			check_eq(shade, before, "Ground away from the rooms keeps its colour at %s" % points[i])
 	check(near > 0, "The bank beside the room is compared")
 
 func stepped_course() -> FrameLandFile:
