@@ -47,6 +47,8 @@ Capture rooms: 8345
 - Count, by seating the recorded pieces again under the new rule (no bake): of 138,341 loose pieces in the open 63,326 hang by more than 0.05, 2,127 of them by more than 2. Under the rule none hangs, 16,384 shrink.
 - Correction (2027-01-01): "1,432 go" counted one pass only; 4b36e0963f lost 4,834 loose pieces net (161,603 to 156,769), failed T0 on 3 sides and left 22 closed sides walkable.
 - Rework 277e966c3c: where a rock no longer fits, or sinks so deep that it closes the side on paper only, close_side() lays a filler that shows (show_side()). Real side stage over the whole map, offline, against main: T0 to T12 failures 0, hanging 0 (61,795), newly walkable closed sides 0, loose pieces 158,171 (161,603), CPU time with one worker 365 s (260 s).
+- Second rework 0964d1fab2: no thicket fillers on rock or wall sides (1,010 sides had them at 277e966c3c); own kind made bigger, then stakes, fence or cliff rock by place; growth at most 4.5 high; at most 1.0 past the band; no such fillers in Moria. Whole map against main: T0 to T12 failures 0, hanging 0 (61,795), newly walkable 0, sides open to the eye 1,710 (3,403), pieces 650,090 (639,781), CPU time with one worker 724 s (260 s) on a busy machine.
+- Left open: 1,334 rock, wall or other built sides where nothing fits; three sides open to the eye that were not on main (111468:west, rest:south/97472, rest:west/110193), all shut in T0.
 - Not covered: lip_crag pieces, which stand beside their cut by design. The thin lip on the near side of the gate is the bright top of a solid rock slab; no lip_crag stands within 60 units, so it is another piece, not traced.
 - The black patch in the same picture is a separate fault, see FIX.2466.
 
