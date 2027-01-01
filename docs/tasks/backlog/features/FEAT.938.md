@@ -57,3 +57,7 @@ The user, 2027-01-01, after saying yes to large uneven faces in natural caves (F
 ## Note 2027-01-01
 
 1 Jan 2027, the user on the trial pictures of mountains and caves: 'The results for nigher - mountains or caves - does not feel like a working solution.' Both trials rejected: faces shaded onto the smooth mountain slopes, and the uneven and round cave variants with shading by form. Do not build or land them.
+
+## Note 2027-01-01
+
+1 Jan 2027, the user on real modelled rock pieces from free cliff scans, one cave room and one mountain first: 'Download. I thought we already did multiple times?' Trial starts with Poly Haven cliff scans (CC0), kept in keep/downloads/cc0-cliff-scans-2027-01-01.
