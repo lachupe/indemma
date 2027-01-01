@@ -1208,6 +1208,16 @@ func check_war_section(app: MapExplorer, dialogs: TextDialogs, link: OfflineLink
 	reader.on_viewed("Warlords", "1. Alder after refusal")
 	check(window.active_section == "war" and window.war_topic == "warlords" and window.pane.current_doc.get("body") == "1. Alder after refusal",
 		"a typed War view after a refused refresh is shown, not swallowed: %s %s" % [window.war_topic, window.pane.current_doc.get("body")])
+	app.readers.dialog_queries.clock = func() -> float: return app.readers.clock.seconds() + 6.0 * (DialogQueries.MANUAL_COOLDOWN_S + 1.0)
+	link.sent.clear()
+	window.refresh_section()
+	check(link.sent == ["view warlords"] and reader.awaiting_reply(), "Warlords refresh is in flight before leaving: %s" % [link.sent])
+	window.war_tabs.tab_clicked.emit(1)
+	reader.end_wait()
+	reader.note_command("view warlords")
+	reader.on_viewed("Warlords", "1. Alder after expiry")
+	check(window.active_section == "war" and window.war_topic == "warlords" and window.pane.current_doc.get("body") == "1. Alder after expiry",
+		"an expired left War request does not swallow a later typed view: %s %s" % [window.war_topic, window.pane.current_doc.get("body")])
 	reader.note_command("view explorers")
 	reader.on_viewed("Explorers", "1. Rowan the Guide")
 	check(window.active_section == "war" and window.war_topic == "explorers" and window.pane.current_doc.get("body") == "1. Rowan the Guide",

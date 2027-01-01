@@ -371,20 +371,17 @@ func _on_document_updated(scope: String, doc: Dictionary) -> void:
 		pane.show_document(doc)
 		_sync_post_nav()
 
-func _on_reply_completed(scope: String, _section: String, _kind: String, _owner: DialogQuery) -> void:
-	if scope != TextReaderState.SCOPE_GLOBAL:
-		return
+func _on_reply_completed(_scope: String, _section: String, _kind: String, _owner: DialogQuery) -> void:
 	_left_war_topics.clear()
 	_war_request_topic = ""
 	_flush_pending_war_topic()
 
 func _on_reply_expired(scope: String, _section: String) -> void:
-	if scope == TextReaderState.SCOPE_GLOBAL:
-		_left_war_topics.clear()
-		_war_request_topic = ""
-		if pane.doc_title.text == PeoplePage.ASKING:
-			select_section(active_section, {}, false)
-		_flush_pending_war_topic()
+	_left_war_topics.clear()
+	_war_request_topic = ""
+	if scope == TextReaderState.SCOPE_GLOBAL and pane.doc_title.text == PeoplePage.ASKING:
+		select_section(active_section, {}, false)
+	_flush_pending_war_topic()
 
 func _on_help_subjects_updated(_subjects: PackedStringArray) -> void:
 	if active_section == "help":
