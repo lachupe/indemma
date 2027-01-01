@@ -4,6 +4,7 @@ A Joints is a profile of a dressing.Face. Its grooves are far finer than the wal
 (lay()): the box is cut out along its own edges, and each brick's face and the two slopes of each joint are laid between the points its edge has."""
 from __future__ import annotations
 
+from itertools import pairwise
 from typing import NamedTuple
 
 import numpy as np
@@ -83,7 +84,7 @@ class Joints(NamedTuple):
         lo, hi, low, high = self.rises[0][0], self.rises[0][-1], self.beds[0], self.beds[-1]
         out = []
         for xs, a, b in self.courses():
-            for p, q in zip(xs, xs[1:], strict=False):
+            for p, q in pairwise(xs):
                 outer, inner = [(p, a), (q, a), (q, b), (p, b)], [(p + HALF, a + HALF), (q - HALF, a + HALF), (q - HALF, b - HALF), (p + HALF, b - HALF)]
                 out += [inner, *([outer[k], outer[(k + 1) % 4], inner[(k + 1) % 4], inner[k]] for k in range(4))]
         return [*out, [(x0, y0), (x1, y0), (hi, low), (lo, low)], [(lo, high), (hi, high), (x1, y1), (x0, y1)],
@@ -143,7 +144,7 @@ class Joints(NamedTuple):
                 turn = (x0 + HALF / 2.0 if way[0][0] < x0 + NEAR else x1 - HALF / 2.0, level)
                 points.turns[min(p, q), max(p, q)] = points.of(turn)
                 way.insert(1, turn)
-            parted += list(zip(way, way[1:], strict=False))
+            parted += list(pairwise(way))
         line = Parting(parted, min(walls), max(walls), int(mesh.part[old[0]]))
         pieces = [cut for piece in self.pieces() for cut in line.cut(piece)]
         for piece, _part in pieces:

@@ -10,7 +10,7 @@ from unittest import mock
 
 import numpy as np
 
-from bake.cave_shell import brickwork, checks, isles, laid_floors, mesh, packing, secrets, step, tone, worked, worked_doors, worked_leaves, worked_slabs, worked_vaults, worked_walls, ways
+from bake.cave_shell import brickwork, checks, isles, laid_floors, mesh, packing, secrets, step, tone, ways, worked, worked_doors, worked_leaves, worked_slabs, worked_vaults, worked_walls
 from bake.cave_shell import rooms as R
 from bake.cave_shell.field import StoreyField
 from bake.tools import cave_shell_census
