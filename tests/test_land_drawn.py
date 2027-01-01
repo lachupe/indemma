@@ -30,6 +30,7 @@ from bake.surface import cover_field, land_table  # noqa: E402
 SIDE = 32
 NONE = land_drawn.WORD_NONE
 UNITS = (SIDE / 4.0, SIDE / 4.0)
+MINI_BOX = {"west": -3, "east": 26, "south": -5, "north": 14}
 
 
 def word(first, second=NONE, ratio=1.0):
@@ -254,9 +255,9 @@ class Resume(unittest.TestCase):
         reads = world.reads()
         return reads, fl.NearLand(reads, points, classes, feet, BOX, [(4, 6), (20, 6), (36, 6)])
 
-    def draw(self, world, drawer):
+    def draw(self, world, drawer, say=lambda line: None):
         reads, near = self.near(world)
-        return built(reads, drawer, store=self.store, say=lambda line: None, near=near)
+        return built(reads, drawer, store=self.store, say=say, near=near)
 
     def kept(self):
         reader = self.store.reader()
@@ -280,6 +281,13 @@ class Resume(unittest.TestCase):
         again = Drawer()
         self.draw(self.world, again)
         self.assertEqual(again.calls, [])
+
+    def test_the_log_names_every_digest_block(self):
+        said = []
+        self.draw(self.world, Drawer(), said.append)
+        blocks = [re.search(r"the inputs of (\d+) (.+) digested in [0-9.]+ s$", line) for line in said]
+        self.assertEqual([found.groups() for found in blocks if found],
+                         [(str(len(fl.tiles_of(self.world.reads().land))), "far tiles"), ("3", "near tiles"), ("1", "miniatures")])
 
     def test_a_stopped_run_keeps_its_finished_tiles(self):
         far = len(fl.tiles_of(self.world.reads().land))
@@ -354,6 +362,8 @@ class Drawing:
     def poll(self):
         self.stopped = os.path.exists(os.path.join(self.jobs, "stop"))
         if self.stopped or not self.left:
+            if not self.stopped:
+                fl.publish(os.path.join(self.jobs, "waited.json"), b'{"input_wait_s": 12.34}')
             return 1 if self.stopped else 0
         self.ahead = max(self.ahead, sum(row["name"] in self.feed.given for row in self.left))
         self.pending = max(self.pending, len(self.feed.giving))
@@ -401,9 +411,21 @@ class Handover(unittest.TestCase):
         self.assertLessEqual(self.runs[0].pending, 1 + fl.SPARE)
         self.assertEqual([name for name in os.listdir(feed.folder) if name.startswith(("cover_", "drawn_"))], [])
 
+    def test_the_log_says_how_long_godot_waited_for_an_input(self):
+        for waited, want in ((12.34, "waited 12.3 s of them for an input"), (None, "did not say how long it waited for an input")):
+            said = []
+            feed = fl.Feed(os.path.join(self.tmp.name, "told"), [], "planned")
+            feed.waited = waited
+            fl.draw_rows(lambda _feed: ("planned", ""), feed, said.append)
+            self.assertTrue(any(line.endswith("Godot " + want) for line in said), said)
+        feed, _ = self.run_on("planned")
+        feed.finish()
+        self.assertEqual(feed.waited, 12.34)
+
     def test_a_drawing_on_another_driver_is_stopped_and_nothing_of_it_kept(self):
         feed, (driver, failure) = self.run_on("other")
         self.assertTrue(self.runs[0].stopped)
+        self.assertIsNone(feed.waited)
         self.assertEqual((driver, self.kept, len(feed.left)), ("other", [], 30))
         self.assertTrue(failure)
 
@@ -412,6 +434,57 @@ class Handover(unittest.TestCase):
         self.assertTrue(self.runs[0].stopped)
         self.assertTrue(failure)
         self.assertEqual(self.kept, [])
+
+
+class MiniatureBoxes(unittest.TestCase):
+    def setUp(self):
+        self.shown = np.random.default_rng(6).integers(0, 255, (40, 60, 4), np.uint8)
+
+    def plain(self, footprint):
+        laid = land_shown.with_miniature(self.shown, footprint, MINI_BOX)
+        return laid, land_shown.changed(self.shown, laid)
+
+    def assert_same(self, rect, ground="FOREST"):
+        foot = land_shown.Footprint("space:a", rect, ground)
+        laid, at = self.plain(foot)
+        with mock.patch.object(land_shown, "own_box", lambda classes, _foot, _box: (slice(0, classes.shape[0]), slice(0, classes.shape[1]))):
+            whole = fl.minis_of(self.shown, [foot], MINI_BOX)
+        found = fl.minis_of(self.shown, [foot], MINI_BOX)
+        self.assertEqual(len(found), 0 if at is None else 1, rect)
+        for mini, other in zip(found, whole, strict=True):
+            self.assertEqual((mini.space, mini.corner, mini.size, mini.at), (other.space, other.corner, other.size, other.at))
+            self.assertEqual(mini.at, at)
+            self.assertEqual({type(v) for v in mini.at + mini.corner + mini.size}, {int})
+            self.assertEqual((mini.laid.dtype, mini.laid.shape), (other.laid.dtype, other.laid.shape))
+            self.assertTrue(np.array_equal(mini.laid, laid[at[1]:at[3], at[0]:at[2]]) and np.array_equal(mini.laid, other.laid))
+            self.assertTrue(mini.laid.flags.owndata and mini.laid.flags.writeable)
+        return at
+
+    def test_a_miniature_has_the_box_the_whole_map_gives_it(self):
+        rng = np.random.default_rng(7)
+        for _ in range(60):
+            west, south = rng.uniform(-3.5, 24.0), rng.uniform(-5.5, 12.0)
+            for ground in ("FOREST", "FIELD"):
+                self.assertIsNotNone(self.assert_same((west, south, *rng.uniform(0.5, 4.0, 2)), ground))
+
+    def test_at_the_maps_edges_and_corners(self):
+        for west, x in ((-3.5, 0), (25.5, 60)):
+            for south, y in ((-5.5, 40), (13.5, 0)):
+                at = self.assert_same((west, south, 1.0, 1.0))
+                self.assertIn(x, (at[0], at[2]))
+                self.assertIn(y, (at[1], at[3]))
+
+    def test_a_miniature_that_changes_nothing_has_no_box(self):
+        self.shown[..., :3] = 0
+        self.assertIsNone(self.assert_same((7.5, 7.5, 2.0, 2.0), "FIELD"))
+
+    def test_nothing_moves_outside_its_own_box(self):
+        foot = land_shown.Footprint("space:a", (7.5, 2.5, 2.0, 3.0), "FOREST")
+        laid = land_shown.with_miniature(self.shown, foot, MINI_BOX)
+        rows, cols = land_shown.own_box(self.shown, foot, MINI_BOX)
+        laid[rows, cols] = self.shown[rows, cols]
+        self.assertTrue(np.array_equal(laid, self.shown))
+        self.assertLess((rows.stop - rows.start) * (cols.stop - cols.start), self.shown.shape[0] * self.shown.shape[1] // 2)
 
 
 def number(rel, name):

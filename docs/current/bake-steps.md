@@ -674,9 +674,10 @@ Which step writes a world file: `recipe.world_file()` (step 5, or the step `TAIL
 - **8f** (`bake/far/far_levels.py`, `bake/steps/far_tiles.gd`): draws the land past the near levels with the game's own land
   shader into BC3 tiles (2, 8 and 32 units a texel), in four parts under 95 MB each (ADR 0312).
 - **8f's parts**: the pool (`bake/shared/piece_runner.py`) works out the cover field of every tile to draw, in blocks of
-  2,048 points (`cover_field.BLOCK`, which 7c uses too); Godot and the card draw the tiles; the pool compresses and packs
-  them. The parent hands out, collects and writes the store. The log gives each part its own seconds and units; only the
-  line of Godot and the card says "drew". A field made to compare a tile is the one the tile is drawn with.
+  4,096 points (`cover_field.BLOCK`, which 7c uses too; a point with no cover within `REACH` cells is zeros and takes no
+  sum); Godot and the card draw the tiles; the pool compresses and packs them. The parent hands out, collects and writes
+  the store. The log gives each part its own seconds and units; only the line of Godot and the card says "drew". A field
+  made to compare a tile is the one the tile is drawn with.
 - **8f's roads**: a map road is one class texel wide in `classes.bin`, so its share thins between two texels and on coarse
   levels. The land shader (`world_terrain_body.gdshaderinc`, `far_road`) compares a point's share with the highest one
   round it (`far_road_crest`), only where a texel is over `FAR_ROAD_TEXEL`: the line stays whole and narrow on all three
