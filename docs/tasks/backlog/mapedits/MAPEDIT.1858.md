@@ -58,3 +58,7 @@ Status / next action / blockers: <per-ticket result>
 
 Reuse the batch's deduplicated checks, one gate and one handoff/landing. Keep this
 ticket's evidence, undo and visual status distinct; headless green alone is not done.
+
+## Found by the map edit session, 2027-01-02
+
+Seen in pictures of 2027-01-01 (storage/tmp/cave-door, verify-0101*). Also 2434: its railing and the toy hill model are missing.
