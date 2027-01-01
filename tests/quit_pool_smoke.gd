@@ -10,6 +10,7 @@ func run() -> void:
 	check_markers_left()
 	check_abandoned_task()
 	check_owed_task_left()
+	leave_a_task_to_the_end_of_the_process()
 	print("Quit pool smoke: %s" % ("FAIL" if failed else "ok"))
 	end_test(1 if failed else 0)
 
@@ -42,3 +43,11 @@ func check_owed_task_left() -> void:
 	check(Workers.was_waited(task), "another wait can still use the record before the owner gives it up")
 	Workers.wait_and_forget(task)
 	check(not Workers.was_waited(task), "the owner releases the owed task's record")
+
+func leave_a_task_to_the_end_of_the_process() -> void:
+	var held: Array[WallColumns.Records] = [WallColumns.Records.new()]
+	Workers.let_go(Workers.start(empty_records.bind(held), null, false, "left to the end"))
+
+static func empty_records(gone: Array[WallColumns.Records]) -> void:
+	for records: WallColumns.Records in gone:
+		records.clear()

@@ -65,7 +65,8 @@ static func sync_tree(tree: SceneTree, ssr: bool) -> void:
 			mat.shader = surface
 	var reach: Shader = REACH_SSR if ssr else REACH_PLAIN
 	for node: Node in tree.get_nodes_in_group(REACH_GROUP):
-		var mat: ShaderMaterial = node.get("material") as ShaderMaterial
+		var mesh := node as MeshInstance3D
+		var mat: ShaderMaterial = (PieceSurfaces.own_override(mesh) if mesh != null else node.get("material")) as ShaderMaterial
 		if mat != null and mat.shader != reach:
 			mat.shader = reach
 
