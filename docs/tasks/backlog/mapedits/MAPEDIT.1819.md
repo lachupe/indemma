@@ -173,3 +173,7 @@ Outcome / batch / undo / visual acceptance: pending.
 The verifier could not answer from the pictures (tools/verify_tickets.py apply): the bridge at 21959 and 21966 has its stream below it, but the words ask for every bridge and no picture shows another one
 Missing view: rooms 2434, 3184, 7131, 21792 and 96230 (bridges whose words tell of water), each from the bank beside the deck at eye height, looking at the water under it; and rooms 21954 and 105228 (words without water), same view
 Capture plan: 621923f8c277ed6164403cd3728b37432d642939796d29aef6301155dcb651f4
+
+## Picture check 2027-01-01, main 7905a77fa8
+
+Water under 2434, 3184, 21792, 96230 and 21959/21966; none wrongly under 21954 and 105228. One view still wanted: 7131 side-on from the bank.
