@@ -109,6 +109,31 @@ class OldPlacesList(unittest.TestCase):
                 with self.subTest(rooms=clusters["rooms"], lids=lids, towers=towers):
                     self.assertEqual(old_kit.old_lids(world), want)
 
+    def test_a_whole_house_that_does_not_fit_its_rooms_is_no_house(self):
+        plan = {"size": [1, 1], "offsets": [[0, 0], [1, 0]]}
+        rows = {"1": [4, 4, 1, 1, 0, 0.0, 1.0], "2": [5, 4, 1, 1, 0, 0.0, 1.0]}
+
+        def stands(sky="roofed", **moved):
+            rooms = {room: {"sky": sky} for room in rows}
+            world = types.SimpleNamespace(rooms=rooms, plain_frames={"space:a": {"rooms": {**rows, **{room[1:]: row for room, row in moved.items()}}}})
+            return old_kit.fits(world, ["1", "2"], plan, "roofed")
+
+        self.assertTrue(stands())
+        self.assertFalse(stands(sky="open"))
+        for row in ([5, 5, 1, 1, 0, 0.0, 1.0], [5, 4, 0.5, 1, 0, 0.0, 1.0], [5, 4, 1, 1, 1, 0.0, 1.0], [5, 4, 1, 1, 0, 2.3, 1.0], [5, 4, 1, 1, 0, 0.0, 0.5]):
+            self.assertFalse(stands(_2=row), row)
+
+    def test_a_farmhouse_lid_stands_on_an_elven_building_only_beside_its_elven_roof(self):
+        rooms = {"1": {"look": {}, "culture": "elven", "people": "", "sky": "roofed", "exits": {}}, "2": {"look": {}, "culture": "mannish", "people": "", "sky": "roofed", "exits": {}}}
+        house = {"rooms": ["1", "2"], "cells": [(0, 0, 0), (1, 0, 0)], "capped": [False, False], "roof": {"smial": False, "culture_around": "mannish", "house": {}, "ways": ()}}
+        frames = {"f": {"rooms": {"1": [0, 0, 1, 1], "2": [1, 0, 1, 1]}}}
+        lid = {"frame": "f", "block": "2", "at": {"2": [0, 0, 1, 1]}, "bare": ["1"]}
+        with patch.object(old_kit.house_drawers, "roof_reason", return_value=""):
+            for lids, want in (({"1": {}}, {}), ({}, {"1": "roof_older", "2": "roof_older"})):
+                world = types.SimpleNamespace(rooms=rooms, clusters={"a": house}, towers={}, lids=lids, homes={}, fornost={}, bree={}, plot_rooms=set(), room_crowns={},
+                                              plain_lids={"of": {"2": "k"}, "roofs": {"k": lid}}, plain_frames=frames)
+                self.assertEqual(old_kit.old_lids(world), want)
+
 
 if __name__ == "__main__":
     unittest.main()
