@@ -1038,6 +1038,40 @@
    ],
    "origin": "hand",
    "evidence": "104198: \"this trail runs along the southern side of the great hedge\"; 3416: \"to the south runs the great hedge\". The composer drew reeds here, from the lake north of 3416. Hand line added by the MAPEDIT.679 editor on the review's finding, 2026-12-30, not the user's words. Undo: drop this line."
+  },
+  "slate-watch": {
+   "kind": "wall",
+   "sides": [
+    "7874 north",
+    "7874 east",
+    "7874 west",
+    "7875 north",
+    "7875 east",
+    "7875 south",
+    "7875 west"
+   ],
+   "origin": "hand",
+   "held_by": "house",
+   "evidence": "FEAT.934. The slate watch has high slit windows and a four-window lookout. The tower body fills the closed sides and leaves the south entry to its door."
+  },
+  "black-watch": {
+   "kind": "wall",
+   "sides": [
+    "117249 north",
+    "117249 east",
+    "117249 west",
+    "117250 north",
+    "117250 east",
+    "117250 south",
+    "117250 west",
+    "117251 north",
+    "117251 east",
+    "117251 south",
+    "117251 west"
+   ],
+   "origin": "hand",
+   "held_by": "house",
+   "evidence": "FEAT.935. The tower body closes the library, cuts a single southern window in the bedchamber and carries twisted battlements around the open roof."
   }
  }
 }
