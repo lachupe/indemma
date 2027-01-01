@@ -11,6 +11,7 @@ verification: {"test": "test_roofless_names.py: both lists equal"}
 topic_plan: "self"
 fast_check: "test_roofless_names.py"
 deep_check: "landing gate"
+track: "Bugfixing"
 ---
 
 # FIX.2490 — found.gd does not know "path to", "trail to" and "lane to" as open places
