@@ -19,6 +19,7 @@ var failed: bool = false
 func _initialize() -> void: call_deferred("run")
 
 func run() -> void:
+	check_folded_shop_doors()
 	var map := MapCatalogue.new()
 	var overlay: MapOverlay = LayoutOrder.empty_overlay()
 	LayoutOrder.add_room(map, "2", Vector3i(50, 50, 0), "INDOORS", {"south": "1"})
@@ -167,3 +168,43 @@ func check_every_way_of_a_kit_house(map: MapCatalogue) -> void:
 	check(roof.pieces.size() == 1 and leaves["east"].get_parent() == null, "a kit house drops the leaf of the way that has no door")
 	root.remove_child(roof)
 	roof.free()
+
+func check_folded_shop_doors() -> void:
+	var way := EdgeWay.from_dict({"kind": "open", "passage": "level", "exit_a": true, "exit_b": true,
+		"doorway": {"piece": "gate_open"}})
+	check(eligible_shop(way), "street into house")
+	check(SideKitDraw.open_house_entry(way, BakedRooms.ROOFED, BakedRooms.OPEN), "house onto street")
+	check(not SideKitDraw.open_house_entry(way, BakedRooms.OPEN, BakedRooms.OPEN), "no leaves on a lane")
+	check(not SideKitDraw.open_house_entry(way, BakedRooms.ROOFED, BakedRooms.ROOFED), "no leaves on an inner passage")
+	for flag: String in ["secret", "secret_a", "secret_b", "hidden"]:
+		way.discovery = {}
+		way.discovery[flag] = true
+		check(not eligible_shop(way), "do not reveal " + flag)
+	way.discovery = {}
+	way.door = {"name": "door"}
+	check(not eligible_shop(way), "leave working doors alone")
+	way.door = {}
+	way.arch = {"bars": true}
+	check(not eligible_shop(way), "no extra leaf on a barred arch")
+	way.arch = {}
+	way.exit_b = false
+	check(not eligible_shop(way), "no one-way exit")
+	var leaf := WallKits.leaf_of("havens_house")
+	check(leaf != null and leaf.pair, "the Havens kit has two leaves")
+	if leaf != null:
+		var box := AABB(Vector3(-leaf.size.x * 0.5, 0, -leaf.size.z * 0.5), leaf.size)
+		for normal: Vector3 in [Vector3.FORWARD, Vector3.BACK, Vector3.LEFT, Vector3.RIGHT]:
+			var centre := Vector3(3.0, 0.5, -12.0)
+			var pair := SideKitDraw.folded_pair(centre, normal, Vector2(1.7, 3.6), 0.7, box)
+			check(pair.size() == 2, "two leaves")
+			for i: int in pair.size():
+				var bounds := pair[i] * box
+				var along := Vector3.UP.cross(normal) * (-1.0 if i == 0 else 1.0)
+				check(is_equal_approx(bounds.position.y, centre.y), "foot at threshold")
+				for k: int in 8:
+					var point := bounds.get_endpoint(k) - centre
+					check(point.dot(along) >= 0.85, "full 1.7 m clear")
+					check(point.dot(normal) >= 0.70 and point.dot(normal) < 1.1, "against the street face, clear of stone")
+
+func eligible_shop(way: EdgeWay) -> bool:
+	return SideKitDraw.open_house_entry(way, BakedRooms.OPEN, BakedRooms.ROOFED)
