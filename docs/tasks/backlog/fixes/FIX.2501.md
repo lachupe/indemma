@@ -12,36 +12,18 @@ verification: {}
 # FIX.2501 — Recognise reciprocal vertical stairwell portals in the hand placement probe
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+During MAPEDIT.1851 the user requested “Work on area layout, check for discrepancies, architecture.
+Implement required changes, start implementing the changes”. The main placement checker rejects a valid reciprocal stair between frames. Fix the checker and fixture only. No game, map or bake edits. Preserve the edge.kind owner in bake/edges/kinds.py and the portal equality rules in tools/place_by_hand_probe.gd.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Accept 4981 down and 116347 up only with a shared vertical edge, both exits, the right passage, piece and a matching live portal.
+- Keep horizontal and same-frame checks. Reject a missing, mismatched, bent or one-way link and a horizontal edge labelled vertical.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+portal_read_smoke with the 4 up and 11 down fixture and negative controls. Check the real stair from both directions in the MAPEDIT.1851 batch.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
-
-## Handoff / resume
-
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+storage/readings/necro-dk/stair-before.log gives both failures on the existing placement. bake/edges/step.py assigns vertical passage and the shipped stairwell is vertical. The probe currently requires drawn and into-space.
