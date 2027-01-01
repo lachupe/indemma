@@ -86,7 +86,7 @@ class OuterHomeBounds(unittest.TestCase):
             look = plan["look"]
             walls = np.array([row["origin"] for row in plan["placements"] if row["part"] in WALLS or row["part"].endswith("_wall")])
             least, most = walls.min(axis=0), walls.max(axis=0)
-            ridge = look["high"] + look["depth"] / 2 * homes.PITCH
+            ridge = homes.plate_of(homes.Look.from_saved(look)) + look["depth"] / 2 * homes.PITCH
             for row in plan["placements"]:
                 corners = self.drawn(row)
                 if corners is None:
@@ -111,3 +111,13 @@ class OuterHomeBounds(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+    def test_no_eave_hangs_before_a_doorway_or_its_casing(self) -> None:
+        for space, plan in STORED.items():
+            look = homes.Look.from_saved(plan["look"])
+            doors = [(homes.front_of(look), look.door), *((homes.wall_of(look, word), look.door) for word, _ in look.doorways), *((homes.wall_of(look, word), "home") for word in look.extra_doors)]
+            heads = [homes.table()["doors"][door][1] + homes.CASING[door] for side, door in doors if side in ("zp", "zn")]
+            eaves = [self.drawn(row)[:, 1].min() for row in plan["placements"] if row["part"].startswith("home_thatch_run")]
+            if heads and eaves:
+                with self.subTest(space=space):
+                    self.assertGreaterEqual(round(min(eaves), 3), max(heads))

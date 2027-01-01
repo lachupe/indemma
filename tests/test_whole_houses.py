@@ -15,7 +15,7 @@ from bake.shared import manifest, outer_crowns  # noqa: E402
 from bake.tools import place_walls_census  # noqa: E402
 from bake.ways import way_records  # noqa: E402
 from tools import house_drawers  # noqa: E402
-from tools.house_lab import checks, homes, laid_town, whole_houses, whole_plan, whole_size  # noqa: E402
+from tools.house_lab import checks, door_view, homes, laid_town, whole_houses, whole_plan, whole_size  # noqa: E402
 
 STEP, JOINT = 0.1, 0.02
 SIDES = {"north": (0, -1), "south": (0, 1), "east": (1, 1), "west": (1, -1)}
@@ -370,6 +370,12 @@ class WholeHouses(unittest.TestCase):
             with self.subTest(room=room):
                 wide, deep = whole_plan.Body(*plan["body"]).size
                 self.assertEqual(posts, {(x, z) for x in (0.0, round(wide, 1)) for z in (0.0, round(deep, 1))})
+
+    def test_no_eave_hangs_before_a_doorway_or_its_casing(self):
+        for name, drawn in self.outsides.items():
+            with self.subTest(house=name):
+                self.assertTrue(door_view.doorways(drawn["placements"]))
+                self.assertEqual(door_view.lack(drawn["placements"]), 0.0)
 
     def test_every_wall_meets_the_roof(self):
         for room, plan in self.plans.items():

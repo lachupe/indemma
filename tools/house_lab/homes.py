@@ -27,6 +27,9 @@ INNER = 1.0
 WINDOW = (1.0, 1.95)
 WINDOW_AT = 1.5
 DORMER = 1.3
+CASING = {"home": 0.28, "barn": 0.32, "barn_slim": 0.32}
+EAVE = 0.49
+EAVE_ROUGH = 0.545
 PATCH_TONES = ("958672", "74695a", "635648", "a3947d", "52463a")
 
 
@@ -256,6 +259,18 @@ def halves(look: Look) -> dict[str, float]:
 
 def wall_of(look: Look, word: str) -> str:
     return next(side for side, held in sides_of(look).items() if held == word)
+
+
+def is_rough(look: Look) -> bool:
+    return "roof_holes" in look.wear or look.wall == "patch" or "sag" in look.wear
+
+
+def plate_of(look: Look) -> float:
+    """The height of the wall plate: as its kind tells, or as much more as keeps the eaves above the casing of every doorway on a long side."""
+    doors = [(front_of(look), look.door), *((wall_of(look, word), look.door) for word, _ in look.doorways), *((wall_of(look, word), "home") for word in look.extra_doors)]
+    drop = (EAVE_ROUGH if is_rough(look) else EAVE) * look.depth / table()["spans"]["narrow" if look.depth <= 5.0 else "wide"]
+    least = [table()["doors"][door][1] + CASING[door] + drop for side, door in doors if side in ("zp", "zn")]
+    return max([look.high, *(math.ceil(high * 100 - 1e-6) / 100 for high in least)])
 
 
 def doorway_at(look: Look, word: str, along: float, out: float) -> float:
@@ -714,7 +729,7 @@ class Build:
         self.lay("wood", "home_wood_stack", self.on(side, pick([-0.5, 0.5], self.seed, "wood at"), 0.0, 0.42), SIDES[side], material="home_log")
 
     def made(self) -> list[dict]:
-        if "roof_holes" in self.look.wear or self.look.wall == "patch" or "sag" in self.look.wear:
+        if is_rough(self.look):
             if self.look.doorways:
                 raise ValueError(f"{self.seed}: the broken house has no further doorway")
             return self._ramshackle()
@@ -930,7 +945,7 @@ def shut_front(build: Build, way: list[str], rows: list[dict]) -> list[dict]:
 
 def laid(look: Look, seed: str, side: str, way: list[str] | None = None) -> dict:
     name = seed.rpartition(":")[2]
-    build = Build(look, name)
+    build = Build(replace(look, high=plate_of(look)), name)
     rows = build.made()
     shut = shut_front(build, way, rows) if way else []
     yaw = FACING[side] - SIDES[build.front]
