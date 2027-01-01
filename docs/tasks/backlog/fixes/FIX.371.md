@@ -144,3 +144,7 @@ Checked again by the verification session on the pictures of main 8cbc59f499 (th
 - source: storage/verify-queue/review-repaired-1225.md
 - holders: indemma-reviewer-1225
 - recorded_by: 945cc9a8-eb81-5f35-9327-70f9596533ec
+
+## Note 2027-01-01
+
+The user, 1 Jan 2027, asked to choose between a path cut back and forth into the cliff with the rooms' floors unchanged (recommended) and a gentler ramp over three or more cells: "Do the recommended option". So: the switchback cut into the face, floors unchanged, for the next bake.
