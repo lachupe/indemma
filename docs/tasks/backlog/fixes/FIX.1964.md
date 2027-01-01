@@ -1,7 +1,7 @@
 ---
 id: "FIX.1964"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P1"
 track: "Hardening"
 area: "geometry/presentation"
@@ -15,6 +15,8 @@ fast_check: "rented smoke"
 deep_check: "quick_gate --landing"
 landed: "8ad2b77709a3 2026-12-30"
 implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "740882d6-588e-4702-9566-9050322204ac", "Bugfixing", "Hardening", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "doors session", "hardening-swarm"]
+user_word: {"quote": "1 (Close the 3 already-landed P1s FIX.1964, FIX.1434, FIX.2502)", "day": "2027-01-01", "source": "chat 2027-01-01", "recorded_by": "unregistered"}
+closed: "2027-01-01"
 ---
 
 # FIX.1964 — door flickers
@@ -260,3 +262,9 @@ Branch fix/1964-plank-slits-1231 @ aba9da3d1d: the grooves of Bree's door leaf a
 ## Decision 2026-12-31, painted grooves
 
 The user chose the painted grooves over cut ones (wider grooves, or a second near model) and said: Land.
+
+## Closed by the user, 2027-01-01
+
+> 1 (Close the 3 already-landed P1s FIX.1964, FIX.1434, FIX.2502)
+
+Source: chat 2027-01-01. Recorded by unregistered.

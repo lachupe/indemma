@@ -1,20 +1,18 @@
 ---
 id: "FIX.1434"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "Game UX/UI"
+owner: "unassigned"
 verification: {"scenario": "Two imports in a row keep the first rules in a backup; a failing backup changes nothing"}
 topic_plan: "self"
 fast_check: "the ticket's new headless test"
 deep_check: "tests/client_settings_smoke.gd"
 implementers: ["96ff51b8-285d-54ed-8f78-e3f52b4c9a1c", "Game UX/UI"]
-stage: "in-progress"
-branch: "fix/settings-rules-1222"
-worktree: "mume3d-rules1222"
-assignment: {"session": "96ff51b8-285d-54ed-8f78-e3f52b4c9a1c", "name": "Game UX/UI", "machine": "archalpha", "worktree": "mume3d-rules1222", "branch": "fix/settings-rules-1222", "started": "2026-12-22T02:49:10Z"}
+user_word: {"quote": "1 (Close the 3 already-landed P1s FIX.1964, FIX.1434, FIX.2502)", "day": "2027-01-01", "source": "chat 2027-01-01", "recorded_by": "unregistered"}
+closed: "2027-01-01"
 ---
 
 # FIX.1434 — The import of an assistant's rules overwrites whole files without checking the backup, and a second import destroys the good one
@@ -56,3 +54,9 @@ Repaired after the second review: held edits are carried over every replaced fil
 ## Note 2026-12-22
 
 fix/settings-rules-1222 does not land: Client's merge/client-1222 rebuilds the same saving and covers this ticket (comparison: <storage>/topics/ux-review-1221/rules-overlap.md, by reading). Small remainders went to Client on the board. Close when that branch has landed and the remainders are done.
+
+## Closed by the user, 2027-01-01
+
+> 1 (Close the 3 already-landed P1s FIX.1964, FIX.1434, FIX.2502)
+
+Source: chat 2027-01-01. Recorded by unregistered.

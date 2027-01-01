@@ -1,12 +1,14 @@
 ---
 id: "FIX.2502"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+user_word: {"quote": "1 (Close the 3 already-landed P1s FIX.1964, FIX.1434, FIX.2502)", "day": "2027-01-01", "source": "chat 2027-01-01", "recorded_by": "unregistered"}
+closed: "2027-01-01"
 ---
 
 # FIX.2502 — Three cave pictures have no rock version, and two map checks hold rules from before the frost and the hewn walls
@@ -49,3 +51,9 @@ Blockers / unverified: <explicit, or none>
 ## Note 2027-01-01
 
 1 Jan 2027, the user, asked 'May I land these four updated checks with the 0.6.3 fixes?' (stream under the Lorien bridge 1.2 and an unmapped way back; hewn walls now built; frost film and camera; dwarven vault, stricter): 'Ok'. Branch fix/release-reds-0101 @ 333e2b5642, no bake. Review 386: LAND once the gate is green; gate PASSED (11 smokes, 12 Python modules), ceilings_smoke green alone.
+
+## Closed by the user, 2027-01-01
+
+> 1 (Close the 3 already-landed P1s FIX.1964, FIX.1434, FIX.2502)
+
+Source: chat 2027-01-01. Recorded by unregistered.
