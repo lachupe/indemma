@@ -183,10 +183,13 @@ def hand(side, armature, mesh_object, node_of, places, near):
     if len(found) != 5:
         sys.exit("add_fingers.py: %s hand shows %d fingers, not 5" % (side, len(found)))
     lines = {tip: middle_line(part, far, places) for tip, part in found.items()}
-    centre = numpy.mean([line[0] for line in lines.values()], axis=0)
     thumb = min(lines, key=lambda tip: numpy.dot(lines[tip][0] - wrist, way))
-    row = sorted((tip for tip in lines if tip != thumb),
-                 key=lambda tip: numpy.linalg.norm(lines[tip][0] - lines[thumb][0]))
+    row = [tip for tip in lines if tip != thumb]
+    ends = numpy.array([places[tip] for tip in row])
+    across = numpy.linalg.svd(ends - ends.mean(axis=0))[2][0]
+    if numpy.dot(ends.mean(axis=0) - places[thumb], across) < 0:
+        across = -across
+    row.sort(key=lambda tip: numpy.dot(places[tip], across))
     names = dict(zip([thumb] + row, ("Thumb",) + FINGERS))
     chains = {names[tip]: chain_of(line, wrist, tip == thumb) for tip, line in lines.items()}
     weights = {}
