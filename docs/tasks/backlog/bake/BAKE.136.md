@@ -32,11 +32,14 @@ The named tests of the change plus tools/quick_gate.sh; bake-touching changes go
 - Constructors, methods and calls on objects are out of reach without type inference.
 - docs/adr/0220-addons-only-for-debugging-and-testing.md allows a tool that helps test if it never ships, needs no editor, and runs Godot only through tools/godot_slot.sh; it names no Python type checker.
 
+- 2027-01-01, one-time run with the user's "Ok": pyright 1.1.414, basic mode, outside the repository. The whole of bake/ gave no result in 10 minutes; in parts 717 of 779 files were checked, 62 files did not finish in 25 s each. 1,814 reports; of about 60 opened by hand one was a real mistake (bake/far/land_place.py:430, its own ticket), the rest false alarms from map data held in plain lists and dictionaries. Notes: <storage>/topics/type-check-0101/NOTES.md. mypy was not tried.
+- Decision, the user, 2027-01-01: not wanted ("fine", to "May I close BAKE.136 (type checker for the bake code) with the decision 'not wanted'?"). tests/test_bake_call_arity.py stays the only check of calls.
+
 ## Handoff / resume
 
-Updated: 2026-12-14
+Updated: 2027-01-01
 Commit: none (record only)
 Implemented: nothing yet
 Validation: none
-Next action: pick up on the bake track
+Next action: none, decided
 Blockers / unverified: evidence lines read on main 2b7852a4e1; callers not opened one by one may add more
