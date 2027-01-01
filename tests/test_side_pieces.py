@@ -1493,10 +1493,10 @@ class SecondLook(unittest.TestCase):
                 self.assertEqual(result["failures"][rule], [], (stated, rule))
         roofed = [dict(e, kit_a=dict(sky, roofed=True, cause="building")) if e["key"].endswith("|") else e for e in edges]
         composed = sc.compose(world, roofed)
-        self.assertFalse({k for k, rec in composed["sides"].items() if rec.get("by") == "town_edge"})     # a hall on the edge keeps its wall
+        self.assertFalse({k for k, rec in composed["sides"].items() if rec.get("by") == "town_edge" and k.endswith("|")})     # a hall on the edge keeps its wall
         stone = [dict(e, closure_a={"kind": "stone"}) if e["key"].endswith("|") else e for e in edges]
         composed = sc.compose(world, stone)
-        self.assertFalse({k for k, rec in composed["sides"].items() if rec.get("by") == "town_edge"})     # a stone wall a fenced town keeps
+        self.assertFalse({k for k, rec in composed["sides"].items() if rec.get("by") == "town_edge" and k.endswith("|")})     # a stone wall a fenced town keeps
         world.update(town_edge=({}, {"Town": "hedge"}))           # no stated edge for its area: the edge bake's hedge closure on an open street
         edges = [dict(e, kit_a=None, closure_a={"kind": "hedge"}) if e["key"].endswith("|") else e for e in edges]
         composed = sc.compose(world, edges)
@@ -1588,6 +1588,19 @@ class SecondLook(unittest.TestCase):
         world, edges = self.low_town(dict(roof, roofed=False, kit="elven"))
         world["town_edge"] = (world["town_edge"][0], {"Town": "hedge"})
         self.assertEqual(sc.low_town_walls(world, edges), edges)
+
+    def test_a_bare_side_of_a_low_walled_town_wears_that_towns_own_low_wall(self):
+        world, edges = self.low_town(None)
+        key = edges[0]["key"]
+        sides = {key: {"blocker": "drystone_wall", "by": "town_edge"}}
+        [side] = [e for e in sc.own_low_walls(world, edges, sides) if e not in edges]
+        self.assertEqual((side["key"], side["kit_a"]["crest"]), (key, sk.ELVEN_LOW))
+        for other in ({key: {"blocker": "drystone_wall", "by": "words"}}, {key: {"blocker": "building_back", "by": "terrain"}}, {}):
+            self.assertEqual(sc.own_low_walls(world, edges, other), edges)
+        mannish = [dict(e, culture_a="mannish") for e in edges]
+        self.assertEqual(sc.own_low_walls(world, mannish, sides), mannish)
+        world["town_edge"] = (world["town_edge"][0], {"Town": "hedge"})
+        self.assertEqual(sc.own_low_walls(world, edges, sides), edges)
 
     def test_a_towns_hedge_stands_mounds_only_where_its_land_has_no_dike(self):
         rooms = {"c%d" % x: room(x, 0) for x in range(4)}

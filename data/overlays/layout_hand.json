@@ -2059,7 +2059,7 @@
 			"suppress": ["cairn"]
 		},
 		"mume:10803936": {
-			"side_kinds": {"west": {"evidence": "FEAT.633 (our reading, not decided by the user): Outdoor Meeting Grounds (1757), its words: \"bounded on the north by the city wall and the imposing mountains of Ered Luin and on the south by Evergreen Park\": no wall is named on the west, so that side is the low wall of its neighbour 1760, not a wall of full height. Undo: drop this side (rows house-kit-join-1223)", "height": "low", "kind": "parapet"}},
+			"boundaries": {"west": "hedge"},
 			"wall_kit": "havens_wall"
 		},
 		"mume:10806515": {

@@ -21,6 +21,7 @@ uniform vec4 gravel_sample;
 uniform vec4 rock_sample;
 uniform vec4 grass_sample;
 uniform vec4 soil_sample;
+uniform vec4 sand_sample;
 uniform vec2 soil_origin;
 uniform sampler2D way_roads : filter_nearest, repeat_disable;
 uniform int way_road_count;
@@ -30,14 +31,14 @@ vec3 soil_grain(vec2 at, vec4 layer) {
 	return clamp(mix(vec3(dot(ratio, vec3(0.299, 0.587, 0.114))), ratio, 0.38), vec3(0.45), vec3(1.55));
 }
 
-vec3 ground_weights(vec2 index, vec2 size) {
+vec4 ground_weights(vec2 index, vec2 size) {
 	float layer = round(textureLod(frame_cover, (index + 0.5) / size, 0.0).r * 255.0);
-	return vec3(float(layer == grass_sample.w), float(layer == gravel_sample.w), float(layer == rock_sample.w));
+	return vec4(float(layer == grass_sample.w), float(layer == gravel_sample.w), float(layer == rock_sample.w), float(layer == sand_sample.w));
 }
 
-vec3 local_cover(vec2 position) {
+vec4 local_cover(vec2 position) {
 	if (cover_scale <= 0.0) {
-		return vec3(0.5, 0.0, 0.0);
+		return vec4(0.5, 0.0, 0.0, 0.0);
 	}
 	vec2 size = vec2(textureSize(frame_cover, 0));
 	vec2 grid = (position - cover_corner) * cover_scale - 0.5;
@@ -97,7 +98,7 @@ vec3 frame_surface(vec3 colour, vec3 world, vec3 face, float away, vec2 masonry)
 	}
 	float fields = cover_noise(at * 0.027);
 	float patches = cover_noise(at * 0.124 + fields * 2.4);
-	vec3 cover = local_cover(world.xz + (vec2(fields, patches) - 0.5) * 4.0);
+	vec4 cover = local_cover(world.xz + (vec2(fields, patches) - 0.5) * 4.0);
 	float slope = smoothstep(0.60, 0.95, face.y);
 	float grass = smoothstep(0.26, 0.72, fields * 0.56 + patches * 0.44 + (cover.x - 0.5) * 0.45) * slope;
 	vec3 grain = mix(soil_grain(at / 4.2, soil_sample), soil_grain(mat2(vec2(0.8, 0.6), vec2(-0.6, 0.8)) * at / 5.3, grass_sample), grass);
@@ -106,10 +107,14 @@ vec3 frame_surface(vec3 colour, vec3 world, vec3 face, float away, vec2 masonry)
 	float stone = max(cover.z, 1.0 - smoothstep(0.35, 0.88, face.y));
 	vec2 cliff = vec2(abs(face.x) > abs(face.z) ? at.y : at.x, world.y);
 	grain = mix(grain, soil_grain(mix(cliff, at, step(0.58, face.y)) / 5.5, rock_sample), stone);
-	pigment = mix(pigment, vec3(1.0), stone);
+	pigment = mix(pigment, vec3(1.0), max(stone, masonry.x > 0.5 ? 0.0 : masonry.y));
 	pigment *= mix(0.84, 1.14, patches) * mix(vec3(1.0), grain, 0.86);
+	vec3 laid = colour * pigment;
+	if (cover.w > 0.0) {
+		laid = mix(laid, sand_sample.rgb * soil_grain(at / 3.6, sand_sample) * mix(0.92, 1.06, patches), cover.w * slope);
+	}
 	float weight = step(0.9, instance_tint.a) * (1.0 - smoothstep(170.0, 320.0, away));
-	return mix(colour, way_road(colour * pigment, colour, world, slope, at), weight);
+	return mix(colour, way_road(laid, colour, world, slope, at), weight);
 }
 #endif
 
@@ -138,7 +143,7 @@ void fragment() {
 	surface = clamp(surface * scan.colour * mix(1.0, scan.occlusion, 0.55), vec3(0.0), vec3(1.0));
 #endif
 #ifdef FRAME_SOIL
-	surface = frame_surface(surface, world, face, away, UV);
+	surface = frame_surface(surface, world, normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz), away, UV);
 #endif
 	float pbr_rough = 0.94;
 	float pbr_spec = 0.15;

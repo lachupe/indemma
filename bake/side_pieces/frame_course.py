@@ -8,7 +8,7 @@ import numpy as np
 
 from bake.land.water_course import WAYS, water_course, words
 from bake.land.water_rules import LAKE_NAMES
-from bake.shared import crossing_words, grid
+from bake.shared import crossing_words, grid, surface_rank
 from bake.shared import words as word_lists
 from bake.shared.common import WATER_TERRAINS
 from bake.shared.noise import value_noise
@@ -18,6 +18,8 @@ WATER_AND_UNDER = (*WATER_TERRAINS, "UNDERWATER")
 PER, UNIT = grid.FINE, grid.UNIT
 CELL = float(PER * UNIT)
 STREAM, BASIN = "stream", "basin"
+RIVER, LAKE = "river", "lake"
+SHAPED_KINDS = (RIVER, LAKE)
 BELOW = 0.5
 FALL_STEP, FALL_MOST = 0.15, 0.6
 NARROW = 0.8
@@ -41,6 +43,8 @@ TRIBUTARY = re.compile(r"\btributar(?:y|ies)\b", re.I)
 HIGH_BANKS = re.compile(r"\b(?:canyon|gorge|ravine|steep|sheer\w*|cliffs?|tall (?:\w+ )?banks?)\b", re.I)
 ORIGIN = re.compile(r"\bfrom (?:the )?(?:\w+ ){0,3}(?:to|in) the (%s)\b" % WAYS, re.I)
 NO_FLOW = re.compile(r"\bno (?:water )?(?:flow|current)\b|\bstagnant\b", re.I)
+BUILT_NAME = re.compile(r"\b(?:catacombs?|crypts?|cellars?|cisterns?|vaults?|dungeons?|chambers?|halls?)\b", re.I)
+BUILT_ROOM = re.compile(r"\bthis (?:\w+ )?(?:catacomb|crypt|cellar|cistern|vault|dungeon|chamber|hall)\b", re.I)
 SIDES = {"north": (0.0, 1.0), "east": (1.0, 0.0), "south": (0.0, -1.0), "west": (-1.0, 0.0)}
 HEADINGS = {**SIDES, "northeast": (1.0, 1.0), "northwest": (-1.0, 1.0), "southeast": (1.0, -1.0), "southwest": (-1.0, -1.0)}
 BACK = {"north": "south", "south": "north", "east": "west", "west": "east"}
@@ -66,7 +70,8 @@ class Group:
 
 
 class Plan:
-    def __init__(self, groups, shaded, lowered, over):
+    def __init__(self, groups, shaded, lowered, over, still=()):
+        self.still = set(still)
         self.groups, self.shaded, self.lowered, self.over = groups, shaded, lowered, over
         self.rooms = {rid for group in groups for rid in group.water}
 
@@ -84,6 +89,10 @@ def kind_of(rid, rows, facts):
     if water_bake.STREAM_WORDS.search(name) or water_bake.RIVER_WORDS.search(name) or RUNS.search(name) or rows[rid][9] == "RAPIDS":
         return STREAM
     return STREAM if water_bake.STREAM_WORDS.search(text) and not LAKE_NAMES.search(text) else BASIN
+
+
+def flooded_hall(rid, facts):
+    return bool(BUILT_NAME.search(said(facts, rid, "name")) or BUILT_ROOM.search(said(facts, rid, "text")))
 
 
 def decks_beside(rects, water, deck_rooms):
@@ -105,7 +114,8 @@ def across_its_line(side, dry_sides):
 
 def select(rows, rects, tops, facts, bodies, kinds, footing, ways, spanned):
     in_body = {rid: n for n, (members, _, _) in enumerate(bodies) for rid in members}
-    shaped = [n for n in range(len(bodies)) if kinds[n][0] == "river" and not kinds[n][2]]
+    shaped = [n for n in range(len(bodies)) if kinds[n][0] in SHAPED_KINDS and not kinds[n][2]
+              and not (kinds[n][0] == LAKE and any(flooded_hall(rid, facts) for rid in bodies[n][0]))]
     ways_of = collections.defaultdict(set)
     for rid, side in ways:
         ways_of[rid].add(side)
@@ -148,7 +158,8 @@ def select(rows, rects, tops, facts, bodies, kinds, footing, ways, spanned):
     for rid in decks:
         if rid not in taken and crossing_words.crosses_water(said(facts, rid, "text")):
             made.append(Group([], [rid]))
-    return Plan(made, shaded, lowered, over), dry_sides
+    still = {rid for n in shaped if kinds[n][0] == LAKE for rid in bodies[n][0]}
+    return Plan(made, shaded, lowered, over, still), dry_sides
 
 
 def in_a_shadow(groups, rects, tops, facts):
@@ -485,7 +496,8 @@ def lay(plan, dry_sides, described, rows, rects, tops, facts, parted, field):
                 bodies.level = dict.fromkeys(bodies.nodes, level)
         for rid in bodies.nodes:
             level = bodies.level[rid]
-            body = {"id": index[rid], "level": level, "storey": int(rows[rid][4]), "kind": "river", "kind_by": "words",
+            kind = LAKE if rid in plan.still and bodies.kinds[rid] == BASIN else RIVER
+            body = {"id": index[rid], "level": level, "storey": int(rows[rid][4]), "kind": kind, "kind_by": "words",
                     "rooms": [rid] if rid in group.water else [], "opens": "", "course": course}
             current = bodies.current(rid) if group.water else heading(joining if met else longest)
             if current:
@@ -494,7 +506,10 @@ def lay(plan, dry_sides, described, rows, rects, tops, facts, parted, field):
         for _, points, foot in falls:
             below = next(b for b in described if b["id"] == foot)
             described.append({"id": len(described) + 1, "level": below["level"], "storey": below["storey"], "kind": "river", "kind_by": "words",
-                              "rooms": [], "opens": "", "course": course, "current": heading(points)})
+                              "rooms": [], "opens": "", "course": course})
+            current = heading(points)
+            if current:
+                described[-1]["current"] = current
             line.add(points, halves_at(points, water_bake.STREAM_HALF), [len(described)] * len(points))
         carve(field, bodies, line, index, {body["id"]: body["level"] for body in described[course - 1:]})
     shade(plan, described, rects, field)
@@ -515,8 +530,12 @@ def shade(plan, described, rects, field):
 
 
 def heading(points):
+    if len(points) < 2:
+        return None
     way = np.subtract(points[-1], points[0])
     size = float(np.hypot(*way))
+    if size <= 1e-6:
+        return None
     return [round(float(way[0]) / size, 2), round(-float(way[1]) / size, 2)]
 
 
@@ -560,7 +579,9 @@ def carve(field, bodies, line, index, levels):
         depth = np.maximum(DEPTH_LEAST, DEPTH[kind] * np.minimum(1.0, -signed / DEPTH_RUN[kind]))
         field.height[here] = (level - depth)[here]
     field.water[wet] = near[wet]
-    field.kind[wet & ~deck] = field.water_kind
+    field.height[deck & ~wet] += np.where(field.kind[deck & ~wet] == field.open_kind, 0.0, surface_rank.offset("frame_land"))
+    field.kind[deck & (field.water == 0)] = field.open_kind
+    field.kind[wet] = field.water_kind
     bank = (own | deck | free) & ~wet & (field.water == 0) & (signed < BANK_RUN) & (field.height > level)
     share = np.clip((signed + UNIT / 2.0) / (BANK_RUN + UNIT / 2.0), 0.0, 1.0)
     field.height[bank] = (level + (field.height - level) * share)[bank]

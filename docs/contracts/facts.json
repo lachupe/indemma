@@ -1557,18 +1557,20 @@
   },
   {
    "id": "bridge.chasm_bed",
-   "sees": "what lies under a bridge room's deck where the bridge catalogue says `under: chasm` (and the room is a bridge): the ground bed is the drop of RoomFloor.CHASM_DROP in black, and ChasmWell lines the room's open sides with rock down to that drop, with a sill for the deck's width at the floor's level where an open side has no chasm room beside it; no per-room statement in code",
+   "sees": "what lies under a bridge room's deck where the bridge catalogue says `under: chasm` (and the room is a bridge): the ground bed is the drop of RoomFloor.CHASM_DROP in black, and ChasmWell lines the room's open sides with rock down to that drop, with a sill for the deck's width at the floor's level where an open side has no chasm room beside it; where the room stands in a frame with its own land, that land is left out over the whole room; no per-room statement in code",
    "stage": "game runtime",
    "owner": "src/shared/rooms/bridge_catalogue.gd:over_chasm",
    "record": "data/props/bridges.json rooms.*.under",
    "readers": [
     "src/shared/rooms/room_floor.gd",
-    "src/runtime/rooms/chasm_well.gd"
+    "src/runtime/rooms/chasm_well.gd",
+    "src/runtime/world/instance_surround.gd"
    ],
    "mirrors": [],
    "forbid": [],
    "guards": [
-    "tests/bridge_air_rules_smoke.gd"
+    "tests/bridge_air_rules_smoke.gd",
+    "tests/land_holes_smoke.gd"
    ],
    "drawn_check": "tests/bridge_air_rules_smoke.gd (the bed and the well on made-up rooms put over a chasm by the catalogue's own rows)",
    "ticket": "MAPEDIT.1236",
@@ -2440,10 +2442,10 @@
   },
   {
    "id": "door.model",
-   "sees": "which model a door is by its name (data/door_models.json): a door of the wall carries it over its slab, carved to the room it is hidden from; a hanging (a cloth door: curtain, drape) is that model, hung in the opening in place of the woven sheet; the way draws it, never a floor gem standing in front of the way (MAPEDIT.1429, the user 2026-12-11: \"The problem is the door is the curtain. This leaf just stands in front of the door, placed wrongly\")",
+   "sees": "which model a door is by its name (data/door_models.json): a door of the wall carries it over its slab, carved to the room it is hidden from; a hanging (a cloth door: curtain, drape) is that model, hung in the opening in place of the woven sheet; the way draws it, never a floor gem standing in front of the way (MAPEDIT.1429, the user 2026-12-11: \"The problem is the door is the curtain. This leaf just stands in front of the door, placed wrongly\"). A plank door in a room of Men (the room's kit culture is among the entry's `cultures`) that a room calls carved and of wood (`carved` in the same file, door_look.CARVED) hangs that carved leaf in place of plain boards; the leaf of a hidden one shows only once found, or to the room it is a plain door from (FIX.2477). `carved.metal` is the plated leaf a hidden door read as metal hangs once found, one model the client lays iron, bronze or silver on (FIX.2478)",
    "stage": "4 edges",
    "owner": "bake/edges/doors.py:door_model",
-   "record": "data/world/edges.json.gz#sides[].leaf.carved (bake/edges/way_sides.py:leaf_details, of the door record's `model`)",
+   "record": "data/world/edges.json.gz#sides[].leaf.carved (bake/edges/way_sides.py:leaf_details, of the door record's `model`) and #sides[].leaf.carving (bake/edges/door_look.py:carving_of)",
    "readers": [
     "bake/edges/door_look.py:of",
     "bake/edges/way_sides.py:leaf_details",
@@ -3515,7 +3517,9 @@
    "owner": "tools/readings_place.py:stands_on",
    "record": "data/overlays/readings_place.json rooms.stands_on {on, evidence}, in each room_fact's `look`",
    "readers": [
-    "bake/side_pieces/battlements.py"
+    "bake/side_pieces/battlements.py",
+    "src/runtime/houses/street_dressing.gd",
+    "src/runtime/rooms/map_room_view.gd"
    ],
    "mirrors": [],
    "forbid": [],
@@ -4204,7 +4208,7 @@
   },
   {
    "id": "door.found_leaf",
-   "sees": "what a found secret side door shows in its window: in a built wall (the kit wall of either face of the side, whichever face the door is hung on) its own leaf; a leaf already of the bank's own rock (BANK_LEAVES: a heap, a boulder) itself, so a rockfall stays a heap (FIX.570); else cut branches of growth, a boulder of a rock bank, or the rock's own face (D4, FIX.512, FIX.1020); a plank lid over a way up or down (PLANK_LIDS) stays itself, and is of the rock's own face only where the room above is natural rock underground (fact `in_rock` of doors.py; FIX.1655)",
+   "sees": "what a found secret side door shows in its window: in a built wall (the kit wall of either face of the side, whichever face the door is hung on) its own leaf; a leaf already of the bank's own rock (BANK_LEAVES: a heap, a boulder) itself, so a rockfall stays a heap (FIX.570); else cut branches of growth, a boulder of a rock bank, or the rock's own face (D4, FIX.512, FIX.1020); a plank lid over a way up or down (PLANK_LIDS) stays itself, and is of the rock's own face only where the room above is natural rock underground (fact `in_rock` of doors.py; FIX.1655); a door whose name or whose rooms' words say runes (door_look.RUNED) stays the stone they are cut in and never turns to timber, nor does one whose rooms' words read its leaf as metal or stone (FIX.2478: one of metal is a plated leaf of iron, bronze or silver as the words say, metal_of(), unless its kit hangs a metal leaf of its own by its name, hangs_metal(), or a room reads it as bars or a cage, door_look.OF_BARS; hard_by_reading() over data/door_reads.json: a row of stone whose look is that of the wall is the disguise and says nothing of the leaf, and wood read from either room wins); a door hidden from one of its rooms only (`shown_face`) that no word calls a piece of the wall, and whose kit hangs no leaf of stone, is the plank door the other room knows (plain_from_one_side(), FIX.2477); a way hidden from one face whose row hangs the other face's leaf carries the hung door (HUNG_FOUND) the hidden face shows once found, where it is of other stuff (Doors.found_behind(), FIX.2478)",
    "stage": "edges",
    "owner": "bake/edges/door_look.py:found_of",
    "record": "data/world/edges.json.gz doors.<room:dir>.found_leaf",
@@ -6978,7 +6982,7 @@
   },
   {
    "id": "figure.spot",
-   "sees": "where a mob or person stands on a room's floor (on a bridge without a measured zone, its whole deck; in an outdoor room with a measured floor, that floor, fact people.floor), and a keeper at its counter (S6)",
+   "sees": "where a mob or person stands on a room's floor (on a bridge without a measured zone, its whole deck; in an outdoor room with a measured floor, that floor, fact people.floor; on a beach never in its drawn water), and a keeper at its counter (S6)",
    "stage": "game runtime",
    "owner": "src/runtime/world/figure_floor.gd:allows",
    "record": "",
@@ -7028,7 +7032,7 @@
   },
   {
    "id": "people.floor",
-   "sees": "the ground the room's people and the player stand on where the room has no play zone and no deck: in an outdoor land room the floor the bake measured (ground a person can walk to from the room's middle or the hand's spot, not under water deeper than people wade, a margin in from its edge), else today's active area; scenery keeps the active area",
+   "sees": "the ground the room's people and the player stand on where the room has no play zone and no deck: in an outdoor land room the floor the bake measured (ground a person can walk to from the room's middle or the hand's spot, not under water deeper than people wade, a margin in from its edge), else today's active area; who arrives on a beach is held off its drawn water; scenery keeps the active area",
    "stage": "game runtime",
    "owner": "src/runtime/rooms/people_floor.gd:takes",
    "record": "data/world/people_floors.json rooms[].zone (bake/people_floor.py, step 8p, from the fine land heights; in the drawn room's own units, 16 across)",
@@ -11894,7 +11898,7 @@
   },
   {
    "id": "frame.coast",
-   "sees": "where the sea, the shore, the cliffs, the rocks in the water and the streams of a space lie whose coast a hand states (the Grey Havens): land is the default, the sea stands in the stated gulf, before a waterfront's water side and under the decks that touch them, never where only the world's sea mask says it; a pond stands at its rooms' own floor behind a bank over the sea; a space without a stated coast keeps the sea of its own rooms and fronts (`frame.water_body`)",
+   "sees": "where the sea, the shore, the cliffs, the rocks in the water and the streams of a space lie whose coast a hand states (the Grey Havens): land is the default, the sea stands in the stated gulf, before a waterfront's water side and under the decks that touch them, never where only the world's sea mask says it; a pond stands at its rooms' own floor behind a bank over the sea; a room the hand states as a beach has its floor as sand on the land, the water coming in over it in a curve, and no plate of its own; a space without a stated coast keeps the sea of its own rooms and fronts (`frame.water_body`)",
    "stage": "1 the hand",
    "owner": "bake/side_pieces/frame_coast.py",
    "record": "data/overlays/frame_sides_hand.json#spaces",
@@ -11902,7 +11906,8 @@
     "bake/side_pieces/frame_land.py:make_all",
     "bake/side_pieces/frame_land.py:coast_sea",
     "bake/side_pieces/frame_land.py:finish_coast",
-    "bake/side_pieces/frame_land.py:lay_streams"
+    "bake/side_pieces/frame_land.py:lay_streams",
+    "bake/side_pieces/frame_land.py:make"
    ],
    "mirrors": [],
    "forbid": [
@@ -22656,7 +22661,7 @@
   },
   {
    "id": "prop.model_water",
-   "sees": "where a fountain, basin or chute model holds water: the level and width of each pool, where water falls from lip to pool or winds down a shaft, and whether it lies still; a fountain or basin model itself has no painted water, a shaft has the dark body the strands run over",
+   "sees": "where a fountain, basin or chute model holds water: the level and width of each pool, where water falls from lip to pool or winds down a shaft, whether it lies still, and whether it is clear or has a tint of its own; a fountain or basin model itself has no painted water, a shaft has the dark body the strands run over",
    "stage": "game runtime",
    "owner": "data/props/imported_pieces.json",
    "record": "pieces.water (always there) and pieces.flowing_water (only while the room's words say the water runs): pools [level, radius], falls [lip level, lip radius, foot level, foot radius, strands, half width], swirls [top level, top radius, foot level, foot radius, turns, strands, half width] (strands that wind round the axis from +X towards -Z, quicker as they tighten, without a splash), still, in the model's local coordinates",
@@ -22672,6 +22677,26 @@
    ],
    "drawn_check": "tests/model_water_smoke.gd (each pool at its level, the falls end inside the pool, the swirls wind down and tighten, water shaders)",
    "ticket": "MAPEDIT.1817",
+   "state": "settled"
+  },
+  {
+   "id": "prop.called",
+   "sees": "what the label under the mouse calls a prop whose own model shows something other than its kind (a mosaic laid as a rug, an oil pot set as a workbench); every other prop is named by its kind",
+   "stage": "game runtime",
+   "owner": "data/props/imported_pieces.json",
+   "record": "pieces.called, read from the first piece laid; the words the room's own text uses, first letter a capital",
+   "readers": [
+    "src/runtime/rooms/map_props.gd:dress",
+    "src/runtime/rooms/prop_tooltip.gd:describe"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_prop_called.py",
+    "tests/prop_tooltip_pointer_smoke.gd"
+   ],
+   "drawn_check": "tests/prop_tooltip_pointer_smoke.gd check_called() (a prop dressed with a named piece says that name, another says its kind)",
+   "ticket": "FIX.2476",
    "state": "settled"
   },
   {

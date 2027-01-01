@@ -1134,12 +1134,14 @@ static func _fitted_bays(rows: Array, openings: Array[AABB]) -> Dictionary[Strin
 		var anchor := TypedRead.dict_of(rows[bay.anchor])
 		var part := TypedRead.text(anchor, "part")
 		var field := HouseKitParts._row_at(rows, bay, "field-left")
-		if not TypedRead.flag(anchor, "ground") or not part in ["window", "door"] or field.is_empty():
+		var portal := part == "portal"
+		var tall := HouseKitParts._row_at(rows, bay, "jamb-left") if portal else field
+		if not TypedRead.flag(anchor, "ground") or not part in ["window", "door", "portal"] or tall.is_empty():
 			continue
 		var turn := HouseKitParts.turn_of(anchor)
 		var foot := HouseKitParts.point(anchor, "origin")
 		var half := HouseKitParts.point(anchor, "size").x * 0.5
-		var top := HouseKitParts.point(field, "origin").y + HouseKitParts.point(field, "size").y * 0.5 - foot.y
+		var top := HouseKitParts.point(tall, "origin").y + HouseKitParts.point(tall, "size").y * 0.5 - foot.y
 		var span := AABB(Vector3(-half, 0.0, -1.0), Vector3(half * 2.0, top, 2.0))
 		var way := AABB()
 		for gap: AABB in openings:
@@ -1153,11 +1155,11 @@ static func _fitted_bays(rows: Array, openings: Array[AABB]) -> Dictionary[Strin
 		var beam := HouseKitParts.point(lintel, "size")
 		var over := turn.inverse() * (HouseKitParts.point(lintel, "origin") - foot)
 		var clear := AABB(Vector3(over.x - beam.x * 0.5, 0.0, -1.0), Vector3(beam.x, over.y - beam.y * 0.5, 2.0))
-		if lintel.is_empty() or part == "door" and clear.grow(HouseKitParts.LEAST).encloses(way):
+		if lintel.is_empty() or part != "window" and clear.grow(HouseKitParts.LEAST).encloses(way):
 			continue
-		var areas := _doorway_areas(half, top, way, post, beam.y)
+		var areas := _portal_areas(half, top, way) if portal else _doorway_areas(half, top, way, post, beam.y)
 		anchor = anchor.duplicate()
-		anchor["part"] = "door"
+		anchor["part"] = part if portal else "door"
 		var made: Array = [anchor]
 		for tail: String in areas:
 			var area := areas[tail]
@@ -1185,6 +1187,14 @@ static func _doorway_areas(half: float, top: float, way: AABB, post: float, beam
 		"field-left": Rect2(-half, 0.0, left - post + half, top),
 		"field-right": Rect2(right + post, 0.0, half - right - post, top),
 		"field-head": Rect2(left - post, head, right - left + post * 2.0, top - head),
+	}
+
+
+static func _portal_areas(half: float, top: float, way: AABB) -> Dictionary[String, Rect2]:
+	return {
+		"jamb-left": Rect2(-half, 0.0, way.position.x + half, top),
+		"jamb-right": Rect2(way.end.x, 0.0, half - way.end.x, top),
+		"lintel": Rect2(way.position.x, way.end.y, way.size.x, top - way.end.y),
 	}
 
 
