@@ -198,6 +198,14 @@ def spot_ways(place, doc, hidden, index=None):
     place.passages = [laid(*row) for row in records.shell_passages(doc, shell, hidden)]
     place.hidden_passages = {(k, d): laid(*row) for k, d in sorted(hidden) if k in shell and d in (doc["ends"].get(k) or {})
                              for row in records.shell_passages({"ends": {k: {d: doc["ends"][k][d]}}}, [k], ())}
+    for k, d in sorted(hidden):
+        end = (doc["ends"].get(k) or {}).get(d)
+        if k not in shell or (k, d) in place.hidden_passages or not end or end.get("branch") != records.PASSAGE:
+            continue
+        back = (end.get("far"), "down" if d == "up" else "up")
+        row = place.hidden_passages.get(back)
+        if row and place.rooms[back[0]].storey == place.rooms[k].storey:
+            place.hidden_passages[k, d] = (k, back[0], *row[2:])
     for k in shell:
         end = doc["ends"].get(k, {}).get("down")
         if not end or end.get("branch") != "ground" or end.get("far") not in place.open_land:
@@ -399,8 +407,19 @@ class Place:
         """This place with its hidden ways up and down `known` ((room, direction)) found: they stand in it as any way that shows."""
         shown = copy.copy(self)
         shown.way_spots = {key: dict(anchor, hidden=False) if key in known else anchor for key, anchor in self.way_spots.items()}
-        shown.passages = self.passages + [row for way, row in self.hidden_passages.items() if way in known]
+        rows = [row for way, row in self.hidden_passages.items() if way in known]
+        shown.passages = self.passages + list({row[2:]: row for row in rows}.values())
         return shown
+
+    def other_end(self, way):
+        """The other end (room, direction) of the hidden side passage `way` between two rooms of one storey, or None."""
+        row = self.hidden_passages.get(way)
+        back = (row[1], "down" if way[1] == "up" else "up") if row else None
+        theirs = self.hidden_passages.get(back)
+        if not theirs or theirs[2:] != row[2:]:
+            return None
+        room, far = self.rooms[way[0]], self.rooms[back[0]]
+        return back if room.storey == far.storey and shared_side(room, far) else None
 
     def storeys(self):
         return sorted({r.storey for r in self.rooms.values() if r.shell})

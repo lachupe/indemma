@@ -25,6 +25,9 @@ func small_map(overlay: MapOverlay) -> void:
 			"map_position_enu": [places[id][0], places[id][1], 0], "fields": {"terrain": ["CAVERN"]}, "exits": {}})
 	add_exit("9", "north", "10")
 	add_exit("10", "south", "9")
+	map.index_room({"room_id": "12", "server_id": "112", "name": "Room 12", "description": "A plain chamber numbered 12.",
+		"map_position_enu": [6, 6, 0], "fields": {"terrain": ["CAVERN"]}, "exits": {}})
+	add_exit("12", "east", "11")
 	check_eq(BakedFixture.layout(map, overlay), "", "the made-up map's layout is baked")
 	check_eq(BakedFixture.ways(map, overlay), "", "the made-up map's edges are baked")
 
@@ -71,6 +74,31 @@ func check_change_while_queued() -> void:
 	place.learn(map)
 	await place_settles()
 	check_eq(shown(), PackedInt32Array([pair_index]), "the secret pair is shown again")
+
+func check_mouth() -> void:
+	var mouth: int = -1
+	var rows: Array[LandPlaceFile.Patch] = place.file.patches_of(home)
+	for n: int in range(rows.size()):
+		mouth = n if rows[n].kind == LandPlaceFile.KIND_MOUTH else mouth
+	check(mouth >= 0, "the sample's home tile holds a hidden mouth's patch")
+	policy.configure(map, ProfileKnowledge.new().data, true)
+	await place_settles()
+	var plain: Array[Image] = place.compose(home, place.asked(home))
+	check(not laid().has(mouth), "an unfound mouth is not laid")
+	var before: int = place.tiles.pushed_total
+	policy.visit("12")
+	policy.learn("12", "east")
+	place.learn(map)
+	check_eq(laid(), PackedInt32Array([mouth]), "a found mouth is laid")
+	await place_settles()
+	check_eq(shown(), PackedInt32Array([mouth]), "the found mouth is shown")
+	check_eq(place.tiles.pushed_total - before, Made.LAYERS * Made.tiles_with(place.file, LandPlaceFile.KIND_MOUTH), "a mouth uploads all the layers of its tile")
+	var found: Array[Image] = place.compose(home, place.asked(home))
+	check(found[LandPlaceTile.FAR].get_data() != plain[LandPlaceTile.FAR].get_data(), "a found mouth has its own colours")
+	policy.configure(map, ProfileKnowledge.new().data, true)
+	await place_settles()
+	var taken: Array[Image] = place.compose(home, place.asked(home))
+	check(Made.bytes_of(taken) == Made.bytes_of(plain), "a forgotten mouth leaves the plain pictures, byte for byte")
 
 func run() -> void:
 	var overlay := MapOverlay.new()
@@ -142,6 +170,7 @@ func run() -> void:
 	check_eq(shown(), laid(), "a change made while a tile was being read is not lost")
 	check_eq(laid(), PackedInt32Array([pair_index]), "found from the near side the secret pair is laid, the rest wait")
 	await check_change_while_queued()
+	await check_mouth()
 
 	await check_lit()
 

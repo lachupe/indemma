@@ -137,7 +137,7 @@ var sea_mask_texture: ImageTexture
 ## clay, sandstone, ice, cut bank, chalk), read texel by texel by the shader (face_kind_at()); nearest, never filtered.
 ## Only the texture is kept (6.6 MB on the GPU): the image is dropped once handed over (textures()). Null for a bake without.
 var faces_texture: ImageTexture
-var _faces: Image = null
+var faces: Image = null
 var cover_cells: Array[Image] = []
 ## Whether sea_mask.json was made from this classes.bin (its classes_sha256); false when it was not, or is missing.
 var sea_mask_current: bool = false
@@ -146,7 +146,7 @@ var land_cells: LandCellFacts = null
 var load_ms: int = 0
 ## Whether faces.bin was read (the image until textures() hands it to the GPU, then the texture).
 func has_faces() -> bool:
-	return _faces != null or faces_texture != null
+	return faces != null or faces_texture != null
 
 ## Why an optional file world.json names could not be used (faces.bin, cuts.bin, the sea mask, the fine grid's size), one line each;
 ## the surface loads without it. Empty where every file read.
@@ -586,9 +586,9 @@ func load_water_sheet(folder: String, spec: Dictionary) -> void:
 			length -= take
 
 ## massifs.json as `massif_rooms` (its `rooms`: {room id: {"massif", "style"}}), where the bake wrote one.
-## faces.bin as `_faces` (for textures()), where world.json names it.
+## faces.bin as `faces` (for textures()), where world.json names it.
 func load_faces(folder: String) -> void:
-	_faces = null
+	faces = null
 	faces_texture = null
 	var spec: Variant = surface_info.get("faces")
 	if not spec is Dictionary:
@@ -597,7 +597,7 @@ func load_faces(folder: String) -> void:
 	if read["image"] == null:
 		note(str(read["reason"]))
 		return
-	_faces = read["image"]
+	faces = read["image"]
 
 func bind_faces(material: ShaderMaterial) -> void:
 	material.set_shader_parameter("world_faces", faces_texture)
@@ -757,9 +757,8 @@ func textures() -> void:
 		if not sea_mask.has_mipmaps():
 			sea_mask.generate_mipmaps()
 		sea_mask_texture = ImageTexture.create_from_image(sea_mask)
-	if _faces != null:
-		faces_texture = ImageTexture.create_from_image(_faces)
-		_faces = null
+	if faces != null:
+		faces_texture = ImageTexture.create_from_image(faces)
 
 ## The heights as baked, which the layout's rooms stand on: `baked`, or `heights` on a surface a test made up.
 func baked_heights() -> Image:

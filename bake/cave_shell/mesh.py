@@ -516,6 +516,9 @@ def ramped(f, px, py, fl, ce):
         reach = f.way_radius(r) + fields.PASSAGE_PAST
         t = np.clip((off - reach) / PASSAGE_FADE, 0.0, 1.0)
         share = 1.0 - t * t * (3.0 - 2.0 * t)
+        plane = getattr(f, "passage_planes", {}).get((foot, head))
+        if plane:
+            share = np.where(fields.past_plane(plane, px, py), 0.0, share)
         tall = ce - fl
         fl = fl + (ramp - fl) * share
         ce = ce + (fl + tall - ce) * share
@@ -623,6 +626,9 @@ def out_of_water(f, X, Y, ground):
     for r, foot, head, span in getattr(f, "passages", []):
         ramp, off = passage_ground(f, X, Y, foot, head, span)
         dry = (off <= f.way_radius(r)) & (ramp > min(foot[2], head[2]) + 0.05)
+        plane = getattr(f, "passage_planes", {}).get((foot, head))
+        if plane:
+            dry &= ~fields.past_plane(plane, X, Y)
         ground = np.where(dry, np.maximum(ground, ramp + FLOOR_OVER), ground)
     return ground
 

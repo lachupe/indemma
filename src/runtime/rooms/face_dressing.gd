@@ -66,7 +66,7 @@ const POOLS: Dictionary = {
 static func face_of(story: HeightStory, id: String, side: int) -> Dictionary:
 	if story == null:
 		return {}
-	return face_in(story.baked(id), side)
+	return face_in(story.faced(id), side)
 
 ## A side's face in a baked room entry (heights.json `faces`, "nB2wS0"): {"family", "variant"}, or {}.
 static func face_in(entry: Dictionary, side: int) -> Dictionary:

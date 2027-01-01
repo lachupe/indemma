@@ -181,7 +181,14 @@ func configure(map: MapCatalogue, visuals: MapOverlay, id: StringName, index: Bu
 	build_ground()
 	ModelFooting.seat(self, origin, look())
 
+func way_key() -> String:
+	var way: Dictionary = EntranceModels.way_of(catalogue, record, entry)
+	return BuriedWays.key_of(str(way.get("room", entry.get("room", ""))), str(way.get("dir", entry.get("dir", ""))))
+
 func stand_model(shown: Dictionary, origin: Vector3i, ground_too: bool = false) -> void:
+	var key: String = way_key()
+	if BuriedWays.buried(catalogue, key.get_slice(":", 0), key.get_slice(":", 1)):
+		return
 	if BuildingFront.in_course(self):
 		if BuildingFront.stand_front(self, BuildingFront.course_shown(shown), origin, ground_too):
 			once_laid(mark_opening.bind(origin))

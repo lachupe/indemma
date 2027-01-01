@@ -4,6 +4,7 @@ extends RefCounted
 const META: StringName = &"inside_only"
 const LEAVES: StringName = &"inside_only_leaves"
 const CHANGED: StringName = &"inside_only_changed"
+const BURIED: StringName = &"inside_only_buried"
 const STANDING: StringName = &"inside_only_standing"
 const BLIND: StringName = &"inside_only_blind"
 const FACING: StringName = &"inside_only_facing"
@@ -71,6 +72,8 @@ static func face_exit(node: Node3D, catalogue: MapCatalogue, room: String, way: 
 		join(node)
 
 static func shows(node: Node, room: String, standing: String = "", undrawn: Callable = Callable()) -> bool:
+	if node.has_meta(BURIED):
+		return false
 	var here := room if standing.is_empty() else standing
 	var behind_face := node.has_meta(FACING) and (node.get_meta(FACING) as InsideOnly).behind(here)
 	if node.has_meta(BLIND):
@@ -97,13 +100,22 @@ static func look_again(node: Node) -> void:
 	if node.is_in_group(LEAVES):
 		node.add_to_group(CHANGED)
 
+static func bury(node: Node3D, buried: bool) -> void:
+	if buried:
+		node.set_meta(BURIED, true)
+		node.visible = false
+	elif node.has_meta(BURIED):
+		node.remove_meta(BURIED)
+		node.visible = true
+		look_again(node)
+
 static func blind(node: Node3D, rooms: PackedStringArray, inside: bool, facing: InsideOnly = null) -> void:
 	if facing != null:
 		node.set_meta(FACING, facing)
 	if rooms.is_empty() and facing == null:
 		if node.has_meta(BLIND):
 			node.remove_meta(BLIND)
-			if not node.has_meta(FACING):
+			if not node.has_meta(FACING) and not node.has_meta(BURIED):
 				node.visible = true
 			if not node.has_meta(META) and not node.has_meta(FACING):
 				node.remove_from_group(LEAVES)

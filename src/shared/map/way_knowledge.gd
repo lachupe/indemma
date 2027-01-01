@@ -4,6 +4,9 @@ extends RefCounted
 func way_unknown(_map: MapCatalogue, _id: String, _direction: String) -> bool:
 	return false
 
+func way_buried(map: MapCatalogue, id: String, direction: String) -> bool:
+	return way_unknown(map, id, direction)
+
 func vertical_way_hidden(_map: MapCatalogue, _id: String, _direction: String) -> bool:
 	return false
 

@@ -18359,10 +18359,11 @@
   {
    "id": "water.direction",
    "sees": "which way the water runs between two rooms of water side by side: MMapper's FLOW and FALL exits, else the rooms' words, else the gap or the single line between them; none where two inferences meet or a loop would close, so nothing is moved there",
-   "stage": "planes",
-   "owner": "bake/land/water_course.py:water_course",
+   "stage": "bake: every step that sets a water level",
+   "owner": "bake/land/water_course.py:map_course",
    "record": "",
    "readers": [
+    "bake/land/hand.py:water_floors",
     "bake/planes/room_planes.py:solve",
     "bake/water/water_bake.py:plan"
    ],
@@ -23471,7 +23472,31 @@
    "drawn_check": "tests/heap_door_smoke.gd (a leaf's tint is its room's wall tint times the door's tone)",
    "ticket": "FIX.2325",
    "state": "settled"
-  }
+  },
+  {
+   "id": "water.level",
+   "sees": "how high a river or a lake stands",
+   "stage": "bake: water stage",
+   "owner": "bake/land/room_reaches.py:room_reaches",
+   "record": "water.json reaches[].level",
+   "readers": [
+    "bake/planes/planes_faces_stage.py",
+    "bake/planes/planes_join.py",
+    "bake/water/water_verdict.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_water_direction.py",
+    "tests/test_water_bake.py"
+   ],
+   "drawn_check": "tests/water_level_agreement_smoke.gd",
+   "ticket": "FIX.1895",
+   "state": "settled"
+  },
+  {"id": "wayin.hidden_land", "sees": "the land before a way into a hillside that is hidden on its face and not yet found: the plain hillside, as where no way is (no notch, slot, level threshold or mound); what the mouth's laying, its door's threshold and a knob's cut would change is kept apart as its patch, and a pass that reads a way's seat or drawing leaves the unfound ones out (bake/shared/secret_faces.py shown()), for the game to write in once the way is known (FoundLand)", "stage": "3 bake Python", "owner": "bake/planes/mouth_patch.py:Window", "record": "mouth_seats.json `hidden`, `hidden_patch` {\"room:side\": {h, c, r, f, fw}} (f, fw: the faces read differently on that mouth's found land, bake/planes/mouth_faces.py), `hidden_laid`, `hidden_raised`, `hidden_stood`, `hidden_canyon`", "readers": ["bake/verification/checks.py:verify_mouth_land", "bake/tools/seat_census.py:census", "bake/shared/secret_faces.py:shown", "bake/side_pieces/side_small.py:mouth_knobs_of", "src/runtime/world/found_land.gd:laid_over"], "mirrors": [], "forbid": [], "guards": ["tests/test_mouth_patch.py", "tests/found_land_smoke.gd"], "drawn_check": "tests/test_mouth_patch.py (the bake's state only: plain land unfound, the open mouth's land with the patch written in)", "ticket": "FIX.2069", "state": "open"},
+  {"id": "wayin.hidden_laid", "sees": "which hidden ways into a hillside have their land, face texels and faces words written in: those the player knows the way of (all with discovery off), taken back when no longer known; the mouth, its door, its approach and the bare footprint follow this state", "stage": "8 client load", "owner": "src/runtime/world/found_land.gd:FoundLand", "record": "", "readers": ["src/shared/map/buried_ways.gd:buried", "src/runtime/world/land_place.gd:way_known"], "mirrors": [], "forbid": [], "guards": ["tests/found_land_smoke.gd"], "drawn_check": "tests/found_land_smoke.gd", "ticket": "FIX.2069", "state": "open"},
+  {"id": "wayin.hidden_land_colours", "sees": "the near ground's colours of a way into a hillside hidden on its face: the plain hillside's until the way is known, then those the painter gives the land as found (its cut rock and its apron), drawn a second time by step 8f and kept as that mouth's own patch", "stage": "3 bake Python", "owner": "bake/far/land_place.py:mouth_patches", "record": "land_place.N.bin patch kind 4 keyed \"room:side\", words \"mouths\"", "readers": ["src/runtime/world/land_place_file.gd", "src/runtime/world/land_place.gd"], "mirrors": [], "forbid": [], "guards": ["tests/test_land_place_mouth.py", "tests/land_place_discovery_smoke.gd"], "drawn_check": "tests/land_place_discovery_smoke.gd (a made-up mouth: unfound the plain pictures, found its own, forgotten the plain ones byte for byte)", "ticket": "FIX.2069", "state": "open"}
  ],
  "mirror_phrases": {
   "pattern": "(?i)(mirror of|same rule as [A-Z][A-Za-z]+\\.|as the (game|client) (does|reads|draws|stands))",

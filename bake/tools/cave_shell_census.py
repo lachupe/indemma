@@ -162,11 +162,11 @@ class ShellFile:
                 rows.setdefault(batch, []).append((v, tri))
         return join(rows)
 
-    def secrets(self, frame, storey):
+    def secrets(self, frame, storey, known=lambda _way: True):
         """[(key, rect (x0, z0, x1, z1) in the shell's space, {batch: (points, triangles)})] of a storey's hidden ways' patches, as drawn
-        with every way known (secrets.drawn())."""
+        where `known`("room:direction") says which ways the character knows (secrets.drawn()); by default every way."""
         out, kept = [], self.frames[frame].get("secrets", {})
-        for key in sorted(secrets.drawn(kept, lambda _key: True)):
+        for key in sorted(secrets.drawn(kept, known)):
             row = kept[key]
             if int(row.get("storey", 0)) != int(storey):
                 continue

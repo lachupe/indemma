@@ -389,6 +389,27 @@ town's outer edge, that course is laid on the whole side, also on the part past 
 *Held by* `tests/test_side_compose.py`.
 *From* FIX.2471.
 
+**5.29 Water has one direction.** Every pass that sets a level of water takes the course from `water_course.map_course()`, over every room
+of water of the map: the FLOW and FALL flags, then the words, then the single lines between them.
+*Held by* `tests/test_water_direction.py`. *From* 0033.
+
+**5.30 Water has one level, decided before the planes.** `room_reaches()` sets each reach's level: banks, falls, the sea, and the course run
+down. A reach stands at most `BANK_UNDER` under the lowest bank room of its rooms, however far that takes it down: the rooms sharing a side,
+a cell away, or diagonal with water between them. The course carries that level downstream. Where the water already stood higher downstream,
+it is run down only where no walked way, way down or bank that holds would break; a floor the hand holds and the sea keep their levels.
+The planes read it from water.json and move no water: land and rooms solve beside it.
+*Held by* `tests/test_water_direction.py`, `tests/test_river_valley.py`. *From* 0033.
+
+**5.31 The height solve lets water down last.** After the areas, the canyons and the story have moved the land, each water room of a window is
+let down again under its banks, without taking a guarantee or a walked step that holds over its limit, and the channel is cut once more.
+*Held by* `tests/test_water_direction.py`. *From* 0033.
+
+**5.32 No land rises for a river.** A dry room or walked ground beside a river keeps its floor or comes down, never up: the area solve, the
+planes and the mountains' river banks raise none of it for the water. The sea's shore still stands over the sea. A walk to the lowered water
+brings the land down only as far as the walk's limit needs. A room that stood over its water is not let down under the level plus
+`BANK_UNDER`. The bank, ground nobody walks, may rise.
+*Held by* `tests/test_river_valley.py`, `tests/test_area_water.py`, `tests/test_mountain_banks.py`, `tests/test_shores.py`. *From* 0033.
+
 ## 6. Edits made by hand
 
 **6.1 An edit counts everywhere right after it is made.** A place, a size, a frame or a space that a person gives stands in one file,
@@ -481,8 +502,8 @@ takes the whole map.
 | `8x` | writes the layout as one file for the game | file |
 | `8y` | judges the ways, the hand edits and the layout, and stops the bake on a fault | check |
 | `8g` | draws the ground and cover pictures for the far view, in Godot | picture |
-| `8f` | draws the land in Godot, far and near, using 7c’s shared plot bounds | tile |
-| `8n` | writes the near land as place pictures, with the patches the game lays when something is found | tile |
+| `8f` | draws the land in Godot, far and near, using 7c’s shared plot bounds; each near tile a hidden mouth touches once more with all of them found | tile |
+| `8n` | writes the near land as place pictures, with the patches the game lays when something is found (a hidden mouth: what its found drawing differs in) | tile |
 | `8t` | makes ground, trees and props of every room (a winding stair's opening is cut round in every floor, flat or shaped: the floor fills the corners of its square up to the rim), and the floor numbers of the drawn rooms that need a floor picture (a road, a border, a shore, or a water floor of terrain 4 to 6; a sea bottom needs none), taken from the ground record before any dressing, with the kind the floor is drawn with (a floor the room's words name is CITY on land: the names are the store pieces `room_floor`, put by step 5 from `room_floors.json`, and a changed name wakes that room alone), and without relief, with the open ground, the floor kind and the culture floor of the room (`FloorLook`, shared with the game; false or 0 left out), in Godot | room |
 | `8tp` | packs the room tiles that changed | tile |
 | `8te` | writes the room tiles as one file | file |
