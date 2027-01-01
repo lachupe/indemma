@@ -8,6 +8,8 @@ Tags: caves, art   Tickets: FEAT.939
 
 > Keep the angular architecture, proper stone supports. Let me see the same three views again and the stairs from both ends. (2027-01-01)
 
+> Make the chasm feel much deeper. (2027-01-01)
+
 ## Context
 Since 2026-10-25 the Chimney's tower stands at one point of Moria's frame on every level. The stone ring of 37521 and the stair from
 there to 37813 go round a pillar 51 m from that point. Drawn at the old point, the ring and the stair would hang on nothing. The pillar is
@@ -27,6 +29,9 @@ The supports have to be stone that reaches the depth, and the rooms of the other
 - Open: the user's look at the three views and the stair from both ends, before the row goes into the map.
 - The arch (37770, 37771) takes the pillar too, once the model of its road, which splits round the pillar, is its floor. Until then the old
   slender tower stands apart there. The road is wider than a cell; the shaft opens up to both its parapets.
+- On the storeys with the pillar the shaft no longer ends at a black plate 30 m down with a warm light under it. A rough cliff steps back
+  in courses with sparse broken ledges, the pillar goes on, and both grow cooler and darker to the black at 160 m. No stub, door mouth or
+  stair is drawn there, since each looks like a way that does not exist. Floors, rooms and the other levels are unchanged.
 
 ## Sources
 The user, 2026-10-25 (MAPEDIT.17, MAPEDIT.22) and 2027-01-01 in the Moria session; the Moria session's message 30c29456e266; the pillar study
