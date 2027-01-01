@@ -311,11 +311,12 @@ static func hang_own_leaf(view: MapRoomView, surface: Node3D, turn: Transform3D,
 		material = Palette.shade(mesh.surface_get_material(0) as StandardMaterial3D, WallKits.OWN_COLOUR * Color(0.74, 0.80, 0.80), 0.0)
 	var corner := Transform3D(Basis(), -Vector3(bounds.end.x, bounds.position.y, bounds.position.z))
 	var reach: float = bounds.size.x * across
+	var metals: Dictionary[String, Mesh] = HouseKitCrown.leaf_metals(mesh)
 	for index: int in range(leaves):
 		var left: bool = index == 1
 		var leaf := MeshInstance3D.new()
 		leaf.name = PAIR_LEAF if left else "DoorLeaf"
-		leaf.mesh = mesh
+		leaf.mesh = metals.get(HouseKitCrown.BOARDS, mesh)
 		leaf.material_override = material
 		leaf.set_meta("opaque_material", material)
 		leaf.set_meta("fitted", Vector2(across, tall))
@@ -325,6 +326,10 @@ static func hang_own_leaf(view: MapRoomView, surface: Node3D, turn: Transform3D,
 		hang_leaf(view, leaf, turn, Vector3.UP if left else Vector3.DOWN, hinge,
 			Vector3(-scale.x if left else scale.x, scale.y, scale.z), corner, DOOR_SWING)
 		hang_ring(leaf, HouseKitCrown.leaf_ring(own.path), scale)
+		for kind: String in metals:
+			if kind != HouseKitCrown.BOARDS:
+				var held := HouseKitCrown.add_shared(leaf, kind.capitalize(), metals[kind], HouseScans.material_for(kind))
+				held.set_meta(OUTSIDE_BOUNDS, true)
 
 const RING_MESH: StringName = &"leaf_ring"
 static func hang_ring(leaf: MeshInstance3D, ring: Dictionary, scale: Vector3) -> void:

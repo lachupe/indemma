@@ -17,6 +17,7 @@ if not __package__:
     sys.path.insert(0, str(ROOT))
 
 FOLDER = ROOT / "assets" / "house_parts" / "hobbit"
+WAYS = ROOT / "assets" / "house_parts" / "hobbit_way"
 TABLE = ROOT / "data" / "house_kit" / "hobbit_houses.json"
 SURFACES = ("body", "trim", "accent")
 NEAR, MIDDLE, FAR = LEVELS = ("near", "middle", "far")
@@ -26,6 +27,7 @@ COURSE = 1.0
 STRAW = 3.4
 SIDES = ("front", "east", "back", "west")
 SIDE_TURN = dict(zip(SIDES, (0.0, math.pi / 2, math.pi, -math.pi / 2), strict=True))
+HALL_TONE, HALL_HALF, HALL_TOP = (0.1, 0.085, 0.07), 1.3, 1.6
 MOSSY = np.array((0.7, 0.74, 0.58))
 
 
@@ -152,7 +154,7 @@ class Solid:
         return np.array(rows, float), np.array(order, np.uint32).reshape(-1, 3)
 
 
-def glb(name, solids):
+def glb(name, solids, finish=""):
     data, views, accessors, primitives, looks = b"", [], [], [], []
     for surface in SURFACES:
         held = [solid.rows() for solid in solids if solid.surface == surface]
@@ -174,7 +176,7 @@ def glb(name, solids):
             data += values.tobytes()
         order_at = held_by.pop("")
         primitives.append({"attributes": held_by, "indices": order_at, "material": len(looks)})
-        looks.append({"name": surface, "pbrMetallicRoughness": {"baseColorFactor": [0.7, 0.7, 0.65, 1.0], "metallicFactor": 0.0, "roughnessFactor": 0.9}})
+        looks.append({"name": METALS.get(surface, finish) if finish else surface, "pbrMetallicRoughness": {"baseColorFactor": [0.7, 0.7, 0.65, 1.0], "metallicFactor": 0.0, "roughnessFactor": 0.9}})
     doc = {"asset": {"version": "2.0", "generator": "Indemma tools/house_lab"}, "scene": 0, "scenes": [{"nodes": [0]}], "nodes": [{"mesh": 0, "name": name}],
            "meshes": [{"name": name, "primitives": primitives}], "materials": looks, "accessors": accessors, "bufferViews": views, "buffers": [{"byteLength": len(data)}]}
     text = json.dumps(doc, separators=(",", ":")).encode()
@@ -305,6 +307,18 @@ class Walls:
         made.stitch(turned(front), turned(list(dict.fromkeys(left + right))), None)
         made.loft([front, deep], caps=False)
         made.fan(deep)
+
+    def passage(self, near, far, name, sill, at, depth):
+        """A doorway that runs through a straight wall: no back of a niche stands behind its leaf."""
+        spec, made = self.openings[name], self.made
+        centre = sill + spec["high"] / 2
+        points, _ = outline(spec, 12 if self.arc == 6 else 6)
+        def turned(ids):
+            return [(math.atan2(made.points[v][1] - centre, made.points[v][0] - at), v) for v in ids]
+        rings = [[made.at((at + x, centre + y, -deep), np.ones(3) * (1.0 - 0.75 * deep / depth)) for x, y in points] for deep in (0.0, REVEAL, depth)]
+        made.stitch(turned(rings[0]), turned(list(dict.fromkeys(near))), None)
+        made.loft(rings, caps=False)
+        made.stitch(turned(rings[-1]), turned(list(dict.fromkeys(far))), None)
 
 
 def brow(block, openings, x, z, inset):
@@ -687,6 +701,7 @@ def coloured(solid, tone):
 
 
 METALS = {"trim": "iron", "accent": "brass"}
+CREST = ((0.0, 0.34, 0.0), (-1.3, 0.36, 0.4), (1.3, 0.36, 0.3), (-0.1, 0.54, 0.45))
 BRASS, IRON = np.array((1.0, 0.72, 0.3)), np.array((0.09, 0.085, 0.08))
 GLASS_FAR = (0.1, 0.13, 0.17)
 
@@ -764,16 +779,20 @@ class Bank:
             for rows, depth in ((front, 0.0), (back, 0.75)):
                 rows.append([self.spot(base, out, y * share, depth, top) for y in marks] + [self.spot(base, out, top, depth, top)])
         for k in range(len(posts) - 1):
-            bay, low, high = posts[k][1], -1, -1
+            bay, low, high, through = posts[k][1], -1, -1, False
             if bay:
                 name, sill, at = bay
                 low = min(range(len(marks)), key=lambda i: abs(marks[i] - (sill - MARGIN)))
                 high = min(range(len(marks)), key=lambda i: abs(marks[i] - (sill + walls.openings[name]["high"] + MARGIN)))
-                walls.niche(front[k][low:high + 1], front[k + 1][low:high + 1], name, sill, at, np.zeros(2), np.array((1.0, 0.0)), np.array((0.0, 1.0)))
+                if through := "hall" in self.spec and name.startswith("door"):
+                    walls.passage(front[k][low:high + 1] + front[k + 1][low:high + 1], back[k][low:high + 1] + back[k + 1][low:high + 1], name, sill, at, 0.75)
+                else:
+                    walls.niche(front[k][low:high + 1], front[k + 1][low:high + 1], name, sill, at, np.zeros(2), np.array((1.0, 0.0)), np.array((0.0, 1.0)))
             for i in range(len(marks)):
                 if not low <= i < high:
                     made.face(front[k][i], front[k + 1][i], front[k + 1][i + 1], front[k][i + 1])
-                made.face(back[k][i], back[k + 1][i], back[k + 1][i + 1], back[k][i + 1])
+                if not (through and low <= i < high):
+                    made.face(back[k][i], back[k + 1][i], back[k + 1][i + 1], back[k][i + 1])
             for i in (0, len(marks)):
                 made.face(front[k][i], front[k + 1][i], back[k + 1][i], back[k][i])
         for k in (0, len(posts) - 1):
@@ -801,7 +820,7 @@ class Bank:
                 flat = base + out * off
                 tufts.append(((flat[0], top + up, flat[1]), (out[0], 0.0, out[1])))
             rings.append(row)
-        return [made.loft(rings), *([self.mound(level)] if "mound" in self.spec else []), *(blades("brow", tufts) if level == NEAR else [])]
+        return [self.hill(level) if "hill" in self.spec else made.loft(rings), *([self.mound(level)] if "mound" in self.spec else []), *(blades("brow", tufts) if level == NEAR else [])]
 
     def mound(self, level):
         """The hole's own hill: it starts at the wall's back and runs out into the ground on the other sides."""
@@ -828,6 +847,115 @@ class Bank:
             rings.append(row)
         return made.loft(rings)
 
+    def rim(self, level):
+        """The line the turf of a whole hill hangs or ends on, as (place, way out, height of the wall's head, share of bank): along the front,
+        past both ends of the wall until it lies in the ground, then round the back."""
+        reach, hill, past = self.spec["half"] + self.spec["bend"], self.spec["hill"], 1.25
+        front, side, back = {NEAR: (25, 5, 19), MIDDLE: (13, 2, 11), FAR: (9, 2, 9)}[level]
+        foot, low = self.spec["foot"], -0.25
+        (ex, ez), (ox, oz) = self.line(reach)
+        outer = []
+        for k in range(1, side + 1):
+            share = k / side
+            outer.append(((ex + oz * past * share, ez - ox * past * share), (ox, oz), low + (foot - low) * (1.0 - share) ** 1.4, 1.0))
+        rows = []
+        ends = [reach - gap for gap in ((0.0, 0.1, 0.2) if level == NEAR else (0.0,))]
+        for x in [*(-x for x in ends), *np.linspace(0.3 - reach, reach - 0.3, front), *reversed(ends)]:
+            base, out = self.line(x)
+            rows.append((tuple(base), tuple(out), self.top(x), smoothstep(reach - 0.3, reach, abs(x))))
+        (hx, hz), deep, wide = outer[-1][0], hill["deep"] - 0.15, hill["wide"] - 0.3
+        knots = np.array([outer[-2][0], (hx, hz), (wide * 0.97, -0.38 * deep), (wide * 0.9, -0.62 * deep), (wide * 0.56, -0.88 * deep), (0.3, -deep),
+                          (-wide * 0.6, -0.87 * deep), (-wide * 0.93, -0.6 * deep), (-wide * 0.96, -0.37 * deep), (-hx, hz), (-outer[-2][0][0], outer[-2][0][1])])
+        line = []
+        for k in range(1, len(knots) - 2):
+            a, b, c, d = knots[k - 1:k + 3]
+            line += [0.5 * (2 * b + (c - a) * s + (2 * a - 5 * b + 4 * c - d) * s * s + (3 * b - a - 3 * c + d) * s ** 3) for s in np.linspace(0.0, 1.0, 20, endpoint=False)]
+        line = np.array([*line, knots[-2]])
+        gone = np.concatenate([[0.0], np.cumsum(np.linalg.norm(np.diff(line, axis=0), axis=1))])
+        behind = []
+        for at in np.linspace(0.0, gone[-1], back + 2)[1:-1]:
+            spot, near = (np.array([np.interp(at + d, gone, line[:, i]) for i in (0, 1)]) for d in (0.0, 0.05))
+            way = near - spot
+            behind.append((tuple(spot), tuple(np.array((-way[1], way[0])) / np.linalg.norm(way)), low, 1.0))
+        return [*(((-x, z), (-u, v), top, share) for (x, z), (u, v), top, share in reversed(outer)), *rows, *outer, *behind]
+
+    def lie(self):
+        """The height of a whole hill's turf over a place: the smoothest sheet through its rim, a strip inside the rim and its long crest."""
+        hill, held = self.spec["hill"], []
+        for (x, z), (u, v), top, _ in self.rim(NEAR):
+            held.append((x, z, top + 0.27))
+            if top < 0.0 or top > 0.9 * self.spec["top"]:
+                held.append((x - 0.85 * u, z - 0.85 * v, top + 0.27 + (0.5 + 0.03 * x if top < 0.0 else 0.08)))
+        held += [(hill["aside"] + across, -hill["deep"] * back, hill["crown"] - down) for across, back, down in hill.get("crest", CREST)]
+        spots = np.array(held)
+        ground, count = spots[:, :2], len(spots)
+
+        def pull(places):
+            far = ((places[:, None] - ground[None]) ** 2).sum(axis=2)
+            return np.hstack([far * np.log(np.maximum(far, 1e-12)), np.ones((len(places), 1)), places])
+
+        plate = np.zeros((count + 3, count + 3))
+        plate[:count] = pull(ground)
+        plate[count:, :count] = plate[:count, count:].T
+        weights = np.linalg.solve(plate, np.concatenate([spots[:, 2], np.zeros(3)]))
+        return lambda places: pull(places) @ weights
+
+    def hill(self, level):
+        """One body of turf: it hangs over the wall's head, closes round both ends of the wall, runs back over a crest set aside from the
+        wall's middle and out flat into the ground; behind the door it is hollow."""
+        hill, hall, dark = self.spec["hill"], self.spec["hall"], np.array(HALL_TONE)
+        deep, aside = hill["deep"], hill["aside"]
+        steps = {NEAR: 11, MIDDLE: 7, FAR: 5}[level]
+        (door,) = [at for name, at, _ in self.spec["front"] if name.startswith("door")]
+        made, rim, lot = Solid("body", smooth=70.0), self.rim(level), random.Random("brow")
+        below, lips, heads = [[] for _ in range(3)], [[] for _ in range(4)], []
+        for (x, z), (u, v), top, bank in rim:
+            held = bank == 0.0 and abs(x - door) < HALL_HALF
+            sway = lot.uniform(-0.02, 0.02) if level == NEAR and bank == 0.0 else 0.0
+            hang, droop = self.lip(x)
+            toe = 0.36 + 0.6 * max(0.0, top + 0.1) ** 1.4
+            def at(off, y, tone, x=x, z=z, u=u, v=v):
+                return made.at((x + u * off, y, z + v * off), tone)
+            def blend(hung, laid, share=bank):
+                return [one + (two - one) * share for one, two in zip(hung, laid, strict=True)]
+            green = meadow(x, z)
+            below[0].append(made.at((x, -0.5, -hall), dark) if held else at(-0.45, -0.5, green * 0.6))
+            below[1].append(made.at((x, HALL_TOP, -hall), dark) if held else at(-0.45, -0.42, green * 0.6))
+            below[2].append(at(*blend((-0.45, top - 0.35), (-0.2, -0.4)), dark if held else green * 0.4))
+            for k, (hung, laid, shade) in enumerate((((0.0, top - 0.1), (toe - 0.1, -0.36), 0.4), ((0.24 * hang + sway, top - 0.13 - droop), (toe, -0.16), 0.5),
+                                                    ((0.33 * hang + sway, top - 0.03 - droop), (0.2 + (toe - 0.2) * 0.5, top * 0.52), 0.8), ((0.26 * hang + sway, top + 0.13 - droop * 0.5), (0.14, top + 0.2), 1.0))):
+                lips[k].append(at(*blend(hung, laid), green * (shade + (1.0 - shade) * bank)))
+            heads.append((x, top + 0.27, z))
+        heads = np.array(heads)
+        peak, height = np.array((aside, 0.0, -0.4 * deep)), self.lie()
+        grid = [heads]
+        for step in range(1, steps):
+            ring = heads + (peak - heads) * step / (steps - 0.5)
+            ring[:, 1] = height(ring[:, [0, 2]]) + self.swell(ring) * min(1.0, 3.0 * step / steps)
+            grid.append(ring)
+        made.over = below
+        return made.loft([*below, *lips, *([made.at(p, meadow(p[0], p[2])) for p in row] for row in grid)])
+
+    def lip(self, x):
+        """How much farther the turf hangs out over a place of the front than it did at first, and how much lower."""
+        ragged = self.spec["hill"].get("ragged")
+        if ragged is None:
+            return 1.0, 0.0
+        wave = 0.5 + 0.5 * math.sin(2.9 * x + 1.7 * math.sin(1.3 * x + 0.6))
+        return ragged[0] + 0.16 * (1.0 - wave), ragged[1] * wave
+
+    def swell(self, places):
+        """The uneven lie of old ground over a smooth hill."""
+        x, z = places[:, 0], places[:, 2]
+        return self.spec["hill"].get("swell", 0.0) * (np.sin(1.7 * x + 0.9 * np.sin(1.1 * z)) * np.sin(1.3 * z + 0.5) + 0.5 * np.sin(3.1 * z - 1.9 * x))
+
+    def floor(self):
+        """The boards of the hall one sees through the open door."""
+        ((name, at, sill),) = [bay for bay in self.spec["front"] if bay[0].startswith("door")]
+        half = self.walls.openings[name]["half"] - 0.05
+        return slab([(at - half, -self.spec["hall"]), (at + half, -self.spec["hall"]), (at + half, -REVEAL), (at - half, -REVEAL)],
+                    ((0.0, sill - 0.2, 0.5), (0.0, sill, 1.0)), "accent", np.array(HALL_TONE) * 3.0, lambda x, z, y: (x, y, z))
+
 
 def grown(solid, block):
     """Grass on a turf roof: tufts along its eave and a few strewn over it."""
@@ -848,8 +976,13 @@ def grown(solid, block):
 
 def walls_of(table, house, level):
     spec, openings, made = table["houses"][house], table["openings"], []
+    if spec.get("front") == "timber":
+        from tools.house_lab import hobbit_front
+        return hobbit_front.walls(table, spec, level)
     if "bank" in spec:
         made.append(Bank(table, spec["bank"] if level != FAR else {**spec["bank"], "front": []}, level).build())
+        if "hall" in spec["bank"] and level != FAR:
+            made.append(Bank(table, spec["bank"], level).floor())
     for block in spec.get("blocks", []):
         body = Walls(table, block, level == FAR, {NEAR: 6, MIDDLE: 3, FAR: 3}[level]).build()
         made += moved([body, *(feet(block, level) if level != FAR else [])], block["at"])
@@ -869,7 +1002,7 @@ def roof_of(table, house, level):
     spec, made = table["houses"][house], []
     turf = table["looks"][spec["look"]]["roof"][0] == "turf"
     if "bank" in spec:
-        made += Bank(table, {**spec["bank"], "front": []}, level).brow(level)
+        made += Bank(table, {**spec["bank"], "front": [bay for bay in spec["bank"]["front"] if "hall" in spec["bank"] and bay[0].startswith("door")]}, level).brow(level)
     bodies = [(block, loaf(block, table["openings"], turf, level)) for block in spec.get("blocks", [])]
     highest = max((point[1] for _, body in bodies for point in body.points), default=0.0) if level == FAR else math.inf
     for block, body in bodies:
@@ -891,6 +1024,7 @@ def glass_of(table, house):
 
 
 def parts(table):
+    from tools.house_lab import hobbit_front
     made = {}
     for house, spec in table["houses"].items():
         for level in LEVELS:
@@ -899,18 +1033,36 @@ def parts(table):
         made[house + "-glass"] = glass_of(table, house)
         door = next(name for name, _, _ in openings_of(spec) if name.startswith("door"))
         paint = np.array(spec["paint"])
-        made[house + "-leaf"] = carved_leaf(table["openings"][door], paint) if door == "door-carved" else leaf(table["openings"][door], house, paint)
+        made[house + "-leaf"] = hobbit_front.leaf(table["openings"][door]) if spec.get("front") == "timber" else carved_leaf(table["openings"][door], paint) if door == "door-carved" else leaf(table["openings"][door], house, paint)
     return made
+
+
+def round_way():
+    """The doorway a hand line gives a hobbit home's side, whose opening the bake takes for the way, and the round leaf of both faces that fills it."""
+    half, high, wide, tall, deep = 1.0, 2.0, 2.1, 4.15, 0.64
+    panel = Solid(smooth=20.0)
+    bows = [(half * math.cos(t), high - half + half * math.sin(t)) for t in np.linspace(math.pi, 0.0, 33)]
+    low = [(-wide, 0.0), (-half, 0.0), *bows, (half, 0.0), (wide, 0.0)]
+    panel.loft([[panel.at(spot) for spot in ((x, y, deep), (x, y, -deep), (x, tall, -deep), (x, tall, deep))] for x, y in low])
+    spec = {"kind": "round", "half": half + 0.03, "high": high + 0.045}
+    front, back = (leaf(spec, "round-way", np.array((0.045, 0.12, 0.04))) for _ in range(2))
+    flat = back.pop()
+    flat.points = [(x, y, 0.065 + (z - 0.065) * 0.4) for x, y, z in flat.points]
+    return {"gate": ([panel], "bree_timber"), "door-leaf": ([*front, *stood([*back, flat], (0.0, 0.0, 0.0), math.pi)], "hobbit_leaf")}
 
 
 def main():
     parser = argparse.ArgumentParser(description="Makes the hobbit houses' parts in assets/house_parts/hobbit from data/house_kit/hobbit_houses.json")
     parser.add_argument("--out", type=Path, default=FOLDER)
+    parser.add_argument("--ways", type=Path, default=WAYS)
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
     for name, solids in parts(json.loads(TABLE.read_text(encoding="utf-8"))).items():
         (args.out / f"{name}.glb").write_bytes(glb(name, solids))
         print(f"{name}: {sum(len(solid.faces) for solid in solids)} triangles")
+    args.ways.mkdir(parents=True, exist_ok=True)
+    for name, (solids, finish) in round_way().items():
+        (args.ways / f"{name}.glb").write_bytes(glb(name, solids, finish))
 
 
 if __name__ == "__main__":

@@ -220,8 +220,9 @@ class Site:
             ax, az = smial_rooms.ALONG[way.side]
             ways[way.side] = (east * ax - north * az, wide, tall, way.window)
         plan = smial_rooms.plan(room, ways)
-        if self.frames[frame_of(self.frames, room)]["rooms"][room][8] != "underground":
-            raise NoHouse(f"{room} does not lie under the ground")
+        sky = "roofed" if smial_rooms.ROOMS[room].roofed else "underground"
+        if self.frames[frame_of(self.frames, room)]["rooms"][room][8] != sky:
+            raise NoHouse(f"{room} does not lie {'under a roof' if sky == 'roofed' else 'under the ground'}")
         views_held(room, plan)
         ends_held(room, plan, self.ends.get(room, {}))
         return plan

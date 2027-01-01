@@ -82,6 +82,48 @@
 			],
 			"leaf_kind": "plank",
 			"evidence": "114942 Lomek's Warm And Cozy Smial: \"a desk facing the window\""
+		},
+		"pintsizes-home": {
+			"plan": "modest-hole-timber",
+			"rooms": [
+				"114933"
+			],
+			"door": {
+				"room": "114933",
+				"side": "east",
+				"to": "114930"
+			},
+			"space": "space:pintsize-s-modest-hobbit-home-home",
+			"way": "114930:west|114933:east",
+			"way_opening": [
+				2.0,
+				2.0
+			],
+			"leaf_kind": "kit",
+			"props": [
+				{
+					"model": "res://assets/props/meshy-stone-towers-garden/Towers_Shrub_Bushy_Round.glb",
+					"at": [3.75, 2.75],
+					"across": 1.1,
+					"deep": 1.1,
+					"tall": 0.8
+				},
+				{
+					"model": "res://assets/props/meshy-stone-towers-garden/Towers_Shrub_Bushy_Dense.glb",
+					"at": [3.75, -4.85],
+					"across": 1.3,
+					"deep": 1.3,
+					"tall": 0.9
+				},
+				{
+					"model": "res://assets/props/meshy-stone-towers-garden/Towers_Shrub_Bushy_Round.glb",
+					"at": [5.15, -2.6],
+					"across": 0.9,
+					"deep": 0.9,
+					"tall": 0.55
+				}
+			],
+			"evidence": "114933 Pintsize's Modest Hobbit Home: \"A small, round window is the only source of light in this tiny hobbit hovel\"; 114930: \"Low shrubs and bushes grow along the path\""
 		}
 	},
 	"rows": {

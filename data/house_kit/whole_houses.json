@@ -458,6 +458,14 @@
    "key": "mume:13642783",
    "frame": "space:cosy-smial",
    "design": "118125"
+  },
+  {
+   "rooms": [
+    "114933"
+   ],
+   "key": "mume:574955",
+   "frame": "space:pintsize-s-modest-hobbit-home-home",
+   "design": "114933"
   }
  ],
  "outsides": {

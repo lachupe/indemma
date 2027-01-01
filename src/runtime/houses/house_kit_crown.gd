@@ -424,6 +424,33 @@ const LEAF_RINGS: String = "res://data/house_kit/leaf_rings.json"
 static func leaf_ring(path: String) -> Dictionary:
 	return TypedRead.dict(TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(LEAF_RINGS)), "leaves"), path)
 
+const LEAF_METALS: Array[String] = ["iron", "brass"]
+const BOARDS: String = "boards"
+const METALS_MESH: StringName = &"leaf_metals"
+static func leaf_metals(mesh: Mesh) -> Dictionary[String, Mesh]:
+	var made: Dictionary[String, Mesh] = {}
+	if mesh.has_meta(METALS_MESH):
+		made.assign(TypedRead.dict_of(mesh.get_meta(METALS_MESH)))
+		return made
+	var kinds: Array[String] = []
+	for surface: int in mesh.get_surface_count():
+		var said := mesh.surface_get_material(surface)
+		kinds.append(said.resource_name if said != null else "")
+	if not kinds.any(func(said: String) -> bool: return said in LEAF_METALS):
+		return made
+	var boards := ArrayMesh.new()
+	for surface: int in mesh.get_surface_count():
+		var kind := kinds[surface]
+		var part := ArrayMesh.new() if kind in LEAF_METALS else boards
+		GpuReadback.add_held(part, Mesh.PRIMITIVE_TRIANGLES, GpuReadback.arrays(mesh, surface))
+		part.surface_set_material(part.get_surface_count() - 1, mesh.surface_get_material(surface))
+		if part != boards:
+			made[kind] = part
+	made[BOARDS] = boards
+	mesh.set_meta(METALS_MESH, made)
+	return made
+
+
 static func ring_mesh(ring: Dictionary) -> ArrayMesh:
 	var out := _as_vec3(ring.get("at")).z
 	var beams: Array[Transform3D] = []

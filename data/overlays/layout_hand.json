@@ -12693,6 +12693,10 @@
 		"mume:5748472": {
 			"region": "goblin_caves"
 		},
+		"mume:574955": {
+			"doorway_kits": {"east": "hobbit_round_door"},
+			"note": "FEAT.943: a hobbit home's door is round on both faces. The bake takes the opening of its way from this doorway (2.0 x 2.0, arched) instead of the square 2.0 x 2.7 of the board gate, and the kit's own round leaf fills it. Undo: drop this line"
+		},
 		"mume:5759980": {
 			"local": {"at": [350.0, -25.0, -2.0], "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone. (the user, 2026-11-25) (tools/place_by_hand.py, mapedit-20261221-trolls)", "origin": "hand", "space": "space:the-troll-warrens", "was": [357.0, -13.0, -2.0]}
 		},
@@ -25082,7 +25086,7 @@
 		},
 		"space:pintsize-s-modest-hobbit-home-home": {
 			"display": "instance",
-			"evidence": "MAPEDIT.295 (the user, 2026-10-31, at Pintsize's Modest Hobbit Home 114933: \"legendhome\"): Pintsize's Modest Hobbit Home 114933 a legend home, 1 room (Pintsize's Modest Hobbit Home 114933), entered from Path through a Field 114930 (field) by its west way, drawn only as a door there, taking no cell; the user's rule (2026-10-18, mapedit8_legend_homes.py): \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome.\" Undo: drop this line from tools/place_by_hand/hand_20261101_legend_homes.json and apply again (or drop it from the layer) (the user, 2026-10-31 (MAPEDIT.238-245, 271, 272, 274-278, 280, 281, 287, 292, 293, 295-297, 301-303, 305-307, 309, one batch)) (tools/place_by_hand.py, hand-20261101-legend-homes)",
+			"evidence": "MAPEDIT.295 (the user, 2026-10-31, at Pintsize's Modest Hobbit Home 114933: \"legendhome\"): Pintsize's Modest Hobbit Home 114933 a legend home, 1 room (Pintsize's Modest Hobbit Home 114933), entered from Path through a Field 114930 (field) by its west way, drawn only as a door there, taking no cell; the user's rule (2026-10-18, mapedit8_legend_homes.py): \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome.\" Undo: drop this line from tools/place_by_hand/hand_20261101_legend_homes.json and apply again (or drop it from the layer) (the user, 2026-10-31 (MAPEDIT.238-245, 271, 272, 274-278, 280, 281, 287, 292, 293, 295-297, 301-303, 305-307, 309, one batch)) (tools/place_by_hand.py, hand-20261101-legend-homes) 2027-01-01, FEAT.943 (decided for the work on hobbit homes, open to the user's no): the entrance, the parent and the way stay as they are, and the plot stays its one cell; the hill that stood there as a model is now our own low hill with a round door, data/house_kit/outer/hobbit.json, and the room inside is data/house_kit/whole/114933.json. Undo: drop the row pintsizes-home from tools/house_lab/hobbit_rows.json and 114933 from tools/house_lab/smial_rooms.py, and write both again",
 			"family": "legend",
 			"front": "mume:2572513 west",
 			"house_apart": true,
