@@ -92,6 +92,8 @@ static func build(view: MapRoomView, holder: Node3D, side: int, leaf: Dictionary
 					kind == "boulder")
 			if kind == "plug":
 				WayLid.hang_clump_leaf(view, holder, turn, "rock", size.x, size.y, PLUG_DEPTH, PLUG_DEPTH * 0.9, side)
+			elif kind == "boulder" and not secret:
+				hang_worked_door(view, holder, turn, side, size, TypedRead.text(TypedRead.dict(leaf, "opening"), "shape") == "square")
 			else:
 				hang_boulder_leaf(view, holder, turn, side, size, kind == "heap", TypedRead.arr(leaf, "covering"), catalogue)
 		"burrow":
@@ -236,13 +238,59 @@ static func hang_boulder_leaf(view: MapRoomView, holder: Node3D, turn: Transform
 		WayRubbleLook.lay(view, holder, turn, leaf, side, size.x * 0.5, tall + HEAP_SIZE.y, null, catalogue)
 	stand_shoulders(view, holder, turn, size, rng)
 
-static func stand_shoulders(view: MapRoomView, holder: Node3D, turn: Transform3D, size: Vector2, rng: RandomNumberGenerator) -> void:
+const WORKED_DEPTH: float = 0.4
+const WORKED_MARGIN: float = 0.16
+const WORKED_PROUD: float = 0.06
+const HEWN_JAMB := Vector3(0.6, 0.0, 1.5)
+const HEWN_LINTEL: float = 0.45
+const HEWN_BROW: float = 1.3
+
+static func hang_worked_door(view: MapRoomView, holder: Node3D, turn: Transform3D, side: int, size: Vector2, hewn: bool) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = (WayLookSide.of(view, holder, side).edge + ":leaf").hash()
+	var ground: float = minf(RoomDoors.ground_at(view, holder, turn, Vector3.ZERO), 0.0) - WORKED_MARGIN
+	var tall: float = size.y - ground
+	var slab: MeshInstance3D = view.box(holder, Vector3.ZERO, Vector3(size.x, tall, WORKED_DEPTH), HouseScans.shared_for("cut_stone"))
+	slab.name = PIECE
+	slab.set_meta("made", "rock")
+	var dressed: Material = HouseScans.shared_for("ashlar_small")
+	var skin: float = WORKED_DEPTH + 2.0 * WORKED_PROUD
+	for sign_value: float in [-1.0, 1.0]:
+		view.box(slab, Vector3(sign_value * (size.x - WORKED_MARGIN) * 0.5, 0.0, 0.0), Vector3(WORKED_MARGIN, tall, skin), dressed)
+	for height: float in [WORKED_MARGIN * 1.5, tall * 0.5, tall - WORKED_MARGIN * 0.5]:
+		view.box(slab, Vector3(0.0, height - tall * 0.5, 0.0), Vector3(size.x - 2.0 * WORKED_MARGIN, WORKED_MARGIN, skin), dressed)
+	var pivot: Vector3 = WayLid.aside_hinge(size.x * 0.5, -skin * 0.5, skin * 0.5)
+	WayLid.hang_leaf(view, slab, turn, Vector3.DOWN, pivot, Vector3.ONE, Transform3D(Basis(), Vector3(0.0, ground + tall * 0.5, 0.0) - pivot), WayLid.ASIDE)
+	if hewn:
+		hew_frame(view, holder, turn, size, ground, rng)
+	stand_shoulders(view, holder, turn, size, rng, HEWN_JAMB.x * 0.5 if hewn else 0.0)
+
+static func hew_frame(view: MapRoomView, holder: Node3D, turn: Transform3D, size: Vector2, ground: float, rng: RandomNumberGenerator) -> void:
+	var stuff: Material = HouseScans.shared_for("ashlar")
+	var tall: float = size.y - ground
+	for sign_value: float in [-1.0, 1.0]:
+		var jamb: MeshInstance3D = view.box(holder, Vector3.ZERO, Vector3(HEWN_JAMB.x, tall, HEWN_JAMB.z), stuff)
+		jamb.name = "DoorShoulderJamb"
+		jamb.transform = turn * Transform3D(Basis(), Vector3(sign_value * (size.x + HEWN_JAMB.x) * 0.5, ground + tall * 0.5, 0.0))
+	var wide: float = size.x + 2.0 * HEWN_JAMB.x
+	var lintel: MeshInstance3D = view.box(holder, Vector3.ZERO, Vector3(wide + 0.3, HEWN_LINTEL, HEWN_JAMB.z + 0.16), stuff)
+	lintel.name = "DoorLintel"
+	lintel.transform = turn * Transform3D(Basis(), Vector3(0.0, size.y + HEWN_LINTEL * 0.5, 0.0))
+	var brow: MeshInstance3D = steep_rock(view, 1.0, Vector3(wide + 1.2, HEWN_BROW, HEWN_JAMB.z + 0.3), rng)
+	if brow == null:
+		return
+	brow.name = "DoorBrow"
+	brow.transform = turn * Transform3D(Basis(), Vector3(0.0, size.y + HEWN_LINTEL * 0.6, 0.0)) * brow.transform
+	holder.add_child(brow)
+
+static func stand_shoulders(view: MapRoomView, holder: Node3D, turn: Transform3D, size: Vector2, rng: RandomNumberGenerator,
+		beside: float = 0.0) -> void:
 	for sign_value: float in [-1.0, 1.0]:
 		var full := Vector3(rng.randf_range(1.9, 2.5), size.y * rng.randf_range(1.3, 1.5) / (1.0 - BOULDER_SINK), rng.randf_range(1.9, 2.4))
 		var shoulder: MeshInstance3D = steep_rock(view, sign_value, full, rng)
 		if shoulder == null:
 			return
-		var at := Vector3(sign_value * (size.x + full.x) * 0.5, 0.0, rng.randf_range(0.0, 0.3))
+		var at := Vector3(sign_value * ((size.x + full.x) * 0.5 + beside), 0.0, rng.randf_range(0.0, 0.3))
 		at.y = minf(RoomDoors.ground_at(view, holder, turn, at), 0.0) - full.y * BOULDER_SINK
 		shoulder.name = "DoorShoulder"
 		shoulder.transform = turn * Transform3D(Basis(), at) * shoulder.transform

@@ -416,6 +416,44 @@ func check_rolled_clear() -> void:
 		root.remove_child(view)
 		view.free()
 
+func check_worked_door() -> void:
+	if not NatureKit.available():
+		return
+	var turn := Transform3D(Basis(Vector3.UP, PI / 2.0), Vector3(-8.0, 0.0, 0.0))
+	var view := MapRoomView.new()
+	view.id = "1"
+	root.add_child(view)
+	for shape: String in ["square", "arch"]:
+		for hidden: bool in [false, true]:
+			var size := Vector2(1.2, 2.2) if shape == "square" else Vector2(2.7, 3.4)
+			var label: String = "a %s rock door in a %s opening" % ["hidden" if hidden else "known", shape]
+			var holder := Node3D.new()
+			view.add_child(holder)
+			WayLooks.build(view, holder, 1, {"kind": "boulder", "opening": {"shape": shape}}, "boulder", "rock", size, "", hidden)
+			var leaf: MeshInstance3D = leaf_in(holder)
+			check((leaf.mesh is BoxMesh) != hidden, "%s: a cut slab when known, bare rock when hidden" % label)
+			var framed: bool = holder.get_children().any(func(stone: Node) -> bool: return (stone as MeshInstance3D).mesh is BoxMesh and stone != leaf)
+			check(framed == (shape == "square" and not hidden), "%s: hewn jambs only where nothing else frames it" % label)
+			check_out_of_gap(holder, leaf, size.x, label)
+			if shape == "square":
+				check_no_way_round(holder, leaf, size, label)
+			if framed:
+				check_closed_above(holder, size, label)
+			view.remove_child(holder)
+			holder.free()
+	root.remove_child(view)
+	view.free()
+
+func check_closed_above(holder: Node3D, size: Vector2, label: String) -> void:
+	var span := AABB()
+	for named: String in ["DoorLintel", "DoorBrow"]:
+		var over := holder.get_node(named) as MeshInstance3D
+		var frame: Transform3D = Door.of(leaf_in(holder)).frame.affine_inverse()
+		var box: AABB = frame * over.transform * over.mesh.get_aabb()
+		check(box.position.x <= -size.x * 0.5 and box.end.x >= size.x * 0.5, "%s: %s spans the gap (%s)" % [label, named, box])
+		span = box if not span.has_volume() else span.merge(box)
+	check(absf(span.position.y - size.y) <= 0.02 and span.end.y >= size.y + 1.0, "%s: rock closes it from the top of the slab up (%s)" % [label, span])
+
 func hung_boulder(view: MapRoomView, covering: Array) -> Dictionary:
 	var holder := Node3D.new()
 	view.add_child(holder)
@@ -620,6 +658,7 @@ func run() -> void:
 	check_knob_leaves()
 	check_boulder_fits()
 	check_rolled_clear()
+	check_worked_door()
 	check_vine_cover()
 	check_shell_arch_filled()
 	check_field_wall_gate()
