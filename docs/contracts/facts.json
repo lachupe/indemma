@@ -13437,6 +13437,26 @@
    "state": "settled"
   },
   {
+   "id": "shell.near_look",
+   "state": "settled",
+   "ticket": "FIX.2262",
+   "drawn_check": "tests/way_grounds_smoke.gd (made-up points give the tone and the overlays; the heap wears its cave's rock with what covers the walls beside it, built at once and by the window's job alike)",
+   "sees": "how a piece standing at a way in a cave takes the look of the walls beside it: the mean tone of the shell's own points near the way, as bright as their open half since the piece brings its own shade, and the overlays over them (wet, moss, organic, mineral, crystal); the room's stone stays what the shell says, and with no wall near the plain rock stays",
+   "stage": "6 game",
+   "owner": "src/runtime/rooms/shell_skin.gd:look_of",
+   "record": "cave_shell.bin: each point's tone and layer bytes, as the shell itself is drawn from",
+   "readers": [
+    "src/runtime/rooms/room_ways_builder.gd:build",
+    "src/runtime/world/room_ladder.gd",
+    "src/runtime/world/shaders/cave_shell_top.gdshader"
+   ],
+   "mirrors": [],
+   "guards": [
+    "tests/way_grounds_smoke.gd"
+   ],
+   "forbid": []
+  },
+  {
    "id": "shell.surface",
    "sees": "what a cave shell room's hollow is made of and how it is shaped, from its own words (a rule over its name and description, no hand list): its surface (the land's rock, ice, hewn, earth, mud, wood, bark, web, granite, marble, basalt, limestone, chalk, sandstone, slate, obsidian), the overlays over it (wet, moss, organic, mineral, dirt, crystal), its tool marks (the hewn slice laid over hand-cut named stone by its amount, 0 on unnamed hand-cut rock which stays hewn, on floors, on natural rooms and on earth, mud, ice, wood, bark and web) and its form (natural, rough, finished, burrow, tree, columnar, water-worn, collapsed); a room with no material words keeps the land's rock, and one hollow blends its rooms' surfaces point by point",
    "stage": "3 bake Python",

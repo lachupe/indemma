@@ -161,7 +161,10 @@ static func build(view: MapRoomView, parent: Node3D, direction: String, anchor: 
 		if climbs_rock(str(meshes[3])):
 			if direction == "up":
 				climb_over(view, direction, anchor, str(meshes[3]), stair.transform)
-			stair.material_override = view.built_facts.shell_face if view.built_facts.shell_face != null else LandRock.skin_of(LandRock.under(view))
+			if view.built_facts.shell_face != null:
+				ShellSkin.wear(view, stair, direction, WayShape.point(anchor))
+			else:
+				stair.material_override = LandRock.skin_of(LandRock.under(view))
 		elif walled and material in ROCK_MATERIALS:
 			for surface: int in range(stair.mesh.get_surface_count()):
 				stair.set_surface_override_material(surface, view.wall_rock_material(stair.mesh, surface, walls))

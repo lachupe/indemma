@@ -17,6 +17,7 @@ func run() -> void:
 	check_eq(WayGround.named("handholds lead up the rock face"), "rock", "climbing on rock is a face with holds")
 	check_eq(WayGround.named("a rope leads up over the rubble"), "", "a named rope stays a rope")
 	check_eq(WayGround.named("a hole leads up"), "", "a way nothing is said of stays as it is")
+	check_near_look()
 	var map_path: String = ""
 	for argument: String in OS.get_cmdline_user_args():
 		if argument.begins_with("--map="):
@@ -60,11 +61,12 @@ func check_rooms(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	var drawn: Array[Node] = climbed.find_children("StairModel", "MeshInstance3D", true, false)
 	check(not drawn.is_empty(), "a climb over a pile of rubble draws a piece, not a bare rope")
 	for piece: Node in drawn:
-		check(climbed.built_facts.shell_face != null and (piece as MeshInstance3D).material_override == climbed.built_facts.shell_face,
-			"the heap wears the rock of its own cave")
+		check_skin(climbed, piece as MeshInstance3D)
 	check_mouth(climbed, "StairModel", "up")
 	check_open(climbed, "StairModel", RoomGroundFrame.ground_node(climbed).transform * WayShape.point(climbed.anchors["spot:player"]), "the standing place")
+	var skin: ShaderMaterial = (drawn[0] as MeshInstance3D).material_override as ShaderMaterial if not drawn.is_empty() else null
 	climbed.free()
+	check_in_window(catalogue, overlay, skin)
 	var foot: MapRoomView = built_view(catalogue, overlay, FOOT_ROOM)
 	var top: MapRoomView = built_view(catalogue, overlay, TOP_ROOM)
 	var drop: float = catalogue.layout.ground.stand_height(TOP_ROOM) - catalogue.layout.ground.stand_height(FOOT_ROOM)
@@ -85,6 +87,53 @@ func check_rooms(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	check(absf(back[0].y + drop) < 0.3 and absf(back[-1].y) < 0.3, "the way down leads up the rock to the top (%s)" % [back])
 	foot.free()
 	top.free()
+
+func check_near_look() -> void:
+	check(ShellSkin.look_of(PackedColorArray(), PackedColorArray()).is_empty(), "with no wall near, a piece keeps the plain rock")
+	var tones := PackedColorArray([Color(0.8, 0.7, 0.6, 0.0), Color(0.8, 0.7, 0.6, 0.0), Color(0.2, 0.175, 0.15, 0.0)])
+	var overlays := PackedColorArray([Color(0.3, 0.0, 0.6, 0.0), Color(0.0, 0.0, 0.3, 0.0), Color(0.0, 0.0, 0.3, 0.0)])
+	var look: Dictionary[StringName, Variant] = ShellSkin.look_of(tones, overlays)
+	check((look[ShellSkin.TONE] as Vector3).is_equal_approx(Vector3(0.8, 0.7, 0.6)), "the piece takes the open wall's tone, not its shade (%s)" % [look])
+	check((look[ShellSkin.OVERLAYS] as Vector4).is_equal_approx(Vector4(0.1, 0.0, 0.4, 0.0)), "and what lies over the walls near it, evenly (%s)" % [look])
+	var arrays: Array = []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = PackedVector3Array([Vector3(1, 9, 1), Vector3(ShellSkin.NEAR + 2.0, 0, 0)])
+	arrays[Mesh.ARRAY_COLOR] = PackedColorArray([Color(1.4, 0.5, 0.5), Color.BLACK])
+	arrays[Mesh.ARRAY_CUSTOM0] = PackedByteArray([0, 0, 255, 51, 0, 0, 255, 255])
+	arrays[Mesh.ARRAY_CUSTOM1] = PackedByteArray([0, 102, 153, 255, 255, 255, 255, 255])
+	var near_tones := PackedColorArray()
+	var near_overlays := PackedColorArray()
+	ShellSkin.add_near(arrays, Vector3.ZERO, near_tones, near_overlays)
+	check(near_tones.size() == 1 and near_overlays.size() == 1, "only the walls near the way are asked")
+	if near_tones.size() == 1:
+		check(near_tones[0].is_equal_approx(Color(1.0, 0.5, 0.5, 0.0)), "a tone is read as the wall draws it (%s)" % near_tones[0])
+		check(near_overlays[0].is_equal_approx(Color(0.2, 0.0, 0.4, 0.6)), "wet, moss, growth and crust in the wall's order (%s)" % near_overlays[0])
+
+func check_skin(view: MapRoomView, piece: MeshInstance3D) -> void:
+	var skin := piece.material_override as ShaderMaterial
+	var face: ShaderMaterial = view.built_facts.shell_face
+	check(face != null and skin != null and Palette.root_of(skin) == face, "the heap wears the rock of its own cave")
+	if skin == null or skin == face:
+		check(false, "and the tone and growth of the walls beside it")
+		return
+	var over: Vector4 = skin.get_shader_parameter(ShellSkin.OVERLAYS)
+	check(over.z > 0.2, "what covers the walls beside the heap covers the heap (%s)" % over)
+	check(face.get_shader_parameter(ShellSkin.OVERLAYS) == null, "the room's other rock keeps its look")
+
+func check_in_window(catalogue: MapCatalogue, overlay: MapOverlay, wanted: ShaderMaterial) -> void:
+	catalogue.derived_drop(ShellSkin.KEPT)
+	var window := MapWindow.new()
+	window.radius = 1
+	root.add_child(window)
+	window.configure(catalogue, overlay, PILE_ROOM)
+	window.build_all_pending()
+	var drawn: Array[Node] = window.views[PILE_ROOM].find_children("StairModel", "MeshInstance3D", true, false)
+	check(not drawn.is_empty() and wanted != null, "the window draws the heap too")
+	for piece: Node in drawn:
+		var skin := PieceSurfaces.own_override(piece as MeshInstance3D) as ShaderMaterial
+		check(skin != null and wanted != null and skin.get_shader_parameter(ShellSkin.OVERLAYS) == wanted.get_shader_parameter(ShellSkin.OVERLAYS)
+			and skin.get_shader_parameter(ShellSkin.TONE) == wanted.get_shader_parameter(ShellSkin.TONE), "a heap dressed by the window's job looks as one built at once")
+	window.free()
 
 func check_mouth(view: MapRoomView, named: String, direction: String) -> void:
 	var anchor: Dictionary = view.anchors["exit:" + direction]
