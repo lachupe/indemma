@@ -1120,11 +1120,11 @@ func come_out_of_way(figure: EntityView, id: String, direction: String, goal: Ve
 			climb_anchor = drawn
 			climb_direction = back
 	var route := WayShape.route(anchor, direction)
-	var trimmed := direction == "up" and anchor.get("way") == "stairs" \
+	var trimmed: bool = direction == "up" and anchor.get("way") == "stairs" \
 		and flight_route(window.view_of(id), anchor, window.ground_placement(id), route)
 	for local: Vector3 in route:
 		points.append(local if trimmed else window.in_ground(id, WayShape.walk_in_room(direction, anchor, local)))
-	var bent := direction == "down" and anchor.get("way") == "stairs" and not anchor.has("ground_route") \
+	var bent: bool = direction == "down" and anchor.get("way") == "stairs" and not anchor.has("ground_route") \
 		and leave_stair(id, anchor, points, goal, complete)
 	var route_count: int = points.size()
 	var reached: Array[float] = [0.0]

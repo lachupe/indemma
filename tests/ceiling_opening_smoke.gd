@@ -103,6 +103,7 @@ func joint_checks(kind: String, dwarven: bool, side: int, state: String) -> void
 
 func paired_checks() -> void:
 	var map := made_up_catalogue({"1": {"exits": {"up": "2"}}, "2": {"cell": Vector3i(0, 0, 1), "exits": {"down": "1"}}})
+	map.layout.take_grounds({"1": {"f": 0.0}, "2": {"f": 4.6}})
 	var up := {"way": "ladder", "at": [0.0, 0.0], "facing": 180.0, "reach": 4.6}
 	var down := {"way": "ladder", "at": [0.0, 0.0], "facing": 0.0, "placed_by": "linked", "column": "1", "facing_way": "arrow"}
 	var lower := WayRecords.encode("up", up).merged({"far": "2", "room_name": "Room 1", "reach_by": "pair"})

@@ -441,10 +441,14 @@ func miniature_flight_checks() -> void:
 	edge.stair_edge(cut, "wood")
 	var highest_kerb := 0.0
 	var guard := edge.timber_mesh()
-	for point: Vector3 in GpuReadback.faces(guard):
+	var vertices: PackedVector3Array = GpuReadback.arrays(guard, 0)[Mesh.ARRAY_VERTEX]
+	var highest_post := 0.0
+	for point: Vector3 in vertices:
+		highest_post = maxf(highest_post, point.y)
 		if absf(point.x) < cut.size.x / 2.0 - 0.12:
 			highest_kerb = maxf(highest_kerb, point.y)
-	check(is_equal_approx(highest_kerb, 0.16 * view.wall_scale) and is_equal_approx(guard.get_aabb().end.y, view.wall_scale), "The kerb and rail fit a miniature walker")
+	check(is_equal_approx(highest_kerb, 0.16 * view.wall_scale) and is_equal_approx(highest_post, view.wall_scale),
+		"The miniature kerb and post fit the walker, heights %s and %s at scale %s" % [highest_kerb, highest_post, view.wall_scale])
 	view.free()
 
 func stretched_room_checks() -> void:
