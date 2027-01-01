@@ -89,3 +89,7 @@ Natural cavern verdict, the user, 2027-01-01, asked whether to finish it this wa
 ## Note 2027-01-01
 
 Decision, the user, 2027-01-01, on natural-cavern-edges.jpg (left rounded, right with broken slabs, recommended): "Go for the recomended. And please, roll this out for all natural caves, where this applies or fits". So: carved water-worn rock with broken slabs (carve.py mode crisp) for every natural cave it fits; rounded rock stays where the words say smooth or round. Needs the cave part of a planned bake.
+
+## Note 2027-01-01
+
+Natural caves, 2027-01-01, branch feat/920-natural-rock-0101 @ 89b2508d0b (on integration/hewn-chimney-0101 @ 01bf8854d2, so it rides with Durin s Chimney and the hewn rooms of the Blue Mountains). worn.py (form, which rooms), worn_mesh.py (cut into the finished mesh), bake rule, fact shell.worn, tests.test_cave_worn. Fits about 1,880 of 2,600 natural rooms by their words; kept: smooth, round, basalt columns, earth, mud, web, ice, wood, and 13 rooms named in the pilot file. Checked by another worker against the words (40 corrections, taken). Running: all cave tests and every natural cave built both ways in memory. Open: independent review, one look with the real materials in Godot, size on disk, the user told which caves change before the bake. Evidence: storage/topics/natural-rock-0101.
