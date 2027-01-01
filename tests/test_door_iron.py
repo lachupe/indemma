@@ -59,7 +59,7 @@ class DoorIron(unittest.TestCase):
         strap = [row for row in leaf["fittings"] if row["at"][1] > 0.5 and row["at"][2] > 0]
         self.assertEqual([row["size"][1] for row in strap], [0.13, 0.28, 0.2, 0.24])
         self.assertEqual(max(strap, key=lambda row: row["size"][0]), strap[0])
-        self.assertFalse([row for row in leaf["fittings"] if row.get("wood") or "metal" in row])
+        self.assertFalse([row for row in leaf["fittings"] if row.get("wood") or "material" in row])
 
     def test_a_marble_leaf_wears_bronze_rosettes_on_both_faces(self) -> None:
         spaces = json.loads((KIT / "outer_crowns.json").read_text(encoding="utf-8"))["spaces"]
@@ -69,10 +69,27 @@ class DoorIron(unittest.TestCase):
             rows = [row for row in leaf["fittings"] if row["at"][2] * face > 0]
             self.assertEqual(len(rows), 3 + door_iron.DROP[2])
             for row in rows:
-                self.assertEqual(row["metal"], "brass")
+                self.assertEqual(row["material"], "brass")
                 self.assertLess(abs(row["at"][2]) - row["size"][2] / 2, half + 0.01)
                 self.assertGreater(abs(row["at"][2]) + row["size"][2] / 2, half)
                 self.assertLess(row["at"][0] + 0.08, leaf["size"][0] / 2)
+
+    def test_the_forest_shelter_alone_has_a_cloth_under_its_straps_and_short_of_its_latch(self) -> None:
+        rooms = json.loads((KIT / "room_leaves.json").read_text(encoding="utf-8"))["rooms"]
+        self.assertEqual(list(rooms), ["117248"])
+        path = KIT / "plain" / "hut-plank-kept-0.0.blind.front.json"
+        leaf = next(row for row in json.loads(path.read_text(encoding="utf-8"))["placements"] if row["part"] == "door_leaf")
+        self.assertEqual(rooms["117248"], door_iron.cloth(leaf))
+        self.assertEqual(leaf["face"], "front")
+        outer = [row for row in leaf["fittings"] if row["at"][2] > 0]
+        strap = next(row for row in outer if row["at"][1] > 0.5 and not row.get("near"))
+        latch = next(row for row in outer if row["at"][1] == 0.0)
+        sheets = [row for row in rooms["117248"] if row.get("material") == "cloth"]
+        for row in sheets:
+            out = row["at"][2] + row["size"][2] / 2
+            self.assertTrue(0.04 < out < strap["at"][2] + strap["size"][2] / 2)
+            self.assertLess(row["at"][0] + row["size"][0] / 2, latch["at"][0] - latch["size"][0] / 2)
+        self.assertGreater(sum(row["size"][0] for row in sheets), 0.75 * leaf["size"][0])
 
     def test_a_kit_leaf_with_no_handle_of_its_own_carries_the_shared_ring(self) -> None:
         table = json.loads((KIT / "leaf_rings.json").read_text(encoding="utf-8"))["leaves"]

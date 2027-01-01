@@ -1078,6 +1078,20 @@ static func shut_bays(catalogue: MapCatalogue, crown: Dictionary) -> Dictionary:
 	return crown.merged({"placements": kept}, true)
 
 
+const ROOM_LEAVES: String = "res://data/house_kit/room_leaves.json"
+static func room_leaf(plan: Dictionary, rooms: Array) -> Dictionary:
+	var held := TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(ROOM_LEAVES)), "rooms")
+	var more: Array = []
+	for room: Variant in rooms:
+		more.append_array(TypedRead.arr(held, str(room)))
+	if more.is_empty():
+		return plan
+	var rows := TypedRead.arr(plan, "placements").map(func(piece: Dictionary) -> Dictionary:
+		var fronts: bool = TypedRead.text(piece, "part") == "door_leaf" and TypedRead.text(piece, "face") == "front"
+		return piece.merged({"fittings": TypedRead.arr(piece, "fittings") + more}, true) if fronts else piece)
+	return plan.merged({"placements": rows}, true)
+
+
 static func front_shut(catalogue: MapCatalogue, plan: Dictionary, front: Array) -> Dictionary:
 	if front.size() < 5 or not plan.has("shut"):
 		return plan
@@ -1743,7 +1757,7 @@ static func _mount_fittings(pour: Pour, piece: Dictionary, size: Vector3, hinge_
 		var row := TypedRead.dict_of(each)
 		var at := _as_vec3(row.get("at"))
 		var wood := TypedRead.flag(row, "wood")
-		var kind := TypedRead.text(piece, "material") if wood else TypedRead.text(row, "metal", "iron")
+		var kind := TypedRead.text(piece, "material") if wood else TypedRead.text(row, "material", "iron")
 		var colour := TypedRead.text(piece if wood else row, "colour")
 		var turn := Basis(Vector3.BACK, deg_to_rad(_as_float(row.get("turn"))) * hand)
 		var held: Dictionary[String, SurfaceTool] = pour.only_near if TypedRead.flag(row, "near") else pour.tools

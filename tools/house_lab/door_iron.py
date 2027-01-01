@@ -12,7 +12,8 @@ RING = (0.075, 0.022, 6)
 STYLES = {"log": "banded", "patch": "patched", **dict.fromkeys(("stone", "brick", "mud", "daub", "plaster", "limewash", "whitewash"), "railed")}
 RUINED = "ruined"
 STEPS = ((0.0, 1.0, 0.13, 0.0), (0.0, 0.16, 0.28, 0.004), (0.16, 0.3, 0.2, 0.004), (0.8, 0.9, 0.24, 0.004))
-BRONZE = {"metal": "brass", "colour": "8f6a3c"}
+FOLDS = ((0.016, 0.03, "8f8773"), (0.021, 0.0, "8f8773"), (0.015, 0.05, "7f7766"), (0.02, 0.02, "8f8773"), (0.016, 0.07, "7f7766"), (0.021, 0.04, "8f8773"), (0.015, 0.0, "7f7766"), (0.019, 0.06, "8f8773"))
+BRONZE = {"material": "brass", "colour": "8f6a3c"}
 ROSETTE, DROP = (0.1, 0.016), (0.065, 0.016, 8)
 
 
@@ -82,6 +83,19 @@ def rosettes(leaf: dict, along: float, up: float) -> dict:
                  for side, turn, out in ((across, 0.0, 0.0), (across, 45.0, 0.002), (0.03, 45.0, 0.01))]
         rows += [row | {"at": [row["at"][0], row["at"][1], round(face * row["at"][2], 4)]} | BRONZE for row in ring(along, half + 0.006, up, DROP)]
     return leaf | {"fittings": rows}
+
+
+def cloth(leaf: dict) -> list[dict]:
+    """A weathered cloth over the boards of a leaf's outer face, under its straps and short of its latch, held by a lath along its top: fittings to add to the leaf's own."""
+    wide, high, thick = leaf["size"]
+    low, end, top = 0.06, wide - GAP - LATCH - 0.03, high / 2 - 0.12
+    step = (end - low) / len(FOLDS)
+    face = thick / 2 - 0.02
+    rows = []
+    for i, (proud, short, colour) in enumerate(FOLDS):
+        foot = 0.22 + short - high / 2
+        rows.append(fitting((low + (i + 0.5) * step, (top + foot) / 2, face + proud / 2), (step, top - foot, proud), material="cloth", colour=colour))
+    return [*rows, fitting(((low + end) / 2, top - 0.03, thick / 2), (end - low + 0.04, 0.05, 0.032), wood=True)]
 
 
 def ring(along: float, out: float, up: float = 0.0, shape: tuple[float, float, int] = RING) -> list[dict]:

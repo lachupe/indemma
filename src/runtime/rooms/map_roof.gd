@@ -553,6 +553,7 @@ func build_turf_model(specs: Array[Dictionary], normal: Vector3, level: float) -
 	for i: int in range(pool.size()):
 		var name: String = pool[(start + i) % pool.size()]
 		var plan: Dictionary = HouseKitCrown.front_shut(map_catalogue, TypedRead.dict_of(JsonFile.fixed(name)), front) if HouseKitCrown.is_plan(name) else {}
+		plan = HouseKitCrown.room_leaf(plan, HouseKitCrown.house_under(self, anchor_id))
 		var house: HouseDraft = HouseDraft.ready_for(draft, anchor_id, HouseDraft.used_as(HouseKitCrown.plan_walls(plan), use), false) if not plan.is_empty() else null
 		var parts: Array[Array] = HouseKitCrown.plan_parts(plan, house.pour) if house != null \
 			else SmialModel.parts(name) if named_model.is_empty() else file_parts(name)
