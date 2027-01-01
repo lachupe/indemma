@@ -10,11 +10,12 @@ verification: {"visual": "Research suite and court match their descriptions with
 topic_plan: "self"
 fast_check: "place_by_hand drift and offline spec replay"
 deep_check: "place_by_hand check and landing gate, whole rooms after package"
-implementers: ["01a2ce69-2e48-7ee0-9cab-971303472c6a", "Weathertop Deep 1851", "Weathertop reconstruction"]
 stage: "in-progress"
 branch: "mapedit/weathertop-deep-1851"
 worktree: "mume3d-weathertop-deep-1851"
 assignment: {"session": "01a2ce69-2e48-7ee0-9cab-971303472c6a", "name": "Weathertop reconstruction", "machine": "archalpha", "worktree": "mume3d-weathertop-deep-1851", "branch": "mapedit/weathertop-deep-1851", "started": "2027-01-01T04:23:57Z"}
+implementers: ["01a2ce69-2e48-7ee0-9cab-971303472c6a", "Weathertop Deep 1851", "Weathertop reconstruction"]
+review: {"reviewer": "Deep layout independent review", "model": "Codex", "day": "2027-01-01", "sha": "b9e01569f80a", "verdict": "land", "check": ["hand_edits_hold_smoke"], "remaining": "Whole-room look at 5132, 5133, 80001 and 80003 after the next scheduled package", "source": "storage/readings/necro-dk/deep-review.md and pre-review.md", "topic": {}, "recorded_by": "01a2ce69-2e48-7ee0-9cab-971303472c6a"}
 ---
 
 # MAPEDIT.1851 — Weathertop — reconstruct the Necromancer’s works, Celepharn’s court and the star galleries
@@ -45,6 +46,18 @@ The hand placement writer is tools/place_by_hand.py for the Weathertop rooms. Un
 ## Architecture and placement check
 
 Branch mapedit/weathertop-1851 @ 299140772d, 23 rooms. Authoritative frame from the release store already includes the long tunnel and processional corrections and finished research walls. Preserve them. Move Athoin north one cell because its former footprint intersected 79976 and 79977 at a high crown. The two-room shell sample now peaks at 36 m over a 32 m span. Join the service bypass around the cache, size both study rooms at 12 m while retaining 10 m of contact at both doors, and keep the laboratory over the chute. Use one ceiling group on the existing 48 m court. All 203 internal directions and 5 boundary pairs checked, no lost contact. The Deep still has five non-overlapping vertical records at 116348 involving 5126, 5131, 5135 and 116351. Sources, offline proof and pre-application review under storage/readings/necro-dk. Engine application queued. No package or bake started. Refresh found only at the next integration. Whole-room appearance and further furnishings remain unverified.
+
+## Independent review 2027-01-01 · b9e01569f80a · Deep layout independent review
+
+- reviewer: Deep layout independent review
+- model: Codex
+- day: 2027-01-01
+- sha: b9e01569f80a
+- verdict: land
+- check: hand_edits_hold_smoke
+- remaining: Whole-room look at 5132, 5133, 80001 and 80003 after the next scheduled package
+- source: storage/readings/necro-dk/deep-review.md and pre-review.md
+- recorded_by: 01a2ce69-2e48-7ee0-9cab-971303472c6a
 
 ## Independent review 2027-01-01 · b9e01569f80a · Deep layout independent review
 
