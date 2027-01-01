@@ -6,8 +6,11 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {"test": "A test compares the two lists of open-place names and passes"}
 requests: ["FIX.2463"]
+verification: {"test": "test_roofless_names.py: both lists equal"}
+topic_plan: "self"
+fast_check: "test_roofless_names.py"
+deep_check: "landing gate"
 ---
 
 # FIX.2490 — found.gd does not know "path to", "trail to" and "lane to" as open places
