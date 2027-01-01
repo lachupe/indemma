@@ -76,6 +76,38 @@ func onto_water(ground: GroundHeight, dry: Dictionary) -> void:
 	check(WayLand.sunk([way], Vector3(0.0, 3.0, 0.0), 7).y == 3.0 and WayLand.sunk([dry], Vector3(24.0, 3.0, 0.0), 7).y == 3.0,
 		"and stays behind the mouth and before dry land")
 
+func rocks(ground: GroundHeight, field_way: Dictionary) -> void:
+	var rocky: Dictionary = field_way.duplicate()
+	rocky["tones"] = [[Vector2(200.0, -40.0), Color.GRAY, 1.0, 0.0]]
+	var at := Vector2(20.0, 0.0)
+	check(WayLand.tint_at(field_way, ground, at, 0.0, 1.02).a == 1.0, "flat ground by a field is soil")
+	check(WayLand.tint_at(field_way, ground, at, WayLand.STEEP * 2.0, 1.0).a < 0.92, "a steep bank is rock")
+	var tint: Color = WayLand.tint_at(rocky, ground, at, 0.0, 1.02)
+	check(tint.a < 0.92 and tint.a > 0.9, "flat ground by a mountain is rock, and still takes the soil shader")
+	var faces := SurroundFaces.new()
+	SurroundMesh.add_face(faces, [Vector3.ZERO, Vector3.RIGHT, Vector3.BACK], [tint, tint, tint], [], false)
+	check(is_equal_approx(faces.colours[0].a, tint.a), "the mesh keeps the rock share")
+
+func woods(ground: GroundHeight, field_way: Dictionary) -> void:
+	var holes: Array[Dictionary] = [{"rect": Rect2(-8.0, -4.0, 16.0, 8.0), "floor": 3.0, "sky": InstanceSurround.UNDERGROUND}]
+	var field := SurroundField.new(holes, {}, 7)
+	check(WayLand.groves([field_way], ground, field, 7).is_empty(), "a mouth into a field has no trees")
+	var wooded: Dictionary = field_way.duplicate()
+	wooded["tones"] = [[Vector2(200.0, -40.0), Color.GREEN, 0.0, 1.0]]
+	var trees: Dictionary = WayLand.groves([wooded], ground, field, 7)
+	var count: int = 0
+	var clear: bool = true
+	var stands: bool = true
+	for species: String in trees:
+		for tree: Transform3D in trees[species]:
+			var at := Vector2(tree.origin.x, tree.origin.z)
+			count += 1
+			clear = clear and (WayLand.ahead_of(wooded, at) >= WayLand.GROVE_PATH_REACH or absf(at.y) >= 4.0 + WayLand.GROVE_PATH)
+			stands = stands and absf(tree.origin.y + ForestBand.SINK - WayLand.height_at(wooded, ground, at, WayLand.edge_of(wooded, at, 7))) < 0.001
+	check(count >= 12 and count <= 90, "a mouth into a forest has a bounded stand of trees, %d" % count)
+	check(clear, "none stands in the way straight out")
+	check(stands, "each stands on the land")
+
 func _initialize() -> void: call_deferred("run")
 
 func run() -> void:
@@ -99,7 +131,7 @@ func run() -> void:
 	var ground: GroundHeight = catalogue.layout.ground
 	ground.land = GroundLand.of_sampler(hill)
 	var way: Dictionary = {"mouth": Vector2(8.0, 0.0), "out": Vector2(1.0, 0.0), "half": 4.0, "floor": 3.0, "anchor": Vector2(200.0, -40.0),
-		"turn": 0.0, "tones": [[Vector2(200.0, -40.0), Color.WHITE]], "rooms": []}
+		"turn": 0.0, "tones": [[Vector2(200.0, -40.0), Color.WHITE, 0.0, 0.0]], "rooms": []}
 	for at: Vector2 in [Vector2(20.0, 0.0), Vector2(28.0, 9.0), Vector2(24.0, -11.0)]:
 		var there: Vector2 = WayLand.world_point(way, at)
 		var wanted: float = 3.0 - WayLand.SINK + ground.land_at_point(there.x, there.y) - ground.land_at_point(200.0, -40.0)
@@ -122,6 +154,8 @@ func run() -> void:
 	check(not WayLand.covers([way], Vector2(0.0, 0.0), 7) and WayLand.covers([way], Vector2(24.0, 0.0), 7), "the old ground gives way only in front of the mouth")
 	directions()
 	onto_water(ground, way)
+	rocks(ground, way)
+	woods(ground, way)
 	var bank: Vector2 = WayLand.lay(3.0, 10.0, 8.0, 9.0, 20.0, 0.5)
 	check(is_equal_approx(bank.x, 1.0) and is_equal_approx(bank.y, 2.0 - WayLand.WATER_DROP), "the bed lies under its water, below the sill")
 	var above: Vector2 = WayLand.lay(3.0, 10.0, 11.0, 12.0, 20.0, 0.5)
