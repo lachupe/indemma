@@ -11,6 +11,7 @@ from tools.house_lab.whole_openings import SIDES
 SOURCES = ("words", "ours", "drawn", "elsewhere")
 UNSOURCED = ("key", "not_shown")
 SHAPES = ("rectangular", "round", "narrow", "square")
+OPEN = "open"
 KINDS = ("barn", "building", "cabin", "cottage", "farmhouse", "hideaway", "home", "house", "hut", "pigsty", "shack", "shed", "shelter", "shop", "stable", "tavern")
 WALLS = ("log", *(infill for infill in P.INFILLS if infill))
 HEX = frozenset("0123456789abcdef")
@@ -84,6 +85,8 @@ FIELDS: dict[str, tuple[Callable[[object], bool], str]] = {
     "roof_ends": one_of(*P.ROOF_ENDS),
     "roof_high": SIDE,
     "roof_broken": (text, "the name of a broken roof"),
+    "ceiling": one_of(OPEN),
+    "gable_light": SIDE,
     "ridge": one_of("along the door", "through the door", "x", "z"),
     "door": one_of("house", "barn", "stable", "empty", "painted"),
     "shutters": one_of("", *P.PAINTS),

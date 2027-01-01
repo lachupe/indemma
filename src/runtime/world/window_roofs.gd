@@ -464,6 +464,8 @@ func roof_look(id: String) -> Dictionary:
 ## first, for the window's frames (build_waiting_ceilings()): all of them at once were 57-63 ms of the toggle's
 ## frame in Bree. The rooms the window builds meanwhile get theirs as they are built (create_room()).
 func set_ceilings(on: bool, lazily: bool = false) -> void:
+	if on != ceilings:
+		lids_changed()
 	ceilings = on
 	ceilings_pending.clear()
 	var near: Dictionary[String, bool] = {}
@@ -546,7 +548,7 @@ func update_roofs(camera: Camera3D, focus: Vector3) -> void:
 			follow_way_lids(window.views, roof, false, window.catalogue)
 			continue
 		var inside: bool = roof.holds(window.current) or BuildingIndex.of_one_house(window.catalogue, window.current, roof.rooms)
-		open_lid(roof, false, inside, window.transparent_walls, eye, focus, not inside and covers_figure(roof, eye, focus))
+		open_lid(roof, false, inside and not (ceilings and roof.is_ceiling), window.transparent_walls, eye, focus, not inside and covers_figure(roof, eye, focus))
 		follow_turf_walls(window, roof, inside)
 		follow_way_lids(window.views, roof, inside, window.catalogue)
 	if camera.is_inside_tree():

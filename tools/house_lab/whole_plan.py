@@ -8,7 +8,7 @@ from itertools import pairwise
 from pathlib import Path
 from typing import NamedTuple
 
-from tools.house_lab import bree_crowns, broken_roof, door_iron, door_view, homes, pasture, pasture_dress, pasture_roof, plan, roof_flashing, whole_openings, whole_record
+from tools.house_lab import bree_crowns, broken_roof, door_iron, door_view, homes, open_roof, pasture, pasture_dress, pasture_roof, plan, roof_flashing, whole_openings, whole_record
 from tools.house_lab import parts as P
 from tools.house_lab.whole_openings import SIDES, WALL, box, on_side
 from tools.house_lab.whole_record import NoPlan
@@ -94,6 +94,11 @@ def words() -> dict:
 
 def forms() -> dict[str, dict]:
     return words()["houses"]
+
+
+def shared() -> list[dict]:
+    """The houses inside a place they share with others, one row a building."""
+    return words().get("shared", [])
 
 
 def rule(name: str) -> dict:
@@ -476,6 +481,12 @@ def laid(name: str, form: dict, body: Body, front: str, ways: list[Way], kept: l
         breast, stack = cold_chimney(form, body, doc, roof, fixture, [*ways, *kept])
         ground[choice(form, "chimney")] += breast
         roof = roof + stack
+    if "gable_light" in form:
+        if choice(form, "gable_light") in touch:
+            raise NoPlan(f"gable_light is {choice(form, 'gable_light')!r}: the next room stands against this wall")
+        roof = open_roof.lit(roof, body, choice(form, "gable_light"), tall, choice(form, "roof_pitch"))
+    if "ceiling" in form:
+        roof = open_roof.opened(form, body, tall, ridge_of(form, front), roof)
     return Laid(doc, roof, ground)
 
 
@@ -545,6 +556,8 @@ def inside(room: str, size: tuple[float, float], ways: list[Way], kept: list[Way
             edge = sign * inner_line(way.side, body, touch) - (depth if sign > 0 else 0)
             thresholds.append([edge, along, depth, way.width] if axis == "x" else [along, edge, way.width, depth])
         found["bare_earth"] = {"thresholds": thresholds, "around": soil["around"]}
+    if "ceiling" in form:
+        found["clear_ceiling"] = True
     if not whole:
         found["small"] = True
     if kept:

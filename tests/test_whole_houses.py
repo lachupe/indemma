@@ -30,7 +30,7 @@ SAYS = {
     "wall_material": {"plank": WOOD, "log": r"\blog", "stone": r"stone", "plaster": r"plaster|daub"}, "lining_material": {"plank": WOOD, "log": WOOD, "stone": r"stone", "plaster": r"plaster|daub"},
     "roof_cover": {"thatch": r"thatch|straw", "shingle": r"shingle", "slate": r"slate", "tile": r"tile"}, "roof_ends": {"gable": r"peaked|gable"}, "roof_form": {"low": r"\blow\b"},
     "wall_colour": r"white|grey|brown|paint|\bred\b", "lining_colour": r"white|grey|brown|paint", "wall_pattern": r"plank|board|log|post|beam", "tall": r"small|low|high|large|claustrophobic",
-    "state": r"kept|clean|tidy|neat|comfortabl|worn|\bold\b|sagging|crumbled|disrepair|chewed|\bdirty\b|\brot(ted)?\b|abandoned|run-down|dilapidated|\bdecay\b|\bdusty\b|\bcracks\b|\bcracked\b",
+    "state": r"kept|clean|tidy|neat|comfortabl|worn|\bold\b|sagging|crumbled|disrepair|chewed|\bdirty\b|\brot(ted)?\b|abandoned|run-down|broken down|dilapidated|\bdecay\b|\bdusty\b|\bcracks\b|\bcracked\b",
     "hearth": r"fireplace|hearth|chimney", "shelves": r"shel(f|ves)|cabinet|pantry", "beams": r"\bbeams?\b|\brafters\b|\broof timbers\b",
     "body": r"\bsmall\b|\blength\b|\bnarrow\b|\btiny\b|\blittle\b", "size": r"\bsmall\b|\blength\b|\btiny\b|\blittle\b", "door": r"door", "shutters": r"shutter|simple|sparse", "roof_broken": r"roof.*damaged|\bholes?\b",
 }
@@ -104,7 +104,7 @@ class Refusals(unittest.TestCase):
     def test_a_neighbour_without_a_form_is_refused(self):
         rooms = {room: {"rooms": {room: []}} for room in whole_plan.forms()}
         rooms[self.ROOM]["rooms"]["a stranger"] = []
-        with self.assertRaisesRegex(whole_houses.NoHouse, "a stranger"):
+        with mock.patch.object(whole_plan, "shared", return_value=[]), self.assertRaisesRegex(whole_houses.NoHouse, "a stranger"):
             whole_houses.Site(rooms, [], {}, {})
 
     def test_rooms_not_side_by_side_from_west_to_east_are_refused(self):
@@ -149,6 +149,7 @@ class WholeHouses(unittest.TestCase):
         cls.plans = {row["rooms"][0]: whole_houses.plan_of(row) for row in cls.rows}
         cls.outsides = whole_houses.outsides()
         cls.site = whole_houses.from_bake()
+        cls.shared = cls.site.shared
         cls.sides = list(way_records.read_sides(way_records.path_in(laid_town.WORLD)).values())
         cls.world = house_drawers.Baked(str(laid_town.WORLD.parents[1]))
         cls.frames = cls.world.plain_frames
@@ -224,7 +225,7 @@ class WholeHouses(unittest.TestCase):
 
     def test_a_house_fills_one_roofed_room_and_nothing_else_draws_it(self):
         others = [self.world.bree, self.world.fornost, self.world.room_crowns, self.world.towers]
-        baked = {room for plot in laid_town.baked("edges.json.gz")["plots"] for room in plot["rooms"]}
+        baked = {room for plot in laid_town.baked("edges.json.gz")["plots"] for room in plot["rooms"]} - set(self.shared)
         head, _ = place_walls_census.read_pieces(str(laid_town.WORLD / "side_pieces.bin"))
         inside_only = {room for edge in head["inside_only"] for room in str(edge).replace(":", "|").split("|")}
         for row in self.rows:
@@ -505,6 +506,8 @@ class WholeHouses(unittest.TestCase):
     def test_the_land_shows_the_same_house_as_the_inside(self):
         for row in self.rows:
             room = row["rooms"][0]
+            if room in self.shared:
+                continue
             with self.subTest(room=room):
                 inside, outside = whole_houses.looks_of(room, self.plans[room], self.outsides[row["frame"]])
                 self.assertEqual(inside, outside)
@@ -529,7 +532,7 @@ class WholeHouses(unittest.TestCase):
 
     def test_the_way_and_the_leaf_stay_those_of_the_home_the_bake_read(self):
         homes = outer_crowns.kit_plans(str(ROOT))
-        self.assertEqual(set(self.outsides), {row["frame"] for row in self.rows})
+        self.assertEqual(set(self.outsides), {row["frame"] for row in self.rows if row["rooms"][0] not in self.shared})
         for space, drawn in self.outsides.items():
             with self.subTest(space=space):
                 self.assertEqual(set(drawn) - {"shut"}, {"schema", "rooms", "key", "old", "placements"})

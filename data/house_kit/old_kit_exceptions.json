@@ -2087,7 +2087,6 @@
   "21418": {"group": "houses", "draws": ["house_walls"]},
   "21419": {"group": "houses", "draws": ["house_walls"]},
   "21421": {"group": "houses", "draws": ["street_walls"]},
-  "21422": {"group": "houses", "draws": ["house_walls"]},
   "21423": {"group": "houses", "draws": ["street_walls"]},
   "21425": {"group": "houses", "draws": ["street_walls"]},
   "21426": {"group": "houses", "draws": ["house_walls", "rooms_small"]},

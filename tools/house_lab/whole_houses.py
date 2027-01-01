@@ -4,6 +4,7 @@ import argparse
 import itertools
 import json
 import sys
+from collections.abc import Sequence
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -13,7 +14,7 @@ if not __package__:
 from bake.edges.plots_beside import concealed
 from bake.shared import outer_crowns
 from bake.ways import way_records
-from tools.house_lab import laid_town, smial_rooms, whole_plan, whole_record, whole_size
+from tools.house_lab import laid_town, shared_place, smial_rooms, whole_plan, whole_record, whole_size
 from tools.house_lab.whole_plan import Seen, Way
 
 KIT = ROOT / "data" / "house_kit"
@@ -108,14 +109,18 @@ def one_row(rooms: dict, members: list[str]) -> None:
 
 
 class Site:
-    def __init__(self, frames: dict, sides: list[dict], ends: dict, records: dict) -> None:
+    def __init__(self, frames: dict, sides: list[dict], ends: dict, records: dict, plots: Sequence[dict] = ()) -> None:
         self.frames, self.sides, self.ends, self.records = frames, sides, ends, records
         self.frame = {room: frame_of(frames, room) for room in whole_plan.forms()}
+        try:
+            self.shared = shared_place.buildings(whole_plan.shared(), whole_plan.forms(), frames, records, plots)
+        except shared_place.NoRow as found:
+            raise NoHouse(str(found)) from None
         for space in sorted(set(self.frame.values())):
-            strangers = sorted(set(frames[space]["rooms"]) - set(self.frame))
-            if strangers:
-                raise NoHouse(f"{space} also holds {', '.join(strangers)}: write a form for every room of a house, or for none")
-            members = [room for room in self.frame if self.frame[room] == space]
+            members = [room for room in self.frame if self.frame[room] == space and room not in self.shared]
+            strangers = sorted(set(frames[space]["rooms"]) - set(members))
+            if members and strangers:
+                raise NoHouse(f"{space} also holds {', '.join(strangers)}: write a form for every room of a house, or for none, or a shared row for {', '.join(members)}")
             if len(members) > 1:
                 one_row(frames[space]["rooms"], members)
         self.sized = {}
@@ -131,7 +136,7 @@ class Site:
         """Refuses a form before anything is built from it: its fields and values, its quotes, and windows on a wall already taken."""
         try:
             whole_record.checked(room, form, lambda other: self.records[other]["text"])
-            whole_plan.asked_for(room, form, touching(self.rooms(room), room))
+            whole_plan.asked_for(room, form, self.touch(room))
         except whole_plan.NoPlan as found:
             raise NoHouse(str(found)) from None
 
@@ -151,6 +156,10 @@ class Site:
     def rooms(self, room: str) -> dict:
         return self.frames[self.frame[room]]["rooms"]
 
+    def touch(self, room: str) -> tuple[str, ...]:
+        """The sides on which the walls of a room run to its line."""
+        return self.shared[room].flush if room in self.shared else touching(self.rooms(room), room)
+
     def size(self, room: str) -> tuple[float, float]:
         return tuple(self.rooms(room)[room][2:4])
 
@@ -158,7 +167,12 @@ class Site:
         shown, kept = ways_of(self.sides, room)
         if not shown and not kept:
             raise NoHouse(f"{room} has no doorway")
-        plan = whole_plan.inside(room, self.size(room), shown, kept, touching(self.rooms(room), room))
+        plan = whole_plan.inside(room, self.size(room), shown, kept, self.touch(room))
+        if room in self.shared:
+            try:
+                shared_place.within_plot(self.shared[room], plan)
+            except shared_place.NoRow as found:
+                raise NoHouse(str(found)) from None
         views_held(room, plan)
         ends_held(room, plan, self.ends.get(room, {}))
         return plan
@@ -197,7 +211,7 @@ class Site:
     def files(self) -> dict[Path, str]:
         forms = whole_plan.forms()
         plans = {room: self.inside(room) for room in forms}
-        outsides = {space: self.outside(space) for space in sorted(set(self.frame.values()))}
+        outsides = {space: self.outside(space) for space in sorted({space for room, space in self.frame.items() if room not in self.shared})}
         for space, drawn in outsides.items():
             for room in drawn["rooms"]:
                 same_house(room, plans[room], drawn)
@@ -246,7 +260,8 @@ def outsides() -> dict[str, dict]:
 
 
 def from_bake() -> Site:
-    return Site(laid_town.baked("edges.json.gz")["frames"], list(way_records.read_sides(way_records.path_in(laid_town.WORLD)).values()), way_records.read(way_records.path_in(laid_town.WORLD))["ends"], laid_town.baked("rooms.json.gz")["rooms"])
+    edges = laid_town.baked("edges.json.gz")
+    return Site(edges["frames"], list(way_records.read_sides(way_records.path_in(laid_town.WORLD)).values()), way_records.read(way_records.path_in(laid_town.WORLD))["ends"], laid_town.baked("rooms.json.gz")["rooms"], edges["plots"])
 
 
 def standing() -> list[Path]:

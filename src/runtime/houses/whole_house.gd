@@ -14,6 +14,7 @@ const PIPE_IN: float = 0.3
 const SHELF := "shelf"
 const SHELVES := "shelves"
 const SMALL_PLAN := "small_plan"
+const OPEN_ROOF := "clear_ceiling"
 const INSIDE := "inside"
 const HEARTH_ROOM: float = 1.6
 const INNER: float = 7.5
@@ -72,6 +73,17 @@ static func plan_of(catalogue: MapCatalogue, room: String) -> Dictionary:
 
 static func is_small(catalogue: MapCatalogue, room: String) -> bool:
 	return TypedRead.flag(plan_of(catalogue, room), BuildingIndex.SMALL)
+
+static func is_open(catalogue: MapCatalogue, room: String) -> bool:
+	return TypedRead.flag(plan_of(catalogue, room), OPEN_ROOF)
+
+static func shade_over(catalogue: MapCatalogue, room: String) -> AABB:
+	if not is_open(catalogue, room):
+		return AABB()
+	var walls := stands_on(catalogue, room)
+	if not walls.has_area():
+		walls = Rect2(-Vector2.ONE * Grid.SIZE * 0.5, Vector2.ONE * Grid.SIZE)
+	return AABB(Vector3(walls.position.x, TypedRead.num(plan_of(catalogue, room), "wall_top"), walls.position.y), Vector3(walls.size.x, 0.0, walls.size.y))
 
 static func inside_of(plan: Dictionary) -> Rect2:
 	var lines := TypedRead.arr(plan, INSIDE)

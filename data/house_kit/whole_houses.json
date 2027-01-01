@@ -392,6 +392,14 @@
    "key": "mume:14224467",
    "frame": "space:herder-s-lodge",
    "design": "104817"
+  },
+  {
+   "rooms": [
+    "21422"
+   ],
+   "key": "mume:10140795",
+   "frame": "space:a-shabby-stone-well",
+   "design": "21422"
   }
  ],
  "under": [

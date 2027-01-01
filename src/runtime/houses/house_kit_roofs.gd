@@ -80,8 +80,10 @@ static func fits(layout: MapLayout, room: String, plan: Dictionary) -> bool:
 
 
 static func clear_ceiling(catalogue: MapCatalogue, room: String) -> bool:
-	if catalogue == null or catalogue.layout == null or BuildingIndex.resolved(catalogue, "crowns").has(room):
+	if catalogue == null or catalogue.layout == null:
 		return false
+	if BuildingIndex.resolved(catalogue, "crowns").has(room):
+		return WholeHouse.is_open(catalogue, room)
 	var plan := plan_of(room)
 	return TypedRead.flag(plan, "clear_ceiling") and not TypedRead.arr(plan, "placements").is_empty() and fits(catalogue.layout, room, plan)
 

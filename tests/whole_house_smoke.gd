@@ -15,6 +15,7 @@ const TILES: float = SidePieces.TILE
 const LOG: String = "vale_log"
 const CASING: float = 0.3
 const STANDS_IN: float = 0.05
+const DOOR_PARTS: Array[String] = ["gate", "door"]
 const FAR_OUT: float = 40.0
 const UNEVEN := Vector2(2.0, 1.25)
 const CARRIES: Dictionary[String, Transform3D] = {
@@ -161,6 +162,8 @@ func check_side(room: String, side: int, base: Dictionary, house: PackedVector3A
 		check(not struck(walls, across * middle + Vector3.UP * tall * 0.5, normal, out), "%s: the doorway is open" % where)
 		for hand: float in [-1.0, 1.0]:
 			check(struck(walls, across * (middle + hand * (width * 0.5 + 0.1)) + Vector3.UP * tall * 0.5, normal, out), "%s: the door frame stands" % where)
+		for head: String in ["/lintel", "/reveal-head"]:
+			check(heads_of(finish, room, side, head) <= 1, "%s: one casing stands on each face of the wall, not two: %s" % [where, head])
 		check(struck(walls, across * middle + Vector3.UP * (tall + 0.12), normal, out), "%s: the lintel lies over the door" % where)
 	var glass := HouseWays.glass_of(plan, room, side)
 	var gaps := 0
@@ -175,6 +178,12 @@ func check_side(room: String, side: int, base: Dictionary, house: PackedVector3A
 			up += GRAIN * 2.0
 		along += GRAIN * 2.0
 	check_eq(gaps, 0, "%s: the wall has no gap but its door and windows" % where)
+
+func heads_of(finish: Dictionary, room: String, side: int, head: String) -> int:
+	var ground := TypedRead.arr(TypedRead.dict(finish, "plan"), "miniature_ground")
+	return TypedRead.arr(HouseKitCrown.frame_of(finish, room, Grid.SIDES[side]), "rows").filter(func(at: Variant) -> bool:
+		var row := TypedRead.dict_of(ground[TypedRead.int_val(at)])
+		return TypedRead.text(row, "part") in DOOR_PARTS and TypedRead.text(row, "key").ends_with(head)).size()
 
 func built(key: String, side: int) -> Node3D:
 	var stood := Node3D.new()
@@ -223,6 +232,7 @@ func check_roof(room: String, plan: Dictionary, cluster: Dictionary) -> void:
 	roof.build(cluster, {"tint": Palette.COUNTRY, "saturation": Palette.SATURATION, "roof": Color.GRAY, "gable": Color.GRAY})
 	check(roof.labels.has("HouseKitCrown"), "room %s: the planned roof stands" % room)
 	check(roof.labels.all(func(label: String) -> bool: return label == "HouseKitCrown"), "room %s: no older lid stands beside it: %s" % [room, roof.labels])
+	check(roof.named_model.is_empty(), "room %s: no model stands inside its whole house: %s" % [room, roof.named_model])
 	var faces := PackedVector3Array()
 	for piece: Node in roof.find_children("*", "MeshInstance3D", true, false):
 		if piece.get_parent().name == "HouseKitCrown" and piece in roof.pieces:
@@ -240,10 +250,33 @@ func check_roof(room: String, plan: Dictionary, cluster: Dictionary) -> void:
 				bare += 1
 			along += 1.0
 	check_eq(bare, 0, "room %s: every wall runs up to the roof" % room)
+	check_holes(room, plan, roof, faces)
 	var hearth := TypedRead.dict(plan, WholeHouse.HEARTH)
 	var stacks := TypedRead.arr(plan, "placements").filter(func(row: Dictionary) -> bool: return TypedRead.text(row, "part") == "chimney")
 	check_eq(stacks.is_empty(), hearth.is_empty(), "room %s: a chimney stands just where a hearth is" % room)
 	roof.free()
+
+func check_holes(room: String, plan: Dictionary, roof: MapRoof, faces: PackedVector3Array) -> void:
+	var open := TypedRead.flag(plan, WholeHouse.OPEN_ROOF)
+	check_eq(roof.is_ceiling, open, "room %s: the roof is its ceiling just where the plan says so" % room)
+	check_eq(HouseKitRoofs.clear_ceiling(map, room), open, "room %s: a ceiling of its own is laid just where the roof is none" % room)
+	if not open:
+		return
+	var inside := WholeHouse.inside_of(plan).grow(-CORNER_IN)
+	var top := TypedRead.num(plan, "wall_top")
+	var sky := 0
+	var spot := inside.position
+	while spot.y <= inside.end.y:
+		spot.x = inside.position.x
+		while spot.x <= inside.end.x:
+			sky += int(not covered(faces, Vector3(spot.x, 0.0, spot.y), top))
+			spot.x += GRAIN
+		spot.y += GRAIN
+	print("open roof: room %s shows the sky through %.1f square metres" % [room, sky * GRAIN * GRAIN])
+	check(sky > 0, "room %s: one sees the sky through the holes of its roof" % room)
+	for taken: bool in [true, false]:
+		roof.take_off(taken)
+		check_eq(roof.pieces.any(func(piece: MeshInstance3D) -> bool: return piece.is_visible_in_tree()), not taken, "room %s: the roof %s" % [room, "comes off from above" if taken else "stands again over one who looks up"])
 
 func covered(faces: PackedVector3Array, at: Vector3, top: float) -> bool:
 	for k: int in range(0, faces.size(), 3):
@@ -765,6 +798,7 @@ func check_way(where: String, room: String, way: WayObject, open: bool, known: b
 	if not open:
 		check(not drawn or not seen, "%s: nothing of the way stands on the closed wall, but %s does" % [where, way.shown])
 		return
+	check(way.get_node_or_null(NodePath(WayObject.FRAME_NODE)) == null, "%s: the way adds no casing to that of the house" % where)
 	check(way.shown not in [WayObject.WALLED, WayObject.COVER], "%s: the open doorway is not filled up: %s" % [where, way.shown])
 	if not known or not WayObject.draws_face(way.row, way.face):
 		return

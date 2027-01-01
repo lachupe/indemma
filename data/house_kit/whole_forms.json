@@ -1095,6 +1095,35 @@
    "shutters": {"is": "dark_brown", "words": "a small window with shutters"},
    "not_shown": [],
    "windows": {"is": {"south": 1}, "words": "a small window with shutters"}
+  },
+  "21422": {
+   "key": "mume:10140795",
+   "kind": {"is": "house", "words": "this house is broken down"},
+   "size": {"is": "small", "words": "a small house"},
+   "state": {"is": "broken", "words": "broken down and seems to be on the verge of falling apart"},
+   "wall_material": {"is": "plank", "ours": "weathered timber, the architect's choice; the words name no wall"},
+   "wall_colour": {"is": "7d7365", "ours": "worn grey-brown, the architect's choice"},
+   "wall_pattern": {"is": "boards", "ours": "upright boards on a frame, the plainest timber wall"},
+   "lining_material": {"is": "plank", "ours": "the same boards seen from within"},
+   "lining_colour": {"is": "6b5f51", "ours": "the colour of the wall, a little darker"},
+   "tall": {"is": 3.4, "ours": "low, the architect's choice, and room for the doorway as it is"},
+   "roof_form": {"is": "gable", "ours": "as on the house that stands there"},
+   "roof_cover": {"is": "shingle", "ours": "weathered timber on the roof as on the walls: straw lies too steep for a low house"},
+   "roof_pitch": {"is": 38, "ours": "low, the architect's choice"},
+   "roof_ends": {"is": "gable", "ours": "as on the house that stands there"},
+   "roof_broken": {"is": "holed0", "words": "holes are readily apparent in the ceiling"},
+   "ceiling": {"is": "open", "ours": "no boards under the rafters: a hole in the ceiling is a hole in the roof"},
+   "beams": {"is": 2, "ours": "two ties hold the walls of a house without a ceiling of boards"},
+   "ridge": {"is": "through the door", "ours": "as on the house that stands there"},
+   "gable_light": {"is": "west", "ours": "as on the house that stands there"},
+   "windows": {"is": {"north": 2, "east": 2, "south": 2, "west": 2}, "ours": "as many as the house that stands there has"},
+   "door": {"is": "house", "ours": "a plain doorway; the way keeps its leaf"},
+   "shutters": {"is": "", "ours": "nothing hangs any more at the windows of a house that falls apart"},
+   "not_shown": [{"words": "various hunting tools are displayed on the walls, worn and well used by the last inhabitant of the house", "why": "the plan has no hunting tool to hang; the room's own rack of tools stays a prop"}]
   }
- }
+ },
+ "shared": [
+  {"rooms": ["mume:10140795"], "frame": "space:a-shabby-stone-well", "replaces": "plot", "sides": {},
+   "source": "the architect, 1 January 2027: the first whole house inside a shared place", "why": "it touches no other roofed room and has one way, so it is the plainest trial"}
+ ]
 }

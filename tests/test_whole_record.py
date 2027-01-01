@@ -135,7 +135,7 @@ class Fields(unittest.TestCase):
     def test_the_command_refuses_a_form_before_it_builds_from_it(self):
         frames = {"space": {"rooms": {ROOM: [0.0, 0.0, 1.0, 1.0]}}}
         for said, words in ((form(kind={"is": "hut", "words": "a stone tower"}), "a stone tower"), (form(hearth="west", windows=windows({"west": 1})), "windows.west")):
-            with self.subTest(words=words), mock.patch.dict(whole_plan.forms(), {ROOM: said}, clear=True), self.assertRaisesRegex(whole_houses.NoHouse, f"{ROOM}.*{words}"):
+            with self.subTest(words=words), mock.patch.dict(whole_plan.forms(), {ROOM: said}, clear=True), mock.patch.object(whole_plan, "shared", return_value=[]), self.assertRaisesRegex(whole_houses.NoHouse, f"{ROOM}.*{words}"):
                 whole_houses.Site(frames, [], {}, {ROOM: {"text": TEXT}})
 
 

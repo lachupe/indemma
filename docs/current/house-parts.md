@@ -602,6 +602,14 @@ A building seen from open ground takes one of two footings (`plot_house.py`):
   placed by hand.
 - **Things of a mine's head**: `tools/house_lab/mine_things.py` makes the fence round a shaft, the platform with its windlass and the stacked ore buckets, for hand lines
   (`shaft_fence`, `hoist_platform`, `ore_buckets`); fence and platform share one middle, the shaft's, and leave the walk to its ladder free. `tests/test_mine_entrance.py` holds them.
+  `ceiling` has one value, `open`: the room gets no ceiling of boards, and one sees the rafters and the underside of the roof from within, so a hole in the ceiling is the hole in the roof
+  (`tools/house_lab/open_roof.py`). It needs a gable roof with gable ends and no end torn off. In first person the roof stays over one who is inside (`MapRoof.is_ceiling`); from above it
+  comes off as ever. `gable_light` names the side of a light cut through the gable over a wall, one pane seen from the street and from within; it is refused where the next room stands.
+- **Whole house in a shared place**: a room of a village or a street takes a whole house by one hand row in `shared` of `data/house_kit/whole_forms.json`, beside its form: its stable key (`rooms`),
+  its `frame`, the drawer that gives the room up (`replaces`: `plot`, `bree_crown`, `fornost_crown`, `elven_roof`, `old_roof`), and for each side another roofed room touches, which rooms stand `beside` and
+  whether the house `stands` `flush` or `clear`. `tools/house_lab/shared_place.py` holds the row against the baked world and refuses it, by key and room, where anything no longer fits; no piece may
+  pass the line to a neighbour. Nothing is chosen by a rule. A house of several rooms, one on several storeys and one of Beorn's or the shack's crowns are refused so far. It has no file in `whole_outside`:
+  the street sees the house itself. `tests/test_shared_place.py` also holds that every room has one drawer.
 - **Plot on the land**: a one-room home that keeps a surveyed plot at full scale on a field. `data/house_kit/land_plots.json` holds one row per home: its `room`, the field in `front`,
   the `way` (the side of the field one leaves through to enter, so the door is on the plot's opposite wall), the `plot` rectangle in cells and the models it `replaces`. Every step takes the row from
   `outer_crowns.land_plots()` and refuses a home whose front, way or rectangle has changed.
