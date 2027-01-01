@@ -1696,7 +1696,7 @@
   },
   {
    "id": "land.rim_level",
-   "sees": "on a side where a hand line stands something on a drop's edge, the room's floor holds its level up to the side's line and the land falls beyond it (the user, 2026-12-24, FIX.1455)",
+   "sees": "on a side a hand closes on a drop's edge (a hand line, or the closing its layout states for the room, FIX.2519), the room's floor holds its level up to the side's line and the land falls beyond it (the user, 2026-12-24, FIX.1455)",
    "stage": "3 bake Python",
    "owner": "bake/planes/rim_level.py:held",
    "record": "data/world/height_fine.bin",

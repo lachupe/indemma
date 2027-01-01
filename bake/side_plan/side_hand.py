@@ -28,6 +28,7 @@ HAND_KINDS = {"cliff": "cliff_face", "chasm": "crevice", "slope": "steep_hillsid
               "rapids": "rapids", "palisade": "palisade"}      # rocks across a river, the one kind laid in water (side_water.HAND_WET_KINDS)
 SIDES = ("north", "east", "south", "west")
 RIM_KINDS = ("boulder_field", "crag", "hedgerow", "bramble", "forest_edge", "fence", "palisade", "drystone_wall", "ruined_wall")
+RIM_BOUNDARIES = ("rock", "hedge", "stone")
 RIM_FALL = 1.5
 FACE_KINDS = ("cliff_face", "earth_bank", "ledge")    # S4 B1: kinds whose closing element is the land's step (a face, a shelf); side_compose reads them here
 # FIX.798 call C: a hand line of a face kind is a height statement across its side: the land beyond stands `way` (up: over the room, down:
@@ -65,14 +66,16 @@ def hand_sides(overlays_dir):
     return out
 
 
-def rim_sides(overlays_dir):
-    """{map room id: side letters} of the sides where a hand line stands something on a drop's edge: a kind of RIM_KINDS, or a face line
-    whose land beyond is `down`."""
-    down = {(rid, side) for rid, side, way, _height, _name in face_lines(overlays_dir)[0] if way == "down"}
+def rim_sides(overlays_dir, map_path):
+    """{map room id: side letters} of the sides where a hand closes the room on a drop's edge: a hand line of a kind of RIM_KINDS or a face
+    line whose land beyond is `down`, and, where no hand line speaks for the side, a closing the hand's layout states (RIM_BOUNDARIES)."""
+    lines = hand_sides(overlays_dir)
+    rims = {(rid, side) for rid, side, way, _height, _name in face_lines(overlays_dir)[0] if way == "down"}
+    rims |= {at for at, (kind, _name) in lines.items() if kind in RIM_KINDS}
+    rims |= hand_boundaries(map_path, RIM_BOUNDARIES, overlays_dir) - lines.keys()
     out = {}
-    for (rid, side), (kind, _name) in sorted(hand_sides(overlays_dir).items()):
-        if kind in RIM_KINDS or (rid, side) in down:
-            out[rid] = out.get(rid, "") + side[0]
+    for rid, side in sorted(rims):
+        out[rid] = out.get(rid, "") + side[0]
     return out
 
 
@@ -317,19 +320,24 @@ def hand_parapets(map_path, overlays_dir=None):
     return frozenset((str(ids[key]), side) for key, side in stated if key in ids)
 
 
-def hand_open(map_path, overlays_dir=None):
-    """{(map room id, side)} the hand's layout leaves open (layout_hand.json `boundaries` "none"): a way there gets no course by its terrain."""
+def hand_boundaries(map_path, kinds, overlays_dir=None):
+    """{(map room id, side)} whose closing the hand's layout states as one of `kinds` (layout_hand.json `boundaries`)."""
     from bake.inputs import room_reading as rr
     from bake.shared import hand_layer_files, keyed_table
     try:
         rooms = keyed_table.load(os.path.join(overlays_dir or hand_layer_files.OVERLAYS, "layout_hand.json"))["rooms"]
     except FileNotFoundError:
         return frozenset()
-    stated = {(key, side) for key, sides in keyed_table.column(rooms, "boundaries").items() for side, kind in (sides or {}).items() if kind == "none"}
+    stated = {(key, side) for key, sides in keyed_table.column(rooms, "boundaries").items() for side, kind in (sides or {}).items() if kind in kinds}
     if not stated:
         return frozenset()
     _, ids = rr.by_key(rr.load(map_path))
     return frozenset((str(ids[key]), side) for key, side in stated if key in ids)
+
+
+def hand_open(map_path, overlays_dir=None):
+    """{(map room id, side)} the hand's layout leaves open (layout_hand.json `boundaries` "none"): a way there gets no course by its terrain."""
+    return hand_boundaries(map_path, ("none",), overlays_dir)
 
 
 def face_line_receipts(book, file, lines, refused, rooms, floors):
