@@ -1425,15 +1425,17 @@ def opened_mouths(f, parts, seed):
     return open_mouths.opened(f, parts, seed, ground_at, hill_at, lambda r: r.floor - (WATER_DEPTH if r.wet else 0.0))
 
 
-def rock_face(line, along, bottom, top, rows, back):
+def rock_face(line, along, bottom, top, rows, back, knees=()):
     """(points, triangles) of an upright face of rock along the joins.Side `line`, looking out of the rock, from `bottom` to `top` over each
-    distance `along` it, `back`(along, height) deep in the rock."""
+    distance `along` it, `back`(along, height) deep in the rock, with a row also at each height of `knees` the face passes."""
     n, placed = len(along), []
-    for r in range(rows + 1):
-        h = bottom + (top - bottom) * r / rows
+    levels = [bottom + (top - bottom) * r / rows for r in range(rows + 1)]
+    if knees:
+        levels = np.sort(np.stack(levels + [np.clip(np.full(n, k), bottom, top) for k in knees]), axis=0)
+    for h in levels:
         x, y = line.at(along, JAMB_OFF + back(along, h))
         placed.append(np.stack([x, h, -y], axis=1))
-    v, tri = np.concatenate(placed), open_quads(0, rows, n)
+    v, tri = np.concatenate(placed), open_quads(0, rows + len(knees), n)
     front = -np.cross(v[tri[:, 1]] - v[tri[:, 0]], v[tri[:, 2]] - v[tri[:, 0]])
     return v, tri[:, ::-1] if float((front[:, 0] * -line.step[0] + front[:, 2] * line.step[1]).sum()) < 0 else tri
 
@@ -1605,11 +1607,15 @@ def jambs(f, seed=SEED, wall=None, cuts=(), rows=None):
         over = ground + BUILT_CEILING
         crest = isles.crest(f, side)
 
-        def back(along, h, framed=framed, rough=rough, line=line, thin=thin, proud=proud):
+        knees = (ground, ground + joins.FOOT_RISE) if lined else ()
+
+        def back(along, h, framed=framed, rough=rough, line=line, thin=thin, proud=proud, ground=ground, lined=lined):
             if framed or not rough:
                 return np.full(np.shape(along), -JAMB_OFF if thin else 0.0)
             deep = joins.relief(line, along, h, seed, joins.solid_depth(f, line, along), proud) * openings.calm(isles.of(f), *line.at(along, 0.0))
-            return np.minimum(deep, 0.0) - JAMB_OFF if thin else deep
+            if thin:
+                return np.minimum(deep, 0.0) - JAMB_OFF
+            return joins.footed(deep, h - ground) if lined else deep
 
         hollow = hollow_behind(f, line, runs) if lined else []
 
@@ -1634,7 +1640,7 @@ def jambs(f, seed=SEED, wall=None, cuts=(), rows=None):
             px, py = line.at(along, JAMB_OFF)
             top, _m, fl, _ce = rock_top(f, px, py, f(px, py), seed)
             fl = np.minimum(water_bed(f, px, py, fl), ground)
-            low = backed(low, rock_face(line, along, fl - SINK, top + JAMB_OVER if crest is None else np.full(len(along), over), LOW_ROWS, back))
+            low = backed(low, rock_face(line, along, fl - SINK, top + JAMB_OVER if crest is None else np.full(len(along), over), LOW_ROWS, back, knees))
             crown = np.maximum(over, top + JAMB_OVER)
             if crest is None and (crown > top + JAMB_OVER + 1e-3).any():
                 high = backed(high, rock_face(line, along, top + JAMB_OVER, crown, LOW_ROWS if framed else rows_to(top, crown), back))
