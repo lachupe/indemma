@@ -49,3 +49,7 @@ Blockers / unverified: <explicit, or none>
 ## Note 2027-01-01
 
 Gate of bake0101b, tests/python test_no_boulder_hangs_on_the_baked_land: on the new land the ground in the north-west quarter of 744 lies 3 to 5 units lower than before (at the boulder [-6.1,3.3] about 24.4 instead of 27.3), so the boulders at [-6.1,3.3], [-4.5,4.2], [-2.5,4.1] have 2.56, 1.65 and 2.00 of air under their downhill foot (limit 0.3). The three east of the way down stand well (0.05). The room's own floor number is unchanged (27.84) and its core only grew. Mend the land, not the boulders: find the step that cuts the corner away (compare FIX.2516); next land bake. Acceptance: that test green on the baked world, the room's corner at its floor.
+
+## Note 2027-01-01
+
+The user, 1 Jan 2027, asked by Bugfixing "May this version land with the camp's front partly in the hill and the three boulders in the air, both to be mended in the next bake?": "Land". Postponed for bake0101b: test_mine_slope_boulders.
