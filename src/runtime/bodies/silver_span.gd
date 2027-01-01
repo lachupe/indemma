@@ -14,12 +14,12 @@ const SHOE_HEIGHT: float = 0.093
 const SLATS: int = 32
 const SLAT_HALF: float = 3.498
 const SLAT_EDGE: Array[Vector2] = [Vector2(0.208, 0.0), Vector2(0.22, -0.012), Vector2(0.22, -0.095), Vector2(0.195, -0.12)]
-const SLAT_TONES: Array[Color] = [MetalShape.BURNISHED, MetalShape.DARK_SILVER, MetalShape.BURNISHED]
+const SLAT_TONES: Array[Color] = [MetalShape.FOLDED, MetalShape.DARK_SILVER, MetalShape.BURNISHED]
 const SLAT_BANDS: Array[Vector2] = [
 	Vector2(0.208, 0.0), Vector2(0.22, -0.012), Vector2(0.22, -0.035), Vector2(0.22, -0.047), Vector2(0.22, -0.0685), Vector2(0.22, -0.0795), Vector2(0.22, -0.095), Vector2(0.195, -0.12)
 ]
 const BAND_TONES: Array[Color] = [MetalShape.DARK_SILVER, MetalShape.DARK_SILVER, MetalShape.BURNISHED, MetalShape.DARK_SILVER, MetalShape.COLD_IRON, MetalShape.DARK_SILVER, MetalShape.DARK_SILVER]
-const GRAIN: float = 0.07
+const GRAIN: float = 0.16
 const GRAIN_LANES: int = 4
 const GRAIN_ROWS: int = 6
 

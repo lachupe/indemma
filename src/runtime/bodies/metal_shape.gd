@@ -1,7 +1,7 @@
 class_name MetalShape
 extends RefCounted
 
-const FOLDED := Color("b1c2ce")
+const FOLDED := Color("a4bed6")
 const BURNISHED := Color("e2eaef")
 const DARK_SILVER := Color("708996")
 const COLD_IRON := Color("384752")
@@ -33,7 +33,7 @@ static func joined(parts: Array[Mesh], places: PackedVector3Array) -> ArrayMesh:
 
 
 static func dressed(made: ArrayMesh) -> ArrayMesh:
-	made.surface_set_material(0, MaterialLibrary.standard(Color.WHITE, 0.35, MaterialLibrary.VERTEX_COLOURS, 0.5))
+	made.surface_set_material(0, MaterialLibrary.standard(Color.WHITE, 0.5, MaterialLibrary.VERTEX_COLOURS, 0.5))
 	made.surface_set_material(1, MaterialLibrary.standard(Color.WHITE, 0.54, MaterialLibrary.VERTEX_COLOURS, 0.42))
 	return made
 
@@ -75,8 +75,16 @@ func box(tone: Color, at: Vector3, size: Vector3) -> void:
 
 func turned(at: Vector3, levels: PackedVector2Array, tones: Array[Color], sides: int) -> void:
 	for i: int in levels.size() - 1:
+		var rise := levels[i + 1] - levels[i]
 		for j: int in sides:
-			quad(tones[i], [rim(at, levels[i], j + 1, sides), rim(at, levels[i], j, sides), rim(at, levels[i + 1], j, sides), rim(at, levels[i + 1], j + 1, sides)])
+			var here := rim(Vector3.ZERO, Vector2(-rise.y, rise.x), j, sides).normalized()
+			var next := rim(Vector3.ZERO, Vector2(-rise.y, rise.x), j + 1, sides).normalized()
+			quad(
+				tones[i],
+				[rim(at, levels[i], j + 1, sides), rim(at, levels[i], j, sides), rim(at, levels[i + 1], j, sides), rim(at, levels[i + 1], j + 1, sides)],
+				[1.0, 1.0, 1.0, 1.0],
+				[next, here, here, next]
+			)
 	for up: bool in [false, true]:
 		var level := levels[levels.size() - 1] if up else levels[0]
 		for j: int in range(1, sides - 1):
@@ -86,12 +94,15 @@ func turned(at: Vector3, levels: PackedVector2Array, tones: Array[Color], sides:
 
 func rail(tone: Color, from: Vector3, length: float, half: Vector2, sides: int) -> void:
 	var ring := PackedVector3Array()
+	var out := PackedVector3Array()
 	for j: int in sides:
-		ring.append(from + Vector3(0.0, half.y * sin(TAU * j / sides), half.x * cos(TAU * j / sides)))
+		var turn := Vector2.from_angle(TAU * j / sides)
+		ring.append(from + Vector3(0.0, half.y * turn.y, half.x * turn.x))
+		out.append(Vector3(0.0, half.x * turn.y, half.y * turn.x).normalized())
 	var run := Vector3.RIGHT * length
 	for j: int in sides:
 		var next := ring[(j + 1) % sides]
-		quad(tone, [ring[j], ring[j] + run, next + run, next])
+		quad(tone, [ring[j], ring[j] + run, next + run, next], [1.0, 1.0, 1.0, 1.0], [out[j], out[j], out[(j + 1) % sides], out[(j + 1) % sides]])
 	for far: bool in [false, true]:
 		for j: int in range(1, sides - 1):
 			for step: int in [0, j, j + 1] if far else [0, j + 1, j]:

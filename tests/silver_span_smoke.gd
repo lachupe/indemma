@@ -13,6 +13,7 @@ func _initialize() -> void:
 
 func run() -> void:
 	look_checks()
+	round_checks()
 	deck_checks()
 	opening_checks()
 	chain_checks()
@@ -33,6 +34,26 @@ func look_checks() -> void:
 		hung += int(clad)
 		plain += int(not clad)
 	check(hung > 0 and plain > 0, "both kinds are in the catalogue (%d, %d)" % [hung, plain])
+
+
+func round_checks() -> void:
+	var fitting := MetalShape.new()
+	fitting.turned(Vector3.ZERO, [Vector2(0.0, 0.1), Vector2(0.2, 0.1), Vector2(0.3, 0.05)], [MetalShape.FOLDED, MetalShape.COLD_IRON], 12)
+	smooth_checks(fitting.mesh(), Vector3.AXIS_Y, 4 * 12, "a turned fitting")
+	var rail := MetalShape.new()
+	for tone: Color in [MetalShape.FOLDED, MetalShape.COLD_IRON]:
+		rail.rail(tone, Vector3.ZERO, 1.0, Vector2(0.04, 0.03), 10)
+	smooth_checks(rail.mesh(), Vector3.AXIS_X, 2 * 2 * 10, "a rail")
+
+
+func smooth_checks(mesh: Mesh, axis: int, wanted: int, what: String) -> void:
+	faces_checks(mesh, what)
+	var count := 0
+	for surface: int in mesh.get_surface_count():
+		var normals: PackedVector3Array = mesh.surface_get_arrays(surface)[Mesh.ARRAY_NORMAL]
+		for normal: Vector3 in normals:
+			count += int(absf(normal[axis]) < 0.99)
+	check(count == wanted, "%s is smooth round and crisp between its levels: %d corners of %d" % [what, count, wanted])
 
 
 func deck_of(openings: Array[Vector3] = []) -> RoomObjectView:
