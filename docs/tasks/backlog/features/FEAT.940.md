@@ -6,7 +6,10 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "slot_panel_redesign_smoke, action_bar_smoke, client_settings_smoke, slot_bindings_smoke, slot_switch_smoke, test_hud_style_contract"}
+topic_plan: "self"
+fast_check: "slot_panel_redesign_smoke, action_bar_smoke, client_settings_smoke"
+deep_check: "quick_gate --landing"
 ---
 
 # FEAT.940 — Slot panel redesign: anchored slot popover, HUD drag-and-drop, and WYSIWYG Slots & Quick workbench
