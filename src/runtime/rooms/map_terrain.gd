@@ -56,7 +56,7 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, patch: Dictionary,
 		FrameBudget.end(&"room.dressing")
 		return
 	if room.indoor: return
-	if room.has_meta("aloft"): return
+	if room.has_meta("aloft") or RockTop.stands_on_one(catalogue, room.id): return
 	if catalogue.layout.ground.raise_of(room.id) > ElevationRead.SAME \
 			and str(catalogue.layout.elevation_record(room.id).get("kind", "")) == "tree":
 		room.set_meta("canopy", true)

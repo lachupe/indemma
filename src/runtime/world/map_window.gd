@@ -280,7 +280,7 @@ func places(id: String) -> Dictionary:
 	for direction: String in ["up", "down"]:
 		if catalogue.room_table.has(id) and KnownWays.shown(catalogue, id, direction, DiscoveryPolicy.of(catalogue)):
 			ways.append(direction)
-	return RoomAnchors.resolve(catalogue, overlay, id, ways)
+	return RockTop.resolve(catalogue, overlay, id, ways)
 
 func view_of(id: String) -> MapRoomView:
 	return views.get(id)

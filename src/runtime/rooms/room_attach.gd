@@ -357,7 +357,7 @@ static func ground(view: MapRoomView, sink: RoomSink, plans: RoomPlans, picture:
 			if yard:
 				params = params.merged({"has_frontage": true})
 	var transform: Transform3D = record.get("transform", Transform3D.IDENTITY)
-	var undrawn: bool = bool(record.get("hidden", false)) or view.has_meta(CaveRoomField.META)
+	var undrawn: bool = bool(record.get("hidden", false)) or view.has_meta(CaveRoomField.META) or RockTop.stands_on_one(catalogue, view.id)
 	view.floor_inputs = params.duplicate()
 	view.floor_laid = true
 	view.floor_undrawn = undrawn

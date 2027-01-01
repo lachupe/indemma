@@ -377,7 +377,7 @@ func stairwell(window: MapWindow, id: String, direction: String) -> Vector3:
 		return _wells[key]
 	else:
 		var wanted: Array[String] = [direction]
-		anchors = RoomAnchors.resolve(_catalogue, _overlay, id, wanted)
+		anchors = RockTop.resolve(_catalogue, _overlay, id, wanted)
 	var anchor: Dictionary = anchors.get("exit:" + direction, {})
 	var point := Vector3.ZERO
 	if not anchor.is_empty():

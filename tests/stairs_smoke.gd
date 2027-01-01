@@ -2,6 +2,7 @@
 extends "res://tests/test_support.gd"
 
 
+const ROCK_ROOT: float = 0.5
 const MapSource = preload("res://tests/map_source.gd")
 const RoomCeiling = preload("res://src/runtime/rooms/room_ceiling.gd")
 const SAMPLED: int = 3
@@ -526,9 +527,17 @@ func measure_way(view: MapRoomView, direction: String, catalogue: MapCatalogue) 
 	if not ruin:
 		if direction == "down":
 			drawn = drawn.merge(RoomSpots.hole_rect(anchor).grow(WayShape.opening_margin() + WayMouth.reach()))
-	if not drawn.grow(0.15).encloses(flat):
+	var laid := node.find_child("StairModel", true, false) as MeshInstance3D
+	var heap: String = str(laid.get_meta(WayModel.PIECE, "")) if laid != null and direction == "up" else ""
+	var broad: bool = RoomWaysBuilder.climbs_rock(heap)
+	if broad:
+		if RoomWaysBuilder.climb_broad(view, heap, direction, anchor) <= 0.0:
+			problems.append("lies over where people stand, another way or an open side, or has no rock behind it")
+		if box.position.y > foot or box.position.y < foot - ROCK_ROOT:
+			problems.append("its root at %.2f is not in the floor %.2f" % [box.position.y, foot])
+	if not broad and not drawn.grow(0.15).encloses(flat):
 		problems.append("outside its footprint %s by %s" % [rect, flat])
-	if not Rect2(-8, -8, 16, 16).grow(WayMouth.reach() if direction == "down" and not ruin else 0.0).encloses(flat):
+	if not broad and not Rect2(-8, -8, 16, 16).grow(WayMouth.reach() if direction == "down" and not ruin else 0.0).encloses(flat):
 		problems.append("outside the room %s" % flat)
 	var top: float = box.end.y
 	if direction == "up" and not ruin and leaf_railed(catalogue, view, node, kind, anchor):
@@ -541,7 +550,7 @@ func measure_way(view: MapRoomView, direction: String, catalogue: MapCatalogue) 
 		problems.append_array(tread_problems(treads, reach, count))
 		problems.append_array(rail_problems(box.end.y - far_foot))
 		top = far_foot
-	if not ruin and direction == "up" and ((absf(box.position.y - foot) > 0.1 and not str(anchor.get("way", "")) in WayRules.HANGING) or top < far_foot - 0.25 or top > far_foot + 0.05):
+	if not ruin and direction == "up" and ((not broad and absf(box.position.y - foot) > 0.1 and not str(anchor.get("way", "")) in WayRules.HANGING) or top < far_foot - 0.25 or top > far_foot + 0.05):
 		problems.append("stands %.2f to %.2f, not from its foot %.2f to its far end's %.2f (%s)" % [box.position.y, box.end.y, foot, far_foot,
 			anchor.get(WayHeights.REACH_BY, "")])
 	if not ruin and direction == "down" and absf(box.position.y - far_foot) > 0.1:
