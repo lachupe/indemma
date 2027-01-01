@@ -641,7 +641,7 @@ def write_doc(a):
     w('- **The rules\' answers** come from the real GDScript rules, run headless over every room of the map: '
       '`tools/proofreading_rules_probe.gd` (the zone pilot\'s `tools/room_reading_probe.gd` generalised to the whole '
       'map, with the branch of each rule that answered). It loads the map and the shipped layers as the game does '
-      '(GeoTool.load_world, LayoutPipeline) and asks SkyRule.on().sky(), MapPresentation.is_indoor(), '
+      '(GeoTool.load_world, the baked world) and asks SkyRule.on().sky(), MapPresentation.is_indoor(), '
       'RoomFacts.stands_aloft(), MapLayout\'s elevation, floors and storeys, and MazeRule. Nothing is re-implemented: '
       'the sky\'s branch is found by asking a SkyRule.OnLayout the same questions in the same order, and the probe '
       'checks that it gives RoomSky\'s answer in every room (it does: 0 differences). On the zone pilot\'s window it '
