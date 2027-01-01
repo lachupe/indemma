@@ -165,6 +165,12 @@ static func rock_item(item: Dictionary) -> bool:
 	var name: String = str(item["prop"])
 	return NatureKit.is_rock(name) if item["origin"] == "seeded" else PropNames.kind_of(name) in ROCK_KINDS
 
+static func buried_accent(room: MapRoomView, sides: Array[Dictionary], item: Dictionary, ground: Color) -> bool:
+	if item["origin"] != "seeded" or not item.has("at") or bool(item.get("by_hand", false)):
+		return false
+	var spec: Dictionary = PropLooks.piece_spec(str(item["prop"]), float(item.get("height", 1.0)), ground)
+	return not spec.is_empty() and PropSlots.tucked_in_rock(room, sides, item["at"], float(spec.get("footprint", 0.5)) * float(item.get("scale", 1.0)))
+
 static func carried(items: Array[Dictionary]) -> Dictionary:
 	var carriers: Dictionary = {}
 	var taken: Dictionary = {}
