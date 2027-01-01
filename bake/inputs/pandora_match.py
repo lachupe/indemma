@@ -577,7 +577,8 @@ def build(match, areas, configs, keys, head, previous=None, order=()):
     data = dict(head)
     data['totals'] = totals(match)
     rooms, low, out = {}, {}, {}
-    if previous and all(previous.get(k) == head[k] for k in ('schema', 'source', 'sha1', 'map')):
+    if (previous and all(previous.get(k) == head[k] for k in ('schema', 'source', 'sha1'))
+            and (previous.get('map') or {}).get('file') == head['map']['file']):
         asked = {cfg['name'] for cfg in configs}
         out = {name: area for name, area in previous.get('areas', {}).items() if name not in asked}
         kept = {k for area in out.values() for k in area['mask'] + area['border']}

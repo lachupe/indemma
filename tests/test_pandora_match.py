@@ -76,7 +76,8 @@ class PandoraMatch(unittest.TestCase):
                     handle.write("x")
             with open(files["areas.json"], "w", encoding="utf-8") as handle:
                 json.dump({"areas": config}, handle)
-            with mock.patch.object(pandora_match, "load_mmapper", lambda path: mm), mock.patch.object(pandora_match, "load_pandora", lambda path: pd), \
+            with mock.patch.object(pandora_match, "load_mmapper", return_value=mm), \
+                    mock.patch.object(pandora_match, "load_pandora", return_value=pd), \
                     contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
                 pandora_match.main(["--area=east", "--map=" + files["map.xml"], "--pandora=" + files["pandora.xml"],
                                     "--areas=" + files["areas.json"], "--out=" + files["out.json"]])
@@ -87,6 +88,7 @@ class PandoraMatch(unittest.TestCase):
     def test_place_load_uses_lineage_and_room_keys_not_map_hash(self):
         sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
         import pandora_place
+
         from bake.shared import keys as room_keys
         mm, _, config = pandora_match.synthetic()
         with tempfile.TemporaryDirectory() as tmp:
@@ -100,18 +102,18 @@ class PandoraMatch(unittest.TestCase):
             with open(areas_path, "w", encoding="utf-8") as handle:
                 json.dump({"areas": config}, handle)
             args = type("A", (), {"map": map_path, "match": match_path, "areas": areas_path})()
-            with mock.patch.object(pandora_match, "load_mmapper", lambda path: mm), \
-                    mock.patch.object(room_keys, "lineage", lambda rooms, record=None: ("same", "")):
+            with mock.patch.object(pandora_match, "load_mmapper", return_value=mm), \
+                    mock.patch.object(room_keys, "lineage", return_value=("same", "")):
                 _, _, loaded_mm, loaded_keys = pandora_place.load(args)
             self.assertEqual(len(loaded_mm), len(mm))
             by_key = {k: i for i, k in loaded_keys.items()}
             self.assertIsNone(pandora_place.match_problem("east", {"mask": ["mume:1300"], "anchors": [], "checks": []}, by_key))
             problem = pandora_place.match_problem("east", {"mask": ["mume:999999999"], "anchors": [], "checks": []}, by_key)
             self.assertIn("mume:999999999", problem)
-            with mock.patch.object(pandora_match, "load_mmapper", lambda path: mm), \
-                    mock.patch.object(room_keys, "lineage", lambda rooms, record=None: ("other", "anchors shifted")):
-                with self.assertRaises(SystemExit) as ctx:
-                    pandora_place.load(args)
+            with mock.patch.object(pandora_match, "load_mmapper", return_value=mm), \
+                    mock.patch.object(room_keys, "lineage", return_value=("other", "anchors shifted")), \
+                    self.assertRaises(SystemExit) as ctx:
+                pandora_place.load(args)
             self.assertIn("another lineage", str(ctx.exception))
 
 

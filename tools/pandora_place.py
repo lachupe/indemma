@@ -2140,11 +2140,15 @@ def evidence_before_slopes(placement, keys, m, how):
 
 
 def build(name, cfg, area, match, mm, keys, pieces=None, storeys=None):
+    """The area's section of the layer: (spaces, rooms, numbers, placement). `pieces` and `storeys` are the command
+    line's, over the area's own: `storeys` "even" leaves the area's table out."""
     by_key = {k: i for i, k in keys.items()}
     problem = match_problem(name, area, by_key)
     if problem:
         raise SystemExit(problem)
     said = cfg.get('place', {})
+    # `place.release`: rooms of the area that are NOT of its space: they stand in the world, by a hand's position in a
+    # layer over this one (Moria: Durin's Tower and the peak of Zirakzigil). Left out of the mask before anything is placed.
     released = [row['room'] for row in said.get('release', [])]
     if any(key not in area['mask'] for key in released):
         raise SystemExit("%s: place.release names a room that is not the area's" % name)
@@ -2173,12 +2177,16 @@ def build(name, cfg, area, match, mm, keys, pieces=None, storeys=None):
                           fixed=[by_key[row['room']] for kind in ('anchors', 'checks') for row in area.get(kind, [])
                                  if row['room'] in area['mask'] and row['from'] not in area['mask']],
                           cells=said.get('cells'), inside=said.get('inside'), runs=runs)
+    # `place.held`: the rooms the space names that a smaller space inside it holds. Named in the space's `rooms`, so
+    # that the space still claims them and the space inside stays nested in it; never placed: they stand in their
+    # own space's frame.
     held = sorted(said.get('held', []))
     if any(key not in by_key or key in area['mask'] or key in said.get('also', []) for key in held):
         raise SystemExit("%s: place.held names a room the map lacks, or one the area places" % name)
     stated = said.get('heights') == 'stated'
     own = 'space' not in said
     outer = said.get('space', 'pandora:%s' % name)
+    # The space inside the area's (Placement.nest()): its rooms' lines are in its own frame.
     inner = 'pandora:%s:inside' % name
     rooms = {}
     for m in placement.members:
@@ -2198,6 +2206,8 @@ def build(name, cfg, area, match, mm, keys, pieces=None, storeys=None):
             entry['size'] = {'cells': [number(w), number(h)], 'frame': space, 'origin': ORIGIN,
                              'evidence': 'pandora:%s: rooms nearer than a cell here, each cut half way to the next' % SOURCE}
         if abs(placement.elevation[m]) > EPS or runs:
+            # With `place.runs` every room says its elevation, 0.0 on its floor: the space says no `heights`, and a
+            # hand's elevation on every room is what keeps the client's own rule from raising one (14).
             entry['elevation'] = number(placement.elevation[m])
         rooms[keys[m]] = entry
     ledges = {}
@@ -2222,6 +2232,11 @@ def build(name, cfg, area, match, mm, keys, pieces=None, storeys=None):
     if held:
         words += ("; and %d rooms the space names that a space inside it holds, named here so that it stays inside this one, "
                   "and not placed" % len(held))
+    # `place.rooms: "found"` (the valley and its catacombs, 2026-10-02): the space is one the rules JOINED from pieces
+    # (S-18), under the id the found layer gives it. An entry that lists rooms makes the space a hand's
+    # (SpaceRules.apart_ids()), which S-18 never takes as a piece, and the rules then find the pieces again. So the
+    # entry says placement fields only, the members are the found layer's (SpaceEntries.resolve_entry()), and the
+    # area's numbers name them (`members`) for the tools and the tests.
     if said.get('rooms') not in (None, 'found'):
         raise SystemExit('%s: place.rooms is "found" or not said' % name)
     listed = sorted([keys[m] for m in placement.members] + held)
