@@ -13611,7 +13611,8 @@
 			"height": 3.05,
 			"kit": "feat17-murals",
 			"what": "dwarven: faint gold and silver inlay in the chisel lines, cool stone greys and warm lamplight ochre, of a procession",
-			"picture": "dwarven/murals/dw-frieze-relief-craftsmen"
+			"picture": "dwarven/murals/dw-frieze-relief-craftsmen",
+			"on_rock": "res://assets/murals/dw-frieze-relief-craftsmen_rock.png"
 		},
 		"mural_dw-frieze-relief-great-battle": {
 			"path": "res://assets/murals/dw-frieze-relief-great-battle.tscn",
@@ -14431,7 +14432,8 @@
 			"height": 3.05,
 			"kit": "feat17-murals",
 			"what": "other: the celebrated bards of Elves and Men side by side, with harps, flutes and lutes",
-			"picture": "other/murals/other-frieze-bards"
+			"picture": "other/murals/other-frieze-bards",
+			"on_rock": "res://assets/murals/other-frieze-bards_rock.png"
 		},
 		"mural_other-frieze-carved-pine-branch": {
 			"path": "res://assets/murals/other-frieze-carved-pine-branch.tscn",
@@ -14622,7 +14624,8 @@
 			"height": 3.05,
 			"kit": "feat17-murals",
 			"what": "other: soft eroded engraving, of a few lines of worn engraved marks across the tablet, ornament-like and unreadable,",
-			"picture": "other/murals/stone-plaque-worn-lines"
+			"picture": "other/murals/stone-plaque-worn-lines",
+			"on_rock": "res://assets/murals/stone-plaque-worn-lines_rock.png"
 		},
 		"mural_tharbad-centre-beast-slayers": {
 			"path": "res://assets/murals/tharbad-centre-beast-slayers.tscn",
