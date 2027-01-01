@@ -39,6 +39,11 @@ func laid(rooms: Dictionary, given: Dictionary) -> Dictionary:
 	var files: Array[String] = [edited]
 	check(OverlayMerge.load_files(overlay, files, map), overlay.error)
 	LayoutSpaces.apply_spaces(map.layout, overlay.spaces(), null, OverlayPositions.room_positions(overlay))
+	var said: Dictionary = given.get("rooms", {})
+	for key: String in said:
+		var room: String = map.room_of_key(key)
+		if (said[key] as Dictionary).has("elevation") and map.layout.space_of(room) != MapLayout.WORLD:
+			map.layout.land.elevation[room] = float(str(said[key]["elevation"]))
 	return {"map": map, "overlay": overlay, "edited": edited, "ops": GeometryOps.new(map, overlay, map.layout, Callable())}
 
 func the_game_finds(title: String, given: Dictionary, rooms: Dictionary) -> void:

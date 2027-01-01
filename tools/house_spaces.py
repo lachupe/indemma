@@ -244,9 +244,12 @@ def write_in_place():
                 changed += 1
     changed += place_in_place(census, in_place_rows(), key_of, layer["rooms"])
     if changed:
+        was = {hand_conflicts.HAND: json.loads(hand_before), house_waves.CENSUS_REL: json.loads(before)}
+        now = {hand_conflicts.HAND: layer, house_waves.CENSUS_REL: census}
         if json.dumps(layer, sort_keys=True) != hand_before:
-            hand.write_asked({hand_conflicts.HAND: json.loads(hand_before), house_waves.CENSUS_REL: json.loads(before)},
-                             {hand_conflicts.HAND: layer, house_waves.CENSUS_REL: census})
+            hand.write_asked(was, now)
+        else:
+            hand_conflicts.refuse(was, now, "house_spaces")
         if json.dumps(census, sort_keys=True) != before:
             house_waves.write_census(census)
     print("house_spaces: %d rooms took their building's model where they stand" % changed)

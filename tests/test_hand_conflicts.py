@@ -52,13 +52,24 @@ class MadeUpMap(unittest.TestCase):
             self.addCleanup(patched.stop)
         self.folder = Path(folder.name)
 
-    def ask(self, layers=None):
+    def ask(self, layers=None, specs=None):
         sources = {}
         for rel, given in (layers or {}).items():
             path = self.folder / ("asked-" + Path(rel).name)
             path.write_text(given if isinstance(given, str) else json.dumps(given), encoding="utf-8")
             sources[rel] = str(path)
-        return hand_conflicts.answer(self.small.project, self.small.map, sources)
+        return hand_conflicts.answer(self.small.project, self.small.map, sources, specs)
+
+    def laid(self, given):
+        path = self.folder / "laid.json"
+        path.write_text(json.dumps(given), encoding="utf-8")
+        return hand_conflicts.laid_out(self.small.project, self.small.map, {HAND: str(path)}).layout
+
+    def spec(self, name, room, at, frame=""):
+        path = self.folder / (name + ".json")
+        path.write_text(json.dumps({"name": name, "who": "the user 2026-01-01",
+                                    "rooms": [{"room": "map:%d" % room, "frame": frame, "at": at, "evidence": "a word (the user)"}]}), encoding="utf-8")
+        return str(path)
 
 
 class TheRule(MadeUpMap):
@@ -68,6 +79,29 @@ class TheRule(MadeUpMap):
                 found = self.ask({HAND: layer(case.get("rooms"), case.get("spaces"))})
                 self.assertEqual([" ".join(one.ids) for one in found if one.kind == "clash"], case["clashes"], found)
                 self.assertEqual([one.ids[0] for one in found if one.kind == "lost"], case["lost"], found)
+
+    def test_a_bridge_its_deck_and_the_room_under_it_share_by_design(self):
+        for field, value in (("bridges", {"1": True}), ("decks", {"31": [[], []]}), ("under", {"31": ["1", "", ""]})):
+            with self.subTest(field):
+                layout = self.laid(layer(WEST | {"mume:1031": placed([0, 0, 0], [1, -1, 0], "west")}))
+                self.assertEqual(hand_conflicts.clashing(layout), [("1", "31")])
+                getattr(layout.land, field).update(value)
+                self.assertEqual(hand_conflicts.clashing(layout), [])
+
+    def test_a_room_of_a_space_stood_on_the_land_is_not_raised_off_another(self):
+        from bake.layout_py import map_layout
+        case = CASES["cases"]["one of them raised off it"]
+        layout = self.laid(layer(case["rooms"], case["spaces"]))
+        self.assertEqual(hand_conflicts.clashing(layout), [])
+        layout.frames.spaces["space:tunnel"]["entry"]["land"] = "rooms"
+        with mock.patch.object(map_layout, "realised", return_value=True):
+            self.assertEqual(hand_conflicts.clashing(layout), [("11", "12")])
+
+    def test_a_place_known_to_be_lost_is_not_a_conflict(self):
+        rooms = CASES["cases"]["a place whose cell moved"]["rooms"]
+        self.assertEqual(len(self.ask({HAND: layer(rooms)})), 1)
+        with mock.patch.object(hand_conflicts, "known_lost", return_value={"mume:1031"}):
+            self.assertEqual(self.ask({HAND: layer(rooms)}), [])
 
     def test_a_clash_names_both_rooms_their_cells_and_who_placed_each(self):
         found = self.ask({HAND: layer(WEST | SOUTH)})
@@ -140,6 +174,25 @@ class TheWaysIn(MadeUpMap):
             self.assertEqual((len(result.faults), len(result.skips), result.ran), (faults, skips, True), result)
         self.assertEqual(text_check.check_places(text_check.Change("HEAD", {"README.md": "README.md"}, set())), text_check.Result())
 
+    def test_a_spec_not_applied_is_asked_as_if_it_were(self):
+        self.small.write(HAND, layer(WEST))
+        layer_path = Path(self.small.project, HAND)
+        before = layer_path.read_bytes()
+        spec = self.spec("made_up_south", 30, [5, 5, 0])
+        with mock.patch.object(place_by_hand, "probe", side_effect=AssertionError("no game")), \
+                mock.patch.object(hand_conflicts, "specs_of", return_value=[spec]):
+            new, _held = hand_conflicts.since("HEAD", ["tools/place_by_hand/made_up_south.json"])
+        self.assertEqual([(one.kind, one.rooms, one.placed_by) for one in new],
+                         [("clash", ("mume:1030", "mume:1031"), ("spec made_up_south", "spec west"))])
+        self.assertEqual(layer_path.read_bytes(), before)
+        self.assertEqual(self.ask(specs=[self.spec("made_up_far", 30, [9, 9, 0])]), [])
+
+    def test_a_spec_that_cannot_be_applied_is_said(self):
+        self.small.write(HAND, layer())
+        found = self.ask(specs=[self.spec("made_up_nowhere", 999, [9, 9, 0])])
+        self.assertEqual([(one.kind, one.rooms) for one in found], [("spec", ("made_up_nowhere.json",))])
+        self.assertIn("No room 999", found[0].words)
+
     def test_a_change_of_the_map_itself_is_asked_and_blamed(self):
         self.small.write(HAND, layer(WEST | SOUTH))
         new, held = hand_conflicts.since("HEAD", ["data/map/rooms/a.txt"])
@@ -168,6 +221,40 @@ class WhatStoodOnABuildingsGround(unittest.TestCase):
 
 
 class TheNet(MadeUpMap):
+    def setUp(self):
+        super().setUp()
+        patched = mock.patch.object(hand_conflicts, "late_branch", return_value="land/made-up")
+        self.late_branch = patched.start()
+        self.addCleanup(patched.stop)
+
+    def test_one_clash_amended_again_is_one_hit(self):
+        conflicts = self.ask({HAND: layer(WEST | SOUTH)})
+        for commit in ("abc1234", "def5678", "0a1b2c3"):
+            with mock.patch.object(hand_conflicts, "written_in", return_value=commit):
+                hand_conflicts.record(conflicts, "a late check")
+        hits = hand_conflicts.read_hits()
+        self.assertEqual([(hit["written_in"], hit["branch"]) for hit in hits], [(["abc1234", "abc1234"], "land/made-up")])
+        self.assertIn("placing hits open: 1: clash mume:1030 and mume:1031 on land/made-up", hand_conflicts.hits_line(hits))
+        self.assertEqual(hand_conflicts.hits_line([]), "")
+
+    def test_a_clash_on_an_authors_branch_is_said_and_not_counted(self):
+        conflicts = self.ask({HAND: layer(WEST | SOUTH)})
+        self.late_branch.return_value = ""
+        said = hand_conflicts.late("a late check", conflicts)
+        self.assertEqual(hand_conflicts.read_hits(), [])
+        self.assertIn("clash: ", said)
+        self.assertIn("these are not counted", said)
+
+    def test_a_crash_is_not_said_as_a_conflict(self):
+        with mock.patch.object(hand_conflicts, "read_hits", side_effect=KeyError("hits")), contextlib.redirect_stderr(io.StringIO()) as said:
+            self.assertEqual(hand_conflicts.main(["hits"]), hand_conflicts.CRASHED)
+        self.assertIn("no conflict is claimed", said.getvalue())
+
+    def test_the_asking_process_takes_the_specs(self):
+        with mock.patch.object(hand_conflicts, "answer", return_value=[]) as answer, contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(hand_conflicts.main(["answer", "--spec=a.json", "--spec=b.json"]), 0)
+        self.assertEqual(answer.call_args.kwargs["specs"], ["a.json", "b.json"])
+
     def test_a_hit_is_listed_once_with_who_placed_the_rooms(self):
         conflicts = self.ask({HAND: layer(WEST | SOUTH)})
         with mock.patch.object(hand_conflicts, "written_in", return_value="abc1234"):

@@ -87,7 +87,7 @@ tools/hand_conflicts.py changed --base=REV        # only what the branch makes, 
 tools/hand_conflicts.py hits                      # what slipped past the tools, and how many
 ```
 
-**See**: both rooms, their cells, and the spec or line that placed each. Exit 0 none, 1 conflicts, 2 not answered: a layer
+**See**: both rooms, their cells, and the spec or line that placed each. Exit 0 none, 1 conflicts, 3 the check itself crashed (no clash is claimed), 2 not answered: a layer
 states a sky, an environment, a building or a region that found.json does not know yet (`tools/found.gd run` first).
 
 **Who asks**
@@ -97,12 +97,16 @@ states a sky, an environment, a building or a region that found.json does not kn
 - `hand_merge.py` on the joined layer, naming which side changed each line; `land_package.sh` once more when all branches are in (`places.log`).
 - `text_check.py` and the landing gate (`tests/test_hand_layers.py`) on a branch that changed an overlay layer (the text check: the map too), a line written
   straight into the JSON among them: the answer is to use the tool.
+- The same two and the package's preflight check of places, on a changed spec that is not applied: it is applied to a
+  scratch copy of the layer and that is asked. A spec that moves a base and the one that places the rooms on it again
+  go in one spec.
 
 **Never** write a room's place into `layout_hand.json` by hand or from a new tool past these.
 
 **The net.** `tests/test_hand_layers.py` and `tests/hand_edits_hold_smoke.gd` ask once more, late. Each hit goes into one
-list (`<storage>/placing-hits/hits.json`: the day, the commit, the rooms, the spec and the commit that wrote each line) and its count is
-printed. The count should stay 0: each hit gets a ticket that names the way in and closes it, never a repair of the rooms alone.
+list (`<storage>/placing-hits/hits.json`: the day, the branch, the commit, the rooms, the spec and the commit that wrote each line),
+counted only on `main` or a package's `land/` branch, once for the same kind and rooms; the package's steps output names them.
+The count should stay 0: each hit gets a ticket that names the way in and closes it, never a repair of the rooms alone.
 
 **Ground that went with a building.** A building holds its flat ground. Where a change takes one away or moves it, the same tools name
 what a hand stood in that room and those beside it: a warning, since only a bake shows the land. Look at them after the bake.

@@ -22,6 +22,10 @@
    "rooms": {"mume:1031": {"position": {"at": [0, 0, 0], "was": [1, -1, 0], "origin": "hand"}}},
    "clashes": ["1 31"], "lost": []
   },
+  "a room of the world raised on another": {
+   "rooms": {"mume:1031": {"elevation": 8, "position": {"at": [0, 0, 0], "was": [1, -1, 0], "origin": "hand"}}},
+   "clashes": ["1 31"], "lost": []
+  },
   "a room a storey over another": {
    "rooms": {"mume:1031": {"position": {"at": [0, 0, 1], "was": [1, -1, 0], "origin": "hand"}}},
    "clashes": [], "lost": []

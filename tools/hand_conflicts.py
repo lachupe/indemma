@@ -4,12 +4,14 @@ from __future__ import annotations
 import argparse
 import contextlib
 import datetime
+import fcntl
 import json
 import os
 import re
 import subprocess
 import sys
 import tempfile
+import traceback
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
@@ -24,10 +26,11 @@ it writes, joins or hands over places (FIX.2523, docs/manual/map-edits.md "One r
     tools/hand_conflicts.py check [--layer=FILE] [--base=REV]   the checkout's layers, or FILE as the hand layer; with --base only
                                                                 what the layers of REV did not hold already
     tools/hand_conflicts.py changed --base=REV                  the same, asked only where a file that places rooms changed since REV
-    tools/hand_conflicts.py record --by=CHECK clash:KEY,KEY lost:KEY   a late check's hits into the list of hits
-    tools/hand_conflicts.py hits                                the list and its count
+    tools/hand_conflicts.py record --by=CHECK clash:KEY,KEY lost:KEY   a late check's hits into the list of hits, on main or a package's branch
+    tools/hand_conflicts.py hits [--line]                       the list and its count; --line: one line naming them, nothing when there are none
 
-Exit 0 none, 1 conflicts, 2 the question could not be answered (found.json is older than the layers)."""
+A changed spec that is not applied is asked as if it were: on a scratch copy of the hand layer.
+Exit 0 none, 1 conflicts, 2 the question could not be answered (found.json is older than the layers), 3 the check itself crashed."""
 RES = "res://"
 BUILDING_FIELDS = ("house_model", "house_in_place", "building")
 PLACE_FIELDS = ("position", "local", "size")
@@ -35,8 +38,10 @@ WORLD = ""
 KNOWN_LOST = "data/lost_places_known.json"
 LAYOUT_SOURCES = (*DEFAULTS, "data/overlays/space_ids.json", KNOWN_LOST)
 MAP_FOLDER = "data/map/"
+SPEC_FILE = re.compile(r"tools/place_by_hand/[^/]+\.json")
 SPEC = re.compile(r"\(tools/place_by_hand\.py, ([^)]+)\)")
 NOT_ANSWERED = 2
+CRASHED = 3
 ADVICE = "place rooms with tools/place_by_hand.py (a spec, or `move`), which refuses this when it writes"
 
 
@@ -206,23 +211,39 @@ def known_lost(project: str) -> set[str]:
     return set(json.loads(path.read_text(encoding="utf-8")).get("rooms", {})) if path.exists() else set()
 
 
-def answer(project: str = str(ROOT), map_path: str | None = None, sources: dict[str, str] | None = None) -> list[Conflict]:
-    state = laid_out(project, map_path or paths.map_path(), sources or {})
+def overlaid(project: str, map_path: str, sources: dict[str, str], specs: list[str], folder: str) -> list[Conflict]:
+    import place_by_hand
+
+    def gameless(ids, layer: str) -> dict:
+        state = laid_out(project, map_path, {**sources, HAND: layer})
+        dead = dead_lines(state.overlay.props["data"], state.layout)
+        return {"rooms": {room: {"dead": [line for line in dead if str(line["room"]) == room]} for room in ids}}
+
+    sources[HAND], faults = place_by_hand.overlaid(specs, sources.get(HAND) or str(Path(project, HAND)), folder, map_path, gameless)
+    return [Conflict("spec", (Path(spec).name,), why, (), "%s cannot be applied: %s" % (Path(spec).name, why)) for spec, why in faults]
+
+
+def answer(project: str = str(ROOT), map_path: str | None = None, sources: dict[str, str] | None = None, specs: list[str] | None = None) -> list[Conflict]:
+    map_path, sources = map_path or paths.map_path(), dict(sources or {})
+    with tempfile.TemporaryDirectory(prefix="hand_conflicts_") as folder:
+        unapplied = overlaid(project, map_path, sources, specs, folder) if specs else []
+        state = laid_out(project, map_path, sources)
     layout, said, known = state.layout, Said(state), known_lost(project)
     found = [said.clash(pair) for pair in clashing(layout)]
     for room, line in sorted(lost(state.overlay.props["data"], layout).items(), key=lambda item: int(item[0])):
         if said.key(room) not in known and room not in known:
             found.append(said.lost(room, line))
-    return found
+    return unapplied + found
 
 
-def ask(layers: dict[str, dict | str] | None = None) -> list[Conflict]:
+def ask(layers: dict[str, dict | str] | None = None, specs: list[str] | None = None) -> list[Conflict]:
     with tempfile.TemporaryDirectory(prefix="hand_conflicts_") as folder:
         command = [sys.executable, str(Path(__file__).resolve()), "answer"]
         for index, (rel, layer) in enumerate(sorted((layers or {}).items())):
             path = Path(folder, "%d-%s" % (index, Path(rel).name))
             path.write_text(layer if isinstance(layer, str) else json.dumps(layer), encoding="utf-8")
             command.append("--source=%s=%s" % (rel, path))
+        command += ["--spec=%s" % (ROOT / spec) for spec in specs or []]
         done = subprocess.run(command, cwd=ROOT, capture_output=True, text=True, env=dict(os.environ, PYTHONHASHSEED="0"))
     if done.returncode == NOT_ANSWERED:
         raise NotAnswered(done.stderr.strip())
@@ -322,12 +343,20 @@ def sources_at(rev: str, rels: list[str]) -> dict[str, str]:
 
 
 def asked_of(rel: str) -> bool:
-    return rel in LAYOUT_SOURCES or rel.startswith(MAP_FOLDER)
+    return rel in LAYOUT_SOURCES or rel.startswith(MAP_FOLDER) or bool(SPEC_FILE.fullmatch(rel))
+
+
+def specs_of(rev: str, rels: list[str]) -> list[str]:
+    if not any(SPEC_FILE.fullmatch(rel) for rel in rels):
+        return []
+    import place_by_hand
+    return [path for path in place_by_hand.changed_specs(rev, None, str(ROOT)) if path in rels]
 
 
 def since(rev: str, changed: list[str]) -> tuple[list[Conflict], list[Conflict]]:
-    asked = [rel for rel in changed if asked_of(rel)]
-    now = ask() if asked else []
+    specs = specs_of(rev, changed)
+    asked = [rel for rel in changed if asked_of(rel) and not SPEC_FILE.fullmatch(rel)]
+    now = ask(specs=specs) if asked or specs else []
     if not now or not set(asked) <= set(DEFAULTS):
         return now, []
     held = {conflict.same() for conflict in ask(sources_at(rev, asked))}
@@ -356,35 +385,61 @@ def written_in(key: str) -> str:
     return ""
 
 
-def record(conflicts: list[Conflict], by: str) -> list[dict]:
-    hits = read_hits()
-    known = {(hit["kind"], tuple(hit["rooms"]), tuple(hit["written_in"])) for hit in hits}
-    for conflict in conflicts:
-        commits = [written_in(room) for room in conflict.rooms]
-        if (conflict.kind, conflict.rooms, tuple(commits)) in known:
-            continue
-        hits.append({"date": datetime.date.today().isoformat(), "commit": git_line("rev-parse", "--short=10", "HEAD"), "found_by": by, "kind": conflict.kind,
-                     "rooms": list(conflict.rooms), "placed_by": list(conflict.placed_by), "written_in": commits})
-    path = hits_path()
+def late_branch() -> str:
+    branch = git_line("rev-parse", "--abbrev-ref", "HEAD")
+    return branch if branch == "main" or branch.startswith("land/") else ""
+
+
+@contextlib.contextmanager
+def hits_locked(path: Path):
     path.parent.mkdir(parents=True, exist_ok=True)
-    fresh = path.with_suffix(".new")
-    fresh.write_text(json.dumps({"count": len(hits), "hits": hits}, indent=1) + "\n", encoding="utf-8")
-    os.replace(fresh, path)
+    with open(path.with_suffix(".lock"), "a", encoding="utf-8") as handle:
+        fcntl.flock(handle, fcntl.LOCK_EX)
+        yield
+
+
+def record(conflicts: list[Conflict], by: str) -> list[dict]:
+    branch = late_branch()
+    if not branch:
+        return read_hits()
+    path = hits_path()
+    with hits_locked(path):
+        hits = read_hits()
+        known = {(hit["kind"], tuple(sorted(hit["rooms"]))) for hit in hits}
+        for conflict in conflicts:
+            key = conflict.kind, tuple(sorted(conflict.rooms))
+            if key in known:
+                continue
+            known.add(key)
+            hits.append({"date": datetime.date.today().isoformat(), "commit": git_line("rev-parse", "--short=10", "HEAD"), "branch": branch, "found_by": by,
+                         "kind": conflict.kind, "rooms": list(conflict.rooms), "placed_by": list(conflict.placed_by),
+                         "written_in": [written_in(room) for room in conflict.rooms]})
+        with tempfile.NamedTemporaryFile("w", dir=path.parent, suffix=".new", delete=False, encoding="utf-8") as fresh:
+            fresh.write(json.dumps({"count": len(hits), "hits": hits}, indent=1) + "\n")
+        os.replace(fresh.name, path)
     return hits
 
 
 def hits_text(hits: list[dict]) -> str:
     said = ["places that slipped past the tools: %d (it should stay 0)" % len(hits)]
-    said += ["  %s %s %s, placed by %s, written in %s, found by %s at %s" % (
+    said += ["  %s %s %s, placed by %s, written in %s, found by %s at %s on %s" % (
         hit["date"], hit["kind"], " and ".join(hit["rooms"]), " and ".join(hit["placed_by"]), " and ".join(one or "no line" for one in hit["written_in"]),
-        hit["found_by"], hit["commit"]) for hit in hits]
+        hit["found_by"], hit["commit"], hit.get("branch") or "a branch not stored") for hit in hits]
     if hits:
         said.append("  each needs a ticket that names the way in and closes it: python3 tools/task_index.py new --kind=fix --title=\"A room was placed on another by WAY\"")
     return "\n".join(said)
 
 
+def hits_line(hits: list[dict]) -> str:
+    named = "; ".join("%s %s on %s" % (hit["kind"], " and ".join(hit["rooms"]), hit.get("branch") or "a branch not stored") for hit in hits)
+    return "placing hits open: %d: %s (hits.json; each needs its ticket)" % (len(hits), named) if hits else ""
+
+
 def late(by: str, conflicts: list[Conflict]) -> str:
-    return "\n".join([*lines(conflicts), hits_text(record(conflicts, by))])
+    said = [*lines(conflicts), hits_text(record(conflicts, by))]
+    if not late_branch():
+        said.append("  these are not counted: only main and a package's branch count")
+    return "\n".join(said)
 
 
 def named_hits(said: list[str], rooms: dict[str, dict]) -> list[Conflict]:
@@ -441,24 +496,34 @@ def main(arguments: list[str] | None = None) -> int:
     commands.add_parser("changed").add_argument("--base", required=True)
     answered = commands.add_parser("answer")
     answered.add_argument("--source", action="append", default=[])
+    answered.add_argument("--spec", action="append", default=[])
     recorded = commands.add_parser("record")
     recorded.add_argument("--by", required=True)
     recorded.add_argument("hit", nargs="+")
-    commands.add_parser("hits")
+    commands.add_parser("hits").add_argument("--line", action="store_true")
     given = parser.parse_args(arguments)
+    try:
+        return run(given)
+    except Exception:
+        traceback.print_exc()
+        print("hand_conflicts: CRASHED: no answer, and no conflict is claimed", file=sys.stderr)
+        return CRASHED
+
+
+def run(given: argparse.Namespace) -> int:
     if given.command == "check":
         return check(given.layer, given.base)
     if given.command == "changed":
         return changed(given.base)
     if given.command == "hits":
-        print(hits_text(read_hits()))
+        print(hits_line(read_hits()) if given.line else hits_text(read_hits()))
         return 0
     if given.command == "record":
         rooms = json.loads((ROOT / HAND).read_text(encoding="utf-8")).get("rooms", {})
         print(hits_text(record(named_hits(given.hit, rooms), given.by)))
         return 0
     try:
-        found = answer(sources=dict(source.split("=", 1) for source in given.source))
+        found = answer(sources=dict(source.split("=", 1) for source in given.source), specs=given.spec)
     except NotAnswered as why:
         print(why, file=sys.stderr)
         return NOT_ANSWERED

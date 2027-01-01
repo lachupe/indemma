@@ -396,7 +396,7 @@ def check_architecture(now: Change) -> Result:
 
 
 def check_places(now: Change) -> Result:
-    if not any(rel.startswith("data/") for rel in now.files):
+    if not any(rel.startswith(("data/", "tools/place_by_hand/")) for rel in now.files):
         return Result()
     import hand_conflicts  # noqa: PLC0415
     asked = sorted(rel for rel in now.files if hand_conflicts.asked_of(rel))
