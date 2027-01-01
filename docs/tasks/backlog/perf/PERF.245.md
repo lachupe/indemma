@@ -10,12 +10,13 @@ verification: {"measurement": "Reduce scan CPU with identical sound output. Reco
 topic_plan: "docs/plan/performance-track.md"
 fast_check: "point_sounds_smoke with moving sources, blocked doors, removal and relocation."
 deep_check: "compare active emitters and gains during periodic and immediate updates, map replacement and repeated room changes."
-stage: "in-progress"
-branch: "perf/245-sound-steps-0101"
-worktree: "mume3d-far-inputs"
-assignment: {"session": "d166a7ab-cd58-5fc9-98a4-64cf6941fdbb", "name": "Performance tickets", "machine": "archalpha", "worktree": "mume3d-far-inputs", "branch": "perf/245-sound-steps-0101", "started": "2027-01-01T12:16:42Z"}
-implementers: ["Performance tickets", "d166a7ab-cd58-5fc9-98a4-64cf6941fdbb"]
 review: {"reviewer": "Reviewer a9fa946a (sound steps)", "model": "Claude Opus", "day": "2027-01-01", "sha": "308b3a5598", "verdict": "land", "check": ["bed_player_smoke", "music_player_smoke"], "measured": "coming back to an area's music 37.6-72.1 ms before, at most 0.06 ms after; a bed 1.91 before, 0.17 after", "remaining": "first visit copies the mp3 and a return to the fourth-last area still seeks: PERF.322; the 16.5 ms frame was not reproduced", "source": "storage/topics/sound-steps-0101/REVIEW.md, second look", "topic": {}, "recorded_by": "d166a7ab-cd58-5fc9-98a4-64cf6941fdbb"}
+implementers: ["Performance tickets", "d166a7ab-cd58-5fc9-98a4-64cf6941fdbb"]
+stage: "handed-over"
+branch: "perf/245-sound-steps-0101@a998394102a8b03d226b2ee75700f4a5cf9527ea"
+worktree: "mume3d-far-inputs"
+stage_note: "Loops that faded out are paused and kept (music 3, others 8), so a return costs at most 0.06 ms in place of 38 to 72. Gate PASSED, review LAND. Left: PERF.322."
+assignment: {"session": "d166a7ab-cd58-5fc9-98a4-64cf6941fdbb", "name": "Performance tickets", "machine": "archalpha", "worktree": "mume3d-far-inputs", "branch": "perf/245-sound-steps-0101@a998394102a8b03d226b2ee75700f4a5cf9527ea", "started": "2027-01-01T16:27:21Z"}
 ---
 
 # PERF.245 — Track marked sound nodes by room while preserving graph hearing
