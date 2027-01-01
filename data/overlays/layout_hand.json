@@ -1771,7 +1771,8 @@
 			"note": "from ways reading C031 (readings_ways.json, retired 2026-10-24): elevation"
 		},
 		"mume:10549680": {
-			"note": "MAPEDIT.1836 (Tharbad's Catacombs, 2026-12-31): a flooded hall of burials under the city, no open sky over it: \"The air here is dark and gloomy with a hint of death encompassing it like a shroud\". The map calls it WATER, which alone gives the open sky. Undo: drop sky. Walls: the cave shell's straight dressed stone (data/cave_shell_pilot.json `finish.finished`), as the Tube of the same work.",
+			"boundaries": {"south": "none"},
+			"note": "MAPEDIT.1836 (Tharbad's Catacombs, 2026-12-31): a flooded hall of burials under the city, no open sky over it: \"The air here is dark and gloomy with a hint of death encompassing it like a shroud\". The map calls it WATER, which alone gives the open sky. Undo: drop sky. Walls: the cave shell's straight dressed stone (data/cave_shell_pilot.json `finish.finished`), as the Tube of the same work. South the way to the Greyflood 11596 is an open mouth in the rock, no gate in a house wall. Undo: drop boundaries.",
 			"sky": "underground"
 		},
 		"mume:10551016": {
