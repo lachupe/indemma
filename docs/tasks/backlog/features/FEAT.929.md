@@ -59,3 +59,7 @@ Blockers / unverified: <explicit, or none>
 ## Request, the user in the game, 2026-12-31
 
 3920: "The houses without doors look strange. In all cities. Shall we have some wide open doors, even if no exit states so?" Pictures: keep/finds/request-pictures/REQUEST_ID.webp for each request id above; camera and room context in keep/finds/remote/records.
+
+## Note 2027-01-01
+
+Grey Havens preview 22e6772600, isolated from current integration. See storage/readings/havens-replace/review-1231/street-life.md, citydoors.tsv, doorlook.md. Release-world census 135 two-way level CITY exterior to roofed candidates across frames, 27 in the main Grey Havens frame, before final eligibility checks. Fornost 3920 west uses fornost_house gate, unlike the Havens gate_open. Rollout requires checking both and recording native leaf and fit in the baked entrance per ADR 0493. First look queued from 1629, 1638 and 1744. Do not merge this preview into the running package.
