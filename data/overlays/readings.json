@@ -9874,6 +9874,18 @@
 			],
 			"note": "FEAT.633 Ingrove I4: Rotund Couple kitchen (9554) lit south bread stove and four flour-whitened clay-jar counters (below 1.17 m window sill) clearing west and east doors."
 		},
+		"mume:11453381": {
+			"suppress": ["trough"],
+			"note": "FEAT.944, 21419 a tiny stable: the whole house draws the large and rusty trough with its green water in the middle of the stable (data/house_kit/whole_forms.json, `trough`); the wooden one of the kit would stand beside it. Undo with that field."
+		},
+		"mume:3825296": {
+			"suppress": ["workbench", "bed"],
+			"hand": [
+				{"prop": "workbench", "pieces": ["bmh_workbench"], "anchor": "floor", "at": [6.9, 3.4], "facing": 270.0, "height": 0.95, "tint": "none", "evidence": "by hand: FEAT.944, 21421: \"a small workbench with various tools\" under the open-air shelter attached to the stable (data/house_kit/fort_courts.json). Undo: drop this line"},
+				{"prop": "bed", "pieces": ["made_bed_box"], "anchor": "floor", "at": [6.4, 6.3], "facing": 0.0, "height": 1.04, "tint": "none", "evidence": "by hand: FEAT.944, 21421: \"a modest bed with linen blankets sits close to the bench\", under the same shelter. Undo: drop this line"}
+			],
+			"note": "FEAT.944, 21421: bench and bed stand under the lean-to against the stable's west wall, clear of the passage in the middle of that side."
+		},
 		"mume:4059881": {
 			"suppress": ["table", "clothesline", "stove"],
 			"hand": [

@@ -4,7 +4,8 @@ from __future__ import annotations
 from collections.abc import Callable
 from typing import NamedTuple
 
-from tools.house_lab import mended_roof
+from bake.room_rules.side_records import plot_house
+from tools.house_lab import mended_roof, split_boards
 from tools.house_lab import parts as P
 from tools.house_lab.whole_openings import SIDES
 
@@ -72,6 +73,8 @@ FIELDS: dict[str, tuple[Callable[[object], bool], str]] = {
     "wall_colour": COLOUR,
     "wall_logs": COLOUR,
     "wall_pattern": one_of(*P.FACE_PATTERNS, "logs", "patched", "squared"),
+    "wall_corners": one_of("wall"),
+    "splits": one_of(*split_boards.MANNERS),
     "lining_material": one_of(*WALLS, "carved_wood"),
     "lining_colour": COLOUR,
     "lining_logs": COLOUR,
@@ -89,6 +92,8 @@ FIELDS: dict[str, tuple[Callable[[object], bool], str]] = {
     "gable_light": SIDE,
     "ridge": one_of("along the door", "through the door", "x", "z"),
     "door": one_of("house", "barn", "stable", "empty", "painted"),
+    "sign": (lambda value: isinstance(value, dict) and set(value) == {"side", "emblem"} and value["side"] in SIDES and value["emblem"] in plot_house.table()["signs"], "a side and the emblem of a painted sign"),
+    "trough": (lambda value: isinstance(value, dict) and set(value) == {"at", "long"} and isinstance(value["at"], list) and len(value["at"]) == 2 and all(map(number, value["at"])) and number(value["long"]) and value["long"] > 0, "a place `at` and how `long` it is"),
     "shutters": one_of("", *P.PAINTS),
     "hearth": SIDE,
     "chimney": SIDE,
@@ -162,6 +167,10 @@ def checked(room: str, form: dict, text_of: Callable[[str], str] | None = None) 
         raise refused(room, "roof_cover", form["roof_cover"]["is"], "the roof of the pasture front is cut for its own entrance and takes no patches")
     if "roof_verge" in form and form.get("roof_ends", {}).get("is") != "gable":
         raise refused(room, "roof_verge", form["roof_verge"]["is"], "roof_ends is no gable")
+    if "splits" in form and (form["wall_material"]["is"], form["lining_material"]["is"]) != ("plank", "plank"):
+        raise refused(room, "splits", form["splits"]["is"], "only a wall of boards, within and without, splits")
+    if "splits" in form and (taken := next((field for field in ("hearth", "chimney", "shelves", "work_bay", "provisions", "meat_rail", "bare_earth") if field in form), "")):
+        raise refused(room, "splits", form["splits"]["is"], f"{taken} needs a wall of full depth")
     if text_of is not None:
         words_checked(room, form, text_of)
 

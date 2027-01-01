@@ -8,7 +8,7 @@ from itertools import pairwise
 from pathlib import Path
 from typing import NamedTuple
 
-from tools.house_lab import bree_crowns, broken_roof, door_iron, door_view, homes, open_roof, pasture, pasture_dress, pasture_roof, plan, roof_flashing, whole_openings, whole_record
+from tools.house_lab import bree_crowns, broken_roof, door_iron, door_view, homes, open_roof, pasture, pasture_dress, pasture_roof, plan, roof_flashing, split_boards, water_trough, whole_openings, whole_record, whole_sign
 from tools.house_lab import parts as P
 from tools.house_lab.whole_openings import SIDES, WALL, box, on_side
 from tools.house_lab.whole_record import NoPlan
@@ -440,6 +440,8 @@ def laid(name: str, form: dict, body: Body, front: str, ways: list[Way], kept: l
             sample = sample or row
             if side not in touch:
                 continue
+        if "corners" in wall and "/fill-" in row["key"] and row["part"] in ("wall", "wall_half", "plain_end"):
+            row.update(material=board_of(wall["material"]), colour=wall["colour"])
         row = trimmed(row, side, body, touch)
         if row is None:
             continue
@@ -477,6 +479,8 @@ def laid(name: str, form: dict, body: Body, front: str, ways: list[Way], kept: l
                    board_of(lining["material"]), lining["colour"], role="interior")
         rows.extend(logged(over, bay, True, True, lining.get("logs", LOG_COLOUR)) if lining["material"] == "log" else [over])
         ground[bay] = rows + whole_openings.workshop(bay, face, middle, tall, half, long, outside=window == OUTSIDE_WINDOW)
+    if "splits" in form:
+        ground = split_boards.split(form["key"], ground, body, tall, ways, touch, choice(form, "splits"), span_of)
     roof = [row for row in outer if not row.get("ground")]
     for row in roof:
         if row["part"] in ("gable", "mono_wall", "dormer_wall"):
@@ -487,6 +491,8 @@ def laid(name: str, form: dict, body: Body, front: str, ways: list[Way], kept: l
         braced = pattern == "squared"
         pasture.walls(ground, body, PLINTH_TOP, tall, braced)
         roof = pasture_roof.pitched(roof, ways[0], -body.north, choice(form, "roof_overhang"))
+    if "sign" in form:
+        ground[choice(form, "sign")["side"]] += whole_sign.hung(choice(form, "sign"), body, ways, ground[choice(form, "sign")["side"]], roof)
     if "chimney" in form:
         breast, stack = cold_chimney(form, body, doc, roof, fixture, [*ways, *kept])
         ground[choice(form, "chimney")] += breast
@@ -508,8 +514,8 @@ def body_of(form: dict, size: tuple[float, float], touch: tuple[str, ...]) -> Bo
     return Body(**{side: line + (0.0 if side in touch else STANDS_OUT) for side, line in half.items()})
 
 
-def inner_line(side: str, body: Body, touch: tuple[str, ...]) -> float:
-    return round(body.line(side) - (SKIN + PARTY_BACK if side in touch else WALL), 4)
+def inner_line(side: str, body: Body, touch: tuple[str, ...], thin: bool = False) -> float:
+    return round(body.line(side) - (SKIN + PARTY_BACK if side in touch else SKIN if thin else WALL), 4)
 
 
 def beams(form: dict, body: Body, tall: float) -> list[dict]:
@@ -538,11 +544,14 @@ def inside(room: str, size: tuple[float, float], ways: list[Way], kept: list[Way
     made = laid(room, form, body, front, ways, kept, tall, INSIDE_WINDOW, touch, whole)
     if "provisions" in form or "meat_rail" in form:
         pasture_dress.install(made.ground, body, tall, choice(form, "hearth"), choice(form, "provisions"), choice(form, "meat_rail"))
+    within = [inner_line(side, body, touch, "splits" in form) for side in Body._fields]
+    if "trough" in form:
+        made.ground["south"] += water_trough.standing(choice(form, "trough"), within, [*ways, *kept])
     ground, sides = seated(made.ground, ways)
     lining, wall = group(form, "lining"), group(form, "wall")
     crown = broken_roof.shut({"placements": made.roof + beams(form, body, tall)})
     found = {"schema": SCHEMA, "key": f"whole-{room}", "family": P.DEFAULT_FAMILY, "whole": True, "old": choice(form, "state") != "kept", "rooms": [ROOM], "size": list(size), "offsets": [[0, 0]],
-             "wall_top": tall, "body": [round(v, 4) for v in body], "inside": [inner_line(side, body, touch) for side in Body._fields], "finish": {"lining": board_of(lining["material"]), "inside_colour": lining["colour"], "material": board_of(wall["material"]),
+             "wall_top": tall, "body": [round(v, 4) for v in body], "inside": within, "finish": {"lining": board_of(lining["material"]), "inside_colour": lining["colour"], "material": board_of(wall["material"]),
                                                                                 "colour": wall["colour"], "framing": []},
              **crown, "frames": {ROOM: sides}, "miniature_ground": ground}
     if view := choice(form, "view"):

@@ -605,6 +605,11 @@ A building seen from open ground takes one of two footings (`plot_house.py`):
   `ceiling` has one value, `open`: the room gets no ceiling of boards, and one sees the rafters and the underside of the roof from within, so a hole in the ceiling is the hole in the roof
   (`tools/house_lab/open_roof.py`). It needs a gable roof with gable ends and no end torn off. In first person the roof stays over one who is inside (`MapRoof.is_ceiling`); from above it
   comes off as ever. `gable_light` names the side of a light cut through the gable over a wall, one pane seen from the street and from within; it is refused where the next room stands.
+- **Split boards, sign and trough of a whole house**: `splits` (`scattered` or `wide`) makes every wall no neighbour touches one thin skin of boards on posts and rails, with gaps cut clean through it, so daylight falls in
+  and the floor runs on to the posts (`tools/house_lab/split_boards.py`); boards within and without only, and no hearth or shelf on such walls. `sign` hangs a trade's painted board beside the doorway of its side, on the hand
+  without a window and under the eave, and is refused where the eave leaves it too low (`tools/house_lab/whole_sign.py`). `trough` stands a rusty iron trough with green water clear of every way (`tools/house_lab/water_trough.py`);
+  the room's own trough is then suppressed in `readings.json`. `wall_corners` gives the corners the colour of the walls where the street sees the house itself.
+  The lean-to of the practice yard (21421) is a course of `fort_courts.json`, made by `tools/house_lab/yard_shelter.py` from the stable's west wall. `tests/test_shabby_well_pair.py`.
 - **Whole house in a shared place**: a room of a village or a street takes a whole house by one hand row in `shared` of `data/house_kit/whole_forms.json`, beside its form: its stable key (`rooms`),
   its `frame`, the drawer that gives the room up (`replaces`: `plot`, `bree_crown`, `fornost_crown`, `elven_roof`, `old_roof`), and for each side another roofed room touches, which rooms stand `beside` and
   whether the house `stands` `flush` or `clear`. `tools/house_lab/shared_place.py` holds the row against the baked world and refuses it, by key and room, where anything no longer fits; no piece may

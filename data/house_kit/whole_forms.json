@@ -1120,10 +1120,61 @@
    "door": {"is": "house", "ours": "a plain doorway; the way keeps its leaf"},
    "shutters": {"is": "", "ours": "nothing hangs any more at the windows of a house that falls apart"},
    "not_shown": [{"words": "various hunting tools are displayed on the walls, worn and well used by the last inhabitant of the house", "why": "the plan has no hunting tool to hang; the room's own rack of tools stays a prop"}]
+  },
+  "21418": {
+   "key": "mume:7251412",
+   "kind": {"is": "tavern", "ours": "the words say a dingy bar"},
+   "state": {"is": "old", "words": "decrepit and run-down"},
+   "wall_material": {"is": "plaster", "ours": "limewash between timbers, as on the bar that stands there, the architect's design, 1 January 2027"},
+   "wall_colour": {"is": "b8af9b", "ours": "faded and dirty: a shade darker and yellower than the limewash of today"},
+   "wall_pattern": {"is": "braces", "ours": "the timbers of the bar that stands there"},
+   "wall_corners": {"is": "wall", "ours": "the corners are seen from the street and have the colour of the walls"},
+   "lining_material": {"is": "plaster", "ours": "the same limewash within"},
+   "lining_colour": {"is": "a2967f", "ours": "darker than outside: a dingy room"},
+   "tall": {"is": 4.9, "ours": "the painted sign hangs under the eave, clear of a head"},
+   "body": {"is": {"west": 8.0, "east": 8.46, "north": 4.34, "south": 8.46}, "ours": "flush on the line to the stable; 12.8 m deep, held to the south where the street is, the architect's design, 1 January 2027"},
+   "roof_form": {"is": "gable", "ours": "as on the bar that stands there"},
+   "roof_cover": {"is": "shingle", "ours": "weathered shingles, the architect's design, 1 January 2027"},
+   "roof_pitch": {"is": 38, "ours": "the architect's design, 1 January 2027"},
+   "roof_ends": {"is": "gable", "ours": "as on the bar that stands there"},
+   "ridge": {"is": "x", "ours": "east to west, one line with the stable, the architect's design, 1 January 2027"},
+   "windows": {"is": {"south": 1}, "ours": "one dim light to the street, the architect's design, 1 January 2027"},
+   "door": {"is": "house", "ours": "an open passage: the way has no leaf"},
+   "sign": {"is": {"side": "south", "emblem": "tankard"}, "ours": "the sign of the bar that stands there is kept, the architect's design, 1 January 2027"},
+   "shutters": {"is": "", "ours": "a neglected house"},
+   "not_shown": [{"words": "with dirty glasses carelessly left on it", "why": "the room's own counter is a prop, the glasses on it are not part of a plan"}, {"words": "an array of oils and instruments", "why": "the room's own work bench on the west wall is a prop"}]
+  },
+  "21419": {
+   "key": "mume:11453381",
+   "kind": {"is": "stable", "words": "a tiny stable"},
+   "state": {"is": "old", "ours": "stalls unused for years in boards full of holes"},
+   "wall_material": {"is": "plank", "words": "there are holes scattered all over the boards"},
+   "wall_colour": {"is": "665c50", "ours": "the boards of the stable that stands there"},
+   "wall_pattern": {"is": "boards", "words": "there are holes scattered all over the boards"},
+   "splits": {"is": "scattered", "words": "the walls of the stable are thin, and there are holes scattered all over the boards"},
+   "wall_corners": {"is": "wall", "ours": "the corners are seen from the street and have the colour of the walls"},
+   "lining_material": {"is": "plank", "words": "there are holes scattered all over the boards"},
+   "lining_colour": {"is": "5c5347", "ours": "the same boards seen from within"},
+   "tall": {"is": 3.6, "ours": "low, and room for the leaf and its beam"},
+   "body": {"is": {"west": 8.46, "east": 8.0, "north": 4.34, "south": 8.46}, "ours": "flush on the line to the bar; 12.8 m deep, held to the south where the street is, the architect's design, 1 January 2027"},
+   "roof_form": {"is": "low", "ours": "the architect's design, 1 January 2027"},
+   "roof_cover": {"is": {"main": "shingle", "patch": "plank"}, "ours": "shingles patched with planks, the architect's design, 1 January 2027"},
+   "roof_pitch": {"is": 25, "ours": "the architect's design, 1 January 2027"},
+   "roof_ends": {"is": "gable", "ours": "as on the stable that stands there"},
+   "ridge": {"is": "x", "ours": "east to west, one line with the bar, the architect's design, 1 January 2027"},
+   "windows": {"is": {}, "ours": "no glass, the architect's design, 1 January 2027"},
+   "door": {"is": "stable", "ours": "a beam over the doorways; the south way keeps its leaf, the west way is open"},
+   "trough": {"is": {"at": [2.6, 2.2], "long": 2.4}, "words": "a large and rusty water trough lies in the middle of the stable"},
+   "shutters": {"is": "", "ours": "there are no windows"},
+   "not_shown": [{"words": "there are stalls in the stable", "why": "the stalls are props of the room"}]
   }
  },
  "shared": [
   {"rooms": ["mume:10140795"], "frame": "space:a-shabby-stone-well", "replaces": "plot", "sides": {},
-   "source": "the architect, 1 January 2027: the first whole house inside a shared place", "why": "it touches no other roofed room and has one way, so it is the plainest trial"}
+   "source": "the architect, 1 January 2027: the first whole house inside a shared place", "why": "it touches no other roofed room and has one way, so it is the plainest trial"},
+  {"rooms": ["mume:7251412"], "frame": "space:a-shabby-stone-well", "replaces": "plot", "sides": {"west": {"beside": ["mume:11453381"], "stands": "flush"}},
+   "source": "the architect's design, 1 January 2027", "why": "the bar shares its whole west wall with the stable, without an opening"},
+  {"rooms": ["mume:11453381"], "frame": "space:a-shabby-stone-well", "replaces": "plot", "sides": {"east": {"beside": ["mume:7251412"], "stands": "flush"}},
+   "source": "the architect's design, 1 January 2027", "why": "the stable shares its whole east wall with the bar, without an opening"}
  ]
 }

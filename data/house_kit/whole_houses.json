@@ -400,6 +400,22 @@
    "key": "mume:10140795",
    "frame": "space:a-shabby-stone-well",
    "design": "21422"
+  },
+  {
+   "rooms": [
+    "21418"
+   ],
+   "key": "mume:7251412",
+   "frame": "space:a-shabby-stone-well",
+   "design": "21418"
+  },
+  {
+   "rooms": [
+    "21419"
+   ],
+   "key": "mume:11453381",
+   "frame": "space:a-shabby-stone-well",
+   "design": "21419"
   }
  ],
  "under": [

@@ -12,6 +12,7 @@ if not __package__:
 
 from bake.inputs.hand_readers import read_ground_patches
 from bake.shared.grid import CELL_UNITS, UNIT
+from tools.house_lab import yard_shelter
 from tools.house_lab.rough import Site, mixed, stretch
 
 OUT = ROOT / "data/house_kit/fort_courts.json"
@@ -171,7 +172,7 @@ def badland(patch: dict) -> dict:
 
 def courts() -> dict:
     patches = {patch["id"]: patch for patch in read_ground_patches()}
-    return {"117141": badland(patches["GP.3"])}
+    return {"117141": badland(patches["GP.3"]), yard_shelter.YARD: yard_shelter.court()}
 
 
 if __name__ == "__main__":

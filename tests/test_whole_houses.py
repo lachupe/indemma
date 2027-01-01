@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import math
 import re
 import sys
 import unittest
@@ -15,7 +16,7 @@ from bake.shared import manifest, outer_crowns  # noqa: E402
 from bake.tools import place_walls_census  # noqa: E402
 from bake.ways import way_records  # noqa: E402
 from tools import house_drawers  # noqa: E402
-from tools.house_lab import checks, door_view, homes, laid_town, whole_houses, whole_plan, whole_record, whole_size  # noqa: E402
+from tools.house_lab import checks, door_view, homes, laid_town, split_boards, whole_houses, whole_plan, whole_record, whole_size  # noqa: E402
 
 STEP, JOINT = 0.1, 0.02
 SIDES = {"north": (0, -1), "south": (0, 1), "east": (1, 1), "west": (1, -1)}
@@ -59,6 +60,21 @@ def holes(plan: dict, ground: list[dict], side: str) -> set[tuple[int, int]]:
     low, high = whole_plan.Body(*plan["body"]).reach(side)
     return {(along, up) for along in range(round(low / STEP) + 1, round(high / STEP)) for up in range(2, int((plan["wall_top"] - 0.05) / STEP))
             if not any(a - JOINT <= along * STEP <= b + JOINT and foot - 1e-3 <= up * STEP <= head + 1e-3 for a, b, foot, head in spans)}
+
+
+def split_open(room: str, plan: dict, side: str) -> set[tuple[int, int]]:
+    """The points a gap between split boards leaves open, no wider than the widest split."""
+    form = whole_plan.forms()[room]
+    if "splits" not in form or reach(plan, side) == CELL_EDGE:
+        return set()
+    return {(along, up) for gap in split_boards.gaps(form["key"], side, whole_plan.Body(*plan["body"]), plan["wall_top"], form["splits"]["is"])
+            for along in range(math.ceil(gap.low / STEP), math.floor(gap.high / STEP) + 1) for up in range(math.ceil(gap.foot / STEP), math.floor(gap.head / STEP) + 1)}
+
+
+def in_next_wall(plan: dict, row: dict, side: str) -> bool:
+    """A corner piece within the thickness of the wall round the corner."""
+    return row["key"].startswith("post/") and any(other != side and sign * row["origin"][0 if across else 2] - row["size"][0 if across else 2] / 2 >= plan["inside"][whole_plan.Body._fields.index(other)]
+                                                  for other, (across, sign) in SIDES.items())
 
 
 def in_doorway(point: tuple[int, int], way: whole_plan.Way) -> bool:
@@ -298,7 +314,8 @@ class WholeHouses(unittest.TestCase):
             for side in SIDES:
                 with self.subTest(room=room, side=side):
                     way = next((way for way in shown if way.side == side), None)
-                    open_at = holes(plan, side_rows(plan, side) + [row for row in plan["miniature_ground"] if row["key"].startswith("post/")], side)
+                    split = split_open(room, plan, side)
+                    open_at = holes(plan, side_rows(plan, side) + [row for row in plan["miniature_ground"] if row["key"].startswith("post/")], side) - split
                     if way is None:
                         self.assertEqual(open_at, set())
                         self.assertEqual(plan["frames"][whole_plan.ROOM][side]["way"], [])
@@ -400,7 +417,7 @@ class WholeHouses(unittest.TestCase):
                 continue
             feet = [box for box in boxes(rows, {"plinth"}) if box[1] < -1.0]
             for side, (at, sign) in SIDES.items():
-                if "inside" in drawn and reach(drawn, side) - drawn["inside"][whole_plan.Body._fields.index(side)] < whole_plan.WALL - CENTIMETRE:
+                if "inside" in drawn and reach(drawn, side) == CELL_EDGE:
                     continue
                 line = max(max(box[2 - at * 2] * sign, box[5 - at * 2] * sign) for box in feet)
                 spans = sorted((box[at * 2], box[at * 2 + 3]) for box in feet if max(box[2 - at * 2] * sign, box[5 - at * 2] * sign) > line - 0.1)
@@ -533,7 +550,7 @@ class WholeHouses(unittest.TestCase):
             for side, line in zip(whole_plan.Body._fields, plan["inside"], strict=True):
                 across, sign = SIDES[side]
                 at = 2 if across == 0 else 0
-                inner = [min(box[at] * sign, box[at + 3] * sign) for box in boxes(side_rows(plan, side), CLOSING - {"sill_beam", "plinth", "post"}) if on_side(box, side, reach(plan, side))]
+                inner = [min(box[at] * sign, box[at + 3] * sign) for box in boxes([row for row in side_rows(plan, side) if not in_next_wall(plan, row, side)], CLOSING - {"sill_beam", "plinth", "post"}) if on_side(box, side, reach(plan, side))]
                 with self.subTest(room=room, side=side):
                     self.assertGreaterEqual(min(inner), line - 0.25)
                     self.assertLess(line, reach(plan, side))
@@ -619,7 +636,7 @@ class WholeHouses(unittest.TestCase):
         textured = {name for name, row in materials.items() if "layer" in row or "picture" in row}
         for name, rows in [(room, plan["placements"] + plan["miniature_ground"]) for room, plan in self.plans.items()] + [(space, row["placements"]) for space, row in self.outsides.items()]:
             with self.subTest(name=name):
-                self.assertEqual({row["material"] for row in rows if "material" in row} - textured - {GLASS}, set())
+                self.assertEqual({row["material"] for row in rows if "material" in row and row["part"] != "sign_emblem"} - textured - {GLASS}, set())
 
 
 if __name__ == "__main__":
