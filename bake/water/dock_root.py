@@ -114,7 +114,7 @@ def wander(land, wet, box, j0, j1, i0, i1, top, keep, land_sides, bank=None):
                 target = np.where(np.isfinite(floor), f16_up(np.where(np.isfinite(floor), floor, 0.0)), target)
                 target = np.maximum(target, level)
             hit = ((k + 0.5) * UNIT < grow) & ~wet[js, cs] & ~keep[js, cs] & (land[js, cs] > target)
-            lower.update(zip(zip(js[hit].tolist(), cs[hit].tolist()), target[hit].tolist()))
+            lower.update(zip(zip(js[hit].tolist(), cs[hit].tolist(), strict=True), target[hit].tolist(), strict=True))
     if lower:
-        land_mask.write_points(land, *zip(*lower), list(lower.values()), floor=list(lower.values()))
+        land_mask.write_points(land, *np.transpose(list(lower)), list(lower.values()), floor=list(lower.values()))
     return len(lower)

@@ -160,7 +160,7 @@ def wander_off(fine, box, plates, owned, least=HALF, doors=(), hold=None, cuts=N
                 targets.append(target)
                 heights.append(fine[source])
             if targets:
-                land_mask.write_points(fine, *zip(*targets), heights, keep=keep, cuts=cuts)
+                land_mask.write_points(fine, *np.transpose(targets), heights, keep=keep, cuts=cuts)
                 points += len(targets)
     return {"runs": runs, "points": points}
 

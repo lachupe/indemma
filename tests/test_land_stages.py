@@ -13,6 +13,7 @@ import os
 import sys
 import tempfile
 import types
+import typing
 import unittest
 from unittest import mock
 
@@ -20,16 +21,16 @@ import numpy as np
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
+from bake import straight_faces  # noqa: E402
 from bake.edges import door_sites  # noqa: E402
 from bake.land import hand, horns, valleys  # noqa: E402
 from bake.planes import abrupt_face, massifs, mouth_held, mouth_land, planes_join  # noqa: E402
 from bake.shared import land_mask  # noqa: E402
-from bake.shared.land_codecs import CUT_EAST, CUT_SOUTH  # noqa: E402
+from bake.shared.land_codecs import CUT_EAST  # noqa: E402
 from bake.shared.needles import spikes_at  # noqa: E402
 from bake.side_pieces import side_land  # noqa: E402
 from bake.sockets import socket_fit, waterway  # noqa: E402
-from bake.water import banks, bridges_under, dock_root, dock_water, fall_cliff, water_bake, water_verdict  # noqa: E402
-from bake import straight_faces  # noqa: E402
+from bake.water import banks, bridges_under, dock_root, fall_cliff, water_bake, water_verdict  # noqa: E402
 
 SEEDS = (1, 2, 3)
 ROUGH = 0.95
@@ -78,7 +79,7 @@ def crags_about(land, seed, bare=None, high=CRAG):
 
 
 def raw(stage, fine, seed):
-    with mock.patch.object(land_mask, "_settle", lambda *a, **k: None):
+    with mock.patch.object(land_mask, "_settle", return_value=None):
         return stage(fine, seed)
 
 
@@ -86,7 +87,7 @@ def new_spikes(before, after, cuts=None):
     """(needles, pits) of `after` that `before` has not at the same point."""
     j, i = np.mgrid[1:before.shape[0] - 1, 1:before.shape[1] - 1].reshape(2, -1)
     was, now = spikes_at(before, j, i), spikes_at(after, j, i, cuts=cuts)
-    return tuple(int((n & ~b).sum()) for b, n in zip(was, now))
+    return tuple(int((n & ~b).sum()) for b, n in zip(was, now, strict=False))
 
 
 class Stage(unittest.TestCase):
@@ -189,7 +190,7 @@ class Hills(Stage):
         cuts[:, 7] = CUT_EAST
         hold = np.zeros((8, 16), bool)
         hold[::2] = True
-        for before, after, got in self.no_spike(lambda fine, seed: straight_faces.wander_off(fine, box, plates, np.ones((1, 2), bool), hold=hold, cuts=cuts),
+        for _before, _after, got in self.no_spike(lambda fine, seed: straight_faces.wander_off(fine, box, plates, np.ones((1, 2), bool), hold=hold, cuts=cuts),
                                                 lambda seed: craggy((8, 16), 0.0, seed) + np.float32(12.0) * (np.arange(16) >= 8), None, cuts=cuts):
             self.assertEqual(got["runs"], 1)
 
@@ -227,7 +228,7 @@ class Water(Stage):
             fine[:, 16:24] = np.linspace(9.0, 2.0, 4).tolist() + np.linspace(2.0, 9.0, 4).tolist()
             return fine
 
-        for before, after, done in self.no_spike(lambda fine, seed: bridges_under.clear_under_decks(fine, None, box, plates, still=np.zeros(fine.shape, bool)), land, "about", high=1.6):
+        for _before, after, done in self.no_spike(lambda fine, seed: bridges_under.clear_under_decks(fine, None, box, plates, still=np.zeros(fine.shape, bool)), land, "about", high=1.6):
             self.assertGreater(done["115363"], 0)
             self.assertEqual(bridges_under.deck_ground_faults(after, None, box, plates)[0], {})
 
@@ -245,7 +246,7 @@ class Water(Stage):
             fine[17, 21:23] = 3.9, 4.5
             return fine
 
-        for before, after, done in self.no_spike(lambda fine, seed: bridges_under.open_under_decks(fine, None, box, plates, floors, exits), land, None):
+        for _before, after, _done in self.no_spike(lambda fine, seed: bridges_under.open_under_decks(fine, None, box, plates, floors, exits), land, None):
             self.assertTrue((after[18:22, 18:30] == -2.0).all(), "the floors and the way between them")
 
     def test_a_drop_under_a_fall_is_cut_and_the_room_stays(self):
@@ -277,7 +278,7 @@ class Water(Stage):
             water_bake.closed_side_banks(fine, left, doc, inputs, box, plates, [], say=lambda _: None)
             return left > 0
 
-        for before, after, wet in self.no_spike(stage, lambda seed: np.where(final > 0, np.float32(-1.0), craggy((32, 32), 0.0, seed)), "within", bare=final > 0):
+        for _before, after, wet in self.no_spike(stage, lambda seed: np.where(final > 0, np.float32(-1.0), craggy((32, 32), 0.0, seed)), "within", bare=final > 0):
             self.assertGreater(int(wet.sum()), 10)
             self.assertTrue((after[wet] == -1.0).all())
             self.assertGreater(float(after[17, 9:15].min()), water_verdict.CLOSED_BANK - 0.5)
@@ -291,12 +292,22 @@ class Water(Stage):
         def land(seed):
             return np.where(final > 0, np.float16(4.0), craggy((48, 48), 4.0, seed, np.float16))
 
-        for before, after, _ in self.no_spike(lambda fine, seed: banks._pass(fine, final, sheet, held, fine.copy(), np.zeros(2, bool)), land, bare=final > 0):
+        for _before, after, _ in self.no_spike(lambda fine, seed: banks._pass(fine, final, sheet, held, fine.copy(), np.zeros(2, bool)), land, bare=final > 0):
             self.assertTrue((after[final > 0] == 4.0).all())
             self.assertGreaterEqual(float(after[[19, 28]].min()), 5.0)
 
+    def test_a_shore_point_alone_over_a_deep_bed_keeps_over_the_sheet(self):
+        final = np.ones((48, 48), np.int32)
+        final[24, 24] = final[10, 10:30] = 0
+        final[:, :8] = 0
+        sheet = np.where(final > 0, np.float32(9.0), np.float32(np.nan))
+        land = np.where(final > 0, np.float16(7.5), np.float16(8.3))
+        self.assertGreater(banks.settle(land, final, sheet, np.zeros(final.shape, bool))["raised"], 0)
+        self.assertGreaterEqual(float(land[(final == 0) & banks.near_water(final > 0)].min()), 9.0)
+
+
 class Docks(Stage):
-    BOX = {"west": 0, "east": 6, "south": -1, "north": 5}
+    BOX: typing.ClassVar = {"west": 0, "east": 6, "south": -1, "north": 5}
 
     def test_the_land_at_a_docks_root_lets_down_over_its_bank(self):
         wet, keep = np.zeros((48, 48), bool), np.zeros((48, 48), bool)
@@ -307,7 +318,7 @@ class Docks(Stage):
         def stage(fine, seed):
             return dock_root.wander(fine, wet, self.BOX, 16, 24, 24, 32, 4.25, keep, water_verdict._land_sides, bank=bank)
 
-        for before, after, n in self.no_spike(stage, lambda seed: np.where(wet, np.float32(3.0), craggy((48, 48), 5.0, seed)), bare=wet):
+        for _before, after, n in self.no_spike(stage, lambda seed: np.where(wet, np.float32(3.0), craggy((48, 48), 5.0, seed)), bare=wet):
             self.assertGreater(n, 0)
             self.assertTrue((after[wet] == 3.0).all())
             self.assertGreaterEqual(float(after[:, 22:24].min()), 4.5)
@@ -328,7 +339,7 @@ class Docks(Stage):
             fine[:, 32:] = -1.0
             return fine
 
-        for before, after, (final, made) in self.no_spike(stage, land):
+        for _before, after, (final, made) in self.no_spike(stage, land):
             self.assertGreater(made["7"], 0)
             self.assertTrue((after[final > 0] <= -water_verdict.SHEET_BED + 1e-3).all())
 
@@ -344,7 +355,7 @@ class Held(Stage):
 
     def test_a_sheer_face_is_put_back_and_the_land_beside_gives_way(self):
         held, _ = self.guard()
-        for before, after, n in self.no_spike(lambda fine, seed: self.guard()[1].hold(fine, "a pass"), lambda seed: craggy((40, 40), 20.0, seed)):
+        for _before, after, n in self.no_spike(lambda fine, seed: self.guard()[1].hold(fine, "a pass"), lambda seed: craggy((40, 40), 20.0, seed)):
             self.assertEqual(n, int(held.sum()))
             self.assertTrue((after[held] == 30.0).all())
 
@@ -357,6 +368,24 @@ class Held(Stage):
         self.assertTrue((fine[~held] == before[~held]).all())
         self.assertTrue((fine[held] == 30.0).all())
 
+    def test_a_held_face_beside_a_mouths_land_keeps_its_height(self):
+        faces, mouth, channels = (types.SimpleNamespace(mask=np.zeros((40, 48), bool), still=None) for _ in range(3))
+        mouth.mask[12:16, 20:26] = True
+        faces.mask[13, 26] = True
+        still = np.zeros((40, 48), bool)
+        still[0] = True
+        planes_join.hold_apart(still, faces, mouth, channels)
+
+        def put_back(fine, held, height):
+            land_mask.hold_points(fine, *np.nonzero(held.mask), np.full(int(held.mask.sum()), height), held.mask, held.still)
+        fine = np.full((40, 48), 17.0, np.float32)
+        fine[mouth.mask] = 19.5
+        put_back(fine, faces, 20.0)
+        put_back(fine, mouth, 12.0)
+        self.assertEqual(float(fine[13, 26]), 20.0)
+        self.assertTrue((fine[mouth.mask] == 12.0).all())
+        self.assertTrue(channels.still[mouth.mask].all() and channels.still[faces.mask].all() and faces.still[0].all() and mouth.still[0].all())
+
     def test_a_mouths_land_is_put_back(self):
         with tempfile.TemporaryDirectory() as tmp:
             with open(os.path.join(tmp, mouth_land.SEATS), "w") as handle:
@@ -364,14 +393,14 @@ class Held(Stage):
             laid = np.full((40, 48), 15.0, np.float32)
             mouth = mouth_held.Held(tmp, laid)
             mouth.still, mask = np.zeros(laid.shape, bool), mouth.mask
-            for before, after, _ in self.no_spike(lambda fine, seed: mouth.hold(fine, "banks"), lambda seed: craggy(laid.shape, 18.0, seed)):
+            for _before, after, _ in self.no_spike(lambda fine, seed: mouth.hold(fine, "banks"), lambda seed: craggy(laid.shape, 18.0, seed)):
                 self.assertTrue((after[mask] == 15.0).all())
 
     def test_a_gems_bed_is_held_at_its_level(self):
         row = {"id": "gem.t", "laid": True, "drawn": True, "rooms": {"5": "away"}, "centre": [1.5, -1.5], "half": [6.0, 4.0], "turn": 0.0, "level": 12.0}
         bed = socket_fit.bed_mask([row], (32, 32), 0, 0, 8)
         still = np.zeros(bed.shape, bool)
-        for before, after, _ in self.no_spike(lambda fine, seed: socket_fit.hold_beds([row], fine, 0, 0, 8, still=still), lambda seed: craggy((32, 32), 10.0, seed)):
+        for _before, after, _ in self.no_spike(lambda fine, seed: socket_fit.hold_beds([row], fine, 0, 0, 8, still=still), lambda seed: craggy((32, 32), 10.0, seed)):
             self.assertTrue((after[bed] == 12.0).all())
 
     def test_a_gems_channel_keeps_its_bed(self):
@@ -422,10 +451,10 @@ class CutFaces(Stage):
 
         def stage(fine, seed):
             st = types.SimpleNamespace(win=win, keep=np.zeros((20, 20), bool), owner=owner, sides=[], info={}, hi="1", lo="2", step=10.0)
-            with mock.patch.object(massifs, "lay_step", step), mock.patch.object(massifs, "rock_texels", lambda *a: None):
+            with mock.patch.object(massifs, "lay_step", step), mock.patch.object(massifs, "rock_texels", return_value=None):
                 massifs.apply_steps([st], fine, np.zeros(shape, np.uint8), None, {"rooms": {}}, say=lambda _: None)
 
-        for before, after, _ in self.no_spike(stage, lambda seed: craggy(shape, 20.0, seed), cuts=cuts):
+        for _before, after, _ in self.no_spike(stage, lambda seed: craggy(shape, 20.0, seed), cuts=cuts):
             self.assertGreater(float((after[12:28, 19] - after[12:28, 20]).min()), 5.0)
 
 

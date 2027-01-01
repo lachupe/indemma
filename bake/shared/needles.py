@@ -113,7 +113,7 @@ class Added:
         told = self.steps.setdefault(name, [0, 0])
         if len(moved):
             j, i = self._beside(moved)
-            for k, (now, before) in enumerate(zip(spikes_at(h, j, i, cuts=self.cuts), spikes_at(self.was, j, i, cuts=self.cuts))):
+            for k, (now, before) in enumerate(zip(spikes_at(h, j, i, cuts=self.cuts), spikes_at(self.was, j, i, cuts=self.cuts), strict=True)):
                 told[k] += int((now & ~before).sum())
             self.was.ravel()[moved] = h.ravel()[moved]
         return told

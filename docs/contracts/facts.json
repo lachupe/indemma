@@ -14043,7 +14043,7 @@
   },
   {
    "id": "land.masked_write",
-   "sees": "the land a surface or water pass changes over some of its points (the water's reaches, beds and fall beds, the drain, the borders' relief, the rivers' cuts, the gentle banks, the valley cuts, the blades and their water fins, the crags, the tiles' corridor clip, the doors' thresholds, the faces put back, the cave mouths, the side pieces, the pits, the gems' beds and channels, the decks, the docks, the banks): no point left more than a unit over or under all eight round it (a needle, a pit, bake/shared/needles.py) that was not so before",
+   "sees": "the land a surface or water pass changes over some of its points (the water's reaches, beds and fall beds, the drain, the borders' relief, the rivers' cuts, the gentle banks, the valley cuts, the blades and their water fins, the crags, the tiles' corridor clip, the doors' thresholds, the faces put back, the cave mouths, the side pieces, the pits, the gems' beds and channels, the decks, the docks, the banks): no point left more than a unit over or under all of the eight round it that no cut parts from it (a needle, a pit, bake/shared/needles.py) that was not so before",
    "stage": "3 bake Python",
    "owner": "bake/shared/land_mask.py:write",
    "record": "the land grid (height_fine.bin) as each pass leaves it",
@@ -14109,10 +14109,11 @@
    "forbid": [],
    "guards": [
     "tests/test_land_mask.py",
-    "tests/test_land_stages.py"
+    "tests/test_land_stages.py",
+    "tests/test_step_spikes.py"
    ],
    "drawn_check": "tests/test_land_mask.py (a ragged mask on steep made-up land written through write() leaves no new needle or pit, the held points and bounds hold, a point with no new height keeps its own; the drain on made-up land under the 1-unit rule; Contract: no bake module writes the land but through bake/shared/land_mask.py, read from the syntax tree by tests/land_writes.py); tests/test_land_stages.py (each pass on rough made-up land: the raw write leaves a needle or a pit, the pass none, its floor, bed, channel or sheer face kept)",
-   "ticket": "FEAT.517 (needles: the masked writes)",
+   "ticket": "FEAT.643 (one writer of the land)",
    "state": "open"
   },
   {

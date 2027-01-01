@@ -220,6 +220,14 @@ def still_mask(wet, cores, *others):
     return out
 
 
+def hold_apart(still, faces, guard, channels):
+    """Each put-back of held land leaves the land the others hold: the sharp faces' (`faces`), the cave mouths' (`guard`) and the gems'
+    channels' keep `still` and one another's masks still. Without it the last put back lets a held point beside its own down."""
+    faces.still = still | guard.mask
+    guard.still = still | faces.mask
+    channels.still = still | faces.mask | guard.mask
+
+
 def join_tiles(pf, sb, world, waded, descs, rooms_seen, reaches_before, door_list=(), inputs=None, falls=(), map_path=None, held_faces=(),
                people=None, store=None, levels=None, spaces=None):
     """The tiles' water joined: the steps between reaches side by side that no tile made (a river running from one tile into the next),
@@ -540,8 +548,7 @@ def join_tiles(pf, sb, world, waded, descs, rooms_seen, reaches_before, door_lis
     still = still_mask(final > 0, [r["core"] for r in hdoc_rooms.values() if r.get("core")],
                        water_verdict.deck_mask(surface_doc["plates"], meta["box"], fine.shape),
                        doors_.whole_mask(fine.shape, meta["box"], shown, world.load("heights.json")["rooms"]), firm, open_strips, channels.mask)
-    faces.still = guard.still = still
-    channels.still = still | faces.mask | guard.mask
+    hold_apart(still, faces, guard, channels)
     added_spikes.cuts = bank_backs.land_cuts(world)
     lap("mouth_land")
     meta = world.load("world.json")             # (mouth_land wrote the cuts' and the rock's specs)

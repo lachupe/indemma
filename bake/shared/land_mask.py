@@ -143,7 +143,8 @@ def hold_points(h, rows, cols, values, held, still=None):
 
 def lay_window(h, win, new):
     """h[win] becomes `new` as it is: a window of land finished elsewhere (a tile, a solved window), whose own passes wrote it through write().
-    Nothing is cleaned or settled. win None: all of h, which may then be the coarse land's flat list."""
+    Nothing is cleaned or settled. win None: all of h, which may then be the coarse land's flat list: the coarse land is laid so by its own
+    passes too (valleys.carve_sides(), horns.lay_flat()), for one of its points is a slope of the fine land, no needle, and its steps are meant."""
     if win is not None:
         j0, j1, i0, i1 = win
         h[j0:j1, i0:i1] = new

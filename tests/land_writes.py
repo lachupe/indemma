@@ -1,16 +1,19 @@
 """The raw writes of the land in the bake, read from the syntax tree (tests/test_land_mask.py Contract, fact land.masked_write).
 
-A value is the land when it goes by one of the land's names (LAND, or an attribute .fine), when it is a view of the land (a window, a row,
+A value is the land when it goes by one of the land's names (LAND, or an attribute .fine or .land), when it is a view of the land (a window, a row,
 ravel(), reshape(), asarray()) under any other name, or when it is the argument a function of the bake was handed the land as (Bake follows
 the calls it can resolve). A raw write is anything that changes such a value in place but the module that owns the write: an assignment to
 its points, += on it, np.copyto / putmask / place / put, a ufunc's out= or .at(), and the array's own fill() and put(). No writes of the
 land: a dict's entries (a land named by key), a private copy under another name, a file read into the grid.
+
+Not seen: a write in a lambda, through functools.partial or a name that holds a function, and the land handed on as *args; and the coarse
+land (surface[...] in bake/land), whose points are slopes and not needles.
 """
 import ast
 import os
 
 LAND = ("h", "hb", "fine", "land")
-LAND_ATTRIBUTES = ("fine",)
+LAND_ATTRIBUTES = ("fine", "land")
 VIEW_METHODS = ("ravel", "reshape", "view", "transpose", "swapaxes", "squeeze")
 VIEW_ATTRIBUTES = ("T", "flat")
 VIEW_CALLS = ("asarray", "asanyarray", "ravel", "reshape", "ascontiguousarray", "atleast_1d", "atleast_2d", "flipud", "fliplr", "transpose", "squeeze",
@@ -41,13 +44,12 @@ def _dotted(node):
 
 
 def _by_key(index):
-    return isinstance(index, (ast.JoinedStr, ast.Dict)) or isinstance(index, ast.Constant) and isinstance(index.value, str)
+    return isinstance(index, (ast.JoinedStr, ast.Dict)) or (isinstance(index, ast.Constant) and isinstance(index.value, str))
 
 
 def _copies(index):
     """A mask written out or a list of points: what is read by it is a copy, no view."""
-    return isinstance(index, (ast.Compare, ast.BinOp, ast.UnaryOp, ast.List)) and not isinstance(getattr(index, "op", None), ast.USub) \
-        or _call_name(index) in COPY_INDEX
+    return isinstance(index, (ast.Compare, ast.List)) or isinstance(getattr(index, "op", None), BITS + (ast.Invert,)) or _call_name(index) in COPY_INDEX
 
 
 class Module:
@@ -85,7 +87,7 @@ class Scope:
     def kind(self, node):
         if isinstance(node, (ast.Dict, ast.DictComp)):
             return DICT
-        if isinstance(node, ast.Constant) and isinstance(node.value, (int, float)) or isinstance(node, ast.BinOp) and isinstance(node.op, BITS):
+        if (isinstance(node, ast.Constant) and isinstance(node.value, (int, float))) or (isinstance(node, ast.BinOp) and isinstance(node.op, BITS)):
             return NUMBER
         if isinstance(node, ast.Name):
             return self.names.get(node.id, ARRAY if node.id in LAND else OTHER)
@@ -164,6 +166,8 @@ class Scope:
                 if isinstance(item.optional_vars, ast.Name):
                     self.names[item.optional_vars.id] = OTHER
             self.block(node.body)
+        elif isinstance(node, ast.Match):
+            self.branches([[]] + [case.body for case in node.cases])
         elif isinstance(node, ast.Try):
             self.block(node.body)
             self.branches([[]] + [h.body for h in node.handlers])
@@ -188,7 +192,7 @@ class Scope:
 
     def expressions(self, node):
         for field, value in ast.iter_fields(node):
-            if field in ("body", "orelse", "finalbody", "handlers"):
+            if field in ("body", "orelse", "finalbody", "handlers", "cases"):
                 continue
             for item in value if isinstance(value, list) else [value]:
                 if isinstance(item, ast.withitem):
@@ -201,7 +205,7 @@ class Scope:
             self.name(target.elts[0], OTHER)
             return self.each(target.elts[1], source.args[0])
         if _call_name(source) == "zip" and isinstance(target, ast.Tuple) and len(target.elts) == len(source.args):
-            for one, its in zip(target.elts, source.args):
+            for one, its in zip(target.elts, source.args, strict=False):
                 self.each(one, its)
             return None
         if isinstance(source, (ast.Tuple, ast.List)) and source.elts and isinstance(target, ast.Name):
@@ -218,13 +222,13 @@ class Scope:
             self.names[target.id] = ARRAY if target.id in LAND and kind == OTHER else kind
         elif isinstance(target, ast.Attribute):
             key = (self.module.name, self.owner, _dotted(target))
-            if kind in SEEN or kind == DICT and self.bake.known("attribute", key) is None:
+            if kind in SEEN or (kind == DICT and self.bake.known("attribute", key) is None):
                 self.bake.learn("attribute", key, ARRAY if kind == ROW else kind)
 
     def bind(self, target, value):
         if isinstance(target, (ast.Tuple, ast.List)):
             if isinstance(value, (ast.Tuple, ast.List)) and len(value.elts) == len(target.elts):
-                for one, its in zip(target.elts, value.elts):
+                for one, its in zip(target.elts, value.elts, strict=False):
                     self.bind(one, its)
             else:
                 whole = self.bake.resolve(self.module, self.owner, value.func) if isinstance(value, ast.Call) else None
@@ -268,16 +272,16 @@ class Scope:
         name = _call_name(node)
         first = node.args[0] if node.args else None
         attribute = isinstance(node.func, ast.Attribute)
-        hit = name in WRITE_CALLS and attribute and first is not None and self.kind(first) in SEEN
-        hit = hit or attribute and name == "at" and isinstance(node.func.value, ast.Attribute) and first is not None and self.kind(first) in SEEN
-        hit = hit or attribute and name in WRITE_METHODS and self.kind(node.func.value) in SEEN
-        hit = hit or attribute and name in OUT_THIRD and len(node.args) == 3 and self.kind(node.args[2]) in SEEN
+        target = self.bake.resolve(self.module, self.owner, node.func)
+        hit = name in WRITE_CALLS and not target and first is not None and self.kind(first) in SEEN
+        hit = hit or (attribute and name == "at" and isinstance(node.func.value, ast.Attribute) and first is not None and self.kind(first) in SEEN)
+        hit = hit or (attribute and name in WRITE_METHODS and self.kind(node.func.value) in SEEN)
+        hit = hit or (attribute and name in OUT_THIRD and len(node.args) == 3 and self.kind(node.args[2]) in SEEN)
         for k in node.keywords:
             if k.arg == "out":
                 hit = hit or self.either(*(k.value.elts if isinstance(k.value, ast.Tuple) else [k.value])) in SEEN
         if hit:
             self.writes.add(node.lineno)
-        target = self.bake.resolve(self.module, self.owner, node.func)
         if target:
             self.bake.hand_over(target, [self.kind(a) for a in node.args if not isinstance(a, ast.Starred)],
                                 {k.arg: self.kind(k.value) for k in node.keywords if k.arg})
@@ -364,7 +368,7 @@ class Bake:
         order = [a.arg for a in args.posonlyargs + args.args]
         if target[1] is not None and order[:1] == ["self"]:
             order = order[1:]
-        for name, kind in list(zip(order, positional)) + list(named.items()):
+        for name, kind in list(zip(order, positional, strict=False)) + list(named.items()):
             had = self.facts.get(("handed", (*target, name)))
             if (kind, had) in ((ARRAY, None), (ARRAY, ROW), (ARRAY, DICT), (ROW, None), (ROW, DICT), (DICT, None)):
                 self.learn("handed", (*target, name), kind)

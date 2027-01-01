@@ -13,6 +13,7 @@ no point standing more than NEEDLE over (or under) all eight round it that was n
 import os
 import sys
 import textwrap
+import typing
 import unittest
 from unittest import mock
 
@@ -356,7 +357,7 @@ def raw_writes(source, **others):
 class Reader(unittest.TestCase):
     """tests/land_writes.py on made-up modules: every form a write of the land can hide in, and the forms that are none."""
 
-    CAUGHT = {
+    CAUGHT: typing.ClassVar = {
         "the grid itself": "fine[j0:j1, i0:i1] = new",
         "a mask": "h[mask] += 1.0",
         "the whole grid": "fine += lift",
@@ -367,6 +368,11 @@ class Reader(unittest.TestCase):
         "a flat view under another name": "flat = np.asarray(land).reshape(rows, columns).ravel()\nflat[k] = 2.0",
         "the flat iterator": "fine.flat[k] = 2.0",
         "an attribute": "self.fine[j, i] = 2.0",
+        "an attribute named land": "world.land[j, i] = 2.0",
+        "a row counted out": "land[j + 1][0] = 3.0",
+        "a counted row under another name": "row = land[j + 1]\nrow[0] = 3.0",
+        "a match": "match kind:\n    case 1:\n        fine[j, i] = 2.0",
+        "copyto by its bare name": "from numpy import copyto\ncopyto(fine, new)",
         "copyto": "sub = h[win]\nnp.copyto(sub, new, where=mask)",
         "putmask": "np.putmask(fine, mask, new)",
         "out=": "block = land[r0:r1]\nnp.maximum(block, floor, out=block)",
@@ -377,7 +383,7 @@ class Reader(unittest.TestCase):
         "one of two branches": "if near:\n    part = fine[a:b, c:d]\nelse:\n    part = spare.copy()\npart[low] = 1.0",
         "late in a loop": "part = spare\nfor win in windows:\n    part[low] = 1.0\n    part = fine[win]",
     }
-    PASSED = {
+    PASSED: typing.ClassVar = {
         "a dict's entry by name": "land = {}\nfor room in rooms:\n    land[room] = 3.0",
         "a dict's entry by a written key": "land['floor'] = 3.0",
         "a dict made by another function": "land = of_area(area)\nland[name] = 1.0\n\ndef of_area(area):\n    return {'x': 1.0}",
@@ -386,6 +392,7 @@ class Reader(unittest.TestCase):
         "a private copy": "sub = fine[a:b, c:d].copy()\nsub[low] = 1.0",
         "another type's copy": "sub = fine[a:b, c:d].astype(np.float64)\nsub[low] = 1.0",
         "points read by a mask": "points = fine[near > 0]\npoints[0] = 1.0",
+        "points off a mask": "points = fine[~near]\npoints[0] = 1.0",
         "a new grid": "new = np.where(low, cap, fine)\nnew[wet] = 1.0",
         "a file read back": "h[j0:j1, i0:i1] = np.frombuffer(data, np.float16).reshape(shape)",
         "a count": "land = 0\nland += 1",

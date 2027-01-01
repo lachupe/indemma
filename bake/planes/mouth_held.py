@@ -10,6 +10,7 @@ import numpy as np
 
 from bake.shared import land_mask
 
+
 def ring(mask):
     """`mask` and its 4-neighbours (the points at its rim, outside it). Pure."""
     out = mask.copy()
@@ -60,8 +61,8 @@ def laid_of(path):
 def laid_mask(world, shape):
     """Bool over the fine grid of `shape`: every laid mouth's footprint (mouth_seats.json `laid` of the world folder, a WorldFolder or its
     path): the land this stage owns, which the later passes that hold land at a floor (bake/edges/door_sites.py hold()) leave alone."""
-    from bake.shared.world_io import as_folder
     from bake.planes.mouth_land import SEATS
+    from bake.shared.world_io import as_folder
     world = as_folder(world)
     mask = np.zeros(shape, bool)
     if not world.exists(SEATS):

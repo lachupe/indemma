@@ -413,7 +413,7 @@ def lay(land, way, half, target, orig):
     if land.loose is not None:
         keep |= land.loose[box]
     n = 0
-    for j, i, h, w, v in zip(jj.tolist(), ii.tolist(), want.tolist(), wgt.tolist(), vv.tolist()):
+    for j, i, h, w, v in zip(jj.tolist(), ii.tolist(), want.tolist(), wgt.tolist(), vv.tolist(), strict=True):
         if (j, i) not in orig:
             if land.held[j, i] or land.wet[j, i]:
                 continue
@@ -425,7 +425,7 @@ def lay(land, way, half, target, orig):
         keep[q] = w > 0.999 and abs(h - o) <= MOST
         n += 1
     land_mask.write(land.fine, new, win=win, keep=keep, floor=least)
-    for j, i in zip(*np.nonzero(land.fine[box] != before)):
+    for j, i in np.argwhere(land.fine[box] != before).tolist():
         orig.setdefault((int(j) + top, int(i) + left), float(before[j, i]))
     return n
 
