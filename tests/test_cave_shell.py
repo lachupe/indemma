@@ -1674,6 +1674,22 @@ class Rules(unittest.TestCase):
         R.hold_with_the_hall(lair, {"2"})
         self.assertEqual(lair["2"].owner, "rough")        # an orc cave joined to natural caves stays rock
 
+    def test_the_shell_closes_a_fall_rooms_side_toward_the_rock_it_draws(self):
+        from bake.tools import cave_shell_census as C
+        cave = room(1, 10, 10, owner="natural")
+        fall = R.Room("2", "Shaft", "INDOORS", 9.5, 10.5, 1.0, 1.0, 0, 0.0, "", "built", False, fall=True)
+        rows = {k: [r.west, r.south, 1.0, 1.0, 0, 0.0, 1.0, "----", "underground", r.terrain, "", ""] for k, r in (("1", cave), ("2", fall))}
+        rooms = {"1": cave, "2": fall}
+        got = R.closing_sides(rooms, rows, [])
+        self.assertEqual([(k, side) for k, side, _s, _d in got], [("2", "south")])
+        p = place([cave, fall])
+        p.closings = got
+        view = C.from_parts(mesh.build(StoreyField(p, 0)))
+        (cx, cy) = fall.centre
+        for along in (-4.0, 0.0, 4.0):
+            for eye in (0.6, 1.6, 2.6):
+                self.assertTrue(C.sight((cx + along, eye, -cy), (cx + along, eye, -(cy - 14.0)), view, C.SEEN), "%.1f, %.1f up" % (along, eye))
+
     def test_the_shell_closes_behind_a_ruined_kit_and_nowhere_else(self):
         # Block B2 rule 2 (MAPEDIT.1264, 118914 Low Roofed Tunnel): behind a ruined kit's gaps the shell's rock faces the built room, so no sight
         # line out of the room looks into the void; a whole kit, a side with a way or a built room across gets no face.

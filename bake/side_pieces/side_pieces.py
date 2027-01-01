@@ -2281,9 +2281,6 @@ NOT_TAKEN, TAKEN_SHELL, TAKEN_ROCK_WALL = 0, 1, 2
 
 
 def shell_take(shell_rooms, told):
-    """Fact side.shell_take, the one decider: what the cave shell takes of the edge `key` (`kit`: kit pieces stand on it; `entrance`: it has one):
-    NOT_TAKEN where the shell draws none of its rooms, TAKEN_ROCK_WALL where a built room of the same frame keeps its kit wall in the rock (not on
-    water, not an entrance under the open sky), TAKEN_SHELL else. `told`: {room: {"frame", "watery", "sky"}}. Baked into the side index (`shell`)."""
     def take(key, kit, entrance):
         ids = side_key.rooms_of(key)
         own = [rid in shell_rooms for rid in ids]
@@ -2291,7 +2288,7 @@ def shell_take(shell_rooms, told):
             return NOT_TAKEN
         if len(ids) == 2 and kit and own[0] != own[1]:
             built = told[ids[1] if own[0] else ids[0]]
-            if told[ids[0]]["frame"] == told[ids[1]]["frame"] and not built["watery"] and not (entrance and built["sky"] == "open"):
+            if told[ids[0]]["frame"] == told[ids[1]]["frame"] and not built["undrawn"] and not built["watery"] and not (entrance and built["sky"] == "open"):
                 return TAKEN_ROCK_WALL
         return TAKEN_SHELL
     return take
@@ -2664,7 +2661,7 @@ def stage(map_path, out_dir, overlays_dir, shell, frames_to=None, book=None, mem
     sf.stood_open(result, framed, (shell or {}).get("open") or ())
     result["way_through"] = through
     framed_in = {rid: fid for fid, f in (table.get("frames") or {}).items() for rid in f["rooms"]}
-    told = {rid: {"frame": framed_in.get(rid, ""), "watery": r["watery"], "sky": r["sky"]} for rid, r in (facts or {}).items()}
+    told = {rid: {"frame": framed_in.get(rid, ""), "watery": r["watery"], "sky": r["sky"], "undrawn": r["undrawn"]} for rid, r in (facts or {}).items()}
     gem_doors = [door for socket in way_records.sockets_of(world_io.surface_of(folder)) for door in way_records.gem_doors(socket)]
     shelled = {str(r) for name in ("rooms", "isles") for r in (shell or {}).get(name) or ()}
     result["face_walls"], result["unseated"], unlaid = face_walls(result, framed, world["way_sides"], {e["key"]: e for e in table["edges"]}, through,
