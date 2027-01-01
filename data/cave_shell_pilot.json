@@ -160,6 +160,10 @@
       "113249",
       "113260",
       "113264"
+    ],
+    "worked": [
+      "97403",
+      "119452"
     ]
   },
   "finish_why": {
@@ -286,7 +290,9 @@
     "113261": "FIX.2246 (the user, 2026-12-30: no hewn wall panels); Trolls, the words: \"for whom this cavern was dug\". Undo: drop 113261 from finish.rough and this line.",
     "113249": "FIX.2246; held to its kit: its frame is in a wave for 113261 alone. Undo: drop 113249 from finish.built and this line.",
     "113260": "FIX.2246; held to its kit: its frame is in a wave for 113261 alone. Undo: drop 113260 from finish.built and this line.",
-    "113264": "FIX.2246; held to its kit: its frame is in a wave for 113261 alone. Undo: drop 113264 from finish.built and this line."
+    "113264": "FIX.2246; held to its kit: its frame is in a wave for 113261 alone. Undo: drop 113264 from finish.built and this line.",
+    "97403": "FEAT.932 (the user, 2027-01-01: \"Get rid of ALL the old hewn panels, including in worked stone rooms. Keep the surface, use the cave system.\"); the first two rooms, which change together for the door between them. Undo: drop 97403 and 119452 from finish.worked and from only, and these two lines.",
+    "119452": "FEAT.932 (the user, 2027-01-01: \"Get rid of ALL the old hewn panels, including in worked stone rooms. Keep the surface, use the cave system.\"); the first two rooms, which change together for the door between them. Undo: drop 97403 and 119452 from finish.worked and from only, and these two lines."
   },
   "shape": {
     "111213": "circle",
@@ -704,7 +710,7 @@
     "73": {}
   },
   "only": {
-    "space:the-dwarven-halls-of-the-blue-mountains": ["60", "61", "62", "63", "64", "66", "67", "68", "73"]
+    "space:the-dwarven-halls-of-the-blue-mountains": ["60", "61", "62", "63", "64", "66", "67", "68", "73", "97403", "119452"]
   },
   "isles": {
     "Gabil Felak": {
