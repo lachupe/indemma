@@ -144,3 +144,7 @@ Outcome / batch / undo / visual acceptance: pending.
 - remaining: bake; then look at 1714 (sign post, boat seller, arrivals, dropped items), 60181 north, 5406
 - source: <storage>/topics/town-reports-1231/REVIEW-cove.md
 - recorded_by: 2e348d3e-1bd7-53f9-a43e-a98404ee970d
+
+## Owed before landing
+
+On the joint branch with cc845ef7f7 (a compile fault in drawn_ground.gd is cured there): crowd_smoke (wet_beach), room_steps_smoke, frame_land_made_up_smoke, instance_floors_smoke.
