@@ -74,7 +74,8 @@ static func through(layout: MapLayout, id: String, axis: int) -> bool:
 		var connected: bool = false
 		var back: int = (side + 2) % 4
 		for other: String in layout.room_table.leads(id, Grid.SIDES[side]):
-			if other in layout.beside(id, side) and id in layout.beside(other, back) and id in layout.room_table.leads(other, Grid.SIDES[back]):
+			if other in layout.beside(id, side) and id in layout.beside(other, back) \
+					and (id in layout.room_table.leads(other, Grid.SIDES[back]) or ExitSigns.per_target(map, id, Grid.SIDES[side], "back_unmapped", other)):
 				connected = true
 				break
 		if not connected:

@@ -22,7 +22,7 @@ func hall_vault_runs_level(room: String, map: MapCatalogue, overlay: MapOverlay)
 		if beyond.is_empty():
 			continue
 		var theirs := Ceiling.outline_of(map, overlay, beyond)
-		if theirs["hall_id"] != own["hall_id"] or str(own["hall_id"]).is_empty() or Graded.edge_of(map, beyond).size() > 0:
+		if theirs["hall_id"] != own["hall_id"] or str(own["hall_id"]).is_empty():
 			continue
 		var here := Ceiling.floor_of(map, room) + TypedRead.num(own, "edge") * MapLayout.room_scale(map.layout, room)
 		var there := Ceiling.floor_of(map, beyond) + TypedRead.num(theirs, "edge") * MapLayout.room_scale(map.layout, beyond)
