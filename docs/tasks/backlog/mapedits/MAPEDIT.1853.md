@@ -6,7 +6,10 @@ priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "From the west arcade the half cogwheel in its sluice, the broken forge, the bellows and two broken anvils are seen; all ways and the stair stay clear"}
+topic_plan: "self"
+fast_check: "model bounds and contact checks, hand row checks"
+deep_check: "pictures from the west, the top of the stair and the north approach after the bake"
 ---
 
 # MAPEDIT.1853 — Shattered Forge 119144: broken cogwheel in its sluice, ruined forge, intact bellows, broken anvils
