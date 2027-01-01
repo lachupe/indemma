@@ -47,7 +47,8 @@ class Worn(unittest.TestCase):
         for x, y in SPOTS:
             f, before, after = carved(row_of(x, y))
             self.assertEqual([len(edges) for edges in mesh.loose_edges(f, after)], [0, 0], (x, y))
-            self.assertGreater(len(after["walls"][2]), 2 * len(before["walls"][2]))
+            into = [f(parts["walls"][0][:, 0], -parts["walls"][0][:, 2]).max() for parts in (before, after)]
+            self.assertGreater(into[1], into[0] + 0.5, "the walls go back into the rock")
             np.testing.assert_array_equal(np.unique(after["floor"][0], axis=0), np.unique(before["floor"][0], axis=0))
             for name in ("walls", "walls_high", "ceiling"):
                 v = after[name][0]
