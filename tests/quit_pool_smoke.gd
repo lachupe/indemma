@@ -46,4 +46,8 @@ func check_owed_task_left() -> void:
 
 func leave_a_task_to_the_end_of_the_process() -> void:
 	var held: Array[WallColumns.Records] = [WallColumns.Records.new()]
-	Workers.let_go(Workers.start(WallColumns._clear.bind(held), null, false, "left to the end"))
+	Workers.let_go(Workers.start(empty_records.bind(held), null, false, "left to the end"))
+
+static func empty_records(gone: Array[WallColumns.Records]) -> void:
+	for records: WallColumns.Records in gone:
+		records.clear()
