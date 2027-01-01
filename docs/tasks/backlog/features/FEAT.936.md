@@ -10,6 +10,7 @@ verification: {"scenario": "Inspect 117140 north timber crossing into 117141, ro
 topic_plan: "self"
 fast_check: "Focused generator tests and geometry checks"
 deep_check: "Inspect landed approach through the fissure and gate from the road"
+track: "House kit"
 ---
 
 # FEAT.936 — Fornost road Black Tower, badland wall ring and fissure crossing
