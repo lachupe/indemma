@@ -1086,3 +1086,5 @@ prop_filling_smoke map
 ceiling_shaft_smoke map
 round_opening_floor_smoke map
 stair_landing_smoke map
+cave_laid_floor_smoke fast
+seated_slab_smoke fast
