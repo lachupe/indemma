@@ -14,7 +14,7 @@ TABLE_LONG, TABLE_OUT, TABLE_UP, TABLE_THICK = 1.7, 1.15, 0.78, 0.1
 GROWN = 0.9
 SEAT_WIDE, SEAT_HIGH = 0.7, 0.72
 LANE = 1.05
-PROUD = 0.06
+RAISED = 0.06
 MIRROR_WIDE, MIRROR_HIGH, MIRROR_UP, FRAME = 1.5, 2.0, 1.55, 0.14
 GLASS, GLASS_TONE = "silver_inlay", "8095a0"
 
@@ -61,7 +61,7 @@ def tables(said: dict[str, int], inside: list[float], ways: list, tall: float, t
         for at in range(count):
             along, name = low + (at + 0.5) * share, f"trunk-table-{at}"
             made[side] += [
-                dict(box(side, f"{name}/trunk", "vale_log", along, tall / 2, line + GROWN / 2 - PROUD, (GROWN, tall, GROWN), LOG, tone(tones, name + side, 0), role="interior"), shape="anchor"),
+                dict(box(side, f"{name}/trunk", "vale_log", along, tall / 2, line + GROWN / 2 - RAISED, (GROWN, tall, GROWN), LOG, tone(tones, name + side, 0), role="interior"), shape="anchor"),
                 box(side, f"{name}/top", "table_top", along, TABLE_UP, line - TABLE_OUT / 2 + 0.05, (TABLE_LONG, TABLE_THICK, TABLE_OUT), LOG, CUT_WOOD, role="interior"),
                 dict(box(side, f"{name}/stump", "vale_log", along, SEAT_HIGH / 2, line - TABLE_OUT + 0.4, (SEAT_WIDE, SEAT_HIGH, SEAT_WIDE), LOG, tone(tones, name + side, 1), role="interior"), shape="anchor")]
     return made
@@ -85,6 +85,6 @@ def mirror(side: str, inside: list[float], ways: list, touch: tuple[str, ...]) -
     along = (south - north) / 2 if side in ("west", "east") else (east - west) / 2
     rows = [box(side, "mirror/glass", "mirror_glass", along, MIRROR_UP, line - 0.02, (MIRROR_WIDE, MIRROR_HIGH, 0.04), GLASS, GLASS_TONE, role="interior")]
     for sign, name in ((-1, "a"), (1, "b")):
-        rows += [box(side, f"mirror/post-{name}", "mirror_frame", along + sign * (MIRROR_WIDE + FRAME) / 2, MIRROR_UP, line - PROUD / 2, (FRAME, MIRROR_HIGH + 2 * FRAME, PROUD), TIMBER, role="interior"),
-                 box(side, f"mirror/rail-{name}", "mirror_frame", along, MIRROR_UP + sign * (MIRROR_HIGH + FRAME) / 2, line - PROUD / 2, (MIRROR_WIDE, FRAME, PROUD), TIMBER, role="interior")]
+        rows += [box(side, f"mirror/post-{name}", "mirror_frame", along + sign * (MIRROR_WIDE + FRAME) / 2, MIRROR_UP, line - RAISED / 2, (FRAME, MIRROR_HIGH + 2 * FRAME, RAISED), TIMBER, role="interior"),
+                 box(side, f"mirror/rail-{name}", "mirror_frame", along, MIRROR_UP + sign * (MIRROR_HIGH + FRAME) / 2, line - RAISED / 2, (MIRROR_WIDE, FRAME, RAISED), TIMBER, role="interior")]
     return rows
