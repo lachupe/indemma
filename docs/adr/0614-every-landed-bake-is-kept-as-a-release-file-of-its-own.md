@@ -32,5 +32,11 @@ size, and GitHub documents no limit on their total; one file may be 2 GiB, a bak
 - At most 1000 files fit on one release; at 156 bakes a month `--prune` has to run now and then.
 - A machine that pulls an older bake needs `gh`, signed in.
 
+## Amendment 2027-01-01
+The branches `world` and `world-prev` stop before the store moves, not with it. The reason to write them on was a branch with the older tool.
+Such a branch names a newer bake only after it merged main, and then it has the new tool. The file is sent while the landing's gate runs, and
+main is pushed only when it is there. Measured that day: 72 to 123 s a bake (seven real uploads), against 5 to 13 minutes as a branch.
+The record's world entry names the commit and no branch; the store's address is the record's `store`.
+
 ## Sources
 FEAT.915 (measurements, plan), FIX.2397 (the store's size), FIX.791 and FIX.853 (why two bakes were kept).

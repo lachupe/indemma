@@ -112,9 +112,14 @@ private draft release `baked-worlds`: main's (b36b1f80), v0.3.1, v0.5.0, v0.6.0,
 11 release bakes have no file and are not in arch's clone: v0.0.1, v0.1.0, v0.2.0, v0.2.1 (also v0.2.2), v0.2.3, v0.2.4, v0.3.0, v0.4.0 (also v0.4.1), v0.4.2, v0.4.3, v0.5.1.
 The laptop's store clone may still hold some of them (not looked: offline since 2026-12-29). When it is back, before any git cleanup there:
 `git cat-file -t` for 60ecb8df dc9aa9f8 93a8328f 42bf9387 3679c7d2 366d473d 62493881 cebd927f 11c99bdb 24d5d25a 616dc369; what it holds is sent from there.
-B = 83cb6d2e28 (main merged in), gate PASSED (17 Python modules), handover_check ok, handed to Orga Small 2027-01-01 02:55; lands alone, no bake.
-Next action: after B landed, look at the first background send (`world-files-<pid>.log` in the main checkout's `.git`). Last stage, at the switch to the new repository: no more branches, and the file is
-there before main names the bake.
+B is on main since 2027-01-01 05:24 (83cb6d2e28). No landing ran since, so its first background send is not seen yet.
+Last stage and the code for the switch: branch feat/915-store-switch, worktree mume3d-store-switch. A bake is only a release file: `upload-world` sends it
+while the gate runs, main is pushed only when it is there, `land.sh` unchanged. The address comes from data/store.json, a guard sits in each store clone,
+`tools/store_switch.py` builds and fills the new repository and changes a clone over. Both small leftovers are done (failed bakes no longer take the places
+of others; a held bake is sent however old it is).
+Rehearsed 2027-01-01 with the real store's content against a local repository: 3453 MB in 4 commits instead of 6396 MB, built in 87 s; 47400 files of main's record
+and of the newest content compared by sha256, 0 bad, none stored twice (`<storage>/fix2397/rehearse.sh`, `check_new.py`).
+Next action: independent review, gate, hand over; it changes tools/store_check.py, so it rides with a bake that runs anyway. Then ask the user for the hour.
 Blockers / unverified: a pull that takes its bake from the release file was only tried against the local stand-in, not as a whole against GitHub.
 
 ## Independent review 2026-12-30 · 6cabc236424b · indemma-reviewer (fresh context)
