@@ -14,39 +14,34 @@ review: {"reviewer": "tower reviewer (fresh)", "model": "opus", "day": "2026-12-
 # FIX.2480 — Tower at the Gate 17856: the floor round the hatch flickers
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: "flickers real bad" (17856, the user in the game, 2026-12-31)
+Outcome: no street paving is laid on a tower top, a balcony or a tree floor, where it lay in the same plane as the floor; runtime only, no bake (80dae7b0c2)
+Depends on: none
+Constraints: streets and courtyards on the ground stay paved
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- On the tower top 17856 the floor round the hatch keeps still while the camera moves.
+- The balcony 113516 shows its boards.
+- The courtyard 104123 is still paved.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+lane_bend_smoke in the landing gate; after the landing a look at the rooms above.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Independent review below; storage/topics/town-reports-1231/REVIEW-tower.md.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2027-01-01
+Commit: 6c8b0bbb1eb8a2d41d0a3f6e5e0f2dda27f960fe (integration/mapedit-nonbake-0101)
+Implemented: paving skips floors that stand on a building (80dae7b0c2)
+Validation: landing gate passed on 6c8b0bbb1e, 26 of 26 smokes; logs storage/tmp/nonbake-0101/gate6/tests
+Next action: after the landing look at the rooms in the game, then close
+Blockers / unverified: the look at the landed build
 
 ## Request, the user in the game, 2026-12-31
 

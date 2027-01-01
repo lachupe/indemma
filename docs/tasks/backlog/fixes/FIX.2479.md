@@ -14,39 +14,34 @@ review: {"reviewer": "cove reviewer (fresh)", "model": "opus", "day": "2026-12-3
 # FIX.2479 — Tower at the Gate 17856: walking stops short of the parapet, at a radius round the middle
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: "cannot shift+W past this border, seems to be a radius. Allow to go to the edge of the room" (17856, the user in the game, 2026-12-31)
+Outcome: an open floor on a building (tower top, balcony) is walked to its parapet instead of a circle round the middle; runtime only, no bake (e8c21bfe23)
+Depends on: none
+Constraints: the player never passes the parapet; rooms with other floors walk as before
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- On the tower top 17856 the player walks to the parapet on every side.
+- On the tower 11586 the player walks into the corners.
+- The player never passes or stands on the parapet.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+room_steps_smoke in the landing gate; after the landing a look at the rooms above.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Independent review below; storage/topics/town-reports-1231/REVIEW-tower.md.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2027-01-01
+Commit: 6c8b0bbb1eb8a2d41d0a3f6e5e0f2dda27f960fe (integration/mapedit-nonbake-0101)
+Implemented: the walk limit of open floors on buildings is their parapet (e8c21bfe23)
+Validation: landing gate passed on 6c8b0bbb1e, 26 of 26 smokes; logs storage/tmp/nonbake-0101/gate6/tests
+Next action: after the landing look at the rooms in the game, then close
+Blockers / unverified: the look at the landed build
 
 ## Request, the user in the game, 2026-12-31
 
