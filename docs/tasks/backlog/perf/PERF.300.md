@@ -177,3 +177,7 @@ Handed over 21:18 on perf/300-gate-list-44-0101 @ 9308e19b0f; its landing gate i
 - remaining: 8f's time in the next full bake
 - source: <storage>/topics/gate-44-0101/REVIEW.md
 - recorded_by: d166a7ab-cd58-5fc9-98a4-64cf6941fdbb
+
+## Note 2027-01-01
+
+Houses renewed by a find (18 to 38 ms in place) are left as they are. By the code FoundLand.redraw asks it only for the door of a hidden way in the moment that way is found or forgotten, and StandInRenew once for a house whose model arrives after the house was drawn, which the warmer's reading ahead mostly prevents. So it is a single hitch, never in ordinary walking; laying it in pieces would need a second path through LocalSpaces.renew_root for that. How often it happens in real play is not measured. What keeps the ticket open: first loads, 2746's once 16 ms, and a play check with a window.
