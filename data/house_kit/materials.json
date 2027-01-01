@@ -91,6 +91,7 @@
     "black_stone": {"layer": "worn_mossy_plasterwall", "metres": 2.4, "tint": "a9aaae", "rough": 0.85, "bump": 1.2, "coat": 0.92},
     "iron": {"colour": "303030", "rough": 0.7, "metal": 0.3},
     "brass": {"colour": "f2b824", "rough": 0.32, "metal": 0.35},
+    "cloth": {"colour": "8f8773", "rough": 1.0},
     "oak_bark": {"picture": "res://assets/house_parts/oak-bark.webp", "colour": "584636", "rough": 0.95},
     "prancing_pony": {"picture": "res://assets/house_parts/sign-prancing-pony.webp", "colour": "7c8272", "rough": 0.85}
   },

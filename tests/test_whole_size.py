@@ -3,6 +3,7 @@ from __future__ import annotations
 import sys
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "tools")]
@@ -30,6 +31,31 @@ class Sizes(unittest.TestCase):
         self.assertEqual(fault(8.4, [TABLE, BED]), "")
         self.assertRegex(fault(4.0, [TABLE, BED]), "^things")
         self.assertGreater(whole_size.least(BARE, [DOOR], [], [TABLE, BED], "").side, whole_size.least(BARE, [DOOR], [], [], "").side)
+
+    def test_a_failed_sample_does_not_rule_out_a_ninth_placement(self):
+        room = mock.Mock()
+        room.holds.return_value = True
+        blocks = [Block(float(i), 0.0, 0.1, 0.1, True, 0.0) for i in range(9)]
+        room.walked.side_effect = lambda placed: placed == [blocks[-1]]
+        with mock.patch.object(whole_size, "places", return_value=blocks):
+            with self.assertRaisesRegex(whole_size.SearchExhausted, "sample"):
+                whole_size.arranged(room, [BED], "")
+            self.assertEqual(room.walked.call_args_list, [mock.call([block]) for block in blocks[:8]])
+            self.assertTrue(room.walked([blocks[-1]]))
+
+    def test_an_impossible_last_object_spends_the_budget_on_partial_placements(self):
+        room = mock.Mock()
+        room.holds.return_value = True
+        blocks = [Block(float(i), 0.0, 0.1, 0.1, True, 0.0) for i in range(whole_size.TRIES)]
+        stuck = Thing("stuck", 0.1, 0.0, "wall", "north")
+        with mock.patch.object(whole_size, "places", side_effect=lambda _, thing: [] if thing == stuck else blocks) as places:
+            self.assertIsNone(whole_size.arranged(room, [stuck], ""))
+            places.reset_mock()
+            with self.assertRaisesRegex(whole_size.SearchExhausted, "search exhausted"):
+                whole_size.arranged(room, [BED._replace(side="west")] * 6 + [stuck], "")
+            self.assertLessEqual(places.call_count, whole_size.BUDGET + 1)
+        with mock.patch.object(whole_size, "BUDGET", 0), self.assertRaises(whole_size.SearchExhausted):
+            whole_size.sized(BARE, CELL, [DOOR], [], [BED], {})
 
     def test_a_walk_shut_off_from_the_doorway_is_refused(self):
         self.assertEqual(fault(8.4, []), "")
@@ -87,6 +113,18 @@ class Sizes(unittest.TestCase):
         record = {"look": {"hand": [{"prop": "trough", "anchor": "floor", "at": [3.0, 2.0]}, {"prop": "bed"}]}}
         self.assertEqual([thing.name for thing in whole_size.things_of(record, BARE)], ["bed"])
         self.assertEqual([thing.name for thing in whole_size.things_of(record, HOME)], ["trough", "bed"])
+
+    def test_exact_wall_pieces_overhead_and_flat_rugs_take_no_floor(self):
+        height, flat = whole_size.numbers()["figure_high"], whole_size.numbers()["flat"]
+        jar = {"prop": "pot", "anchor": "wall", "side": "east", "along": 0.4, "up": height, "pieces": ["jar"], "height": 0.25}
+        rug = {"prop": "rug", "anchor": "floor", "at": [0.0, 0.0], "pieces": ["woven"], "height": flat}
+
+        def counted(*items):
+            return [thing.name for thing in whole_size.things_of({"look": {"hand": list(items)}}, HOME)]
+
+        self.assertEqual(counted(jar, rug, {"prop": "stove@east"}), ["stove"])
+        self.assertEqual(counted(dict(jar, up=height - 0.1), dict(rug, height=flat + 0.1)), ["pot", "rug"])
+        self.assertEqual(counted(dict(jar, pieces=[]), dict(rug, pieces=[])), ["pot", "rug"])
 
     def test_a_sized_home_makes_room_for_every_counted_bed_on_its_wall(self):
         def furniture(count: int, **extra) -> list[Thing]:
