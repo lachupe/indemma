@@ -229,3 +229,7 @@ Claude API study saved in indemma-knowledge findings/vertical-0101 @ 7e317ab0, s
 ## 2027-01-01 · Northern corners and camera visibility
 
 User: “Most oftne players see the room fro man angle, likely south to north. So exits hidden in the southern part are not as visible and connection are prefert to gravitate to the norther corners”. Prefer a visible NW or NE corner among valid placements with unambiguous ownership. Check the final approach and descending lip from the oblique south-to-north play view after clearance and support adjustments, including cutaway. Preserve explicit direction and secret concealment. The default already tries NW for down and NE for up. Updated proposal in indemma-knowledge findings/vertical-0101 @ 8e0ccc60.
+
+## 2027-01-01 · Connector atlas and paired opening trials
+
+Private knowledge findings/vertical-0101 @ 64545f31, studies/vertical-2027-01-01. See atlas.html (16 proposals), catalogue.html, outdoors.md and paired.md. Tested paired.py on 386 ordinary pairs. Pilot 17716–17717 ladder text NW vs east support and 118092–118093 stairs separate expanded boxes by 0.369 plan units. Paper trials only. Check both landings, apertures and closed skins before new assets, layout changes or global fitting picks. No game change, Godot run or bake.
