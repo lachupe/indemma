@@ -115,7 +115,7 @@ the peak streaming frame. A queue length alone cannot establish what appeared on
 
 The room ladder can yield between items, gem stands, zone dressing, occupants,
 surfaces and material retention. The completion callback has its own `room.dressed`
-scope. `PropLaying` lays the furniture itself in steps: one item, one arranged set or one
+scope, and laying a town's houses ahead of the last piece has `room.houses`. `PropLaying` lays the furniture itself in steps: one item, one arranged set or one
 hung piece at a time. A turn takes further steps until about 2 ms are spent (`RoomLadder.LAYING_USEC`); a single step can take longer. A search over the neighbours
 or the water goes on where it stopped. The view holds the half-laid furniture in `laying`; it stays
 hidden and the room keeps the rung SHELL until all is laid. `MapProps.build()` runs the same

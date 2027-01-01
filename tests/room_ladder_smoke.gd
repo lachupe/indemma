@@ -467,10 +467,12 @@ func check_house_hung(window: MapWindow) -> void:
 		return
 	var draft: HouseDraft = job.houses.drafts[job.id + HOUSE_SIDE]
 	check(laid_on_worker(draft) and not draft.ready(), "a worker lays the house, and its meshes are left to the ladder")
+	window.budget.ran.erase(&"room.houses")
 	var limit: int = Time.get_ticks_msec() + 30000
 	while window.ladder.building(job.id) and Time.get_ticks_msec() < limit:
 		window.ladder.step(Time.get_ticks_usec() + 1000)
 	check(draft.ready() and made_whole(window, job.view), "and is placed once the house is laid")
+	check(window.budget.ran.has(&"room.houses"), "the frame log names what the ladder spends on the house")
 	check(hung_of(town_house(job.view), draft) > 0, "the house that stands is the one laid ahead")
 	check(job.houses == null and job.view.houses_laid.is_empty(), "and nothing keeps its draft")
 

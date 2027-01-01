@@ -314,7 +314,9 @@ func _step_houses(until: int) -> void:
 	var most: int = mini(until, Time.get_ticks_usec() + HousesAhead.STEP_USEC)
 	for job: Piecework in _building.values() + _ahead:
 		if job.houses != null and Time.get_ticks_usec() < most:
+			FrameBudget.begin(&"room.houses", job.id)
 			job.houses.step(most)
+			FrameBudget.end(&"room.houses")
 
 func _send_houses(job: Piecework) -> void:
 	var designs: Dictionary[String, String] = RoomTown.houses_ahead(job.view)
