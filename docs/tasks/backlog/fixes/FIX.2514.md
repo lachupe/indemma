@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 verification: {}
 track: "Bugfixing"
+review: {"reviewer": "Antigravity worker 5724e939 (independent, read only)", "model": "antigravity", "day": "2027-01-01", "sha": "cf16995928", "verdict": "land", "check": ["test_sky_record.py", "room_sky_smoke"], "remaining": "the .uid of record_sky.gd, the refresh of data/overlays/found.json, room_sky_smoke and found_tool_smoke, the bake", "source": "storage/topics/bugfixing-1230/review-2514-agy.md", "topic": {}, "recorded_by": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a"}
 ---
 
 # FIX.2514 — 60 sunlit rooms (castle yards, battlements, roofless ruins) are recorded as roofed: the sky record leaves out the sunlight the rest of the bake reads
@@ -54,3 +55,15 @@ Found 2027-01-01 by the audit the user asked for ("Make sure to check for simila
 ## Note 2027-01-01
 
 Measured over all 30057 rooms with the map's own grid: 71 rooms recorded wrongly, all under open sky by the whole rule: 58 sunlit, 6 ships' decks, 4 opened by hand, 3 'Above the Clouds'. The 16 rooms under rock counted earlier were an effect of the comparison without a layout; they agree. Mend: fix/sky-record-0101 (tools/found_gd/steps/record_sky.gd); owed: .uid, found refresh, one Godot run.
+
+## Independent review 2027-01-01 · cf16995928 · Antigravity worker 5724e939 (independent, read only)
+
+- reviewer: Antigravity worker 5724e939 (independent, read only)
+- model: antigravity
+- day: 2027-01-01
+- sha: cf16995928
+- verdict: land
+- check: test_sky_record.py, room_sky_smoke
+- remaining: the .uid of record_sky.gd, the refresh of data/overlays/found.json, room_sky_smoke and found_tool_smoke, the bake
+- source: storage/topics/bugfixing-1230/review-2514-agy.md
+- recorded_by: 2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a
