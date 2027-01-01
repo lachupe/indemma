@@ -10,8 +10,9 @@ verification: {"visual": "From the western approach the masonry courses and moul
 topic_plan: "docs/plan/house-kit-track.md"
 fast_check: "tests/test_side_kits.py"
 deep_check: "pictures of 8036, 8037 and 8050 on the baked main"
-implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "Mapedit and map fixes", "Mapedit and small map fixes", "mume-7c"]
 landed: "8f415ab952de 2026-12-31"
+implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "Mapedit and map fixes", "Mapedit and small map fixes", "mume-7c"]
+review: {"reviewer": "a4eacf8ef167927ff", "model": "opus", "day": "2027-01-01", "sha": "7905a77fa829", "verdict": "land", "check": ["test_hillside.py"], "source": "<storage>/topics/town-reports-1231/REVIEW-landed.md", "landed": "8f415ab952de 2026-12-31", "topic": {}, "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d"}
 ---
 
 # MAPEDIT.1808 — Rivendell, match the front stone panels over the entrance arch
@@ -99,3 +100,14 @@ The landing a293b5b0093c names it in a `Fixes:` trailer, but its rooms (8036) pr
 ## Picture from the reported side, 2027-01-01
 
 8036 looking east on 731735053e (bridge and tower fixes on main 7905a77fa8, nothing in Rivendell): one even parapet and frieze over the painted arch, the large left panel is gone; 8037 from above shows the stair clear. Passes. (storage/topics/town-reports-1231/pics-more/riv-8036-east.png, riv-8037-raised.png)
+
+## Independent review 2027-01-01 · 7905a77fa829 · a4eacf8ef167927ff
+
+- reviewer: a4eacf8ef167927ff
+- model: opus
+- day: 2027-01-01
+- sha: 7905a77fa829
+- verdict: land
+- check: test_hillside.py
+- source: <storage>/topics/town-reports-1231/REVIEW-landed.md
+- recorded_by: 2e348d3e-1bd7-53f9-a43e-a98404ee970d
