@@ -16,19 +16,20 @@ const BUILTIN_VAR_SPECS: Array[Array] = [
 	["map.door.north", "Map door name in a direction (map.door.DIR)"],
 ]
 
-static func test_action_pattern(pattern: String, sample: String) -> Dictionary:
+static func test_action_pattern(pattern: String, sample: String, fates: LineFates = null) -> Dictionary:
 	var clean_pat: String = pattern.strip_edges()
 	if clean_pat.is_empty():
 		return {"matched": false, "error": "Enter a pattern.", "captures": {}}
-	var err: String = LineFates.pattern_error(clean_pat)
+	var err: String = fates.error_of(clean_pat) if fates != null else LineFates.pattern_error(clean_pat)
 	if not err.is_empty():
 		return {"matched": false, "error": err, "captures": {}}
 	if sample.strip_edges().is_empty():
 		return {"matched": false, "error": "", "captures": {}}
-	var trial := LineFates.new()
-	var row: Dictionary = {"id": "trial", "source": "trial", "layer": 1, "enabled": true, "kind": "action", "pattern": clean_pat}
-	trial.set_rows([row])
-	var fate: Dictionary = trial.evaluate_line(sample, "", false, {}, PackedStringArray(), false, true)
+	var native: RefCounted = fates.checker() if fates != null else LineFates.make_engine()
+	if native == null:
+		return {"matched": false, "error": "", "captures": {}}
+	native.call(&"set_rules", [{"kind": "action", "id": "trial", "pattern": clean_pat}])
+	var fate: Dictionary = native.call(&"evaluate", {"plain": sample, "want_fate": false})
 	for hit: Variant in fate.get("actions", []):
 		if hit is Dictionary and str((hit as Dictionary).get("id", "")) == "trial":
 			var raw_caps: Variant = (hit as Dictionary).get("captures", {})

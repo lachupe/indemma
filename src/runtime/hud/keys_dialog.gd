@@ -1093,14 +1093,13 @@ func update_buttons() -> void:
 	var has_builtin_under: bool = binding_tab and not key.is_empty() and not built_in_under("bind|" + key).is_empty()
 	remove_button.text = "Disable key" if has_builtin_under else "Unbind" if binding_tab else "Delete"
 	remove_button.disabled = (tab != "bindings" or raw_line) and (row.is_empty() or (not own(origin) and (raw_line or origin != RuleRows.SESSION)))
-	duplicate_button.disabled = row.is_empty()
+	duplicate_button.disabled = row.is_empty() or raw_line
 	var is_session_var: bool = tab == "vars" and not raw_line and var_kind_picker.selected == 0 and session_only_box.button_pressed
 	var can_move: bool = own(origin) and not raw_line and not picked_key.is_empty() and not layer_picker.is_item_disabled(1) and not is_session_var
 	move_layer_button.visible = not row.is_empty() and own(origin)
 	move_layer_button.disabled = not can_move
 	move_layer_button.text = "Move to %s" % (layer_picker.get_item_text(1) if origin == "core" else "Core")
 	save_button.disabled = not problems.is_empty()
-	dirty_save_button.disabled = save_button.disabled
 	dirty_save_button.disabled = save_button.disabled
 
 func picked_row() -> Array:
@@ -1235,32 +1234,53 @@ func entry_line(removing: bool = false, in_file: bool = false) -> String:
 		"aliases":
 			return "#unalias %s%s" % [layer, name] if removing else "#alias %s%s={%s}" % [layer, name, commands]
 		"vars":
+			if removing:
+				var row: Array = picked_row()
+				var del_name: String = str(row[0]) if not row.is_empty() else name
+				var del_where: String = "-char " if picked_from.begins_with("character:") else "-core " if picked_from == "core" else "" if picked_from == RuleRows.SESSION else where
+				return "#unvar %s%s" % [del_where, del_name]
 			if var_kind_picker.selected == 1:
-				return "" if removing else "#list %s%s=%s" % [layer, name, commands]
-			if not removing and session_only_box.button_pressed and not in_file:
+				return "#list %s%s=%s" % [layer, name.to_lower(), commands]
+			if session_only_box.button_pressed and not in_file:
 				return "#var %s={%s}" % [name, commands]
-			return "#unvar %s%s" % [where, name] if removing else "#var %s%s={%s}" % [where, name, commands]
+			return "#var %s%s={%s}" % [where, name, commands]
 		"actions":
+			if removing:
+				var row: Array = picked_row()
+				var act: Dictionary = row[4] if row.size() > 4 and row[4] is Dictionary else {}
+				var del_where: String = "-char " if picked_from.begins_with("character:") else "-core " if picked_from == "core" else where
+				if not act.is_empty():
+					var act_lbl: String = str(act.get("label", ""))
+					var act_word: String = act_lbl if not act_lbl.is_empty() else str(act.get("pattern", name))
+					return "#unaction %s%s" % [del_where, act_word]
+				var head: Array = InputProfile.label_of(name)
+				var word: String = str(head[0]["label"]) if not str(head[0]["label"]).is_empty() else str(head[1])
+				return "#unaction %s%s" % [del_where, word]
 			var full_name: String = name
 			if not full_name.begins_with(">"):
 				var lbl: String = action_label_field.text.strip_edges()
 				var on: bool = action_enabled_box.button_pressed
 				if not lbl.is_empty() or not on:
 					full_name = ">%s%s %s" % ["" if on else "-", lbl, full_name]
-			if removing:
-				var head: Array = InputProfile.label_of(full_name)
-				var word: String = str(head[0]["label"]) if not str(head[0]["label"]).is_empty() else str(head[1])
-				return "#unaction %s%s" % [where, word]
 			return "#action %s%s={%s}" % [layer, full_name.replace("\\=", "=").replace("=", "\\="), commands]
 		"gags":
-			var kind: String = line_rule_form.current_kind()
 			if removing:
+				var row: Array = picked_row()
+				var act: Dictionary = row[4] if row.size() > 4 and row[4] is Dictionary else {}
+				var del_where: String = "-char " if picked_from.begins_with("character:") else "-core " if picked_from == "core" else where
+				if not act.is_empty():
+					var del_kind: String = InputProfile.rule_of(act)
+					var del_lbl: String = str(act.get("label", ""))
+					var del_word: String = del_lbl if not del_lbl.is_empty() else str(act.get("pattern", name))
+					return "#un%s %s%s" % [del_kind, del_where, del_word]
+				var kind: String = line_rule_form.current_kind()
 				var lbl: String = line_rule_form.label_field.text.strip_edges()
 				if lbl.is_empty() and name.begins_with(">"):
 					var head: Array = InputProfile.label_of(name)
 					lbl = str(head[0]["label"])
 				var word: String = lbl if not lbl.is_empty() else name
-				return "#un%s %s%s" % [kind, where, word]
+				return "#un%s %s%s" % [kind, del_where, word]
+			var kind: String = line_rule_form.current_kind()
 			if name.begins_with(">") and kind == "gag":
 				return "#gag %s%s" % [layer, name]
 			return line_rule_form.build_line(name, layer)
@@ -1546,7 +1566,7 @@ func moved_from() -> String:
 	return str(picked[0]) if context == InputBindings.PLAY else context + ":" + str(picked[0])
 
 func remove_entry() -> void:
-	if tab == "vars" and var_kind_picker.selected == 1 and own(picked_from) and not picked_key.is_empty():
+	if tab == "vars" and picked_key.begins_with("list|") and own(picked_from):
 		var from_list: InputProfile = engine.core if picked_from == "core" else engine.character
 		engine.drop(from_list, picked_key)
 		engine.changed.emit("bindings", from_list)
@@ -1812,7 +1832,20 @@ func request_pick(index: int) -> void:
 		return
 	if index == _picked_index:
 		return
-	_pending_switch = func() -> void: pick(index)
+	var target_row: Array = shown[index] if index >= 0 and index < shown.size() else []
+	var target_key: String = str(target_row[RuleRows.INFO]["key"]) if target_row.size() > RuleRows.INFO else ""
+	var target_origin: String = str(target_row[3]) if target_row.size() > 3 else ""
+	var target_name: String = str(target_row[0]) if not target_row.is_empty() else ""
+	_pending_switch = func() -> void:
+		var found: int = -1
+		if not target_key.is_empty():
+			found = shown.find_custom(func(r: Array) -> bool: return str(r[RuleRows.INFO]["key"]) == target_key and str(r[3]) == target_origin)
+		if found < 0 and not target_name.is_empty():
+			found = shown.find_custom(func(r: Array) -> bool: return str(r[0]) == target_name and str(r[3]) == target_origin)
+		if found >= 0:
+			pick(found)
+		elif index >= 0 and index < shown.size():
+			pick(index)
 	dirty_bar.visible = true
 	_reverting_pick = true
 	if _picked_index >= 0 and _picked_index < shown.size():
@@ -1911,7 +1944,7 @@ func update_action_buttons() -> void:
 	action_slot_button.disabled = lbl.is_empty() or not CommandEngine.valid_name(lbl)
 
 func update_action_sample() -> void:
-	var res: Dictionary = RuleHelpers.test_action_pattern(input_field.text, action_sample_field.text)
+	var res: Dictionary = RuleHelpers.test_action_pattern(input_field.text, action_sample_field.text, engine.fates if engine != null else null)
 	var err: String = str(res["error"])
 	if not err.is_empty() and not input_field.text.strip_edges().is_empty():
 		action_sample_result.text = "Pattern error: %s" % err
@@ -2005,7 +2038,7 @@ func fill_builtin_vars() -> void:
 		builtin_vars_panel.add_child(line)
 
 func duplicate_entry() -> void:
-	if picked_row().is_empty():
+	if picked_row().is_empty() or raw_line:
 		return
 	list.deselect_all()
 	forget_pick()

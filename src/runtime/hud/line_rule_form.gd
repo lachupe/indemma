@@ -214,7 +214,7 @@ func load_rule(action: Dictionary) -> void:
 	update_parts(pattern)
 	match rule:
 		"level":
-			level_picker.select(level_picker.get_item_index(clampi(int(action.get("level", 1)), 1, 10)))
+			level_picker.select(level_picker.get_item_index(clampi(int(action.get("level", 1)), 0, 10)))
 		"mark":
 			_load_style(action)
 			var slot: int = int(action.get("part_slot", 0))
@@ -272,8 +272,8 @@ func _sync_visibility() -> void:
 	var react_off: bool = kind == "reaction" and off_box.button_pressed
 	level_row.visible = kind == "level" or (kind == "reaction" and not react_off)
 	level_picker.set_item_disabled(level_picker.get_item_index(-1), kind == "level")
-	level_picker.set_item_disabled(level_picker.get_item_index(0), kind == "level")
-	if kind == "level" and level_picker.get_selected_id() < 1:
+	level_picker.set_item_disabled(level_picker.get_item_index(0), false)
+	if kind == "level" and level_picker.get_selected_id() < 0:
 		level_picker.select(level_picker.get_item_index(5))
 	mark_row.visible = kind == "mark" or (kind == "reaction" and not react_off)
 	part_row.visible = kind == "mark"
@@ -327,7 +327,7 @@ func build_line(pattern_text: String, layer_flag: String = "") -> String:
 		"gag":
 			return "#gag %s%s%s" % [layer_flag, head, pat]
 		"level":
-			var lvl: int = clampi(level_picker.get_selected_id(), 1, 10)
+			var lvl: int = clampi(level_picker.get_selected_id(), 0, 10)
 			return "#level %s%s%s=%d" % [layer_flag, head, pat.replace("\\=", "=").replace("=", "\\="), lvl]
 		"mark":
 			var rule: Dictionary = {

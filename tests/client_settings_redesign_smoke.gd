@@ -108,9 +108,10 @@ func run() -> void:
 	await settle()
 	check(engine.character.lists.get("stances", "") == "normal, defensive, aggressive",
 		"Cycle list saves cleanly into character profile: '%s'" % engine.character.lists.get("stances", ""))
+	dialog.var_kind_picker.select(0)
 	dialog.remove_entry()
 	await settle()
-	check(not engine.character.lists.has("stances"), "Deleting cycle list drops it from character profile")
+	check(not engine.character.lists.has("stances"), "Deleting cycle list drops picked #list even if kind picker changed")
 
 	dialog.set_builtin_vars_open(true)
 	await settle()
@@ -145,6 +146,25 @@ func run() -> void:
 	await settle()
 	check(engine.rules_of("level").any(func(r: Dictionary) -> bool: return str(r.get("pattern", "")) == "^The wind whispers" and int(r.get("level", 0)) == 8),
 		"Structured Level line rule saves cleanly through LineRuleForm")
+
+	dialog.new_entry()
+	dialog.line_rule_form.set_kind("level")
+	dialog.input_field.text = "^Muted spam"
+	dialog.line_rule_form.level_picker.select(dialog.line_rule_form.level_picker.get_item_index(0))
+	dialog.save_entry()
+	await settle()
+	var lvl0_idx: int = row_named(dialog, "^Muted spam")
+	check(lvl0_idx >= 0, "Structured Level 0 rule saved and listed")
+	if lvl0_idx >= 0:
+		dialog.pick(lvl0_idx)
+		check(dialog.line_rule_form.level_picker.get_selected_id() == 0 and dialog.line_rule_form.build_line("^Muted spam", "") == "#level ^Muted spam=0",
+			"Level 0 round-trips cleanly through LineRuleForm without clamping to 1")
+		dialog.line_rule_form.set_kind("mark")
+		dialog.line_rule_form.label_field.text = "changed"
+		dialog.remove_entry()
+		await settle()
+		check(not engine.rules_of("level").any(func(r: Dictionary) -> bool: return str(r.get("pattern", "")) == "^Muted spam"),
+			"Delete on Line Rules removes the picked rule even if form kind/label were edited")
 
 	dialog.new_entry()
 	dialog.line_rule_form.set_kind("reaction")
@@ -211,6 +231,19 @@ func run() -> void:
 	check(dialog.tab == "slots" and dialog.slots_page.command_field.text == "#action !healme",
 		"Put switch on Slot opens Slots & Quick prefilled with #action !healme")
 
+	dialog.show_tab("actions")
+	await settle()
+	typed("#event >enter room=#status $event.name")
+	await settle()
+	dialog.refresh()
+	var raw_evt_idx: int = dialog.shown.find_custom(func(r: Array) -> bool: return bool(r[RuleRows.INFO]["raw"]))
+	check(raw_evt_idx >= 0, "Raw #event line listed on Actions tab")
+	if raw_evt_idx >= 0:
+		dialog.pick(raw_evt_idx)
+		check(dialog.raw_line and dialog.duplicate_button.disabled, "Duplicate is disabled on raw #event lines")
+		dialog.duplicate_entry()
+		check(dialog.raw_line, "duplicate_entry refuses raw lines without switching to structured mode")
+
 	dialog.show_tab("aliases")
 	await settle()
 	dialog.new_entry()
@@ -228,6 +261,33 @@ func run() -> void:
 	dialog.pick(row_named(dialog, "fb"))
 	check(dialog.alias_usage_label.text.contains("F7"),
 		"Alias usage back-links report bindings using the alias: '%s'" % dialog.alias_usage_label.text)
+	dialog.alias_slot_button.pressed.emit()
+	await settle()
+	check(dialog.tab == "slots" and dialog.slots_page.command_field.text == "fb",
+		"Assign to Slot pre-selects the alias in Slots & Quick")
+	dialog.show_tab("aliases")
+	await settle()
+	dialog.pick(row_named(dialog, "fb"))
+	dialog.alias_bind_button.pressed.emit()
+	await settle()
+	check(dialog.tab == "bindings" and dialog.command_field.text == "fb",
+		"Bind Key jumps to Bindings with the alias pre-filled")
+	dialog.show_tab("aliases")
+	await settle()
+	dialog.pick(row_named(dialog, "fb"))
+
+	dialog.new_entry()
+	dialog.layer_picker.select(0)
+	dialog.input_field.text = "aaa_first"
+	dialog.command_field.text = "look"
+	dialog.mark_dirty()
+	var fb_before: int = row_named(dialog, "fb")
+	dialog.request_pick(fb_before)
+	check(dialog.dirty_bar.visible, "request_pick shows dirty bar when switching away from dirty draft")
+	dialog.save_and_continue()
+	await settle()
+	check(engine.core.aliases.has("aaa_first") and dialog.input_field.text == "fb",
+		"save_and_continue saves draft and picks intended row even after re-sort: '%s'" % dialog.input_field.text)
 
 	dialog.duplicate_entry()
 	check(dialog.detail_title.text == "Duplicate alias" and dialog.input_field.text == "fb" and dialog.is_dirty(),
@@ -248,6 +308,10 @@ func run() -> void:
 	await settle()
 	check(not engine.core.aliases.has("fb") and engine.character.aliases.has("fb"),
 		"Move to Character atomically transfers alias without leaving shadow in core")
+	dialog.move_layer_entry()
+	await settle()
+	check(engine.core.aliases.has("fb") and not engine.character.aliases.has("fb"),
+		"Move to Core atomically transfers alias back from character to core")
 
 	typed("#alias clash=look")
 	typed("#alias -char clash=score")
