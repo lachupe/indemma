@@ -1,5 +1,5 @@
 # tier: fast
-"""FIX.371: a way over the ground whose face is taller than a ladder climbs (ground_piece.ladder_most()) is a ledge, the switchback cut up
+"""FIX.371: a way over the ground whose face is taller than a ladder climbs (way_shape.ladder_most()) is a ledge, the switchback cut up
 the face in lanes, never one tall ladder; the hand's kind and a ladder the words name still win (ADR 0408). Made-up cliffs on a made-up land.
 
     python3 -m unittest tests.test_long_climb_ramp
@@ -11,6 +11,7 @@ import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
+from bake.shared import way_shape  # noqa: E402
 from bake.ways import ground_between, ground_faces, ground_piece, ledge_course  # noqa: E402
 
 EDGE = 8.0
@@ -36,6 +37,10 @@ def scarp(tall, run=4.0):
     return lambda x, z: max(0.0, min(tall, (x - EDGE) * tall / run))
 
 
+def sloping(tall, foot, rim):
+    return lambda x, z: tall + rim * z if x >= EDGE else foot * z
+
+
 def planned(height, said="", hand="", wide=True):
     return ground_between.between(Land(height), (0.0, 0.0, 0.0), (RUN, height(RUN, 0.0), 0.0), True, hand, said=said, wide=wide)
 
@@ -53,11 +58,11 @@ def lanes(course):
 
 class LongClimb(unittest.TestCase):
     def test_a_ladder_is_at_most_about_eight_units_tall(self):
-        self.assertGreater(ground_piece.ladder_most(), ground_piece.stair_most())
-        self.assertLessEqual(ground_piece.ladder_most(), 8.5)
+        self.assertGreater(way_shape.ladder_most(), ground_piece.stair_most())
+        self.assertLessEqual(way_shape.ladder_most(), 8.5)
 
     def test_a_sheer_face_taller_than_a_ladder_is_a_switchback_ledge(self):
-        for tall in (ground_piece.ladder_most() + 0.5, 19.0, 27.5):
+        for tall in (way_shape.ladder_most() + 0.5, 19.0, 27.5):
             way = planned(sheer(tall))
             self.assertEqual(way["piece"], "ledge", tall)
             course = list(way["course"])
@@ -78,7 +83,7 @@ class LongClimb(unittest.TestCase):
         self.assertEqual(planned(scarp(14.0, 2.0))["piece"], "ledge")
 
     def test_a_sheer_face_a_ladder_can_climb_stays_a_ladder(self):
-        way = planned(sheer(ground_piece.ladder_most() - 0.5))
+        way = planned(sheer(way_shape.ladder_most() - 0.5))
         self.assertEqual(way["piece"], "ladder")
         self.assertTrue(way["stages"])
 
@@ -87,8 +92,24 @@ class LongClimb(unittest.TestCase):
         way = planned(sheer(27.5), said="a rickety ladder leans against the cliff")
         self.assertEqual((way["piece"], way["chosen_by"]), ("ladder", "words"))
 
-    def test_rooms_too_narrow_for_a_ledge_keep_the_ladder(self):
-        self.assertEqual(planned(sheer(27.5), wide=False)["piece"], "ladder")
+    def test_the_face_and_not_the_rooms_width_decides_over_a_tall_face(self):
+        self.assertEqual(planned(sheer(27.5), wide=False)["piece"], "ledge")
+        self.assertEqual(planned(scarp(6.0, 2.0), wide=False)["piece"], "ladder")
+
+    def test_a_tall_face_too_narrow_for_lanes_keeps_the_ladder(self):
+        way = planned(lambda x, z: 27.5 if x >= EDGE and abs(z) < 1.0 else 0.0)
+        self.assertEqual((way["piece"], way["chosen_by"]), ("ladder", ground_between.NO_COURSE))
+
+    def test_a_tall_face_whose_foot_and_rim_slope_along_it_holds_a_course(self):
+        for tall in (way_shape.ladder_most() + 1.0, 15.0, 27.5):
+            for foot, rim in ((0.3, 0.3), (-0.3, -0.3), (0.3, 0.0), (0.0, 0.3), (0.25, -0.25)):
+                land = sloping(tall, foot, rim)
+                way = planned(land)
+                self.assertEqual(way["piece"], "ledge", (tall, foot, rim))
+                self.assertTrue(ledge_course.holds(land, list(way["course"]), way["legs"]), (tall, foot, rim))
+
+    def test_a_ladders_face_that_slopes_along_it_is_planned_as_before(self):
+        self.assertEqual(planned(sloping(6.0, 0.4, 0.4), hand="ledge")["piece"], "ladder")
 
     def test_the_tallest_face_is_measured_face_by_face(self):
         section = [(i * ground_faces.SAMPLE, h, 0.0) for i, h in enumerate([0.0, 0.0, 6.0, 6.0, 6.0, 6.0, 6.0, 12.0, 12.0])]
