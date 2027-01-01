@@ -357,8 +357,8 @@ func lay(colour: Color, terrain_type: int, height: float, roads: bool, lift: flo
 			rectangles = with_skirt(rectangles, dims)
 		input["rectangles"] = rectangles
 		input["height"] = height
-		if height == 0.0 and down_round and down_hole.has_area():
-			input["round_holes"] = [down_hole]
+	if height == 0.0 and down_round and down_hole.has_area():
+		input["round_holes"] = [down_hole]
 
 func stamp() -> String:
 	var context := HashingContext.new()
