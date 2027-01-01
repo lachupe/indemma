@@ -11,17 +11,20 @@ var profile := PackedFloat32Array()
 var width: float = 0.0
 var halves: Array[Rect2] = []
 var others: Array = []
+var elbow := Vector2i.ZERO
 var mouths: Array[Array] = []
 var key: Array = []
 var made: Array[Mesh] = []
 var carved := Vector2i.ZERO
 
-static func of(source: Mesh, walk: Dictionary, grown: float, yaw: float, arch: bool, openings: Array) -> DeckJob:
+static func of(source: Mesh, walk: Dictionary, grown: float, yaw: float, arch: bool, openings: Array, turning := Vector2i.ZERO) -> DeckJob:
 	var job := DeckJob.new()
 	job.mesh = source
 	job.take_seat(walk, grown, yaw, arch)
 	job.cut_for(openings)
-	job.key = [PackedVector3Array(openings), job.width, job.placed, job.profile]
+	if turning != Vector2i.ZERO and job.halves.size() == 1 and job.others.is_empty():
+		job.turn_at(turning)
+	job.key = [PackedVector3Array(openings), job.elbow, job.width, job.placed, job.profile]
 	return job
 
 static func plan(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOverlay) -> void:
@@ -40,12 +43,12 @@ static func plan(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOverlay
 	if piece.is_empty() or piece in BridgeModel.BUILT or piece in BridgeModel.CORNER_PIECES:
 		return
 	var source: Mesh = NatureMeshes.mesh(piece)
-	var walk: Dictionary = BridgeModel.walk_of(piece)
+	var walk: Dictionary = BridgeCatalogue.walk_of(piece)
 	if source == null or walk.is_empty():
 		return
 	var fit: Dictionary = TypedRead.dict_of(slot.get(BridgeModel.FIT_SLOT, {}))
-	var job := DeckJob.of(source, walk, float(fit.get(BridgeModel.FIT_SCALE, 1.0)), deg_to_rad(float(fit.get(BridgeModel.FIT_YAW, 0.0))),
-		bool(fit.get(BridgeModel.FIT_ARCH, false)), TypedRead.arr(fit, "openings"))
+	var job := DeckJob.of(source, walk, float(fit.get(BridgeCatalogue.FIT_SCALE, 1.0)), deg_to_rad(float(fit.get(BridgeCatalogue.FIT_YAW, 0.0))),
+		bool(fit.get(BridgeModel.FIT_ARCH, false)), TypedRead.arr(fit, "openings"), DeckElbow.told(fit))
 	if job.mouths.is_empty() or not job.kept().is_empty():
 		return
 	RoomPlans.plan(view, job)
@@ -78,6 +81,11 @@ func cut_for(openings: Array) -> void:
 			mouths.append(BridgeModel.mouth_volume(mouth, width * 0.5 - 0.05, profile if DeckSpans.is_arm(row) else PackedFloat32Array()))
 	for arm: Rect2 in halves:
 		mouths.append(BridgeHalf.mouth(arm, profile))
+
+func turn_at(turning: Vector2i) -> void:
+	elbow = turning
+	halves = []
+	mouths = [DeckElbow.beyond(elbow)]
 
 func kept() -> Array[Mesh]:
 	var none: Array[Mesh] = []
@@ -114,6 +122,10 @@ func compute(frozen: bool) -> void:
 	if not frozen and surfaces.is_empty():
 		prepare({})
 	var started: int = Time.get_ticks_usec()
+	if elbow != Vector2i.ZERO:
+		made = DeckElbow.shapes(surfaces, placed, elbow, profile)
+		carved = Vector2i(int(Threads.main()), Time.get_ticks_usec() - started)
+		return
 	var cut: ArrayMesh = MeshCarve.carve_surfaces(surfaces, placed, mouths, [], 0.0 if halves.is_empty() else BridgeHalf.LIP)
 	var found: Array[Mesh] = [cut if cut != null else mesh]
 	for arm: Rect2 in halves:
@@ -144,6 +156,7 @@ func reset(_kit: Dictionary) -> PlanJob:
 	again.width = width
 	again.halves = halves
 	again.others = others
+	again.elbow = elbow
 	again.mouths = mouths
 	again.key = key
 	return again

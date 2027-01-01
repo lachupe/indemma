@@ -55,7 +55,7 @@ import numpy as np  # noqa: E402
 from PIL import Image  # noqa: E402
 
 Image.MAX_IMAGE_PIXELS = None
-from bake.shared import dry_ground, reads  # noqa: E402
+from bake.shared import beside, dry_ground, reads  # noqa: E402
 if __name__ == "__main__":
     reads.start_process()
 from bake.land import aloft_deck, house_solve
@@ -112,7 +112,8 @@ from bake.land.read_stage import read_stage, settle_of
 from bake.land.fit_stage import fit_stage
 from bake.land import heights_pieces
 from bake.land.room_land import room_land
-from bake.shared.world_io import derived_coarse  # noqa: E402,F401
+from bake.shared.world_io import as_folder, derived_coarse  # noqa: E402,F401
+from bake.planes import mouth_land, mouth_patch
 from bake import cave_shell
 from bake.side_pieces import side_compose
 from bake.side_pieces import side_land
@@ -230,8 +231,13 @@ def bake(argv, made):
     keys.require_map_lineage(args.map)
     if args.from_stage:
         return bake_from(args, argv, made)
+    log(stage_clocks.begun("of step 5's start"))
+    clock = stage_clocks.Laps()
     settle = settle_of(args.map)
+    clock.lap("settle_of")
     hold_people(args)
+    clock.lap("people")
+    log(clock.line("before the stages"))
     planes_dump = None
     if args.planes_faces != "off" or args.surface != "off":
         if not args.surface_dump:
@@ -284,19 +290,29 @@ def run_stages(ctx, stages, run):
     hands the later steps their pieces (hand_over()); every other bake writes its twins and its manifest."""
     if run is not None:
         log(f"  snapshot run: {run.path}")
-    snapshots.ACTIVE = run
+    snapshots.ACTIVE, ctx.beside = run, beside.Beside(log)
     try:
         for stage in stages:
             began = time.monotonic()
             code = stage(ctx)
             if code is not None:
+                if code == 0:
+                    ctx.beside.settle()
+                else:
+                    ctx.beside.keep()
                 return code
             name = snapshots.stage_name(stage)
             if run is not None:
+                ctx.beside.settle()
                 summary = run.stage(ctx, name, time.monotonic() - began)
                 log("  snapshot %s (%.0fs)" % (name, summary["snapshot_seconds"]))
+        ctx.beside.settle()
+    except (Exception, SystemExit):
+        ctx.beside.keep()
+        raise
     finally:
         snapshots.ACTIVE = None
+        ctx.beside.stop()
     if (write_stage in stages or planes_stage in stages) and os.path.isdir(ctx.args.out):
         if ctx.args.tile_pieces:
             return hand_over(ctx)
@@ -377,6 +393,20 @@ def heights_stage(ctx):
     ctx.mark("heights")
 
 
+def coarse_beside(ctx, floors):
+    """The coarse bodies' pass, beside the stamp. It reads the map, the edge table, the overlays, `floors` and the land's forms in the world folder; it
+    writes masses.json and the marked edge table there. The stamp reads none of these and no ridge (fine_stage.stamp_view())."""
+    args = ctx.args
+    ctx.beside.begin("coarse_bodies", lambda: coarse_bodies.coarse_plan(args.map, lambda: edges_table_of(ctx), floors, hand_layer_files.OVERLAYS, args.out, step_pieces.kinds_digest(edge_pieces.KINDS)),
+                    store=store_paths.bake_store())
+
+
+def coarse_ridges(ctx, land_extras):
+    ridges, _report = ctx.beside.take("coarse_bodies")
+    log("  coarse bodies: %d land records" % len(ridges))
+    return dict(land_extras, ridges=list(land_extras["ridges"]) + ridges)
+
+
 def fine_field_stage(ctx):
     """The fine grid (fine_stage()) and the story checked on it."""
     (args, started, rooms, spaces, spaces_source, box, heights, in_spaces, story, height, height_report, solve, texels,
@@ -386,9 +416,8 @@ def fine_field_stage(ctx):
         ctx.hand_courses, ctx.hand_summits, ctx.mark, ctx.settle, hand_layer_files.path_of("heights"))
     water, clock = ctx.classes[:, :, 2].astype(np.float32) / 255.0, stage_clocks.Laps()
     land_extras = read_land_extras()
-    coarse_ridges, _ = coarse_bodies.coarse_plan(args.map, lambda: edges_table_of(ctx), {str(i): v for i, v in height.items() if isinstance(v, (int, float))}, hand_layer_files.OVERLAYS, args.out, step_pieces.kinds_digest(edge_pieces.KINDS))
-    land_extras["ridges"] = list(land_extras["ridges"]) + coarse_ridges; log("  coarse bodies: %d land records" % len(coarse_ridges))
-    clock.lap("land_extras, coarse_bodies")
+    coarse_beside(ctx, {str(i): v for i, v in height.items() if isinstance(v, (int, float))})
+    clock.lap("land_extras, coarse_bodies begun")
     open_sides, sea_rooms = hand_open_sides(args.map)
     sea_level = float(heights["height_curve"][0][1])
     solved = {"hand": True, "mode": args.surface, "workers": args.surface_workers or configured_workers(), "dump": args.surface_dump, "cache": args.surface_cache, "resume": tile_keep.resume_of(args), "floors_only": False, "land_extras": land_extras, "tile_keep": tile_keep.tile_keep_of(args),
@@ -402,13 +431,16 @@ def fine_field_stage(ctx):
               "miniatures": surface_resume.miniatures_of(spaces), "levels": {"rooms": spaces_source.get("levels") or {}, "spaces": spaces_source.get("space_levels") or {}}}
     detail = float(heights.get("detail", 1.0))
     fine, fine_rooms, fine_overlaps, fine_report, fine_extra, for_surface = fine_stage(
-        rooms, height, rooms_height, surface, water, in_spaces, spaces_source.get("realised", {}), box, texels, width, rows, detail, settle, solve["flows"], solved)
+        rooms, height, rooms_height, surface, water, in_spaces, spaces_source.get("realised", {}), box, texels, width, rows, detail, settle, solve["flows"], solved, beside=ctx.beside)
+    clock.lap("fine_stage (stamp)")
+    solved["land_extras"] = coarse_ridges(ctx, land_extras)
+    clock.lap("coarse_bodies waited for")
     if for_surface is not None:
         fine_extra["surface"] = surface_stage(solved, rooms, for_surface["specs"], fine_rooms, fine_extra["fixed"], for_surface["deathtraps"], spaces_source.get("realised", {}),
-                                              in_spaces, for_surface["coarse"], water, box, texels, fine, detail)
+                                              in_spaces, for_surface["coarse"], water, box, texels, fine, detail, beside=ctx.beside)
         fine = fine_extra["surface"]["fine"]
     fine_report["aloft_decks_raised"] = aloft_deck.settle(fine_extra["fixed"], rooms, fine_rooms, fine, box)
-    log("  the fine grid: %d rooms stamped, %d overlaps (%.0fs)" % (fine_report["rooms"], len(fine_overlaps), time.time() - started)); clock.lap("fine_stage (stamp, surface)")  # noqa: E702
+    log("  the fine grid: %d rooms stamped, %d overlaps (%.0fs)" % (fine_report["rooms"], len(fine_overlaps), time.time() - started)); clock.lap("surface")  # noqa: E702
     mark("fine_field")
     finished = story_finish(story, rooms, fine, fine_rooms, box, fine_extra["fixed"], fine_extra.get("reach_levels"))
     if os.path.exists(os.path.join(args.out, "edges.json.gz")):
@@ -418,10 +450,10 @@ def fine_field_stage(ctx):
         hill, dry = landform_field.hill_and_dry(args.out)
         ctx.side_ground = side_ground.ground_of(drawn_floors(side_rows, spaces_source.get("levels"), fine_extra["fixed"]), {k: v["landform"] for k, v in solve["landform"].items()},
                                                 hill, off_land(side_rows, spaces_source.get("levels")), dry)
-        stage_clocks.timed(log, "fine_field_stage", "land_sides", ask_land_sides if args.tile_pieces else plan_baseline_sides, ctx)
+        stage_clocks.timed(log, "fine_field_stage", "side ground put" if args.tile_pieces else "side plan", ask_land_sides if args.tile_pieces else plan_baseline_sides, ctx)
     height_report["story"]["checked"] = finished["summary"]
     log("  the story: %s" % json.dumps(finished["summary"]))
-    clock.lap("story_finish, land_sides"); log(clock.line("fine_field_stage parts")); mark("story")  # noqa: E702
+    clock.lap("story_finish, side ground"); log(clock.line("fine_field_stage parts")); mark("story")  # noqa: E702
     (ctx.fine, ctx.fine_rooms, ctx.fine_overlaps, ctx.fine_report, ctx.fine_extra, ctx.finished) = (
         fine, fine_rooms, fine_overlaps, fine_report, fine_extra, finished)
 
@@ -451,7 +483,9 @@ def write_stage(ctx):
     door_list = gem_fronts.marked(fine_extra.get("doors") or [], args.map)
     held_tops = hold_summits(fine, box, read_hand_summits(), FINE)
     log("  hand summits: %d points of their tops held at their heights; hand horns laid (the planes' join lays them again and holds them): %s" % (held_tops, horns.lay_flat(fine, *fine.shape, box, FINE, horns.read_hand_horns(), fine_rooms, horns.rooms_of(rooms, left_out), horns.places_of(rooms, left_out))))
-    door_report = doors_hold(fine, box, door_list, fine_rooms)
+    edge_file = os.path.join(args.out, "edges.json.gz")
+    door_report = doors_hold(fine, box, mouth_land.shown_doors(door_list, as_folder(args.out).parsed("edges.json.gz").get("edges", []))
+                             if os.path.exists(edge_file) else door_list, fine_rooms)
     log("  doors: %d portal doors, %d thresholds let down to their floors (%d points, the most %.2f)" % (
         door_report["doors"], door_report["held"], door_report["points_moved"], door_report["most"]))
     codec, fine_sha, fine_size = write_fine(os.path.join(args.out, "height_fine.bin"), fine, 3 if args.planes_faces != "off" else 19)
@@ -557,7 +591,10 @@ def write_stage(ctx):
 
 def ask_land_sides(ctx):
     """Release step 5's side plan: the ground and the coarse marks put for it and for step 7's, then the question what the land takes of the plan
-    (bake/side_pieces/land_sides.py), whose code is not the land's own (step_record.asked()). No kind it reads is written after it."""
+    (bake/side_pieces/land_sides.py), whose code is not the land's own (step_record.asked()). No kind it reads is written after it. It reads the store
+    and committed files alone and writes only its answer, which the join reads: it runs beside the write stage, the sites and the room floors, and
+    planes_stage() waits for it before its process, whose kept passes are keyed by what stands in the folder. The kept surface is written after the put: the store takes one
+    writer at a time, and the question waits for the put."""
     from bake.shared import step_record, world_io
     from bake.shared.store import Store
     ctx.coarse_marks = coarse_bodies.marks_of(world_io.edge_table(os.path.join(ctx.args.out, world_io.EDGES))["edges"])
@@ -566,9 +603,11 @@ def ask_land_sides(ctx):
         ctx.ground_changed = side_ground.put(store, ctx.side_ground, ctx.coarse_marks)["changed"]
     finally:
         store.close()
+    ctx.beside.let_go("land_keep.surface")
     sys.stdout.flush()
     sys.stderr.flush()
-    subprocess.run(step_record.asked("bake.side_pieces.land_sides", os.path.join(ctx.args.out, side_land.TAKEN), ctx.args.map), check=True, cwd=PROJECT)
+    ctx.beside.start("land_sides", lambda **more: subprocess.Popen(
+        step_record.asked("bake.side_pieces.land_sides", os.path.join(ctx.args.out, side_land.TAKEN), ctx.args.map), cwd=PROJECT, **more))
 
 
 def plan_baseline_sides(ctx):
@@ -587,37 +626,45 @@ def planes_stage(ctx):
     from bake.planes import sites as site_step
     from bake.cave_shell import rooms as shell_rooms
     from bake.rooms import room_floors
-    edges_data = edges_table_of(ctx)
-    site_step.write(args.map, edges_data, args.out, log)
+    planes_clock = stage_clocks.Parts()
+    with planes_clock.part("edge table"):
+        edges_data = edges_table_of(ctx)
+    with planes_clock.part("sites"):
+        site_step.write(args.map, edges_data, args.out, log)
     if not args.tile_pieces:
         play_zones.write(args.out, log, map_path=args.map)
-    room_floors.write(args.map, shell_rooms.floor_rooms(edges_data, args.map), args.out, log)
-    planes_clock = stage_clocks.Parts()
+    with planes_clock.part("room floors"):
+        room_floors.write(args.map, shell_rooms.floor_rooms(edges_data, args.map), args.out, log)
+    with planes_clock.part("waiting for what ran beside"):
+        ctx.beside.settle()
     if args.planes_faces != "off" and planes_dump:
         from bake.planes import land_features, planes_faces_stage
         from bake.shared import ctx as surface_context
+        from bake.surface import constraint_pieces
         footprints = {(int(c[0]), int(c[1])) for space_id, space in spaces.items() if space_id not in land_spaces(ctx.spaces_source)
                       for c in (space.get("footprint") or [])}
         constraints = surface_context.fork_context()
         paired = land_features.paired_rooms(constraints) if hasattr(constraints, "plate_by_id") else None
+        handed = constraint_pieces.handed(constraints)
         with planes_clock.part("planes_faces_stage"):
             if os.environ.get("MUME_PLANES_IN_PROCESS") == "1":
                 report = planes_faces_stage.run(args.out, planes_dump, args.map, planes_faces_stage.MISTY_BLOCK if args.planes_faces == "misty" else None,
-                                                say=log, readings="store", keep=tile_keep.planes_keep_of(args), footprints=footprints, paired=paired)
+                                                say=log, readings="store", keep=tile_keep.planes_keep_of(args), footprints=footprints, paired=paired, constraints=handed)
             else:
-                report = planes_faces_stage.in_a_process(args, planes_dump, footprints, paired)
+                report = planes_faces_stage.in_a_process(args, planes_dump, footprints, paired, handed)
         from bake.planes.planes_guard import failures
         message = failures(report)
         if message:
             log(message)
             sys.exit(message)
-        rising = relist_rising(args.out, solve["flows"], rooms)
+        with planes_clock.part("rivers listed again"):
+            rising = relist_rising(args.out, solve["flows"], rooms)
         log("  the rivers after the planes and faces: %d of %d channel pairs rise by more than %.2f (the most %.2f)" % (
             len(rising), len(solve["flows"]), RIVER_TOLERANCE, max([r["by"] for r in rising] or [0.0])))
     with contextlib.suppress(FileNotFoundError):
         os.remove(os.path.join(args.out, side_land.TAKEN))
     if args.tile_pieces:
-        log(planes_clock.line("after the planes stage"))
+        log(planes_clock.line("of the planes stage's parts"))
         return
     paint = (lambda: paint_after_planes(args, planes_dump)) if planes_dump and os.path.exists(planes_dump) and ctx.fine_extra.get("surface") else None
     from bake.surface import cover_stage
@@ -633,7 +680,7 @@ def planes_stage(ctx):
         shutil.rmtree(scratch, ignore_errors=True)
     if book is not None:
         hand_receipts.write(args.out, book)
-    log(planes_clock.line("after the planes stage"))
+    log(planes_clock.line("of the planes stage's parts"))
 
 
 def hand_over(ctx):
@@ -650,11 +697,15 @@ def hand_over(ctx):
         sys.exit("--tile-pieces: no surface inputs were pickled (%s); release step 7p reads them" % ctx.planes_dump)
     for name in (world_io.EDGES, "corridors.bin"):
         os.remove(os.path.join(out, name))
+    clock = stage_clocks.Laps()
     write_twins(out)
+    clock.lap("twins")
     count, changed = land_surface_pieces.put_folder(store_file, "land", out)
     log("  land surface pieces: %d files (%d changed) -> store %s" % (count, changed, land_surface_pieces.kind("land")))
+    clock.lap("land surface pieces")
     with open(ctx.planes_dump, "rb") as handle:
         inputs = pickle.load(handle)
+    clock.lap("surface inputs read")
     files, book = {}, ctx.finished["receipts"]
     for name in (world_io.META, world_io.SURFACE):
         with open(os.path.join(out, name), "rb") as handle:
@@ -662,16 +713,24 @@ def hand_over(ctx):
     store = Store(store_file)
     try:
         moved = constraint_pieces.put_inputs(store, inputs, stage)
+        clock.lap("surface inputs put")
         hand_receipts.put_book(store, book, stage)
         world_io.put_files(store, files, stage)
+        seats = {}
+        if os.path.exists(os.path.join(out, mouth_land.SEATS)):
+            with open(os.path.join(out, mouth_land.SEATS), encoding="utf-8") as handle:
+                seats = json.load(handle)
+        hidden = mouth_patch.put_pieces(store, seats)
         with open(os.path.join(out, room_floors.FILE), encoding="utf-8") as handle:
             named = room_floors.put(store, json.load(handle))
     finally:
         store.close()
     for name in (world_io.META, godot_variant.twin_name(world_io.META)):
         os.remove(os.path.join(out, name))
-    log("  handed over: the surface's inputs (%d MB, %s), the receipt book (%d receipts), the side plan's ground (%d rooms, %d coarse marks; %d pieces changed), the floors the rooms' words name (%d pieces changed)" % (
-        moved["bytes"] >> 20, "changed" if moved["changed"] else "the same", len(book), len(ctx.side_ground), len(ctx.coarse_marks), ctx.ground_changed, named["changed"]))
+    clock.lap("receipts, files, room floors put")
+    log(clock.line("of the hand-over"))
+    log("  handed over: the surface's inputs (%d MB, %s), the receipt book (%d receipts), the side plan's ground (%d rooms, %d coarse marks; %d pieces changed), the floors the rooms' words name (%d pieces changed), %d hidden mouths' land" % (
+        moved["bytes"] >> 20, "changed" if moved["changed"] else "the same", len(book), len(ctx.side_ground), len(ctx.coarse_marks), ctx.ground_changed, named["changed"], hidden))
     return 0
 
 

@@ -330,7 +330,7 @@ func lay(colour: Color, terrain_type: int, height: float, roads: bool, lift: flo
 		return
 	laid = true
 	input = {"params": params, "lift": lift,
-		"hidden": surfaced or (terrain_type >= GroundKinds.TYPES["WATER"] and FrameLandFile.sheet_room(layout, id))}
+		"hidden": surfaced or FrameLandFile.beach_floor(layout, id) or (terrain_type >= GroundKinds.TYPES["WATER"] and FrameLandFile.sheet_room(layout, id))}
 	var holes: Array[Rect2] = []
 	if height == 0.0:
 		holes = inner_floors(catalogue, id, knowledge)
@@ -357,8 +357,8 @@ func lay(colour: Color, terrain_type: int, height: float, roads: bool, lift: flo
 			rectangles = with_skirt(rectangles, dims)
 		input["rectangles"] = rectangles
 		input["height"] = height
-		if height == 0.0 and down_round and down_hole.has_area():
-			input["round_holes"] = [down_hole]
+	if height == 0.0 and down_round and down_hole.has_area():
+		input["round_holes"] = [down_hole]
 
 func stamp() -> String:
 	var context := HashingContext.new()

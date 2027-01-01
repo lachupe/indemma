@@ -1,8 +1,8 @@
 """A cave's hidden exits, level ones and ways up and down. The cave's tiles hold them as solid rock, so nothing there can give one away. Each
 end of a hidden way is baked apart, as the rock round it with the way cut: a small patch the game shows, in place of that rock, once the
 character may know the way. A way up or down has its hollow, its hole and its lining in the patch, as one that shows has them in the tiles
-(FIX.1938). Where the patch of a room's way up or down lies over that of another hidden way of the room, neither holds the other's opening:
-each set of them has a joint patch too, drawn in place of its ways' own once all of them are known (wanted(), drawn()).
+(FIX.1938). Where the patches of two hidden ways of a room lie over each other, neither holds the other's opening:
+each set of the room's ways has a joint patch too, drawn in place of its ways' own once all of them are known (wanted(), drawn()).
 The patch is cut from the storey's own field with that one way added (fields.StoreyField's `cut`), so its walls meet the tiles' round it
 and its cap rolls down where theirs does (FIX.655: from a field of its own, worked out from the rooms near it, the vine veil's patch at
 110035 stood off the tiles' walls and ran its cap flat to its far end past their rolled edge)."""
@@ -26,6 +26,7 @@ WINDOW = 6.0      # units round the patch over which its field is meshed (mesh.b
 PASSAGE_ROUND = PASSAGE_PAST + 1.0   # units round a side passage's hollow, its melt into the rooms'
 CLEAR_IN = 1.5    # units in from its edges at which a patch is all but its own field (field.CUT_BLEND)
 BACK_IN = 1.0     # units before the side between two rooms a way's dark back stands where the rock past the side is held shut
+TONE_ROUND = 1.5  # units round a rock door's arch within which the wall's points give the door its tone
 SHORT_OF = 1.0    # units a patch ends short of another it must not lie over, LAP round both
 BLEND = 2.0       # units in from the patch's edges over which its floor meets the cave's own, so no step shows where it is laid in
 
@@ -155,7 +156,7 @@ def way_box(place, way):
     patch eases out. A side passage's (Place.hidden_passages): its foot and head, PASSAGE_ROUND round its hollow."""
     room = place.rooms[way[0]]
     if way in place.hidden_passages:
-        return grown_box([((x, y, x, y), room.way + PASSAGE_ROUND) for x, y, _h in place.hidden_passages[way][2:]])
+        return to_side(place, way, grown_box([((x, y, x, y), room.way + PASSAGE_ROUND) for x, y, _h in place.hidden_passages[way][2:]]))
     anchor = place.way_spots[way]
     held = [(box, ways.OPENING_WOBBLE + COLLAR) for box in (ways.hole_box(anchor, room), ways.piece_box(way[1], anchor, room)) if box is not None]
     if not holds_its_ways(room):
@@ -172,8 +173,24 @@ def least_box(place, way):
     else:
         anchor = place.way_spots[way]
         boxes = [box for box in (ways.hole_box(anchor, room), ways.piece_box(way[1], anchor, room)) if box is not None]
-    return (min(b[0] for b in boxes) - CLEAR_IN, min(b[1] for b in boxes) - CLEAR_IN,
-            max(b[2] for b in boxes) + CLEAR_IN, max(b[3] for b in boxes) + CLEAR_IN)
+    return to_side(place, way, (min(b[0] for b in boxes) - CLEAR_IN, min(b[1] for b in boxes) - CLEAR_IN,
+                                max(b[2] for b in boxes) + CLEAR_IN, max(b[3] for b in boxes) + CLEAR_IN))
+
+
+def edge_to(room, side):
+    """(which edge of a box, the side's coordinate, +1 or -1 outward) of `side` of `room`."""
+    dx, dy = R.step_to(room, side)
+    return (0 if dx < 0 else 2) if dx else (1 if dy < 0 else 3), side[0] if dx else side[1], dx + dy
+
+
+def to_side(place, way, box):
+    """`box` ended at the side between the two rooms of a hidden side passage of one storey: each end opens its own room's part."""
+    back = place.other_end(way)
+    if back is None:
+        return box
+    room = place.rooms[way[0]]
+    edge, at, _sign = edge_to(room, R.shared_side(room, place.rooms[back[0]]))
+    return tuple(at if i == edge else v for i, v in enumerate(box))
 
 
 def grown_box(held):
@@ -202,10 +219,8 @@ def boxes_of(place, storey, main=None):
             side = R.shared_side(r, place.rooms[other[0]]) if other[0] != way[0] and overlap(box, theirs) else None
             if side is None:
                 continue
-            dx, dy = R.step_to(r, side)
-            edge = (0 if dx < 0 else 2) if dx else (1 if dy < 0 else 3)
-            sign = dx + dy
-            for at in ((side[0] if dx else side[1]) - sign * LAP, theirs[(edge + 2) % 4] - sign * SHORT_OF):
+            edge, on, sign = edge_to(r, side)
+            for at in (on - sign * LAP, theirs[(edge + 2) % 4] - sign * SHORT_OF):
                 if (at - least[edge]) * sign >= 0.0:
                     kept[edge] = (min if sign > 0 else max)(kept[edge], at)
                     break
@@ -214,13 +229,13 @@ def boxes_of(place, storey, main=None):
 
 
 def wanted(place, storey, main=None):
-    """[((room, direction), ...)] of every patch of a storey: one a hidden way, and in a room where a way up's or down's lies over another's one
-    for each set of the room's hidden ways that has it, the rooms taken together whose patches lie over each other's. Its ways are seated
+    """[((room, direction), ...)] of every patch of a storey: one a hidden way, and one for each set of a room's hidden ways two of whose
+    patches lie over each other, the rooms taken together whose patches do, where a way up or down is one of the two. Its ways are seated
     (ways.seat())."""
     boxes = boxes_of(place, storey, main)
     out = [(way,) for way in boxes]
     upright = set(hidden_ways(place, storey))
-    touching = [(a, b) for a, b in combinations(boxes, 2) if (a in upright or b in upright) and overlap(boxes[a], boxes[b], 2 if a[0] == b[0] else 1)]
+    touching = [(a, b) for a, b in combinations(boxes, 2) if (a in upright or b in upright or a[0] == b[0]) and overlap(boxes[a], boxes[b], 2 if a[0] == b[0] else 1)]
     together = {way[0]: (way[0],) for way in boxes}
     for (a, _), (b, _) in touching:
         if together[a] is not together[b]:
@@ -229,7 +244,8 @@ def wanted(place, storey, main=None):
     for rooms in dict.fromkeys(together.values()):
         mine = [way for way in boxes if way[0] in rooms]
         if any(a in mine for a, _b in touching):
-            out += [some for n in range(2, len(mine) + 1) for some in combinations(mine, n) if upright.intersection(some)]
+            out += [some for n in range(2, len(mine) + 1) for some in combinations(mine, n)
+                    if upright.intersection(some) or any(a in some and b in some for a, b in touching)]
     return out
 
 
@@ -272,11 +288,21 @@ def field_with(place, some, main=None):
         far.append((room, edge))
         if not meets and R.end_of(place, room, other, direction) != R.OPEN_END:
             sharp.append((room, edge))
+    for room, word in some:
+        back = place.other_end((room, word))
+        if back is None or back in some:
+            continue
+        edge, at, sign = edge_to(place.rooms[room], R.shared_side(place.rooms[room], place.rooms[back[0]]))
+        each[room][edge] = at
+        far.append((room, edge))
+        if back[0] in each:
+            held.append((room, back[0], (edge % 2, at, sign)))
     box = tuple(pick(b[i] for b in each.values()) for i, pick in enumerate((min, min, max, max)))
     far, sharp = ([edge for room, edge in ends if each[room][edge] == box[edge]] for ends in (far, sharp))
-    tiles = (main if main is not None else StoreyField(place, storey)) if upright else None
+    tiles = main if main is not None else StoreyField(place, storey)
     f = StoreyField(place.found(upright) if upright else place, storey, cut=(cut, box, far, held), tiles=tiles,
                     window=(box[0] - WINDOW, box[1] - WINDOW, box[2] + WINDOW, box[3] + WINDOW))
+    f.level_only = not upright
     return f, box, far, sharp
 
 
@@ -287,19 +313,41 @@ def field_of(place, room, direction, other, main=None):
     return f, box, far, level_box(place, row, main)[2]
 
 
-def level_row(place, f, room, word, row, main=None):
+def door_tone(f, parts, room, word, other, clear):
+    """[r, g, b]: the mean tone of the wall points of `parts` round the arch `clear` of `room`'s rock door `word`, each as the game draws it (none
+    above 1), or None where the door has no arch or no wall stands round it."""
+    walls = [parts[name][0] for name in ("walls", "walls_high") if name in parts]
+    if clear[0] <= 0.0 or not walls:
+        return None
+    o, step = f.place.rooms.get(other), R.STEP[word]
+    side = R.shared_side(room, o) if o is not None and o.storey == room.storey else None
+    mx, my = R.crossing_of(room, side) if side else R.side_point(room, step)
+    v = np.concatenate(walls)
+    x, high, y = v[:, 0] - mx, v[:, 1] - room.floor, -v[:, 2] - my
+    past = np.maximum(np.abs(x * step[1] - y * step[0]) - clear[0], 0.0)
+    over = np.maximum(high - clear[1], 0.0) + np.maximum(-high, 0.0)
+    near = past ** 2 + (x * step[0] + y * step[1]) ** 2 + over ** 2 <= TONE_ROUND ** 2
+    if not near.any():
+        return None
+    return [round(float(c), 3) for c in np.clip(surface.at(f, v[near]), 0.0, 1.0).mean(axis=0)]
+
+
+def level_row(place, f, room, word, row, parts, main=None):
     """A single hidden level way's own part of its patch's header row `row`: the way's other end, the dark back it shows while that end is not
-    known, and its door's clear width. The dark back stands BACK_IN before the side where a joint patch has the tiles' rock there (field_with()), but at
+    known, and its door's clear width and tone, the latter from the patch's own walls `parts`. The dark back stands BACK_IN before the side where a joint patch has the tiles' rock there (field_with()), but at
     the side where a door's rubble stands before that rock."""
     r = place.rooms[room]
     _room, direction, _word, other = way = next(way for way in place.secrets if way[0] == room and way[2] == word)
     o, meets = place.rooms.get(other), level_box(place, way)[2]
     door = place.doors.get("%s:%s" % (room, word))
-    if door is not None and not meets:
-        door.setdefault("clear", mesh.side_clear(f, r, direction))
+    clear = mesh.door_clear(f, r, o) if meets else None
+    if door is not None:
+        door.setdefault("clear", clear if meets else mesh.side_clear(f, r, direction))
+        mean = door_tone(f, parts, r, word, other, door["clear"])
+        if mean:
+            door["tone"] = mean
     if not meets:
         return
-    clear = mesh.door_clear(f, r, o)
     row["back"] = next((d for k, _, d, b in place.secrets if k == other and b == room), "")
     x0, y0, x1, y1 = R.shared_side(r, o)
     mx, my = R.crossing_of(r, (x0, y0, x1, y1))
@@ -309,8 +357,30 @@ def level_row(place, f, room, word, row, main=None):
     a = (mx, my - wide) if x0 == x1 else (mx - wide, my)
     b = (mx, my + wide) if x0 == x1 else (mx + wide, my)
     row["end"] = [round(a[0], 3), round(-a[1], 3), round(b[0], 3), round(-b[1], 3), round(r.floor - 0.3, 3), round(r.floor + clear[1] + 0.6, 3)]
-    if door is not None:
-        door.setdefault("clear", clear)
+
+
+def passage_row(place, f, way, row, main=None):
+    """A single patch of one end of a hidden side passage of one storey: the other end, and the dark back it shows at the side between the
+    rooms while that end is not known, BACK_IN before it where a joint patch holds the rock past the side."""
+    back = place.other_end(way)
+    r = place.rooms[way[0]]
+    side = R.shared_side(r, place.rooms[back[0]])
+    edge, at, sign = edge_to(r, side)
+    foot, head = place.hidden_passages[way][2:]
+    axis = edge % 2
+    t = (at - foot[axis]) / ((head[axis] - foot[axis]) or 1.0)
+    cross = [foot[i] + (head[i] - foot[i]) * min(max(t, 0.0), 1.0) for i in (0, 1)]
+    cross[axis] = at
+    half, top, _deep = mesh.opening_clear(f, *cross, (abs(axis), abs(1 - axis)))
+    floor = float(mesh.heights(f, np.array([cross[0]]), np.array([cross[1]]))[0][0])
+    if any(way in some and back not in some and any(one[0] == back[0] for one in some) for some in wanted(place, r.storey, main)):
+        cross[axis] -= sign * BACK_IN
+    wide = half + 0.6
+    a, b = list(cross), list(cross)
+    a[1 - axis] -= wide
+    b[1 - axis] += wide
+    row["back"] = back[1]
+    row["end"] = [round(a[0], 3), round(-a[1], 3), round(b[0], 3), round(-b[1], 3), round(floor - 0.3, 3), round(floor + top + 0.6, 3)]
 
 
 def far_of(place, way):
@@ -338,8 +408,12 @@ def patches(place, storey, grown=(), main=None, which=None):
             row["ways"] = keys
         else:
             row = {"other": str(others[some[0]] if some[0] in others else far_of(place, some[0])), **row}
+            if place.hidden_passages.get(some[0]) in place.lips:
+                row["lip"] = "%s:up" % row["other"]
             if some[0] in others:
-                level_row(place, f, *some[0], row, main)
+                level_row(place, f, *some[0], row, parts, main)
+            elif place.other_end(some[0]):
+                passage_row(place, f, some[0], row, main)
         raw = packing.pack_tile(packing.one_block(parts), lambda v, f=f: surface.at(f, v), lambda v, floor, f=f: tone.layers_at(f, v[:, 0], -v[:, 2], floor))
         out.append(("+".join(keys), row, raw))
     return out

@@ -614,7 +614,7 @@ func paving_under_stone_only() -> void:
 	var holder := Node3D.new()
 	for kind: String in ["", "stone", "palisade", "fence", "low_wall"]:
 		pieces.set(&"ring_rows", {} if kind.is_empty() else {RingSide.EDGE: [kind, "", false, true, "", ""]})
-		var apron := SideKitDraw.new().pave_wall(town, RingSide.EDGE, Vector4i(1, 0, 0, 0), run, holder, "", [], pieces)
+		var apron := SideKitDraw.new().pave_wall(town, RingSide.EDGE, Vector4i(1, 0, 0, 0), run, holder, [], pieces)
 		check_eq(apron.has_volume(), kind in ["", "stone"], "Only masonry standing out of a room is paved up to, not a ring side of kind '%s'" % kind)
 	holder.free()
 
@@ -1292,8 +1292,8 @@ func roof_ownership_rule() -> void:
 	check_eq(shared["roof"]["ways"], [[cells[1], 3, "lane", true, "b"]], "Only a street door becomes the front")
 	check_eq(single["y"]["roof"]["ways"].size(), 2, "Joining leaves the original roof records untouched")
 	single["y"]["rooms"] = ["b", "b"]
-	single["y"]["cells"] = [cells[1], cells[1] + Vector3i(1, 0, 0)]
-	check_eq(TypedRead.arr(BuildingIndex.join_planned_rooms(["a", "b"], keys, single), "rooms"), ["a", "b", "b"], "A room widened over two cells stays in its house")
+	single["y"]["cells"] = [cells[1], cells[2]]
+	check_eq(BuildingIndex.on_level(BuildingIndex.join_planned_rooms(["a", "b"], keys, single), 0)["rooms"], ["a", "b", "b"], "A planned room that reaches over two cells stands under the same roof")
 	single["y"]["rooms"] = ["b"]
 	single["y"]["cells"] = [cells[1]]
 	single["y"]["capped"] = [true]
@@ -1701,16 +1701,44 @@ func house_skirt_rule() -> void:
 		var box := skirt.get_aabb()
 		check(is_zero_approx(box.end.y) and box.position.y < -4.0, "support reaches below soil but never above threshold")
 		check(box.size.x <= 4.001 and box.size.z <= 4.001, "support stays inside the wall outline")
+	var closed := ModelFooting.house_skirt(rim, 0.0, slope, 0.25, true)
+	check(closed != null and not GpuReadback.triangles(closed).intersect_segment(Vector3(0.5, 1, 0.3), Vector3(0.5, -0.5, 0.3)).is_empty(),
+		"a closed footing has a top between its walls")
+	faces_out(closed, "a footing's walls and top")
 
 	var path := PackedVector2Array([Vector2(4, 0), Vector2(1, 0), Vector2(1, 4)])
 	var support := ModelFooting.waterway_support(rim, 0, func(_point: Vector2) -> float: return -2.0, 1, {"path": path, "half": 0.5})
 	check(support != null, "a channel under the house needs a spanning floor")
 	if support != null:
+		faces_out(support, "a footing over a channel")
 		var faces := GpuReadback.triangles(support)
 		check(faces.intersect_segment(Vector3(3, -1, 0), Vector3(1, -1, 0)).is_empty(), "inlet under the house stays open")
 		check(faces.intersect_segment(Vector3(1, -1, 0), Vector3(1, -1, 3)).is_empty(), "the bend stays open to the outlet")
 		check(not faces.intersect_segment(Vector3(1, 1, 0), Vector3(1, -1, 0)).is_empty(), "a floor spans the bend")
 		check(not faces.intersect_segment(Vector3(-3, -1, 0), Vector3(-1, -1, 0)).is_empty(), "dry masonry still supports the house")
+
+## Every face of a stone footing shows its front to the side its normal points to, and the walls round the outline point away from
+## the middle: stone is drawn on its front only, so a face wound the other way leaves a hole.
+func faces_out(mesh: ArrayMesh, what: String) -> void:
+	var arrays: Array = GpuReadback.arrays(mesh, 0)
+	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+	var order := PackedInt32Array(range(points.size()))
+	if arrays[Mesh.ARRAY_INDEX] != null:
+		order = arrays[Mesh.ARRAY_INDEX]
+	var hidden: int = 0
+	var inward: int = 0
+	for i: int in range(0, order.size(), 3):
+		var a: Vector3 = points[order[i]]
+		var b: Vector3 = points[order[i + 1]]
+		var c: Vector3 = points[order[i + 2]]
+		var normal: Vector3 = normals[order[i]]
+		hidden += int((b - a).cross(c - a).dot(normal) >= 0.0)
+		var middle: Vector3 = (a + b + c) / 3.0
+		var round_the_rim: bool = is_equal_approx(maxf(absf(middle.x), absf(middle.z)), 2.0)
+		inward += int(round_the_rim and absf(normal.y) < 0.5 and normal.dot(Vector3(middle.x, 0.0, middle.z)) <= 0.0)
+	check_eq(hidden, 0, "%s: faces wound away from their normal" % what)
+	check_eq(inward, 0, "%s: outer walls that face the inside" % what)
 
 func causeway_rule() -> void:
 	var room := MapRoomView.new()

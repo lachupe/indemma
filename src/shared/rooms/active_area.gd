@@ -3,6 +3,7 @@ extends RefCounted
 
 const RADIUS: float = 4.0
 const WAY_HALF: float = 1.0
+const DOORSTEP: float = 4.0
 const INDOOR_SHARE: float = 0.9
 const LOW: float = 0.3
 const LOW_KEEP: float = 0.35
@@ -85,11 +86,12 @@ func reserve_swing(row: Dictionary, room: String, side: int) -> void:
 		var face := TypedRead.dict(faces, f)
 		if face.get("room") != room or face.get("dir") != Grid.SIDES[side] or TypedRead.flag(face, "leafless"):
 			continue
-		var at := TypedRead.arr(TypedRead.dict(face, "window"), "at")
+		var window := TypedRead.dict(face, "window")
+		var at := TypedRead.arr(window, "at")
 		if at.size() != 2:
 			continue
 		var leaf := leaf_on(row, f)
-		var reach := DoorwayOpenings.reach_in(leaf)
+		var reach := DoorwayOpenings.reach_in(leaf, TypedRead.num(window, "depth", 0.0))
 		if reach <= 0.0:
 			continue
 		var width := TypedRead.num_of(TypedRead.arr(leaf, "size")[0])
@@ -198,6 +200,17 @@ func way_distance(point: Vector3) -> float:
 		var b := Vector2(way[1].x, way[1].z)
 		least = minf(least, at.distance_to(Geometry2D.get_closest_point_to_segment(at, a, b)))
 	return least
+
+func on_doorstep(point: Vector3, radius: float = 0.0) -> bool:
+	if not zone.is_empty():
+		return false
+	var at := Vector2(point.x, point.z)
+	for way: PackedVector3Array in ways:
+		var door := Vector2(way[1].x, way[1].z)
+		var inward := Vector2(-signf(door.x), 0.0) if absf(door.x) > absf(door.y) else Vector2(0.0, -signf(door.y))
+		if at.distance_to(Geometry2D.get_closest_point_to_segment(at, door, door + inward * DOORSTEP)) < WAY_HALF + radius:
+			return true
+	return false
 
 func keeps_clear(point: Vector3, radius: float) -> bool:
 	return not on_area(point, radius) and not on_way(point, radius)

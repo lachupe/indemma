@@ -1181,6 +1181,44 @@ func check_slots(plan: Dictionary, id: String) -> void:
 	view.free()
 	check_resolved_poses()
 	check_hand_pose()
+	check_course_rule()
+
+func check_course_rule() -> void:
+	var view := MapRoomView.new()
+	view.cave_sides.assign(["", "", "", ""])
+	var sides: Array[Dictionary] = []
+	for side: int in range(4):
+		sides.append({"kind": "none", "opening": false})
+	var area: ActiveArea = RoomArea.dressing_of(view)
+	var spec: Dictionary = {"place": "edge", "footprint": 0.45}
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 91
+	var free: Dictionary = PropPlan.placement(spec, sides, area, [] as Array[Vector3], rng)
+	check(not free.is_empty(), "course: an edge prop finds a place with no course")
+	var at: Vector3 = free["slot"]["position"]
+	var course: Array[Vector3] = [Vector3(at.x, at.z, 2.0)]
+	rng.seed = 91
+	var moved: Dictionary = PropPlan.placement(spec, sides, area, [] as Array[Vector3], rng, PropPlan.UNIT_FACES, course)
+	check(not moved.is_empty() and PropPlan.course_depth(moved["slot"]["position"], course) <= 0.0, "course: a standing prop is not set in a side course")
+	var graded: Array[Vector3] = [Vector3(-8.0, 0.0, 30.0), Vector3(8.0, 0.0, 12.0)]
+	rng.seed = 91
+	var shallow: Dictionary = PropPlan.placement(spec, sides, area, [] as Array[Vector3], rng, PropPlan.UNIT_FACES, graded)
+	check(not shallow.is_empty(), "course: a prop with no free place keeps a place")
+	var cheapest: float = INF
+	rng.seed = 91
+	for slot: Dictionary in PropPlan.floor_order("edge", spec, 0.45, sides, {}, rng):
+		cheapest = minf(cheapest, PropPlan.course_depth(slot["position"], graded))
+	check(not shallow.is_empty() and absf(PropPlan.course_depth(shallow["slot"]["position"], graded) - cheapest) < 0.0001, "course: the fallback takes the least deep of all places")
+	var made_by: Array[bool] = []
+	for make: String in ["built", "carved", "grown", ""]:
+		made_by.append(PropPlan.made({"make": make}))
+	check_eq(made_by, [true, true, false, false] as Array[bool], "course: only what is built or carved is made")
+	for mesh: String in ["thicket", "rock", "fence"]:
+		check(mesh in PropPlan.COURSE_MESHES, "course: what is made keeps clear of %s" % mesh)
+	check_eq(PropPlan.FENCE_MESHES, ["fence"] as Array[String], "course: a natural prop keeps clear of a fence alone")
+	var wide: Vector3 = PropPlan.course_circle(Vector2(24.0, -4.0), 0.5, Vector2(16.0, 0.0), Vector2(2.0, 1.0))
+	check(wide.is_equal_approx(Vector3(4.0, 4.0, 0.5 / sqrt(2.0))), "course: a piece is read in the room's own stretch per axis")
+	view.free()
 
 func check_hand_pose() -> void:
 	var view := MapRoomView.new()

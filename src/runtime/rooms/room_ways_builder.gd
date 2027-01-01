@@ -29,6 +29,8 @@ const CLIMB_DOWN_CLIP: String = "Climb_Down"
 const CLIMB_CLIP: String = "ClimbUp_1m"
 
 const FLIGHT_STEPS: int = 16
+const HANDRAIL_HIGH: float = 0.88
+const NEWEL_HIGH: float = 1.1
 
 const THIN_WINDING: Array[String] = ["wood", "iron"]
 
@@ -167,10 +169,13 @@ static func hang(view: MapRoomView, parent: Node3D, plan: RoomWayPlan, drafted: 
 		parent.add_child(laid)
 	if not str(meshes[3]).is_empty():
 		var stair: MeshInstance3D = way_model(str(meshes[3]), plan.direction == "up", plan.reach, plan.size)
-		if plan.walled and plan.material in ROCK_MATERIALS:
+		if plan.walled and plan.material in ROCK_MATERIALS and cut_from_rock(str(meshes[3])):
 			for surface: int in range(stair.mesh.get_surface_count()):
 				stair.set_surface_override_material(surface, view.wall_rock_material(stair.mesh, surface, plan.walls))
 		parent.add_child(stair)
+
+static func cut_from_rock(piece: String) -> bool:
+	return TypedRead.text(TypedRead.dict(NatureKit.entry_of(piece), "way"), "made_of", "rock") in ROCK_MATERIALS
 
 const STONE_LIFT: float = 1.3
 
@@ -849,7 +854,7 @@ class Mesher:
 			if not open_through:
 				dark_tri(mid_dark, Vector3(outline[k].x, dark_y, outline[k].y), Vector3(outline[j].x, dark_y, outline[j].y))
 
-	func round_kerb(cut: Rect2, outline: PackedVector2Array, stuff: String, tops: PackedFloat32Array = PackedFloat32Array()) -> void:
+	func round_kerb(cut: Rect2, outline: PackedVector2Array, stuff: String, tops: PackedFloat32Array, step_off: Vector2) -> void:
 		var n: int = outline.size()
 		if n < 3:
 			return
@@ -857,8 +862,8 @@ class Mesher:
 		var width: float = minf(0.14, minf(cut.size.x, cut.size.y) * 0.125)
 		var tall: float = 0.16
 		var kerb_stuff: String = "wood_dark" if stuff == "wood" else stuff
-		var gap: float = -PI * 0.5
-		var gap_half: float = 0.45
+		var gap: float = -PI * 0.5 + (step_off.x + step_off.y) * 0.5
+		var gap_half: float = (step_off.y - step_off.x) * 0.5
 		var has_tops: bool = tops.size() == n
 		for k: int in range(n):
 			var j: int = (k + 1) % n
@@ -1163,7 +1168,10 @@ class Mesher:
 		var inner: float = radius * 0.21
 		var outer: float = radius - 0.08
 		var low: float = 0.0 if up else -height
-		tube(Vector3.UP * low, Vector3.UP * (low + height), inner, inner, "onyx", 16)
+		tube(Vector3.UP * low, Vector3.UP * (low + height + (0.0 if up else NEWEL_HIGH)), inner, inner, "onyx", 16)
+		if not up:
+			var rail_end: Vector3 = Vector3.UP * (HANDRAIL_HIGH + rise * 0.5)
+			tube(WayShape.grand_spoke(0, up) * (inner + 0.1) + rail_end, WayShape.grand_spoke(0, up) * (inner - 0.1) + rail_end, 0.07, 0.07, "brass", 8)
 		for i: int in range(count):
 			var a := WayShape.grand_spoke(i, up)
 			var b := WayShape.grand_spoke(i + 1, up)
@@ -1177,7 +1185,7 @@ class Mesher:
 			stair_block(a, b, inner - 0.05, edge, top - 0.08, top + 0.12, "brass")
 			var post: Vector3 = (a + b) * (inner + 0.1) * 0.5 + Vector3.UP * top
 			box(post + Vector3.UP * 0.49, Vector3(0.16, 0.8, 0.16), "onyx")
-			var rail: Vector3 = Vector3.UP * (top + 0.88)
+			var rail: Vector3 = Vector3.UP * (top + HANDRAIL_HIGH)
 			var slope: Vector3 = Vector3.UP * rise * (0.5 if up else -0.5)
 			tube(a * (inner + 0.1) + rail - slope, b * (inner + 0.1) + rail + slope, 0.07, 0.07, "brass", 8)
 			steps += 1

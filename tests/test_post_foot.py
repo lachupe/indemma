@@ -161,6 +161,46 @@ class PostOverLowerRoom(unittest.TestCase):
         self.assertEqual(sorted(t[5] for t in seen[0] or ()), [WALL_TOP, WALL_TOP])
 
 
+class HangingPost(unittest.TestCase):
+    """A post its seating left in the air (piece_footing.reach_ground())."""
+
+    def drawn(self, low=OWN - 3.0, foot=OWN - 1.0, below=None, others=(), buried=(), told=10):
+        """The foot of a post at the corner of room "r", left at `foot` over land at `low`; `below` is a row under it, `told` how much its row says."""
+        rows = {"r": [0.0, 0.0, 1.0, 1.0, 0, OWN, 1.0, "kkkk", "roofed", "INDOORS"][:told], **({"b": below} if below else {})}
+        land = sp.Ground(np.full((24, 24), low, np.float32), -1, 1, 3, 3, 8)
+        own = SimpleNamespace(land=land, at=land.at)
+        p = post(0.5)
+        p.z, p.h = foot, 5.0 - foot
+        with unittest.mock.patch.object(piece_footing.side_key, "rooms_of", return_value=["r"]):
+            moved = piece_footing.reach_ground({"r:west|": [p, *others]}, SimpleNamespace(of=lambda key: own), {"rooms": {"r": {}}, "frame_rows": rows}, set(buried))
+        self.assertAlmostEqual(p.z + p.h, 5.0, 3, "its top stays")
+        self.assertEqual(moved, int(p.z != foot))
+        return p.z
+
+    def test_a_hanging_post_reaches_the_land(self):
+        self.assertAlmostEqual(self.drawn(), OWN - 3.0, 3)
+
+    def test_a_hanging_post_stops_on_the_floor_under_it(self):
+        self.assertAlmostEqual(self.drawn(below=[-0.5, -0.5, 2.0, 2.0, 0, OWN - 2.0, 1.0, "----", "open", "FIELD"]), OWN - 2.0, 3)
+
+    def test_a_hanging_post_of_a_storey_without_a_frame_stays(self):
+        self.assertEqual(self.drawn(told=8), OWN - 1.0)
+
+    def test_a_hanging_post_stays_over_a_drop_of_more_than_a_storey(self):
+        self.assertEqual(self.drawn(low=OWN - 1.1 - grid.LEVEL_HEIGHT), OWN - 1.0)
+
+    def test_a_hanging_post_of_an_underground_room_stays(self):
+        self.assertEqual(self.drawn(buried=("r",)), OWN - 1.0)
+
+    def test_a_post_on_a_wall_of_its_pass_stays(self):
+        wall = SimpleNamespace(role="kit_wall", x=0.0, y=0.0, z=OWN - 3.0, h=4.0, ar=2.0, yaw=0.0)
+        self.assertEqual(self.drawn(others=(wall,)), OWN - 1.0)
+
+    def test_a_post_on_the_corner_of_a_roofed_room_of_another_pass_stays(self):
+        below = [0.0, 0.0, 1.0, 1.0, -1, grid.LEVEL_HEIGHT - 3.0, 1.0, "kkkk", "roofed", "INDOORS"]
+        self.assertEqual(self.drawn(below=below), OWN - 1.0)
+
+
 LOW = 7.0
 OPENING = {"width": 1.7, "height": 3.6, "depth": 1.2}
 

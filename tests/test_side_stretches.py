@@ -9,6 +9,7 @@ import unittest
 from unittest import mock
 
 from bake.shared.grid import CELL_UNITS as CELL
+from bake.side_pieces import side_census
 from bake.side_pieces import side_kits as sk
 from bake.side_pieces import side_pieces as sp
 from bake.side_pieces import side_stretches as st
@@ -126,6 +127,15 @@ class Owners(unittest.TestCase):
         self.assertEqual(st.unclosed(rs, by, {e1["key"]: row(0, 2, 1)}, ceded), [])
         self.assertEqual(st.unclosed(rs, by, {e1["key"]: row(0, 1, 1)}, ceded), [])           # it laid on part of it: T0's gap check, not this
         self.assertEqual(st.unclosed(rs, by, {e1["key"]: []}, ceded), [(e2["key"], (0.0, 2.0))])
+
+    def test_a_ceded_span_the_land_itself_closes_needs_no_stone_of_its_owner(self):
+        world = {"rooms": {"60": {"rect": (0, 0, 1, 1), "x": 0, "y": 0}}}
+        edge = lone("60", "north")
+        side = sp.Geo(edge["key"], (-CELL / 2.0, CELL / 2.0), (CELL / 2.0, CELL / 2.0), (0, 1), -3.0, 3.0, True)
+        for rise, left in ((2.5, 0), (0.2, 1)):
+            ground = mock.Mock(spec=["at"], at=lambda x, y, rise=rise: y * rise)
+            with self.subTest(rise=rise):
+                self.assertEqual(len(side_census.left_open(sp, world, {edge["key"]: edge}, {edge["key"]: side}, ground, [(edge["key"], (0.25, 0.5))])), left)
 
 
     def test_a_key_owns_nothing_where_its_candidates_stand_nothing(self):

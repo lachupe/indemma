@@ -9,9 +9,10 @@ floor, sky, terrain, water kind by the words and the world's water the room open
   vessels       a ship's frame (the edge table's `vessel`, SeaLevel.is_ship()) gets no land: its storeys stand on its hull and its sea is
                  its mooring's (SeaLevel.sea_level(), ship_children()), which the frame's own rooms cannot know (FIX.596; decided by Fable,
                  2026-11-21: FIX.69/FIX.77 win for vessels, every other frame keeps this module's rule)
-  rock           an underground room (sky "underground") is no footing: it stands in the surround's rock as before, and a column held by
-                 nothing but underground rooms is ROCK (the client leaves it to the surround). A frame of underground rooms only (Moria's
-                 halls) has no land. A room of water a body runs through is footing whatever its sky (water_members(), R1: the sky is the
+  rock           an underground room (sky "underground") is no footing: a column no footing room holds is ROCK (the client leaves it to
+                 the surround) where an underground room there reaches the storey of its land (storey_plane()) or lies farther than BURIED_REACH cells from every
+                 room under the sky; one wholly below the land and within that leaves the column as if no room were there (FIX.2459: cellar tunnels under a town's edge laid bare rock patches in its field). A
+                 frame of underground rooms only (Moria's halls) has no land. A room of water a body runs through is footing whatever its sky (water_members(), R1: the sky is the
                  lid over the water, a water gate's arch, never whether it runs), and a room under a body's water (UNDERWATER) is its bed,
                  never footing (under_water(), R2: the surface owns the column)
   shell          in a frame the cave shell draws, on each storey, a point nearer a room of the shell than any other room of that storey is
@@ -67,7 +68,8 @@ floor, sky, terrain, water kind by the words and the world's water the room open
 frame_land.bin (the bake's world pack; the client's src/runtime/world/frame_land.gd reads it, step C):
   b"Z" + zstd(raw) (b"D" + zlib(raw) where zstd is missing); raw = b"FLND" + u32 header length + the header (json, utf-8) + the points
   header {"schema", "what", "per", "level_height", "face_drop", "bed", "kinds", "families", "record", "shell_reach",
-          "frames": {frame id: {"west", "north", "wide", "deep", "offset", "count", "base", "storeys": [lowest, highest], "spans" (the bridges a fosse runs on under), "shell" (true in a
+          "frames": {frame id: {"west", "north", "wide", "deep", "offset", "count", "base", "storeys": [lowest, highest], "spans" (the bridges a fosse runs on under),
+                                "beaches" (the dry rooms whose floor this land is, frame_coast.lay_beach()), "shell" (true in a
                                 frame the cave shell draws), "bodies": [{"id", "level", "storey", "kind", "kind_by", "rooms", "opens"}]}},
           "shells": {frame id: {"west", "north", "wide", "deep", "count", "storeys": {storey: offset}}}}: every shell frame, the shell's
           rock (shell_plane(), shell_rock() by the storey's rooms) for each storey the frame has rooms on, as bits (numpy packbits, the
@@ -123,6 +125,7 @@ MARGIN_MOST = 16
 OPEN, ROOM, ROCK, WATER, SHELL = range(5)
 KINDS = ("open", "room", "rock", "water", "shell")
 SHELL_REACH = 20
+BURIED_REACH = 3
 UNDERGROUND = "underground"
 ROOFED = "roofed"
 POOL = "pool"
@@ -141,6 +144,7 @@ class Land:
     slope = None
     hillside = None
     trees = None
+    beaches = ()
 
     def __init__(self, west, north, wide, deep, height, kind, face, water, base, bodies, storeys, storey, shell=False, cover=None, dug=None, spans=(), hill=None):
         self.cover, self.dug, self.spans, self.hill = cover, dug, tuple(spans), hill
@@ -506,10 +510,6 @@ def make(rows, facts=None, world_kinds=None, fronts=None, shelled=None, mouths=(
             water[here], kind[here], height[here] = body_of[rid], WATER, min(tops[rid], described[body_of[rid] - 1]["level"]) - BED
         else:
             kind[here], height[here] = OPEN if rid in plan.rooms else ROOM, tops[rid]
-    for rid in under:
-        m = np.zeros(shape, bool)
-        m[mask(rid)] = True
-        kind[m & ~held] = ROCK
     shell = [rid for rid in order if rid in (shelled or ())]
     source = owner.copy()
     for body in described:
@@ -548,6 +548,17 @@ def make(rows, facts=None, world_kinds=None, fronts=None, shelled=None, mouths=(
         source = np.where(new, pick, source)
         ring = np.where(new, k, ring)
     source = np.where(footprint | (held & np.isin(owner, [order.index(rid) for rid in footing if frame_hill.held(hill, rid)])), owner, source)
+    land_storey = storey_plane(source, order, rows, min(int(r[4]) for r in rows.values()))
+    gx, gy = np.meshgrid(px, py)
+    by_sky = np.zeros(shape, bool)
+    for rid in order:
+        if row_field(rows[rid], "sky") != UNDERGROUND:
+            x0, y0, x1, y1 = rects[rid]
+            by_sky |= np.hypot(np.maximum(np.maximum(x0 - gx, gx - x1), 0.0), np.maximum(np.maximum(y0 - gy, gy - y1), 0.0)) <= BURIED_REACH
+    for rid in under:
+        m = np.zeros(shape, bool)
+        m[mask(rid)] = True
+        kind[m & ~held & (kind == OPEN) & ((land_storey <= int(rows[rid][4])) | ~by_sky)] = ROCK
     if shell:
         storey_of = np.array([int(rows[rid][4]) for rid in order], np.int64)
         by_storey = np.where(source >= 0, storey_of[np.clip(source, 0, None)], np.iinfo(np.int64).min)
@@ -560,7 +571,7 @@ def make(rows, facts=None, world_kinds=None, fronts=None, shelled=None, mouths=(
     reach = np.where(source >= 0, spreads_of[np.clip(source, 0, None)], SPREAD)
     grade = np.maximum(ring - reach, 0) / TERRACE
     fall = np.where(reach == 0, np.ceil(grade), grade) * LEVEL_HEIGHT
-    dry = [order.index(rid) for rid in footing if rid not in body_of]
+    dry = [order.index(rid) for rid in footing if rid not in body_of and rid not in plan.still]
     near = ring <= reach
     if shell:
         kind[~held & (kind == OPEN) & inside_rock(rows, order, source) & ~outside(rects, mouths, px, py)] = ROCK
@@ -579,11 +590,14 @@ def make(rows, facts=None, world_kinds=None, fronts=None, shelled=None, mouths=(
             bank(height, kind, water, body["id"], body["level"], laid)
     if sea_level is not None:
         decks = [order.index(rid) for rid in footing if rid not in body_of and is_deck_room(facts.get(rid))]
-        lay_sea(described, front_rooms, fronts, sea_level, rows, rects, order, source, ring, px, py, kind, water, height, sea_body, decks)
+        lay_sea(described, front_rooms, fronts, sea_level, rows, rects, order, source, ring, px, py, kind, water, height, sea_body, decks, plan.rooms)
     grounds = lay_streams(coast, described, rects, source, order, px, py, kind, water, height) if coast else []
     frame_course.lay(plan, dry_sides, described, rows, rects, tops, facts, parted, frame_course.Field(order, owner, px, py, kind, water, height, OPEN, WATER))
     lay_decks(described, footing, body_of, rows, rects, facts, owner, order, water, height, plan.over)
     lay_bridge_dikes(footing, body_of, rows, rects, facts, owner, order, water, height, tops)
+    beaches = frame_coast.beach_rooms(coast, rects)
+    levels = {body["id"]: (body["level"], body["kind"] == "sea") for body in described}
+    sands = [frame_coast.lay_beach(rects[rid], tops[rid] + surface_rank.offset("frame_land"), levels, px, py, (OPEN, WATER), kind, water, height) for rid in beaches]
     caves = np.any(list(storey_rock(rows, rects, shell, order, px, py).values()), axis=0) if town_courses and shell else np.zeros(shape, bool)
     filled = [grounded for grounded in (course_ground(course, rows, order, footing, rects, spreads, owner, water, kind, height, source, px, py, caves, ways)
                                         for course in town_courses) if grounded is not None]
@@ -597,11 +611,14 @@ def make(rows, facts=None, world_kinds=None, fronts=None, shelled=None, mouths=(
         cliffs |= cliff
     fam[cliffs & (fam > 0)] = 1 + fk.ROCK
     storeys = [min(int(r[4]) for r in rows.values()), max(int(r[4]) for r in rows.values())]
-    beside = {rid: frame_course.bed_ground(rows, rects, group, footing) for group in plan.groups for rid in group.water}
-    layers = np.array([ground_layer(beside.get(rid) or row_field(rows[rid], "terrain")) for rid in order] + [ground_layer("")], np.uint8)
+    beside = {rid: frame_course.bed_ground(rows, rects, group, footing) for group in plan.groups for rid in [*group.water, *group.decks]}
+    built = {rid for group in plan.groups for rid in group.decks if (kind[owner == order.index(rid)] == ROOM).any()}
+    layers = np.array([ground_layer((rid not in built and beside.get(rid)) or row_field(rows[rid], "terrain")) for rid in order] + [ground_layer("")], np.uint8)
     cover = layers[source]
     for here, terrain in grounds:
         cover[here] = ground_layer(terrain)
+    for sand in sands:
+        cover[sand] = cover_codecs.LAYERS.index("sand")
     for laid, _ in filled:
         cover_ground(cover, laid, px, py)
     if dug is not None:
@@ -616,6 +633,7 @@ def make(rows, facts=None, world_kinds=None, fronts=None, shelled=None, mouths=(
     land = Land(west, north, wide, deep, height.astype(np.float32), kind, fam, water, round(base, 3), described, storeys,
                 storey_plane(source, order, rows, storeys[0]), bool(shell), cover, dug, [rid for rid in (works or {}).get("spans", ()) if rid in rects],
                 cliffs if cliffs.any() else None)
+    land.beaches = tuple(beaches)
     if slope is not None:
         land.slope, land.hillside = slope, hill.stated()
         land.storey[slope] = hill.storey
@@ -1064,16 +1082,17 @@ HAND_FRONTS = {
 }
 
 
-def lay_sea(described, front_rooms, fronts, level, rows, rects, order, source, ring, px, py, kind, water, height, joins=None, decks=()):
+def lay_sea(described, front_rooms, fronts, level, rows, rects, order, source, ring, px, py, kind, water, height, joins=None, decks=(), shaped=()):
     """The frame's sea (module text): where the world's sea mask holds the frame's points (`fronts` "sea_at", the frame on its map cells), every
     open point and every deck's (`decks`, indexes into `order`) the mask holds that is joined to the open sea (the land's edge, a front's
     side; a yard the rooms close round stays land) is the sea's; with no mask, from each front right at its sea side
     across the room's width through the rooms' spread, and on over the open points past the spread where the nearest room (`source`) is a
     front lying beyond one of its sea sides, and under a front's deck. A body of the sea's kind at `level`, appended to `described`; where the
     frame has rooms of the sea (`joins`, their body) the sea is that body. A stated coast's sea is coast_sea()'s, no mask nor spread. Its
-    shore is a bank (bank())."""
+    shore is a bank (bank()). Water still to be shaped (`shaped`, frame_course.py) keeps its rooms and a point of bank round them."""
     gx, gy = np.meshgrid(px, py)
-    open_ = kind == OPEN
+    held = (ring <= 1) & np.isin(source, [order.index(rid) for rid in shaped])
+    open_ = (kind == OPEN) & ~held
     deck = (kind == ROOM) & np.isin(source, list(decks))
     seed = np.zeros(kind.shape, bool)
     wedge = np.zeros(kind.shape, bool)
@@ -1088,7 +1107,7 @@ def lay_sea(described, front_rooms, fronts, level, rows, rects, order, source, r
     sea_at = fronts.get("sea_at")
     coast = fronts.get("coast")
     if coast:
-        reach = beyond = coast_sea(coast, described, joins, front_rooms, fronts, rows, rects, order, decks, open_, deck, px, py)
+        reach = beyond = coast_sea(coast, described, joins, front_rooms, fronts, rows, rects, order, decks, open_, deck, px, py, shaped)
     elif sea_at is not None:
         reach = (open_ | deck) & sea_at(gx, gy)
         edge = np.zeros(kind.shape, bool)
@@ -1123,12 +1142,12 @@ def lay_sea(described, front_rooms, fronts, level, rows, rects, order, source, r
         finish_coast(coast, described, n, before, ring == 0, gx, gy, kind, water, height)
 
 
-def coast_sea(coast, described, joins, front_rooms, fronts, rows, rects, order, decks, open_, deck, px, py):
+def coast_sea(coast, described, joins, front_rooms, fronts, rows, rects, order, decks, open_, deck, px, py, shaped=()):
     """The sea's points of a stated coast (frame_coast.sea_reach()): the rooms of the lowest storey keep their shore, the sea's own rooms and
-    the decks stand in it."""
+    the decks stand in it, and water still to be shaped (`shaped`) keeps a pond's shore."""
     storey = min(int(rows[rid][4]) for rid in front_rooms)
-    wet = {rid for body in described for rid in body["rooms"]}
-    still = [rid for body in described if body is not joins for rid in body["rooms"]]
+    wet = {rid for body in described for rid in body["rooms"]} | set(shaped)
+    still = [rid for body in described if body is not joins for rid in body["rooms"]] + sorted(shaped, key=str)
     over = {order[k] for k in decks}
     dry = [rid for rid in order if int(rows[rid][4]) == storey and rid not in wet and rid not in over]
     return frame_coast.sea_reach(coast, rects, {rid: fronts["sides"][rid] for rid in front_rooms}, dry, still, open_, deck, px, py)
@@ -1589,6 +1608,8 @@ def encode(lands, shells=None, ways=None):
             frames[fid]["shell"] = True
         if land.spans:
             frames[fid]["spans"] = list(land.spans)
+        if land.beaches:
+            frames[fid]["beaches"] = list(land.beaches)
         blobs.append(blob)
         at += len(blob)
     planes = {}
@@ -1635,7 +1656,7 @@ def decode(data, shells=None):
         cover = np.frombuffer(body, np.uint8, count, f["cover_offset"]).reshape(shape) if "cover_offset" in f else None
         lands[fid] = Land(f["west"], f["north"], f["wide"], f["deep"], h, planes[0], planes[1], planes[2], f["base"], f["bodies"], f["storeys"],
                           storey, bool(f.get("shell", False)), cover, None, f.get("spans", ()))
-        lands[fid].trees = f.get("trees")
+        lands[fid].trees, lands[fid].beaches = f.get("trees"), tuple(f.get("beaches", ()))
         if "slope_offset" in f:
             lands[fid].slope = np.frombuffer(body, np.uint8, count, f["slope_offset"]).reshape(shape).astype(bool)
     if shells is not None:

@@ -610,6 +610,30 @@ func bays_round_ways() -> void:
 	door[0]["part"] = "door"
 	check_eq(fitted(door, way_through(1.1, 2.6)).size(), door.size(), "A doorway the way fits through stays as planned")
 	check(is_equal_approx(HouseKitParts.point(fitted(door, way_through(2.6, 3.4))["lintel"], "size").x, 2.6), "A wider way widens its doorway")
+	portals_round_ways()
+
+
+func portal_bay() -> Array:
+	return [row("w/0-4/anchor", "portal", Vector3.ZERO, Vector3(4, 0, 0), {"shape": "anchor", "role": "anchor"}),
+		row("w/0-4/jamb-left", "portal", Vector3(-1.275, 2.075, 0), Vector3(1.45, 4.15, 1.5)),
+		row("w/0-4/jamb-right", "portal", Vector3(1.275, 2.075, 0), Vector3(1.45, 4.15, 1.5)),
+		row("w/0-4/lintel", "lintel_heavy", Vector3(0, 3.375, 0), Vector3(1.1, 1.55, 1.5))]
+
+
+func portals_round_ways() -> void:
+	var plain := portal_bay()
+	check_eq(fitted(plain, way_through(1.0, 2.5)), fitted(portal_bay(), []), "A portal the way fits through stays as planned")
+	for size: Vector2 in [Vector2(2.4, 2.55), Vector2(1.0, 3.0)]:
+		var cut := fitted(portal_bay(), way_through(size.x, size.y))
+		check_eq(cut.size(), plain.size(), "A portal keeps both its sides and its lintel round a way of %s" % size)
+		check_eq(TypedRead.text(cut["anchor"], "part"), "portal", "A portal fitted to its way is a portal still")
+		var area := 0.0
+		var clear := AABB(Vector3(-size.x * 0.5, 0, -1), Vector3(size.x, size.y, 2)).grow(-HouseKitParts.LEAST)
+		for tail: String in ["jamb-left", "jamb-right", "lintel"]:
+			var piece := HouseKitParts.point(cut[tail], "size")
+			area += piece.x * piece.y
+			check(not clear.intersects(AABB(HouseKitParts.point(cut[tail], "origin") - piece * 0.5, piece)), "%s stands clear of the way" % tail)
+		check(is_equal_approx(area, 4.0 * 4.15 - size.x * size.y), "The wall fills its bay up to the way of %s" % size)
 
 
 func hung_signs() -> void:

@@ -158,6 +158,17 @@ def wander_off(fine, box, plates, owned, least=HALF, doors=(), hold=None):
     return {"runs": runs, "points": points}
 
 
+def wander_held(fine, box, plates, owned, faces, doors=(), hold=None):
+    """wander_off() for the held sharp faces (`faces`: abrupt_face.Guard) that run a cell's whole side (RUN_FAIL) on its line: two rooms'
+    rims that meet there, each at its own height (111448 | 111654). Only walls and lips move, never a held bed or the points of `hold`,
+    and the guard holds them where they then stand, or it would put the straight face back."""
+    fixed = faces.mask & ~faces.walls()
+    before = fine.copy()
+    moved = wander_off(fine, box, plates, owned, least=RUN_FAIL, doors=doors, hold=fixed if hold is None else fixed | hold)
+    faces.follow(fine, fine != before)
+    return moved
+
+
 def owned_mask(folder, world):
     m = world["surface"]["mask"]
     from bake.shared.world_io import as_folder

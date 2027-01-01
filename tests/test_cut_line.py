@@ -74,6 +74,22 @@ class FacesOffTheLine(unittest.TestCase):
         self.assertTrue((fine[hold] == before[hold]).all())
         self.assertEqual(sf.summary(sf.faces(fine, box, plates, owned))["failing"], [])
 
+    def test_two_held_rims_on_the_line_wander_and_are_held_there(self):
+        from bake import straight_faces as sf
+        from bake.planes import abrupt_face as af
+        box = {"west": 0, "east": 1, "south": 0, "north": 0}
+        plates = {"1": {"c": [0, 0], "kind": "blob"}, "2": {"c": [1, 0], "kind": "blob"}}
+        owned = np.ones((1, 2), bool)
+        fine = self.grid()
+        parts = np.full(fine.shape, af.LIP, np.int8)
+        parts[:, 9:] = af.BED
+        faces = af.Guard(fine.shape, np.arange(fine.size), fine.ravel(), parts.ravel())
+        bed = fine[:, 9:].copy()
+        self.assertEqual(sf.wander_held(fine, box, plates, owned, faces)["runs"], 1)
+        self.assertEqual(faces.hold(fine, "later"), 0, "the guard keeps the face where it now stands")
+        self.assertEqual(sf.summary(sf.faces(fine, box, plates, owned))["failing"], [])
+        self.assertTrue(np.array_equal(fine[:, 9:], bed), "a held bed is never written")
+
     def test_step_on_the_line_wanders_off(self):
         from bake import straight_faces as sf
         box = {"west": 0, "east": 1, "south": 0, "north": 0}

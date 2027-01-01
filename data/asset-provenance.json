@@ -24186,6 +24186,19 @@
 			"added": "2026-12-01"
 		},
 		{
+			"id": "ambientcg-cave-rust-2026-12-31",
+			"name": "ambientCG Rust002 (the cave shell's rusted metal, MAPEDIT.1837) (a slice of the cave_stones arrays, listed under ambientcg-cave-wood-2026-12-01)",
+			"author": "ambientCG (Lennart Demes)",
+			"url": "https://ambientcg.com/view?id=Rust002",
+			"license": "CC0 1.0 Universal (https://docs.ambientcg.com/license/)",
+			"attribution_required": false,
+			"imported": "assets/mountain",
+			"imported_formats": [
+				"png"
+			],
+			"added": "2026-12-31"
+		},
+		{
 			"id": "ambientcg-cave-wood-2026-12-01",
 			"name": "ambientCG Wood062 (the cave shell's wood inside a trunk, FEAT.453 step 7), with a spun web drawn by tools/pack_cave_stone.py and our own woven boughs rendered by tools/blender/make_woven_boughs.py in the bark of our Meshy trunk Fallen_Oak_Trunk_Bridge (FEAT.761); the cave_stones arrays hold every cave surface",
 			"author": "ambientCG (Lennart Demes)",
@@ -24200,13 +24213,13 @@
 			"files": [
 				{
 					"path": "assets/mountain/cave_stones_albedo_height.png",
-					"bytes": 38554558,
-					"sha256": "8009a636bec59ba91147ed9ec677060765e7f7044d9ee80c295d58d2cb2ed1c4"
+					"bytes": 40689296,
+					"sha256": "7641dbcbeef0fb9e66c5b253a5e0f5fa4e7929acabf940543b51a7765ef958dc"
 				},
 				{
 					"path": "assets/mountain/cave_stones_normals.png",
-					"bytes": 30397385,
-					"sha256": "4fc13c97d9d8bf59f0a955683d9257c6afc447bcc1579f7c717ca4b1d1a36530"
+					"bytes": 32312383,
+					"sha256": "28bbfb01adf00e6a8cf0cdf7b3a993ce64571000cf94b471b1ea60c266e5e4b6"
 				}
 			]
 		},
@@ -33508,6 +33521,40 @@
 			]
 		},
 		{
+			"id": "carved-oak-leaf",
+			"name": "Carved oak door leaf",
+			"author": "modelled by the project with tools/blender/carved_oak_leaf.py (Blender 5.2.2)",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/doors/carved-oak-leaf.glb",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-31",
+			"notes": [
+				"Geometry and vertex shade only, no picture; the oak is the house kit's own scan, laid on by way_looks.gd. Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/carved_oak_leaf.py -- --out assets/doors/carved-oak-leaf.glb"
+			]
+		},
+		{
+			"id": "plated-metal-leaf",
+			"name": "Plated metal door leaf",
+			"author": "modelled by the project with tools/blender/plated_metal_leaf.py (Blender 5.2.2)",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/doors/plated-metal-leaf.glb",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-31",
+			"notes": [
+				"Geometry and vertex shade only, no picture; iron, bronze or silver is laid on by way_looks.gd. Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/plated_metal_leaf.py -- --out assets/doors/plated-metal-leaf.glb"
+			]
+		},
+		{
 			"id": "house-parts-home",
 			"name": "House kit parts of the homes of Men in the open land",
 			"author": "modelled by the project with tools/blender/home_parts.py (Blender 5.2.2)",
@@ -33556,7 +33603,7 @@
 			],
 			"added": "2026-12-22",
 			"notes": [
-				"The stone is cut out of the pictures of wall.glb, gate.glb and gate-ruined.glb of the same kit, the knotwork is drawn from them. Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/dwarven_gates.py -- --out assets/house_parts/dwarven ; the stair parts the same way with dwarven_stairs.py; causeway-* and white-rock* with dwarven_causeway.py (its pictures are named outside the models, the white rock's is drawn by the script)",
+				"The stone is cut out of the pictures of wall.glb, gate.glb and gate-ruined.glb of the same kit, the knotwork is drawn from them. Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/dwarven_gates.py -- --out assets/house_parts/dwarven ; the stair parts the same way with dwarven_stairs.py; gate-breach without Blender and without a picture of its own by python3 -m tools.house_lab.dwarven_breach --out assets/house_parts/dwarven (project work, 2026-12-31, drawn in the house materials smooth_rock and rock); causeway-* and white-rock* with dwarven_causeway.py (its pictures are named outside the models, the white rock's is drawn by the script)",
 				"The user, 2026-12-21, on parts modelled in Blender: \"YES, please. At least as standins, this for sure works better then procedural parts.\""
 			]
 		},
@@ -33813,7 +33860,7 @@
 			"added": "2026-12-26",
 			"notes": [
 				"118 pieces, 83,628 triangles, 10 to 2,976 each. Remake: python3 -m tools.house_lab.town_finish_parts --out assets/house_parts/town_finish.",
-				"Forty-four single pieces of rooms (marble curve, canvas corner, red pattern, hammock stand; for Tharbad a coach shed, pigeon holes, a wall of knives, a pipe, a window, a dock, a canoe, two gobelins, a withered and a blue tapestry, blood streaks, a heap of weapons, a wall of armour, a padlocked back door, four door leaves, ten sheets of sewage, a plank landing, three patches of cracked damp, three of mould and three trickles from cracks), 20,705 triangles, colours baked into an embedded palette picture; no picture of another pack. Remake: python3 -m tools.house_lab.town_room_parts."
+				"Sixty-one single pieces of rooms (marble curve, canvas corner, red pattern, hammock stand; for Tharbad a coach shed, pigeon holes, a wall of knives, a pipe, a window, a dock, a canoe, two gobelins, a withered and a blue tapestry, blood streaks, a heap of weapons, a wall of armour, a padlocked back door, four door leaves, ten sheets of sewage, a plank landing, three patches of cracked damp, three of mould, three trickles from cracks, a chute of water with its broken lip and snagged rocks, two collapsed tunnel ends, a pool of blood, a round wall in quarters with its ceiling and boards, a low dome, an empty bracket, drops under a ceiling and slabs with mica), 35,740 triangles, colours baked into an embedded palette picture; no picture of another pack. Remake: python3 -m tools.house_lab.town_room_parts."
 			]
 		},
 		{
@@ -33933,6 +33980,23 @@
 			"added": "2026-12-24",
 			"notes": [
 				"No part carries a picture; they wear the scans of assets/house_materials in the game (data/house_kit/parts.json, pieces fort_*). Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/fort_outsides.py -- --out assets/house_parts/fort"
+			]
+		},
+		{
+			"id": "ruined-temple-last-bridge",
+			"name": "Ruined temple by the Last Bridge (5704, 5705, 103154)",
+			"author": "modelled by the project with tools/blender/ruined_temple.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/props/meshy-mapedits/East_Priest_Temple.glb",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-31",
+			"notes": [
+				"Its two pictures are one stone sheet (colour, normal) made from the scans of assets/house_materials. Remake: python3 tools/house_lab/stone_sheet.py --out SHEET, then \"$BLENDER\" -b --factory-startup -P tools/blender/ruined_temple.py -- --sheet SHEET --out FILE.glb"
 			]
 		},
 		{
@@ -37303,6 +37367,40 @@
 			]
 		},
 		{
+			"id": "smial-1231",
+			"name": "The cosy smial and its cellar: carved stair and its guard, casks, wine rack, glasses, blanket",
+			"author": "modelled by the project with tools/house_lab/smial_things.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/smial",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-31",
+			"notes": [
+				"Watertight single-material vertex-coloured GLBs built deterministically with tools/house_lab/smial_things.py."
+			]
+		},
+		{
+			"id": "mine-0101",
+			"name": "The mines' entrance: fence round the shaft, platform with its hoist, stacked ore buckets",
+			"author": "modelled by the project with tools/house_lab/mine_things.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/mine",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-31",
+			"notes": [
+				"Watertight single-material vertex-coloured GLBs built deterministically with tools/house_lab/mine_things.py."
+			]
+		},
+		{
 			"id": "bree-landmarks-1226",
 			"source": "in-house (tools/house_lab/bree_landmarks.py)",
 			"license": "project",
@@ -37332,6 +37430,34 @@
 			"license": "project",
 			"imported": "assets/house_parts/fornost_round2",
 			"note": "Fornost street and civic landmark props (FEAT.633), passage buttresses and tower foot (MAPEDIT.1643)"
+		},
+		{
+			"id": "fornost-inlays-1231",
+			"source": "in-house (tools/house_lab/fornost_inlays.py)",
+			"license": "project",
+			"imported": "assets/house_parts/fornost_inlays",
+			"note": "Floor pictures of Fornost painted stone by stone: Ulmo's mosaic (3914) and the arms of the seven houses in Arnor Lane (FIX.2476)"
+		},
+		{
+			"id": "fornost-laundry-1231",
+			"source": "in-house (tools/house_lab/fornost_laundry.py)",
+			"license": "project",
+			"imported": "assets/house_parts/fornost_laundry",
+			"note": "Washing strung over Short Street in Fornost (3923) with its painted cloth pictures (FIX.2476)"
+		},
+		{
+			"id": "fornost-gatehouse-1231",
+			"source": "in-house (tools/house_lab/fornost_gatehouse.py)",
+			"license": "project",
+			"imported": "assets/house_parts/fornost_gatehouse",
+			"note": "What stands over the gate of Fornost (17857): the oil pot on its axis (FIX.2476) and the barred opening with the picture of the passage below (MAPEDIT.1842; the picture by tools/blender/gate_glimpse.py)"
+		},
+		{
+			"id": "fornost-baths-1231",
+			"source": "in-house (tools/house_lab/fornost_baths.py)",
+			"license": "project",
+			"imported": "assets/house_parts/fornost_baths",
+			"note": "The stone basin of the Thermal Baths of Fornost (3915), worn in the house kit's scanned materials; its water is drawn by the game (FIX.2476)"
 		},
 		{
 			"id": "textured-props-1230",

@@ -116,7 +116,7 @@ func build(record: Dictionary, look: Dictionary) -> void:
 		attach_inhabited_porch(kind, record)
 		return
 	if kind in ["house", "hut", "cave", "door"] and str(record.get("kind", "")) != "barrow" and not smial(record) \
-			and (not hand_hole.is_empty() or (str(record.get("model", "")).is_empty() and home(record))) and build_home(across, deep, hand_hole):
+			and (not hand_hole.is_empty() or (str(record.get("model", "")).is_empty() and home(record) and OldKit.front_stands(catalogue_of(), space))) and build_home(across, deep, hand_hole):
 		refresh_extent()
 		attach_inhabited_porch(kind, record)
 		return
@@ -136,6 +136,9 @@ func build(record: Dictionary, look: Dictionary) -> void:
 		return
 	var entrance: String = "" if record.has("stairwell") or (kind in ["house", "hut"] and (smial(record) or home(record))) else str(record.get(ENTRANCE_PIECE, ""))
 	if not entrance.is_empty() and build_entrance(entrance, record, across, deep, levels):
+		refresh_extent()
+		return
+	if kind in OldKit.BUILT_ICONS and not OldKit.front_stands(catalogue_of(), space):
 		refresh_extent()
 		return
 	match kind:

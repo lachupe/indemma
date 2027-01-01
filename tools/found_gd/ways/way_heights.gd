@@ -93,7 +93,8 @@ static func foot(layout: MapLayout, id: String, direction: String, anchor: Dicti
 	return {"y": placed.y, "rise": rise, "by": by}
 
 static func on_land(direction: String, anchor: Dictionary) -> bool:
-	return direction == "down" and str(anchor.get("way", "")) in LAND_KINDS and not WayShape.arrow_only(anchor)
+	var stands: bool = str(anchor.get("way", "")) in LAND_KINDS or str(anchor.get("small_kind", "")) == "slope"
+	return direction == "down" and stands and not WayShape.arrow_only(anchor)
 
 static func lowest_ground(catalogue: MapCatalogue, id: String, direction: String, anchor: Dictionary) -> float:
 	var ground: GroundHeight = catalogue.layout.ground

@@ -46,6 +46,11 @@ class RealGateLists(unittest.TestCase):
         self.assertTrue({"architecture_smoke", "overlay_source_smoke"} <= set(lg))
         self.assertLessEqual(len(lp), 25)
 
+        for drawn in ("data/house_kit/whole_houses.json", "data/house_kit/old_kit_exceptions.json", "data/house_kit/outer/homes.json",
+                      "data/world/side_pieces.bin", "data/world/edges.json.gz", "data/model_doors.json", "data/props/imported_pieces.json",
+                      "bake/side_pieces/side_stretches.py", "tools/old_kit.py", "tools/house_drawers.py"):
+            self.assertIn("tests.test_old_kit_list", gate_lists.select([drawn], "land", "python", REAL)[0], drawn)
+
         store_py, _ = gate_lists.select(["data/store.json"], "land", "python", REAL)
         self.assertTrue({"tests.test_store_check", "tests.test_store_reads"} <= set(store_py))
         self.assertLessEqual(len(store_py), 20)

@@ -104,7 +104,7 @@ def solve_area(area, graph):
                        "inequalities": {"pairs": {}, "rounds": [], "activated": 0, "released": 0, "violated_after_the_rounds": 0, "broken": {}},
                        "steps": {"exits": 0, "given_at_a_held_room": 0, "pinched_rooms": 0, "water_sweeps": 0,
                                  "over_limit_in_the_first_solve": 0, "over_limit": []},
-                       "water": {"let_down": 0, "banks_raised_over_outside_water": 0},
+                       "water": {"let_down": 0},
                        "moved": {"rooms": 0, "median": 0.0, "p90": 0.0, "max": 0.0}, "height_src_counts": {},
                        "range": {}, "climbs": {"given": 0, "ended_over_the_walk_limit": 0, "exits": []},
                        "ways_left_to_the_client": 0, "consumed_exits": [], "height_src": {}})
@@ -740,25 +740,12 @@ def _exact(g, run):
 
 
 def _settle(g, run):
-    """The water under its banks and the dry rooms over the water outside, as far as the constraints allow."""
+    """The water under its banks, as far as the constraints allow."""
     anywhere, at_cell, channel, height, prior_of, rooms, settings, silent, spread = g.anywhere, g.at_cell, g.channel, g.height, g.prior_of, g.rooms, g.settings, g.silent, g.spread
-    free, free_set, infinity, inside, inside_set, options, over, relief, under = run.free, run.free_set, run.infinity, run.inside, run.inside_set, run.options, run.over, run.relief, run.under
+    free, free_set, infinity, inside, options, over, relief, under = run.free, run.free_set, run.infinity, run.inside, run.options, run.over, run.relief, run.under
     below, drop = settings.get("water_below", 0.6), settings.get("water_drop", 8.0)
-    banks, shores = water_rules.water_banks(inside, rooms, at_cell, anywhere, prior_of, channel, silent, spread), {}
-    for i in inside:
-        if rooms[i]["terrain"] in WATERY:
-            continue
-        x, y = rooms[i]["x"], rooms[i]["y"]
-        found = []
-        for dx in (-1, 0, 1):
-            for dy in (-1, 0, 1):
-                if dx or dy:
-                    # An outside water room beside a dry room of the area was let down under the bank's old height.
-                    found.extend(j for j in at_cell.get((x + dx, y + dy), []) if rooms[j]["terrain"] in WATERY and j not in inside_set and j not in silent)
-        if found:
-            shores[i] = found
+    banks = water_rules.water_banks(inside, rooms, at_cell, anywhere, prior_of, channel, silent, spread)
     let_down = {}
-    shore_raised = set()
     def room_range(i):
         """How low and how high a room may stand, the others as they are, with every constraint kept."""
         low, high = -infinity, infinity
@@ -769,8 +756,8 @@ def _settle(g, run):
         return low, high
 
     def settle_water():
-        """The water under its banks (bake.json: water_below, water_drop), and a dry room of the area over the
-        water outside it, as far as the steps and the bounds allow: the water's margin yields to them."""
+        """The water under its banks (bake.json: water_below, water_drop), as far as the steps and the bounds allow: the water's margin
+        yields to them. No dry room is raised for the water."""
         moved = False
         for i in free:
             if i in banks:
@@ -781,15 +768,6 @@ def _settle(g, run):
                     if low <= high and new < height[i] - 1e-9:
                         let_down[i] = let_down.get(i, 0.0) + height[i] - new
                         height[i] = new
-                        moved = True
-            elif i in shores:
-                highest = max(height[j] for j in shores[i]) + below
-                if height[i] < highest - 1e-9:
-                    low, high = room_range(i)
-                    new = min(highest, high)
-                    if low <= high and new > height[i] + 1e-9:
-                        height[i] = new
-                        shore_raised.add(i)
                         moved = True
         return moved
 
@@ -805,7 +783,7 @@ def _settle(g, run):
     water_rules.let_down_water(height, {i: banks[i] for i in banks if i in free_set}, below, drop, channel=channel, let_down=let_down)
     if not relief:
         water_rules.cut_channel(g.flows or [], height, free_set)
-    run.let_down = let_down; run.shore_raised = shore_raised; run.sweeps = sweeps
+    run.let_down = let_down; run.sweeps = sweeps
 
 
 def _relief(g, run):
@@ -866,7 +844,7 @@ def _relief(g, run):
 def _report(g, run):
     """What came of it."""
     height, rooms = g.height, g.rooms
-    active, after_rounds, applied, area, bounds, by_room, consumed, cues_without_fact, dem, dropped, free_set, given, inside, inside_set, key, let_down, lift, limits, options, pinched, pins, prior_at, ranged, refused, released, relief_held, relief_report, report, shore_raised, solves, stretched, sweeps, tied, ties, walk_limit, weight_of_prior = run.active, run.after_rounds, run.applied, run.area, run.bounds, run.by_room, run.consumed, run.cues_without_fact, run.dem, run.dropped, run.free_set, run.given, run.inside, run.inside_set, run.key, run.let_down, run.lift, run.limits, run.options, run.pinched, run.pins, run.prior_at, run.ranged, run.refused, run.released, run.relief_held, run.relief_report, run.report, run.shore_raised, run.solves, run.stretched, run.sweeps, run.tied, run.ties, run.walk_limit, run.weight_of_prior
+    active, after_rounds, applied, area, bounds, by_room, consumed, cues_without_fact, dem, dropped, free_set, given, inside, inside_set, key, let_down, lift, limits, options, pinched, pins, prior_at, ranged, refused, released, relief_held, relief_report, report, solves, stretched, sweeps, tied, ties, walk_limit, weight_of_prior = run.active, run.after_rounds, run.applied, run.area, run.bounds, run.by_room, run.consumed, run.cues_without_fact, run.dem, run.dropped, run.free_set, run.given, run.inside, run.inside_set, run.key, run.let_down, run.lift, run.limits, run.options, run.pinched, run.pins, run.prior_at, run.ranged, run.refused, run.released, run.relief_held, run.relief_report, run.report, run.solves, run.stretched, run.sweeps, run.tied, run.ties, run.walk_limit, run.weight_of_prior
     # --- What came of it.
     broken = collections.defaultdict(list)
     asked = collections.Counter()
@@ -942,7 +920,7 @@ def _report(g, run):
         "released": len(released), "violated_after_the_rounds": after_rounds,
         "broken": {kind: rows for kind, rows in sorted(broken.items())}}
     report["steps"] = {"exits": len(limits), "given_at_a_held_room": len(given), "pinched_rooms": len(pinched), "water_sweeps": sweeps, "over_limit_in_the_first_solve": over_before, "over_limit": over}
-    report["water"] = {"let_down": len(let_down), "banks_raised_over_outside_water": len(shore_raised)}
+    report["water"] = {"let_down": len(let_down)}
     report["moved"] = {"rooms": sum(1 for v in moves if v > 1e-9),
                        "median": round(moves[len(moves) // 2], 3) if moves else 0.0,
                        "p90": round(moves[9 * len(moves) // 10], 3) if moves else 0.0,

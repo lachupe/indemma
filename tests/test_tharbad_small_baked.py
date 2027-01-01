@@ -43,8 +43,8 @@ class TharbadSmallBaked(unittest.TestCase):
         blocks = small.house_blocks(self.houses, self.town, self.gem)
         shown = [p["rooms"] for block in blocks for p in block] + [p["rooms"] for p in self.houses if p["tower"]]
         self.assertEqual(sorted(shown), sorted(p["rooms"] for p in self.houses))
-        self.assertEqual({p["design"] for p in self.houses if "exterior" in p},
-                         {b[0]["design"] for b in blocks if "exterior" in b[0]})
+        self.assertEqual({small.facade(p) for p in self.houses if "exterior" in p},
+                         {small.facade(b[0]) for b in blocks if "exterior" in b[0]})
         reserved = small.roads(self.town, self.gem) + small.gate_boxes(self.gem) + list(small.bridge_boxes(self.town, self.gem).values())
         reserved += [tuple(p["box"]) for p in self.houses if p["tower"]]
         for block in blocks:

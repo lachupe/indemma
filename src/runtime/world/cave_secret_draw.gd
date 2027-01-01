@@ -28,7 +28,7 @@ func follow(draw: CaveShellDraw, frame: String, storeys: Array[int], origin: Vec
 	_state = state.duplicate(true)
 	var rows: Dictionary = (draw.file.frames.get(frame, {}) as Dictionary).get("secrets", {})
 	var open: Array = []
-	for key: String in drawn(rows, func(way: String) -> bool: return CaveSecretFaces.known(window.catalogue, way)):
+	for key: String in drawn(rows, func(way: String) -> bool: return CaveSecretFaces.opened(window.catalogue, draw.file, way)):
 		var row: Dictionary = rows[key]
 		if int(row["storey"]) in storeys:
 			var rect: Array = row["rect"]

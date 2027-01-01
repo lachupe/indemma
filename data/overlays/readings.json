@@ -3,6 +3,10 @@
 	"areas": {},
 	"regions": {},
 	"rooms": {
+		"mume:10554640": {
+			"note": "MAPEDIT.1845 (2026-12-31): with the ways' doorsteps kept free the pine of the lawn found no place left; it stands in the north-west corner, beside the north way: \"A circle of tall pine trees surrounds the lawn\". Undo: delete this row.",
+			"place": {"baked:tree#0": {"at": [-6.5, 5.0]}}
+		},
 		"mume:16271220": {
 			"curated": true,
 			"suppress": ["column", "altar"],
@@ -26,6 +30,10 @@
 			]
 		},
 		"mume:11568071": {"way_stands": {"east": {"stands": ""}}},
+		"mume:536187": {
+			"note": "MAPEDIT.1845 (2026-12-31): with the ways' doorsteps kept free the bench of the green found no place left; it stands on the west of the green, south of the west way, its back to the edge: \"white-painted bench is here\". Undo: delete this row.",
+			"place": {"baked:bench#0": {"at": [-5.6, 0.0], "facing": 90.0}}
+		},
 		"mume:7180177": {"way_stands": {"south": {"stands": "the hobbit burrow", "quote": "A small hobbit burrow lies just to the south", "opening": false}}},
 		"mume:6275827": {"way_stands": {"east": {"stands": "the bar", "quote": "To the east is a bar", "opening": false}}},
 		"mume:969594": {"way_stands": {"west": {"stands": "the cabin", "quote": "a ramshackle old cabin, which stands just west of here", "opening": false}}},
@@ -2175,11 +2183,17 @@
 			"dome": true
 		},
 		"mume:14220688": {
+			"suppress": ["fence_run", "timber_outlook"],
 			"hand": [
-				{"prop": "torch", "n": 2, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: torches at the shaft's head"},
-				{"prop": "rope", "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: the hauling ropes"},
-				{"prop": "crate", "n": 2, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: ore crates by the platform"},
-				{"prop": "cart:iron", "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: an ore cart at the shaft"}
+				{"prop": "shaft_fence", "pieces": ["mine_shaft_fence"], "anchor": "floor", "at": [-6.25, 0.0], "facing": 270.0, "height": 1.1672, "tint": "none", "evidence": "by hand: FEAT.912, Entrance to the Mines (36): \"A sturdy wooden fence encircles the shaft to prevent accidents. On the eastern side is an opening in the fence\". Undo: drop this line and fence_run from suppress"},
+				{"prop": "hoist_platform", "pieces": ["mine_hoist_platform"], "anchor": "floor", "at": [-6.25, 0.0], "facing": 270.0, "height": 2.6737, "tint": "none", "evidence": "by hand: FEAT.912, Entrance to the Mines (36): \"a wooden platform leaning over the shaft. The platform is used to haul ore out of the mines with ropes\"; the ladder and the walk to it stay free. Undo: drop this line and timber_outlook from suppress"},
+				{"prop": "ore_buckets", "pieces": ["mine_ore_buckets"], "anchor": "floor", "at": [-7.0, -13.0], "facing": 0.0, "height": 0.815, "tint": "none", "evidence": "by hand: FEAT.912, Entrance to the Mines (36): \"empty metal buckets used for this purpose have been stacked in the southern end of the cavern\". Undo: drop this line"},
+				{"prop": "ore_buckets", "pieces": ["mine_ore_buckets"], "anchor": "floor", "at": [-9.4, -12.6], "facing": 200.0, "height": 0.815, "tint": "none", "evidence": "by hand: FEAT.912, Entrance to the Mines (36): \"empty metal buckets used for this purpose have been stacked in the southern end of the cavern\": a second lot. Undo: drop this line"},
+				{"prop": "torch", "pieces": ["night_torch_post"], "anchor": "floor", "at": [-9.0, 2.7], "facing": 0.0, "height": 1.9, "tint": "none", "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); FEAT.912: ours: a torch on a post at the shaft's head, clear of the rock and the ways. Undo: drop this line"},
+				{"prop": "torch", "pieces": ["night_torch_post"], "anchor": "floor", "at": [-3.4, 3.0], "facing": 0.0, "height": 1.9, "tint": "none", "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); FEAT.912: ours: a torch on a post at the shaft's head, by the platform. Undo: drop this line"},
+				{"prop": "crate", "pieces": ["rustic_crate"], "anchor": "floor", "at": [-6.0, -3.5], "facing": 8.0, "height": 0.7, "tint": "none", "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); FEAT.912: ours: an ore crate by the platform. Undo: drop this line"},
+				{"prop": "crate", "pieces": ["rustic_crate"], "anchor": "floor", "at": [-4.9, -3.8], "facing": 340.0, "height": 0.7, "tint": "none", "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); FEAT.912: ours: an ore crate by the platform. Undo: drop this line"},
+				{"prop": "cart", "pieces": ["vis612_mine_cart_ore"], "anchor": "floor", "at": [-2.4, -3.3], "facing": 60.0, "height": 1.1, "tint": "none", "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); FEAT.912: ours: an ore cart at the shaft. Undo: drop this line"}
 			],
 			"curated": true,
 			"ceiling_rise": 2.4,
@@ -3966,9 +3980,11 @@
 		"mume:4294321": {
 			"environment": "interior",
 			"curated": true,
+			"suppress": ["cauldron"],
 			"hand": [
-				{"prop": "workbench", "pieces": ["fornost_oil_winch"], "anchor": "floor", "at": [-2.8, 2.2], "facing": 0.0, "height": 2.05, "tint": "none", "evidence": "by hand: FEAT.633 (Fornost F3, 17857 Above the Gate of Fornost): \"some winches ... large pot containing a thick fluid, probably oil ... mounted on an axis which allows it to be tilted\"."},
-				{"prop": "rug", "pieces": ["fornost_murder_grate"], "anchor": "floor", "at": [0.0, 0.0], "facing": 0.0, "height": 0.036, "tint": "none", "evidence": "by hand: MAPEDIT.1643, over the ceiling grille in 3855. Undo: north -2.4. FEAT.633 (Fornost F3, 17857 Above the Gate of Fornost): \"poured down through holes in the floor\"."}
+				{"prop": "workbench", "pieces": ["fornost_oil_pot"], "anchor": "floor", "at": [0.0, 2.85], "facing": 180.0, "height": 2.4925, "tint": "none", "evidence": "by hand: FIX.2476 (17857 Above the Gate of Fornost; the user, 2026-12-31: \"real crappy model\"): \"The pot is mounted on an axis which allows it to be tilted, so its contents can be poured down through holes in the floor.\" Its lip stands over the holes; the rule's own cauldron would be a second pot."},
+				{"prop": "rug", "pieces": ["fornost_barred_opening"], "anchor": "floor", "at": [0.0, 1.6], "facing": 180.0, "height": 0.1699, "tint": "none", "evidence": "by hand: MAPEDIT.1842 (17857 Above the Gate of Fornost; the user, 2026-12-31: \"the gate gott be better and could be even real, showin the room below (a bit)\"): \"holes in the floor\", under the pot's lip and over the ceiling grille in 3855."},
+				{"prop": "rug", "pieces": ["fornost_passage_below"], "anchor": "floor", "at": [0.0, 1.6], "facing": 180.0, "height": 0.024, "tint": "none", "evidence": "by hand: MAPEDIT.1842 (17857 Above the Gate of Fornost; the user, 2026-12-31: \"the gate gott be better and could be even real, showin the room below (a bit)\"): \"You look through these holes and see the passageway between the gate and the portcullis.\""}
 			],
 			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Above the Gate of Fornost (17857, fornost), a building: the machinery room above the gate, with a fireplace; roofed and indoors."
 		},
@@ -4679,7 +4695,7 @@
 			"curated": true,
 			"suppress": ["rug"],
 			"hand": [
-				{"prop": "rug", "pieces": ["fornost_ulmo_floor_mosaic"], "anchor": "floor", "at": [0.0, 0.0], "facing": 0.0, "height": 0.05, "tint": "none", "evidence": "by hand: FEAT.633 (Fornost F2, 3914 Entrance to the Thermal Baths): \"A mosaic picture of Ulmo, lord of the waters, covers the floor\"."}
+				{"prop": "rug", "pieces": ["fornost_ulmo_floor"], "anchor": "floor", "at": [0.0, 0.0], "facing": 180.0, "height": 0.024, "tint": "none", "evidence": "by hand: FEAT.633, FIX.2476 (Fornost F2, 3914 Entrance to the Thermal Baths): \"A mosaic picture of Ulmo, lord of the waters, covers the floor\"."}
 			],
 			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Entrance to the Thermal Baths (3914, fornost), a building: the reception area of the thermal baths; roofed and indoors."
 		},
@@ -6253,7 +6269,7 @@
 		"mm:111023": {"suppress": ["tree", "timber_outlook"], "curated": true, "note": "MAPEDIT.206: the largest tree and its shack are the one treehouse model at the way up. Undo: drop this room's line (rows mapedit-20261221-models-ui)"},
 		"mume:4608622": {"suppress": ["tree", "timber_outlook", "ladder"], "curated": true, "note": "MAPEDIT.262: the oak, its tree house and its rope ladder are the one treehouse model at the way up. Undo: drop this room's line (rows mapedit-20261221-models-ui)"},
 		"mume:4858946": {"sky": "roofed", "building": true, "curated": true, "materials": {"walls": "timber", "floor": "planks", "evidence": "MAPEDIT.262 (the user, 2026-10-31: \"this is rangers home IN A TREE, not a cave. exit is up\"): a room of a tree house, plank walls and floor under a roof, not cave rock; the words: \"You are inside a ranger's home. Large windows give you an overview\". Undo: drop this room's line (rows mapedit-20261221-models-ui)"}},
-		"mume:15894075": {"curated": true, "materials": {"walls": "timber", "floor": "earth", "roof": "timber", "evidence": "MAPEDIT.1223 (the user, 2026-11-25: \"this is a barn, not a city. We need better inner kits\"): timber walls and roof and an earth floor, not the town kit's stone; the words: \"no one has been in this small barn for many years. Dust covers everything\". Undo: drop this room's line (rows mapedit-20261221-models-ui)"}},
+		"mume:15894075": {"curated": true, "add": [{"prop": "hay:loose", "origin": "hand", "evidence": "by hand: FEAT.927, Old Barn (120206): \"no one has been in this small barn for many years\": hay left behind. Undo: drop this line"}, {"prop": "barrel", "origin": "hand", "evidence": "by hand: FEAT.927, Old Barn (120206): \"no one has been in this small barn for many years\": a barrel left behind. Undo: drop this line"}, {"prop": "cobweb", "origin": "hand", "n": 2, "evidence": "by hand: FEAT.927, Old Barn (120206): \"Dust covers everything\": webs nobody has swept away. Undo: drop this line"}], "materials": {"walls": "timber", "floor": "earth", "roof": "timber", "evidence": "MAPEDIT.1223 (the user, 2026-11-25: \"this is a barn, not a city. We need better inner kits\"): timber walls and roof and an earth floor, not the town kit's stone; the words: \"no one has been in this small barn for many years. Dust covers everything\". Undo: drop this room's line (rows mapedit-20261221-models-ui)"}},
 		"mume:7295594": {"sky": "open", "curated": true, "note": "MAPEDIT.1419 and 1420 (the user, 2026-12-09, at Plains 1021: \"no exit north. its fully sealed. Who intalled who model\"; at Plains 985: \"also no exit west\"): the model that sealed Old Ruins 1020 is gone, and pictures of 2026-12-21 show a whole flat roof hanging over the ruin with no wall under it. The words: \"nothing is left except from a few broken stone tables. the floor here is filled with rubble from the roof and the walls\". So no roof. Decided from the words by a map-edit worker, 2026-12-21. Undo: drop this line (rows mapedit-20261221-old-ruins)"},
 		"mm:18150": {"materials": {"evidence": "by hand (elven hand rows, 2026-12-23; review of the Havens, finding 5; ADR 0174): room words (18150): \"The dark blue walls\"; no blue wall exists, nearest: the house's white stone. Everything else as the readings had it: reading (Y.21): floor planks (stated) dark oak painted black: \"painted black\". Undo: drop this field from the room's row in data/overlays/readings.json.", "floor": "planks", "how": {"floor": "stated", "walls": "stated"}, "walls": "dressed_stone"}},
 		"mume:3781777": {"materials": {"evidence": "by hand (elven hand rows, 2026-12-23; review of the Havens, finding 5; ADR 0174): the room's name, \"A White Chamber\" (its words name no wall). Everything else as the readings had it: reading (Y.21): neglected (stated) \"A rather messy room smelling\"; roof stone (desc, its own words). Undo: drop this field from the room's row in data/overlays/readings.json.", "how": {"roof": "desc", "state": "stated", "walls": "stated"}, "roof": "stone", "state": "neglected", "walls": "dressed_stone"}},
@@ -8803,49 +8819,49 @@
 			"curated": true,
 			"note": "FEAT.633 (Fornost F4, 104201 Arnor Lane): inlaid coat-of-arms of House Eketta in the white pavement.",
 			"hand": [
-				{"prop": "rug", "pieces": ["fornost_arnor_crest_eketta"], "anchor": "floor", "at": [0.0, 0.0], "facing": 0.0, "height": 0.048, "tint": "none", "evidence": "by hand: FEAT.633 (104201 Arnor Lane): \"The coat-of-arms of the Eketta family ... has been inlaid into the pavement in coloured stones\"."}
+				{"prop": "rug", "pieces": ["fornost_arnor_arms_eketta"], "anchor": "floor", "at": [0.0, 0.0], "facing": 180.0, "height": 0.024, "tint": "none", "evidence": "by hand: FEAT.633, FIX.2476 (104201 Arnor Lane): \"The coat-of-arms of the Eketta family ... has been inlaid into the pavement in coloured stones\"."}
 			]
 		},
 		"mume:16114030": {
 			"curated": true,
 			"note": "FEAT.633 (Fornost F4, 104206 Arnor Lane): inlaid coat-of-arms of House Noirins in the pavement.",
 			"hand": [
-				{"prop": "rug", "pieces": ["fornost_arnor_crest_noirins"], "anchor": "floor", "at": [0.0, 0.0], "facing": 0.0, "height": 0.048, "tint": "none", "evidence": "by hand: FEAT.633 (104206 Arnor Lane): \"The coat-of-arms of the Noirins-family is still visible in the old pavement\"."}
+				{"prop": "rug", "pieces": ["fornost_arnor_arms_noirins"], "anchor": "floor", "at": [0.0, 0.0], "facing": 0.0, "height": 0.024, "tint": "none", "evidence": "by hand: FEAT.633, FIX.2476 (104206 Arnor Lane): \"The coat-of-arms of the Noirins-family is still visible in the old pavement\"."}
 			]
 		},
 		"mume:4669777": {
 			"curated": true,
 			"note": "FEAT.633 (Fornost F4, 104207 The End of Arnor Lane): inlaid coat-of-arms of House Tarma in the pavement.",
 			"hand": [
-				{"prop": "rug", "pieces": ["fornost_arnor_crest_tarma"], "anchor": "floor", "at": [0.0, 0.0], "facing": 0.0, "height": 0.048, "tint": "none", "evidence": "by hand: FEAT.633 (104207 The End of Arnor Lane): \"The coat-of-arms of the Tarma family, inlaid in the pavement of the road\"."}
+				{"prop": "rug", "pieces": ["fornost_arnor_arms_tarma"], "anchor": "floor", "at": [0.0, 0.0], "facing": 0.0, "height": 0.024, "tint": "none", "evidence": "by hand: FEAT.633, FIX.2476 (104207 The End of Arnor Lane): \"The coat-of-arms of the Tarma family, inlaid in the pavement of the road\"."}
 			]
 		},
 		"mume:1666975": {
 			"curated": true,
 			"note": "FEAT.633 (Fornost F4, 104228 Arnor Lane): inlaid coat-of-arms of House Orros in the white pavement.",
 			"hand": [
-				{"prop": "rug", "pieces": ["fornost_arnor_crest_orros"], "anchor": "floor", "at": [0.0, 0.0], "facing": 0.0, "height": 0.048, "tint": "none", "evidence": "by hand: FEAT.633 (104228 Arnor Lane): \"The colourful coat-of-arms of the Orros family ... has been inlaid into the white pavement\"."}
+				{"prop": "rug", "pieces": ["fornost_arnor_arms_orros"], "anchor": "floor", "at": [0.0, 0.0], "facing": 180.0, "height": 0.024, "tint": "none", "evidence": "by hand: FEAT.633, FIX.2476 (104228 Arnor Lane): \"The colourful coat-of-arms of the Orros family ... has been inlaid into the white pavement\"."}
 			]
 		},
 		"mume:11802755": {
 			"curated": true,
 			"note": "FEAT.633 (Fornost F4, 108501 A Bend in Arnor Lane): inlaid coat-of-arms of House Hyarrs in the white pavement.",
 			"hand": [
-				{"prop": "rug", "pieces": ["fornost_arnor_crest_hyarrs"], "anchor": "floor", "at": [0.0, 0.0], "facing": 0.0, "height": 0.048, "tint": "none", "evidence": "by hand: FEAT.633 (108501 A Bend in Arnor Lane): \"The coat-of-arms of the Hyarrs family can be seen here, inlaid into the white pavement\"."}
+				{"prop": "rug", "pieces": ["fornost_arnor_arms_hyarrs"], "anchor": "floor", "at": [0.0, 0.0], "facing": 180.0, "height": 0.024, "tint": "none", "evidence": "by hand: FEAT.633, FIX.2476 (108501 A Bend in Arnor Lane): \"The coat-of-arms of the Hyarrs family can be seen here, inlaid into the white pavement\"."}
 			]
 		},
 		"mume:946555": {
 			"curated": true,
 			"note": "FEAT.633 (Fornost F4, 108502 Arnor Lane): inlaid coat-of-arms of House Emeries in the roadway.",
 			"hand": [
-				{"prop": "rug", "pieces": ["fornost_arnor_crest_emeries"], "anchor": "floor", "at": [0.0, 0.0], "facing": 0.0, "height": 0.048, "tint": "none", "evidence": "by hand: FEAT.633 (108502 Arnor Lane): \"the coat-of-arms of the Emeries family ... has been inlaid into the roadway\"."}
+				{"prop": "rug", "pieces": ["fornost_arnor_arms_emeries"], "anchor": "floor", "at": [0.0, 0.0], "facing": 270.0, "height": 0.024, "tint": "none", "evidence": "by hand: FEAT.633, FIX.2476 (108502 Arnor Lane): \"the coat-of-arms of the Emeries family ... has been inlaid into the roadway\"."}
 			]
 		},
 		"mume:10730154": {
 			"curated": true,
 			"note": "FEAT.633 (Fornost F4, 108503 Arnor Lane): shattered inlaid coat-of-arms of House Foros in front of the broken theatre.",
 			"hand": [
-				{"prop": "rug", "pieces": ["fornost_arnor_crest_foros"], "anchor": "floor", "at": [0.0, 0.0], "facing": 0.0, "height": 0.048, "tint": "none", "evidence": "by hand: FEAT.633 (108503 Arnor Lane): \"The now-shattered coat-of-arms of the Foros family is inlaid in the pavement in the road\"."}
+				{"prop": "rug", "pieces": ["fornost_arnor_arms_foros"], "anchor": "floor", "at": [0.0, 0.0], "facing": 270.0, "height": 0.024, "tint": "none", "evidence": "by hand: FEAT.633, FIX.2476 (108503 Arnor Lane): \"The now-shattered coat-of-arms of the Foros family is inlaid in the pavement in the road\"."}
 			]
 		},
 		"mume:4486158": {
@@ -8929,6 +8945,118 @@
 		"mume:8732902": {"curated": true, "hand": [{"prop": "pool", "pieces": ["town_sewage_flood_deep"], "anchor": "floor", "at": [0.0, 0.0], "facing": 180.0, "height": 0.15, "tint": "none", "evidence": "by hand: FEAT.633 (Tharbad sewers 11688, 2026-12-26), a look only; the words: \"filled with dirty, brown water from wall to wall\". Undo: drop this line"}], "note": "hand entry, 2026-12-26. Undo: drop this entry"},
 		"mume:9322897": {"curated": true, "hand": [{"prop": "pool", "pieces": ["town_sewage_slope"], "anchor": "floor", "at": [0.0, 0.0], "facing": 180.0, "height": 0.15, "tint": "none", "evidence": "by hand: FEAT.633 (Tharbad sewers 11689, 2026-12-26), a look only; the words: \"lower in the eastern part of the tunnel and higher in the western part\". Undo: drop this line"}], "note": "hand entry, 2026-12-26. Undo: drop this entry"},
 		"mume:895637": {"curated": true, "hand": [{"prop": "pool", "pieces": ["town_sewage_shore"], "anchor": "floor", "at": [0.0, 0.0], "facing": 270.0, "height": 0.07, "tint": "none", "evidence": "by hand: FEAT.633 (Tharbad sewers 11690, 2026-12-26), a look only; the words: \"The water is shallow here and not so hard to wade through\". Undo: drop this line"}], "note": "hand entry, 2026-12-26. Undo: drop this entry"},
+		"mume:12201681": {
+			"curated": true,
+			"hand": [
+				{"prop": "pool", "pieces": ["town_chute_water"], "anchor": "wall", "side": "north", "along": 0.184375, "off": 2.95, "up": -4.0, "facing": 0.0, "height": 4.0055, "tint": "none", "evidence": "by hand: MAPEDIT.1838 (Tharbad sewers 11695, 2026-12-31), a look only; the words: \"a chute of water, swirling around you faster and faster\". Undo: drop this line"},
+				{"prop": "stone_blocks", "pieces": ["town_chute_lip"], "anchor": "wall", "side": "north", "along": 0.184375, "off": 2.95, "up": -0.0724, "facing": 0.0, "height": 0.6812, "tint": "none", "evidence": "by hand: MAPEDIT.1838 (Tharbad sewers 11695, 2026-12-31), a look only; the words: \"The floor cracks and groans, suddenly giving way beneath your feet.\". Undo: drop this line"},
+				{"prop": "stone_blocks", "pieces": ["town_snagged_rocks"], "anchor": "floor", "at": [-6.75, 6.85], "facing": 200.0, "height": 0.95, "tint": "none", "evidence": "by hand: MAPEDIT.1838 (Tharbad sewers 11695, 2026-12-31), away from the middle; the words: \"fragments of torn clothing on jagged rocks\". Undo: drop this line"},
+				{"prop": "stone_blocks", "pieces": ["town_snagged_rocks"], "anchor": "floor", "at": [-2.75, 6.9], "facing": 150.0, "height": 0.8, "tint": "none", "evidence": "by hand: MAPEDIT.1838 (Tharbad sewers 11695, 2026-12-31), away from the middle; the words: \"fragments of torn clothing on jagged rocks\". Undo: drop this line"},
+				{"prop": "stone_blocks", "pieces": ["town_snagged_rocks"], "anchor": "floor", "at": [-6.85, 2.6], "facing": 290.0, "height": 0.85, "tint": "none", "evidence": "by hand: MAPEDIT.1838 (Tharbad sewers 11695, 2026-12-31), away from the middle; the words: \"fragments of torn clothing on jagged rocks\". Undo: drop this line"}
+			],
+			"note": "hand entry, 2026-12-31. Undo: drop this entry"
+		},
+		"mume:16379441": {
+			"curated": true,
+			"suppress": ["rubble"],
+			"hand": [
+				{"prop": "rubble", "pieces": ["town_packed_fall"], "anchor": "wall", "side": "east", "along": 0.5, "off": 0.2, "up": -0.2575, "facing": 0.0, "height": 5.8267, "tint": "none", "evidence": "by hand: MAPEDIT.1838 (Tharbad sewers 11720, 2026-12-31), closed from the floor to the roof; the words: \"This corridor has collapsed.\", \"the stones, earth, and wooden beams that block your path\". Undo: drop this line"},
+				{"prop": "rubble", "pieces": ["cave_rubble"], "anchor": "wall", "side": "east", "along": 0.14, "off": 1.75, "up": 0.0, "facing": 0.0, "height": 1.7, "tint": "none", "evidence": "by hand: MAPEDIT.1838 (Tharbad sewers 11720, 2026-12-31), before the fallen mass; the words: \"the stones, earth, and wooden beams that block your path\". Undo: drop this line"},
+				{"prop": "rubble", "pieces": ["cave_rubble"], "anchor": "wall", "side": "east", "along": 0.62, "off": 1.95, "up": 0.0, "facing": 0.0, "height": 1.45, "tint": "none", "evidence": "by hand: MAPEDIT.1838 (Tharbad sewers 11720, 2026-12-31), before the fallen mass; the words: \"the stones, earth, and wooden beams that block your path\". Undo: drop this line"},
+				{"prop": "rubble", "pieces": ["cave_rubble"], "anchor": "wall", "side": "east", "along": 0.87, "off": 1.75, "up": 0.0, "facing": 0.0, "height": 1.75, "tint": "none", "evidence": "by hand: MAPEDIT.1838 (Tharbad sewers 11720, 2026-12-31), before the fallen mass; the words: \"the stones, earth, and wooden beams that block your path\". Undo: drop this line"},
+				{"prop": "rubble", "pieces": ["m1121_rock_angular"], "anchor": "wall", "side": "east", "along": 0.27, "off": 1.7, "up": 0.0, "facing": 0.0, "height": 1.35, "tint": "none", "evidence": "by hand: MAPEDIT.1838 (Tharbad sewers 11720, 2026-12-31), before the fallen mass; the words: \"the stones, earth, and wooden beams that block your path\". Undo: drop this line"},
+				{"prop": "rubble", "pieces": ["m1121_rock_angular"], "anchor": "wall", "side": "east", "along": 0.74, "off": 1.75, "up": 0.0, "facing": 0.0, "height": 1.25, "tint": "none", "evidence": "by hand: MAPEDIT.1838 (Tharbad sewers 11720, 2026-12-31), before the fallen mass; the words: \"the stones, earth, and wooden beams that block your path\". Undo: drop this line"},
+				{"prop": "rubble", "pieces": ["desolation_models_timber_debris_heap"], "anchor": "wall", "side": "east", "along": 0.38, "off": 1.6, "up": 0.0, "facing": 0.0, "height": 1.0, "tint": "none", "evidence": "by hand: MAPEDIT.1838 (Tharbad sewers 11720, 2026-12-31), before the fallen mass; the words: \"the stones, earth, and wooden beams that block your path\". Undo: drop this line"},
+				{"prop": "pool", "pieces": ["town_blood_pool"], "anchor": "floor", "at": [4.05, -0.6], "facing": 180.0, "height": 0.03, "tint": "none", "evidence": "by hand: MAPEDIT.1838 (Tharbad sewers 11720, 2026-12-31), at the foot of the pile; the words: \"A pool of blood seeps out from the pile of rocks\". Undo: drop this line"}
+			],
+			"note": "hand entry, 2026-12-31. Undo: drop this entry"
+		},
+		"mume:154961": {
+			"curated": true,
+			"suppress": ["rubble"],
+			"materials": {"roof": "stone", "how": {"roof": "implied"}, "evidence": "by hand: MAPEDIT.1838 (Tharbad sewers 11721, 2026-12-31), a roof of stone over the fallen blocks; the words: \"Big blocks of rock are blocking your way further west.\" Undo: drop this field"},
+			"hand": [
+				{"prop": "stone_blocks", "pieces": ["town_blocked_end"], "anchor": "wall", "side": "west", "along": 0.5, "off": 0.1, "up": -0.3538, "facing": 0.0, "height": 5.9043, "tint": "none", "evidence": "by hand: MAPEDIT.1838 (Tharbad sewers 11721, 2026-12-31), closed from the floor to the roof; the words: \"Big blocks of rock are blocking your way further west.\". Undo: drop this line"},
+				{"prop": "stone_blocks", "pieces": ["m1121_rock_angular"], "anchor": "wall", "side": "west", "along": 0.12, "off": 1.55, "up": 0.0, "facing": 0.0, "height": 1.75, "tint": "none", "evidence": "by hand: MAPEDIT.1838 (Tharbad sewers 11721, 2026-12-31), before the closed end; the words: \"Big blocks of rock are blocking your way further west.\". Undo: drop this line"},
+				{"prop": "stone_blocks", "pieces": ["m1121l_rock_angular"], "anchor": "wall", "side": "west", "along": 0.29, "off": 1.6, "up": 0.0, "facing": 0.0, "height": 1.6, "tint": "none", "evidence": "by hand: MAPEDIT.1838 (Tharbad sewers 11721, 2026-12-31), before the closed end; the words: \"Big blocks of rock are blocking your way further west.\". Undo: drop this line"},
+				{"prop": "stone_blocks", "pieces": ["m1121_rock_angular"], "anchor": "wall", "side": "west", "along": 0.46, "off": 1.5, "up": 0.0, "facing": 0.0, "height": 1.85, "tint": "none", "evidence": "by hand: MAPEDIT.1838 (Tharbad sewers 11721, 2026-12-31), before the closed end; the words: \"Big blocks of rock are blocking your way further west.\". Undo: drop this line"},
+				{"prop": "stone_blocks", "pieces": ["m1121l_rock_angular"], "anchor": "wall", "side": "west", "along": 0.64, "off": 1.6, "up": 0.0, "facing": 0.0, "height": 1.7, "tint": "none", "evidence": "by hand: MAPEDIT.1838 (Tharbad sewers 11721, 2026-12-31), before the closed end; the words: \"Big blocks of rock are blocking your way further west.\". Undo: drop this line"},
+				{"prop": "stone_blocks", "pieces": ["m1121_rock_angular"], "anchor": "wall", "side": "west", "along": 0.86, "off": 1.55, "up": 0.0, "facing": 0.0, "height": 1.8, "tint": "none", "evidence": "by hand: MAPEDIT.1838 (Tharbad sewers 11721, 2026-12-31), before the closed end; the words: \"Big blocks of rock are blocking your way further west.\". Undo: drop this line"},
+				{"prop": "stone_blocks", "pieces": ["m1121l_rock_angular"], "anchor": "wall", "side": "west", "along": 0.2, "off": 1.15, "up": 1.45, "facing": 0.0, "height": 1.5, "tint": "none", "evidence": "by hand: MAPEDIT.1838 (Tharbad sewers 11721, 2026-12-31), before the closed end; the words: \"Big blocks of rock are blocking your way further west.\". Undo: drop this line"},
+				{"prop": "stone_blocks", "pieces": ["m1121_rock_angular"], "anchor": "wall", "side": "west", "along": 0.55, "off": 1.15, "up": 1.6, "facing": 0.0, "height": 1.5, "tint": "none", "evidence": "by hand: MAPEDIT.1838 (Tharbad sewers 11721, 2026-12-31), before the closed end; the words: \"Big blocks of rock are blocking your way further west.\". Undo: drop this line"},
+				{"prop": "stone_blocks", "pieces": ["m1121l_rock_angular"], "anchor": "wall", "side": "west", "along": 0.77, "off": 1.15, "up": 1.5, "facing": 0.0, "height": 1.45, "tint": "none", "evidence": "by hand: MAPEDIT.1838 (Tharbad sewers 11721, 2026-12-31), before the closed end; the words: \"Big blocks of rock are blocking your way further west.\". Undo: drop this line"}
+			],
+			"note": "hand entry, 2026-12-31. Undo: drop this entry"
+		},
+		"mume:6202441": {
+			"curated": true,
+			"ceiling_rise": 5.1,
+			"materials": {"evidence": "by hand: MAPEDIT.1839 (Tharbad sewers 95746, 2026-12-31), the flat ceiling is of the stone of the smooth walls, the planks of the text belong to the arch; the words: \"The flat ceiling of the chamber is about twenty-five feet above the flagstone floor\". Walls and floor as read before (Y.21). Undo: drop this field", "family": "worked", "floor": "flagstones", "how": {"floor": "stated", "roof": "implied", "walls": "building"}, "roof": "stone", "walls": "dressed_stone"},
+			"hand": [
+				{"prop": "wall_relief", "pieces": ["town_round_wall"], "anchor": "wall", "side": "north", "along": 0.5, "off": 0.0, "up": 0.0, "facing": 0.0, "height": 6.8, "tint": "none", "evidence": "by hand: MAPEDIT.1839 (Tharbad sewers 95746, 2026-12-31), one round wall in four quarters; the words: \"two arched openings in the perfectly curved wall\". Undo: drop this line"},
+				{"prop": "wall_relief", "pieces": ["town_round_wall"], "anchor": "wall", "side": "west", "along": 0.5, "off": 0.0, "up": 0.0, "facing": 0.0, "height": 6.8, "tint": "none", "evidence": "by hand: MAPEDIT.1839 (Tharbad sewers 95746, 2026-12-31), one round wall in four quarters; the words: \"two arched openings in the perfectly curved wall\". Undo: drop this line"},
+				{"prop": "wall_relief", "pieces": ["town_round_wall_arched"], "anchor": "wall", "side": "south", "along": 0.5, "off": 0.0, "up": 0.0, "facing": 0.0, "height": 6.8, "tint": "none", "evidence": "by hand: MAPEDIT.1839 (Tharbad sewers 95746, 2026-12-31), one round wall in four quarters, open at the arch; the words: \"two arched openings in the perfectly curved wall\". Undo: drop this line"},
+				{"prop": "wall_relief", "pieces": ["town_round_wall_arched"], "anchor": "wall", "side": "east", "along": 0.5, "off": 0.0, "up": 0.0, "facing": 0.0, "height": 6.8, "tint": "none", "evidence": "by hand: MAPEDIT.1839 (Tharbad sewers 95746, 2026-12-31), one round wall in four quarters, open at the arch; the words: \"two arched openings in the perfectly curved wall\". Undo: drop this line"},
+				{"prop": "wall_relief", "pieces": ["town_chamber_ceiling"], "anchor": "wall", "side": "north", "along": 0.5, "off": 0.0, "up": 6.5, "facing": 0.0, "height": 1.3, "tint": "none", "evidence": "by hand: MAPEDIT.1839 (Tharbad sewers 95746, 2026-12-31), flat at 7.6 m, open below the square hole that is there; the words: \"The flat ceiling of the chamber is about twenty-five feet above the flagstone floor\", \"the square hole\". Undo: drop this line"},
+				{"prop": "wall_relief", "pieces": ["town_rough_boards"], "anchor": "wall", "side": "south", "along": 0.5, "off": 0.0, "up": -0.0021, "facing": 0.0, "height": 2.7168, "tint": "none", "evidence": "by hand: MAPEDIT.1839 (Tharbad sewers 95746, 2026-12-31), the way beside the planks stays free; the words: \"partly blocked with rough planks of wood\". Undo: drop this line"}
+			],
+			"note": "hand entry, 2026-12-31. Undo: drop this entry"
+		},
+		"mume:13559797": {
+			"curated": true,
+			"suppress": ["chest"],
+			"materials": {"evidence": "by hand: MAPEDIT.1839 (Tharbad sewers 102444, 2026-12-31), the curved ceiling is of the stone of the walls, the boards of the text are the floor; the words: \"The floor is made from robust wooden boards\". Walls and floor as read before (Y.21). Undo: drop this field", "family": "worked", "floor": "planks", "how": {"floor": "stated", "roof": "implied", "walls": "building"}, "roof": "stone", "walls": "dressed_stone"},
+			"hand": [
+				{"prop": "wall_relief", "pieces": ["town_low_dome"], "anchor": "wall", "side": "north", "along": 0.5, "off": 0.0, "up": 0.0, "facing": 0.0, "height": 3.2, "tint": "none", "evidence": "by hand: MAPEDIT.1839 (Tharbad sewers 102444, 2026-12-31), low round the edge, standing room in the middle; the words: \"the curved ceiling sweeps down toward the floor on all sides\". Undo: drop this line"},
+				{"prop": "chest", "pieces": ["m1119_dwarven_chest"], "anchor": "floor", "at": [-4.6, -3.4], "facing": 50.0, "height": 0.56, "tint": "none", "evidence": "by hand: MAPEDIT.1839 (Tharbad sewers 102444, 2026-12-31), under the ceiling, clear of the trapdoor; the words: \"heavy oak chest\". Undo: drop this line"}
+			],
+			"note": "hand entry, 2026-12-31. Undo: drop this entry"
+		},
+		"mume:8041985": {
+			"curated": true,
+			"hand": [
+				{"prop": "wall_relief", "pieces": ["town_empty_bracket"], "anchor": "wall", "side": "east", "along": 0.14, "off": 0.5, "up": 2.1, "facing": 0.0, "height": 0.44, "tint": "none", "evidence": "by hand: MAPEDIT.1839 (Tharbad sewers 93648, 2026-12-31), in pairs, clear of the doors; the words: \"Empty brackets hang in rows to either side\". Undo: drop this line"},
+				{"prop": "wall_relief", "pieces": ["town_empty_bracket"], "anchor": "wall", "side": "east", "along": 0.33, "off": 0.5, "up": 2.1, "facing": 0.0, "height": 0.44, "tint": "none", "evidence": "by hand: MAPEDIT.1839 (Tharbad sewers 93648, 2026-12-31), in pairs, clear of the doors; the words: \"Empty brackets hang in rows to either side\". Undo: drop this line"},
+				{"prop": "wall_relief", "pieces": ["town_empty_bracket"], "anchor": "wall", "side": "east", "along": 0.67, "off": 0.5, "up": 2.1, "facing": 0.0, "height": 0.44, "tint": "none", "evidence": "by hand: MAPEDIT.1839 (Tharbad sewers 93648, 2026-12-31), in pairs, clear of the doors; the words: \"Empty brackets hang in rows to either side\". Undo: drop this line"},
+				{"prop": "wall_relief", "pieces": ["town_empty_bracket"], "anchor": "wall", "side": "east", "along": 0.86, "off": 0.5, "up": 2.1, "facing": 0.0, "height": 0.44, "tint": "none", "evidence": "by hand: MAPEDIT.1839 (Tharbad sewers 93648, 2026-12-31), in pairs, clear of the doors; the words: \"Empty brackets hang in rows to either side\". Undo: drop this line"},
+				{"prop": "wall_relief", "pieces": ["town_empty_bracket"], "anchor": "wall", "side": "west", "along": 0.14, "off": 0.5, "up": 2.1, "facing": 0.0, "height": 0.44, "tint": "none", "evidence": "by hand: MAPEDIT.1839 (Tharbad sewers 93648, 2026-12-31), in pairs, clear of the doors; the words: \"Empty brackets hang in rows to either side\". Undo: drop this line"},
+				{"prop": "wall_relief", "pieces": ["town_empty_bracket"], "anchor": "wall", "side": "west", "along": 0.33, "off": 0.5, "up": 2.1, "facing": 0.0, "height": 0.44, "tint": "none", "evidence": "by hand: MAPEDIT.1839 (Tharbad sewers 93648, 2026-12-31), in pairs, clear of the doors; the words: \"Empty brackets hang in rows to either side\". Undo: drop this line"},
+				{"prop": "wall_relief", "pieces": ["town_empty_bracket"], "anchor": "wall", "side": "west", "along": 0.67, "off": 0.5, "up": 2.1, "facing": 0.0, "height": 0.44, "tint": "none", "evidence": "by hand: MAPEDIT.1839 (Tharbad sewers 93648, 2026-12-31), in pairs, clear of the doors; the words: \"Empty brackets hang in rows to either side\". Undo: drop this line"},
+				{"prop": "wall_relief", "pieces": ["town_empty_bracket"], "anchor": "wall", "side": "west", "along": 0.86, "off": 0.5, "up": 2.1, "facing": 0.0, "height": 0.44, "tint": "none", "evidence": "by hand: MAPEDIT.1839 (Tharbad sewers 93648, 2026-12-31), in pairs, clear of the doors; the words: \"Empty brackets hang in rows to either side\". Undo: drop this line"},
+				{"prop": "wall_relief", "pieces": ["town_ceiling_beads"], "anchor": "ceiling", "at": [5.6, 3.9], "drop": 0.0, "facing": 20.0, "height": 0.099, "tint": "none", "evidence": "by hand: MAPEDIT.1839 (Tharbad sewers 93648, 2026-12-31), a few drops, most of them in the east; the words: \"The ceiling is beaded with a few drops of water, especially on the east side of the hallway\". Undo: drop this line"},
+				{"prop": "wall_relief", "pieces": ["town_ceiling_beads"], "anchor": "ceiling", "at": [4.2, 2.6], "drop": 0.0, "facing": 140.0, "height": 0.099, "tint": "none", "evidence": "by hand: MAPEDIT.1839 (Tharbad sewers 93648, 2026-12-31), a few drops, most of them in the east; the words: \"The ceiling is beaded with a few drops of water, especially on the east side of the hallway\". Undo: drop this line"},
+				{"prop": "wall_relief", "pieces": ["town_ceiling_beads_few"], "anchor": "ceiling", "at": [6.3, 1.9], "drop": 0.0, "facing": 75.0, "height": 0.0942, "tint": "none", "evidence": "by hand: MAPEDIT.1839 (Tharbad sewers 93648, 2026-12-31), a few drops, most of them in the east; the words: \"The ceiling is beaded with a few drops of water, especially on the east side of the hallway\". Undo: drop this line"},
+				{"prop": "wall_relief", "pieces": ["town_ceiling_beads"], "anchor": "ceiling", "at": [5.1, 0.7], "drop": 0.0, "facing": 250.0, "height": 0.099, "tint": "none", "evidence": "by hand: MAPEDIT.1839 (Tharbad sewers 93648, 2026-12-31), a few drops, most of them in the east; the words: \"The ceiling is beaded with a few drops of water, especially on the east side of the hallway\". Undo: drop this line"},
+				{"prop": "wall_relief", "pieces": ["town_ceiling_beads_few"], "anchor": "ceiling", "at": [3.4, -0.4], "drop": 0.0, "facing": 10.0, "height": 0.0942, "tint": "none", "evidence": "by hand: MAPEDIT.1839 (Tharbad sewers 93648, 2026-12-31), a few drops, most of them in the east; the words: \"The ceiling is beaded with a few drops of water, especially on the east side of the hallway\". Undo: drop this line"},
+				{"prop": "wall_relief", "pieces": ["town_ceiling_beads"], "anchor": "ceiling", "at": [6.2, -1.5], "drop": 0.0, "facing": 310.0, "height": 0.099, "tint": "none", "evidence": "by hand: MAPEDIT.1839 (Tharbad sewers 93648, 2026-12-31), a few drops, most of them in the east; the words: \"The ceiling is beaded with a few drops of water, especially on the east side of the hallway\". Undo: drop this line"},
+				{"prop": "wall_relief", "pieces": ["town_ceiling_beads"], "anchor": "ceiling", "at": [4.6, -2.9], "drop": 0.0, "facing": 190.0, "height": 0.099, "tint": "none", "evidence": "by hand: MAPEDIT.1839 (Tharbad sewers 93648, 2026-12-31), a few drops, most of them in the east; the words: \"The ceiling is beaded with a few drops of water, especially on the east side of the hallway\". Undo: drop this line"},
+				{"prop": "wall_relief", "pieces": ["town_ceiling_beads_few"], "anchor": "ceiling", "at": [5.8, -4.1], "drop": 0.0, "facing": 95.0, "height": 0.0942, "tint": "none", "evidence": "by hand: MAPEDIT.1839 (Tharbad sewers 93648, 2026-12-31), a few drops, most of them in the east; the words: \"The ceiling is beaded with a few drops of water, especially on the east side of the hallway\". Undo: drop this line"},
+				{"prop": "wall_relief", "pieces": ["town_ceiling_beads_few"], "anchor": "ceiling", "at": [-1.8, 2.2], "drop": 0.0, "facing": 40.0, "height": 0.0942, "tint": "none", "evidence": "by hand: MAPEDIT.1839 (Tharbad sewers 93648, 2026-12-31), a few drops, most of them in the east; the words: \"The ceiling is beaded with a few drops of water, especially on the east side of the hallway\". Undo: drop this line"},
+				{"prop": "wall_relief", "pieces": ["town_ceiling_beads_few"], "anchor": "ceiling", "at": [-4.9, -0.9], "drop": 0.0, "facing": 160.0, "height": 0.0942, "tint": "none", "evidence": "by hand: MAPEDIT.1839 (Tharbad sewers 93648, 2026-12-31), a few drops, most of them in the east; the words: \"The ceiling is beaded with a few drops of water, especially on the east side of the hallway\". Undo: drop this line"},
+				{"prop": "wall_relief", "pieces": ["town_ceiling_beads_few"], "anchor": "ceiling", "at": [-3.2, -3.6], "drop": 0.0, "facing": 280.0, "height": 0.0942, "tint": "none", "evidence": "by hand: MAPEDIT.1839 (Tharbad sewers 93648, 2026-12-31), a few drops, most of them in the east; the words: \"The ceiling is beaded with a few drops of water, especially on the east side of the hallway\". Undo: drop this line"}
+			],
+			"note": "hand entry, 2026-12-31. Undo: drop this entry"
+		},
+		"mume:3525512": {
+			"curated": true,
+			"hand": [
+				{"prop": "wall_relief", "pieces": ["town_mica_band"], "anchor": "wall", "side": "north", "along": 0.5, "off": 0.0, "up": 2.713, "facing": 0.0, "height": 1.384, "tint": "none", "evidence": "by hand: MAPEDIT.1839 (Tharbad sewers 93833, 2026-12-31), high on every wall; the words: \"The walls, floor and ceiling here are made of huge slabs of smooth grey stone which sparkle with tiny flecks of mica\". Undo: drop this line"},
+				{"prop": "wall_relief", "pieces": ["town_mica_band"], "anchor": "wall", "side": "east", "along": 0.5, "off": 0.0, "up": 2.713, "facing": 0.0, "height": 1.384, "tint": "none", "evidence": "by hand: MAPEDIT.1839 (Tharbad sewers 93833, 2026-12-31), high on every wall; the words: \"The walls, floor and ceiling here are made of huge slabs of smooth grey stone which sparkle with tiny flecks of mica\". Undo: drop this line"},
+				{"prop": "wall_relief", "pieces": ["town_mica_band"], "anchor": "wall", "side": "south", "along": 0.5, "off": 0.0, "up": 2.713, "facing": 0.0, "height": 1.384, "tint": "none", "evidence": "by hand: MAPEDIT.1839 (Tharbad sewers 93833, 2026-12-31), high on every wall; the words: \"The walls, floor and ceiling here are made of huge slabs of smooth grey stone which sparkle with tiny flecks of mica\". Undo: drop this line"},
+				{"prop": "wall_relief", "pieces": ["town_mica_band"], "anchor": "wall", "side": "west", "along": 0.5, "off": 0.0, "up": 2.713, "facing": 0.0, "height": 1.384, "tint": "none", "evidence": "by hand: MAPEDIT.1839 (Tharbad sewers 93833, 2026-12-31), high on every wall; the words: \"The walls, floor and ceiling here are made of huge slabs of smooth grey stone which sparkle with tiny flecks of mica\". Undo: drop this line"},
+				{"prop": "wall_relief", "pieces": ["town_mica_ceiling"], "anchor": "wall", "side": "north", "along": 0.5, "off": 0.0, "up": 4.074, "facing": 0.0, "height": 0.016, "tint": "none", "evidence": "by hand: MAPEDIT.1839 (Tharbad sewers 93833, 2026-12-31), the whole ceiling; the words: \"The walls, floor and ceiling here are made of huge slabs of smooth grey stone which sparkle with tiny flecks of mica\". Undo: drop this line"},
+				{"prop": "wall_relief", "pieces": ["town_mica_floor"], "anchor": "floor", "at": [0.0, 0.0], "facing": 180.0, "height": 0.041, "tint": "none", "evidence": "by hand: MAPEDIT.1839 (Tharbad sewers 93833, 2026-12-31), the whole floor, level; the words: \"The walls, floor and ceiling here are made of huge slabs of smooth grey stone which sparkle with tiny flecks of mica\". Undo: drop this line"},
+				{"prop": "wall_relief", "pieces": ["town_empty_bracket"], "anchor": "wall", "side": "north", "along": 0.3, "off": 0.58, "up": 2.75, "facing": 0.0, "height": 0.44, "tint": "none", "evidence": "by hand: MAPEDIT.1839 (Tharbad sewers 93833, 2026-12-31), iron only, the torches that burn here stay as they are; the words: \"high on each wall, wrought iron brackets\". Undo: drop this line"},
+				{"prop": "wall_relief", "pieces": ["town_empty_bracket"], "anchor": "wall", "side": "north", "along": 0.7, "off": 0.58, "up": 2.75, "facing": 0.0, "height": 0.44, "tint": "none", "evidence": "by hand: MAPEDIT.1839 (Tharbad sewers 93833, 2026-12-31), iron only, the torches that burn here stay as they are; the words: \"high on each wall, wrought iron brackets\". Undo: drop this line"},
+				{"prop": "wall_relief", "pieces": ["town_empty_bracket"], "anchor": "wall", "side": "east", "along": 0.3, "off": 0.58, "up": 2.75, "facing": 0.0, "height": 0.44, "tint": "none", "evidence": "by hand: MAPEDIT.1839 (Tharbad sewers 93833, 2026-12-31), iron only, the torches that burn here stay as they are; the words: \"high on each wall, wrought iron brackets\". Undo: drop this line"},
+				{"prop": "wall_relief", "pieces": ["town_empty_bracket"], "anchor": "wall", "side": "east", "along": 0.7, "off": 0.58, "up": 2.75, "facing": 0.0, "height": 0.44, "tint": "none", "evidence": "by hand: MAPEDIT.1839 (Tharbad sewers 93833, 2026-12-31), iron only, the torches that burn here stay as they are; the words: \"high on each wall, wrought iron brackets\". Undo: drop this line"},
+				{"prop": "wall_relief", "pieces": ["town_empty_bracket"], "anchor": "wall", "side": "south", "along": 0.3, "off": 0.58, "up": 2.75, "facing": 0.0, "height": 0.44, "tint": "none", "evidence": "by hand: MAPEDIT.1839 (Tharbad sewers 93833, 2026-12-31), iron only, the torches that burn here stay as they are; the words: \"high on each wall, wrought iron brackets\". Undo: drop this line"},
+				{"prop": "wall_relief", "pieces": ["town_empty_bracket"], "anchor": "wall", "side": "south", "along": 0.7, "off": 0.58, "up": 2.75, "facing": 0.0, "height": 0.44, "tint": "none", "evidence": "by hand: MAPEDIT.1839 (Tharbad sewers 93833, 2026-12-31), iron only, the torches that burn here stay as they are; the words: \"high on each wall, wrought iron brackets\". Undo: drop this line"},
+				{"prop": "wall_relief", "pieces": ["town_empty_bracket"], "anchor": "wall", "side": "west", "along": 0.3, "off": 0.58, "up": 2.75, "facing": 0.0, "height": 0.44, "tint": "none", "evidence": "by hand: MAPEDIT.1839 (Tharbad sewers 93833, 2026-12-31), iron only, the torches that burn here stay as they are; the words: \"high on each wall, wrought iron brackets\". Undo: drop this line"},
+				{"prop": "wall_relief", "pieces": ["town_empty_bracket"], "anchor": "wall", "side": "west", "along": 0.7, "off": 0.58, "up": 2.75, "facing": 0.0, "height": 0.44, "tint": "none", "evidence": "by hand: MAPEDIT.1839 (Tharbad sewers 93833, 2026-12-31), iron only, the torches that burn here stay as they are; the words: \"high on each wall, wrought iron brackets\". Undo: drop this line"}
+			],
+			"note": "hand entry, 2026-12-31. Undo: drop this entry"
+		},
 		"mume:16372448": {"curated": true, "hand": [{"prop": "pool", "pieces": ["town_sewage_shore"], "anchor": "floor", "at": [0.0, 0.0], "facing": 90.0, "height": 0.07, "tint": "none", "evidence": "by hand: FEAT.633 (Tharbad sewers 11692, 2026-12-26), a look only; the words: \"filled with dark brown water from wall to wall\". Undo: drop this line"}], "note": "hand entry, 2026-12-26. Undo: drop this entry"},
 		"mume:9380602": {"curated": true, "hand": [{"prop": "pool", "pieces": ["town_sewage_flood"], "anchor": "floor", "at": [0.0, 0.0], "facing": 180.0, "height": 0.07, "tint": "none", "evidence": "by hand: FEAT.633 (Tharbad sewers 11697, 2026-12-26), a look only; the words: \"there is no ledge or landing onto which one could climb\". Undo: drop this line"}], "note": "hand entry, 2026-12-26. Undo: drop this entry"},
 		"mume:1198024": {"curated": true, "hand": [{"prop": "pool", "pieces": ["town_sewage_shore_deep"], "anchor": "floor", "at": [0.0, 0.0], "facing": 90.0, "height": 0.15, "tint": "none", "evidence": "by hand: FEAT.633 (Tharbad sewers 11698, 2026-12-26), a look only; the words: \"half filled with sewage\". Undo: drop this line"}], "note": "hand entry, 2026-12-26. Undo: drop this entry"},
@@ -9272,8 +9400,9 @@
 		},
 		"mume:10803936": {
 			"curated": true,
-			"suppress": ["bench"],
+			"suppress": ["bench", "notice"],
 			"hand": [
+				{"prop": "notice", "pieces": ["made_notice_board"], "anchor": "floor", "at": [-6.0, 0.0], "facing": 90.0, "height": 1.8, "tint": "none", "evidence": "FIX.2458, Outdoor Meeting Grounds 1757. Keep the Board of the Free Peoples facing the benches on the west paving, clear of the parapet at -6.7 m."},
 				{"prop": "bench", "pieces": ["forlond_meeting_bench"], "anchor": "floor", "at": [0.0, 4.4], "facing": 180.0, "height": 0.54, "tint": "none", "evidence": "by hand: FEAT.633 (Forlond N3, 1757 Outdoor Meeting Grounds, 2026-12-26): \"Benches are arranged here in a circle for the townspeople so they can discuss important issues.\""},
 				{"prop": "bench", "pieces": ["forlond_meeting_bench"], "anchor": "floor", "at": [-3.5, 3.1], "facing": 135.0, "height": 0.54, "tint": "none", "evidence": "by hand: FEAT.633 (Forlond N3, 1757 Outdoor Meeting Grounds, 2026-12-26): \"Benches are arranged here in a circle for the townspeople so they can discuss important issues.\""},
 				{"prop": "bench", "pieces": ["forlond_meeting_bench"], "anchor": "floor", "at": [-4.4, -0.4], "facing": 90.0, "height": 0.54, "tint": "none", "evidence": "by hand: FEAT.633 (Forlond N3, 1757 Outdoor Meeting Grounds, 2026-12-26): \"Benches are arranged here in a circle for the townspeople so they can discuss important issues.\""},
@@ -9348,9 +9477,11 @@
 		},
 		"mume:7690034": {
 			"curated": true,
-			"suppress": ["sign_trade"],
+			"suppress": ["sign_trade", "cart"],
 			"hand": [
-				{"prop": "lamp", "pieces": ["fornost_crown_inn_sign"], "anchor": "floor", "at": [-1.5, -6.2], "facing": 0.0, "height": 3.62, "tint": "none", "evidence": "by hand: FEAT.633 (Fornost F6, 119803 Market Square): \"You stand under a big red sign which proclaims that you are at the entrance to the well-known inn called 'The Crown of Arnor'\"."}
+				{"prop": "lamp", "pieces": ["fornost_crown_inn_sign"], "anchor": "floor", "at": [-1.5, -6.2], "facing": 0.0, "height": 3.62, "tint": "none", "evidence": "by hand: FEAT.633 (Fornost F6, 119803 Market Square): \"You stand under a big red sign which proclaims that you are at the entrance to the well-known inn called 'The Crown of Arnor'\"."},
+				{"prop": "cart", "pieces": ["rustic_cart"], "anchor": "floor", "at": [-5.2, 5.2], "facing": 20.0, "height": 1.15, "tint": "none", "evidence": "by hand: MAPEDIT.1845 (119803 Market Square): \"Some oxcarts have been parked here\"; in the north-west corner, clear of the inn's doorway and of all four ways."},
+				{"prop": "cart", "pieces": ["single_cart_weathered"], "anchor": "floor", "at": [5.2, -5.2], "facing": 205.0, "height": 1.25, "tint": "none", "evidence": "by hand: MAPEDIT.1845 (119803 Market Square): \"Some oxcarts have been parked here\"; in the south-east corner, clear of the inn's doorway and of all four ways."}
 			],
 			"note": "Fornost F6: Market Square (119803) big red Crown of Arnor inn sign outside south entrance."
 		},
@@ -9584,12 +9715,23 @@
 			],
 			"note": "Bree B9: Base of the Guard Tower (117644) riveted iron plates and stacked dirt sacks reinforcing the south wall, clear of west doorway and east staircase."
 		},
+		"mume:10609179": {
+			"curated": true,
+			"suppress": ["clothesline"],
+			"note": "FIX.2476 (3923 Short Street; the user, 2026-12-31: \"And this ...\"): the washing hangs on ropes over the road and before a house front, above head height, in place of one drying rack.",
+			"hand": [
+				{"prop": "clothesline", "pieces": ["fornost_washing_over_road_a"], "anchor": "wall", "side": "west", "along": 0.5, "off": 3.4, "up": 2.89, "facing": 0.0, "height": 2.1264, "tint": "none", "evidence": "by hand: FIX.2476 (3923 Short Street): \"in some cases over the road, the larger items catching the wind and flapping noisily\"."},
+				{"prop": "clothesline", "pieces": ["fornost_washing_over_road_b"], "anchor": "wall", "side": "west", "along": 0.5, "off": 11.6, "up": 2.64, "facing": 0.0, "height": 2.2228, "tint": "none", "evidence": "by hand: FIX.2476 (3923 Short Street): \"in some cases over the road, the larger items catching the wind and flapping noisily\"."},
+				{"prop": "clothesline", "pieces": ["fornost_washing_house_front"], "anchor": "wall", "side": "north", "along": 0.5, "off": 1.4, "up": 2.53, "facing": 0.0, "height": 1.3892, "tint": "none", "evidence": "by hand: FIX.2476 (3923 Short Street): \"Rows of laundry stretch between the houses\"."}
+			]
+		},
 		"mume:10342579": {
+			"environment": "interior",
 			"curated": true,
 			"hand": [
-				{"prop": "rug", "pieces": ["fornost_thermal_pool_rim"], "anchor": "floor", "at": [0.0, 1.4], "facing": 0.0, "height": 0.22, "tint": "none", "evidence": "by hand: FEAT.633 (Fornost F7, 3915 In the Pool): \"warm water of this large, shallow pool... light-yellowish colour, and smells slightly of sulphur.\""}
+				{"prop": "rug", "pieces": ["fornost_thermal_basin"], "anchor": "floor", "at": [0.0, 0.0], "facing": 180.0, "height": 0.4297, "tint": "none", "evidence": "by hand: FIX.2476 (3915 In the Pool): \"You slide into the warm water of this large, shallow pool\"; \"It has a light-yellowish colour, and smells slightly of sulphur.\""}
 			],
-			"note": "Fornost F7: In the Pool (3915) shallow octagonal stone thermal bath basin clearing south entrance to 3914."
+			"note": "By hand, MAPEDIT.1843 (the user, 2026-12-31: \"also, the pool, is it really under the open air, no roof?\"): In the Pool (3915) lies inside the Thermal Baths, behind their reception area (3914, roofed); \"The warm water and the moist air\" is air kept in. Roofed and indoors; the basin fills the room, its step at the south side to 3914."
 		},
 		"mume:15122684": {
 			"materials": {
@@ -10484,6 +10626,168 @@
 			"hand": [
 				{"prop": "rubble", "pieces": ["ruins1219_rubble_heap"], "anchor": "floor", "at": [-4.0, 4.0], "facing": 0.0, "height": 1.1, "tint": "none", "evidence": "FEAT.897: the crumbling part (12920): \"some parts of the already broken ceiling to fall down\": what has fallen lies on the floor, the way east left open. Undo: drop this line"},
 				{"prop": "rubble", "pieces": ["ruins1219_rubble_heap"], "anchor": "floor", "at": [-3.0, -5.0], "facing": 0.0, "height": 1.1, "tint": "none", "evidence": "FEAT.897: the crumbling part (12920): \"some parts of the already broken ceiling to fall down\": what has fallen lies on the floor, the way east left open. Undo: drop this line"}
+			]
+		},
+		"mume:16420778": {
+			"add": [
+				{"prop": "hearth", "origin": "hand", "evidence": "by hand: FEAT.927, In Front of a Small Hut (972): \"You can smell food here\": the fire it is cooked on. Undo: drop this line"},
+				{"prop": "bed", "origin": "hand", "evidence": "by hand: FEAT.927, A Small Hut (973): \"there is not a better place to rest your bones\": the father's bed. Undo: drop this line"},
+				{"prop": "bed", "origin": "hand", "evidence": "by hand: FEAT.927, A Small Hut (973): \"there is not a better place to rest your bones\": a bed for the first of the two children. Undo: drop this line"},
+				{"prop": "bed", "origin": "hand", "evidence": "by hand: FEAT.927, A Small Hut (973): \"there is not a better place to rest your bones\": a bed for the second of the two children. Undo: drop this line"},
+				{"prop": "table", "origin": "hand", "evidence": "by hand: FEAT.927, A Small Hut (973): \"everything here is in perfect order. All objects are in proper spots\": the table of the house. Undo: drop this line"},
+				{"prop": "shelf:crocks", "origin": "hand", "evidence": "by hand: FEAT.927, A Small Hut (973): \"everything here is in perfect order. All objects are in proper spots\": the few crocks on their shelf. Undo: drop this line"},
+				{"prop": "chest", "origin": "hand", "evidence": "by hand: FEAT.927, A Small Hut (973): \"everything here is in perfect order. All objects are in proper spots\": what they own lies in a chest. Undo: drop this line"}
+			]
+		},
+		"mume:1594453": {
+			"add": [
+				{"prop": "hearth", "origin": "hand", "evidence": "by hand: FEAT.927, Farmer's Hut (4750): \"the humble abode of a small farmer's family\": ours, no word names a fire: a family cooks and keeps warm here. Undo: drop this line"},
+				{"prop": "bed", "origin": "hand", "evidence": "by hand: FEAT.927, Farmer's Hut (4750): \"the humble abode of a small farmer's family\": the parents' bed. Undo: drop this line"},
+				{"prop": "bed", "origin": "hand", "evidence": "by hand: FEAT.927, Farmer's Hut (4750): \"The children are all out running around playing\": the children's bed. Undo: drop this line"},
+				{"prop": "table", "origin": "hand", "evidence": "by hand: FEAT.927, Farmer's Hut (4750): \"the humble abode of a small farmer's family\": the table they eat at. Undo: drop this line"},
+				{"prop": "shelf:crocks", "origin": "hand", "evidence": "by hand: FEAT.927, Farmer's Hut (4750): \"the humble abode of a small farmer's family\": what they cook and eat with. Undo: drop this line"}
+			]
+		},
+		"mume:2780329": {
+			"add": [
+				{"prop": "bedroll", "origin": "hand", "evidence": "by hand: FEAT.927, A Hut (2044): \"a stop-over place for the hunters that frequent the area\": a place to sleep. Undo: drop this line"},
+				{"prop": "bedroll", "origin": "hand", "evidence": "by hand: FEAT.927, A Hut (2044): \"a stop-over place for the hunters that frequent the area\": a second place to sleep, for they are several. Undo: drop this line"},
+				{"prop": "table", "origin": "hand", "evidence": "by hand: FEAT.927, A Hut (2044): \"A pleasant enough place, it provides shelter from the often bleak weather\": a table to eat at. Undo: drop this line"}
+			]
+		},
+		"mume:12853317": {
+			"add": [
+				{"prop": "table", "origin": "hand", "evidence": "by hand: FEAT.927, A Poorly Built Hideaway (14358): \"there is only a small table with trash piled upon it\": the small table. Undo: drop this line"},
+				{"prop": "hay:bed", "origin": "hand", "evidence": "by hand: FEAT.927, A Poorly Built Hideaway (14358): \"In one corner there is some musty hay, which must be the bed\": a low bed of hay, not a stack. Undo: drop this line"}
+			]
+		},
+		"mm:1389": {
+			"suppress": ["hay"],
+			"hand": [
+				{"prop": "hay", "pieces": ["lcplants_haycock_a"], "anchor": "floor", "at": [-6.2, 6.2], "facing": 20.0, "height": 1.8, "tint": "#f3d98f", "evidence": "by hand: FEAT.927, Hay Storage (1389): \"The entire enclosure is filled with loose hay\": one of seven heaps of different sizes along the walls. Undo: drop this line"},
+				{"prop": "hay", "pieces": ["lcplants_haycock_b"], "anchor": "floor", "at": [6.2, 6.1], "facing": 140.0, "height": 1.3, "tint": "#f3d98f", "evidence": "by hand: FEAT.927, Hay Storage (1389): \"The entire enclosure is filled with loose hay\": one of seven heaps of different sizes along the walls. Undo: drop this line"},
+				{"prop": "hay", "pieces": ["lcplants_haycock_b"], "anchor": "floor", "at": [-6.1, -6.1], "facing": 250.0, "height": 1.5, "tint": "#f3d98f", "evidence": "by hand: FEAT.927, Hay Storage (1389): \"The entire enclosure is filled with loose hay\": one of seven heaps of different sizes along the walls. Undo: drop this line"},
+				{"prop": "hay", "pieces": ["lcplants_haycock_a"], "anchor": "floor", "at": [6.1, -6.1], "facing": 75.0, "height": 2.0, "tint": "#f3d98f", "evidence": "by hand: FEAT.927, Hay Storage (1389): \"The entire enclosure is filled with loose hay\": one of seven heaps of different sizes along the walls. Undo: drop this line"},
+				{"prop": "hay", "pieces": ["lcplants_haycock_b"], "anchor": "floor", "at": [-6.4, 3.7], "facing": 200.0, "height": 0.9, "tint": "#f3d98f", "evidence": "by hand: FEAT.927, Hay Storage (1389): \"The entire enclosure is filled with loose hay\": one of seven heaps of different sizes along the walls. Undo: drop this line"},
+				{"prop": "hay", "pieces": ["lcplants_haycock_b"], "anchor": "floor", "at": [3.6, -6.5], "facing": 310.0, "height": 1.0, "tint": "#f3d98f", "evidence": "by hand: FEAT.927, Hay Storage (1389): \"The entire enclosure is filled with loose hay\": one of seven heaps of different sizes along the walls. Undo: drop this line"},
+				{"prop": "hay", "pieces": ["lcplants_haycock_a"], "anchor": "floor", "at": [6.5, -3.6], "facing": 165.0, "height": 1.2, "tint": "#f3d98f", "evidence": "by hand: FEAT.927, Hay Storage (1389): \"The entire enclosure is filled with loose hay\": one of seven heaps of different sizes along the walls. Undo: drop this line"}
+			]
+		},
+		"mume:953": {
+			"add": [
+				{"prop": "hay:bed", "origin": "hand", "evidence": "by hand: FEAT.927, An Old Mountain Hut (8558): \"It is a very primitive hut, but still servicable for use as shelter for the night\": hay to sleep on. Undo: drop this line"},
+				{"prop": "bench", "origin": "hand", "evidence": "by hand: FEAT.927, An Old Mountain Hut (8558): \"It is a very primitive hut, but still servicable for use as shelter for the night\": a plank to sit on. Undo: drop this line"},
+				{"prop": "cobweb", "origin": "hand", "evidence": "by hand: FEAT.927, An Old Mountain Hut (8558): \"It has been a very long time since it was last used\": a web nobody has swept away. Undo: drop this line"}
+			]
+		},
+		"mume:14917937": {
+			"add": [
+				{"prop": "hearth", "origin": "hand", "evidence": "by hand: FEAT.927, A Dirty Cabin (10991): \"the fireplace has not been cleaned for a while\": the fireplace. Undo: drop this line"},
+				{"prop": "lumber", "origin": "hand", "evidence": "by hand: FEAT.927, A Dirty Cabin (10991): \"the fireplace has not been cleaned for a while\": wood for the fireplace. Undo: drop this line"},
+				{"prop": "bed", "origin": "hand", "evidence": "by hand: FEAT.927, A Dirty Cabin (10991): \"Whoever lives here is not too concerned with cleanliness\": the bed of whoever lives here. Undo: drop this line"},
+				{"prop": "table", "origin": "hand", "evidence": "by hand: FEAT.927, A Dirty Cabin (10991): \"Bits of rotten food are strewn about the floor\": the table it fell from. Undo: drop this line"},
+				{"prop": "barrel", "origin": "hand", "evidence": "by hand: FEAT.927, A Dirty Cabin (10991): \"Whoever lives here is not too concerned with cleanliness\": a barrel for what they keep. Undo: drop this line"}
+			]
+		},
+		"mume:15052001": {
+			"suppress": ["fence_run", "trough"],
+			"hand": [
+				{"prop": "fence_run", "pieces": ["rustic_fence_rail_roped", "rustic_fence_rail", "rustic_fence_rail_roped"], "anchor": "floor", "at": [-5.49, -6.01], "facing": 90.0, "height": 1.04, "tint": "none", "evidence": "by hand: FEAT.927, In a Pigsty (113070): \"Rows and rows of ten-by-ten feet boxes line this big, wooden building\": the front of the west row. Undo: drop this line"},
+				{"prop": "fence_run", "pieces": ["rustic_fence_rail_roped", "rustic_fence_rail", "rustic_fence_rail_roped"], "anchor": "floor", "at": [-5.49, -2.95], "facing": 90.0, "height": 1.04, "tint": "none", "evidence": "by hand: FEAT.927, In a Pigsty (113070): \"Rows and rows of ten-by-ten feet boxes line this big, wooden building\": the front of the west row. Undo: drop this line"},
+				{"prop": "fence_run", "pieces": ["rustic_fence_rail_roped", "rustic_fence_rail", "rustic_fence_rail_roped"], "anchor": "floor", "at": [-5.49, 0.11], "facing": 90.0, "height": 1.04, "tint": "none", "evidence": "by hand: FEAT.927, In a Pigsty (113070): \"Rows and rows of ten-by-ten feet boxes line this big, wooden building\": the front of the west row. Undo: drop this line"},
+				{"prop": "fence_run", "pieces": ["rustic_fence_rail_roped", "rustic_fence_rail", "rustic_fence_rail_roped"], "anchor": "floor", "at": [-5.49, 3.17], "facing": 90.0, "height": 1.04, "tint": "none", "evidence": "by hand: FEAT.927, In a Pigsty (113070): \"Rows and rows of ten-by-ten feet boxes line this big, wooden building\": the front of the west row. Undo: drop this line"},
+				{"prop": "fence_run", "pieces": ["rustic_fence_rail_roped", "rustic_fence_rail"], "anchor": "floor", "at": [-6.0, -5.49], "facing": 180.0, "height": 1.04, "tint": "none", "evidence": "by hand: FEAT.927, In a Pigsty (113070): \"Rows and rows of ten-by-ten feet boxes line this big, wooden building\": a side of a box in the west row. Undo: drop this line"},
+				{"prop": "fence_run", "pieces": ["rustic_fence_rail_roped", "rustic_fence_rail"], "anchor": "floor", "at": [-6.0, -3.45], "facing": 180.0, "height": 1.04, "tint": "none", "evidence": "by hand: FEAT.927, In a Pigsty (113070): \"Rows and rows of ten-by-ten feet boxes line this big, wooden building\": a side of a box in the west row. Undo: drop this line"},
+				{"prop": "fence_run", "pieces": ["rustic_fence_rail_roped", "rustic_fence_rail"], "anchor": "floor", "at": [-6.0, -1.41], "facing": 180.0, "height": 1.04, "tint": "none", "evidence": "by hand: FEAT.927, In a Pigsty (113070): \"Rows and rows of ten-by-ten feet boxes line this big, wooden building\": a side of a box in the west row. Undo: drop this line"},
+				{"prop": "fence_run", "pieces": ["rustic_fence_rail_roped", "rustic_fence_rail"], "anchor": "floor", "at": [-6.0, 0.63], "facing": 180.0, "height": 1.04, "tint": "none", "evidence": "by hand: FEAT.927, In a Pigsty (113070): \"Rows and rows of ten-by-ten feet boxes line this big, wooden building\": a side of a box in the west row. Undo: drop this line"},
+				{"prop": "fence_run", "pieces": ["rustic_fence_rail_roped", "rustic_fence_rail"], "anchor": "floor", "at": [-6.0, 2.67], "facing": 180.0, "height": 1.04, "tint": "none", "evidence": "by hand: FEAT.927, In a Pigsty (113070): \"Rows and rows of ten-by-ten feet boxes line this big, wooden building\": a side of a box in the west row. Undo: drop this line"},
+				{"prop": "fence_run", "pieces": ["rustic_fence_rail_roped", "rustic_fence_rail"], "anchor": "floor", "at": [-6.0, 4.71], "facing": 180.0, "height": 1.04, "tint": "none", "evidence": "by hand: FEAT.927, In a Pigsty (113070): \"Rows and rows of ten-by-ten feet boxes line this big, wooden building\": a side of a box in the west row. Undo: drop this line"},
+				{"prop": "trough", "pieces": ["decor_trough_wooden"], "anchor": "floor", "at": [-5.93, -6.51], "facing": 90.0, "height": 0.45, "tint": "none", "evidence": "by hand: FEAT.927, In a Pigsty (113070): \"each and every one with their own water trough\": the trough of a box in the west row. Undo: drop this line"},
+				{"prop": "trough", "pieces": ["decor_trough_wooden"], "anchor": "floor", "at": [-5.93, -4.47], "facing": 90.0, "height": 0.45, "tint": "none", "evidence": "by hand: FEAT.927, In a Pigsty (113070): \"each and every one with their own water trough\": the trough of a box in the west row. Undo: drop this line"},
+				{"prop": "trough", "pieces": ["decor_trough_wooden"], "anchor": "floor", "at": [-5.93, -2.43], "facing": 90.0, "height": 0.45, "tint": "none", "evidence": "by hand: FEAT.927, In a Pigsty (113070): \"each and every one with their own water trough\": the trough of a box in the west row. Undo: drop this line"},
+				{"prop": "trough", "pieces": ["decor_trough_wooden"], "anchor": "floor", "at": [-5.93, -0.39], "facing": 90.0, "height": 0.45, "tint": "none", "evidence": "by hand: FEAT.927, In a Pigsty (113070): \"each and every one with their own water trough\": the trough of a box in the west row. Undo: drop this line"},
+				{"prop": "trough", "pieces": ["decor_trough_wooden"], "anchor": "floor", "at": [-5.93, 1.65], "facing": 90.0, "height": 0.45, "tint": "none", "evidence": "by hand: FEAT.927, In a Pigsty (113070): \"each and every one with their own water trough\": the trough of a box in the west row. Undo: drop this line"},
+				{"prop": "trough", "pieces": ["decor_trough_wooden"], "anchor": "floor", "at": [-5.93, 3.69], "facing": 90.0, "height": 0.45, "tint": "none", "evidence": "by hand: FEAT.927, In a Pigsty (113070): \"each and every one with their own water trough\": the trough of a box in the west row. Undo: drop this line"},
+				{"prop": "fence_run", "pieces": ["rustic_fence_rail_roped", "rustic_fence_rail", "rustic_fence_rail_roped"], "anchor": "floor", "at": [5.49, -6.01], "facing": 90.0, "height": 1.04, "tint": "none", "evidence": "by hand: FEAT.927, In a Pigsty (113070): \"Rows and rows of ten-by-ten feet boxes line this big, wooden building\": the front of the east row. Undo: drop this line"},
+				{"prop": "fence_run", "pieces": ["rustic_fence_rail_roped", "rustic_fence_rail", "rustic_fence_rail_roped"], "anchor": "floor", "at": [5.49, -2.95], "facing": 90.0, "height": 1.04, "tint": "none", "evidence": "by hand: FEAT.927, In a Pigsty (113070): \"Rows and rows of ten-by-ten feet boxes line this big, wooden building\": the front of the east row. Undo: drop this line"},
+				{"prop": "fence_run", "pieces": ["rustic_fence_rail_roped", "rustic_fence_rail", "rustic_fence_rail_roped"], "anchor": "floor", "at": [5.49, 0.11], "facing": 90.0, "height": 1.04, "tint": "none", "evidence": "by hand: FEAT.927, In a Pigsty (113070): \"Rows and rows of ten-by-ten feet boxes line this big, wooden building\": the front of the east row. Undo: drop this line"},
+				{"prop": "fence_run", "pieces": ["rustic_fence_rail_roped", "rustic_fence_rail", "rustic_fence_rail_roped"], "anchor": "floor", "at": [5.49, 3.17], "facing": 90.0, "height": 1.04, "tint": "none", "evidence": "by hand: FEAT.927, In a Pigsty (113070): \"Rows and rows of ten-by-ten feet boxes line this big, wooden building\": the front of the east row. Undo: drop this line"},
+				{"prop": "fence_run", "pieces": ["rustic_fence_rail_roped", "rustic_fence_rail"], "anchor": "floor", "at": [7.03, -5.49], "facing": 180.0, "height": 1.04, "tint": "none", "evidence": "by hand: FEAT.927, In a Pigsty (113070): \"Rows and rows of ten-by-ten feet boxes line this big, wooden building\": a side of a box in the east row. Undo: drop this line"},
+				{"prop": "fence_run", "pieces": ["rustic_fence_rail_roped", "rustic_fence_rail"], "anchor": "floor", "at": [7.03, -3.45], "facing": 180.0, "height": 1.04, "tint": "none", "evidence": "by hand: FEAT.927, In a Pigsty (113070): \"Rows and rows of ten-by-ten feet boxes line this big, wooden building\": a side of a box in the east row. Undo: drop this line"},
+				{"prop": "fence_run", "pieces": ["rustic_fence_rail_roped", "rustic_fence_rail"], "anchor": "floor", "at": [7.03, -1.41], "facing": 180.0, "height": 1.04, "tint": "none", "evidence": "by hand: FEAT.927, In a Pigsty (113070): \"Rows and rows of ten-by-ten feet boxes line this big, wooden building\": a side of a box in the east row. Undo: drop this line"},
+				{"prop": "fence_run", "pieces": ["rustic_fence_rail_roped", "rustic_fence_rail"], "anchor": "floor", "at": [7.03, 0.63], "facing": 180.0, "height": 1.04, "tint": "none", "evidence": "by hand: FEAT.927, In a Pigsty (113070): \"Rows and rows of ten-by-ten feet boxes line this big, wooden building\": a side of a box in the east row. Undo: drop this line"},
+				{"prop": "fence_run", "pieces": ["rustic_fence_rail_roped", "rustic_fence_rail"], "anchor": "floor", "at": [7.03, 2.67], "facing": 180.0, "height": 1.04, "tint": "none", "evidence": "by hand: FEAT.927, In a Pigsty (113070): \"Rows and rows of ten-by-ten feet boxes line this big, wooden building\": a side of a box in the east row. Undo: drop this line"},
+				{"prop": "fence_run", "pieces": ["rustic_fence_rail_roped", "rustic_fence_rail"], "anchor": "floor", "at": [7.03, 4.71], "facing": 180.0, "height": 1.04, "tint": "none", "evidence": "by hand: FEAT.927, In a Pigsty (113070): \"Rows and rows of ten-by-ten feet boxes line this big, wooden building\": a side of a box in the east row. Undo: drop this line"},
+				{"prop": "trough", "pieces": ["decor_trough_wooden"], "anchor": "floor", "at": [5.93, -6.51], "facing": 90.0, "height": 0.45, "tint": "none", "evidence": "by hand: FEAT.927, In a Pigsty (113070): \"each and every one with their own water trough\": the trough of a box in the east row. Undo: drop this line"},
+				{"prop": "trough", "pieces": ["decor_trough_wooden"], "anchor": "floor", "at": [5.93, -4.47], "facing": 90.0, "height": 0.45, "tint": "none", "evidence": "by hand: FEAT.927, In a Pigsty (113070): \"each and every one with their own water trough\": the trough of a box in the east row. Undo: drop this line"},
+				{"prop": "trough", "pieces": ["decor_trough_wooden"], "anchor": "floor", "at": [5.93, -2.43], "facing": 90.0, "height": 0.45, "tint": "none", "evidence": "by hand: FEAT.927, In a Pigsty (113070): \"each and every one with their own water trough\": the trough of a box in the east row. Undo: drop this line"},
+				{"prop": "trough", "pieces": ["decor_trough_wooden"], "anchor": "floor", "at": [5.93, -0.39], "facing": 90.0, "height": 0.45, "tint": "none", "evidence": "by hand: FEAT.927, In a Pigsty (113070): \"each and every one with their own water trough\": the trough of a box in the east row. Undo: drop this line"},
+				{"prop": "trough", "pieces": ["decor_trough_wooden"], "anchor": "floor", "at": [5.93, 1.65], "facing": 90.0, "height": 0.45, "tint": "none", "evidence": "by hand: FEAT.927, In a Pigsty (113070): \"each and every one with their own water trough\": the trough of a box in the east row. Undo: drop this line"},
+				{"prop": "trough", "pieces": ["decor_trough_wooden"], "anchor": "floor", "at": [5.93, 3.69], "facing": 90.0, "height": 0.45, "tint": "none", "evidence": "by hand: FEAT.927, In a Pigsty (113070): \"each and every one with their own water trough\": the trough of a box in the east row. Undo: drop this line"}
+			]
+		},
+		"mume:7891355": {
+			"sky": "roofed",
+			"environment": "interior",
+			"curated": true,
+			"note": "by hand: FEAT.930 (2026-12-31), A Farmer's Hut (101801): the field in front of this cabin and the rack close to its ceiling describe a roofed hut. Its north door still opens to the potato patch. Undo: drop this entry and refresh found",
+			"add": [
+				{"prop": "bread_oven@west", "origin": "hand", "evidence": "by hand: FEAT.930 (101801): \"the crude stone oven that sits in one of the corners. There is no fire in the oven right now\". The western side is our choice. Undo: drop this line"},
+				{"prop": "table@south", "origin": "hand", "evidence": "by hand: FEAT.930 (101801): \"A wooden table and a pair of benches, carved out of huge logs, stands near the back wall.\" South faces the way in. The house places both benches by this table. Undo: drop this line"},
+				{"prop": "torch@south", "origin": "hand", "evidence": "by hand: FEAT.930 (101801): \"A piece of bark attached to a metal holder is burning above the table\". A wall torch represents the burning bark. Undo: drop this line"},
+				{"prop": "shelf@east", "origin": "hand", "evidence": "by hand: FEAT.930 (101801): \"There is a rack close to the ceiling, possibly meant to store food or supplies.\" A storage shelf on the east wall is our choice. Undo: drop this line"}
+			]
+		},
+		"mume:8488284": {
+			"sky": "roofed",
+			"environment": "interior",
+			"curated": true,
+			"note": "by hand: FEAT.927 (2026-12-31): Humble Home stands under its own roof, not under the sky: \"This simple abode exemplifies the typical Beorning home\", \"nothing in this home is without its proper place\". Its sun flag alone had opened it. Undo: drop `sky` and `environment` and run the found refresh",
+			"add": [
+				{"prop": "stove@east", "origin": "hand", "evidence": "by hand: FEAT.927, Humble Home (9547): \"In the oven, the smell of a pork-pie wafts onto the plantation\": the one stove and its oven (contents: \"A stove stands against one wall here.\"), against the wall across from the doorway. Undo: drop this line"},
+				{"prop": "shelf:crocks", "origin": "hand", "evidence": "by hand: FEAT.927, Humble Home (9547): \"A simple set of dishes is displayed on a shelf next to a polished set of metal utensils\": the shelf of dishes. Undo: drop this line"},
+				{"prop": "table", "origin": "hand", "evidence": "by hand: FEAT.927, Humble Home (9547): \"this simple abode exemplifies the typical Beorning home\": the table (contents: \"A small oaken table has been set here.\"). Undo: drop this line"},
+				{"prop": "bed", "origin": "hand", "evidence": "by hand: FEAT.927, Humble Home (9547): \"this simple abode exemplifies the typical Beorning home\": ours: whoever lives in the one room sleeps in it. Undo: drop this line"}
+			]
+		},
+		"mume:6762355": {
+			"way_models": {"down": "winding_wood_carved"},
+			"suppress": ["table", "bed", "chest", "bench", "rug", "chair", "shelf", "produce", "candle_stand"],
+			"hand": [
+				{"prop": "table", "pieces": ["bree_taphouse_round_table"], "anchor": "floor", "at": [-3.7, 3.7], "facing": 0.0, "height": 0.72, "tint": "none", "evidence": "by hand: FEAT.927, A Cosy Smial (118124): \"Quaint wooden furniture populates the room\": a low round table with its stools under the portholes. Undo: drop this line"},
+				{"prop": "bed", "pieces": ["made_bed_box"], "anchor": "floor", "at": [-6.42, -4.2], "facing": 90.0, "height": 0.88, "tint": "none", "evidence": "by hand: FEAT.927, A Cosy Smial (118124): \"Clearly meant for hobbit residents\": a hobbit's bed. Undo: drop this line"},
+				{"prop": "bed", "pieces": ["made_bed_box"], "anchor": "floor", "at": [-6.6, -2.1], "facing": 90.0, "height": 0.68, "tint": "none", "evidence": "by hand: FEAT.927, A Cosy Smial (118124): \"Clearly meant for hobbit residents\": the smaller bed of the child who lives here. Undo: drop this line"},
+				{"prop": "chest", "pieces": ["chest_wooden"], "anchor": "floor", "at": [-3.05, -6.85], "facing": 0.0, "height": 0.5, "tint": "none", "evidence": "by hand: FEAT.927, A Cosy Smial (118124): \"stocked full of amenities and comforts of every kind\": a chest for blankets. Undo: drop this line"},
+				{"prop": "bench", "pieces": ["made_settle"], "anchor": "floor", "at": [6.9, 3.6], "facing": 270.0, "height": 1.2, "tint": "none", "evidence": "by hand: FEAT.927, A Cosy Smial (118124): \"Quaint wooden furniture populates the room\": a settle under the east portholes. Undo: drop this line"},
+				{"prop": "rug", "pieces": ["vis612_woven_rug_floor"], "anchor": "floor", "at": [5.0, 3.6], "facing": 90.0, "height": 0.0509, "tint": "none", "evidence": "by hand: FEAT.927, A Cosy Smial (118124): \"stocked full of amenities and comforts of every kind\": a woven rug before the settle. Undo: drop this line"},
+				{"prop": "chair", "pieces": ["img_chair_plain_oak"], "anchor": "floor", "at": [5.0, 5.4], "facing": 180.0, "height": 0.85, "tint": "none", "evidence": "by hand: FEAT.927, A Cosy Smial (118124): \"Quaint wooden furniture populates the room\": a chair by the rug. Undo: drop this line"},
+				{"prop": "shelf", "pieces": ["single_shelf_weathered_timber"], "anchor": "floor", "at": [-4.6, -7.0], "facing": 0.0, "height": 1.6, "tint": "none", "evidence": "by hand: FEAT.927, A Cosy Smial (118124): \"stocked full of amenities and comforts of every kind\": a shelf of crocks. Undo: drop this line"},
+				{"prop": "shelf", "pieces": ["single_shelf_weathered_timber"], "anchor": "floor", "at": [-1.65, -7.0], "facing": 0.0, "height": 1.6, "tint": "none", "evidence": "by hand: FEAT.927, A Cosy Smial (118124): \"stocked full of amenities and comforts of every kind\": a second shelf of crocks. Undo: drop this line"},
+				{"prop": "produce", "pieces": ["vis612_produce_crates_baskets"], "anchor": "floor", "at": [6.6, 1.65], "facing": 270.0, "height": 0.48, "tint": "none", "evidence": "by hand: FEAT.927, A Cosy Smial (118124): \"stocked full of amenities and comforts of every kind\": apples, turnips and cabbages for the larder. Undo: drop this line"},
+				{"prop": "candle_stand", "pieces": ["alchemy_candelabra_brass"], "anchor": "floor", "at": [6.6, 6.6], "facing": 0.0, "height": 1.3, "tint": "none", "evidence": "by hand: FEAT.927, A Cosy Smial (118124): \"stocked full of amenities and comforts of every kind\": candles by the settle. Undo: drop this line"},
+				{"prop": "candle_stand", "pieces": ["alchemy_candelabra_brass"], "anchor": "floor", "at": [-6.75, 0.4], "facing": 90.0, "height": 1.3, "tint": "none", "evidence": "by hand: FEAT.927, A Cosy Smial (118124): \"stocked full of amenities and comforts of every kind\": candles between the beds and the table. Undo: drop this line"},
+				{"prop": "stair_rail", "pieces": ["smial_stair_guard"], "anchor": "floor", "at": [4.45, -4.45], "facing": 90.0, "height": 1.01, "tint": "none", "evidence": "by hand: FEAT.927, A Cosy Smial (118124): \"A carved spiral staircase descends downwards in the back corner of the smial\": a carved guard round the opening, open at the landing. Undo: drop this line"}
+			]
+		},
+		"mume:13642783": {
+			"materials": {"evidence": "by hand (FEAT.927): \"The floor of the cellar is of natural stone, hewn directly into the hill itself\": one floor of hewn rock, not laid flagstones; the rest as read", "culture": "hobbit", "family": "worked", "floor": "rock", "floor_finish": "smooth", "roof": "timber", "how": {"culture": "implied", "floor": "stated", "roof": "desc"}},
+			"way_models": {"up": "winding_wood_carved"},
+			"suppress": ["barrel", "shelf", "chessboard", "chair", "pottery", "rug"],
+			"hand": [
+				{"prop": "barrel", "pieces": ["smial_cask_stack"], "anchor": "floor", "at": [-4.6, 6.74], "facing": 0.0, "height": 1.6141, "tint": "none", "evidence": "by hand: FEAT.927, the smial's cellar (118125): \"Dozens of hooped oaken casks full of cherry wine sit here\": five casks on a cradle along the north wall. Undo: drop this line"},
+				{"prop": "barrel", "pieces": ["smial_cask_stack"], "anchor": "floor", "at": [-1.75, 6.74], "facing": 0.0, "height": 1.6141, "tint": "none", "evidence": "by hand: FEAT.927, the smial's cellar (118125): \"Dozens of hooped oaken casks full of cherry wine sit here\": five casks on a cradle along the north wall. Undo: drop this line"},
+				{"prop": "barrel", "pieces": ["smial_cask_stack"], "anchor": "floor", "at": [1.1, 6.74], "facing": 0.0, "height": 1.6141, "tint": "none", "evidence": "by hand: FEAT.927, the smial's cellar (118125): \"Dozens of hooped oaken casks full of cherry wine sit here\": five casks on a cradle along the north wall. Undo: drop this line"},
+				{"prop": "barrel", "pieces": ["smial_cask_stack"], "anchor": "floor", "at": [3.95, 6.74], "facing": 0.0, "height": 1.6141, "tint": "none", "evidence": "by hand: FEAT.927, the smial's cellar (118125): \"Dozens of hooped oaken casks full of cherry wine sit here\": five casks on a cradle along the north wall. Undo: drop this line"},
+				{"prop": "barrel", "pieces": ["smial_cask_stack"], "anchor": "floor", "at": [-6.74, 4.5], "facing": 270.0, "height": 1.6141, "tint": "none", "evidence": "by hand: FEAT.927, the smial's cellar (118125): \"Dozens of hooped oaken casks full of cherry wine sit here\": five casks on a cradle along the west wall. Undo: drop this line"},
+				{"prop": "barrel", "pieces": ["smial_cask_stack"], "anchor": "floor", "at": [-6.74, 1.7], "facing": 270.0, "height": 1.6141, "tint": "none", "evidence": "by hand: FEAT.927, the smial's cellar (118125): \"Dozens of hooped oaken casks full of cherry wine sit here\": five casks on a cradle along the west wall. Undo: drop this line"},
+				{"prop": "barrel", "pieces": ["smial_cask_stack"], "anchor": "floor", "at": [6.74, 4.5], "facing": 90.0, "height": 1.6141, "tint": "none", "evidence": "by hand: FEAT.927, the smial's cellar (118125): \"Dozens of hooped oaken casks full of cherry wine sit here\": five casks on a cradle along the east wall. Undo: drop this line"},
+				{"prop": "barrel", "pieces": ["smial_cask_stack"], "anchor": "floor", "at": [6.74, 1.7], "facing": 90.0, "height": 1.6141, "tint": "none", "evidence": "by hand: FEAT.927, the smial's cellar (118125): \"Dozens of hooped oaken casks full of cherry wine sit here\": five casks on a cradle along the east wall. Undo: drop this line"},
+				{"prop": "chessboard", "pieces": ["harlond_seagull_chess_table"], "anchor": "floor", "at": [-3.8, -3.3], "facing": 180.0, "height": 0.66, "tint": "none", "evidence": "by hand: FEAT.927, the smial's cellar (118125): \"A fine marble chessboard with ivory and ebony pieces is set here\": the chessboard, its men on it. Undo: drop this line"},
+				{"prop": "chair", "pieces": ["single_stool_timber"], "anchor": "floor", "at": [-4.75, -3.3], "facing": 90.0, "height": 0.42, "tint": "none", "evidence": "by hand: FEAT.927, the smial's cellar (118125): \"Two small wooden stools sit here with an ornately carved chessboard placed between them\": one of the two stools. Undo: drop this line"},
+				{"prop": "chair", "pieces": ["single_stool_timber"], "anchor": "floor", "at": [-2.85, -3.3], "facing": 270.0, "height": 0.42, "tint": "none", "evidence": "by hand: FEAT.927, the smial's cellar (118125): \"Two small wooden stools sit here with an ornately carved chessboard placed between them\": the other stool. Undo: drop this line"},
+				{"prop": "pottery", "pieces": ["smial_wine_glasses"], "anchor": "floor", "at": [-3.8, -2.25], "facing": 180.0, "height": 0.178, "tint": "none", "evidence": "by hand: FEAT.927, the smial's cellar (118125): \"A questionably large amount of empty wine glasses lay adjacent to the board\": the empty glasses. Undo: drop this line"},
+				{"prop": "rug", "pieces": ["smial_scarlet_blanket"], "anchor": "floor", "at": [-5.75, -2.1], "facing": 20.0, "height": 0.1208, "tint": "none", "evidence": "by hand: FEAT.927, the smial's cellar (118125): \"along with a large scarlet wool blanket\": the blanket, thrown down beside the board. Undo: drop this line"},
+				{"prop": "shelf", "pieces": ["smial_wine_rack"], "anchor": "floor", "at": [-4.6, -7.0], "facing": 180.0, "height": 1.71, "tint": "none", "evidence": "by hand: FEAT.927, the smial's cellar (118125): \"An oaken wine rack stands here\": the rack with its bottles. Undo: drop this line"}
 			]
 		}
 	},

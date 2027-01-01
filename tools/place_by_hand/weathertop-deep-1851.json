@@ -1,0 +1,54 @@
+{
+ "name": "weathertop-deep-1851",
+ "who": "Weathertop reconstruction, 2027-01-01",
+ "rooms": [
+  {
+   "room": "map:116347",
+   "frame": "space:weathertop-2",
+   "at": [
+    259,
+    -85,
+    0
+   ],
+   "size": [
+    1,
+    1
+   ],
+   "evidence": "MAPEDIT.1851 (Weathertop reconstruction, 2027-01-01), 116347. Keep the unreachable west spout against the east end of the water slide and the stair to 4981 in the same portal space. Undo: drop this line with the other two Deep edits."
+  },
+  {
+   "room": "map:116348",
+   "frame": "space:weathertop-2",
+   "at": [
+    257.625,
+    -86.5,
+    0
+   ],
+   "size": [
+    1.75,
+    4
+   ],
+   "evidence": "MAPEDIT.1851 (Weathertop reconstruction, 2027-01-01), 116348. Run the thin wet scar beneath all five ledges from the southern wall to the north bend. Leave the west bank under the dripping edge and drain east to 116347. Undo: drop this line with the other two Deep edits."
+  },
+  {
+   "room": "map:116351",
+   "frame": "space:weathertop-2",
+   "at": [
+    258,
+    -87.75,
+    1
+   ],
+   "size": [
+    1,
+    1.5
+   ],
+   "evidence": "MAPEDIT.1851 (Weathertop reconstruction, 2027-01-01), 116351. Extend the dry tip north over the sole return climb from 116348. Keep its south wall, west step and gap to 5135. Undo: drop this line with the other two Deep edits."
+  }
+ ],
+ "watch": [
+  5126,
+  5131,
+  5135,
+  5136
+ ]
+}

@@ -14,6 +14,7 @@ store gives the bytes a bake on an empty one gives (tests/test_surface_pieces.py
     got = unwrap(kept.get(key), digest)  # the result's bytes, or None: compute
     pieces.put(KIND, key, wrap(digest, result))
     pieces.done(say)                     # every put, and the pieces of parts no longer there removed, in one transaction
+    pieces.end(); pieces.write(say)      # the same in two calls: write() may run in a process forked after end()
 """
 from __future__ import annotations
 
@@ -97,7 +98,7 @@ def unwrap(data, digest):
 
 
 class Pieces:
-    """The surface's pieces in one Dirty (bake/shared/dirty.py) of the step `surface`: kept() reads a kind, put() buffers, done() writes."""
+    """The surface's pieces in one Dirty (bake/shared/dirty.py) of the step `surface`: kept() reads a kind, put() buffers, done() writes: end() and write()."""
 
     def __init__(self, store=None, *, calculation=None):
         from bake.shared.dirty import Dirty
@@ -124,9 +125,16 @@ class Pieces:
             self.d.put(kind, key, data)
 
     def done(self, say=None):
+        self.end()
+        return self.write(say)
+
+    def end(self):
         for kind, keys in sorted(self.live.items()):
             for key in sorted(set(self.d.held(kind)) - keys):
                 self.d.remove(kind, key)
+        self.d.end()
+
+    def write(self, say=None):
         counts = self.d.done()
         self.d.close()
         if say:

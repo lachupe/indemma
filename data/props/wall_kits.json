@@ -56,7 +56,7 @@
 			{"kit": "old_stone_blind", "from": ["numenorean"], "walls": ["wattle"], "state": ["abandoned", "forgotten"]}
 		]
 	},
-	"forms": {"dwarven_hall": {"worn": "dwarven_hall", "ruined": "dwarven_hall_ruined"}, "dwarven_hall_ruined": {"worn": "dwarven_hall_ruined", "ruined": "dwarven_hall_ruined"}, "dwarven_cavern": {"worn": "dwarven_cavern", "ruined": "dwarven_cavern"}, "dwarven_hewn": {"worn": "dwarven_hewn", "ruined": "dwarven_hewn"}, "dwarven_great_gate": {"worn": "dwarven_great_gate", "ruined": "dwarven_great_gate"},
+	"forms": {"dwarven_hall": {"worn": "dwarven_hall", "ruined": "dwarven_hall_ruined"}, "dwarven_hall_ruined": {"worn": "dwarven_hall_ruined", "ruined": "dwarven_hall_ruined"}, "dwarven_cavern": {"worn": "dwarven_cavern", "ruined": "dwarven_cavern"}, "dwarven_hewn": {"worn": "dwarven_hewn", "ruined": "dwarven_hewn"}, "dwarven_great_gate": {"worn": "dwarven_great_gate", "ruined": "dwarven_great_gate"}, "dwarven_breach": {"worn": "dwarven_breach", "ruined": "dwarven_breach"},
 		"dwarven": {"worn": "dwarven", "ruined": "dwarven"},
 		"numenorean-ashlar": {"worn": "old_stone_blind", "ruined": "old_stone_ruined"},
 		"bree_house": {"worn": "bree_house", "ruined": "finish_gapped_board"},
@@ -194,7 +194,7 @@
 		"old_stone_ruins": {"open": true, "kits": {"numenorean": "old_stone_ruined", "numenorean_ruined": "old_stone_ruined", "mannish_ruined": "old_stone_ruined"}}
 	},
 	"returns": {
-		"space:the-grey-havens": {"kit": "havens_wall", "low": {"rest:104478:west|1758:east": 1.6, "rest:1644:north|1650:south": 1.6}, "open": ["1616:west|1699:east", "1707:west|", "1724:south|"]},
+		"space:the-grey-havens": {"kit": "havens_wall", "low": {"rest:1614:north|1616:south": 1.6, "rest:1614:south|1637:north": 1.6, "rest:1745:north|1774:south": 1.6, "rest:1747:south|1774:north": 1.6}, "open": ["1616:west|1699:east", "1707:west|", "1724:south|"]},
 		"space:the-white-ship": {"open": ["1814:north|"]},
 		"space:the-white-ship-2": {"open": ["1708:east|"]},
 		"space:a-large-fishing-boat": {"open": ["1725:north|"]}
@@ -209,10 +209,10 @@
 	"varied_share": 0.35,
 	"whole_files": "../props/meshy-desolation-models/",
 	"leaves": {
-		"dwarven_great_gate": {"file": "../house_parts/dwarven/great-gate-leaf", "size": [1.4, 3.45, 0.3], "pair": true},
+		"dwarven_great_gate": {"file": "../house_parts/dwarven/great-gate-leaf", "size": [1.4, 3.45, 0.3], "pair": true, "metal": true},
 		"plain": {"file": "../house_parts/mannish/door-leaf", "size": [2.62, 3.36, 0.25], "pair": false, "single": true},
 		"plain_stone": {"file": "../house_parts/mannish/door-leaf-stone", "size": [2.62, 3.36, 0.25], "pair": false, "single": true},
-		"iron_gate": {"file": "../house_parts/mannish/gate-leaf-iron", "size": [1.32, 3.41, 0.12], "pair": true},
+		"iron_gate": {"file": "../house_parts/mannish/gate-leaf-iron", "size": [1.32, 3.41, 0.12], "pair": true, "metal": true},
 		"timber_gate": {"file": "../house_parts/timber/gate-leaf", "size": [1.43, 3.46, 0.2], "pair": true}
 	},
 	"stepped_heads": {
@@ -266,7 +266,7 @@
 			"detail_share": 0.2,
 			"pillar_parts": {"foot": "../house_parts/dwarven/pillar-foot", "shaft": "../house_parts/dwarven/pillar-shaft", "head": "../house_parts/dwarven/pillar-head"},
 			"own_leaf": {"file": "../house_parts/dwarven/door-leaf", "size": [1.38, 2.69, 0.25], "pair": false},
-			"named_leaves": [{"has": ["great doors of wrought iron"], "leaf": "dwarven_great_gate"}, {"has": ["stone", "marble", "granite", "slab", "rock"]}, {"has": ["door", "gate", "iron", "oak", "wood"], "file": "../house_parts/dwarven/door-leaf-iron", "size": [1.38, 2.69, 0.25], "pair": false}],
+			"named_leaves": [{"has": ["great doors of wrought iron"], "leaf": "dwarven_great_gate"}, {"has": ["stone", "marble", "granite", "slab", "rock"]}, {"has": ["door", "gate", "iron", "oak", "wood"], "file": "../house_parts/dwarven/door-leaf-iron", "size": [1.38, 2.69, 0.25], "pair": false, "metal": true}],
 			"course": {"wall": "../house_parts/dwarven/wall-course", "wall_half": "../house_parts/dwarven/wall-half-course"},
 			"rough": true
 		},
@@ -279,6 +279,14 @@
 			"files": {"wall": "../house_parts/dwarven/wall", "wall_half": "../house_parts/dwarven/wall-half", "wall_detail": "../house_parts/dwarven/wall", "corner": "../house_parts/dwarven/corner", "gate": "../house_parts/dwarven/gate-wide"},
 			"own_leaf": {"leaf": "dwarven_great_gate"}
 		},
+		"dwarven_breach": {
+			"people": "dwarven",
+			"dir": "dwarven",
+			"base": "worked",
+			"own_colour": true,
+			"leaf": "stone",
+			"files": {"wall": "../house_parts/dwarven/wall", "wall_half": "../house_parts/dwarven/wall-half", "wall_detail": "../house_parts/dwarven/wall", "corner": "../house_parts/dwarven/corner", "gate": "../house_parts/dwarven/gate-breach"}
+		},
 		"dwarven_hall_ruined": {
 			"people": "dwarven",
 			"return_walls": true,
@@ -290,7 +298,7 @@
 			"variants": {"wall_detail": ["../house_parts/dwarven/wall-ruined", "../house_parts/dwarven/wall-ruined-b"], "gate": ["../house_parts/dwarven/gate", "../house_parts/dwarven/gate-ruined"], "gate_hewn": ["../house_parts/dwarven/gate-wide", "../house_parts/dwarven/gate-wide-ruined"], "corner": ["../house_parts/dwarven/corner", "../house_parts/dwarven/corner", "../house_parts/dwarven/corner-broken"]},
 			"pillar_parts": {"foot": "../house_parts/dwarven/pillar-foot", "shaft": "../house_parts/dwarven/pillar-shaft", "head": "../house_parts/dwarven/pillar-head"},
 			"own_leaf": {"file": "../house_parts/dwarven/door-leaf", "size": [1.38, 2.69, 0.25], "pair": false},
-			"named_leaves": [{"has": ["stone", "marble", "granite", "slab", "rock"]}, {"has": ["door", "gate", "iron", "oak", "wood"], "file": "../house_parts/dwarven/door-leaf-iron", "size": [1.38, 2.69, 0.25], "pair": false}],
+			"named_leaves": [{"has": ["stone", "marble", "granite", "slab", "rock"]}, {"has": ["door", "gate", "iron", "oak", "wood"], "file": "../house_parts/dwarven/door-leaf-iron", "size": [1.38, 2.69, 0.25], "pair": false, "metal": true}],
 			"course": {"wall": "../house_parts/dwarven/wall-course", "wall_half": "../house_parts/dwarven/wall-half-course"},
 			"rough": true
 		},
@@ -299,7 +307,7 @@
 			"dir": "hewn",
 			"base": "natural",
 			"stone": "rock",
-			"leaf": "stone", "own_leaf": {"file": "../house_parts/dwarven/door-leaf", "size": [1.38, 2.69, 0.25], "pair": false}, "named_leaves": [{"has": ["stone", "marble", "granite", "slab", "rock"]}, {"has": ["door", "gate", "iron", "oak", "wood"], "file": "../house_parts/dwarven/door-leaf-iron", "size": [1.38, 2.69, 0.25], "pair": false}],
+			"leaf": "stone", "own_leaf": {"file": "../house_parts/dwarven/door-leaf", "size": [1.38, 2.69, 0.25], "pair": false}, "named_leaves": [{"has": ["stone", "marble", "granite", "slab", "rock"]}, {"has": ["door", "gate", "iron", "oak", "wood"], "file": "../house_parts/dwarven/door-leaf-iron", "size": [1.38, 2.69, 0.25], "pair": false, "metal": true}],
 			"pillar_parts": {"foot": "../house_parts/dwarven/pillar-foot", "shaft": "../house_parts/dwarven/pillar-shaft", "head": "../house_parts/dwarven/pillar-head"}, "files": {"wall": "../house_parts/dwarven/cave-wall", "wall_half": "../house_parts/dwarven/cave-wall-half", "wall_detail": "../house_parts/dwarven/cave-wall-detail", "gate": "../house_parts/dwarven/gate-cave", "gate_rock": "../house_parts/dwarven/gate-cave-rock", "corner": "../house_parts/dwarven/cave-corner", "spur": "../house_parts/dwarven/cave-detail"},
 			"detail_share": 0.3
 		},
@@ -308,7 +316,7 @@
 			"dir": "hewn",
 			"base": "natural",
 			"stone": "hewn",
-			"leaf": "stone", "own_leaf": {"file": "../house_parts/dwarven/door-leaf", "size": [1.38, 2.69, 0.25], "pair": false}, "named_leaves": [{"has": ["stone", "marble", "granite", "slab", "rock"]}, {"has": ["door", "gate", "iron", "oak", "wood"], "file": "../house_parts/dwarven/door-leaf-iron", "size": [1.38, 2.69, 0.25], "pair": false}],
+			"leaf": "stone", "own_leaf": {"file": "../house_parts/dwarven/door-leaf", "size": [1.38, 2.69, 0.25], "pair": false}, "named_leaves": [{"has": ["stone", "marble", "granite", "slab", "rock"]}, {"has": ["door", "gate", "iron", "oak", "wood"], "file": "../house_parts/dwarven/door-leaf-iron", "size": [1.38, 2.69, 0.25], "pair": false, "metal": true}],
 			"pillar_parts": {"foot": "../house_parts/dwarven/pillar-foot", "shaft": "../house_parts/dwarven/pillar-shaft", "head": "../house_parts/dwarven/pillar-head"}, "files": {"wall": "../house_parts/dwarven/hewn-wall", "wall_half": "../house_parts/dwarven/hewn-wall-half", "wall_detail": "../house_parts/dwarven/hewn-wall-band", "gate": "../house_parts/dwarven/gate-hewn", "gate_rock": "../house_parts/dwarven/gate-cave-rock", "corner": "../house_parts/dwarven/cave-corner", "spur": "../house_parts/dwarven/cave-detail"},
 			"detail_share": 0.3
 		},
@@ -383,7 +391,7 @@
 			"own_colour": true,
 			"leaf": "stone",
 			"files": {},
-			"named_leaves": [{"has": ["burnished black metal"], "file": "../house_parts/town_finish/tharbad-leaf-black-metal", "size": [0.55, 2.6, 0.12], "pair": true}, {"has": ["green wood"], "file": "../house_parts/town_finish/tharbad-leaf-green", "size": [1.1, 2.6, 0.12], "pair": false}, {"has": ["black wood"], "file": "../house_parts/town_finish/tharbad-leaf-black", "size": [1.1, 2.6, 0.12], "pair": false}]
+			"named_leaves": [{"has": ["burnished black metal"], "file": "../house_parts/town_finish/tharbad-leaf-black-metal", "size": [0.55, 2.6, 0.12], "pair": true, "metal": true}, {"has": ["green wood"], "file": "../house_parts/town_finish/tharbad-leaf-green", "size": [1.1, 2.6, 0.12], "pair": false}, {"has": ["black wood"], "file": "../house_parts/town_finish/tharbad-leaf-black", "size": [1.1, 2.6, 0.12], "pair": false}]
 		},
 		"numenorean-ashlar": {
 			"people": "numenorean",
@@ -821,6 +829,7 @@
 		},
 		"finish_mould": {
 			"people": "mannish",
+			"keeps_to_room": true,
 			"outside": "fornost_blind",
 			"dir": "mannish",
 			"base": "worked",
@@ -922,7 +931,8 @@
 			"files": {"wall": "../house_parts/tharbad/street-wall", "wall_half": "../house_parts/tharbad/street-wall-half", "wall_detail": "../house_parts/tharbad/street-wall-window", "corner": "../house_parts/tharbad/street-corner", "gate": "../house_parts/tharbad/street-gate"},
 			"detail_share": 0.17,
 			"pillar_parts": {"foot": "../house_parts/old_stone/pillar-foot", "shaft": "../house_parts/old_stone/pillar-shaft", "head": "../house_parts/old_stone/pillar-head"},
-			"own_leaf": {"file": "../house_parts/town_finish/tharbad-leaf-black", "size": [1.1, 2.6, 0.12], "pair": true}
+			"own_leaf": {"file": "../house_parts/town_finish/tharbad-leaf-black", "size": [1.1, 2.6, 0.12], "pair": true,
+				"timber": true}
 		},
 		"tharbad_town": {
 			"glazed": "../house_parts/tharbad/street-wall-window", "people": "numenorean",
@@ -934,7 +944,8 @@
 			"files": {"wall": "../house_parts/tharbad/street-wall", "wall_half": "../house_parts/tharbad/street-wall-half", "wall_detail": "../house_parts/tharbad/street-wall", "corner": "../house_parts/tharbad/street-corner", "gate": "../house_parts/tharbad/street-gate"},
 			"detail_share": 0,
 			"pillar_parts": {"foot": "../house_parts/old_stone/pillar-foot", "shaft": "../house_parts/old_stone/pillar-shaft", "head": "../house_parts/old_stone/pillar-head"},
-			"own_leaf": {"file": "../house_parts/town_finish/tharbad-leaf-black", "size": [1.1, 2.6, 0.12], "pair": true}
+			"own_leaf": {"file": "../house_parts/town_finish/tharbad-leaf-black", "size": [1.1, 2.6, 0.12], "pair": true,
+				"timber": true}
 		},
 		"grey-castle": {
 			"people": "numenorean",
@@ -1205,7 +1216,8 @@
 			"detail_share": 0.2,
 			"variants": {"wall_detail": ["../house_parts/fornost/wall-patched", "../house_parts/fornost/wall-window"]},
 			"pillar_parts": {"foot": "../house_parts/fornost/pillar-foot", "shaft": "../house_parts/fornost/pillar-shaft", "head": "../house_parts/fornost/pillar-head"},
-			"own_leaf": {"file": "../house_parts/town_finish/tharbad-leaf-black", "size": [1.1, 2.6, 0.12], "pair": true}
+			"own_leaf": {"file": "../house_parts/town_finish/tharbad-leaf-black", "size": [1.1, 2.6, 0.12], "pair": true,
+				"timber": true}
 		},
 		"fornost_blind": {
 			"glazed": "../house_parts/fornost/wall-window", "people": "numenorean",
@@ -1216,7 +1228,8 @@
 			"files": {"wall": "../house_parts/fornost/wall", "wall_half": "../house_parts/fornost/wall-half", "wall_detail": "../house_parts/fornost/wall", "corner": "../house_parts/fornost/corner", "gate": "../house_parts/fornost/gate"},
 			"detail_share": 0,
 			"pillar_parts": {"foot": "../house_parts/fornost/pillar-foot", "shaft": "../house_parts/fornost/pillar-shaft", "head": "../house_parts/fornost/pillar-head"},
-			"own_leaf": {"file": "../house_parts/town_finish/tharbad-leaf-black", "size": [1.1, 2.6, 0.12], "pair": true}
+			"own_leaf": {"file": "../house_parts/town_finish/tharbad-leaf-black", "size": [1.1, 2.6, 0.12], "pair": true,
+				"timber": true}
 		},
 		"fornost_mended": {
 			"people": "numenorean",
@@ -1228,7 +1241,8 @@
 			"detail_share": 0.2,
 			"variants": {"wall_detail": ["../house_parts/fornost/wall-patched"]},
 			"pillar_parts": {"foot": "../house_parts/fornost/pillar-foot", "shaft": "../house_parts/fornost/pillar-shaft", "head": "../house_parts/fornost/pillar-head"},
-			"own_leaf": {"file": "../house_parts/town_finish/tharbad-leaf-black", "size": [1.1, 2.6, 0.12], "pair": true}
+			"own_leaf": {"file": "../house_parts/town_finish/tharbad-leaf-black", "size": [1.1, 2.6, 0.12], "pair": true,
+				"timber": true}
 		},
 		"fornost_ruined": {
 			"people": "numenorean",
@@ -1240,7 +1254,8 @@
 			"detail_share": 0.2,
 			"variants": {"wall_detail": ["../house_parts/fornost/wall-broken"]},
 			"pillar_parts": {"foot": "../house_parts/fornost/pillar-foot-worn", "shaft": "../house_parts/fornost/pillar-shaft-worn", "head": "../house_parts/fornost/pillar-head-worn"},
-			"own_leaf": {"file": "../house_parts/town_finish/tharbad-leaf-black", "size": [1.1, 2.6, 0.12], "pair": true}
+			"own_leaf": {"file": "../house_parts/town_finish/tharbad-leaf-black", "size": [1.1, 2.6, 0.12], "pair": true,
+				"timber": true}
 		},
 		"old_stone": {
 			"people": "numenorean",

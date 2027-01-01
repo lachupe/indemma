@@ -280,6 +280,7 @@ class Driver extends RefCounted:
 				print("@@shared restart %d s passed after %s" % [int(time_cap_s), name])
 				worst = 0
 				break
+		Workers.end_all()
 		Engine.remove_meta(META)
 		OS.remove_logger(errors)
 		if ResourceLoader.has_cached(WORLD_HOLDER):

@@ -135,7 +135,10 @@ have a margin (3.7). A calculation takes no first guess from the last bake, and 
 units wait for each other, the step sets their order itself, on the pool of `piece_runner.pool()`. One exception is decided: a plane tile
 of the land waits for the land of its neighbours, so `planes_faces_stage.py` starts the processes of these tiles and of their windows
 itself (0467). The parent only hands out and collects: what it does itself for every unit is time in which the workers wait.
-*Held in part by* `test_bake_rules_page.OwnProcesses`,
+One long part that is not made of units may run beside the rest of its step, in one process of its own: `beside.Beside`
+(`bake/shared/beside.py`). That module starts the process itself: a pool's executor keeps threads in the step while the step forks its other
+pools, and a process forked while a thread holds a lock keeps the lock. It is started only where nothing the step does until it takes the part writes what the part reads or reads what the part writes.
+*Held in part by* `test_bake_rules_page.OwnProcesses`, `test_beside.Recorded`,
 `test_piece_runner.Runner.test_no_bake_module_makes_a_process_pool_of_its_own`,
 `test_code_ran.Pools.test_no_fork_pool_outside_the_piece_runner`; the parent's work by review. *From* 0467, 0526.
 
@@ -261,9 +264,12 @@ may name an inside partner (`inside`) of its own base, and the two rows list the
 keeps its rock. A hand's kit comes first, even on a street; otherwise a room's own kit comes only from the hand and its own words give only a look or the outer kit. Against the open air, a court or street, or a room of another building the edge step writes the kit on the outer face and
 the partner on the room's own face; between two roofed rooms each face shows its own partner, whatever the house; a split way shows the outer kit on its far side. A room whose own words or hand state another wall keeps it on its inner face, as does a face that keeps its own wear on a wall another owns (a cave, a roofed room of another house or another pair); a face that is not walled keeps none unless its hand gives one, and own words naming marble, dressed stone, hewn rock or brick keep the outer kit. The side step lays the outer face as the standing wall and the partner as its `kit_lining` veneer from
 the wall's own module in each bay with the owner's face and index, a blind or bare face closing both, and treats a kit and its inside partner as one wall only as that pair's own pieces.
+Between a room the cave shell draws and a built room of the same frame no kit of hewn stone stands on the cave's face (fact side.rock_side): step `7` names that face in the edge table, the cave's rock draws it and closes round the way's arch,
+and the built room keeps its own wall, gate and corner posts. At a door the built gate stands only where its kit's own leaf fits it.
+A cave room whose words tell of worked walls keeps the hewn stone it shows: they make the walls smooth, or, where they do not call them rough, dwarves built the room and its words state what the walls are of or put ornament on them.
 *Held by* `tests/test_wall_inside_partner.py`, `tests/test_edges_kits.py`, `tests/test_side_kits.py`, `tests/test_one_wall_a_side.py`,
-`tests/test_wall_kits.py`.
-*From* 0174.
+`tests/test_wall_kits.py`, `tests/test_rock_sides.py`.
+*From* 0174, FIX.2246.
 
 **5.13 A roofed house wears as much of its roof as its own words leave.** The state is one of whole, holed, half and gone (fact house.roof_state; data/vocab/room_words.json kit_house.ROOF_HOLED, ROOF_HALF, ROOF_GONE), read from the room's own description: never a smoke hole, a roof that could
 collapse, a negation, or another building seen from the room. A hand row `roof_state` stands first; the hand word `unknown` says the roof cannot be read from the words (a skylight, a hole in the ceiling, an open side): the room's baked roof is then empty and no drawn house changes. A house takes the worst state of its rooms. Holed and half are cut into the roof of its plot house or its town's crown. A house whose roof is gone is a named ruin (fact house.ruin):
@@ -281,11 +287,16 @@ A row may be a name instead: it takes that set of `stand_ins`, so many forts sha
 A row names `kits`: a people's kit to `{house, wall}`; `houses`: the rooms of the town's houses whose street walls may carry windows; `keeps`: rooms whose walls stay as they are (the river gates). A side with one of the `houses` rooms across it (or itself one) wears `house`, the kit whose detail piece is a window; every other such side, the town's own wall, a stable, a gate, rock
 or a building the row does not name, wears `wall`, whose pieces carry no window, in the stone of the town's wall where the two meet. Both kits lay the square street gate. A town with no row keeps the people's kit.
 The same guards as `places` apply (a hand's kit, hewn rock, another people's kit, a room whose own words name another material). Nothing else reads the row: the found tool's twin (`tools/found_gd/edges/kit_face.gd`) takes a room's kit from its own words alone and reads neither `places` nor `streets`.
-`returns` is how a town closes the rest of a street's side beside its way (the stretch past the ways of a side, `side_frames.rests()`), where no room's own kit dresses it: the plain wall of the row's `kit`, in the colours most of that kit's own walls on the storey wear (`side_frames.town_face()`). A face with a kit keeps the stretch to itself, and a stretch the edge table states open (its own `open_by` in `runs_a` / `runs_b`, by the room across, else its face's own closure: the waterfront, the sea) stays open, `side_frames.stated_open()`. `low` names, by side key, the stretches that stay a parapet (a park's edge) and their height; `open` the ways nothing stands beside (a pier's end where a ship lies, the way into a village off a street). A ship's row names only the ways off its decks: the client's own bulwark closes that side beside the gangway (`MapRoomView.build_vessel_rails()`). A town with no row keeps the terrain's own courses there.
+`returns` is how a town closes the rest of a street's side beside its way (the stretch past the ways of a side, `side_frames.rests()`), where no room's own kit dresses it: the plain wall of the row's `kit`, in the colours most of that kit's own walls on the storey wear (`side_frames.town_face()`). A face with a kit keeps the stretch to itself, and a stretch the edge table states open (its own `open_by` in `runs_a` / `runs_b`, by the room across, else its face's own closure: the waterfront, the sea) stays open, `side_frames.stated_open()`. So does the stretch two rooms of one open place share, two parts of one named square or a quay and the street that sees it (`side_frames.one_open_place()`, in any town), and a park keeps its hedge and a palisade its logs there. `low` names, by side key, the stretches that stay a parapet (a park's edge) and their height; `open` the ways nothing stands beside (a pier's end where a ship lies, the way into a village off a street). A ship's row names only the ways off its decks: the client's own bulwark closes that side beside the gangway (`MapRoomView.build_vessel_rails()`). A town with no row keeps the terrain's own courses there. A side is drawn as a building's back only where something built stands behind it (`side_compose.building_behind()`); any other bare street side takes what its room's name puts there, else its town's stated low edge, else a fence on a stretch two rooms share and a low field wall elsewhere (`side_compose.unbuilt_front()`). A seam between two frames, an INDOORS yard under the open sky and a kit wall of an unroofed room are no building, and a building's back does not run on round a corner onto its neighbour's side. A roofed room's way past its frame's border is cut in the wall its other open way is cut in (`side_frames.roofed_way()`). The wall beside an arch is of the material its words name, else the low field wall (`side_compose.ARCH_WALLS`).
 A room's hand line may state its kit itself (the room field `wall_kit`): the hand's kit wins over every reading, and the room is a walled building whatever its sky (`presentation.walled_building()`): its closed sides stand in the kit, never in field stone or a fence. A kit whose row names the looks it is itself made of (`made_of`: the orc camp's logs are timber, its hides canvas and leather) shows its own pieces where the room says that look, not the plain wall of the look; for any other look the room's material still decides.
+A thing the hand stands by `at` lies within 8 of its room's middle; in a room of a great hall (`isles` in `data/cave_shell_pilot.json`) it lies on the hall's own floor instead, inside the `outline` its rock is dug by and out of its isles (`bake/inputs/hall_outline.py`, `tests/test_overlay_check.py`). The layout stops on a line that does not; the game takes the shipped layers as measured there and holds every other layer to the 8.
 An old people's set is renewed after these rows are asked (`retired` in the same file, `wall_kits.renewed()`): the room's walls, look and state map it to a modelled kit, and the rules of the section, first match first, name the kit a place or the room's own words call for: Tharbad's town stone for Numenorean work whose room stands in the town's own frame, black, polished and cut rock, plank and post walls.
 A room outside that frame but inside the town's spaces keeps its own wear rather than the town stone of its building (`wall_kits.town_stone_beyond()`). Walls of hewn or living rock borrowed from another room of the building answer to that room's words (`wear.lender()`). Dwarven work is left as it is.
 A worn, neglected, abandoned, forgotten, defiled or ruined room then draws the same kit's own form (`forms`, `wall_kits.state_form()`), by its own state only and never over a hand's kit.
+A cave's great hall stands as high and as wide as its words make it (`data/world/readings/cave_sizes.json`): `roof` raises the hall's `ceiling_rise` where it is the higher (`tools/readings_ceilings.py`) and never lowers one, every room of the hall at the hall's highest and from one base, passage or chamber, whatever its folk (`mesh.own_height()`); `wide` fills the hall's cells (`field.hall_box()`), with 1.5 of rock kept toward a room of another hall and 0.5 elsewhere, and two rooms of one wide hall share a wide way (`field.hall_way()`). A tunnel beside a hall keeps its own width. Beside a built room, a face closes its side above the built ceiling up to the cave's roof, over the ways and wherever the cave's own wall is left out, and a lip of rock goes back from it over the edge of the cave's ceiling (`headed()` and `rock_lid()` in `mesh.py`), so that no gap shows beside or above it.
+A lone wall (its record names one room) whose kit has an outside of its own is backed by the kit of the roofed room behind it where one stands there, and by the kit's own outside only where none does (`kit_face.kit_behind()`).
+In the cave shell walls the words make of rusted metal are drawn as rust, spread like a named rock to the rooms joined to them (`tone.hollow_of_text()`); rock the words call stained by rust stays rock.
+A hall of the pilot's `isles` whose ceiling is told and seen may name a `roof` {`rise`}: its ceiling climbs up to that far over the told height, from its walls to a crown off its middle, in broad planes (`isles.crowned()`), inside its own outline only and in place of any other roof, never on top of one; no rock is raised over its sides into a dark it does not have (`isles.crest()`).
 In the cave shell the floor the reading lays is drawn where the shell has its surface (`tone.read_floor_of()`): dust alone lays no earth, and boards the words call rotted away in mud leave mud.
 
 A wear state (worn, neglected, abandoned, forgotten, defiled, ruined) changes a room's walls only when its own name or description names damage or decay of its walls, stones, boards or building (`room_words` `STATE_*`, `words.damage_said()`). A sentence about another building, about what stands off to one side, or about a floor, paving or a pit wears no wall (`STATE_APART`). The roofed rooms of one building wear one kit family, voted by the walls their own words state (`wear.renewal()`, `building_vote()`); hand kits, rows of a town, linings, rooms cut in rock and a room whose words state another material stay. A side with no exit that faces outdoors, where the words state a window, takes the kit's window panel (`words.windows_said()`, `kit_face.window_stated()`; a row's `glazed` names the panel of a kit whose own details are blind): the sides the sentence names, and none elsewhere when they cannot take one; with no side named, one window lays on the first such side (west, north, east, south), windows on all of them but one, and only words of a window in every wall on all, so no plain wall tells where a hidden way is. A built place whose rooms name one stone gives it to the rooms that name none (`wear.place_words()`, a row marked `place`).
@@ -358,20 +369,49 @@ land down, so a room's floor carries it only where a room of a lower storey lies
 *From* MAPEDIT.1567, MAPEDIT.1808.
 
 **5.26 A stream in a place is a stream, and its bank is the ground beside it.** Water rooms of a town, a wood or another place get a winding
-course with a bed, a level under the floors beside it and a drawn bank, never a full square of water (`frame_course.py`). A bridge whose words
+course with a bed, a level under the floors beside it and a drawn bank, never a full square of water (`frame_course.py`). A pond, a cove or a
+swamp gets a wandering shore the same way and stays still water behind a bank of its own, which the sea does not cross; a flooded hall that
+somebody built keeps its water from wall to wall. A dry room a hand states as a beach has no floor plate:
+its sand is the place's own land, falls to the water in a curved line and runs out over the ground beside it. A bridge whose words
 ask for a stream has one under its deck. The course ends rounded before dry ground; at a cliff it falls only where lower water lies in reach.
 What stands on a stream's side has its foot on the drawn bank, and past the brink of a storey's drop on the ground below, never in the air.
 Level ground that a wall or a house of a hillside needs wins over the bank, and the bank never falls onto the floor of a room below. A
 bridge's own stream in the open land that lost every point under the deck is laid again in its closed bed (`bridges_under.py`).
-*Held by* `tests/test_frame_course.py`, `tests/test_hillside.py`, `tests/test_frame_water_baked.py`, `tests/test_bridges_under.py`, and the
+*Held by* `tests/test_frame_course.py`, `tests/test_frame_land.py`, `tests/test_hillside.py`, `tests/test_frame_water_baked.py`, `tests/test_bridges_under.py`, and the
 checks `frame_water` and `bridge_water` in the bake.
-*From* MAPEDIT.1818, MAPEDIT.1819, MAPEDIT.1823.
+*From* MAPEDIT.1818, MAPEDIT.1819, MAPEDIT.1823, MAPEDIT.1841.
 
 **5.27 A side a hand leaves open gets no guessed course.** A side set to "none" under `boundaries` in `data/overlays/layout_hand.json` is open
 (`side_hand.hand_open()`): a way there gets no course that only the terrain or the neighbouring sides suggest. A covered way, a way with a
 door, a side whose words name a course and a way through a kit wall keep theirs.
 *Held by* `tests/test_side_compose.py`, `tests/test_side_kits.py`.
 *From* MAPEDIT.1825, MAPEDIT.1827.
+
+**5.28 A line of the hand on a town's edge is what stands there.** Where a line of `data/overlays/sides_hand.json` names a closed side of a
+town's outer edge, that course is laid on the whole side, also on the part past the room across, where the town would else lay its own wall.
+*Held by* `tests/test_side_compose.py`.
+*From* FIX.2471.
+
+**5.29 Water has one direction.** Every pass that sets a level of water takes the course from `water_course.map_course()`, over every room
+of water of the map: the FLOW and FALL flags, then the words, then the single lines between them.
+*Held by* `tests/test_water_direction.py`. *From* 0033.
+
+**5.30 Water has one level, decided before the planes.** `room_reaches()` sets each reach's level: banks, falls, the sea, and the course run
+down. A reach stands at most `BANK_UNDER` under the lowest bank room of its rooms, however far that takes it down: the rooms sharing a side,
+a cell away, or diagonal with water between them. The course carries that level downstream. Where the water already stood higher downstream,
+it is run down only where no walked way, way down or bank that holds would break; a floor the hand holds and the sea keep their levels.
+The planes read it from water.json and move no water: land and rooms solve beside it.
+*Held by* `tests/test_water_direction.py`, `tests/test_river_valley.py`. *From* 0033.
+
+**5.31 The height solve lets water down last.** After the areas, the canyons and the story have moved the land, each water room of a window is
+let down again under its banks, without taking a guarantee or a walked step that holds over its limit, and the channel is cut once more.
+*Held by* `tests/test_water_direction.py`. *From* 0033.
+
+**5.32 No land rises for a river.** A dry room or walked ground beside a river keeps its floor or comes down, never up: the area solve, the
+planes and the mountains' river banks raise none of it for the water. The sea's shore still stands over the sea. A walk to the lowered water
+brings the land down only as far as the walk's limit needs. A room that stood over its water is not let down under the level plus
+`BANK_UNDER`. The bank, ground nobody walks, may rise.
+*Held by* `tests/test_river_valley.py`, `tests/test_area_water.py`, `tests/test_mountain_banks.py`, `tests/test_shores.py`. *From* 0033.
 
 ## 6. Edits made by hand
 
@@ -465,9 +505,9 @@ takes the whole map.
 | `8x` | writes the layout as one file for the game | file |
 | `8y` | judges the ways, the hand edits and the layout, and stops the bake on a fault | check |
 | `8g` | draws the ground and cover pictures for the far view, in Godot | picture |
-| `8f` | draws the land in Godot, far and near, using 7c’s shared plot bounds | tile |
-| `8n` | writes the near land as place pictures, with the patches the game lays when something is found | tile |
-| `8t` | makes ground, trees and props of every room, and the floor numbers of the drawn rooms that need a floor picture (a road, a border, a shore, or a water floor of terrain 4 to 6; a sea bottom needs none), taken from the ground record before any dressing, with the kind the floor is drawn with (a floor the room's words name is CITY on land: the names are the store pieces `room_floor`, put by step 5 from `room_floors.json`, and a changed name wakes that room alone), and without relief, with the open ground, the floor kind and the culture floor of the room (`FloorLook`, shared with the game; false or 0 left out), in Godot | room |
+| `8f` | draws the land in Godot, far and near, using 7c’s shared plot bounds; each near tile a hidden mouth touches once more with all of them found | tile |
+| `8n` | writes the near land as place pictures, with the patches the game lays when something is found (a hidden mouth: what its found drawing differs in) | tile |
+| `8t` | makes ground, trees and props of every room (a winding stair's opening is cut round in every floor, flat or shaped: the floor fills the corners of its square up to the rim), and the floor numbers of the drawn rooms that need a floor picture (a road, a border, a shore, or a water floor of terrain 4 to 6; a sea bottom needs none), taken from the ground record before any dressing, with the kind the floor is drawn with (a floor the room's words name is CITY on land: the names are the store pieces `room_floor`, put by step 5 from `room_floors.json`, and a changed name wakes that room alone), and without relief, with the open ground, the floor kind and the culture floor of the room (`FloorLook`, shared with the game; false or 0 left out), in Godot | room |
 | `8tp` | packs the room tiles that changed | tile |
 | `8te` | writes the room tiles as one file | file |
 | `8u` | draws where the grounds, roads and shores of a room floor lie, as one small picture | picture |
@@ -519,7 +559,6 @@ it deletes the line. Whoever finds another breach adds a line, with a ticket.
 | 5.1 | The library module `story_cache` imports `bake_inputs`, which belongs to the runner | FEAT.586 |
 | 5.3 | Two modules still import a tool; the test names them | FEAT.586 |
 | 5.4 | Five modules still edit the search path; the test names them | FEAT.586 |
-| 5.5 | `WATER_TERRAIN` of `map_layout` and `_PICTURES` of `produce` are still kept in a module global. Neither can bring back something old today; the test names both and says why | FIX.2395 |
 | 6.2 | 59 of the 77 fields that a room's hand line may carry end the bake without an answer (`open` in `ROOM_FIELD_ANSWERS`) | FIX.832 |
 | 7.2 | No check judges what `3l` and `3r` decide, and the game opens a release only after step `11` | FEAT.709 |
 | 7.5 | 19 counts still stop `7y` when they pass a number, and one stops `props` | FIX.737 |

@@ -56,6 +56,14 @@ func feed(fine: Image, cuts: Image, per: int, west: int, north: int, wide: int, 
 	_wide = wide
 	_deep = deep
 
+func renew(fine: Image, cuts: Image) -> void:
+	if _fine == null:
+		return
+	_fine = fine
+	_cuts = cuts
+	_point = Vector2i(-1, -1)
+	middle = Vector2.INF
+
 func reset() -> void:
 	_fine = null
 	_cuts = null

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import dataclasses
 
+from bake.land import water_rules
 from bake.land.held import Growing, Held
 from bake.land.landform_field import Land
 from bake.land.room_heights import room_heights
@@ -52,14 +53,31 @@ def solve(problem, first=None):
     height, neighbours, report, solved = initial(problem) if first is None else first
     rh_height = dict(height)
     hill_lifted = solved.pop("hill_lifted")
+    banks, below, drop, before_water, channel = solved.pop("water_let_down")
     solved["sea_cliffs"] = (problem.sea_cliffs, problem.sea_level)
     story_solved = None
     if story is not None:
         story_solved = story_enforce(story, problem.rooms, height, neighbours, solved, problem.spaces, problem.body, frozenset(), problem.shifts)
+    let_water_down_last(height, solved, story, banks, below, drop, before_water, channel)
     solver.on_grid(height)
     if solved.get("first") is not None:
         solver.on_grid(solved["first"])
     return dict(window_payload(height, rh_height, neighbours, report, solved, story, story_solved), hill_lifted=hill_lifted)
+
+
+def let_water_down_last(height, solved, story, banks, below, drop, before_water, channel):
+    holds = []
+    for a, b, limit in solved.get("limits") or ():
+        holds += [(a, b, -limit), (b, a, -limit)]
+    for kind, upper, lower, need in (story.get("guarantees") if story is not None else None) or ():
+        holds += [(upper, lower, -need), (lower, upper, -need)] if kind == "kept_step" else [(upper, lower, need)]
+    stood = {i: height[i] for i in banks if i in height}
+    water_rules.let_down_last(height, banks, below, drop, {i: max(0.0, before_water[i] - height[i]) for i in stood}, channel, holds)
+    water_rules.cut_channel(solved.get("flows") or [], height, holds=holds)
+    first = solved.get("first")
+    for i, was in stood.items():
+        if first is not None and i in first:
+            first[i] += height[i] - was
 
 
 def window_payload(height, rh_height, neighbours, report, solve, story, story_solved):
