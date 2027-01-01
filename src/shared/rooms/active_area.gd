@@ -14,7 +14,6 @@ var reach: float = RADIUS
 var area_rect: Rect2 = Rect2()
 var ways: Array[PackedVector3Array] = []
 var swings: Array[Rect2] = []
-## Floor nothing is set on whatever the side: a rock standing in the room (RoomSpots.ROCK_KEPT).
 var blocked: Array[Rect2] = []
 var zone: PackedVector2Array = PackedVector2Array()
 var play_scale: float = 1.0

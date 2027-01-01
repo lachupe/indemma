@@ -2,9 +2,7 @@
 extends "res://tests/test_support.gd"
 
 
-## How far over its foot a climbed piece's point still counts as standing on the ground.
 const ROCK_LOW: float = 0.5
-## How far a climbed piece's lowest point may lie from where its row's `sunk` puts it.
 const ROOT_SLACK: float = 0.1
 const CLIMB_EDGE: float = 0.15
 const CLIMB_KNEE: float = 0.5
@@ -802,7 +800,6 @@ func railed_checks() -> void:
 			check_eq(told, raised > TREAD_OFF, "One step %.2f too high on a railed %s" % [raised, kind])
 	check(rail_problems(RAIL_MOST).is_empty() and not rail_problems(RAIL_MOST + 0.05).is_empty(), "A rail higher than a rail is told")
 
-## climb_problems() on made blocks: each fault is told, and a heap in its place has none.
 func climb_checks() -> void:
 	var heap: PackedVector3Array = Transform3D(Basis.IDENTITY, Vector3(4.0, 2.2, -4.0)) * moulded(Vector3(6.0, 5.0, 4.0))
 	var ground := Rect2(1.0, -6.0, 6.0, 4.0)
@@ -828,25 +825,20 @@ func climb_checks() -> void:
 	var tilted: PackedVector3Array = Transform3D(Basis.IDENTITY, corner) * (Transform3D(Basis(Vector3.BACK, 0.1), Vector3.ZERO) * shifted(heap, -corner))
 	check(names_fault(climb_problems(tilted, 0.0, ground, places, open, 0.3), "floats"), "a heap with one side off the floor is told")
 
-## The faces of a plain block of this size.
 static func moulded(size: Vector3) -> PackedVector3Array:
 	var block := BoxMesh.new()
 	block.size = size
 	return block.get_faces()
 
-## The faces moved by `by`.
 static func shifted(faces: PackedVector3Array, by: Vector3) -> PackedVector3Array:
 	return Transform3D(Basis.IDENTITY, by) * faces
 
-## Whether any problem holds `word`.
 static func names_fault(problems: PackedStringArray, word: String) -> bool:
 	for problem: String in problems:
 		if problem.contains(word):
 			return true
 	return false
 
-## climb_problems() of a climbed piece as it is seated in `view`: its room's standing places, the mouths of its other ways and the
-## open sides, and how deep the piece's row says its foot is sunk.
 static func broad_climb_problems(view: MapRoomView, catalogue: MapCatalogue, piece: String, direction: String, anchor: Dictionary,
 		faces: PackedVector3Array) -> PackedStringArray:
 	var chosen: Vector2 = RoomWaysBuilder.climb_choice(view, catalogue, piece, direction, anchor)
@@ -882,8 +874,6 @@ static func broad_climb_problems(view: MapRoomView, catalogue: MapCatalogue, pie
 	return climb_problems(faces, WayShape.foot_of(anchor), Rect2(Vector2(near.x, near.z), Vector2.ZERO).expand(Vector2(far.x, far.z)), places, field.depth_at,
 		sunk)
 
-## What is wrong with a climbed piece's faces. No point may lie outside the room's own box; inside it a point outside the piece's
-## ground may only run into the rock. Its lowest point lies `sunk` under the floor, and it hangs over no place people stand.
 static func climb_problems(faces: PackedVector3Array, foot: float, ground: Rect2, places: Array[Vector2], depth: Callable,
 		sunk: float = 0.0) -> PackedStringArray:
 	var problems: PackedStringArray = []
@@ -917,14 +907,12 @@ static func climb_problems(faces: PackedVector3Array, foot: float, ground: Rect2
 			problems.append("over %s, where people stand" % place)
 	return problems
 
-## The rectangle holding every point.
 static func span_of(points: Array[Vector2]) -> Rect2:
 	var span := Rect2(points[0], Vector2.ZERO) if not points.is_empty() else Rect2()
 	for point: Vector2 in points:
 		span = span.expand(point)
 	return span
 
-## Whether any face at or above `height` lies over `square`.
 static func rock_over(faces: PackedVector3Array, height: float, square: Rect2) -> bool:
 	for i: int in range(0, faces.size(), 3):
 		if maxf(faces[i].y, maxf(faces[i + 1].y, faces[i + 2].y)) <= height:

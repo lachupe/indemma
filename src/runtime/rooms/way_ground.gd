@@ -1,18 +1,11 @@
 class_name WayGround
 extends RefCounted
 
-## What a room's words say lies under a climb: loose rubble.
-
-## The word rules of what lies under a climb.
 const TABLE: String = RockSite.TABLE
-## The words that name a way and its direction.
 const WORDS: String = "res://data/props/ways.json"
-## The way kinds one climbs.
 const CLIMBED: Array[String] = ["climb", "hole"]
-## The direction of a way from its other room.
 const OTHER_END: Dictionary = {"up": "down", "down": "up"}
 
-## The ground under the way `direction` of room `id`, from what both its rooms say of it; "" where it stays as it is.
 static func of(catalogue: MapCatalogue, id: String, direction: String) -> String:
 	if catalogue == null or not catalogue.room_table.has(id):
 		return ""
@@ -22,7 +15,6 @@ static func of(catalogue: MapCatalogue, id: String, direction: String) -> String
 			said.append_array(about(RoomWords.joined(catalogue, str(target)), str(OTHER_END[direction])))
 	return named(" . ".join(said))
 
-## The sentences of `words` that speak of the way `direction` or of climbing.
 static func about(words: String, direction: String) -> PackedStringArray:
 	var rules: Dictionary = TypedRead.dict_of(JsonFile.fixed(WORDS))
 	var patterns: Array[String] = [TypedRead.text(rules, direction)]
@@ -36,7 +28,6 @@ static func about(words: String, direction: String) -> PackedStringArray:
 			out.append(line)
 	return out
 
-## The first ground the table finds in `said`; "" when something that keeps the way is named or no ground is.
 static func named(said: String) -> String:
 	var table: Dictionary = TypedRead.dict_of(JsonFile.fixed(TABLE))
 	if WordLists.compiled(TypedRead.text(table, "keeps")).search(said) != null:

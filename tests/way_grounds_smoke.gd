@@ -96,7 +96,6 @@ func check_rooms(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	foot.free()
 	top.free()
 
-## Nothing the foot room lays or stands on its floor is inside the floor the rock takes.
 func check_kept(foot: MapRoomView) -> void:
 	var taken: Array[Rect2] = RoomSpots.route_kept(TypedRead.dict(foot.anchors, RoomSpots.ROCK_KEPT))
 	check_eq(taken.size(), 1, "the foot room's places say where the rock stands")
@@ -109,7 +108,6 @@ func check_kept(foot: MapRoomView) -> void:
 	var kept: Array[Rect2] = KeptClear.of_ways(foot.vertical_exits, foot.anchors)
 	check(taken.all(func(box: Rect2) -> bool: return kept.has(box)), "the room's dressing keeps off the rock")
 
-## The floor under the drawn heap is kept clear where the heap lies, moved or turned, and no spot or slot is left under it.
 func check_floor_under(view: MapRoomView) -> void:
 	var ground: Transform3D = RoomGroundFrame.ground_node(view).transform.affine_inverse()
 	var floor_y: float = WayShape.foot_of(view.anchors["exit:up"])
@@ -131,7 +129,6 @@ func check_floor_under(view: MapRoomView) -> void:
 			var at: Array = (view.anchors[key] as Dictionary)["at"]
 			check(lane.is_empty() or not lane[-1].has_point(Vector2(float(at[0]), -float(at[1]))), "%s is not under the heap (%s)" % [key, at])
 
-## A heap that finds rock and free floor only when pushed past half its opening is not laid: the way keeps its rope.
 func check_past_opening(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	var view: MapRoomView = built_view(catalogue, overlay, PAST_ROOM)
 	var anchor: Dictionary = view.anchors["exit:up"]
@@ -143,7 +140,6 @@ func check_past_opening(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	check_eq(RoomWaysBuilder.climb_choice(view, catalogue, HEAP_PIECE, "up", anchor).x, 0.0, "so the way keeps its rope")
 	view.free()
 
-## A heap that would be pushed too far at its full width fits slimmer, at the same height.
 func check_slimmed(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	var view: MapRoomView = built_view(catalogue, overlay, SLIM_ROOM)
 	var anchor: Dictionary = view.anchors["exit:up"]
@@ -158,7 +154,6 @@ func check_slimmed(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 		check(is_equal_approx(seat.basis.y.length(), high), "as high as the climb")
 	view.free()
 
-## A piece asked after the looks' job was ordered has no look in it and stays waiting for the next.
 func check_late_look(catalogue: MapCatalogue) -> void:
 	var view := MapRoomView.new()
 	view.set_meta(ShellSkin.ASKED, [[null, "up", Vector3.ZERO], [null, "down", Vector3.ZERO]])

@@ -7,7 +7,6 @@ const ROLES: Array[String] = ["guildmaster", "shopkeeper", "innkeeper"]
 
 const LANE_KEPT: String = "lane_kept"
 
-## The resolved places' entry for the floor a rock standing in the room takes (RockSite), kept clear like a way's lane.
 const ROCK_KEPT: String = "rock"
 
 const KEEPER_NEAREST: float = 2.5
@@ -34,8 +33,6 @@ static func route_kept(anchor: Dictionary) -> Array[Rect2]:
 		boxes.append(Rect2(a, Vector2.ZERO).expand(b).grow(wide))
 	return boxes
 
-## Keeps the floor `box` (room x, z) under a piece drawn at the way `key` of resolved `places` clear: it joins that way's kept lane,
-## and every floor spot and slot inside it moves off, but one in `held`, set by hand.
 static func keep_off(places: Dictionary, key: String, box: Rect2, held: Dictionary) -> void:
 	var lane: Array = []
 	for kept: Rect2 in route_kept(TypedRead.dict(places, key)) + [box]:

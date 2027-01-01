@@ -1,21 +1,11 @@
 class_name RockSite
 extends RefCounted
 
-## Where a rock one stands on stands: which room is on top of which, how the piece is sized and turned over the foot room, the floor it
-## takes there and the course of the ways over it. The game and the bake's room dressing both ask here, through RoomAnchors.resolve().
-## Everything is decided by the committed rows, so the bake and the game read the same; src/runtime/rooms/rock_top.gd draws it and asks
-## whether the model is there.
-
-## The word rules: `rock_top` is the pattern of an upper room's name.
 const TABLE: String = "res://data/props/way_grounds.json"
-## The least a top room stands over its foot room, in units.
 const LEAST_DROP: float = 1.0
-## The `way` kind and material of a rock piece's row in imported_pieces.json.
 const PIECE: String = "rock_tor"
 const MATERIAL: String = "rock"
 
-## The room under `id` when `id` is the top of a rock: named so, under the open sky, smaller than that room, over it and at least
-## LEAST_DROP higher; "" for any other room.
 static func foot_of(catalogue: MapCatalogue, id: String) -> String:
 	if catalogue == null or catalogue.layout == null or not catalogue.room_table.has(id):
 		return ""
@@ -35,7 +25,6 @@ static func foot_of(catalogue: MapCatalogue, id: String) -> String:
 			return under
 	return ""
 
-## The room on the rock that stands in room `id`, "" where none does.
 static func top_over(catalogue: MapCatalogue, id: String) -> String:
 	if catalogue == null or not catalogue.room_table.has(id):
 		return ""
@@ -44,12 +33,9 @@ static func top_over(catalogue: MapCatalogue, id: String) -> String:
 			return str(target)
 	return ""
 
-## The `way` block of a piece's row.
 static func way_of(named: String) -> Dictionary:
 	return TypedRead.dict(ImportedPieces.row(named), "way")
 
-## The rock piece registered in imported_pieces.json, "" for none: then nothing of a rock is kept clear or walked. The model's file is
-## not asked for here: the bake runs this and notes no model.
 static func piece() -> String:
 	var ways: Dictionary = ImportedPieces.column("way")
 	var names: Array = ways.keys()
@@ -60,8 +46,6 @@ static func piece() -> String:
 			return named
 	return ""
 
-## The piece's place from the foot room's middle, in units: over the top room's middle, as large as that room, its top at that room's
-## floor. The model keeps its own turn, its descent on its west.
 static func placed(layout: MapLayout, foot: String, top: String, named: String) -> Transform3D:
 	var way: Dictionary = way_of(named)
 	var frame: StringName = layout.frame_of(foot)
@@ -71,7 +55,6 @@ static func placed(layout: MapLayout, foot: String, top: String, named: String) 
 	return Transform3D(Basis.from_scale(Vector3(size.x / TypedRead.num(way, "across", 1.0), drop / TypedRead.num(way, "top", 1.0),
 		size.y / TypedRead.num(way, "run", 1.0))), Vector3(seat.x, 0.0, seat.z))
 
-## The floor of room `id` the rock in it takes (the row's `ground`), in the room's own units (x, z); empty where no rock stands.
 static func ground_kept(catalogue: MapCatalogue, id: String) -> Array[Rect2]:
 	var top: String = top_over(catalogue, id)
 	var named: String = piece() if not top.is_empty() else ""
@@ -90,8 +73,6 @@ static func ground_kept(catalogue: MapCatalogue, id: String) -> Array[Rect2]:
 	kept.append(box)
 	return kept
 
-## The walk over the rock for the way `direction` of room `id`, from this room's side, in the room's own units; empty where no rock
-## takes that way.
 static func course(catalogue: MapCatalogue, id: String, direction: String) -> PackedVector3Array:
 	var up: bool = direction == "up"
 	var foot: String = id if up else foot_of(catalogue, id)
@@ -110,7 +91,6 @@ static func course(catalogue: MapCatalogue, id: String, direction: String) -> Pa
 		points.reverse()
 	return points
 
-## `places` with each up or down way a rock takes laid along the rock's descent.
 static func climbed(catalogue: MapCatalogue, id: String, vertical_exits: Array[String], places: Dictionary) -> Dictionary:
 	for direction: String in vertical_exits:
 		var key: String = "exit:" + direction
