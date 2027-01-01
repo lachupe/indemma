@@ -148,3 +148,7 @@ Review round 2: complaint cured by the reviewer's own calculation (hedge tops at
 ## Picture of the baked world, 2027-01-01
 
 104163 and 104198 looking north on 731735053e: one unbroken hedge from edge to edge, above eye level, no gap at the foot. Right. Left: 104164, 104199 (the corner) and 4628. (storage/topics/town-reports-1231/pics-main/hedge-104163.png, hedge-104198.png)
+
+## Pictures of the other rooms, 2027-01-01
+
+104164, 104199 north and 4628 west: the hedge stands unbroken, the corner at 104199 included. Passes. (storage/topics/town-reports-1231/pics-more/hedge-104164.png, hedge-104199.png, hedge-4628-west.png)
