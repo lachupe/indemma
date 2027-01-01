@@ -182,15 +182,16 @@ static func add_pier(tool: SurfaceTool, core: Dictionary, floor_y: float, origin
 	tool.set_smooth_group(FLAT)
 	while high > bottom:
 		var low: float = maxf(high - COLLAR_EVERY, bottom)
+		var under: float = maxf(high - COLLAR_HIGH, low)
 		var shades: Array[Color] = []
-		for height: float in [high, high - COLLAR_HIGH, low]:
+		for height: float in [high, under, low]:
 			var shade: float = light(floor_y - height)
 			shades.append(Color(own.r * shade, own.g * shade, own.b * shade))
 		var dark := Color(shades[1].r * UNDERCUT, shades[1].g * UNDERCUT, shades[1].b * UNDERCUT)
 		var top: Array[Vector3] = round_pier(middle, turn, radius, sides, high, origin)
 		var brim: Array[Vector3] = round_pier(middle, turn, radius + COLLAR_OUT, sides, high, origin)
-		var lip: Array[Vector3] = round_pier(middle, turn, radius + COLLAR_OUT, sides, high - COLLAR_HIGH, origin)
-		var neck: Array[Vector3] = round_pier(middle, turn, radius, sides, high - COLLAR_HIGH, origin)
+		var lip: Array[Vector3] = round_pier(middle, turn, radius + COLLAR_OUT, sides, under, origin)
+		var neck: Array[Vector3] = round_pier(middle, turn, radius, sides, under, origin)
 		var foot: Array[Vector3] = round_pier(middle, turn, radius, sides, low, origin)
 		band(tool, top, brim, even(top, shades[0]), even(brim, shades[0]))
 		band(tool, brim, lip, even(brim, shades[0]), even(lip, shades[1]))

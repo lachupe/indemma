@@ -2596,7 +2596,8 @@
    "record": "`DEPTH`, `SEEN_DEPTH`, `DARKEN` and the cliff's courses in src/runtime/world/chimney_chasm.gd",
    "readers": [
     "src/runtime/world/chimney_shaft.gd",
-    "src/runtime/world/chimney_pier.gd"
+    "src/runtime/world/chimney_pier.gd",
+    "src/runtime/world/chimney_depths.gd"
    ],
    "mirrors": [],
    "forbid": [],
