@@ -1,6 +1,8 @@
 # tier: map
 # world: readonly
 extends "res://tests/test_support.gd"
+
+const UNDER_DECK_LEAST: float = 1.2
 const ReadonlyWorld = preload("res://tests/readonly_world.gd")
 
 const MapSource = preload("res://tests/map_source.gd")
@@ -91,7 +93,7 @@ static func clear_crossing(map: MapCatalogue, a: String, b: String) -> bool:
 		return false
 	var low: float = layout.ground.room_floor(water)
 	var high: float = layout.ground.room_floor(deck)
-	if not layout.has_ground_record(deck) or high <= low or RectIndex.same_band(low, high):
+	if not layout.has_ground_record(deck) or high - low < UNDER_DECK_LEAST:
 		return false
 	return (through(map, deck, 0) and through(map, water, 1)) or (through(map, deck, 1) and through(map, water, 0))
 
@@ -109,6 +111,10 @@ func check_crossings() -> void:
 	check(clear_crossing(map, "1", "2") and clear_crossing(map, "2", "1"), "the deck and water are clear in either room order")
 	map.layout.take_grounds({"1": {"f": 0.0, "dk": "2"}, "2": {"f": 0.0}})
 	check(not clear_crossing(map, "1", "2"), "a bridge at the water's height still overlaps")
+	map.layout.take_grounds({"1": {"f": 0.0, "dk": "2"}, "2": {"f": 1.1}})
+	check(not clear_crossing(map, "1", "2"), "a bridge lower than the bake's least deck over a room still overlaps")
+	map.layout.take_grounds({"1": {"f": -1.4, "dk": "2"}, "2": {"f": 0.0}})
+	check(clear_crossing(map, "1", "2"), "a stream 1.4 under its deck is clear, as the bake holds it")
 	map.layout.take_grounds({"1": {"f": 0.0}, "2": {"f": Grid.LEVEL_HEIGHT}})
 	check(not clear_crossing(map, "1", "2"), "height alone cannot turn an overlap into a crossing")
 	map.layout.take_grounds({"1": {"f": 0.0, "dk": "2"}, "2": {"f": Grid.LEVEL_HEIGHT}})
