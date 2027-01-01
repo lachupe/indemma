@@ -8,11 +8,12 @@ renamed_from: []
 owner: "Pull"
 request_id: "85c7504fd6add3495bfcf90753131fbe"
 requested_at: "2026-11-19T00:38:04Z"
-implementers: ["13927d6c-bc79-4fc5-b259-a0a893c88531", "2e348d3e-1bd7-53f9-a43e-a98404ee970d", "5ca783d7-c4f8-40ba-9cc1-e11b40cb304e", "7c9c9544-631c-59f0-8b4a-404938212f80", "920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedit orphans", "Mapedits", "Pull", "Ten map edits 1227"]
 stage: "in-progress"
 branch: "mapedit/cave-door-0101"
 worktree: "mume3d-me-cavedoor"
 assignment: {"session": "2e348d3e-1bd7-53f9-a43e-a98404ee970d", "name": "Pull", "machine": "archalpha", "worktree": "mume3d-me-cavedoor", "branch": "mapedit/cave-door-0101", "started": "2027-01-01T05:17:25Z"}
+implementers: ["13927d6c-bc79-4fc5-b259-a0a893c88531", "2e348d3e-1bd7-53f9-a43e-a98404ee970d", "5ca783d7-c4f8-40ba-9cc1-e11b40cb304e", "7c9c9544-631c-59f0-8b4a-404938212f80", "920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedit orphans", "Mapedits", "Pull", "Ten map edits 1227"]
+review: {"reviewer": "independent reviewer of the cave and door", "model": "opus", "day": "2027-01-01", "sha": "012d23674770", "verdict": "hold", "check": ["covered_side_leaf_smoke", "test_side_rim.py"], "remaining": "door part LAND; west cliff: evidence for step 8t, a picture, white streaks", "source": "<storage>/topics/town-reports-1231/REVIEW-CAVE-DOOR.md", "holders": ["independent reviewer of the cave and door"], "topic": {}, "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d"}
 ---
 
 # MAPEDIT.1063 — totally missing the door and blocked exit here. rocks are not representing enough
@@ -141,3 +142,16 @@ Pictures of main 2081f0838b, 2026-12-31 (<storage>/rented/results/main-1231-0956
 ## Picture check 2027-01-01, main 7905a77fa8
 
 Fail. The north door reads as a loose standing stone with open ground beside it; the west is a loose row of boulders, not the rock wall of the text. In work on mapedit/cave-door-0101. This corrects the milder picture check of 2026-12-31.
+
+## Independent review 2027-01-01 · 012d23674770 · independent reviewer of the cave and door
+
+- reviewer: independent reviewer of the cave and door
+- model: opus
+- day: 2027-01-01
+- sha: 012d23674770
+- verdict: hold
+- check: covered_side_leaf_smoke, test_side_rim.py
+- remaining: door part LAND; west cliff: evidence for step 8t, a picture, white streaks
+- source: <storage>/topics/town-reports-1231/REVIEW-CAVE-DOOR.md
+- holders: independent reviewer of the cave and door
+- recorded_by: 2e348d3e-1bd7-53f9-a43e-a98404ee970d
