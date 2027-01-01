@@ -348,15 +348,15 @@ func run() -> void:
 	check(again.mesh == tunnel.mesh, "A ceiling is built once and shared")
 	again.free()
 
-	var roofless := "a house without a roof"
-	window.roofing.lidless[roofless] = true
+	var unroofed := "a house without a roof"
+	window.roofing.lidless[unroofed] = true
 	var changes: int = window.roofing.roof_changes
 	window.roofing.set_ceilings(false)
 	check_eq(window.roofing.roof_changes, changes + 1, "The ceilings going away is one change of the roofs")
-	check(window.roofing.lidless.has(roofless), "and no house without a roof is forgotten")
+	check(window.roofing.lidless.has(unroofed), "and no house without a roof is forgotten")
 	window.roofing.set_ceilings(false)
 	check_eq(window.roofing.roof_changes, changes + 1, "Ceilings already gone change nothing")
-	window.roofing.lidless.erase(roofless)
+	window.roofing.lidless.erase(unroofed)
 	for id: String in expected:
 		check(not views[id].ceiling.visible, "Room %s's ceiling is hidden again outside first person" % id)
 	window.queue_free()

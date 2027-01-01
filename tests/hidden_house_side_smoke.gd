@@ -358,7 +358,7 @@ func make_whole(plan: Dictionary, room: String) -> void:
 		frames[side] = {"way": [], "out": 0.0, "rows": [0]}
 	plan.merge({"key": room, "rooms": [room], "whole": true, "body": [8.0, 8.0, 8.0, 8.0], "frames": {room: frames}}, true)
 
-func joined_town(row: Dictionary) -> MapCatalogue:
+func shared_side_town(row: Dictionary) -> MapCatalogue:
 	var map := town(row)
 	var sockets: Dictionary = BuildingIndex.resolved(map, "sockets")
 	sockets["lane"] = Vector2(0.0, 4.6)
@@ -387,8 +387,8 @@ func own_wall(map: MapCatalogue, room: String) -> Array:
 
 func shared_side() -> void:
 	for kind: Array in [["covered", "covered"], ["open", "covered"]]:
-		var map := joined_town(way_row(str(kind[0]), str(kind[1])))
-		var closed := joined_town({})
+		var map := shared_side_town(way_row(str(kind[0]), str(kind[1])))
+		var closed := shared_side_town({})
 		var said := "a shared side, %s and %s" % kind
 		for visited: String in ["", "lane", "home"]:
 			if not visited.is_empty():
