@@ -147,7 +147,10 @@ def store_pack_files(root):
     return held
 
 
-def unpacked_assets(path, held):
+SIDECAR_SUFFIXES = (".import", ".uid")
+
+
+def unpacked_assets(root, path, held):
     assets_dir = Path(path) / "assets"
     if not assets_dir.is_dir() or assets_dir.is_symlink():
         return []
@@ -156,13 +159,17 @@ def unpacked_assets(path, held):
         return []
     found = []
     for rel in listed_ignored.stdout.splitlines():
-        if not rel or Path(rel).name == ".gdignore":
+        if not rel or Path(rel).name == ".gdignore" or Path(rel).suffix in SIDECAR_SUFFIXES:
+            continue
+        if rel in held:
             continue
         target = Path(path) / rel
         if not target.is_file() or target.is_symlink():
             continue
-        if rel not in held or (held[rel] is not None and target.stat().st_size != held[rel]):
-            found.append(rel)
+        main_copy = Path(root) / rel
+        if main_copy.is_file() and main_copy.stat().st_size == target.stat().st_size:
+            continue
+        found.append(rel)
     return sorted(found)
 
 
@@ -185,7 +192,7 @@ def verdict(root, tree, base, hours, others, named, pack_files=None):
         return True, f"another worktree lies inside it: {inside[0]}"
     if left := user_files(path):
         return True, f"{len(left)} file(s) git ignores but the user may want: {', '.join(left[:3])}"
-    if left := unpacked_assets(path, store_pack_files(root) if pack_files is None else pack_files):
+    if left := unpacked_assets(root, path, store_pack_files(root) if pack_files is None else pack_files):
         return True, f"{len(left)} ignored asset file(s) not in any store pack: {', '.join(left[:3])}"
     if left := unpublished(path):
         return True, f"unpublished records: {', '.join(left[:3])}"

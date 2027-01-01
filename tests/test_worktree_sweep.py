@@ -221,10 +221,13 @@ class WorktreeSweep(unittest.TestCase):
 
     def test_ignored_assets_not_in_store_pack_hold_the_worktree(self):
         with (self.main / ".gitignore").open("a") as rules:
-            rules.write("/assets/props/\n")
+            rules.write("/assets/props/\n/assets/mountain/\n")
         (self.main / "data").mkdir(parents=True, exist_ok=True)
         (self.main / "data/store.json").write_text(json.dumps({
-            "packs": {"props": {"folder": "assets/props", "store": "packs/props"}}
+            "packs": {
+                "props": {"folder": "assets/props", "store": "packs/props"},
+                "mountain": {"folder": "assets/mountain", "store": "packs/mountain"},
+            }
         }))
         git(self.main, "add", ".gitignore", "data/store.json")
         git(self.main, "commit", "-qm", "store-manifest")
@@ -234,16 +237,34 @@ class WorktreeSweep(unittest.TestCase):
         (store / "packs/props.json").write_text(json.dumps({
             "files": {"backed/ok.glb": {"bytes": 4}}
         }))
+        (store / "packs/mountain.json").write_text(json.dumps({
+            "files": {"cave_stones_albedo_height.png": {"bytes": 100}}
+        }))
+        main_copy = self.main / "assets/props/shared/same.glb"
+        main_copy.parent.mkdir(parents=True)
+        main_copy.write_bytes(b"same-copy")
         path = self.landed("asset-wt")
         unpacked = path / "assets/props/own-rock/rock.glb"
         backed = path / "assets/props/backed/ok.glb"
-        unpacked.parent.mkdir(parents=True)
-        backed.parent.mkdir(parents=True)
+        sidecar_imp = path / "assets/props/own-rock/rock.glb.import"
+        sidecar_uid = path / "assets/props/own-rock/rock.glb.uid"
+        regenerated = path / "assets/mountain/cave_stones_albedo_height.png"
+        duplicated = path / "assets/props/shared/same.glb"
+        for f in (unpacked, backed, sidecar_imp, sidecar_uid, regenerated, duplicated):
+            f.parent.mkdir(parents=True, exist_ok=True)
         unpacked.write_bytes(b"new-model")
         backed.write_bytes(b"1234")
+        sidecar_imp.write_text("import")
+        sidecar_uid.write_text("uid")
+        regenerated.write_bytes(b"different-size-packed")
+        duplicated.write_bytes(b"same-copy")
         self.age(path)
         said = self.sweep("--apply")
         self.assertIn("assets/props/own-rock/rock.glb", said)
+        self.assertNotIn("rock.glb.import", said)
+        self.assertNotIn("rock.glb.uid", said)
+        self.assertNotIn("cave_stones_albedo_height.png", said)
+        self.assertNotIn("same.glb", said)
         self.assertTrue(path.exists())
         unpacked.unlink()
         self.sweep("--apply")
