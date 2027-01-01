@@ -65,3 +65,7 @@ Capture rooms: 117718, 119723, 117097, 117063
 ## Closing review 2026-12-25
 
 Held. The code is on main (small_town.gd, small_town_smoke). Missing: the Bree bullet; the pictures are far landscape and Bree is a label with no readable houses. Cheapest proof: a close high orbit centred on 117718, then 119723.
+
+## Note 2027-01-01
+
+Closing review 1 Jan on main b23d4ebf76: not met. Bree's miniature is the prebuilt bree.glb; tools/house_lab/bree_small.py cuts a window out of the town and leaves 13 of 48 houses out, 117718 and 119723 among them (119723 stands on top of 119367, one house for the two would do). Either widen the window to the north slope or record that the cut is meant (see MAPEDIT.1533 about the north side).
