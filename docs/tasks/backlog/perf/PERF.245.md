@@ -16,7 +16,7 @@ worktree: "mume3d-far-inputs"
 stage_note: "Loops that faded out are paused and kept (music 3, others 8), so a return costs at most 0.06 ms in place of 38 to 72. Gate PASSED, review LAND. Left: PERF.322."
 assignment: {"session": "d166a7ab-cd58-5fc9-98a4-64cf6941fdbb", "name": "Performance tickets", "machine": "archalpha", "worktree": "mume3d-far-inputs", "branch": "perf/245-sound-steps-0101@a998394102a8b03d226b2ee75700f4a5cf9527ea", "started": "2027-01-01T16:27:21Z"}
 implementers: ["Performance tickets", "d166a7ab-cd58-5fc9-98a4-64cf6941fdbb"]
-review: {"reviewer": "Claude subagent (Opus), fresh context", "model": "Claude Opus", "day": "2027-01-01", "sha": "229eb91abf7a", "verdict": "land", "check": ["drawn_height_smoke", "settled_drape_smoke", "room_ladder_smoke", "portal_draft_smoke"], "measured": "no new number for this commit: a repaired test; the 14 earlier numbers in the ticket stand", "remaining": "a real laptop log", "source": "storage/topics/hidden-list-0101/REVIEW.md", "topic": {}, "recorded_by": "d166a7ab-cd58-5fc9-98a4-64cf6941fdbb"}
+review: {"reviewer": "Claude subagent (Opus), fresh context", "model": "Claude Opus", "day": "2027-01-01", "sha": "229eb91abf7a", "verdict": "land", "check": ["drawn_height_smoke", "settled_drape_smoke", "room_ladder_smoke", "portal_draft_smoke"], "measured": "coming back to an area's music 37.6-72.1 ms before, at most 0.06 ms after; a bed 1.91 before, 0.17 after; this commit only repairs a test and measured nothing new", "remaining": "a real laptop log", "source": "storage/topics/hidden-list-0101/REVIEW.md", "topic": {}, "recorded_by": "d166a7ab-cd58-5fc9-98a4-64cf6941fdbb"}
 ---
 
 # PERF.245 — Track marked sound nodes by room while preserving graph hearing
@@ -83,6 +83,19 @@ Asked by Performance neighbours (board 04ea3df86599): when profiling, time loop 
 - verdict: land
 - check: drawn_height_smoke, settled_drape_smoke, room_ladder_smoke, portal_draft_smoke
 - measured: no new number for this commit: a repaired test; the 14 earlier numbers in the ticket stand
+- remaining: a real laptop log
+- source: storage/topics/hidden-list-0101/REVIEW.md
+- recorded_by: d166a7ab-cd58-5fc9-98a4-64cf6941fdbb
+
+## Independent review 2027-01-01 · 229eb91abf7a · Claude subagent (Opus), fresh context
+
+- reviewer: Claude subagent (Opus), fresh context
+- model: Claude Opus
+- day: 2027-01-01
+- sha: 229eb91abf7a
+- verdict: land
+- check: drawn_height_smoke, settled_drape_smoke, room_ladder_smoke, portal_draft_smoke
+- measured: coming back to an area's music 37.6-72.1 ms before, at most 0.06 ms after; a bed 1.91 before, 0.17 after; this commit only repairs a test and measured nothing new
 - remaining: a real laptop log
 - source: storage/topics/hidden-list-0101/REVIEW.md
 - recorded_by: d166a7ab-cd58-5fc9-98a4-64cf6941fdbb
