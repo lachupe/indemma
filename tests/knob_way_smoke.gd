@@ -79,7 +79,7 @@ func run() -> void:
 				for one: WayObject in WayObject.of_view(view):
 					if one.direction() == direction:
 						hung = one
-				if state == "unfound" and icon == null and hung != null:
+				if state == "unfound" and icon == null and hung != null and BuriedWays.buried(map, room, direction):
 					tally["unbuilt"] += 1
 				elif icon != null and not icon.has_meta(CaveMouth.MOUTH):
 					tally["own_front"] += 1
