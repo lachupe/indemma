@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+track: "Bugfixing"
 ---
 
 # FIX.2526 — The worktree sweep removed a worktree whose branch was not on main, with git-ignored models in it
