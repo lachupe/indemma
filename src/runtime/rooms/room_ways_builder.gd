@@ -157,7 +157,7 @@ static func build(view: MapRoomView, parent: Node3D, direction: String, anchor: 
 		parent.add_child(laid)
 	if not str(meshes[3]).is_empty():
 		var stair: MeshInstance3D = way_model(str(meshes[3]), direction == "up", reach, size,
-			climb_broad(view, climbed, direction, anchor) if direction == "up" and not climbed.is_empty() else 1.0)
+			climb_broad(view, view.catalogue_of(), climbed, direction, anchor) if direction == "up" and not climbed.is_empty() else 1.0)
 		if climbs_rock(str(meshes[3])):
 			if direction == "up":
 				climb_over(view, direction, anchor, str(meshes[3]), stair.transform)
@@ -199,18 +199,18 @@ static func climbed_model(view: MapRoomView, kind: String, direction: String, ma
 	if ground.is_empty():
 		return ""
 	var piece: String = chosen_model(view, CLIMBED_PIECE + (SHAFT_GROUND if direction == "down" else ground), direction, PIECE_MATERIAL, anchor)
-	return piece if direction == "down" or climb_broad(view, piece, direction, anchor) > 0.0 else ""
+	return piece if direction == "down" or climb_broad(view, view.catalogue_of(), piece, direction, anchor) > 0.0 else ""
 
-static func climb_broad(view: MapRoomView, piece: String, direction: String, anchor: Dictionary) -> float:
+static func climb_broad(view: MapRoomView, catalogue: MapCatalogue, piece: String, direction: String, anchor: Dictionary) -> float:
 	if piece.is_empty():
 		return 0.0
 	var broad: float = clampf(WayShape.reach_of(anchor, direction) / NatureKit.height_of(piece), CLIMB_NARROWEST, CLIMB_BROADEST)
 	for share: float in CLIMB_SHARES:
-		if climb_lies_free(view, piece, direction, anchor, broad * share):
+		if climb_lies_free(view, catalogue, piece, direction, anchor, broad * share):
 			return broad * share
 	return 0.0
 
-static func climb_lies_free(view: MapRoomView, piece: String, direction: String, anchor: Dictionary, broad: float) -> bool:
+static func climb_lies_free(view: MapRoomView, catalogue: MapCatalogue, piece: String, direction: String, anchor: Dictionary, broad: float) -> bool:
 	if CaveRoomField.of(view) == null:
 		return false
 	var way: Dictionary = TypedRead.dict(NatureKit.entry_of(piece), "way")
@@ -228,7 +228,7 @@ static func climb_lies_free(view: MapRoomView, piece: String, direction: String,
 		if over_ground(ground, into * at):
 			return false
 	for side: int in Grid.SIDES.size():
-		if KnownExits.drawn(view.catalogue_of(), view.id, Grid.SIDES[side]) \
+		if KnownExits.drawn(catalogue, view.id, Grid.SIDES[side]) \
 				and over_ground(ground.grow(CLIMB_SIDE_ROOM), into * (FaceInput.NORMALS[side] * Grid.SIZE * 0.5)):
 			return false
 	return true
