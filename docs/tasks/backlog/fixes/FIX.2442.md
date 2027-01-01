@@ -28,8 +28,9 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Leaving a refreshed War tab before its reply arrives keeps the player on the newly selected tab; the refreshed reply waits on its own tab.
+- Clicking a second empty War tab while the first request is in flight queues it instead of refusing with a flash, and asks automatically once the first reply completes or expires.
+- A refused or expired left-tab request clears its left-tab mark so a later typed `view <topic>` is shown rather than swallowed.
 
 ## Validation
 
