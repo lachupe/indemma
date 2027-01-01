@@ -2,6 +2,7 @@
 extends "res://tests/test_support.gd"
 
 const STAIR_AT: int = 8
+const OTHER_KIT: String = "elven"
 
 var failed: bool = false
 
@@ -107,7 +108,7 @@ func kit_stairs() -> void:
 		var late: Array = shape.call()
 		check(late[STAIR_AT] != meanwhile[STAIR_AT], "and shares no mesh with the worker: " + direction)
 		out.take(late)
-		plan._taken = [plan._taken[0]]
+		plan.stair_kit = OTHER_KIT
 		check(plan.meshes(out)[STAIR_AT] != late[STAIR_AT], "a stair made from other parts than the room has now is not hung: " + direction)
 		view.free()
 

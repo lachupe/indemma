@@ -20,7 +20,7 @@ const BANK_STEPS: Array[String] = ["rock_flat", "grey_slab", "rock_small_flat"]
 
 const RoomCeiling = preload("res://src/runtime/rooms/room_ceiling.gd")
 
-static var _meshes: Dictionary = {}
+static var kept_shapes: Dictionary = {}
 
 const ROCK_MATERIALS: Array[String] = ["stone", "rock"]
 
@@ -116,11 +116,11 @@ static func plan(view: MapRoomView, parent: Node3D, direction: String, anchor: D
 	return planned
 
 static func draft_of(plan: RoomWayPlan) -> WayDraft:
-	return null if _meshes.has(plan.key) else plan.draft()
+	return null if kept_shapes.has(plan.key) else plan.draft()
 
 static func hang(view: MapRoomView, parent: Node3D, plan: RoomWayPlan, drafted: WayDraft) -> void:
 	var anchor: Dictionary = plan.anchor
-	var meshes: Array = ModelMeshes.keep(_meshes, plan.key, plan.meshes.bind(drafted))
+	var meshes: Array = ModelMeshes.keep(kept_shapes, plan.key, plan.meshes.bind(drafted))
 	if meshes[2] != null:
 		var rock := MeshInstance3D.new()
 		rock.name = "Rock"
@@ -361,7 +361,7 @@ static func way_model(piece: String, up: bool, h: float, size: Vector2) -> MeshI
 		var run: float = float(way.get("run", 1.0))
 		var across: float = float(way.get("across", 1.0))
 		var key: String = "model|%s|flight|%s" % [piece, NatureMeshes.made_for()]
-		node.mesh = NatureMeshes.mesh(piece) if up else ModelMeshes.keep(_meshes, key, func() -> Mesh: return ModelMeshes.mirrored(NatureMeshes.mesh(piece)))
+		node.mesh = NatureMeshes.mesh(piece) if up else ModelMeshes.keep(kept_shapes, key, func() -> Mesh: return ModelMeshes.mirrored(NatureMeshes.mesh(piece)))
 		node.basis = Basis.from_scale(Vector3((size.x - 0.2) / across, tall, size.y / run)) * Basis(Vector3.UP, deg_to_rad(turn if up else -(turn + 180.0)))
 		return node
 	var bottom: float = float(way.get("bottom_angle", -90.0))
@@ -373,7 +373,7 @@ static func way_model(piece: String, up: bool, h: float, size: Vector2) -> MeshI
 	var start: float = bottom if up else bottom + turn_by
 	var spread: float = 1.5 / (NatureKit.width_of(piece) * 0.5)
 	var key: String = "model|%s|%s|%s" % [piece, up, NatureMeshes.made_for()]
-	node.mesh = ModelMeshes.keep(_meshes, key, func() -> Mesh: return spiral_mesh(NatureMeshes.mesh(piece), deg_to_rad(start + 90.0), mirror))
+	node.mesh = ModelMeshes.keep(kept_shapes, key, func() -> Mesh: return spiral_mesh(NatureMeshes.mesh(piece), deg_to_rad(start + 90.0), mirror))
 	node.scale = Vector3(spread, tall, spread)
 	return node
 

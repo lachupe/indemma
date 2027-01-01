@@ -280,7 +280,7 @@ func room_with_way_out(window: MapWindow) -> MapRoomView:
 	window.refresh(at(Vector2i.ZERO))
 	window.settle_now()
 	window.resting_pool.flush_resting()
-	RoomWaysBuilder._meshes.clear()
+	RoomWaysBuilder.kept_shapes.clear()
 	window.refresh(at(STAIRS[0]))
 	var limit: int = Time.get_ticks_msec() + 30000
 	while not window.pending.is_empty() and Time.get_ticks_msec() < limit:
