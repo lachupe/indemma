@@ -55,3 +55,7 @@ Implemented: nothing
 Validation: census script totals equal the independent inventory of the release
 Next action: stage 0 after the coming bake has landed
 Blockers / unverified: FEAT.931 has no work of its own yet; numbers after the bake are a prediction
+
+## Note 2027-01-01
+
+The user, 2027-01-01, on a picture of Durins Chimney (arch from the east, old map): "On the screenshot - this IS THE CITY KIT. Dont use this sides, use what dwarf kit uses for blue mountains, use cave system. Aligh with other sessions." The Chimney's seven rooms (37519 37520 37521 37522 37768 37770 37771) are pulled forward from stage 5 to go with FEAT.939.
