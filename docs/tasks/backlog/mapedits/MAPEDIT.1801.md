@@ -174,3 +174,7 @@ User decision, 30 December: “Slim white stone throughout, carved rails on the 
 ## Client side ready 2026-12-31
 
 fix/rv-crossing-client-1230 @ 61f9c8fea5: two reviews CLEAR, 9 of 9 tests, four final pictures good. Landing held for the planned garden bake that removes the two old bushes; landing gate still to run then. Notes: storage/topics/rvx-1231/handover.md.
+
+## Note 2027-01-01
+
+1 Jan 2027: not in the shared bake (integration/shared-bake-0101 @ 0f2cf7b322). The old bushes rest:west/105229#0, 105229:south and hanging walls 105229:east come from the bake's side rules, not from hand rows. After that bake lands: one branch on main with their removal and the client part fix/rv-crossing-client-1230 @ 61f9c8fea5 (conflict in bridge_model.gd), review, landing gate, next planned bake.
