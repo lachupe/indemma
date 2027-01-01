@@ -219,7 +219,12 @@ func a_tower_top_is_walked_to_its_edge() -> void:
 	check(absf(reached.z) > ActiveArea.RADIUS + 1.0, "held forward, one comes near the edge: %.2f" % reached.z)
 	check(absf(reached.z) <= StandClear.IN_ROOM, "and stops at it: %.2f" % reached.z)
 	app.input_controller.cancel_holds()
+	await stand(LANE)
 	await stand(BRINK)
+	view = app.window.view_of(BRINK)
+	view.on_building = true
+	var start: float = view.to_local(app.actor.global_position).z
+	check(absf(start) < ActiveArea.RADIUS, "the second walk starts from the middle: %.2f" % start)
 	var parapet := MeshInstance3D.new()
 	var shape := BoxMesh.new()
 	shape.size = Vector3(Grid.SIZE, 1.2, 0.5)
