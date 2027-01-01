@@ -14,7 +14,6 @@ implementers: ["4b239d31-938c-5f4c-97ec-74f75b0fed03", "High Worker"]
 stage: "in-progress"
 branch: "mapedit/1853-shattered-forge-0101"
 worktree: "mume3d-1853-forge"
-stage_note: "Design: book D52 and its forge sheet from the House kit architect. Models first; hand rows only after the shared bake of 1 Jan 2027 has landed; goes with the next planned bake."
 assignment: {"session": "4b239d31-938c-5f4c-97ec-74f75b0fed03", "name": "High Worker", "machine": "archalpha", "worktree": "mume3d-1853-forge", "branch": "mapedit/1853-shattered-forge-0101", "started": "2027-01-01T08:22:42Z"}
 ---
 
