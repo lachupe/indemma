@@ -69,3 +69,7 @@ Trial 2027-01-01 (game pictures sent to the user, no bake): storage/topics/uneve
 ## Note 2027-01-01
 
 1 Jan 2027, the user on the trial pictures of mountains and caves: 'The results for nigher - mountains or caves - does not feel like a working solution.' Both trials rejected: faces shaded onto the smooth mountain slopes, and the uneven and round cave variants with shading by form. Do not build or land them.
+
+## Note 2027-01-01
+
+1 Jan 2027, the user on real modelled rock pieces from free cliff scans, one cave room and one mountain first: 'Download. I thought we already did multiple times?' Earlier downloads (keep/downloads/cc0-*) are flat pictures, no 3D shapes. Trial of scanned pieces starts; source Poly Haven, CC0.
