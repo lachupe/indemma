@@ -6,6 +6,7 @@ from typing import NamedTuple
 from bake.coarse_plan import plan_world as pw
 from bake.room_rules.side_records.frame_rect import lattice_rect
 from bake.shared import grid, meet
+from bake.shared.secret_faces import covered_on
 from bake.side_pieces import street_rows
 from bake.ways import way_records
 
@@ -62,11 +63,6 @@ def door_at(e, k, rows, ways):
     window = ((ways.get(e["key"]) or {}).get("faces") or {}).get(k, {}).get("window") or {}
     p[along] += (0.5 + (window.get("at") or (0.0, 0.0))[along] / grid.CELL_UNITS) * (q[along] - p[along])
     return p
-
-
-def covered_on(e, k):
-    disc = e.get("discovery") or {}
-    return bool(disc.get("covered_" + k, disc.get("secret_" + k, disc.get("secret"))))
 
 
 def level(row):

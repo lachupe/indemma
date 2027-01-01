@@ -15,7 +15,7 @@ const LEAF_FOUND: StringName = &"found"
 const FRAME_NODE: String = "WayFrame"
 const SUPPORT_NODE: String = "WaySupport"
 const HOLDER: String = "Ways"
-const LEAF_DEPTH: float = 0.12
+const LEAF_DEPTH: float = DoorwayOpenings.LEAF_DEPTH
 const DRAWER: String = "way_object"
 const GATE_LEAVES: Array[String] = ["field_gate", "timber_gate", "palisade_gate"]
 const SHEET_LEAVES: Array[String] = ["cloth", "curtain"]
@@ -696,9 +696,7 @@ func leaf_thickness() -> float:
 	return thickness_of(row, face)
 
 static func thickness_of(row_in: Dictionary, f: String) -> float:
-	var model: Variant = seated_leaf(row_in, f).get("model")
-	var size: Array = (model as Dictionary).get("size", []) if model is Dictionary and (model as Dictionary).get("size") is Array else []
-	return float(size[2]) if size.size() == 3 and float(size[2]) > 0.0 else LEAF_DEPTH
+	return DoorwayOpenings.thickness(seated_leaf(row_in, f))
 
 func draw_state(open: bool, found: bool) -> void:
 	InsideOnly.blind(self, HouseDoor.work_unseen_from(_catalogue, row, face, open), false)
@@ -1334,6 +1332,8 @@ func _on_secrets(_id: String, _direction: String) -> void:
 func refresh() -> void:
 	if not draws_face(row, face):
 		return
+	var face_row: Dictionary = TypedRead.dict(TypedRead.dict(row, "faces"), face)
+	InsideOnly.bury(self, BuriedWays.buried(_catalogue, own_room(), TypedRead.text(face_row, "dir")))
 	if label == null and _catalogue != null and is_found() and room_view() != null:
 		labelled(room_view())
 	draw_state(held_open or is_open(), is_found())
@@ -1904,9 +1904,8 @@ func leaf_node(found: bool = false) -> Node3D:
 				if piece.mesh.has_meta(LEAF_MODEL) else Palette.shade(null, RoomDoors.GATE_TIMBER, 1.0, 0.0, Palette.DETAIL_NONE)
 		piece.position = Vector3(board.x * 0.5, 0.0, size.z * 0.5)
 		node.add_child(piece)
-	elif kind in ["iron_gate", "portcullis"] and WayLid.bars_leaf() != null:
-		var bars: WallKits.Leaf = WayLid.bars_leaf()
-		var mesh_bars: Mesh = CaveKit.loaded("look/leaf/%s" % bars.path.get_file(), bars.path)
+	elif kind in ["iron_gate", "portcullis"] and WayLid.bars_mesh() != null:
+		var mesh_bars: Mesh = WayLid.bars_mesh()
 		var box_bars: AABB = mesh_bars.get_aabb()
 		var piece := MeshInstance3D.new()
 		piece.name = "LeafPiece"

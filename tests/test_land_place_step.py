@@ -79,6 +79,18 @@ class Step(unittest.TestCase):
                 data += handle.read()
         return data, "\n".join(said)
 
+    def test_a_piece_drawn_without_its_sheer_ground_is_refused_by_name(self):
+        pieces = ((land_place.DRAWN, land_place.tile_name(WEST_TILE), Land().tile(WEST_TILE), "land_drawn"),
+                  (land_drawn.MINI, "space:a", mini("space:a", self.MINI, Land()).drawn, "land_drawn.mini"))
+        for n, (kind, name, drawn, owner) in enumerate(pieces):
+            with self.subTest(name):
+                store = self.store("sheerless%d.sqlite" % n)
+                drawn.sheer = None
+                with store.tx() as tx:
+                    tx.put_bytes(kind, name, land_drawn.pack(drawn), owner)
+                with self.assertRaisesRegex(ValueError, "%s is drawn without its sheer ground" % name):
+                    self.made(store)
+
     def test_an_edit_gives_the_file_of_a_cold_run_and_a_second_run_makes_nothing(self):
         store = self.store("edited.sqlite")
         first, _said = self.made(store)

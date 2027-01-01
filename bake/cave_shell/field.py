@@ -403,6 +403,18 @@ def passage_line(foot, head, span=(0.0, 1.0)):
             foot[0] + (head[0] - foot[0]) * t1, foot[1] + (head[1] - foot[1]) * t1)
 
 
+def lip_side(r, foot, head):
+    axis = int(abs(head[1] - foot[1]) > abs(head[0] - foot[0]))
+    at, across = head[axis], r.centre[1 - axis]
+    return axis, at, 1.0 if at > r.centre[axis] else -1.0, across - r.half[1 - axis], across + r.half[1 - axis]
+
+
+def past_plane(plane, x, y):
+    """Which plan points stand past `plane` (axis, at, sign), where a patch holds the rock as the tiles have it."""
+    axis, at, sign = plane
+    return (y if axis else x) * sign >= at * sign - HELD_EPS
+
+
 def passage_ramp(px, py, foot, head, span=(0.0, 1.0)):
     """(height, units off the line) of a side passage's ramp at plan points: its foot's height to its head's along the line between them,
     held level past either end of its stretch `span`."""
@@ -1120,6 +1132,7 @@ class Shapes:
         self.stubs, self.stub_melts = self.ways_out(f, [s for s in f.stubs if not holes_through.covers(isles.of(f), *R.side_point(s[0], s[1]), s[1])])
         self.passages = Hollows([passage_hollow(*row) for row in f.passages])
         self.passage_melts = [FINISHES[row[0].form].melt for row in f.passages]
+        self.passage_planes = [(i, f.passage_planes[row[1], row[2]]) for i, row in enumerate(f.passages) if (row[1], row[2]) in f.passage_planes]
         self.approaches = Hollows([(points, r.way, False, None) for r, points in f.approaches if len(points) > 1])
         self.approach_melts = [FINISHES[r.form].melt for r, points in f.approaches if len(points) > 1]
         self.blocks = columns([(x, y, BLOCK_RADIUS) for x, y in f.blocks], 3)
@@ -1167,6 +1180,15 @@ class Shapes:
         self.halls = [([i for i, r in enumerate(reaching) if r.hall == hall],
                        rects([(*o.centre, *o.half, 0.5) for o in f.place.rooms.values() if o.storey == f.storey and o.hall != hall]))
                       for hall in dict.fromkeys(r.hall for r in reaching)]
+
+    def passage_rows(self, qx, qy, x, y):
+        """The side passages' hollows at bent points `qx`, `qy`, none past the plane a patch holds its rock at, by the points `x`, `y`."""
+        rows = self.passages(qx, qy)
+        if self.passage_planes:
+            rows = np.array(rows)
+            for i, plane in self.passage_planes:
+                rows[i] = np.where(past_plane(plane, x, y), FAR, rows[i])
+        return rows
 
 
 class StoreyField:
@@ -1216,6 +1238,8 @@ class StoreyField:
             if k in ids and (k, far, foot, head) not in place.passages
         ]
         self.lines += [passage_line(foot, head, span) for _r, foot, head, span in self.passages]
+        lipped = {(foot, head) for _k, _far, foot, head in getattr(place, "lips", ())}
+        self.lips = [lip_side(r, foot, head) for r, foot, head, _span in self.passages if (foot, head) in lipped]
         self.necks = necks(place, storey)
         self.ways_seated = all(anchor.get("seated") for (k, _d), anchor in getattr(place, "way_spots", {}).items() if k in ids)
         self.crowns = crowns(place, storey)
@@ -1225,6 +1249,12 @@ class StoreyField:
         self.cuts = [(place.rooms[k], d, "secret", o) for k, d, o in cut[0]] if cut is not None else []
         self.cut_box, self.cut_far = (cut[1], np.atleast_1d(np.array(cut[2], int))) if cut is not None else (None, None)
         self.cut_held = {frozenset(pair): side for *pair, side in (cut[3] if cut is not None and len(cut) > 3 else ())}
+        pairs = [frozenset((k, far)) for k, far, _foot, _head in getattr(place, "passages", []) if k in ids]
+        self.passage_planes = {(row[1], row[2]): self.cut_held[pair] for row, pair in zip(self.passages, pairs, strict=True) if pair in self.cut_held}
+        for (foot, head), (axis, at, sign) in self.passage_planes.items():
+            t = min(max((at - foot[axis]) / ((head[axis] - foot[axis]) or 1.0), 0.0), 1.0)
+            kept = (0.0, t) if (head[axis] - foot[axis]) * sign > 0 else (t, 1.0)
+            self.lines[self.lines.index(passage_line(foot, head))] = passage_line(foot, head, kept)
         self.cut_paths = [(r, place.rooms[o], R.walking_path(r, place.rooms[o])) for r, d, _w, o in self.cuts if self.beside_shell(r, o, d)]
         self.cut_lines = [line for r, d, _, _ in self.cuts for line in stub_lines(r, d)]
         ways = self.stubs + self.cuts
@@ -1457,7 +1487,7 @@ class StoreyField:
         if far is not None:
             d = smin(d, far, VAST_MELT)
         d = melted(d, shapes.stubs(qx, qy), shapes.stub_melts)
-        return qx, qy, melted(d, shapes.passages(qx, qy), shapes.passage_melts)
+        return qx, qy, melted(d, shapes.passage_rows(qx, qy, x, y), shapes.passage_melts)
 
     def neck_rock(self, px, py):
         """How deep each point stands in the rock of the storey's necks (necks()): positive inside a band and outside its openings. The
@@ -1487,13 +1517,13 @@ class StoreyField:
         """The field of a block of points, its hidden ways cut (`cut`) or not, from common()'s `base`; `base` is read, never changed."""
         qx, qy, d = base
         shapes = self.shapes
-        open_ways = [shapes.stubs(x, y), shapes.passages(x, y)]
+        open_ways = [shapes.stubs(x, y), shapes.passage_rows(x, y, x, y)]
         ribs, straight = shapes.ribs, shapes.mouth_ribs
         if cut:
             hidden, melts = shapes.hidden
             rows = np.array(hidden(x, y))
             for (axis, at, sign), own, _ribs in shapes.held:
-                rows[own] = np.where((y if axis else x) * sign >= at * sign - HELD_EPS, FAR, rows[own])
+                rows[own] = np.where(past_plane((axis, at, sign), x, y), FAR, rows[own])
             open_ways.append(rows)
             d = melted(d, open_ways[-1], melts)
             ribs, straight = shapes.ribs_cut, shapes.mouth_ribs_cut
@@ -1502,7 +1532,7 @@ class StoreyField:
         d = np.maximum(d, RIB_HALF - nearest(segment_rows, straight, x, y))
         for (axis, at, sign), _own, kept in shapes.held if cut else ():
             rib = np.maximum(RIB_HALF - nearest(segment_rows, kept, qx, qy), RIB_HALF * 0.6 - nearest(segment_rows, kept, x, y))
-            d = np.where((y if axis else x) * sign >= at * sign - HELD_EPS, np.maximum(d, rib), d)
+            d = np.where(past_plane((axis, at, sign), x, y), np.maximum(d, rib), d)
         d = np.maximum(d, RIB_HALF - nearest(rect_rows, shapes.open, qx, qy))
         for rows in open_ways:
             d = np.minimum(d, np.minimum.reduce(rows, axis=0, initial=FAR))
