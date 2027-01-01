@@ -3,6 +3,8 @@ from __future__ import annotations
 
 import numpy as np
 
+from bake.tiles import pack
+
 FLAT = 1.0 - 1e-6
 STRAIGHT = 1.0 - 1e-7
 LONG = 4.0
@@ -22,7 +24,7 @@ def sized(p, q, r):
 
 class Thinned:
     """The triangles `tri` of the points `v`, each of a part `part`, without the points `free` [bool a point] that only lie in a plane or along a straight
-    edge of one: no face grows longer than LONG, turns or changes its part."""
+    edge of one: no face grows longer than LONG, turns or changes its part. Two points of an edge that the file keeps at one place are one."""
 
     def __init__(self, v, tri, part, free):
         self.v = v.tolist()
@@ -40,14 +42,40 @@ class Thinned:
         self.alive = [True] * len(self.tri)
 
     def run(self):
-        left = np.flatnonzero(self.free).tolist()
+        self.weld()
+        left = [a for a in np.flatnonzero(self.free).tolist() if self.of[a]]
         for _ in range(PASSES):
             kept = [a for a in left if not self.dropped(a)]
             if len(kept) == len(left):
                 break
             left = kept
+        self.weld()
         rows = [k for k, alive in enumerate(self.alive) if alive]
         return np.array([self.tri[k] for k in rows], np.int64).reshape(-1, 3), np.array([self.part[k] for k in rows], np.int64)
+
+    def weld(self):
+        """Two points the file keeps at one place made one, the ends of an edge or the tips of two faces on one edge: two surfaces through such a
+        pair would share the edges beside it."""
+        at = {}
+        for a, place in enumerate(np.rint(np.array(self.v) * pack.QUANTUM).astype(np.int64).tolist()):
+            if self.of[a]:
+                at.setdefault(tuple(place), []).append(a)
+        for held in at.values():
+            for a in held if len(held) > 1 else ():
+                if self.free[a]:
+                    next((b for b in held if b != a and self.of[b] and self.met(a, b)), None)
+
+    def met(self, a, b):
+        """Whether `a` could be moved to `b` with the faces between the two gone, and is."""
+        near, far = self.round(a), self.round(b)
+        shared = [c for c in near if c in far]
+        if len(shared) != 2 or any(len(ks) != 2 for ks in near.values()):
+            return False
+        between = near[b] if b in near else [k for k in self.of[a] | self.of[b] if set(shared) < set(self.tri[k])]
+        if len(between) != 2 or (b not in near and not (self.of[a] & set(between) and self.of[b] & set(between))):
+            return False
+        self.join(a, b, {b: between})
+        return True
 
     def round(self, a):
         """{point: [triangles]} the points an edge joins to `a`."""

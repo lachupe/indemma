@@ -279,7 +279,7 @@ class Room:
     framed: set = field(default_factory=set)
     desc: str = ""
     bridge: bool = False
-    work: str = ""               # the cut stone of a worked room's walls: "bays", "decorated" or "" (worked_walls.bays())
+    work: str = ""
 
     @property
     def centre(self):

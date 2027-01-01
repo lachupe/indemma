@@ -620,7 +620,7 @@ def link_radius(ra, rb):
 def level_ways(place, storey, secrets=None):
     """[(shell room id, step, the room across or None, half the width of the shell's own hollow there, where it crosses the side)] of the
     level ways of `storey`'s shell rooms as the shell plans them: its links between shell rooms that share a side (both ends), its ways
-    out and its hidden ways, or those of `secrets` alone."""
+    out and its hidden ways (Place.secrets), or `secrets` in their place."""
     out = []
     for a, b, _kind, _path in place.links:
         ra, rb = place.rooms[a], place.rooms[b]
@@ -1123,6 +1123,7 @@ class StoreyField:
         self.place, self.storey, self.seed, self.window, self.tiles = place, storey, seed, window, tiles
         self.members = place.on(storey)
         self._shapes, self._kept = {}, {}
+        self.before = None
         self._read, self._finishes = {}, {}
         self.reaching = any(r.reach for r in self.members)
         self.worked = [r for r in self.members if worked.is_worked(r)]
@@ -1273,7 +1274,7 @@ class StoreyField:
             self.worked_corners += [(x, y) for x in (box[0], box[2]) for y in (box[1], box[3])]
 
     def open_ways(self, cut=True):
-        """level_ways() of the storey without the hidden ones, but for those the field has cut (`cut`)."""
+        """level_ways() of the storey as the tiles draw them, with those the field has cut (`cut`) too."""
         own = {(r.id, tuple(d), str(o)) for r, d, _w, o in self.cuts} if cut else set()
         return level_ways(self.place, self.storey, [row for row in self.place.secrets if (row[0], tuple(row[1]), str(row[3])) in own])
 

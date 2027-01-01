@@ -14,7 +14,7 @@ from bake.cave_shell.rooms import CELL
 MIDDLE_DEEP = 1.0     # units the hollow reaches round a room's middle, at least
 LINE_CLEAR = 1.0      # units of hollow either side of a walking line, at least
 RIB_LEAST = 1.2       # units of rock across a rib, at least
-RIB_WORKED = 2 * worked.WALL   # the same between two rooms of worked stone, whose walls stand upright
+RIB_WORKED = 2 * worked.WALL
 CROSSING = 3.0        # units either side of a walking line that may open a rib it crosses
 RIB_HELD = 0.75       # share of a crossed rib, off the crossing, that stays rock
 ON_LINE = 0.3         # units: an outline point this near a cell line, running along it

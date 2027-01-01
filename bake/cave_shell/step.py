@@ -21,7 +21,7 @@ os.environ.setdefault("OMP_NUM_THREADS", "1")
 os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
 
 from bake.shared import call_cache, code_ran, fault
-from bake.cave_shell import blocks, formations, isles, mesh, openings, packing, pits, ways, rooms as room_data, secrets, shaft_edge, surface, tone, zones
+from bake.cave_shell import blocks, formations, isles, mesh, openings, packing, pits, ways, rooms as room_data, secrets, shaft_edge, surface, tone, worked_walls, zones
 from bake.tiles import pack
 from bake.cave_shell.field import StoreyField
 from bake.cave_shell.frame_rule import shell_takes
@@ -194,6 +194,8 @@ def tiles_task(place_bytes, spots, storey, cuts, aprons):
     holes, folds = mesh.loose_edges(f, parts)
     out["loose"] = [[round(float(c), 1) for c in m] for m in holes]
     out["folds"] = len(folds)
+    if f.worked:
+        out["unfit"] = worked_walls.unfit(f)
     out["parapets"] = openings.lips(isles.of(f), isles.floor_of(f), parts.get("floor"))
     out["pools"] = pits.waters(f, mesh.FLOOR_OVER)
     for (tx, tz), batches in sorted(packing.tiles_of(parts).items()):
@@ -416,6 +418,7 @@ def _run(out, only=None, edges=None, map_path=None, jobs=None, ways_store=None):
     supports = {}
     loose = {}
     folds = 0
+    unfit = []
 
     def put(packed, raw_size):
         nonlocal at
@@ -448,6 +451,7 @@ def _run(out, only=None, edges=None, map_path=None, jobs=None, ways_store=None):
                 row.setdefault("pools", {})[str(storey)] = part["pools"]
             triangles += part["triangles"]
             folds += part.get("folds", 0)
+            unfit += part.get("unfit", [])
             if part.get("loose"):
                 loose.setdefault(frame, []).extend(part["loose"])
             cells = {}
@@ -478,7 +482,7 @@ def _run(out, only=None, edges=None, map_path=None, jobs=None, ways_store=None):
     return "cave_shell.bin: %d frames, %d rooms, %d triangles (hollow: 0 holes, %d folded edges), %d tiles, %d KB (header %d KB, unpacked %d KB, largest tile %d KB); %d workers, %.0f s, slowest task %.0f s %s; %s" % (
         len(header["frames"]), rooms, triangles, folds, tiles, os.path.getsize(path) // 1024, header_bytes // 1024, raw_total // 1024, largest // 1024,
         count, time.perf_counter() - started, bake.slowest[0][0] if bake.slowest else 0.0, bake.slowest[0][1] if bake.slowest else "",
-        "no task store" if store is None else "%d tasks read back from the store, %d baked" % (bake.read_back, bake.baked)) + long_tasks(bake.long)
+        "no task store" if store is None else "%d tasks read back from the store, %d baked" % (bake.read_back, bake.baked)) + long_tasks(bake.long) + left_out(unfit)
 
 
 def hollow_closed(loose):
@@ -490,6 +494,15 @@ def hollow_closed(loose):
         count, len(loose), "; ".join("%s %d (first at %s)" % (k, len(v), v[0]) for k, v in sorted(loose.items(), key=lambda kv: -len(kv[1]))[:5]))
     if not fault.tell(words):
         raise ValueError(words)
+
+
+def left_out(rows):
+    """The summary's words on what does not fit the rooms of worked stone (worked_walls.unfit()), "" where all does."""
+    if not rows:
+        return ""
+    sides = {step: side for side, step in room_data.STEP.items()}
+    return "; %d things left out of rooms of worked stone: %s" % (len(rows), ", ".join(" ".join(w for w in (str(k), sides.get(tuple(step), ""), what + ":", why) if w)
+                                                                                 for k, step, what, why in sorted(rows)))
 
 
 def long_tasks(rows):

@@ -2,6 +2,8 @@
 (Room.work). Where a profile does not fit it is left out and unfit() says so: no doorway, walk or stair is made narrower for one."""
 from __future__ import annotations
 
+from typing import NamedTuple
+
 import numpy as np
 
 from bake.cave_shell import dressing, rooms, tone, worked, worked_vaults
@@ -13,9 +15,9 @@ FOOT_RUN = 1.0
 PITCH, MARGIN = 8.0, 2.5
 RUN_LEAST = 5.0
 RIB_HALF, RIB_DEEP = 0.45, 0.22
-RIB_CLEAR = 2.6
-ART_FIELD = 3.6
+ART_FIELD, ART_TOP = 3.6, 3.0
 SCAN = 0.1
+RETURN_MORE = 0.1
 SIDES = ((1, 0), (-1, 0), (0, 1), (0, -1))
 WAY_CLEAR = 1.30
 STAIR_CLEAR = 1.50
@@ -85,15 +87,15 @@ def faces(f, tall_of):
 def roofs(f, tall, crowns):
     """The worked_vaults.Roofs of the storey, `tall` its rooms' heights and `crowns` those of their roofs."""
     vaults, reserves = {}, {}
-    ways, framed = fields.level_ways(f.place, f.storey), fields.framed_by_side(f.place)
+    ways, framed = f.open_ways(), fields.framed_by_side(f.place)
     at = {r.id: i for i, r in enumerate(f.members)}
-    shown = {r.id: {(step, None if other is None else other.id) for k, step, other, *_ in f.open_ways() if k == r.id} for r in f.worked}
+    drawn = f.open_ways(False)
     for r in f.worked:
         i, (cx, cy), (hx, hy) = at[r.id], r.centre, r.half
         mine = [row for row in ways if row[0] == r.id]
         ring = r.shape == "circle"
         thick = fields.RIB_HALF if ring else worked.WALL
-        vaults[i] = worked_vaults.Vault(cx, cy, (min(hx, hy) if ring else hx) - thick, hy - thick, worked_vaults.spans(r, [row[1] for row in mine]),
+        vaults[i] = worked_vaults.Vault(cx, cy, (min(hx, hy) if ring else hx) - thick, hy - thick, worked_vaults.spans(r, [row[1] for row in drawn if row[0] == r.id]),
                                         tall[i], crowns[i], ring)
         for _k, step, other, radius, (x, y) in mine:
             window = fields.window_of(framed, r.id, step, other)
@@ -103,7 +105,7 @@ def roofs(f, tall, crowns):
                 else r.way_frame.shape(float(window.get("height") or 0.0)) + worked_vaults.HEAD_OVER
             box = (*sorted((cx, x + step[0] * worked.WALL)), y - half, y + half) if step[0] else (x - half, x + half, *sorted((cy, y + step[1] * worked.WALL)))
             box = (box[0], box[2], box[1], box[3])
-            if height > tall[i] and (step, None if other is None else other.id) in shown[r.id]:
+            if height > tall[i]:
                 reserves.setdefault(i, []).append(worked_vaults.Reserve(box, 1 if step[0] else 0, min(height, crowns[i])))
     return worked_vaults.Roofs(tall, vaults, reserves)
 
@@ -133,19 +135,6 @@ def runs(f, room, step):
     return [(max(at[a] - SCAN / 2.0, lo), min(at[b - 1] + SCAN / 2.0, hi)) for a, b in zip(edges[::2], edges[1::2], strict=True)]
 
 
-def beside_ways(f, room, step, spans):
-    """The stretches `spans` of a wall without those the level ways across it take, one the field has not cut too: the bays stand the same in both."""
-    a, framed, taken = 1 if step[0] else 0, fields.framed_by_side(f.place), []
-    for k, way, other, radius, at in fields.level_ways(f.place, f.storey):
-        if k == room.id and way == step:
-            window = fields.window_of(framed, k, step, other)
-            half = radius if window is None else room.way_frame.shape(float(window["width"])) / 2.0 + worked.RETURN
-            taken.append((at[a] - half, at[a] + half))
-    for one in taken:
-        spans = [span for lo, hi in spans for span in gaps(lo, hi, [one])]
-    return spans
-
-
 def stations(length):
     """The axes of the bays along a wall `length` long: PITCH apart with even ends, closer where those would be under MARGIN."""
     if length < RUN_LEAST:
@@ -164,52 +153,150 @@ def pier(at, spring, decorated):
 
 def clear_of_ways(f, x, y):
     """How far plan points stand past what the walks through the storey's rooms (WAY_CLEAR) and its stairs and shafts (STAIR_CLEAR) keep free."""
+    return np.minimum(f.near_lines(x, y, f.lines) - WAY_CLEAR, past_openings(f.collars, x, y) - STAIR_CLEAR)
+
+
+def past_openings(collars, x, y):
+    """How far plan points stand past the openings of the ways up and down that `collars` (field.collars()) are the hollow round."""
     from bake.cave_shell.ways import OPENING_WOBBLE
-    out = f.near_lines(x, y, f.lines) - WAY_CLEAR
-    for box in f.collars:
-        out = np.minimum(out, fields.outline_rect(x, y, *box) + OPENING_WOBBLE + fields.COLLAR - STAIR_CLEAR)
-    return out
+    return np.minimum.reduce([fields.outline_rect(x, y, *box) + OPENING_WOBBLE + fields.COLLAR for box in collars], axis=0, initial=fields.FAR) \
+        + np.zeros(np.shape(x))
 
 
-def bays(f, room, spring, standing):
-    """([(step, dressing.Pier)], [dressing.Rib], [what does not fit]) of a room told to have bays (Room.work): paired piers on two walls across from
-    each other and a rib over the room from one to the other, at the stations() where both stand on whole wall (`standing` {step: runs()}) and clear
-    of every way, and leave ART_FIELD of wall free where a picture hangs; along the two walls that keep the most of them. A station that does not
-    fit is left out whole."""
-    if room.work not in (BAYS, DECORATED) or not worked.keeps_size(room):
-        return [], [], []
-    if spring - RIB_DEEP < RIB_CLEAR:
-        return [], [], [(room.id, (0, 0), "bays", "the walls are %.2f high" % spring)]
-    wide, out = max(row[1] for row in PIER_FOOT + PIER_HEAD) / 2.0, max(row[2] for row in PIER_FOOT + PIER_HEAD)
-    best, amiss = [], []
-    for pair in (((0, 1), (0, -1)), ((1, 0), (-1, 0))):
-        a = 1 if pair[0][0] else 0
+PIER_WIDE, PIER_OUT = (max(row[k] for row in PIER_FOOT + PIER_HEAD) / share for k, share in ((1, 2.0), (2, 1.0)))
+
+
+class Bays(NamedTuple):
+    """The bays of a room: the two walls their piers stand on (steps), the plan axis along those, and their `stations` along it."""
+    pair: tuple
+    axis: int
+    stations: tuple
+
+
+def needed(room, pair, at):
+    """(from, to) of each of its two walls that the bay at `at` needs whole: the walls' all where they hold one bay alone."""
+    _line, lo, hi = wall_line(room, pair[0])
+    return (lo, hi) if hi - lo < 2.0 * RUN_LEAST else (at - PIER_WIDE - dressing.END_CUT, at + PIER_WIDE + dressing.END_CUT)
+
+
+def bay_points(room, pair, axis, at):
+    """((x, y) over the feet of a bay's piers, (x, y) under its rib)."""
+    along, deep = (v.ravel() for v in np.meshgrid(np.linspace(at - PIER_WIDE, at + PIER_WIDE, 9), np.linspace(0.0, PIER_OUT, 5)))
+    feet = np.concatenate([np.array(plan_points(room, step, along, deep)) for step in pair], axis=1)
+    off, over = (v.ravel() for v in np.meshgrid(np.linspace(at - RIB_HALF, at + RIB_HALF, 5),
+                                                np.linspace(-room.half[1 - axis], room.half[1 - axis], 41) + room.centre[1 - axis]))
+    return feet, (over, off) if axis else (off, over)
+
+
+def chosen(f, room, spring):
+    """(Bays or None, [what does not fit]) of a room told to have bays (Room.work): paired piers on two walls across from each other and a rib over the
+    room from one to the other, at the stations() where both stand on whole wall (runs()) and clear of every way, and leave ART_FIELD of wall free
+    where a picture hangs; along the two walls that keep the most of them. A station that does not fit is left out whole."""
+    if spring - RIB_DEEP < f.place.top:
+        return None, [(room.id, (0, 0), "bays", "the walls are %.2f high" % spring)]
+    standing = {step: runs(f, room, step) for step in SIDES}
+    found = []
+    for pair, axis in ((((0, 1), (0, -1)), 0), (((1, 0), (-1, 0)), 1)):
         _line, lo, hi = wall_line(room, pair[0])
-        steps = [step for step in SIDES if step in standing]
         kept, left = [], []
         for off in stations(hi - lo):
             at = lo + off
-            need = (lo, hi) if hi - lo < 2.0 * RUN_LEAST else (at - wide - dressing.END_CUT, at + wide + dressing.END_CUT)
-            whole = all(any(p <= need[0] + SCAN and q >= need[1] - SCAN for p, q in standing[step]) for step in pair if step in steps)
-            along, deep = np.meshgrid(np.linspace(at - wide, at + wide, 9), np.linspace(0.0, out, 5))
-            clear = min(float(clear_of_ways(f, *plan_points(room, step, along.ravel(), deep.ravel())).min()) for step in pair)
-            (kept if whole and clear >= 0.0 else left).append(at)
-        amiss += [(room.id, pair[0], "bay", "%.2f along the wall" % (at - lo)) for at in left]
-        off = wide + dressing.EDGE
-        for step in [step for step in pair if kept and step in {rooms.STEP.get(side) for side in room.art_sides}]:
-            free = [q - p for lo, hi in standing[step] for p, q in gaps(lo, hi, [(at - off, at + off) for at in kept])]
-            if max(free, default=0.0) < ART_FIELD:
-                kept = []
-                amiss.append((room.id, step, "bays", "no %.2f left for the picture" % ART_FIELD))
-        if len(kept) > len(best):
-            best, found = kept, (pair, a)
-    if not best:
-        return [], [], amiss
-    pair, a = found
+            need = needed(room, pair, at)
+            whole = all(any(p <= need[0] + SCAN and q >= need[1] - SCAN for p, q in standing[step]) for step in pair)
+            feet, rib = bay_points(room, pair, axis, at)
+            clear = float(clear_of_ways(f, *feet).min()) >= 0.0 and float(past_openings(f.collars, *rib).min()) >= 0.0
+            (kept if whole and clear else left).append(at)
+        amiss = [(room.id, pair[0], "bay", "%.2f along the wall" % (at - lo)) for at in left]
+        for step in pair:
+            if kept and step in art_steps(room) and art_free(standing[step], kept) < ART_FIELD:
+                kept, amiss = [], [*amiss, (room.id, step, "bays", "no %.2f left for the picture" % ART_FIELD)]
+        found.append((Bays(pair, axis, tuple(kept)), amiss))
+    best, amiss = max(found, key=lambda row: len(row[0].stations))
+    return (best if best.stations else None), amiss
+
+
+def art_steps(room):
+    return {rooms.STEP[side] for side in room.art_sides if side in rooms.STEP}
+
+
+def art_free(spans, piers=()):
+    """The longest stretch of a wall the piers at `piers` leave of its `spans`."""
+    off = PIER_WIDE + dressing.EDGE
+    return max((q - p for lo, hi in spans for p, q in gaps(lo, hi, [(at - off, at + off) for at in piers])), default=0.0)
+
+
+def chosen_bays(f):
+    """{room: (Bays or None, [what does not fit])} of the storey's rooms told to have them, as the tiles have them: a patch has its storey's."""
+    from bake.cave_shell import mesh
+    own = f.before or f
+    return own.kept("worked_bays", lambda: {r.id: chosen(own, r, mesh.room_height(own.place, r)) for r in own.whole if r.work in (BAYS, DECORATED)})
+
+
+def in_the_way(room, bays, at, opening=None, lines=(), collars=()):
+    """Whether a way through the tiles' rock that a patch cuts takes the bay at `at`: its `opening` (step, from, to) a wall the bay stands on, its
+    walk (`lines`) or the opening of a way up or down (`collars`) the room round it."""
+    need = needed(room, bays.pair, at)
+    if opening is not None and opening[0] in bays.pair and opening[1] < need[1] and opening[2] > need[0]:
+        return True
+    feet, rib = bay_points(room, bays.pair, bays.axis, at)
+    near = [fields.segment(feet[0], feet[1], *line) - WAY_CLEAR for line in lines] + [past_openings(collars, *feet) - STAIR_CLEAR, past_openings(collars, *rib)]
+    return min(float(row.min()) for row in near) < 0.0
+
+
+def level_opening(f, row):
+    """(step, from, to) along its room's side: what the level way `row` of open_ways() takes of it, with the deeper stone round a framed one."""
+    k, step, other, radius, at = row
+    room, a = f.place.rooms[k], 1 if step[0] else 0
+    window = fields.window_of(fields.framed_by_side(f.place), k, step, other)
+    half = radius if window is None else room.way_frame.shape(float(window["width"])) / 2.0 + worked.RETURN + RETURN_MORE
+    return step, at[a] - half, at[a] + half
+
+
+def passage_box(room, row):
+    """The box a side passage (Place.passages) takes of its room, as one of field.collars() is of a way up or down."""
+    from bake.cave_shell.ways import OPENING_WOBBLE
+    xs, ys = zip(*(end[:2] for end in row[2:4]), strict=True)
+    by = room.way + OPENING_WOBBLE + fields.COLLAR
+    return min(xs) - by, min(ys) - by, max(xs) + by, max(ys) + by
+
+
+def standing_bays(f, room):
+    """(Bays or None) of a room in the field: the tiles' own, without those the ways a patch has cut go through."""
+    bays = chosen_bays(f)[room.id][0] if room.id in chosen_bays(f) else None
+    if bays is None or f.before is None:
+        return bays
+    before = {row[:2] + (getattr(row[2], "id", None),) for row in f.open_ways(False)}
+    cut = [row for row in f.open_ways() if row[0] == room.id and row[:2] + (getattr(row[2], "id", None),) not in before]
+    lines = [line for r, d, _w, _o in f.cuts if r.id == room.id for line in fields.stub_lines(r, d)]
+    collars = [box for box in f.collars if box not in f.before.collars]
+    collars += [passage_box(room, row) for row in f.place.passages if row[0] == room.id and row not in f.before.place.passages]
+    return bays._replace(stations=tuple(at for at in bays.stations if not in_the_way(room, bays, at, None, lines, collars)
+                                        and not any(in_the_way(room, bays, at, level_opening(f, row)) for row in cut)))
+
+
+def taken_by(before, room, opening=None, lines=(), collars=()):
+    """[(x0, y0, x1, y1)] the strips of `room` from wall to wall, in the tiles' field `before`, that hold the bays in_the_way() of a way: its patch
+    holds them whole, the foot of the walls beside them too."""
+    found = chosen_bays(before).get(room.id)
+    if found is None or found[0] is None:
+        return []
+    bays, (cx, cy), (hx, hy) = found[0], room.centre, room.half
+    by = PIER_WIDE + dressing.EDGE + dressing.END_CUT + FOOT_RUN
+    out = []
+    for at in bays.stations:
+        if in_the_way(room, bays, at, opening, lines, collars):
+            out.append((cx - hx, max(at - by, cy - hy), cx + hx, min(at + by, cy + hy)) if bays.axis else (max(at - by, cx - hx), cy - hy, min(at + by, cx + hx), cy + hy))
+    return out
+
+
+def bays(room, spring, kept):
+    """([(step, dressing.Pier)], [dressing.Rib]) of the Bays `kept` of a room."""
+    if kept is None:
+        return [], []
     (cx, cy), (hx, hy) = room.centre, room.half
     box = (cx - hx + worked.WALL, cy - hy + worked.WALL, cx + hx - worked.WALL, cy + hy - worked.WALL)
-    return ([(step, pier(at, spring, room.work == DECORATED)) for at in best for step in pair],
-            [dressing.Rib(a, at, RIB_HALF, RIB_DEEP, box) for at in best], amiss)
+    return ([(step, pier(at, spring, room.work == DECORATED)) for at in kept.stations for step in kept.pair],
+            [dressing.Rib(kept.axis, at, RIB_HALF, RIB_DEEP, box) for at in kept.stations])
 
 
 def gaps(lo, hi, taken):
@@ -225,15 +312,16 @@ def plan_points(room, step, along, deep):
     return (through, along) if step[0] else (along, through)
 
 
-def courses(spans, piers, spring):
-    """The foot and the shadow under the roof along the stretches `spans` of a wall, stopping END_CUT short of their ends and at the `piers`."""
+def courses(spans, piers, spring, shaded):
+    """The foot and, where `shaded`, the shadow under the roof along the stretches `spans` of a wall, stopping END_CUT short of their ends and at the
+    `piers`."""
     out = []
     for lo, hi in spans:
         ends = [lo + dressing.END_CUT, *(v for p in sorted(piers, key=lambda p: p.at) if lo < p.at < hi for v in (p.at - reach_of(p), p.at + reach_of(p))),
                 hi - dressing.END_CUT]
         for a, b in zip(ends[::2], ends[1::2], strict=True):
             if b - a >= FOOT_RUN:
-                out += [dressing.Course(a, b, dressing.FOOT), dressing.Course(a, b, dressing.SHADOW, spring, True)]
+                out += [dressing.Course(a, b, dressing.FOOT), *([dressing.Course(a, b, dressing.SHADOW, spring, True)] if shaded else [])]
     return out
 
 
@@ -247,13 +335,16 @@ def wall_faces(f, tall_of):
     for r in f.whole:
         spring = tall_of(r)
         standing = {step: runs(f, r, step) for step in SIDES}
-        piers, own, left = bays(f, r, spring, {step: beside_ways(f, r, step, spans) for step, spans in standing.items()})
+        piers, own = bays(r, spring, standing_bays(f, r))
         ribs += own
-        amiss += left
+        amiss += chosen_bays(f)[r.id][1] if r.id in chosen_bays(f) else []
         for step in SIDES:
             mine = [one for on, one in piers if on == step]
             line, lo, hi = wall_line(r, step)
-            profiles = [*courses(standing[step], mine, spring), *mine]
+            art = step in art_steps(r)
+            if art and (spring < ART_TOP or art_free(standing[step]) < ART_FIELD):
+                amiss.append((r.id, step, "picture", "%.2f of wall, %.2f high" % (art_free(standing[step]), spring)))
+            profiles = [*courses(standing[step], mine, spring, not art or spring - dressing.SHADOW[-1][0] >= ART_TOP), *mine]
             if profiles:
                 out.append(side_face(r, step, line, lo, hi, spring, profiles))
     return out, ribs, amiss
