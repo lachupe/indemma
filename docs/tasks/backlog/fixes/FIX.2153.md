@@ -1,7 +1,7 @@
 ---
 id: "FIX.2153"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -11,12 +11,11 @@ verification: {"scenario": "No rock spur stands past the end of the 13 short cav
 topic_plan: "self"
 fast_check: "cave shell smoke"
 deep_check: "quick_gate --landing"
-implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
 landed: "ac0fd947d9b6 2027-01-01"
 landed_work: "e86bed2c3f62"
-review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "d3a74ae3a3", "verdict": "land", "check": ["test_side_small.py"], "source": "<storage>/topics/bugfixing-1230/review-336.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780", "landed": "ac0fd947d9b6 2027-01-01"}
-stage: "live"
-stage_note: "Missing to close: a review of what landed (401 commit(s) with changes after the judged d3a74ae3a3) \u00b7 planned: scenario \u00b7 No rock spur stands past the end of the 13 short cave sides"
+implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
+review: {"reviewer": "closing reviewer", "model": "opus", "day": "2027-01-01", "sha": "b23d4ebf76", "verdict": "land", "check": ["test_side_kits.py"], "source": "<storage>/topics/bugfixing-1230/REVIEW-closing-0101.md", "landed": "ac0fd947d9b6 2027-01-01", "topic": {}, "recorded_by": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a"}
+closed: "2027-01-01"
 ---
 
 # FIX.2153 — 13 short cave sides get rock spurs that stand about 2 past their end
@@ -69,3 +68,14 @@ Already cured: d3a74ae3a3 (spurs only at joins the side has) is in main and in f
 - check: test_side_small.py
 - source: <storage>/topics/bugfixing-1230/review-336.md
 - recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
+
+## Independent review 2027-01-01 · b23d4ebf76 · closing reviewer
+
+- reviewer: closing reviewer
+- model: opus
+- day: 2027-01-01
+- sha: b23d4ebf76
+- verdict: land
+- check: test_side_kits.py
+- source: <storage>/topics/bugfixing-1230/REVIEW-closing-0101.md
+- recorded_by: 2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a
