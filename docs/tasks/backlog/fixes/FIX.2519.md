@@ -53,3 +53,7 @@ Gate of bake0101b, tests/python test_no_boulder_hangs_on_the_baked_land: on the 
 ## Note 2027-01-01
 
 The user, 1 Jan 2027, asked by Bugfixing "May this version land with the camp's front partly in the hill and the three boulders in the air, both to be mended in the next bake?": "Land". Postponed for bake0101b: test_mine_slope_boulders.
+
+## Note 2027-01-01
+
+Where it happens (kept lands of bake0101b): the stamp step still holds the corner at the room's 27.84; the surface solve after it takes it down to about 24, and no later step changes it. So the surface solve lets a room's own floor corner go: look there, not at the cliffs or the join. Arrays: <storage>/topics/bugfixing-1230/o23-land-two/.
