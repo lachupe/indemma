@@ -39,7 +39,7 @@ tower body, a room with a crown, model or elven roof of its own, or in a city an
 not all in the building at the drawn size and place it was written for; the older lid stands then. `--check` compares the stored file with the generator and refuses, with a list, a lid the bake does not yet hold as one building.
 It is read by the game only, so a change needs no bake; a group the hand has newly joined is one building only after the next bake.
 
-The rows of `kit_portal` stand in `data/house_kit/outer_crowns.json` and in one file per batch under `data/house_kit/outer/`; a place stands in one of them only. `python3 tools/house_lab/outer_homes.py space:NAME ...` builds the named places of `outer/homes.json` and leaves the others as stored; `--world CHECKOUT` reads another checkout's `data/world`. The ratchet needs no line for a batch: rooms that leave an old drawer change nothing in it.
+The rows of `kit_portal` stand in `data/house_kit/outer_crowns.json` and in one file per batch under `data/house_kit/outer/`; a place stands in one of them only. `python3 tools/house_lab/outer_homes.py space:NAME ...` builds the named places of `outer/homes.json` and leaves the others as stored; `--world CHECKOUT` reads another checkout's `data/world`; `--check` writes nothing and names the places whose stored row is stale. A front that `no_door` names keeps its door and its leaf, and has a shut state (`shut`) without them. The ratchet needs no line for a batch: rooms that leave an old drawer change nothing in it.
 
 Caves, mines and ships are in no row. The wall kits under the older lids keep their dwarven, elven, Numenorean and orcish meshes. Their
 placement moves to the plan. `--json=FILE` writes every place with its rooms, people, building type and frame.
@@ -120,6 +120,9 @@ in for that too, and the way stays an open arch.
 `assets/house_parts/dwarven/gate-wide.glb` and `gate-wide-ruined.glb` are the wide pieces. They leave 2.8 x 3.4 m clear, no less than the rock arch of a cave. Their joints stand at the
 heights of the wall's courses, their top at the wall's 4.15. `tools/blender/dwarven_gates.py` models them and cuts their stone out of the pictures of the kit's own walls.
 
+`assets/house_parts/dwarven/gate-breach.glb` is no gate but a hole a cave-in left (`tools/house_lab/dwarven_breach.py`, no Blender): 4.4 x 4.4 x 1.4, clear 1.5 x 3.05 m on the walking line and about 2 m between its jambs, 596 triangles.
+Its two faces differ. -Z shows the broken courses of the built wall, +Z raw rock whose sides run back into the cave's own; a doorway piece stands with -Z to the room whose wall it is in. The kit `dwarven_breach` holds it, and only a hand line `doorway_kits` lays it, never a rule: today the east side of Caved-in Tunnel 119190.
+
 `assets/house_parts/elven/gate-wide.glb` is the elven one: 4.4 x 4.15 x 1.4, a pointed arch 2.8 x 3.6 m clear, one closed surface alike on both faces. `tools/blender/elven_gates.py` models it; the ashlar,
 the frieze and the vine round the arch are laid out of the picture of the kit's own `gate-open`.
 `gate-wide-leaf.glb` is its leaf, half of the pointed opening, 1.4 x 3.6 x 0.12, both faces carved: the right one of a pair, hinged on its +X edge and mirrored for the left.
@@ -137,6 +140,18 @@ The elven landmarks (kinds `mindon`, `elostirion`, `black_tower`, `root_stones`)
 A key is a space, or a space and one way (`space:the-last-bridge-fortress|5567:east`) where a place has more than one outside. A place with `gem` stands on a gem's bed (`GemStand`), and that gem says `plan` in `data/overlays/gems_hand.json` and has no model or curtain wall of its own.
 The stones carry their wear, moss and rust as vertex tones over the scans that `parts.json` names (`fort_*`), and their distance in the tone's alpha: up to 0.5 near only, up to 0.9 also in the middle distance, above that at every distance. The walls behind the facing stones are of the last kind, so a fort keeps its shape and colour far off.
 `white-tower`, `isengard-guardtower` and `dark-tower` come from `python3 -m tools.house_lab.watchtowers` instead, which needs no Blender; its `--check` compares the stored files with what it makes. Their middle level keeps every stone of a course but not its back and joint faces, their far level only the front of each stone over a core of one mortar tone; the core behind the stones is closed at every level.
+The narrow slate watch and the tower on the Fornost road share an interior planning rule. Each floor has its own entry in
+`data/house_kit/watch_rooms.json`, keyed by the stable room key. Set the finish to match the exterior. Place each opening by
+its distance along the interior wall from the centre of the room. Keep the outside width of the slit and let the splay widen
+toward the room. The indoor span follows the playable floor. Reserve the entrance wall for its gate and flanks. On the slate watch the two exterior
+recesses above the gate are blind, leaving six high slits across the other three faces. A face without listed windows
+stays solid. The same floor has to look the same from the floor above and from the foot of the stairs.
+
+Generate `tower_bodies.json` with `python3 tools/house_lab/tower_bodies.py` against the matching map and world. Assign only
+the solid boundaries the body fills to `held_by` house in `sides_hand.json`. Leave every exit to the way system. The outer
+leaf carries the outside room and direction as its `way` so it shares the inner door's state. Verify both faces, then check
+the remaining old wall entries against the baked pieces before changing the exceptions list.
+
 A gate is always an opening in a block or a wall, and a hidden way is never drawn or written there.
 
 | Shape | Triangles near, middle, far |
@@ -149,7 +164,7 @@ A gate is always an opening in a block or a wall, and a hidden way is never draw
 | `isen-eyot-forts` | 8,388, 2,596, 1,216 |
 | `white-tower` | 8,756, 5,726, 2,886 |
 | `isengard-guardtower` | 6,456, 4,488, 1,312 |
-| `dark-tower` | 16,168, 9,914, 4,842 |
+| `dark-tower` | 16,264, 9,914, 4,842 |
 
 `tools/house_lab/old_stone_parts.py --out assets/house_parts/old_stone` models the stone of the rooms: `wall` 298 triangles, `wall-half` 130, `wall-slit` 568, `wall-broken` 740, `gate` 1,076, `corner` 294, `battlement` 488, `battlement-ruined` 620.
 The kits `old_stone` (windows only where a side looks at the open), `old_stone_blind` and `old_stone_ruined` in `data/props/wall_kits.json` name them, and `stand_ins` says which old kits they replace in a place ([bake rule 5.14](../contracts/bake-rules.md)).
@@ -546,7 +561,8 @@ A building seen from open ground takes one of two footings (`plot_house.py`):
   position only takes one place. Use the baked props with the `add`, `hand` and `suppress` lines of `readings.json`
   and `layout_hand.json` on top, so a plan made before the bake that carries them still holds after it. `python3 -m tools.house_lab.whole_houses [--world DIR]` lays each form twice with the same builder (`whole_plan.py`): inside, on
   the room and its baked ways (`whole/ROOM.json`), and outside, at the size of the home's site (`whole_outside/ROOMS.json`, one file per home, read when that
-  home is drawn; it takes the place of the home's own placements and `shut` list, its way and leaf stay). A side with a doorway may have a shut
+  home is drawn; it takes the place of the home's own placements and `shut` list, its way and leaf stay). In a house of several rooms each doorway
+  belongs to the one room whose wall holds it; a doorway across two rooms is refused. A side with a doorway may have a shut
   state, a list `shut` in the same file: the whole side laid once more as a wall without the doorway, one run of plinth and as many windows, spread as in any wall without a doorway, which
   `HouseKitCrown.shut_bays()` puts in the place of the whole side, its hall and its leaf. The rest of the house must be the same in both states, or the command refuses the house. To add a house, write its form and run the command: a new house never comes to the older drawers. It refuses
   what it cannot express and says why: a neighbour without a form, a way up or down, two ways on one wall, a leaf in a doorway the words call empty, a

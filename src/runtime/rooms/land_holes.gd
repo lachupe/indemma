@@ -18,7 +18,9 @@ static func mark(view: MapRoomView, frame: Transform3D, anchor: Dictionary) -> v
 	var cut: Rect2 = WayShape.hole(anchor)
 	if cut.size.x <= 0.0 or cut.size.y <= 0.0:
 		cut = WayShape.footprint(anchor)
-	cut = cut.grow(WayShape.opening_margin())
+	mark_rect(view, frame, cut.grow(WayShape.opening_margin()))
+
+static func mark_rect(view: MapRoomView, frame: Transform3D, cut: Rect2) -> void:
 	var corners := PackedVector3Array()
 	for corner: Vector2 in [cut.position, Vector2(cut.end.x, cut.position.y), cut.end, Vector2(cut.position.x, cut.end.y)]:
 		corners.append(frame * Vector3(corner.x, 0.0, corner.y))

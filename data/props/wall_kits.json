@@ -56,7 +56,7 @@
 			{"kit": "old_stone_blind", "from": ["numenorean"], "walls": ["wattle"], "state": ["abandoned", "forgotten"]}
 		]
 	},
-	"forms": {"dwarven_hall": {"worn": "dwarven_hall", "ruined": "dwarven_hall_ruined"}, "dwarven_hall_ruined": {"worn": "dwarven_hall_ruined", "ruined": "dwarven_hall_ruined"}, "dwarven_cavern": {"worn": "dwarven_cavern", "ruined": "dwarven_cavern"}, "dwarven_hewn": {"worn": "dwarven_hewn", "ruined": "dwarven_hewn"}, "dwarven_great_gate": {"worn": "dwarven_great_gate", "ruined": "dwarven_great_gate"},
+	"forms": {"dwarven_hall": {"worn": "dwarven_hall", "ruined": "dwarven_hall_ruined"}, "dwarven_hall_ruined": {"worn": "dwarven_hall_ruined", "ruined": "dwarven_hall_ruined"}, "dwarven_cavern": {"worn": "dwarven_cavern", "ruined": "dwarven_cavern"}, "dwarven_hewn": {"worn": "dwarven_hewn", "ruined": "dwarven_hewn"}, "dwarven_great_gate": {"worn": "dwarven_great_gate", "ruined": "dwarven_great_gate"}, "dwarven_breach": {"worn": "dwarven_breach", "ruined": "dwarven_breach"},
 		"dwarven": {"worn": "dwarven", "ruined": "dwarven"},
 		"numenorean-ashlar": {"worn": "old_stone_blind", "ruined": "old_stone_ruined"},
 		"bree_house": {"worn": "bree_house", "ruined": "finish_gapped_board"},
@@ -278,6 +278,14 @@
 			"leaf": "stone",
 			"files": {"wall": "../house_parts/dwarven/wall", "wall_half": "../house_parts/dwarven/wall-half", "wall_detail": "../house_parts/dwarven/wall", "corner": "../house_parts/dwarven/corner", "gate": "../house_parts/dwarven/gate-wide"},
 			"own_leaf": {"leaf": "dwarven_great_gate"}
+		},
+		"dwarven_breach": {
+			"people": "dwarven",
+			"dir": "dwarven",
+			"base": "worked",
+			"own_colour": true,
+			"leaf": "stone",
+			"files": {"wall": "../house_parts/dwarven/wall", "wall_half": "../house_parts/dwarven/wall-half", "wall_detail": "../house_parts/dwarven/wall", "corner": "../house_parts/dwarven/corner", "gate": "../house_parts/dwarven/gate-breach"}
 		},
 		"dwarven_hall_ruined": {
 			"people": "dwarven",
