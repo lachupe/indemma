@@ -50,7 +50,7 @@ silver_span_smoke, silver_chains_smoke, deck_one_walk_smoke, test_warm_declared,
 - Cost, computed from the same geometry outside the game (storage/topics/edhil-1230/silver_span_model.py): 12,000 triangles for a deck and 10,752
   for its chains, 22,752 a bridge (prototype 29,280, today 624); four batches a bridge against two. Frame cost is not measured yet.
 - Differences from the prototype: two metals instead of six materials, the tones are vertex colours; strands of five sides with rounded
-  normals; no simpler shape at a distance. The worked grain is a 7% change of tone along each slat.
+  normals; no simpler shape at a distance. The worked grain is a 16% change of tone (7% before the look) along each slat.
 
 - Independent review, 2027-01-01, of a520e5fc73 (storage/topics/edhil-1230/937-review.md): HOLD. The shoes' tops lay within the walk's clearance
   under the slat gaps, and the hanger shoe shared a plane with the girder's side; both numbers came from the prototype. Mended in 425a256a45: both
@@ -60,12 +60,17 @@ silver_span_smoke, silver_chains_smoke, deck_one_walk_smoke, test_warm_declared,
   (2 hung bridges, 1 plain: every socket meets the drawn ceiling). Build time headless: about 6 ms for a room's chains once, then cached; about
   20 ms for the deck, normally made while loading. Logs: storage/topics/edhil-1230/silver-smokes.
 
+- The look, 2027-01-01, RTX 3060 Ti, two batches of three views (storage/topics/edhil-1230/937-look, 937-look-2). On 6fe1f2c4e2: no grain from
+  the deck, a burnt-out lamp spot, beige metal, faceted fittings, dashed slat edges. The architect's numbers went in (grain 0.16, FOLDED a4bed6,
+  roughness 0.50, the slat lip in FOLDED, smooth round normals). On 21b8ab4c0c: glare gone, grey silver, grain seen, fittings smooth; the lip still
+  breaks into dashes from above. GPU ms new / old bridge: 3.77/3.24, 3.16/3.11, 3.68/3.56, within the card's own drift. No weak GPU measured.
+- The mend was reviewed independently (LAND); its four smokes and test_warm_declared pass on 21b8ab4c0c.
+
 ## Handoff / resume
 
 Updated: 2027-01-01
-Commit: feat/edhil-silver-span-0101 @ 6fe1f2c4e2, which is 425a256a45 with origin/main d03b89468c merged in
-Implemented: the whole design without the simpler shape at a distance
-Validation: the landing gate passed on 425a256a45 (8 smokes, 12 Python modules). On the merge only the facts, uid, warm, tiers and names modules ran;
-main changed none of the scripts this branch touches
-Next action: the coordinator says whether the package's own gate covers the merge; the first look
-Blockers / unverified: the look and the frame cost; no picture has been taken
+Commit: feat/edhil-silver-span-0101 @ 21b8ab4c0c
+Implemented: the whole design without the simpler shape at a distance, and the mend after the first look
+Validation: the landing gate passed on 425a256a45; after it a merge of main and the mend, covered by the package's own gate (the coordinator, 5de8e16728d1)
+Next action: the architect's verdict on the second batch (board 8d00d467a9fe), then hand over
+Blockers / unverified: the architect's verdict; the cost on a weak GPU
