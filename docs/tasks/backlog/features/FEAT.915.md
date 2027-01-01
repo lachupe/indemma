@@ -126,7 +126,9 @@ the code before it. Left, all small, none can land something wrong: a dirty clon
 record` in a half-changed clone writes a record that `verify-record` then refuses; a commit made by hand in a clone stopped halfway hides that it stopped (pull then
 advises a push: do not, run `clone` again).
 Landing gate PASSED on 30d8b2185c (19 Python modules, no Godot test), handover_check ok. Handed over 2027-01-01: feat/915-store-switch @ 30d8b2185c3c56d22e9aeb6a35500a50e95b267c.
-Next action: it lands with a bake that runs anyway (only because tools/store_check.py counts as code of step 10; never start a bake for it). Then ask the user for the hour of the switch (FIX.2397).
+On main since 2027-01-01 20:41 (0821cb0411, package bake0101b). First bake saved only as a release file: world-83422f1b-2844bfbad62b.bundle, 540 MB, sent by the landing's
+background upload before main was pushed.
+Next action: the switch (FIX.2397), after release 0.6.3 is published (the landing session asked for that, board 4c3b19c0d665).
 Blockers / unverified: a pull that takes its bake from the release file was only tried against the local stand-in, not as a whole against GitHub.
 
 ## Independent review 2026-12-30 · 6cabc236424b · indemma-reviewer (fresh context)

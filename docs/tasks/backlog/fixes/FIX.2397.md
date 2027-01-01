@@ -192,8 +192,9 @@ Step 1 is on main since 2026-12-30 (package bake1230e, 738ef9d5ac). First real p
 the manifest (`<storage>/fix2397/check_push.py`).
 The user, 2027-01-01 evening: "Land the code, finish the move?", right after a list of the steps left (the repository made, filled, arch changed over, the record
 landed, the old one archived). Read as the go for them, directly after the code lands.
-Next action: the code is in package bake0101b (its bake is finished; its release file world-83422f1b-2844bfbad62b.bundle arrived on GitHub, 540 MB). Once it is on main: the switch
-at once. The landing session is asked to start nothing in that hour (board b9c237ce38ad).
+The code is on main since 2027-01-01 20:41 (0821cb0411). The landing session asks to wait for its no-bake landings and release 0.6.3, which use the store
+(board 4c3b19c0d665).
+Next action: the switch, as soon as 0.6.3 is published; nothing else may land or push to the store in that hour.
 After the switch: step 3 (size guard) and step 4.
 Blockers / unverified: the hour of the switch; the bundle of 2026-10-29 counts as lost. The user, 2026-12-30: "Either gone or in the
 WD backup". Looked for by name on the WD drive (the project's backup folder: `keep/`, its archive, the cleanup, removed-checkout and release folders, the
