@@ -29,8 +29,7 @@ static func hang(view: MapRoomView, node: Node3D, seat: Dictionary, zero: float,
 	var door := Door.of(slab)
 	door.fixed = true
 	for stone: Material in stones:
-		if stone is ShaderMaterial and (stone as ShaderMaterial).shader == RockMass.SHELL_SHADER:
-			door.stones.append(stone as ShaderMaterial)
+		turn_stone(door, stone)
 	var stop := piece(STOP, faces[2], front)
 	stop.transform = door.transform_at(0.0)
 	node.add_child(stop)
@@ -41,6 +40,10 @@ static func hang(view: MapRoomView, node: Node3D, seat: Dictionary, zero: float,
 static func own_stone(stone: Material) -> Material:
 	var rock := stone as ShaderMaterial
 	return Palette.own_copy(rock) if rock != null and rock.shader == RockMass.SHELL_SHADER else stone
+
+static func turn_stone(door: Door, stone: Material) -> void:
+	if stone is ShaderMaterial and (stone as ShaderMaterial).shader == RockMass.SHELL_SHADER:
+		door.stones.append(stone as ShaderMaterial)
 
 static func piece(called: String, mesh: Mesh, material: Material) -> MeshInstance3D:
 	var made := MeshInstance3D.new()
@@ -120,6 +123,17 @@ class Faces:
 			if (normal.dot(rim[at] - middle) > 0.0) != outward:
 				normal = -normal
 			quad(at_depth(rim[at], from), at_depth(rim[at + 1], from), at_depth(rim[at + 1], to), at_depth(rim[at], to), at_depth(normal, 0.0))
+
+	func taper(one: PackedVector2Array, two: PackedVector2Array, from: float, to: float) -> void:
+		var middle: Vector3 = at_depth(middle_of(one), (from + to) * 0.5)
+		for at: int in one.size():
+			var next: int = (at + 1) % one.size()
+			var a := at_depth(one[at], from)
+			var b := at_depth(one[next], from)
+			var c := at_depth(two[next], to)
+			var d := at_depth(two[at], to)
+			var normal: Vector3 = (b - a).cross(c - a).normalized()
+			quad(a, b, c, d, normal if normal.dot((a + c) * 0.5 - middle) > 0.0 else -normal)
 
 	func band(inner: PackedVector2Array, outer: PackedVector2Array, depth: float, normal: Vector3) -> void:
 		for at: int in inner.size() - 1:

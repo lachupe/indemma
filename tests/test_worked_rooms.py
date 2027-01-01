@@ -10,12 +10,13 @@ from unittest import mock
 
 import numpy as np
 
-from bake.cave_shell import checks, isles, laid_floors, mesh, packing, secrets, step, tone, worked, worked_doors, worked_slabs, worked_vaults, worked_walls
+from bake.cave_shell import brickwork, checks, isles, laid_floors, mesh, packing, secrets, step, tone, worked, worked_doors, worked_leaves, worked_slabs, worked_vaults, worked_walls, ways
 from bake.cave_shell import rooms as R
 from bake.cave_shell.field import StoreyField
 from bake.tools import cave_shell_census
 from bake.ways import way_records
 from tests.test_cave_shell import place, room
+from tests.test_cave_shell_blocks import way_end
 from tools import doorway_openings
 
 OWNERS = ("worked", "natural", "rough", "finished")
@@ -377,14 +378,37 @@ class WorkedRooms(unittest.TestCase):
                 self.assertAlmostEqual(reach(tri, (x - 4.0, height, -(y + off)), (1.0, 0.0, 0.0)), 3.2 + (0.0 if not cut else 0.24 if abs(off) < 1.5 else 0.12), delta=0.02, msg=str((top, off, height)))
 
     def test_an_arched_leaf_hangs_at_the_face_of_its_wall_or_is_held(self):
-        for frame, width, hung in (("house_parts/hewn/gate", 2.75, True), ("house_parts/dwarven/gate-hewn", 2.7, False), ("house_parts/old_stone/gate", 2.8, False)):
+        for frame, width, material, hung, cut in (("house_parts/hewn/gate", 2.75, "timber", True, False), ("house_parts/dwarven/gate-hewn", 2.7, "rock", True, True),
+                                                  ("house_parts/dwarven/gate-hewn", 2.7, "timber", False, False), ("house_parts/old_stone/gate", 2.8, "rock", False, False)):
             p = place([made(1, 10, 10), made(2, 11, 10)], [("1", "2")])
             doc = slabbed(p, "1", "2", "east", "arch", width, 3.4, frame, kind="kit")
             row = doc["sides"]["rows"]["k"]
+            row["leaf"]["material"] = material
             f = StoreyField(p, 0)
             way_records.set_shell_slabs(doc, worked_slabs.facts(f))
-            self.assertEqual((row["leaf"].get("fixed", False), row["faces"]["a"]["window"].get("near")), (hung, 0.8 if hung else None), frame)
-            self.assertEqual([said[2] for said in worked_walls.unfit(f)], [] if hung else ["leaf"], frame)
+            self.assertEqual((row["leaf"].get("fixed", False), row["faces"]["a"]["window"].get("near"), "cut" in row["leaf"]), (hung, 0.8 if hung else None, cut), (frame, material))
+            self.assertEqual([said[2] for said in worked_walls.unfit(f)], [] if hung else ["leaf"], (frame, material))
+            way_records.set_shell_slabs(doc, {})
+            self.assertNotIn("cut", row["leaf"])
+
+    def test_a_leaf_cut_to_its_frame_shuts_its_arch_and_turns_clear_of_it(self):
+        self.assertFalse(worked_leaves.CUT & worked_leaves.FITTING)
+        for frame, width in sorted(worked_leaves.CUT):
+            cut, thick = worked_leaves.profile(frame, width, 3.4), worked_leaves.THICK
+            opening = worked_doors.Doorway(0.0, width / 2.0, 3.4, frame, np.inf)
+            (x, h), hinge = np.array(cut.front).T, cut.front[-1][0]
+            self.assertTrue(np.allclose(opening.out(x[1:-1], h[1:-1]), -worked_leaves.FRONT))
+            half = np.concatenate([np.linspace(0.0, hinge, 60), x])
+            for share in np.linspace(0.0, 1.0, 6):
+                wide = hinge + (cut.back[-1][0] - hinge) * share
+                own = half * wide / hinge
+                high = (1.0 - share) * np.interp(own, x[:-1], h[:-1]) + share * np.interp(own, *np.array(cut.back[:-1]).T)
+                for side, turn in itertools.product((-1.0, 1.0), np.radians(np.arange(0.0, 80.1, 0.5))):
+                    off, deep = side * own - hinge, thick * share
+                    across = hinge + off * np.cos(turn) - deep * np.sin(turn)
+                    within = deep * np.cos(turn) + off * np.sin(turn) > 1e-6
+                    if within.any():
+                        self.assertLess(float(opening.out(across[within], high[within]).max()), 1e-6, (frame, share, float(turn)))
 
     def test_the_way_records_carry_what_a_slab_hangs_by(self):
         p = place([made(1, 10, 10), made(2, 11, 10)], [("1", "2")])
@@ -501,6 +525,42 @@ class WorkedRooms(unittest.TestCase):
         self.assertEqual(worked_walls.planned(f)[1], [])
         self.assertTrue(any("picture" in row[3] for row in worked_walls.unfit(f)))
 
+    def test_the_joints_of_brick_are_cut_into_the_rock_and_keep_the_hollow_closed(self):
+        for (x, y, size), chamber, floor in itertools.product(((10, 10, (1.0, 1.0)), (10, 10, (1.0, 2.0)), (3.1, -7.4, (1.0, 2.0))), (True, False), (0.0, 0.37)):
+            p = door(place([made(1, x, y, work=worked_walls.BRICK, chamber=chamber, floor=floor, size=size), made(2, x + 1, y, floor=floor)], [("1", "2")]),
+                     "1", "2", "east", 2.0, 3.4, 0.5, head="square")
+            f, parts = built(p)
+            self.assertEqual([len(found) for found in mesh.loose_edges(f, parts)], [0, 0], (chamber, floor, size))
+            walls = [(face, [one for one in face.profiles if isinstance(one, brickwork.Joints)]) for face in worked_walls.planned(f)[0]]
+            walls = [(face, mine) for face, mine in walls if mine]
+            self.assertEqual(len(walls), 4)
+            tri = faces(parts, FACED)
+            for face, mine in walls:
+                u, h, off = face.read(tri.reshape(-1, 3))
+                near = (np.abs(off) < 0.1).reshape(-1, 3).all(axis=1)
+                for one in mine:
+                    x0, y0, x1, y1 = one.box
+                    inside = near & ((u > x0 - 0.01) & (u < x1 + 0.01) & (h > y0 - 0.01) & (h < y1 + 0.01)).reshape(-1, 3).all(axis=1)
+                    self.assertLess(float(off.reshape(-1, 3)[inside].max()), 1e-3)
+                    middle = [v.reshape(-1, 3)[inside].mean(axis=1) for v in (u, h, off)]
+                    np.testing.assert_allclose(middle[2], one.depth(middle[0], middle[1]), atol=4e-3)
+                    a, b, c = (np.stack([u, h], axis=1).reshape(-1, 3, 2)[inside][:, k] for k in range(3))
+                    laid = np.abs((b - a)[:, 0] * (c - a)[:, 1] - (c - a)[:, 0] * (b - a)[:, 1]).sum() / 2.0
+                    self.assertAlmostEqual(laid, (x1 - x0) * (y1 - y0), delta=0.05)
+
+    def test_the_walls_of_brick_part_on_the_line_the_rim_has(self):
+        p = place([made(1, 10, 10, work=worked_walls.BRICK), made(2, 11, 10)], [("1", "2")])
+        _f, parts = built(p)
+        self.assertLessEqual(float(parts["walls"][0][:, 1].max()), p.top + 1e-5)
+        low, high, rim = ({frozenset((a, b)) for tri in np.round(parts[name][0], 3)[parts[name][-1]].tolist()
+                           for a, b in itertools.pairwise([*map(tuple, tri), tuple(tri[0])])} for name in ("walls", "walls_high", "rim"))
+        self.assertGreater(len(low & high), 40)
+        self.assertEqual(low & high, low & high & rim)
+
+    def test_a_brick_room_asks_for_no_bays(self):
+        p = place([made(1, 10, 10, work=worked_walls.BRICK)])
+        self.assertEqual(worked_walls.chosen_bays(StoreyField(p, 0)), {})
+
     def test_a_way_with_nothing_in_it_keeps_its_width_and_height(self):
         for owner in OWNERS:
             tri = faces(built(place([made(1, 10, 10), made(2, 11, 10, owner)], [("1", "2")]))[1])
@@ -594,6 +654,21 @@ class WorkedRooms(unittest.TestCase):
                         start = (x + hx - 3.0, height, -along)
                         self.assertAlmostEqual(reach(new, start, (1.0, 0.0, 0.0)), reach(old, start, (1.0, 0.0, 0.0)), places=2, msg=str((case, along, height)))
 
+    def test_a_framed_way_keeps_its_head_in_a_patch_it_shares_with_a_way_up(self):
+        p = place([made(1, 10, 10, chamber=False), made(2, 11, 10)])
+        p.secrets = [("1", R.STEP["east"], "east", "2"), ("2", R.STEP["west"], "west", "1")]
+        R.spot_ways(p, {"schema": 1, "ends": {"1": {"up": way_end("up", 1.0, at=[0.0, 4.0])}}}, {("1", "up")})
+        door(p, "1", "2", "east", 2.0, 3.4, 0.15, upright=True)
+        p.way_spots[("1", "up")]["stays"] = True
+        p.vertical.append(("1", "up", "98", "stairs"))
+        ways.seat({0: StoreyField(p, 0)}, p)
+        main, (x, y), (hx, _hy) = StoreyField(p, 0), p.rooms["1"].centre, p.rooms["1"].half
+        for some in ((("1", "east"),), (("1", "up"), ("1", "east"))):
+            f = secrets.field_with(p, some, main)[0]
+            parts = mesh.build(f)
+            self.assertEqual([len(found) for found in mesh.loose_edges(f, parts)], [0, 0], some)
+            self.assertAlmostEqual(reach(faces(parts), (x + hx - 0.4, 1.0, -y), (0.0, 1.0, 0.0)), 2.4, delta=0.05, msg=str(some))
+
     def test_a_patch_meets_the_tiles_at_its_edge_beside_a_neighbour_half_a_cell_off(self):
         for work, chamber, off in itertools.product(("", worked_walls.BAYS), (True, False), (0.5, -0.5)):
             p = place([made(1, 10, 10, work=work, chamber=chamber), made(2, 10 + off, 11)])
@@ -666,10 +741,10 @@ class WorkedRooms(unittest.TestCase):
         for told, paving, want in (("gravel", dwarven, "gravel"), ("sand", plain, "sand"), ("rushes", plain, "rushes"), ("cobbles", grand, "setts"), ("tiles", dwarven, "flags"),
                                    ("broken", plain, "broken_flags"), ("marble", grand, "marble"), ("planks", plain, "planks"), ("earth", plain, "earth"),
                                    ("flagstones", plain, "paving"), ("flagstones", dwarven, "dwarven_tiles"), ("flagstones", ("dwarven", ""), "dwarven_tiles"),
-                                   ("carpet", grand, "dwarven_grand"), ("rock", dwarven, ""), ("", dwarven, "")):
+                                   ("carpet", grand, "dwarven_grand"), ("flagstones", ("dwarven", "shrine"), "shrine"), ("carpet", ("dwarven", "homes"), "homes"), ("rock", dwarven, ""), ("", dwarven, "")):
             self.assertEqual(laid_floors.read_floor(made(1, 10, 10, laid=told, paving=paving)), (want, ""), (told, paving))
             self.assertEqual(laid_floors.read_floor(made(1, 10, 10, "finished", laid=told, paving=paving)), ("", ""), (told, paving))
-        for told, paving in (("flagstones", ("elven", "")), ("flagstones", ("dwarven", "homes")), ("ashes", plain)):
+        for told, paving in (("flagstones", ("elven", "")), ("ashes", plain)):
             laid, held = laid_floors.read_floor(made(1, 10, 10, laid=told, paving=paving))
             self.assertEqual(laid, "")
             self.assertIn(told, held)

@@ -1,7 +1,7 @@
 """The floors laid in the rooms of worked stone (worked.py): what their floor was read to be, drawn with the game's own floor materials
-(data/render/floor_tiles.json) as its built rooms' floors are. The shell's floor keeps its shape, its openings and its height; the part of it inside
-such a room goes to the tile as a batch of its own ("cave|floor NAME"), cut along the room's sides. A floor no material shows is told (held()), and
-the room keeps the stone of its walls underfoot."""
+(data/render/floor_tiles.json) or the named pictures of data/culture_floors.json as its built rooms' floors are. The shell's floor keeps its shape,
+its openings and its height; the part of it inside such a room goes to the tile as a batch of its own ("cave|floor NAME"), cut along the room's sides.
+A floor no material shows is told (held()), and the room keeps the stone of its walls underfoot."""
 from __future__ import annotations
 
 import json
@@ -14,7 +14,8 @@ from bake.shared import code_ran
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 FILES = ("data/floor_kinds.json", "data/culture_floors.json", "data/render/floor_tiles.json")
-LAID = ("paving", "flags", "setts", "gravel", "sand", "rushes", "broken_flags", "marble", "planks", "earth", "dwarven_tiles", "dwarven_grand")
+LAID = ("paving", "flags", "setts", "gravel", "sand", "rushes", "broken_flags", "marble", "planks", "earth", "dwarven_tiles", "dwarven_grand",
+        "ruby", "homes", "shrine", "market", "temple", "temple_panels")
 PAVED = ("flagstones", "carpet")
 ROCK = "rock"
 PART = "floor "
@@ -56,7 +57,7 @@ def read_floor(room):
         return "", told
     look, name = look_of(*room.paving) if told in PAVED else (0, "")
     if look == materials.CULTURE_PICTURE:
-        return "", "%s (%s)" % (told, name)
+        return (name, "") if name in LAID else ("", "%s (%s)" % (told, name))
     laid = table.own_name(materials.Look({"terrain_type": materials.PAVING, "floor_kind": kinds.get(told, 0), "culture_floor": look}))
     return (laid, "") if laid in LAID else ("", told)
 

@@ -9,7 +9,8 @@ const DARK: int = 4
 const BED: int = 5
 const END: int = 6
 const END_HIGH: int = 7
-const LAID: Array[String] = ["paving", "flags", "setts", "gravel", "sand", "rushes", "broken_flags", "marble", "planks", "earth", "dwarven_tiles", "dwarven_grand"]
+const LAID: Array[String] = ["paving", "flags", "setts", "gravel", "sand", "rushes", "broken_flags", "marble", "planks", "earth", "dwarven_tiles", "dwarven_grand",
+	"ruby", "homes", "shrine", "market", "temple", "temple_panels"]
 const LAID_FROM: int = 8
 const LAID_KEY: String = "cave|floor "
 const CUSTOM_PARTS: int = TileStore.MOST_LAYERS >> 2

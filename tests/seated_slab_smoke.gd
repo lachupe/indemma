@@ -8,6 +8,8 @@ const SQUARE_STOP: Array = [[[0.0, 3.454], [1.404, 3.454], [1.404, 0.0]], [[0.0,
 	[[0.0, 3.47], [1.42, 3.47], [1.42, 0.0]], [[0.0, 3.476], [1.426, 3.476], [1.426, 0.0]]]
 const STEPPED_STOP: Array = [[[0.0, 3.454], [1.0372, 3.454], [1.404, 2.8732], [1.404, 0.0]], [[0.0, 3.46], [1.0405, 3.46], [1.41, 2.8749], [1.41, 0.0]],
 	[[0.0, 3.47], [1.046, 3.47], [1.42, 2.8778], [1.42, 0.0]], [[0.0, 3.476], [1.0493, 3.476], [1.426, 2.8795], [1.426, 0.0]]]
+const CUT_FRONT: Array = [[0.0, 3.398], [0.2397, 3.398], [0.5842, 3.2912], [0.9936, 3.0305], [1.2681, 2.6362], [1.348, 2.2818], [1.348, 0.0]]
+const CUT_BACK: Array = [[0.0, 3.385], [0.2377, 3.385], [0.5786, 3.2793], [0.9844, 3.021], [1.256, 2.6308], [1.335, 2.2803], [1.335, 0.0]]
 
 var failed: bool = false
 
@@ -22,6 +24,8 @@ func run() -> void:
 	a_leaf_told_to_turns_one_way()
 	the_floor_it_sweeps_is_kept_clear()
 	its_sweep_is_kept_clear_once_the_way_is_known()
+	a_cut_leaf_shuts_its_arch_and_turns_one_way()
+	a_cut_leaf_is_closed_and_stays_in_its_own_place()
 	end_test(1 if failed else 0)
 
 func row_of(rim: Array = SQUARE, found_leaf: String = "") -> Dictionary:
@@ -209,3 +213,40 @@ func its_sweep_is_kept_clear_once_the_way_is_known() -> void:
 		check_eq(KeptClear.slab_swings(map, "1").size(), 0 if covered else 1, "before the way is known")
 		policy.learn("1", "east")
 		check_eq(KeptClear.slab_swings(map, "1").size(), 1, "and after")
+
+func cut_row() -> Dictionary:
+	var row := WayFixture.row_between("1", 2, "2", {"kind": "kit", "material": "rock", "hinge": "a", "fixed": true, "size": [2.7, 3.4],
+		"opening": {"width": 2.7, "height": 3.4, "depth": 1.1, "shape": "arch"},
+		"cut": {"front": CUT_FRONT, "back": CUT_BACK, "thick": 0.25}}, false, 2.7, 3.4, 1.1)
+	row["faces"]["a"]["window"]["near"] = 0.8
+	return row
+
+func a_cut_leaf_shuts_its_arch_and_turns_one_way() -> void:
+	var way := way_of(cut_row(), "a", 0.03)
+	var leaf := slab_of(way)
+	near(box_of(leaf), Vector3(-1.348, -0.03, -0.8), Vector3(1.348, 3.368, -0.55), "it stands from the room's zero, its front at the wall's face")
+	check(Door.of(leaf).fixed, "its hinge is fixed")
+	var leaves: Array[MeshInstance3D] = [leaf]
+	WayLid.swing_leaves(null, leaves, true, false, true)
+	check(box_of(leaf).position.z < -3.3 and box_of(leaf).end.z < -0.7, "it opens into the room it is hinged in: %s" % box_of(leaf))
+	check_eq(way.find_children("*", "CollisionShape3D", true, false).size(), 1, "one box bars the way")
+	way.free()
+
+func a_cut_leaf_is_closed_and_stays_in_its_own_place() -> void:
+	var row := cut_row()
+	var edges: Dictionary[String, int] = {}
+	var arrays: Array = GpuReadback.arrays(CutLeaf.mesh(row["leaf"]["cut"]), 0)
+	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+	var middle := Vector3(0.0, 1.6, 0.125)
+	for at: int in range(0, points.size(), 3):
+		check((points[at + 1] - points[at]).cross(points[at + 2] - points[at]).dot(normals[at]) < 0.0, "a side is drawn from outside")
+		check(normals[at].dot(points[at] - middle) > 0.0, "and faces out")
+		for step: int in 3:
+			var ends: Array[String] = [str(points[at + step].snappedf(0.0001)), str(points[at + (step + 1) % 3].snappedf(0.0001))]
+			ends.sort()
+			edges[ends[0] + ends[1]] = edges.get(ends[0] + ends[1], 0) + 1
+	check(edges.values().all(func(count: int) -> bool: return count == 2), "the leaf is closed")
+	check(not CutLeaf.cut_of(row, "b").is_empty(), "the room across in the same place sees it")
+	row["faces"]["b"]["frame"] = "elsewhere"
+	check(CutLeaf.cut_of(row, "b").is_empty(), "a place of its own hangs its own leaf")

@@ -1688,7 +1688,8 @@
    ],
    "mirrors": [],
    "forbid": [],
-   "drawn_check": "bake/verification/checks.py verify_rim_level() (in every bake with the record planes_faces.json rim_level: no dry pit at a point the rule held on the fresh height_fine.bin; points later passes moved are counted)", "guards": [
+   "drawn_check": "bake/verification/checks.py verify_rim_level() (in every bake with the record planes_faces.json rim_level: no dry pit at a point the rule held on the fresh height_fine.bin; points later passes moved are counted)",
+   "guards": [
     "tests/test_rim_level.py"
    ],
    "ticket": "FIX.1455",
@@ -4391,6 +4392,7 @@
       "src/runtime/rooms/way_looks/burrow_look.gd",
       "src/runtime/rooms/way_looks/inlay_look.gd",
       "src/runtime/rooms/way_looks/rubble_look.gd",
+      "src/runtime/rooms/way_looks/cut_leaf.gd",
       "src/runtime/rooms/way_looks/seated_slab.gd"
      ],
      "known": [],
@@ -13719,20 +13721,21 @@
   },
   {
    "id": "shell.worked_bays",
-   "sees": "where piers, their ribs, the foot and the shadow under the roof stand on the walls of a cave shell room of worked stone; bays only where the pilot's work names the room",
+   "sees": "where piers, their ribs, the foot and the shadow under the roof stand on the walls of a cave shell room of worked stone; bays, and the joints of brick cut into its walls, only where the pilot's work names the room",
    "stage": "3 bake Python",
    "owner": "bake/cave_shell/worked_walls.py:planned",
    "record": "cave_shell.bin: the points of the parts floor, walls, walls_high and ceiling",
    "readers": [
     "bake/cave_shell/mesh.py",
-    "bake/cave_shell/dressing.py"
+    "bake/cave_shell/dressing.py",
+    "bake/cave_shell/brickwork.py"
    ],
    "mirrors": [],
    "forbid": [],
    "guards": [
     "tests/test_worked_rooms.py"
    ],
-   "drawn_check": "tests/test_worked_rooms.py test_bays_stand_in_pairs_with_their_rib_and_leave_the_ways_free",
+   "drawn_check": "tests/test_worked_rooms.py test_bays_stand_in_pairs_with_their_rib_and_leave_the_ways_free; test_the_joints_of_brick_are_cut_into_the_rock_and_keep_the_hollow_closed",
    "ticket": "FEAT.932",
    "state": "open"
   },
@@ -13757,16 +13760,16 @@
     "tests/test_worked_rooms.py",
     "tests/cave_laid_floor_smoke.gd"
    ],
-   "drawn_check": "tests/test_worked_rooms.py test_a_laid_floor_is_the_shell_s_own_cut_at_its_room_s_sides; tests/cave_laid_floor_smoke.gd (a laid gravel floor has a gravel room's numbers and pictures)",
+   "drawn_check": "tests/test_worked_rooms.py test_a_laid_floor_is_the_shell_s_own_cut_at_its_room_s_sides; tests/cave_laid_floor_smoke.gd (a laid gravel floor has a gravel room's numbers and pictures, a named picture floor its picture and scale)",
    "ticket": "FEAT.932",
    "state": "open"
   },
   {
    "id": "shell.worked_slab",
-   "sees": "what a moving slab before a worked wall of a cave shell room hangs by: the throat cut where nothing shapes its opening, its outline, where its back stands, its hinge and how far it reaches, and the stop on the stone behind it that closes the joint to every look; which arched leaf hangs at the face of such a wall and which is held for want of its own outline",
+   "sees": "what a moving slab before a worked wall of a cave shell room hangs by: the throat cut where nothing shapes its opening, its outline, where its back stands, its hinge and how far it reaches, and the stop on the stone behind it that closes the joint to every look; which arched leaf hangs at the face of such a wall, which one the game cuts of stone to the outline of its frame, and which is held for want of its own outline",
    "stage": "3 bake Python",
    "owner": "bake/cave_shell/worked_slabs.py:facts",
-   "record": "ways.json.gz: a side row's leaf.seat, with the leaf's size and the windows of its faces; an arched leaf's leaf.fixed and its window's near",
+   "record": "ways.json.gz: a side row's leaf.seat, with the leaf's size and the windows of its faces; an arched leaf's leaf.fixed, its window's near and, for a leaf the game cuts, leaf.cut",
    "readers": [
     "bake/cave_shell/worked_leaves.py",
     "bake/cave_shell/worked_walls.py",
@@ -13774,6 +13777,7 @@
     "bake/ways/shell_pieces.py",
     "bake/ways/way_records.py",
     "src/runtime/rooms/way_looks/seated_slab.gd",
+    "src/runtime/rooms/way_looks/cut_leaf.gd",
     "src/runtime/rooms/way_object.gd",
     "src/shared/rooms/kept_clear.gd"
    ],
@@ -13795,6 +13799,7 @@
    "record": "",
    "readers": [
     "src/runtime/rooms/way_lid.gd",
+    "src/runtime/rooms/way_looks/cut_leaf.gd",
     "src/runtime/rooms/way_looks/seated_slab.gd",
     "src/runtime/world/shaders/cave_shell_top.gdshader"
    ],

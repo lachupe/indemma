@@ -1866,6 +1866,10 @@ func leaf_node(found: bool = false) -> Node3D:
 	if not slab_seat.is_empty():
 		hang_seated_slab(node, slab_seat, seat)
 		return node
+	var cut := CutLeaf.cut_of(row, seat)
+	if not cut.is_empty():
+		hang_cut_leaf(node, cut, seat)
+		return node
 	var great := TypedRead.dict(HouseKitCrown.gate_model(str(row.get("key", ""))), "leaves")
 	if not great.is_empty():
 		great_leaves(node, great)
@@ -1953,9 +1957,18 @@ func hang_seated_slab(node: Node3D, slab_seat: Dictionary, seat: String) -> void
 		var stone: Material = RockMass.shell_face(_catalogue, TypedRead.text(TypedRead.dict(faces_of, f), "room"))
 		stones[f == stands] = stone if stone != null else Palette.shade(null, SLAB_STONE, 1.0, 0.0, Palette.DETAIL_NONE)
 	node.set_meta("hinge", stands)
-	var tall: float = maxf(transform.basis.y.length(), 0.001)
-	var zero: float = -hinge_floor() if standing_in else -position.y / tall
-	SeatedSlab.hang(room_view(), node, slab_seat, zero, seat != stands, stones.get(true), stones.get(false, stones.get(true)))
+	SeatedSlab.hang(room_view(), node, slab_seat, room_zero(), seat != stands, stones.get(true), stones.get(false, stones.get(true)))
+
+func hang_cut_leaf(node: Node3D, cut: Dictionary, seat: String) -> void:
+	var stands := hinge_of(row)
+	var hinged := TypedRead.dict(TypedRead.dict(row, "faces"), stands)
+	var stone: Material = RockMass.shell_face(_catalogue, TypedRead.text(hinged, "room"))
+	node.set_meta("hinge", stands)
+	CutLeaf.hang(room_view(), node, cut, TypedRead.num(TypedRead.dict(hinged, "window"), "near"), room_zero(), seat != stands,
+		stone if stone != null else Palette.shade(null, SLAB_STONE, 1.0, 0.0, Palette.DETAIL_NONE))
+
+func room_zero() -> float:
+	return -hinge_floor() if standing_in else -position.y / maxf(transform.basis.y.length(), 0.001)
 
 func hinge_floor() -> float:
 	var hinge := TypedRead.dict(TypedRead.dict(row, "faces"), hinge_of(row))

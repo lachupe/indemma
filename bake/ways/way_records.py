@@ -165,11 +165,11 @@ def set_shell_supports(doc, supports):
 
 def set_shell_slabs(doc, slabs):
     """What the game hangs the leaves of worked rooms by (bake/cave_shell/worked_slabs.py facts()). A moving slab's is its leaf's `seat`, and the
-    opening the shell cut for it in the row; an arched leaf hangs at the face of its wall, `near` in its face's window, and turns one way (`fixed`).
-    Every other row has neither."""
+    opening the shell cut for it in the row; an arched leaf hangs at the face of its wall, `near` in its face's window, and turns one way (`fixed`), one
+    cut to its opening by the outlines in `cut`. Every other row has none of them."""
     for key, row in sides(doc).items():
         leaf = row.get("leaf") or {}
-        for word in ("seat", "fixed"):
+        for word in ("seat", "fixed", "cut"):
             leaf.pop(word, None)
         held = slabs.get(key)
         if held is None:
@@ -178,6 +178,8 @@ def set_shell_slabs(doc, slabs):
             raise ValueError("%s: a seat on face %s, which no such leaf hangs on" % (key, held["face"]))
         if "rim" not in held:
             leaf["fixed"] = True
+            if "cut" in held:
+                leaf["cut"] = held["cut"]
             row["faces"][held["face"]]["window"]["near"] = held["near"]
             continue
         leaf["seat"] = {word: value for word, value in held.items() if word not in ("width", "height")}

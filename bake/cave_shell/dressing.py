@@ -10,6 +10,7 @@ from typing import NamedTuple
 
 import numpy as np
 
+from bake.cave_shell import brickwork
 from bake.cave_shell.thinning import Thinned
 from bake.cave_shell.worked_doors import LINTEL, dropped, outline
 from bake.cave_shell.worked_vaults import CURVE, HEAD_BACK
@@ -384,7 +385,12 @@ def dressed(parts, faces, ribs=(), heads=(), vaults=(), free=None):
     for soffit, face in heads:
         soffit.cut(mesh, face)
     for face in faces:
+        joints = [profile for profile in face.profiles if isinstance(profile, brickwork.Joints)]
+        for profile in joints:
+            profile.settle(mesh, face)
         cut_face(mesh, face)
+        for profile in joints:
+            profile.lay(mesh, face, [k for k, name in enumerate(mesh.names) if name in WALLS])
     for rib in ribs:
         cut_rib(mesh, rib)
     images = moved(mesh, faces, ribs)

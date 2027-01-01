@@ -93,6 +93,10 @@ static func laid_inputs(name: String) -> Dictionary:
 	for look: int in [DWARVEN_TILES, DWARVEN_GRAND]:
 		if own_material(PAVING, 0, look) == name:
 			return inputs.merged({"culture_floor": look})
+	if name in FloorLook.named_floors() and CultureFloors.look_of("", name) == CULTURE_PICTURE:
+		var scale: Vector2 = CultureFloors.picture_scale("", name)
+		return inputs.merged({"culture_floor": CULTURE_PICTURE, "culture_floor_picture": CultureFloors.picture_of("", name),
+			"culture_floor_tile": scale.x, "culture_floor_level": scale.y})
 	var kind: Variant = FLOOR_MATERIALS.find_key(name)
 	if kind == null:
 		push_error("FloorSlots: no floor is laid of \"%s\"" % name)

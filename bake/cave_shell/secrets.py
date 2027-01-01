@@ -145,13 +145,13 @@ def level_box(place, row, main=None):
 
 def storey_of(place, storey, main):
     """`main`, or the storey's field where that is None and a room of worked stone there is told to have bays (worked_walls.chosen())."""
-    return StoreyField(place, storey) if main is None and any(r.work and r.storey == storey for r in place.rooms.values()) else main
+    return StoreyField(place, storey) if main is None and any(r.work in worked_walls.BAYED and r.storey == storey for r in place.rooms.values()) else main
 
 
 def bays_of(place, way, main):
     """The strips (worked_walls.taken_by()) of the bays `way` (room, direction) goes through: its patch has the room without them."""
     room = place.rooms[way[0]]
-    if main is None or not room.work:
+    if main is None or room.work not in worked_walls.BAYED:
         return []
     if way in place.hidden_passages:
         return worked_walls.taken_by(main, room, collars=[worked_walls.passage_box(room, place.hidden_passages[way])])

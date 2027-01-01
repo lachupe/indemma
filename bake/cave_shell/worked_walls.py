@@ -1,16 +1,18 @@
-"""Which cut stone each wall of a worked room (worked.py) has: its doorways' reveals, its foot and shadow, and the bays of a room told to have them
-(Room.work). Where a profile does not fit it is left out and unfit() says so: no doorway, walk or stair is made narrower for one."""
+"""Which cut stone each wall of a worked room (worked.py) has: its doorways' reveals, its foot and shadow, and the bays or the joints of
+brick (brickwork.py) of a room told to have them (Room.work). Where a profile does not fit it is left out and unfit() says so: no doorway, walk or
+stair is made narrower for one."""
 from __future__ import annotations
 
 from typing import NamedTuple
 
 import numpy as np
 
-from bake.cave_shell import dressing, laid_floors, rooms, worked, worked_leaves, worked_slabs, worked_vaults
+from bake.cave_shell import brickwork, dressing, laid_floors, rooms, worked, worked_leaves, worked_slabs, worked_vaults
 from bake.cave_shell import field as fields
 from bake.cave_shell.worked_doors import Doorway, guessed, head_of
 
-BAYS, DECORATED = "bays", "decorated"
+BAYS, DECORATED, BRICK = "bays", "decorated", "brick"
+BAYED = (BAYS, DECORATED)
 FOOT_RUN = 1.0
 PITCH, MARGIN = 8.0, 2.5
 RUN_LEAST = 5.0
@@ -235,7 +237,7 @@ def chosen_bays(f):
     """{room: (Bays or None, [what does not fit])} of the storey's rooms told to have them, as the tiles have them: a patch has its storey's."""
     from bake.cave_shell import mesh
     own = f.before or f
-    return own.kept("worked_bays", lambda: {r.id: chosen(own, r, mesh.room_height(own.place, r)) for r in own.whole if r.work in (BAYS, DECORATED)})
+    return own.kept("worked_bays", lambda: {r.id: chosen(own, r, mesh.room_height(own.place, r)) for r in own.whole if r.work in BAYED})
 
 
 def in_the_way(room, bays, at, opening=None, lines=(), collars=()):
@@ -351,6 +353,8 @@ def wall_faces(f, tall_of):
             if art and (spring < ART_TOP or art_free(standing[step]) < ART_FIELD):
                 amiss.append((r.id, step, "picture", "%.2f of wall, %.2f high" % (art_free(standing[step]), spring)))
             profiles = [*courses(standing[step], mine, spring, not art or spring - dressing.SHADOW[-1][0] >= ART_TOP), *mine]
+            if r.work == BRICK:
+                profiles += brickwork.laid(standing[step], r.floor, spring)
             if profiles:
                 out.append(side_face(r, step, line, lo, hi, spring, profiles))
     return out, ribs, amiss

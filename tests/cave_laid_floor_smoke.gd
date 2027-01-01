@@ -20,15 +20,29 @@ func every_laid_floor_has_its_material() -> void:
 		check_eq(batch, CaveShellMeshes.LAID_FROM + at, "the batch of a %s floor" % floor)
 		check_eq(CaveShellMeshes.laid_of(batch), floor, "and back")
 		check(CaveShellMeshes.is_floor(batch), "%s is stood on" % floor)
+		if floor in FloorLook.named_floors():
+			a_picture_is_laid_as_in_a_room(floor)
+			continue
 		check(held.has(floor), "the floor table holds %s" % floor)
 		var inputs: Dictionary = FloorSlots.laid_inputs(floor)
 		check_eq(FloorSlots.own_material(FloorSlots.PAVING, int(inputs.get("floor_kind", 0)), int(inputs.get("culture_floor", 0))), floor,
 			"%s is the floor its numbers ask for" % floor)
+	for named: String in FloorLook.named_floors():
+		check(named in CaveShellMeshes.LAID, "the named floor %s can be laid" % named)
 	check_eq(CaveShellMeshes.batch_of("cave|floor"), CaveShellMeshes.FLOOR, "the shell's own floor stays its own batch")
 	check_eq(CaveShellMeshes.batch_of("cave|floor nothing"), -1, "a floor the game does not know is no batch")
 	check_eq(CaveShellMeshes.laid_of(CaveShellMeshes.END_HIGH), "", "a batch of rock is no laid floor")
 	for batch: int in CaveShellMeshes.LAID_FROM:
 		check_eq(CaveShellMeshes.is_floor(batch), batch == CaveShellMeshes.FLOOR, "only the floor of the rock's batches is stood on (%d)" % batch)
+
+func a_picture_is_laid_as_in_a_room(floor: String) -> void:
+	var laid: ShaderMaterial = CaveShellDraw.laid_floor(floor)
+	var scale: Vector2 = CultureFloors.picture_scale("", floor)
+	check(CultureFloors.picture_of("", floor) != null, "%s has its picture" % floor)
+	check_eq(laid.get_shader_parameter("culture_floor_picture"), CultureFloors.picture_of("", floor), "%s is drawn with it" % floor)
+	check_eq(laid.get_shader_parameter("culture_on"), true, "%s is a picture's floor" % floor)
+	check_eq(Vector2(laid.get_shader_parameter("culture_floor_tile"), laid.get_shader_parameter("culture_floor_level")), scale, "%s keeps its width and light" % floor)
+	check_eq(laid.get_shader_parameter("map_origin"), Vector2.ZERO, "%s lies on the world's own grid, as a room's does" % floor)
 
 func a_laid_floor_is_drawn_as_a_room_s_and_opens_as_the_shell() -> void:
 	var draw := CaveShellDraw.new()

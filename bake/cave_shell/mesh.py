@@ -188,8 +188,8 @@ def flat_height(place, r):
 
 
 def brow_cuts(f):
-    """The storey's cuts (brows.cuts()). A patch has the tiles' own, those that stand on its grid; but at a room of worked stone the patch of level
-    ways alone has its own, as a framed way there has a brow."""
+    """The storey's cuts (brows.cuts()). A patch has the tiles' own, those that stand on its grid; but at a room of worked stone a patch that opens a
+    level way, be a way up or down in it or not, has its own, as a framed way there has a brow."""
     over = (lambda i, x, y: float(worked_roofs(f).height(i, np.array([x]), np.array([y]))[0])) if f.worked else None
 
     def own():
@@ -202,7 +202,7 @@ def brow_cuts(f):
         if getattr(f, "tiles", None) is None:
             return own()
         theirs = [cut for cut in brow_cuts(f.tiles) if brows.on_grid(f, cut)]
-        if not (f.worked and getattr(f, "level_only", False)):
+        if not (f.worked and f.cuts):
             return theirs
         return [cut for cut in theirs if not at_worked(cut)] + [cut for cut in own() if at_worked(cut)]
 
