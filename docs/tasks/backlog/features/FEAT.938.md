@@ -53,3 +53,7 @@ The user, 2027-01-01, after saying yes to large uneven faces in natural caves (F
 ## Note 2027-01-01
 
 1 Jan 2027 trial for the user's 'CAN WE HAVE UNEVEN ROCKS AND MOUNTAINS?' / 'Do a poc?'. Cutting the land's height map was rejected: the land is drawn too coarsely for faces on steep slopes, and raised rock covered views. What works is cut faces in the land's shading, no bake: storage/topics/uneven-poc/land/rock_faces_large.inc (30 and 11 units) and rock_faces_small.inc (18 and 7), called from land_body.gdshaderinc by steepness, not on water, roads, holds or the atlas. rock_faces_strong.inc was too strong. Pictures sent to the user: mountains-today-large-small.jpg; the larger one recommended, answer open. Not covered: outlines, loose boulders, client-drawn cliffs. Not measured: frame cost, Mobile and Compatibility, flicker while moving, steep green slopes. After the user's choice it goes to Graphics with a measured cost.
+
+## Note 2027-01-01
+
+1 Jan 2027, the user on the trial pictures of mountains and caves: 'The results for nigher - mountains or caves - does not feel like a working solution.' Both trials rejected: faces shaded onto the smooth mountain slopes, and the uneven and round cave variants with shading by form. Do not build or land them.
