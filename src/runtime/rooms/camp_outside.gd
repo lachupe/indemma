@@ -33,7 +33,8 @@ static func stand(icon: PortalIcon, record: Dictionary) -> bool:
 	return not icon.pieces.is_empty()
 
 static func quiet_house(icon: PortalIcon, across: float, deep: float) -> bool:
-	return house(icon, QUIET_HOUSE, Vector2.ZERO, 180.0, minf(across / QUIET_HOUSE_PLOT.x, deep / QUIET_HOUSE_PLOT.y))
+	var ahead: OutsideHouse = icon.houses_ahead[0] if not icon.houses_ahead.is_empty() else null
+	return house(icon, QUIET_HOUSE, Vector2.ZERO, 180.0, minf(across / QUIET_HOUSE_PLOT.x, deep / QUIET_HOUSE_PLOT.y), 0.0, ahead)
 
 static func house(icon: PortalIcon, design: String, at: Vector2, turn: float, grown: float, unseen: float = 0.0,
 		ahead: OutsideHouse = null) -> bool:

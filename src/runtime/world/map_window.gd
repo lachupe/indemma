@@ -900,6 +900,8 @@ func _exit_tree() -> void:
 		CaveWebSeats.finish_all(catalogue)
 		plans.queue.drain(false)
 		ladder.drain_faces()
+		ladder.let_houses_go()
+		warmer.drop_shells()
 		QuitClock.mark("the window's plans drained")
 	budget.unshare()
 	budget.unwatch()

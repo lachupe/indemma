@@ -10,7 +10,7 @@ func _init(floor_inputs: Array = [], floor_mesh: ArrayMesh = null) -> void:
 	mesh = floor_mesh
 	if mesh == null and not inputs.is_empty():
 		mesh = ArrayMesh.new()
-		mesh.set_meta(RoomRelief.FLOOR_INPUTS, inputs)
+		mesh.set_meta(RoomRelief.FLOOR_INPUTS, RoomRelief.Deferred.new(inputs))
 
 func compute(_frozen: bool) -> void:
 	arrays = GroundProducer.relief_arrays(inputs[0], inputs[1], inputs[2], inputs[3], inputs[4], inputs[5])

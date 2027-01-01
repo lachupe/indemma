@@ -71,7 +71,8 @@ static func relief_floor(facts: RoomGroundFacts, mesh: ArrayMesh, local: Vector3
 	if mesh != null and mesh.has_meta("floor_grid"):
 		return RoomRelief.grid_height(TypedRead.dict_of(mesh.get_meta("floor_grid")), at)
 	if mesh != null and mesh.has_meta(RoomRelief.FLOOR_INPUTS):
-		return RoomRelief.deferred_height(TypedRead.arr_of(mesh.get_meta(RoomRelief.FLOOR_INPUTS)), at)
+		var deferred: RoomRelief.Deferred = mesh.get_meta(RoomRelief.FLOOR_INPUTS)
+		return deferred.height(at)
 	return ReliefHeight.drawn_height(facts.relief, facts.land_edge, at)
 
 static func swum_level(room: Node, local: Vector3 = Vector3.ZERO) -> float:
@@ -82,6 +83,8 @@ static func swum_level(room: Node, local: Vector3 = Vector3.ZERO) -> float:
 	var id: String = str(room.get("id"))
 	if room.has_meta(KEPT_LAND):
 		var kept: Dictionary = room.get_meta(KEPT_LAND)
+		if kept.get("swims") == false:
+			return NAN
 		var held: Object = kept.get("ground")
 		ground = held as GroundHeight
 		placed = kept.get("placed", Transform3D.IDENTITY)
@@ -95,7 +98,7 @@ static func swum_level(room: Node, local: Vector3 = Vector3.ZERO) -> float:
 
 static func swum_over(ground: GroundHeight, id: String, placed: Transform3D, local: Vector3) -> float:
 	var map: MapLayout = ground.layout() if ground != null else null
-	if map == null or not map.room_table.has(id) or not map.terrain_of(id) in SWUM_TERRAINS:
+	if map == null or not swims(map, id):
 		return NAN
 	if ground.waded(id):
 		return NAN
@@ -109,6 +112,9 @@ static func swum_over(ground: GroundHeight, id: String, placed: Transform3D, loc
 const KEPT_LAND: StringName = &"placement_land"
 
 const SWUM_TERRAINS: Array[String] = ["WATER", "RAPIDS"]
+
+static func swims(map: MapLayout, id: String) -> bool:
+	return map.room_table.has(id) and map.terrain_of(id) in SWUM_TERRAINS
 
 static func room_deferred_at(inputs: Array, at: Vector2) -> float: return RoomRelief.deferred_height(inputs, at)
 

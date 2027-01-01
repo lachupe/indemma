@@ -14508,7 +14508,7 @@
     "tests/music_player_smoke.gd",
     "tests/test_audio_no_game_text.py"
    ],
-   "drawn_check": "tests/music_player_smoke.gd (a made catalogue with two areas: the player on the Music bus holds the track of the body's area at full after the fade, the other track stopped with its place kept; looking at another room changes nothing; a silent engine plays nothing)",
+   "drawn_check": "tests/music_player_smoke.gd (a made catalogue with two areas: the player on the Music bus holds the track of the body's area at full after the fade, the other track paused with its place kept, the last three left at most; looking at another room changes nothing; a silent engine plays nothing)",
    "ticket": "FEAT.529",
    "state": "settled"
   },
