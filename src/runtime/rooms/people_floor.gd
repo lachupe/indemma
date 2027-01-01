@@ -99,6 +99,10 @@ static func off_open(view: MapRoomView, local: Vector3) -> float:
 	var at := Vector2(local.x, local.z)
 	return 0.0 if zone.is_empty() else FloorRoute.nearest(zone, at).distance_to(at)
 
+static func straight(view: MapRoomView, from: Vector3, to: Vector3) -> bool:
+	var zone: PackedVector2Array = opened_here(view)
+	return zone.is_empty() or FloorRoute.clear(zone, FloorRoute.nearest(zone, Vector2(from.x, from.z)), Vector2(to.x, to.z))
+
 static func stand_in(view: MapRoomView) -> Vector3:
 	var area: ActiveArea = measured(view)
 	return area.stand if area != null else RoomArea.of(view).stand

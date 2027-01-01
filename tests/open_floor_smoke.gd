@@ -18,6 +18,7 @@ const COUNTS: Array[int] = [1, 10, 24, 36]
 const FULL_SIZE_FOR: int = 10
 const PROBE: float = 0.25
 const LOOKS: int = 20000
+const STEP: float = 0.5
 
 func run() -> void:
 	routes()
@@ -25,6 +26,7 @@ func run() -> void:
 	routes_by_a_hair()
 	crossings()
 	await holding()
+	await stepping()
 	await crowds()
 	await walks_round()
 	await ways_in_and_out()
@@ -198,6 +200,46 @@ func holding() -> void:
 				check(not RoomSteps.in_room(view, at) or FloorRoute.holds(zone, Vector2(x, z)), "Shift does not leave it: %s" % at)
 				z += PROBE
 			x += PROBE
+	view.queue_free()
+	await process_frame
+
+func shift_steps() -> RoomSteps:
+	var contexts := Contexts.new()
+	contexts.map.bind_ports(func() -> MapCatalogue: return null, func() -> MapOverlay: return null, func() -> MapWindow: return null)
+	var steps := RoomSteps.new(contexts, null)
+	steps.walker = Walker.new(contexts)
+	return steps
+
+func may_step(steps: RoomSteps, view: MapRoomView, from: Vector2, to: Vector2) -> bool:
+	return steps.may_stand(view, view.to_global(Vector3(from.x, 0.0, from.y)), view.to_global(Vector3(to.x, 0.0, to.y)), from.distance_to(to))
+
+func stepping() -> void:
+	var view: MapRoomView = new_view("made-up floor for Shift")
+	var steps: RoomSteps = shift_steps()
+	view.people_floor = opened(BEND)
+	check(not may_step(steps, view, Vector2(1.4, 1.7), Vector2(1.7, 1.4)), "a Shift step does not cut an inner corner")
+	check(not may_step(steps, view, Vector2(1.7, 1.4), Vector2(1.4, 1.7)), "nor on the way back")
+	check(may_step(steps, view, Vector2(1.4, 1.4), Vector2(1.7, 1.4)), "beside the corner it goes into the side arm")
+	check(may_step(steps, view, Vector2(1.505, 3.0), Vector2(1.45, 2.95)), "from a hair off the floor it comes back")
+	check(may_step(steps, view, Vector2(1.6, 1.6), Vector2(1.45, 1.45)), "and from just past the corner")
+	check(may_step(steps, view, Vector2(1.0, 7.8), Vector2(1.0, 7.99)), "it goes up to the opening into the next room")
+	check(may_step(steps, view, Vector2(7.8, 0.0), Vector2(7.99, 0.0)), "and to the one at the side arm's end")
+	for where: String in SHAPES:
+		var zone: PackedVector2Array = outline(SHAPES[where])
+		view.people_floor = opened(SHAPES[where])
+		view.remove_meta(PeopleFloor.META)
+		var taken: int = 0
+		for from: Vector2 in edge_spots(zone):
+			for eighth: int in 8:
+				var to: Vector2 = from + Vector2.RIGHT.rotated(eighth * PI / 4.0) * STEP
+				if not may_step(steps, view, from, to):
+					continue
+				taken += 1
+				check(stray(zone, PackedVector2Array([FloorRoute.nearest(zone, from), to])) <= STRAY, "%s: the whole Shift step is on the floor: %s to %s" % [where, from, to])
+		check(taken > 0, "%s: Shift steps from its edge" % where)
+	view.people_floor = {}
+	view.remove_meta(PeopleFloor.META)
+	check(may_step(steps, view, Vector2(1.4, 1.7), Vector2(1.7, 1.4)), "a room without an open floor is walked as before")
 	view.queue_free()
 	await process_frame
 
