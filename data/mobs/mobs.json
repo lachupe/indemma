@@ -1983,6 +1983,11 @@
     "sides": {
      "race": "name"
     }
+   },
+   "model": {
+    "archetype": "man",
+    "at": "2027-01-01",
+    "by": "hand"
    }
   },
   "bass": {
@@ -4030,6 +4035,11 @@
      "race": "name",
      "side": "name"
     }
+   },
+   "model": {
+    "archetype": "soldier",
+    "at": "2027-01-01",
+    "by": "hand"
    }
   },
   "bree guard's quartermaster": {
@@ -12913,6 +12923,11 @@
      "race": "name",
      "side": "name"
     }
+   },
+   "model": {
+    "archetype": "elf",
+    "at": "2027-01-01",
+    "by": "hand"
    }
   },
   "elven girl": {
@@ -17170,6 +17185,11 @@
      "race": "name",
      "side": "name"
     }
+   },
+   "model": {
+    "archetype": "soldier",
+    "at": "2027-01-01",
+    "by": "hand"
    }
   },
   "gathrain": {
@@ -19216,6 +19236,11 @@
      "race": "name",
      "side": "name"
     }
+   },
+   "model": {
+    "archetype": "elf",
+    "at": "2027-01-01",
+    "by": "hand"
    }
   },
   "grey-cloaked man": {
@@ -20222,13 +20247,18 @@
       "with": "examine harry"
      }
     ]
+   },
+   "model": {
+    "archetype": "soldier",
+    "at": "2027-01-01",
+    "by": "hand"
    }
   },
   "harry the bree gatekeeper": {
    "aggro_group": "bree-guards",
    "model": {
     "archetype": "soldier",
-    "at": "2026-10-28",
+    "at": "2027-01-01",
     "by": "hand"
    },
    "names": [
@@ -20375,6 +20405,11 @@
       "pb": "GO"
      }
     ]
+   },
+   "model": {
+    "archetype": "soldier",
+    "at": "2027-01-01",
+    "by": "hand"
    }
   },
   "haughty elm": {
@@ -23096,6 +23131,11 @@
     "sides": {
      "race": "name"
     }
+   },
+   "model": {
+    "archetype": "man",
+    "at": "2027-01-01",
+    "by": "hand"
    }
   },
   "insolent scholar": {

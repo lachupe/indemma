@@ -194,6 +194,14 @@ characters/high/creatures/tripo/players/Zaugurz_Warrior_Male_2_Tripo.glb
 characters/high/creatures/tripo/players/Zaugurz_Warrior_Male_2_Tripo_Image_0.jpg
 characters/high/creatures/tripo/players/Zaugurz_Warrior_Male_Tripo.glb
 characters/high/creatures/tripo/players/Zaugurz_Warrior_Male_Tripo_Image_0.jpg
+characters/medium/creatures/meshy/Harry_Goatleaf_Meshy.glb
+characters/medium/creatures/meshy/Harry_Goatleaf_Meshy_Image_0.jpg
+characters/medium/creatures/meshy/Lamplighter_Meshy.glb
+characters/medium/creatures/meshy/Lamplighter_Meshy_Image_0.jpg
+characters/medium/creatures/meshy/Thurn_Meshy.glb
+characters/medium/creatures/meshy/Thurn_Meshy_Image_0.jpg
+characters/medium/creatures/meshy/Youngling_Stonehide_Meshy.glb
+characters/medium/creatures/meshy/Youngling_Stonehide_Meshy_Image_0.jpg
 characters/medium/creatures/meshy/players/Beorning_Warrior_Female_Meshy.glb
 characters/medium/creatures/meshy/players/Beorning_Warrior_Female_Meshy_Image_0.jpg
 characters/medium/creatures/meshy/players/Beorning_Warrior_Male_Meshy.glb

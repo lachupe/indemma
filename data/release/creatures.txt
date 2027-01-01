@@ -89,6 +89,8 @@ meshy/Goblin_Warrior_Meshy.glb
 meshy/Goblin_Warrior_Meshy_Image_0.jpg
 meshy/Grim_Reaper_Meshy.glb
 meshy/Grim_Reaper_Meshy_texture_0.png
+meshy/Harry_Goatleaf_Meshy.glb
+meshy/Harry_Goatleaf_Meshy_Image_0.jpg
 meshy/Hobbit_Child_Meshy.glb
 meshy/Hobbit_Child_Meshy_Image_0.jpg
 meshy/Hobbit_Meshy.glb
@@ -97,6 +99,8 @@ meshy/Hobbit_Noble_Male_Meshy.glb
 meshy/Hobbit_Noble_Male_Meshy_Image_0.jpg
 meshy/Hobbit_Old_Male_Meshy.glb
 meshy/Hobbit_Old_Male_Meshy_Image_0.jpg
+meshy/Lamplighter_Meshy.glb
+meshy/Lamplighter_Meshy_Image_0.jpg
 meshy/Man_Child_Meshy.glb
 meshy/Man_Child_Meshy_Image_0.jpg
 meshy/Man_Farmer_Female_Meshy.glb
@@ -147,6 +151,8 @@ meshy/Spectre_Knight_Male_Meshy.glb
 meshy/Spectre_Knight_Male_Meshy_Image_0.jpg
 meshy/Stone_Golem_Construct_Meshy.glb
 meshy/Stone_Golem_Construct_Meshy_Image_0.jpg
+meshy/Thurn_Meshy.glb
+meshy/Thurn_Meshy_Image_0.jpg
 meshy/Townsfolk_Beggar_Female_Meshy.glb
 meshy/Townsfolk_Beggar_Female_Meshy_Image_0.jpg
 meshy/Townsfolk_Blacksmith_Male_Meshy.glb
@@ -185,6 +191,8 @@ meshy/Vines_Meshy.glb
 meshy/Vines_Meshy_Image_0.jpg
 meshy/Wraith_Ghost_Hooded_Meshy.glb
 meshy/Wraith_Ghost_Hooded_Meshy_Image_0.jpg
+meshy/Youngling_Stonehide_Meshy.glb
+meshy/Youngling_Stonehide_Meshy_Image_0.jpg
 meshy/players/Beorning_Warrior_Female_Meshy.glb
 meshy/players/Beorning_Warrior_Female_Meshy_Image_0.jpg
 meshy/players/Beorning_Warrior_Male_Meshy.glb

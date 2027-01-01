@@ -66,10 +66,25 @@
  "family": "mob",
  "id": "mob:lamp-lighter",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/meshy/Lamplighter_Meshy.glb"
+   },
+   "names": [
+    "lamplighter",
+    "townsman",
+    "man in chequered shirt",
+    "lamp-lighter"
+   ],
+   "shows": "a cheerful red-haired working man in a grey wool hat, chequered shirt, leather sleeves and gloves, with soot on his cheek and a lit lantern at his belt",
+   "source": "tripo-studio/four-bodies-0101/finished/lamp-lighter.glb",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "lamp-lighter"

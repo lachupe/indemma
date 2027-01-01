@@ -10,6 +10,9 @@
         slug form (grey-wolf).
     python3 tools/images/tripo_install.py body BATCH SLUG NAME --glb BATCH/finished/SLUG.glb --notable KEY
         the same from a rigged GLB mended in Blender (its path under keep/tripo-studio) in place of Tripo's zip.
+    python3 tools/images/tripo_install.py body BATCH SLUG NAME --glb ... --maker meshy --mob KEY --shows WORDS
+        a body Meshy made, rigged on Mixamo's names and given fingers (tools/blender/add_fingers.py), as
+        assets/creatures/meshy/NAME_Meshy.glb.
     python3 tools/images/tripo_install.py beast NAME BATCH/finished/SLUG.glb --mob KEY [--mob KEY ...] --shows WORDS
         a beast finished with its own clips (tools/blender/tripo_quadruped_retarget.py, tripo_body_clips.py; the path
         under keep/tripo-studio) as assets/creatures/tripo/NAME_Tripo.glb, with no texture tiers, bound to its mobs; a NAME
@@ -72,6 +75,7 @@ MOBS = os.path.join(ROOT, "data", "mobs", "mobs.json")
 NOTABLES = os.path.join(ROOT, "data", "mobs", "notables.json")
 CATALOGUE = os.path.join(ROOT, "data", "creature_catalogue.json")
 TRIPO = "assets/creatures/tripo/%s_Tripo.glb"
+MAKERS = {"tripo": TRIPO, "meshy": "assets/creatures/meshy/%s_Meshy.glb"}
 
 
 def pool_words():
@@ -161,7 +165,7 @@ def body(args):
         turn = facing["turn"]
     finished = blender("meshy_finish.py", "MESHY", "--input", source, "--output", full, "--smooth", "--texture", "4096",
                        "--turn", str(turn))
-    path = TRIPO % args.name
+    path = MAKERS[args.maker] % args.name
     subprocess.run([sys.executable, os.path.join(HERE, "..", "meshy", "character_tiers.py"), "install", "--master", full,
                     "--model", path, "--class", args.cls, "--canonical", "--source",
                     os.path.relpath(converted, store_paths.keep()), "--finish=--smooth --turn %s" % turn], check=True, cwd=ROOT)
@@ -272,8 +276,9 @@ def variant(args):
 
 def pin(args):
     refuse_pool_words(args.name)
-    if not os.path.exists(os.path.join(ROOT, TRIPO % args.name)):
-        sys.exit("tripo_install.py: no %s (install the body first)" % (TRIPO % args.name))
+    path = next((p % args.name for p in (TRIPO, MAKERS["meshy"]) if os.path.exists(os.path.join(ROOT, p % args.name))), None)
+    if path is None:
+        sys.exit("tripo_install.py: no body %s by Tripo or Meshy (install it first)" % args.name)
     text = open(MOBS, encoding="utf-8").read()
     data = json.loads(text)
     if json.dumps(data, indent=1, ensure_ascii=False) + "\n" != text:
@@ -300,7 +305,7 @@ def pin(args):
         print("%s: %s%s" % (key, args.name, " (was %s)" % old if old else ""))
     with open(MOBS, "w", encoding="utf-8") as f:
         f.write(json.dumps(data, indent=1, ensure_ascii=False) + "\n")
-    made_for.bind(ROOT, "res://" + TRIPO % args.name, mobs=args.mobs, said=args.said or "")
+    made_for.bind(ROOT, "res://" + path, mobs=args.mobs, said=args.said or "")
 
 
 def main():
@@ -320,6 +325,8 @@ def main():
     one.add_argument("--pool", action="store_true", help="the pool words in NAME are wanted: the body joins that pool")
     one.add_argument("--glb", help="a rigged GLB mended in Blender, its path under keep/tripo-studio, instead of the zip")
     one.add_argument("--turn", type=float, help="degrees about the vertical, for a rig without feet facing.py can read")
+    one.add_argument("--maker", default="tripo", choices=sorted(MAKERS),
+                     help="who made the mesh: the folder and the file's last word say so")
     four = sub.add_parser("beast")
     four.add_argument("name", help="the file's stem before _Tripo.glb, free of pool words")
     four.add_argument("source", help="the finished GLB, its path under keep/tripo-studio")
