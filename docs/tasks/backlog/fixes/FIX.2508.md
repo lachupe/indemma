@@ -1,12 +1,15 @@
 ---
 id: "FIX.2508"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+landed: "4663a8ed8ef4 2027-01-01"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 name the builder with ticket_review.py attribute FIX.2508 --session=ID"
 ---
 
 # FIX.2508 — The long ceiling test can crash: several threads write the same memory of the sky rule
