@@ -170,34 +170,3 @@ static func along_side(view: MapRoomView, side: int, along: float) -> float:
 	var normal: Vector3 = view.normals[side]
 	var tangent := Vector3(-normal.z, 0.0, normal.x)
 	return (Vector3(along, 0.0, 0.0) if side % 2 == 1 else Vector3(0.0, 0.0, -along)).dot(tangent)
-
-## The lid of the door room `room` leaves by `direction` (up or down), as its edge holds it with its baked leaf (BakedEdges.lid_on()); {} once the room is built.
-static func lid_on(view: MapRoomView, room: String, direction: String) -> Dictionary:
-	var build: RoomBuild = view.room_build
-	return BakedEdges.lid_on(build.catalogue, room, direction) if build != null and build.catalogue != null and build.overlay != null else {}
-
-## Hangs the door a way's own exit names in the doorway `stand()` built, `doorway`, as a side's door hangs its own in
-## its arch: by the one choice both make (RoomDoors.hang_arch_leaf()), so a door called the same hangs the same leaf --
-## a clump of the rock or growth its name says, none in a kit's doorway that carries its own doors, the kit's own leaf,
-## else the dungeon kit's (in stone's grey for a stone door); a secret's greyed. The doorway carries what a side's arch
-## does for it (a DoorArch).
-##
-## Each leaf built is named `WayDoor_<direction>_<side>`, so the way's own direction finds it (WayLid.door_leaves(),
-## which door state swings it by) and no side's does: `Walker.walk_out_local()` reads a side's DoorLeaf to place where
-## figures walk out by that side, which is not where this way goes. Hanging it in the wall group also means it fades
-## with the wall (Chamber.wall_meshes()), as the doorway does.
-static func hang_way_door(view: MapRoomView, surface: Node3D, doorway: MeshInstance3D, side: int, rise: float,
-		foot: Vector3, turn: Basis, file: String, kit: String, name: String, secret: bool, door_room: String = "", door_dir: String = "") -> void:
-	# The kit only where the doorway is the kit's own piece (CaveKit.kit_of()), as on a side's arch.
-	var leaf_kit: String = kit if not CaveKit.kit_of(doorway.mesh).is_empty() else ""
-	DoorArch.attach(doorway, leaf_kit, file)
-	var named: String = "WayDoor_" + ("up" if rise > 0.0 else "down") + "_" + Grid.SIDES[side]
-	var before: Array[Node] = surface.get_children()
-	var lid: Dictionary = lid_on(view, door_room, door_dir)
-	WayLid.hang_way_leaf(view, lid, surface, Transform3D(turn, foot), side, secret, doorway)
-	var hung: int = 0
-	for child: Node in surface.get_children():
-		if before.has(child) or not (child is MeshInstance3D) or Door.of(child) == null:
-			continue
-		child.name = StringName(named if hung == 0 else named + "_%d" % hung)
-		hung += 1
