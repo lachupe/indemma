@@ -33,7 +33,8 @@ static func wet_in_room(room: Node, local: Vector3) -> bool:
 	if room == null or not room.has_meta(WET_FLOOR):
 		return false
 	var wet: Callable = room.get_meta(WET_FLOOR)
-	return bool(wet.call(local))
+	var covered: bool = wet.call(local)
+	return covered
 
 static func ashore(room: Node, local: Vector3, stand: Vector3) -> Vector3:
 	var spot: Vector3 = local

@@ -107,7 +107,8 @@ vec3 frame_surface(vec3 colour, vec3 world, vec3 face, float away, vec2 masonry)
 	float stone = max(cover.z, 1.0 - smoothstep(0.35, 0.88, face.y));
 	vec2 cliff = vec2(abs(face.x) > abs(face.z) ? at.y : at.x, world.y);
 	grain = mix(grain, soil_grain(mix(cliff, at, step(0.58, face.y)) / 5.5, rock_sample), stone);
-	pigment = mix(pigment, vec3(1.0), stone);
+	// Off the masonry, masonry.y is how far the colour is already a room's own ground (Shore.own_ground()).
+	pigment = mix(pigment, vec3(1.0), max(stone, masonry.x > 0.5 ? 0.0 : masonry.y));
 	pigment *= mix(0.84, 1.14, patches) * mix(vec3(1.0), grain, 0.86);
 	vec3 laid = colour * pigment;
 	if (cover.w > 0.0) {
@@ -143,7 +144,7 @@ void fragment() {
 	surface = clamp(surface * scan.colour * mix(1.0, scan.occlusion, 0.55), vec3(0.0), vec3(1.0));
 #endif
 #ifdef FRAME_SOIL
-	surface = frame_surface(surface, world, face, away, UV);
+	surface = frame_surface(surface, world, normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz), away, UV);
 #endif
 	float pbr_rough = 0.94;
 	float pbr_spec = 0.15;

@@ -3,6 +3,7 @@ extends "res://tests/test_support.gd"
 
 
 const LayoutOrder = preload("res://tests/layout_order_smoke.gd")
+const PropPlan = preload("res://src/shared/rooms/prop_plan.gd")
 
 var failed: bool = false
 var map: MapCatalogue = null

@@ -602,8 +602,9 @@ def make(rows, facts=None, world_kinds=None, fronts=None, shelled=None, mouths=(
         cliffs |= cliff
     fam[cliffs & (fam > 0)] = 1 + fk.ROCK
     storeys = [min(int(r[4]) for r in rows.values()), max(int(r[4]) for r in rows.values())]
-    beside = {rid: frame_course.bed_ground(rows, rects, group, footing) for group in plan.groups for rid in group.water}
-    layers = np.array([ground_layer(beside.get(rid) or row_field(rows[rid], "terrain")) for rid in order] + [ground_layer("")], np.uint8)
+    beside = {rid: frame_course.bed_ground(rows, rects, group, footing) for group in plan.groups for rid in [*group.water, *group.decks]}
+    built = {rid for group in plan.groups for rid in group.decks if (kind[owner == order.index(rid)] == ROOM).any()}
+    layers = np.array([ground_layer((rid not in built and beside.get(rid)) or row_field(rows[rid], "terrain")) for rid in order] + [ground_layer("")], np.uint8)
     cover = layers[source]
     for here, terrain in grounds:
         cover[here] = ground_layer(terrain)

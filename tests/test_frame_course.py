@@ -85,6 +85,16 @@ class Course(unittest.TestCase):
         self.assertLess(float((self.land.water[here] > 0).mean()), 0.8)
         self.assertEqual(len({body["course"] for body in self.land.bodies}), 1)
 
+    def test_the_ground_under_a_flush_bridge_is_the_streams_own_bank(self):
+        here = mask(self.land, self.rows["3"])
+        banks = mask(self.land, self.rows["2"]) | mask(self.land, self.rows["4"])
+        self.assertEqual(set(np.unique(self.land.kind[here])), {fl.OPEN, fl.WATER})
+        self.assertTrue(np.array_equal(self.land.kind[here] == fl.WATER, self.land.water[here] > 0))
+        self.assertEqual(set(np.unique(self.land.cover[here])), set(np.unique(self.land.cover[banks])))
+        dry = here & (self.land.water == 0)
+        self.assertLess(float(self.land.height[dry].max()), 0.0)
+        self.assertGreater(float(self.land.height[dry].max()), -0.1)
+
     def test_the_rooms_beside_keep_their_floor(self):
         for rid in map(str, range(10, 18)):
             here = mask(self.land, self.rows[rid])
