@@ -237,6 +237,7 @@ static func knob_frame(seed: int, free: bool = false, hand: String = "") -> Dict
 	return frame
 
 const KNOB_MOUTHS: StringName = &"knob_mouths"
+const KNOB_ROOM_IN: float = 0.02
 const KNOB_LEAF_IN: float = 1.1
 const KNOB_LEAF_SUNK: float = 0.14
 const KNOB_BACKING: StringName = &"knob_backing"
@@ -315,7 +316,7 @@ static func held_in_room(aside: Vector3, middle: Vector3, to_room: Transform3D) 
 	var across_x: bool = absf(inward.x) > absf(inward.z)
 	var at: float = there.x if across_x else there.z
 	var rate: float = inward.x if across_x else inward.z
-	var past: float = at * signf(rate) - OverlaySchema.ROOM_HALF
+	var past: float = at * signf(rate) - (OverlaySchema.ROOM_HALF - KNOB_ROOM_IN)
 	if aside.z > 0.0 and past > 0.0:
 		aside.z = maxf(aside.z - past / absf(rate), 0.0)
 	return aside
