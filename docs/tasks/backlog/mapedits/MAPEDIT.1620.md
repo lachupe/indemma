@@ -16,9 +16,10 @@ deep_check: "landing gate and pictures after the bake"
 review: {"reviewer": "independent reviewer of the roof distance", "model": "opus", "day": "2027-01-01", "sha": "6e5689927c5e", "verdict": "land", "check": ["far_ring_smoke", "frame_budget_smoke"], "remaining": "a picture from the request's camera after landing", "source": "<storage>/topics/town-reports-1231/REVIEW-1620.md", "topic": {}, "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d"}
 implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "7c9c9544-631c-59f0-8b4a-404938212f80", "Pull", "Ten map edits 1227"]
 stage: "handed-over"
-branch: "mapedit/1620-ring-main-0101"
+branch: "integration/mapedit-nonbake-0101@6c8b0bbb1eb8a2d41d0a3f6e5e0f2dda27f960fe"
 worktree: "mume3d-me-fornost1231"
-assignment: {"session": "2e348d3e-1bd7-53f9-a43e-a98404ee970d", "name": "Pull", "machine": "archalpha", "worktree": "mume3d-me-fornost1231", "branch": "mapedit/1620-ring-main-0101", "started": "2027-01-01T14:59:42Z"}
+stage_note: "ready for coordinator"
+assignment: {"session": "2e348d3e-1bd7-53f9-a43e-a98404ee970d", "name": "Pull", "machine": "archalpha", "worktree": "mume3d-me-fornost1231", "branch": "integration/mapedit-nonbake-0101@6c8b0bbb1eb8a2d41d0a3f6e5e0f2dda27f960fe", "started": "2027-01-01T16:21:15Z"}
 ---
 
 # MAPEDIT.1620 — the dome was drawn like once and disappeared. it is real hard to get it to render.
