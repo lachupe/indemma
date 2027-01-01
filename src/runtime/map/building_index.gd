@@ -9,6 +9,7 @@ const ROOF_GONE: String = "gone"
 const WHOLE_PLAN: String = "whole"
 const SMALL: String = "small"
 const UNDER: String = "under"
+const OPENINGS: Array[String] = ["blind_glass", "bay_light"]
 
 var catalogue: MapCatalogue
 var kept_from := Callable()
@@ -309,7 +310,7 @@ static func ground_windows(plan: Dictionary, offset: Array, span := Vector2.ONE)
 	var plot := plot_of(plan) * Grid.SIZE
 	var centre := Vector3(TypedRead.num_of(offset[0]) * plot.x, 0, -TypedRead.num_of(offset[1]) * plot.y)
 	for item: Dictionary in TypedRead.arr(plan, "miniature_ground"):
-		if TypedRead.text(item, "part") != "blind_glass":
+		if TypedRead.text(item, "part") not in OPENINGS:
 			continue
 		var point := TypedRead.arr(item, "origin")
 		var size := TypedRead.arr(item, "size")

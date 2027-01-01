@@ -8,7 +8,6 @@ lets the ceiling of a hall with a told height climb up to `rise` units over that
 the rectangle (openings.py). cave_shell_pilot.json `only` (frame -> rooms) names the rooms of a frame the shell draws where it draws no others of it."""
 from __future__ import annotations
 
-import functools
 import math
 from dataclasses import replace
 from typing import NamedTuple
@@ -17,6 +16,7 @@ import numpy as np
 
 from bake.cave_shell import openings, space
 from bake.inputs import hall_outline
+from bake.shared import code_ran
 from bake.shared.grid import CELL_UNITS as CELL
 from bake.shared.grid import LEVEL_HEIGHT
 from bake.shared.keys import room_key
@@ -344,7 +344,7 @@ def upper(f, x, y, rise):
     return out
 
 
-@functools.lru_cache(maxsize=16)
+@code_ran.memo(16)
 def cuts_of(line, rise):
     """The cuts [(x, y, size, height, lean east, lean north)] of the crown over the outline `line`: broad planes of unlike size and lean that
     climb to a peak off the hall's middle."""

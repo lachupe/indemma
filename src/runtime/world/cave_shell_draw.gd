@@ -18,7 +18,10 @@ var _cells_for: int = -1
 var _zero_for: float = NAN
 var _cuts := PackedVector4Array()
 var _cut_storeys := PackedFloat32Array()
+var _floor_maps: Dictionary = {}
 
+const LAID_SHADER: Shader = preload("res://src/runtime/world/shaders/cave_shell_floor.gdshader")
+const LAID_FLOOR: String = "#ground laid "
 const BED_SHARE: float = 0.6
 const LOAD_REACH: float = 208.0
 const ASKED_MOST: int = 4
@@ -244,7 +247,8 @@ static func shape_of(one: Array) -> String:
 	var present := PackedStringArray()
 	for slot: int in arrays.size():
 		present.append("1" if arrays[slot] != null else "0")
-	return "%s|%s" % ["dark" if int(one[0]) == CaveShellMeshes.DARK else "rock", "".join(present)]
+	var drawn: String = "dark" if int(one[0]) == CaveShellMeshes.DARK else "rock" if CaveShellMeshes.laid_of(int(one[0])).is_empty() else "laid"
+	return "%s|%s" % [drawn, "".join(present)]
 
 static func warm_piece(one: Array) -> MeshInstance3D:
 	var mesh := ArrayMesh.new()
@@ -253,6 +257,8 @@ static func warm_piece(one: Array) -> MeshInstance3D:
 	piece.mesh = mesh
 	if int(one[0]) == CaveShellMeshes.DARK:
 		piece.material_override = CaveLight.lost_ceiling()
+	elif not CaveShellMeshes.laid_of(int(one[0])).is_empty():
+		piece.material_override = laid_floor(CaveShellMeshes.laid_of(int(one[0])))
 	else:
 		piece.material_override = MaterialLibrary.shaded(RockMass.SHELL_SHADER)
 	return piece
@@ -292,6 +298,7 @@ func attach(meshes: Array, key: String) -> void:
 func follow_cells(catalogue: MapCatalogue, own: Array[int] = [], seen: Array[String] = []) -> void:
 	var materials: Array = _materials.values() + _tops.values() + [_formations.material()]
 	var origin: Vector3i = _shown[2] if not _shown.is_empty() else Vector3i.ZERO
+	give_floor_maps(TypedRead.dict_of(catalogue.derived_get(RoomAttach.FLOOR_MAPS, GroundProducer.LAND)) if catalogue != null else {})
 	var zero: float = to_global(Vector3(0.0, -origin.z * Grid.LEVEL_HEIGHT, 0.0)).y if is_inside_tree() else -origin.z * Grid.LEVEL_HEIGHT
 	if not _cells.follow(file, str(_shown[0]) if not _shown.is_empty() else "", catalogue, _inside, own, seen) and materials.size() == _cells_for and zero == _zero_for:
 		return
@@ -317,7 +324,34 @@ func end_dark_of(colour: String) -> Material:
 		keep(_materials, key, end)
 	return _materials[key]
 
+static func laid_floor(floor: String) -> ShaderMaterial:
+	var made := MaterialLibrary.of_shader(LAID_SHADER, FloorSlots.inputs_for(FloorSlots.laid_inputs(floor), null)) as ShaderMaterial
+	made.set_shader_parameter("map_origin", Vector2.ZERO)
+	made.set_shader_parameter("room_scale", Vector2.ONE)
+	return made
+
+func laid_of(floor: String, colour: String) -> ShaderMaterial:
+	var key: String = LAID_FLOOR + floor + (UNCUT if UNCUT in colour else "")
+	if not _materials.has(key):
+		var made: ShaderMaterial = laid_floor(floor)
+		for name: Variant in _floor_maps:
+			made.set_shader_parameter(StringName(str(name)), _floor_maps[name])
+		keep(_materials, key, made)
+	return _materials[key] as ShaderMaterial
+
+func give_floor_maps(maps: Dictionary) -> void:
+	if is_same(maps, _floor_maps) or maps.is_empty():
+		return
+	_floor_maps = maps
+	for key: String in _materials:
+		if key.begins_with(LAID_FLOOR):
+			for name: Variant in maps:
+				(_materials[key] as ShaderMaterial).set_shader_parameter(StringName(str(name)), maps[name])
+
 func material_for(batch: int, colour: String) -> Material:
+	var laid: String = CaveShellMeshes.laid_of(batch)
+	if not laid.is_empty():
+		return laid_of(laid, colour)
 	match batch:
 		CaveShellMeshes.FLOOR:
 			return ground_of(colour)
@@ -413,7 +447,7 @@ func keep(held_by: Dictionary, key: String, material: Material) -> void:
 
 func give_cuts(key: String, material: Material) -> void:
 	var rock := material as ShaderMaterial
-	if UNCUT in key or rock == null or rock.shader != RockMass.SHELL_SHADER:
+	if UNCUT in key or rock == null or not rock.shader in [RockMass.SHELL_SHADER, LAID_SHADER]:
 		return
 	var held := _cuts.duplicate()
 	held.resize(CaveSecretDraw.MOST)

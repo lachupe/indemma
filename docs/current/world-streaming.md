@@ -25,7 +25,7 @@ has left built and hidden, and builds ahead what the body can reach. The distant
 | `src/runtime/session/move_queue.gd` | `MoveQueue`: moves sent to MUME and not yet answered, the line the reach raises |
 | `src/runtime/rooms/room_plans.gd` | `RoomPlans`: a room built in steps, its floor arrays made on a worker |
 | `src/runtime/rooms/room_phases.gd`, `src/shared/core/build_clock.gd` | timing marks inside a room's build, for the probes |
-| `src/runtime/world/kit_warmer.gd` | `KitWarmer`: the kits' model files read in the background before the rooms that stand them; it also steps the drafts of shells (`HouseDraft`) and small outsides (`OutsideDraft`) a waiting space needs |
+| `src/runtime/world/kit_warmer.gd` | `KitWarmer`: the kits' model files read in the background before the rooms that stand them; it also steps the drafts of shells, kit house fronts and legends' houses (`HouseDraft`, `LocalSpaceRoot.front_draft()`) and small outsides (`OutsideDraft`) a waiting space needs |
 | `src/runtime/world/zone_preload.gd`, `src/runtime/session/zone_models.gd` | the models of the zones in reach made ready before their figures come |
 | `src/runtime/world/instance_surround.gd` | `InstanceSurround`: ground, rock or sea round an instance's rooms; its mesh made on a worker and kept (at once under the headless display, whose renderer has no lock for meshes made on workers) |
 | `src/runtime/world/map_horizon.gd` | `MapHorizon`: the distant map, one MultiMesh of every room of the level; level 0 made from a table on a worker |
@@ -298,8 +298,23 @@ with such arrays needs them in `DeckJob.warm()` too.
 With "fast rooms" (on by default) up to 2 plan workers run
 (`INDEMMA_PLAN_WORKERS` or `--plan-workers`, 1 to 3).
 
+**Ways ahead of their piece.** A room's ways are their own pieces, one or two a way. The first plans a way on the main thread
+(`GroundWayPlan`, `RoomWayPlan`), the ladder sends its shape to a worker (`WayDraft`, `GroundWayBuilder.shaped()`,
+`RoomWayPlan.shaped()`), and a later piece hangs it. A room that waits for a way is passed over and the next one is built;
+it is placed only once its last way hangs. A way still out after `RestingPool.PLAN_STALL_MSEC`, or one that comes back with no
+shape, is shaped in place by the room's next piece. A build at once (`build_now()`, `settle()`) shapes the way in place, and so does every
+build under the headless display, whose renderer has no lock for meshes made on workers (`RoomLadder.ways_threaded`).
+
+**Town houses ahead of their piece.** The houses a street room stands at its sides (`RoomTown.houses_ahead()`) are drafted
+(`HousesAhead`, `HouseDraft`) from the moment the room is begun: laid out on a worker, their meshes made one at a time on the main
+thread. The room is passed over before the piece that stands them until they are ready, `RestingPool.PLAN_STALL_MSEC` at most; a
+house not ready then, and every house of a build at once, is laid in place. Only surveyed plots have a house
+(`street_widths.json`, `street_plots.json`): no random house fronts stand along a town's streets (FEAT.116).
+
 **Data ahead of the build:**
 
+- `MapWindow.configure()` gathers the map's ceiling halls (`RoomCeiling.halls_of()`) before the first room is asked for, so that no
+  covered room pays for the whole map. The kinds and the size of a hall's members are read when that hall is first asked for.
 - `KitWarmer` reads every `NatureKit` piece in the background once a map is drawn. It scans the rooms pending and
   ahead for their props' files and puts them at the front of the reads. No room and no frame waits for a file
   (PERF.3): a stand-in is drawn until the model is in. It is off headless unless `INDEMMA_KIT_WARM=1`.

@@ -109,20 +109,31 @@ def side_rows(doc, rooms=None, index=None):
     return [(key, [face for _name, face in sorted((row.get("faces") or {}).items())], is_framed(row)) for key, row in rows_of(doc, rooms, index)]
 
 
+HEAD_SHAPES = ("square", "arch", "stepped")
+
+
 def framed_windows(doc, rooms, index=None):
     """[(room, its side, window, far room)] of the faces in `rooms` of the side rows (sides()) that stand an object in their opening: a frame
     or a leaf (the side stage's window: {"at", "width", "height", "depth"} in the room's own frame). What the cave shell closes its rock
     round (bake/cave_shell/field.py necks()): the object fills the window, the rock the rest of the side. A door's square opening is marked
-    `upright` in its window: the rock round it never leans in to a crown (field.throats())."""
+    `upright` in its window: the rock round it never leans in to a crown (field.throats()); any other whose opening has a named outline has it as
+    its `head`, and the model of its frame as its `frame`. A moving slab stands `seated` before the one face it is hinged on, and in an opening with
+    no head of its own under a square one."""
     members, out = {str(k) for k in rooms}, []
     for _key, row in rows_of(doc, members, index):
         if not is_framed(row):
             continue
-        upright = row.get("kind") == "door" and (row.get("opening") or {}).get("shape") == "square"
-        for face in (row.get("faces") or {}).values():
+        shape = (row.get("opening") or {}).get("shape")
+        upright = row.get("kind") == "door" and shape == "square"
+        frame, leaf = str((row.get("frame") or {}).get("file") or ""), row.get("leaf") or {}
+        for name, face in (row.get("faces") or {}).items():
             window = face.get("window")
             if str(face.get("room")) in members and isinstance(window, dict) and window.get("width"):
-                window = {**window, "upright": True} if upright else window
+                window = {**window, "upright": True} if upright else {**window, "head": shape} if shape in HEAD_SHAPES else window
+                if frame and shape in HEAD_SHAPES:
+                    window = {**window, "frame": frame}
+                if leaf.get("kind") == "slab":
+                    window = {**window, "seated": leaf.get("hinge") == name} if shape in HEAD_SHAPES else {**window, "head": "square"}
                 out.append((str(face["room"]), str(face.get("dir", "")), window, str(face.get("far", ""))))
     return out
 
@@ -150,6 +161,33 @@ def set_shell_supports(doc, supports):
         if not held.get("post") or not held.get("beam") or held.get("face") not in row.get("faces", {}):
             raise ValueError("%s: support %r names no post, beam or face of its row" % (key, held))
         row["support"] = {"post": held["post"], "beam": held["beam"], "face": held["face"]}
+
+
+def set_shell_slabs(doc, slabs):
+    """What the game hangs the leaves of worked rooms by (bake/cave_shell/worked_slabs.py facts()). A moving slab's is its leaf's `seat`, and the
+    opening the shell cut for it in the row; an arched leaf hangs at the face of its wall, `near` in its face's window, and turns one way (`fixed`), one
+    cut to its opening by the outlines in `cut`. Every other row has none of them."""
+    for key, row in sides(doc).items():
+        leaf = row.get("leaf") or {}
+        for word in ("seat", "fixed", "cut"):
+            leaf.pop(word, None)
+        held = slabs.get(key)
+        if held is None:
+            continue
+        if held["face"] != leaf.get("hinge") or held["face"] not in row.get("faces", {}) or (leaf.get("kind") == "slab") != ("rim" in held):
+            raise ValueError("%s: a seat on face %s, which no such leaf hangs on" % (key, held["face"]))
+        if "rim" not in held:
+            leaf["fixed"] = True
+            if "cut" in held:
+                leaf["cut"] = held["cut"]
+            row["faces"][held["face"]]["window"]["near"] = held["near"]
+            continue
+        leaf["seat"] = {word: value for word, value in held.items() if word not in ("width", "height")}
+        size = {"width": held["width"], "height": held["height"]}
+        for one in [face.get("window") for face in row["faces"].values()] + [row.get("opening"), leaf.get("opening")]:
+            if isinstance(one, dict):
+                one.update(size)
+        leaf["size"] = [held["width"], held["height"]]
 
 
 def plain_windows(doc, rooms, index=None):

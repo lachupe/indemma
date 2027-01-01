@@ -4,19 +4,26 @@ import struct
 
 import numpy as np
 
-from bake.cave_shell import tone
+from bake.cave_shell import laid_floors, tone
 from bake.tiles import pack
 from bake.tiles.pack import TILE
 
 DEPTH_STEPS, FLOOR_STEPS = 8.0, 64.0
 SCALE_STEPS = 128.0
 LAYER_BYTES = 4 + len(tone.OVERLAYS)
-FLOOR_BATCHES = (0, 5)
 BATCHES = {"floor": 0, "walls": 1, "cap": 2, "rim": 2, "walls_high": 3, "ceiling": 3, "hill": 3, "dark": 4, "lid": 4, "bed": 5, "end": 6, "end_high": 7}
 UNDRAWN = ("sky",)
 MATERIALS = ["cave|floor", "cave|walls", "cave|top", "cave|high", "cave|dark", "cave|bed", "cave|end", "cave|end_high"]
+LAID = {laid_floors.PART + name: len(MATERIALS) + k for k, name in enumerate(laid_floors.LAID)}
+BATCHES.update(LAID)
+FLOOR_BATCHES = (0, 5, *LAID.values())
 LINING_PARTS = {"down": "walls", "up": "walls_high"}
 INSIDE_ONLY = (3, 4, 7)
+
+
+def materials(laid=()):
+    """The file's materials in the order of its batches' numbers, those of the laid floors (laid_floors.lay()) only where a storey has one of `laid`."""
+    return MATERIALS + (["cave|" + name for name in LAID] if laid else [])
 
 
 def tiles_of(parts):

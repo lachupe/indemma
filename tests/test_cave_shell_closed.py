@@ -14,7 +14,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from bake.cave_shell import mesh, outline, rooms as R  # noqa: E402
 from bake.cave_shell.field import StoreyField  # noqa: E402
-from test_cave_shell import place, room  # noqa: E402
+from test_cave_shell import place, room, water_room  # noqa: E402
 
 LOOSE_MOST = 0      # the ratchet: loose edges of the hollow on all the caves below together
 
@@ -65,6 +65,15 @@ def caves():
     return out
 
 
+def half_bridge(x, y):
+    """A bridge whose cell lies half over a channel's water and half over the rock of a grotto beside it."""
+    water, grotto = water_room(1, x, y), room(2, x, y)
+    water.width = grotto.width = 0.5
+    grotto.west += 0.5
+    bridge = R.Room("3", "Hall", "CITY", x - 0.5, y - 0.5, 1.0, 1.0, 1, 0.0, "dwarven", "built", False, bridge=True, sky="roofed")
+    return place([water, grotto, bridge])
+
+
 def built(p, storey):
     f = StoreyField(p, storey)
     return f, mesh.open_voids(mesh.build(f), f)
@@ -80,6 +89,41 @@ class Closed(unittest.TestCase):
                 loose[name] = [tuple(round(float(c), 2) for c in m) for m in got[:4]]
         total = sum(len(v) for v in loose.values())
         self.assertLessEqual(total, LOOSE_MOST, "loose edges of the hollow (a hole or a fold): %s" % loose)
+
+    def test_the_rock_round_a_bridge_that_is_half_over_the_rock_is_no_hole(self):
+        for x, y in ((10, 10), (23, 7), (41, 30)):
+            p = half_bridge(x, y)
+            f, parts = built(p, 0)
+            holes, folds = mesh.loose_edges(f, parts)
+            self.assertEqual((len(holes), len(folds)), (0, 0), (x, y, holes[:4].tolist(), folds[:4].tolist()))
+
+    def test_a_hole_under_the_dry_half_of_a_bridge_is_found(self):
+        p = half_bridge(10, 10)
+        f, parts = built(p, 0)
+        v, n, tri = parts["floor"]
+        middle, (cx, cy) = v[tri].mean(axis=1), p.rooms["2"].centre
+        lost = np.argmin(np.hypot(middle[:, 0] - cx, -middle[:, 2] - cy))
+        holes, _folds = mesh.loose_edges(f, dict(parts, floor=(v, n, np.delete(tri, lost, axis=0))))
+        self.assertEqual(len(holes), 3)
+
+    def test_a_hole_beside_the_side_of_a_bridge_is_found_in_every_part_of_the_cave(self):
+        for x, y in ((10, 10), (23, 7)):
+            p = half_bridge(x, y)
+            f, parts = built(p, 0)
+            (cx, cy), (hx, hy) = p.rooms["3"].centre, p.rooms["3"].half
+            sides = [side for _step, side, _beside in mesh.sides_of(p, p.rooms["3"])]
+            for name in ("floor", "ceiling"):
+                with self.subTest(at=(x, y), part=name):
+                    v, n, tri = parts[name]
+                    middle = v[tri].mean(axis=1)
+                    px, py = middle[:, 0], -middle[:, 2]
+                    beside = f.near_lines(px, py, sides) < mesh.DECLARED_NEAR
+                    dry = (px > cx + mesh.DECLARED_NEAR + 1.0) & (np.abs(px - cx) < hx) & (np.abs(py - cy) < hy)
+                    spots = np.flatnonzero(beside & dry)
+                    self.assertGreater(len(spots), 0)
+                    for lost in spots[::max(1, len(spots) // 4)]:
+                        holes, _folds = mesh.loose_edges(f, dict(parts, **{name: (v, n, np.delete(tri, lost, axis=0))}))
+                        self.assertEqual(len(holes), 3, middle[lost].round(2).tolist())
 
     def test_the_walls_foot_and_head_are_the_floors_and_the_ceilings_edge(self):
         # one point, not two that lie close: the floor's edge is the wall's first row and the ceiling's its last (walls(), hollow())

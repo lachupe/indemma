@@ -311,6 +311,25 @@
 			]
 		},
 		"space:house-12969":{"rooms": ["12969", "12970"], "old": true, "door_foot": [0.0, 0.0, -4.05], "from": ["12969: a ruined watchtower . you enter the remains of what must have been the town's watchtower", "12970: the guard house . you enter a small guard house", "12970: it was built only for a couple of guards", "12970: there is an old gate back outside to the east", "13143: ... and small tower has been built to the west"], "shapes": [{"file": "ruined-watchtower", "kind": "ruined_watchtower", "plinth": [{"box": [-3.9, 3.9, -3.9, 3.9], "material": "cut_stone", "colour": "8b877c"}], "across": 7.8, "body": 7.5, "thick": 0.55, "floor": 4.15, "door": {"wide": 1.45, "tall": 2.7, "leaf": true, "role": "ruined"}, "crest": [[[-3.75, 9.6], [-3.05, 9.2], [-2.7, 7.0], [-1.7, 7.5], [-0.7, 6.1], [0.3, 6.6], [1.1, 5.4], [2.0, 5.9], [2.8, 4.8], [3.75, 4.5]], [[-3.75, 7.7], [-2.6, 8.6], [-1.4, 8.2], [-0.8, 6.4], [0.5, 6.9], [1.7, 5.6], [2.8, 6.9], [3.75, 6.6]], [[-3.75, 6.6], [-2.4, 5.6], [-1.2, 6.6], [0.2, 6.2], [1.6, 7.7], [2.4, 7.2], [2.9, 9.1], [3.75, 9.6]], [[-3.75, 4.5], [-2.6, 4.9], [-1.8, 6.3], [-0.8, 5.9], [0.3, 7.3], [1.2, 6.7], [2.4, 8.1], [3.75, 7.7]]], "rubble": [{"box": [1.7, 3.9, -4.7, -4.2], "stones": 8}, {"box": [4.1, 4.6, -3.8, -2.0], "stones": 5}, {"box": [-4.6, -4.1, -3.0, 2.0], "stones": 4}, {"box": [-3.0, 0.5, 4.1, 4.6], "stones": 3}], "lean": [-1, -1], "slump": [1, -1], "slits": [[0, -2.05, 4.9, 1.15], [3, 0.5, 1.9, 1.15]], "ivy": [[0, 2.55, 4.4, 0.55, 95], [2, -1.4, 3.0, 0.5, 50], [3, 2.5, 5.2, 0.45, 60], [1, 1.2, 1.9, 0.6, 30]], "inside": [{"box": [1.2, 2.8, -2.8, -1.4], "stones": 9}, {"box": [-2.8, -1.4, 1.2, 2.7], "stones": 6}], "beams": [[0.4, 0.9, 0.5, 3.1], [1.3, -0.6, 2.2, 2.2]]}]},
+		"space:ground-floor-of-a-tower": {
+			"rooms": ["117249", "117250", "117251"],
+			"old": true,
+			"lamp": false,
+			"door_foot": [0.0, 0.0, -2.5],
+			"from": [
+				"117141: the tall black tower to the north is slightly tilted to one side and its battlements are twisted in shape and design",
+				"117141: vines have taken root along the shaded areas of the tower and spiral-shaped thornbushes surround its base",
+				"117141: at the top of a flight of stairs is a large stone door leading into the tower",
+				"117250: a thin window in the south wall allows for sunlight during the day",
+				"117251: its edges are secured by battlements twisted in shape and design"
+			],
+			"shapes": [
+				{"file": "badland-tower", "kind": "badland_tower", "plinth": [{"box": [-2.5, 2.5, -1.2, 2.5], "material": "cut_stone", "colour": "343740"}, {"box": [-1.57, 1.57, -2.5, -1.1], "material": "cut_stone", "colour": "454751"}],
+				 "across": 5.0, "body": 4.26, "front": -1.02, "rear": 2.4, "deck": 8.3, "lean": 0.25, "batter": 0.24,
+				 "door": {"way": ["117141", "north"], "wide": 2.4, "tall": 2.55, "y": 0.64, "leaf": true, "kind": "slab", "finish": {"material": "cut_stone", "colour": "686873", "file": "fort/badland-door", "surfaces": {"trim": {"material": "cut_stone", "colour": "878488"}, "accent": {"material": "wrought_iron", "colour": "897456"}}}},
+				 "steps": 4, "tread": 0.28, "slit": {"wide": 0.27, "tall": 1.57, "sill": 5.14}}
+			]
+		},
 		"space:barracks": {
 			"rooms": ["7870", "7871", "7872", "7873", "7874", "7875", "7876"],
 			"old": true,
@@ -324,7 +343,7 @@
 			],
 			"shapes": [
 				{"file": "dark-tower", "kind": "dark_tower", "plinth": [{"box": [-5.0, 5.0, -5.0, 5.0], "material": "cut_stone", "colour": "62676d"}, {"box": [-1.3, 1.3, -5.8, -4.9], "material": "cut_stone", "colour": "62676d"}],
-				 "across": 11.4, "body": 8.8, "batter": 0.45, "foot": 1.8, "door": {"wide": 1.1, "tall": 2.6, "leaf": true},
+				 "across": 11.4, "body": 8.8, "batter": 0.45, "foot": 1.8, "door": {"way": ["7642", "north"], "wide": 1.1, "tall": 2.6, "leaf": true},
 				 "slit": {"at": [-2.3, 2.3], "wide": 0.22, "tall": 1.5, "sill": 4.7}, "string": 6.8, "window": {"wide": 1.0, "tall": 1.9, "sill": 8.2}, "deck": 11.2,
 				 "fallen": {"wide": 2.6, "top": 9.0}, "turret": 1.9, "turrets": [14.8, 13.2, 14.0, 8.0], "rubble": {"stones": 24, "boxes": [[-5.35, -5.05, -5.0, -0.6], [-5.1, -2.2, -5.45, -5.15]]}}
 			]

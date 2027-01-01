@@ -6,6 +6,18 @@
   "A line of kind wall may state \"held_by\": \"house\" (side_hand.held_sides()): a house of the room fills its sides and closes them, so the bake lays no piece on them (side_pieces holds them as \"house\"); they stay closed for the player and the checks, and a side that is a way (an exit, a door) or a room the map lacks stops the bake (HandLineError), as does any other held_by value (FIX.1632)."
  ],
  "lines": {
+  "isolated-badland-curtain": {
+   "kind": "wall",
+   "sides": [
+    "117141 west",
+    "117161 east",
+    "117141 east",
+    "117128 west"
+   ],
+   "origin": "hand",
+   "held_by": "house",
+   "evidence": "FEAT.936 (2027-01-01). The tower yard in 117141 and both neighbours name the old stonewall on these sides. The fort court stands it down into the western ditch (MAPEDIT.751) and at the eastern rise. North retains its own doorway and wall, south its bridge. Undo with the court and GP.3."
+  },
   "fix773-hedge-104163-north": {
    "kind": "hedge",
    "sides": [
@@ -1243,6 +1255,40 @@
    ],
    "origin": "hand",
    "evidence": "FIX.2471 (closed sides, 2026-12-31): The user, 2026-12-31: \"There should be either fence, palisade or city wall - some humaine side blocking entrance visually, if ther eis none\". The pond's words name its water, \"the sandy beach to the north\" and no hedge or bank as its edge; the fence of the beach (1770) runs on along the pond where no way leads. Undo: drop this line."
+  },
+  "slate-watch": {
+   "kind": "wall",
+   "sides": [
+    "7874 north",
+    "7874 east",
+    "7874 west",
+    "7875 north",
+    "7875 east",
+    "7875 south",
+    "7875 west"
+   ],
+   "origin": "hand",
+   "held_by": "house",
+   "evidence": "FEAT.934. The slate watch has high slit windows and a four-window lookout. The tower body fills the closed sides and leaves the south entry to its door."
+  },
+  "black-watch": {
+   "kind": "wall",
+   "sides": [
+    "117249 north",
+    "117249 east",
+    "117249 west",
+    "117250 north",
+    "117250 east",
+    "117250 south",
+    "117250 west",
+    "117251 north",
+    "117251 east",
+    "117251 south",
+    "117251 west"
+   ],
+   "origin": "hand",
+   "held_by": "house",
+   "evidence": "FEAT.935. The tower body closes the library, cuts a single southern window in the bedchamber and carries twisted battlements around the open roof."
   }
  }
 }

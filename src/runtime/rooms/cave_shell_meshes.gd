@@ -9,8 +9,24 @@ const DARK: int = 4
 const BED: int = 5
 const END: int = 6
 const END_HIGH: int = 7
+const LAID: Array[String] = ["paving", "flags", "setts", "gravel", "sand", "rushes", "broken_flags", "marble", "planks", "earth", "dwarven_tiles", "dwarven_grand",
+	"ruby", "homes", "shrine", "market", "temple", "temple_panels"]
+const LAID_FROM: int = 8
+const LAID_KEY: String = "cave|floor "
 const CUSTOM_PARTS: int = TileStore.MOST_LAYERS >> 2
 const BATCH_OF: Dictionary[String, int] = {"cave|floor": FLOOR, "cave|walls": WALLS, "cave|top": TOP, "cave|high": HIGH, "cave|dark": DARK, "cave|bed": BED, "cave|end": END, "cave|end_high": END_HIGH}
+
+static func batch_of(key: String) -> int:
+	if key.begins_with(LAID_KEY):
+		var at: int = LAID.find(key.trim_prefix(LAID_KEY))
+		return LAID_FROM + at if at >= 0 else -1
+	return BATCH_OF.get(key, -1)
+
+static func laid_of(batch: int) -> String:
+	return LAID[batch - LAID_FROM] if batch >= LAID_FROM and batch < LAID_FROM + LAID.size() else ""
+
+static func is_floor(batch: int) -> bool:
+	return batch == FLOOR or batch >= LAID_FROM
 
 static func add_batch(mesh: ArrayMesh, arrays: Array) -> void:
 	var format: int = 0
@@ -22,7 +38,7 @@ static func add_batch(mesh: ArrayMesh, arrays: Array) -> void:
 static func batches_of(store: TileStore, row: Array) -> Array:
 	var out: Array = []
 	for one: Array in (store.tile_at(row).get(TileStore.GEOMETRY, {}) as Dictionary).get("batches", []):
-		var batch: int = BATCH_OF.get(store.material_key(int(one[1])), -1)
+		var batch: int = batch_of(store.material_key(int(one[1])))
 		if batch < 0:
 			store.fault("a batch of a material the cave shell does not draw")
 			continue

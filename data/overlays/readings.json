@@ -3,6 +3,10 @@
 	"areas": {},
 	"regions": {},
 	"rooms": {
+		"mume:10554640": {
+			"note": "MAPEDIT.1845 (2026-12-31): with the ways' doorsteps kept free the pine of the lawn found no place left; it stands in the north-west corner, beside the north way: \"A circle of tall pine trees surrounds the lawn\". Undo: delete this row.",
+			"place": {"baked:tree#0": {"at": [-6.5, 5.0]}}
+		},
 		"mume:16271220": {
 			"curated": true,
 			"suppress": ["column", "altar"],
@@ -26,6 +30,10 @@
 			]
 		},
 		"mume:11568071": {"way_stands": {"east": {"stands": ""}}},
+		"mume:536187": {
+			"note": "MAPEDIT.1845 (2026-12-31): with the ways' doorsteps kept free the bench of the green found no place left; it stands on the west of the green, south of the west way, its back to the edge: \"white-painted bench is here\". Undo: delete this row.",
+			"place": {"baked:bench#0": {"at": [-5.6, 0.0], "facing": 90.0}}
+		},
 		"mume:7180177": {"way_stands": {"south": {"stands": "the hobbit burrow", "quote": "A small hobbit burrow lies just to the south", "opening": false}}},
 		"mume:6275827": {"way_stands": {"east": {"stands": "the bar", "quote": "To the east is a bar", "opening": false}}},
 		"mume:969594": {"way_stands": {"west": {"stands": "the cabin", "quote": "a ramshackle old cabin, which stands just west of here", "opening": false}}},
@@ -3972,9 +3980,11 @@
 		"mume:4294321": {
 			"environment": "interior",
 			"curated": true,
+			"suppress": ["cauldron"],
 			"hand": [
-				{"prop": "workbench", "pieces": ["fornost_oil_winch"], "anchor": "floor", "at": [-2.8, 2.2], "facing": 0.0, "height": 2.05, "tint": "none", "evidence": "by hand: FEAT.633 (Fornost F3, 17857 Above the Gate of Fornost): \"some winches ... large pot containing a thick fluid, probably oil ... mounted on an axis which allows it to be tilted\"."},
-				{"prop": "rug", "pieces": ["fornost_murder_grate"], "anchor": "floor", "at": [0.0, 0.0], "facing": 0.0, "height": 0.036, "tint": "none", "evidence": "by hand: MAPEDIT.1643, over the ceiling grille in 3855. Undo: north -2.4. FEAT.633 (Fornost F3, 17857 Above the Gate of Fornost): \"poured down through holes in the floor\"."}
+				{"prop": "workbench", "pieces": ["fornost_oil_pot"], "anchor": "floor", "at": [0.0, 2.85], "facing": 180.0, "height": 2.4925, "tint": "none", "evidence": "by hand: FIX.2476 (17857 Above the Gate of Fornost; the user, 2026-12-31: \"real crappy model\"): \"The pot is mounted on an axis which allows it to be tilted, so its contents can be poured down through holes in the floor.\" Its lip stands over the holes; the rule's own cauldron would be a second pot."},
+				{"prop": "rug", "pieces": ["fornost_barred_opening"], "anchor": "floor", "at": [0.0, 1.6], "facing": 180.0, "height": 0.1699, "tint": "none", "evidence": "by hand: MAPEDIT.1842 (17857 Above the Gate of Fornost; the user, 2026-12-31: \"the gate gott be better and could be even real, showin the room below (a bit)\"): \"holes in the floor\", under the pot's lip and over the ceiling grille in 3855."},
+				{"prop": "rug", "pieces": ["fornost_passage_below"], "anchor": "floor", "at": [0.0, 1.6], "facing": 180.0, "height": 0.024, "tint": "none", "evidence": "by hand: MAPEDIT.1842 (17857 Above the Gate of Fornost; the user, 2026-12-31: \"the gate gott be better and could be even real, showin the room below (a bit)\"): \"You look through these holes and see the passageway between the gate and the portcullis.\""}
 			],
 			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Above the Gate of Fornost (17857, fornost), a building: the machinery room above the gate, with a fireplace; roofed and indoors."
 		},
@@ -4685,7 +4695,7 @@
 			"curated": true,
 			"suppress": ["rug"],
 			"hand": [
-				{"prop": "rug", "pieces": ["fornost_ulmo_floor_mosaic"], "anchor": "floor", "at": [0.0, 0.0], "facing": 0.0, "height": 0.05, "tint": "none", "evidence": "by hand: FEAT.633 (Fornost F2, 3914 Entrance to the Thermal Baths): \"A mosaic picture of Ulmo, lord of the waters, covers the floor\"."}
+				{"prop": "rug", "pieces": ["fornost_ulmo_floor"], "anchor": "floor", "at": [0.0, 0.0], "facing": 180.0, "height": 0.024, "tint": "none", "evidence": "by hand: FEAT.633, FIX.2476 (Fornost F2, 3914 Entrance to the Thermal Baths): \"A mosaic picture of Ulmo, lord of the waters, covers the floor\"."}
 			],
 			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Entrance to the Thermal Baths (3914, fornost), a building: the reception area of the thermal baths; roofed and indoors."
 		},
@@ -8805,49 +8815,49 @@
 			"curated": true,
 			"note": "FEAT.633 (Fornost F4, 104201 Arnor Lane): inlaid coat-of-arms of House Eketta in the white pavement.",
 			"hand": [
-				{"prop": "rug", "pieces": ["fornost_arnor_crest_eketta"], "anchor": "floor", "at": [0.0, 0.0], "facing": 0.0, "height": 0.048, "tint": "none", "evidence": "by hand: FEAT.633 (104201 Arnor Lane): \"The coat-of-arms of the Eketta family ... has been inlaid into the pavement in coloured stones\"."}
+				{"prop": "rug", "pieces": ["fornost_arnor_arms_eketta"], "anchor": "floor", "at": [0.0, 0.0], "facing": 180.0, "height": 0.024, "tint": "none", "evidence": "by hand: FEAT.633, FIX.2476 (104201 Arnor Lane): \"The coat-of-arms of the Eketta family ... has been inlaid into the pavement in coloured stones\"."}
 			]
 		},
 		"mume:16114030": {
 			"curated": true,
 			"note": "FEAT.633 (Fornost F4, 104206 Arnor Lane): inlaid coat-of-arms of House Noirins in the pavement.",
 			"hand": [
-				{"prop": "rug", "pieces": ["fornost_arnor_crest_noirins"], "anchor": "floor", "at": [0.0, 0.0], "facing": 0.0, "height": 0.048, "tint": "none", "evidence": "by hand: FEAT.633 (104206 Arnor Lane): \"The coat-of-arms of the Noirins-family is still visible in the old pavement\"."}
+				{"prop": "rug", "pieces": ["fornost_arnor_arms_noirins"], "anchor": "floor", "at": [0.0, 0.0], "facing": 0.0, "height": 0.024, "tint": "none", "evidence": "by hand: FEAT.633, FIX.2476 (104206 Arnor Lane): \"The coat-of-arms of the Noirins-family is still visible in the old pavement\"."}
 			]
 		},
 		"mume:4669777": {
 			"curated": true,
 			"note": "FEAT.633 (Fornost F4, 104207 The End of Arnor Lane): inlaid coat-of-arms of House Tarma in the pavement.",
 			"hand": [
-				{"prop": "rug", "pieces": ["fornost_arnor_crest_tarma"], "anchor": "floor", "at": [0.0, 0.0], "facing": 0.0, "height": 0.048, "tint": "none", "evidence": "by hand: FEAT.633 (104207 The End of Arnor Lane): \"The coat-of-arms of the Tarma family, inlaid in the pavement of the road\"."}
+				{"prop": "rug", "pieces": ["fornost_arnor_arms_tarma"], "anchor": "floor", "at": [0.0, 0.0], "facing": 0.0, "height": 0.024, "tint": "none", "evidence": "by hand: FEAT.633, FIX.2476 (104207 The End of Arnor Lane): \"The coat-of-arms of the Tarma family, inlaid in the pavement of the road\"."}
 			]
 		},
 		"mume:1666975": {
 			"curated": true,
 			"note": "FEAT.633 (Fornost F4, 104228 Arnor Lane): inlaid coat-of-arms of House Orros in the white pavement.",
 			"hand": [
-				{"prop": "rug", "pieces": ["fornost_arnor_crest_orros"], "anchor": "floor", "at": [0.0, 0.0], "facing": 0.0, "height": 0.048, "tint": "none", "evidence": "by hand: FEAT.633 (104228 Arnor Lane): \"The colourful coat-of-arms of the Orros family ... has been inlaid into the white pavement\"."}
+				{"prop": "rug", "pieces": ["fornost_arnor_arms_orros"], "anchor": "floor", "at": [0.0, 0.0], "facing": 180.0, "height": 0.024, "tint": "none", "evidence": "by hand: FEAT.633, FIX.2476 (104228 Arnor Lane): \"The colourful coat-of-arms of the Orros family ... has been inlaid into the white pavement\"."}
 			]
 		},
 		"mume:11802755": {
 			"curated": true,
 			"note": "FEAT.633 (Fornost F4, 108501 A Bend in Arnor Lane): inlaid coat-of-arms of House Hyarrs in the white pavement.",
 			"hand": [
-				{"prop": "rug", "pieces": ["fornost_arnor_crest_hyarrs"], "anchor": "floor", "at": [0.0, 0.0], "facing": 0.0, "height": 0.048, "tint": "none", "evidence": "by hand: FEAT.633 (108501 A Bend in Arnor Lane): \"The coat-of-arms of the Hyarrs family can be seen here, inlaid into the white pavement\"."}
+				{"prop": "rug", "pieces": ["fornost_arnor_arms_hyarrs"], "anchor": "floor", "at": [0.0, 0.0], "facing": 180.0, "height": 0.024, "tint": "none", "evidence": "by hand: FEAT.633, FIX.2476 (108501 A Bend in Arnor Lane): \"The coat-of-arms of the Hyarrs family can be seen here, inlaid into the white pavement\"."}
 			]
 		},
 		"mume:946555": {
 			"curated": true,
 			"note": "FEAT.633 (Fornost F4, 108502 Arnor Lane): inlaid coat-of-arms of House Emeries in the roadway.",
 			"hand": [
-				{"prop": "rug", "pieces": ["fornost_arnor_crest_emeries"], "anchor": "floor", "at": [0.0, 0.0], "facing": 0.0, "height": 0.048, "tint": "none", "evidence": "by hand: FEAT.633 (108502 Arnor Lane): \"the coat-of-arms of the Emeries family ... has been inlaid into the roadway\"."}
+				{"prop": "rug", "pieces": ["fornost_arnor_arms_emeries"], "anchor": "floor", "at": [0.0, 0.0], "facing": 270.0, "height": 0.024, "tint": "none", "evidence": "by hand: FEAT.633, FIX.2476 (108502 Arnor Lane): \"the coat-of-arms of the Emeries family ... has been inlaid into the roadway\"."}
 			]
 		},
 		"mume:10730154": {
 			"curated": true,
 			"note": "FEAT.633 (Fornost F4, 108503 Arnor Lane): shattered inlaid coat-of-arms of House Foros in front of the broken theatre.",
 			"hand": [
-				{"prop": "rug", "pieces": ["fornost_arnor_crest_foros"], "anchor": "floor", "at": [0.0, 0.0], "facing": 0.0, "height": 0.048, "tint": "none", "evidence": "by hand: FEAT.633 (108503 Arnor Lane): \"The now-shattered coat-of-arms of the Foros family is inlaid in the pavement in the road\"."}
+				{"prop": "rug", "pieces": ["fornost_arnor_arms_foros"], "anchor": "floor", "at": [0.0, 0.0], "facing": 270.0, "height": 0.024, "tint": "none", "evidence": "by hand: FEAT.633, FIX.2476 (108503 Arnor Lane): \"The now-shattered coat-of-arms of the Foros family is inlaid in the pavement in the road\"."}
 			]
 		},
 		"mume:4486158": {
@@ -9386,8 +9396,9 @@
 		},
 		"mume:10803936": {
 			"curated": true,
-			"suppress": ["bench"],
+			"suppress": ["bench", "notice"],
 			"hand": [
+				{"prop": "notice", "pieces": ["made_notice_board"], "anchor": "floor", "at": [-6.0, 0.0], "facing": 90.0, "height": 1.8, "tint": "none", "evidence": "FIX.2458, Outdoor Meeting Grounds 1757. Keep the Board of the Free Peoples facing the benches on the west paving, clear of the parapet at -6.7 m."},
 				{"prop": "bench", "pieces": ["forlond_meeting_bench"], "anchor": "floor", "at": [0.0, 4.4], "facing": 180.0, "height": 0.54, "tint": "none", "evidence": "by hand: FEAT.633 (Forlond N3, 1757 Outdoor Meeting Grounds, 2026-12-26): \"Benches are arranged here in a circle for the townspeople so they can discuss important issues.\""},
 				{"prop": "bench", "pieces": ["forlond_meeting_bench"], "anchor": "floor", "at": [-3.5, 3.1], "facing": 135.0, "height": 0.54, "tint": "none", "evidence": "by hand: FEAT.633 (Forlond N3, 1757 Outdoor Meeting Grounds, 2026-12-26): \"Benches are arranged here in a circle for the townspeople so they can discuss important issues.\""},
 				{"prop": "bench", "pieces": ["forlond_meeting_bench"], "anchor": "floor", "at": [-4.4, -0.4], "facing": 90.0, "height": 0.54, "tint": "none", "evidence": "by hand: FEAT.633 (Forlond N3, 1757 Outdoor Meeting Grounds, 2026-12-26): \"Benches are arranged here in a circle for the townspeople so they can discuss important issues.\""},
@@ -9462,9 +9473,11 @@
 		},
 		"mume:7690034": {
 			"curated": true,
-			"suppress": ["sign_trade"],
+			"suppress": ["sign_trade", "cart"],
 			"hand": [
-				{"prop": "lamp", "pieces": ["fornost_crown_inn_sign"], "anchor": "floor", "at": [-1.5, -6.2], "facing": 0.0, "height": 3.62, "tint": "none", "evidence": "by hand: FEAT.633 (Fornost F6, 119803 Market Square): \"You stand under a big red sign which proclaims that you are at the entrance to the well-known inn called 'The Crown of Arnor'\"."}
+				{"prop": "lamp", "pieces": ["fornost_crown_inn_sign"], "anchor": "floor", "at": [-1.5, -6.2], "facing": 0.0, "height": 3.62, "tint": "none", "evidence": "by hand: FEAT.633 (Fornost F6, 119803 Market Square): \"You stand under a big red sign which proclaims that you are at the entrance to the well-known inn called 'The Crown of Arnor'\"."},
+				{"prop": "cart", "pieces": ["rustic_cart"], "anchor": "floor", "at": [-5.2, 5.2], "facing": 20.0, "height": 1.15, "tint": "none", "evidence": "by hand: MAPEDIT.1845 (119803 Market Square): \"Some oxcarts have been parked here\"; in the north-west corner, clear of the inn's doorway and of all four ways."},
+				{"prop": "cart", "pieces": ["single_cart_weathered"], "anchor": "floor", "at": [5.2, -5.2], "facing": 205.0, "height": 1.25, "tint": "none", "evidence": "by hand: MAPEDIT.1845 (119803 Market Square): \"Some oxcarts have been parked here\"; in the south-east corner, clear of the inn's doorway and of all four ways."}
 			],
 			"note": "Fornost F6: Market Square (119803) big red Crown of Arnor inn sign outside south entrance."
 		},
@@ -9698,12 +9711,23 @@
 			],
 			"note": "Bree B9: Base of the Guard Tower (117644) riveted iron plates and stacked dirt sacks reinforcing the south wall, clear of west doorway and east staircase."
 		},
+		"mume:10609179": {
+			"curated": true,
+			"suppress": ["clothesline"],
+			"note": "FIX.2476 (3923 Short Street; the user, 2026-12-31: \"And this ...\"): the washing hangs on ropes over the road and before a house front, above head height, in place of one drying rack.",
+			"hand": [
+				{"prop": "clothesline", "pieces": ["fornost_washing_over_road_a"], "anchor": "wall", "side": "west", "along": 0.5, "off": 3.4, "up": 2.89, "facing": 0.0, "height": 2.1264, "tint": "none", "evidence": "by hand: FIX.2476 (3923 Short Street): \"in some cases over the road, the larger items catching the wind and flapping noisily\"."},
+				{"prop": "clothesline", "pieces": ["fornost_washing_over_road_b"], "anchor": "wall", "side": "west", "along": 0.5, "off": 11.6, "up": 2.64, "facing": 0.0, "height": 2.2228, "tint": "none", "evidence": "by hand: FIX.2476 (3923 Short Street): \"in some cases over the road, the larger items catching the wind and flapping noisily\"."},
+				{"prop": "clothesline", "pieces": ["fornost_washing_house_front"], "anchor": "wall", "side": "north", "along": 0.5, "off": 1.4, "up": 2.53, "facing": 0.0, "height": 1.3892, "tint": "none", "evidence": "by hand: FIX.2476 (3923 Short Street): \"Rows of laundry stretch between the houses\"."}
+			]
+		},
 		"mume:10342579": {
+			"environment": "interior",
 			"curated": true,
 			"hand": [
-				{"prop": "rug", "pieces": ["fornost_thermal_pool_rim"], "anchor": "floor", "at": [0.0, 1.4], "facing": 0.0, "height": 0.22, "tint": "none", "evidence": "by hand: FEAT.633 (Fornost F7, 3915 In the Pool): \"warm water of this large, shallow pool... light-yellowish colour, and smells slightly of sulphur.\""}
+				{"prop": "rug", "pieces": ["fornost_thermal_basin"], "anchor": "floor", "at": [0.0, 0.0], "facing": 180.0, "height": 0.4297, "tint": "none", "evidence": "by hand: FIX.2476 (3915 In the Pool): \"You slide into the warm water of this large, shallow pool\"; \"It has a light-yellowish colour, and smells slightly of sulphur.\""}
 			],
-			"note": "Fornost F7: In the Pool (3915) shallow octagonal stone thermal bath basin clearing south entrance to 3914."
+			"note": "By hand, MAPEDIT.1843 (the user, 2026-12-31: \"also, the pool, is it really under the open air, no roof?\"): In the Pool (3915) lies inside the Thermal Baths, behind their reception area (3914, roofed); \"The warm water and the moist air\" is air kept in. Roofed and indoors; the basin fills the room, its step at the south side to 3914."
 		},
 		"mume:15122684": {
 			"materials": {

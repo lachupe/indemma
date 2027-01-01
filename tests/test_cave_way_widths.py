@@ -213,6 +213,22 @@ class WideHalls(unittest.TestCase):
                 wide.append(width(f, *tunnel.centre))
             self.assertAlmostEqual(*wide, delta=0.1, msg=more)
 
+    def test_no_gap_shows_over_a_way_from_a_high_hall_into_a_built_room(self):
+        from bake.tools import cave_shell_census as C
+        for owner, roof, drop in (("natural", 12.0, 0.0), ("rough", 8.0, 2.0), ("finished", 14.0, 0.0)):
+            hall = sized(1, 10.0, 1.0, owner, chamber=True, wide="h")
+            hall.ceiling, hall.roofed = -(roof - mesh.HEIGHT["chamber"]), True
+            built = R.Room("2", "Shattered Forge", "INDOORS", 10.0, hall.south + 1.0, 1.0, 1.0, 0, drop, "dwarven_ruined", "built", False)
+            p = place([hall, built])
+            p.stubs.append(("1", R.STEP["north"], "open", "2"))
+            v, t = C.welded(C.from_parts(mesh.build(StoreyField(p, 0))), C.LID_SEEN)
+            (cx, _cy), side = hall.centre, built.centre[1] - built.half[1]
+            along, high = [c.ravel() for c in np.meshgrid(np.arange(-5.0, 5.01, 0.1), np.arange(drop + mesh.BUILT_CEILING + 0.1, roof - 0.5, 0.2))]
+            for off in (2.0, 4.0, 7.0):
+                eye = np.tile([cx, 1.7, off - side], (len(along), 1))
+                met, _front = C.rays_first(eye, 1.1 * (np.stack([cx + along, high, np.full(len(along), -side)], axis=1) - eye), v, t)
+                self.assertEqual(int((met > 1.0).sum()), 0, "%s, %.0f units off the way" % (owner, off))
+
     def test_a_wide_hall_is_closed_rock_all_round(self):
         for owner in ("natural", "rough", "finished"):
             rooms = [sized(1, 9.0, 1.0, owner), sized(2, 10.0, 1.0, owner, chamber=True, wide="h"), sized(3, 11.0, 1.0, owner, chamber=True, wide="h"),

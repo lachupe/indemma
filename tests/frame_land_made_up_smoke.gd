@@ -791,6 +791,7 @@ func run() -> void:
 	if root_node != null:
 		root_node.free()
 	check_banked(land)
+	check_beach(land)
 	check_body_surface()
 	check_cut(land)
 	check_floors(land)
@@ -1065,6 +1066,16 @@ func check_banked(land: FrameLandFile) -> void:
 	var bank := land.spot_at(&"f", Vector2(1.0, 0.0))
 	check(bank.get("wet") == false and is_equal_approx(TypedRead.num(bank, "y", NAN), 3.0), "Beside it the spot is the dry land's height: %s" % bank)
 	check(land.spot_at(&"f", Vector2(9.0, 0.0)).is_empty(), "Off the land there is no spot")
+
+func check_beach(land: FrameLandFile) -> void:
+	check(not land.beach_room(&"f", "b"), "Without a stated beach every dry room keeps its plate")
+	land.entry(&"f")["beaches"] = ["b"]
+	check(land.beach_room(&"f", "b") and not land.beach_room(&"f", "a") and not land.beach_room(&"g", "b"), "The stated room of the frame alone is a beach")
+	land.entry(&"f").erase("beaches")
+	check(is_equal_approx(land.slope_at(&"f", Vector2(1.0, 0.0)), 3.0), "On level land the slope is its height")
+	check(is_equal_approx(land.slope_at(&"f", Vector2(0.5, 0.0)), 0.75), "Between two points of the land the slope is between their heights")
+	check(is_zero_approx(land.slope_at(&"f", Vector2.ZERO)), "In the water the sheet is stood at, not the bed")
+	check(is_nan(land.slope_at(&"f", Vector2(9.0, 0.0))), "Off the land there is no slope")
 
 func check_floors(land: FrameLandFile) -> void:
 	var rect := Rect2(0.5 * Grid.SIZE, -0.5 * Grid.SIZE, Grid.SIZE, Grid.SIZE)

@@ -22,6 +22,7 @@ CAPS = {"beam": 48, "post": 150, "window": 900, "shutter_left": 200, "shutter_ri
         "fort_river_fort": 18500, "fort_door": 520,
         "fort_ettenmoors_gate": 1792, "fort_loseithel_guardroom": 900, "fort_trollshaws_fortress": 9000,
         "fort_crude_camp": 1700, "fort_broken_hilltop": 550, "fort_middle_of_a_camp": 2000,
+        "fort_badland_tower": 14000,
         "fort_white_tower": 9700, "fort_isengard_guardtower": 6500, "fort_dark_tower": 16300, "fort_rohan_watchtower": 13000, "fort_isen_eyot_forts": 8500, "fort_rohan_watchtower_door": 520,
         "fort_elven_mindon": 21000, "fort_elven_elostirion": 22000, "fort_elven_black_tower": 19000, "fort_elven_tree_stones": 2000, "fort_elven_black_tower_door": 520,
         "home_thatch_run_narrow": 1200, "home_thatch_run_wide": 1450, "home_thatch_gable_narrow": 950, "home_thatch_gable_wide": 1100,

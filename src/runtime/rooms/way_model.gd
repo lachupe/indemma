@@ -38,7 +38,7 @@ static func seat_head(node: Node3D, box: AABB, piece: String, land: Callable, si
 
 ## Whether a model is the room's way `direction`: a hand's ruin over it (RoomWaysBuilder.way_head()), a space's stairwell model at it
 ## (RoomWaysBuilder.space_head()), or a model the build kept in SideFacts.model_way. Nothing of the built way is drawn then: no hole in the
-## floor (RoomExits.stair_hole()) and no ring of stones round a mouth in the land (WayBuilder.build_room(); at Rocky Slope up
+## floor (RoomExits.stair_hole()) and no ring of stones round a mouth in the land (WayBuilder.finish_room(); at Rocky Slope up
 ## to a Hill 13612 the ring stood beside the catacomb once the catacomb sat in the land, the user, 2026-11-05: "Why do we need both?").
 static func is_way(view: MapRoomView, direction: String) -> bool:
 	return view.side_facts.model_way.has(direction) or not RoomWaysBuilder.way_head(view, direction).is_empty() or RoomWaysBuilder.space_head(view, direction)

@@ -67,11 +67,11 @@ static func aside_hinge(gap_half: float, near: float, far: float) -> Vector3:
 
 ## Turns a hung leaf to `angle` from shut. What a swing's tween calls on every step.
 static func turn_leaf(_view: MapRoomView, angle: float, leaf: MeshInstance3D) -> void:
-	# Swung away (set_door_open()), it turns the other way about its edge on the far face of its place shut
-	# (Door.transform_at()).
 	var door: Door = Door.of(leaf)
 	door.angle = angle
 	leaf.transform = door.transform_at(angle)
+	for stone: ShaderMaterial in door.stones:
+		stone.set_shader_parameter(&"stone_turn", door.stone_turn())
 	if door.lift_holder != null:
 		door.lift_holder.visible = not is_equal_approx(angle, door.open_angle)
 	if door.laid != null:

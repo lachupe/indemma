@@ -529,7 +529,7 @@ static func matches(tail: String, patterns: Array) -> bool:
 	return patterns.any(func(pattern: Variant) -> bool: return tail.match(str(pattern)))
 
 
-static func _row_at(rows: Array, bay: Bay, tail: String) -> Dictionary:
+static func row_at(rows: Array, bay: Bay, tail: String) -> Dictionary:
 	var held: PackedInt32Array = bay.tails.get(tail, PackedInt32Array())
 	return TypedRead.dict_of(rows[held[0]]) if not held.is_empty() else {}
 
@@ -548,9 +548,9 @@ static func _fill_bay(out: Fill, rows: Array, bay: Bay, kit: Dictionary, stock: 
 	for tail: String in bay.tails:
 		if not matches(tail.get_slice("/", 0), known):
 			return
-	var lintel := _row_at(rows, bay, "lintel")
+	var lintel := row_at(rows, bay, "lintel")
 	var sill_tail := TypedRead.text(slot, "sill")
-	var sill := _row_at(rows, bay, sill_tail) if not sill_tail.is_empty() else {}
+	var sill := row_at(rows, bay, sill_tail) if not sill_tail.is_empty() else {}
 	if lintel.is_empty() or (sill.is_empty() and not sill_tail.is_empty()):
 		return
 	var turn := turn_of(anchor)
@@ -582,7 +582,7 @@ static func _fill_bay(out: Fill, rows: Array, bay: Bay, kit: Dictionary, stock: 
 	for shape: Dictionary in parts:
 		var laid := lay(fitted(shape, made, hold, Vector3(clear.x, clear.y, 1.0)), pose)
 		var source: Variant = surfaces.get(shape["surface"])
-		var finish := TypedRead.dict_of(source) if source is Dictionary else _row_at(rows, bay, str(source))
+		var finish := TypedRead.dict_of(source) if source is Dictionary else row_at(rows, bay, str(source))
 		_finish(laid, finish if not finish.is_empty() else lintel)
 		out.keep(laid, given)
 	for tail: String in bay.tails:

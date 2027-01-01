@@ -152,6 +152,8 @@ class ForlondDetailsTest(unittest.TestCase):
         cls.stand_ins = _load("data/render/model_stand_ins.json")["models"]
         cls.provenance = _load("data/asset-provenance.json")["packs"]
         cls.bounds = {key: part_mesh.bounds(part_mesh.read(ASSETS / fname)) for key, fname, _shape, _batch in PARTS}
+        board = havens_models.vertices(cls.imported["made_notice_board"])
+        cls.bounds["made_notice_board"] = (board.min(axis=0), board.max(axis=0))
         havens_models.installed_bounds(cls.bounds, cls.imported)
 
     def _world_boxes(self, room_key: str) -> list[tuple[str, object, object]]:
@@ -321,7 +323,7 @@ class ForlondDetailsTest(unittest.TestCase):
     def test_n3_forlond_signature_landmarks(self) -> None:
         expected_suppress = {
             "mume:598433": ["statue", "wall_painting"],
-            "mume:10803936": ["bench"],
+            "mume:10803936": ["bench", "notice"],
             "mume:3651667": ["boat"],
             "mume:1028142": ["boat"],
         }
@@ -391,7 +393,10 @@ class ForlondDetailsTest(unittest.TestCase):
             self.assertFalse(float(hi[0]) > 2.5 and float(lo[2]) < -2.5, f"119497 stairwell blocked by {name}")
 
         boxes_meet = all_boxes["mume:10803936"]
-        self.assertEqual(len(boxes_meet), 5)
+        self.assertEqual(sum(name == "forlond_meeting_bench" for name, _, _ in boxes_meet), 5)
+        (board,) = [(lo, hi) for name, lo, hi in boxes_meet if name == "made_notice_board"]
+        self.assertGreaterEqual(float(board[0][0]), -6.7 + 0.1)
+        self.assertLess(float(board[1][0]), -5.0)
         self.assertTrue(_way_corridor_is_free(boxes_meet, (0.0, 8.0), (0.0, 0.0)))
         self.assertTrue(_way_corridor_is_free(boxes_meet, (8.0, 0.0), (0.0, 0.0)))
 

@@ -354,7 +354,8 @@ room sees the leaf without posts (FIX.1519).
 piece of the wall (wall, panel, slab, plaque, sconce, seal ...) that turns flush with no frame; furniture (bookcase,
 statue, pillar, hearth ...) on a slab that turns; cloth (tapestry, curtain) or a web; growth; rock. A door nobody can
 block, break or pick, and a secret from one side only, is a piece of the wall too (`seamless_door()`,
-`one_sided_face()`). A wall kit hangs its own leaf by name (`bake/room_rules/wall_kits.py` `leaf_of()`), the lower-numbered room's name
+`one_sided_face()`). Once found, a door from one side only that no word calls a piece of the wall is a plank door from both rooms
+(`plain_from_one_side()` in `bake/edges/door_look.py`), unless its wall's kit hangs leaves of stone. A door whose name or room words say runes (`door_look.RUNED`) stays stone once found, in either kind of wall, and so does one whose rooms read its leaf as metal or stone (`hard_by_reading()`: a stone row that looks like the wall is only the disguise, and wood read from either room wins). One read as metal shows, once found, a plated leaf of iron, bronze or silver as the words say (`metal_of()`; one model, `carved.metal` in `data/door_models.json`, the metal laid on by `way_looks.gd` `METAL_TONES`), unless its kit hangs a metal leaf of its own by the door's name (`"metal": true` in `data/props/wall_kits.json`) or a room reads it as bars or a cage (`door_look.OF_BARS`), which no closed plate is. Where a way is hidden from one room only and its row hangs the leaf the other room sees, the row carries the found door of the room it is hidden from (`found_behind()` in `bake/edges/doors.py`). In a room of Men a plank door that a room calls carved and of wood (`door_look.CARVED`, `carving_of()`) hangs the carved oak leaf of `data/door_models.json` `carved` in place of plain boards. A wall kit hangs its own leaf by name (`bake/room_rules/wall_kits.py` `leaf_of()`), the lower-numbered room's name
 where both rooms name it.
 
 **Out of doors.** A door between two rooms both under the open sky, neither inside (`outdoor_edge()`), is what
@@ -460,8 +461,11 @@ the kind from the sky, the stone family and the room's words (`TIMBER_WORDS`, `S
 | `vault` | a building of stone: the vault, lower |
 | `timber` | any other house: boards on beams |
 
-Every ceiling meets its sides at one height, so open neighbours join into one roof; a vault runs the way its room is
-open; an opening onto open sky or no room is faced; a way up is a lined shaft with a cap. Large words raise it
+Every ceiling meets its sides at one height, so open neighbours join into one roof; where the vaults of one hall step, as
+over a climbing street, the higher room is closed down to the lower (`RoomCeiling.vaults_level()`); a vault runs the way its
+room is open; an opening onto open sky or no room is faced; a way up is a lined shaft with a cap (`CeilingShaft`), lit at its
+foot and dark at its top where the way is known to lead under a roof; where rock hides the rooms from each other the cap
+stands a walker's height over the top step. Large words raise it
 (`LARGE_RISE`); a hand's `ceiling_rise` and the readings' ceilings layer adjust it. Meshes are shared by kind, height,
 variant and sides.
 

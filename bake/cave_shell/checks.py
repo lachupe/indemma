@@ -8,11 +8,13 @@ import numpy as np
 
 from bake.tiles import pack
 from bake.cave_shell.field import segment
+from bake.cave_shell import worked
 from bake.cave_shell.rooms import CELL
 
 MIDDLE_DEEP = 1.0     # units the hollow reaches round a room's middle, at least
 LINE_CLEAR = 1.0      # units of hollow either side of a walking line, at least
 RIB_LEAST = 1.2       # units of rock across a rib, at least
+RIB_WORKED = 2 * worked.WALL
 CROSSING = 3.0        # units either side of a walking line that may open a rib it crosses
 RIB_HELD = 0.75       # share of a crossed rib, off the crossing, that stays rock
 ON_LINE = 0.3         # units: an outline point this near a cell line, running along it
@@ -50,7 +52,8 @@ def check(field, loops):
             continue
         x, y = along(*rooms[a].centre, *rooms[b].centre)
         rock = float((field(x, y) > 0).sum()) * float(np.hypot(x[1] - x[0], y[1] - y[0]))
-        if rock < RIB_LEAST:
+        least = RIB_WORKED - 0.25 if worked.keeps_size(rooms[a]) or worked.keeps_size(rooms[b]) else RIB_LEAST
+        if rock < least - 1e-9:
             bad["rib"].append("%s|%s (%.2f)" % (a, b, rock))
     points = on_line = 0
     for lp in loops:

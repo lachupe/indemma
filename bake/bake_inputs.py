@@ -76,6 +76,8 @@ INPUTS = {
     keyed_table.WALL_ART: "planes",
     "data/world/features.json.gz": "planes",               # land_features.py
     "data/floor_kinds.json": "planes",                     # bake/rooms/room_floors.py: the table of the floors the game has a texture for
+    "data/culture_floors.json": "planes",
+    "data/render/floor_tiles.json": "planes",
     "data/overlays/readings_water.json": "solve",
     "data/overlays/rock_hand.json": "planes",
     "data/overlays/frame_sides_hand.json": "planes",

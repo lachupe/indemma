@@ -16,7 +16,7 @@ from bake.cave_shell import mouths as open_mouths
 from bake.cave_shell.distinct import distinct
 from bake.cave_shell.space import dark_over
 from bake.shared.noise import value_noise
-from bake.cave_shell import trunk_hollow
+from bake.cave_shell import trunk_hollow, worked, worked_doors, worked_vaults, worked_walls
 
 BAND_ROWS = 7
 SINK = 0.7          # the wall's foot below the floor
@@ -149,7 +149,31 @@ def room_height(place, r):
 
 
 def own_height(place, r):
-    """What a room was told, else by its kind. The shell's storey above is not drawn from below, so a told ceiling may rise past it."""
+    """What a room was told, else by its kind (a room of worked stone: its walls to the roof's spring, arched()). The shell's storey above is not drawn from below, so a told ceiling may rise past it."""
+    return arched(place, r)[0] if worked.is_worked(r) else flat_height(place, r)
+
+
+def arched(place, r):
+    """(how high the walls of a room of worked stone stand, how high its roof's crown) over its floor (worked_vaults.sprung()): what it was told is its
+    crown, under a room of the storey above and any built room over it."""
+    kind = worked_vaults.kind(r)
+    told = flat_height(place, r) if r.ceiling > 0 or r.unseen else None
+    high = r.name.lower().startswith(HIGH) or (r.big and r.folk)
+    if told is None and (high or r.ceiling < 0 or r.size.height != 1.0):
+        told = flat_height(place, r) + (0.0 if high else worked_vaults.VAULTS[kind][1] - HEIGHT[kind])
+    lids = [cap for cap in (under_built(place, r), None if told is not None and r.ceiling > 0 else under_storey(place, r)) if cap is not None]
+    return worked_vaults.sprung(kind, told, min(lids, default=np.inf))
+
+
+def under_storey(place, r):
+    """The highest an untold ceiling of room `r` may stand under the rooms of the storey above it; None where none lies over it."""
+    lows = [under(o, r.storey) - r.floor for o in place.rooms.values()
+            if o.storey == r.storey + 1 and not rooms.deck_over_water(o, r) and min(o.west + o.width, r.west + r.width) > max(o.west, r.west)
+            and min(o.south + o.height, r.south + r.height) > max(o.south, r.south)]
+    return min(lows) if lows else None
+
+
+def flat_height(place, r):
     if r.unseen:
         return dark_over(r)
     if r.ceiling > 0:
@@ -164,10 +188,25 @@ def own_height(place, r):
 
 
 def brow_cuts(f):
-    """The storey's cuts (brows.cuts()). A patch with a way up or down found has the tiles' own, those that stand on its grid."""
-    if getattr(f, "tiles", None) is not None:
-        return f.kept("brows", lambda: [cut for cut in brow_cuts(f.tiles) if brows.on_grid(f, cut)])
-    return f.kept("brows", lambda: brows.cuts(f, [room_height(f.place, r) for r in f.members]))
+    """The storey's cuts (brows.cuts()). A patch has the tiles' own, those that stand on its grid; but at a room of worked stone a patch that opens a
+    level way, be a way up or down in it or not, has its own, as a framed way there has a brow."""
+    over = (lambda i, x, y: float(worked_roofs(f).height(i, np.array([x]), np.array([y]))[0])) if f.worked else None
+
+    def own():
+        return brows.cuts(f, [room_height(f.place, r) for r in f.members], over)
+
+    def at_worked(cut):
+        return any(i >= 0 and worked.is_worked(f.members[i]) for i in (cut.room, cut.other))
+
+    def make():
+        if getattr(f, "tiles", None) is None:
+            return own()
+        theirs = [cut for cut in brow_cuts(f.tiles) if brows.on_grid(f, cut)]
+        if not (f.worked and f.cuts):
+            return theirs
+        return [cut for cut in theirs if not at_worked(cut)] + [cut for cut in own() if at_worked(cut)]
+
+    return f.kept("brows", make)
 
 
 def give_brow_cuts(f, cuts):
@@ -210,7 +249,7 @@ def deck_lofts(f):
 
 
 def mouth_lofts(f):
-    """[((x0, y0, x1, y1), height)] the same over the mouths of that water (fields.water_mouths()), up to the bridge's ceiling."""
+    """[((x0, y0, x1, y1), height)] the same over the mouths of that water, up to the edge of the bridge's ceiling (fields.water_mouths())."""
     out = []
     for step, _side, (x0, y0, x1, y1), height in f.water_mouths:
         in_x, in_y = -step[0] * fields.RIB_HALF, -step[1] * fields.RIB_HALF
@@ -253,14 +292,20 @@ def crowned(f, px, py, fl, ce, way=None):
     """The ceiling brought down to the crown of each framed opening (fields.crowns()), rising away from it at CROWN_SLOPE; at a brow
     (brow_cuts()) the room in front of it (outside its passage, `way`) keeps its own ceiling. Without `way` no brow is read (unparted())."""
     found, ce = [] if way is None else brow_cuts(f), np.array(ce, float)
+    dressed = getattr(f, "dressed_heads", {})
     room = brows.roofed_by(found, way, fields.in_blocks(lambda x, y: own_cell(f, x, y), px, py)) if any(cut.crown for cut in found) else None
     for (x0, y0, x1, y1), height in getattr(f, "crowns", []):
         past = np.maximum(fields.outline_rect(px, py, x0, y0, x1, y1), 0.0)
         wide = max(x1 - x0, y1 - y0) / 2.0
         off = np.abs(px - (x0 + x1) / 2.0) if x1 - x0 > y1 - y0 else np.abs(py - (y0 + y1) / 2.0)
         round_ = min(wide * CROWN_ROUND, height - fields.CROWN_LEAST * 0.85) * round_arch(np.minimum(off / wide, 1.0))
-        for cut in found:
+        if (x0, y0, x1, y1) in dressed:
+            head, middle, half = dressed[x0, y0, x1, y1]
+            round_ = worked_doors.dropped(head, half, (px if x1 - x0 > y1 - y0 else py) - middle)
+        for k, cut in enumerate(found):
             if cut.crown == ((x0, y0, x1, y1), height):
+                if (x0, y0, x1, y1) in dressed:
+                    past = np.where(way == k, 0.0, past)
                 past = np.where((way < 0) & (room == cut.room), np.inf, past)
         ce = np.minimum(ce, fl + height - round_ + past * fields.CROWN_SLOPE)
     return ce
@@ -272,7 +317,7 @@ def rounded(f, px, py, fl, ce, way):
     ce = np.array(ce, float)
     for k, cut in enumerate(brow_cuts(f)):
         mine = (way == k) & ((cut.other < 0) | (cut.seen(px, py)[0] >= 0.0))
-        if cut.crown is None or not mine.any():
+        if cut.crown is None or cut.crown[0] in getattr(f, "dressed_heads", {}) or not mine.any():
             continue
         _d, along = cut.seen(px[mine], py[mine])
         walls = np.abs(along) - np.minimum(f.distance(px[mine], py[mine], False), 0.0)
@@ -291,12 +336,15 @@ def blended(f, px, py, way=None):
     floors, ceilings = f.kept("heights", lambda: fields.columns([(r.floor, r.floor + room_height(f.place, r)) for r in f.members], 2))
 
     parted = f.kept("parted", lambda: parted_floors(f))
+    follows = f.kept("follows", lambda: worked.followed(f.place, f.members)) if f.worked else None
 
     def read(x, y):
         out = f.apart(x, y)
         w = 1.0 / (out * out + 1.0) ** 2
         if parted is not None:
             w = np.where(parted[own_cell(f, x, y)].T, 0.0, w)
+        if follows is not None:
+            w = np.where(follows[own_cell(f, x, y)].T, w, 0.0)
         total = fields.running(w)
         return np.stack([fields.running(w * floors) / total, fields.running(w * ceilings) / total])
 
@@ -313,7 +361,31 @@ def blended(f, px, py, way=None):
 
         over, own, apart = fields.in_blocks(own_roof, *brows.across(brow_cuts(f), px, py, way), way)
         ce = np.where(apart > 0.0, fl + np.maximum(over, np.minimum(ce - fl, own)), ce)
+    if f.worked:
+        ce = level_roofs(f, px, py, fl, ce, way)
     return fl, np.minimum(ce, roof_limit(f, px, py))
+
+
+def worked_roofs(f):
+    """The roofs of the storey's rooms of worked stone (worked_vaults.Roofs)."""
+    return f.kept("worked_roofs", lambda: worked_walls.roofs(f, [room_height(f.place, r) for r in f.members],
+                                                             [arched(f.place, r)[1] if worked.is_worked(r) else 0.0 for r in f.members]))
+
+
+def level_roofs(f, px, py, fl, ce, way):
+    """The ceiling `ce` with that of each room of worked stone (worked.py) at the height of its own vault over the floor (worked_vaults.py), easing to
+    its neighbours' through the wall between them; in a passage under a brow (`way`) the vault is the lower room's."""
+    keeps = f.kept("worked_rows", lambda: np.flatnonzero([worked.is_worked(r) for r in f.members]))
+    found = brow_cuts(f) if way is not None else []
+
+    def read(x, y, fl, ce, way):
+        cx, cy, hx, hy = fields.columns([(*r.centre, *r.half) for r in f.worked], 4)
+        nearest = keeps[np.argmin(np.maximum(np.abs(x - cx) - hx, np.abs(y - cy) - hy), axis=0)]
+        room = brows.roofed_by(found, way, nearest) if found else nearest
+        share = np.where(np.isin(room, keeps), worked.straight(worked.past(f.shapes.worked, x, y) / 2.0), 0.0)
+        return ce + (fl + worked_roofs(f).heights(room, x, y) - ce) * share
+
+    return fields.in_blocks(read, px, py, fl, ce, np.full(np.shape(px), -1) if way is None else way)
 
 
 def shut_ceilings(f):
@@ -378,8 +450,8 @@ def roof_limit(f, px, py):
 
 
 def mouth_limit(f, px, py):
-    """The highest the roof stands over the mouth of the water under a bridge (fields.water_mouths()): the bridge's own ceiling at its side, so
-    that no gap shows over that ceiling from across the water, and higher the farther from it; inf elsewhere."""
+    """The highest the roof stands over the mouth of the water under a bridge (fields.water_mouths()): the edge of the bridge's own ceiling at
+    its side, so that no gap shows over that ceiling from across the water, and higher the farther from it; inf elsewhere."""
     top = np.full(np.shape(px), np.inf)
     for step, (x0, y0, x1, y1), box, height in f.water_mouths:
         out = (px - x0) * step[0] + (py - y0) * step[1]
@@ -606,6 +678,8 @@ def floor_field(f, X, Y, CF, seed):
     roll = (value_noise(X / 3.7 + seed, Y / 3.7) * 0.34 + value_noise(X / 11.0, Y / 11.0 + seed) * 0.5
             + value_noise(X / 1.7 - seed, Y / 1.7 + 3.3) * FLOOR_GRAIN) * soft
     foot = np.clip(1.0 - np.maximum(-CF, 0.0) / FOOT_WIDTH, 0.0, 1.0) ** 2 * (FOOT_RISE * soft + 0.08)
+    if f.worked:
+        foot = foot * (1.0 - worked.eased(f.worked_off(X, Y)))
     out = np.ones(X.shape)     # the mounds rise over MOUND_IN past the rooms' sides: cut off at a side they stood up as a cliff (FIX.796)
     for r in f.members:
         (cx, cy), (hx, hy) = r.centre, r.half
@@ -983,15 +1057,16 @@ def at_openings(px, py, nx, ny, throats):
     return out
 
 
-def arch_push(px, py, h, fl, tall, half, seed):
+def arch_push(px, py, h, fl, tall, half, seed, free=1.0):
     """How far an opening's wall stands in at height `h`: a round crown over its upper part (`half` the way to its middle), and a ragged edge
-    that never narrows the way under WALK_HALF and WALK_TOP."""
+    that never narrows the way under WALK_HALF and WALK_TOP. `free` 0: the wall of a room of worked stone, none of the two."""
     half = np.minimum(half, LEAN_SCAN)
     high = np.minimum(tall * ARCH_SPRING, half * 1.4)
     up = np.clip((h - fl - (tall - high)) / np.maximum(high, 0.1), 0.0, 1.0)
     crown = half * ARCH_SHARE * round_arch(up)
     rough = 0.6 * value_noise(px / 1.3 + py / 1.7 + seed, h / 1.1 + 3.7) + 0.4 * value_noise(px / 0.6 - py / 0.5, h / 0.5 + seed)
     ragged = RAGGED * np.clip(rough * 1.5 - 0.3, 0.0, 1.0)
+    crown, ragged = crown * free, ragged * free
     clear = np.where(h - fl < WALK_TOP, np.maximum(half - WALK_HALF, 0.0), half * ARCH_SHARE)
     return np.minimum(crown + ragged, clear)
 
@@ -1577,6 +1652,11 @@ def roof_along(roof, line, along):
     return np.array([low[max(0, (k - 1) * ROOF_LOOKS):(k + 1) * ROOF_LOOKS + 1].min() for k in range(len(along))])
 
 
+def decks_of(f):
+    """The bridges over the storey's water, which deck_faces() stands rock round."""
+    return [o for o in f.place.rooms.values() if o.storey > f.storey and rooms.spans_water(f.place, o, f.storey)]
+
+
 def mouth_feet(f, deck, ledge, seed):
     """[(points, triangles)] the rock under the edge of `deck` where a mouth of its water (fields.mouths_under()) runs in over no water of its own:
     upright, from under the ground of the water beside it to the bridge's `ledge`, on each of its edges that hollow lies past."""
@@ -1598,9 +1678,7 @@ def deck_faces(f, seed, wall, roof):
     built room's ceiling, which they come forward to meet at the side, where no room of its storey lies beside it, open where the cave's hollow goes on past the side, down to the
     `roof` built there; and up to the floor of a room beside it."""
     out = []
-    for deck in f.place.rooms.values():
-        if deck.storey <= f.storey or not rooms.spans_water(f.place, deck, f.storey):
-            continue
+    for deck in decks_of(f):
         ledge, over = under(deck, f.storey), rooms.over_base(deck, f.storey) + BUILT_CEILING
         out += mouth_feet(f, deck, ledge, seed)
         for step, side, beside in sides_of(f.place, deck):
@@ -1646,6 +1724,18 @@ def hollow_behind(f, line, runs):
         edges = np.flatnonzero(np.diff(np.concatenate([[False], open_, [False]]).astype(int)))
         out += [(max(a, float(t[i]) - OPEN_NEAR), min(b, float(t[j - 1]) + OPEN_NEAR)) for i, j in zip(edges[::2], edges[1::2], strict=True)]
     return out
+
+
+def unwalled_over(hollow, a, b):
+    """The way's hollow (a, b) along a built room's side with the parts of the jamb beside it that the cave's wall is left out behind
+    (hollow_behind()): over the built room's ceiling, where the jamb ends, only the face over the way closes these."""
+    for start, end in sorted(hollow, reverse=True):
+        if start < a <= end:
+            a = start
+    for start, end in sorted(hollow):
+        if start <= b < end:
+            b = end
+    return a, b
 
 
 def jambs(f, seed=SEED, wall=None, cuts=(), rows=None):
@@ -1725,9 +1815,10 @@ def jambs(f, seed=SEED, wall=None, cuts=(), rows=None):
                     low, high = added(low, v, tri[covered]), added(high, v, tri[~covered])
             elif (over > roof).any():
                 high = strip(high, line, along, roof, np.full(len(along), over), LOW_ROWS if framed else rows_to(roof, over), back)
-            vault = np.maximum(roof_at(*line.at(along, OPEN_NEAR)) + LINTEL_LAP, over)
+            wide = columns(*unwalled_over(hollow, a, b))
+            vault = np.maximum(np.max([roof_at(*line.at(np.clip(wide, a, b), deep)) for deep in ARCH_LOOKS], axis=0) + 2.0 * LINTEL_LAP, over)
             if not closed and crest is None and (vault > over + 1e-3).any():
-                v, tri = rock_face(line, along, np.full(len(along), over), vault, rows_to(over, vault), lambda along, _h: np.full(np.shape(along), JAMB_OFF))
+                v, tri = rock_face(line, wide, np.full(len(wide), over), vault, rows_to(over, vault), lambda along, _h: np.full(np.shape(along), JAMB_OFF))
                 high = added(high, v, tri[:, ::-1])
             sills = added(sills, *joins.sill(line, (a, b), ground_at, ground, joins.sill_reach(line, (a, b), shafts)))
             for span, reach in joins.corners(f, line, (a, b), shafts):
@@ -1961,19 +2052,20 @@ class WallLine(NamedTuple):
     room: np.ndarray
     low: np.ndarray
     high: np.ndarray
+    free: np.ndarray
 
 
 def wall_row(f, line, seed, h):
     """The points of the wall along `line` at the heights `h`, leaned and roughened."""
     px, py, nx, ny, fl, tall = line[:6]
     t = np.clip((h - fl + SINK) / np.maximum(tall + SINK, 0.1), 0.0, 1.0)
-    lean = leaning(t, tall, line.natural)
+    lean = leaning(t, tall, line.natural) * line.free
     bump = (value_noise(px / 2.9 + h * 0.21 + seed, py / 2.9 - h * 0.17) - 0.5) * 1.6 \
         + (value_noise(px / 1.1 + 5.3, py / 1.1 + h * 0.6) - 0.5) * 0.5
     push = (lean + line.rough * (bump + shelf(px, py, h) * SHELF_DEPTH) * (0.4 + 0.6 * np.sin(np.pi * t)) - line.notch * water_lines(h - fl)) * line.kept
     up = np.clip((t - TUNNEL_SPRING) / (1.0 - TUNNEL_SPRING), 0.0, 1.0)
     push = drawn_in(push, line.half * TUNNEL_CURVE * round_arch(up), line.tunnel * line.kept)
-    push = drawn_in(push, arch_push(px, py, h, fl, tall, line.room / LEAN_SHARE, seed), line.arch)
+    push = drawn_in(push, arch_push(px, py, h, fl, tall, line.room / LEAN_SHARE, seed, line.free), line.arch)
     push = push + isles.upper(f, px, py, h - fl) * line.kept * openings.calm(isles.of(f), px, py)
     push = np.minimum(np.minimum(push, line.room), line.clear)
     push = off_built_push(f, px, py, nx, ny, push)
@@ -1990,7 +2082,8 @@ def wall_line(f, px, py, nx, ny, fl, tall, throats, bounds, room=np.inf):
     tunnel, half, _bowl = f.tunnelled(px, py)
     arch = at_openings(px, py, nx, ny, throats) * arched
     return WallLine(px, py, nx, ny, fl, tall, natural, fine / fields.FINISHES["natural"].fine, notch, half, tunnel, arch,
-                    arched * (1.0 - at_necks(f, px, py)), clear, evened(px, py, np.minimum(lean_room(f, px, py, nx, ny), room)), *bounds)
+                    arched * (1.0 - at_necks(f, px, py)), clear, evened(px, py, np.minimum(lean_room(f, px, py, nx, ny), room)), *bounds,
+                    1.0 - worked.straight(f.worked_off(px, py)) if f.worked else np.ones(np.shape(px)))
 
 
 def unparted_line(f, px, py, nx, ny):
@@ -2038,7 +2131,7 @@ class Mouths(NamedTuple):
 def mouths_of(f, pts, tri, rings, loops):
     """The Mouths of a plan mesh whose outline's loops `rings` run softened along `loops`. Every cut has its brow, since heights() lowers the
     roof by the same cuts: one that cannot be laid stops the bake and is named."""
-    laid, way, pts, tri, parents = brows.laid(brow_cuts(f), pts, tri, rings)
+    laid, way, pts, tri, parents = brows.laid(brow_cuts(f), pts, tri, rings, bool(f.worked))
     bare = sorted(set(range(len(brow_cuts(f)))) - {brow.cut for brow in laid})
     if bare:
         raise ValueError("no brow over the mouth of %s: its roof would hang without a wall" % ", ".join(
@@ -2458,6 +2551,8 @@ def plan_of(f):
         CX, CY = np.meshgrid(cx, cy)
         CF = f(CX, CY)
         pts, tri, cell, rings = outline.cells(cx, cy, CF)
+        if f.worked:
+            pts, tri, cell, rings = worked.cornered(f, pts, tri, cell, rings, cx, cy)
         return CX, CY, CF, *finer(f, pts, tri, cell, rings, [f.soften(pts[ids]) for ids in rings]), len(pts)
 
     return f.kept("plan", make)
@@ -2525,7 +2620,8 @@ def build(f, seed=SEED):
     outside = open_rooms(f)
     if outside:
         parts["hill"] = seen_from(outside, clear_of_decks(f, hill(f, CX, CY, CF, (roof, wall, high, end, end_high), loops, heads, seed)))
-    return shaded(opened_mouths(f, parts, seed))
+    parts = shaded(opened_mouths(f, parts, seed))
+    return worked.creased(f, worked_walls.cut(f, parts)) if f.worked else parts
 
 
 FINE_NEAR, FINE_EDGE, FINE_PASSES = 1.2, 0.4, 3
@@ -2765,11 +2861,13 @@ def under_built_above(f, parts):
 
 HOLLOW = ("floor", "walls", "walls_high", "ceiling", "dark", "lid", "sky", "end", "end_high")
 DECLARED_NEAR = 1.6    # units round a declared opening (a way's side into a built room, a void's column, a built room) an edge may end
+FACE_REACH = JAMB_OFF + joins.RELIEF + 0.05
 
 
 def loose_edges(f, parts, names=HOLLOW):
     """(holes, folds): [(x, height, -y)] the middles of the edges of the storey's welded hollow (`names` of `parts`, {name: (points, normals,
-    triangles)}) used by one triangle, and of those used by more than two, past every declared opening (declared()): a hole the eye sees
+    triangles)}) used by one triangle, and of those used by more than two, past every declared opening (declared()) and off the rock that stands
+    free round a bridge (apart()): a hole the eye sees
     through, or a fold (two loops whose walls touch within the file's grid share an edge four times: closed, but no longer two). A way's
     opening up or down is no declared opening: its lining stands on the cut edge's own points (ways.lining()), so the hollow is closed
     round it too."""
@@ -2794,7 +2892,26 @@ def loose_edges(f, parts, names=HOLLOW):
     pos[first] = v
     mid = (pos[loose[:, 0]] + pos[loose[:, 1]]) / 2.0
     past = ~(declared(f, mid[:, 0], -mid[:, 2]) | openings.ends(isles.of(f), isles.floor_of(f), mid[:, 0], -mid[:, 2], mid[:, 1]))
+    past &= ~apart(f, pos, tri)[loose].all(axis=1)
     return mid[past & once], mid[past & ~once]
+
+
+def apart(f, points, tri):
+    """Which of a welded mesh's `points` belong to the rock round a bridge that stands free of the hollow (deck_faces()): to a piece of its own,
+    joined to nothing that leaves the lines those faces stand on. A hole in the cave's rock beside them lies in no such piece."""
+    lines = [side for deck in decks_of(f) for _step, side, _beside in sides_of(f.place, deck)]
+    for deck in decks_of(f):
+        for x0, y0, x1, y1 in fields.mouths_under(f.place, deck, f.storey):
+            lines += [(x0, y0, x0, y1), (x1, y0, x1, y1), (x0, y0, x1, y0), (x0, y1, x1, y1)]
+    if not lines:
+        return np.zeros(len(points), bool)
+    free = f.near_lines(points[:, 0], -points[:, 2], lines) < FACE_REACH
+    tri = tri[free[tri].any(axis=1)]
+    while True:
+        joined = tri[free[tri].any(axis=1) & ~free[tri].all(axis=1)]
+        if not len(joined):
+            return free
+        free[joined] = False
 
 
 def stacked(a, b):

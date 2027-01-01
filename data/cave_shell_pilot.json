@@ -1,5 +1,5 @@
 {
-  "about": "The places the cave shell (FEAT.212, poc/cave-shell-v2) is built for and their hand-read values. finish: how straight a room's walls run (unlisted: natural if plain, rough if cut rock, else it keeps its kit); built holds a room to its kit whatever is found, for a room of a waved frame that no one has taken into the shell. ceiling: units over the floor, or \"unseen\" (lost in darkness); ceiling_why: what rows of ceiling stand for -> their evidence. tunnels: cave rooms run as one round tube: width and height in units, bowl how far the floor rises from the middle of the tube to its walls. top: how high the rock's top stands in the map view, whatever the ceiling. Reach past a room (a vast place you see but cannot walk) comes from data/overlays/places_envelopes.json, and `reach` here overrides it by hand (units per side letter). domes: a hall of several rooms under one vault: height, units over its floor to the vault's top; hole, how wide the smoke hole in it is (0: none). passages: a room whose ways and hollow run as one passage of a hand width (units) and height: width, height, why. pits: a pit in a room's floor: at, units east and north of the room's middle; radius, one number for a round pit or the two half-axes of an oval, the first along east; turn, degrees the oval is turned from east to north (left out: 0); depth under the floor. chasms: a drop beside rooms: sides, room -> the sides of it that fall away; wide, how many cells out from each; depth under the floor. Map-wide, the reading data supplies these. finish_why: room -> the evidence (who, when, why, Undo) for a room put in finish by hand.",
+  "about": "The places the cave shell (FEAT.212, poc/cave-shell-v2) is built for and their hand-read values. finish: how straight a room's walls run (unlisted: natural if plain, rough if cut rock, else it keeps its kit); built holds a room to its kit whatever is found, for a room of a waved frame that no one has taken into the shell. ceiling: units over the floor, or \"unseen\" (lost in darkness); ceiling_why: what rows of ceiling stand for -> their evidence. tunnels: cave rooms run as one round tube: width and height in units, bowl how far the floor rises from the middle of the tube to its walls. work: the cut stone a room of the form worked is told to have: bays, decorated (piers and ribs) or brick (joints cut into its walls). top: how high the rock's top stands in the map view, whatever the ceiling. Reach past a room (a vast place you see but cannot walk) comes from data/overlays/places_envelopes.json, and `reach` here overrides it by hand (units per side letter). domes: a hall of several rooms under one vault: height, units over its floor to the vault's top; hole, how wide the smoke hole in it is (0: none). passages: a room whose ways and hollow run as one passage of a hand width (units) and height: width, height, why. pits: a pit in a room's floor: at, units east and north of the room's middle; radius, one number for a round pit or the two half-axes of an oval, the first along east; turn, degrees the oval is turned from east to north (left out: 0); depth under the floor. chasms: a drop beside rooms: sides, room -> the sides of it that fall away; wide, how many cells out from each; depth under the floor. Map-wide, the reading data supplies these. plain_walls: a frame whose tool-cut walls keep their plain form, without the squarish faces of blocks.cut(), and why. finish_why: room -> the evidence (who, when, why, Undo) for a room put in finish by hand.",
   "frames": [
     "space:the-old-orc-caves",
     "space:sloping-corridor"
@@ -90,6 +90,18 @@
       "113261"
     ],
     "finished": [
+      "11641",
+      "11642",
+      "11643",
+      "11644",
+      "11645",
+      "11646",
+      "11647",
+      "11648",
+      "11649",
+      "11650",
+      "11651",
+      "11652",
       "11680",
       "11679",
       "11678",
@@ -167,9 +179,16 @@
       "113249",
       "113260",
       "113264"
+    ],
+    "worked": [
+      "97403",
+      "119452",
+      "97404",
+      "119451"
     ]
   },
   "finish_why": {
+    "11641": "MAPEDIT.1836: a flooded burial hall cut under the city, \"tall pillars rise up out of the water ... carved with letters that have been worn away\": worked stone, so its walls run straight. The same shell as the Tube. Undo: drop 11641 to 11652 from finish.finished and this line.",
     "36": "FEAT.912. \"hewn into the solid rock\": cut by tools in a mine, neither natural nor finely finished like the halls. Undo: drop 36 from finish.rough and this line.",
     "60": "FEAT.912 (the user, 2026-12-30: \"Why not use cave code for this?\"); FIX.537, the user's choice for the great cavern's walls: \"Rough natural rock\". Undo: drop the nine from finish.natural, this line, and the frame's rows of only, isles, dark, reach, pits and waves.",
     "61": "FEAT.912 (the user, 2026-12-30: \"Why not use cave code for this?\"); FIX.537, the user's choice for the great cavern's walls: \"Rough natural rock\". Undo: drop the nine from finish.natural, this line, and the frame's rows of only, isles, dark, reach, pits and waves.",
@@ -294,7 +313,11 @@
     "113261": "FIX.2246 (the user, 2026-12-30: no hewn wall panels); Trolls, the words: \"for whom this cavern was dug\". Undo: drop 113261 from finish.rough and this line.",
     "113249": "FIX.2246; held to its kit: its frame is in a wave for 113261 alone. Undo: drop 113249 from finish.built and this line.",
     "113260": "FIX.2246; held to its kit: its frame is in a wave for 113261 alone. Undo: drop 113260 from finish.built and this line.",
-    "113264": "FIX.2246; held to its kit: its frame is in a wave for 113261 alone. Undo: drop 113264 from finish.built and this line."
+    "113264": "FIX.2246; held to its kit: its frame is in a wave for 113261 alone. Undo: drop 113264 from finish.built and this line.",
+    "97403": "FEAT.932 (the user, 2027-01-01: \"Get rid of ALL the old hewn panels, including in worked stone rooms. Keep the surface, use the cave system.\"); the first two rooms, which change together for the door between them. Undo: drop 97403 and 119452 from finish.worked and from only, and these two lines.",
+    "119452": "FEAT.932 (the user, 2027-01-01: \"Get rid of ALL the old hewn panels, including in worked stone rooms. Keep the surface, use the cave system.\"); the first two rooms, which change together for the door between them. Undo: drop 97403 and 119452 from finish.worked and from only, and these two lines.",
+    "97404": "FEAT.932 (the user, 2027-01-01: \"Get rid of ALL the old hewn panels, including in worked stone rooms. Keep the surface, use the cave system.\"); the next two rooms, which change together for the door between them. \"This rocky landing has a smooth stony floor ... The rest lies bare\". Undo: drop 97404 and 119451 from finish.worked and from only, 119451 from work, and these two lines.",
+    "119451": "FEAT.932 (the user, 2027-01-01: \"Get rid of ALL the old hewn panels, including in worked stone rooms. Keep the surface, use the cave system.\"); the next two rooms, which change together for the door between them. \"The natural walls here have been carved and chiseled with an extraordinary pattern that resembles a brick wall\": work brick cuts the joints into the walls. Undo: drop 97404 and 119451 from finish.worked and from only, 119451 from work, and these two lines."
   },
   "shape": {
     "111213": "circle",
@@ -302,6 +325,11 @@
     "14191": "circle",
     "8117": "circle",
     "111732": "circle"
+  },
+  "work": {
+    "brick": [
+      "119451"
+    ]
   },
   "rock": {
     "space:a-secret-cave": "8c7650",
@@ -638,6 +666,12 @@
     }
   },
   "domes": {
+    "the Vault of Athoin": {
+      "rooms": ["5129", "5130"],
+      "height": 36.0,
+      "hole": 0.0,
+      "why": "MAPEDIT.1851 (Weathertop reconstruction, 2027-01-01). The cavern is higher than it is wide (5129). Carry one closed crystal vault over both halves of the 32 m span, clear of the royal passages. Undo with the vault placements in weathertop-vault-1851."
+    },
     "the Handsome Cavern": {
       "rooms": ["8136", "8137"],
       "height": 16.0,
@@ -723,7 +757,7 @@
     "73": {}
   },
   "only": {
-    "space:the-dwarven-halls-of-the-blue-mountains": ["60", "61", "62", "63", "64", "66", "67", "68", "73", "36"]
+    "space:the-dwarven-halls-of-the-blue-mountains": ["60", "61", "62", "63", "64", "66", "67", "68", "73", "36", "97403", "119452", "97404", "119451"]
   },
   "isles": {
     "Entrance to the Mines": {
@@ -754,5 +788,6 @@
     }
   },
   "dark": {"60": 36.0, "61": 36.0, "62": 36.0, "63": 36.0, "64": 36.0, "66": 36.0, "67": 36.0, "68": 36.0, "73": 36.0},
+  "plain_walls": {"space:moria": "FEAT.920, 2026-12-31: Moria's look is decided by its own track; the user: 'other dwarven places outside BM, not Moria tho.' Its avenues, halls and faced walls stay plain in any case, so a later change goes by room, not by dropping this row."},
   "tone": {"8147": "soot", "8148": "soot", "8149": "soot", "8150": "soot", "119254": ""}
 }

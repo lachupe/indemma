@@ -10,10 +10,12 @@ from typing import NamedTuple
 import numpy as np
 
 from bake.cave_shell import field as fields
-from bake.cave_shell import outline, rooms
+from bake.cave_shell import outline, rooms, worked
 
 SCAN = 0.05
+ON_LINE = 1e-9
 WELL_BELOW = fields.LINTEL_IN
+WORKED_BELOW = 0.05
 
 
 class Cut(NamedTuple):
@@ -46,20 +48,23 @@ class Laid(NamedTuple):
     behind: np.ndarray
 
 
-def cuts(f, tall):
-    """[Cut] of the storey, `tall` its rooms' heights: each open level way's mouth whose passage is more than WELL_BELOW lower than the room
+def cuts(f, tall, over=None):
+    """[Cut] of the storey, `tall` its rooms' heights: each open level way's mouth whose passage is more than WELL_BELOW (WORKED_BELOW in worked stone) lower than the room
     and which stands on the field's plan with its crossing. A framed one's mouth is its band's face, a bare one's where the room's own hollow
-    begins or the neck behind it (open_between()); a hidden way (Place.secrets) has none, nor has a mouth no rock closes on both sides. Where
+    begins or the neck behind it (open_between()); a hidden way (Place.secrets) has none but where a room of worked stone has it cut, nor has a mouth no rock closes on both sides. Where
     a kept way up or down cuts the rock beside it open (field.collars()), that second hollow between the two rooms is a mouth too (beside()),
     if the room across is the lower. A mouth the opening of a way up lies across has none either (pierced()). If the room across is not lower, that hollow keeps the room's own roof, and a passage that runs round into it (reached())
-    is not closed: its roof comes down to the frame's crown without a brow (mesh.crowned())."""
+    is not closed: its roof comes down to the frame's crown without a brow (mesh.crowned()). `over`(room, x, y): how high a room's roof stands at a
+    crossing in its side, where that is not its `tall`."""
     at = {r.id: i for i, r in enumerate(f.members)}
     framed = fields.framed_by_side(f.place)
     hidden = {(room, tuple(way), str(other)) for room, way, _word, other in f.place.secrets}
+    found = {(r.id, tuple(way), str(other)) for r, way, _word, other in f.cuts
+             if any(worked.is_worked(f.place.rooms[one]) for one in (r.id, str(other)) if one in f.place.rooms)} if hidden else set()
     crowned = [(((box[0] + box[2]) / 2.0, (box[1] + box[3]) / 2.0), (box, height)) for box, height in f.crowns]
     out = []
     for k, step, other, _radius, (x, y) in fields.level_ways(f.place, f.storey):
-        if other is not None and (k, step, other.id) in hidden:
+        if other is not None and (k, step, other.id) in hidden - found:
             continue
         r, i = f.place.rooms[k], at[k]
         j = at.get(other.id, -1) if other is not None else -1
@@ -68,8 +73,9 @@ def cuts(f, tall):
         if crown is None and (window is not None or j < 0):
             continue
         cut = Cut(i, j, step, x, y, mouth(f, r, step, x, y, window, j), 0.0, 0.0, crown)
-        low = min(([] if crown is None else [crown[1]]) + ([] if j < 0 else [tall[j]]))
-        if tall[i] - low <= WELL_BELOW:
+        here, there = (tall[i], tall[j]) if over is None else (over(i, x, y), over(j, x, y) if j >= 0 else 0.0)
+        low = min(([] if crown is None else [crown[1]]) + ([] if j < 0 else [there]))
+        if here - low <= (WORKED_BELOW if worked.is_worked(r) else WELL_BELOW):
             continue
         if not on_grid(f, cut):
             continue
@@ -77,7 +83,7 @@ def cuts(f, tall):
         cut = open_between(f, cut, half)
         if cut is None or pierced(f, cut):
             continue
-        if j >= 0 and tall[j] < tall[i]:
+        if j >= 0 and there < here:
             others = beside(f, cut, half)
             if not any(pierced(f, other) for other in others):
                 out += [cut, *others]
@@ -98,7 +104,7 @@ def mouth(f, r, step, x, y, window, j):
     """How far into room `r` a way's passage reaches from its crossing."""
     if window is not None:
         band = max(float(window.get("depth") or 0.0) / 2.0, fields.RIB_HALF)
-        return band if j >= 0 else 2.0 * band
+        return band if j >= 0 or worked.keeps_size(r) else 2.0 * band
     d = np.arange(0.0, r.half[0] if step[0] else r.half[1], SCAN)
     px, py = x - step[0] * d, y - step[1] * d
     ring, *shape = f.shape(r)
@@ -108,10 +114,15 @@ def mouth(f, r, step, x, y, window, j):
 
 
 def solid_at(f, px, py):
-    """The field at plan points as the plan mesh draws it (mesh.plan_of(), outline.drawn()), its hidden ways uncut, as the tiles have it. The
-    mouths are read off the rock that is built: a sliver too thin for the plan's grid parts no mouth in two."""
+    """The field at plan points as the plan mesh draws it (mesh.plan_of(), outline.drawn()), its hidden ways uncut, as the tiles have it, but beside rooms of worked stone. The
+    mouths are read off the rock that is built: a sliver too thin for the plan's grid parts no mouth in two. In the walls of worked stone the
+    mesh has the field's own corners (worked.cornered()), so there the field itself is read."""
     xs, ys = f.grid()
-    return outline.drawn(lambda x, y: f.distance(x, y, False), (xs[0], ys[0]), fields.GRID, px, py)
+    beside = any(worked.is_worked(r) for r in f.members)
+    drawn = outline.drawn(lambda x, y: f.distance(x, y, beside), (xs[0], ys[0]), fields.GRID, px, py)
+    if not beside:
+        return drawn
+    return np.where(np.abs(f.worked_off(px, py)) <= fields.RIB_HALF + SCAN, f.distance(px, py, True), drawn)
 
 
 def hollows(f, cut, reach):
@@ -254,6 +265,16 @@ def crossed(a, b, p, q):
     return (side(a, b, p) * side(a, b, q) <= 0.0) & (side(p, q, a) * side(p, q, b) <= 0.0)
 
 
+def beyond(a, b, p, q):
+    """Which of the edges `p` to `q` lie on the straight line from `a` to `b` itself, wholly past one of its ends: crossed() counts them in, though
+    a wall that runs straight on beside its opening is not in the way of a line across it."""
+    way = np.asarray(b, float) - a
+    size = max(float(way @ way), 1e-18)
+    (along_p, off_p), (along_q, off_q) = (((v - a) @ way / size, ((v - a) @ np.array([-way[1], way[0]])) / size) for v in (p, q))
+    on_line = np.maximum(np.abs(off_p), np.abs(off_q)) <= ON_LINE
+    return on_line & ((np.maximum(along_p, along_q) < 0.0) | (np.minimum(along_p, along_q) > 1.0))
+
+
 def hollow_at(at, pts, rim):
     """Whether a plan point lies within the outline, `rim` its edges as pairs of `pts`."""
     (ax, ay), (bx, by) = pts[rim[:, 0]].T, pts[rim[:, 1]].T
@@ -261,11 +282,12 @@ def hollow_at(at, pts, rim):
     return bool((ax[over] + (at[1] - ay[over]) / (by[over] - ay[over]) * (bx[over] - ax[over]) > at[0]).sum() % 2)
 
 
-def ends_of(cut, pts, rings, stood):
+def ends_of(cut, pts, rings, stood, straight=False):
     """The outline's points nearest a cut's two ends with nothing but hollow on the straight line between them (hollow_at(): a line through
     nothing but rock crosses no wall either); None where there are none.
     `stood` [(start, end)]: the brows already laid. Where two mouths meet at a room's corner the later brow ends on a point of its own past
-    the other's, so that the two lines neither cross nor share an end and a stretch of the room's wall stands between them."""
+    the other's, so that the two lines neither cross nor share an end and a stretch of the room's wall stands between them. `straight`: the storey
+    has walls of worked stone, which run on in the line itself (beyond())."""
     fore = np.concatenate(rings)
     rim = np.stack([fore, np.concatenate([np.roll(ring, -1) for ring in rings])], axis=1)
     reach = max(cut.hi - cut.lo, rooms.CELL / 4)
@@ -282,13 +304,14 @@ def ends_of(cut, pts, rings, stood):
         i, j = np.unravel_index(pick, far.shape)
         start, end = int(fore[low[i]]), int(fore[high[j]])
         others = walls[~np.isin(walls, (start, end)).any(axis=1)]
-        if not np.isin(taken, (start, end)).any() and not crossed(pts[start], pts[end], pts[others[:, 0]], pts[others[:, 1]]).any() \
+        line = pts[start], pts[end], pts[others[:, 0]], pts[others[:, 1]]
+        if not np.isin(taken, (start, end)).any() and not (crossed(*line) & ~(beyond(*line) if straight else np.zeros(len(others), bool))).any() \
                 and hollow_at((pts[start] + pts[end]) / 2.0, pts, rim):
             return start, end
     return None
 
 
-def laid(found, pts, tri, rings):
+def laid(found, pts, tri, rings, straight=False):
     """([Laid], the cut each plan point's roof belongs to the passage of, -1 for none, points, triangles, the triangle each was cut from):
     the storey's cuts on its plan mesh, `rings` the outline's loops. A brow runs straight between the outline's points nearest the mouth's
     two ends, and the triangles it crosses are cut along it (outline.slit()); the narrowest mouth is laid first, so that a wide one that reaches
@@ -299,7 +322,7 @@ def laid(found, pts, tri, rings):
     fixed[np.concatenate(rings) if len(rings) else []] = True
     for k in sorted(range(len(found)), key=lambda k: found[k].hi - found[k].lo):
         cut = found[k]
-        ends = ends_of(cut, pts, rings, [(chain[0], chain[-1]) for _k, chain in chains]) if len(rings) else None
+        ends = ends_of(cut, pts, rings, [(chain[0], chain[-1]) for _k, chain in chains], straight) if len(rings) else None
         if ends is None:
             continue
         pts, tri, parents, chain = outline.slit(pts, tri, *ends, fixed)

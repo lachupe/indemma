@@ -23,6 +23,7 @@ const PREPARED_LEAVES: Array[String] = GATE_LEAVES + SHEET_LEAVES
 const SOFT_LEAVES: Array[String] = ["cloth", "curtain", "growth", "thicket"]
 const GROWTH_LEAVES: Array[String] = ["thicket", "branches", "burrow"]
 const TIMBER: Color = Color(0.36, 0.24, 0.14)
+const SLAB_STONE: Color = Color(0.42, 0.38, 0.35)
 const SUPPORT_THICKNESS: float = 0.30
 const SUPPORT_CLEARANCE: float = 0.005
 const SUPPORT_BEAM_SPAN: float = 1.1
@@ -1039,8 +1040,29 @@ class TowerGate:
 
 const PART_FOLDER: String = "house_parts/tharbad/"
 
+static func part_file(part: String) -> String:
+	return "res://assets/%s%s.glb" % [PART_FOLDER, part]
+
 static func part_mesh(part: String) -> Mesh:
-	return CaveKit.loaded(PART_FOLDER + part, "res://assets/%s%s.glb" % [PART_FOLDER, part])
+	return CaveKit.loaded(PART_FOLDER + part, part_file(part))
+
+const DOOR_MODELS: String = "res://data/door_models.json"
+
+static func leaf_files() -> Array[String]:
+	var files: Array[String] = []
+	for leaf_row: Variant in TypedRead.arr(WallKits.table(), "plain_leaves"):
+		var leaf: WallKits.Leaf = WallKits.leaf_from(leaf_row)
+		if leaf != null:
+			files.append(leaf.path)
+	for door: Variant in TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(DOOR_MODELS)), "doors").values():
+		files.append(TypedRead.text(TypedRead.dict_of(door), "model"))
+	for edge: String in HouseKitCrown.gate_models():
+		var gate: Dictionary = HouseKitCrown.gate_model(edge)
+		var leaves: Dictionary = TypedRead.dict(gate, "leaves")
+		for part: String in [TypedRead.text(leaves, "left"), TypedRead.text(leaves, "right"), TypedRead.text(gate, "gatehouse")]:
+			if not part.is_empty():
+				files.append(part_file(part))
+	return files
 
 static func part_piece(part: String, piece_name: String) -> MeshInstance3D:
 	var mesh := part_mesh(part)
@@ -1352,6 +1374,8 @@ func room_view() -> MapRoomView:
 
 func leaf_kind() -> String:
 	var leaf: Dictionary = seated_leaf(row, face)
+	if not SeatedSlab.seat_of(leaf).is_empty():
+		return TypedRead.text(leaf, "kind")
 	var found_as: String = str(WayLid.FOUND_AS.get(str(leaf.get("found_leaf", "")), ""))
 	if not found_as.is_empty() and secret_way() and is_found():
 		return found_as
@@ -1359,8 +1383,9 @@ func leaf_kind() -> String:
 
 func leaf_material() -> String:
 	var leaf: Dictionary = seated_leaf(row, face)
-	if (leaf_kind() != str(leaf.get("kind", "")) or wears_timber_leaf()) and not str(leaf.get("found_material", "")).is_empty():
-		return str(leaf["found_material"])
+	var found_material: String = str(leaf.get("found_material", ""))
+	if not found_material.is_empty() and WayLid.FOUND_AS.has(str(leaf.get("found_leaf", ""))) and secret_way() and is_found():
+		return found_material
 	return str(leaf.get("material", ""))
 
 func wears_timber_leaf() -> bool:
@@ -1837,6 +1862,14 @@ func leaf_node(found: bool = false) -> Node3D:
 	if standing_in and WayRecords.hangs_own_gate(row, seat):
 		hang_own_gate(node, TypedRead.dict(leaf, "hung"), seat)
 		return node
+	var slab_seat := SeatedSlab.seat_of(leaf)
+	if not slab_seat.is_empty():
+		hang_seated_slab(node, slab_seat, seat)
+		return node
+	var cut := CutLeaf.cut_of(row, seat)
+	if not cut.is_empty():
+		hang_cut_leaf(node, cut, seat)
+		return node
 	var great := TypedRead.dict(HouseKitCrown.gate_model(str(row.get("key", ""))), "leaves")
 	if not great.is_empty():
 		great_leaves(node, great)
@@ -1907,11 +1940,41 @@ func leaf_node(found: bool = false) -> Node3D:
 			var mesh_piece := piece as MeshInstance3D
 			WayLid.hang_leaf(view, mesh_piece, Transform3D.IDENTITY, Vector3.DOWN if right else Vector3.UP, hinge, Vector3.ONE,
 				Transform3D(Basis(), -hinge) * mesh_piece.transform, WayLid.DOOR_SWING)
+	if TypedRead.flag(leaf, "fixed"):
+		for hung: MeshInstance3D in hung_leaves(node):
+			Door.of(hung).fixed = true
 	if not kind in SOFT_LEAVES:
 		node.add_child(collider(board, middle))
 	if knob != null:
 		CaveMouth.knob_seat_leaves(node, knob, Vector2(board.x, board.y), view)
 	return node
+
+func hang_seated_slab(node: Node3D, slab_seat: Dictionary, seat: String) -> void:
+	var faces_of := TypedRead.dict(row, "faces")
+	var stands := TypedRead.text(slab_seat, "face")
+	var stones: Dictionary[bool, Material] = {}
+	for f: String in faces_of:
+		var stone: Material = RockMass.shell_face(_catalogue, TypedRead.text(TypedRead.dict(faces_of, f), "room"))
+		stones[f == stands] = stone if stone != null else Palette.shade(null, SLAB_STONE, 1.0, 0.0, Palette.DETAIL_NONE)
+	node.set_meta("hinge", stands)
+	SeatedSlab.hang(room_view(), node, slab_seat, room_zero(), seat != stands, stones.get(true), stones.get(false, stones.get(true)))
+
+func hang_cut_leaf(node: Node3D, cut: Dictionary, seat: String) -> void:
+	var stands := hinge_of(row)
+	var hinged := TypedRead.dict(TypedRead.dict(row, "faces"), stands)
+	var stone: Material = RockMass.shell_face(_catalogue, TypedRead.text(hinged, "room"))
+	node.set_meta("hinge", stands)
+	CutLeaf.hang(room_view(), node, cut, TypedRead.num(TypedRead.dict(hinged, "window"), "near"), room_zero(), seat != stands,
+		stone if stone != null else Palette.shade(null, SLAB_STONE, 1.0, 0.0, Palette.DETAIL_NONE))
+
+func room_zero() -> float:
+	return -hinge_floor() if standing_in else -position.y / maxf(transform.basis.y.length(), 0.001)
+
+func hinge_floor() -> float:
+	var hinge := TypedRead.dict(TypedRead.dict(row, "faces"), hinge_of(row))
+	var room := TypedRead.text(hinge, "room")
+	var tall: float = MapLayout.room_scale(_catalogue.layout, room)
+	return unbuilt_floor(_catalogue, room, window_transform(hinge, tall).origin) / tall
 
 func hang_own_gate(node: Node3D, hung: Dictionary, of_face: String = face) -> void:
 	var mesh: Mesh = own_gate_mesh(hung)

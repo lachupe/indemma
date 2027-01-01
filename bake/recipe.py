@@ -277,6 +277,7 @@ RELEASE_STEPS = {
                writes=TAIL_FILES["7s"] + tuple(("store", kind) for kind in SIDE_KINDS + (wall_pieces.KIND, hand_receipts.book_kind(hand_receipts.SIDES)))),
     "7sy": Code(sources=MAP, data=VERIFY_DATA, entry="bake.tools.verify", reads=world_files(SIDES_VERIFY_FILES) + (("3r", "rooms.json.gz"),), writes=verdicts("sides")),
     "7k": Code(sources=PLACEMENT + (found_layer.REL,), rows=("cave_shell_ways",), entry="bake.cave_shell.step",
+               data=("data/floor_kinds.json", "data/culture_floors.json", "data/render/floor_tiles.json"),
                reads=(WORLD_EDGES,) + tuple(("store", kind) for kind in (way_pieces.END, side_way_pieces.KIND, gate_pieces.KIND, wall_pieces.KIND, shell_pieces.PEOPLE, "room_fact")),
                writes=TAIL_FILES["7k"] + tuple(("store", kind) for kind in (*shell_pieces.KINDS, play_zones.KIND))),
     "7ky": Code(sources=MASONRY, data=VERIFY_DATA, entry="bake.tools.verify", reads=world_files(("cave_shell.bin", "edges.json.gz")), writes=verdicts("caves")),

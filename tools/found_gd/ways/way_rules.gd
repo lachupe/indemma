@@ -109,21 +109,24 @@ static func placed_own(catalogue: MapCatalogue, overlay: MapOverlay, id: String,
 				anchor = GroundWays.anchor_for(layout, id, planned)
 				if passing:
 					anchor["branch"] = "side passage"
+					if TypedRead.text(planned, "chosen_by") == "water":
+						anchor["way"] = "water"
 				if passing and one_storey:
-					if bool(anchor["drawn_here"]):
+					if TypedRead.text(planned, "builder") == id:
 						anchor["passage"] = GroundWays.passage_ends(layout, id, planned)
 				elif passing:
 					var upper: bool = layout.ground.stand_height(id) > layout.ground.stand_height(far)
 					anchor["passage"] = GroundWays.passage_ends(layout, id, planned, landing if upper else 0.0)
-					if upper and (1.0 - landing) * float(planned["run"]) >= LANDING_LEAST:
-						anchor["landing"] = not bool(anchor.get("drawn_here", false))
-						anchor["drawn_here"] = true
-						anchor["landing_from"] = snappedf(landing, 0.001)
-						anchor["facing_way"] = "ground"
-					elif upper:
-						anchor["drawn_here"] = false
-						anchor["facing_way"] = "arrow"
-						anchor.erase("passage")
+					if upper and TypedRead.text(planned, "piece") != "arrow":
+						if (1.0 - landing) * TypedRead.num(planned, "run") >= LANDING_LEAST:
+							anchor["landing"] = not TypedRead.flag(anchor, "drawn_here")
+							anchor["drawn_here"] = true
+							anchor["landing_from"] = snappedf(landing, 0.001)
+							anchor["facing_way"] = "ground"
+						else:
+							anchor["drawn_here"] = false
+							anchor["facing_way"] = "arrow"
+							anchor.erase("passage")
 				if not deck.is_empty():
 					anchor["beside_deck"] = bank >= 0
 					anchor["beneath"] = bank < 0
@@ -254,9 +257,10 @@ static func ground_plan(catalogue: MapCatalogue, overlay: MapOverlay, layout: Ma
 	var handed_plain: bool = str(way.get("origin", "")) == "hand" and not str(way["kind"]) in CLIMBS
 	var behind_door: bool = not planned.is_empty() and not passing and not handed_plain and closed_step(catalogue, layout, planned)
 	if passing or behind_door:
-		var pair_kind: String = str(way["kind"]) if id == str(planned["lo"]) \
-			else str(aloft_climb(catalogue, overlay, layout, far, MapPresentation.opposite(direction), id,
-				RoomWays.way_of(catalogue, overlay, far, MapPresentation.opposite(direction)))["kind"])
+		var back: String = MapPresentation.opposite(direction)
+		var pair_kind: String = str(way["kind"])
+		if id != TypedRead.text(planned, "lo") and RoomWays.far_end(catalogue, far, back) == id:
+			pair_kind = str(aloft_climb(catalogue, overlay, layout, far, back, id, RoomWays.way_of(catalogue, overlay, far, back))["kind"])
 		if passing or (pair_kind == "slope" and SideWays.mapped_door(layout, id, far)):
 			var through: Dictionary = GroundWays.passage(layout, planned, pair_kind, pair_text(catalogue, id, far))
 			landing = passage_landing(layout, through)

@@ -23,11 +23,12 @@ import hashlib
 import math
 import os
 import pickle
+from types import SimpleNamespace
 
 import numpy as np
 
 from bake.shared.surface_pieces import unwrap, wrap
-from bake.shared.surface_resume import unshared, value_bytes
+from bake.shared.surface_resume import key_of_parts, key_parts, unshared, value_bytes
 
 PLATE = "surface_plate"
 CUTS = "surface_room_cuts"
@@ -200,6 +201,35 @@ def announce(keep):
         os.environ[ENV] = keep.get("store") or store_path()
     else:
         os.environ.pop(ENV, None)
+
+
+ROOM_PLANES_READS = ("rooms", "bridges", "beds", "plate_by_id", "columns", "rows", "portal_sides", "sea_water", "up_land", "up_water", "mountain", "detail", "box")
+
+
+def handed_parts(C):
+    """{part: sum} of what room_planes.solve() reads of the constraints `C`."""
+    return key_parts("room planes' constraints", {name: getattr(C, name) for name in ROOM_PLANES_READS})
+
+
+def handed(C):
+    """What the planes' process takes of the surface's constraints instead of building them again, with the sums they had when they were built
+    (solved_surface()); None where `C` holds no whole surface."""
+    parts = getattr(C, "handed_parts", None)
+    return {"parts": parts, "reads": {name: getattr(C, name) for name in ROOM_PLANES_READS}} if parts else None
+
+
+def taken(passed, say=print):
+    """The constraints of handed(), `sum` their one sum; None where nothing was given or a part is not as it was built: the solve then builds its own."""
+    if passed is None:
+        return None
+    C = SimpleNamespace(**passed["reads"])
+    parts = handed_parts(C)
+    if parts != passed["parts"]:
+        say("room planes: the surface's constraints are built again, for these changed after they were built: %s" % ", ".join(
+            sorted(name for name in parts if parts[name] != passed["parts"].get(name))))
+        return None
+    C.sum = key_of_parts(parts)
+    return C
 
 
 WINDOW_KINDS = (PLATE, CUTS, CORRIDOR)

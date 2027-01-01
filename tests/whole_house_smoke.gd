@@ -16,6 +16,12 @@ const LOG: String = "vale_log"
 const CASING: float = 0.3
 const STANDS_IN: float = 0.05
 const FAR_OUT: float = 40.0
+const UNEVEN := Vector2(2.0, 1.25)
+const CARRIES: Dictionary[String, Transform3D] = {
+	"where it stands": Transform3D.IDENTITY,
+	"moved and turned": Transform3D(Vector3(0.8, 0.0, -0.6), Vector3.UP, Vector3(0.6, 0.0, 0.8), Vector3(31.0, 4.0, -17.0)),
+	"turned and drawn half as large": Transform3D(Vector3(0.0, 0.0, 0.5), Vector3(0.0, 0.5, 0.0), Vector3(-0.5, 0.0, 0.0), Vector3(-12.0, 0.0, 9.0)),
+}
 const FIRE_OFF: float = 0.8
 ## A mesh lower than this over the floor is walked over.
 const FLAT: float = 0.15
@@ -285,11 +291,15 @@ func check_bounds(room: String, side: int, plan: Dictionary, walls: PackedVector
 	var normal := RectIndex.side_normal(side)
 	var across := Vector3.UP.cross(normal)
 	var line := BuildingIndex.reach_of(TypedRead.arr(plan, WholeHouse.INSIDE), normal)
-	var ground := WholeHouse.floor_in(map, room, Rect2(-FAR_OUT, -FAR_OUT, FAR_OUT * 2.0, FAR_OUT * 2.0), Transform3D.IDENTITY)
-	var edge := ground.end if normal.x + normal.z > 0.0 else -ground.position
-	check(absf((edge.x if absf(normal.x) > 0.5 else edge.y) - line) <= CENTIMETRE, "%s: the floor people stand on ends at the wall of the plan" % where)
-	check(WholeHouse.entry_reach(map, room, side, FAR_OUT) <= line, "%s: who comes in stands inside" % where)
-	check(WholeHouse.kept_inside(map, room, normal * FAR_OUT).dot(normal) < line, "%s: a place given to people lies inside" % where)
+	check_carried(where, room, side, line)
+	var sizes := map.layout.rects.sizes
+	var own_size: Variant = sizes.get(room)
+	sizes[room] = UNEVEN
+	check_carried("%s, room made %s cells" % [where, UNEVEN], room, side, line)
+	if own_size == null:
+		sizes.erase(room)
+	else:
+		sizes[room] = own_size
 	var flat := PackedVector3Array()
 	for vertex: Vector3 in walls:
 		flat.append(Vector3(vertex.dot(across), vertex.y, vertex.dot(normal)))
@@ -299,6 +309,25 @@ func check_bounds(room: String, side: int, plan: Dictionary, walls: PackedVector
 	var count := Vector2i(int((BuildingIndex.reach_of(inside, across) - bend - low) / GRAIN) + 1, 4)
 	var near := Array(LogWall.depths(flat, Rect2(low, FLOOR_UP, GRAIN, 0.4), count)).min() as float
 	check(near >= line - STANDS_IN, "%s: the wall stands %.2f inside the floor of the plan" % [where, line - near])
+
+func check_carried(where: String, room: String, side: int, line: float) -> void:
+	var normal := RectIndex.side_normal(side)
+	var own := RectIndex.room_transform(map.layout, room, map.layout.frame_of(room))
+	for carry_name: String in CARRIES:
+		var carry: Transform3D = CARRIES[carry_name]
+		var placed := carry * own
+		var into_metres := (carry * Transform3D(Basis.IDENTITY, own.origin)).affine_inverse()
+		var told := "%s, %s" % [where, carry_name]
+		var ground := WholeHouse.floor_in(map, room, RoomOccupants.floor_rect_of(placed), placed)
+		var middle := Vector3(ground.get_center().x, placed.origin.y, ground.get_center().y)
+		var edge := middle + (normal * Vector3(ground.size.x, 0.0, ground.size.y) * 0.5).rotated(Vector3.UP, RoomOccupants.floor_turn_of(placed))
+		var floor_end := (into_metres * edge).dot(normal)
+		check(absf(floor_end - line) <= CENTIMETRE, "%s: the floor people stand on ends at %.2f m, the wall of the plan stands at %.2f" % [told, floor_end, line])
+		var kept := (into_metres * (placed * WholeHouse.kept_inside(map, room, normal * FAR_OUT))).dot(normal)
+		check(absf(kept - (line - WholeHouse.BODY_IN)) <= CENTIMETRE, "%s: a place given to people is held at %.2f m, the wall stands at %.2f" % [told, kept, line])
+		check(WholeHouse.kept_inside(map, room, normal * CENTIMETRE).is_equal_approx(normal * CENTIMETRE), "%s: a place inside is left where it is" % told)
+		var came := (into_metres * (placed * (normal * WholeHouse.entry_reach(map, room, side, RoomOccupants.ENTRY_RADIUS)))).dot(normal)
+		check(came <= line - WholeHouse.AT_DOOR + CENTIMETRE, "%s: who comes in stands at %.2f m, the wall stands at %.2f" % [told, came, line])
 
 func check_poured_once(room: String) -> void:
 	for side: int in Grid.SIDES.size():
@@ -562,6 +591,7 @@ func check_layout(room: String, plan: Dictionary, view: MapRoomView) -> void:
 	var dims := map.layout.dims_of(room)
 	var things := footprints(view)
 	var spare := INF
+	check(not WholeHouse.is_small(map, room) or dims == Vector2.ONE, "room %s: a small house stands in a room of one cell, this one is %s" % [room, dims])
 	for thing: Dictionary in things:
 		var hull: PackedVector2Array = thing["hull"]
 		for point: Vector2 in hull:
@@ -584,7 +614,7 @@ func check_layout(room: String, plan: Dictionary, view: MapRoomView) -> void:
 			doorway.append(Vector2(point.x, point.z))
 		for thing: Dictionary in things:
 			check(Geometry2D.intersect_polygons(thing["hull"], doorway).is_empty(), "room %s: %s stands in a doorway" % [room, thing["name"]])
-		var arrival := across * middle + normal * WholeHouse.entry_reach(map, room, side, RoomOccupants.ENTRY_RADIUS * (dims.x if absf(normal.x) > 0.5 else dims.y))
+		var arrival := across * middle + normal * WholeHouse.entry_reach(map, room, side, RoomOccupants.ENTRY_RADIUS) * (dims.x if absf(normal.x) > 0.5 else dims.y)
 		var spot := Vector2(arrival.x, arrival.z)
 		for thing: Dictionary in things:
 			check(away(spot, thing["hull"]) >= EntityView.BODY_WIDTH * 0.5, "room %s: %s covers an arrival spot" % [room, thing["name"]])

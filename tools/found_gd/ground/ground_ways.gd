@@ -184,7 +184,10 @@ static func passage(layout: MapLayout, way: Dictionary, kind: String, text: Stri
 		reach = maxf(reach, run)
 		low = Vector3(high.x + away.x * reach, low.y, high.z + away.y * reach)
 	var result: Dictionary = between(layout, low if low_id == lo else high, high if low_id == lo else low, false, "", false, true)
-	as_piece(result, "path" if kind == "slope" else "steps", "side passage")
+	if kind == "water":
+		as_piece(result, "arrow", "water")
+	else:
+		as_piece(result, "path" if kind == "slope" else "steps", "side passage")
 	result["branch"] = "side passage"
 	result["lo"] = lo
 	result["hi"] = hi

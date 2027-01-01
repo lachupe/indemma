@@ -6,18 +6,20 @@ from typing import NamedTuple
 from bake.coarse_plan import plan_world as pw
 from bake.room_rules.side_records.frame_rect import lattice_rect
 from bake.shared import grid, meet
+from bake.side_pieces import street_rows
 from bake.ways import way_records
 
 STOREY, FLOOR, SKY, TERRAIN = 4, 5, 8, 9
 ROOFED, OPEN, CITY = "roofed", "open", "CITY"
-OWN, HOUSE, PLANNED, LOT = "own", "house", "planned", "street_plot"
+OWN, HOUSE, PLANNED, LOT, ROW = "own", "house", "planned", "street_plot", "street_row"
 RING, WORDS, GROUND, COVERED = "ring", "words", "town_ground", "covered"
-HOUSES = (OWN, HOUSE, PLANNED, LOT)
+HOUSES = (OWN, HOUSE, PLANNED, LOT, ROW)
 OWNED, TOO_LONG, TWO_OWNERS, NO_OWNER = "owned", "too_long", "two_owners", "no_owner"
 BUILT_OPEN, TOWN_GROUND = "built_open", "town_ground"
 NO_WAY = ("closed", "void")
 SLACK = 1.0
 LOT_HOUSE = 0.85
+LATTICE = 0.5
 
 
 class Claim(NamedTuple):
@@ -129,8 +131,8 @@ def past(span, claimed):
 
 
 class WallOwners:
-    def __init__(self, table, lots=None, rings=None, wall_named=()):
-        self.lots, self.rings, self.wall_named = lots or {}, rings or {}, frozenset(wall_named)
+    def __init__(self, table, lots=None, rings=None, wall_named=(), rows=()):
+        self.lots, self.rings, self.wall_named, self.street_rows = lots or {}, rings or {}, frozenset(wall_named), rows
         self.rows = {rid: row for f in table["frames"].values() for rid, row in f["rooms"].items()}
         self.frame_of = {rid: name for name, f in table["frames"].items() for rid in f["rooms"]}
         self.ways = way_records.sides(table)
@@ -161,7 +163,7 @@ class WallOwners:
         row = self.rows[rid]
         if row[SKY] != OPEN:
             return [Claim(OWN, rid, 0.0, self.length(rid, side))]
-        out = self.houses_beside(rid, side) + self.houses_entered(rid, side) + self.house_planned(rid, side)
+        out = self.houses_beside(rid, side) + self.houses_entered(rid, side) + self.house_planned(rid, side) + self.row_planned(rid, side)
         for e, k in self.on[(rid, side)]:
             said = e.get("closure_" + k) or {}
             for owner, told in ((GROUND, said.get("town_side")), (WORDS, said.get("named"))):
@@ -177,6 +179,11 @@ class WallOwners:
             return []
         wide = (grid.CELL_UNITS - 2.0 * lot.get("inset_m", 0.0)) * (1.0 if lot.get("fill") else LOT_HOUSE)
         return [Claim(LOT, rid, (grid.CELL_UNITS - wide) / 2.0, (grid.CELL_UNITS + wide) / 2.0)]
+
+    def row_planned(self, rid, side):
+        line_m = [[(at - LATTICE) * grid.CELL_UNITS for at in corner] for corner in line(self.rows[rid], side)]
+        return [Claim(ROW, rid, low, high) for row in self.street_rows if row["frame"] == self.frame_of[rid]
+                for low, high in street_rows.spans_on(row, rid, side, line_m)]
 
     def town_wall(self, rid, side):
         row, frame = self.rows[rid], self.frame_of[rid]

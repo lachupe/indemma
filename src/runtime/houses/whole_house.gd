@@ -61,7 +61,7 @@ static func drawn_outside(space: String, row: Dictionary) -> Dictionary:
 	if name.is_empty():
 		return row
 	var drawn := TypedRead.dict_of(JsonFile.fixed(OUTSIDE_FOLDER + name + ".json"))
-	return row.merged({"key": drawn["key"], "placements": drawn["placements"], "old": drawn["old"]}, true)
+	return row.merged({"key": drawn["key"], "placements": drawn["placements"], "shut": TypedRead.arr(drawn, "shut"), "old": drawn["old"]}, true)
 
 static func is_whole(plan: Dictionary) -> bool:
 	return TypedRead.flag(plan, BuildingIndex.WHOLE_PLAN)
@@ -80,23 +80,39 @@ static func inside_of(plan: Dictionary) -> Rect2:
 	var low := -Vector2(TypedRead.num_of(lines[0]), TypedRead.num_of(lines[2]))
 	return Rect2(low, Vector2(TypedRead.num_of(lines[1]), TypedRead.num_of(lines[3])) - low)
 
+static func metres_per_unit(catalogue: MapCatalogue, room: String) -> Vector2:
+	if catalogue.layout == null:
+		return Vector2.ONE
+	var size := RectIndex.size_basis(catalogue.layout, room)
+	return Vector2(size.x.x, size.z.z)
+
+static func inside_in_room(catalogue: MapCatalogue, room: String, margin: float) -> Rect2:
+	var inside := inside_of(plan_of(catalogue, room)).grow(-margin)
+	if not inside.has_area():
+		return Rect2()
+	var metres := metres_per_unit(catalogue, room)
+	return Rect2(inside.position / metres, inside.size / metres)
+
 static func floor_in(catalogue: MapCatalogue, room: String, cell: Rect2, placement: Transform3D) -> Rect2:
-	var inside := inside_of(plan_of(catalogue, room))
+	var inside := inside_in_room(catalogue, room, 0.0)
 	if not inside.has_area():
 		return cell
-	var low := placement * Vector3(inside.position.x, 0.0, inside.position.y)
-	var high := placement * Vector3(inside.end.x, 0.0, inside.end.y)
-	return Rect2(Vector2(low.x, low.z), Vector2.ZERO).expand(Vector2(high.x, high.z))
+	var middle := placement * Vector3(inside.get_center().x, 0.0, inside.get_center().y)
+	var size := inside.size * Vector2(flat(placement.basis.x).length(), flat(placement.basis.z).length())
+	return Rect2(flat(middle) - size * 0.5, size)
 
 static func kept_inside(catalogue: MapCatalogue, room: String, at: Vector3) -> Vector3:
-	var inside := inside_of(plan_of(catalogue, room)).grow(-BODY_IN)
+	var inside := inside_in_room(catalogue, room, BODY_IN)
 	if not inside.has_area():
 		return at
 	return Vector3(clampf(at.x, inside.position.x, inside.end.x), at.y, clampf(at.z, inside.position.y, inside.end.y))
 
 static func entry_reach(catalogue: MapCatalogue, room: String, side: int, free: float) -> float:
 	var lines := TypedRead.arr(plan_of(catalogue, room), INSIDE)
-	return minf(free, BuildingIndex.reach_of(lines, RectIndex.side_normal(side)) - AT_DOOR) if lines.size() == 4 else free
+	if lines.size() != 4:
+		return free
+	var normal := RectIndex.side_normal(side)
+	return minf(free, (BuildingIndex.reach_of(lines, normal) - AT_DOOR) / absf(flat(normal).dot(metres_per_unit(catalogue, room))))
 
 static func all_rooms() -> Dictionary[String, bool]:
 	var found: Dictionary[String, bool] = {}
@@ -367,7 +383,7 @@ static func settle_things(catalogue: MapCatalogue, room: MapRoomView, group: Nod
 		var jamb := across * TypedRead.num(window, "width") * 0.5
 		var deep := normal * (out - DOOR_DEEP)
 		kept.append(between(flat(along - jamb + normal * out), flat(along + jamb + deep)).grow(-SLACK))
-		var spot := flat(along + normal * entry_reach(catalogue, room.id, side, Grid.SIZE * 0.5 * absf(flat(normal).dot(dims))))
+		var spot := flat(along) + flat(normal) * metres_per_unit(catalogue, room.id) * entry_reach(catalogue, room.id, side, Grid.SIZE * 0.5)
 		spots.append(spot)
 		lanes.append(between(spot, flat(along)).grow(LANE))
 		lanes.append(between(flat(along), Vector2.ZERO).grow(LANE))

@@ -491,7 +491,7 @@ func ground_way_checks(view: MapRoomView, direction: String, room_end: Dictionar
 	RoomGroundFrame.ground_node(view).add_child(well)
 	var stairs := Node3D.new()
 	well.add_child(stairs)
-	WayBuilder.build(view, well, stairs, direction, anchor)
+	WayBuilder.finish(view, WayBuilder.begin(view, well, stairs, direction, anchor))
 	var land: Node3D = well.get_node(NodePath(String(RoomGroundFrame.LAND_FRAME))) as Node3D
 	check(land.global_basis.is_equal_approx(Basis.IDENTITY), said + ": a way over the ground is laid on the land as planned: %s" % land.global_basis)
 	var walked: PackedVector3Array = WayShape.route(anchor, direction)

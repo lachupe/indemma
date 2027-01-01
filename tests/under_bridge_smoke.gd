@@ -564,8 +564,9 @@ func run() -> void:
 	for label: String in ["hidden_view", "cached frame", "stall wake"]:
 		reached_path(label, FISSURE)
 	app.navigator.confirm_room(BRIDGE)
-	await await_frames_until(func() -> bool: return app.window.ladder.rung_of(BRIDGE) == RoomRung.PROPS)
-	await settle_scene()
+	if not await await_until(func() -> bool: return app.window.ladder.rung_of(BRIDGE) == RoomRung.PROPS, 60.0, "the bridge room's furniture"):
+		return
+	await walk_low()
 	await rebuilt_deck(BRIDGE, deck)
 	print("PASS: under the Nen-i-Sul bridge: the deck seen through without shadows, the swimmer floating, the way up onto the deck and the road across it" if not failed else "FAIL: under the bridge")
 	end_test(1 if failed else 0)

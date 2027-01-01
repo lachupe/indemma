@@ -400,13 +400,14 @@ def wall_freed(ineq, uppers):
     return [q for q in ineq if not (q[3] == "walk cap" and (q[0] in uppers or q[1] in uppers))]
 
 
-def solve(inputs, descs, hold, side_facts, say=print, water_levels=None, orders=None, hill_faces=(), canyon_walls=(), result=None, bounds=(), level_floor=()):
-    """The planes of every room (h, gx, gy) by id, on their grids (ADR 0260). `level_floor`: the rooms the hand holds level (land_hand.json)."""
+def solve(inputs, descs, hold, side_facts, say=print, water_levels=None, orders=None, hill_faces=(), canyon_walls=(), result=None, bounds=(), level_floor=(), constraints=None):
+    """The planes of every room (h, gx, gy) by id, on their grids (ADR 0260). `level_floor`: the rooms the hand holds level (land_hand.json).
+    `constraints`: the surface's own (constraint_pieces.taken()); None: built here from `inputs`, the same."""
     t0 = time.time()
     from bake.shared.common import Clock
     clock = Clock()                 # setup and solve as durations (FEAT.223 J0): build_constraints, setup, solve, levels, re-solve, verdicts
     rep = {}
-    C = constraint_pieces.constraints(inputs, sb.ctx.machine_workers(), lambda m: None, "room_planes")      # BAKE_WORKERS: the same constraints as one (FEAT.107)
+    C = constraints if constraints is not None else constraint_pieces.constraints(inputs, sb.ctx.machine_workers(), lambda m: None, "room_planes")
     clock.lap("build_constraints")
     rooms = dict(C.rooms)
     rooms.update({b: C.bridges[b] for b in C.bridges if b in C.plate_by_id})

@@ -167,7 +167,7 @@ func read(cluster: Dictionary) -> void:
 	var catalogue: MapCatalogue = map_catalogue
 	var overlay: MapOverlay = map_overlay
 	choose_covering(cluster, catalogue, overlay)
-	dug_in = bool((cluster.get("roof", {}) as Dictionary).get("smial", false))
+	dug_in = bool((cluster.get("roof", {}) as Dictionary).get("smial", false)) and not BuildingIndex.resolved(catalogue, "crowns").has(anchor_id)
 	if dug_in:
 		covering = "turf"
 	house = (cluster.get("roof", {}) as Dictionary).get("house", {})

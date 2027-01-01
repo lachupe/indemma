@@ -1167,7 +1167,7 @@ def village_ways(world, edges, sides):
     record's; the face inside lays the village's own kind with the way's opening (village_course()). A palisade's inner face is the ring's (plan_ring()), a stone town's ways are its gates, a way indoors, a
     building's own wall and a secret way stay as they are."""
     ring = world.get("ring") or {}
-    kinds, town, indoors = ring.get("kind") or {}, ring.get("town") or {}, ring.get("indoors") or ()
+    kinds, town, indoors, frame = ring.get("kind") or {}, ring.get("town") or {}, ring.get("indoors") or (), ring.get("frame") or {}
     out = {}
     for e in edges:
         a, b = e.get("a"), e.get("b") or e.get("across")
@@ -1176,8 +1176,8 @@ def village_ways(world, edges, sides):
         if any((e.get(face) or {}).get("built") for face in ("kit_a", "kit_b")):
             continue
         for own, other in ((a, b), (b, a)):
-            place, kind = str(town.get(own) or ""), kinds.get(own)
-            if not place.startswith("space:") or town.get(other) == place or kind not in (*YIELDING, PALISADE):
+            place, kind = town.get(own), kinds.get(own)
+            if not place or frame.get(own) != place or town.get(other) == place or kind not in (*YIELDING, PALISADE):
                 continue
             rec = sides.get(e["key"]) or {}
             if own not in (a, e.get("b")):

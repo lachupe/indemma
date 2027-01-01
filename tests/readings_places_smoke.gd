@@ -53,7 +53,7 @@ func run() -> void:
 			var drawn: String = CaveRule.family_of(patch, terrain, RoomFacts.up_a_tree(map, overlay, id))
 			var wanted: String = MasonryRule.of_words(str(entry["masonry"]), patch.get("materials"), str(map.field(id, "description", "")))
 			if wanted == "hewn":
-				drawn = "hewn" if bool(patch.get("hewn", false)) and (drawn == "natural" or not str(patch.get("wall_kit", "")).is_empty()) else drawn
+				drawn = "hewn" if drawn == "worked" or bool(patch.get("hewn", false)) else drawn
 			if drawn != wanted:
 				stones.append("%s: %s, the layer's %s%s" % [name, drawn, entry["masonry"], "" if wanted == str(entry["masonry"]) else " (its words' %s)" % wanted])
 			var look: String = SkyRule.on(map, overlay).look_sky(id)
