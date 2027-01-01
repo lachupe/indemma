@@ -25,7 +25,7 @@ Fact and owner: none new.
 
 ## Validation
 
-A unit test of `cliff_near()` and `laid_mini()` without sheer ground; then the next normal bake.
+`cliff_near()` and `laid_mini()` without sheer ground in test_land_place.py; then the next normal bake.
 
 ## Decisions and evidence
 
