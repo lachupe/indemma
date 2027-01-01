@@ -5,12 +5,17 @@ status: "open"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 track: "Bugfixing"
 verification: {"test": "the contract in test_land_mask finds no raw masked write of the land and each moved pass makes no needle on made-up land"}
 topic_plan: "self"
 fast_check: "PYTHONPATH=tests python3 -m unittest test_land_mask"
 deep_check: "the next land bake counts no needle added beside rooms by a step of the join"
+implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
+stage: "in-progress"
+branch: "fix/one-land-writer-0101"
+worktree: "mume3d-bf-1400"
+assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1400", "branch": "fix/one-land-writer-0101", "started": "2027-01-01T14:46:34Z"}
 ---
 
 # FEAT.643 — Move the remaining raw masked land writes onto land_mask.write() and delete the ratchet
