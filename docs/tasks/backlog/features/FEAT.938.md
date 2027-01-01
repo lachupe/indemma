@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Request and trial, 2027-01-01
+
+The user, 2027-01-01, after saying yes to large uneven faces in natural caves (FEAT.920): "CAN WE HAVE UNEVEN ROCKS AND MOUNTAINS?" and "Do a poc? Show me how it might look like?" The trial rewrites only height_fine.bin in a private copy of the world, read through MUME_WORLD_FINE: steep ground away from every room is laid anew as a net of squarish tilted faces, 12 to 24 units wide, rooms and the 5 units round them unchanged. No bake. The real change would belong to the fine height stage of step 5, so the steps after it run again: it goes with a planned bake, never one of its own. Not in the trial: loose boulders and the cliffs the client draws between two rooms. Scope and acceptance are written once the user has seen the pictures.
