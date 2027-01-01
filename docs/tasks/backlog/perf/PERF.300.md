@@ -10,13 +10,13 @@ verification: {"scenario": "728 builds in steps under 15 ms"}
 topic_plan: "self"
 fast_check: "the room build timing of FIX.2147"
 deep_check: "the same timing over all rooms with props and no floor record"
-stage: "handed-over"
-branch: "perf/300-houses-ahead-0101@771c82f416"
-worktree: "mume3d-far-inputs"
-stage_note: "Both parts on one branch; no bake; the ticket stays open"
-assignment: {"session": "d166a7ab-cd58-5fc9-98a4-64cf6941fdbb", "name": "Performance tickets", "machine": "archalpha", "worktree": "mume3d-far-inputs", "branch": "perf/300-houses-ahead-0101@771c82f416", "started": "2027-01-01T12:16:14Z"}
-implementers: ["Performance tickets", "d166a7ab-cd58-5fc9-98a4-64cf6941fdbb"]
 review: {"reviewer": "Reviewer a277b66a (third part)", "model": "Claude Opus", "day": "2027-01-01", "sha": "a5a67b9cac", "verdict": "land", "check": ["settled_drape_smoke", "portal_draft_smoke"], "measured": "last piece of a room, ms, before and after: 18854 15.5-26.7 to 4.2-5.5; quiet village houses 20-33 to 1.2-3.8", "remaining": "houses renewed by a find, first loads, room 2746's once 16 ms, a play check with a window", "source": "storage/topics/room-pieces-0101/REVIEW-3.md, Look at H1 and H2", "topic": {}, "recorded_by": "d166a7ab-cd58-5fc9-98a4-64cf6941fdbb"}
+implementers: ["Performance tickets", "d166a7ab-cd58-5fc9-98a4-64cf6941fdbb"]
+stage: "handed-over"
+branch: "perf/245-sound-steps-0101@a998394102a8b03d226b2ee75700f4a5cf9527ea"
+worktree: "mume3d-far-inputs"
+stage_note: "Part 3: ground reads kept per corner, quiet village houses laid ahead, drafts let go when the window or a settlement leaves the tree. Gate PASSED, review LAND. Left: houses renewed by a find, first loads, a play check with a window."
+assignment: {"session": "d166a7ab-cd58-5fc9-98a4-64cf6941fdbb", "name": "Performance tickets", "machine": "archalpha", "worktree": "mume3d-far-inputs", "branch": "perf/245-sound-steps-0101@a998394102a8b03d226b2ee75700f4a5cf9527ea", "started": "2027-01-01T16:27:26Z"}
 ---
 
 # PERF.300 — Room 728 takes about 70 ms to build in one go and has no baked floor row
