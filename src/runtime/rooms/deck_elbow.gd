@@ -101,9 +101,6 @@ static func pier(crown: float, stone: Material) -> ArrayMesh:
 	arrays[Mesh.ARRAY_COLOR] = colours
 	var made := ArrayMesh.new()
 	GpuReadback.add_held(made, Mesh.PRIMITIVE_TRIANGLES, arrays)
-	if stone is StandardMaterial3D:
-		var shaded := stone.duplicate() as StandardMaterial3D
-		shaded.vertex_color_use_as_albedo = true
-		stone = shaded
-	made.surface_set_material(0, stone)
+	var plain := stone as StandardMaterial3D
+	made.surface_set_material(0, stone if plain == null else MaterialLibrary.vertex_coloured(plain, plain.roughness))
 	return made
