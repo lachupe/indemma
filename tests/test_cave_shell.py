@@ -1814,6 +1814,46 @@ class Rules(unittest.TestCase):
             self.assertAlmostEqual(clear[1], 3.65, places=1, msg=side)
 
 
+class OpenAtTheTop(unittest.TestCase):
+    PASSAGE = ("1", "9", (16.0, 16.0, 0.0), (24.0, 16.0, 0.0))
+
+    def built(self, lips=(), hidden=False, storey=0):
+        rooms = [room(k, 1, 1) for k in (1, 2)]
+        rooms[1].storey = 1
+        p = place(rooms[:1])
+        p.rooms["2"] = rooms[1]
+        if hidden:
+            p.hidden_landings.append(self.PASSAGE)
+        else:
+            p.passages.append(self.PASSAGE)
+        p.lips = list(lips)
+        f = StoreyField(p, storey)
+        return f, mesh.build(f)
+
+    def furthest(self, parts):
+        return max(float(v[tri][:, :, 0].max()) for name, (v, _n, tri) in parts.items() if name in mesh.HOLLOW and len(tri))
+
+    def test_a_passage_to_the_top_of_a_face_ends_open_there(self):
+        _f, closed = self.built()
+        f, parts = self.built([self.PASSAGE])
+        self.assertGreater(self.furthest(closed), 24.5)
+        self.assertLessEqual(self.furthest(parts), 24.001)
+        v, _n, tri = parts["floor"]
+        self.assertGreater(float(v[tri][:, :, 0].max()), 23.999)
+        self.assertEqual([len(edges) for edges in mesh.loose_edges(f, parts)], [0, 0])
+        for h in (0.2, 1.5):
+            self.assertIsNone(first_hit(parts, (20.0, h, -16.0), (40.0, h, -16.0)))
+
+    def test_rock_that_holds_no_hollow_there_is_the_same(self):
+        for case in ({"hidden": True}, {"storey": 1}):
+            _f, before = self.built(**case)
+            _f, after = self.built([self.PASSAGE], **case)
+            self.assertEqual(set(before), set(after))
+            for name in before:
+                for a, b in zip(before[name], after[name], strict=True):
+                    np.testing.assert_array_equal(a, b)
+
+
 class ShellFile(unittest.TestCase):
     """FIX.657: the shell file reads whole as the game reads it."""
 

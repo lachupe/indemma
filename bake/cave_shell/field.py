@@ -396,6 +396,12 @@ def passage_line(foot, head, span=(0.0, 1.0)):
             foot[0] + (head[0] - foot[0]) * t1, foot[1] + (head[1] - foot[1]) * t1)
 
 
+def lip_side(r, foot, head):
+    axis = int(abs(head[1] - foot[1]) > abs(head[0] - foot[0]))
+    at, across = head[axis], r.centre[1 - axis]
+    return axis, at, 1.0 if at > r.centre[axis] else -1.0, across - r.half[1 - axis], across + r.half[1 - axis]
+
+
 def past_plane(plane, x, y):
     """Which plan points stand past `plane` (axis, at, sign), where a patch holds the rock as the tiles have it."""
     axis, at, sign = plane
@@ -1141,6 +1147,8 @@ class StoreyField:
             if k in ids and (k, far, foot, head) not in place.passages
         ]
         self.lines += [passage_line(foot, head, span) for _r, foot, head, span in self.passages]
+        lipped = {(foot, head) for _k, _far, foot, head in getattr(place, "lips", ())}
+        self.lips = [lip_side(r, foot, head) for r, foot, head, _span in self.passages if (foot, head) in lipped]
         self.necks = necks(place, storey)
         self.ways_seated = all(anchor.get("seated") for (k, _d), anchor in getattr(place, "way_spots", {}).items() if k in ids)
         self.crowns = crowns(place, storey)

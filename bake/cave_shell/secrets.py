@@ -408,6 +408,8 @@ def patches(place, storey, grown=(), main=None, which=None):
             row["ways"] = keys
         else:
             row = {"other": str(others[some[0]] if some[0] in others else far_of(place, some[0])), **row}
+            if place.hidden_passages.get(some[0]) in place.lips:
+                row["lip"] = "%s:up" % row["other"]
             if some[0] in others:
                 level_row(place, f, *some[0], row, parts, main)
             elif place.other_end(some[0]):

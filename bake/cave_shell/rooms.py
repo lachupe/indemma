@@ -182,7 +182,7 @@ def side_index(edges_path, ways=None):
 
 def spot_ways(place, doc, hidden, index=None):
     """Set way_spots, passages, hidden_passages, hidden_landings, stepped, windows, plain and framed from the way records."""
-    place.hidden_landings, place.stepped = [], []
+    place.hidden_landings, place.stepped, place.lips = [], [], []
     if doc is None:
         place.way_spots, place.passages, place.hidden_passages, place.windows, place.plain, place.framed = {}, [], {}, [], [], []
         return
@@ -216,6 +216,7 @@ def spot_ways(place, doc, hidden, index=None):
         room = place.rooms[k]
         lip = max((ground["profile"][i] for i in ground["face"]), key=lambda p: p[1])
         passage = (k, end["far"], (*room.centre, room.floor), (lip[0], -lip[2], room.floor))
+        place.lips.append(passage)
         if (k, "down") in hidden:
             place.hidden_passages[k, "down"] = passage
             place.hidden_landings.append(passage)
@@ -380,6 +381,7 @@ class Place:
     open_faces: list = field(default_factory=list)
     under_open: list = field(default_factory=list)
     stepped: list = field(default_factory=list)
+    lips: list = field(default_factory=list)       # the rows of passages that end open at the top of a face
     banks: tuple = ()
     caves: dict = field(default_factory=dict)   # the banks that are cave rooms of their own storey, as they are there (seen_from())
 

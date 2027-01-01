@@ -110,7 +110,7 @@ static func ground_wells(catalogue: MapCatalogue, id: String, storey: int, origi
 		return found
 	var hidden: Array[String] = CaveSecretFaces.floor_ways(store, id, storey)
 	for key: String in hidden:
-		if CaveSecretFaces.known(catalogue, key):
+		if CaveSecretFaces.opened(catalogue, store, key):
 			found.append(CaveSecretFaces.floor_rect(store, id, key))
 	if hidden.is_empty() and way_open(catalogue, id, patch) and within_shell(catalogue, store, id):
 		found.append(course_rect(way))
