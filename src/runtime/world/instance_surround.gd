@@ -3,6 +3,7 @@ extends Node3D
 
 
 const Filler = preload("res://src/runtime/world/map_filler.gd")
+const WaterReachesScript = preload("res://src/runtime/world/water_reaches.gd")
 const GROVE_MODELS: Dictionary[String, String] = {"pine": "trees_1119_pine", "oak": "trees_1119_broad_oak", "beech": "trees_1119_beech"}
 const RoomCeiling = preload("res://src/runtime/rooms/room_ceiling.gd")
 
@@ -1189,10 +1190,7 @@ func take(made: Dictionary, job: Dictionary) -> void:
 		var sheet := MeshInstance3D.new()
 		sheet.name = "WayWater"
 		sheet.mesh = kept["way_water"]
-		var water: ShaderMaterial = WaterShaders.reach_of(sheet)
-		water.set_shader_parameter("sea_color", GroundKinds.SEA_COLOUR)
-		water.set_shader_parameter("deep_sea_color", GroundKinds.DEEP_SEA_COLOUR)
-		sheet.material_override = water
+		sheet.material_override = WaterReachesScript.dressed(sheet, MaterialLibrary.fresh())
 		DrawReach.none(sheet)
 		sheet.layers = RenderLayers.OUTSIDE_LAYER
 		body.add_child(sheet)

@@ -19,11 +19,11 @@ const RIM_SINK: float = 1.0
 const STEEP: float = 0.55
 const WOODED: float = 0.4
 const ROCK_ALPHA: float = 0.09
-const GROVE_SPACING: float = 6.0
+const GROVE_SPACING: float = 5.0
 const GROVE_SHARE: float = 0.75
 const GROVE_FROM: float = 5.0
-const GROVE_PATH: float = 2.5
-const GROVE_PATH_REACH: float = 24.0
+const GROVE_PATH: float = 3.0
+const GROVE_PATH_REACH: float = 16.0
 const TONE_DEPTH: int = 3
 const WAYS: Array[String] = ["north", "east", "south", "west", "up", "down"]
 
@@ -57,6 +57,7 @@ static func of(catalogue: MapCatalogue, window: MapWindow, space: StringName, st
 		var surface: WorldSurfaceScript = layout.ground.land.surface
 		found.append({"level": surface.water_level_of(far) if surface != null else NAN,
 			"reach": int(surface.water_rooms.get(far, 0)) if surface != null else 0,
+			"gravel": WaterReachesScript.gravel_bed(catalogue, RectIndex.authored_cell(layout, far).x, RectIndex.authored_cell(layout, far).y),
 			"mouth": mouth, "out": out, "half": absf(out.cross(rect.size)) * 0.5,
 			"floor": RectIndex.room_transform(layout, room, space, window.origin).origin.y,
 			"anchor": beyond.get_center() - world_out * absf(world_out.dot(beyond.size)) * 0.5,
@@ -220,7 +221,7 @@ static func groves(ways: Array, ground: GroundHeight, field: SurroundField, seed
 					+ across * (column + 0.4 * RoomCeiling.lattice(seed + 37, roll.x, roll.y)) * GROVE_SPACING
 				if not within(way, at, seed, RIM, GROVE_FROM) or earlier.any(func(other: Dictionary) -> bool: return within(other, at, seed, 1.0, 0.0)):
 					continue
-				if ahead_of(way, at) < GROVE_PATH_REACH and absf(across.dot(at - (way["mouth"] as Vector2))) < float(way["half"]) + GROVE_PATH:
+				if ahead_of(way, at) < GROVE_PATH_REACH and absf(across.dot(at - (way["mouth"] as Vector2))) < GROVE_PATH:
 					continue
 				if (RoomCeiling.lattice(seed + 41, roll.x, roll.y) + 1.0) * 0.5 >= wood_at(way, ground, at) * GROVE_SHARE:
 					continue
@@ -243,19 +244,20 @@ static func tint_at(way: Dictionary, ground: GroundHeight, at: Vector2, slope: f
 	tint.a = 1.0 - ROCK_ALPHA * rock_at(way, at, slope)
 	return tint
 
-static func water_look(way: Dictionary, ground: GroundHeight, at: Vector2) -> Array:
+static func water_look(way: Dictionary, ground: GroundHeight, at: Vector2, pace: PackedFloat32Array) -> Array:
 	var surface: WorldSurfaceScript = ground.land.surface
 	var there: Vector2 = world_point(way, at)
 	var spot: Vector2 = ground.quad_index(there.x, there.y)
-	return look_of(surface, surface.reach_at(floori(spot.x), floori(spot.y)), float(way["turn"]))
+	return look_of(way, surface, surface.reach_at(floori(spot.x), floori(spot.y)), pace)
 
-static func look_of(surface: WorldSurfaceScript, reach: int, turn: float) -> Array:
+static func look_of(way: Dictionary, surface: WorldSurfaceScript, reach: int, pace: PackedFloat32Array) -> Array:
 	var flow: Vector2 = surface.water_flows[reach] if reach < surface.water_flows.size() else Vector2.ZERO
-	var turned: Vector2 = Vector2(flow.x, -flow.y).rotated(-turn)
+	var turned: Vector2 = Vector2(flow.x, -flow.y).rotated(-float(way["turn"]))
 	var marsh: bool = reach < surface.water_marsh.size() and surface.water_marsh[reach] == 1
 	var sea: bool = reach < surface.water_sea.size() and surface.water_sea[reach] == 1
-	var running: float = 0.0 if marsh or flow.length() <= 0.01 else WaterReachesScript.RUN_BASE
-	return [Color(turned.x * 0.5 + 0.5, turned.y * 0.5 + 0.5, running, 0.0 if marsh else 1.0), Vector2(1.0 if sea else 0.0, 0.0)]
+	var gravel: bool = not sea and not marsh and bool(way.get("gravel", false))
+	return [WaterReachesScript.sheet_tint(turned, pace[reach] if reach < pace.size() else 0.0, 0.0, marsh),
+		Vector2(1.0 if sea else 0.0, 0.0), Vector2(0.0, 1.0 if gravel else 0.0)]
 
 static func add_water(water: Array, points: Array[Vector3], looks: Array) -> void:
 	var level: float = 0.0
@@ -276,7 +278,7 @@ static func add_water(water: Array, points: Array[Vector3], looks: Array) -> voi
 		water[0].append(Vector3(points[corner].x, level, points[corner].z))
 		water[1].append(own[0])
 		water[2].append(own[1])
-		water[3].append(Vector2.ZERO)
+		water[3].append(own[2])
 
 static func water_mesh(water: Array) -> ArrayMesh:
 	if water.is_empty() or (water[0] as Array).is_empty():
@@ -302,6 +304,7 @@ static func buried(way: Dictionary, field: SurroundField, points: Array[Vector3]
 static func make(ways: Array, ground: GroundHeight, field: SurroundField, seed: int) -> Array:
 	var faces := SurroundFaces.new()
 	var water: Array = [[], [], [], [], []]
+	var pace := PackedFloat32Array() if ground.land.surface == null else WaterReachesScript.pace_of(ground.land.surface)
 	for index: int in range(ways.size()):
 		var way: Dictionary = ways[index]
 		var earlier: Array = ways.slice(0, index)
@@ -312,7 +315,7 @@ static func make(ways: Array, ground: GroundHeight, field: SurroundField, seed: 
 		var sheet: Array[Vector3] = []
 		var looks: Array = []
 		var wet: bool = is_wet(way)
-		var own_look: Array = look_of(ground.land.surface, int(way["reach"]), float(way["turn"])) if wet else []
+		var own_look: Array = look_of(way, ground.land.surface, int(way["reach"]), pace) if wet else []
 		for ring: int in range(RINGS + 1):
 			var share: float = float(ring) / RINGS
 			for slice: int in range(SLICES + 1):
@@ -329,7 +332,7 @@ static func make(ways: Array, ground: GroundHeight, field: SurroundField, seed: 
 				spots.append(Vector3(at.x, laid.x, at.y))
 				tints.append(tint_at(way, ground, at, slope, 1.0 + 0.04 * RoomCeiling.lattice(seed, ring, slice)))
 				sheet.append(Vector3(at.x, laid.y, at.y))
-				looks.append([] if is_nan(laid.y) else own_look if wet else water_look(way, ground, at))
+				looks.append([] if is_nan(laid.y) else own_look if wet else water_look(way, ground, at, pace))
 		for ring: int in range(RINGS):
 			for slice: int in range(SLICES):
 				var near: int = ring * (SLICES + 1) + slice
