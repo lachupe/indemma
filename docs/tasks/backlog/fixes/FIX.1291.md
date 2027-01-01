@@ -77,3 +77,7 @@ Checked at f2ebdd82b3: fixed in code and baked data, nothing seen in the game ye
 ## House kit check 2026-12-30
 
 Stays open: the fix c2274ff553 is on main, but the ticket asks for the user's own prototype check and a look on the landed build. Neither is recorded.
+
+## Note 2027-01-01
+
+Closing review 1 Jan on main b23d4ebf76: code and data hold, tests green. Missing: one wall seen before and after entry and from both sides, and the user's check of the prototype the ticket asks for.
