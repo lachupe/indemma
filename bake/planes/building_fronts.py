@@ -73,7 +73,7 @@ import numpy as np
 
 from bake.room_rules import model_doors, model_pool
 from bake.inputs import folk
-from bake.shared import vocab
+from bake.shared import outer_crowns, vocab
 from bake.shared.grid import STEP_MAX, east_cells, north_cells
 from bake.edges.door_sites import PAD_IN, approach, level_of
 from bake.planes import building_size
@@ -878,6 +878,29 @@ def aside(row):
     return row
 
 
+def on_stamp(front, plates, site, plan):
+    """Stand the north door on the miniature's own floor. Its land is already made, including the walk to the door."""
+    from bake.planes import mouth_land as ml
+    room = site["room"]
+    if (front["room"], front["side"], front["into"]) != (site["front"], "s", room):
+        raise ValueError(f"{room}: changed house front")
+    field, home = plates[site["front"]], plates[room]
+    x, y = ml.middle(field)
+    cx, cy = ml.middle(home)
+    wide, deep = home["part"][:2]
+    if plan.get("way") != front["key"] or plan.get("rooms") != [room] or plan.get("door_side") != "north":
+        raise ValueError(f"{room}: no matching north-facing outer plan")
+    width, depth = plan["look"]["length"], plan["look"]["depth"]
+    if plan["door_foot"] != [0, 0, -depth / 2]:
+        raise ValueError(f"{room}: entrance off the surveyed threshold")
+    if (cx != x or (cy - y) * ml.CELL != (deep - ml.CELL) / 2 or width > wide or depth > deep
+            or list(field.get("part", [ml.CELL, ml.CELL])[:2]) != [ml.CELL, ml.CELL]):
+        raise ValueError(f"{room}: house no longer fits the south edge of its field")
+    return {"key": front["key"], "room": front["room"], "side": front["side"], "piece": front["piece"],
+            "along": 0.0, "width": width, "depth": depth, "inside": True, "back": round(deep - depth, 4),
+            "rise": round(ml.door_floor(home) - ml.door_floor(field), 4)}
+
+
 def lay_all(fronts, plates, fine, box, wet, cores, corridors, held, sites=None, front_doors=(), states=None, classes_wet=None, decks=None, houses=(),
             people=None, aloft=None):
     """Every front on the land `fine` (in place): rows. `held`: bool over the grid of land no front moves (the mouths' laid land, kept
@@ -897,6 +920,12 @@ def lay_all(fronts, plates, fine, box, wet, cores, corridors, held, sites=None, 
     mains = main_models(fronts)
     boxes = ml.corridor_boxes(corridors)
     for m in one_house(fronts):
+        site = outer_crowns.land_plots().get(m.get("space"))
+        if site:
+            row = on_stamp(m, plates, site, outer_crowns.kit_plans().get(m["space"], {}))
+            houses.append((None, m["key"], house_faults.box_cells(row, m["side"], plates[m["room"]])))
+            rows.append(row)
+            continue
         space = house_key(m, mains)
         if space and space in drawn_at:
             w, d = size_of(m)

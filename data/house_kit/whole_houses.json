@@ -376,6 +376,22 @@
    "key": "mume:11987493",
    "frame": "space:house-3079",
    "design": "3079"
+  },
+  {
+   "rooms": [
+    "110528"
+   ],
+   "key": "mume:11583915",
+   "frame": "space:shepherd-s-home",
+   "design": "110528"
+  },
+  {
+   "rooms": [
+    "104817"
+   ],
+   "key": "mume:14224467",
+   "frame": "space:herder-s-lodge",
+   "design": "104817"
   }
  ],
  "under": [
@@ -400,6 +416,7 @@
   "space:a-farmer-s-hut": "101801",
   "space:a-small-farmhouse": "650-649",
   "space:an-old-mountain-hut": "8558",
+  "space:herder-s-lodge": "104817",
   "space:house-103449": "103449",
   "space:house-10960": "10960",
   "space:house-10991": "10991",
@@ -442,6 +459,7 @@
   "space:house-7360": "7360",
   "space:house-973": "973",
   "space:house-99026": "99026",
-  "space:humble-home": "9547"
+  "space:humble-home": "9547",
+  "space:shepherd-s-home": "110528"
  }
 }

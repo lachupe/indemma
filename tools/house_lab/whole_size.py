@@ -19,6 +19,7 @@ NUMBER = r"([0-9.]+)"
 OWNED = {
     "arranged_most": ("src/runtime/rooms/prop_arrangement.gd", r"const MOST: int = ([0-9]+)"),
     "figure_wide": ("src/runtime/bodies/entity_view.gd", rf"const BODY_WIDTH: float = {NUMBER}"),
+    "flat": ("src/runtime/houses/whole_house.gd", rf"const FLAT: float = {NUMBER}"),
     "figure_high": ("src/runtime/ground/settlement_houses.gd", rf"const FIGURE_HEIGHT: float = {NUMBER}"),
     "entry_reach": ("src/runtime/world/room_occupants.gd", rf"const ENTRY_RADIUS: float = {NUMBER}"),
     "at_door": ("src/runtime/houses/whole_house.gd", rf"const AT_DOOR: float = {NUMBER}"),
@@ -114,6 +115,15 @@ def shown_in(record: dict, stated: dict) -> list[dict]:
     return props_shown.shown_items("", look)
 
 
+def clears_floor(item: dict, name: str) -> bool:
+    """Exact wall pieces hang from their base. Keep anything within reach of the player in the fit."""
+    if not item.get("pieces"):
+        return False
+    if item.get("anchor") == "wall":
+        return float(item.get("up", 0.0)) >= numbers()["figure_high"]
+    return item.get("anchor") == "floor" and name == "rug" and 0.0 < float(item.get("height", 0.0)) <= numbers()["flat"]
+
+
 def things_of(record: dict, form: dict) -> list[Thing]:
     found = []
     shown = shown_in(record, hand_rooms().get(form.get("key", ""), {}))
@@ -121,7 +131,7 @@ def things_of(record: dict, form: dict) -> list[Thing]:
     for item in shown:
         name, _, side = item["prop"].partition("@")
         name = name.split(":")[0]
-        if name in OFF_FLOOR or ("at" in item and "size" not in form):
+        if name in OFF_FLOOR or clears_floor(item, name) or ("at" in item and "size" not in form):
             continue
         spec = catalogue().get(name, {})
         pieces = spec.get("pieces", [])
@@ -307,14 +317,19 @@ def table_set(room: Room, placed: list[Block]) -> Block | None:
     return None
 
 
+class SearchExhausted(whole_plan.NoPlan):
+    """The search stopped before it could rule out a placement."""
+
+
 def arranged(room: Room, things: list[Thing], furniture: str) -> list[Block] | None:
     """One way of standing everything that leaves the walks open, or none found."""
     order = sorted(things, key=lambda thing: (not thing.side, thing.place == "quadrant", -thing.radius, thing.name))
-    budget = [BUDGET]
+    budget = BUDGET
+    sampled = False
 
     def put(at: int, placed: list[Block]) -> list[Block] | None:
+        nonlocal budget, sampled
         if at == len(order):
-            budget[0] -= 1
             added: list[Block] = []
             if furniture == "benches":
                 table = next(block for block, thing in zip(placed, order, strict=True) if thing.name == "table")
@@ -330,15 +345,21 @@ def arranged(room: Room, things: list[Thing], furniture: str) -> list[Block] | N
         fitting = [block for block in places(room, order[at]) if room.holds(block, placed)]
         if not fitting and not order[at].side:
             fitting = [block for block in places(room, order[at]._replace(place="wall")) + places(room, order[at]._replace(place="quadrant")) if room.holds(block, placed)]
-        for block in spread(fitting):
-            if budget[0] <= 0:
-                return None
+        candidates = spread(fitting)
+        sampled |= len(candidates) < len(fitting)
+        for block in candidates:
+            if budget <= 0:
+                raise SearchExhausted(f"furniture search exhausted {BUDGET} placements at {order[at].name}")
+            budget -= 1
             found = put(at + 1, [*placed, block])
             if found is not None:
                 return found
         return None
 
-    return put(0, [])
+    result = put(0, [])
+    if result is None and sampled:
+        raise SearchExhausted(f"furniture search exhausted its sample of {TRIES} placements per object")
+    return result
 
 
 def square(side: float) -> Body:
@@ -370,11 +391,17 @@ class Least(NamedTuple):
 @functools.cache
 def searched(form_text: str, ways: tuple[Way, ...], kept: tuple[Way, ...], things: tuple[Thing, ...], furniture: str, solids: tuple[Block, ...]) -> Least:
     form, side, last = json.loads(form_text), FIRST, "nothing: it holds at the smallest size tried"
+    uncertain = None
     while side <= LAST + 1e-6:
-        found = fault(form, square(side), list(ways), list(kept), list(things), furniture, solids)
+        try:
+            found = fault(form, square(side), list(ways), list(kept), list(things), furniture, solids)
+        except SearchExhausted as error:
+            uncertain, found = error, str(error)
         if not found:
             return Least(round(side, 1), last)
         side, last = side + STEP, found
+    if uncertain:
+        raise uncertain
     raise whole_plan.NoPlan(f"no inside size up to {LAST} m holds it: {last}")
 
 
@@ -445,11 +472,19 @@ def sized(form: dict, cell: tuple[float, float], ways: list[Way], kept: list[Way
     walls, allowance = walls_of(form, ways, kept), whole_plan.rule("allowance")[word]
     use = least({**form, "windows": {"is": {}}}, ways, kept, held, furniture_of(record, kind, held), solids).side
     side = round(max(walls, use + 2 * allowance), 1)
-    while found := failed(square(side), held):
+    uncertain = None
+    while True:
+        try:
+            found = failed(square(side), held)
+        except SearchExhausted as error:
+            uncertain, found = error, str(error)
+        if not found:
+            return Sized(square(side), side, word, walls, use, allowance)
+        if side >= LAST and uncertain:
+            raise uncertain
         if side >= LAST:
             raise whole_plan.NoPlan(f"no inside size up to {LAST} m holds it: {found}")
         side = round(side + STEP, 1)
-    return Sized(square(side), side, word, walls, use, allowance)
 
 
 def far(found: dict[str, Sized]) -> list[str]:
