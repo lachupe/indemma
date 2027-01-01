@@ -526,7 +526,7 @@ class WorldSurface:
         return self._floor_rooms[rid] if rid in self._floor_rooms else []
 
     def model_floor_of(self, rid):
-        return self._model_floors[rid] if rid in self._model_floors else ""
+        return self._model_floors.get(rid, "")
 
     def socket_of(self, rid):
         return self._socket_rooms[rid] if rid in self._socket_rooms else {}
