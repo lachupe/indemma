@@ -514,6 +514,50 @@ func elbow_stands(deck: Node3D, elbow: Vector2i) -> void:
 	for step: int in range(0, 16):
 		for at: Vector3 in [Vector3(step * 0.5 * elbow.x, 0, 0), Vector3(0, 0, step * 0.5 * elbow.y)] as Array[Vector3]:
 			check(drawn_top(pieces, at) <= crown + 0.03, "%s: no parapet stands across the way at %s" % [elbow, at])
+	elbow_is_clean(deck, elbow, pieces, crown)
+
+func elbow_is_clean(deck: Node3D, elbow: Vector2i, pieces: Array[Array], crown: float) -> void:
+	var backs: int = 0
+	for node: Node in deck.get_children():
+		backs += turned_backs((node as MeshInstance3D).mesh)
+	check_eq(backs, 0, "%s: no stone of the turned deck shows its back" % elbow)
+	var open: int = 0
+	var looks: int = 0
+	for step: int in range(-28, 29):
+		for level: float in [0.3, 0.36, 0.42] as Array[float]:
+			var along: float = step * 0.05
+			for look: Array in [[Vector3(0, 0, along), Vector3(-1.9 * elbow.x, 0, along)], [Vector3(along, 0, 0), Vector3(along, 0, -1.9 * elbow.y)]] as Array[Array]:
+				var from: Vector3 = look[0]
+				var to: Vector3 = look[1]
+				looks += 1
+				open += 1 if first_facing(pieces, from + Vector3.UP * (crown + level), to + Vector3.UP * (crown + level)) <= 0.0 else 0
+	check_eq(open, 0, "%s: the parapet's inner face is whole round the outer corner (%d looks)" % [elbow, looks])
+	for across: int in range(4):
+		for beside: int in range(4):
+			var at := Vector3((2.2 + across * 0.05) * elbow.x, 0.0, (2.2 + beside * 0.05) * elbow.y)
+			check(drawn_top(pieces, at) == -INF, "%s: nothing stands out in the notch of the turn at %s: %.2f" % [elbow, at, drawn_top(pieces, at)])
+	for step: int in range(-22, 23):
+		for at: Vector3 in [Vector3(-2.2 * elbow.x, 0.0, step * 0.1), Vector3(step * 0.1, 0.0, -2.2 * elbow.y)] as Array[Vector3]:
+			check(drawn_top(pieces, at) < 0.0, "%s: the pier has no ledge beyond the wall at %s: %.2f" % [elbow, at, drawn_top(pieces, at)])
+
+func turned_backs(mesh: Mesh) -> int:
+	var backs: int = 0
+	for surface: int in range(mesh.get_surface_count()):
+		var arrays: Array = GpuReadback.arrays(mesh, surface)
+		var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+		var index := PackedInt32Array(range(points.size()))
+		if arrays[Mesh.ARRAY_INDEX] is PackedInt32Array and not (arrays[Mesh.ARRAY_INDEX] as PackedInt32Array).is_empty():
+			index = arrays[Mesh.ARRAY_INDEX]
+		for i: int in range(0, index.size(), 3):
+			var facing: Vector3 = (points[index[i + 2]] - points[index[i]]).cross(points[index[i + 1]] - points[index[i]])
+			if facing.length() < 0.0001:
+				continue
+			var best: float = -1.0
+			for pick: int in range(3):
+				best = maxf(best, facing.normalized().dot(normals[index[i + pick]].normalized()))
+			backs += 1 if best < -0.05 else 0
+	return backs
 
 func side_ways() -> void:
 	const PIECE: String = "br1219_stone_arch"
