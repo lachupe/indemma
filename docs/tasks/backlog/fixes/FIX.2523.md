@@ -6,8 +6,12 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 track: "Bugfixing"
+verification: {"test": "test_hand_conflicts.py"}
+worker_size: "medium"
+topic_plan: "self"
+fast_check: "python3 -m unittest tests.test_hand_conflicts tests.test_hand_layers tests.test_hand_merge tests.test_place_by_hand"
+deep_check: "hand_conflict_cases_smoke, geo_tool_smoke, hand_edits_hold_smoke and the landing gate"
 ---
 
 # FIX.2523 — Whoever places or moves a room learns of a conflict at that moment; the later check only counts what slipped through
