@@ -152,3 +152,7 @@ Two of bake0101b's preflight reds came from this ticket and stood on main since 
 - remaining: houses renewed by a find, first loads, room 2746's once 16 ms, a play check with a window
 - source: storage/topics/room-pieces-0101/REVIEW-3.md, Look at a998394102
 - recorded_by: d166a7ab-cd58-5fc9-98a4-64cf6941fdbb
+
+## Decision 2027-01-01: the landing gate's list may hold 44 Python tests
+
+The user, 2027-01-01, asked whether the limit may go from 40 to 44 for four checks that were red on main unseen: "Raise to 44". To build on main after bake0101b: tests/test_gate_lists.py 40 to 44; tests/land_tests.txt gains test_frame_scopes, test_no_game_mouth_land, test_procedural_standins and test_broken_steps, scope gd. Scope gd only, because with gd,data an edit of layout_hand.json would pick 27 modules and that separate limit of 25 was not asked about.
