@@ -1848,11 +1848,16 @@ func open_standing(there: bool, path: String) -> void:
 	engine.said.emit(told, false)
 	if files_page != null:
 		files_page.reload_status.text = told
-	for page: Node in [bindings_page, aliases_page, actions_page, line_rules_page, variables_page]:
-		if page != null and (page as Control).is_visible_in_tree():
-			var page_shell := page.get("shell") as RuleEditorShell
-			if page_shell != null:
-				page_shell.set_status(told, &"good")
+	var active_shells: Array[RuleEditorShell] = [
+		bindings_page.shell if bindings_page != null and bindings_page.is_visible_in_tree() else null,
+		aliases_page.shell if aliases_page != null and aliases_page.is_visible_in_tree() else null,
+		actions_page.shell if actions_page != null and actions_page.is_visible_in_tree() else null,
+		line_rules_page.shell if line_rules_page != null and line_rules_page.is_visible_in_tree() else null,
+		variables_page.shell if variables_page != null and variables_page.is_visible_in_tree() else null,
+	]
+	for page_shell: RuleEditorShell in active_shells:
+		if page_shell != null:
+			page_shell.set_status(told, &"good")
 
 func window(args: String, _values: Dictionary) -> void:
 	var windows: WindowRegistry = ports.ui.hud.menu.windows

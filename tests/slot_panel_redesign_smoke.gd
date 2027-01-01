@@ -252,12 +252,12 @@ func run() -> void:
 	check(page.place_list.find_child("RemovePlace_taunt", true, false) == null,
 		"Remove on place quick button removes the saved rule")
 
-	dialog.show_tab("actions")
+	app.main_menu.settings.open(SettingsWindow.ACTIONS)
 	await settle()
-	var polluted: Array = dialog.shown.filter(func(row: Array) -> bool: return str(row[0]).begins_with("#quick "))
+	var polluted: Array = app.commands.actions_page.shown.filter(func(row: Array) -> bool: return str(row[0]).begins_with("#quick "))
 	check(polluted.is_empty(), "saved #quick place rules no longer pollute Actions tab")
 
-	dialog.show_tab("slots")
+	app.main_menu.settings.open(SettingsWindow.SLOTS)
 	await settle()
 	var add_quick_btn: Button = page.find_child("AddQuickButton", true, false) as Button
 	page.quick_label_in.text = "WaveNow"
