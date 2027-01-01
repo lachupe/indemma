@@ -1747,6 +1747,9 @@
      ],
      "shader_reach": [
       "bake/land_painter/world_terrain_bake.gdshader"
+     ],
+     "data": [
+      "data/props/way_shapes.json"
      ]
     },
     "far_packed": {
@@ -1778,11 +1781,15 @@
       "bake/land_painter/land_reduce.gdshader",
       "bake/land_painter/land_tone.gdshader",
       "bake/land_painter/world_terrain_bake.gdshader"
+     ],
+     "data": [
+      "data/props/way_shapes.json"
      ]
     },
     "land_place": {
      "code": "land_place",
      "data": [
+      "data/props/way_shapes.json",
       "data/render/land_tiles.json"
      ]
     }
