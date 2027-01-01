@@ -81,3 +81,7 @@ Step 8f in the last part of bake0101b (2027-01-01 19:15): 642 s against 263 s, a
 ## Note 2027-01-01
 
 The cure is on branch perf/300-gate-list-44-0101 @ dd17b3409c (pushed; replaces the local branch named above): bake/step_schedule.py AFTER. Review LAND at 2aaf4f5007 (<storage>/topics/gate-44-0101/REVIEW.md); its findings mended after it: the whole-release test guards the order, a schedule whose steps wait for each other fails instead of ending with 0. Two corrections to the figures: the run of 1 January drew 1203 tiles, the one of 31 December 1088, so 642 s against 263 s is not the same work; and 8tp and 8u can still run beside 8f, so its whole pool is likely, not certain. Not measured before the next full bake.
+
+## Note 2027-01-01
+
+Handed over 21:18 on perf/300-gate-list-44-0101 @ 9308e19b0f; its landing gate is red only in old_kit_smoke and test_old_kit_list (room 101801, red on main, MAPEDIT.1857).
