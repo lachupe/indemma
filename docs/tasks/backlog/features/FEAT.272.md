@@ -246,3 +246,7 @@ User “Sounds good, go ahead with the paired placement and opening catalogue. S
 ## 2027-01-01 · Barn and logging shed Godot pilot
 
 Pilot on feat/vertical-pair-0101 @ 14a8efc22f. Private knowledge findings/vertical-0101 @ 91f0db75, studies/vertical-2027-01-01/comparison.html and pilot.md. 316 Python tests passed, uncached way_records_smoke passed, two reviews before Godot. Matched real room captures show one NW barn ladder and aligned hayloft and shed attic apertures. Staged ways plus fresh upper floor construction, no release bake. Open follow-up: ceiling shaft has a visible cap from below, miniature stair pitch ~55°, verify fresh baked tiles and motion before rollout. First look for user. No landing requested.
+
+## 2027-01-01 · Five paired openings and upper landings
+
+Paired indoor section trial at feat/vertical-pair-0101 @ a73b509f9e. Timber recesses at the upper floor cut, miniature stair pitch and lip, approach checks and bounded landing turn. Private study findings/vertical-0101 @ c85f3633, studies/vertical-2027-01-01/sections.html and sections.md. 32 Godot captures across five pairs. Verified constructed openings on both pilots, synthetic cottage discovery, shut, open, reclose and reset. Direct approach crosses 139 of 163 measured stair cuts, none of 88 ladders. Eleven Python catalogue tests and four uncached Godot suites passed. Keep open for layout trial, blocked approaches, real motion, lining, winding stair and secret art, fresh baked tiles and first look before landing. No release bake or full gate for this pilot.
