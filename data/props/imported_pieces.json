@@ -16870,39 +16870,21 @@
 			"item": 4,
 			"what": "massive rectangular pale stone pedestal bearing a bronze plaque in Arnor Square (3894)"
 		},
-		"fornost_ulmo_floor_mosaic": {
-			"stand_in": "block",
-			"path": "res://assets/house_parts/fornost_landmarks/ulmo-floor-mosaic.glb",
-			"width": 3.8,
-			"depth": 3.8,
-			"height": 0.05,
-			"centre": false,
-			"kit": "fornost-landmarks-1226",
-			"item": 5,
-			"what": "flat inlaid stone floor mosaic of Ulmo with waves and golden trident in Entrance to the Thermal Baths (3914)"
-		},
-		"fornost_oil_winch": {
-			"stand_in": "block",
-			"path": "res://assets/house_parts/fornost_landmarks/oil-winch.glb",
-			"width": 2.3,
-			"depth": 1.2,
-			"height": 2.05,
-			"centre": false,
-			"kit": "fornost-landmarks-1226",
-			"item": 6,
-			"what": "timber trunnion winch rig holding a tilting iron oil cauldron in Above the Gate of Fornost (17857)"
-		},
-		"fornost_murder_grate": {
-			"stand_in": "block",
-			"path": "res://assets/house_parts/fornost_landmarks/murder-grate.glb",
-			"width": 2.4,
-			"depth": 1.0,
-			"height": 0.036,
-			"centre": false,
-			"kit": "fornost-landmarks-1226",
-			"item": 7,
-			"what": "flat recessed iron murder-hole grate strip in the floor of Above the Gate of Fornost (17857)"
-		},
+		"fornost_ulmo_floor": {"called": "Mosaic of Ulmo", "stand_in": "block", "path": "res://assets/house_parts/fornost_inlays/ulmo-floor-mosaic.glb", "width": 11.6, "depth": 11.6, "height": 0.024, "centre": false, "kit": "fornost-inlays-1231", "item": 1, "what": "the floor of the thermal baths' entrance, a worn mosaic of small stones: Ulmo with helm and horn among waves, fish and shells, flat in the floor (3914)"},
+		"fornost_arnor_arms_eketta": {"called": "Coat-of-arms of the Eketta family", "stand_in": "block", "path": "res://assets/house_parts/fornost_inlays/arnor-arms-eketta.glb", "width": 3.9, "depth": 4.7, "height": 0.024, "centre": false, "kit": "fornost-inlays-1231", "item": 2, "what": "the arms of the Eketta family inlaid in the pavement in coloured stones, faded, flat in the road (104201)"},
+		"fornost_arnor_arms_noirins": {"called": "Coat-of-arms of the Noirins family", "stand_in": "block", "path": "res://assets/house_parts/fornost_inlays/arnor-arms-noirins.glb", "width": 3.9, "depth": 4.7, "height": 0.024, "centre": false, "kit": "fornost-inlays-1231", "item": 3, "what": "the arms of the Noirins family inlaid in the pavement in coloured stones, worn, flat in the road (104206)"},
+		"fornost_arnor_arms_tarma": {"called": "Coat-of-arms of the Tarma family", "stand_in": "block", "path": "res://assets/house_parts/fornost_inlays/arnor-arms-tarma.glb", "width": 3.9, "depth": 4.7, "height": 0.024, "centre": false, "kit": "fornost-inlays-1231", "item": 4, "what": "the arms of the Tarma family inlaid in the pavement in coloured stones, nearly whole, flat in the road (104207)"},
+		"fornost_arnor_arms_orros": {"called": "Coat-of-arms of the Orros family", "stand_in": "block", "path": "res://assets/house_parts/fornost_inlays/arnor-arms-orros.glb", "width": 3.9, "depth": 4.7, "height": 0.024, "centre": false, "kit": "fornost-inlays-1231", "item": 5, "what": "the arms of the Orros family inlaid in the pavement in coloured stones, still colourful, flat in the road (104228)"},
+		"fornost_arnor_arms_hyarrs": {"called": "Coat-of-arms of the Hyarrs family", "stand_in": "block", "path": "res://assets/house_parts/fornost_inlays/arnor-arms-hyarrs.glb", "width": 3.9, "depth": 4.7, "height": 0.024, "centre": false, "kit": "fornost-inlays-1231", "item": 6, "what": "the arms of the Hyarrs family inlaid in the pavement in coloured stones, faded, flat in the road (108501)"},
+		"fornost_arnor_arms_emeries": {"called": "Coat-of-arms of the Emeries family", "stand_in": "block", "path": "res://assets/house_parts/fornost_inlays/arnor-arms-emeries.glb", "width": 3.9, "depth": 4.7, "height": 0.024, "centre": false, "kit": "fornost-inlays-1231", "item": 7, "what": "the arms of the Emeries family inlaid in the pavement in coloured stones, half under dirt, flat in the road (108502)"},
+		"fornost_arnor_arms_foros": {"called": "Coat-of-arms of the Foros family", "stand_in": "block", "path": "res://assets/house_parts/fornost_inlays/arnor-arms-foros.glb", "width": 3.9, "depth": 4.7, "height": 0.024, "centre": false, "kit": "fornost-inlays-1231", "item": 8, "what": "the arms of the Foros family inlaid in the pavement in coloured stones, shattered, flat in the road (108503)"},
+		"fornost_washing_over_road_a": {"stand_in": "block", "path": "res://assets/house_parts/fornost_laundry/washing-over-the-road-a.glb", "width": 15.9169, "depth": 1.5433, "height": 2.1264, "centre": false, "kit": "fornost-laundry-1231", "item": 1, "what": "a rope from house front to house front over Short Street, its sheets, blanket and clothes blown out by the wind (3923)"},
+		"fornost_washing_over_road_b": {"stand_in": "block", "path": "res://assets/house_parts/fornost_laundry/washing-over-the-road-b.glb", "width": 15.9169, "depth": 1.6325, "height": 2.2228, "centre": false, "kit": "fornost-laundry-1231", "item": 2, "what": "a second rope of washing over Short Street: tunics, shirts, a sheet, a striped blanket and hose in the wind (3923)"},
+		"fornost_washing_house_front": {"stand_in": "block", "path": "res://assets/house_parts/fornost_laundry/washing-between-houses.glb", "width": 5.8053, "depth": 1.6222, "height": 1.3892, "centre": false, "kit": "fornost-laundry-1231", "item": 3, "what": "a short rope of washing on two iron stays before a house front of Short Street (3923)"},
+		"fornost_oil_pot": {"called": "Oil pot", "stand_in": "block", "path": "res://assets/house_parts/fornost_gatehouse/oil-pot-on-its-axis.glb", "width": 2.78, "depth": 2.2505, "height": 2.4925, "centre": false, "kit": "fornost-gatehouse-1231", "item": 1, "what": "a great iron oil pot that tips on its axis between two trestles, chained to a winch with cranks and a ratchet, in Above the Gate of Fornost (17857)"},
+		"fornost_barred_opening": {"called": "Holes in the floor", "stand_in": "block", "path": "res://assets/house_parts/fornost_gatehouse/barred-opening.glb", "width": 2.54, "depth": 1.3581, "height": 0.1699, "centre": false, "kit": "fornost-gatehouse-1231", "item": 2, "what": "a barred opening in the floor within a curb of dressed stone, in Above the Gate of Fornost (17857)"},
+		"fornost_passage_below": {"called": "Holes in the floor", "stand_in": "block", "path": "res://assets/house_parts/fornost_gatehouse/passage-below.glb", "width": 2.2, "depth": 1.0, "height": 0.024, "centre": false, "kit": "fornost-gatehouse-1231", "item": 3, "what": "the sheet at the bottom of the barred opening over the gate of Fornost: the cobbled passage between gate and portcullis seen from above by torchlight (17857)"},
+		"fornost_thermal_basin": {"called": "Pool", "stand_in": "block", "path": "res://assets/house_parts/fornost_baths/thermal-basin.glb", "width": 12.3904, "depth": 12.8671, "height": 0.4297, "centre": false, "kit": "fornost-baths-1231", "item": 1, "water": {"clear": true, "tint": [0.46, 0.39, 0.16], "pools": [[0.33, 5.6]]}, "what": "the round basin of dressed stone that nearly fills In the Pool of the Thermal Baths of Fornost (3915), sulphur-stained within, its warm yellowish water real water"},
 		"fornost_sanctuary_chandelier": {
 			"stand_in": "item",
 			"path": "res://assets/house_parts/fornost_landmarks/sanctuary-chandelier.glb",
@@ -16913,83 +16895,6 @@
 			"kit": "fornost-landmarks-1226",
 			"item": 8,
 			"what": "sparkling tiered crystal and gilded-ring chandelier with scented candles for A Dimly-lit Sanctuary (17859)"
-		},
-		"fornost_arnor_crest_eketta": {
-			"stand_in": "block",
-			"path": "res://assets/house_parts/fornost_landmarks/arnor-crest-eketta.glb",
-			"width": 2.6,
-			"depth": 2.6,
-			"height": 0.048,
-			"centre": false,
-			"kit": "fornost-landmarks-1226",
-			"item": 9,
-			"what": "inlaid coloured-stone coat-of-arms of House Eketta in the white pavement of Arnor Lane (104201)"
-		},
-		"fornost_arnor_crest_noirins": {
-			"stand_in": "block",
-			"path": "res://assets/house_parts/fornost_landmarks/arnor-crest-noirins.glb",
-			"width": 2.6,
-			"depth": 2.6,
-			"height": 0.048,
-			"centre": false,
-			"kit": "fornost-landmarks-1226",
-			"item": 10,
-			"what": "inlaid coloured-stone coat-of-arms of House Noirins in the pavement of Arnor Lane (104206)"
-		},
-		"fornost_arnor_crest_tarma": {
-			"stand_in": "block",
-			"path": "res://assets/house_parts/fornost_landmarks/arnor-crest-tarma.glb",
-			"width": 2.6,
-			"depth": 2.6,
-			"height": 0.048,
-			"centre": false,
-			"kit": "fornost-landmarks-1226",
-			"item": 11,
-			"what": "inlaid coloured-stone coat-of-arms of House Tarma in the pavement of The End of Arnor Lane (104207)"
-		},
-		"fornost_arnor_crest_orros": {
-			"stand_in": "block",
-			"path": "res://assets/house_parts/fornost_landmarks/arnor-crest-orros.glb",
-			"width": 2.6,
-			"depth": 2.6,
-			"height": 0.048,
-			"centre": false,
-			"kit": "fornost-landmarks-1226",
-			"item": 12,
-			"what": "inlaid coloured-stone coat-of-arms of House Orros in the white pavement of Arnor Lane (104228)"
-		},
-		"fornost_arnor_crest_hyarrs": {
-			"stand_in": "block",
-			"path": "res://assets/house_parts/fornost_landmarks/arnor-crest-hyarrs.glb",
-			"width": 2.6,
-			"depth": 2.6,
-			"height": 0.048,
-			"centre": false,
-			"kit": "fornost-landmarks-1226",
-			"item": 13,
-			"what": "inlaid coloured-stone coat-of-arms of House Hyarrs in the white pavement of A Bend in Arnor Lane (108501)"
-		},
-		"fornost_arnor_crest_emeries": {
-			"stand_in": "block",
-			"path": "res://assets/house_parts/fornost_landmarks/arnor-crest-emeries.glb",
-			"width": 2.6,
-			"depth": 2.6,
-			"height": 0.048,
-			"centre": false,
-			"kit": "fornost-landmarks-1226",
-			"item": 14,
-			"what": "inlaid coloured-stone coat-of-arms of House Emeries in the roadway of Arnor Lane (108502)"
-		},
-		"fornost_arnor_crest_foros": {
-			"stand_in": "block",
-			"path": "res://assets/house_parts/fornost_landmarks/arnor-crest-foros.glb",
-			"width": 2.6,
-			"depth": 2.6,
-			"height": 0.048,
-			"centre": false,
-			"kit": "fornost-landmarks-1226",
-			"item": 15,
-			"what": "shattered inlaid coloured-stone coat-of-arms of House Foros in front of the broken theatre on Arnor Lane (108503)"
 		},
 		"fornost_arcade_materials_stack": {
 			"stand_in": "block",
@@ -17874,17 +17779,6 @@
 			"kit": "fornost-round2-1226",
 			"item": 9,
 			"what": "oak postal counter with pigeonhole letter-sorting rack and public writing desk for Post Office (3883)"
-		},
-		"fornost_thermal_pool_rim": {
-			"stand_in": "block",
-			"path": "res://assets/house_parts/fornost_round2/thermal-pool-rim.glb",
-			"width": 6.56,
-			"depth": 6.56,
-			"height": 0.22,
-			"centre": false,
-			"kit": "fornost-round2-1226",
-			"item": 10,
-			"what": "shallow octagonal dressed-stone thermal bath basin with warm pale-yellowish sulphur spring water for In the Pool (3915)"
 		},
 		"fornost_briefing_lectern": {
 			"stand_in": "block",

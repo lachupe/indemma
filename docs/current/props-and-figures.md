@@ -139,7 +139,7 @@ exit's doorway (ADR 0038).
 
 **Seeded furniture only where it belongs** (the user, 2026-10-03, Felak-Azan): wooden furniture that no room's words ask for
 (accents, load flags, scatter, defaults) is seeded only in shops and guilds, and at most a very sparse piece in a city room
-that would otherwise be bare; never across the walking line or an exit. Furniture read from the words keeps its place.
+that would otherwise be bare; never across the walking line, an exit or, outdoors, the four metres straight in from a doorway (`ActiveArea.on_doorstep`). Furniture read from the words keeps its place.
 
 A kind's pieces are `NatureKit` pieces, `RoomObjectView` shapes (`procedural`), or a `TownKit` piece (`town`) with the
 pack piece that stands in where the town pack is not installed. `RoomObjectView` models each shape with its front at

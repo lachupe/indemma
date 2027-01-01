@@ -268,6 +268,9 @@ func check_banked_room() -> void:
 	check(InstanceSurround.land_lays_floor({"space": &"inst:brook", "land": true, "left": {"8": true}}, land, "8", plate), "A held room stays left to the land")
 	body.erase("course")
 	check(not InstanceSurround.land_lays_floor(state, land, "7", plate), "A lake without a bed of its own leaves the room its floor")
+	land.header["frames"]["inst:brook"]["beaches"] = ["9"]
+	check(InstanceSurround.land_lays_floor(state, land, "9", plate) and not InstanceSurround.land_lays_floor(state, land, "8", plate), "A stated beach alone has its floor from the land")
+	check(not InstanceSurround.land_lays_floor({"space": &"inst:brook", "land": false, "left": {}}, land, "9", plate), "Without a land a beach keeps its floor")
 
 static func faces_over(faces: PackedVector3Array, rects: Array) -> int:
 	var over: int = 0

@@ -154,7 +154,7 @@ func check_land_under_drawn_floors(world: BakedMapLoad.Loaded) -> void:
 			var columns: Dictionary[Vector2i, PackedVector3Array] = {}
 			for id: String in SpaceRead.members_at(layout, frame, shown):
 				if layout.frame_of(id) != frame or not catalogue.drawn(id) or BakedRooms.flag(catalogue, id, "bridge") \
-						or layout.ground.surfaced(id) or FrameLandFile.sheet_room(layout, id):
+						or layout.ground.surfaced(id) or FrameLandFile.sheet_room(layout, id) or FrameLandFile.beach_floor(layout, id):
 					continue
 				var rect: Rect2 = SurroundMesh.window_rect(layout.rect_of(id), Vector3i.ZERO)
 				plates[id] = rect

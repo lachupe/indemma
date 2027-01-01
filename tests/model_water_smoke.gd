@@ -47,6 +47,13 @@ func run() -> void:
 	check(turned_to_the_eye(winding.mesh), "each winding strand is a line with a width of its own")
 	check(winds_down(winding.mesh), "it winds round one way, always down, inwards and quicker towards the foot")
 	shaft.free()
+	var bath := MeshInstance3D.new()
+	ModelWater.fill(bath, "smoke_bath", {"clear": true, "tint": [0.5, 0.4, 0.2], "pools": [[0.3, 2.0]]})
+	var spring := (bath.get_child(0) as MeshInstance3D).material_override as ShaderMaterial
+	check(spring.get_shader_parameter(&"tint") == Vector3(0.5, 0.4, 0.2), "a pool whose row names a tint wears it")
+	check(spring.get_shader_parameter(&"body") == 0.0, "the bed shows through clear water")
+	check(running.get_shader_parameter(&"body") == 1.0 and running.get_shader_parameter(&"tint") == null, "and other pools keep their own look")
+	bath.free()
 	end_test()
 
 func winds_down(mesh: Mesh) -> bool:

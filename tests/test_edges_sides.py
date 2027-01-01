@@ -753,6 +753,13 @@ class WhatTheDrawerNeedsOfALeaf(MadeUpSides):
         self.assertNotIn("carved", self.leaf(leaf="plank", model="res://assets/doors/x.glb"))
         self.assertNotIn("carved", self.leaf(leaf="slab"))
 
+    def test_a_carving_is_told_apart_from_the_model_over_a_slab(self):
+        for kind in ("slab", "plank"):
+            got = self.leaf(leaf=kind, carving="res://assets/doors/x.glb")
+            self.assertEqual(got["carving"], "res://assets/doors/x.glb", kind)
+            self.assertNotIn("carved", got, kind)
+        self.assertNotIn("carving", self.leaf(leaf="plank"))
+
 
 class TheFrame(MadeUpSides):
     def test_nothing_names_a_frame(self):

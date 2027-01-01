@@ -27,7 +27,6 @@ IRON = "3a4046"
 SAND = "bfa97c"
 MARBLE_WHITE = "e6e3da"
 PARCHMENT = "d8c9a3"
-SULPHUR_WATER = "c8c27a"
 BRONZE = "a87c3c"
 BOOK_RED = "8f2e28"
 BOOK_BLUE = "2f4a73"
@@ -221,15 +220,6 @@ def post_counter() -> MeshBuilder:
     return mesh
 
 
-def thermal_pool_rim() -> MeshBuilder:
-    mesh = MeshBuilder()
-    _ring_wall(mesh, 0.0, 0.14, 2.74, 3.28, 8, STONE_DARK)
-    _ring_wall(mesh, 0.14, 0.22, 2.70, 3.20, 8, STONE)
-    _cylinder(mesh, (0.0, 0.0, 0.0), (0.0, 0.08, 0.0), 2.74, 2.74, STONE_DARK, 8)
-    _cylinder(mesh, (0.0, 0.08, 0.0), (0.0, 0.15, 0.0), 2.70, 2.70, SULPHUR_WATER, 8)
-    return mesh
-
-
 def wall_bronze_plaque() -> MeshBuilder:
     mesh = MeshBuilder()
     _box(mesh, -0.14, 0.0, -0.64, 0.14, 1.82, 0.64, STONE_DARK)
@@ -350,7 +340,6 @@ PARTS = {
     "valar-temple-statue": valar_temple_statue,
     "council-table": council_table,
     "post-counter": post_counter,
-    "thermal-pool-rim": thermal_pool_rim,
     "wall-bronze-plaque": wall_bronze_plaque,
     "overhead-machicolations": overhead_machicolations,
     "briefing-lectern": briefing_lectern,

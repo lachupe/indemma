@@ -949,6 +949,9 @@ static func dress(holder: Node3D, spec: Dictionary, appearance: String, slot: Di
 		holder.set_meta("seated", true)
 	holder.set_meta("bed", BED_STONE if stone else BED_PLANT if plant else "")
 	holder.set_meta("pieces", laid)
+	var called: String = "" if laid.is_empty() else str(ImportedPieces.value(laid[0], "called", ""))
+	if not called.is_empty():
+		holder.set_meta("tooltip", called)
 	holder.set_meta("tint", tint)
 	PropLights.attach(holder, laid, extent, room, item_state)
 	HungOnRock.note(holder, slot)

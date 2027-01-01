@@ -474,6 +474,9 @@ def leaf_details(step, leaf, door, e, by, fallback=None):
     if kind in CARVED and str(door.get("model", "")):
         leaf["carved"] = {"file": str(door["model"]), "named": named}
         by["leaf_carved"] = "data/door_models.json by the door's name (EdgeWays' door record `model`)"
+    if str(door.get("carving", "")):
+        leaf["carving"] = str(door["carving"])
+        by["leaf_carving"] = "door_look.carving_of() (EdgeWays' door record `carving`)"
     if kind in door_look.BANK_LEAVES:
         covering = covering_of(step, door, e)
         if covering:
