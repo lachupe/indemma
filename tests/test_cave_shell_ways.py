@@ -341,7 +341,7 @@ class Found(unittest.TestCase):
             tiles = C.from_parts(step.built_parts(main, p, 0))
             row, parts = patches_of(p, main)["1:" + direction]
             rect = tuple(row["rect"])
-            self.assertEqual(C.seam_gaps(rect, parts, C.keep(tiles, C.in_rects([rect]))), [], (direction, at, keep, chamber))
+            self.assertEqual(C.seam_gaps(rect, parts, C.clip_out(tiles, [rect])), [], (direction, at, keep, chamber))
             x0, z0, x1, z1 = rect
             t = np.linspace(0.0, 1.0, 60)
             rim = np.concatenate([np.stack([x0 + (x1 - x0) * t, np.full(60, z)], 1) for z in (z0, z1)] + [np.stack([np.full(60, x), z0 + (z1 - z0) * t], 1) for x in (x0, x1)])

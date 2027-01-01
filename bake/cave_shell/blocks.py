@@ -319,9 +319,13 @@ def packed(at, normal):
     return at[first], normal[first], which.reshape(-1, 3)
 
 
+def heavy(parts):
+    """[(tile, batch)] of the parts that hold more points than their 16 bit indices reach."""
+    return [(tile, batch) for tile, batches in packing.tiles_of(parts).items() for batch, (v, _n, _tri) in batches.items() if len(v) > MOST]
+
+
 def fits(parts):
-    """Whether every tile of the parts holds no more points than its 16 bit indices reach."""
-    return all(len(v) <= MOST for batches in packing.tiles_of(parts).values() for v, _n, _tri in batches.values())
+    return not heavy(parts)
 
 
 def held_back(f, at, tri, part, held, on):

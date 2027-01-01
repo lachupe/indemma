@@ -171,8 +171,9 @@ def openings_of(f):
 
 
 def shares_at(f, x, y):
-    """How much of the form is kept at plan points: the nearest rooms' share(), none by an opening, a way's end, a shaft or a pit."""
-    from bake.cave_shell import ways
+    """How much of the form is kept at plan points: the nearest rooms' share(), none by an opening, a way's end, a shaft, a pit or the face of
+    the rock round a bridge."""
+    from bake.cave_shell import mesh, ways
 
     def read(g):
         told = shares(g)
@@ -180,6 +181,9 @@ def shares_at(f, x, y):
             return np.zeros(len(x))
         return blocks.depth_at(g, x, y, told) * blocks.calm(g, x, y, CALM_OVER)
     near = ways.openings_field(x, y, f.kept("worn_openings", lambda: openings_of(f)))
+    faces = f.kept("worn_decks", lambda: mesh.deck_lines(f))
+    if faces:
+        near = np.minimum(near, f.near_lines(x, y, faces))
     return as_tiles(f, x, y, read) * np.clip((near - blocks.OPENING_NEAR) / CALM_OVER, 0.0, 1.0)
 
 

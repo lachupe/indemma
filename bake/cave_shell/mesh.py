@@ -2922,13 +2922,19 @@ def loose_edges(f, parts, names=HOLLOW):
     return mid[past & once], mid[past & ~once]
 
 
-def apart(f, points, tri):
-    """Which of a welded mesh's `points` belong to the rock round a bridge that stands free of the hollow (deck_faces()): to a piece of its own,
-    joined to nothing that leaves the lines those faces stand on. A hole in the cave's rock beside them lies in no such piece."""
+def deck_lines(f):
+    """The lines the faces of the rock round the storey's bridges stand on."""
     lines = [side for deck in decks_of(f) for _step, side, _beside in sides_of(f.place, deck)]
     for deck in decks_of(f):
         for x0, y0, x1, y1 in fields.mouths_under(f.place, deck, f.storey):
             lines += [(x0, y0, x0, y1), (x1, y0, x1, y1), (x0, y0, x1, y0), (x0, y1, x1, y1)]
+    return lines
+
+
+def apart(f, points, tri):
+    """Which of a welded mesh's `points` belong to the rock round a bridge that stands free of the hollow (deck_faces()): to a piece of its own,
+    joined to nothing that leaves the lines those faces stand on. A hole in the cave's rock beside them lies in no such piece."""
+    lines = deck_lines(f)
     if not lines:
         return np.zeros(len(points), bool)
     free = f.near_lines(points[:, 0], -points[:, 2], lines) < FACE_REACH
