@@ -166,3 +166,7 @@ Reviewed LAND at a824a8da87 (storage/topics/mapedits-1231/REVIEW-1610.md). Condi
 - remaining: five Godot smokes and pictures of the final model; lands with the next planned bake
 - source: <storage>/topics/mapedits-1231/REVIEW-1610.md
 - recorded_by: 2e348d3e-1bd7-53f9-a43e-a98404ee970d
+
+## In the bake branch 2027-01-01
+
+Merged into integration/town-bake-1231 at aacdb21616. Its Python tests pass there. Left: entrance_models, doorway_openings, door_leaf_fit, door_both_sides and stand_ins smokes, pictures after the bake.
