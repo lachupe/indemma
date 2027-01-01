@@ -310,34 +310,63 @@ func climb_model(figure: EntityView, climb: PackedVector3Array, strides: PackedS
 	var towards := RectIndex.flat(climb[-1] - climb[0])
 	var joined := ModelTop.on_climb(climb, figure.position)
 	var down: bool = top_of(to) == null
+	var on_floor: bool = not open_floor(to if down else from).is_empty()
 	if down and joined < 0 and at_foot_of(climb, figure.position):
-		var back: PackedVector3Array = path_in_one_room(to, figure.position, spot)
+		var back: PackedVector3Array = path_over_strides(figure, strides, to, spot)
+		if back.is_empty():
+			back = path_in_one_room(to, figure.position, spot)
 		var ahead: Vector3 = RectIndex.flat(back[0] - figure.position)
-		climb_along(figure, back, ahead, to, duration)
+		climb_along(figure, back, ahead, to, duration, on_floor)
 		return ahead.normalized()
 	var path := PackedVector3Array()
 	if not down and joined < 0:
 		path = path_over_strides(figure, strides, from, climb[0])
 		if path.is_empty():
 			path = path_in_one_room(from, figure.position, climb[0])
+		else:
+			figure.set_meta(STRIDES, strides)
 	path.append_array(climb.slice(maxi(joined, 0)))
 	path.append_array(path_in_one_room(to, climb[-1], spot) if down else PackedVector3Array([spot]))
-	climb_along(figure, path, towards, to, duration)
+	climb_along(figure, path, towards, to, duration, on_floor)
 	return towards.normalized()
 
 static func at_foot_of(climb: PackedVector3Array, at: Vector3) -> bool:
 	return absf(at.y - climb[-1].y) < absf(at.y - climb[0].y)
 
-func climb_along(figure: EntityView, path: PackedVector3Array, towards: Vector3, to: String, duration: float) -> void:
+func climb_along(figure: EntityView, path: PackedVector3Array, towards: Vector3, to: String, duration: float, turning: bool) -> void:
 	var walked: float = 0.0
 	var at := figure.position
+	var headings: Array[Vector3] = []
+	var reached: Array[float] = []
 	for point: Vector3 in path:
 		walked += at.distance_to(point)
+		var heading: Vector3 = RectIndex.flat(point - at, false)
+		if headings.is_empty() or headings[-1].angle_to(heading) > SAME_HEADING:
+			headings.append(heading)
+			reached.append(walked)
+		else:
+			reached[-1] = walked
 		at = point
 	var seconds := path_seconds(walked, duration)
 	size_at_door(figure, to, seconds)
-	figure.face_towards(towards)
+	if turning:
+		turn_along(figure, headings, reached, seconds, path[-1])
+	else:
+		figure.face_towards(towards)
 	figure.move_path(path, seconds)
+
+func turn_along(figure: EntityView, headings: Array[Vector3], reached: Array[float], seconds: float, goal: Vector3) -> void:
+	var first: int = 0
+	while first < headings.size() - 1 and headings[first].length() < 0.01:
+		first += 1
+	figure.face_towards(headings[first])
+	for k: int in range(first + 1, headings.size()):
+		var heading: Vector3 = headings[k]
+		if heading.length() < 0.01:
+			continue
+		Later.after(figure, seconds * reached[k - 1] / maxf(reached[-1], 0.001), func() -> void:
+			if figure.target_position == goal:
+				figure.face_towards(heading))
 
 func walk_into(figure: EntityView, from: String, to: String, duration: float, walked: String = "") -> Vector3:
 	settle_size(figure)
@@ -426,6 +455,7 @@ func walk_into(figure: EntityView, from: String, to: String, duration: float, wa
 	figure.move_path(ground_path(figure.position, goal), duration)
 	return towards.normalized() if towards.length() > 0.01 else facing_of(figure)
 
+const SAME_HEADING: float = 0.05
 const STRIDES: StringName = &"floor_strides"
 
 class FloorWalk extends RefCounted:
@@ -877,18 +907,8 @@ func walk_through(figure: EntityView, doors: PackedVector3Array, goal: Vector3, 
 	if crosses and not into.is_empty() and ports.map.catalogue() != null and ports.map.catalogue().room_table.has(into):
 		var door: int = floored.gate if floored != null else doors.size() - 1 if PlayScale.figure(ports.map.window(), into) < figure.scale.x else 0
 		size_at_door(figure, into, seconds * reached[door_stops[door]] / maxf(walked, 0.001))
-	var first: int = 0
-	while first < headings.size() - 1 and headings[first].length() < 0.01:
-		first += 1
-	figure.face_towards(headings[first])
+	turn_along(figure, headings, reached, seconds, goal)
 	figure.move_path(points, seconds)
-	for k: int in range(first + 1, headings.size()):
-		var heading: Vector3 = headings[k]
-		if heading.length() < 0.01:
-			continue
-		Later.after(figure, seconds * reached[k - 1] / maxf(walked, 0.001), func() -> void:
-			if figure.target_position == goal:
-				figure.face_towards(heading))
 	var last: Vector3 = headings[headings.size() - 1]
 	return last.normalized() if last.length() > 0.01 else facing_of(figure)
 
