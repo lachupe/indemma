@@ -393,6 +393,7 @@ func over_a_models_climb() -> void:
 	walker.walk_into(app.actor, "11", "13", SLOWLY, "up")
 	check(app.actor.target_position.is_equal_approx(top.spot()), "up the climb it ends on the model")
 	await follow(["11"], "over the foot's floor to the climb and up")
+	check(app.actor.basis.z.normalized().dot(RectIndex.flat(climb[2] - climb[1])) > 0.9, "and looks the way the climb goes")
 	walker.walk_into(app.actor, "13", "11", SLOWLY, "down")
 	check(app.actor.target_position.is_equal_approx(spot), "down the climb it ends where the player stands")
 	await follow(["11"], "down the climb and round the corner")
@@ -403,6 +404,15 @@ func over_a_models_climb() -> void:
 	walker.walk_into(app.actor, "11", "13", SLOWLY, "up")
 	check(app.actor.target_position.is_equal_approx(top.spot()), "two quick steps end on the model")
 	await follow(["10", "11"], "two quick steps, the second up a climb")
+	app.actor.snap(walker.player_spot("10", "north"))
+	walker.walk_into(app.actor, "10", "11", SLOWLY, "east")
+	await process_frame
+	walker.walk_into(app.actor, "11", "13", SLOWLY, "up")
+	await process_frame
+	check(walker.in_square("10", app.actor.position), "up and back down are both asked for in the room before")
+	walker.walk_into(app.actor, "13", "11", SLOWLY, "down")
+	check(app.actor.target_position.is_equal_approx(spot), "three quick steps end where the player stands")
+	await follow(["10", "11"], "three quick steps, up a climb and back before it was reached")
 	app.actor.snap(climb[1])
 	walker.walk_into(app.actor, "11", "10", SLOWLY, "west")
 	check(app.actor.position.is_equal_approx(climb[0]), "another way taken half way up starts at the climb's foot: %s" % app.actor.position)
