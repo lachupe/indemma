@@ -39,6 +39,8 @@ func run() -> void:
 		check_open_and_found(shown)
 		for kind: String in ["thicket", "branches", "boulder"]:
 			check_over_cover(kind, shown)
+		for kind: String in ["boulder", "heap"]:
+			check_behind_wall(kind, shown)
 		check_low_leaf(shown)
 		check_hidden_behind("numenorean", shown)
 		check_hidden_behind("", shown)
@@ -270,6 +272,38 @@ func check_over_cover(kind: String, shown: String) -> void:
 	policy.learn(secret, DIRS[other(shown)])
 	check_leaf_from(way, rooms, [], "%s found" % said)
 	drop([way, covered_way] as Array[WayObject])
+
+func stands_past(way: WayObject, wall: float) -> bool:
+	return extent(way, WayObject.LEAF_NODE).end.y > wall
+
+func check_behind_wall(kind: String, shown: String) -> void:
+	var said: String = "%s behind a kit wall, seen from %s" % [kind, shown]
+	policy.configure(map, {}, true)
+	var secret: String = ROOMS[other(shown)]
+	var rooms: Array[String] = [secret, ROOMS[shown], "3"]
+	var hidden: Array[String] = [secret, "3"]
+	var none: Array[String] = []
+	for wall: float in [4.15, 9.0]:
+		var row: Dictionary = row_of(shown, (DEEP[kind] as Dictionary).merged({"kind": kind, "size": [2.7, 3.4]}))
+		for f: String in ROOMS:
+			row["faces"][f]["window"].merge({"width": 2.7, "height": 3.4}, true)
+		row["faces"][other(shown)].merge({"cover": {"family": "worked", "kit": "", "of": "kit", "reach": [0.5, 0.15]}, "flanks": [wall, 9.0]}, true)
+		var way: WayObject = hang(row, shown)
+		var past: bool = stands_past(way, wall)
+		check(past == (wall < 9.0), "%s: the door's rock stands over a wall of %.2f or not (%s)" % [said, wall, past])
+		check_leaf_from(way, rooms, hidden if past else none, "%s of %.2f" % [said, wall])
+		way.draw_state(false, true)
+		check_leaf_from(way, rooms, hidden if past else none, "%s of %.2f, its near side known" % [said, wall])
+		policy.learn(secret, DIRS[other(shown)])
+		check_leaf_from(way, rooms, none, "%s of %.2f, found" % [said, wall])
+		policy.configure(map, {}, true)
+		drop([way] as Array[WayObject])
+	for wide: float in [2.0, 9.0]:
+		var course: Dictionary = course_row(shown, (DEEP[kind] as Dictionary).merged({"kind": kind}), "rock", [["rock", 0, 0.0, 0.0, 0.0, wide, 9.0, 0.0, "3f6232"]])
+		course["faces"][other(shown)]["flanks"] = null
+		var beside: WayObject = hang(course, shown)
+		check_leaf_from(beside, rooms, hidden if wide < 9.0 else none, "%s, a course %.1f wide" % [said, wide])
+		drop([beside] as Array[WayObject])
 
 func check_low_leaf(shown: String) -> void:
 	policy.configure(map, {}, true)

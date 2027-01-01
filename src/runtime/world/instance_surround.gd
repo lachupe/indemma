@@ -748,7 +748,8 @@ static func gather_end(state: Dictionary) -> Dictionary:
 	if bool(state["land"]):
 		look["land_cap"] = {"file": frame_land, "frame": str(space), "origin": origin, "storey": storey}
 	if SurroundMesh.shelled(frame_land, space, storey):
-		look["shell_plane"] = {"file": frame_land, "frame": str(space), "storey": storey, "origin": origin}
+		look["shell_plane"] = {"file": frame_land, "frame": str(space), "storey": storey, "origin": origin,
+			"closed": closed_cells(catalogue, window, space, storey)}
 	if bool(state["has_sea"]) and not bool(state["land"]):
 		var level: float = SeaRead.sea_level(catalogue.layout, space, storey)
 		if not is_nan(level):
@@ -849,7 +850,7 @@ func restore(known: Dictionary, catalogue: MapCatalogue, window: MapWindow) -> v
 
 static func ways_in_sight(catalogue: MapCatalogue, window: MapWindow, space: StringName, storey: int, entered: String = "") -> Array:
 	var land: FrameLandFile = FrameLandFile.of(catalogue)
-	var ways: Array = land.way_out_cells(space)
+	var ways := land.way_out_cells(space).filter(func(way: Array) -> bool: return not CaveSecretFaces.closes(catalogue, str(way[0]), str(way[1])))
 	var layout: MapLayout = catalogue.layout
 	var from: String = seen_from(window, entered)
 	if ways.is_empty() or not layout.room_table.has(from) or layout.frame_of(from) != space or not SurroundMesh.shelled(land, space, storey):
@@ -857,6 +858,15 @@ static func ways_in_sight(catalogue: MapCatalogue, window: MapWindow, space: Str
 	var here: Vector2 = SurroundMesh.window_rect(layout.rect_of(from), window.origin).get_center()
 	return ways.filter(func(way: Array) -> bool:
 		return layout.room_table.has(str(way[0])) and mouth_in_sight(here, SurroundMesh.window_rect(layout.rect_of(str(way[0])), window.origin), str(way[1])))
+
+static func closed_cells(catalogue: MapCatalogue, window: MapWindow, space: StringName, storey: int) -> Array[Rect2]:
+	var none: Array[Dictionary] = []
+	var closed := FrameLandFile.of(catalogue).way_out_cells(space).filter(func(way: Array) -> bool:
+		return CaveSecretFaces.closes(catalogue, str(way[0]), str(way[1])))
+	var cells: Array[Rect2] = []
+	for tile: Dictionary in way_tiles(catalogue, window, space, storey, none, closed):
+		cells.append(tile["rect"])
+	return cells
 
 static func mouth_in_sight(here: Vector2, room: Rect2, side: String) -> bool:
 	if not SIDE_FACING.has(side):
