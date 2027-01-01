@@ -10,12 +10,13 @@ verification: {"scenario": "728 builds in steps under 15 ms"}
 topic_plan: "self"
 fast_check: "the room build timing of FIX.2147"
 deep_check: "the same timing over all rooms with props and no floor record"
-stage: "in-progress"
-branch: "perf/300-room-pieces-0101"
-worktree: "mume3d-far-inputs"
-assignment: {"session": "d166a7ab-cd58-5fc9-98a4-64cf6941fdbb", "name": "Performance tickets", "machine": "archalpha", "worktree": "mume3d-far-inputs", "branch": "perf/300-room-pieces-0101", "started": "2027-01-01T04:49:10Z"}
-implementers: ["Performance tickets", "d166a7ab-cd58-5fc9-98a4-64cf6941fdbb"]
 review: {"reviewer": "fresh reviewer, 1 January", "model": "Claude Opus", "day": "2027-01-01", "sha": "9c2313492707", "verdict": "hold", "check": ["wall_stuff_smoke", "trunk_middles_smoke", "way_drafts_smoke", "portal_draft_smoke", "room_ladder_smoke"], "measured": "pieces over 15 ms on the same 49 places: ways 162 to 27, make 87 to 10, ground 85 to 48", "remaining": "F1 and F2 before landing, F3 to F7 on the same branch; room 728 still has pieces of 176 to 209 ms", "source": "<storage>/topics/room-pieces-0101/REVIEW.md", "holders": ["fresh reviewer, 1 January"], "topic": {}, "recorded_by": "d166a7ab-cd58-5fc9-98a4-64cf6941fdbb"}
+implementers: ["Performance tickets", "d166a7ab-cd58-5fc9-98a4-64cf6941fdbb"]
+stage: "handed-over"
+branch: "perf/300-room-pieces-0101@9036ab4d6c"
+worktree: "mume3d-far-inputs"
+stage_note: "First part; no bake; the ticket stays open for the second part"
+assignment: {"session": "d166a7ab-cd58-5fc9-98a4-64cf6941fdbb", "name": "Performance tickets", "machine": "archalpha", "worktree": "mume3d-far-inputs", "branch": "perf/300-room-pieces-0101@9036ab4d6c", "started": "2027-01-01T07:44:04Z"}
 ---
 
 # PERF.300 — Room 728 takes about 70 ms to build in one go and has no baked floor row
