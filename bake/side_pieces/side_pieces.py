@@ -923,6 +923,8 @@ def shown_filler(g, rng, kind, u, v, w, ground, support, ways, clear, floor, ove
     """One filler at (u, v) that closes side `g`, shows and keeps to its band, else None: laid as tall as that takes, and as broad as such a height wants."""
     p = off_ways(g, ground, clear, inside_gap(g, make(g, rng, kind, "filler", u, w, v), *gap))
     p = rubble_of(g, rng, p) if kind in WALL_BOX_KINDS else p
+    if floor is not None and p.mesh in LONG_MESHES and p.mesh not in ss.LONG_MODULES and floor + SHOW_MOST - float(support.at(p.x, p.y)) - 0.04 > SHOW_GROWN:
+        return None
     p.h, ps = max(p.h, FILL_H), []
     for _ in range(SHOW_ROUNDS if p.mesh in LOOSE_MESHES else 1):
         ps, way = clear_ways(rim.grown(sys.modules[__name__], g, [p], support), ways, ground)
@@ -962,6 +964,7 @@ def show_side(g, rng, kind, ps, ground, ways, counts, extra, support, over, clea
     gaps, on the highest land across the band, of the kinds of show_kinds(), a second time in narrower ones. Where none fits the side stays as it is."""
     floor = over if over is not None else g.floor
     kinds = show_kinds(g, kind, left, any(p.mesh == "post" and p.role == "filler" for p in ps))
+    failed = set()
     for at, fk in enumerate(kinds[:1] + kinds + kinds):
         seen = [p for p in ps if closes(p, floor=g.floor) and (p.lift > 0 or over_seen(p, support, floor) >= SHOW_MOST)]
         wide = [(a, b) for a, b in census.gaps_of(sys.modules[__name__], g, seen, ground, ways, extra, sparse.closer_of(kind), band=band)[0] if b - a >= gap_rule.GAP_MOST]
@@ -973,11 +976,18 @@ def show_side(g, rng, kind, ps, ground, ways, counts, extra, support, over, clea
             for i in range(n):
                 u = a + step * (i + 0.5)
                 for v in places_across(g, fk, support, u, ps, band, SHOW_PLACES if at <= len(kinds) else None):
-                    p = shown_filler(g, rng, fk, u, v, 0.8 if fk == "palisade" else step + 0.4, ground, support, ways, clear, floor, over, (a, b))
+                    w = 0.8 if fk == "palisade" else step + 0.4
+                    spot = (fk, u, v, w, a, b)
+                    if spot in failed:
+                        make(g, rng, fk, "filler", u, w, v)
+                        continue
+                    p = shown_filler(g, rng, fk, u, v, w, ground, support, ways, clear, floor, over, (a, b))
                     if p is not None:
                         counts["filler_shown"] += 1
                         ps = ps + [p]
                         break
+                    if fk not in WALL_BOX_KINDS:
+                        failed.add(spot)
     return ps
 
 
