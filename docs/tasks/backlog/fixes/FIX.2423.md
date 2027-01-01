@@ -1,7 +1,7 @@
 ---
 id: "FIX.2423"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P3"
 area: "fix"
 renamed_from: []
@@ -11,12 +11,11 @@ verification: {"scenario": "Observed outcome"}
 topic_plan: "self"
 fast_check: "covering smoke"
 deep_check: "integration check"
-implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
 landed: "48e0c30ee45f 2027-01-01"
 landed_work: "376476b8b487"
-review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "3d030a695d", "verdict": "land", "check": ["open_rock_sights_smoke"], "source": "<storage>/topics/bugfixing-1230/review-348.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780", "landed": "48e0c30ee45f 2027-01-01"}
-stage: "live"
-stage_note: "Missing to close: a review of what landed (4 commit(s) with changes after the judged 3d030a695d) \u00b7 planned: scenario \u00b7 Observed outcome"
+implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
+review: {"reviewer": "independent reviewer of review 416", "model": "Claude Opus 5.6", "day": "2027-01-01", "sha": "0821cb0411", "verdict": "land", "check": ["open_rock_sights_smoke"], "source": "<storage>/topics/bugfixing-1230/review-392-397.md", "landed": "48e0c30ee45f 2027-01-01", "topic": {}, "recorded_by": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a"}
+closed: "2027-01-01"
 ---
 
 # FIX.2423 — With Discovery on, the cave shell's mask uses one cell for a room bigger than a cell or off the grid
@@ -58,3 +57,14 @@ Blockers / unverified: the counts come from today's baked map; the fault has not
 - check: open_rock_sights_smoke
 - source: <storage>/topics/bugfixing-1230/review-348.md
 - recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
+
+## Independent review 2027-01-01 · 0821cb0411 · independent reviewer of review 416
+
+- reviewer: independent reviewer of review 416
+- model: Claude Opus 5.6
+- day: 2027-01-01
+- sha: 0821cb0411
+- verdict: land
+- check: open_rock_sights_smoke
+- source: <storage>/topics/bugfixing-1230/review-392-397.md
+- recorded_by: 2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a
