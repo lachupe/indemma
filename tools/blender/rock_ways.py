@@ -17,6 +17,13 @@ SCREEN_GAMMA = 2.2
 STONE_ROUND = 0.55
 LIES_ALONG = 0.4
 FACES_FAN = 1.0
+TAPER = 0.17
+TAPER_FROM = 1.6
+FACE_BACK = 2.735
+BACK_FROM = 1.0
+BACK_DEEP = 3.3
+HEAP_BACK = 4.3
+HEAP_SIDES = (-4.316, 4.315)
 STONE_CUTS = np.array([(1, 0.1, 0.1), (-0.15, 1, 0.05), (0.1, -0.1, 1), (0.66, 0.6, 0.25), (-0.6, 0.55, 0.45), (0.3, -0.5, 0.72)])
 
 
@@ -232,7 +239,10 @@ def rock_wall(name, half, lean, flanks, budget, height=4.6):
         out = 0.02 + lean * np.maximum(z, -0.2) + saw + 0.34 * (slab - 0.5) + 0.07 * (chip - 0.5)
         out += 0.1 * np.exp(-(rim / 0.07) ** 2) + 0.03 * np.exp(-(edge / 0.08) ** 2)
         side = np.maximum(0, np.abs(x + 0.25 * noise(grid, flat + 21, 1.3)) - 0.7)
-        return out * (0.12 + 0.88 * np.exp(-0.4 * side ** 1.5)) + 0.38 * side + 0.12 * side ** 2 if flanks else out - 0.25
+        if not flanks:
+            return out - 0.25
+        taper = TAPER * np.clip(z - TAPER_FROM, 0, None) ** 2 * np.clip((side - 0.1) / 1.6, 0, 1)
+        return out * (0.12 + 0.88 * np.exp(-0.4 * side ** 1.5)) + 0.42 * side + 0.11 * side ** 2 + taper
 
     def field(p):
         body = (front(p) - p[:, 1]) * 0.75
@@ -245,7 +255,7 @@ def rock_wall(name, half, lean, flanks, budget, height=4.6):
             body = np.maximum(body, np.maximum(np.abs(p[:, 0]) - half, -p[:, 2]))
         return np.maximum(body, p[:, 2] - height)
 
-    back, root = (2.8, -0.28) if flanks else (0.6, 0.01)
+    back, root = (FACE_BACK, -0.28) if flanks else (0.6, 0.01)
     return fractured(name, field, (-half - 0.06, -0.9, -0.35), (half + 0.06, back + 0.2, height + 0.15), 0.065, budget,
                      lambda c: c.y > back or c.z < root or (flanks and abs(c.x) > half - 0.06), 0.045)
 
@@ -404,13 +414,28 @@ def round_stones(mesh):
     mesh.normals_split_custom_set(normals)
 
 
-def heap_top(x, y, height):
+def heap_top(x, y, height, deep=math.inf):
     spread = 3.55 + 0.3 * np.sin(2.1 * x + 0.6) + 0.25 * np.sin(1.7 * y - 0.4)
     front = np.maximum(0, -(y + 0.2)) / spread
     side = np.abs(x) / (spread * (1 + 0.04 * np.maximum(0, y)))
-    far = np.maximum(0, np.sqrt(front ** 2 + side ** 2) - 0.12) / 0.88
+    back = np.maximum(0, y - BACK_FROM) / deep
+    far = np.maximum(0, np.sqrt(front ** 2 + side ** 2 + back ** 2) - 0.12) / 0.88
     crest = height - 0.33 * np.maximum(0, y - 0.9)
     return crest * (1 - np.clip(far, 0, 1.25) ** 0.95)
+
+
+def ended(mesh, axis, end, held):
+    at = np.array([v.co for v in mesh.vertices])
+    middle = np.zeros(len(at) * 3)
+    mesh.attributes["middle"].data.foreach_get("vector", middle)
+    reach = at[:, axis].max() if end > 0 else at[:, axis].min()
+    scale = (end - held) / (reach - held)
+    for points in (at, middle.reshape(-1, 3)):
+        past = (points[:, axis] - held) * np.sign(end) > 0
+        points[past, axis] = held + (points[past, axis] - held) * scale
+    mesh.vertices.foreach_set("co", at.ravel().tolist())
+    mesh.attributes["middle"].data.foreach_set("vector", middle.tolist())
+    mesh.update()
 
 
 def rubble_heap(height=4.3):
@@ -423,15 +448,15 @@ def rubble_heap(height=4.3):
     parts = []
 
     def lie(mesh, x, y, size, sunk, lift=0.0):
-        top = float(heap_top(np.array([x]), np.array([y]), height)[0])
+        top = float(heap_top(np.array([x]), np.array([y]), height, BACK_DEEP)[0])
         e = 0.3
-        slope = Vector((float(heap_top(np.array([x - e]), np.array([y]), height)[0] - heap_top(np.array([x + e]), np.array([y]), height)[0]) / (2 * e),
-                        float(heap_top(np.array([x]), np.array([y - e]), height)[0] - heap_top(np.array([x]), np.array([y + e]), height)[0]) / (2 * e), 1.0))
+        around = heap_top(x + e * np.array([-1, 1, 0, 0]), y + e * np.array([0, 0, -1, 1]), height, BACK_DEEP)
+        slope = Vector((float(around[0] - around[1]) / (2 * e), float(around[2] - around[3]) / (2 * e), 1.0))
         if top <= 0:
             top, slope = 0.0, Vector((0, 0, 1))
         flat = Matrix.Identity(3).lerp(Vector((0, 0, 1)).rotation_difference(slope.normalized()).to_matrix(), LIES_ALONG)
         shape = (size * draw.uniform(0.85, 1.35), size * draw.uniform(0.75, 1.1), size * draw.uniform(0.6, 0.95))
-        aside = math.atan2(y - 3.0, x) + draw.uniform(-FACES_FAN, FACES_FAN)
+        aside = math.atan2(y - (3.0 if y <= BACK_FROM else -0.5), x) + draw.uniform(-FACES_FAN, FACES_FAN)
         out = Vector((math.cos(aside), math.sin(aside), (1.85 - top) / 4.5))
         turn = broad_face_out(mesh, flat, shape, out.normalized(), draw)
         copy = mesh.copy()
@@ -446,7 +471,7 @@ def rubble_heap(height=4.3):
     deep = np.linspace(-3.9, 4.3, 17)
     gx, gy = np.meshgrid(axis, deep, indexing="ij")
     flat = np.stack([gx.ravel(), gy.ravel(), np.zeros(gx.size)], axis=1)
-    bed = heap_top(flat[:, 0], flat[:, 1], height) - 0.16 + rough(grid, flat, ((1.1, 0.16), (0.5, 0.1)))
+    bed = heap_top(flat[:, 0], flat[:, 1], height, BACK_DEEP) - 0.16 + rough(grid, flat, ((1.1, 0.16), (0.5, 0.1)))
     flat[:, 2] = np.maximum(bed, -0.4)
     faces = [(i * 17 + j, (i + 1) * 17 + j, (i + 1) * 17 + j + 1, i * 17 + j + 1) for i in range(20) for j in range(16)]
     under = new_object("under", flat, np.array(faces))
@@ -475,6 +500,15 @@ def rubble_heap(height=4.3):
         laid += 1
     for x, y, size in ((-3.9, -1.7, 0.6), (1.6, -3.95, 0.5), (3.9, -2.2, 0.45)):
         lie(draw.choice(middling), x, y, size, 0.2)
+    laid, kept = 0, []
+    while laid < 26:
+        x, y = draw.uniform(-3.6, 3.6), draw.uniform(1.4, 4.0)
+        if heap_top(np.array([x]), np.array([y]), height, BACK_DEEP)[0] < 0.0 or any(math.hypot(x - a, y - b) < 0.5 for a, b in kept):
+            if draw.random() > 0.02:
+                continue
+        kept.append((x, y))
+        lie(draw.choice(middling), x, y, 0.65 + 0.6 * draw.random() ** 1.5, 0.36)
+        laid += 1
     bpy.ops.object.select_all(action="DESELECT")
     for o in parts:
         o.select_set(True)
@@ -484,9 +518,12 @@ def rubble_heap(height=4.3):
     obj.name = "Way_Rubble_Climb"
     mesh = obj.data
     cull(mesh, lambda c: c.z < -0.12)
+    ended(mesh, 1, HEAP_BACK, 3.0)
+    for side in HEAP_SIDES:
+        ended(mesh, 0, side, math.copysign(3.4, side))
     round_stones(mesh)
     at = np.array([v.co for v in mesh.vertices])
-    over = at[:, 2] - np.maximum(0, heap_top(at[:, 0], at[:, 1], height))
+    over = at[:, 2] - np.maximum(0, heap_top(at[:, 0], at[:, 1], height, BACK_DEEP))
     tint(mesh, 0.5 + 0.5 * np.clip((over + 0.12) / 0.34, 0, 1))
     return obj
 

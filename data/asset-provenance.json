@@ -8636,8 +8636,8 @@
 				},
 				{
 					"path": "assets/props/own-rock/Way_Rock_Face_Holds.glb",
-					"bytes": 196828,
-					"sha256": "3cd514791cf1fc3c0e803cc11c9e63d39649fd62f435958cace1c7142e27cebb"
+					"bytes": 185660,
+					"sha256": "69ccc4fc14843c5e1fb83c2d35bd85c3dce435b95963abf091ca582012c9b7c1"
 				},
 				{
 					"path": "assets/props/own-rock/Way_Rock_Shaft.glb",
@@ -8646,8 +8646,8 @@
 				},
 				{
 					"path": "assets/props/own-rock/Way_Rubble_Climb.glb",
-					"bytes": 593300,
-					"sha256": "8831b4832aa4789b908ca6fa0c7544322069923301b6a5899434dc56f5c3a41a"
+					"bytes": 641896,
+					"sha256": "1ab71cbfe475008be0d729e2b3c9f469e038578ada76b8982e38ecbd9935cbb4"
 				}
 			]
 		},

@@ -5651,7 +5651,7 @@
 		},
 		"way_rubble_climb": {
 			"path": "res://assets/props/own-rock/Way_Rubble_Climb.glb",
-			"width": 8.632,
+			"width": 8.631,
 			"depth": 8.38,
 			"height": 4.902,
 			"kit": "own-rock",
@@ -5671,8 +5671,8 @@
 		},
 		"way_rock_face_holds": {
 			"path": "res://assets/props/own-rock/Way_Rock_Face_Holds.glb",
-			"width": 7.538,
-			"depth": 3.039,
+			"width": 7.544,
+			"depth": 3.031,
 			"height": 4.6,
 			"kit": "own-rock",
 			"item": 2,
