@@ -38,12 +38,15 @@ Capture rooms: 8345
 ## Validation
 
 - tests/test_side_pieces.py: the loose_rock tests, red without the rule.
+- tests/test_wall_slopes.py: a closed drystone wall over a cut, and rocks in a dip under the room's floor; red at 4b36e0963f.
 - After the bake: the two views of MAPEDIT.1814 at 8345.
 
 ## Decisions and evidence
 
 - Cause: footing() read the ground under half the visible radius only, and grew a piece up to three times taller to reach down a slope. The outer half hung over the drop and the grown piece became a spike. The check used the same half disc.
-- Count, by seating the recorded pieces again under the new rule (no bake): of 138,341 loose pieces in the open 63,326 hang by more than 0.05, 2,127 of them by more than 2. Under the rule none hangs, 1,432 go, 16,384 shrink.
+- Count, by seating the recorded pieces again under the new rule (no bake): of 138,341 loose pieces in the open 63,326 hang by more than 0.05, 2,127 of them by more than 2. Under the rule none hangs, 16,384 shrink.
+- Correction (2027-01-01): "1,432 go" counted one pass only; 4b36e0963f lost 4,834 loose pieces net (161,603 to 156,769), failed T0 on 3 sides and left 22 closed sides walkable.
+- Rework 277e966c3c: where a rock no longer fits, or sinks so deep that it closes the side on paper only, close_side() lays a filler that shows (show_side()). Real side stage over the whole map, offline, against main: T0 to T12 failures 0, hanging 0 (61,795), newly walkable closed sides 0, loose pieces 158,171 (161,603), CPU time with one worker 365 s (260 s).
 - Not covered: lip_crag pieces, which stand beside their cut by design. The thin lip on the near side of the gate is the bright top of a solid rock slab; no lip_crag stands within 60 units, so it is another piece, not traced.
 - The black patch in the same picture is a separate fault, see FIX.2466.
 
@@ -51,4 +54,4 @@ Capture rooms: 8345
 
 Updated: 2027-01-01
 Implemented: in the bake; visible only after the next bake.
-Blockers / unverified: side closure over the whole map until a bake has run.
+Blockers / unverified: the look in the game until a bake has run; side closure was proven offline with the real side stage.
