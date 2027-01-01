@@ -8,8 +8,10 @@ renamed_from: []
 owner: "unassigned"
 verification: {}
 landed: "c257659947be 2027-01-01"
+implementers: ["Bugfixing"]
+review: {"reviewer": "independent reviewer of review 386", "model": "Fable", "day": "2027-01-01", "sha": "333e2b5642", "verdict": "land", "check": ["overlay_stated_smoke"], "source": "<storage>/topics/bugfixing-1230/review-386.md", "landed": "c257659947be 2027-01-01", "topic": {}, "recorded_by": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a"}
 stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 name the builder with ticket_review.py attribute FIX.2508 --session=ID"
+stage_note: "Missing to close: a review of what landed (9 commit(s) with changes after the judged 333e2b5642)"
 ---
 
 # FIX.2508 — The long ceiling test can crash: several threads write the same memory of the sky rule
@@ -52,3 +54,14 @@ Blockers / unverified: <explicit, or none>
 ## Note 2027-01-01
 
 Cause: SkyRule.on() kept one OnLayout per map for all threads; two lanes wrote its memos (_sun, _water, _sealed) at once: signal 11 in ceilings_smoke on 1 Jan 2027. Only tests and the found pass resolve looks by rule; the game reads baked looks. Cure: one object per thread, commit ca5827cfb0 (client bundle) and dd9ed59b7f (release reds). Owed: overlay_stated_smoke, ceilings_smoke.
+
+## Independent review 2027-01-01 · 333e2b5642 · independent reviewer of review 386
+
+- reviewer: independent reviewer of review 386
+- model: Fable
+- day: 2027-01-01
+- sha: 333e2b5642
+- verdict: land
+- check: overlay_stated_smoke
+- source: <storage>/topics/bugfixing-1230/review-386.md
+- recorded_by: 2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a
