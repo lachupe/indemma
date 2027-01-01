@@ -115,7 +115,7 @@ def eave(rows: list[dict], door: Doorway) -> float:
 def lacking(rows: list[dict], doors: list[Doorway]) -> float:
     """By how much the eaves have to stand higher before every casing is clear below them, in centimetres rounded up."""
     wanted = [door.head - eave(rows, door) for door in doors]
-    return max(0.0, math.ceil((max(wanted, default=0.0) - 0.0005) * 100) / 100)
+    return math.ceil((max(0.0, *wanted) - 0.0005) * 100) / 100 if wanted else 0.0
 
 
 def lack(rows: list[dict]) -> float:
