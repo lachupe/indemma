@@ -134,11 +134,11 @@ def dry_banks_of(place, storey):
     return out
 
 
-def on_dry_banks(f, X, Y, ground):
+def on_dry_banks(f, px, py, ground):
     """`ground` level at the height of the bank over a dry cave under a bridge (dry_banks()): no water is drawn there, so the water's bed would
     leave a dry trench between the bridge and the water, and ground over the bridge's underside is cut away."""
     for (x0, y0, x1, y1), height in dry_banks(f):
-        ground = np.where((X >= x0) & (X <= x1) & (Y >= y0) & (Y <= y1), height, ground)
+        ground = np.where((px >= x0) & (px <= x1) & (py >= y0) & (py <= y1), height, ground)
     return ground
 
 
