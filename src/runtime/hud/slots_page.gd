@@ -1129,7 +1129,7 @@ func _input(event: InputEvent) -> void:
 		_capturing = _capturing and is_visible_in_tree()
 		return
 	if KeyCaptureControl.is_capture_left(event):
-		if event is InputEventKey:
+		if event is InputEventKey or (event is InputEventMouseButton and key_button.get_global_rect().has_point((event as InputEventMouseButton).position)):
 			get_viewport().set_input_as_handled()
 		end_capture()
 		return

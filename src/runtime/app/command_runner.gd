@@ -1154,8 +1154,8 @@ func mouse(button: InputEventMouseButton) -> bool:
 			break
 	if not found or command.is_empty():
 		return found
-	var hold: HeldKeys.Hold = _track_mouse_hold(button.button_index, InputBindings.PLAY) if when == "hold" else null
 	ports.ui.viewport().gui_release_focus()
+	var hold: HeldKeys.Hold = _track_mouse_hold(button.button_index, InputBindings.PLAY) if when == "hold" else null
 	_run_mouse_command(command, context, hold)
 	return true
 

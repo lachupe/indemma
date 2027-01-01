@@ -694,7 +694,9 @@ func save_entry() -> void:
 	var input_word: String = bound_input if ctx == InputBindings.PLAY else ctx + ":" + bound_input
 	var line_text: String = "#bind %s=%s" % [InputBindings.shown_key(key), InputProfile.written_body(commands)]
 	var move: Dictionary = {}
-	if not moving.is_empty() and not picked_key.is_empty() and picked_from == into.name and full_key != picked_key and not into.has_line(full_key) and into.has_line(picked_key):
+	var renamed: bool = not moving.is_empty() and not picked_key.is_empty() and picked_from == into.name and full_key != picked_key and not into.has_line(full_key) and into.has_line(picked_key)
+	var old_val: Variant = into.held(picked_key).get(RuleRows.id_of(picked_key)) if renamed else null
+	if renamed:
 		move = {"from": picked_key, "key": full_key, "line": line_text}
 		into.held(picked_key).erase(RuleRows.id_of(picked_key))
 	elif picked_key.is_empty() and shell.section_picker.selected > 0 and not into.has_line(full_key):
@@ -704,6 +706,8 @@ func save_entry() -> void:
 	engine.run("#bind %s%s={%s}" % [layer_flag, input_word, commands])
 	if engine.stopped() and not move.is_empty():
 		into.moves.erase(move)
+		if renamed:
+			into.held(picked_key)[RuleRows.id_of(picked_key)] = old_val
 		return
 	if not moving.is_empty() and not engine.stopped():
 		engine.run("#unbind %s%s" % [layer_flag, moving])

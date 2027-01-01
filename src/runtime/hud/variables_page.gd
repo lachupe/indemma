@@ -310,10 +310,14 @@ func save_entry() -> void:
 		var move: Dictionary = {}
 		var renamed: bool = not picked_key.is_empty() and picked_from == into.name and full_key != picked_key and not into.has_line(full_key) and into.has_line(picked_key)
 		var old_val: Variant = into.held(picked_key).get(RuleRows.id_of(picked_key)) if renamed else null
+		var line_text: String = "#var %s=%s" % [vname, InputProfile.written_body(val)]
 		if renamed:
-			move = {"from": picked_key, "key": full_key, "line": "#var %s=%s" % [vname, InputProfile.written_body(val)]}
-			into.moves.append(move)
+			move = {"from": picked_key, "key": full_key, "line": line_text}
 			into.held(picked_key).erase(RuleRows.id_of(picked_key))
+		elif picked_key.is_empty() and shell.section_picker.selected > 0 and not into.has_line(full_key):
+			move = {"heading": shell.section_picker.get_item_text(shell.section_picker.selected), "key": full_key, "line": line_text}
+		if not move.is_empty():
+			into.moves.append(move)
 		engine.run("#var %s%s={%s}" % [where_flag, vname, val])
 		if engine.stopped() and not move.is_empty():
 			into.moves.erase(move)

@@ -639,7 +639,7 @@ func _input(event: InputEvent) -> void:
 		return
 	if capturing:
 		if KeyCaptureControl.is_capture_left(event):
-			if event is InputEventKey:
+			if event is InputEventKey or (event is InputEventMouseButton and key_button.get_global_rect().has_point((event as InputEventMouseButton).position)):
 				get_viewport().set_input_as_handled()
 			end_capture()
 			return

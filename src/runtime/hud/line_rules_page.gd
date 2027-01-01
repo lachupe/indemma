@@ -751,8 +751,11 @@ func save_entry() -> void:
 	var old_val: Variant = into.held(picked_key).get(RuleRows.id_of(picked_key)) if renamed else null
 	if renamed:
 		move = {"from": picked_key, "key": full_key, "line": trial.line_of(full_key)}
-		into.moves.append(move)
 		into.held(picked_key).erase(RuleRows.id_of(picked_key))
+	elif picked_key.is_empty() and shell.section_picker.selected > 0 and not into.has_line(full_key):
+		move = {"heading": shell.section_picker.get_item_text(shell.section_picker.selected), "key": full_key, "line": trial.line_of(full_key)}
+	if not move.is_empty():
+		into.moves.append(move)
 	engine.run("#%s %s%s" % [verb, layer_flag, args])
 	if engine.stopped():
 		if not move.is_empty():

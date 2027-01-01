@@ -113,10 +113,14 @@ func check_engine_mouse_upgrades() -> void:
 	Input.parse_input_event(motion)
 	await settle(1)
 	link.sent.clear()
+	app.console.input.grab_focus()
+	await settle(1)
 	var m5_down := make_mouse(MOUSE_BUTTON_XBUTTON2, true, Vector2(600.0, 350.0))
 	var m5_up := make_mouse(MOUSE_BUTTON_XBUTTON2, false, Vector2(600.0, 350.0))
-	check(app.commands.mouse(m5_down), "hold:Mouse 5 taken on press")
-	check(app.commands.has_mouse_holds(), "hold:Mouse 5 tracks an active mouse hold")
+	check(app.commands.mouse(m5_down), "hold:Mouse 5 taken on press even when console had focus")
+	await settle(2)
+	check(app.commands.has_mouse_holds() and app.input_controller.flee_held(),
+		"hold:Mouse 5=#aim flee stays active across frames after releasing console focus")
 	check(app.commands.mouse(m5_up), "release:Mouse 5 taken on release")
 	check(not app.commands.has_mouse_holds() and link.sent.has("say relmouse5"),
 		"release:Mouse 5 ends hold and runs release command: %s" % [link.sent])
