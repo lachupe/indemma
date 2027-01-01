@@ -12,6 +12,7 @@ landed: "43a86d074255 2027-01-01"
 review: {"reviewer": "aed84b773c8389efd", "model": "opus", "day": "2026-12-31", "sha": "ec892500406c", "verdict": "land", "check": ["test_edges_doors.py", "test_edges_door_look.py", "covered_side_leaf_smoke"], "remaining": "stand-in rows for both leaves before landing; run covered_side_leaf_smoke; bake edges; then find and look at 13337 west, 9220 east, 11555 east", "source": "<storage>/topics/town-reports-1231/REVIEW-doors.md", "topic": {}, "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d", "landed": "43a86d074255 2027-01-01"}
 stage: "live"
 stage_note: "Missing to close: the rest of the work: stand-in rows for both leaves before landing; run covered_side_leaf_smoke; bake edges; then find and look at 13337 west, 9220 east, 11555 east; the builder's name, to know the review is independent (ticket_review.py attribute FIX.2478 --session=NAME); the picture check (the request stores a camera)"
+implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d"]
 ---
 
 # FIX.2478 — Exercise Yard 3856: the door is a small dark leaf standing loose in a wide opening
