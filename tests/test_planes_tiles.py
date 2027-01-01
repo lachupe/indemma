@@ -277,6 +277,35 @@ class TileReport(unittest.TestCase):
         np.testing.assert_array_equal(after["walked"][own_edge], after["plain"][own_edge])
         self.assertGreater(float(after["free"][deck_cell].max() - before["free"][deck_cell].max()), blade_census.BLADE_DROP + 1.0)
 
+    def test_a_settlements_own_cell_keeps_its_land_beside_a_stated_wall(self):
+        solve, stage, before, after, reports = planes_region.run, planes_faces_stage.run_in, {}, {}, {}
+        cell = (slice((8 - 2) * 8, (8 - 2) * 8 + 8), slice(7 * 8, 7 * 8 + 8))
+        rooms = [{"id": "1", "x": 1, "y": 1, "terrain": "FOREST", "f": 12.0, "name": "Woods"},
+                 {"id": "2", "x": 2, "y": 2, "terrain": "FOREST", "f": 12.0, "name": "Woods"},
+                 {"id": "3", "x": 3, "y": 0, "terrain": "WATER", "f": 5.0, "name": "Pond"}]
+        cliff = {"kind": "cliff", "height": 10.0, "way": "up", "angle": 84.0, "source": "words", "quote": "a high cliff rises"}
+
+        def walled(pc, C, key, inputs, descs, today):
+            pc.side_facts["1"] = {"n": dict(cliff)}
+            inputs["info"]["1"]["core"] = [7 * 8 + 2, 7 * 8 + 6, (8 - 1) * 8 + 2, (8 - 1) * 8 + 6]
+            return solve(pc, C, key, inputs, descs, today)
+
+        for icon in ("path", "village", "town"):
+            def opened(world, *given, icon=icon, **named):
+                before[icon] = np.array(load_fine(world))[cell]
+                return stage(world, *given, **named)
+            row = {"room": "2", "side": "west", "space": "camp", "main": True, "display": "portal", "icon": icon, "cells": [(1, 2)]}
+            with (tempfile.TemporaryDirectory() as root, mock.patch.object(planes_region, "run", walled),
+                  mock.patch.object(planes_faces_stage, "run_in", opened)):
+                reports[icon] = json.loads(self.run_stage(Path(root) / "one", 1.0, 1, rooms=rooms, size=4, extras={"entrances": [row]})[0])
+                after[icon] = np.array(load_fine(str(Path(root) / "one")))[cell]
+            self.assertEqual(reports[icon]["failed"], [], reports[icon]["tiles"])
+        self.assertGreater(after["path"].max(), before["path"].max() + 5.0, "the wall stands in a cell that is no settlement's")
+        for icon in ("village", "town"):
+            self.assertLess(after[icon].max(), before[icon].max() + 1.0, icon)
+            self.assertEqual((reports[icon]["side_facts"]["met"], reports[icon]["side_facts"]["unmet"]), (1, 0), "the wall stands in its own room's cell")
+            self.assertEqual(reports[icon]["side_facts_final"]["by_pass"]["contract"]["met_final"], 1)
+
     def test_a_wide_side_partly_along_a_deck_gets_the_capped_form_as_a_whole(self):
         from bake import shape_checks
         from bake.planes import blade_census

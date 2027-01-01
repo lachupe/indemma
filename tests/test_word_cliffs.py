@@ -28,8 +28,8 @@ RECT = (4.5, 4.5, 1.0, 1.0)
 CLIFF = {"kind": "cliff", "height": 10.0, "way": "up", "angle": 84.0, "source": "hand/cliff", "quote": "a rather high cliff towers"}
 
 
-def side(fact=CLIFF, letter="n", rect=RECT):
-    st = wc.candidates({"100": {letter: dict(fact)}}, {"specs": [{"id": "100", "rect": rect}]}, BOX)[0]
+def side(fact=CLIFF, letter="n", rect=RECT, settled=()):
+    st = wc.candidates({"100": {letter: dict(fact)}}, {"specs": [{"id": "100", "rect": rect}]}, BOX, settled=settled)[0]
     st.seen[:] = True
     st.planes["100"] = (15.0, 0.0, 0.0)
     st.info["100"] = {"rect": rect, "cx": rect[0] + 0.5, "cy": rect[1] + 0.5, "exits": []}
@@ -86,6 +86,21 @@ class Lay(unittest.TestCase):
         new, bits, _row = wc.lay(st, h)
         self.assertTrue(np.allclose(new[deck], 15.5))
         self.assertEqual(int(np.count_nonzero(bits[deck])), 0)
+        self.assertGreater(float(new.max()), 15.0 + 7.0)
+
+    def test_a_settlements_own_ground_beyond_skips(self):
+        for fact in (CLIFF, dict(CLIFF, basis="set_in: the hand")):
+            st, _ex, _ny, h = side(fact, settled={(5, 6)})
+            new, _bits, row = wc.lay(st, h)
+            self.assertIsNone(new)
+            self.assertIn("a settlement's own ground beyond", row["skipped"])
+
+    def test_a_settlements_own_ground_past_the_end_stays(self):
+        st, ex, ny, h = side(settled={(6, 6)})
+        cell = (np.abs(ex - 6.0) < 0.5) & (np.abs(ny - 6.0) < 0.5)
+        new, bits, _row = wc.lay(st, h)
+        self.assertTrue(np.allclose(new[cell], 15.5))
+        self.assertEqual(int(np.count_nonzero(bits[cell])), 0)
         self.assertGreater(float(new.max()), 15.0 + 7.0)
 
     def test_hand_face_line_stands_beside_a_walk(self):

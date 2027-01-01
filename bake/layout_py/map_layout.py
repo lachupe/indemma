@@ -10,6 +10,7 @@ from bake.layout_py import rect_index
 from bake.layout_py import rect_index as rx
 from bake.layout_py import town_hill
 from bake.layout_py.godot_values import NULL_CALLABLE, GodotObject, Vector2, Vector3i, native
+from bake.layout_py.settled_icons import SETTLED_ICONS
 from bake.room_rules.room_facts import death_kind
 from bake.shared import code_ran, exit_rule, keys, vocab
 from bake.shared import vec32 as v32
@@ -613,7 +614,6 @@ def set_decks(layout, decks):
 
 SOURCE_FINE = 2
 SETTLED_TERRAIN = ("CITY",)
-SETTLED_ICONS = ("town", "village")
 SETTLE_REACH = 2
 NO_ROOMS = ()
 ONE = (1.0, 1.0)

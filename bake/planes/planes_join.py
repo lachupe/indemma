@@ -449,9 +449,11 @@ def join_tiles(pf, sb, world, waded, descs, rooms_seen, reaches_before, door_lis
     from bake.edges import doorways as doorways_
     no_door = {k for k, p in surface_doc["plates"].items() if "water" in p or p.get("kind") == "bridge"} | {k for k, r in hdoc_rooms.items() if r.get("storey")}
     from bake.land import aloft_deck
+    from bake.planes import settled_ground
     from bake.shared.grid import fine_points
     aloft_mask = np.zeros(fine.shape, bool)
-    for cx, cy in aloft_deck.deck_cells(world.load("heights.json").get("fixed") or {}):
+    for cx, cy in sorted(aloft_deck.deck_cells(world.load("heights.json").get("fixed") or {})
+                         | settled_ground.cells((inputs or {}).get("entrances"), (inputs or {}).get("specs") or ())):
         ai0, ai1, aj0, aj1 = fine_points((cx - 0.5, cy - 0.5, 1.0, 1.0), meta["box"])
         aloft_mask[max(aj0, 0):min(aj1, fine.shape[0]), max(ai0, 0):min(ai1, fine.shape[1])] = True
     aloft_edge = aloft_mask.copy()

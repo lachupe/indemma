@@ -21,6 +21,7 @@ class PlanesContext:
     footprint_cells: set = field(default_factory=set)
     vacated_cells: set = field(default_factory=set)
     deck_cells: set = field(default_factory=set)
+    settled_cells: set = field(default_factory=set)
     waded: set = field(default_factory=set)
     abrupt_faces: dict = field(default_factory=dict)
     hill_exclusions: dict = field(default_factory=dict)

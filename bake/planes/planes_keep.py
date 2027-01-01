@@ -146,6 +146,7 @@ TILE_READS = {
     "pc.footprint_cells": CELLS,
     "pc.vacated_cells": CELLS,
     "pc.deck_cells": CELLS,
+    "pc.settled_cells": CELLS,
     "pc.abrupt_faces": PAIRS,
     "pc.hill_exclusions": PAIRS,
     "pc.hand_slopes": ROOM,
