@@ -24,6 +24,8 @@ Fact and owner: the footing of side pieces, `bake/side_pieces/piece_footing.py` 
 - The bake's side check prints no T1_loose_hangs warning.
 - Closed sides stay closed in the bake's T0 check.
 
+Capture rooms: 8345
+
 ## Validation
 
 - tests/test_side_pieces.py: the loose_rock tests, red without the rule.
