@@ -81,3 +81,7 @@ The user, 2027-01-01, on the scanned rock in a cavern: "This looks like a proper
 ## Note 2027-01-01
 
 Natural cavern trial (2027-01-01), shown to the user, no verdict yet: the baked cavern turned into a volume, carved by 3D noise, rounded hollows and dripstone, meshed again. 646,100 triangles for a 68 m block at 0.2 m, frame cost not measured; way openings widen; floor unchanged. Scratch: storage/topics/uneven-poc/caves5 (volume.py, carve.py, worn.gdshader, worn_view.gd).
+
+## Note 2027-01-01
+
+Natural cavern verdict, the user, 2027-01-01, asked whether to finish it this way: "Yes. May be a bit of sharp edges here and there, but sure looks much better!" Open: whether the edges are to be added or taken off. Method saved in the knowledge repository, proposals/natural-caverns-carved-2027-01-01.
