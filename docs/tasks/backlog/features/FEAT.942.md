@@ -10,12 +10,13 @@ verification: {"test": "targeting_selection_spellcasting_smoke, slot_panel_redes
 topic_plan: "self"
 fast_check: "targeting_selection_spellcasting_smoke, slot_panel_redesign_smoke, action_bar_smoke"
 deep_check: "quick_gate --landing"
-stage: "in-progress"
-branch: "feat/targeting-selection-spellcasting"
-worktree: "mume3d-targeting-redesign"
-assignment: {"session": "Targeting & spellcasting redesign", "name": "Targeting & spellcasting redesign", "machine": "archalpha", "worktree": "mume3d-targeting-redesign", "branch": "feat/targeting-selection-spellcasting", "started": "2027-01-01T16:20:38Z"}
-implementers: ["Targeting & spellcasting redesign"]
 review: {"reviewer": "indemma-reviewer-large (pro, pass 2 + delta)", "day": "2027-01-01", "sha": "b1576e44a97d", "verdict": "land", "check": ["targeting_selection_spellcasting_smoke", "thing_card_smoke", "loot_dialog_smoke", "unit_frame_smoke", "inventory_smoke", "badges_smoke", "bottom_bars_smoke", "client_bindings_smoke", "follower_frames_smoke", "first_press_smoke", "key_hints_smoke", "status_line_smoke", "action_bar_smoke", "client_settings_smoke", "slot_panel_redesign_smoke", "architecture_smoke", "test_fact_owners.py", "test_hud_style_contract.py"], "source": "<storage>/reviews/feat942-final-b1576e44a9.md", "topic": {}, "recorded_by": "unregistered"}
+implementers: ["Targeting & spellcasting redesign"]
+stage: "handed-over"
+branch: "feat/targeting-selection-spellcasting@b33373f9a6"
+worktree: "mume3d-targeting-redesign"
+stage_note: "Implemented unified Blue Selection (hud.selection), Red Target for objects/doors, MUME-help skills.json aim modes, client-local HUD spellcasting effort ($effort), per-spell casting speed, and highlighting across 3D/Room Card/Group Frames/UnitFrame/Inventory. Independent Pass 2 + delta review LAND (<storage>/reviews/feat942-final-b1576e44a9.md). Landing gate 17/18 Godot + 28/29 Python green; only reds are pre-existing on origin/main (old_kit_smoke room 101801 / MAPEDIT.1857 and test_project_audit ADR 0620)."
+assignment: {"session": "Targeting & spellcasting redesign", "name": "Targeting & spellcasting redesign", "machine": "archalpha", "worktree": "mume3d-targeting-redesign", "branch": "feat/targeting-selection-spellcasting@b33373f9a6", "started": "2027-01-01T22:10:31Z"}
 ---
 
 # FEAT.942 — Targeting, unified selection, highlighting, and per-spell casting speed
