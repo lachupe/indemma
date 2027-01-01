@@ -313,7 +313,13 @@ func _front_footing() -> void:
 	for row: Dictionary in HouseKitCrown.portal_plan("space:house-878")["placements"]:
 		if str(row["key"]).contains("/skirt/xp/"):
 			walls_foot = float(row["origin"][1]) - float(row["size"][1]) * 0.5
-	check(absf(base.end.y - walls_foot) < 0.05, "the stone meets the walls' foot, not the lower board at the door: %.2f, walls %.2f" % [base.end.y, walls_foot])
+	var under_walls: AABB = FrontFooting.box_of(stone.slice(0, 1))
+	check(absf(under_walls.end.y - walls_foot) < 0.05, "the stone meets the walls' foot, not the lower board at the door: %.2f, walls %.2f" % [under_walls.end.y, walls_foot])
+	var eaved := PackedVector3Array()
+	for corner: Vector2 in [Vector2(-1.0, -1.0), Vector2(1.0, -1.0), Vector2(1.0, 1.0), Vector2(-1.0, 1.0)]:
+		eaved.append(Vector3(corner.x * 2.0, 0.0, corner.y * 2.0))
+		eaved.append(Vector3(corner.x * 4.0, 1.5, corner.y * 4.0))
+	check_eq(FrontFooting.foot_level(eaved, AABB(Vector3(-4.0, 0.0, -4.0), Vector3(8.0, 5.0, 8.0))), 0.0, "wide low eaves are not the foot of a house")
 	var grained := MeshInstance3D.new()
 	grained.material_override = HouseKitCrown.crown_material("home_stone", "")
 	check(FrontFooting.stone_of(grained) != grained.material_override, "a finish laid along a part's own grain is not stretched over a footing")
