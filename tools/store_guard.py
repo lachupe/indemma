@@ -15,9 +15,13 @@ def git(*args, check=True):
     return subprocess.run(['git', *args], check=check, capture_output=True, text=True)
 
 
+def staged(*options):
+    return [path for path in git('diff', '--cached', '--name-only', '--no-renames', '-z', *options).stdout.split('\0') if path]
+
+
 def staged_packs():
     found = set()
-    for path in git('diff', '--cached', '--name-only', '-z').stdout.split('\0'):
+    for path in staged():
         parts = path.split('/', 2)
         if parts[0] == 'packs' and len(parts) > 1:
             found.add(parts[1].removesuffix(INSIDE).removesuffix('.json') if len(parts) == 2 else parts[1])
@@ -26,7 +30,7 @@ def staged_packs():
 
 def pictures_held_inside():
     packs = {}
-    for path in git('diff', '--cached', '--name-only', '-z', '--diff-filter=d').stdout.split('\0'):
+    for path in staged('--diff-filter=d'):
         parts = path.split('/', 2)
         if len(parts) == 3 and parts[0] == 'packs':
             packs.setdefault(parts[1], []).append(parts[2])
@@ -60,6 +64,9 @@ def pre_commit():
     for pack in packs:
         put_back(pack)
     print(f'store: nothing was committed, and the store checkout\'s copies of {", ".join(packs)} were put back: {OLD_TOOL}', file=sys.stderr)
+    rest = staged()
+    if rest:
+        print(f'  Still there, and the next push takes them: {", ".join(rest[:3])}{" ..." if len(rest) > 3 else ""}', file=sys.stderr)
     return 1
 
 

@@ -1278,6 +1278,7 @@ def pull(root=ROOT, fetch=True, link_from=None, kind=None):
     repo = need_repo()
     if kind: release_set.set_mode(root, kind)
     print(f'checkout {root}: a {release_set.mode(root)} checkout (FEAT.440: tools/store.sh pull --library or --release)')
+    if fetch: store_clone.refuse_unfinished(sys.modules[__name__], repo)
     print(f'store checkout {repo}: {update_from_remote(repo) if fetch else "not fetched (--local)"}')
     record = load_record(root) or {}
     if fetch:

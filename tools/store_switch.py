@@ -205,7 +205,17 @@ def built_from(repo, new):
 
 
 def within(repo, commit, history):
-    return sc.git(repo, 'merge-base', '--is-ancestor', commit, history, check=False).returncode == 0
+    return store_clone.within(sc, repo, commit, history)
+
+
+def own_work(repo, same, lines):
+    if not (same and within(repo, 'HEAD', ARCHIVE)):
+        return f'{repo} holds changes that are not pushed: tools/store.sh push or look at them first'
+    loose = [line[3:] for line in lines if line.startswith('??')]
+    ways = [f'git -C {repo} reset --hard {ARCHIVE}'] if len(loose) < len(lines) else []
+    if loose:
+        ways.append(f'move the files git does not know out of it ({", ".join(loose[:3])}{" ..." if len(loose) > 3 else ""})')
+    return f'{repo} holds changes, of an interrupted change over or your own (git -C {repo} status): look at them, then {", ".join(ways)}, then this again'
 
 
 def old_tip(repo, same, new):
@@ -215,7 +225,7 @@ def old_tip(repo, same, new):
     else:
         sc.git(repo, 'fetch', '-q', 'origin', sc.BRANCH)
         last = sc.git(repo, 'rev-parse', MAIN).stdout.strip()
-    if not last or (archived and archived != last):
+    if not last or (archived and not within(repo, archived, last)):
         raise sc.Stop(f'{ARCHIVE} in {repo} is not the history this change over starts from; look at it first')
     if not within(repo, 'HEAD', last):
         raise sc.Stop(f'{repo} has commits that were never pushed')
@@ -235,9 +245,9 @@ def clone(repo, url):
         finish(repo)
         print(f'{repo} belongs to {url} already')
         return
-    if sc.git(repo, 'status', '--porcelain').stdout.strip():
-        again = f'; after an interrupted change over: git -C {repo} reset --hard {ARCHIVE}, then this again' if same else ''
-        raise sc.Stop(f'{repo} holds changes that are not pushed: tools/store.sh push or look at them first{again}')
+    changed = sc.git(repo, 'status', '--porcelain').stdout.splitlines()
+    if changed:
+        raise sc.Stop(own_work(repo, same, changed))
     if sc.git(repo, 'worktree', 'list', '--porcelain').stdout.count('worktree ') != 1:
         raise sc.Stop(f'{repo} has other worktrees; remove them first')
     if sc.git(repo, 'symbolic-ref', '-q', 'HEAD', check=False).stdout.strip() != NEWEST:

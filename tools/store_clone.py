@@ -26,11 +26,27 @@ def address(record, sc=None, repo=None):
     return f'https://github.com/{here}' if here else (record or {}).get('store') or 'the store repository'
 
 
+def within(sc, repo, commit, history):
+    return sc.git(repo, 'merge-base', '--is-ancestor', commit, history, check=False).returncode == 0
+
+
+def unfinished(sc, repo, wanted=None):
+    here = slug(origin(sc, repo))
+    there = wanted if here == slug(FORMER) else here
+    if there in (None, slug(FORMER)) or not within(sc, repo, 'HEAD', ARCHIVE):
+        return ''
+    return (f'the change over of the store checkout {repo} to {there} was interrupted: '
+            f'python3 tools/store_switch.py clone https://github.com/{there}.git finishes it')
+
+
 def other_store(sc, root, repo):
     here = slug(origin(sc, repo))
     wanted = slug((sc.main_record(root) or sc.load_record(root) or {}).get('store'))
-    if not here or not wanted or here == wanted:
+    if not here or not wanted:
         return ''
+    half = unfinished(sc, repo, wanted)
+    if half or here == wanted:
+        return half
     if sc.has_commit(repo, ARCHIVE):
         return (f'the store checkout {repo} has changed over to {here}, and Indemma\'s main still names {wanted}: land the new '
                 f'data/store.json (tools/store_switch.py record), then git fetch here')
@@ -42,6 +58,12 @@ def refuse_other_store(sc, root, repo):
     why = other_store(sc, root, repo)
     if why:
         raise sc.Stop(f'{why}; nothing was copied, pushed or recorded')
+
+
+def refuse_unfinished(sc, repo):
+    why = unfinished(sc, repo)
+    if why:
+        raise sc.Stop(why)
 
 
 def older_history(sc, repo):

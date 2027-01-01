@@ -68,12 +68,28 @@ class Guard(Store):
         with self.assertRaises(subprocess.CalledProcessError) as caught:
             self.old_push()
         self.assertIn('Merge indemma\'s main', caught.exception.stderr)
+        self.assertNotIn('Still there', caught.exception.stderr)
         self.assertEqual(self.out('rev-parse', 'HEAD'), before)
         self.assertEqual(self.out('status', '--porcelain'), '', 'nothing is left for the next push to take along')
         self.pushed(only=['props'])
         self.assertNotIn('packs/murals', self.out('ls-tree', '-r', '--name-only', 'HEAD'))
         self.assertFalse(os.path.exists(os.path.join(self.a.beside, STORE + PICTURE)))
         self.assertTrue(os.path.exists(os.path.join(self.a.beside, INDEX)))
+
+    def test_a_pack_moved_by_a_refused_commit_comes_back_and_the_rest_is_named(self):
+        self.a.write('indemma/assets/murals/wall.bin', b'a wall ' * 90)
+        self.pushed()
+        os.makedirs(os.path.join(self.a.repo, 'packs/other'))
+        run('git', '-C', self.a.repo, 'mv', 'packs/murals/wall.bin', 'packs/other/wall.bin')
+        self.a.write(STORE + PICTURE, self.one)
+        mine = self.a.write('indemma-store/maps/mine.xml', b'mine')
+        run('git', '-C', self.a.repo, 'add', '-A')
+        done = subprocess.run(['git', '-C', self.a.repo, *AS, 'commit', '-qm', 'x'], capture_output=True, text=True)
+        self.assertNotEqual(done.returncode, 0)
+        self.assertIn('takes them: maps/mine.xml', done.stderr)
+        self.assertEqual(self.out('diff', '--cached', '--name-only', '--no-renames'), 'maps/mine.xml')
+        self.assertTrue(os.path.exists(os.path.join(self.a.repo, 'packs/murals/wall.bin')))
+        self.assertTrue(os.path.exists(mine))
 
     def test_a_baked_world_is_not_pushed_as_a_branch(self):
         self.pushed()
@@ -124,9 +140,27 @@ class Address(Store):
             with mock.patch.object(store_clone, 'origin', return_value=origin):
                 self.assertEqual(store_clone.older_history(store_check, self.a.repo), '')
 
+    def test_a_change_over_that_stopped_halfway_is_to_be_finished(self):
+        self.pushed()
+        old, new = store_clone.FORMER, 'https://github.com/someone/new-store'
+        cases = ((old, old, False), (old, new, True), (new, old, True), (new, new, True))
+        for archive in (False, True):
+            if archive:
+                run('git', '-C', self.a.repo, 'update-ref', store_clone.ARCHIVE, 'HEAD')
+            for origin, wanted, half in cases:
+                with self.subTest(archive=archive, origin=origin, wanted=wanted), mock.patch.object(store_clone, 'origin', return_value=origin), \
+                        mock.patch.object(store_check, 'main_record', return_value={'store': wanted}):
+                    why = store_clone.other_store(store_check, self.a.root, self.a.repo)
+                    self.assertEqual(f'clone {new}.git finishes it' in why, archive and half)
+                    if archive:
+                        self.assertEqual(bool(why), half)
+                        code, stop, _ = self.a.call(store_check.pull)
+                        self.assertEqual('finishes it' in stop, origin == new, (code, stop))
+
     def test_after_the_change_over_the_advice_is_to_land_the_record(self):
         self.pushed()
-        run('git', '-C', self.a.repo, 'update-ref', store_clone.ARCHIVE, 'HEAD')
+        old = self.out('commit-tree', 'HEAD^{tree}', '-m', 'the old history')
+        run('git', '-C', self.a.repo, 'update-ref', store_clone.ARCHIVE, old)
         with mock.patch.object(store_clone, 'origin', return_value='https://github.com/someone/new-store'), \
                 mock.patch.object(store_check, 'main_record', return_value={'store': 'https://github.com/someone/old-store'}):
             why = store_clone.other_store(store_check, self.a.root, self.a.repo)
@@ -243,6 +277,16 @@ class Switch(Store):
             store_switch.clone(self.a.repo, self.new)
         self.assertEqual(self.out('remote', 'get-url', 'origin'), origin)
         self.assertEqual(self.out('for-each-ref', store_switch.ARCHIVE), '')
+        run('git', '-C', self.a.repo, 'update-ref', store_switch.ARCHIVE, 'HEAD~1')
+        shutil.rmtree(self.built)
+        shutil.rmtree(self.new)
+        run('git', 'init', '-q', '--bare', '-b', 'main', self.new)
+        disable_git_store_maintenance(self.new)
+        late = self.out('rev-parse', 'HEAD')
+        self.moved()
+        with self.a.here():
+            store_switch.clone(self.a.repo, self.new)
+        self.assertEqual(self.out('rev-parse', store_switch.ARCHIVE), late, 'a change over that stopped before the late push goes on')
 
     def test_a_second_change_over_by_another_spelling_keeps_the_old_history(self):
         self.moved()
@@ -286,6 +330,34 @@ class Switch(Store):
         with self.a.here(), self.assertRaises(store_check.Stop):
             store_switch.clone(self.a.repo, self.new)
         self.assertEqual(self.out('remote', 'get-url', 'origin'), origin)
+
+    def test_work_done_after_the_change_over_is_not_advised_away(self):
+        self.moved()
+        old = self.out('rev-parse', 'HEAD')
+        with self.a.here():
+            store_switch.clone(self.a.repo, self.new)
+        known = os.path.join(self.a.repo, self.out('ls-files').splitlines()[0])
+        mine = self.a.write('indemma-store/maps/mine.xml', b'mine')
+        run('git', '-C', self.a.repo, 'add', mine)
+        run('git', '-C', self.a.repo, *AS, 'commit', '-qm', 'never pushed')
+        loose = self.a.write('indemma-store/maps/loose.xml', b'loose')
+        with self.a.here(), self.assertRaises(store_check.Stop) as own:
+            store_switch.clone(self.a.repo, self.new)
+        self.assertNotIn('reset --hard', str(own.exception))
+        run('git', '-C', self.a.repo, 'reset', '-q', '--hard', old)
+        with self.a.here(), self.assertRaises(store_check.Stop) as half:
+            store_switch.clone(self.a.repo, self.new)
+        self.assertIn('maps/loose.xml', str(half.exception))
+        self.assertNotIn('reset --hard', str(half.exception))
+        with open(known, 'ab') as out:
+            out.write(b'half written')
+        with self.a.here(), self.assertRaisesRegex(store_check.Stop, 'reset --hard.*maps/loose.xml'):
+            store_switch.clone(self.a.repo, self.new)
+        os.remove(loose)
+        run('git', '-C', self.a.repo, 'reset', '-q', '--hard', store_switch.ARCHIVE)
+        with self.a.here():
+            store_switch.clone(self.a.repo, self.new)
+        self.assertEqual(self.out('rev-parse', 'HEAD'), self.out('rev-parse', 'main', repo=self.new))
 
     def test_a_release_file_that_does_not_arrive_is_named(self):
         with self.a.here(), mock.patch.object(store_world_files.Folder, 'send'), self.assertRaises(store_check.Stop):
