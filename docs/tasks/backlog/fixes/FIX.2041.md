@@ -1,21 +1,18 @@
 ---
 id: "FIX.2041"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 verification: {"scenario": "no doorway from the side without an exit, in pictures of 34378 and 119770"}
 topic_plan: "self"
 fast_check: "tests/test_side_kits.py"
 deep_check: "landing gate"
 implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-stage: "in-progress"
-branch: "fix/doorway-sides-0101"
-worktree: "mume3d-bf-1784"
-stage_note: "Brief o9-doorways"
-assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1784", "branch": "fix/doorway-sides-0101", "started": "2026-12-31T21:38:47Z"}
+user_word: {"quote": "Close", "day": "2027-01-01", "source": "chat with the Bugfixing session, in answer to: May I close FIX.2041 and leave those 43 doorways as they are?", "recorded_by": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a"}
+closed: "2027-01-01"
 ---
 
 # FIX.2041 — A doorway shows on the side of a room that has no exit there (34378 to 34341, 119770 to 101339)
@@ -67,3 +64,9 @@ Blockers / unverified: <explicit, or none>
 ## Note 2027-01-01
 
 1 Jan 2027: counted: 434 level one-way sides, 43 of them show a doorway frame to the room without the exit (27 one shared wall, 16 own wall). ADR 0502 (from 0044, decided by the user) says: One-way exits stay as they are, with no new look or piece. A plain wall on that face would be such a new look, and whoever walks the one way would come out of a wall. So nothing is built; proposed to the user: close it. Table: storage/topics/bugfixing-1230/o9-doorways/one-way-sides.md
+
+## Closed by the user, 2027-01-01
+
+> Close
+
+Source: chat with the Bugfixing session, in answer to: May I close FIX.2041 and leave those 43 doorways as they are?. Recorded by 2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a.
