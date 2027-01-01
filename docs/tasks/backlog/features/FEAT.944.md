@@ -10,6 +10,7 @@ verification: {"scenario": "Every row that no longer fits the world is refused; 
 topic_plan: "self"
 fast_check: "tests/test_shared_place.py, tests/test_open_roof.py, tests/test_whole_houses.py"
 deep_check: "tests/whole_house_smoke.gd, tests/old_kit_smoke.gd and tests/roofless_ceiling_smoke.gd on a shipped world, and views of 21422 from the street, inside and above"
+track: "House kit"
 ---
 
 # FEAT.944 — Whole houses inside a place they share with others, first the small house 21422
