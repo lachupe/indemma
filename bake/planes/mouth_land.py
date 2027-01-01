@@ -55,7 +55,7 @@ from bake.water import mouth_water
 from bake.land import face_line
 from bake.sockets import gem_fronts
 from bake.edges import door_sites
-from bake.shared import land_codecs, vocab
+from bake.shared import land_codecs, land_mask, vocab
 from bake.shared.grid import FINE, UNIT, east_cells, north_cells
 from bake.shared import code_ran
 from bake.shared.secret_faces import covered_on
@@ -1397,13 +1397,9 @@ class _Laying:
         hold, win = self.hold_of(m_given), self.plan(m_given)[-1]
         if not hold or win is None:
             return self.compute_on(m_given)
-        j0, j1, i0, i1 = win
-        plain = self.fine[j0:j1, i0:i1].copy()
-        try:
+        with land_mask.put_back(self.fine, win):
             hold[1](self.fine)
             return self.compute_on(m_given)
-        finally:
-            self.fine[j0:j1, i0:i1] = plain
 
     def compute_on(self, m_given):
         row, m, plate, shut, floor, band, banked, win = self.plan(m_given)
