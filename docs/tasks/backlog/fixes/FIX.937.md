@@ -5,14 +5,13 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "P1 Bug Triage"
+owner: "927ad807-151c-5fc8-8bcf-b5815dc2ebac"
 track: "Bugfixing"
-implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "90ee6dc4-b7eb-49ef-ac97-6f02dc780513", "98eadd96-ad25-5797-8023-ee0843e66119", "Bugfixing", "P1 Bug Triage", "Tickets Verification", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-stage: "handed-over"
-branch: "fix/937-pandora-place-0101@2898f7ad4d"
-worktree: "mume3d-fix937-f3"
-stage_note: "F3 slice handed to Coordinator (no bake, review LAND, 35/36 py modules pass; only pre-existing 101801 old_kit reds on main)"
-assignment: {"session": "90ee6dc4-b7eb-49ef-ac97-6f02dc780513", "name": "P1 Bug Triage", "machine": "archalpha", "worktree": "mume3d-fix937-f3", "branch": "fix/937-pandora-place-0101@2898f7ad4d", "started": "2027-01-01T22:10:52Z"}
+implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "90ee6dc4-b7eb-49ef-ac97-6f02dc780513", "927ad807-151c-5fc8-8bcf-b5815dc2ebac", "98eadd96-ad25-5797-8023-ee0843e66119", "Bugfixing", "P1 Bug Triage", "Tickets Verification", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "in-progress"
+branch: "fix/937-pandora-place-0101"
+worktree: "mume3d"
+assignment: {"session": "927ad807-151c-5fc8-8bcf-b5815dc2ebac", "name": "927ad807-151c-5fc8-8bcf-b5815dc2ebac", "machine": "archalpha", "worktree": "mume3d", "branch": "fix/937-pandora-place-0101", "started": "2027-01-01T23:05:35Z"}
 ---
 
 # FIX.937 — FIX.915 follow-ups: the map hash still compared (F3), the forbid's hole (F4), adopt-by-match on the editor path (F5), mume: keys built by hand and bare map ids (F6), the lineage stop in release and land (F7)
