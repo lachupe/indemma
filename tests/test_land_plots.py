@@ -1,7 +1,7 @@
-"""The two one-room pasture homes use their old land stamps and north thresholds."""
+"""One-room homes use their old land stamps and the thresholds on the side their way goes through."""
 import unittest
 from types import SimpleNamespace
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 from bake.edges import way_sides
 from bake.inputs import spaces
@@ -11,6 +11,86 @@ from bake.planes import building_fronts, house_faults
 from bake.room_rules import settle_input
 from bake.room_rules.room_facts import overlay
 from bake.shared import outer_crowns
+
+
+PLOTS = {"south": [10.28125, 20.0, 0.4375, 0.375, 0], "north": [10.28125, 20.625, 0.4375, 0.375, 0], "west": [10.0, 20.28125, 0.375, 0.4375, 0], "east": [10.625, 20.28125, 0.375, 0.4375, 0]}
+FEET = {"south": [0, 0, -2.5], "north": [0, 0, 2.5], "west": [2.5, 0, 0], "east": [-2.5, 0, 0]}
+THRESHOLDS = {"south": [0, -2], "north": [0, 2], "west": [-2, 0], "east": [2, 0]}
+TURNS = {"south": 0, "west": 90, "north": 180, "east": 270}
+ACROSS = {"south": "north", "north": "south", "west": "east", "east": "west"}
+
+
+def side_plot(way):
+    return {"room": "2", "front": "1", "way": way, "plot": PLOTS[way], "replaces": []}
+
+
+def centre_of(plot):
+    return [plot[0] + plot[2] / 2, plot[1] + plot[3] / 2]
+
+
+class PlotSides(unittest.TestCase):
+    """The same house on a field of one cell at (10, 20), entered through each of its four sides."""
+
+    def each(self):
+        for way in PLOTS:
+            with self.subTest(way=way), patch.object(outer_crowns, "land_plots", return_value={"space:x": side_plot(way)}):
+                yield way, side_plot(way)
+
+    def test_the_settle_reads_the_plot_at_its_side_and_at_no_other(self):
+        for way, site in self.each():
+            plot = site["plot"]
+            into = {"members": ["2"], "front": {"room": "1", "dir": way, "to": "2"}, "display": "portal", "at": centre_of(plot), "fit": [plot[2] * 16, plot[3] * 16], "facing": TURNS[way]}
+            door = {"space": "space:x", "dir": way, "look": "model", "by": "front", "into": into}
+            field = {"frame": "", "cell": [10, 20, 0], "centre": [10.5, 20.5], "size": [1, 1], "portals": [door]}
+            home = {"frame": "space:x", "cell": [0, 0, 0], "centre": [0, 0], "size": [1, 1]}
+            self.assertEqual(settle_input.land_rects({"1": field, "2": home})["2"]["rect"], plot[:4])
+            other = ACROSS[way]
+            shifted = [plot[0] + 0.0625, plot[1] + 0.0625, *plot[2:]]
+            for bad in (dict(door, dir=other), dict(door, into=dict(into, facing=TURNS[other]))):
+                with self.assertRaises(settle_input.NoSettleInput):
+                    settle_input.land_rects({"1": dict(field, portals=[bad]), "2": home})
+            with patch.object(outer_crowns, "land_plots", return_value={"space:x": dict(site, plot=shifted)}), self.assertRaisesRegex(settle_input.NoSettleInput, "bounds"):
+                settle_input.land_rects({"1": dict(field, portals=[dict(door, into=dict(into, at=centre_of(shifted)))]), "2": home})
+
+    def test_the_way_ends_at_the_plots_inner_edge(self):
+        step = SimpleNamespace(layout=Mock(), overlay=Mock())
+        step.layout.of.return_value = {}
+        step.overlay.rooms.return_value = {}
+        for way, _site in self.each():
+            edge = {"a": "1", "b": "2", "dir_a": way, "dir_b": ACROSS[way], "exit_a": True, "exit_b": True, "key": f"1:{way}|2:{ACROSS[way]}", "way_kind": "portal",
+                    "portal": {"space": "space:x", "face": "a", "look": "model", "piece": "house", "by": "front"}}
+            self.assertEqual(way_sides.face_of(step, edge, "a", "1", {}, [1.5, 2.7], 1)["window"]["at"], THRESHOLDS[way])
+            with self.assertRaisesRegex(way_sides.BadRow, "entrance"):
+                way_sides.face_of(step, dict(edge, dir_a=ACROSS[way]), "a", "1", {}, [1.5, 2.7], 1)
+
+    def test_the_house_stands_on_its_plot_with_the_door_at_the_threshold(self):
+        for way, site in self.each():
+            plot, door = site["plot"], ACROSS[way]
+            plates = {"1": {"c": [10.5, 20.5], "f": 10}, "2": {"c": centre_of(plot), "middle": centre_of(plot), "part": [plot[2] * 16, plot[3] * 16], "f": 9.2}}
+            plan = {"way": f"1:{way}|2:{door}", "rooms": ["2"], "door_side": door, "door_foot": FEET[way], "look": {"front": "long", "length": 5.8, "depth": 5.0}}
+            edge = {"a": "1", "b": "2", "dir_a": way, "dir_b": door, "exit_a": True, "exit_b": True, "key": plan["way"], "way_kind": "portal",
+                    "portal": {"space": "space:x", "face": "a", "look": "model", "piece": "house", "by": "front"}}
+            mouth = building_fronts.fronts_of([edge])[0]
+            row = building_fronts.on_stamp(mouth, plates, site, plan)
+            west, south, east, north = house_faults.box_cells(row, mouth["side"], plates["1"])
+            self.assertTrue(plot[0] <= west < east <= plot[0] + plot[2] and plot[1] <= south < north <= plot[1] + plot[3])
+            sizes = [(east - west) * 16, (north - south) * 16]
+            for got, asked in zip(sizes, (5.0, 5.8) if way in ("west", "east") else (5.8, 5.0), strict=True):
+                self.assertAlmostEqual(got, asked)
+            centre = [10.5 + THRESHOLDS[way][0] / 16, 20.5 + THRESHOLDS[way][1] / 16]
+            self.assertAlmostEqual({"south": north, "north": south, "west": east, "east": west}[way], centre[0 if way in ("west", "east") else 1])
+            turned = dict(plan, look={"front": "gable", "length": 5.0, "depth": 5.8})
+            self.assertEqual(building_fronts.on_stamp(mouth, plates, site, turned), row)
+            for bad, why in ((dict(plan, door_side=way), "facing"), (dict(plan, door_foot=[1, 0, 1]), "threshold"), (dict(plan, look={"front": "long", "length": 7.1, "depth": 5.0}), "fits")):
+                with self.assertRaisesRegex(ValueError, why):
+                    building_fronts.on_stamp(mouth, plates, site, bad)
+
+    def test_the_playable_house_hangs_on_the_way_through_that_side(self):
+        for way, site in self.each():
+            play = layout_load.playable_spaces({}, {"space:x": {"members": ["2"], "front": f"1 {way}"}})["space:x"]
+            self.assertEqual(play["portals"][f"1 {way}"], {"at": centre_of(site["plot"]), "size": site["plot"][2:4], "claim": True})
+            with self.assertRaisesRegex(ValueError, "changed"):
+                layout_load.playable_spaces({}, {"space:x": {"members": ["2"], "front": f"1 {ACROSS[way]}"}})
 
 
 class LandPlots(unittest.TestCase):
@@ -27,7 +107,7 @@ class LandPlots(unittest.TestCase):
                 self.assertEqual(house_solve.stamped_houses(land, bake["realised"]), {room})
                 with self.assertRaisesRegex(ValueError, "moved"):
                     house_solve.stamped_houses(land, {room: (0, 0, 1, 1, 0)})
-                way = front + " south"
+                way = f"{front} {site['way']}"
                 play = layout_load.playable_spaces({}, {key: {"members": [room], "front": way}})[key]
                 self.assertEqual(play["display"], "instance")
                 self.assertTrue(play["house_model"])

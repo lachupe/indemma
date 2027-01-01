@@ -227,9 +227,11 @@ def face_of(step, e, f, rid, door, size, scale):
     portal = part(e, "portal")
     site = outer_crowns.land_plots().get(portal.get("space"))
     if site and portal.get("face") == f:
-        if (rid, direction, far_of(e, f)) != (site["front"], "south", site["room"]):
+        if (rid, direction, far_of(e, f)) != (site["front"], site["way"], site["room"]):
             raise BadRow(f"{rid}: changed pasture entrance")
-        south -= site["plot"][3] * float(geometry.GRID_SIZE)
+        into = outer_crowns.INTO[direction]
+        deep = outer_crowns.plot_deep(site) * float(geometry.GRID_SIZE)
+        east, south = east - into[0] * deep, south + into[1] * deep
     frame = step.layout.frame_of(rid) if step.layout.of(rid) else WORLD
     secret = secret_on(e, f)
     made = {"room": rid, "frame": "world" if frame == WORLD else str(frame), "dir": direction, "exit": bool(e.get("exit_" + f, False) or e.get("flight_" + f)),

@@ -179,17 +179,16 @@ def land_rects(layout):
         if result[room]["frame"] != key or not field or field["frame"] != WORLD or field["cell"][2] != 0:
             raise NoSettleInput(f"{key}: changed 3l house or field frame")
         doors = [p for p in layout[front].get("portals", []) if p["space"] == key]
-        if len(doors) != 1 or doors[0]["dir"] != "south" or doors[0]["look"] != "model" or doors[0]["by"] != "front":
-            raise NoSettleInput(f"{key}: expected one 3l south portal from {front}")
+        if len(doors) != 1 or doors[0]["dir"] != site["way"] or doors[0]["look"] != "model" or doors[0]["by"] != "front":
+            raise NoSettleInput(f"{key}: expected one 3l {site['way']} portal from {front}")
         into = doors[0]["into"]
-        if into["members"] != [room] or into["front"] != {"room": front, "dir": "south", "to": room} or into["display"] != "portal":
+        if into["members"] != [room] or into["front"] != {"room": front, "dir": site["way"], "to": room} or into["display"] != "portal":
             raise NoSettleInput(f"{key}: changed 3l portal destination")
-        if len(into.get("at", [])) != 2 or len(into.get("fit", [])) != 2 or into.get("facing") != 0:
+        if len(into.get("at", [])) != 2 or len(into.get("fit", [])) != 2 or into.get("facing") != outer_crowns.FACING[site["way"]]:
             raise NoSettleInput(f"{key}: missing or turned 3l portal footprint")
         wide, deep = (v / grid.CELL_UNITS for v in into["fit"])
         rect = [into["at"][0] - wide / 2, into["at"][1] - deep / 2, wide, deep]
-        x, y, width, height = field["rect"]
-        if rect + [0] != site["plot"] or width != 1 or height != 1 or rect[1] != y or rect[0] + rect[2] / 2 != x + width / 2:
+        if rect + [0] != site["plot"] or field["rect"][2:] != [1, 1] or not outer_crowns.plot_on_side(site, field["rect"]):
             raise NoSettleInput(f"{key}: changed 3l portal bounds {rect} on field {field['rect']}")
         result[room] = {"frame": WORLD, "cell": list(field["cell"]), "rect": rect}
     return result
