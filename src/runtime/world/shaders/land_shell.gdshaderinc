@@ -9,6 +9,8 @@ const int FAR_LEVELS = 3;
 const int FAR_PASSES = 3;
 
 float far_use(int level, vec2 field, float pixel, out vec3 at, out float lod) {
+	at = vec3(0.0);
+	lod = 0.0;
 	vec4 shape = far_shape[level];
 	int ring = far_tiles[level];
 	if (ring <= 0) {
