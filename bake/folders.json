@@ -999,6 +999,7 @@
     "bake.planes.mouth_frames",
     "bake.planes.mouth_grid",
     "bake.planes.mouth_held",
+    "bake.planes.mouth_faces",
     "bake.planes.mouth_land",
     "bake.planes.mouth_patch",
     "bake.planes.mouth_relief",

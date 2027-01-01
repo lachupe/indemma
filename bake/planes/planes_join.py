@@ -587,7 +587,9 @@ def join_tiles(pf, sb, world, waded, descs, rooms_seen, reaches_before, door_lis
         world.dump("surface.json", socket_doc, end="\n", separators=(",", ":"))
         for row in socket_rows:
             print("planes and faces: " + socket_fit.line(row), flush=True)
-    mouth_land.finish(world, fine, surface_doc["plates"], meta["box"])
+    covered = [d for d in door_list if d not in shown]
+    mouth_land.finish(world, fine, surface_doc["plates"], meta["box"],
+                      held=doors_.whole_mask(fine.shape, meta["box"], covered, world.load("heights.json")["rooms"]))
     world.put_fine(fine, meta)
     # the water's verdicts, decided once on the final land: which steps are falls (water.json), the sheet (water_sheet.bin)
     water_verdict.write(world, meta, final, doc, say=lambda m: print("planes and faces: " + m, flush=True))

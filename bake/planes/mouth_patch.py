@@ -2,7 +2,8 @@
 stays as if there were no way, and what the mouth's laying changes in it is stored in mouth_seats.json `hidden_patch`, {"room:side": {"h",
 "c", "r"}}, for the game to write in once the way is known. `h`: height_fine points as found, "j:i=v,v;..." (a run of values from fine
 column i of fine row j); `c`: cuts.bin bytes, the same form; `r`: rock.bin texels, "t:u=share/step,...". The values are the found ones,
-never differences. `hidden_laid`, `hidden_raised`, `hidden_stood` and `hidden_canyon` stand beside `laid`, `raised`, `stood` and `canyon`,
+never differences. bake/planes/mouth_faces.py adds `f` and `fw` (the faces). The footprint and the door's threshold are found as laid;
+past them a point a later pass moved is that pass's (finish()). `hidden_laid`, `hidden_raised`, `hidden_stood` and `hidden_canyon` stand beside `laid`, `raised`, `stood` and `canyon`,
 so a reader of those sees the open mouths alone; found() and found_doc() are the found state, what the mouths' checks read."""
 from __future__ import annotations
 
@@ -91,10 +92,13 @@ def masked(shape, runs):
     return mask
 
 
-def finish(doc, fine, roof=None):
+def finish(doc, fine, roof=None, held=None):
     """The patches of `doc` (in place) held to the finished land `fine`: what is open keeps its land (the points of `laid`: the open
     mouths, the building fronts, the pieces), a hidden mouth's footprint keeps its own against another's patch, the heights stay under a
-    deck (`roof`: mouth_deck.deck_roof()), and a point that already is as found is left out. Returns the points dropped."""
+    deck (`roof`: mouth_deck.deck_roof()), and a point that already is as found is left out. A hidden mouth is then as an open one: its
+    footprint and the doors' thresholds (`held`, bool over the grid) keep the land as laid; past them a point the passes after the
+    laying moved from `b`, the plain land it was laid on, is the last pass's (`b` is left out of the finished patch). Returns the points
+    dropped."""
     patches = doc.get(KEY) or {}
     if not patches:
         return 0
@@ -108,12 +112,20 @@ def finish(doc, fine, roof=None):
             owners.setdefault(at, set()).add(name)
     dropped = 0
     for name, patch in patches.items():
+        moved = None
+        if "b" in patch:
+            j, i, v = points(patch.pop("b"))
+            kept = masked(fine.shape, hidden.get(name)) if held is None else masked(fine.shape, hidden.get(name)) | held
+            moved = np.zeros(fine.shape, bool)
+            moved[j, i] = (stored(v) != stored(fine[j, i])) & ~kept[j, i]
         for part in ("h", "c"):
             j, i, v = points(patch.get(part))
             if not j.size:
                 continue
             keep = ~open_[j, i] & np.array([name in owners.get(at, (name,)) for at in zip(j, i, strict=True)], bool)
             if part == "h":
+                if moved is not None:
+                    keep &= ~moved[j, i]
                 if roof is not None:
                     from bake.planes.mouth_deck import under_roof
                     v = under_roof(v, roof[j, i])
@@ -144,13 +156,15 @@ class Window:
         self.bits = None if cuts is None else cuts[j0:j1, i0:i1].copy()
         self.stone = None if rock is None else rock[self.tex].copy()
 
-    def patch(self):
+    def patch(self, footprint=""):
+        """`footprint`: runs whose points `h` holds though the laying left them; `b`: the plain heights of `h`'s points."""
         j0, j1, i0, i1 = self.win
         sub = self.fine[j0:j1, i0:i1]
         found, out = stored(sub).copy(), {}
-        moved = found != stored(self.land)
+        moved = (found != stored(self.land)) | masked(self.fine.shape, footprint)[j0:j1, i0:i1]
         if moved.any():
             out["h"] = texts(moved, found, j0, i0)
+            out["b"] = texts(moved, stored(self.land), j0, i0)
         if self.cuts is not None:
             bits = self.cuts[j0:j1, i0:i1]
             changed = bits != self.bits

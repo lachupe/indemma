@@ -285,7 +285,8 @@ def knob_rows(edges, drawn, plates, fine, box, wet, cores, corridors, sites, lai
                 row["laid"] = " ".join("%d:%d-%d" % tuple(run) for run in runs)
                 held.update(((j, i), key) for j, a, b in runs for i in range(a, b))
         if under_way is not None:
-            hidden.update(under_way.patch())
+            runs_held = " ".join(filter(None, ((laid or {}).get(key), row.get("laid"))))
+            hidden.update(under_way.patch(runs_held))
     return rows
 
 
