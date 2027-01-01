@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+track: "Bugfixing"
 ---
 
 # FIX.2514 — 60 sunlit rooms (castle yards, battlements, roofless ruins) are recorded as roofed: the sky record leaves out the sunlight the rest of the bake reads
