@@ -97,7 +97,7 @@ func check_kept(foot: MapRoomView) -> void:
 		if not (key.begins_with("spot:") or key.begins_with("slot:")):
 			continue
 		var at: Array = (foot.anchors[key] as Dictionary).get("at", [])
-		var spot := Vector2(float(at[0]), float(at[1])) if at.size() >= 2 else Vector2.INF
+		var spot := Vector2(float(at[0]), -float(at[1])) if at.size() >= 2 else Vector2.INF
 		check(taken.all(func(box: Rect2) -> bool: return not box.has_point(spot)), "%s is not inside the rock (%s, %s)" % [key, spot, taken])
 	var kept: Array[Rect2] = KeptClear.of_ways(foot.vertical_exits, foot.anchors)
 	check(taken.all(func(box: Rect2) -> bool: return kept.has(box)), "the room's dressing keeps off the rock")
