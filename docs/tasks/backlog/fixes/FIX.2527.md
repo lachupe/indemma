@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+track: "Bugfixing"
 ---
 
 # FIX.2527 — A canyon's bed keeps the tile's height where a later cliff is laid over it (87 points stand over 1 steeper than in either land)
