@@ -532,6 +532,21 @@ func elbow_is_clean(deck: Node3D, elbow: Vector2i, pieces: Array[Array], crown: 
 				looks += 1
 				open += 1 if first_facing(pieces, from + Vector3.UP * (crown + level), to + Vector3.UP * (crown + level)) <= 0.0 else 0
 	check_eq(open, 0, "%s: the parapet's inner face is whole round the outer corner (%d looks)" % [elbow, looks])
+	var holes: int = 0
+	var slants: int = 0
+	for step: int in range(0, 13):
+		for aside: int in range(-200, 201):
+			var along: float = step * 0.5 + 0.131
+			var beside: float = aside * 0.0075
+			var back: float = -2.0 * signf(beside)
+			for look: Array in [[Vector3(along * elbow.x, 0, 0), Vector3(0, 0, beside), Vector3(0, 1, back)], [Vector3(0, 0, along * elbow.y), Vector3(beside, 0, 0), Vector3(back, 1, 0)]] as Array[Array]:
+				var middle: Vector3 = look[0]
+				var aside_by: Vector3 = look[1]
+				var eye: Vector3 = look[2]
+				var on: Vector3 = middle + aside_by + Vector3.UP * drawn_top(pieces, middle)
+				slants += 1
+				holes += 1 if first_facing(pieces, on + eye, on - eye * 0.15) <= 0.0 else 0
+	check_eq(holes, 0, "%s: the paving is whole from kerb to kerb, seen from the walk (%d looks)" % [elbow, slants])
 	for across: int in range(4):
 		for beside: int in range(4):
 			var at := Vector3((2.2 + across * 0.05) * elbow.x, 0.0, (2.2 + beside * 0.05) * elbow.y)
