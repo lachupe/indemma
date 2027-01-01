@@ -10,12 +10,13 @@ verification: {"visual": "Forlond 1757 board clear of parapet, five benches, bot
 topic_plan: "self"
 fast_check: "python -m unittest tests.test_forlond_details"
 deep_check: "Street level 1757 west after scheduled bake"
-stage: "in-progress"
-branch: "feat/havens-four-plots-0101"
-worktree: "mume3d-havens-four-0101"
-assignment: {"session": "01a2ba48-15a0-7892-b09f-ea0ded9eaa7f", "name": "House Kit Grey Havens", "machine": "archalpha", "worktree": "mume3d-havens-four-0101", "branch": "feat/havens-four-plots-0101", "started": "2026-12-31T22:42:05Z"}
-implementers: ["01a2ba48-15a0-7892-b09f-ea0ded9eaa7f", "House Kit Grey Havens"]
 review: {"reviewer": "freshplots", "model": "Codex", "day": "2027-01-01", "sha": "ac3acf8531", "verdict": "land", "check": ["test_forlond_details.py"], "remaining": "Scheduled bake, staged miniature and wall checks, then street-level views in storage/readings/havens-replace/review-1231/after-bake.txt", "source": "storage/readings/havens-replace/review-1231/second4.md and storage/jobs/havens-four-0101-runtime.log", "topic": {}, "recorded_by": "01a2ba48-15a0-7892-b09f-ea0ded9eaa7f"}
+implementers: ["01a2ba48-15a0-7892-b09f-ea0ded9eaa7f", "House Kit Grey Havens"]
+stage: "handed-over"
+branch: "feat/havens-plots-join-0101@ac3acf8531"
+worktree: "mume3d-havens-four-0101"
+stage_note: "Pushed and reviewed. Godot street_row_smoke passed 29 checks on ac3acf8531. Targeted Python passed 37. Integration request bfb7a642b174 for joined gate and bake, verify post-bake views. No standalone bake."
+assignment: {"session": "01a2ba48-15a0-7892-b09f-ea0ded9eaa7f", "name": "House Kit Grey Havens", "machine": "archalpha", "worktree": "mume3d-havens-four-0101", "branch": "feat/havens-plots-join-0101@ac3acf8531", "started": "2027-01-01T00:03:12Z"}
 ---
 
 # FIX.2458 — Grey Havens: a rough wooden prop stands in and over the low wall west of Outdoor Meeting Grounds (1757)
