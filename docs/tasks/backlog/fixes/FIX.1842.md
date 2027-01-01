@@ -11,11 +11,12 @@ topic_plan: "self"
 fast_check: "tests/test_water_bake.py"
 deep_check: "whole-map count of low banks before and after"
 track: "Bugfixing"
-implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing", "Bugfixing laptop", "FIX.1845/1842 session", "a7ee910a-777f-44de-a4ca-93f747924e99"]
 landed: "5ed23b78cad7 2027-01-01"
 landed_work: "dbb70b0db303"
+implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing", "Bugfixing laptop", "FIX.1845/1842 session", "a7ee910a-777f-44de-a4ca-93f747924e99"]
+review: {"reviewer": "Reviews (Antigravity)", "model": "Gemini Neon", "day": "2026-12-31", "sha": "dbb70b0db3", "verdict": "land", "check": ["test_river_valley.py"], "remaining": "The review counts low dry rooms by water cut from 77 to 17, so 17 remain; low-bank and walk counts after the bake are not yet taken.", "source": "<storage>/topics/bugfixing-1230/reviews/review-370.md", "landed": "5ed23b78cad7 2027-01-01", "topic": {}, "recorded_by": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a"}
 stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
+stage_note: "Missing to close: the rest of the work: The review counts low dry rooms by water cut from 77 to 17, so 17 remain; low-bank and walk counts after the bake are not yet taken."
 ---
 
 # FIX.1842 — A dry room near the water but diagonal or offset to it gets a floor under the water level
@@ -105,3 +106,15 @@ W13 31 Dec (measured on main's final levels, nothing built): planes step_rivers(
 ## The user's rule for land, banks and rivers, 2026-12-31
 
 The user, 31 Dec 2026, asked whether the walked land should come down together with a lowered river: "In theory, not? Do you mean the banks - then they might raise and there would be a valley for the river. The land in the valley either stays the same or goes down. The banks may do as they like, but not go below water level + epsilon". Reading of it, by the Bugfixing session: storage/topics/bugfixing-1230/o5-water/PLAN.md, last part.
+
+## Independent review 2026-12-31 · dbb70b0db3 · Reviews (Antigravity)
+
+- reviewer: Reviews (Antigravity)
+- model: Gemini Neon
+- day: 2026-12-31
+- sha: dbb70b0db3
+- verdict: land
+- check: test_river_valley.py
+- remaining: The review counts low dry rooms by water cut from 77 to 17, so 17 remain; low-bank and walk counts after the bake are not yet taken.
+- source: <storage>/topics/bugfixing-1230/reviews/review-370.md
+- recorded_by: 2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a
