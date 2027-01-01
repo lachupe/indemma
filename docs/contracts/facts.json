@@ -12553,7 +12553,7 @@
   },
   {
    "id": "room.model_top",
-   "sees": "a room that is the top of a model standing on the room below it: where on the model the player, the crowd and the things on the ground stand and at what height, where its way up and down begins and ends, and the path a figure climbs between the two rooms",
+   "sees": "a room that is the top of a model standing on the room below it: where on the model the player, the crowd and the things on the ground stand and at what height, where its way up and down begins and ends, and the path a figure climbs between the two rooms; a row may give a climb alone, for a stair whose upper room has a floor of its own (no heights, nobody stands on the model), and one room may hold two climbs, one up and one down. Steps given while a climb is still ahead or under way go over every floor and stair left, in order, and a climb not yet begun is dropped when the player turns back",
    "stage": "6 game",
    "owner": "src/runtime/rooms/model_top.gd:height",
    "record": "data/places/model_tops.json `tops`",
@@ -12569,7 +12569,8 @@
    "forbid": [],
    "guards": [
     "tests/model_top_smoke.gd",
-    "tests/model_top_walk_smoke.gd"
+    "tests/model_top_walk_smoke.gd",
+    "tests/open_floor_walk_smoke.gd"
    ],
    "drawn_check": "tests/model_top_walk_smoke.gd asks the drawn model's own triangles for the height of the top and of the climb",
    "ticket": "FIX.2410",

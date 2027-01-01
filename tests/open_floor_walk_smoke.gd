@@ -1,6 +1,7 @@
 # tier: fast
 extends "res://tests/far_ways_smoke.gd"
 
+const StairWalk = preload("res://tests/stair_walk.gd")
 const FLOORS: Dictionary[String, Array] = {
 	"10": [[-1.5, 8.0], [1.5, 8.0], [1.5, 1.5], [8.0, 1.5], [8.0, -1.5], [1.5, -1.5], [1.5, -8.0], [-1.5, -8.0]],
 	"11": [[-8.0, 1.5], [5.5, 1.5], [5.5, -8.0], [2.5, -8.0], [2.5, -1.5], [-8.0, -1.5]],
@@ -18,6 +19,12 @@ const STEPS: Array[Array] = [["10", "11", "east"], ["11", "12", "north"], ["12",
 const LOOKS: int = 20000
 const SLOWLY: float = 1.5
 const WALKED: int = 600
+const MIDDLE: String = "13"
+const HIGH: String = "20"
+const BESIDE: String = "21"
+const STEPS_UP: int = 48
+const MOST_OF_A_ROUND: float = 4.5
+const STAIR_SECONDS: float = 6.0
 
 var landing: Array = []
 
@@ -41,8 +48,31 @@ class Topped extends Walker:
 	func top_of(id: String) -> ModelTop:
 		return top if id == top.room else null
 
-	func climb_of(id: String) -> ModelTop:
-		return top if id == top.room or id == top.foot else null
+	func climbs_of(id: String) -> Array[ModelTop]:
+		var found: Array[ModelTop] = []
+		if id == top.room or id == top.foot:
+			found.append(top)
+		return found
+
+class Stacked extends Walker:
+	var tops: Array[ModelTop]
+
+	func _init(explorer_ports: Contexts, models: Array[ModelTop]) -> void:
+		super(explorer_ports)
+		tops = models
+
+	func top_of(id: String) -> ModelTop:
+		for top: ModelTop in tops:
+			if id == top.room and not top.heights.is_empty():
+				return top
+		return null
+
+	func climbs_of(id: String) -> Array[ModelTop]:
+		var found: Array[ModelTop] = []
+		for top: ModelTop in tops:
+			if id == top.room or id == top.foot:
+				found.append(top)
+		return found
 
 func made_up_map() -> MapCatalogue:
 	var map := MapCatalogue.new()
@@ -52,13 +82,14 @@ func made_up_map() -> MapCatalogue:
 	add_room(map, "12", Vector3i(11, 1, 0), {"south": "11", "west": "13"}, "A Broken End")
 	add_room(map, "13", Vector3i(10, 1, 0), {"south": "10", "east": "12", "west": "14"}, "A Hall")
 	add_room(map, "14", Vector3i(9, 1, 0), {"east": "13"}, "A Side Hall")
-	add_room(map, "20", Vector3i(15, 0, 5), {"down": LANDING}, "The Seventh Level")
+	add_room(map, HIGH, Vector3i(15, 0, 5), {"down": LANDING, "east": BESIDE}, "The Seventh Level")
+	add_room(map, BESIDE, Vector3i(16, 0, 5), {"west": HIGH}, "Beside the Seventh Level")
 	add_room(map, "30", Vector3i(10, 5, 0), {"east": "31"}, "A Low Walk")
 	add_room(map, "31", Vector3i(11, 5, 0), {"west": "30", "east": "32"}, "A High Walk")
 	add_room(map, "32", Vector3i(12, 5, 0), {"west": "31"}, "The High Walk's End")
 	add_room(map, LANDING, Vector3i(15, 0, 0), {"up": "20"}, "A Stair's Foot")
 	var positions: Dictionary = {}
-	var at: Dictionary = {"10": [0, 0, 0], "11": [1, 0, 0], "12": [1, 1, 0], "13": [0, 1, 0], "14": [-1, 1, 0], "20": [5, 0, 5], LANDING: [5, 0, 0],
+	var at: Dictionary = {"10": [0, 0, 0], "11": [1, 0, 0], "12": [1, 1, 0], "13": [0, 1, 0], "14": [-1, 1, 0], HIGH: [5, 0, 5], BESIDE: [6, 0, 5], LANDING: [5, 0, 0],
 		"30": [0, 5, 0], "31": [1, 5, 0], "32": [2, 5, 0]}
 	for id: String in at:
 		positions[id] = {"local": {"space": "cave", "at": at[id], "origin": "hand"}}
@@ -107,6 +138,7 @@ func run() -> void:
 	await out_of_a_way()
 	await off_a_model()
 	await over_a_models_climb()
+	await up_two_models()
 	print("open floor walk smoke %s" % ("FAILED" if failed else "OK"))
 	end_test(1 if failed else 0)
 
@@ -343,9 +375,15 @@ func off_a_model() -> void:
 	var climb := PackedVector3Array()
 	for point: Vector3 in [Vector3(4.0, 2.0, 0.0), Vector3(5.5, 1.0, 0.0), Vector3(7.0, 0.0, 0.0)]:
 		climb.append(app.window.in_room("10", point))
+	var top := ModelTop.new()
+	top.room = "13"
+	top.foot = "10"
+	top.climb = climb.duplicate()
+	top.climb.reverse()
+	var walker := Stacked.new(app.contexts, [top] as Array[ModelTop])
 	app.actor.snap(climb[0])
 	var goal: Vector3 = app.walker.player_spot("10", "")
-	app.walker.climb_model(app.actor, climb, PackedStringArray(), "13", "10", SLOWLY)
+	walker.walk_into(app.actor, "13", "10", SLOWLY, "down")
 	check(app.actor.target_position.is_equal_approx(goal), "down a model it ends where the player stands")
 	await follow(["10"], "down a model and over its foot's floor")
 	var start: Vector3 = app.window.in_room("10", Vector3(0.0, 0.0, -7.0))
@@ -360,7 +398,7 @@ func off_a_model() -> void:
 	for place: Vector3 in [Vector3(0.0, 0.0, -7.0), Vector3(0.0, 0.0, 6.0)]:
 		app.actor.stop_moving()
 		app.actor.snap(app.window.in_room("10", place))
-		app.walker.climb_model(app.actor, climb, PackedStringArray(), "13", "10", SLOWLY)
+		walker.walk_into(app.actor, "13", "10", SLOWLY, "down")
 		check(app.actor.target_position.is_equal_approx(goal), "turned back before the climb it ends where the player stands")
 		var highest: float = app.actor.position.y
 		while app.actor.moving():
@@ -431,3 +469,202 @@ func over_a_models_climb() -> void:
 	check(app.actor.position.is_equal_approx(climb[0]), "another way taken half way up starts at the climb's foot: %s" % app.actor.position)
 	await follow(["11", "10"], "from the climb's foot to the next room")
 	app.actor.stop_moving()
+
+func two_models() -> Array[ModelTop]:
+	var placed: Transform3D = app.window.placement(LANDING)
+	var foot: Vector3 = placed.affine_inverse() * app.walker.player_spot(LANDING, "")
+	var high: Vector3 = placed.affine_inverse() * app.walker.player_spot(HIGH, "")
+	var middle: float = foot.y + 8.0
+	var lower := ModelTop.new()
+	lower.room = MIDDLE
+	lower.foot = LANDING
+	lower.place = placed
+	lower.corner = Vector2(foot.x + 9.5, foot.z - 2.0)
+	lower.step = 4.0
+	lower.heights = [[middle, middle], [middle, middle]]
+	lower.stand = Vector2(foot.x + 13.0, foot.z)
+	for k: int in range(13):
+		lower.climb.append(foot + Vector3(9.7, 8.0, 0.0) * k / 12.0)
+	var upper := ModelTop.new()
+	upper.room = HIGH
+	upper.foot = MIDDLE
+	upper.place = placed
+	for k: int in range(STEPS_UP + 1):
+		var share: float = float(k) / STEPS_UP
+		var turn: float = TAU * 0.9 * share
+		upper.climb.append(Vector3(foot.x + 5.0 + cos(turn) * 6.0, lerpf(middle, high.y, share), foot.z + sin(turn) * 6.0))
+	var both: Array[ModelTop] = [lower, upper]
+	return both
+
+func halfway(climb: PackedVector3Array, label: String) -> void:
+	while app.actor.moving() and ModelTop.on_climb(climb, app.actor.position) < climb.size() / 2:
+		await process_frame
+	check(app.actor.moving(), "%s: the next step is given half way" % label)
+
+func joined(climb: PackedVector3Array) -> PackedVector3Array:
+	return climb.slice(maxi(ModelTop.on_climb(climb, app.actor.position), 0))
+
+func walk_way(walker: Walker, step: PackedStringArray, parts: Array[PackedVector3Array], stair: Vector2i, label: String, seconds: float = STAIR_SECONDS) -> float:
+	var way: PackedVector3Array = way_from_here(parts)
+	return await walked_way(way, stair, label, walker.walk_into(app.actor, step[0], step[1], seconds))
+
+func way_from_here(parts: Array[PackedVector3Array]) -> PackedVector3Array:
+	var way := PackedVector3Array([app.actor.position])
+	for part: PackedVector3Array in parts:
+		way.append_array(part)
+	return way
+
+func walked_way(way: PackedVector3Array, stair: Vector2i, label: String, facing: Vector3) -> float:
+	check(app.actor.target_position.is_equal_approx(way[-1]), "%s: it ends where the player stands" % label)
+	var seen := StairWalk.new()
+	await seen.follow(app.actor, way, stair)
+	check(seen.off <= StairWalk.OFF_WAY, "%s: it stays on the way: %.2f off" % [label, seen.off])
+	check(app.actor.position.is_equal_approx(way[-1]), "%s: it arrives: %s" % [label, app.actor.position])
+	if stair != Vector2i.ZERO:
+		check(seen.looks > 10 and seen.least > 0.5, "%s: it looks the way the stair goes: %.2f, %d looks" % [label, seen.least, seen.looks])
+		await frames(1)
+		await await_frames_until(func() -> bool: return app.actor.basis.z.normalized().dot(facing) > 0.9, 2.0)
+		check(app.actor.basis.z.normalized().dot(facing) > 0.9, "%s: the room is told the side it looks to" % label)
+	return seen.turned
+
+func up_two_models() -> void:
+	app.actor.stop_moving()
+	app.navigator.confirm_room(LANDING, true)
+	await settle_scene()
+	var tops: Array[ModelTop] = two_models()
+	var walker := Stacked.new(app.contexts, tops)
+	check(walker.open_floor(MIDDLE).is_empty() and walker.open_floor(HIGH).is_empty(), "neither end of the climb alone has an open floor")
+	var ground: Vector3 = walker.player_spot(LANDING, "")
+	var middle: Vector3 = walker.player_spot(MIDDLE, "")
+	var high: Vector3 = walker.player_spot(HIGH, "")
+	var low_up: PackedVector3Array = tops[0].route(LANDING, MIDDLE)
+	var low_down: PackedVector3Array = tops[0].route(MIDDLE, LANDING)
+	var up: PackedVector3Array = tops[1].route(MIDDLE, HIGH)
+	var down: PackedVector3Array = tops[1].route(HIGH, MIDDLE)
+	var off_top: PackedVector3Array = walker.path_in_one_room(HIGH, up[-1], high)
+	var to_top: PackedVector3Array = walker.path_in_one_room(HIGH, high, down[0])
+	var at_middle := PackedVector3Array([middle])
+	var going_up := PackedStringArray([MIDDLE, HIGH])
+	var going_down := PackedStringArray([HIGH, MIDDLE])
+	app.actor.snap(middle)
+	var turned: float = await walk_way(walker, going_up, [up, off_top], StairWalk.legs(1, up.size()), "up the climb")
+	check(turned > MOST_OF_A_ROUND, "up the climb it turns with the stair: %.2f" % turned)
+	turned = await walk_way(walker, going_down, [to_top, down, at_middle], StairWalk.legs(1 + to_top.size(), down.size()), "down the climb")
+	check(turned > MOST_OF_A_ROUND, "down the climb it turns with the stair: %.2f" % turned)
+	walker.walk_into(app.actor, MIDDLE, HIGH, STAIR_SECONDS)
+	await halfway(up, "up and back")
+	var rest: PackedVector3Array = joined(down)
+	await walk_way(walker, going_down, [rest, at_middle], StairWalk.legs(1, rest.size()), "turned back half way up")
+	app.actor.snap(high)
+	walker.walk_into(app.actor, HIGH, MIDDLE, STAIR_SECONDS)
+	await halfway(down, "down and back")
+	rest = joined(up)
+	await walk_way(walker, going_up, [rest, off_top], StairWalk.legs(1, rest.size()), "turned back half way down")
+	await over_the_landing(walker, tops, ground, high)
+	await late_prop_on_a_climb(walker, tops, middle, high)
+	await three_quick_steps(walker, tops, ground, middle)
+	app.actor.snap(high)
+	walker.walk_into(app.actor, HIGH, MIDDLE, STAIR_SECONDS)
+	await process_frame
+	await walk_way(walker, going_up, [walker.path_in_one_room(HIGH, app.actor.position, high)], Vector2i.ZERO, "turned back at once from the top")
+	app.actor.snap(middle)
+	walker.walk_into(app.actor, MIDDLE, HIGH, STAIR_SECONDS)
+	await process_frame
+	walker.walk_into(app.actor, HIGH, MIDDLE, STAIR_SECONDS)
+	await process_frame
+	await walk_way(walker, going_up, [up, off_top], StairWalk.legs(1, up.size()), "up, back and up again", STAIR_SECONDS * 2.0)
+	app.actor.snap(up[STEPS_UP / 2])
+	walker.walk_into(app.actor, MIDDLE, "10", SLOWLY, "south")
+	check(app.actor.position.is_equal_approx(middle), "another way taken half way up starts from the landing: %s" % app.actor.position)
+	app.actor.stop_moving()
+	app.actor.snap(low_down[low_down.size() / 2])
+	check(walker.climb_held(app.actor, HIGH) == tops[0], "a climb not yet left is known from the room after the next")
+
+func over_the_landing(walker: Walker, tops: Array[ModelTop], ground: Vector3, high: Vector3) -> void:
+	var low_up: PackedVector3Array = tops[0].route(LANDING, MIDDLE)
+	var low_down: PackedVector3Array = tops[0].route(MIDDLE, LANDING)
+	var up: PackedVector3Array = tops[1].route(MIDDLE, HIGH)
+	var down: PackedVector3Array = tops[1].route(HIGH, MIDDLE)
+	app.actor.snap(ground)
+	walker.walk_into(app.actor, LANDING, MIDDLE, STAIR_SECONDS)
+	await halfway(low_up, "two steps up")
+	var rest: PackedVector3Array = joined(low_up)
+	await walk_way(walker, PackedStringArray([MIDDLE, HIGH]), [rest, up, walker.path_in_one_room(HIGH, up[-1], high)],
+		StairWalk.legs(1 + rest.size(), up.size()), "two steps up, the second half way up the first")
+	walker.walk_into(app.actor, HIGH, MIDDLE, STAIR_SECONDS)
+	await halfway(down, "two steps down")
+	rest = joined(down)
+	await walk_way(walker, PackedStringArray([MIDDLE, LANDING]), [rest, low_down, walker.path_in_one_room(LANDING, low_down[-1], ground)],
+		StairWalk.legs(1, rest.size()), "two steps down, the second half way down the first")
+	app.actor.snap(ground)
+	walker.walk_into(app.actor, LANDING, MIDDLE, STAIR_SECONDS)
+	await halfway(low_up, "two steps up and one back")
+	walker.walk_into(app.actor, MIDDLE, HIGH, STAIR_SECONDS)
+	await process_frame
+	rest = joined(low_up)
+	await walk_way(walker, PackedStringArray([HIGH, MIDDLE]), [rest, PackedVector3Array([tops[0].spot()])], Vector2i.ZERO, "back before the second climb was reached")
+
+func late_prop_on_a_climb(walker: Walker, tops: Array[ModelTop], middle: Vector3, high: Vector3) -> void:
+	var up: PackedVector3Array = tops[1].route(MIDDLE, HIGH)
+	var moved: Vector3 = high + Vector3(1.5, 0.0, 1.0)
+	app.actor.snap(middle)
+	walker.walk_into(app.actor, MIDDLE, HIGH, STAIR_SECONDS)
+	await halfway(up, "a prop comes late")
+	var rest: PackedVector3Array = joined(up)
+	var way: PackedVector3Array = way_from_here([rest, walker.path_in_one_room(HIGH, up[-1], moved)])
+	await walked_way(way, StairWalk.legs(1, rest.size()), "a prop comes late, half way up", walker.aim_again(app.actor, HIGH, moved, STAIR_SECONDS))
+
+func three_quick_steps(walker: Walker, tops: Array[ModelTop], ground: Vector3, middle: Vector3) -> void:
+	var stairs: Array[PackedVector3Array] = [tops[1].route(HIGH, MIDDLE), tops[0].route(MIDDLE, LANDING)]
+	var down := PackedStringArray([BESIDE, HIGH, MIDDLE, LANDING])
+	await quick_down(walker, down)
+	check(app.actor.target_position.is_equal_approx(ground), "three quick steps down end where the player stands")
+	await feet_on(stairs, stairs, [BESIDE, HIGH], "three quick steps down two stairs")
+	await quick_down(walker, down)
+	walker.walk_into(app.actor, LANDING, MIDDLE, STAIR_SECONDS)
+	check(app.actor.target_position.is_equal_approx(middle), "three down and one back end on the landing")
+	await feet_on(stairs, [stairs[0]], [BESIDE, HIGH], "three quick steps down and one back")
+	await quick_down(walker, down)
+	walker.aim_again(app.actor, LANDING, ground + Vector3(0.0, 0.0, 0.5), STAIR_SECONDS)
+	await feet_on(stairs, stairs, [BESIDE, HIGH], "a prop comes late, both stairs still ahead")
+	await quick_down(walker, down.slice(0, 3))
+	walker.walk_into(app.actor, MIDDLE, "10", SLOWLY, "south")
+	check(app.actor.position.is_equal_approx(middle), "a step over the ground with a stair still ahead starts from the room it leaves: %s" % app.actor.position)
+	app.actor.stop_moving()
+
+func quick_down(walker: Walker, rooms: PackedStringArray) -> void:
+	app.actor.stop_moving()
+	app.actor.snap(walker.player_spot(BESIDE, ""))
+	for step: int in range(rooms.size() - 1):
+		walker.walk_into(app.actor, rooms[step], rooms[step + 1], STAIR_SECONDS)
+		await process_frame
+		check(app.actor.moving() and walker.in_square(BESIDE, app.actor.position), "step %d is over while the figure is in the first room still" % (step + 1))
+
+func feet_on(stairs: Array[PackedVector3Array], walked: Array[PackedVector3Array], floors: Array[String], label: String) -> void:
+	var trod: Dictionary[Vector3, bool] = {}
+	var worst: float = 0.0
+	var looks: int = 0
+	while app.actor.moving():
+		var at: Vector3 = app.actor.position
+		var off: float = INF
+		for id: String in floors:
+			if app.walker.in_square(id, at):
+				off = minf(off, absf(at.y - app.walker.player_spot(id, "").y))
+		for id: String in [MIDDLE, LANDING]:
+			off = minf(off, absf(at.y - stairs[1][0 if id == MIDDLE else -1].y))
+		for stair: PackedVector3Array in stairs:
+			for k: int in range(stair.size() - 1):
+				off = minf(off, at.distance_to(Geometry3D.get_closest_point_to_segment(at, stair[k], stair[k + 1])))
+			for point: Vector3 in stair:
+				if point.distance_to(at) < ModelTop.ON_CLIMB:
+					trod[point] = true
+		worst = maxf(worst, off)
+		looks += 1
+		await process_frame
+	check(looks > 10 and worst < StairWalk.OFF_WAY, "%s: the feet are on a floor or a stair, never in the air: %.2f off, %d looks" % [label, worst, looks])
+	for stair: PackedVector3Array in stairs:
+		var count: int = Array(stair).filter(func(point: Vector3) -> bool: return trod.has(point)).size()
+		if stair in walked:
+			check(count >= stair.size() - 2, "%s: the whole stair is walked: %d of %d" % [label, count, stair.size()])
+		else:
+			check(count <= 2, "%s: the stair not asked for any more is left alone: %d of %d" % [label, count, stair.size()])
