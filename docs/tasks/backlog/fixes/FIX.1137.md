@@ -1,7 +1,7 @@
 ---
 id: "FIX.1137"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -11,8 +11,8 @@ implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
 landed: "ac0fd947d9b6 2027-01-01"
 landed_work: "e86bed2c3f62"
 review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "2b9dd581a1", "verdict": "land", "check": ["geo_tool_smoke"], "source": "<storage>/topics/bugfixing-1230/review-338.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780", "landed": "ac0fd947d9b6 2027-01-01"}
-stage: "live"
-stage_note: "Missing to close: a review of what landed (1 commit(s) with changes after the judged 2b9dd581a1)"
+user_word: {"quote": "We can add it and count times it hits and each time find out how this happened", "day": "2027-01-01", "source": "Bugfixing session, answer to the question whether 18 to 29 seconds per run is fine for the geo map tool; the counting and the earlier check are FIX.2523", "recorded_by": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a"}
+closed: "2027-01-01"
 ---
 
 # FIX.1137 — geo_tool's live layout (laid_live) goes with the GD layout stack (bake split batch 4/5)
@@ -67,3 +67,9 @@ Blockers / unverified: no review yet. After `geo apply`, places and frames stay 
 ## Note 2027-01-01
 
 Closing review 1 Jan on main b23d4ebf76: code side met: geo_tool.gd unchanged since its review. Only open point: the run time the user accepts has no recorded word.
+
+## Closed by the user, 2027-01-01
+
+> We can add it and count times it hits and each time find out how this happened
+
+Source: Bugfixing session, answer to the question whether 18 to 29 seconds per run is fine for the geo map tool; the counting and the earlier check are FIX.2523. Recorded by 2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a.
