@@ -122,3 +122,7 @@ Branch perf/300-room-pieces-0101: kit table asked once per mesh, trunk heights i
 - remaining: H1 drape job at an unplanned quit, H2 test's own readbacks; houses renewed by a find 18-38 ms in place; first loads; a play check with a window
 - source: <storage>/topics/room-pieces-0101/REVIEW-3.md
 - recorded_by: d166a7ab-cd58-5fc9-98a4-64cf6941fdbb
+
+## Note 2027-01-01
+
+Two of bake0101b's preflight reds came from this ticket and stood on main since 14:44 on 2027-01-01: test_frame_scopes (the lay's scope opened in lay_on, not in _process) and test_broken_steps (looked for the stair drawing in room_ways_builder.gd, moved to room_way_plan.gd). Repaired on fix/main-python-reds-0101 @ 18526b3b8fd13855d8bc2935ae1839d40c704d36, gate PASSED 227 s, review LAND (storage/topics/room-pieces-0101/REVIEW-REDS.md); the branch also repairs two reds of FEAT.764. The landing gate never ran them: its list holds at most 40 Python tests.
