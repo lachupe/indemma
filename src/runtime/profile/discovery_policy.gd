@@ -347,6 +347,9 @@ func way_unknown(map: MapCatalogue, id: String, direction: String) -> bool:
 		return true
 	return KnownWays.secret_of(map, id, direction) and not secret_known(map, id, direction)
 
+func way_buried(map: MapCatalogue, id: String, direction: String) -> bool:
+	return way_unknown(map, id, direction) and not row_sighted(WayRecords.side_row(map, id, direction))
+
 func vertical_way_hidden(map: MapCatalogue, id: String, direction: String) -> bool:
 	if not way_unknown(map, id, direction):
 		return false
@@ -451,7 +454,7 @@ func way_in_known(map: MapCatalogue, space: StringName) -> bool:
 	var direction: String = str(front["dir"])
 	var outdoors: bool = BakedRooms.sky(map, from) == BakedRooms.OPEN
 	var word: String = BakedEdges.unfound_word(map, from, direction)
-	if outdoors and word in [BakedEdges.UNFOUND_OPEN, BakedEdges.UNFOUND_CLOSED]:
+	if outdoors and (word in [BakedEdges.UNFOUND_OPEN, BakedEdges.UNFOUND_CLOSED] or _described_openly(map, from, direction)):
 		return true
 	if SpaceRead.house_model(map.layout, space) and (outdoors and word != BakedEdges.UNFOUND_UNNAMED or not way_unknown(map, from, direction)):
 		return true
@@ -461,6 +464,15 @@ func way_in_known(map: MapCatalogue, space: StringName) -> bool:
 	if to in map.room_table.leads(from, direction):
 		return not way_unknown(map, from, direction)
 	return visited.has(to)
+
+static func _described_openly(map: MapCatalogue, from: String, direction: String) -> bool:
+	var owner: BakedEdges = BakedEdges.of(map)
+	if owner == null or not owner.described(from, direction):
+		return false
+	for face: Dictionary in TypedRead.dict(WayRecords.side_row(map, from, direction), "faces").values():
+		if TypedRead.text(face, "room") == from:
+			return not face_conceals(face)
+	return false
 
 func space_drawn(map: MapCatalogue, space: StringName) -> bool:
 	return not enabled or way_in_known(map, space)

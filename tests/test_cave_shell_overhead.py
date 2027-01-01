@@ -23,6 +23,7 @@ from bake.tiles import pack
 from tests.test_cave_shell import first_hit, place, room, segment_hits, water_room
 
 PLACES = ((10, 10), (23, -7), (41, 18))
+ARCH = {"at": [0.0, 8.0], "depth": 0.5, "height": 3.4, "near": 0.127, "width": 4.0}
 HOLLOW = ("floor", "walls", "walls_high", "ceiling", "dark")
 
 
@@ -641,6 +642,46 @@ class Vaults(unittest.TestCase):
                                 lost.append(((x, y), floor, round(float(along), 1), round(float(height), 2), deep))
         self.assertGreater(looks, 0)
         self.assertEqual(lost, [])
+
+    def test_a_look_past_the_ways_ends_over_a_lower_hall_ends_on_rock(self):
+        for arched in (False, True):
+            with self.subTest(arched=arched):
+                looks, lost = self.looks_over_a_lower_hall(arched)
+                self.assertGreater(looks, 0)
+                self.assertEqual(lost, [])
+
+    def looks_over_a_lower_hall(self, arched):
+        looks, lost = 0, []
+        for (x, y), floor in itertools.product(PLACES, (-1.5, -2.5)):
+            p = place([room(1, x, y), built(2, x, y + 1, floor, 0)])
+            way(p, 1, "north", 2)
+            if arched:
+                p.windows = [("1", "north", ARCH, "2"), ("2", "south", dict(ARCH, at=[0.0, -8.0]), "1")]
+                p.walled = {frozenset(("1", "2"))}
+            f = StoreyField(p, 0)
+            faces = {name: facing(part) for name, part in mesh.build(f).items()}
+            for step, side, hall, met in F.closing_rows(f.place, 0):
+                arch = mesh.arch_of(f, side, hall)
+                self.assertEqual(arched and len(met) > 0, arch is not None)
+                line = J.Side(side, step)
+                for along in np.arange(0.1, line.length, 0.2):
+                    px, py = line.at(np.array([along]), 0.5)
+                    if not len(met) or f(px, py)[0] >= -0.3:
+                        continue
+                    roof = float(mesh.heights(f, *line.at(np.array([along]), 0.15))[1][0])
+                    for height, deep in itertools.product(np.arange(floor + mesh.BUILT_CEILING + 0.2, roof - 0.1, 0.3), (2.0, 4.0)):
+                        ex, ey = line.at(along, deep)
+                        through = arch is not None and abs(along - line.length / 2.0) <= arch[0] and height <= arch[1]
+                        if through or f(np.array([ex]), np.array([ey]))[0] >= -0.1:
+                            continue
+                        eye = np.array([ex, 1.7, -ey])
+                        tx, ty = line.at(along, 0.0)
+                        to = np.array([tx, height, -ty]) - eye
+                        far = float(np.linalg.norm(to))
+                        looks += 1
+                        if not seen(faces, eye, to / far, far + 0.5):
+                            lost.append(((x, y), floor, round(float(along), 1), round(float(height), 2), deep))
+        return looks, lost
 
 
 class PatchEdges(unittest.TestCase):

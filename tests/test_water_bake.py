@@ -188,7 +188,7 @@ class ClosedSideBanks(unittest.TestCase):
     the side (6982). The rule (water_bake.closed_side_banks(), over the final grid after the planes' tiles): along a CLOSED side (no exit,
     nothing across that is water, a bridge or a dock, no open side, not the sea's) the water is held off the side by a wandering inset
     (never the line's middle) and the land rises to a storey over the level; no bank on a side with an exit or with a room of water across.
-    A made-up river of three rooms at 30 over land at 28, its water to the cells' lines as the tiles leave it: room 2's north side has an
+    A made-up river of three rooms held by the hand at 30 over land at 28, its water to the cells' lines as the tiles leave it: room 2's north side has an
     exit (to a land room), its south side a lower plate across (a dry room's rect: nothing raised there), 1 and 3 have free land north."""
 
     LEVEL = 30.0
@@ -201,6 +201,7 @@ class ClosedSideBanks(unittest.TestCase):
                  room("3", 6, 5, "WATER", cls.LEVEL, [("west", ["2"], [])], name="The River"),
                  room("4", 5, 6, "FIELD", 28.0), room("5", 5, 4, "FIELD", 26.0)]
         cls.inputs = sb.synthetic(cls.box, rooms, land=28.0)
+        cls.inputs["water_held"] = ["1", "2", "3"]
         cls.result = sb.build(cls.inputs, "quick", 2, lambda m: None)
         cls.doc = cls.result["water"]["document"]
         cls.fine = cls.result["fine"].astype(np.float32)

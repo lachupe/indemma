@@ -19,6 +19,7 @@ var surface: WorldSurfaceScript:
 		takeup.surface = value
 var materials: Array[ShaderMaterial] = []
 var _near_bound: int = -1
+var found_land := FoundLand.new()
 var _near_window: NearWindow = null
 var rings: Array[MeshInstance3D] = []
 var bound: Array[ShaderMaterial] = []
@@ -68,6 +69,7 @@ func _init() -> void:
 	visible = false
 	water = WaterReachesScript.new()
 	add_child(water)
+	found_land.changed.connect(_land_changed)
 	textures = GroundTextures.new(self)
 	discovery = GroundDiscovery.new(self)
 	ways.stats = stats
@@ -324,6 +326,7 @@ func process_frame_work(_delta: float) -> void:
 		WaterShaders.sync_tree(get_tree(), WaterShaders.ssr_active())
 	if not _preparing.is_empty() and (budget == null or not budget.yield_scenery()):
 		prepare_mask()
+	follow_found_land()
 	follow_way_holes()
 	if not visible:
 		frame_land(true)
@@ -526,6 +529,21 @@ func push_cuts() -> void:
 	_cuts_pushed = seen
 	land_window.set_cuts(cuts_for_shader())
 
+func follow_found_land() -> void:
+	var window: MapWindow = _window.get_ref() as MapWindow if _window != null else null
+	if window != null and surface != null:
+		found_land.follow(window.catalogue, surface, near_ground())
+
+func _land_changed(areas: Dictionary[String, Rect2], cuts: Array[Vector2i], faced: Array[String]) -> void:
+	var window: MapWindow = _window.get_ref() as MapWindow if _window != null else null
+	var ground: GroundHeight = near_ground()
+	if ground != null:
+		NearWindow.of(ground).renew(surface.fine, surface.cuts)
+		if ring0_tiles != null:
+			ring0_tiles.touch(ground, cuts)
+	if window != null and window.catalogue != null:
+		FoundLand.redraw(window, areas, faced)
+
 func follow_way_holes() -> void:
 	var window: MapWindow = _window.get_ref() as MapWindow if _window != null else null
 	if window == null:
@@ -707,6 +725,7 @@ func _exit_tree() -> void:
 		QuitClock.mark("the land's jobs left running (the process ends without the free)")
 		return
 	takeup.jobs.drain(false)
+	found_land.close()
 	if far_levels != null:
 		far_levels.release()
 	if place != null:

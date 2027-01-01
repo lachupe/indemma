@@ -202,7 +202,7 @@ static func stand(parts: Array[Part], placed: Transform3D, up: Vector3, spot: Fo
 	if not steep and here.score(placed, spot, Transform3D.IDENTITY).x == 0.0:
 		return NAN
 	var squeeze: Transform3D = here.fitting(placed, spot, place)
-	var lifts: PackedFloat32Array = here.rises(placed, spot, squeeze)
+	var lifts: PackedFloat32Array = here.lifts_over(placed, spot, squeeze)
 	body.mesh = found.moved(body.surfaces, body.to_node, lifts, up, squeeze)
 	return most_of(lifts)
 
@@ -284,7 +284,7 @@ static func stand_composed(standing: Array[Part], placed: Transform3D, up: Vecto
 	if here.judged.is_empty() or not steep and here.score(placed, spot, Transform3D.IDENTITY).x == 0.0:
 		return NAN
 	var squeeze: Transform3D = here.fitting(placed, spot, place)
-	var lifts: PackedFloat32Array = here.rises(placed, spot, squeeze)
+	var lifts: PackedFloat32Array = here.lifts_over(placed, spot, squeeze)
 	for part: Part in standing:
 		if part.body != LEFT_OUT:
 			var lift: float = lifts[order[part.body]]
@@ -674,7 +674,7 @@ func fitting(placed: Transform3D, spot: Footprint, place: String = "") -> Transf
 		least, place, int(best_score.x), best_score.y])
 	return best
 
-func rises(placed: Transform3D, spot: Footprint, squeeze: Transform3D) -> PackedFloat32Array:
+func lifts_over(placed: Transform3D, spot: Footprint, squeeze: Transform3D) -> PackedFloat32Array:
 	var found := PackedFloat32Array()
 	for whole: AABB in boxes:
 		var box: AABB = squeeze * whole

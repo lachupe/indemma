@@ -24,7 +24,8 @@ static func laid_for(ahead: OutsideHouse, path: String, name: String, hidden: fl
 func lay() -> void:
 	pour = HouseKitCrown.Pour.new()
 	pour.unseen = unseen
+	foot = pour
 	panes = HouseKitCrown.Panes.new(anchor, true)
-	HouseKitCrown.append_plan(TypedRead.dict_of(JsonFile.fixed(fitted)), Vector3.ZERO, pour, HouseKitCrown.Pour.new(), panes, null, stock)
+	HouseKitCrown.append_plan(TypedRead.dict_of(JsonFile.fixed(fitted)), Vector3.ZERO, pour, HouseKitCrown.Pour.new(), panes, true, stock)
 	if stock.complete():
 		pour.press()

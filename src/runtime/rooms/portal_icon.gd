@@ -62,6 +62,7 @@ var origin: String = ""
 var pieces: Array[MeshInstance3D] = []
 var glows: Array[GeometryInstance3D] = []
 var houses_ahead: Array[OutsideHouse] = []
+var portal_ahead: HouseDraft
 var faded: bool = false
 var unlit: bool = false
 var extent := AABB()
@@ -78,6 +79,11 @@ const DOOR_LEAF_MIDDLE: StringName = &"door_leaf_middle"
 static func named_model(record: Dictionary) -> String:
 	var path: String = str(record.get("model", ""))
 	return "" if path.is_empty() or path == EntranceModels.BUILT else path
+
+func take_portal_ahead() -> HouseDraft:
+	var held: HouseDraft = portal_ahead
+	portal_ahead = null
+	return held
 
 func build(record: Dictionary, look: Dictionary) -> void:
 	model_look = look

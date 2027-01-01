@@ -226,7 +226,9 @@ func leaf_middle(way: WayObject) -> Vector3:
 	return leaf.global_transform * leaf.mesh.get_aabb().get_center()
 
 func check_leaves_turn_away() -> void:
-	for far_frame: String in ["world", "space:behind"]:
+	for spec: Array in [["world", "kit"], ["space:behind", "kit"], ["space:behind", "course:drystone_wall"], ["space:behind", "course:cliff_face"]]:
+		var far_frame: String = spec[0]
+		var wall: String = spec[1]
 		var map := MapCatalogue.new()
 		var views: Array[MapRoomView] = []
 		for place: Array in [["90", 0.0], ["91", 4.0]]:
@@ -239,6 +241,7 @@ func check_leaves_turn_away() -> void:
 		bake_made_up(map)
 		var row: Dictionary = WayFixture.row_between("90", Grid.SIDES.find("east"), "91", {})
 		row["faces"]["b"]["frame"] = far_frame
+		row["faces"]["a"]["wall"] = wall
 		var doors := WayFixture.FakeDoors.new()
 		var ways: Array[WayObject] = [hung_side(views[0], map, doors, row, "a"), hung_side(views[1], map, doors, row, "b")]
 		if far_frame == "world":
@@ -252,8 +255,9 @@ func check_leaves_turn_away() -> void:
 			doors.open(key, body[1], true)
 			for index: int in ways.size():
 				var dx: float = leaf_middle(ways[index]).x - shut[index].x
-				var want: float = float(body[2]) if far_frame == "world" else (-1.0 if index == 0 else 1.0)
-				check(dx * want > 0.1, "far frame %s, seen from room %s, copy %d opens toward x %d (%.2f)" % [far_frame, body[0], index, int(want), dx])
+				var turns: bool = far_frame == "world" or (index == 0 and wall == "course:drystone_wall")
+				var want: float = float(body[2]) if turns else (-1.0 if index == 0 else 1.0)
+				check(dx * want > 0.1, "far frame %s, wall %s, seen from room %s, copy %d opens toward x %d (%.2f)" % [far_frame, wall, body[0], index, int(want), dx])
 			doors.open(key, body[1], false)
 		if far_frame == "world":
 			for view: MapRoomView in views:

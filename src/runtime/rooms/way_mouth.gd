@@ -78,7 +78,6 @@ static func lining(view: MapRoomView) -> String:
 			return "rock" if view.masonry == "natural" else "stone"
 	return "stone"
 
-## The finish the anchor carries (RoomWaysBuilder.build()); a made-up way with none is built as finished.
 static func finish_of(anchor: Dictionary) -> String:
 	return str(anchor.get(FINISH, FINISHED))
 

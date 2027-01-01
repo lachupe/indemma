@@ -6,7 +6,9 @@
 import os
 import re
 import shutil
+import subprocess
 import sys
+import time
 import unittest
 from pathlib import Path
 
@@ -50,6 +52,38 @@ class Runner(Scratch):
         self.commit("a red module")
         done, _ = self.run_all("test_extra.py")
         self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
+
+    def test_a_crash_while_closing_stays_red_and_the_tests_not_begun_are_run(self):
+        engine = Path(self.env["GODOT_BIN"])
+        engine.write_text(engine.read_text().replace(
+            '  done < "$list"\n  exit 0\n',
+            '    [[ -e "$ENGINE_LOG.crashed" ]] || { touch "$ENGINE_LOG.crashed"; echo "@@shared restart rss over 1 MB after $name"; exit 134; }\n'
+            '  done < "$list"\n  exit 0\n'))
+        done, results = self.run_all("alpha_smoke", "beta_smoke")
+        self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
+        self.assertEqual(self.engine_ran(), ["alpha_smoke", "beta_smoke"])
+        self.assertEqual(sorted(line.split()[0] for line in results.values()), ["0", "134"])
+        self.assertIn("ended while closing", done.stdout)
+        self.assertNotIn("INCOMPLETE", done.stderr)
+
+    def test_a_second_run_is_refused_the_output_folder_of_a_running_one(self):
+        out, hold = self.tmp / "shared-out", self.tmp / "go"
+        env = {**self.env, "ENGINE_HOLD": str(hold), "ENGINE_HOLD_TEST": "timed_smoke"}
+        command = ["tests/run_all.sh", "--no-cache", "--jobs=1", f"--out={out}", "timed_smoke"]
+        first = subprocess.Popen(command, cwd=self.repo, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        try:
+            limit = time.monotonic() + 60
+            while not (self.engine_log.exists() and "timed_smoke" in self.engine_log.read_text()):
+                self.assertLess(time.monotonic(), limit, "the first run never reached its engine")
+                time.sleep(0.05)
+            second = self.run_in("tests/run_all.sh", "--no-cache", "--jobs=1", f"--out={out}", "alpha_smoke")
+            self.assertEqual(second.returncode, 5, second.stdout + second.stderr)
+            self.assertIn("another run", second.stderr)
+        finally:
+            hold.touch()
+            said = first.communicate(timeout=60)[0]
+        self.assertEqual(first.returncode, 0, said)
+        self.assertEqual([line.split()[0] for line in (out / "results.txt").read_text().splitlines()], ["timed_smoke"])
 
     def test_capture_is_opt_in_and_only_its_renderer_variants_run(self):
         (self.repo / "tests/draw_smoke.gd").write_text("extends SceneTree\n")

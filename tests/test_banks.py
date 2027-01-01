@@ -11,6 +11,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 from bake.water import water_verdict as V
 from bake.water import banks  # noqa: E402
+from bake.land.water_rules import BANK_UNDER  # noqa: E402
 
 
 def river(land_height):
@@ -31,6 +32,14 @@ class Banks(unittest.TestCase):
         self.assertEqual(V.bank_faults(land, labels, levels, sheet=sheet), [])
         self.assertTrue((land[labels > 0] == 4.0).all())          # the water's own bed is no bank
         self.assertEqual(float(land[20, 0]), 4.0)                  # beyond the reach and the cone nothing moves
+
+    def test_no_bank_point_ends_under_the_level_plus_its_margin_diagonals_included(self):
+        land, labels, sheet = river(4.0)
+        labels[20:, :] = 0
+        sheet = np.where(labels > 0, np.float32(5.0), np.float32(np.nan))
+        banks.settle(land, labels, sheet, np.zeros(land.shape, bool))
+        beside = V._window_min(np.where(labels > 0, 0.0, 1.0).astype(np.float32), 1) == 0.0
+        self.assertGreaterEqual(float(land[beside & (labels == 0)].min()), 5.0 + BANK_UNDER - V.FLOAT_STEPS * 0.004)
 
     def test_the_raise_never_lowers_and_a_held_point_stays(self):
         land, labels, sheet = river(4.0)

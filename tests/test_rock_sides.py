@@ -31,7 +31,7 @@ from tests import test_side_kits as side_kit_maps  # noqa: E402
 from tools import door_fit  # noqa: E402
 
 HEWN_FILES = "house_parts/hewn/"
-TOLD = {"c": {"frame": "f", "watery": False, "sky": "underground"}, "h": {"frame": "f", "watery": False, "sky": "roofed"}}
+TOLD = {"c": {"frame": "f", "watery": False, "sky": "underground", "undrawn": False}, "h": {"frame": "f", "watery": False, "sky": "roofed", "undrawn": False}}
 BODY_WIDE = 1.0
 KEYS = {"a": "c:east|h:west", "b": "h:east|c:west"}
 
@@ -187,7 +187,7 @@ class TheOwner(unittest.TestCase):
 
 def fact(text, culture="", walls="", **more):
     """The baked fact of a room of these words, by a reading of who built it and how it tells what the walls are of."""
-    return {"text": text, "watery": False, "sky": "underground", "look": {"materials": {"culture": culture, "how": {"walls": walls}}}, **more}
+    return {"text": text, "watery": False, "undrawn": False, "sky": "underground", "look": {"materials": {"culture": culture, "how": {"walls": walls}}}, **more}
 
 
 MADE = {"smooth words, no maker": fact("a passage . the walls are perfectly smooth."),
@@ -199,7 +199,7 @@ NOT_MADE = {"rough words of a dwarven wall": fact("a tunnel . the walls are only
             "a told wall no dwarf built": fact("a cave . the walls are of black stone.", "", "stated"),
             "ornament with no maker": fact("a cave . someone hung an ornament on the wall."),
             "only the floor is smooth": fact("a tunnel . the walls are pocked, yet the floor of the cavern is smooth and even."),
-            "no reading": {"text": "", "watery": False, "sky": "underground"}}
+            "no reading": {"text": "", "watery": False, "undrawn": False, "sky": "underground"}}
 
 
 class TheWorkedRooms(unittest.TestCase):

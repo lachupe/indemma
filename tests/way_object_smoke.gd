@@ -157,8 +157,36 @@ func run() -> void:
 	check_found_secret_plank()
 	check_looks()
 	check_creation_orders(rows["3:north|4:south"])
+	check_gate_without_bars()
+	check_gate_swing_reach()
 	sides.free()
 	end_test(0)
+
+func check_gate_swing_reach() -> void:
+	var row: Dictionary = WayFixture.row_between("41", 1, "42", {"kind": "field_gate", "material": "timber", "opening": {"depth": 1.2}}, false, 1.4, 1.4, 0.1)
+	var way: WayObject = WayObject.make(row, "a")
+	root.add_child(way)
+	way.draw_state(true, false)
+	var drawn: float = -bounds(way).position.z
+	var kept: float = DoorwayOpenings.reach_in(ActiveArea.leaf_on(row, "a"), 0.1)
+	check(WayFixture.swung_open(way) and drawn <= kept + 0.08 and drawn >= kept - 0.08,
+			"a swung gate reaches into the room as far as the floor kept free for it: drawn %.3f, kept %.3f" % [drawn, kept])
+	way.free()
+
+func check_gate_without_bars() -> void:
+	var leaves: Dictionary = WallKits.table()["leaves"]
+	var held: Dictionary = leaves["iron_gate"]
+	var gone: Dictionary = held.duplicate()
+	gone["file"] = "no_such_leaf"
+	leaves["iron_gate"] = gone
+	check(WayLid.bars_leaf() == null, "a kit table naming a missing file leaves no bars to load")
+	var row: Dictionary = WayFixture.row_between("45", 1, "46", {"kind": "iron_gate", "material": "iron", "hinge": "b"}, false, 2.7, 3.4, 0.6)
+	var way: WayObject = WayObject.make(row, "b")
+	root.add_child(way)
+	way.draw_state(false, true)
+	check(way.shown == WayObject.LEAF, "a gate whose bars cannot be loaded still draws its state (%s)" % way.shown)
+	way.free()
+	leaves["iron_gate"] = held
 
 func check_behind_falls(rows: Dictionary) -> void:
 	for key: String in rows:

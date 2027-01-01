@@ -137,9 +137,13 @@ static func street_widths(room: String) -> Vector4:
 		TypedRead.num(profile, "east" if east_west else "south"), 1.0 if east_west else 0.0)
 
 
-static func gate_model(edge: String) -> Dictionary:
+static func gate_models() -> Dictionary:
 	var doc: Dictionary = JsonFile.fixed(PATH)
-	return TypedRead.dict(TypedRead.dict(doc, "gate_models"), edge)
+	return TypedRead.dict(doc, "gate_models")
+
+
+static func gate_model(edge: String) -> Dictionary:
+	return TypedRead.dict(gate_models(), edge)
 
 
 static func ironwork(size: Vector3, bars: int) -> ArrayMesh:
@@ -419,6 +423,33 @@ static func add_shared(holder: Node3D, label: String, mesh: Mesh, material: Mate
 const LEAF_RINGS: String = "res://data/house_kit/leaf_rings.json"
 static func leaf_ring(path: String) -> Dictionary:
 	return TypedRead.dict(TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(LEAF_RINGS)), "leaves"), path)
+
+const LEAF_METALS: Array[String] = ["iron", "brass"]
+const BOARDS: String = "boards"
+const METALS_MESH: StringName = &"leaf_metals"
+static func leaf_metals(mesh: Mesh) -> Dictionary[String, Mesh]:
+	var made: Dictionary[String, Mesh] = {}
+	if mesh.has_meta(METALS_MESH):
+		made.assign(mesh.get_meta(METALS_MESH))
+		return made
+	var kinds: Array[String] = []
+	for surface: int in mesh.get_surface_count():
+		var said := mesh.surface_get_material(surface)
+		kinds.append(said.resource_name if said != null else "")
+	if not kinds.any(func(said: String) -> bool: return said in LEAF_METALS):
+		return made
+	var boards := ArrayMesh.new()
+	for surface: int in mesh.get_surface_count():
+		var kind := kinds[surface]
+		var part := ArrayMesh.new() if kind in LEAF_METALS else boards
+		GpuReadback.add_held(part, Mesh.PRIMITIVE_TRIANGLES, GpuReadback.arrays(mesh, surface))
+		part.surface_set_material(part.get_surface_count() - 1, mesh.surface_get_material(surface))
+		if part != boards:
+			made[kind] = part
+	made[BOARDS] = boards
+	mesh.set_meta(METALS_MESH, made)
+	return made
+
 
 static func ring_mesh(ring: Dictionary) -> ArrayMesh:
 	var out := _as_vec3(ring.get("at")).z
@@ -938,7 +969,16 @@ class Outlook:
 	var data: Array[Color] = []
 
 
-static func append_plan(src: Dictionary, shift: Vector3, body: Pour, foot: Pour, panes: Panes, icon: PortalIcon = null,
+static func piece_pose(piece: Dictionary, shift: Vector3) -> Transform3D:
+	var turn := Vector3(
+		deg_to_rad(_as_float(piece.get("pitch", 0.0))),
+		deg_to_rad(_as_float(piece.get("yaw", 0.0))),
+		deg_to_rad(_as_float(piece.get("roll", 0.0))),
+	)
+	return Transform3D(Basis.from_euler(turn), _as_vec3(piece.get("origin")) + shift)
+
+
+static func append_plan(src: Dictionary, shift: Vector3, body: Pour, foot: Pour, panes: Panes, leaves: bool = true,
 		stock: HouseKitParts.Stock = HouseKitParts.Stock.new()) -> void:
 	var placements := TypedRead.arr(src, "placements")
 	var filled := HouseKitParts.fill(src, stock)
@@ -963,27 +1003,20 @@ static func append_plan(src: Dictionary, shift: Vector3, body: Pour, foot: Pour,
 		if kind != "hull" and (sz.x <= 0.001 or sz.y <= 0.001 or sz.z <= 0.001):
 			continue
 		var part: String = str(p.get("part", ""))
-		var rot := Vector3(
-			deg_to_rad(_as_float(p.get("pitch", 0.0))),
-			deg_to_rad(_as_float(p.get("yaw", 0.0))),
-			deg_to_rad(_as_float(p.get("roll", 0.0))),
-		)
-		var pos: Vector3 = _as_vec3(p.get("origin")) + shift
-		if part == "door_leaf" and icon != null:
-			portal_leaf(icon, src, p, sz, Transform3D(Basis.from_euler(rot), pos))
+		if part == "door_leaf" and not leaves:
 			continue
+		var pose := piece_pose(p, shift)
 		var mat_name: String = str(p.get("material", "plaster"))
 		if HouseKitParts.is_pane(p):
 			if filled.panes.has(at):
 				panes.add(Transform3D(Basis.IDENTITY, shift) * filled.panes[at], p)
 				continue
 			var scale_v := Vector3(maxf(sz.x, 0.08), maxf(sz.y, 0.08), maxf(sz.z, 0.08))
-			panes.add(Transform3D(Basis.from_euler(rot) * Basis.from_scale(scale_v), pos), p)
+			panes.add(Transform3D(pose.basis * Basis.from_scale(scale_v), pose.origin), p)
 			continue
 		var pour := foot if part == "plinth" else body
 		var held := pour.tools
 		var colour := str(p.get("colour", ""))
-		var pose := Transform3D(Basis.from_euler(rot), pos)
 		var stands := curtain_wall(src, p)
 		if filled.taken.has(at):
 			if filled.taken[at] == HouseKitParts.Level.RELIEF:
@@ -1465,10 +1498,20 @@ static func boarded(catalogue: MapCatalogue, rooms: Array) -> bool:
 				or not TypedRead.arr(HouseKitRoofs.lid_plan(room), "board").is_empty())
 
 
+static func ring_plan(design: String) -> Dictionary:
+	return TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(RING_PATH)), design)
+
+
+static func ring_draft(design: String, edge: String) -> HouseDraft:
+	var house := MapRoof.new()
+	var draft := HouseDraft.planned(house, edge, [{"crown": ring_plan(design), "shift": Vector3.ZERO}])
+	house.free()
+	return draft
+
+
 static func stand_house(holder: Node3D, design: String, centre: Vector3, edge: String,
-		stretch: Vector3 = Vector3(0.85, 1.0, 0.85), finish: String = "") -> void:
-	var designs: Dictionary = JsonFile.fixed(RING_PATH)
-	var plan := TypedRead.dict(designs, design)
+		stretch: Vector3 = Vector3(0.85, 1.0, 0.85), finish: String = "", ahead: HouseDraft = null) -> void:
+	var plan := ring_plan(design)
 	if plan.is_empty():
 		push_error("Missing ring house design " + design)
 		return
@@ -1484,7 +1527,9 @@ static func stand_house(holder: Node3D, design: String, centre: Vector3, edge: S
 				piece.erase("colour")
 	holder.add_child(house)
 	house.add_to_group(MapRoof.STANDING_HOUSE)
+	house.draft = ahead
 	draw_plans(house, edge, [{"crown": plan, "shift": Vector3.ZERO}])
+	house.draft = null
 
 
 static func _vertical_span(p: Dictionary, origin: Vector3) -> Vector2:
@@ -1580,7 +1625,7 @@ static func stand_rows(holder: Node3D, finish: Dictionary, rows: Array, centre: 
 	var offset := TypedRead.arr(finish, "offset")
 	var pour := Pour.new(true)
 	var shift := centre - Vector3(_as_float(offset[0]), 0.0, -_as_float(offset[1])) * Grid.SIZE
-	append_plan({"placements": rows, "family": TypedRead.dict(finish, "plan").get("family", "")}, shift, pour, pour, Panes.new("", false), null,
+	append_plan({"placements": rows, "family": TypedRead.dict(finish, "plan").get("family", "")}, shift, pour, pour, Panes.new("", false), true,
 		HouseKitParts.Stock.new(true, cuts))
 	for node: MeshInstance3D in pour.nodes():
 		node.name = label
@@ -1945,20 +1990,36 @@ static func await_parts(holder: Node3D, waits: PackedStringArray) -> void:
 	ModelMeshes.mark(held.mesh, waits)
 	holder.add_child(held)
 
+static func portal_source(catalogue: MapCatalogue, space_id: String, way: Dictionary, whole: bool) -> Dictionary:
+	var room := TypedRead.text(way, "room")
+	var dir := TypedRead.text(way, "dir")
+	var src := portal_plan(space_id, "%s:%s" % [room, dir], whole)
+	if src.has("way") and catalogue != null and not portal_fits(src, WayRecords.side_row(catalogue, room, dir), space_id, catalogue):
+		return {}
+	return shut_bays(catalogue, src)
+
+
+static func hang_leaves(icon: PortalIcon, src: Dictionary) -> bool:
+	var found := false
+	for piece: Dictionary in TypedRead.arr(src, "placements"):
+		if piece.get("part") != "door_leaf":
+			continue
+		found = true
+		var size := _as_vec3(piece.get("size"))
+		if size.x > 0.001 and size.y > 0.001 and size.z > 0.001:
+			portal_leaf(icon, src, piece, size, piece_pose(piece, Vector3.ZERO))
+	return found
+
+
 static func build_portal(icon: PortalIcon, space_id: String) -> bool:
-	var src := portal_plan(space_id, "%s:%s" % [icon.outside_room(), TypedRead.text(icon.way_in(), "dir")], icon.kind != PortalIcon.WAYMARK)
+	var src := portal_source(icon.catalogue_of(), space_id, icon.way_in(), icon.kind != PortalIcon.WAYMARK)
 	if src.is_empty():
 		return false
-	if src.has("way") and icon.catalogue_of() != null:
-		var row := WayRecords.side_row(icon.catalogue_of(), icon.outside_room(), TypedRead.text(icon.way_in(), "dir"))
-		if not portal_fits(src, row, space_id, icon.catalogue_of()):
-			return false
-	src = shut_bays(icon.catalogue_of(), src)
-	var walled := src.has("way") and not TypedRead.arr(src, "placements").any(func(p: Dictionary) -> bool: return p.get("part") == "door_leaf")
-	var body := Pour.new()
-	var foot := Pour.new()
-	var panes := Panes.new(space_id, true)
-	append_plan(src, Vector3.ZERO, body, foot, panes, icon)
+	var walled := not hang_leaves(icon, src) and src.has("way")
+	var draft := HouseDraft.portal_ready(icon.take_portal_ahead(), space_id, src)
+	var body := draft.pour
+	var foot := draft.foot
+	var panes := draft.panes
 	if body.kinds.is_empty() and body.waits.is_empty():
 		return false
 	var is_old: bool = src.get("old", false) == true

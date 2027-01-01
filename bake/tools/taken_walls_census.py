@@ -100,14 +100,22 @@ def laid_keys(head, rec):
     return {head["edges"][i] for i in np.unique(rec["edge"])}
 
 
-def walled_apart(e, answered):
-    return all(side_frames.face_key(e[face], e["dir_" + face]) in answered for face in "ab" if e.get("kit_" + face))
+def walled_apart(e, answered, rows):
+    laid = {face: side_frames.face_key(e[face], e["dir_" + face]) in answered for face in "ab" if e.get("kit_" + face)}
+    return all(laid[face] or (laid.get(across) and side_kits.wall_across({"frame_rows": rows, "rooms": {}}, e, face, across, e["dir_" + face]))
+               for face, across in ("ab", "ba") if face in laid)
+
+
+def rows_beside(rooms, e):
+    """{room: its row} of the rooms of edge `e` that stand in one frame: none where the two stand in two frames."""
+    held = {room: rooms[room] for room in (e.get("a"), e.get("b")) if room in rooms}
+    return {room: row for room, (_, row) in held.items()} if len({frame for frame, _ in held.values()}) == 1 else {}
 
 
 def unanswered(table, head, rec):
     stated = set(head.get("held") or ()) | set(head.get("land") or ()) | set(head.get("interface") or ())
-    answered = laid_keys(head, rec) | stated
-    return sorted(e["key"] for e in kit_closed(table) if e["key"] not in answered and not walled_apart(e, answered))
+    answered, rooms = laid_keys(head, rec) | stated, frame_rooms(table)
+    return sorted(e["key"] for e in kit_closed(table) if e["key"] not in answered and not walled_apart(e, answered, rows_beside(rooms, e)))
 
 
 def main(argv=None):

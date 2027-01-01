@@ -67,6 +67,8 @@ class HandOver(unittest.TestCase):
             for name in set(recipe.LAND_FILES) | set(land_surface_pieces.LAND_FILES) | {"world.json", "world.var", "edges.json.gz", "corridors.bin"}:
                 with open(os.path.join(out, name), "wb") as handle:
                     handle.write(name.encode())
+            with open(os.path.join(out, "mouth_seats.json"), "w", encoding="utf-8") as handle:
+                json.dump({}, handle)
             with open(os.path.join(out, room_floors.FILE), "w", encoding="utf-8") as handle:
                 json.dump({"rooms": {"1": "planks", "2": "earth"}}, handle)
             with open(dump, "wb") as handle:

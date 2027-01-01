@@ -70,6 +70,25 @@ static func shell_plan(map: MapCatalogue, id: StringName) -> String:
 	var path := TypedRead.text(record, "model")
 	return path if shelled(map.layout, record, TypedRead.text(record, "display")) and HouseKitCrown.is_shell(path) else ""
 
+static func portal_source(map: MapCatalogue, id: StringName) -> Dictionary:
+	var record: Dictionary = map.layout.space(id)
+	if record.is_empty():
+		return {}
+	var shown: String = str(record.get("display", "portal"))
+	if shown == "portal":
+		if str(record.get("outside", "")) == "none" or GemStand.fronts(map.layout, id) or not CampOutside.row_of(record).is_empty():
+			return {}
+	elif not stood_by_kit(map.layout, record, shown):
+		return {}
+	return HouseKitCrown.portal_source(map, str(id), map.layout.front_way(id), str(record.get("icon", "house")) != PortalIcon.WAYMARK)
+
+static func front_draft(map: MapCatalogue, overlay: MapOverlay, id: StringName) -> HouseDraft:
+	var record: Dictionary = map.layout.space(id)
+	if SpaceSchema.legend_house(record):
+		return LegendHouse.draft_of(map, overlay, record)
+	var src: Dictionary = portal_source(map, id)
+	return HouseDraft.of_portal(str(id), src) if not src.is_empty() else null
+
 static func model_files(map: MapCatalogue, id: StringName) -> PackedStringArray:
 	var files := PackedStringArray()
 	var record: Dictionary = map.layout.space(id)
@@ -163,7 +182,7 @@ func configure(map: MapCatalogue, visuals: MapOverlay, id: StringName, index: Bu
 	else:
 		transform = to_parent * RectIndex.footprint_transform(map.layout, id)
 		if SpaceSchema.legend_house(record):
-			var home := LegendHouse.build(self, map, visuals, record)
+			var home := LegendHouse.build(self, map, visuals, record, window.take_portal_draft(id) if window != null else null)
 			var lid := TypedRead.meta(home, &"lid") as MapRoof
 			if lid != null:
 				roofs[lid.anchor_id] = lid
@@ -181,7 +200,14 @@ func configure(map: MapCatalogue, visuals: MapOverlay, id: StringName, index: Bu
 	build_ground()
 	ModelFooting.seat(self, origin, look())
 
+func way_key() -> String:
+	var way: Dictionary = EntranceModels.way_of(catalogue, record, entry)
+	return BuriedWays.key_of(str(way.get("room", entry.get("room", ""))), str(way.get("dir", entry.get("dir", ""))))
+
 func stand_model(shown: Dictionary, origin: Vector3i, ground_too: bool = false) -> void:
+	var key: String = way_key()
+	if BuriedWays.buried(catalogue, key.get_slice(":", 0), key.get_slice(":", 1)):
+		return
 	if BuildingFront.in_course(self):
 		if BuildingFront.stand_front(self, BuildingFront.course_shown(shown), origin, ground_too):
 			once_laid(mark_opening.bind(origin))
@@ -231,17 +257,16 @@ func _ready() -> void:
 	set_process(lay != null)
 
 func _process(_delta: float) -> void:
+	FrameBudget.begin(&"settlement.lay")
 	lay_on()
+	FrameBudget.end(&"settlement.lay")
 
 func lay_on() -> void:
 	if lay == null:
 		set_process(false)
 		return
 	var until: int = Time.get_ticks_usec() + mini(LAY_STEP_USEC, FrameBudget.left_now(&"settlement.lay"))
-	FrameBudget.begin(&"settlement.lay")
-	var laid: bool = lay.step(until)
-	FrameBudget.end(&"settlement.lay")
-	if not laid:
+	if not lay.step(until):
 		return
 	relight_panes(lay.pieces)
 	lay = null
@@ -259,8 +284,11 @@ func add_icon(shown: Dictionary) -> void:
 	icon = PortalIcon.new()
 	if window != null:
 		icon.houses_ahead = window.warmer.outside_houses(StringName(str(shown.get("id", ""))))
+		if not has_meta("side_door"):
+			icon.portal_ahead = window.take_portal_draft(space)
 	add_child(icon)
 	icon.build(BuildingFront.with_entrance(catalogue, shown, EntranceModels.way_of(catalogue, record, entry)), look())
+	icon.portal_ahead = null
 	WayCover.hang(icon, catalogue, TypedRead.text(entry, "room"), TypedRead.text(entry, "dir"))
 
 func free_door_as_hut(origin: Vector3i) -> void:
@@ -926,6 +954,7 @@ func build_shell() -> void:
 	made.transform = layout.frame_transform(space).affine_inverse() * RectIndex.footprint_transform(layout, space)
 	if stood_by_kit(layout, record, display):
 		made.kind = str(record.get("icon", record.get("family", "house")))
+		made.portal_ahead = window.take_portal_draft(space) if window != null else null
 		if HouseKitCrown.build_portal(made, str(space)):
 			stand_shell(made)
 		else:

@@ -128,6 +128,8 @@ func learn(catalogue: MapCatalogue) -> void:
 				_memo.erase(_key(LandPlaceFile.KIND_PAIR, index))
 			for index: int in _room_minis.get(room, PackedInt32Array()):
 				_memo.erase(_key(LandPlaceFile.KIND_MINIATURE, index))
+		for index: int in range(file.mouths.size()):
+			_memo.erase(_key(LandPlaceFile.KIND_MOUTH, index))
 	_revision = policy.map_revision
 	_configured = policy.configured_at
 	_check = true
@@ -234,7 +236,7 @@ func span_of(tile: Vector2i, shown: Ask, ask: Ask) -> Vector2i:
 		first = LandPlaceTile.NEAR
 		last = LandPlaceTile.FAR
 	for index: int in _difference(shown.laid, ask.laid):
-		if index < rows.size() and rows[index].kind == LandPlaceFile.KIND_MINIATURE:
+		if index < rows.size() and rows[index].kind in [LandPlaceFile.KIND_MINIATURE, LandPlaceFile.KIND_MOUTH]:
 			return Vector2i(0, LandPlaceFile.LAYERS)
 		first = mini(first, LandPlaceTile.WAYS)
 		last = maxi(last, LandPlaceTile.WAYS)
@@ -257,7 +259,13 @@ func _is_laid(kind: int, subject: int) -> bool:
 	var map: MapCatalogue = _map.get_ref() as MapCatalogue
 	var laid: bool = false
 	if map != null:
-		laid = _pair_laid(map, subject) if kind == LandPlaceFile.KIND_PAIR else _miniature_laid(map, subject)
+		match kind:
+			LandPlaceFile.KIND_PAIR:
+				laid = _pair_laid(map, subject)
+			LandPlaceFile.KIND_MOUTH:
+				laid = _mouth_laid(map, subject)
+			_:
+				laid = _miniature_laid(map, subject)
 	_memo[key] = laid
 	return laid
 
@@ -276,6 +284,16 @@ func _pair_laid(map: MapCatalogue, index: int) -> bool:
 	if not known_room:
 		_say_missing(LandPlaceFile.KIND_PAIR, index, "pair %s-%s" % [pair.a, pair.b])
 	return false
+
+func way_known(map: MapCatalogue, key: String) -> bool:
+	return BuriedWays.known(map, key)
+
+func _mouth_laid(map: MapCatalogue, index: int) -> bool:
+	var key: String = file.mouths[index]
+	if not map.room_table.has(key.get_slice(":", 0)):
+		_say_missing(LandPlaceFile.KIND_MOUTH, index, "a way of room %s" % key.get_slice(":", 0))
+		return false
+	return way_known(map, key)
 
 func _miniature_laid(map: MapCatalogue, index: int) -> bool:
 	var mini: LandPlaceFile.Miniature = file.miniatures[index]

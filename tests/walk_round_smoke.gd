@@ -186,6 +186,11 @@ func check_walker() -> void:
 	check(clear_line(Vector2(start.x, start.z), line, last, boxes), "The figure walks round a model between two rooms: %s" % body.walked)
 	check(body.walked[-1].is_equal_approx(goal), "to the same spot: %s" % body.walked[-1])
 	check(is_equal_approx(body.took, plain), "in the same time: %.3f and %.3f" % [body.took, plain])
+	body.position = start
+	body.rotation.y = PI * 0.5
+	var corner: Vector3 = start + Vector3(0.0, 0.0, -2.0)
+	var faced: Vector3 = walker.walk_through(body, PackedVector3Array([corner]), corner + Vector3(0.005, 0.0, 0.0), 0.8, "201", "201")
+	check(faced.is_equal_approx(Vector3(0.0, 0.0, -1.0)), "A walk that ends just past a corner faces the way it last went: %s" % faced)
 	body.free()
 	app.queue_free()
 	await settle()

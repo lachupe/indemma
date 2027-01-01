@@ -310,14 +310,17 @@ The bake decides each door's opening, frame and leaf (`bake/edges/door_look.py`,
 the client draws what the edge table says. Where the
 wall is kit stone the arch already stands in it (`CaveKit` segments); elsewhere a frame of boxes stands in the gap. Every
 leaf is sized to its clear opening, hinged on the inside of a jamb, and hung shut. `DoorState` opens
-the body's room's leaves from Room.Info, and the room across's copy with them: a leaf swings `DOOR_SWING` (80°) into the
-room, a DELAYED door slowly. A leaf is a `MeshInstance3D` named `DoorLeaf*` carrying a `Door` (`Door.of()`).
+the body's room's leaves from Room.Info, and the room across's copy with them: a leaf swings `DOOR_SWING` (80°), a
+DELAYED door slowly. It turns away from the character where both faces share its frame, and on a face whose wall is a thin
+barrier with open ground behind (`WayObject.OPEN_BEHIND`: fence, hedgerow, drystone wall, palisade, ruin, no wall), unless
+it is rock or growth that rolls or parts; elsewhere it swings into its own room (FIX.2437). A leaf is a `MeshInstance3D` named `DoorLeaf*` carrying a `Door` (`Door.of()`).
 
 **Which face hangs it.** A way with one hinge hangs its leaf from the hinge face, in that room's view or on the front of
-its unknown house. With Discovery on, while neither stands, the other face of the same frame hangs it, so a door or gate
-never stands open for want of the room behind it, and never twice. The ways decide this among themselves as they enter,
-leave, show and hide (`WayObject.stands_in_for_hinge()`, `reseat()`), not from what is known; a secret way keeps its own
-rules (MAPEDIT.1768).
+its unknown house. While neither shows it (the hinge room not yet known, or its leaf drawn only from inside its house) the
+other face of the same frame hangs it, with Discovery on or off, so a door or gate never stands open for want of the room
+behind it, and never twice. The ways decide this among themselves as they enter, leave, show and hide
+(`WayObject.stands_in_for_hinge()`, `reseat()`), not from what is known; a secret way keeps its own rules (MAPEDIT.1768,
+FIX.2460).
 
 **A door secret from one room only.** With Discovery on and the way not found, the room it is secret from has the cover and the other room the leaf
 (ADR 0504). Many leaves are built for both rooms (a slab as deep as the wall, a boulder, a bookcase on each face), so while the way is shut
@@ -461,10 +464,11 @@ the kind from the sky, the stone family and the room's words (`TIMBER_WORDS`, `S
 | `vault` | a building of stone: the vault, lower |
 | `timber` | any other house: boards on beams |
 
-Every ceiling meets its sides at one height, so open neighbours join into one roof; a vault runs the way its room is
-open; an opening onto open sky or no room is faced; a way up is a lined shaft with a cap
-(`CeilingShaft`), lit at its foot and dark at its top where the way is known to lead under a roof; where rock hides the rooms from each other the cap stands a
-walker's height over the top step. Large words raise it
+Every ceiling meets its sides at one height, so open neighbours join into one roof; where the vaults of one hall step, as
+over a climbing street, the higher room is closed down to the lower (`RoomCeiling.vaults_level()`); a vault runs the way its
+room is open; an opening onto open sky or no room is faced; a way up is a lined shaft with a cap (`CeilingShaft`), lit at its
+foot and dark at its top where the way is known to lead under a roof; where rock hides the rooms from each other the cap
+stands a walker's height over the top step. Large words raise it
 (`LARGE_RISE`); a hand's `ceiling_rise` and the readings' ceilings layer adjust it. Meshes are shared by kind, height,
 variant and sides.
 

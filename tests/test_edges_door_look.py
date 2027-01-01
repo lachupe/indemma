@@ -474,7 +474,20 @@ class TheTableOfRead(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             with gzip.open(os.path.join(folder, "made.jsonl.gz"), "wt", encoding="utf-8") as handle:
                 handle.write(json.dumps({"key": "k", "exits": {"south": {"kind": ["doorway", "stated", "an open doorway"]}}}) + "\n")
-            self.assertEqual(readings_exits.rows(folder)[0], {"k": {"south": ["doorway", "", "", "stated"]}})
+            self.assertEqual(readings_exits.rows(folder, set())[0], {"k": {"south": ["doorway", "", "", "stated"]}})
+
+    def test_an_exit_without_a_door_flag_is_a_door_only_when_the_words_name_one(self):
+        cases = (("an oaken door", "door"), ("Two double doors allow", "door"), ("in to the brokendoor", "door"), ("coarse gate", "door"),
+                 ("near:Small Pub", "door"), ("an open doorway", "door"), ("you step outdoors", "door"), ("the black gap", "gate"),
+                 ("exit:north", "trapdoor"))
+        with tempfile.TemporaryDirectory() as folder:
+            with gzip.open(os.path.join(folder, "made.jsonl.gz"), "wt", encoding="utf-8") as handle:
+                for number, (quote, kind) in enumerate(cases):
+                    handle.write(json.dumps({"key": str(number), "exits": {"south": {"kind": [kind, "context", quote]}}}) + "\n")
+            bare = readings_exits.rows(folder, set())[0]
+            self.assertEqual(sorted(bare), ["0", "1", "2", "7", "8"])
+            every = {(str(number), "south") for number in range(len(cases))}
+            self.assertEqual(len(readings_exits.rows(folder, every)[0]), len(cases))
 
 
 class Lids(unittest.TestCase):

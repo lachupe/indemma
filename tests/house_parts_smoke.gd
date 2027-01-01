@@ -533,9 +533,21 @@ func round_leaves() -> void:
 	var size := Vector3(2.08, 2.0, 0.1)
 	var pose := Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(4.4, 1.14, 0.0))
 	var piece := row("leaf/front/00", "door_leaf", pose.origin, size,
-		{"file": "hobbit/modest-hole-leaf", "material": "hobbit_door", "pivot": [4.4, 0.14, -1.04], "axis": 1.0})
+		{"file": "hobbit/stone-cottage-leaf", "material": "hobbit_door", "pivot": [4.4, 0.14, -1.04], "axis": 1.0,
+		"surfaces": {"trim": {"material": "iron"}, "accent": {"material": "brass"}}})
 	var drawn := HouseKitCrown.leaf_parts({"leaf_kind": "kit"}, piece, size, pose)
-	check_eq(drawn.size(), 1, "A round leaf and its far disc are one mesh on one hinge")
+	check_eq(drawn.size(), 3, "A round leaf is its boards with their far disc, its straps and its knob")
+	for part: Array in drawn:
+		check_eq(part[1], drawn[0][1], "The metal of a leaf turns on the hinge of its boards")
+		check_eq(part[4], drawn[0][4], "The metal of a leaf turns about the axis of its boards")
+	for at: int in [1, 2]:
+		var metal := drawn[at][2] as StandardMaterial3D
+		check(metal != null and metal.metallic > 0.0, "The straps and the knob of a round leaf are metal")
+		check(metal == HouseScans.material_for("iron" if at == 1 else "brass", ""), "The metal of a round leaf is the shared one")
+		var levels: Array = (drawn[at][0] as Mesh).get_meta(GpuReadback.WHOLE, [{}])
+		for error: float in levels[0]:
+			var far_index: PackedInt32Array = levels[0][error]
+			check(far_index.size() <= 3, "The far disc has no straps and no knob: %d" % (far_index.size() / 3))
 	var mesh: Mesh = drawn[0][0]
 	var held: Array = mesh.get_meta(GpuReadback.WHOLE, [{}])
 	var own: Dictionary = held[0]

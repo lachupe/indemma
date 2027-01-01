@@ -85,6 +85,12 @@
    "shape": "arch",
    "width": 2.0
   },
+  "house_parts/hobbit/modest-hole-timber-leaf": {
+   "depth": 0.3,
+   "height": 1.95,
+   "shape": "arch",
+   "width": 2.01
+  },
   "house_parts/hobbit/stone-cottage-leaf": {
    "depth": 0.3,
    "height": 1.95,

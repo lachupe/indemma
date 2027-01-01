@@ -293,7 +293,7 @@ A thing the hand stands by `at` lies within 8 of its room's middle; in a room of
 An old people's set is renewed after these rows are asked (`retired` in the same file, `wall_kits.renewed()`): the room's walls, look and state map it to a modelled kit, and the rules of the section, first match first, name the kit a place or the room's own words call for: Tharbad's town stone for Numenorean work whose room stands in the town's own frame, black, polished and cut rock, plank and post walls.
 A room outside that frame but inside the town's spaces keeps its own wear rather than the town stone of its building (`wall_kits.town_stone_beyond()`). Walls of hewn or living rock borrowed from another room of the building answer to that room's words (`wear.lender()`). Dwarven work is left as it is.
 A worn, neglected, abandoned, forgotten, defiled or ruined room then draws the same kit's own form (`forms`, `wall_kits.state_form()`), by its own state only and never over a hand's kit.
-A cave's great hall stands as high and as wide as its words make it (`data/world/readings/cave_sizes.json`): `roof` raises the hall's `ceiling_rise` where it is the higher (`tools/readings_ceilings.py`) and never lowers one, every room of the hall at the hall's highest and from one base, passage or chamber, whatever its folk (`mesh.own_height()`); `wide` fills the hall's cells (`field.hall_box()`), with 1.5 of rock kept toward a room of another hall and 0.5 elsewhere, and two rooms of one wide hall share a wide way (`field.hall_way()`). A tunnel beside a hall keeps its own width. Over a way from a cave into a built room, the face above the built ceiling reaches along the side as far as the cave's own wall is left out there (`mesh.unwalled_over()`), up to the cave's roof, so that no gap shows beside it.
+A cave's great hall stands as high and as wide as its words make it (`data/world/readings/cave_sizes.json`): `roof` raises the hall's `ceiling_rise` where it is the higher (`tools/readings_ceilings.py`) and never lowers one, every room of the hall at the hall's highest and from one base, passage or chamber, whatever its folk (`mesh.own_height()`); `wide` fills the hall's cells (`field.hall_box()`), with 1.5 of rock kept toward a room of another hall and 0.5 elsewhere, and two rooms of one wide hall share a wide way (`field.hall_way()`). A tunnel beside a hall keeps its own width. Beside a built room, a face closes its side above the built ceiling up to the cave's roof, over the ways and wherever the cave's own wall is left out, and a lip of rock goes back from it over the edge of the cave's ceiling (`headed()` and `rock_lid()` in `mesh.py`), so that no gap shows beside or above it.
 A lone wall (its record names one room) whose kit has an outside of its own is backed by the kit of the roofed room behind it where one stands there, and by the kit's own outside only where none does (`kit_face.kit_behind()`).
 In the cave shell walls the words make of rusted metal are drawn as rust, spread like a named rock to the rooms joined to them (`tone.hollow_of_text()`); rock the words call stained by rust stays rock.
 A hall of the pilot's `isles` whose ceiling is told and seen may name a `roof` {`rise`}: its ceiling climbs up to that far over the told height, from its walls to a crown off its middle, in broad planes (`isles.crowned()`), inside its own outline only and in place of any other roof, never on top of one; no rock is raised over its sides into a dark it does not have (`isles.crest()`).
@@ -392,6 +392,27 @@ town's outer edge, that course is laid on the whole side, also on the part past 
 *Held by* `tests/test_side_compose.py`.
 *From* FIX.2471.
 
+**5.29 Water has one direction.** Every pass that sets a level of water takes the course from `water_course.map_course()`, over every room
+of water of the map: the FLOW and FALL flags, then the words, then the single lines between them.
+*Held by* `tests/test_water_direction.py`. *From* 0033.
+
+**5.30 Water has one level, decided before the planes.** `room_reaches()` sets each reach's level: banks, falls, the sea, and the course run
+down. A reach stands at most `BANK_UNDER` under the lowest bank room of its rooms, however far that takes it down: the rooms sharing a side,
+a cell away, or diagonal with water between them. The course carries that level downstream. Where the water already stood higher downstream,
+it is run down only where no walked way, way down or bank that holds would break; a floor the hand holds and the sea keep their levels.
+The planes read it from water.json and move no water: land and rooms solve beside it.
+*Held by* `tests/test_water_direction.py`, `tests/test_river_valley.py`. *From* 0033.
+
+**5.31 The height solve lets water down last.** After the areas, the canyons and the story have moved the land, each water room of a window is
+let down again under its banks, without taking a guarantee or a walked step that holds over its limit, and the channel is cut once more.
+*Held by* `tests/test_water_direction.py`. *From* 0033.
+
+**5.32 No land rises for a river.** A dry room or walked ground beside a river keeps its floor or comes down, never up: the area solve, the
+planes and the mountains' river banks raise none of it for the water. The sea's shore still stands over the sea. A walk to the lowered water
+brings the land down only as far as the walk's limit needs. A room that stood over its water is not let down under the level plus
+`BANK_UNDER`. The bank, ground nobody walks, may rise.
+*Held by* `tests/test_river_valley.py`, `tests/test_area_water.py`, `tests/test_mountain_banks.py`, `tests/test_shores.py`. *From* 0033.
+
 ## 6. Edits made by hand
 
 **6.1 An edit counts everywhere right after it is made.** A place, a size, a frame or a space that a person gives stands in one file,
@@ -484,8 +505,8 @@ takes the whole map.
 | `8x` | writes the layout as one file for the game | file |
 | `8y` | judges the ways, the hand edits and the layout, and stops the bake on a fault | check |
 | `8g` | draws the ground and cover pictures for the far view, in Godot | picture |
-| `8f` | draws the land in Godot, far and near, using 7c’s shared plot bounds | tile |
-| `8n` | writes the near land as place pictures, with the patches the game lays when something is found | tile |
+| `8f` | draws the land in Godot, far and near, using 7c’s shared plot bounds; each near tile a hidden mouth touches once more with all of them found | tile |
+| `8n` | writes the near land as place pictures, with the patches the game lays when something is found (a hidden mouth: what its found drawing differs in) | tile |
 | `8t` | makes ground, trees and props of every room (a winding stair's opening is cut round in every floor, flat or shaped: the floor fills the corners of its square up to the rim), and the floor numbers of the drawn rooms that need a floor picture (a road, a border, a shore, or a water floor of terrain 4 to 6; a sea bottom needs none), taken from the ground record before any dressing, with the kind the floor is drawn with (a floor the room's words name is CITY on land: the names are the store pieces `room_floor`, put by step 5 from `room_floors.json`, and a changed name wakes that room alone), and without relief, with the open ground, the floor kind and the culture floor of the room (`FloorLook`, shared with the game; false or 0 left out), in Godot | room |
 | `8tp` | packs the room tiles that changed | tile |
 | `8te` | writes the room tiles as one file | file |

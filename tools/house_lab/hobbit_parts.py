@@ -176,7 +176,7 @@ def glb(name, solids, finish=""):
             data += values.tobytes()
         order_at = held_by.pop("")
         primitives.append({"attributes": held_by, "indices": order_at, "material": len(looks)})
-        looks.append({"name": finish or surface, "pbrMetallicRoughness": {"baseColorFactor": [0.7, 0.7, 0.65, 1.0], "metallicFactor": 0.0, "roughnessFactor": 0.9}})
+        looks.append({"name": METALS.get(surface, finish) if finish else surface, "pbrMetallicRoughness": {"baseColorFactor": [0.7, 0.7, 0.65, 1.0], "metallicFactor": 0.0, "roughnessFactor": 0.9}})
     doc = {"asset": {"version": "2.0", "generator": "Indemma tools/house_lab"}, "scene": 0, "scenes": [{"nodes": [0]}], "nodes": [{"mesh": 0, "name": name}],
            "meshes": [{"name": name, "primitives": primitives}], "materials": looks, "accessors": accessors, "bufferViews": views, "buffers": [{"byteLength": len(data)}]}
     text = json.dumps(doc, separators=(",", ":")).encode()
@@ -569,7 +569,7 @@ def reach_at(points, x):
 
 
 def knob(front):
-    made, rings = Solid("body", smooth=70.0), []
+    made, rings = Solid("accent", smooth=70.0), []
     for r, z in ((0.1, front - 0.02), (0.1, front + 0.012), (0.045, front + 0.025), (0.035, front + 0.06), (0.075, front + 0.085), (0.088, front + 0.12), (0.07, front + 0.155), (0.03, front + 0.172)):
         rings.append([made.at((r * math.cos(t), r * math.sin(t), z), BRASS) for t in np.linspace(0.0, math.tau, 10, endpoint=False)])
     return made.loft(rings)
@@ -599,7 +599,7 @@ def leaf(spec, name, paint):
     for y in (-0.52, 0.52):
         span = math.sqrt(max(0.0, half ** 2 - y ** 2)) - 0.1 if spec["kind"] == "round" else half - 0.05
         line = [(-span, y - 0.045), (span * 0.72, y - 0.03), (span * 0.86, y - 0.07), (span * 0.97, y), (span * 0.86, y + 0.07), (span * 0.72, y + 0.03), (-span, y + 0.045)]
-        straps.append(slab(line, ((0.0, 0.04, 0.8), (0.0, 0.08, 0.9), (0.008, 0.087, 1.0))))
+        straps.append(slab(line, ((0.0, 0.04, 0.8), (0.0, 0.08, 0.9), (0.008, 0.087, 1.0)), "trim"))
     return [*made, *painted(straps, IRON), knob(0.065)]
 
 
@@ -700,6 +700,8 @@ def coloured(solid, tone):
     return solid
 
 
+METALS = {"trim": "iron", "accent": "brass"}
+CREST = ((0.0, 0.34, 0.0), (-1.3, 0.36, 0.4), (1.3, 0.36, 0.3), (-0.1, 0.54, 0.45))
 BRASS, IRON = np.array((1.0, 0.72, 0.3)), np.array((0.09, 0.085, 0.08))
 GLASS_FAR = (0.1, 0.13, 0.17)
 
@@ -884,7 +886,7 @@ class Bank:
             held.append((x, z, top + 0.27))
             if top < 0.0 or top > 0.9 * self.spec["top"]:
                 held.append((x - 0.85 * u, z - 0.85 * v, top + 0.27 + (0.5 + 0.03 * x if top < 0.0 else 0.08)))
-        held += [(hill["aside"] + across, -hill["deep"] * back, hill["crown"] - down) for across, back, down in ((0.0, 0.34, 0.0), (-1.3, 0.36, 0.4), (1.3, 0.36, 0.3), (-0.1, 0.54, 0.45))]
+        held += [(hill["aside"] + across, -hill["deep"] * back, hill["crown"] - down) for across, back, down in hill.get("crest", CREST)]
         spots = np.array(held)
         ground, count = spots[:, :2], len(spots)
 
@@ -910,6 +912,7 @@ class Bank:
         for (x, z), (u, v), top, bank in rim:
             held = bank == 0.0 and abs(x - door) < HALL_HALF
             sway = lot.uniform(-0.02, 0.02) if level == NEAR and bank == 0.0 else 0.0
+            hang, droop = self.lip(x)
             toe = 0.36 + 0.6 * max(0.0, top + 0.1) ** 1.4
             def at(off, y, tone, x=x, z=z, u=u, v=v):
                 return made.at((x + u * off, y, z + v * off), tone)
@@ -919,8 +922,8 @@ class Bank:
             below[0].append(made.at((x, -0.5, -hall), dark) if held else at(-0.45, -0.5, green * 0.6))
             below[1].append(made.at((x, HALL_TOP, -hall), dark) if held else at(-0.45, -0.42, green * 0.6))
             below[2].append(at(*blend((-0.45, top - 0.35), (-0.2, -0.4)), dark if held else green * 0.4))
-            for k, (hung, laid, shade) in enumerate((((0.0, top - 0.1), (toe - 0.1, -0.36), 0.4), ((0.24 + sway, top - 0.13), (toe, -0.16), 0.5),
-                                                    ((0.33 + sway, top - 0.03), (0.2 + (toe - 0.2) * 0.5, top * 0.52), 0.8), ((0.26 + sway, top + 0.13), (0.14, top + 0.2), 1.0))):
+            for k, (hung, laid, shade) in enumerate((((0.0, top - 0.1), (toe - 0.1, -0.36), 0.4), ((0.24 * hang + sway, top - 0.13 - droop), (toe, -0.16), 0.5),
+                                                    ((0.33 * hang + sway, top - 0.03 - droop), (0.2 + (toe - 0.2) * 0.5, top * 0.52), 0.8), ((0.26 * hang + sway, top + 0.13 - droop * 0.5), (0.14, top + 0.2), 1.0))):
                 lips[k].append(at(*blend(hung, laid), green * (shade + (1.0 - shade) * bank)))
             heads.append((x, top + 0.27, z))
         heads = np.array(heads)
@@ -928,10 +931,23 @@ class Bank:
         grid = [heads]
         for step in range(1, steps):
             ring = heads + (peak - heads) * step / (steps - 0.5)
-            ring[:, 1] = height(ring[:, [0, 2]])
+            ring[:, 1] = height(ring[:, [0, 2]]) + self.swell(ring) * min(1.0, 3.0 * step / steps)
             grid.append(ring)
         made.over = below
         return made.loft([*below, *lips, *([made.at(p, meadow(p[0], p[2])) for p in row] for row in grid)])
+
+    def lip(self, x):
+        """How much farther the turf hangs out over a place of the front than it did at first, and how much lower."""
+        ragged = self.spec["hill"].get("ragged")
+        if ragged is None:
+            return 1.0, 0.0
+        wave = 0.5 + 0.5 * math.sin(2.9 * x + 1.7 * math.sin(1.3 * x + 0.6))
+        return ragged[0] + 0.16 * (1.0 - wave), ragged[1] * wave
+
+    def swell(self, places):
+        """The uneven lie of old ground over a smooth hill."""
+        x, z = places[:, 0], places[:, 2]
+        return self.spec["hill"].get("swell", 0.0) * (np.sin(1.7 * x + 0.9 * np.sin(1.1 * z)) * np.sin(1.3 * z + 0.5) + 0.5 * np.sin(3.1 * z - 1.9 * x))
 
     def floor(self):
         """The boards of the hall one sees through the open door."""
@@ -960,6 +976,9 @@ def grown(solid, block):
 
 def walls_of(table, house, level):
     spec, openings, made = table["houses"][house], table["openings"], []
+    if spec.get("front") == "timber":
+        from tools.house_lab import hobbit_front
+        return hobbit_front.walls(table, spec, level)
     if "bank" in spec:
         made.append(Bank(table, spec["bank"] if level != FAR else {**spec["bank"], "front": []}, level).build())
         if "hall" in spec["bank"] and level != FAR:
@@ -1005,6 +1024,7 @@ def glass_of(table, house):
 
 
 def parts(table):
+    from tools.house_lab import hobbit_front
     made = {}
     for house, spec in table["houses"].items():
         for level in LEVELS:
@@ -1013,7 +1033,7 @@ def parts(table):
         made[house + "-glass"] = glass_of(table, house)
         door = next(name for name, _, _ in openings_of(spec) if name.startswith("door"))
         paint = np.array(spec["paint"])
-        made[house + "-leaf"] = carved_leaf(table["openings"][door], paint) if door == "door-carved" else leaf(table["openings"][door], house, paint)
+        made[house + "-leaf"] = hobbit_front.leaf(table["openings"][door]) if spec.get("front") == "timber" else carved_leaf(table["openings"][door], paint) if door == "door-carved" else leaf(table["openings"][door], house, paint)
     return made
 
 

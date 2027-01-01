@@ -86,11 +86,12 @@ func reserve_swing(row: Dictionary, room: String, side: int) -> void:
 		var face := TypedRead.dict(faces, f)
 		if face.get("room") != room or face.get("dir") != Grid.SIDES[side] or TypedRead.flag(face, "leafless"):
 			continue
-		var at := TypedRead.arr(TypedRead.dict(face, "window"), "at")
+		var window := TypedRead.dict(face, "window")
+		var at := TypedRead.arr(window, "at")
 		if at.size() != 2:
 			continue
 		var leaf := leaf_on(row, f)
-		var reach := DoorwayOpenings.reach_in(leaf)
+		var reach := DoorwayOpenings.reach_in(leaf, TypedRead.num(window, "depth", 0.0))
 		if reach <= 0.0:
 			continue
 		var width := TypedRead.num_of(TypedRead.arr(leaf, "size")[0])

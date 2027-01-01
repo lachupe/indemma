@@ -203,6 +203,8 @@ static func mouth_approaches(layout: MapLayout, room: String) -> Array[Rect2]:
 	if not seats is Dictionary:
 		return found
 	for side: int in range(4):
+		if BuriedWays.buried(layout.catalogue(), room, Grid.SIDES[side]):
+			continue
 		var key: String = "%s:%s" % [room, Grid.SIDES[side]]
 		var seat: Variant = ((seats as Dictionary).get("seats", {}) as Dictionary).get(key)
 		var unlaid: String = str(((seats as Dictionary).get("unlaid", {}) as Dictionary).get(key, ""))

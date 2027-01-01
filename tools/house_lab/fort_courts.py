@@ -2,14 +2,19 @@ from __future__ import annotations
 
 import json
 import math
+import sys
 from itertools import pairwise
 from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+if not __package__:
+    sys.path.insert(0, str(ROOT))
 
 from bake.inputs.hand_readers import read_ground_patches
 from bake.shared.grid import CELL_UNITS, UNIT
 from tools.house_lab.rough import Site, mixed, stretch
 
-OUT = Path(__file__).resolve().parents[2] / "data/house_kit/fort_courts.json"
+OUT = ROOT / "data/house_kit/fort_courts.json"
 EDGE = CELL_UNITS / 2
 HEAD = EDGE - 3.0
 TAIL = EDGE + 3.0

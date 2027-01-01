@@ -166,6 +166,10 @@ def _join_gaps(course, rooms):
     return sum(course.add(path, "gap") for path in found if claimed[path[-1]] == 1)
 
 
+def map_course(rooms):
+    return water_course(sorted((i for i in rooms if rooms[i].get("terrain") in WATERY), key=int), rooms)
+
+
 def water_course(ids, rooms):
     near, by_way, flagged = water_near(sorted(ids, key=int), rooms)
     course = Course(near)

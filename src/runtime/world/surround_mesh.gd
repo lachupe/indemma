@@ -109,7 +109,9 @@ static func make_all(holes: Array[Dictionary], look: Dictionary, seed: int, land
 			land.get("floors", []), voids_of(holes, land), TypedRead.arr(land, "own")), reaches)
 	made["land_key"] = land_key(holes, land)
 	var ways: Array = look.get("way_land", [])
-	var way_land: Array = [[], []] if ways.is_empty() else WayLand.make(ways, look["relief"], SurroundField.new(holes, look, seed), seed)
+	var beyond: SurroundField = null if ways.is_empty() else SurroundField.new(holes, look, seed)
+	var way_land: Array = [[], []] if ways.is_empty() else WayLand.make(ways, look["relief"], beyond, seed)
+	made["way_trees"] = {} if ways.is_empty() else WayLand.groves(ways, look["relief"], beyond, seed)
 	TypedRead.dict(made, "over")["land"] = TypedRead.dict(land_meshes, "drawn")
 	made["meshes"] = {"rock": mesh_of(made["rock_arrays"]), "ground": mesh_of(made["ground_arrays"]),
 		"sea": mesh_of(made.get("sea_arrays", [])), "land": land_meshes, "way_land": mesh_of(way_land[0]), "way_water": WayLand.water_mesh(way_land[1])}
@@ -415,7 +417,7 @@ static func outward(at: Vector2, middle: Vector2, half: Vector2) -> Vector3:
 		push.y = across.y
 	return Vector3(push.x, 0.0, push.y) * InstanceSurround.SKIRT
 
-static func add_face(surface: SurroundFaces, points: Array, colours: Array, normals: Array = []) -> void:
+static func add_face(surface: SurroundFaces, points: Array, colours: Array, normals: Array = [], opaque: bool = true) -> void:
 	var cross: Vector3 = (points[1] - points[0]).cross(points[2] - points[0])
 	var order: Array[int] = [0, 1, 2]
 	if cross.y > 0.0:
@@ -424,5 +426,6 @@ static func add_face(surface: SurroundFaces, points: Array, colours: Array, norm
 	var normal: Vector3 = -cross.normalized()
 	for index: int in order:
 		var colour: Color = colours[index]
-		colour.a = 1.0
+		if opaque:
+			colour.a = 1.0
 		surface.add(points[index], normals[index] if not normals.is_empty() else normal, colour)

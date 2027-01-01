@@ -255,8 +255,8 @@ class HillHome(unittest.TestCase):
 
     def test_the_inside_leaf_fills_its_hole_and_turns_free_of_the_wall(self) -> None:
         kit = wall_kits.row(self.kit)
-        (mesh,) = part_mesh.read(hobbit_parts.WAYS / "door-leaf.glb")
-        points = mesh["vertices"] - (mesh["vertices"].min(0) + mesh["vertices"].max(0)) / 2
+        points = np.concatenate([each["vertices"] for each in part_mesh.read(hobbit_parts.WAYS / "door-leaf.glb")])
+        points = points - (points.min(0) + points.max(0)) / 2
         points *= np.array([2.0, 2.0, kit["own_leaf"]["size"][2]]) / np.ptp(points, axis=0)
         points += np.array([-1.0, 1.0, kit["own_leaf"]["size"][2] / 2])
         walls = [(row["key"], rooms.seen_from_inside(row, "east")) for row in self.side("east")]

@@ -389,6 +389,12 @@ def bank_floor(box, r0, c0, rows, cols, rivers, spacing, threads=None, rooms=())
     return least, owner
 
 
+def bank_lift(least, land, inside, d_room, walked):
+    """How far the rivers' banks raise `land` towards bank_floor()'s `least`, by the mountain's share `inside`: nothing on a room's rect
+    (`d_room` 0) nor on what is walked (`walked` 0: a room's stand, a corridor's tube)."""
+    return np.where((d_room > 0.0) & (walked > 0.0), np.maximum(least - land, 0.0) * inside, 0.0).astype(np.float32)
+
+
 def _spread(box, r0, c0, rows, cols, items, threads):
     """Each item's level ([(rect in cells, level)]) spread from its rect over the window, a point a step, BANK_REACH cells out: a point takes
     the nearest item's (on a tie the higher), its index, the steps to it, whether one reached it and whether it lies on a rect."""
@@ -828,7 +834,7 @@ def _window(M, box, rooms, walks, kept, rivers, any_rivers, win, core, pit, nois
         least, owner = bank_floor(box, A + e0, C + f0, e1 - e0, f1 - f0, rivers, 16.0 / MID,
                                   rooms=[(rect, floor) for rect, _, floor in rooms])
         inside = smoothstep(BANK_SHARE[0], BANK_SHARE[1], sm_e)
-        lift = np.where(d_room_e > 0.0, np.maximum(least - (hm_e + relief_e), 0.0) * inside, 0.0).astype(np.float32)
+        lift = bank_lift(least, hm_e + relief_e, inside, d_room_e, walked[E])
         rough = BANK_CRAG * noise["crags"][E] * smoothstep(0.5, 6.0, lift)
         relief_e = np.maximum(relief_e + lift + rough,
                               np.where((lift > 0.0) & (inside > 0.99), least - hm_e, -np.inf)).astype(np.float32)

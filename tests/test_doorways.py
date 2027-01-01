@@ -56,6 +56,18 @@ class JoinedPairs(unittest.TestCase):
         self.assertFalse(dw.no_walk([("east", ["RANDOM"], "1"), ("west", [], "2")]))      # a plain way back is a walk
 
 
+class Joints(unittest.TestCase):
+    def test_only_floors_that_touch_along_an_edge_have_a_joint(self):
+        cores = {"1": (4, 6, 2, 5), "2": (4, 6, 5, 7), "3": (10, 12, 5, 7), "4": (6, 8, 7, 9)}
+        rects = {"1": (0, 1, 1, 1), "2": (0, 0, 1, 1), "3": (1, 0, 1, 1), "4": (1, -1, 1, 1)}
+        exits = {"1": [("south", ["2"], [])], "2": [("east", ["3"], []), ("south", ["4"], [])]}
+        mask = dw.joint_mask((12, 16), cores, exits, rects)
+        ends = np.argwhere(mask).tolist()
+        self.assertTrue(ends, "the ends of the edge the two floors share")
+        self.assertLessEqual({x for _y, x in ends}, {3, 6}, "beside that edge, never over a gap (2 | 3) or at a corner (2 | 4)")
+        self.assertFalse(dw.joint_mask((12, 16), cores, {"1": [("south", ["2"], ["CLIMB"])]}, rects).any())
+
+
 class Holds(unittest.TestCase):
     def test_the_walk_runs_from_floor_to_floor_and_skips_other_stands(self):
         H, W = 6, 16

@@ -270,7 +270,6 @@
 			"res://src/runtime/rooms/room_faces.gd": 13,
 			"res://src/runtime/rooms/room_ground_frame.gd": 13,
 			"res://src/runtime/rooms/room_sides.gd": 14,
-			"res://src/runtime/rooms/room_town.gd": 2,
 			"res://src/runtime/rooms/room_ways_builder.gd": 15,
 			"res://src/runtime/rooms/sea_cliffs.gd": 6,
 			"res://src/runtime/rooms/shaft_liner.gd": 1,

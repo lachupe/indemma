@@ -22,6 +22,7 @@ const LAYER_BYTES: int = SIDE * SIDE * 4
 const KIND_PAIR: int = 1
 const KIND_MINIATURE: int = 2
 const KIND_ROOMS: int = 3
+const KIND_MOUTH: int = 4
 const FRAME_AT: Array[int] = [0, 1, 2, 3, 5, 6]
 const ROOMS_RAW: int = SIDE * SIDE + LandPlaceTile.WHOLE * LandPlaceTile.WHOLE * 3 + SIDE * SIDE * 3
 const ROOMS_HEAD: int = 8
@@ -76,6 +77,7 @@ var layers: int = LAYERS
 var codec: int = 0
 var pairs: Array[Pair] = []
 var miniatures: Array[Miniature] = []
+var mouths: Array[String] = []
 var _paths: Array[String] = []
 var _lengths: PackedInt64Array = PackedInt64Array()
 var _tiles: Dictionary[Vector2i, TileRow] = {}
@@ -230,6 +232,8 @@ func _read_words(words: PackedByteArray) -> String:
 		mini.rect = Rect2(TypedRead.num_of(box[0]), TypedRead.num_of(box[1]), TypedRead.num_of(box[2]), TypedRead.num_of(box[3]))
 		mini.terrain = TypedRead.text(said, "terrain")
 		miniatures.append(mini)
+	for raw: Variant in TypedRead.arr(doc, "mouths"):
+		mouths.append(TypedRead.text(TypedRead.dict_of(raw), "key"))
 	return ""
 
 func _check_patches() -> String:
@@ -244,6 +248,9 @@ func _check_patches() -> String:
 		elif patch.kind == KIND_MINIATURE:
 			if patch.subject >= miniatures.size() or patch.raw != MINI_POINT * points:
 				return "a miniature patch holds a miniature that is not there or the wrong size"
+		elif patch.kind == KIND_MOUTH:
+			if patch.subject >= mouths.size() or patch.raw != MINI_POINT * points:
+				return "a mouth patch holds a mouth that is not there or the wrong size"
 		elif patch.kind == KIND_ROOMS:
 			if rect != Rect2i(0, 0, POINTS, POINTS) or patch.raw != ROOMS_RAW:
 				return "a patch without rooms is not the whole tile or the wrong size"
@@ -320,6 +327,13 @@ func composed(tile: Vector2i, laid: PackedInt32Array, lit: PackedByteArray) -> A
 		if index != previous and index >= 0 and index < rows.size() and rows[index].kind != KIND_ROOMS:
 			wanted.append(rows[index])
 		previous = index
+	var found := PackedByteArray()
+	found.resize(POINTS * POINTS)
+	for patch: Patch in wanted:
+		if patch.kind == KIND_MOUTH:
+			var body: PackedByteArray = _body(handle, patch)
+			if not body.is_empty():
+				decoded.lay_miniature(body, patch.rect, found)
 	for patch: Patch in rows:
 		if patch.kind == KIND_ROOMS and shown.count(1) < shown.size():
 			var body: PackedByteArray = _body(handle, patch)

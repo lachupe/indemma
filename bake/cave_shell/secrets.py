@@ -156,7 +156,7 @@ def way_box(place, way):
     patch eases out. A side passage's (Place.hidden_passages): its foot and head, PASSAGE_ROUND round its hollow."""
     room = place.rooms[way[0]]
     if way in place.hidden_passages:
-        return grown_box([((x, y, x, y), room.way + PASSAGE_ROUND) for x, y, _h in place.hidden_passages[way][2:]])
+        return to_side(place, way, grown_box([((x, y, x, y), room.way + PASSAGE_ROUND) for x, y, _h in place.hidden_passages[way][2:]]))
     anchor = place.way_spots[way]
     held = [(box, ways.OPENING_WOBBLE + COLLAR) for box in (ways.hole_box(anchor, room), ways.piece_box(way[1], anchor, room)) if box is not None]
     if not holds_its_ways(room):
@@ -173,8 +173,24 @@ def least_box(place, way):
     else:
         anchor = place.way_spots[way]
         boxes = [box for box in (ways.hole_box(anchor, room), ways.piece_box(way[1], anchor, room)) if box is not None]
-    return (min(b[0] for b in boxes) - CLEAR_IN, min(b[1] for b in boxes) - CLEAR_IN,
-            max(b[2] for b in boxes) + CLEAR_IN, max(b[3] for b in boxes) + CLEAR_IN)
+    return to_side(place, way, (min(b[0] for b in boxes) - CLEAR_IN, min(b[1] for b in boxes) - CLEAR_IN,
+                                max(b[2] for b in boxes) + CLEAR_IN, max(b[3] for b in boxes) + CLEAR_IN))
+
+
+def edge_to(room, side):
+    """(which edge of a box, the side's coordinate, +1 or -1 outward) of `side` of `room`."""
+    dx, dy = R.step_to(room, side)
+    return (0 if dx < 0 else 2) if dx else (1 if dy < 0 else 3), side[0] if dx else side[1], dx + dy
+
+
+def to_side(place, way, box):
+    """`box` ended at the side between the two rooms of a hidden side passage of one storey: each end opens its own room's part."""
+    back = place.other_end(way)
+    if back is None:
+        return box
+    room = place.rooms[way[0]]
+    edge, at, _sign = edge_to(room, R.shared_side(room, place.rooms[back[0]]))
+    return tuple(at if i == edge else v for i, v in enumerate(box))
 
 
 def grown_box(held):
@@ -203,10 +219,8 @@ def boxes_of(place, storey, main=None):
             side = R.shared_side(r, place.rooms[other[0]]) if other[0] != way[0] and overlap(box, theirs) else None
             if side is None:
                 continue
-            dx, dy = R.step_to(r, side)
-            edge = (0 if dx < 0 else 2) if dx else (1 if dy < 0 else 3)
-            sign = dx + dy
-            for at in ((side[0] if dx else side[1]) - sign * LAP, theirs[(edge + 2) % 4] - sign * SHORT_OF):
+            edge, on, sign = edge_to(r, side)
+            for at in (on - sign * LAP, theirs[(edge + 2) % 4] - sign * SHORT_OF):
                 if (at - least[edge]) * sign >= 0.0:
                     kept[edge] = (min if sign > 0 else max)(kept[edge], at)
                     break
@@ -274,6 +288,15 @@ def field_with(place, some, main=None):
         far.append((room, edge))
         if not meets and R.end_of(place, room, other, direction) != R.OPEN_END:
             sharp.append((room, edge))
+    for room, word in some:
+        back = place.other_end((room, word))
+        if back is None or back in some:
+            continue
+        edge, at, sign = edge_to(place.rooms[room], R.shared_side(place.rooms[room], place.rooms[back[0]]))
+        each[room][edge] = at
+        far.append((room, edge))
+        if back[0] in each:
+            held.append((room, back[0], (edge % 2, at, sign)))
     box = tuple(pick(b[i] for b in each.values()) for i, pick in enumerate((min, min, max, max)))
     far, sharp = ([edge for room, edge in ends if each[room][edge] == box[edge]] for ends in (far, sharp))
     tiles = main if main is not None else StoreyField(place, storey)
@@ -336,6 +359,30 @@ def level_row(place, f, room, word, row, parts, main=None):
     row["end"] = [round(a[0], 3), round(-a[1], 3), round(b[0], 3), round(-b[1], 3), round(r.floor - 0.3, 3), round(r.floor + clear[1] + 0.6, 3)]
 
 
+def passage_row(place, f, way, row, main=None):
+    """A single patch of one end of a hidden side passage of one storey: the other end, and the dark back it shows at the side between the
+    rooms while that end is not known, BACK_IN before it where a joint patch holds the rock past the side."""
+    back = place.other_end(way)
+    r = place.rooms[way[0]]
+    side = R.shared_side(r, place.rooms[back[0]])
+    edge, at, sign = edge_to(r, side)
+    foot, head = place.hidden_passages[way][2:]
+    axis = edge % 2
+    t = (at - foot[axis]) / ((head[axis] - foot[axis]) or 1.0)
+    cross = [foot[i] + (head[i] - foot[i]) * min(max(t, 0.0), 1.0) for i in (0, 1)]
+    cross[axis] = at
+    half, top, _deep = mesh.opening_clear(f, *cross, (abs(axis), abs(1 - axis)))
+    floor = float(mesh.heights(f, np.array([cross[0]]), np.array([cross[1]]))[0][0])
+    if any(way in some and back not in some and any(one[0] == back[0] for one in some) for some in wanted(place, r.storey, main)):
+        cross[axis] -= sign * BACK_IN
+    wide = half + 0.6
+    a, b = list(cross), list(cross)
+    a[1 - axis] -= wide
+    b[1 - axis] += wide
+    row["back"] = back[1]
+    row["end"] = [round(a[0], 3), round(-a[1], 3), round(b[0], 3), round(-b[1], 3), round(floor - 0.3, 3), round(floor + top + 0.6, 3)]
+
+
 def far_of(place, way):
     return place.hidden_passages[way][1] if way in place.hidden_passages else place.way_spots[way].get("far", "")
 
@@ -361,8 +408,12 @@ def patches(place, storey, grown=(), main=None, which=None):
             row["ways"] = keys
         else:
             row = {"other": str(others[some[0]] if some[0] in others else far_of(place, some[0])), **row}
+            if place.hidden_passages.get(some[0]) in place.lips:
+                row["lip"] = "%s:up" % row["other"]
             if some[0] in others:
                 level_row(place, f, *some[0], row, parts, main)
+            elif place.other_end(some[0]):
+                passage_row(place, f, some[0], row, main)
         raw = packing.pack_tile(packing.one_block(parts), lambda v, f=f: surface.at(f, v), lambda v, floor, f=f: tone.layers_at(f, v[:, 0], -v[:, 2], floor))
         out.append(("+".join(keys), row, raw))
     return out

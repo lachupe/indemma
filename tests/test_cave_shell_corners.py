@@ -110,6 +110,20 @@ class Corners(unittest.TestCase):
                                         (round(float(side - x), 2), round(float(-z - middle), 2)))
         self.assertGreater(looks, 30)
 
+    def test_the_rock_stands_on_a_built_rooms_side_at_its_floor_and_steps_back_above_it(self):
+        looks, back = 0, 0
+        for _wet, floor, f, parts, side, middle in self.each():
+            faces = {n: facing(p) for n, p in parts.items() if n in ("walls", "walls_high")}
+            for along in np.concatenate([np.arange(-6.8, -3.5, 0.2), np.arange(3.5, 6.9, 0.2)]):
+                if in_hollow(f, side, middle, mesh.OPEN_NEAR, along):
+                    continue
+                looks += 1
+                eye = np.array([side + 1.0, floor + 0.02, -(middle + along)])
+                self.assertTrue(seen(faces, eye, np.array([-1.0, 0.0, 0.0]), 1.12), (floor, round(float(along), 2)))
+                back += not seen(faces, eye + [0.0, 1.5, 0.0], np.array([-1.0, 0.0, 0.0]), 1.12)
+        self.assertGreater(looks, 100)
+        self.assertGreater(back, 0)
+
     def test_the_rock_beside_a_bank_never_stands_proud_of_its_side(self):
         line = joins.Side((8.0, -8.0, 8.0, 8.0), (-1, 0))
         along = np.linspace(0.0, 16.0, 161)

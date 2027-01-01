@@ -22,7 +22,7 @@ from collections import defaultdict
 import numpy as np
 
 from bake.edges import edge_pieces
-from bake.shared import common, side_key
+from bake.shared import common, secret_faces, side_key
 from bake.layout_py.overlay_check import MODEL_BUILT
 from bake.planes.building_size import drawn_box, model_size, named_fit
 from bake.room_rules import model_doors
@@ -423,14 +423,15 @@ def knob_width():
 
 def mouth_knobs_of(folder):
     """{(room, side letter): the drawn word} of the cave ways the game draws as the rock with its hole (mouth_seats.json `drawn`, a word of KNOB_DRAWN: the
-    bake's one decision, fact wayin.drawn): their own face lays no side pieces either, as a laid mouth's (under_mouth(); FIX.548, 106051 W:
-    the side's green bank stood along the line under and before the rock). Empty without the file."""
+    bake's one decision, fact wayin.drawn), the unfound ones left out (an unfound way's side looks as any closed side): their
+    own face lays no side pieces either, as a laid mouth's (under_mouth(); FIX.548, 106051 W: the side's green bank stood along the line under and before the
+    rock). Empty without the file."""
     from bake.planes import mouth_choice, mouth_land
     path = os.path.join(folder, mouth_land.SEATS)
     if not os.path.exists(path):
         return {}
     with open(path, encoding="utf-8") as handle:
-        drawn = json.load(handle).get(mouth_choice.DRAWN_KEY) or {}
+        drawn = secret_faces.shown(json.load(handle), mouth_choice.DRAWN_KEY)
     return {(key.rsplit(":", 1)[0], mouth_land.SIDES.get(key.rsplit(":", 1)[1], "")): row["drawn"] for key, row in drawn.items()
             if row.get("drawn") in KNOB_DRAWN}
 

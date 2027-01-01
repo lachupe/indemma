@@ -1,8 +1,10 @@
-# tier: fast
+# tier: fast own
 extends "res://tests/test_support.gd"
 
 const History := preload("res://src/runtime/render/model_history.gd")
 const LayoutOrder := preload("res://tests/layout_order_smoke.gd")
+
+const PATHS_LEAST: int = KitWarmer.IN_FLIGHT_MOST + 4
 
 class RoomWarmer:
 	extends KitWarmer
@@ -34,14 +36,16 @@ func run() -> void:
 	history_limits()
 	predicted_rooms()
 	var paths: Array[String] = kit_paths()
-	if paths.size() < KitWarmer.IN_FLIGHT_MOST + 4:
-		skip("too few NatureKit files installed")
+	if paths.size() < PATHS_LEAST:
+		skip("only %d of the %d NatureKit files it needs are installed" % [paths.size(), PATHS_LEAST])
 		end_test(0)
 		return
 	var reader := OrderReader.new()
 	var was: KitLoad.Reader = KitLoad.reader
 	KitLoad.reader = reader
 	KitLoad.mode = KitLoad.Mode.PLAY
+	var read: Array[String] = paths.filter(func(path: String) -> bool: return KitLoad.requested(path))
+	check(read.is_empty(), "no model the warmer is to ask for is read before it asks: %s" % [read])
 	await draft_gems(reader)
 	priority(paths, reader)
 	reader.done = true
@@ -114,7 +118,7 @@ func kit_paths() -> Array[String]:
 	var found: Array[String] = []
 	for piece: String in NatureKit.PIECES:
 		var path: String = NatureKit.path_of(piece)
-		if not path.is_empty() and ResourceLoader.exists(path) and not path in found and not NatureMeshes.cached(piece):
+		if not path.is_empty() and ResourceLoader.exists(path) and not path in found:
 			found.append(path)
 	return found
 

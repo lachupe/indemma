@@ -54,6 +54,17 @@ class HobbitPlans(unittest.TestCase):
             panes = sum(1 for name, _, _ in hobbit_parts.openings_of(TABLE["houses"][house]) if name.startswith("window"))
             self.assertEqual(sum(row["part"] == "window_pane" for row in rows), panes, house)
 
+    def test_the_metal_of_a_door_wears_the_shared_metals(self):
+        materials = json.loads((ROOT / "data" / "house_kit" / "materials.json").read_text(encoding="utf-8"))["materials"]
+        for house in hobbit_plans.SPANS:
+            plan = json.loads((hobbit_plans.OUT / f"{house}.json").read_text(encoding="utf-8"))
+            door = next(row for row in plan["placements"] if row["part"] == "door_leaf")
+            held = {each["surface"] for each in part_mesh.read(hobbit_parts.FOLDER / f"{house}-leaf.glb")} - {"body"}
+            self.assertEqual(door["surfaces"], {surface: {"material": {"trim": "iron", "accent": "brass"}[surface]} for surface in held}, house)
+            for finish in door["surfaces"].values():
+                self.assertGreater(materials[finish["material"]]["metal"], 0.0)
+                self.assertNotIn("layer", materials[finish["material"]])
+
     def test_the_errors_are_what_the_tool_writes(self):
         self.assertEqual(hobbit_plans.error_table(), json.loads(hobbit_plans.ERRORS.read_text(encoding="utf-8")))
 

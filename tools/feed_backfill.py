@@ -18,8 +18,7 @@ The default is a DRY RUN: it prints all of that and whether each world is here, 
           package's world (the bake's outputs) differs, which is where the root-cause work of FIX.792-798 lands; a change
           drawn only by game code or a hand-layer edit is not seen (it shows in the next package's own prints). Writes
           <storage>/feed-backfill/NAME/{before,after,feed}.json and prints the per-root report and what would be staged.
---fetch   (with --print) a world not in the store checkout is fetched from GitHub by its store commit first (the world
-          branch is force-pushed by each release; only world and world-prev are kept, so w3b's worlds need this).
+--fetch   (with --print) a world not in the store checkout is taken from its release file first (tools/store_world_files.py).
 --apply   (implies --print) stages them on this checkout's records (tools/land_stages.py feed: landed: <LANDED> and
           stage shots for a changed print; never backwards), published on the records branch at once. A world that is not here: that package is skipped, said so.
 """
@@ -37,6 +36,8 @@ sys.path.insert(0, str(ROOT))
 import land_stages  # noqa: E402
 import room_changes  # noqa: E402
 import records  # noqa: E402
+import store_check  # noqa: E402
+import store_world_files  # noqa: E402
 import task_index  # noqa: E402
 
 
@@ -75,12 +76,11 @@ def world_of(sha: str) -> dict | None:
 
 
 def world_here(world: dict, repo: Path, fetch: bool = False) -> bool:
-    """The world's store commit is in the store checkout; with `fetch`, asked of GitHub by its sha first (a force-pushed
-    world branch's older commit: GitHub may still serve it, about 150 MB)."""
+    """The world's store commit is in the store checkout; with `fetch`, taken from its release file first."""
     if git(repo, "cat-file", "-e", f"{world['commit']}^{{commit}}").returncode == 0:
         return True
     if fetch:
-        git(repo, "fetch", "-q", "--depth=1", "origin", world["commit"])
+        print(store_world_files.take(store_check, str(repo), world["store"], world["commit"]))
         return git(repo, "cat-file", "-e", f"{world['commit']}^{{commit}}").returncode == 0
     return False
 

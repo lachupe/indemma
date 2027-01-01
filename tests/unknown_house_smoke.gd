@@ -340,7 +340,7 @@ func sides_in_their_places() -> void:
 		for side: int in Grid.SIDES.size():
 			var told := told_side(Grid.SIDES[side])
 			view.shell_facts.sides.append(told.merged({ShellFacts.SEGMENTED: false}) if side not in parted else {ShellFacts.SEGMENTED: true,
-				ShellFacts.PIECES: [told_side("wall"), told], ShellFacts.SUMMARY: told, ShellFacts.OPENED: false, ShellFacts.WITH_DOOR: false})
+				ShellFacts.PIECES: [told_side("wall"), told], ShellFacts.SUMMARY: told, ShellFacts.OPENED: false, ShellFacts.WITH_DOOR: false, ShellFacts.NOBODY: false})
 		view.take_sides()
 		check_eq(view.side_kits, Grid.SIDES, "sides %s in parts: each side has its own kit" % [parted])
 		check_eq(view.door_entries.map(func(entry: Dictionary) -> String: return entry["label"]), Array(Grid.SIDES), "sides %s in parts: and its own door" % [parted])

@@ -71,13 +71,16 @@ static func leaves(kind: String, width: float) -> int:
 
 const ROLLED: Array[String] = ["boulder", "heap"]
 const PARTED: Array[String] = ["thicket", "branches", "burrow", "inlay", "rockdoor"]
-const FAR_HUNG: Array[String] = ["field_gate", "palisade_gate", "slab", "furniture"]
+const FAR_HUNG: Array[String] = ["slab", "furniture"]
+const SWUNG_GATES: Array[String] = ["field_gate", "palisade_gate"]
+const LEAF_SWING: float = PI * 80.0 / 180.0
+const LEAF_DEPTH: float = 0.12
 const BOULDER_ROLL: float = PI / 6.0
 const BOULDER_PIVOT: float = 1.0
 const BOULDER_LAP: float = 1.15
 const BOULDER_DEPTH: float = 2.2
 
-static func reach_in(leaf: Dictionary) -> float:
+static func reach_in(leaf: Dictionary, window_depth: float) -> float:
 	var kind := TypedRead.text(leaf, "kind")
 	var size := TypedRead.arr(leaf, "size")
 	if size.size() != 2:
@@ -93,6 +96,8 @@ static func reach_in(leaf: Dictionary) -> float:
 		return opening.x * 0.5
 	if kind in FAR_HUNG:
 		return opening.x - face
+	if kind in SWUNG_GATES:
+		return opening.x * sin(LEAF_SWING) + thickness(leaf) * 0.5 - window_depth * 0.5
 	if kind in PAIRED:
 		return face + opening.x / leaves(kind, opening.x)
 	var model := TypedRead.dict(leaf, "model")
@@ -111,3 +116,8 @@ static func reach_in(leaf: Dictionary) -> float:
 		_:
 			return 0.0
 	return face + opening.x / (own.count_in(opening) if own != null else 1)
+
+static func thickness(leaf: Dictionary) -> float:
+	var size := TypedRead.arr(TypedRead.dict(leaf, "model"), "size")
+	var said: float = TypedRead.num_of(size[2]) if size.size() == 3 else 0.0
+	return said if said > 0.0 else LEAF_DEPTH

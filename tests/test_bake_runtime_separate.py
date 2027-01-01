@@ -52,6 +52,7 @@ DECIDING_LEFT = {
     "dial.budget": "DistanceDial: the placement ranks every tier at once, the dial picks the tier at lay time",
     "building.far_size": "DistanceDial: one table of the dial's numbers, read by the placement and the game's far buildings",
     "prop.wall_back": "PropPlan.wall_backs: the bake's room_tiles step places a room's props with it, the game keeps to it where it searches again (PropSlots)",
+    "prop.side_course": "PropPlan.course_depth: the bake's room_tiles step keeps a room's props out of its sides' hedges, rocks and fences with it",
     "tree.named": "NamedTrees.spec_of: the bake's room_tiles step places the trees a room's words name with it, the game keeps to it where it searches again (PropSlots)",
     "prop.amount_dial": "PiecePlacer.thinning: the ranks the placement keeps per kind, read by the placement and the game's props",
     "edges.baked_in_use": "BakedEdges: the edge files' reader, read by the placement's side facts in the bake and the game",

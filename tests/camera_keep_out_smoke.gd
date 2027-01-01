@@ -67,7 +67,7 @@ const STEP: float = 0.5
 ## "/Way/Timber" is the plain steps of a built way up or down (RoomWaysBuilder): since the height field's step 2b the rooms of the
 ## Grey and Misty Mountains' climbs (7647, 7648, 7649, 8223, 8227) have such steps where the second solver gave them ledges of
 ## rock; they are scenery the line may cross, as a prop is.
-const BUILT: PackedStringArray = ["/Portal_", "/Roof_", "/bridge/", "/MazeMist/", "/Mouth", "/Lid", "/Wall", "/Door", "/Ceiling", "/Way/Timber"]
+const BUILT: PackedStringArray = ["/Portal_", "/Roof_", "/bridge/", "/MazeMist/", "/Mouth", "/Lid", "/Wall", "/Door", "/Ceiling", "/Way/Timber", "/PlaceCover/Rime"]
 ## The most a reading of the land may take on average in a room, microseconds: 3ccd6f69 measured 1650 to 2280 on this
 ## sweep's four rooms (the desktop, nice 19); the limit is loose because the test shares the machine.
 const READING_USEC: int = 4000

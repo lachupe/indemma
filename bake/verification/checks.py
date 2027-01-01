@@ -72,7 +72,7 @@ STAGES = {
 def mouth_doors(seats):
     """The doors of mouth_seats.json (`seats`) whose land a cave mouth laid, so no threshold is asked of them. A house front and a small piece
     (`markers`: a waymark, a thicket) lay land too, and their doors keep their thresholds: one left out gives its ground to the door next to it."""
-    return set(seats.get("laid") or {}) - set(seats.get("buildings") or {}) - set(seats.get("markers") or {})
+    return (set(seats.get("laid") or {}) | set(seats.get("hidden") or ())) - set(seats.get("buildings") or {}) - set(seats.get("markers") or {})
 
 
 def verify_bands():
@@ -545,10 +545,12 @@ def _verify_fine(folder, pieces, exported=False):
             from bake.edges.door_sites import faults, game_floors
             wet = w.wet()
             door_list = world["doors"]["list"]
+            from bake.planes import mouth_patch
             from bake.planes.mouth_land import SEATS, laid_mask
             mouths, steps = set(), {}
             if os.path.exists(os.path.join(folder, SEATS)):
                 seats = w.mouth_seats()
+                fine = mouth_patch.found_land(fine, seats)
                 for row in (seats.get("buildings") or {}).values():
                     steps.update(row.get("steps") or {})
                 mouths = mouth_doors(seats)
@@ -1812,14 +1814,15 @@ def verify_layout_pieces(folder, expect, exported=False, pieces=None):
 def verify_seats(folder, expect):
     """--verify's seat census (bake/tools/seat_census.py, B3 + B11): every model standing on the land at a way (cave mouth frame, building front)
     measured for its sill, size, footing and door. Counting rows whose ceilings only fall (data/count_bands.json seat_*)."""
+    from bake.planes import mouth_patch
     from bake.tools import seat_census as sc
     w = _as_world(folder)
     if not os.path.exists(os.path.join(w.folder, "mouth_seats.json")):
         say("      seats: no mouth_seats.json in this world (not measured)")
         return
     meta = w.world()
-    rows, _unmeasured = sc.census_of(w.folder, w.mouth_seats(), meta, w.surface(meta["surface"]["document"])["plates"],
-                                     w.fine(), w.water_wet(), w.water().get("decks") or {}, w.edges().get("edges") or [])
+    rows, _unmeasured = sc.census_of(w.folder, mouth_patch.found_doc(w.mouth_seats()), meta, w.surface(meta["surface"]["document"])["plates"],
+                                     mouth_patch.found_land(w.fine(), w.mouth_seats()), w.water_wet(), w.water().get("decks") or {}, w.edges().get("edges") or [])
     got = sc.counts(rows)
     for name in sc.CLASSES:
         for r in [r for r in rows if r["class"] == name and r["flag"]][:4]:
@@ -1994,13 +1997,14 @@ def verify_mouth_land(folder, fine, world, expect):
     """--verify's cave mouths (FEAT.224): every seated mouth of edges.json.gz has its pocket at its seat (mouth_seats.json; mouth_faults()),
     but the hand's exceptions (MOUTHS_HAND) and the bake's census of mouths with nothing laid or tilted (ratchets); each failing mouth is
     listed by edge key and why."""
-    from bake.planes import mouth_land as ml
+    from bake.planes import mouth_land as ml, mouth_patch
     w = _as_world(folder)
     if not os.path.exists(os.path.join(w.folder, "edges.json.gz")):
         return
     edges = w.edges().get("edges", [])
     plates = w.surface(world["surface"]["document"])["plates"]
     doc = w.mouth_seats() if os.path.exists(os.path.join(w.folder, ml.SEATS)) else {}
+    fine, doc = mouth_patch.found_land(fine, doc), mouth_patch.found_doc(doc)    # the hidden mouths' land is checked as found
     seats, moved = doc.get("seats", {}), doc.get("moved_others")
     unlaid, tilt = dict(doc.get("unlaid", {})), list(doc.get("tilted", []))
     excepted = mouths_excepted(PROJECT)

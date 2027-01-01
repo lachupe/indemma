@@ -346,6 +346,16 @@ func build_waiting_spaces() -> void:
 			_build_waiting(space)
 	settle_spaces()
 
+func drop_unawaited_fronts() -> void:
+	if window.warmer.portal_drafts.is_empty():
+		return
+	var awaited: Dictionary[StringName, bool] = {}
+	for space: StringName in spaces_waiting:
+		awaited[space] = true
+	for ahead_of: Array in spaces_ahead:
+		awaited[ahead_of[0]] = true
+	window.warmer.keep_fronts(awaited)
+
 func next_space() -> StringName:
 	if spaces_waiting.is_empty() or window.catalogue == null or _spaces_waiting_frame != window.active_frame \
 			or _none_ready_frame == Engine.get_process_frames():

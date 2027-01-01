@@ -16,6 +16,7 @@ TITLE = 'Baked worlds (a store, never a release)'
 BODY = 'One file for each baked world (tools/store.sh world-files). Drafted on purpose; never publish it.'
 REFS = 'refs/indemma/worlds/'
 UNSENT = 'refs/indemma/unsent-worlds/'
+STAGED = 'refs/indemma/staged-world/'
 KEEP_LAST = 5
 KEEP_LOCAL = 3
 SENT_DAYS = 14
@@ -23,6 +24,7 @@ ASK_SECONDS = 120
 MOVE_SECONDS = 2400
 TAKE_SECONDS = 300
 SEND_AT_ONCE = 2
+FAIL_AT_ONCE = 3
 STALE_PART = 86400
 DONE = 'world-files: done'
 GITHUB = re.compile(r'github\.com[:/]([^/]+/[^/]+?)(?:\.git)?/?$')
@@ -116,7 +118,10 @@ class Folder:
 
 
 def place(sc, repo):
-    url = sc.git(repo, 'remote', 'get-url', 'origin', check=False).stdout.strip()
+    return place_at(sc.git(repo, 'remote', 'get-url', 'origin', check=False).stdout.strip())
+
+
+def place_at(url):
     slug = GITHUB.search(url)
     if slug:
         return GitHub(slug[1])
@@ -165,19 +170,33 @@ def send(sc, repo, store, commit, where=None):
         where.send(file, name)
     now = where.files().get(name)
     if not now or not now['whole'] or now['bytes'] != size or now['sha256'] not in ('', sha):
+        if now:
+            where.drop(name, now)
         raise sc.Stop(f'the release file {name} did not arrive whole ({now["bytes"] if now else 0} of {size} bytes); run '
                       f'tools/store.sh world-files --send again')
     return f'sent, {size / 1e6:.0f} MB'
 
 
-def trim_local(sc, repo, commit):
+def there(sc, repo, world):
+    row = place(sc, repo).files().get(file_name(world['store'], world['commit']))
+    return bool(row and row['whole'])
+
+
+def keep(sc, repo, commit, main=None):
+    sc.git(repo, 'update-ref', REFS + commit, commit)
+    sc.git(repo, 'update-ref', '-d', STAGED + commit, check=False)
+    sc.git(repo, 'update-ref', '-d', UNSENT + commit, check=False)
+    trim_local(sc, repo, commit, main)
+
+
+def trim_local(sc, repo, commit, main=None):
     listed = sc.git(repo, 'for-each-ref', '--sort=-committerdate', '--format=%(refname)', REFS).stdout.split()
-    others = [ref for ref in listed if ref != REFS + commit]
+    others = [ref for ref in listed if ref not in (REFS + commit, REFS + (main or ''))]
     for ref in others[KEEP_LOCAL - 1:]:
         sc.git(repo, 'update-ref', '-d', ref, check=False)
 
 
-def take(sc, repo, store, commit):
+def take(sc, repo, store, commit, main=None):
     name, ref = file_name(store, commit), REFS + commit
     try:
         where = place(sc, repo)
@@ -194,7 +213,7 @@ def take(sc, repo, store, commit):
     if sc.git(repo, 'rev-parse', ref).stdout.strip() != commit:
         sc.git(repo, 'update-ref', '-d', ref, check=False)
         return f'the release file {name} holds another commit than {commit[:12]}'
-    trim_local(sc, repo, commit)
+    trim_local(sc, repo, commit, main)
     return f'{store} taken from its release file {name}'
 
 
@@ -220,7 +239,7 @@ def recorded(sc, root, revisions):
             world = (json.loads(text).get('packs') or {}).get('world') or {}
         except (ValueError, AttributeError) as error:
             raise sc.Stop(f'{why} at {sha[:12]}: its data/store.json cannot be read ({error})') from error
-        if world.get('branch') and world.get('commit'):
+        if world.get('commit') and world.get('store'):
             worlds.setdefault(world['commit'], {'store': world['store'], 'why': []})['why'].append(why)
     return worlds
 
@@ -290,15 +309,15 @@ def only_one(sc, repo):
 
 
 def hold(sc, repo, commits):
-    kept = sc.git(repo, 'for-each-ref', '--format=%(refname)', UNSENT).stdout.split()
-    for ref in kept:
-        if ref.removeprefix(UNSENT) not in commits:
-            sc.git(repo, 'update-ref', '-d', ref, check=False)
     for commit in commits:
         sc.git(repo, 'update-ref', UNSENT + commit, commit)
 
 
 def send_missing(sc, repo, worlds, where):
+    for commit in sc.git(repo, 'for-each-ref', '--format=%(objectname)', UNSENT).stdout.split():
+        store = None if commit in worlds else sc.world_store(repo, commit)
+        if store:
+            worlds = {**worlds, commit: {'store': store, 'why': ['held here']}}
     here = [commit for commit in worlds if sc.has_commit(repo, commit)]
     hold(sc, repo, here)
     files, faults, waiting = where.files(), [], []
@@ -315,15 +334,19 @@ def send_missing(sc, repo, worlds, where):
         elif lasting(refs[0]):
             print(f'gone     {name} ({", ".join(refs)}): this store checkout lacks it, and it has no release file')
     waiting.sort(key=lambda row: (row[0][0] != 'main', lasting(row[0][0]), row))
-    for refs, name, _, _ in waiting[SEND_AT_ONCE:]:
-        print(f'later    {name} ({", ".join(refs)}): held here, a next run sends it')
-    for refs, name, commit, store in waiting[:SEND_AT_ONCE]:
+    sent = failed = 0
+    for refs, name, commit, store in waiting:
+        if sent == SEND_AT_ONCE or failed == FAIL_AT_ONCE:
+            print(f'later    {name} ({", ".join(refs)}): held here, a next run sends it')
+            continue
         started = time.monotonic()
         try:
             said = f'file     {name} ({", ".join(refs)}): {send(sc, repo, store, commit, where)}'
             sc.git(repo, 'update-ref', '-d', UNSENT + commit, check=False)
+            sent += 1
         except (Unreachable, sc.Stop, OSError, subprocess.SubprocessError) as error:
             faults.append(name)
+            failed += 1
             said = f'NOT sent {name} ({", ".join(refs)}): {error}'
         print(f'{said} ({time.monotonic() - started:.0f} s)', flush=True)
     print(f'world-files: {len(faults)} bakes not sent' if faults else DONE)

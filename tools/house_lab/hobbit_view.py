@@ -18,7 +18,7 @@ PARTS = "house_parts/hobbit/"
 SEVEN = {"2424": "mume:3476445", "2425": "mume:10825691", "2464": "mume:1456144", "3177": "mume:9010334", "3174": "mume:1690896", "2371": "mume:2606476", "2372": "mume:2839009"}
 EXTENT, SPACING, ROAD = 70.0, 0.5, 2.3
 PLACES = {"great-house": ((-10.0, -20.4), 0.0), "stone-hall": ((8.0, -9.4), 0.0), "stone-cottage": ((12.5, 9.2), math.pi - 0.12), "white-cottage": ((29.0, 9.2), math.pi), "wing-cottage": ((43.0, 9.2), math.pi + 0.1), "burrow": ((24.5, -6.4), -0.14)}
-DOORS = {"great-house": (4.0, 14.6), "stone-hall": (0.0, 3.9), "stone-cottage": (0.0, 3.6), "white-cottage": (0.0, 3.7), "wing-cottage": (0.0, 2.6), "burrow": (0.0, 0.6)}
+DOORS = {"great-house": (4.0, 14.6), "stone-hall": (0.0, 3.9), "stone-cottage": (0.0, 3.6), "white-cottage": (0.0, 3.7), "wing-cottage": (0.0, 2.6), "burrow": (0.0, 0.6), "modest-hole": (-1.0, 0.9), "modest-hole-timber": (-1.0, 0.9)}
 EVENING, NOON, MORNING = -48, 20, 130
 VIEWS = (
     "street:-24,1.4,4,2.4,-7,%d,0.2" % EVENING,
@@ -58,7 +58,7 @@ def house(table, name):
     put("glass", {"body": ["glass", ""]}, levels=(1, 2))
     for opening, (x, y, z), turn in hobbit_parts.openings_of(spec):
         if opening.startswith("door"):
-            put("leaf", {"body": ["hobbit_door", ""]}, (x, y + table["openings"][opening]["high"] / 2, z), turn, (1, 2))
+            put("leaf", {"body": ["hobbit_door", ""], **{surface: [metal, ""] for surface, metal in hobbit_parts.METALS.items()}}, (x, y + table["openings"][opening]["high"] / 2, z), turn, (1, 2))
     return rows
 
 
@@ -135,10 +135,40 @@ def village_of_seven():
     return {"origin": [0.0, 0.0], "parts": standing(table, places), "land": land(places)}, views
 
 
+def hill_fronts():
+    """The hill home's three fronts in one light: the older model, the first front of ours and the timber one, then ours again with their doors open."""
+    table, row = json.loads(hobbit_parts.TABLE.read_text(encoding="utf-8")), -6.0
+    spots = (("modest-hole", 0.0, 0.0), ("modest-hole-timber", 13.0, 0.0), ("modest-hole", 26.0, 80.0), ("modest-hole-timber", 39.0, 80.0))
+    places, stood_parts = [(name, ((x, row), 0.0)) for name, x, _ in spots], []
+    for name, x, swing in spots:
+        at, shape = next(at for name, at, _ in hobbit_parts.openings_of(table["houses"][name]) if name.startswith("door")), table["openings"]["door-round"]
+        for part in standing(table, [(name, ((x, row), 0.0))]):
+            if part["file"].endswith("-leaf"):
+                turn, paint = math.radians(swing), table["houses"][name].get("leaf", ["hobbit_door", ""])
+                hinge = (x + at[0] + shape["half"], row)
+                part = {**part, "levels": [1, 2, 3], "turn": round(turn, 4), "look": {**part["look"], "body": paint},
+                        "at": [round(hinge[0] - shape["half"] * math.cos(turn), 3), part["at"][1], round(hinge[1] + shape["half"] * math.sin(turn), 3)]}
+            stood_parts.append(part)
+    model = {"piece": "props/meshy-houses/Hobbit_Hole", "at": [-13.0, 0.0, round(row - 2.3, 2)], "height": 3.425, "turn": 0.0, "tint": "none"}
+    views = []
+    for name, x in (("model", -13.0), ("first", 0.0), ("timber", 13.0), ("first-open", 26.0), ("timber-open", 39.0)):
+        views += ["%s-player:%.1f,4.0,%.1f,1.4,-6.5,%d,0" % (name, x - 2.5, x, EVENING), "%s-door:%.1f,-1.6,%.1f,1.3,-6.2,%d,0" % (name, x - 1.6, x - 0.7, EVENING)]
+    views += ["three-player:0,17,0,1.6,-7,%d,0" % EVENING, "three-map:-6,42,0,1,-8,%d,20" % EVENING, "three-far:-10,84,0,1,-8,%d,34" % EVENING,
+              "three-above:0,10,0,0,-8,%d,26" % EVENING, "three-behind:4,-34,0,1,-8,%d,7" % MORNING, "timber-side:4,-3,12,1.2,-8,%d,1" % EVENING,
+              "timber-middle@2:10.5,4.0,13,1.4,-6.5,%d,0" % EVENING, "timber-far@3:10.5,4.0,13,1.4,-6.5,%d,0" % EVENING]
+    return {"origin": [0.0, 0.0], "parts": stood_parts, "props": [model], "land": land(places)}, views
+
+
 def main():
     parser = argparse.ArgumentParser(description="Writes the scene of the hobbit houses for tools/house_lab/ring_view.gd")
     parser.add_argument("--out", type=Path, default=SCENE)
+    parser.add_argument("--fronts", type=Path, help="write the three fronts of the hill home to this file instead, and print their views")
     args = parser.parse_args()
+    if args.fronts:
+        held, views = hill_fronts()
+        args.fronts.write_text(json.dumps(held, separators=(",", ":")) + "\n", encoding="utf-8")
+        print(" ".join("--view=" + view for view in views))
+        return
     args.out.write_text(json.dumps(scene(), separators=(",", ":")) + "\n", encoding="utf-8")
     print(" ".join("--view=" + view for view in VIEWS))
 
