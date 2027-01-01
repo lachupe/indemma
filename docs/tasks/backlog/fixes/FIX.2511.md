@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Note 2027-01-01
+
+d96c5da5c2 made the shell read told[ShellFacts.NOBODY]; told_side() and sides_in_their_places() in tests/unknown_house_smoke.gd gave sides without that key, so nine checks were red on main. Fixture given the key (false); the smoke passes (350 checks).
