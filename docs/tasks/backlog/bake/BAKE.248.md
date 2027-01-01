@@ -71,3 +71,7 @@ Blockers / unverified: <explicit, or none>
 - remaining: findings F0 to F2, F4 to F7 and F9 fixed on d980f76e40; F3 (the surface writer's memory) and the seconds from the next bake's log
 - source: <storage>/topics/land-step-1231/REVIEW.md
 - recorded_by: d166a7ab-cd58-5fc9-98a4-64cf6941fdbb
+
+## Note 2027-01-01
+
+bake0101b is on main (0821cb0411, 2027-01-01 20:42). Step 5 took 486 s of a full run against 502 (bake1231b); of two figures read from the log fine_field_stage fell 220 to 177 s and room_planes.solve 19.5 to 8.1 s; what took up the rest is not traced. The bake ran in parts, so its total says nothing: compare the next unbroken one.
