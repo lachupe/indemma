@@ -81,3 +81,7 @@ Picture tool (#doors open): a first try is commit 4b0ba3e222, taken back out of 
 ## Note 2027-01-01
 
 1 Jan: the 456 rows with faces in two frames are in work on fix/leaves-two-frames-0101.
+
+## Note 2027-01-01
+
+The user, 1 Jan 2027, shown the open double door of an arched wall whose leaves stick straight out into the room, and offered half open into the arch or folded flat against the wall: "open them fully, to the sides". So: open leaves in built walls' doorways fold back flat against the wall, on the room's side.
