@@ -78,3 +78,7 @@ Per test, from logs (no run of my own). Green in fix-bake-reds-1231-1231-063741 
 ## Note 2027-01-01
 
 1 Jan, on 7905a77fa8: of the tests named here only test_fornost_small (MAPEDIT.1829) and test_house_drawers_ratchet (FIX.2414) are red; props_smoke, warm_held, warm_kinds, hand_edits_hold pass. Table: storage/topics/bugfixing-1230/o1-doors/findings.md.
+
+## Note 2027-01-01
+
+1 Jan 2027, closing review on main b23d4ebf76 (independent, read only): not yet. test_side_small, test_place_walls and test_door_fit pass; warm_kinds_smoke passes. Owed: warm_held_smoke, props_smoke and hand_edits_hold_smoke green on the landed main; they run with the next joined gate. test_fornost_small's road is MAPEDIT.1829's. Two checks look at less than before, both for a reason: a battlement's own stakes do not count as a ring, and a gate tower's parts are no doorway.
