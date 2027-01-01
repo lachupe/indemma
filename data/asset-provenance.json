@@ -19,14 +19,14 @@
 			],
 			"added": "2027-01-01",
 			"notes": [
-				"FEAT.662. 80 agent credits and 20 Meshy credits (rig). Rigged by Meshy on Mixamo names; finger bones added with tools/blender/add_fingers.py; the irises of three painted again. Originals: keep/tripo-studio/four-bodies-0101 and keep/meshy/four-bodies-0101."
+				"FEAT.662. 80 agent credits and 20 Meshy credits (rig). Rigged by Meshy on Mixamo names; finger bones added with tools/blender/add_fingers.py; the irises of three painted again. Repaired in Blender on 2027-01-01: new short hair and a mended loincloth on the troll, white strands on Thurn, a thinner lip on the lamp-lighter, belt things skinned to the hips, the lantern of Thurn as one piece to hip and thigh. Originals: keep/tripo-studio/four-bodies-0101 and keep/meshy/four-bodies-0101."
 			],
 			"imported": "assets/creatures/meshy",
 			"files": [
 				{
 					"path": "assets/creatures/meshy/Harry_Goatleaf_Meshy.glb",
-					"bytes": 757892,
-					"sha256": "9eaa96f92803d5fa7afd22a8c6333c94ad8235cbf88d3158b03a40cdbc602e23"
+					"bytes": 757804,
+					"sha256": "749157e277b9b7336efcd5de81ceae8d229a1569e43318a3bfbcd4cf75fe89e8"
 				},
 				{
 					"path": "assets/creatures/meshy/Harry_Goatleaf_Meshy_Image_0.jpg",
@@ -35,28 +35,28 @@
 				},
 				{
 					"path": "assets/creatures/meshy/Lamplighter_Meshy.glb",
-					"bytes": 752288,
-					"sha256": "182aae090741b9663680ffa7be9db929644b081a2644b834d221ceced9e61cea"
+					"bytes": 752272,
+					"sha256": "568f5481a7b9d6e3d4286d868c0797b70aa272ddca7f3c3cf4a4e06fb9457943"
 				},
 				{
 					"path": "assets/creatures/meshy/Lamplighter_Meshy_Image_0.jpg",
-					"bytes": 196282,
-					"sha256": "98957af6d82fc63a155fe5669c6dfb8ddc878cb013865a32cba12328dbce46cb"
+					"bytes": 196418,
+					"sha256": "ced68df62c206ec0896a3ecdf228df65f19a6b68f02bcfb1c73e7ff6ad4a7312"
 				},
 				{
 					"path": "assets/creatures/meshy/Thurn_Meshy.glb",
-					"bytes": 818540,
-					"sha256": "3326ffb5114d02845a7560031dff429b74120eeb7f09943952df31d1243a8a0a"
+					"bytes": 818588,
+					"sha256": "6938889dbed8f96a82eeffb5eb0f8b41a0f2653359a7a3f3694c06802f8eebd6"
 				},
 				{
 					"path": "assets/creatures/meshy/Thurn_Meshy_Image_0.jpg",
-					"bytes": 211709,
-					"sha256": "901909896f70e2cf4e2656e4591a4abed4612e555ac44c9e605cae416d07113e"
+					"bytes": 211820,
+					"sha256": "b5610669baeef9ee4b51473a1937513b1c651e0f42876c288061f3bf36698161"
 				},
 				{
 					"path": "assets/creatures/meshy/Youngling_Stonehide_Meshy.glb",
-					"bytes": 735308,
-					"sha256": "306beccfa123d2a9f401cae3f905d5840c3c43a89f8ffabf8612291526fda019"
+					"bytes": 983876,
+					"sha256": "046daea2c0f8e62c0c033b73e065d342a84f68ae0b2f375bfa06654a4fc2ff58"
 				},
 				{
 					"path": "assets/creatures/meshy/Youngling_Stonehide_Meshy_Image_0.jpg",
@@ -65,8 +65,8 @@
 				},
 				{
 					"path": "assets/texture_variants/characters/medium/creatures/meshy/Harry_Goatleaf_Meshy.glb",
-					"bytes": 946232,
-					"sha256": "17f19db442035d44997da380c9b3704e46be5a994952a1d16f9aee0c458818a7"
+					"bytes": 946144,
+					"sha256": "40e1502a233e027ec23e076144143fcb436fa7fe2b98dbdcb4eed20b09e3b2de"
 				},
 				{
 					"path": "assets/texture_variants/characters/medium/creatures/meshy/Harry_Goatleaf_Meshy_Image_0.jpg",
@@ -75,28 +75,28 @@
 				},
 				{
 					"path": "assets/texture_variants/characters/medium/creatures/meshy/Lamplighter_Meshy.glb",
-					"bytes": 952316,
-					"sha256": "5f972d11a574e2e68f30ddbaaf56aef96dc5d047981e7582acfe1ac7a0152063"
+					"bytes": 952456,
+					"sha256": "3ac43c7d3193db85ecaaa7fd125a5dd768ff1c09c1dde5ffc367696f4ca822e1"
 				},
 				{
 					"path": "assets/texture_variants/characters/medium/creatures/meshy/Lamplighter_Meshy_Image_0.jpg",
-					"bytes": 396310,
-					"sha256": "ad102b0873c220b3af6ea3cde8b1880c6552185bc3dee85015f873943ec86b47"
+					"bytes": 396603,
+					"sha256": "b8bbb29f4fc1d1407b5ea7f141909ff1d0c6bf930c97a6fd1d4c6ea06f68fce2"
 				},
 				{
 					"path": "assets/texture_variants/characters/medium/creatures/meshy/Thurn_Meshy.glb",
-					"bytes": 999828,
-					"sha256": "7a2181ca1edc8ccae369bdb8a570b184cc4e2ee9b24861fa319abae93a58d604"
+					"bytes": 999796,
+					"sha256": "11b7617e0a9ea244228ec6b2ee1757f3b03eb33fa39f76166d19a8ebd9699d34"
 				},
 				{
 					"path": "assets/texture_variants/characters/medium/creatures/meshy/Thurn_Meshy_Image_0.jpg",
-					"bytes": 392997,
-					"sha256": "8682640e3cedddfee427590a8c9cd78f6be1cdb9c0c5db84c855b50678d2b87d"
+					"bytes": 393025,
+					"sha256": "64c0feba7e1c23c337d317fee41093654955501c465b97c40aaa40288e001813"
 				},
 				{
 					"path": "assets/texture_variants/characters/medium/creatures/meshy/Youngling_Stonehide_Meshy.glb",
-					"bytes": 892216,
-					"sha256": "ba418f25e538fc006794957de5496d6c892b0fcd6051696219f72f05305571fc"
+					"bytes": 1140788,
+					"sha256": "6d39a9bce3ad77360df94a86f39169d08f079c0da1af13f90cc718047acb618f"
 				},
 				{
 					"path": "assets/texture_variants/characters/medium/creatures/meshy/Youngling_Stonehide_Meshy_Image_0.jpg",
