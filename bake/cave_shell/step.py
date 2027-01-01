@@ -21,7 +21,7 @@ os.environ.setdefault("OMP_NUM_THREADS", "1")
 os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
 
 from bake.shared import call_cache, code_ran, fault
-from bake.cave_shell import blocks, formations, isles, laid_floors, mesh, openings, packing, pits, ways, rooms as room_data, secrets, shaft_edge, surface, tone, worked_slabs, worked_walls, zones
+from bake.cave_shell import blocks, formations, isles, laid_floors, mesh, openings, packing, pits, ways, rooms as room_data, secrets, shaft_edge, surface, tone, worked_slabs, worked_walls, worn, zones
 from bake.tiles import pack
 from bake.cave_shell.field import StoreyField
 from bake.cave_shell.frame_rule import shell_takes
@@ -95,7 +95,7 @@ def storey_parts(f, place, storey):
 def built_parts(f, place, storey):
     """The mesh parts of one storey whose ways up are seated: the shell's, a void's column left open down, its ways up and down opened
     (ways.opened()), tool-cut walls broken into faces (blocks.cut())."""
-    return blocks.cut(f, ways.opened(mesh.open_voids(mesh.build(f), f), place, storey))
+    return worn.carve(f, worn.plain(f, lambda: blocks.cut(f, ways.opened(mesh.open_voids(mesh.build(f), f), place, storey))))
 
 
 PLAN_ROOMS = 25

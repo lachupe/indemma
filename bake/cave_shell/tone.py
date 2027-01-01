@@ -440,6 +440,11 @@ def mark_of_text(name, desc):
     return "smooth" if smooth else "rough" if rough else ""
 
 
+def said_of_walls(name, desc, words):
+    """Whether a room's name or words say `words` (a pattern) of its walls, roof or hollow, not of its floor or a thing in it."""
+    return any(_mark_on_wall(s, words) for s in re.split(r"[.!?]+", " ".join(((name or "") + ". " + (desc or "")).lower().split())) if s)
+
+
 TREE_INSIDE = re.compile(TRUNK_INSIDE.pattern + r"|\b(?:inside|interior of|within|hollow(?:ed)?(?: out)?(?: of)?|heart of)\b[^.;]{0,40}?"
                          r"\b(?:trunk|tree|oak|bole|stump)\b|\bhollow (?:trunk|tree|oak|bole|stump)\b|\bwooden walls\b|\bwalls? of (?:\w+ ){0,2}wood\b")
 WEB = re.compile(r"\b(?:web\w*|cobweb\w*|silk\w*|spider-silk|strands?|filaments?|cocoons?)\b")

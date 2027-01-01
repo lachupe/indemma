@@ -16,7 +16,7 @@ from bake.cave_shell import mouths as open_mouths
 from bake.cave_shell.distinct import distinct
 from bake.cave_shell.space import dark_over
 from bake.shared.noise import value_noise
-from bake.cave_shell import trunk_hollow, worked, worked_doors, worked_vaults, worked_walls
+from bake.cave_shell import trunk_hollow, worked, worked_doors, worked_vaults, worked_walls, worn
 
 BAND_ROWS = 7
 SINK = 0.7          # the wall's foot below the floor
@@ -822,16 +822,35 @@ def seed_of(f):
 
 
 def roof_field(f, X, Y, F, base, seed):
-    """The cave's rough ceiling over `base`: it rises away from the walls, as much as the rooms' forms let it (Finish.rise), lumpy by their
-    Finish.lump, broken up into fallen-out slabs by their Finish.slab (a collapsed hollow's), or the one crown of a hall that rises (isles.crowned()). What hangs from it reads this same height."""
+    """The cave's rough ceiling over `base`: the plain roof and, in rock nobody cut, the bays and slabs carved into it (worn.rise()). What hangs
+    from it reads this same height."""
+    limit = roof_limit(f, X, Y)
+    roof = np.minimum(plain_roof(f, X, Y, F, base, seed), limit)
+    return under_limit(f, X, Y, base, roof + worn.rise(f, X, Y, F, roof, limit), limit)
+
+
+def plain_roof(f, X, Y, F, base, seed):
+    """The roof before it is carved: it rises away from the walls, as much as the rooms' forms let it (Finish.rise), lumpy by their
+    Finish.lump, broken up into fallen-out slabs by their Finish.slab (a collapsed hollow's), or the one crown of a hall that rises (isles.crowned())."""
     soft, rise, lump, slab = f.blends(X, Y, ("soft", "rise", "lump", "slab"))
     away = np.clip(-F, 0, 6)
     roof = base + soft * (away * 0.22 * rise + lump * ((value_noise(X / 5.3 + seed, Y / 5.3) - 0.5) * 1.1
                                                       + (value_noise(X / 2.4, Y / 2.4 + 4.4) - 0.5) * 0.35)) \
         + slab * np.clip(away / SLAB_IN, 0.0, 1.0) * slabs(X, Y, seed)
-    roof = isles.crowned(f, X, Y, -F, base, roof)
-    rough = np.minimum(roof, roof_limit(f, X, Y))
+    return isles.crowned(f, X, Y, -F, base, roof)
+
+
+def under_limit(f, X, Y, base, roof, limit):
+    rough = np.minimum(roof, limit)
     return np.maximum(rough, np.minimum(lofted(f, X, Y, rough), base))
+
+
+def risen(f, x, y):
+    """Units the carving lifts the roof at plan points, or lets it down (worn.rise())."""
+    F, base = f(x, y), heights(f, x, y)[1]
+    limit = roof_limit(f, x, y)
+    plain = np.minimum(plain_roof(f, x, y, F, base, seed_of(f)), limit)
+    return under_limit(f, x, y, base, plain + worn.rise(f, x, y, F, plain, limit), limit) - under_limit(f, x, y, base, plain, limit)
 
 
 def tunnel_section(f, X, Y, F):

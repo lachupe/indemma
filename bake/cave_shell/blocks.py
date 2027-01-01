@@ -248,7 +248,7 @@ def turned_edges(rock, at, tri, part):
     return tri
 
 
-def calm(f, px, py):
+def calm(f, px, py, over=OPENING_OVER):
     """How much of the faces' depth is kept at plan points, 0 to 1: none by an opening, a way's end, a shaft or a pit, whose edges other
     pieces meet."""
     lines = [*getattr(f, "openings", []), *getattr(f, "unwalled", []), *getattr(f, "way_ends", [])]
@@ -257,7 +257,7 @@ def calm(f, px, py):
     near = np.minimum(np.abs(f.shaft(px, py)), np.abs(pits.off(f, px, py)))
     if lines:
         near = np.minimum(near, f.near_lines(px, py, lines))
-    return np.clip((near - OPENING_NEAR) / OPENING_OVER, 0.0, 1.0) * openings.calm(isles.of(f), px, py)
+    return np.clip((near - OPENING_NEAR) / over, 0.0, 1.0) * openings.calm(isles.of(f), px, py)
 
 
 def outward(f, px, py):
@@ -282,10 +282,10 @@ def solid(f, px, py, way):
     return most
 
 
-def depth_at(f, px, py):
+def depth_at(f, px, py, told=None):
     """How deep faces may be cut at plan points: the nearest rooms' strength(), blended over a few units, and none where a room without faces
-    lies as near as one with them, coming in over OWN_OVER from there."""
-    deep = np.array([strength(r) for r in f.members])
+    lies as near as one with them, coming in over OWN_OVER from there. `told`: a number a room in place of strength()."""
+    deep = np.array([strength(r) for r in f.members]) if told is None else told
 
     def share(x, y):
         apart = f.apart(x, y)

@@ -12,7 +12,7 @@ from itertools import combinations
 
 import numpy as np
 
-from bake.cave_shell import blocks, laid_floors, mesh, packing, rooms as R, surface, tone, ways, worked_walls
+from bake.cave_shell import blocks, laid_floors, mesh, packing, rooms as R, surface, tone, ways, worked_walls, worn
 from bake.cave_shell.field import COLLAR, CUT_BLEND, PASSAGE_PAST, StoreyField, holds_its_ways, level_ways, stub_lines, walk_to, way_past
 
 INWARD = 6.5      # units the patch reaches into the room from its side, at least
@@ -383,10 +383,10 @@ def patches(place, storey, grown=(), main=None, which=None):
     for some in wanted(place, storey, main) if which is None else which:
         f, box, far, sharp = field_with(place, some, main if main is not None else StoreyField(place, storey))
         f.aprons = grown
-        whole = mesh.open_voids(mesh.build(f), f)
+        whole = worn.plain(f, lambda f=f: mesh.open_voids(mesh.build(f), f))
         if main is not None and "floor" in whole:
             whole["floor"] = meet_floor(whole["floor"], f, main, box, far)
-        parts = crop(blocks.cut(f, ways.opened(whole, f.place, storey)), box, sharp)
+        parts = crop(worn.carve(f, worn.plain(f, lambda f=f, whole=whole: blocks.cut(f, ways.opened(whole, f.place, storey)))), box, sharp)
         if not parts:
             continue
         keys = ["%s:%s" % way for way in some]
