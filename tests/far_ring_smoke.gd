@@ -124,6 +124,7 @@ func run() -> void:
 	check(not window.local_spaces.space_roots.has(FAR_SPACE), "and the space whose way in left the far ring lets its model go")
 	check_rules(window, laptop)
 	check_grid(window)
+	check_sliced(window)
 	await check_streamed(window, laptop, far_key)
 	await walk_in_frames(window)
 	check_rules(window, laptop)
@@ -134,6 +135,62 @@ func run() -> void:
 	await process_frame
 	print("Far ring smoke: " + ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
+
+func walked_whole(window: MapWindow, standing: Dictionary[String, bool]) -> FarWalk:
+	var whole := FarWalk.new()
+	whole.begin(window, DrawReach.far_cells(), standing)
+	whole.step()
+	return whole
+
+func check_same(window: MapWindow, whole: FarWalk, what: String) -> void:
+	check(window.far_rooms.keys() == whole.far_rooms.keys() and window.far_houses.keys() == whole.far_houses.keys()
+		and window.near_houses.keys() == whole.near_houses.keys() and window.walled_rooms.keys() == whole.walled_rooms.keys()
+		and window.far_doorways.keys() == whole.doorways.keys(), "sliced: %s" % what)
+
+func walk_slices(window: MapWindow) -> int:
+	var slices: int = 0
+	while window.far_walk.running and slices < 10000:
+		window.follow_far(0)
+		slices += 1
+	return slices
+
+func check_sliced(window: MapWindow) -> void:
+	var back: String = window.current
+	for word: String in GraphicsSettings.PROP_CHOICES:
+		set_word(word)
+		window.refresh(at(Vector2i.ZERO))
+		window.settle_now()
+		var first: FarWalk = walked_whole(window, window.walled_rooms)
+		check(not first.far_rooms.is_empty() and not first.walled_rooms.is_empty() and not first.doorways.is_empty() and not first.keys.is_empty(),
+			"sliced: %s: the whole walk finds rooms, walls, doorways and houses" % word)
+		window.refresh(at(Vector2i.ZERO))
+		window.follow_far(0)
+		check(window.far_walk.running, "sliced: %s: a slice with no time left stops before the walk is over" % word)
+		var slices: int = 1 + walk_slices(window)
+		check(slices > 5, "sliced: %s: the walk took %d slices" % [word, slices])
+		check_same(window, first, "%s: the walk in slices finds what the whole walk finds" % word)
+		var wanted: Dictionary[String, bool] = window.roofing.keys_wanted()
+		var walked: Dictionary[String, bool] = window.far_walk.keys.merged(window.roofing.keys_of(window.views))
+		check(wanted.size() == walked.size() and wanted.has_all(walked.keys()),
+			"sliced: %s: the houses the walk names are those of its rooms: %s against %s" % [word, walked.keys(), wanted.keys()])
+		window.settle_now()
+		window.refresh(at(Vector2i.ZERO))
+		for slice: int in range(3):
+			window.follow_far(0)
+		window.refresh(at(TOWARD_HOUSES))
+		check(window.far_walk.running and window.far_waiting(), "sliced: %s: a step leaves the walk running" % word)
+		walk_slices(window)
+		check_same(window, first, "%s: a walk begun before the step ends with the answer for where it began" % word)
+		var second: FarWalk = walked_whole(window, window.walled_rooms)
+		check(second.far_rooms.keys() != first.far_rooms.keys(), "sliced: %s: the step changes the far ring" % word)
+		while window.far_waiting() and slices < 20000:
+			window.follow_far(0)
+			slices += 1
+		check_same(window, second, "%s: and the next one finds what the whole walk finds from the new room" % word)
+		window.settle_now()
+	set_word(GraphicsSettings.PRESETS["laptop"]["props"])
+	window.refresh(back)
+	window.settle_now()
 
 func check_walls(window: MapWindow, when: String) -> void:
 	var layout: MapLayout = window.catalogue.layout

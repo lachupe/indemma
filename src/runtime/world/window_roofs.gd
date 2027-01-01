@@ -271,13 +271,14 @@ func keys_wanted() -> Dictionary[String, bool]:
 			wanted[key] = true
 	return wanted
 
-func follow_far() -> void:
-	var wanted: Dictionary[String, bool] = keys_wanted()
-	for key: String in wanted:
-		if not roofs.has(key):
-			roofs_dirty[key] = true
+func follow_far(far: Dictionary[String, bool]) -> void:
+	var near: Dictionary[String, bool] = keys_of(window.views)
+	for wanted: Dictionary[String, bool] in [far, near]:
+		for key: String in wanted:
+			if not roofs.has(key):
+				roofs_dirty[key] = true
 	for key: String in roofs:
-		if not wanted.has(key):
+		if not far.has(key) and not near.has(key):
 			roofs_dirty[key] = true
 
 func stands_in_detail(roof: MapRoof) -> bool:
@@ -396,6 +397,8 @@ func roof_stale(key: String) -> bool:
 	return (window.buildings.building(key).get("capped", []) as Array).has(true) or lid_cluster(key).is_empty()
 
 func resident(key: String) -> bool:
+	if window.far_unsure and roofs.has(key):
+		return true
 	for room: Variant in window.buildings.building(key).get("rooms", []):
 		if window.views.has(str(room)) or window.far_rooms.has(str(room)) or window.far_houses.has(str(room)) or window.walled_rooms.has(str(room)):
 			return true

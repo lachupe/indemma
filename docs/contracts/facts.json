@@ -6620,7 +6620,8 @@
    "readers": [
     "src/runtime/world/side_draw.gd",
     "src/runtime/world/map_filler.gd",
-    "src/runtime/world/map_window.gd:far_cells"
+    "src/runtime/world/map_window.gd:far_cells",
+    "src/runtime/world/far_walk.gd"
    ],
    "mirrors": [],
    "forbid": [
