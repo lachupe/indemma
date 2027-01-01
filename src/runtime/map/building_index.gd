@@ -302,6 +302,8 @@ static func reach_of(body: Array, normal: Vector3) -> float:
 	var at := 0 if normal.x < -0.5 else (1 if normal.x > 0.5 else (2 if normal.z < -0.5 else 3))
 	return TypedRead.num_of(body[at])
 
+const OPENINGS: Array[String] = ["blind_glass", "bay_light"]
+
 static func ground_windows(plan: Dictionary, offset: Array, span := Vector2.ONE) -> Dictionary:
 	var windows: Dictionary[int, Array] = {}
 	if offset.size() != 2:
@@ -309,7 +311,7 @@ static func ground_windows(plan: Dictionary, offset: Array, span := Vector2.ONE)
 	var plot := plot_of(plan) * Grid.SIZE
 	var centre := Vector3(TypedRead.num_of(offset[0]) * plot.x, 0, -TypedRead.num_of(offset[1]) * plot.y)
 	for item: Dictionary in TypedRead.arr(plan, "miniature_ground"):
-		if TypedRead.text(item, "part") != "blind_glass":
+		if TypedRead.text(item, "part") not in OPENINGS:
 			continue
 		var point := TypedRead.arr(item, "origin")
 		var size := TypedRead.arr(item, "size")

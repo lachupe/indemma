@@ -4,6 +4,9 @@ import math
 
 SIDES = {"north": ("z", -1.0, 180.0), "south": ("z", 1.0, 0.0), "east": ("x", 1.0, 90.0), "west": ("x", -1.0, 270.0)}
 WALL = 1.0
+SKIN = 0.3
+HOB = 1.44
+FLUE_OUT = 0.08
 
 
 def on_side(side: str, along: float, up: float, out: float) -> list[float]:
@@ -59,9 +62,10 @@ def workshop(side: str, face: float, middle: float, tall: float, half: float, sp
     stove_depth = WALL - 0.26
     stove = face - stove_depth / 2
     rows = [
-        box(side, "bay/stack", "wall", middle, tall / 2, stove, (2 * half, tall, stove_depth + 0.16), "stone", "82786a"),
+        box(side, "bay/stack", "wall", middle, HOB / 2, stove, (2 * half, HOB, stove_depth + 0.16), "stone", "82786a"),
+        box(side, "bay/flue", "wall", middle, (HOB + tall) / 2, face - (SKIN - FLUE_OUT) / 2, (2 * half, tall - HOB, SKIN + FLUE_OUT), "stone", "82786a"),
         box(side, "bay/through", "firebox", middle, 0.88, stove, (half * 1.65, 1.03, stove_depth + 0.32), "wrought_iron", "302521"),
-        box(side, "bay/hob", "stove_plate", middle, 1.44, stove, (2 * half, 0.1, stove_depth + 0.5), "wrought_iron"),
+        box(side, "bay/hob", "stove_plate", middle, HOB, stove, (2 * half, 0.1, stove_depth + 0.5), "wrought_iron"),
         box(side, "bay/beam", "wall_half", centre, tall - 0.15, back, (span, 0.3, WALL), "timber"),
         box(side, "bay/recess", "bay_recess", centre, head / 2, face - (0.86 if outside else 0.20), (span, head, 0.04), "home_paint", "261914"),
         box(side, "bay/outlook", "bay_light", centre, head / 2, face - 0.26, (span, head, 0.045), "glass", role="interior"),
