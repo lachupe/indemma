@@ -13,9 +13,9 @@ verification: {}
 
 ## Request
 
-Request: <the user's words or a faithful short description>
-Rooms / stable keys: <IDs and names; relevant adjacent rooms>
-Expected result: <what should change in geometry/presentation>
+Request: the user: “Start with BM and the most substantial dwarven places outside BM. Review their work against the design books.” The House kit architect gave this room to High Worker from design book D52. Its words name half of a massive broken cogwheel in a long, narrow sluice, a shattered forge along the east wall, surprisingly intact bellows and broken anvils; today only rubble is placed for the forge.
+Rooms / stable keys: 119144 Shattered Forge (mume:569466); beside it 119145 north, 119146 west, 119143 up
+Expected result: one ruined group of sluice, lower half cogwheel, collapsed forge, bellows and two anvil fragments in the north-east and east of the room
 
 Small compatible requests share one batch owner/worktree and validation report;
 follow the batch workflow in `docs/agent-workflow.md`.
@@ -24,11 +24,13 @@ processing it; expand into a separate design only when the change needs one.
 
 ## Acceptance
 
-- <The requested change and how to see it, including nearby geometry that must remain correct.>
+- From the west arcade the half cogwheel stands teeth down in its sluice, which runs under the north rubble; the collapsed forge, the intact bellows and two broken anvils are seen along the east wall.
+- All three ways and the stair keep their width, with at least 2 m clear round the group; nothing stands within 1 m of the stair opening.
+- Nothing floats. No live fire, whole wheel, working anvil or second rubble pile. Roof, arcade, side piers and room size are unchanged.
 
 ## Validation
 
-Capture rooms: <room numbers for manual entries>
+Capture rooms: 119144
 Use the reported camera for its room when available. Specify the relevant side and a view of the entire room.
 
 ## Edit and acceptance
