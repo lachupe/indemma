@@ -39,7 +39,7 @@ tower body, a room with a crown, model or elven roof of its own, or in a city an
 not all in the building at the drawn size and place it was written for; the older lid stands then. `--check` compares the stored file with the generator and refuses, with a list, a lid the bake does not yet hold as one building.
 It is read by the game only, so a change needs no bake; a group the hand has newly joined is one building only after the next bake.
 
-The rows of `kit_portal` stand in `data/house_kit/outer_crowns.json` and in one file per batch under `data/house_kit/outer/`; a place stands in one of them only. `python3 tools/house_lab/outer_homes.py space:NAME ...` builds the named places of `outer/homes.json` and leaves the others as stored; `--world CHECKOUT` reads another checkout's `data/world`. The ratchet needs no line for a batch: rooms that leave an old drawer change nothing in it.
+The rows of `kit_portal` stand in `data/house_kit/outer_crowns.json` and in one file per batch under `data/house_kit/outer/`; a place stands in one of them only. `python3 tools/house_lab/outer_homes.py space:NAME ...` builds the named places of `outer/homes.json` and leaves the others as stored; `--world CHECKOUT` reads another checkout's `data/world`; `--check` writes nothing and names the places whose stored row is stale. A front that `no_door` names keeps its door and its leaf, and has a shut state (`shut`) without them. The ratchet needs no line for a batch: rooms that leave an old drawer change nothing in it.
 
 Caves, mines and ships are in no row. The wall kits under the older lids keep their dwarven, elven, Numenorean and orcish meshes. Their
 placement moves to the plan. `--json=FILE` writes every place with its rooms, people, building type and frame.
@@ -546,7 +546,8 @@ A building seen from open ground takes one of two footings (`plot_house.py`):
   position only takes one place. Use the baked props with the `add`, `hand` and `suppress` lines of `readings.json`
   and `layout_hand.json` on top, so a plan made before the bake that carries them still holds after it. `python3 -m tools.house_lab.whole_houses [--world DIR]` lays each form twice with the same builder (`whole_plan.py`): inside, on
   the room and its baked ways (`whole/ROOM.json`), and outside, at the size of the home's site (`whole_outside/ROOMS.json`, one file per home, read when that
-  home is drawn; it takes the place of the home's own placements and `shut` list, its way and leaf stay). A side with a doorway may have a shut
+  home is drawn; it takes the place of the home's own placements and `shut` list, its way and leaf stay). In a house of several rooms each doorway
+  belongs to the one room whose wall holds it; a doorway across two rooms is refused. A side with a doorway may have a shut
   state, a list `shut` in the same file: the whole side laid once more as a wall without the doorway, one run of plinth and as many windows, spread as in any wall without a doorway, which
   `HouseKitCrown.shut_bays()` puts in the place of the whole side, its hall and its leaf. The rest of the house must be the same in both states, or the command refuses the house. To add a house, write its form and run the command: a new house never comes to the older drawers. It refuses
   what it cannot express and says why: a neighbour without a form, a way up or down, two ways on one wall, a leaf in a doorway the words call empty, a
