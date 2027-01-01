@@ -5,13 +5,18 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 requests: ["FIX.2463"]
 verification: {"test": "test_roofless_names.py: both lists equal"}
 topic_plan: "self"
 fast_check: "test_roofless_names.py"
 deep_check: "landing gate"
 track: "Bugfixing"
+implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
+stage: "in-progress"
+branch: "fix/land-bake-d-0101"
+worktree: "mume3d-bf-2490"
+assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2490", "branch": "fix/land-bake-d-0101", "started": "2027-01-01T09:27:20Z"}
 ---
 
 # FIX.2490 — found.gd does not know "path to", "trail to" and "lane to" as open places
