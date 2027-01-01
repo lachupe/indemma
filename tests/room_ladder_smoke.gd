@@ -269,6 +269,7 @@ func check_ways_out(window: MapWindow) -> void:
 	var threaded: bool = window.ladder.ways_threaded
 	window.ladder.ways_threaded = true
 	check_way_hung(window)
+	check_way_lost(window)
 	for settled: bool in [true, false]:
 		check_way_at_once(window, settled)
 	check_way_dropped(window)
@@ -320,6 +321,23 @@ func check_way_hung(window: MapWindow) -> void:
 	var drawn: Array = drawn_meshes(held)
 	check(not made.is_empty() and made.all(func(mesh: Mesh) -> bool: return drawn.has(mesh)), "and the room hangs the very shapes the worker made: %d" % made.size())
 	check(made_whole(window, held), "and is placed with them")
+
+func check_way_lost(window: MapWindow) -> void:
+	var held: MapRoomView = room_with_way_out(window)
+	if held == null:
+		return
+	window.ladder.jobs.cancel(ways_owner(held))
+	var draft: WayDraft = held.way_drafts()[0]
+	var others: int = 0
+	while draft.out_msec() < RestingPool.PLAN_STALL_MSEC / 2:
+		window.ladder.step(Time.get_ticks_usec() + 1000)
+		others = maxi(others, window.ladder.rooms_building() - 1)
+	check(window.ladder.building(held.id) and not made_whole(window, held), "a room stands nowhere before its way is there")
+	check(others > 0, "it is passed over, and the next room is built")
+	var limit: int = Time.get_ticks_msec() + RestingPool.PLAN_STALL_MSEC + 30000
+	while window.ladder.building(held.id) and Time.get_ticks_msec() < limit:
+		window.ladder.step(Time.get_ticks_usec() + 1000)
+	check(made_whole(window, held), "a way that never comes back is shaped in place, and the room is placed")
 
 func check_way_at_once(window: MapWindow, settled: bool) -> void:
 	var said: String = "settled" if settled else "stepped without a limit"

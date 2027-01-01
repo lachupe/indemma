@@ -13,6 +13,7 @@ func run() -> void:
 	room_ways()
 	kit_stairs()
 	once()
+	never_back()
 	end_test(1 if failed else 0)
 
 func from_worker(draft: WayDraft) -> Array:
@@ -123,3 +124,10 @@ func once() -> void:
 	draft.take([7])
 	check_eq(draft.parts(), [1], "and the worker's late shapes do not change what hangs")
 	check_eq(calls[0], 1, "a draft is made once")
+
+func never_back() -> void:
+	var draft := WayDraft.new(func() -> Array: return [5])
+	draft.send()
+	draft.take(null)
+	check(not draft.waits() and not draft.unsent(), "a way that comes back with no shape is not waited for, nor sent again")
+	check_eq(draft.parts(), [5], "and is shaped in place")

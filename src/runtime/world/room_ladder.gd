@@ -343,7 +343,7 @@ func _next_job(ahead: bool, at_once: bool) -> Piecework:
 	while at < window.pending.size():
 		var id: String = window.pending[at]
 		if _building.has(id):
-			if at_once or not ways_wait(_building[id]):
+			if at_once or not ways_hold(_building[id]):
 				return _building[id]
 			at += 1
 			continue
@@ -361,7 +361,7 @@ func _next_job(ahead: bool, at_once: bool) -> Piecework:
 	while ahead and at < _ahead.size():
 		var job: Piecework = _ahead[at]
 		if job.made or reach_preload.wants_ahead(job.id) or job.view != null:
-			if at_once or not ways_wait(job):
+			if at_once or not ways_hold(job):
 				return job
 			at += 1
 			continue
@@ -372,12 +372,15 @@ func _next_job(ahead: bool, at_once: bool) -> Piecework:
 func ways_wait(job: Piecework) -> bool:
 	return job.view != null and is_instance_valid(job.view) and job.view.ways_wait()
 
+func ways_hold(job: Piecework) -> bool:
+	return ways_wait(job) and job.view.ways_out_msec() < RestingPool.PLAN_STALL_MSEC
+
 func _send_ways(job: Piecework) -> void:
 	if not ways_threaded:
 		return
 	for draft: WayDraft in job.view.way_drafts():
 		if draft.unsent():
-			jobs.run(job.ways, 0, draft.send(), func(made: Array) -> void: draft.take(made))
+			jobs.run(job.ways, 0, draft.send(), func(made: Variant) -> void: draft.take(made))
 
 func _piece(ahead: bool, window_only: bool, at_once: bool) -> bool:
 	if not window.stepped_now() and body_whole():

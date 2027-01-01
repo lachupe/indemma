@@ -436,6 +436,12 @@ func way_drafts() -> Array[WayDraft]:
 func ways_wait() -> bool:
 	return way_drafts().any(func(draft: WayDraft) -> bool: return draft.waits())
 
+func ways_out_msec() -> int:
+	var longest: int = 0
+	for draft: WayDraft in way_drafts():
+		longest = maxi(longest, draft.out_msec())
+	return longest
+
 func build_ways_piece(catalogue: MapCatalogue, overlay: MapOverlay) -> bool:
 	if _ways_done < vertical_exits.size():
 		var direction: String = vertical_exits[_ways_done]
