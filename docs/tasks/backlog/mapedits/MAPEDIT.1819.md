@@ -177,3 +177,7 @@ Capture plan: 621923f8c277ed6164403cd3728b37432d642939796d29aef6301155dcb651f4
 ## Picture check 2027-01-01, main 7905a77fa8
 
 Water under 2434, 3184, 21792, 96230 and 21959/21966; none wrongly under 21954 and 105228. One view still wanted: 7131 side-on from the bank.
+
+## Picture check 2027-01-01, last view
+
+7131 seen side-on from both banks: water runs under its bridge (storage/tmp/cave-door/7131/side90-eye, side270-eye). With the views above every bridge asked for has been seen; passes.
