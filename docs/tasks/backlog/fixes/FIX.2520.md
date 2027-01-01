@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+review: {"reviewer": "Opus reviewer, review 419 (independent, read only)", "model": "opus", "day": "2027-01-01", "sha": "c377d44ab5", "verdict": "land", "check": ["test_planes_tiles.py", "test_word_cliffs.py", "entrances_smoke"], "remaining": "the next bake, then the baked check green", "source": "storage/topics/bugfixing-1230/review-392-397.md, Review 419", "topic": {}, "recorded_by": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a"}
 ---
 
 # FIX.2520 — The camp in the Rolling Hills stands with its east front in the slope (117802 east): its walk was lowered, the hill beside it was not
@@ -61,3 +62,15 @@ Where it happens (kept lands of bake0101b): the room's floor is 6.44 in the stam
 ## Note 2027-01-01
 
 Cause corrected: the surface solve has no hill here (5.0 to 6.7 over the room); the plane tiles and cliffs lay it on the camp's own cell, in the bake before too, where the check passed by luck. Not mended: needs a choice (a place's own cell keeps its level against the walls of the rooms beside it is recommended) and one tile solved from a run's snapshot. Notes: <storage>/topics/bugfixing-1230/o26-surface-floors/NOTES.md
+
+## Independent review 2027-01-01 · c377d44ab5 · Opus reviewer, review 419 (independent, read only)
+
+- reviewer: Opus reviewer, review 419 (independent, read only)
+- model: opus
+- day: 2027-01-01
+- sha: c377d44ab5
+- verdict: land
+- check: test_planes_tiles.py, test_word_cliffs.py, entrances_smoke
+- remaining: the next bake, then the baked check green
+- source: storage/topics/bugfixing-1230/review-392-397.md, Review 419
+- recorded_by: 2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a
