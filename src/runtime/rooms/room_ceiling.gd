@@ -98,6 +98,8 @@ static func build(view: MapRoomView, catalogue: MapCatalogue = null, overlay: Ma
 		node.mesh = null
 		node.set_meta("envelope_dark", true)
 		return node
+	if plan.has("loft"):
+		node.add_child(loft_shadow(plan, node.material_override))
 	var caves: Array[String] = []
 	var face: ArrayMesh = seam_face(plan, caves)
 	if face != null:
@@ -230,8 +232,14 @@ static func plan_for(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOve
 	var family: String = "natural" if ROCKY.has(kind) else "worked"
 	var room_hole := Rect2()
 	var up: Dictionary = view.anchors.get("exit:up", {})
-	if "up" in view.vertical_exits and WayShape.drawn_room_end(up) and WayShape.top_of(up, "up") > edge - 0.4:
-		room_hole = opening_for(WayShape.stairwell_rect("up", up), up)
+	var loft: Dictionary[String, Variant] = {}
+	if "up" in view.vertical_exits and WayShape.drawn_room_end(up):
+		if mapped and kind == TIMBER and not TypedRead.flag(outline, "unseen") and not relief_lifts(view.ground_facts.relief):
+			loft = timber_loft(catalogue, overlay, view.id, up, edge, scale)
+		if not loft.is_empty():
+			room_hole = loft["hole"]
+		elif WayShape.top_of(up, "up") > edge - 0.4:
+			room_hole = opening_for(WayShape.stairwell_rect("up", up), up)
 	var skirts: Array[float] = []
 	var seam_skirts: Array[float] = [-1.0, -1.0, -1.0, -1.0]
 	var relief: PackedFloat32Array = view.ground_facts.relief
@@ -315,6 +323,11 @@ static func plan_for(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOve
 		"open_side": OverlaySchema.ROOF_SIDES.find(BakedRooms.roof_open_side(catalogue, view.id)) if mapped else -1,
 		"painted": vaulted and mapped and not ceiling_picture(view, catalogue, bool(outline.get("unseen", false))).is_empty(),
 	}
+	if not loft.is_empty():
+		plan["loft"] = loft["room"]
+		var upper_cut: Rect2 = loft["cut"]
+		plan["upper_cut"] = turn_rect(upper_cut, -turn)
+		plan["landing"] = loft["landing"]
 	if fitted and mapped:
 		GradedHall.fit(view, catalogue, plan)
 	return plan
@@ -1291,6 +1304,30 @@ static func box_in(mesh_view: MeshInstance3D, room: Node3D) -> AABB:
 			into = (walk as Node3D).transform * into
 		walk = walk.get_parent()
 	return into * mesh_view.mesh.get_aabb()
+
+static func timber_loft(catalogue: MapCatalogue, overlay: MapOverlay, id: String, up: Dictionary, edge: float, scale: float) -> Dictionary[String, Variant]:
+	if up.get("way") not in ["ladder", "stairs"] or up.get("way_material") != "wood":
+		return {}
+	var down := RoomAnchors.linked_down(catalogue, id, up)
+	if down.is_empty():
+		return {}
+	var far: String = catalogue.room_table.leads(id, "up")[0]
+	if not KnownExits.drawn(catalogue, far, "down") or not RoomFloor.cuts_down(catalogue, far, overlay.resolve(catalogue, far)):
+		return {}
+	var section := loft_section(up, down, edge, scale)
+	if not section.is_empty():
+		section["room"] = far
+	return section
+
+static func loft_section(up: Dictionary, down: Dictionary, edge: float, scale: float) -> Dictionary[String, Variant]:
+	var landing := WayShape.top_of(up, "up") / scale
+	var cut := RoomSpots.hole_rect(down)
+	var footprint := WayShape.footprint(up).grow(WayShape.opening_margin())
+	var well := WayShape.turned_rect(footprint, WayShape.point(up), WayShape.exit_turn("up", up), WayShape.back_of(up)).merge(cut)
+	var half := Grid.SIZE * 0.5
+	if landing <= edge or not cut.has_area() or not Rect2(-half, -half, Grid.SIZE, Grid.SIZE).encloses(well):
+		return {}
+	return {"cut": cut, "hole": well, "landing": landing}
 
 static func opening_for(stairs: Rect2, up: Dictionary) -> Rect2:
 	var half: float = Grid.SIZE / 2.0
@@ -2271,6 +2308,8 @@ static func add_shaft(surface: SurfaceTool, plan: Dictionary, feet: Array[Array]
 			highest = maxf(highest, point.y)
 	var cap: float = float(plan.get("cap", INF))
 	var top: float = highest + SHAFT_RISE if cap == INF else maxf(cap, highest + 0.3)
+	if plan.has("loft"):
+		top = TypedRead.num(plan, "landing")
 	var inward: Array[Vector3] = [Vector3.RIGHT, Vector3.BACK, Vector3.LEFT, Vector3.FORWARD]
 	for side: int in range(4):
 		var foot: Array = feet[side]
@@ -2286,13 +2325,31 @@ static func add_shaft(surface: SurfaceTool, plan: Dictionary, feet: Array[Array]
 			quad(surface, a0, b0, b1, a1, inward[side], colour * 0.95, uv)
 			if outer:
 				quad(surface, a0, b0, b1, a1, -inward[side], colour * 0.95, uv)
-	var x0: float = hole.position.x
-	var x1: float = hole.end.x
-	var z0: float = hole.position.y
-	var z1: float = hole.end.y
-	quad(surface, Vector3(x0, top, z0), Vector3(x1, top, z0), Vector3(x1, top, z1), Vector3(x0, top, z1),
-		Vector3.DOWN, colour * 0.85, uv)
+	var cut: Rect2 = plan.get("upper_cut", Rect2())
+	for piece: Rect2 in outside_of(hole.position.x, hole.end.x, hole.position.y, hole.end.y, cut):
+		strip(surface, piece, piece.position.y, top, piece.end.y, top, colour * 0.85, uv)
 	add_hole_trim(surface, hole, feet, colour)
+
+static func loft_shadow(plan: Dictionary, material: Material) -> MeshInstance3D:
+	var cut: Rect2 = plan["upper_cut"]
+	var base := TypedRead.num(plan, "landing")
+	var top := base + TypedRead.num(plan, "edge")
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for side: int in range(4):
+		var fixed: float = [cut.position.x, cut.position.y, cut.end.x, cut.end.y][side]
+		var a := Vector3(fixed, base, cut.position.y) if side % 2 == 0 else Vector3(cut.position.x, base, fixed)
+		var b := Vector3(fixed, base, cut.end.y) if side % 2 == 0 else Vector3(cut.end.x, base, fixed)
+		var rise := Vector3.UP * (top - base)
+		quad(surface, a, b, b + rise, a + rise, -NORMALS[side], GAP, Vector2.ZERO)
+	strip(surface, cut, cut.position.y, top, cut.end.y, top, Color.BLACK, Vector2.ZERO)
+	var shadow := MeshInstance3D.new()
+	shadow.name = "LoftShadow"
+	shadow.mesh = GpuReadback.made(surface)
+	shadow.material_override = material
+	DrawReach.none(shadow)
+	InsideOnly.blind(shadow, PackedStringArray([plan["loft"]]), false)
+	return shadow
 
 const TRIM_DROP: float = 0.22
 const TRIM_OUT: float = 0.16

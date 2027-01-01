@@ -10,6 +10,8 @@ func _initialize() -> void:
 
 func run() -> void:
 	snap_checks()
+	paired_checks()
+	loft_checks()
 	for kind: String in [Ceiling.VAULT, Ceiling.HEWN]:
 		for dwarven: bool in [false, true]:
 			for side: int in [0, 2]:
@@ -98,3 +100,69 @@ func joint_checks(kind: String, dwarven: bool, side: int, state: String) -> void
 				var y := Ceiling.course_height(plan, z) + over
 				if y > edge + 0.005:
 					check_eq(faces_met(faces, side, Vector2(z, y)), 1, "%s: one stone face at z %.2f, %.2f from the vault's line" % [what, z, over])
+
+func paired_checks() -> void:
+	var map := made_up_catalogue({"1": {"exits": {"up": "2"}}, "2": {"cell": Vector3i(0, 0, 1), "exits": {"down": "1"}}})
+	var up := {"way": "ladder", "at": [0.0, 0.0], "facing": 180.0, "reach": 4.6}
+	var down := {"way": "ladder", "at": [0.0, 0.0], "facing": 0.0, "placed_by": "linked", "column": "1", "facing_way": "arrow"}
+	var lower := WayRecords.encode("up", up).merged({"far": "2", "room_name": "Room 1", "reach_by": "pair"})
+	var upper := WayRecords.encode("down", down).merged({"far": "1", "room_name": "Room 2", "column": "1"})
+	var ways := WayRecords.new()
+	ways.rooms = {"1": {"up": lower}, "2": {"down": upper}}
+	var edges := BakedEdges.new()
+	map.set_meta(BakedEdges.HELD, edges)
+	map.set_meta(WayRecords.HELD, ways)
+	check(not RoomAnchors.linked_down(map, "1", up).is_empty(), "An open linked ladder uses its own upper cut")
+	map.layout.frames.frame_of["2"] = &"elsewhere"
+	check(RoomAnchors.linked_down(map, "1", up).is_empty(), "Different frames cannot share a local cut")
+	map.layout.frames.frame_of.clear()
+	map.layout.rects.scales["2"] = 0.5
+	check(RoomAnchors.linked_down(map, "1", up).is_empty(), "Mismatched scales cannot share a local cut")
+	map.layout.rects.scales.clear()
+	edges.doors.faces["2:down"] = {"kind": "trapdoor"}
+	check(RoomAnchors.linked_down(map, "1", up).is_empty(), "A lid at the upper end keeps the well covered")
+	edges.doors.faces.clear()
+	up["way_door"] = true
+	check(RoomAnchors.linked_down(map, "1", up).is_empty(), "A lower door keeps the well covered")
+
+func loft_checks() -> void:
+	for kind: String in ["stairs", "ladder"]:
+		for scale: float in [1.0, 1.0 / 6.0]:
+			var up := {"way": kind, "at": [1.0, -0.5], "facing": 180.0, "reach": 4.6 * scale}
+			var down := {"way": kind, "at": [1.0, -0.5], "facing": 180.0 if kind == "stairs" else 0.0}
+			var section := Ceiling.loft_section(up, down, 4.45, scale)
+			var landing := TypedRead.num(section, "landing")
+			check(is_equal_approx(landing, 4.6), "Landing is in ceiling coordinates at scale %s" % scale)
+			for turn: int in range(4):
+				var cut := Ceiling.turn_rect(RoomSpots.hole_rect(down), -turn)
+				var room_hole: Rect2 = section["hole"]
+				var hole := Ceiling.turn_rect(room_hole, -turn)
+				var plan := vault(Ceiling.TIMBER, false, 0, Ceiling.WALL, hole)
+				plan["edge"] = 4.45
+				plan["cap"] = 4.48
+				plan["upper_cut"] = cut
+				plan["landing"] = landing
+				plan["loft"] = "2"
+				var faces := GpuReadback.faces(Ceiling.mesh_for(plan))
+				var what := "%s, scale %s, turn %d" % [kind, scale, turn]
+				var clear := true
+				for point: Vector3 in faces:
+					if point.y > landing + 0.001:
+						clear = false
+				check(clear, "%s: no lining protrudes into the upper room" % what)
+				for fraction: float in [0.1, 0.5, 0.9]:
+					check(not crosses_landing(faces, cut.position + cut.size * fraction), "%s: the ceiling leaves the upper cut clear" % what)
+				for band: Rect2 in Ceiling.outside_of(hole.position.x, hole.end.x, hole.position.y, hole.end.y, cut):
+					check(crosses_landing(faces, band.get_center()), "%s: the underside meets the opening" % what)
+				var shadow := Ceiling.loft_shadow(plan, null)
+				check(InsideOnly.shows(shadow, "1") and not InsideOnly.shows(shadow, "2"), "%s: no backdrop upstairs" % what)
+				check(crosses_landing(GpuReadback.faces(shadow.mesh), cut.get_center(), 10.0), "%s: no sky through the recess" % what)
+				shadow.free()
+
+func crosses_landing(faces: PackedVector3Array, point: Vector2, height: float = 6.6) -> bool:
+	var a := Vector3(point.x, 3.0, point.y)
+	var b := Vector3(point.x, height, point.y)
+	for i: int in range(0, faces.size(), 3):
+		if Geometry3D.segment_intersects_triangle(a, b, faces[i], faces[i + 1], faces[i + 2]) != null:
+			return true
+	return false
