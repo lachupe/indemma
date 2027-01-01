@@ -5,17 +5,16 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "Weathertop Deep 1851"
+owner: "Weathertop reconstruction"
 verification: {"visual": "Research suite and court match their descriptions with all mapped travel retained"}
 topic_plan: "self"
 fast_check: "place_by_hand drift and offline spec replay"
 deep_check: "place_by_hand check and landing gate, whole rooms after package"
+implementers: ["01a2ce69-2e48-7ee0-9cab-971303472c6a", "Weathertop Deep 1851", "Weathertop reconstruction"]
 stage: "in-progress"
 branch: "mapedit/weathertop-deep-1851"
 worktree: "mume3d-weathertop-deep-1851"
-assignment: {"session": "Weathertop Deep 1851", "name": "Weathertop Deep 1851", "machine": "archalpha", "worktree": "mume3d-weathertop-deep-1851", "branch": "mapedit/weathertop-deep-1851", "started": "2027-01-01T01:11:47Z"}
-implementers: ["01a2ce69-2e48-7ee0-9cab-971303472c6a", "Weathertop Deep 1851", "Weathertop reconstruction"]
-review: {"reviewer": "Deep layout independent review", "model": "Codex", "day": "2027-01-01", "sha": "b9e01569f80a", "verdict": "land", "check": ["hand_edits_hold_smoke"], "remaining": "Whole-room look at 5132, 5133, 80001 and 80003 after the next scheduled package", "source": "storage/readings/necro-dk/deep-review.md and pre-review.md", "topic": {}, "recorded_by": "01a2ce69-2e48-7ee0-9cab-971303472c6a"}
+assignment: {"session": "01a2ce69-2e48-7ee0-9cab-971303472c6a", "name": "Weathertop reconstruction", "machine": "archalpha", "worktree": "mume3d-weathertop-deep-1851", "branch": "mapedit/weathertop-deep-1851", "started": "2027-01-01T04:23:57Z"}
 ---
 
 # MAPEDIT.1851 — Weathertop — reconstruct the Necromancer’s works, Celepharn’s court and the star galleries
