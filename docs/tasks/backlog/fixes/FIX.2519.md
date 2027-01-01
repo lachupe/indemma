@@ -57,3 +57,7 @@ The user, 1 Jan 2027, asked by Bugfixing "May this version land with the camp's 
 ## Note 2027-01-01
 
 Where it happens (kept lands of bake0101b): the stamp step still holds the corner at the room's 27.84; the surface solve after it takes it down to about 24, and no later step changes it. So the surface solve lets a room's own floor corner go: look there, not at the cliffs or the join. Arrays: <storage>/topics/bugfixing-1230/o23-land-two/.
+
+## Note 2027-01-01
+
+Cause corrected: not the surface solve. The bake before held the whole room flat by the pad of the timbered house that MAPEDIT.1833 removed; the hand-rim rule (FIX.1455) did not see closings stated in the layout. Mended on fix/surface-keeps-floors-0101 (83fb39781e), replayed on the kept land, not baked: air under the six boulders at most 0.28. Notes: <storage>/topics/bugfixing-1230/o26-surface-floors/NOTES.md
