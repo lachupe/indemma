@@ -59,6 +59,10 @@ def anchor(house, kind, level, look, words):
             "origin": [0.0, 0.0, 0.0], "size": rounded(high - low), "yaw": 0.0, "pitch": 0.0, "material": colours["body"]["material"], "surfaces": colours}
 
 
+def metals_of(house):
+    return {each["surface"]: {"material": hobbit_parts.METALS[each["surface"]]} for each in part_mesh.read(hobbit_parts.FOLDER / f"{house}-leaf.glb") if each["surface"] != "body"}
+
+
 def stood(row, forward):
     moved = {key: rounded((row[key][0], row[key][1], row[key][2] + forward)) for key in ("origin", "pivot") if key in row}
     return {**row, **moved}
@@ -77,7 +81,7 @@ def plan(table, house):
         if name.startswith("door"):
             faces["front"] = {"leaves": ["leaf/front/00"], "opening": {"width": rounded(size)[0], "height": size[1], "depth": 0.1, "sill": y, "shape": "arch"}}
             rows.append({"key": "leaf/front/00", "part": "door_leaf", "shape": "anchor", "role": "leaf", "layer": "walls", "file": f"{PART}{house}-leaf", "origin": rounded((x, y + size[1] / 2, z)),
-                         "size": rounded((*size, 0.1)), "yaw": 0.0, "pitch": 0.0, "material": "hobbit_door", "face": "front", "pivot": rounded((x + size[0] / 2, y, z)), "axis": 1})
+                         "size": rounded((*size, 0.1)), "yaw": 0.0, "pitch": 0.0, "material": "hobbit_door", "surfaces": metals_of(house), "face": "front", "pivot": rounded((x + size[0] / 2, y, z)), "axis": 1})
         else:
             dx, dz = hobbit_parts.turned(0.0, -PANE_BACK, turn)
             rows.append({"key": f"pane/{number:02d}", "part": "window_pane", "shape": "circle" if shape["kind"] == "circle" else "arch", "role": "glass", "layer": "walls", "origin": rounded((x + dx, y + size[1] / 2, z + dz)),

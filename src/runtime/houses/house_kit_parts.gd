@@ -12,6 +12,9 @@ const CORE_ALPHA: float = 0.9
 enum Level { BOTH, FAR, RELIEF, FORM }
 
 const LEVEL_ERRORS: Array[float] = [0.02, 0.045]
+const DISC_SIDES: int = 16
+const DISC_LEAST: float = 0.95
+const DISC_MOST: float = 1.1
 
 
 class Laid:
@@ -720,6 +723,81 @@ static func leaf(row: Dictionary, size: Vector3, hinge_left: bool, kit: Dictiona
 		var laid := lay(fitted(shape, triple(TypedRead.arr(spec, "made")), hold, size), Transform3D.IDENTITY)
 		_finish(laid, TypedRead.dict_of(surfaces.get(shape["surface"], row)))
 		made.append(laid)
+	return made
+
+
+static func disc(leaf_parts: Array[Laid]) -> Laid:
+	if leaf_parts.is_empty() or leaf_parts[0].vertices.is_empty():
+		return null
+	var box := AABB(leaf_parts[0].vertices[0], Vector3.ZERO)
+	for part: Laid in leaf_parts:
+		for spot: Vector3 in part.vertices:
+			box = box.expand(spot)
+	var middle := box.get_center()
+	var half := box.size * 0.5
+	if half.x < LEAST or half.y < LEAST:
+		return null
+	var reach := PackedFloat32Array()
+	reach.resize(DISC_SIDES)
+	var back := INF
+	var front := -INF
+	for part: Laid in leaf_parts:
+		for spot: Vector3 in part.vertices:
+			var flat := Vector2((spot.x - middle.x) / half.x, (spot.y - middle.y) / half.y)
+			var far := flat.length()
+			if far > DISC_MOST:
+				return null
+			var side := posmod(floori(flat.angle() / TAU * DISC_SIDES), DISC_SIDES)
+			reach[side] = maxf(reach[side], far)
+			if far > DISC_LEAST:
+				back = minf(back, spot.z)
+				front = maxf(front, spot.z)
+	for far: float in reach:
+		if far < DISC_LEAST:
+			return null
+	return _disc_of(Vector3(middle.x, middle.y, back), Vector3(half.x, half.y, front - back), seen_tone(leaf_parts))
+
+
+static func seen_tone(parts: Array[Laid]) -> Color:
+	var sum := Vector3.ZERO
+	var whole := 0.0
+	for part: Laid in parts:
+		for i: int in range(0, part.index.size(), 3):
+			var a := part.index[i]
+			var b := part.index[i + 1]
+			var c := part.index[i + 2]
+			if part.normals[a].z + part.normals[b].z + part.normals[c].z < 1.5:
+				continue
+			var area := (part.vertices[b] - part.vertices[a]).cross(part.vertices[c] - part.vertices[a]).length()
+			for corner: int in [a, b, c]:
+				var tone := part.tones[corner]
+				sum += Vector3(tone.r, tone.g, tone.b) * area / 3.0
+			whole += area
+	if whole < LEAST:
+		return Color(1.0, 1.0, 1.0, 0.0)
+	sum /= whole
+	return Color(sum.x, sum.y, sum.z, 0.0)
+
+
+static func _disc_of(foot: Vector3, reach: Vector3, tone: Color) -> Laid:
+	var made := Laid.new()
+	for front: bool in [true, false]:
+		for rim: bool in [false, true]:
+			for k: int in DISC_SIDES:
+				var turn := TAU * k / DISC_SIDES
+				made.vertices.append(foot + Vector3(cos(turn) * reach.x, sin(turn) * reach.y, reach.z if front else 0.0))
+				made.normals.append(Vector3(cos(turn) / reach.x, sin(turn) / reach.y, 0.0).normalized() if rim
+					else Vector3.BACK if front else Vector3.FORWARD)
+				made.coords.append(Vector2.ZERO)
+				made.tones.append(tone)
+	var away := 2 * DISC_SIDES
+	for k: int in range(1, DISC_SIDES - 1):
+		made.far.append_array(PackedInt32Array([0, k + 1, k]))
+		made.far.append_array(PackedInt32Array([away, away + k, away + k + 1]))
+	for k: int in DISC_SIDES:
+		var near := DISC_SIDES + k
+		var next := DISC_SIDES + (k + 1) % DISC_SIDES
+		made.far.append_array(PackedInt32Array([near, next + away, near + away, near, next, next + away]))
 	return made
 
 

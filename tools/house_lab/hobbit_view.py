@@ -58,7 +58,7 @@ def house(table, name):
     put("glass", {"body": ["glass", ""]}, levels=(1, 2))
     for opening, (x, y, z), turn in hobbit_parts.openings_of(spec):
         if opening.startswith("door"):
-            put("leaf", {"body": ["hobbit_door", ""]}, (x, y + table["openings"][opening]["high"] / 2, z), turn, (1, 2))
+            put("leaf", {"body": ["hobbit_door", ""], **{surface: [metal, ""] for surface, metal in hobbit_parts.METALS.items()}}, (x, y + table["openings"][opening]["high"] / 2, z), turn, (1, 2))
     return rows
 
 
