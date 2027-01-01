@@ -113,7 +113,7 @@ func safe_layout() -> void:
 				"%s: the dialog area fits the viewport: %s" % [resolution, area])
 			for block: Rect2 in protected:
 				check(not area.intersects(block), "%s: dialog %s stays clear of HUD block %s" % [resolution, area, block])
-		var settings_protected: Array[Rect2] = [hud.frame.get_global_rect(), room]
+		var settings_protected: Array[Rect2] = [hud.frame.get_global_rect()]
 		for control: Control in [hud.bars, hud.system, hud.toolbox, hud.strip]:
 			if control.is_visible_in_tree():
 				settings_protected.append(control.get_global_rect())

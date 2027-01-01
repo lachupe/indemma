@@ -1380,7 +1380,7 @@ func full_dialog_region() -> Rect2:
 	return window_area()
 
 func settings_region() -> Rect2:
-	var left: float = room_panel_rect().end.x
+	var left: float = 0.0
 	for panel: Control in left_side:
 		if panel.is_visible_in_tree():
 			left = maxf(left, panel.get_rect().end.x)
