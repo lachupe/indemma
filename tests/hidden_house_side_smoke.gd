@@ -370,7 +370,9 @@ func shared_side_town(row: Dictionary) -> MapCatalogue:
 		home[HouseWays.DOORS] = [doorway_part("home", "north", 8.0)]
 		lane[HouseWays.DOORS] = [doorway_part("lane", "south", -8.0)]
 	finishes["lane"] = {"material": "plank", "lining": "plaster", "colour": "4e8a4e", "offset": [0.0, 0.0], "plan": lane}
-	var course: Dictionary = BuildingIndex.resolved(map, "courses")[DOOR_EDGE]
+	var courses: Dictionary = BuildingIndex.resolved(map, "courses")
+	var course := TypedRead.dict(courses, DOOR_EDGE).duplicate()
+	courses[DOOR_EDGE] = course
 	course[SharedSides.BESIDE] = {"home": {"spans": course["spans"], "way": course["way"]}}
 	DiscoveryPolicy.of(map).configure(map, {}, true)
 	return map
