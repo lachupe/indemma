@@ -1590,6 +1590,41 @@ class Rules(unittest.TestCase):
             p.secrets = [(r.id, (1, 0), "east", other.id)]
             self.over_water(p, r)
 
+    def test_nothing_hangs_where_a_bridge_opens_the_roof_over_water(self):
+        kinds = {k.name: k for k in formations.KINDS}
+        reach = max(k.radius for k in formations.KINDS if k.place == "ceiling")
+        under, elsewhere = 0, 0
+        for seed in range(12):
+            r = self.lake(seed)
+            deck = room(99, 10, 10, owner="built", bridge=True)
+            deck.storey, deck.width = r.storey + 1, 0.3
+            self.assertTrue(R.deck_over_water(deck, r))
+            x0, y0, x1, y1 = R.overlap(deck, r)
+            for bridged in (False, True):
+                for one in self.over_water(place([r, deck] if bridged else [r]), r):
+                    x, y = r.centre[0] + one["x"], r.centre[1] - one["z"]
+                    within = x0 - reach <= x <= x1 + reach and y0 - reach <= y <= y1 + reach
+                    self.assertIn(one["kind"], kinds)
+                    if bridged:
+                        self.assertFalse(within, one)
+                        elsewhere += 1
+                    else:
+                        under += within
+        self.assertGreater(under, 0, "the lake would hang some there")
+        self.assertGreater(elsewhere, 0)
+
+    def test_a_dry_rooms_growth_takes_nothing_from_the_water_rule(self):
+        words = "A pair of large stalactites hang over a stalagmite."
+        named = R.growth_of_text(words)
+        plain = room(1, 10, 10, named_growth=named)
+        paired = room(1, 10, 10, named_growth=named, paired=R.pair_of_text(words))
+        deck = room(99, 10, 10, owner="built", bridge=True)
+        deck.storey = 1
+        for rooms in ([], [deck]):
+            got = formations.plan_room(StoreyField(place([plain, *rooms]), 0), plain)
+            self.assertGreater(len(got), 2)
+            self.assertEqual(formations.plan_room(StoreyField(place([paired, *rooms]), 0), paired), got)
+
     def test_formations_leave_the_walked_part_free_and_end_above_a_head(self):
         p = place([room(1, 10, 10)])
         f = StoreyField(p, 0)

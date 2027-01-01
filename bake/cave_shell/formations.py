@@ -177,7 +177,7 @@ def over_water_kinds(r):
     return [k for k in hanging_kinds(r) if k.place == "ceiling"]
 
 
-def under_a_roof(f, g, r):
+def clear_of_bridge_openings(f, g, r):
     keep = np.ones(g.X.shape, bool)
     for deck in f.place.rooms.values():
         if deck.storey > r.storey and room_data.deck_over_water(deck, r):
@@ -216,7 +216,7 @@ def plan_room(f, r):
     if r.wet and not over_water or not r.wet and not (r.form in GROWING or hangs_by_name(r)):
         return []
     g = RoomGrid(f, r)
-    roofed = under_a_roof(f, g, r) if r.wet else np.ones(g.X.shape, bool)
+    clear = clear_of_bridge_openings(f, g, r) if r.wet else np.ones(g.X.shape, bool)
     rng = np.random.default_rng(zlib.crc32(("formations:" + r.id).encode()))
     which = size_of(f.place, r)
     label = ("passage", "chamber", "high")[which]
@@ -224,7 +224,7 @@ def plan_room(f, r):
     area = max(1, round(r.width * r.height))
     count = min(MOST[label] * area, int(free / FREE_PER_PIECE[label] + rng.uniform(0.0, 1.0)))
     if r.wet and r.paired:
-        return plan_pair(g, r, roofed, rng)
+        return plan_pair(g, r, clear, rng)
     if r.named_growth:
         count = min((MOST[label] + NAMED_MORE) * area, max(count + NAMED_MORE * area, NAMED_LEAST * area))
     if r.form == "collapsed":
@@ -239,7 +239,7 @@ def plan_room(f, r):
     turn = [int(rng.integers(SECTORS))]
 
     def place_one(k, scale):
-        keep = allowed(g, k, scale) & (g.model_clearance >= k.radius * scale) & roofed
+        keep = allowed(g, k, scale) & (g.model_clearance >= k.radius * scale) & clear
         radius = k.radius * scale
         for x, y, other in taken:
             keep = keep & (np.hypot(g.X - x, g.Y - y) >= radius + other + GAP)
