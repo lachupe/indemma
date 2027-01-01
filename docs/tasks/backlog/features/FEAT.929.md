@@ -13,8 +13,9 @@ requests: ["64b8839d1b69d4e1476394d78fae40b8"]
 # FEAT.929 — House openings without a door in the map get a door leaf standing wide open, in all cities
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
+Request from the Grey Havens session, 1 January. “Can we add some permanently open doors or so? Can we add more "life" to the city?” See also the in-game request below.
+Outcome requested across cities. First preview the Harlond bakery from Main Road. Leave the six missing real doors in FIX.1292 to the house team.
+Capture rooms: 1629 1638 3920
 Depends on: <IDs if any>
 Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
 
@@ -22,8 +23,8 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Show the existing house kit leaf standing open at eligible mapped entrances with no operable door. Check street and interior views. Preserve the full clear opening, movement, sight and discovery.
+- Preserve working and secret doors. Exclude ordinary lanes, blank walls, ruins and passages without an appropriate house leaf. Do not add a click target, exit or door state.
 
 ## Validation
 
