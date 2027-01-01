@@ -2768,11 +2768,13 @@ def under_built_above(f, parts):
 
 HOLLOW = ("floor", "walls", "walls_high", "ceiling", "dark", "lid", "sky", "end", "end_high")
 DECLARED_NEAR = 1.6    # units round a declared opening (a way's side into a built room, a void's column, a built room) an edge may end
+FACE_REACH = JAMB_OFF + joins.RELIEF + 0.05
 
 
 def loose_edges(f, parts, names=HOLLOW):
     """(holes, folds): [(x, height, -y)] the middles of the edges of the storey's welded hollow (`names` of `parts`, {name: (points, normals,
-    triangles)}) used by one triangle, and of those used by more than two, past every declared opening (declared()): a hole the eye sees
+    triangles)}) used by one triangle, and of those used by more than two, past every declared opening (declared()) and off the rock that stands
+    free round a bridge (apart()): a hole the eye sees
     through, or a fold (two loops whose walls touch within the file's grid share an edge four times: closed, but no longer two). A way's
     opening up or down is no declared opening: its lining stands on the cut edge's own points (ways.lining()), so the hollow is closed
     round it too."""
@@ -2797,7 +2799,26 @@ def loose_edges(f, parts, names=HOLLOW):
     pos[first] = v
     mid = (pos[loose[:, 0]] + pos[loose[:, 1]]) / 2.0
     past = ~(declared(f, mid[:, 0], -mid[:, 2]) | openings.ends(isles.of(f), isles.floor_of(f), mid[:, 0], -mid[:, 2], mid[:, 1]))
+    past &= ~apart(f, pos, tri)[loose].all(axis=1)
     return mid[past & once], mid[past & ~once]
+
+
+def apart(f, points, tri):
+    """Which of a welded mesh's `points` belong to the rock round a bridge that stands free of the hollow (deck_faces()): to a piece of its own,
+    joined to nothing that leaves the lines those faces stand on. A hole in the cave's rock beside them lies in no such piece."""
+    lines = [side for deck in decks_of(f) for _step, side, _beside in sides_of(f.place, deck)]
+    for deck in decks_of(f):
+        for x0, y0, x1, y1 in fields.mouths_under(f.place, deck, f.storey):
+            lines += [(x0, y0, x0, y1), (x1, y0, x1, y1), (x0, y0, x1, y0), (x0, y1, x1, y1)]
+    if not lines:
+        return np.zeros(len(points), bool)
+    free = f.near_lines(points[:, 0], -points[:, 2], lines) < FACE_REACH
+    tri = tri[free[tri].any(axis=1)]
+    while True:
+        joined = tri[free[tri].any(axis=1) & ~free[tri].all(axis=1)]
+        if not len(joined):
+            return free
+        free[joined] = False
 
 
 def stacked(a, b):
@@ -2809,12 +2830,11 @@ def declared(f, px, py):
     """Whether plan points lie on a declared opening of the storey, within DECLARED_NEAR: a side a way crosses into a built room
     (fields.openings()) and the jambs along it (fields.closing_rows()), a void's column (rooms.Place.open_over()), a built room of the storey
     (in_built()), a built room of a storey above that stands over no cave room of it (the wall beside it ends on its column, under_built_above()),
-    the open part of a bridge over its water (slabs_of()), the sides of a bridge's whole cell (deck_faces() stands there free of the hollow), an open room a mouth opens into (in_open()), a window's border (a hidden way's patch, cropped there)."""
+    the open part of a bridge over its water (slabs_of()), an open room a mouth opens into (in_open()), a window's border (a hidden way's patch, cropped there)."""
     out = np.zeros(np.shape(px), bool)
     lines = list(getattr(f, "openings", []))
     lines += [side for _step, side, _built, _ways in fields.closing_rows(f.place, f.storey)]
     lines += open_mouths.lines(f)
-    lines += [side for deck in decks_of(f) for _step, side, _beside in sides_of(f.place, deck)]
     if lines:
         out |= f.near_lines(px, py, lines) < DECLARED_NEAR
     from bake.cave_shell import ways
