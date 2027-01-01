@@ -394,6 +394,7 @@ func place_wide(panel: Control) -> void:
 		hud.layout()
 	HudStyle.window_type(panel)
 	var area: Rect2 = hud.settings_region()
+	apply_class(panel, area.size)
 	var most_w: float = float(CLASSES[&"workspace"]["most"])
 	var width: float = minf(area.size.x, most_w)
 	var target_h: float = minf(area.size.y, area.size.y * 0.90)
