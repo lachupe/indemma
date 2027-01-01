@@ -10,6 +10,9 @@ const SHAPES: Dictionary[String, Array] = {"a 4 m strip": STRIP, "a bend with a 
 const BEND_TURNED: Array = [[1.5, -8.0], [-1.5, -8.0], [-1.5, -1.5], [-8.0, -1.5], [-8.0, 1.5], [-1.5, 1.5], [-1.5, 8.0], [1.5, 8.0]]
 const SMALL: Array = [[-0.6, 0.6], [0.0, 0.6], [0.0, 0.0], [0.6, 0.0], [0.6, -0.6], [-0.6, -0.6]]
 const PLACES: Array[Vector2] = [Vector2.ZERO, Vector2(2000.0, -1234.5), Vector2(-3320.0, 2000.0), Vector2(8000.0, 8000.0), Vector2(-8000.0, 7777.7)]
+const NOTCHED: Array = [[-6.0, 2.0], [-6.0, -0.02], [0.0, -0.02], [0.0, 1.0], [1.0, 1.0], [1.0, 0.0035], [7.0, 0.0], [7.0, 2.0]]
+const SLOPED: Array = [[7.96, 1.0], [8.0, 1.02], [8.0, 3.0], [4.0, 3.0], [4.0, 1.0]]
+const SLOPED_NEXT: Array = [[-8.0, 2.0], [-8.0, 3.0], [-4.0, 3.0], [-4.0, 2.0]]
 const STRAY: float = 0.004
 const COUNTS: Array[int] = [1, 10, 24, 36]
 const FULL_SIZE_FOR: int = 10
@@ -19,6 +22,7 @@ const LOOKS: int = 20000
 func run() -> void:
 	routes()
 	routes_anywhere()
+	routes_by_a_hair()
 	crossings()
 	await holding()
 	await crowds()
@@ -85,6 +89,10 @@ func routes_anywhere() -> void:
 		var zone: PackedVector2Array = outline(shapes[label])
 		var spots: Array[Vector2] = edge_spots(zone)
 		check(spots.size() >= zone.size() * 2, "%s: spots by every edge" % label)
+		var straight: Dictionary[Vector4, float] = {}
+		for from: Vector2 in spots:
+			for to: Vector2 in spots:
+				straight[Vector4(from.x, from.y, to.x, to.y)] = FloorRoute.walked(from, FloorRoute.stops(zone, from, to), to)
 		for place: Vector2 in PLACES:
 			var moved := PackedVector2Array()
 			for point: Vector2 in zone:
@@ -103,7 +111,7 @@ func routes_anywhere() -> void:
 						line.append(stop - place)
 					line.append(to)
 					farthest = maxf(farthest, stray(zone, line))
-					longest = maxf(longest, absf(FloorRoute.walked(from, FloorRoute.stops(zone, from, to), to) - FloorRoute.walked(from, line.slice(1, -1), to)))
+					longest = maxf(longest, absf(straight[Vector4(from.x, from.y, to.x, to.y)] - FloorRoute.walked(from, line.slice(1, -1), to)))
 			check(farthest <= STRAY, "%s: no way strays off the floor at %s: %.4f" % [label, place, farthest])
 			check(longest <= 0.02, "%s: every way is as long as by the middle at %s: %.4f" % [label, place, longest])
 
@@ -112,6 +120,25 @@ func routes_anywhere() -> void:
 			var bend: PackedVector2Array = floor_at(BEND if turn > 0.0 else BEND_TURNED, 0, place).zone
 			var stops: PackedVector2Array = FloorRoute.stops(bend, Vector2(1.499, -7.0) * turn + place, Vector2(1.53, -1.4) * turn + place)
 			check(stops.size() == 1 and (stops[0] - place).distance_to(Vector2(1.5, -1.5) * turn) <= STRAY, "a shallow step goes round the inner corner at %s: %s" % [place, stops])
+
+func routes_by_a_hair() -> void:
+	for place: Vector2 in PLACES:
+		for row: Array in [["past a notch along a wall a hair out of line", NOTCHED, Vector2(6.5, 0.0003), Vector2(-5.0, 0.0)],
+				["from a step beside a corner", BEND, Vector2(1.4995, -1.5099), Vector2(7.9, -1.4995)]]:
+			var label: String = row[0]
+			var points: Array = row[1]
+			var ends: Array[Vector2] = [row[2], row[3]]
+			for turn: int in 2:
+				var line := PackedVector2Array([ends[turn]])
+				for stop: Vector2 in FloorRoute.stops(floor_at(points, 0, place).zone, ends[turn] + place, ends[1 - turn] + place):
+					line.append(stop - place)
+				line.append(ends[1 - turn])
+				check(stray(outline(points), line) <= STRAY, "%s the way stays on the floor at %s: %s" % [label, place, line])
+		for first: int in SLOPED.size():
+			var turned: Array = SLOPED.slice(first) + SLOPED.slice(0, first)
+			var found: FloorRoute.Crossing = FloorRoute.cross(floor_at(turned, 2, place), floor_at(SLOPED_NEXT, 0, place + Vector2(16.0, 0.0)), Vector2(5.0, 2.5) + place, Vector2(11.0, 2.5) + place)
+			var at: Vector2 = found.stops[found.gate] - place
+			check(at.distance_to(Vector2(8.0, 2.5)) <= STRAY, "a slope at the end of an opening does not turn the seam, from corner %d at %s: %s" % [first, place, at])
 
 func floor_at(points: Array, side: int, at: Vector2) -> FloorRoute.Floor:
 	var found := FloorRoute.Floor.new()

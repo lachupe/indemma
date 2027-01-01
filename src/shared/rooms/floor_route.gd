@@ -2,6 +2,7 @@ class_name FloorRoute
 extends RefCounted
 
 const ON_EDGE: float = 0.002
+const BY_CORNER: float = ON_EDGE * 3.0
 const SAME: float = 0.01
 const AT_SIDE: float = 0.05
 const HALF_ROOM: float = Grid.SIZE * 0.5
@@ -58,7 +59,7 @@ static func clear(zone: PackedVector2Array, a: Vector2, b: Vector2) -> bool:
 		var to: Vector2 = zone[k] - a
 		var off_from: float = way.cross(from)
 		var off_to: float = way.cross(to)
-		if absf(off_to) <= ON_EDGE:
+		if absf(off_to) <= BY_CORNER:
 			cuts.append(clampf(way.dot(to), 0.0, length))
 		if off_from * off_to < 0.0:
 			cuts.append(clampf(way.dot(from.lerp(to, off_from / (off_from - off_to))), 0.0, length))
@@ -123,7 +124,7 @@ static func stops(zone: PackedVector2Array, from: Vector2, to: Vector2) -> Packe
 	line.append(b)
 	var last: Vector2 = from
 	for point: Vector2 in line:
-		if point.distance_to(last) > SAME and point.distance_to(to) > SAME:
+		if point.distance_to(last) > ON_EDGE and point.distance_to(to) > ON_EDGE:
 			found.append(point)
 			last = point
 	return found
@@ -143,8 +144,12 @@ static func gates(zone: PackedVector2Array, side: int) -> Array[PackedVector2Arr
 	return found
 
 static func cross(leaving: Floor, entering: Floor, start: Vector2, goal: Vector2, aim: Vector2 = Vector2.INF) -> Crossing:
-	var base: Vector2 = leaving.gates[0][0]
-	var way: Vector2 = (leaving.gates[0][1] - base).normalized()
+	var widest: PackedVector2Array = leaving.gates[0]
+	for gate: PackedVector2Array in leaving.gates:
+		if gate[0].distance_to(gate[1]) > widest[0].distance_to(widest[1]):
+			widest = gate
+	var base: Vector2 = widest[0]
+	var way: Vector2 = (widest[1] - base).normalized()
 	var spans: Array[Vector2] = []
 	var apart := Vector2.INF
 	for first: PackedVector2Array in leaving.gates:
