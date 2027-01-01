@@ -9,6 +9,7 @@ is well inside and set in keeps it, one no seat sets in the seat it had); else t
 of equals); none: a hand's shallower seats; none: unlaid (the game's small rock or waterline rock). Pure."""
 from __future__ import annotations
 
+from bake.shared import secret_faces
 from bake.shared.edge_way import OPEN_CLASSES, WATER_CLASSES, class_of
 
 HAND_DEEPEST = 0.6 + 1.6 + 0.5
@@ -206,6 +207,8 @@ def drawn_table(edges, doc, falls=None, outside=None, frames=None, fixed=None, s
         else:
             word, why = entrance_fronts.drawn_word(key, edge, portal, doc, outside, own_gate)
         out[key] = {"drawn": word, "why": why} if why else {"drawn": word}
+        if word in MOUTHS and secret_faces.covered_on(edge, portal.get("face")):
+            out[key][secret_faces.HIDDEN] = True
         if word in ROCKS and key not in judged and class_of(edge, portal.get("face")) != "underwater":
             reason = mouth_land.untried(edge, mouth_land.SEATED)
             if reason:
