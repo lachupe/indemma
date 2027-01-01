@@ -5,17 +5,18 @@ status: "open"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "mume-08"
+owner: "Cave systems study"
 verification: {"scenario": "No changed cave gains a census fault; neighbours, doors, stairs and hidden ways keep their place", "visual": "About 12 rooms, map view and low view, one or two a connection type"}
 worker_size: "large"
 topic_plan: "self"
 fast_check: "tests of the size layer and the cave shell on made-up caves"
 deep_check: "every changed cave built in memory before and after, hidden patches included: the cave shell census finds no new fault"
-implementers: ["54e154a7-3081-5c03-b42b-fff125ad7225", "mume-08"]
+implementers: ["54e154a7-3081-5c03-b42b-fff125ad7225", "Cave systems study", "mume-08"]
 stage: "handed-over"
-branch: "feat/cavern-sizes-1231"
+branch: "feat/cavern-sizes-1231@4442876b74"
 worktree: "mume3d-cavern-sizes"
-assignment: {"session": "54e154a7-3081-5c03-b42b-fff125ad7225", "name": "mume-08", "machine": "archalpha", "worktree": "mume3d-cavern-sizes", "branch": "feat/cavern-sizes-1231", "started": "2026-12-31T15:09:16Z"}
+stage_note: "ready for coordinator, needs a bake, lands together with FIX.2246"
+assignment: {"session": "54e154a7-3081-5c03-b42b-fff125ad7225", "name": "Cave systems study", "machine": "archalpha", "worktree": "mume3d-cavern-sizes", "branch": "feat/cavern-sizes-1231@4442876b74", "started": "2027-01-01T00:06:38Z"}
 ---
 
 # FEAT.925 — Caverns at the size their words give: higher roofs, wider halls, every connection sound
