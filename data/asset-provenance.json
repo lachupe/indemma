@@ -25,13 +25,13 @@
 			"files": [
 				{
 					"path": "assets/creatures/meshy/Eldinor_Meshy.glb",
-					"bytes": 710528,
-					"sha256": "470d3adeec1577a39b5db33dfa5fcb5b8d935eef9ea79921f92009d5f8f13952"
+					"bytes": 709852,
+					"sha256": "5f875ddffa6c78ed654a23cd722a624804989af9c3ad322c8fac5954eb8033bc"
 				},
 				{
 					"path": "assets/creatures/meshy/Eldinor_Meshy_Image_0.jpg",
-					"bytes": 167544,
-					"sha256": "c35ad6c55c5035269c16f571402698252dbfd0a668859bcd867c271b88fb044c"
+					"bytes": 166868,
+					"sha256": "0b70d58787adb2437faee1b9bf1a6a4d4bd8a6b6a7f575d5b3247c313a7620fc"
 				},
 				{
 					"path": "assets/creatures/meshy/Old_Innkeeper_Meshy.glb",
@@ -55,13 +55,13 @@
 				},
 				{
 					"path": "assets/texture_variants/characters/medium/creatures/meshy/Eldinor_Meshy.glb",
-					"bytes": 900340,
-					"sha256": "0ab54be0a4bf3a3a7105c47a59f5de44bbe1bffcd3c5ec4ac14b04c318e79cfb"
+					"bytes": 898004,
+					"sha256": "c90b654e25a47cea3b9d1b6643d29afdea06a8a2a188602bb61165237277ce8e"
 				},
 				{
 					"path": "assets/texture_variants/characters/medium/creatures/meshy/Eldinor_Meshy_Image_0.jpg",
-					"bytes": 357354,
-					"sha256": "ada8ecdc2ed2ce068570bbf7d0dc4ed8d160a8163389cb06ef5e1f302a77b865"
+					"bytes": 355019,
+					"sha256": "d8eb029be3733e9ad175d118938d99eef68505330f9672a6f0222ad4fc7abb77"
 				},
 				{
 					"path": "assets/texture_variants/characters/medium/creatures/meshy/Old_Innkeeper_Meshy.glb",
