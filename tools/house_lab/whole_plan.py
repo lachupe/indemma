@@ -14,6 +14,7 @@ from tools.house_lab import (
     door_iron,
     door_view,
     homes,
+    living_wood,
     open_roof,
     pasture,
     pasture_dress,
@@ -471,7 +472,10 @@ def laid(name: str, form: dict, body: Body, front: str, ways: list[Way], kept: l
         within = row["role"] == "interior" or "/reveal-" in row["key"]
         skin = lining if within else wall
         skinned = skin["material"] == "log" and side not in touch and (row["part"] in ("wall", "wall_half", "plain_end") or "/reveal-" in row["key"]) and not row["key"].startswith("post/")
-        ground[side] += logged(row, side, within, small(form), skin.get("logs", LOG_COLOUR)) if skinned else [row]
+        if skinned and "trunks" in form:
+            ground[side] += living_wood.upright(row, side, within, choice(form, "trunks"))
+        else:
+            ground[side] += logged(row, side, within, small(form), skin.get("logs", LOG_COLOUR)) if skinned else [row]
     for way in ways:
         if way.compact:
             frame_door(ground, body, way, tall)
@@ -570,6 +574,11 @@ def inside(room: str, size: tuple[float, float], ways: list[Way], kept: list[Way
     within = [inner_line(side, body, touch, "splits" in form) for side in Body._fields]
     if "trough" in form:
         made.ground["south"] += water_trough.standing(choice(form, "trough"), within, [*ways, *kept])
+    if "trunk_tables" in form:
+        for side, rows in living_wood.tables(choice(form, "trunk_tables"), within, [*ways, *kept], tall, choice(form, "trunks")).items():
+            made.ground[side] += rows
+    if "mirror" in form:
+        made.ground[choice(form, "mirror")] += living_wood.mirror(choice(form, "mirror"), within, [*ways, *kept], touch)
     ground, sides = seated(made.ground, ways)
     lining, wall = group(form, "lining"), group(form, "wall")
     crown = broken_roof.shut({"placements": made.roof + beams(form, body, tall)})
@@ -600,6 +609,8 @@ def inside(room: str, size: tuple[float, float], ways: list[Way], kept: list[Way
         found["bare_earth"] = {"thresholds": thresholds, "around": soil["around"]}
     if "ceiling" in form:
         found["clear_ceiling"] = True
+    if "trunk_tables" in form:
+        found["stands"] = living_wood.footprints(ground)
     if not whole:
         found["small"] = True
     if kept:

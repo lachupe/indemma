@@ -29,7 +29,7 @@ def side(*rooms: str, stands: str = "clear") -> dict:
     return {"beside": [f"mume:{room}0" for room in rooms], "stands": stands}
 
 
-class Rows(unittest.TestCase):
+class Place(unittest.TestCase):
     """A house of room 1 on a square of its own; 2 to its east and 3 to its north are streets until a test roofs them."""
 
     def setUp(self):
@@ -49,6 +49,8 @@ class Rows(unittest.TestCase):
         with self.assertRaisesRegex(shared_place.NoRow, words):
             self.laid(*rows)
 
+
+class Rows(Place):
     def test_a_row_that_fits_is_taken_and_a_corner_is_no_neighbour(self):
         self.assertEqual(self.laid(row()), {"1": shared_place.Building("1", FRAME, "plot", {})})
 
@@ -99,11 +101,11 @@ class Rows(unittest.TestCase):
         self.rooms["2"] = rect(1, 0, cover="open")
         self.refused("touch it are none", row(sides={"east": side("2")}))
 
-    def test_a_house_of_several_storeys_or_rooms_waits(self):
+    def test_a_house_of_several_storeys_or_of_three_rooms_waits(self):
         self.rooms["5"] = rect(0, 0, floor=4.6)
         self.refused("over or under 5", row())
         del self.rooms["5"]
-        self.refused("several rooms", row(rooms=["mume:10", "mume:40"]))
+        self.refused("3 rooms.*shown to the user first", row(rooms=["mume:10", "mume:40", "mume:50"]))
 
     def test_a_row_says_all_its_fields_and_stands_once(self):
         self.refused("fields", {name: value for name, value in row().items() if name != "why"})
@@ -112,6 +114,52 @@ class Rows(unittest.TestCase):
         self.refused("sides", row(sides={"up": side("2")}))
         self.refused("stands", row(sides={"east": side("2", stands="near")}))
         self.refused("two shared rows", row(), row())
+
+
+class Pairs(Place):
+    """Room 1 and room 4 south of it are the halves of one house; 2 is a street beside 1, 3 one north of it."""
+
+    def setUp(self):
+        super().setUp()
+        self.rooms["4"] = rect(0, -1)
+        body = {"is": {"west": 5.0, "east": 5.0, "north": 7.0, "south": 7.0}}
+        for room in ("1", "4"):
+            self.forms[room] = {"key": f"mume:{room}0", "body": body, "tall": {"is": 3.6}, "roof_pitch": {"is": 45}}
+        self.plots = []
+
+    def pair(self, **more) -> dict:
+        return row(rooms=["mume:10", "mume:40"], replaces="old_roof", **more)
+
+    def test_each_half_runs_to_the_line_of_the_other_and_to_no_other(self):
+        found = self.laid(self.pair())
+        self.assertEqual({room: made.flush for room, made in found.items()}, {"1": ("south",), "4": ("north",)})
+
+    def test_two_smaller_rooms_of_one_scale_are_a_pair_and_of_two_scales_are_not(self):
+        for room, south in (("1", 0.0), ("4", -0.5)):
+            self.rooms[room] = [0.25, south, 0.5, 0.5, 0, 0.0, 0.5, "", "roofed"]
+        self.assertEqual(set(self.laid(self.pair())), {"1", "4"})
+        self.rooms["4"][6] = 0.65
+        self.refused("scale", self.pair())
+
+    def test_halves_that_do_not_touch_or_do_not_look_alike_are_refused(self):
+        for name, value in (("tall", 3.4), ("roof_pitch", 40), ("body", {"west": 4.0, "east": 5.0, "north": 7.0, "south": 7.0})):
+            with self.subTest(name=name), mock.patch.dict(self.forms, {"4": {**self.forms["4"], name: {"is": value}}}):
+                self.refused(f"not one house: they differ in {name}", self.pair())
+        self.rooms["4"] = rect(0, -2)
+        with self.assertRaises(shared_place.NoRow):
+            self.laid(self.pair())
+
+    def test_a_neighbour_of_either_half_is_named_and_the_halves_are_not(self):
+        self.rooms["6"] = rect(1, -1)
+        self.refused("touch it are east 6", self.pair())
+        found = self.laid(self.pair(sides={"east": side("6")}))
+        self.assertEqual((found["1"].sides, found["4"].sides), ({"south": "flush"}, {"east": "clear", "north": "flush"}))
+
+    def test_a_drawer_of_one_half_or_of_both_may_be_replaced_and_no_third_room(self):
+        self.plots = [{"rooms": ["1", "4"], "design": "house"}]
+        self.assertEqual(set(self.laid({**self.pair(), "replaces": "plot"})), {"1", "4"})
+        self.plots = [{"rooms": ["1", "4", "5"], "design": "house"}]
+        self.refused("shares its plot with", {**self.pair(), "replaces": "plot"})
 
 
 class WithinThePlot(unittest.TestCase):

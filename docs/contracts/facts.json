@@ -12626,7 +12626,7 @@
   },
   {
    "id": "house.whole_house",
-   "sees": "a house of the open land, a building in a frame of its own or in a shared place by a row of house.shared_place_house, drawn from one plan inside and outside: ground walls with corners, windows, door frames and lining, roof, chimney over the hearth, and the smaller house in a yard, a roof that is its own ceiling (`ceiling`, in the plan `clear_ceiling`), a thin wall of split boards daylight falls through (`splits`), a trade's painted sign (`sign`), a rusty trough (`trough`), with the floor, the entry and the places of people and props inside it. What it looks like is one form per room, each value with the words of the room it rests on, or marked as ours; the windows follow one rule for all. The stand-in on the land is laid from the same form at the size of its site; the way, the leaf and the site itself stay those of the home the bake read. Its doorways are those of the baked ways, one found later opens in a part of its own. No bake reads any of it",
+   "sees": "a house of the open land, a building in a frame of its own or in a shared place by a row of house.shared_place_house, drawn from one plan inside and outside: ground walls with corners, windows, door frames and lining, roof, chimney over the hearth, and the smaller house in a yard, a roof that is its own ceiling (`ceiling`, in the plan `clear_ceiling`), a thin wall of split boards daylight falls through (`splits`), a trade's painted sign (`sign`), a rusty trough (`trough`), walls of tree trunks with tables cut from them (`trunks`, `trunk_tables`), a large mirror (`mirror`), with the floor, the entry and the places of people and props inside it. What it looks like is one form per room, each value with the words of the room it rests on, or marked as ours; the windows follow one rule for all. The stand-in on the land is laid from the same form at the size of its site; the way, the leaf and the site itself stay those of the home the bake read. Its doorways are those of the baked ways, one found later opens in a part of its own. No bake reads any of it",
    "stage": "6 game",
    "owner": "tools/house_lab/whole_plan.py:inside",
    "record": "data/house_kit/whole_forms.json `houses` {value: {is, words | ours | drawn | elsewhere}, not_shown}, `rules`; the fields and their values in tools/house_lab/whole_record.py; made from it, and from tools/house_lab/smial_rooms.py for the rooms under a hill, by tools/house_lab/whole_houses.py: data/house_kit/whole/<room>.json, data/house_kit/whole_houses.json, data/house_kit/whole_outside/<rooms>.json {placements, old}",
@@ -12646,6 +12646,7 @@
     "tests/test_whole_record.py",
     "tests/test_whole_houses.py",
     "tests/test_shabby_well_pair.py",
+    "tests/test_laughing_elf.py",
     "tests/test_smial_rooms.py",
     "tests/whole_house_smoke.gd"
    ],
@@ -12655,7 +12656,7 @@
   },
   {
    "id": "house.shared_place_house",
-   "sees": "which building inside a place it shares with others is drawn as a whole house, which drawer gives the room up to it (a plot house, a crown of Bree or Fornost, a share of an elven roof, the old roof), and whether it stands flush against each roofed neighbour or clear of it. One hand row a building, never chosen by a rule; a row that finds no room, no form, another place, another drawer or other neighbours is refused, and so is a piece past the line. On a shared side each house draws its own wall: the neighbour keeps his, on his half of the line, with his own finish, corner and frame, and it shows only once the player knows his room. One room only so far",
+   "sees": "which building inside a place it shares with others is drawn as a whole house, which drawer gives the room up to it (a plot house, a crown of Bree or Fornost, a share of an elven roof, the old roof), and whether it stands flush against each roofed neighbour or clear of it. One hand row a building, never chosen by a rule; a row that finds no room, no form, another place, another drawer or other neighbours is refused, and so is a piece past the line. On a shared side each house draws its own wall: the neighbour keeps his, on his half of the line, with his own finish, corner and frame, and it shows only once the player knows his room. One room, or two as the halves of one house, drawn at the scale of their rooms",
    "stage": "6 game",
    "owner": "tools/house_lab/shared_place.py:buildings",
    "record": "data/house_kit/whole_forms.json `shared` [{rooms: stable keys, frame, replaces, sides {side: {beside: stable keys, stands: flush | clear}}, source, why}]; the house itself is listed in data/house_kit/whole_houses.json and has no file in whole_outside",

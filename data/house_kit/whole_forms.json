@@ -1191,6 +1191,54 @@
    "chimney": {"is": "west", "elsewhere": {"room": "104542", "words": "jutting up from the roof, a small chimney points to the sky"}, "ours": "a cold stack against the back wall, clear of the way"},
    "shutters": {"is": "", "ours": "an abandoned house"},
    "not_shown": [{"words": "covered with thick layers of moss", "why": "the stone is tinted with it; no moss of its own grows on the walls"}, {"words": "remains of furniture and household items are scattered on the floor", "why": "the rubble and the bones are props of the room"}]
+  },
+  "1592": {
+   "key": "mume:2117307",
+   "kind": {"is": "tavern", "words": "this bar"},
+   "state": {"is": "kept", "elsewhere": {"room": "1593", "words": "the whole place is well kept"}},
+   "wall_material": {"is": "log", "words": "cut out of trees, parts of which still form the walls"},
+   "wall_colour": {"is": "6a5a49", "words": "many shades of grey and brown"},
+   "wall_pattern": {"is": "logs", "ours": "trunks side by side, see trunks"},
+   "wall_corners": {"is": "wall", "ours": "the corners are of the same wood"},
+   "trunks": {"is": ["7d756a", "6a5a49", "938b80", "5a4a3b", "84705a", "a39a8c"], "words": "many shades of grey and brown fight for dominance here"},
+   "lining_material": {"is": "log", "ours": "the trunks seen from within"},
+   "lining_colour": {"is": "84705a", "words": "shades of grey and brown"},
+   "tall": {"is": 3.6, "ours": "the walls of the trial of 1 January 2027"},
+   "body": {"is": {"west": 5.5, "east": 5.5, "north": 5.0, "south": 5.0}, "ours": "11 x 20 m over both rooms, the architect's design of 1 January 2027"},
+   "roof_form": {"is": "gable", "ours": "one plain roof over both rooms; the words name none"},
+   "roof_cover": {"is": "shingle", "ours": "weathered shingle, as the village wears"},
+   "roof_pitch": {"is": 45, "ours": "the pitch of the trial of 1 January 2027"},
+   "roof_ends": {"is": "gable", "ours": "a gable over the way in"},
+   "ridge": {"is": "z", "ours": "the ridge runs on from the bar over the inn"},
+   "door": {"is": "house", "ours": "a plain open doorway; no leaf hangs in it"},
+   "shutters": {"is": "", "ours": "no window, no shutter"},
+   "windows": {"is": {}, "ours": "the words name no window"},
+   "trunk_tables": {"is": {"west": 2, "east": 2}, "words": "the tables appear to have been cut out of trees, parts of which still form the walls"},
+   "not_shown": [{"words": "a sign hanging here draws your attention", "why": "the sign is the prop of this room, which stays"}]
+  },
+  "1593": {
+   "key": "mume:12093608",
+   "kind": {"is": "tavern", "words": "a small, cosy inn"},
+   "state": {"is": "kept", "words": "the whole place is well kept"},
+   "wall_material": {"is": "log", "elsewhere": {"room": "1592", "words": "cut out of trees, parts of which still form the walls"}},
+   "wall_colour": {"is": "6a5a49", "elsewhere": {"room": "1592", "words": "many shades of grey and brown"}},
+   "wall_pattern": {"is": "logs", "ours": "trunks side by side, see trunks"},
+   "wall_corners": {"is": "wall", "ours": "the corners are of the same wood"},
+   "trunks": {"is": ["7d756a", "6a5a49", "938b80", "5a4a3b", "84705a", "a39a8c"], "elsewhere": {"room": "1592", "words": "many shades of grey and brown fight for dominance here"}},
+   "lining_material": {"is": "log", "ours": "the trunks seen from within"},
+   "lining_colour": {"is": "84705a", "elsewhere": {"room": "1592", "words": "shades of grey and brown"}},
+   "tall": {"is": 3.6, "ours": "the walls of the trial of 1 January 2027"},
+   "body": {"is": {"west": 5.5, "east": 5.5, "north": 5.0, "south": 5.0}, "ours": "11 x 20 m over both rooms, the architect's design of 1 January 2027"},
+   "roof_form": {"is": "gable", "ours": "one plain roof over both rooms; the words name none"},
+   "roof_cover": {"is": "shingle", "ours": "weathered shingle, as the village wears"},
+   "roof_pitch": {"is": 45, "ours": "the pitch of the trial of 1 January 2027"},
+   "roof_ends": {"is": "gable", "ours": "a gable over the way in"},
+   "ridge": {"is": "z", "ours": "the ridge runs on from the bar over the inn"},
+   "door": {"is": "house", "ours": "a plain open doorway; no leaf hangs in it"},
+   "shutters": {"is": "", "ours": "no window, no shutter"},
+   "windows": {"is": {}, "ours": "the words name no window"},
+   "mirror": {"is": "east", "words": "towards east, there is a large mirror"},
+   "not_shown": [{"words": "lit by lanterns on the walls", "why": "the lanterns are props of this room, which stay"}]
   }
  },
  "shared": [
@@ -1199,6 +1247,8 @@
   {"rooms": ["mume:7251412"], "frame": "space:a-shabby-stone-well", "replaces": "plot", "sides": {"west": {"beside": ["mume:11453381"], "stands": "flush"}},
    "source": "the architect's design, 1 January 2027", "why": "the bar shares its whole west wall with the stable, without an opening"},
   {"rooms": ["mume:11453381"], "frame": "space:a-shabby-stone-well", "replaces": "plot", "sides": {"east": {"beside": ["mume:7251412"], "stands": "flush"}},
-   "source": "the architect's design, 1 January 2027", "why": "the stable shares its whole east wall with the bar, without an opening"}
+   "source": "the architect's design, 1 January 2027", "why": "the stable shares its whole east wall with the bar, without an opening"},
+  {"rooms": ["mume:2117307", "mume:12093608"], "frame": "space:elven-village-2", "replaces": "elven_roof", "sides": {},
+   "source": "The user, 1 January 2027: 'So 2 rooms gets my ok' (ADR 0621); the architect's design of the same day", "why": "one inn: the bar, and the room from which 'you can hear voices and laughter from the people in the bar' to the north"}
  ]
 }

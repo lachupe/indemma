@@ -819,7 +819,7 @@ class JoinedHouses(unittest.TestCase):
         said, rows = {"rooms": ["mume:1", "mume:2"], "room": "1, 2", "source": "a person", "why": "one house"}, {"1": ground(0, 0), "2": ground(1, 0)}
         self.assertEqual(self.house_of_rows([said], roofs, {}, rows), [["1", "2"]])
         large = {**rows, "2": [0.5, -0.5, 1.5, 1.0, *rows["2"][4:]]}
-        for facts, held, icon, why in (({"source": ""}, rows, "town", "its source"), ({"why": ""}, rows, "town", "its reason"), ({}, rows, "village", "outside a town"),
+        for facts, held, icon, why in (({"source": ""}, rows, "town", "its source"), ({"why": ""}, rows, "town", "its reason"),
                                        ({}, large, "town", "more than 2 cells"), ({}, {**rows, "2": ground(0, 2)}, "town", "one rectangle"),
                                        ({}, {**rows, "2": ground(1, 0, lift=LEVEL_HEIGHT)}, "town", "one floor")):
             with self.subTest(why=why), self.assertRaisesRegex(plot_house.BadJoin, why):

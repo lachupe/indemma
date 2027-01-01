@@ -14,7 +14,7 @@ if not __package__:
 from bake.edges.plots_beside import concealed
 from bake.shared import outer_crowns
 from bake.ways import way_records
-from tools.house_lab import laid_town, shared_place, smial_rooms, whole_plan, whole_record, whole_size
+from tools.house_lab import drawn_scale, laid_town, shared_place, smial_rooms, whole_plan, whole_record, whole_size
 from tools.house_lab.whole_plan import Seen, Way
 
 KIT = ROOT / "data" / "house_kit"
@@ -76,12 +76,20 @@ def views_held(room: str, plan: dict) -> None:
             raise NoHouse(f"{room} has a window on the view {name or 'without a name'}, which nobody drew")
 
 
+def middle(rect: list) -> tuple[float, float]:
+    return rect[0] + rect[2] / 2, rect[1] + rect[3] / 2
+
+
 def touching(rooms: dict, room: str) -> tuple[str, ...]:
-    x, y, wide, deep = rooms[room][:4]
+    wide, deep = rooms[room][2:4]
+    x, y = middle(rooms[room])
     found = []
     for side, (dx, dy) in STEPS.items():
         for other, rect in rooms.items():
-            if other in whole_plan.forms() and other != room and abs(rect[0] - x - dx * (wide + rect[2]) / 2) < 0.01 and abs(rect[1] - y - dy * (deep + rect[3]) / 2) < 0.01:
+            if other not in whole_plan.forms() or other == room:
+                continue
+            at = middle(rect)
+            if abs(at[0] - x - dx * (wide + rect[2]) / 2) < 0.01 and abs(at[1] - y - dy * (deep + rect[3]) / 2) < 0.01:
                 found.append(side)
     return tuple(found)
 
@@ -102,8 +110,8 @@ def one_row(rooms: dict, members: list[str]) -> None:
     """The rooms of one house stand side by side from west to east, centred on one line: nothing else is drawn yet."""
     row = sorted(members, key=lambda room: rooms[room][0])
     for west, east in itertools.pairwise(row):
-        x, y, wide, deep = rooms[west][:4]
-        other_x, other_y, other_wide, other_deep = rooms[east][:4]
+        (x, y), (wide, deep) = middle(rooms[west]), rooms[west][2:4]
+        (other_x, other_y), (other_wide, other_deep) = middle(rooms[east]), rooms[east][2:4]
         if abs(y - other_y) > 0.01 or abs(deep - other_deep) > 0.01 or abs(other_x - x - (wide + other_wide) / 2) > 0.01:
             raise NoHouse(f"{west} and {east} do not stand in one west to east row, centred and touching: such a house is not drawn yet")
 
@@ -160,8 +168,13 @@ class Site:
         """The sides on which the walls of a room run to its line."""
         return self.shared[room].flush if room in self.shared else touching(self.rooms(room), room)
 
+    def scale(self, room: str) -> float:
+        return shared_place.scale_of(self.rooms(room)[room])
+
     def size(self, room: str) -> tuple[float, float]:
-        return tuple(self.rooms(room)[room][2:4])
+        """The cells of a room in its own measure: one drawn smaller is planned as large as it is for the people in it."""
+        scale = self.scale(room)
+        return tuple(size if scale == 1.0 else round(size / scale, 4) for size in self.rooms(room)[room][2:4])
 
     def inside(self, room: str) -> dict:
         shown, kept = ways_of(self.sides, room)
@@ -175,7 +188,12 @@ class Site:
                 raise NoHouse(str(found)) from None
         views_held(room, plan)
         ends_held(room, plan, self.ends.get(room, {}))
-        return plan
+        if self.scale(room) != 1.0 and room not in self.shared:
+            raise NoHouse(f"{room} is drawn at {self.scale(room):g}: only a house in a shared place is drawn smaller yet")
+        try:
+            return drawn_scale.plan_at(plan, self.scale(room), tuple(self.rooms(room)[room][2:4]))
+        except drawn_scale.NoScale as found:
+            raise NoHouse(f"{room}: {found}") from None
 
     def outside(self, space: str) -> dict:
         members = sorted((room for room in self.frame if self.frame[room] == space), key=lambda room: self.rooms(room)[room][0])
