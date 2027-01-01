@@ -274,7 +274,7 @@ func begin_build(catalogue: MapCatalogue, overlay: MapOverlay, room_id: String, 
 	paths.assign(road_data.keys())
 	for direction: String in ["up", "down"]:
 		if KnownExits.drawn(catalogue, id, direction): vertical_exits.append(direction)
-	anchors = RockTop.resolve(catalogue, overlay, id, vertical_exits)
+	anchors = RoomAnchors.resolve(catalogue, overlay, id, vertical_exits)
 	for direction: String in vertical_exits.duplicate():
 		if not anchors.has("exit:" + direction):
 			vertical_exits.erase(direction)

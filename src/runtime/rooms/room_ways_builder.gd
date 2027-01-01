@@ -62,7 +62,7 @@ static func build(view: MapRoomView, parent: Node3D, direction: String, anchor: 
 	var arrow_only: bool = WayShape.arrow_only(anchor)
 	var reach: float = WayShape.reach(direction) if arrow_only else WayShape.reach_of(anchor, direction)
 	var door: bool = bool(anchor.get("way_door", false))
-	if not arrow_only and RockTop.draws_way(view.catalogue_of(), view.id, direction):
+	if not arrow_only and RockSite.draws_way(view.catalogue_of(), view.id, direction):
 		view.side_facts.model_way[direction] = true
 		return
 	var climbed: String = "" if arrow_only else climbed_model(view, kind, direction, material, lining, anchor)
@@ -156,8 +156,10 @@ static func build(view: MapRoomView, parent: Node3D, direction: String, anchor: 
 		laid.material_override = view.kit_material(KitStair.parts_of(stair_kit)[0])
 		parent.add_child(laid)
 	if not str(meshes[3]).is_empty():
-		var stair: MeshInstance3D = way_model(str(meshes[3]), direction == "up", reach, size,
-			climb_broad(view, view.catalogue_of(), climbed, direction, anchor) if direction == "up" and not climbed.is_empty() else 1.0)
+		var laid_as: Vector2 = climb_choice(view, view.catalogue_of(), climbed, direction, anchor) if direction == "up" else Vector2.ZERO
+		var stair: MeshInstance3D = way_model(str(meshes[3]), direction == "up", reach, size, laid_as.x if laid_as.x > 0.0 else 1.0)
+		if laid_as.x > 0.0:
+			stair.transform = climb_place(str(meshes[3]), direction, anchor, laid_as.x, reach / NatureKit.height_of(str(meshes[3])), int(laid_as.y))
 		if climbs_rock(str(meshes[3])):
 			if direction == "up":
 				climb_over(view, direction, anchor, str(meshes[3]), stair.transform)
@@ -172,18 +174,29 @@ static func build(view: MapRoomView, parent: Node3D, direction: String, anchor: 
 
 const STONE_LIFT: float = 1.3
 
+## The start of a climbed piece's `way` kind; the ground's name follows.
 const CLIMBED_PIECE: String = "climb_"
+## The material of a climbed piece's row.
 const PIECE_MATERIAL: String = "rock"
+## The widest and narrowest a climbed piece is scaled across.
 const CLIMB_BROADEST: float = 1.15
 const CLIMB_NARROWEST: float = 0.5
+## The kind's ground of the piece lining a way down.
 const SHAFT_GROUND: String = "shaft"
+## The shares of the climb's width tried.
 const CLIMB_SHARES: Array[float] = [1.0, 0.85]
+## The quarter turns from the way's facing a climbed piece is tried at, in order.
+const CLIMB_QUARTERS: Array[int] = [0, 1, -1]
+## How near the rock a piece's `back` points must be, in units.
 const CLIMB_BACK_GAP: float = 0.6
+## How far a piece keeps from an open side, in units.
 const CLIMB_SIDE_ROOM: float = 1.0
 
+## Whether the piece is one that is climbed.
 static func climbs_rock(piece: String) -> bool:
 	return TypedRead.text(TypedRead.dict(NatureKit.entry_of(piece), "way"), "kind").begins_with(CLIMBED_PIECE)
 
+## Whether this way would be drawn as a bare rope, so a climbed piece may take its place.
 static func roped(kind: String, direction: String, material: String, lining: String, anchor: Dictionary) -> bool:
 	var up: bool = direction == "up"
 	if kind not in WayGround.CLIMBED or material == "vine" or WayMouth.tree_faced(kind, direction, anchor) \
@@ -195,6 +208,7 @@ static func roped(kind: String, direction: String, material: String, lining: Str
 		return false
 	return not (up and kind == "climb" and WayMouth.finish_of(anchor) == WayMouth.FINISHED)
 
+## The climbed piece that takes the rope's place, "" where the words or the room allow none.
 static func climbed_model(view: MapRoomView, kind: String, direction: String, material: String, lining: String, anchor: Dictionary) -> String:
 	if not roped(kind, direction, material, lining, anchor):
 		return ""
@@ -202,22 +216,29 @@ static func climbed_model(view: MapRoomView, kind: String, direction: String, ma
 	if ground.is_empty():
 		return ""
 	var piece: String = chosen_model(view, CLIMBED_PIECE + (SHAFT_GROUND if direction == "down" else ground), direction, PIECE_MATERIAL, anchor)
-	return piece if direction == "down" or climb_broad(view, view.catalogue_of(), piece, direction, anchor) > 0.0 else ""
+	return piece if direction == "down" or climb_choice(view, view.catalogue_of(), piece, direction, anchor).x > 0.0 else ""
 
-static func climb_broad(view: MapRoomView, catalogue: MapCatalogue, piece: String, direction: String, anchor: Dictionary) -> float:
-	if piece.is_empty():
-		return 0.0
-	var broad: float = clampf(WayShape.reach_of(anchor, direction) / NatureKit.height_of(piece), CLIMB_NARROWEST, CLIMB_BROADEST)
-	for share: float in CLIMB_SHARES:
-		if climb_lies_free(view, catalogue, piece, direction, anchor, broad * share):
-			return broad * share
-	return 0.0
+## How the piece climbed up to this way is laid: x its width, y the quarter turns from the way's own facing; x 0 where it lies
+## nowhere. The width follows the climb, its own facing is tried first and each facing at both shares of that width.
+static func climb_choice(view: MapRoomView, catalogue: MapCatalogue, piece: String, direction: String, anchor: Dictionary) -> Vector2:
+	if piece.is_empty() or NatureMeshes.mesh(piece) == null:
+		return Vector2.ZERO
+	var high: float = WayShape.reach_of(anchor, direction) / NatureKit.height_of(piece)
+	var broad: float = clampf(high, CLIMB_NARROWEST, CLIMB_BROADEST)
+	for quarter: int in CLIMB_QUARTERS:
+		for share: float in CLIMB_SHARES:
+			var seat: Transform3D = climb_place(piece, direction, anchor, broad * share, high, quarter)
+			if climb_lies_free(view, catalogue, piece, direction, anchor, seat):
+				return Vector2(broad * share, quarter)
+	return Vector2.ZERO
 
-static func climb_lies_free(view: MapRoomView, catalogue: MapCatalogue, piece: String, direction: String, anchor: Dictionary, broad: float) -> bool:
+## Whether the piece seated so has the room's rock behind it and lies over no standing place, other way or open side.
+static func climb_lies_free(view: MapRoomView, catalogue: MapCatalogue, piece: String, direction: String, anchor: Dictionary,
+		local: Transform3D) -> bool:
 	if CaveRoomField.of(view) == null:
 		return false
 	var way: Dictionary = TypedRead.dict(NatureKit.entry_of(piece), "way")
-	var seat: Transform3D = WayShape.frame(direction, anchor) * climb_seat(way, WayShape.size_of(anchor), broad, broad)
+	var seat: Transform3D = WayShape.frame(direction, anchor) * local
 	for spot: Array in TypedRead.arr(way, "back"):
 		if not CaveRoomField.in_rock(view, seat * Vector3(float(spot[0]), 0.0, float(spot[1])), CLIMB_BACK_GAP):
 			return false
@@ -236,13 +257,28 @@ static func climb_lies_free(view: MapRoomView, catalogue: MapCatalogue, piece: S
 			return false
 	return true
 
+## The piece's transform in its way's frame: climb_seat() turned `quarter` quarter turns about the way's end, then moved as far as it
+## takes for the whole model to be inside the room's own box.
+static func climb_place(piece: String, direction: String, anchor: Dictionary, broad: float, high: float, quarter: int) -> Transform3D:
+	var way: Dictionary = TypedRead.dict(NatureKit.entry_of(piece), "way")
+	var seat: Transform3D = Transform3D(Basis(Vector3.UP, -PI * 0.5 * quarter), Vector3.ZERO) * climb_seat(way, WayShape.size_of(anchor), broad, high)
+	var into: Transform3D = WayShape.frame(direction, anchor)
+	var box: AABB = (into * seat) * NatureMeshes.mesh(piece).get_aabb()
+	var half: float = Grid.SIZE * 0.5
+	var shift := Vector3(maxf(-half - box.position.x, 0.0) + minf(half - box.end.x, 0.0), 0.0,
+		maxf(-half - box.position.z, 0.0) + minf(half - box.end.z, 0.0))
+	return Transform3D(Basis.IDENTITY, into.basis.inverse() * shift) * seat
+
+## Whether `at` is inside the ellipse of the ground rect.
 static func over_ground(ground: Rect2, at: Vector3) -> bool:
 	return ((Vector2(at.x, at.z) - ground.get_center()) / (ground.size * 0.5)).length() < 1.0
 
+## A climbed piece in its way's frame: its front to the room, its back at the way's far edge.
 static func climb_seat(way: Dictionary, size: Vector2, broad: float, high: float) -> Transform3D:
 	return Transform3D(Basis.from_scale(Vector3(broad, high, broad)) * Basis(Vector3.UP, PI),
 		Vector3(0.0, 0.0, (size.y - TypedRead.num(way, "run", size.y) * broad) * 0.5))
 
+## Lays the way up along the piece's course, its foot where people arrive.
 static func climb_over(view: MapRoomView, direction: String, anchor: Dictionary, piece: String, seat: Transform3D) -> void:
 	var key: String = "exit:" + direction
 	if not view.anchors.has(key):
@@ -432,6 +468,7 @@ static func pick_model(pieces: Array[String], kind: String, h: float, size: Vect
 		return ""
 	return pool[absi(seed.hash()) % pool.size()]
 
+## The node of a way's model, sized to the climb `h` and the way's `size`.
 static func way_model(piece: String, up: bool, h: float, size: Vector2, broad: float = 1.0) -> MeshInstance3D:
 	var way: Dictionary = NatureKit.entry_of(piece).get("way", {})
 	var node := MeshInstance3D.new()

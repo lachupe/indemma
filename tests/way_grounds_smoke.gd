@@ -41,13 +41,13 @@ func check_without_pieces(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 		if rows.has(piece):
 			taken[piece] = rows[piece]
 			rows.erase(piece)
-	check(RockTop.piece().is_empty(), "no rock is at hand once its row is gone")
+	check(RockSite.piece().is_empty(), "no rock is at hand once its row is gone")
 	for id: String in [PILE_ROOM, FOOT_ROOM, TOP_ROOM]:
 		var view: MapRoomView = built_view(catalogue, overlay, id)
 		var places: Dictionary = RoomAnchors.resolve(catalogue, overlay, id, view.vertical_exits)
 		for direction: String in view.vertical_exits:
 			check_eq(view.anchors["exit:" + direction], places["exit:" + direction], "without the pieces a way lies where it lay")
-			check(not RockTop.draws_way(catalogue, id, direction), "without the rock the old way is drawn")
+			check(not RockSite.draws_way(catalogue, id, direction), "without the rock the old way is drawn")
 		check_eq(view.find_children("StairModel", "MeshInstance3D", true, false).size() + view.find_children(RockTop.NODE, "MeshInstance3D", true, false).size(), 0,
 			"without the pieces nothing new is drawn")
 		check(not view.floor_undrawn or view.has_meta(CaveRoomField.META), "without the rock its top keeps its floor")
@@ -55,8 +55,8 @@ func check_without_pieces(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	rows.merge(taken)
 
 func check_rooms(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
-	check_eq(RockTop.foot_of(catalogue, TOP_ROOM), FOOT_ROOM, "the smaller room on top of a rock stands over its foot room")
-	check_eq(RockTop.top_over(catalogue, FOOT_ROOM), TOP_ROOM, "and the foot room knows the rock stands in it")
+	check_eq(RockSite.foot_of(catalogue, TOP_ROOM), FOOT_ROOM, "the smaller room on top of a rock stands over its foot room")
+	check_eq(RockSite.top_over(catalogue, FOOT_ROOM), TOP_ROOM, "and the foot room knows the rock stands in it")
 	var climbed: MapRoomView = built_view(catalogue, overlay, PILE_ROOM)
 	var drawn: Array[Node] = climbed.find_children("StairModel", "MeshInstance3D", true, false)
 	check(not drawn.is_empty(), "a climb over a pile of rubble draws a piece, not a bare rope")
@@ -73,7 +73,7 @@ func check_rooms(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	check_eq(top.find_children(RockTop.NODE, "MeshInstance3D", true, false).size(), 0, "the room on the rock leaves its rock to the foot room")
 	var tors: Array[Node] = foot.find_children(RockTop.NODE, "MeshInstance3D", true, false)
 	check_eq(tors.size(), 1, "the foot room draws the rock")
-	check_eq(RockTop.draws_way(catalogue, FOOT_ROOM, "up"), tors.size() == 1, "the rock takes the place of the way up only where it is drawn")
+	check_eq(RockSite.draws_way(catalogue, FOOT_ROOM, "up"), tors.size() == 1, "the rock takes the place of the way up only where it is drawn")
 	if tors.size() == 1:
 		var tor := tors[0] as MeshInstance3D
 		var box: AABB = NatureMeshes.relative_transform(tor, foot) * tor.get_aabb()
@@ -85,8 +85,22 @@ func check_rooms(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	var back: PackedVector3Array = top.anchors["exit:down"]["ground_route"]
 	check(absf(route[0].y - drop) < 0.3 and absf(route[-1].y) < 0.3, "the way up leads down the rock to the foot floor (%s)" % [route])
 	check(absf(back[0].y + drop) < 0.3 and absf(back[-1].y) < 0.3, "the way down leads up the rock to the top (%s)" % [back])
+	check_kept(foot)
 	foot.free()
 	top.free()
+
+## Nothing the foot room lays or stands on its floor is inside the floor the rock takes.
+func check_kept(foot: MapRoomView) -> void:
+	var taken: Array[Rect2] = RoomSpots.route_kept(TypedRead.dict(foot.anchors, RoomSpots.ROCK_KEPT))
+	check_eq(taken.size(), 1, "the foot room's places say where the rock stands")
+	for key: String in foot.anchors:
+		if not (key.begins_with("spot:") or key.begins_with("slot:")):
+			continue
+		var at: Array = (foot.anchors[key] as Dictionary).get("at", [])
+		var spot := Vector2(float(at[0]), float(at[1])) if at.size() >= 2 else Vector2.INF
+		check(taken.all(func(box: Rect2) -> bool: return not box.has_point(spot)), "%s is not inside the rock (%s, %s)" % [key, spot, taken])
+	var kept: Array[Rect2] = KeptClear.of_ways(foot.vertical_exits, foot.anchors)
+	check(taken.all(func(box: Rect2) -> bool: return kept.has(box)), "the room's dressing keeps off the rock")
 
 func check_near_look() -> void:
 	check(ShellSkin.look_of(PackedColorArray(), PackedColorArray()).is_empty(), "with no wall near, a piece keeps the plain rock")

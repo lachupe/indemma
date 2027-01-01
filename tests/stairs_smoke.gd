@@ -2,7 +2,10 @@
 extends "res://tests/test_support.gd"
 
 
-const ROCK_ROOT: float = 0.5
+## How far over its foot a climbed piece's point still counts as standing on the ground.
+const ROCK_LOW: float = 0.5
+## How far a climbed piece's lowest point may lie from where its row's `sunk` puts it.
+const ROOT_SLACK: float = 0.1
 const CLIMB_EDGE: float = 0.15
 const CLIMB_KNEE: float = 0.5
 const CLIMB_FOOTING: float = 0.6
@@ -776,49 +779,59 @@ func railed_checks() -> void:
 			check_eq(told, raised > TREAD_OFF, "One step %.2f too high on a railed %s" % [raised, kind])
 	check(rail_problems(RAIL_MOST).is_empty() and not rail_problems(RAIL_MOST + 0.05).is_empty(), "A rail higher than a rail is told")
 
+## climb_problems() on made blocks: each fault is told, and a heap in its place has none.
 func climb_checks() -> void:
 	var heap: PackedVector3Array = Transform3D(Basis.IDENTITY, Vector3(4.0, 2.2, -4.0)) * moulded(Vector3(6.0, 5.0, 4.0))
 	var ground := Rect2(1.0, -6.0, 6.0, 4.0)
 	var places: Array[Vector2] = [Vector2.ZERO, Vector2(0.0, -4.0)]
 	var walled: Callable = func(x: float, _z: float) -> float: return 6.0 - x
 	var open: Callable = func(_x: float, _z: float) -> float: return 3.0
-	check_eq(climb_problems(heap, 0.0, ground, places, walled), PackedStringArray(), "a heap in its place against the wall has no fault")
+	check_eq(climb_problems(heap, 0.0, ground, places, walled, 0.3), PackedStringArray(), "a heap in its place against the wall has no fault")
 	var ahead := Vector3(-2.0, 0.0, 0.0)
-	check(names_fault(climb_problems(shifted(heap, ahead), 0.0, ground, places, walled), "footprint"), "a heap pushed out of its place into the room is told")
+	check(names_fault(climb_problems(shifted(heap, ahead), 0.0, ground, places, walled, 0.3), "footprint"), "a heap pushed out of its place into the room is told")
 	var over := Vector3(-1.5, 0.0, 2.5)
-	check(names_fault(climb_problems(shifted(heap, over), 0.0, Rect2(ground.position + Vector2(over.x, over.z), ground.size), places, walled), "people stand"),
+	check(names_fault(climb_problems(shifted(heap, over), 0.0, Rect2(ground.position + Vector2(over.x, over.z), ground.size), places, walled, 0.3), "people stand"),
 		"a heap laid over the standing place is told")
 	var past := Vector3(3.0, 0.0, 0.0)
 	var past_ground := Rect2(ground.position + Vector2(past.x, past.z), ground.size)
-	check(names_fault(climb_problems(shifted(heap, past), 0.0, past_ground, places, open), "outside the room"), "a heap standing in the open past its room is told")
-	check(not names_fault(climb_problems(shifted(heap, past), 0.0, past_ground, places, walled), "outside the room"), "the same heap running into the rock there is not")
-	check(names_fault(climb_problems(shifted(heap, Vector3.UP * 0.5), 0.0, ground, places, walled), "floor"), "a heap lifted off the floor is told")
-	check(names_fault(climb_problems(shifted(heap, Vector3.DOWN * 0.5), 0.0, ground, places, walled), "floor"), "a heap sunk in the floor is told")
+	check(names_fault(climb_problems(shifted(heap, past), 0.0, past_ground, places, open, 0.3), "outside the room"), "a heap standing in the open past its room is told")
+	check(names_fault(climb_problems(shifted(heap, past), 0.0, past_ground, places, walled, 0.3), "outside the room"), "running into the rock there does not excuse it")
+	check_eq(climb_problems(heap, 0.0, Rect2(ground.position, Vector2(4.0, ground.size.y)), places, walled, 0.3), PackedStringArray(),
+		"inside its room a heap may run past its footprint into the rock")
+	check(names_fault(climb_problems(heap, 0.0, ground, places, walled), "floor"), "a foot sunk deeper than its row says is told")
+	check(names_fault(climb_problems(shifted(heap, Vector3.UP * 0.5), 0.0, ground, places, walled, 0.3), "floor"), "a heap lifted off the floor is told")
+	check(names_fault(climb_problems(shifted(heap, Vector3.DOWN * 0.5), 0.0, ground, places, walled, 0.3), "floor"), "a heap sunk in the floor is told")
 	var corner := Vector3(1.0, -0.3, 0.0)
 	var tilted: PackedVector3Array = Transform3D(Basis.IDENTITY, corner) * (Transform3D(Basis(Vector3.BACK, 0.1), Vector3.ZERO) * shifted(heap, -corner))
-	check(names_fault(climb_problems(tilted, 0.0, ground, places, open), "floats"), "a heap with one side off the floor is told")
+	check(names_fault(climb_problems(tilted, 0.0, ground, places, open, 0.3), "floats"), "a heap with one side off the floor is told")
 
+## The faces of a plain block of this size.
 static func moulded(size: Vector3) -> PackedVector3Array:
 	var block := BoxMesh.new()
 	block.size = size
 	return block.get_faces()
 
+## The faces moved by `by`.
 static func shifted(faces: PackedVector3Array, by: Vector3) -> PackedVector3Array:
 	return Transform3D(Basis.IDENTITY, by) * faces
 
+## Whether any problem holds `word`.
 static func names_fault(problems: PackedStringArray, word: String) -> bool:
 	for problem: String in problems:
 		if problem.contains(word):
 			return true
 	return false
 
+## climb_problems() of a climbed piece as it is seated in `view`: its room's standing places, the mouths of its other ways and the
+## open sides, and how deep the piece's row says its foot is sunk.
 static func broad_climb_problems(view: MapRoomView, catalogue: MapCatalogue, piece: String, direction: String, anchor: Dictionary,
 		faces: PackedVector3Array) -> PackedStringArray:
-	var broad: float = RoomWaysBuilder.climb_broad(view, catalogue, piece, direction, anchor)
-	if broad <= 0.0:
+	var chosen: Vector2 = RoomWaysBuilder.climb_choice(view, catalogue, piece, direction, anchor)
+	if chosen.x <= 0.0:
 		return PackedStringArray(["lies over where people stand, another way or an open side, or has no rock behind it"])
 	var way: Dictionary = TypedRead.dict(NatureKit.entry_of(piece), "way")
-	var seat: Transform3D = WayShape.frame(direction, anchor) * RoomWaysBuilder.climb_seat(way, WayShape.size_of(anchor), broad, broad)
+	var high: float = WayShape.reach_of(anchor, direction) / NatureKit.height_of(piece)
+	var seat: Transform3D = WayShape.frame(direction, anchor) * RoomWaysBuilder.climb_place(piece, direction, anchor, chosen.x, high, int(chosen.y))
 	var laid: Rect2 = WayShape.rect(TypedRead.arr(way, "ground"))
 	var near: Vector3 = seat * Vector3(laid.position.x, 0.0, laid.position.y)
 	var far: Vector3 = seat * Vector3(laid.end.x, 0.0, laid.end.y)
@@ -842,11 +855,17 @@ static func broad_climb_problems(view: MapRoomView, catalogue: MapCatalogue, pie
 			var gate: Vector3 = FaceInput.NORMALS[side] * Grid.SIZE * 0.5
 			places.append(Vector2(gate.x, gate.z))
 	var field: CaveRoomField = CaveRoomField.of(view)
-	return climb_problems(faces, WayShape.foot_of(anchor), Rect2(Vector2(near.x, near.z), Vector2.ZERO).expand(Vector2(far.x, far.z)), places, field.depth_at)
+	var sunk: float = TypedRead.num(way, "sunk", 0.0) * high
+	return climb_problems(faces, WayShape.foot_of(anchor), Rect2(Vector2(near.x, near.z), Vector2.ZERO).expand(Vector2(far.x, far.z)), places, field.depth_at,
+		sunk)
 
-static func climb_problems(faces: PackedVector3Array, foot: float, ground: Rect2, places: Array[Vector2], depth: Callable) -> PackedStringArray:
+## What is wrong with a climbed piece's faces. No point may lie outside the room's own box; inside it a point outside the piece's
+## ground may only run into the rock. Its lowest point lies `sunk` under the floor, and it hangs over no place people stand.
+static func climb_problems(faces: PackedVector3Array, foot: float, ground: Rect2, places: Array[Vector2], depth: Callable,
+		sunk: float = 0.0) -> PackedStringArray:
 	var problems: PackedStringArray = []
 	var own: Rect2 = ground.grow(CLIMB_EDGE)
+	var box: Rect2 = ROOM_BOX.grow(0.001)
 	var astray: int = 0
 	var past: int = 0
 	var lowest: float = INF
@@ -857,20 +876,17 @@ static func climb_problems(faces: PackedVector3Array, foot: float, ground: Rect2
 		lowest = minf(lowest, point.y)
 		if point.y <= foot:
 			rooted.append(at)
-		if point.y < foot + ROCK_ROOT:
+		if point.y < foot + ROCK_LOW:
 			low.append(at)
-		if point.y <= foot + 0.1 or (own.has_point(at) and ROOM_BOX.has_point(at)):
-			continue
-		if float(depth.call(at.x, at.y)) < RoomWaysBuilder.CLIMB_BACK_GAP:
-			continue
-		astray += 0 if own.has_point(at) else 1
-		past += 0 if ROOM_BOX.has_point(at) else 1
+		past += 0 if box.has_point(at) else 1
+		if point.y > foot + 0.1 and not own.has_point(at) and float(depth.call(at.x, at.y)) >= RoomWaysBuilder.CLIMB_BACK_GAP:
+			astray += 1
 	if astray > 0:
 		problems.append("%d points outside its footprint %s in the open" % [astray, own])
 	if past > 0:
-		problems.append("%d points outside the room in the open" % past)
-	if lowest > foot or lowest < foot - ROCK_ROOT:
-		problems.append("its root at %.2f is not in the floor %.2f" % [lowest, foot])
+		problems.append("%d points outside the room" % past)
+	if absf(lowest - (foot - sunk)) > ROOT_SLACK:
+		problems.append("its root at %.2f is not %.2f under the floor %.2f" % [lowest, sunk, foot])
 	elif not span_of(rooted).grow(CLIMB_FOOTING).encloses(span_of(low)):
 		problems.append("floats beside what stands on the ground: %s, rooted %s" % [span_of(low), span_of(rooted)])
 	for place: Vector2 in places:
@@ -878,12 +894,14 @@ static func climb_problems(faces: PackedVector3Array, foot: float, ground: Rect2
 			problems.append("over %s, where people stand" % place)
 	return problems
 
+## The rectangle holding every point.
 static func span_of(points: Array[Vector2]) -> Rect2:
 	var span := Rect2(points[0], Vector2.ZERO) if not points.is_empty() else Rect2()
 	for point: Vector2 in points:
 		span = span.expand(point)
 	return span
 
+## Whether any face at or above `height` lies over `square`.
 static func rock_over(faces: PackedVector3Array, height: float, square: Rect2) -> bool:
 	for i: int in range(0, faces.size(), 3):
 		if maxf(faces[i].y, maxf(faces[i + 1].y, faces[i + 2].y)) <= height:
