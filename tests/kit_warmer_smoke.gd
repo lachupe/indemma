@@ -187,6 +187,7 @@ func outside_off_the_main_thread(reader: OrderReader) -> void:
 	if id.is_empty():
 		print("no small outside with its files installed")
 		return
+	MiniatureMeshes.kept().erase(id)
 	var row: Dictionary = TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(CampOutside.PATH)), id)
 	var warmer := RoomWarmer.new()
 	warmer.enabled = true
