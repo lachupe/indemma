@@ -4,7 +4,7 @@ Date: 2027-01-01   Decided by: the user
 Tags: map-edits, overlays, hand, testing   Tickets: FIX.2523
 
 ## Evidence
-> This is a bit late, isnt it? Whoever moves the rooms, must use the tool. Whoever places the room, must find out and know that there is a conflict. The origin should find out earlier and fix it. Not the tool. (2027-01-01)
+> This is a bit late, isn't it? Whoever moves the rooms, must use the tool. Whoever places the room, must find out and know that there is a conflict. The origin should find out earlier and fix it. Not the tool. (2027-01-01)
 
 On the check that comes later:
 
@@ -20,7 +20,8 @@ One question, `tools/hand_conflicts.py`: does this change stand a room on anothe
 Every tool that writes, joins or hands over places asks it before it is done and refuses, naming both rooms, their cells and the spec
 or line that placed each. Whoever made the change mends it, in the change. A tool never mends it by itself. Places go into the hand layer
 through the tools only. The late checks stay as a net: each hit is listed with its rooms, the spec and the commit that wrote each line, and
-counted; each gets a ticket that closes the way it came in by. The count should stay 0.
+counted (the user's words, second quote). The worker's addition, not the user's words: each hit gets a ticket that closes the way it came in by,
+and the count should stay 0. A hit is counted only on main or on a package's branch, once for the same kind and rooms.
 
 ## Why
 The one who places a room knows what it is for. Found later, the same conflict costs a package's gate, a repair by somebody else and
