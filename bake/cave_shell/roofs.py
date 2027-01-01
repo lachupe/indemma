@@ -16,14 +16,17 @@ CLIMB = 1.1               # units a roof climbs from its walls to its crown
 SHOULDER = (0.9, 3.6)     # units in from the wall over which it does, the steepest place and the slowest
 SHOULDER_SIZE = 5.5       # units from a steep place to a slow one
 FACE = 0.7                # units between the deepest face of a roof and the farthest out
+FACED = 1.7               # times a roof's share of its climb its faces are deep, up to the whole of FACE: finished rock climbs less, its faces are as deep
+FACES_FIRST = 0.8         # share of the rock over a capped roof its faces take before its smooth climb has any
 HEAD, HEAD_IN = 0.15, 2.8  # the share of FACE at the walls' heads, and units in from them over which it grows to the whole
 DOWN = 0.9                # units a roof with no rock over it comes down at most
 TOLD_DOWN = 0.25          # share of a told height (told_at()) its roof comes down at most
 CLEAR = 3.0               # units it leaves over the floor, where there were so many
 SWELL, SWELL_SIZE = 0.6, 11.0   # units the crown of a wide hall wanders, and from one swell to the next
 SWELL_IN = (3.0, 7.0)     # units in from the walls where the swell begins, and where it is whole
-SIZES = (np.array([4.6, 4.6, 4.6]), np.array([2.3, 2.3, 2.3]))   # as relief.SIZES
+SIZES = (np.array([5.5, 5.5, 5.5]), np.array([3.8, 3.8, 3.8]))   # as relief.SIZES
 STANDS = (1.0, 0.3)       # as relief.STANDS
+LEAN = relief.Lean((6.0, 11.0), (11.0, 12.0), 0.08, (0.0, 0.2), FACE, 1.6, 0.35)   # as relief.WALL_LEAN, level
 OPENING_OVER, OWN_OVER = 3.0, 5.0   # as relief.OPENING_OVER and OWN_OVER: the roof comes down slowly to a plain one
 ARCH_NEAR, ARCH_OVER = 1.0, 2.0   # units off an arch over a way or a vault (by_arches()) the roof stays plain, and over which it then climbs whole
 LOW, LEAST = (2.6, 3.5), 0.12   # units from floor to roof under which a room is a low place, the lowest and a plain passage's; what it keeps
@@ -84,26 +87,28 @@ class Roof(relief.Faced):
 
     def __init__(self, f, x, y):
         self.f, self.level = f, f.storey * LEVEL_HEIGHT
-        self.blocks = relief.Blocks(self.flat(x, y), SIZES, STANDS) if len(x) else None
+        self.blocks = relief.Blocks(self.flat(x, y), SIZES, STANDS, LEAN) if len(x) else None
 
     def flat(self, x, y):
         return np.stack([x, y, np.full(len(x), self.level)], axis=1)
 
     def read(self, x, y, depth, share=None):
-        """(the face each plan point `depth` units in from the walls lies on, units its roof climbs over the plain one with rock enough there)."""
+        """(the face each plan point `depth` units in from the walls lies on, units the smooth part of its roof climbs over the plain one with rock
+        enough there, units its face lies over that)."""
         share = shares(self.f, x, y, depth) if share is None else share
-        face, up = np.full(len(x), -1, np.int64), np.zeros(len(x))
+        face, up, over = np.full(len(x), -1, np.int64), np.zeros(len(x)), np.zeros(len(x))
         on = np.flatnonzero(share > 0.0)
         if len(on):
             own, deep = self.blocks.faces(self.flat(x[on], y[on]))
             smooth, shoulder = climbed(x[on], y[on], depth[on])
             face[on] = own * 2 + shoulder
-            up[on] = share[on] * (smooth + FACE * deep * (HEAD + (1.0 - HEAD) * np.clip(depth[on] / HEAD_IN, 0.0, 1.0)))
-        return face, up
+            up[on] = share[on] * smooth
+            over[on] = faced(share[on]) * deep * (HEAD + (1.0 - HEAD) * np.clip(depth[on] / HEAD_IN, 0.0, 1.0))
+        return face, up, over
 
     def faces(self, at):
-        face, up = self.read(at[:, 0], at[:, 1], -self.f(at[:, 0], at[:, 1]))
-        return face, up / FACE
+        face, up, over = self.read(at[:, 0], at[:, 1], -self.f(at[:, 0], at[:, 1]))
+        return face, (up + over) / FACE
 
     def between(self, p, q):
         """As Faced.between(); how far in from the walls a point lies is read at the two ends alone, along so short an edge it runs even."""
@@ -112,12 +117,23 @@ class Roof(relief.Faced):
         return lambda at, mid: self.read(at[:, 0], at[:, 1], start + (end - start) * mid, ends)[0]
 
 
-def fitted(up, share, room, down):
-    """The climbs `up` of a roof that keeps `share` of its own under `room` units of rock: flatter where they are fewer, and come down as far
-    as they lack, by `down` at most."""
-    most, rock = np.maximum(share * (CLIMB + SWELL + FACE), 1e-9), np.maximum(room, 0.0)
-    less = np.minimum((rock + down) / most, 1.0)
-    return up * less - np.maximum(most * less - rock, 0.0)
+def faced(share):
+    """Units between the deepest face and the farthest out of a roof that keeps `share` of its climb: one that climbs less has faces as deep."""
+    return FACE * np.minimum(share * FACED, 1.0)
+
+
+def highest(share):
+    """Units a roof that keeps `share` of its climb stands over the plain one at most."""
+    return share * (CLIMB + SWELL) + faced(share)
+
+
+def fitted(up, over, share, room, down):
+    """The climbs `up` and the faces `over` them of a roof that keeps `share` of its own under `room` units of rock: where they are fewer the smooth
+    climb grows flatter first and the faces, which take FACES_FIRST of the room, last, and both come down as far as they lack, by `down` at most."""
+    smooth, faces, rock = np.maximum(share * (CLIMB + SWELL), 1e-9), np.maximum(faced(share), 1e-9), np.maximum(room, 0.0)
+    held = np.minimum(FACES_FIRST * (rock + down) / faces, 1.0)
+    less = np.clip((rock + down - faces * held) / smooth, 0.0, 1.0)
+    return up * less + over * held - np.maximum(smooth * less + faces * held - rock, 0.0)
 
 
 def rise(f, px, py, F, roof, limit, floor=None):
@@ -130,7 +146,7 @@ def rise(f, px, py, F, roof, limit, floor=None):
     on = np.flatnonzero(share > 0.0)
     if len(on):
         x, y, share, plain = x[on], y[on], share[on], roof.ravel()[on]
-        most, told = share * (CLIMB + SWELL + FACE), told_at(f, x, y)
+        most, told = highest(share), told_at(f, x, y)
         room = np.minimum(limit.ravel()[on] - plain, most) * (1.0 - told)
         down = DOWN * share + np.maximum(most - DOWN * share, 0.0) * told
         tight = np.flatnonzero(room < most)
@@ -138,5 +154,5 @@ def rise(f, px, py, F, roof, limit, floor=None):
             ground = mesh.heights(f, x[tight], y[tight])[0] if floor is None else np.broadcast_to(floor, px.shape).ravel()[on][tight]
             over = plain[tight] - ground
             down[tight] = np.clip(over - CLEAR, 0.0, np.minimum(down[tight], np.maximum(over * TOLD_DOWN, DOWN * share[tight])))
-        out[on] = fitted(Roof(f, x, y).read(x, y, depth[on], share)[1], share, room, down)
+        out[on] = fitted(*Roof(f, x, y).read(x, y, depth[on], share)[1:], share, room, down)
     return out.reshape(px.shape)

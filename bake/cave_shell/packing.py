@@ -12,6 +12,7 @@ DEPTH_STEPS, FLOOR_STEPS = 8.0, 64.0
 SCALE_STEPS = 128.0
 LAYER_BYTES = 4 + len(tone.OVERLAYS)
 FLOOR_BATCHES = (0, 5)
+FACED_BATCHES = (1, 3)
 BATCHES = {"floor": 0, "walls": 1, "cap": 2, "rim": 2, "walls_high": 3, "ceiling": 3, "hill": 3, "dark": 4, "lid": 4, "bed": 5, "end": 6, "end_high": 7}
 UNDRAWN = ("sky",)
 MATERIALS = ["cave|floor", "cave|walls", "cave|top", "cave|high", "cave|dark", "cave|bed", "cave|end", "cave|end_high"]
@@ -70,7 +71,7 @@ def pack_tile(batches, tones=None, layers=None):
         else:
             surfaces = np.zeros((len(v), LAYER_BYTES), np.int64)
             surfaces[:, 2] = 255
-        rows.append({"material": batch, "points": v, "normals": n, "triangles": tri, "tones": tones(v) if tones is not None else None,
+        rows.append({"material": batch, "points": v, "normals": n, "triangles": tri, "tones": tones(v, tri if batch in FACED_BATCHES else None) if tones is not None else None,
                      "layers": surfaces})
     return pack.pack_tile({pack.GEOMETRY: pack.pack_geometry(rows)})
 

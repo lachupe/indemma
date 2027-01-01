@@ -197,13 +197,22 @@ class Roofs(unittest.TestCase):
         roofs.Roof(f, at[:, 0], at[:, 1]).faces(at)
 
     def test_a_roof_that_fits_its_rock_changes_without_a_jump(self):
-        share, up = np.array([0.58]), np.array([0.9])
+        share, up, over = np.array([0.58]), np.array([0.8]), np.array([0.3])
         room = np.linspace(-1.0, 4.0, 501)
-        fitted = np.array([roofs.fitted(up, share, np.array([r]), roofs.DOWN * share)[0] for r in room])
+        fitted = np.array([roofs.fitted(up, over, share, np.array([r]), roofs.DOWN * share)[0] for r in room])
         self.assertLess(float(np.abs(np.diff(fitted)).max()), 0.02)
-        self.assertAlmostEqual(float(fitted[-1]), 0.9)
+        self.assertAlmostEqual(float(fitted[-1]), 1.1)
         self.assertTrue((fitted <= np.maximum(room, 0.0) + 1e-9).all())
         self.assertGreaterEqual(float(fitted.min()), -roofs.DOWN)
+
+    def test_a_capped_roof_keeps_its_faces_before_its_climb(self):
+        share, down = np.array([0.58, 0.58]), roofs.DOWN * 0.58
+        deepest, farthest = np.array([0.0, roofs.faced(0.58)]), np.zeros(2)
+        for rock in (0.0, 0.3, 1.0):
+            faces = np.ptp(roofs.fitted(farthest, deepest, share, rock, down))
+            self.assertGreaterEqual(float(faces), min(roofs.FACES_FIRST * (rock + down), roofs.faced(0.58)) - 1e-9)
+            climb = np.ptp(roofs.fitted(np.array([0.0, 0.58 * roofs.CLIMB]), farthest, share, rock, down))
+            self.assertLess(float(climb) / (0.58 * roofs.CLIMB), float(faces) / roofs.faced(0.58))
 
     def test_a_vault_keeps_its_own_shape(self):
         p = row_of("rough", "rough", "rough")

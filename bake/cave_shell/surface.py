@@ -90,6 +90,16 @@ def creased(f, px, h, py, out):
     return out * (1.0 - (1.0 - CREASE_DARK) * (near_wall * low)[:, None]) * aprons.crease(f, px, py)[:, None]
 
 
-def at(f, v):
-    """(n, 3) multipliers of shell points: the room's tone times the rock's own shades, lost in the dark down a chasm (pits.lit())."""
-    return tone.at(f, v[:, 0], -v[:, 2]) * shades(f, v) * pits.lit(f, v[:, 0], -v[:, 2], v[:, 1])[:, None]
+def faced(f, v, tri):
+    """(n, 1) multipliers of the points of triangles `tri`: the stone of the face each lies on (blocks.mineral()), read in the triangles' middles."""
+    middle = v[tri].mean(axis=1)
+    own = np.repeat(blocks.mineral(f, middle[:, 0], middle[:, 1], -middle[:, 2]), 3)
+    count = np.bincount(tri.ravel(), minlength=len(v))
+    return 1.0 + (np.bincount(tri.ravel(), own, minlength=len(v)) / np.maximum(count, 1))[:, None]
+
+
+def at(f, v, tri=None):
+    """(n, 3) multipliers of shell points: the room's tone times the rock's own shades, lost in the dark down a chasm (pits.lit()). `tri`: the
+    triangles of walls and roofs, whose cut faces differ in their stone."""
+    out = tone.at(f, v[:, 0], -v[:, 2]) * shades(f, v) * pits.lit(f, v[:, 0], -v[:, 2], v[:, 1])[:, None]
+    return out if tri is None else out * faced(f, v, tri)

@@ -363,6 +363,6 @@ def patches(place, storey, grown=(), main=None, which=None):
             row = {"other": str(others[some[0]] if some[0] in others else far_of(place, some[0])), **row}
             if some[0] in others:
                 level_row(place, f, *some[0], row, parts, main)
-        raw = packing.pack_tile(packing.one_block(parts), lambda v, f=f: surface.at(f, v), lambda v, floor, f=f: tone.layers_at(f, v[:, 0], -v[:, 2], floor))
+        raw = packing.pack_tile(packing.one_block(parts), lambda v, tri, f=f: surface.at(f, v, tri), lambda v, floor, f=f: tone.layers_at(f, v[:, 0], -v[:, 2], floor))
         out.append(("+".join(keys), row, raw))
     return out

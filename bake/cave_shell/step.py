@@ -214,7 +214,7 @@ def tiles_task(place_bytes, spots, storey, cuts, aprons):
             if mean:
                 out["tones"][key] = mean
     for (tx, tz), batches in sorted(packing.tiles_of(parts).items()):
-        raw = packing.pack_tile(batches, lambda v: surface.at(f, v), lambda v, floor: tone.layers_at(f, v[:, 0], -v[:, 2], floor))
+        raw = packing.pack_tile(batches, lambda v, tri: surface.at(f, v, tri), lambda v, floor: tone.layers_at(f, v[:, 0], -v[:, 2], floor))
         out["tiles"].append(("%d,%d" % (tx, tz), pack.compress(raw), len(raw)))
     return out
 

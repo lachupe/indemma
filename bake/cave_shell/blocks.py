@@ -29,6 +29,8 @@ WALL_BACK = (0.8, 1.2)     # units into the rock over which that dark ends: past
 WHOLE_ROCK = 0.73         # units of rock left behind a face from which it lies as deep as any (SOLID)
 SOLID = 0.45              # share of the rock behind a wall its faces may take
 PASSES = 5
+ROOF_FROM = 0.3           # units into the hollow from which a triangle is the roof's, not the wall's (mineral())
+BACKS = 3                 # rounds in which a set back point's old place is found
 TURNS, TURN_GAIN, TURN_FLAT, TURN_LEAST = 4, 0.06, 0.6, 0.01   # rounds of turned_edges(), and what a turned edge must gain and keep
 UNTURNS = 6               # rounds in which unturned() takes moves back
 BLUNT = (0.97, 0.9, 0.8, 0.6, -1.0)   # cosine of the turn between a face and the wall's smooth light over which no edge is drawn sharp: the
@@ -287,6 +289,39 @@ def recessed(f, px, h, py):
     share = share * np.clip(solid(f, x, y, outward(f, x, y)) / WHOLE_ROCK, 0.0, 1.0)
     at = np.stack([x, y, h[on] + f.storey * mesh.LEVEL], axis=1)
     out[on] = share * Blocks(at).faces(at)[1]
+    return out
+
+
+def mineral(f, px, h, py):
+    """How much lighter or darker the rock is at the middles of a wall's or a roof's triangles (their height over the storey's own level): one tone
+    over each face (relief.minerals()), none where the faces end. A wall's point is read where it stood before its face was set back."""
+    out = np.zeros(len(px))
+    if f.place.plain_walls:
+        return out
+    off = f(px, py)
+    roof = off < -ROOF_FROM
+    on = np.flatnonzero(roof)
+    if len(on):
+        x, y = px[on], py[on]
+        share = roofs.shares(f, x, y, -off[on])
+        held = on[share > 0.0]
+        if len(held):
+            over = roofs.Roof(f, px[held], py[held])
+            out[held] = share[share > 0.0] * over.blocks.tones(over.flat(px[held], py[held]))
+    on = np.flatnonzero(~roof & (off < WALL_BACK[1]))
+    if len(on):
+        depth = depth_at(f, px[on], py[on]) * calm(f, px[on], py[on])
+        on, depth = on[depth > 0.0], depth[depth > 0.0]
+    if len(on):
+        x, y = px[on], py[on]
+        share = np.clip((h[on] - mesh.heights(f, x, y)[0] - FOOT) / FOOT_OVER, 0.0, 1.0)
+        way = outward(f, x, y)
+        most = SOLID * solid(f, x, y, way)
+        at = np.stack([x, y, h[on] + f.storey * mesh.LEVEL], axis=1)
+        rock, stood = Blocks(at), at.copy()
+        for _ in range(BACKS):
+            stood[:, :2] = at[:, :2] - way * (np.minimum(depth * rock.faces(stood)[1], most) * share)[:, None]
+        out[on] = rock.tones(stood) * share * np.clip(depth / DEEP_LIT, 0.0, 1.0)
     return out
 
 

@@ -9,7 +9,7 @@ from unittest import mock
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from bake.cave_shell import blocks, field, mesh, step  # noqa: E402
+from bake.cave_shell import blocks, field, mesh, relief, step  # noqa: E402
 from bake.cave_shell import rooms as cave_rooms  # noqa: E402
 from bake.cave_shell.field import StoreyField  # noqa: E402
 from tests import test_cave_shell_ways  # noqa: E402
@@ -192,6 +192,49 @@ class Blocks(unittest.TestCase):
         at = np.random.default_rng(3).uniform(0.0, 20.0, (400, 3))
         whole = blocks.Blocks(at).faces(at)[1]
         np.testing.assert_allclose(blocks.Blocks(at[:50]).faces(at[:50])[1], whole[:50])
+
+
+class Faces(unittest.TestCase):
+    STEP = 0.1
+
+    def wall(self, bearing):
+        along, up = np.meshgrid(np.arange(0.0, 60.0, self.STEP), np.arange(0.0, 5.0, self.STEP), indexing="ij")
+        at = np.stack([along.ravel() * np.cos(bearing) + 300.0, along.ravel() * np.sin(bearing) + 100.0, up.ravel()], axis=1)
+        return at, along.shape
+
+    def test_most_faces_lean_six_to_twelve_degrees_and_a_few_more(self):
+        angles = []
+        for bearing in (0.0, 0.8, 1.6, 2.4):
+            at, shape = self.wall(bearing)
+            face, deep = (row.reshape(shape) for row in relief.Blocks(at).faces(at))
+            inside = (face // 2 % 7 == 0) & (deep > 0.0) & (deep < 1.0)
+            for axis, by in itertools.product((0, 1), (1, -1)):
+                inside &= np.roll(face, by, axis) == face
+            rise = np.hypot(*np.gradient(deep * field.FINISHES["rough"].block, self.STEP))
+            angles.append(np.degrees(np.arctan(rise[inside])))
+        angles = np.concatenate(angles)
+        self.assertGreater(np.mean((angles > 5.0) & (angles < 12.5)), 0.7)
+        self.assertLess(np.mean(angles > 12.5), 0.15)
+        self.assertLess(float(np.percentile(angles, 99)), 19.5)
+
+    def test_one_face_has_one_tone_and_few_differ_much(self):
+        at, _shape = self.wall(0.3)
+        rock = relief.Blocks(at)
+        face, tone = rock.faces(at)[0] // 14 * 2 + rock.faces(at)[0] % 2, rock.tones(at)
+        order = np.argsort(face, kind="stable")
+        same = np.diff(face[order]) == 0
+        np.testing.assert_array_equal(np.diff(tone[order])[same], 0.0)
+        self.assertLessEqual(float(np.abs(tone).max()), relief.MINERAL_RARE + 1e-9)
+        self.assertLess(np.mean(np.abs(tone) > relief.MINERAL + 1e-9), 0.2)
+        part = relief.Blocks(at[:500]).tones(at[:500])
+        np.testing.assert_allclose(part, tone[:500])
+
+    def test_only_rock_cut_by_tools_has_tones(self):
+        for form, some in (("rough", True), ("natural", False)):
+            f, _was, parts = built(row_of(form, form))
+            middle = np.concatenate([parts[name][0][np.asarray(parts[name][2]).reshape(-1, 3)].mean(axis=1) for name in (*blocks.WALLS, "ceiling") if name in parts])
+            tone = blocks.mineral(f, middle[:, 0], middle[:, 1], -middle[:, 2])
+            self.assertEqual(bool((tone != 0.0).any()), some, form)
 
 
 if __name__ == "__main__":
