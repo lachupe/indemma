@@ -4,13 +4,13 @@ such a room goes to the tile as a batch of its own ("cave|floor NAME"), cut alon
 the room keeps the stone of its walls underfoot."""
 from __future__ import annotations
 
-import functools
 import json
 import os
 
 import numpy as np
 
 from bake.cave_shell import tone, worked
+from bake.shared import code_ran
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 FILES = ("data/floor_kinds.json", "data/culture_floors.json", "data/render/floor_tiles.json")
@@ -22,7 +22,7 @@ ON_LINE = 1e-5
 EDGES = ((0, 0, 1.0), (0, 2, -1.0), (1, 1, 1.0), (1, 3, -1.0))
 
 
-@functools.lru_cache(maxsize=1)
+@code_ran.memo(1)
 def tables():
     """(the floor kinds by name, the peoples' floor looks, the floor materials' table) the game draws its floors by."""
     from bake.floor_pictures import materials
