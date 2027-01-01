@@ -10,7 +10,7 @@ import unittest
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from bake.cave_shell import mesh, step, worn, worn_mesh  # noqa: E402
+from bake.cave_shell import formations, mesh, packing, step, worn, worn_mesh  # noqa: E402
 from bake.cave_shell.field import StoreyField  # noqa: E402
 from tests.test_cave_shell import place, room  # noqa: E402
 
@@ -31,6 +31,7 @@ class Worn(unittest.TestCase):
     def test_the_words_decide_which_rock_is_carved(self):
         for desc, owner, is_carved in (("A dark cave.", "natural", True), ("The walls are smooth.", "natural", False), ("A round tunnel.", "natural", False),
                                        ("The walls of the round cave are rough and uneven.", "natural", True), ("The floor is smooth.", "natural", True),
+                                       ("A round opening in the wall leads north.", "natural", True),
                                        ("The walls have been smoothed by the water.", "natural", False), ("A dark cave.", "rough", False)):
             r = room(1, 10, 10, owner=owner)
             r.desc = desc
@@ -57,6 +58,50 @@ class Worn(unittest.TestCase):
                 was = before["walls"][0]
                 deepest = f(was[:, 0], -was[:, 2]).min()
                 self.assertTrue((f(v[low, 0], -v[low, 2]) >= deepest - 0.05).all(), (x, y, name))
+
+    def test_a_wall_dressed_for_what_is_painted_on_it_stays_flat(self):
+        for x, y in SPOTS:
+            p = row_of(x, y)
+            p.rooms["2"].art_sides = ("north",)
+            f = StoreyField(p, 0)
+            x0, y0, x1, _y1 = f.prepared[0]
+            across = np.linspace(x0, x1, 9)
+            at = np.array([(px, y0 + off, high) for px in across for off in (-1.0, 0.0, 1.0) for high in (1.2, 2.4)])
+            self.assertEqual(np.abs(worn_mesh.pushed(f, at)).max(), 0.0)
+
+    def test_what_runs_down_a_wall_stands_at_the_carved_one(self):
+        kind = next(k for k in formations.KINDS if k.place == "wall")
+        went = []
+        for x, y in SPOTS:
+            p = row_of(x, y)
+            f, r = StoreyField(p, 0), p.rooms["2"]
+            g = formations.RoomGrid(f, r)
+            for at in np.argwhere((g.depth > 0.4) & (g.depth < 1.0))[::9]:
+                at = tuple(at)
+                got = formations.piece(g, r, kind, at, 1.0, np.random.default_rng(1))
+                stands = np.array([got["x"] + r.centre[0], r.centre[1] - got["z"]])
+                into = np.array([g.fx[at], g.fy[at]])
+                foot = np.array([g.X[at], g.Y[at]]) - into * g.depth[at]
+                floor = mesh.heights(f, foot[:1], foot[1:])[0][0]
+                rungs = np.linspace(formations.WALL_FOOT, max(kind.size, formations.WALL_FOOT), 7)
+                back = -worn_mesh.pushed(f, np.array([(*foot, floor + high) for high in rungs])) @ into
+                gap = (stands - foot) @ into + back
+                self.assertLess(np.median(gap), g.depth[at] + 0.01, "no further off the carved wall than it stood off the plain one")
+                went.append(g.depth[at] - (stands - foot) @ into)
+        self.assertGreater(max(went), 0.5)
+
+    def test_a_heavy_tile_is_moved_unsplit_and_closed_and_every_bake_is_the_same(self):
+        f = StoreyField(row_of(10, 10), 0)
+        before = mesh.build(f)
+        whole = [(tile, batch) for tile, batches in packing.tiles_of(before).items() for batch in batches]
+        light = worn_mesh.carved(f, before, {where: len(worn_mesh.COARSER) - 1 for where in whole})
+        self.assertEqual([len(edges) for edges in mesh.loose_edges(f, light)], [0, 0])
+        self.assertEqual(len(light["walls"][2]), len(before["walls"][2]))
+        self.assertGreater(np.abs(light["walls"][0][:, 0].max() - before["walls"][0][:, 0].max()), 0.0)
+        once, again = (worn_mesh.carve(f, before) for _ in range(2))
+        for name in once:
+            for a, b in zip(once[name], again[name], strict=True):
+                np.testing.assert_array_equal(a, b)
 
     def test_neighbouring_hollows_keep_rock_between_them(self):
         p = place([room(1, 10, 10), room(2, 11, 10)], [])

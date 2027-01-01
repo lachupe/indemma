@@ -68,7 +68,7 @@ static func shell_pose(holder: Node3D, middle_local: Vector3, size: Vector2, rou
 	if seat == Vector3.INF:
 		return rough_fallback
 	var hung := Vector3(seat.x, middle.y, seat.z)
-	hung -= normal * field.stand_off(hung, -normal, size.x, size.y)
+	hung -= normal * field.stand_off(hung, -normal, size.x, size.y, CaveRoomField.LOOK_BEHIND)
 	var at: Vector3 = hung + normal * (REACH * 0.5)
 	var side: Vector3 = -normal
 	return to_room.affine_inverse() * Transform3D(Basis(tangent, side, tangent.cross(side)), at)

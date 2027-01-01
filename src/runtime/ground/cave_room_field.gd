@@ -13,6 +13,8 @@ const WALL_STEP: float = 0.2
 const WALL_TRIES: int = 4
 const LOOK_LEAST: float = 1.0
 const LOOK_MOST: float = 4.0
+const LOOK_BEHIND: float = 3.0
+const GAP_LEAST: float = 0.3
 const FACE_WIDE: Array[float] = [-0.35, 0.0, 0.35]
 const FACE_HIGH: Array[float] = [-0.3, 0.0, 0.3]
 const OPEN_ABOVE: float = 0.5
@@ -143,21 +145,22 @@ func clearest(back: Vector3, toward: Vector3) -> float:
 			far = maxf(step * WALL_STEP, LOOK_LEAST)
 	return far
 
-func proud_of(back: Vector3, toward: Vector3) -> float:
+func proud_of(back: Vector3, toward: Vector3, behind: float = 0.0) -> float:
 	if not rock.is_valid():
 		return 0.0
-	var met: Variant = rock.call(to_rock * (back + toward * clearest(back, toward)), to_rock * back)
+	var met: Variant = rock.call(to_rock * (back + toward * clearest(back, toward)), to_rock * (back - toward * behind))
 	if met == null:
 		return 0.0
 	var point: Vector3 = met
-	return maxf((to_rock.affine_inverse() * point - back).dot(toward), 0.0)
+	var proud: float = (to_rock.affine_inverse() * point - back).dot(toward)
+	return 0.0 if proud < 0.0 and proud > -GAP_LEAST else maxf(proud, -behind)
 
-func stand_off(middle: Vector3, toward: Vector3, wide: float, high: float) -> float:
+func stand_off(middle: Vector3, toward: Vector3, wide: float, high: float, behind: float = 0.0) -> float:
 	var tangent := Vector3(toward.z, 0.0, -toward.x)
 	var found := PackedFloat32Array()
 	for across: float in FACE_WIDE:
 		for up: float in FACE_HIGH:
-			found.append(proud_of(middle + tangent * (across * wide) + Vector3.UP * (up * high), toward))
+			found.append(proud_of(middle + tangent * (across * wide) + Vector3.UP * (up * high), toward, behind))
 	found.sort()
 	return found[found.size() >> 1]
 

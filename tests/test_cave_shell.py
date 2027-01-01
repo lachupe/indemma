@@ -1702,8 +1702,10 @@ class Rules(unittest.TestCase):
                         game[b] = (np.vstack([ov, v]), np.vstack([ot, t + len(ov)]))
                 C._boxes.clear()
                 steps = C.rim_steps(p, 0, game, cuts)
-                grazed = 2 if owner == "natural" else 0          # its carved top is broken rock: an edge or two may graze the measure
-                self.assertEqual(steps[grazed:][:3], [], "%s at %s: the rock's top ends in a step (x, z, height, over what lies past)" % (owner, (x, y)))
+                if owner == "natural":          # its carved top is broken rock: an edge or two may stand a ledge high
+                    self.assertLessEqual(len(steps), 2, (x, y))
+                    steps = [row for row in steps if row[3] > C.STEP_DROP + 1.0]
+                self.assertEqual(steps[:3], [], "%s at %s: the rock's top ends in a step (x, z, height, over what lies past)" % (owner, (x, y)))
 
     def test_nothing_grows_in_a_hidden_way(self):
         p = place([room(1, 10, 10), room(2, 11, 10)])

@@ -7,6 +7,7 @@ const GradedHall = preload("res://src/runtime/rooms/graded_hall.gd")
 
 const AIR: float = 0.35
 const LID_OUT: float = 0.5
+const HUNG_OVER: float = 0.8
 
 static func exact(item: Dictionary) -> bool:
 	return item.has("anchor")
@@ -118,7 +119,8 @@ static func hang_on_rock(holder: Node3D, field: CaveRoomField, facing: float) ->
 		low = low.min(seen)
 		high = high.max(seen)
 	var back: Vector3 = tangent * ((low.x + high.x) * 0.5) + Vector3.UP * ((low.y + high.y) * 0.5) + toward * low.z
-	holder.position += toward * field.stand_off(back, toward, high.x - low.x, high.y - low.y)
+	var behind: float = CaveRoomField.LOOK_BEHIND if low.y > HUNG_OVER else 0.0
+	holder.position += toward * field.stand_off(back, toward, high.x - low.x, high.y - low.y, behind)
 
 static func feet_of(holder: Node3D) -> PackedVector2Array:
 	var extent: AABB = MapProps.extent_of(holder)

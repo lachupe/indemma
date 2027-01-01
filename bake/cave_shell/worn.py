@@ -16,7 +16,7 @@ from bake.cave_shell.distinct import distinct
 from bake.shared.noise import cell_hash, smoothstep
 
 FORMS = {"natural": 1.0, "collapsed": 1.0, "water-worn": 0.7}
-EVEN = re.compile(r"\b(?:round(?:ed)?|circular|cylindrical|tub(?:e|ular)|bored|smooth(?:ed|ened|ly|ness)?|polished)\b")
+EVEN = re.compile(r"\b(?:round(?:ed)?(?! (?:opening|hole|boulder|rock)s?\b)|circular|cylindrical|tub(?:e|ular)|bored|smooth(?:ed|ened|ly|ness)?|polished)\b")
 UNEVEN = re.compile(r"\b(?:rough(?:ly)?|uneven(?:ly)?|jagged|craggy|ragged|sharp|protruding)\b")
 UP, DOWN = 3.0, 2.2        # units a roof goes up into the rock, and down into the hollow, at most
 ROOF_OVER = 1.4            # units under the roof over which no wall comes into the hollow, nor the roof down so near a wall: they would pass each other
@@ -30,6 +30,7 @@ SPOT = 1.0                 # units from one spot the hollow and its rock are mea
 SIDE_OVER = 0.14           # share of a slab's size over which its side falls
 BAY_ROOM = 2.6             # units a wall may move either way from which its bays are whole
 CALM_OVER = 2.5
+DRESSED = 1.5              # units further round a face dressed flat for what is painted or cut on it that the rock stays plain
 PATCH_IN = (3.5, 5.0)      # units in from a hidden way's patch's edges, but its far ends, where its own rock begins to take over from the tiles', and has: farther
                            # than any wall goes, so that none the two share ends elsewhere
 TILTED = np.array([[0.92, 0.14, 0.36], [-0.07, 0.98, -0.20], [-0.38, 0.16, 0.91]])
@@ -171,8 +172,8 @@ def openings_of(f):
 
 
 def shares_at(f, x, y):
-    """How much of the form is kept at plan points: the nearest rooms' share(), none by an opening, a way's end, a shaft, a pit or the face of
-    the rock round a bridge."""
+    """How much of the form is kept at plan points: the nearest rooms' share(), none by an opening, a way's end, a shaft, a pit, the face of
+    the rock round a bridge or one dressed for wall art."""
     from bake.cave_shell import mesh, ways
 
     def read(g):
@@ -184,6 +185,8 @@ def shares_at(f, x, y):
     faces = f.kept("worn_decks", lambda: mesh.deck_lines(f))
     if faces:
         near = np.minimum(near, f.near_lines(x, y, faces))
+    if f.prepared:
+        near = np.minimum(near, f.near_lines(x, y, f.prepared) - DRESSED)
     return as_tiles(f, x, y, read) * np.clip((near - blocks.OPENING_NEAR) / CALM_OVER, 0.0, 1.0)
 
 

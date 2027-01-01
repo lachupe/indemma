@@ -360,7 +360,8 @@ func check_hung_pieces(view: MapRoomView) -> void:
 			var holder: Node3D = hung_box(group, up)
 			PropAnchor.meet_the_rock(holder, "wall", view, group)
 			var front: float = lerpf(wall.x, wall.y, (up + 0.5) / 4.0)
-			var expected: float = maxf(front, -4.9) + 0.2
+			var goes_back: bool = up > PropAnchor.HUNG_OVER and front < -4.9 - CaveRoomField.GAP_LEAST
+			var expected: float = (front if goes_back else maxf(front, -4.9)) + 0.2
 			check(absf(holder.position.z - expected) < 0.01, "a hung piece is seated on the drawn wall at its own height, wall %s up %s: %s not %s" % [wall, up, holder.position.z, expected])
 			check(is_equal_approx(holder.position.y, up) and is_equal_approx(holder.position.x, 0.0), "it comes out from the wall, never along it: %s" % [holder.position])
 		var art := Node3D.new()
@@ -368,7 +369,8 @@ func check_hung_pieces(view: MapRoomView) -> void:
 		art.position = Vector3(0.0, 1.0, -4.7)
 		var placed: Transform3D = art.transform * (CaveWallArt.shell_pose(art, Vector3.ZERO, Vector2.ONE) as Transform3D)
 		var proud: float = lerpf(wall.x, wall.y, 1.0 / 4.0)
-		check(absf(placed.origin.z - maxf(proud, -4.8) + CaveWallArt.REACH * 0.5) < 0.11, "a wall picture is thrown from in front of the drawn wall into it, wall %s: %s" % [wall, placed.origin])
+		var seen: float = proud if proud < -4.8 - CaveRoomField.GAP_LEAST else maxf(proud, -4.8)
+		check(absf(placed.origin.z - seen + CaveWallArt.REACH * 0.5) < 0.11, "a wall picture is thrown from in front of the drawn wall into it, before or behind its seat, wall %s: %s" % [wall, placed.origin])
 
 func check_floor_pieces(view: MapRoomView) -> void:
 	var group := Node3D.new()

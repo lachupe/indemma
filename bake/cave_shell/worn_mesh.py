@@ -17,6 +17,8 @@ ALWAYS = 4.0               # times its side over which an edge is split however 
 BEND = 0.28                # units the rock must bend along a shorter one
 COARSER = (1.0, 2.0, np.inf)   # times SIDE in a tile that holds more points than its file takes; at last its rock is moved, not split
 CUTS = 5
+SEATS = 7                  # heights a thing set against the wall asks the carved rock at
+NEAR_FULL = 0.85           # share of MOST points at which a tile is taken to hold no split rock
 MEET_TURNS = 9
 PLAIN = 3.0                # units of the form blocks.split() weighs as a face's whole depth
 OUT, IN = 3.4, 2.0         # units a wall goes back into the rock, and out into the hollow over HEAD, at most
@@ -57,6 +59,17 @@ def along(at, move, brow, top):
         told = np.exp(-((off - least) / BLEND) ** 2)
         share = worn.smoothstep(*BROW, least)
         move[some] = share * move[some] + (1.0 - share) * (told @ move[edge]) / told.sum(axis=1)[:, None]
+
+
+def seat(f, x, y, into, high):
+    """Units a thing set against the wall goes back to stand at the carved one: at plan point (x, y) on the plain wall, `into` the way into the
+    hollow, over its height `high` (the lowest and the highest, over the storey's ground there). 0 where the rock is not carved."""
+    if not worn.on(f):
+        return 0.0
+    rungs = np.linspace(*high, SEATS)
+    x, y = np.full(SEATS, x), np.full(SEATS, y)
+    floor = mesh.heights(f, x, y)[0] + f.storey * mesh.LEVEL
+    return max(-float(np.median(pushed(f, np.stack([x, y, floor + rungs], axis=1)) @ np.asarray(into, float))), 0.0)
 
 
 class Slabs(blocks.Blocks):
@@ -106,7 +119,7 @@ def finer(at, tri, wanted, still, level, side):
 
 def carve(f, parts):
     """`parts`, the finished mesh of a storey {name: (points, normals, triangles)}, its bare rock carved, in as small triangles as its tiles hold."""
-    turns = {}
+    turns = {where: len(COARSER) - 1 for where in blocks.heavy(parts, NEAR_FULL * blocks.MOST)} if worn.on(f) else {}
     while True:
         out = carved(f, parts, turns)
         heavy = blocks.heavy(out) if out is not parts else []

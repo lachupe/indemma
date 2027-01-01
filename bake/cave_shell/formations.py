@@ -11,7 +11,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from bake.cave_shell import isles, mesh, pits
+from bake.cave_shell import isles, mesh, pits, worn_mesh
 from bake.cave_shell.field import segment
 from bake.cave_shell.query import STAND, WAY_HALF
 
@@ -22,6 +22,7 @@ TAU = 2.0 * np.pi
 GAP = 0.35            # units between two pieces
 ROOF_LEAN = 2.0       # units a natural wall curls in by its top: what hangs keeps this far in
 WALL_BAND = (0.35, 1.1)
+WALL_FOOT = 1.2       # units over the ground from which what runs down a wall is set against the rock: lower its foot is not carved
 SINK = 0.12           # how far a foot goes into the floor
 ROOF_SINK = 0.25      # how far a top goes into the ceiling
 COLUMN_STRETCH = (0.75, 1.5)
@@ -95,6 +96,7 @@ class RoomGrid:
     """A room's candidate points, with what each is: depth, distance off the walked part, floor and ceiling."""
 
     def __init__(self, f, r):
+        self.f = f
         (cx, cy), (hx, hy) = r.centre, r.half
         xs = np.arange(cx - hx + GRID / 2, cx + hx, GRID)
         ys = np.arange(cy - hy + GRID / 2, cy + hy, GRID)
@@ -141,6 +143,9 @@ def piece(g, r, k, at, scale, rng):
     stretch = 1.0
     if k.place == "wall":
         yaw = float(np.arctan2(g.fx[at], -g.fy[at]))
+        into, deep = (float(g.fx[at]), float(g.fy[at])), float(g.depth[at])
+        back = worn_mesh.seat(g.f, x - into[0] * deep, y - into[1] * deep, into, (WALL_FOOT, max(k.size * scale, WALL_FOOT)))
+        x, y = x - into[0] * back, y - into[1] * back
     elif k.name == "stalactite_curtain":
         yaw = float(np.arctan2(g.fx[at], -g.fy[at]))
     if k.place == "ceiling":
