@@ -681,7 +681,7 @@ func follow_ring(centre: Vector2, budget: FrameBudget) -> void:
 		_here = centre
 		_reach = reach
 		for tile: Vector4i in built.keys():
-			if tile.x == _frame and centre_of(tile).distance_to(centre) > reach + SidePieces.TILE * 0.75 + KEEP_MARGIN:
+			if tile.x == _frame and not tile_within(tile, centre, reach, true):
 				release(tile)
 		_wanted = waiting()
 		FrameBudget.end(&"side_draw.free")
@@ -772,7 +772,7 @@ func waiting() -> Array[Vector4i]:
 	var missing: Array[Vector4i] = []
 	if _frame < 0 or not _here.is_finite():
 		return missing
-	var radius: float = tile_reach()
+	var radius: float = reach_of_tiles(_reach)
 	var first := Vector2i(((_here - Vector2.ONE * radius) / SidePieces.TILE).floor())
 	var last := Vector2i(((_here + Vector2.ONE * radius) / SidePieces.TILE).floor())
 	for storey: int in _storeys:
@@ -804,11 +804,26 @@ func drawn_keys() -> Array[Vector4i]:
 static func centre_of(tile: Vector4i) -> Vector2:
 	return Vector2((tile.z + 0.5) * SidePieces.TILE, (tile.w + 0.5) * SidePieces.TILE)
 
-func tile_reach() -> float:
-	return _reach + SidePieces.TILE * 0.75
+static func tile_within(tile: Vector4i, here: Vector2, reach: float, standing: bool = false) -> bool:
+	return centre_of(tile).distance_to(here) <= reach_of_tiles(reach, standing)
+
+static func reach_of_tiles(reach: float, standing: bool = false) -> float:
+	return reach + SidePieces.TILE * 0.75 + (KEEP_MARGIN if standing else 0.0)
+
+static func cells_looked(reach: float) -> float:
+	return (reach_of_tiles(reach, true) + SidePieces.TILE * 0.5) / Grid.SIZE
+
+static func walls_reach(room: Rect2, here: Vector2, reach: float, standing: bool = false) -> bool:
+	var first := Vector2i((room.position * Grid.SIZE / SidePieces.TILE).floor())
+	var last := Vector2i((room.end * Grid.SIZE / SidePieces.TILE).floor())
+	for x: int in range(first.x, last.x + 1):
+		for y: int in range(first.y, last.y + 1):
+			if tile_within(Vector4i(0, 0, x, y), here, reach, standing):
+				return true
+	return false
 
 func within_reach(tile: Vector4i) -> bool:
-	return centre_of(tile).distance_to(_here) <= tile_reach()
+	return tile_within(tile, _here, _reach)
 
 func release(tile: Vector4i) -> void:
 	var node: Node3D = built.get(tile)

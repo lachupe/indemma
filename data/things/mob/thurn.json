@@ -1,0 +1,32 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:thurn",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/meshy/Thurn_Meshy.glb"
+   },
+   "names": [
+    "old dwarf",
+    "dwarf guide",
+    "white-bearded dwarf",
+    "thurn"
+   ],
+   "shows": "an ageing scarred dwarf with a white beard and mane, steel breastplate, brown bear fur, studded belt with water skin and lantern",
+   "source": "tripo-studio/four-bodies-0101/finished/thurn.glb",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "thurn"
+ }
+}

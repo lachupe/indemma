@@ -8,6 +8,54 @@
  ],
  "bindings": [
   {
+   "model": "res://assets/creatures/meshy/Eldinor_Meshy.glb",
+   "on": "2027-01-01",
+   "pack": "meshy-agent-three-bodies-2027-01-01",
+   "notables": [
+    "eldinor"
+   ],
+   "request": "mob:eldinor",
+   "said": "Ping tripo, i did click. Send new requests, mount and wire new bodies",
+   "said_on": "2027-01-01"
+  },
+  {
+   "model": "res://assets/creatures/meshy/Harry_Goatleaf_Meshy.glb",
+   "on": "2027-01-01",
+   "pack": "meshy-agent-four-bodies-2027-01-01",
+   "mobs": [
+    "harry",
+    "harry the bree gatekeeper",
+    "harry the gatekeeper"
+   ],
+   "request": "mob:harry-goatleaf",
+   "said": "make the models with the same tripoAI session, tell it to use meshy agent. And then wire the models",
+   "said_on": "2027-01-01"
+  },
+  {
+   "model": "res://assets/creatures/meshy/Lamplighter_Meshy.glb",
+   "on": "2027-01-01",
+   "pack": "meshy-agent-four-bodies-2027-01-01",
+   "mobs": [
+    "lamp-lighter"
+   ],
+   "request": "mob:lamp-lighter",
+   "said": "make the models with the same tripoAI session, tell it to use meshy agent. And then wire the models",
+   "said_on": "2027-01-01"
+  },
+  {
+   "model": "res://assets/creatures/meshy/Old_Innkeeper_Meshy.glb",
+   "on": "2027-01-01",
+   "pack": "meshy-agent-three-bodies-2027-01-01",
+   "mobs": [
+    "bartender and cook",
+    "innkeeper",
+    "old innkeeper"
+   ],
+   "request": "mob:innkeeper",
+   "said": "Ping tripo, i did click. Send new requests, mount and wire new bodies",
+   "said_on": "2027-01-01"
+  },
+  {
    "model": "res://assets/creatures/meshy/Ranger_Meshy.glb",
    "mobs": [
     "young man in ranger's attire",
@@ -15,6 +63,46 @@
    ],
    "on": "2026-10-05",
    "pack": "meshy-ranger-2026-10-05"
+  },
+  {
+   "model": "res://assets/creatures/meshy/Steward_Of_The_Valar_Meshy.glb",
+   "on": "2027-01-01",
+   "pack": "meshy-agent-three-bodies-2027-01-01",
+   "mobs": [
+    "steward"
+   ],
+   "notables": [
+    "steward-of-the-valar"
+   ],
+   "request": "mob:steward-of-the-valar",
+   "said": "Ping tripo, i did click. Send new requests, mount and wire new bodies",
+   "said_on": "2027-01-01"
+  },
+  {
+   "model": "res://assets/creatures/meshy/Thurn_Meshy.glb",
+   "on": "2027-01-01",
+   "pack": "meshy-agent-four-bodies-2027-01-01",
+   "mobs": [
+    "thurn"
+   ],
+   "request": "mob:thurn",
+   "said": "make the models with the same tripoAI session, tell it to use meshy agent. And then wire the models",
+   "said_on": "2027-01-01"
+  },
+  {
+   "model": "res://assets/creatures/meshy/Youngling_Stonehide_Meshy.glb",
+   "on": "2027-01-01",
+   "pack": "meshy-agent-four-bodies-2027-01-01",
+   "mobs": [
+    "young troll"
+   ],
+   "notables": [
+    "young-cave-troll",
+    "young-troll"
+   ],
+   "request": "mob:young-troll",
+   "said": "make the models with the same tripoAI session, tell it to use meshy agent. And then wire the models",
+   "said_on": "2027-01-01"
   },
   {
    "model": "res://assets/creatures/tripo/Adragor_Tripo.glb",
@@ -2630,6 +2718,7 @@
     "elven ranger",
     "grey-clad elf",
     "grey-cloaked elf",
+    "grey-cloaked elven huntsman",
     "wary elf"
    ],
    "on": "2026-10-28",
@@ -2652,6 +2741,7 @@
    "model": "res://assets/creatures/tripo/Silvan_Warden_Tripo.glb",
    "mobs": [
     "elite elven guard",
+    "elven gatekeeper",
     "elven guard"
    ],
    "on": "2026-10-28",
@@ -2927,12 +3017,13 @@
    "model": "res://assets/creatures/tripo/Town_Watch_Tripo.glb",
    "mobs": [
     "bree cityguard",
+    "bree guard",
     "bree guard's quartermaster",
     "elite bree guard",
     "gatekeeper",
+    "gatekeeper of bree",
     "guard",
     "guard of bree",
-    "harry the bree gatekeeper",
     "jack",
     "one of the strong town gatekeepers",
     "prison guard",
@@ -3124,15 +3215,10 @@
   },
   {
    "model": "res://assets/creatures/tripo/Young_Stonehide_Tripo.glb",
-   "mobs": [
-    "young troll"
-   ],
    "notables": [
     "infant-troll",
-    "young-troll",
     "troll-infant",
-    "small-troll",
-    "young-cave-troll"
+    "small-troll"
    ],
    "on": "2026-10-28",
    "pack": "tripo-studio-orcs-trolls-1-2026-10-28"

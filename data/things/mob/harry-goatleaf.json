@@ -1,0 +1,34 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:harry-goatleaf",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/meshy/Harry_Goatleaf_Meshy.glb"
+   },
+   "names": [
+    "gatekeeper",
+    "shifty man",
+    "man with hat",
+    "harry",
+    "harry the bree gatekeeper",
+    "harry the gatekeeper"
+   ],
+   "shows": "a lean shifty-looking man with a long nose and stubble, brown felt hat, brown wool shirt, grey pants, leather boots and a lantern at his belt",
+   "source": "tripo-studio/four-bodies-0101/finished/harry.glb",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "harry the bree gatekeeper"
+ }
+}

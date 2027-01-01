@@ -122,6 +122,21 @@
    "shows": "young grey troll, smooth skin, loincloth",
    "source": "tripo-studio/orcs-trolls-1/young-troll",
    "verdict": "accepted"
+  },
+  {
+   "installed": {
+    "asset": "assets/creatures/meshy/Youngling_Stonehide_Meshy.glb"
+   },
+   "names": [
+    "young troll",
+    "cave troll",
+    "troll youth",
+    "young-troll",
+    "young-cave-troll"
+   ],
+   "shows": "a lean young cave troll with grey hide, big ears, small lower tusks, yellow eyes, a crest of dark hair and a ragged hide kilt",
+   "source": "tripo-studio/four-bodies-0101/finished/young-troll.glb",
+   "verdict": "accepted"
   }
  ],
  "pictures": [
