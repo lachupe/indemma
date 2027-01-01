@@ -63,3 +63,7 @@ Blockers / unverified: no review yet. After `geo apply`, places and frames stay 
 ## Note 2026-12-31
 
 31 Dec: review 338 LAND at 2b9dd581a1. All tests it names have passed there (geo_tool, room_moves, edit_step, lost_places smokes) and the landing gate too. No script edits a hand layer and asks geo again before a bake; someone doing so by hand gets the last bake's positions with a warning. House kit was asked about that at 05:25, no answer yet. To be handed over after the 31 December bake has landed.
+
+## Note 2027-01-01
+
+Closing review 1 Jan on main b23d4ebf76: code side met: geo_tool.gd unchanged since its review. Only open point: the run time the user accepts has no recorded word.
