@@ -15671,6 +15671,7 @@
    "record": "store kind <step>.code, named by the step row; a changed file or table makes Kept.fresh() false and the step reads none of its pieces back",
    "readers": [
     "bake/shared/dirty.py",
+    "bake/shared/beside.py",
     "bake/shared/piece_runner.py",
     "bake/planes/planes_faces_stage.py",
     "bake/surface/constraint_pieces.py"
