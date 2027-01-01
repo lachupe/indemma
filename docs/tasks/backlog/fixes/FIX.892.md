@@ -93,3 +93,7 @@ Capture lines: `rock:9108:orbit:50:0.4:26`
 ## Finding 2026-12-23 (Mapedits)
 
 No land part to do: the decisions of 2026-12-11 and 2026-12-12 are a rock model, no change to the land. Waits on model prop:outcrop-tor.
+
+## Note 2027-01-01
+
+1 Jan 2027, fix/rock-climbs-b-0101 @ 993a06f9c1: the first rock stands by a rule as a model, its descent on the side the top room's words leave open, and dressing, people and floor spots of the foot room keep clear of it (what is baked into the foot room's tile only after the next bake). The second rock is left out on purpose: its top room fills a whole cell, so the rock would be about 18.7 units wide in a cell of 16. It needs a hand size of half a cell for the top room and a bake. Decided by Bugfixing, not by the user. Engine run and pictures are queued; the user looks before it lands.
