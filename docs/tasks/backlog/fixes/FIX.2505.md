@@ -11,11 +11,12 @@ topic_plan: "self"
 fast_check: "walk_round_smoke"
 deep_check: "landing gate"
 track: "Bugfixing"
-implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
 landed: "c257659947be 2027-01-01"
 landed_work: "c257659947be"
+implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
+review: {"reviewer": "independent reviewer of reviews 392-407", "model": "Fable 5.2", "day": "2027-01-01", "sha": "50a45cc661", "verdict": "land", "check": ["walk_round_smoke"], "source": "<storage>/topics/bugfixing-1230/review-392-397.md", "landed": "c257659947be 2027-01-01", "topic": {}, "recorded_by": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a"}
 stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
+stage_note: "Missing to close: a review of what landed (3 commit(s) with changes after the judged 50a45cc661)"
 ---
 
 # FIX.2505 — A walk that ends within 10 mm of a floor corner leaves the figure facing its old way
@@ -48,3 +49,14 @@ Found 2027-01-01 by the second review of FEAT.924 (f73daefbb7): walk_through and
 ## Validation
 
 Test only: walk_round_smoke, a walk whose last stretch is under 10 mm ends facing along the stretch before it.
+
+## Independent review 2027-01-01 · 50a45cc661 · independent reviewer of reviews 392-407
+
+- reviewer: independent reviewer of reviews 392-407
+- model: Fable 5.2
+- day: 2027-01-01
+- sha: 50a45cc661
+- verdict: land
+- check: walk_round_smoke
+- source: <storage>/topics/bugfixing-1230/review-392-397.md
+- recorded_by: 2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a
