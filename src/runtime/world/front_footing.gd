@@ -4,6 +4,8 @@ extends RefCounted
 const META: StringName = &"front_footing"
 const LOWEST_SHARE: float = 0.08
 const AIR_LEAST: float = 0.08
+## The share of a house's ground its stone foot covers to be the foot of the whole house.
+const CARRIES_SHARE: float = 0.5
 ## The looks of whole models that stand on no wall, so no stone goes under them.
 const WALL_LESS: Array[String] = ["tent", "tree", "smial", "shelter"]
 
@@ -20,7 +22,19 @@ static func lay(icon: PortalIcon, ground: Callable) -> float:
 	if not ground.is_valid() or icon.has_meta(BuildingFront.ON_WATER) or icon.has_meta(META):
 		return 0.0
 	var feet: Array[MeshInstance3D] = feet_of(icon)
-	var pieces: Array[MeshInstance3D] = feet if not feet.is_empty() else body_of(icon)
+	var body: Array[MeshInstance3D] = body_of(icon)
+	var depth: float = 0.0
+	if not carries(feet, body):
+		depth = lay_under(icon, body, HouseScans.material_for("stone"), ground)
+	if not feet.is_empty():
+		depth = maxf(depth, lay_under(icon, feet, stone_of(feet[0]), ground))
+	if depth > 0.0:
+		icon.set_meta(META, depth)
+	return depth
+
+
+## Lays the stone from the foot of `pieces` down to the land, and says how deep it goes (0 where the land does not fall away).
+static func lay_under(icon: PortalIcon, pieces: Array[MeshInstance3D], material: Material, ground: Callable) -> float:
 	var box: AABB = box_of(pieces)
 	if box.size == Vector3.ZERO:
 		return 0.0
@@ -32,15 +46,29 @@ static func lay(icon: PortalIcon, ground: Callable) -> float:
 	var lowest: float = ModelFooting.sample_site(box, Transform3D.IDENTITY, soil).x
 	if not is_finite(lowest) or (top - lowest) * rise <= AIR_LEAST:
 		return 0.0
-	var outline: PackedVector2Array = outline_of(pieces, top + box.size.y * LOWEST_SHARE)
-	var skirt: ArrayMesh = ModelFooting.house_skirt(outline, top, soil, rise, true)
+	var skirt: ArrayMesh = ModelFooting.house_skirt(outline_of(pieces, top + box.size.y * LOWEST_SHARE), top, soil, rise, true)
 	if skirt == null:
 		return 0.0
-	var material: Material = feet[0].material_override if not feet.is_empty() else HouseScans.material_for("stone")
 	DrawReach.cast(icon.add_piece(skirt, Transform3D.IDENTITY, material, Placement.FOOT))
-	var depth: float = skirt.get_aabb().size.y * rise
-	icon.set_meta(META, depth)
-	return depth
+	return skirt.get_aabb().size.y * rise
+
+
+## Whether the stone foot `feet` is the whole house's, and not a doorstep or a chimney's base beside walls that reach lower themselves.
+static func carries(feet: Array[MeshInstance3D], body: Array[MeshInstance3D]) -> bool:
+	if feet.is_empty():
+		return false
+	var under: Vector3 = box_of(feet).size
+	var over: Vector3 = box_of(body).size
+	return under.x * under.z >= over.x * over.z * CARRIES_SHARE
+
+
+## The stone a footing under `foot` is built of: the foot's own, or plain masonry where that finish follows the grain laid into
+## the part's own mesh, which a footing has none of.
+static func stone_of(foot: MeshInstance3D) -> Material:
+	var own := foot.material_override as ShaderMaterial
+	if own == null or own.shader != HouseScans.RELIEF_SHADER or own.get_shader_parameter("own_grain") == true:
+		return HouseScans.material_for("stone")
+	return own
 
 
 static func feet_of(icon: PortalIcon) -> Array[MeshInstance3D]:
@@ -54,7 +82,7 @@ static func feet_of(icon: PortalIcon) -> Array[MeshInstance3D]:
 static func body_of(icon: PortalIcon) -> Array[MeshInstance3D]:
 	var out: Array[MeshInstance3D] = []
 	for piece: MeshInstance3D in icon.pieces:
-		if piece.mesh != null and not piece.has_meta(HouseDoor.LEAF):
+		if piece.mesh != null and str(piece.get_meta(HouseDoor.LEAF, "")).is_empty():
 			out.append(piece)
 	return out
 

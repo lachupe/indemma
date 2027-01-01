@@ -287,15 +287,33 @@ func _front_footing() -> void:
 		print("front footing: a whole model's laid in %.2f ms" % ((Time.get_ticks_usec() - began) / 1000.0))
 	else:
 		skip("no whole house model in this install")
-	for made: PortalIcon in [level_icon, afloat, icon, inn]:
+	var cabin: PortalIcon = _house("space:house-878")
+	var laid: int = cabin.pieces.size()
+	check(FrontFooting.lay(cabin, falling) > 1.0, "a cabin whose only stone is its doorstep gets a footing")
+	var stone: Array[MeshInstance3D] = []
+	stone.assign(cabin.pieces.slice(laid))
+	var walls: AABB = FrontFooting.box_of(FrontFooting.body_of(cabin).slice(0, laid))
+	var base: AABB = FrontFooting.box_of(stone)
+	check(base.size.x * base.size.z >= walls.size.x * walls.size.z * 0.5, "the footing stands under the whole cabin, not under its step: %s, walls %s" % [base, walls])
+	var grained := MeshInstance3D.new()
+	grained.material_override = HouseKitCrown.crown_material("home_stone", "")
+	check(FrontFooting.stone_of(grained) != grained.material_override, "a finish laid along a part's own grain is not stretched over a footing")
+	grained.material_override = HouseKitCrown.crown_material("rubble", "")
+	check(FrontFooting.stone_of(grained) == grained.material_override, "a footing under masonry is of the same masonry")
+	grained.free()
+	for made: PortalIcon in [level_icon, afloat, icon, inn, cabin]:
 		made.get_parent().free()
 
 
 func _fortress() -> PortalIcon:
+	return _house("space:the-last-bridge-fortress")
+
+
+func _house(space: String) -> PortalIcon:
 	var way: Entering = Entering.new()
 	var icon := PortalIcon.new()
 	way.add_child(icon)
-	HouseKitCrown.build_portal(icon, "space:the-last-bridge-fortress")
+	HouseKitCrown.build_portal(icon, space)
 	return icon
 
 
