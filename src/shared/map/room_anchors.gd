@@ -32,5 +32,5 @@ static func spiral(catalogue: MapCatalogue, id: String) -> Dictionary:
 	return SpiralShape.share_at(catalogue.layout.storey_of(id))
 
 static func resolve(catalogue: MapCatalogue, overlay: MapOverlay, id: String, vertical_exits: Array[String]) -> Dictionary:
-	return RoomSpots.assemble(catalogue, overlay, id, vertical_exits, placed_ways(catalogue, id, vertical_exits), catalogue.layout,
-		spiral(catalogue, id))
+	return RockSite.climbed(catalogue, id, vertical_exits, RoomSpots.assemble(catalogue, overlay, id, vertical_exits,
+		placed_ways(catalogue, id, vertical_exits), catalogue.layout, spiral(catalogue, id)))

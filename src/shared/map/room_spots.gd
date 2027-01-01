@@ -7,6 +7,9 @@ const ROLES: Array[String] = ["guildmaster", "shopkeeper", "innkeeper"]
 
 const LANE_KEPT: String = "lane_kept"
 
+## The resolved places' entry for the floor a rock standing in the room takes (RockSite), kept clear like a way's lane.
+const ROCK_KEPT: String = "rock"
+
 const KEEPER_NEAREST: float = 2.5
 
 const KEEPER_RADIUS: float = 0.45
@@ -31,6 +34,25 @@ static func route_kept(anchor: Dictionary) -> Array[Rect2]:
 		boxes.append(Rect2(a, Vector2.ZERO).expand(b).grow(wide))
 	return boxes
 
+## Keeps the floor `box` (room x, z) under a piece drawn at the way `key` of resolved `places` clear: it joins that way's kept lane,
+## and every floor spot and slot inside it moves off, but one in `held`, set by hand.
+static func keep_off(places: Dictionary, key: String, box: Rect2, held: Dictionary) -> void:
+	var lane: Array = []
+	for kept: Rect2 in route_kept(TypedRead.dict(places, key)) + [box]:
+		lane.append([kept.position.x, kept.position.y, kept.size.x, kept.size.y])
+	places[key] = TypedRead.dict(places, key).merged({LANE_KEPT: lane}, true)
+	var taken: Array[Rect2] = [box]
+	for place: String in places:
+		if held.has(place) or not (place.begins_with("spot:") or place.begins_with("slot:")):
+			continue
+		var at: Array = TypedRead.arr(TypedRead.dict(places, place), "at")
+		if at.size() < 2:
+			continue
+		var stand := Vector2(float(at[0]), float(at[1]))
+		var off: Vector2 = clear_of_ways(stand, {}, taken)
+		if off != stand:
+			places[place] = TypedRead.dict(places, place).merged({"at": [off.x, off.y] + at.slice(2)}, true)
+
 static func ways_kept(places: Dictionary, vertical_exits: Array[String]) -> Array[Rect2]:
 	var kept: Array[Rect2] = []
 	for direction: String in vertical_exits:
@@ -39,6 +61,7 @@ static func ways_kept(places: Dictionary, vertical_exits: Array[String]) -> Arra
 			continue
 		kept.append(WayShape.stairwell_rect(direction, anchor))
 		kept.append_array(route_kept(anchor))
+	kept.append_array(route_kept(TypedRead.dict(places, ROCK_KEPT)))
 	return kept
 
 static func in_way_well(local: Vector3, places: Dictionary) -> bool:
@@ -265,6 +288,9 @@ static func assemble(catalogue: MapCatalogue, overlay: MapOverlay, id: String, v
 	var on: MapLayout = layout if layout != null else catalogue.layout
 	if on != null and on.ground != null and on.ground.owns_any() and on.ground.land_holds(id):
 		plate = PlateRim.plate_of(on, id)
+	var rock: Array[Rect2] = RockSite.ground_kept(catalogue, id)
+	if not rock.is_empty():
+		result[ROCK_KEPT] = {LANE_KEPT: rock.map(func(box: Rect2) -> Array: return [box.position.x, box.position.y, box.size.x, box.size.y])}
 	var kept: Array[Rect2] = ways_kept(result, vertical_exits)
 	for spot: String in SPOTS:
 		if spot in SET_BY_HAND:
@@ -277,6 +303,9 @@ static func assemble(catalogue: MapCatalogue, overlay: MapOverlay, id: String, v
 		if not plate.is_empty():
 			var clipped: Vector2 = PlateRim.clip_slot(plate, Vector2(float(spot[0]), float(spot[1])))
 			spot = [clipped.x, clipped.y]
+		if not rock.is_empty():
+			var off: Vector2 = clear_of_ways(Vector2(float(spot[0]), float(spot[1])), plate, rock)
+			spot = [off.x, off.y]
 		result["slot:" + slot] = {"at": spot, "facing": 0.0}
 	var placed: Dictionary = overlay.room_places(catalogue, id)
 	for key: String in placed:

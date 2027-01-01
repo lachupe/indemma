@@ -1,0 +1,11 @@
+{
+	"_about": "What a climbed way's two rooms say it goes over, read by src/runtime/rooms/way_ground.gd over the sentences (split at .!?;) that speak of the up or down way (data/props/ways.json up, down and the climb and hole kinds): the first of `grounds` to match wins, and `keeps` (a named rope, ladder, piton) leaves the way as it is. `rock_top` is matched over the upper room's name (src/runtime/rooms/rock_top.gd).",
+	"keeps": "\\bropes?\\b|\\bladders?\\b|\\brungs?\\b|\\bpitons?\\b|\\bspikes?\\b|\\bchains?\\b|\\bwebs?\\b|\\bvines?\\b|\\broots?\\b|\\bbranch(?:es)?\\b",
+	"grounds": [
+		{
+			"ground": "rubble",
+			"words": "\\brubble\\b|\\bscree\\b|\\btalus\\b|\\bdebris\\b|\\brock-?(?:fall|slide)s?\\b|\\bcave-?in\\b|\\b(?:fallen|broken|loose|tumbled|piled|jumbled|crumbled) (?:rocks?|stones?|masonry|boulders?)\\b|\\b(?:pile|heap|mound|jumble|tumble)s? of (?:\\w+ ){0,2}(?:rocks?|stones?|boulders?)\\b"
+		}
+	],
+	"rock_top": "\\b(?:top|peak|summit) of (?:the |a |this )(?:\\w+ ){0,2}(?:rock|boulder|tor)\\b"
+}
