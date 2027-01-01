@@ -211,6 +211,7 @@ func check_too_steep() -> void:
 	check_squeezed()
 	check_taken()
 	check_composed()
+	check_gate()
 
 func beside(nodes: PackedVector3Array) -> PackedByteArray:
 	var taken := PackedByteArray()
@@ -369,6 +370,50 @@ func time_standing() -> void:
 	time_steps(icons)
 	for name: String in icons:
 		icons[name].free()
+
+const GATE_ROWS: Array = [
+	{"piece": "opening_gate_frame_timber", "at": [0.0, -6.25], "turn": 0.0, "size": [1.8, 1.2, 0.2]},
+	{"piece": "m1121l_gate_field", "at": [0.578, -5.575], "turn": 270.0, "size": [1.15, 0.85, 0.13]},
+	{"piece": "opening_gate_frame_timber", "at": [6.25, -2.65], "turn": 90.0, "size": [1.8, 1.2, 0.2]}]
+
+func gate_land(at: Vector3) -> float:
+	return 0.3 * at.x + 0.2 * at.z
+
+func check_gate() -> void:
+	var row: Dictionary = {"pieces": GATE_ROWS}
+	check_gate_lifts("stood at once", CampOutside.outside_meshes("smoke:gate", row))
+	var draft := OutsideDraft.new("smoke:gate-drafted", row)
+	var frames: int = 0
+	while not draft.step(Time.get_ticks_usec() + 4000) and frames < 5000:
+		frames += 1
+		OS.delay_msec(1)
+	check(draft.stage == OutsideDraft.Stage.DONE, "The warmed gate is made: stage %d" % draft.stage)
+	check_gate_lifts("warmed", CampOutside.outside_meshes("smoke:gate-drafted", row))
+
+func check_gate_lifts(path: String, meshes: Array) -> void:
+	var icon := PortalIcon.new()
+	root.add_child(icon)
+	for mesh: Mesh in meshes:
+		icon.add_piece(mesh, Transform3D.IDENTITY, StandardMaterial3D.new(), "Camp")
+	Placement.drape(icon, icon.pieces, Callable(self, "gate_land"), 0.0, true)
+	var gate := Vector2(INF, -INF)
+	var apart := Vector2(INF, -INF)
+	for at: int in range(meshes.size()):
+		var mesh: Mesh = meshes[at]
+		var built := PackedVector3Array()
+		for surface: int in range(mesh.get_surface_count()):
+			built.append_array(GpuReadback.arrays(mesh, surface)[Mesh.ARRAY_VERTEX])
+		var stood: PackedVector3Array = GpuReadback.arrays(icon.pieces[at].mesh, 0)[Mesh.ARRAY_VERTEX]
+		check(stood.size() == built.size(), "The %s gate keeps its vertices: %d of %d" % [path, stood.size(), built.size()])
+		for index: int in range(mini(stood.size(), built.size())):
+			var lift: float = (icon.pieces[at].transform * stood[index]).y - built[index].y
+			if built[index].x < 3.0:
+				gate = Vector2(minf(gate.x, lift), maxf(gate.y, lift))
+			else:
+				apart = Vector2(minf(apart.x, lift), maxf(apart.y, lift))
+	check(gate.y - gate.x < 0.001, "Frame and leaf of the %s gate keep their heights on a slope: %.3f apart" % [path, gate.y - gate.x])
+	check(apart.y - apart.x < 0.001 and apart.x - gate.y > 0.5, "Another row of the %s gate's outside is seated by itself: %.3f against %.3f" % [path, apart.x, gate.y])
+	icon.free()
 
 func check_stepped() -> void:
 	for land: String in ["steep", "gentle"]:

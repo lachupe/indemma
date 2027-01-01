@@ -11628,6 +11628,24 @@
    "state": "settled"
   },
   {
+   "id": "village.gate_body",
+   "sees": "the frame and the leaf of a gate in a village or a camp stand as one thing on a slope",
+   "stage": "game runtime",
+   "owner": "src/runtime/rooms/camp_outside.gd:body_of",
+   "record": "",
+   "readers": [
+    "src/runtime/rooms/outside_draft.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/settled_drape_smoke.gd"
+   ],
+   "drawn_check": "tests/settled_drape_smoke.gd (a gate's frame and leaf drawn on a sloped land, stood at once and warmed)",
+   "ticket": "FEAT.764",
+   "state": "settled"
+  },
+  {
    "id": "town.outside",
    "sees": "what a town looks like from outside its hedge: its own houses, in their form, paint and roofs, at their rooms' places and heights, inside the line its hedge is laid on, the ground between them as turf, its roads to the gates and its hillside homes; never house models beside them",
    "stage": "game runtime",
