@@ -5,15 +5,16 @@ no point standing more than NEEDLE over (or under) all eight round it that was n
 - the rule: clean() closes and opens a mask by one point; write() on made-up steep land with a mask of one-point islands, holes and a
   jagged edge makes no needle and no pit (the raw write it replaces makes both), keeps the held points and the bounds;
 - each pass on made-up land: the drain's let down, the crags and a whole made-up build stage by stage;
-- the contract: no bake module writes the land through a raw mask (h[...] = ..., fine[...] = ..., block[mask] = ...) but through
-  land_mask.write(); tests/land_mask_ratchet.json holds the modules not yet moved to a ceiling that only falls (to 0).
+- the contract: no bake module writes the land in place, under its own name or through a view of it, but through land_mask.write()
+  (tests/land_writes.py reads the syntax tree and follows the views and the calls); tests/land_mask_ratchet.json holds the modules not
+  yet moved to a ceiling that only falls (to 0).
 
     python3 -m unittest tests.test_land_mask
 """
 import json
 import os
-import re
 import sys
+import textwrap
 import unittest
 from unittest import mock
 
@@ -23,11 +24,11 @@ ROOT = os.path.join(os.path.dirname(__file__), "..")
 sys.path.insert(0, ROOT)
 from bake.shared import land_mask as lm  # noqa: E402
 from bake.shared.needles import spikes, spikes_at  # noqa: E402
+from tests import land_writes  # noqa: E402
 
 RATCHET = os.path.join(ROOT, "tests", "land_mask_ratchet.json")
-RAW = re.compile(r"\b(h|hb|fine|land\.fine|land)\[(?![\"\'])[^\]]*\]\s*(=|\+=|-=)(?!=)|\b(h|fine)\s*(\+=|-=)|np\.copyto\((h|fine)\b|\bblock\[[a-z_]+\]\s*=(?!=)")
-READ_BACK = re.compile(r"frombuffer|decode_block")
-OWNER = os.path.join("shared", "land_mask.py")
+OWNER = "shared/land_mask.py"
+MADE_UP_LAND = ("land_fixture.py",)
 
 
 def new_spikes(before, after):
@@ -266,24 +267,102 @@ class MadeUpBuild(unittest.TestCase):
         self.assertEqual([m for m in made if m[1] or m[2]], [], "(stage, new needles, new pits)")
 
 
+def raw_writes(source, **others):
+    """The lines of a made-up module that write the land raw."""
+    sources = {"made_up.py": textwrap.dedent(source)}
+    sources.update({name + ".py": textwrap.dedent(text) for name, text in others.items()})
+    return land_writes.Bake(sources, OWNER).writes
+
+
+class Reader(unittest.TestCase):
+    """tests/land_writes.py on made-up modules: every form a write of the land can hide in, and the forms that are none."""
+
+    CAUGHT = {
+        "the grid itself": "fine[j0:j1, i0:i1] = new",
+        "a mask": "h[mask] += 1.0",
+        "the whole grid": "fine += lift",
+        "a window under another name": "sub = fine[a:b, c:d]\nsub[low] = cap[low]",
+        "a window of a window": "sub = fine[a:b, c:d]\nrow = sub[0]\nrow[low] = 1.0",
+        "two names at once": "sub, mask = fine[a:b, c:d], near[a:b, c:d]\nsub[mask] = 1.0",
+        "a flat view written at once": "fine.ravel()[moved] = values[moved]",
+        "a flat view under another name": "flat = np.asarray(land).reshape(rows, columns).ravel()\nflat[k] = 2.0",
+        "the flat iterator": "fine.flat[k] = 2.0",
+        "an attribute": "self.fine[j, i] = 2.0",
+        "copyto": "sub = h[win]\nnp.copyto(sub, new, where=mask)",
+        "putmask": "np.putmask(fine, mask, new)",
+        "out=": "block = land[r0:r1]\nnp.maximum(block, floor, out=block)",
+        "out as the third argument": "np.minimum(fine, cap, fine)",
+        "a ufunc's at": "np.maximum.at(fine, (j, i), lift)",
+        "fill": "fine[a:b, c:d].fill(3.0)",
+        "the rows of a loop": "for row in fine[a:b]:\n    row[low] = 1.0",
+        "one of two branches": "if near:\n    part = fine[a:b, c:d]\nelse:\n    part = spare.copy()\npart[low] = 1.0",
+        "late in a loop": "part = spare\nfor win in windows:\n    part[low] = 1.0\n    part = fine[win]",
+    }
+    PASSED = {
+        "a dict's entry by name": "land = {}\nfor room in rooms:\n    land[room] = 3.0",
+        "a dict's entry by a written key": "land['floor'] = 3.0",
+        "a dict made by another function": "land = of_area(area)\nland[name] = 1.0\n\ndef of_area(area):\n    return {'x': 1.0}",
+        "a docstring": "def f():\n    \"\"\"h[b] - h[a] = gap\"\"\"",
+        "a comparison": "same = fine[a:b] == new",
+        "a private copy": "sub = fine[a:b, c:d].copy()\nsub[low] = 1.0",
+        "another type's copy": "sub = fine[a:b, c:d].astype(np.float64)\nsub[low] = 1.0",
+        "points read by a mask": "points = fine[near > 0]\npoints[0] = 1.0",
+        "a new grid": "new = np.where(low, cap, fine)\nnew[wet] = 1.0",
+        "a file read back": "h[j0:j1, i0:i1] = np.frombuffer(data, np.float16).reshape(shape)",
+        "a count": "land = 0\nland += 1",
+        "a height read": "level = h[0]\nlevel -= rise",
+        "a hash": "h = a ^ b\nh ^= h >> 15",
+        "a name given up": "sub = fine[a:b]\nsub = np.zeros(4)\nsub[low] = 1.0",
+        "the one way": "land_mask.write(fine, new, low, win)",
+    }
+
+    def test_every_hidden_form_is_caught(self):
+        for what, source in self.CAUGHT.items():
+            with self.subTest(what):
+                self.assertEqual({k: len(v) for k, v in raw_writes(source).items()}, {"made_up.py": 1})
+
+    def test_the_harmless_forms_pass(self):
+        for what, source in self.PASSED.items():
+            with self.subTest(what):
+                self.assertEqual(raw_writes(source), {})
+
+    def test_the_land_is_followed_into_a_function_it_is_handed_to(self):
+        helper = """
+            def lower(grid, mask, by=1.0):
+                grid[mask] -= by
+
+            def untouched(grid):
+                grid[0] = 1.0
+            """
+        source = "import helper\nfrom helper import untouched\nhelper.lower(fine[a:b, c:d], near)\nuntouched(other)"
+        self.assertEqual(raw_writes(source, helper=helper), {"helper.py": [3]})
+
+    def test_the_land_is_followed_out_of_a_function_and_onto_an_object(self):
+        source = """
+            def window(land, win):
+                return land[win], win
+
+            class Held:
+                def __init__(self, ground):
+                    self.ground = ground
+
+                def hold(self):
+                    self.ground[self.mask] = self.values
+
+            part, where = window(fine, win)
+            part[low] = 1.0
+            Held(fine)
+            """
+        self.assertEqual(raw_writes(source), {"made_up.py": [10, 13]})
+
+
 class Contract(unittest.TestCase):
-    """No bake module writes the land through a raw mask: land_mask.write() is the one way. The modules not yet moved are held to a
+    """No bake module writes the land raw, whatever name it has the land under: land_mask.write() is the one way. The modules not yet moved are held to a
     ceiling that only falls (ratchet to 0)."""
 
     def test_no_raw_masked_write_of_the_land(self):
-        found = {}
-        bake = os.path.join(ROOT, "bake")
-        for folder, dirs, files in os.walk(bake):
-            dirs[:] = sorted(d for d in dirs if d != "__pycache__")
-            for file in sorted(files):
-                name = os.path.relpath(os.path.join(folder, file), bake).replace(os.sep, "/")
-                if not file.endswith(".py") or name == OWNER.replace(os.sep, "/"):
-                    continue
-                with open(os.path.join(folder, file), encoding="utf-8") as handle:
-                    for line in handle:
-                        code = line.split("#")[0]
-                        if RAW.search(code) and not READ_BACK.search(code):
-                            found[name] = found.get(name, 0) + 1
+        found = {name: len(lines) for name, lines in
+                 land_writes.Bake(land_writes.bake_sources(os.path.join(ROOT, "bake"), MADE_UP_LAND), OWNER).writes.items()}
         with open(RATCHET, encoding="utf-8") as handle:
             ceiling = json.load(handle)["raw_writes"]
         over = {k: (v, ceiling.get(k, 0)) for k, v in found.items() if v > ceiling.get(k, 0)}
