@@ -6,7 +6,10 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "From the decks of 13361 and 13367 six strands show on each hanger and every hanger meets the ceiling"}
+topic_plan: "self"
+fast_check: "silver_span_smoke"
+deep_check: "silver_chains_smoke, deck_one_walk_smoke"
 ---
 
 # FEAT.937 — The two Gilded Suspension Bridges hang from silver chains woven round iron rods (13361, 13367)
@@ -30,6 +33,8 @@ Fact and owner: new: bridge.hangers, src/runtime/bodies/silver_span.gd:stations
 - The rails run where they ran, at 0.62 and 1.08, and stay open where the deck is open.
 
 ## Validation
+
+Capture rooms: 13361, 13367
 
 silver_span_smoke, silver_chains_smoke, deck_one_walk_smoke, test_warm_declared, test_fact_owners; then a look from both decks and from above.
 
