@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.679"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -12,12 +12,11 @@ verification: {"visual": "104163, 104164 and 104165 north show one unbroken hedg
 topic_plan: "self"
 fast_check: "test_side_pieces.py"
 deep_check: "pictures of the three sides after the next bake"
-implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "5ca783d7-c4f8-40ba-9cc1-e11b40cb304e", "920c6d17-8ad0-4929-8bcc-6df922eaad44", "924a2ef7-288c-4b2a-aabd-e1d52d820fe5", "Mapedit and map fixes", "Mapedit orphans", "Mapedits", "mume-7c"]
 landed: "ee1c8459eb92 2026-12-31"
 landed_work: "e4ae573414b2"
-review: {"reviewer": "af0a74e76bfca1852", "model": "opus", "day": "2026-12-30", "sha": "ee1c8459eb92", "verdict": "land", "check": ["test_side_pieces.py"], "source": "<storage>/topics/mapfix-1230/review-679-round2.md", "topic": {}, "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d", "landed": "ee1c8459eb92 2026-12-31"}
-stage: "live"
-stage_note: "Missing to close: a review of what landed (5 commit(s) with changes after the judged ee1c8459eb92)"
+implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "5ca783d7-c4f8-40ba-9cc1-e11b40cb304e", "920c6d17-8ad0-4929-8bcc-6df922eaad44", "924a2ef7-288c-4b2a-aabd-e1d52d820fe5", "Mapedit and map fixes", "Mapedit orphans", "Mapedits", "mume-7c"]
+review: {"reviewer": "a97c951517ec37e07", "model": "opus", "day": "2027-01-01", "sha": "f4a78ddde9e5", "verdict": "land", "check": ["test_side_pieces.py"], "source": "<storage>/topics/town-reports-1231/REVIEW-landed2.md", "landed": "ee1c8459eb92 2026-12-31", "topic": {}, "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d"}
+closed: "2027-01-01"
 ---
 
 # MAPEDIT.679 — exit north is not blocked. brown fox cannot be missing, its a MOB
@@ -152,3 +151,14 @@ Review round 2: complaint cured by the reviewer's own calculation (hedge tops at
 ## Pictures of the other rooms, 2027-01-01
 
 104164, 104199 north and 4628 west: the hedge stands unbroken, the corner at 104199 included. Passes. (storage/topics/town-reports-1231/pics-more/hedge-104164.png, hedge-104199.png, hedge-4628-west.png)
+
+## Independent review 2027-01-01 · f4a78ddde9e5 · a97c951517ec37e07
+
+- reviewer: a97c951517ec37e07
+- model: opus
+- day: 2027-01-01
+- sha: f4a78ddde9e5
+- verdict: land
+- check: test_side_pieces.py
+- source: <storage>/topics/town-reports-1231/REVIEW-landed2.md
+- recorded_by: 2e348d3e-1bd7-53f9-a43e-a98404ee970d
