@@ -61,3 +61,7 @@ The official 4.7.2 Windows build, run under Wine on a machine with 31226 MB RAM 
 ## Handed over (2027-01-01)
 
 fix/2518-windows-memory-0101 @ 8a0efa4c59, the user: 'Finish the fix and land?'. Landing gate red only in old_kit_smoke (room 101801, MAPEDIT.1857, red on main) and in test_project_audit for a record another session was writing; its failing classes pass on the same tip since. After landing: needs a Windows player's log in which machine_available_mb moves.
+
+## Note 2027-01-02
+
+Landed on main in 5e33110f7b (2027-01-02). Open until a Windows player's log with the next release shows machine_available_mb moving.
