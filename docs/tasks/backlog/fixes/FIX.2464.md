@@ -55,3 +55,7 @@ Measured on the 0101 base: the two ends still miss by 2.25 plan units. Not a pla
 ## Note 2026-12-31
 
 31 Dec: measured on fix/land-bake-b-1231: the ends miss by 2.25 plan units, and that is the stair as the user wanted it: it rises beside the raised span and ends at its rim. The bake's own verification accepts such a landing since FIX.2340 (bake/verification/way_rules.py meets_landing); way_placement_smoke holds an older copy of the rule without it. Not a fault of the place. Cure: the smoke takes the bake's rule; it changes a check, so it waits for the user's word. Details: storage/topics/bugfixing-1230/o2-ways/findings.md
+
+## Note 2027-01-01
+
+The user, 1 Jan 2027, asked "May I make the stair test accept a stair that ends at the edge of a raised bridge, as the bake's own check does?": "Mmm, ok". The place is right; way_placement_smoke takes the bake's rule (way_rules.meets_landing, FIX.2340).
