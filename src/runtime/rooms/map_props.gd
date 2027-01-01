@@ -165,6 +165,12 @@ static func rock_item(item: Dictionary) -> bool:
 	var name: String = str(item["prop"])
 	return NatureKit.is_rock(name) if item["origin"] == "seeded" else PropNames.kind_of(name) in ROCK_KINDS
 
+static func buried_accent(room: MapRoomView, sides: Array[Dictionary], item: Dictionary, ground: Color) -> bool:
+	if item["origin"] != "seeded" or not item.has("at") or bool(item.get("by_hand", false)):
+		return false
+	var spec: Dictionary = PropLooks.piece_spec(str(item["prop"]), float(item.get("height", 1.0)), ground)
+	return not spec.is_empty() and PropSlots.tucked_in_rock(room, sides, item["at"], float(spec.get("footprint", 0.5)) * float(item.get("scale", 1.0)))
+
 static func carried(items: Array[Dictionary]) -> Dictionary:
 	var carriers: Dictionary = {}
 	var taken: Dictionary = {}
@@ -216,6 +222,25 @@ static func arrange(group: Node3D, room: MapRoomView, catalogue: MapCatalogue, o
 		plan["count"] = told_count
 		plan["plural"] = bool(plan["plural"]) or told_count > 1
 		plan["named"] = true
+	var filling: bool = not set_of.is_empty() and PropFilling.said(told, kind, plan)
+	var set_out: StandingSet = PropFilling.new() if filling else StandingSet.new()
+	set_out.first = before
+	set_out.room = room
+	set_out.catalogue = catalogue
+	set_out.overlay = overlay
+	set_out.group = group
+	set_out.kind = kind
+	set_out.name = name
+	set_out.text = text
+	set_out.item = item
+	set_out.index = index
+	set_out.spec = spec
+	set_out.plan = plan
+	set_out.taken = taken
+	set_out.firm = firm
+	set_out.records = records
+	if filling and (set_out as PropFilling).lay_out(int(set_of.get("most", 6))):
+		return set_out
 	if not set_of.is_empty():
 		return StandingSet.settled(arrange_along(group, room, catalogue, overlay, kind, spec, set_of, plan, name, item, index, taken, firm, records), before)
 	var piled: bool = (spec.get("appearances", {}) as Dictionary).has("pier") and room.terrain in Vocab.terrain("water_and_under") \
@@ -262,26 +287,11 @@ static func arrange(group: Node3D, room: MapRoomView, catalogue: MapCatalogue, o
 			standing = more
 			radius = narrow
 			held_as = slender
-	var set_out: StandingSet = StandingSet.settled(0, before)
-	set_out.room = room
-	set_out.catalogue = catalogue
-	set_out.overlay = overlay
-	set_out.group = group
-	set_out.kind = kind
-	set_out.name = name
-	set_out.text = text
-	set_out.item = item
-	set_out.index = index
-	set_out.spec = spec
 	set_out.held_as = held_as
 	set_out.appearance = appearance
 	set_out.radius = radius
 	set_out.piled = piled
-	set_out.plan = plan
 	set_out.seats = standing
-	set_out.taken = taken
-	set_out.firm = firm
-	set_out.records = records
 	return set_out
 
 static func standing_at(room: MapRoomView, spots: Array, spec: Dictionary, radius: float, taken: Array[Vector3], stretch: Vector2,
@@ -384,7 +394,7 @@ static func _along_walls(group: Node3D, room: MapRoomView, catalogue: MapCatalog
 			for offset: float in PropArrangement.along_side(each if longer <= 1.0 else roundi(each * longer), open, wide):
 				var clear := PropSlots.beside_pier(room, side, offset, radius)
 				var slot: Dictionary = PropSlots.wall_slot(room, normal, clear, maxf(inset / absf(normal.dot(grow)), 0.0 if rough else backs[side]), {"side": side, "lane_ok": true}, keep)
-				if not slot.is_empty():
+				if not slot.is_empty() and not WholeHouse.before_glass_drawn(room, slot, radius):
 					slots.append(slot)
 		by_side.append(slots)
 	var queue: Array[Dictionary] = PropSlots.in_turn(by_side, maxf(grow.x, grow.z) > 1.0)
@@ -939,6 +949,9 @@ static func dress(holder: Node3D, spec: Dictionary, appearance: String, slot: Di
 		holder.set_meta("seated", true)
 	holder.set_meta("bed", BED_STONE if stone else BED_PLANT if plant else "")
 	holder.set_meta("pieces", laid)
+	var called: String = "" if laid.is_empty() else str(ImportedPieces.value(laid[0], "called", ""))
+	if not called.is_empty():
+		holder.set_meta("tooltip", called)
 	holder.set_meta("tint", tint)
 	PropLights.attach(holder, laid, extent, room, item_state)
 	HungOnRock.note(holder, slot)

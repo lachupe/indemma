@@ -90,12 +90,13 @@ func _step(until: int) -> void:
 		Phase.ITEMS:
 			if reached >= order.size():
 				_next_phase(Phase.LAST_FURNITURE)
-			elif not furnishing.is_empty() and not after_the_furniture.is_empty() and order[reached] == after_the_furniture[0]:
+			elif not furnishing.is_empty() and not after_the_furniture.is_empty() and order[reached] == after_the_furniture[0] \
+					and not WholeHouse.is_small(catalogue, room.id):
 				_furnish()
 			elif _lay_item(order[reached], until):
 				reached += 1
 		Phase.LAST_FURNITURE:
-			_furnish()
+			_furnish_whole()
 			_finish_columns()
 			_next_phase(Phase.HANG)
 		Phase.HANG:
@@ -176,6 +177,7 @@ func _stand() -> void:
 		phase = Phase.DONE
 		return
 	taken = PropSlots.placement_taken(room, firm)
+	taken.append_array(WholeHouse.held_for(catalogue, room.id, items))
 	for side: int in range(4):
 		sides.append(BakedEdges.closure_on(catalogue, room.id, side))
 	stand.sides = sides
@@ -239,6 +241,10 @@ func _order() -> void:
 	MapProps.each_hold_first(items, order)
 	after_the_furniture = spares + furthers
 	order.append_array(furthers)
+	for index: int in order.duplicate():
+		if MapProps.buried_accent(room, sides, items[index], ground):
+			order.erase(index)
+			order.append(index)
 	var before_art := taken.size()
 	covered = PropWallArt.place_wall_art(group, room, sides, items, taken, records, murals, unplaced, catalogue, overlay)
 	if taken.size() > before_art and DwarvenHall.fitted(room, catalogue):
@@ -254,6 +260,14 @@ func _furnish() -> void:
 	if furniture != null:
 		furniture.visible = false
 
+func _furnish_whole() -> void:
+	WholeHouse.gather(catalogue, room.id, group, records)
+	if WholeHouse.is_small(catalogue, room.id):
+		taken = WholeHouse.held_for(catalogue, room.id, items, true)
+	_furnish()
+	WholeHouse.settle(catalogue, room, group, records, room.get_children().filter(func(node: Node) -> bool: return node is HouseFurniture.Layout))
+	WholeHouse.raise_pipe(catalogue, room.id, group, items)
+
 func _finish_columns() -> void:
 	if had_columns or not room.loose_hall_columns.is_empty():
 		RoomCeiling.refresh_columns(room, catalogue, overlay)
@@ -266,6 +280,9 @@ func _lay_item(index: int, until: int) -> bool:
 	var kind: String = name if seeded else PropNames.kind_of(name)
 	if stable and kind == "hay" and HouseFurniture.excess_hay(item, hay_piles):
 		fates[str(item["id"])] = "the stable already has enough loose hay"
+		return true
+	if kind == "crops" and item["origin"] != "hand" and not bool(item.get("by_hand", false)) and not WholeHouse.plan_of(catalogue, room.id).is_empty():
+		fates[str(item["id"])] = "crops do not grow under a house roof"
 		return true
 	if kind == "stall" and stable and item["origin"] != "hand" and not bool(item.get("by_hand", false)):
 		fates[str(item["id"])] = "animal stalls are built from the stable wall bays"
@@ -310,7 +327,8 @@ func _lay_item(index: int, until: int) -> bool:
 	var place_kind: String = str(spec.get("place", "edge"))
 	var way: bool = place_kind == "span" or bool(spec.get("sided", false))
 	var side: int = BakedRooms.SIDES.find(PropNames.side_of(name)) if way else -1
-	var toward: String = "" if way or seeded else PropNames.side_of(name)
+	var toward: String = "" if way or seeded else WholeHouse.toward(catalogue, room.id, kind, PropNames.side_of(name))
+	var planned: Dictionary = {} if seeded or item.has("at") else WholeHouse.seat_of(catalogue, room.id, kind, items)
 	if not seeded and PropAmounts.arranged(spec) and not item.has("at") and on_host.is_empty():
 		if not grouped.has(kind):
 			if set_out == null:
@@ -332,7 +350,7 @@ func _lay_item(index: int, until: int) -> bool:
 		shared.append(name)
 		fates[str(item["id"])] = "shared: built by the neighbouring room"
 		return true
-	var fixed: bool = item.has("at") and place_kind != "span"
+	var fixed: bool = (item.has("at") and place_kind != "span") or not planned.is_empty()
 	var floats: bool = bool(spec.get("floats", false))
 	var slot: Dictionary = on_host.duplicate()
 	var measured: bool = bool(spec.get("holds", false)) and room.has_meta(CaveRoomField.SHELL) and not bool(item.get("by_hand", false))
@@ -343,6 +361,8 @@ func _lay_item(index: int, until: int) -> bool:
 		if slot.is_empty():
 			PropAmounts.unplaced(item, name, unplaced, fates, CaveWebSeats.why_none(room, spec, side, toward))
 			return true
+	elif not planned.is_empty():
+		slot = planned
 	elif fixed and seeded and not bool(item.get("by_hand", false)):
 		slot = PropSlots.tucked_slot(room, sides, item["at"], float(spec.get("footprint", 0.5)), taken)
 		if not slot.is_empty() and PropWallArt.art_clears(covered, slot["position"]):

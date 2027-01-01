@@ -415,6 +415,7 @@ static func hang_all(view: Node3D, room_id: String, catalogue: MapCatalogue, ove
 			holder = Node3D.new()
 			holder.name = HOLDER
 			view.add_child(holder)
+		way.position -= way.basis.z * WholeHouse.set_in(catalogue, room_id, way.direction())
 		holder.add_child(way)
 		if not way.seat_mouth(catalogue, room_id):
 			way.stand_on(Placement.view_ground(view))
@@ -435,6 +436,7 @@ static func hang_listed(view: MapRoomView, room_id: String, catalogue: MapCatalo
 		if way == null:
 			continue
 		way.hung_over = view.room_build.overlay
+		way.position -= way.basis.z * WholeHouse.set_in(catalogue, room_id, way.direction())
 		holder.add_child(way)
 		way.stand_on(Placement.view_ground(view))
 		way.frame_node(Placement.view_ground(view))
@@ -1038,8 +1040,29 @@ class TowerGate:
 
 const PART_FOLDER: String = "house_parts/tharbad/"
 
+static func part_file(part: String) -> String:
+	return "res://assets/%s%s.glb" % [PART_FOLDER, part]
+
 static func part_mesh(part: String) -> Mesh:
-	return CaveKit.loaded(PART_FOLDER + part, "res://assets/%s%s.glb" % [PART_FOLDER, part])
+	return CaveKit.loaded(PART_FOLDER + part, part_file(part))
+
+const DOOR_MODELS: String = "res://data/door_models.json"
+
+static func leaf_files() -> Array[String]:
+	var files: Array[String] = []
+	for leaf_row: Variant in TypedRead.arr(WallKits.table(), "plain_leaves"):
+		var leaf: WallKits.Leaf = WallKits.leaf_from(leaf_row)
+		if leaf != null:
+			files.append(leaf.path)
+	for door: Variant in TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(DOOR_MODELS)), "doors").values():
+		files.append(TypedRead.text(TypedRead.dict_of(door), "model"))
+	for edge: String in HouseKitCrown.gate_models():
+		var gate: Dictionary = HouseKitCrown.gate_model(edge)
+		var leaves: Dictionary = TypedRead.dict(gate, "leaves")
+		for part: String in [TypedRead.text(leaves, "left"), TypedRead.text(leaves, "right"), TypedRead.text(gate, "gatehouse")]:
+			if not part.is_empty():
+				files.append(part_file(part))
+	return files
 
 static func part_piece(part: String, piece_name: String) -> MeshInstance3D:
 	var mesh := part_mesh(part)
@@ -1360,8 +1383,9 @@ func leaf_kind() -> String:
 
 func leaf_material() -> String:
 	var leaf: Dictionary = seated_leaf(row, face)
-	if (leaf_kind() != str(leaf.get("kind", "")) or wears_timber_leaf()) and not str(leaf.get("found_material", "")).is_empty():
-		return str(leaf["found_material"])
+	var found_material: String = str(leaf.get("found_material", ""))
+	if not found_material.is_empty() and WayLid.FOUND_AS.has(str(leaf.get("found_leaf", ""))) and secret_way() and is_found():
+		return found_material
 	return str(leaf.get("material", ""))
 
 func wears_timber_leaf() -> bool:

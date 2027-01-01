@@ -134,7 +134,7 @@ static func preload_entries() -> Array[Array]:
 		_add_preload(entries, seen, FILE_KEY + path, path)
 	for path: String in LooseStone.paths():
 		_add_preload(entries, seen, FILE_KEY + path, path)
-	for path: String in KitStair.all_files():
+	for path: String in KitStair.all_files() + WayObject.leaf_files():
 		_add_preload(entries, seen, FILE_KEY + path, path)
 	return entries
 

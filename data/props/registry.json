@@ -5446,6 +5446,30 @@
    "builder": "props",
    "words_fill": false
   },
+  "hoist_platform": {
+   "decision": "draw",
+   "kind": "hoist_platform",
+   "builder": "props",
+   "words_fill": false
+  },
+  "ore_buckets": {
+   "decision": "draw",
+   "kind": "ore_buckets",
+   "builder": "props",
+   "words_fill": false
+  },
+  "shaft_fence": {
+   "decision": "draw",
+   "kind": "shaft_fence",
+   "builder": "props",
+   "words_fill": false
+  },
+  "stair_rail": {
+   "decision": "draw",
+   "kind": "stair_rail",
+   "builder": "props",
+   "words_fill": false
+  },
   "skull_niche": {
    "decision": "draw",
    "kind": "skull_niche",

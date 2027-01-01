@@ -14,8 +14,8 @@ const USAGE_TEXT: String = """Usage: ./run.sh --headless --no-header --script to
   plan FILE|- | apply FILE|- [--area=NAME ...] | normalise SPACE [--dry-run]
   relax [X0 Y0 X1 Y1] --select=KEYS|--space=ID|--area=NAME [--frame=ID|world] [--pin=KEYS] [--scale=S] [--keep-order=W]
     [--iterations=N] [--dry-run]
-    (the box in cells, both corners inclusive; KEYS comma-separated; a dry run still costs a full layout and report,
-    about 5 s a place with the normalise; without --overlay it writes data/overlays/layout_hand.json; undo takes back the last apply
+    (the box in cells, both corners inclusive; KEYS comma-separated; a dry run still runs the whole plan and its report;
+    without --overlay it writes data/overlays/layout_hand.json; undo takes back the last apply
     of the file written)
   verify [--area=NAME ...] | clashes | lost | undo | rekey [FILE ...] [--dry-run]
   render --view=NAME|NAME:ROOM:CAMERA[:BEARING:PITCH:SIZE] [--out=DIR|FILE.png] (under tools/xvfb.sh only)
@@ -50,39 +50,32 @@ static func stack_for(arguments: PackedStringArray) -> Dictionary:
 		return {"layers": OverlayMerge.stack(MapOverlay.SPACES), "edited": MapOverlay.SPACES}
 	return {"layers": HeadlessWorld.stack(named), "edited": named[named.size() - 1]}
 
-static func laid_live(map_path_: String, layers_: Array[String], edited_: String) -> LayoutPipeline.LayoutResult:
-	var laid: Array[String] = layers_.duplicate()
-	var editing: bool = not edited_.is_empty()
-	if editing and not FileAccess.file_exists(edited_):
-		laid.erase(edited_)
-		editing = false
-	for layer: String in laid:
-		if not FileAccess.file_exists(layer):
-			var missing := LayoutPipeline.LayoutResult.new()
-			missing.error = "Overlay not found: " + layer
-			return missing
-	var options := LayoutPipeline.Options.new()
-	if editing and not laid.is_empty():
-		options.edited_path = laid[laid.size() - 1]
-	options.check_edits = false
-	var result: LayoutPipeline.LayoutResult = LayoutPipeline.load(map_path_, laid, options)
-	if result.error.is_empty():
-		LayoutPipeline.commit(result)
-	return result
-
 func load_world(map_path_: String, layers_: Array[String], edited_: String) -> String:
 	var started: int = Time.get_ticks_msec()
 	map_path = map_path_
-	edited = edited_
 	layers = layers_.duplicate()
-	var result: LayoutPipeline.LayoutResult = laid_live(map_path, layers, edited)
-	if not result.error.is_empty():
-		return result.error
-	surface = result.surface
-	use_world(result.catalogue, result.overlay, edited)
+	edited = edited_
+	var world: Array[String] = MapOverlay.shipped() if layers == OverlayMerge.stack(MapOverlay.SPACES) else layers
+	var loaded: BakedMapLoad.Loaded = HeadlessWorld.load(map_path, world, edited)
+	if not loaded.error.is_empty():
+		return loaded.error
+	surface = loaded.surface
+	catalogue = loaded.catalogue
+	var trouble: String = reload_overlay()
+	if not trouble.is_empty():
+		return trouble
+	var unbaked: String = unbaked_note(catalogue.bake_folder, edited)
+	if not unbaked.is_empty():
+		push_warning(unbaked)
 	load_ms = Time.get_ticks_msec() - started
 	return ""
 
+static func unbaked_note(folder: String, path: String) -> String:
+	var manifest: Dictionary = TypedRead.dict_of(JsonFile.read_quiet(folder.path_join("manifest.json")))
+	var baked: String = str(TypedRead.dict_of(manifest.get("inputs")).get(path.trim_prefix("res://"), ""))
+	if baked.is_empty() or not FileAccess.file_exists(path) or FileAccess.get_sha256(path) == baked:
+		return ""
+	return "%s changed since this world was baked: geo answers places and frames as the bake has them until the next bake." % path
 
 func main(arguments: PackedStringArray) -> Dictionary:
 	var words: PackedStringArray = []
@@ -601,11 +594,11 @@ func reload_overlay() -> String:
 	if layers.is_empty():
 		return ""
 	var laid: Array[String] = layers.duplicate()
-	var editing: bool = true
-	if not edited.is_empty() and not FileAccess.file_exists(edited):
+	var editing: bool = not edited.is_empty()
+	if editing and not FileAccess.file_exists(edited):
 		laid.erase(edited)
 		editing = false
-	var fresh := MapOverlay.new()
+	var fresh: MapOverlay = RoomLook.adopt(MapOverlay.new())
 	if not OverlayMerge.load_files(fresh, laid, catalogue, editing):
 		return fresh.error
 	use_world(catalogue, fresh, edited)
@@ -737,7 +730,7 @@ static func rekey_file(path: String, map: MapCatalogue, dry_run: bool = false) -
 		outcome["error"] = "cannot write beside the file"
 		return outcome
 	var check := MapOverlay.new()
-	var readable: bool = not OverlayIO.read_file(check, probe).is_empty()
+	var readable: bool = not OverlayIO.read_as(check, probe, OverlayIO.key_source(path)).is_empty()
 	DirAccess.remove_absolute(probe)
 	if not readable:
 		outcome["error"] = "the rekeyed file would not read back: " + check.error

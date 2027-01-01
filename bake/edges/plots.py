@@ -349,6 +349,7 @@ def cells_in(rows, members, size=()):
 
 
 STEP = {"north": (0, 1), "east": (1, 0), "south": (0, -1), "west": (-1, 0)}
+OPPOSITE = {"north": "south", "east": "west", "south": "north", "west": "east"}
 
 
 def row_cell(row):
@@ -369,6 +370,24 @@ def legend_cell(frames, home_frame, room=""):
     dx, dy = STEP[side]
     template = held["rooms"][room]
     return parent, [front_cell[0] + dx - 0.5, front_cell[1] + dy - 0.5, 1.0, 1.0, *template[4:8], "roofed", *template[9:]]
+
+
+def front_offset(street, cell, side):
+    axis = 0 if side in ("north", "south") else 1
+    return (street[axis] + street[axis + 2] / 2 - cell[axis] - cell[axis + 2] / 2) * CELL_UNITS
+
+
+def at_the_street(ways, frames, home_frame, room, cell):
+    front = frames[home_frame].get("front") or {}
+    side = OPPOSITE.get(str(front.get("dir", "")), "")
+    way = ways.get(room, {}).get(side)
+    street = next((frame["rooms"][str(front.get("room"))] for frame in frames.values() if str(front.get("room")) in frame.get("rooms", {})), None)
+    if way is None or street is None:
+        return ways
+    at = way.at + front_offset(street, cell, side)
+    if abs(at) + way.width / 2 > CELL_UNITS / 2:
+        return ways
+    return {**ways, room: {**ways[room], side: replace(way, at=at)}}
 
 
 def legend_rows(frames, houses=()):
@@ -451,6 +470,8 @@ def table(houses, frames, sides, sight=None):
             beside = [row for key, row in sorted({key: row for room in members for key, row in by_room.get(room, {}).items()}.items())
                       if not any(face["room"] in inside for face in row["faces"].values())]
             ways, hidden = ways_of(beside, members), ways_of(beside, members, hidden=True)
+            if legend:
+                ways = at_the_street(ways, frames, legend["frame"], members[0], rows[members[0]])
             size = tile_of(rows, members)
             cells, spans = cells_in(rows, members, size), spans_in(rows, members, size)
             dark = house.get("windowless") or ()

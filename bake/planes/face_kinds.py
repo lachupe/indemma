@@ -62,7 +62,7 @@ import zlib
 
 import numpy as np
 
-from bake.planes import abrupt_face
+from bake.planes import abrupt_face, small_seats
 from bake.land import face_line
 from bake.shared import land_codecs, paths as store_paths, words
 from bake.shared.grid import FINE
@@ -556,11 +556,13 @@ def load_water(world, shape):
 
 
 def mouth_sides(world):
-    """The laid cave mouths' sides {(room id, letter)} of the world folder (mouth_seats.json `laid`, by "room:side"), empty without it."""
+    """The laid cave mouths' sides {(room id, letter)} of the world folder (mouth_seats.json `laid`, by "room:side") less the land cut down
+    before a knob of rock (small_seats.knob_sides()), empty without it."""
     if not world.exists("mouth_seats.json"):
         return set()
-    letters = dict(vocab.letters(4))
-    return {(key.split(":")[0], letters.get(key.split(":")[1], key.split(":")[1])) for key in world.load("mouth_seats.json").get("laid") or {}}
+    letters, doc = dict(vocab.letters(4)), world.load("mouth_seats.json")
+    laid = {(key.split(":")[0], letters.get(key.split(":")[1], key.split(":")[1])) for key in doc.get("laid") or {}}
+    return laid - small_seats.knob_sides(doc)
 
 
 def run(world, map_path, say=print, write=True, rooms_out=None, abrupt=None):

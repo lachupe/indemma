@@ -1,8 +1,10 @@
-# tier: fast
+# tier: fast own
 extends "res://tests/test_support.gd"
 
 const History := preload("res://src/runtime/render/model_history.gd")
 const LayoutOrder := preload("res://tests/layout_order_smoke.gd")
+
+const PATHS_LEAST: int = KitWarmer.IN_FLIGHT_MOST + 4
 
 class RoomWarmer:
 	extends KitWarmer
@@ -34,14 +36,16 @@ func run() -> void:
 	history_limits()
 	predicted_rooms()
 	var paths: Array[String] = kit_paths()
-	if paths.size() < KitWarmer.IN_FLIGHT_MOST + 4:
-		skip("too few NatureKit files installed")
+	if paths.size() < PATHS_LEAST:
+		skip("only %d of the %d NatureKit files it needs are installed" % [paths.size(), PATHS_LEAST])
 		end_test(0)
 		return
 	var reader := OrderReader.new()
 	var was: KitLoad.Reader = KitLoad.reader
 	KitLoad.reader = reader
 	KitLoad.mode = KitLoad.Mode.PLAY
+	var read: Array[String] = paths.filter(func(path: String) -> bool: return KitLoad.requested(path))
+	check(read.is_empty(), "no model the warmer is to ask for is read before it asks: %s" % [read])
 	await draft_gems(reader)
 	priority(paths, reader)
 	reader.done = true
@@ -58,6 +62,11 @@ func run() -> void:
 	reader.done = false
 	reader.asked.clear()
 	houses_before_rooms(paths, reader)
+	reader.done = true
+	KitLoad.settle(false)
+	reader.done = false
+	reader.asked.clear()
+	await outside_off_the_main_thread(reader)
 	reader.done = true
 	KitLoad.settle(false)
 	reader.done = false
@@ -109,7 +118,7 @@ func kit_paths() -> Array[String]:
 	var found: Array[String] = []
 	for piece: String in NatureKit.PIECES:
 		var path: String = NatureKit.path_of(piece)
-		if not path.is_empty() and ResourceLoader.exists(path) and not path in found and not NatureMeshes.cached(piece):
+		if not path.is_empty() and ResourceLoader.exists(path) and not path in found:
 			found.append(path)
 	return found
 
@@ -162,6 +171,89 @@ func houses_before_rooms(paths: Array[String], reader: OrderReader) -> void:
 	reader.done = true
 	KitLoad.poll()
 	check(warmer.space_read(&"house"), "once its model is in, the house may be placed")
+
+func outside_row() -> String:
+	var rows: Dictionary = TypedRead.dict_of(JsonFile.fixed(CampOutside.PATH))
+	var found: String = ""
+	var fewest: int = 0
+	for id: String in rows:
+		var row: Dictionary = TypedRead.dict(rows, id)
+		var count: int = TypedRead.arr(row, "pieces").size()
+		var there: bool = TypedRead.arr(row, "pieces").all(func(entry: Variant) -> bool:
+			return ResourceLoader.exists(NatureMeshes.model_path(TypedRead.text(TypedRead.dict_of(entry), "piece"))))
+		if there and count > 0 and not TypedRead.arr(row, "houses").is_empty() and (found.is_empty() or count < fewest):
+			found = id
+			fewest = count
+	return found
+
+func outside_off_the_main_thread(reader: OrderReader) -> void:
+	var id: String = outside_row()
+	if id.is_empty():
+		print("no small outside with its files installed")
+		return
+	MiniatureMeshes.kept().erase(id)
+	var row: Dictionary = TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(CampOutside.PATH)), id)
+	var warmer := RoomWarmer.new()
+	warmer.enabled = true
+	var map: MapCatalogue = map_with_gems()
+	map.layout = MapLayout.new(map)
+	warmer.follow(map, MapOverlay.new())
+	map.layout.frames.spaces[StringName(id)] = {"id": id, "display": "portal", "icon": TypedRead.text(row, "icon")}
+	var draft := OutsideDraft.new(id, row)
+	draft.threaded = true
+	warmer.outside_drafts[StringName(id)] = draft
+	check(not warmer.shell_ready(StringName(id)), "a portal with a small outside waits when it is first asked for")
+	check(not MiniatureMeshes.has(id), "and the call that asks makes none of its meshes")
+	reader.done = true
+	var jobs: int = 0
+	var ready: bool = false
+	for turn: int in range(3000):
+		if draft.task < 0:
+			KitLoad.poll()
+		var before: int = draft.task
+		ready = warmer.shell_ready(StringName(id))
+		if ready:
+			break
+		if draft.task >= 0 and draft.task != before:
+			jobs += 1
+			check(not MiniatureMeshes.has(id), "while a job is out the outside is not said to be ready")
+		await process_frame
+	check(ready, "the small outside is ready once its files and jobs are in")
+	check(jobs >= 2, "its meshes are shaped and laid by jobs (%d)" % jobs)
+	if not ready:
+		return
+	same_as_at_once(id, row, draft)
+	warmer.drop_shells()
+	check(warmer.outside_drafts.is_empty(), "leaving the map drops the drafts")
+	warmer.shell_ready(StringName(id))
+	check(warmer.outside_drafts.has(StringName(id)), "asking for the portal again drafts its small outside")
+	warmer.drop_shells()
+	var ended: bool = await await_frames_until(func() -> bool:
+		Workers.collect_let_go()
+		return Workers.let_go_out() == 0)
+	check(ended, "the jobs of a dropped draft end")
+
+func same_as_at_once(id: String, row: Dictionary, draft: OutsideDraft) -> void:
+	var laid: Array = CampOutside.outside_meshes(id, row)
+	var direct: Array[Mesh] = MiniatureMeshes.merged(CampOutside.parts_in(row))
+	check_eq(laid.size(), direct.size(), "the jobs make as many meshes as the direct way")
+	for at: int in range(mini(laid.size(), direct.size())):
+		var ours: Mesh = laid[at]
+		var theirs: Mesh = ModelMeshes.leveled(direct[at])
+		check(GpuReadback.arrays(ours, 0) == GpuReadback.arrays(theirs, 0), "mesh %d has the same arrays either way" % at)
+		check(GpuReadback.held_levels(ours as ArrayMesh, 0) == GpuReadback.held_levels(theirs as ArrayMesh, 0), "mesh %d has the same levels either way" % at)
+		check(ours.surface_get_material(0) == theirs.surface_get_material(0), "mesh %d has the same material either way" % at)
+	for house: OutsideHouse in draft.houses:
+		check(OutsideHouse.laid_for(house, house.fitted, house.anchor, house.unseen) == house, "a house poured ahead is the one the portal stands")
+		var poured: OutsideHouse = OutsideHouse.laid_for(null, house.fitted, house.anchor, house.unseen)
+		check_eq(house.pour.kinds.keys(), poured.pour.kinds.keys(), "a house poured ahead has the same surfaces")
+		for kind: String in poured.pour.kinds:
+			var ahead: ArrayMesh = house.pour.mesh_of(kind)
+			var at_once: ArrayMesh = poured.pour.mesh_of(kind)
+			check_eq(ahead.get_surface_count(), at_once.get_surface_count(), "%s is poured the same either way" % kind)
+			for surface: int in range(mini(ahead.get_surface_count(), at_once.get_surface_count())):
+				check(GpuReadback.arrays(ahead, surface) == GpuReadback.arrays(at_once, surface), "%s has the same arrays either way" % kind)
+		check_eq(house.panes.poses, poured.panes.poses, "a house poured ahead has the same panes")
 
 func queued_across_scans(paths: Array[String], reader: OrderReader) -> void:
 	var warmer := RoomWarmer.new()

@@ -155,7 +155,7 @@ class MemoComputesWhatChanged(unittest.TestCase):
             geos[k] = sp.Geo(k, (x, 0.0), (x + 16.0, 0.0), (0.0, 1.0), -2.0, 2.0, {"wave": 9.0, "swell": 13.0, "phase": 0.0, "amp": 0.5})
         ground = sp.Ground(fine, 0, 10, 40, 20, 8)
         return types.SimpleNamespace(world={"rooms": {}}, ground=ground, geos=geos, by_key={k: {"key": k} for k in geos}, sides=recs,
-                                     trimmed={}, taken={}, towered={}, gate_yield=frozenset(), tower_gate=frozenset(), materials={},
+                                     trimmed={}, taken={}, towered={}, village_ways={}, gate_yield=frozenset(), tower_gate=frozenset(), materials={},
                                      index={}, walls={}, openings={}, rims=rims or {})
 
     def module(self):

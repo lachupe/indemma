@@ -576,6 +576,8 @@ static func gather_some(state: Dictionary, until: int) -> bool:
 			var resolved: Dictionary = overlay.resolve(catalogue, id) if overlay != null and known else {}
 			if known and bool(state["land"]):
 				(state["wells"] as Array[Rect2]).append_array(LandHoles.room_well(catalogue, id, int(state["storey"]), origin, resolved))
+				if BridgeCatalogue.over_chasm(catalogue, id):
+					(state["wells"] as Array[Rect2]).append(rect)
 			if overlay != null and known:
 				if resolved.get("ceiling_unseen") == true and not (resolved.get("ceiling_rise") is float or resolved.get("ceiling_rise") is int):
 					hole["dark"] = true
@@ -635,7 +637,7 @@ static func held_in(window: MapWindow, space: StringName) -> Dictionary[String, 
 
 static func land_lays_floor(state: Dictionary, lands: FrameLandFile, id: String, rect: Rect2) -> bool:
 	var space: StringName = state["space"]
-	return TypedRead.dict(state, "left").has(id) or (TypedRead.flag(state, "land") and lands.banked_room(space, id, rect))
+	return TypedRead.dict(state, "left").has(id) or (TypedRead.flag(state, "land") and (lands.banked_room(space, id, rect) or lands.beach_room(space, id)))
 
 static func left_to_land(window: MapWindow, space: StringName) -> Dictionary[String, bool]:
 	var held: Dictionary[String, bool] = held_in(window, space)
@@ -758,6 +760,8 @@ static func gather_end(state: Dictionary) -> Dictionary:
 				if free:
 					holes.append(seed)
 			look["sea_y"] = level - RectIndex.units(origin).y
+	look["relief"] = layout.ground
+	look["way_land"] = WayLand.of(catalogue, window, space, storey, ways_in_sight(catalogue, window, space, storey, str(state["entered"])))
 	var seed: int = hash(str(space))
 	var job := {"views": views_of(catalogue, window, space, state["wedges"]),
 		"frame_land": state["land"], "grounds": land["grounds"], "storey": storey, "floors": job_floors(state, holes)}
@@ -797,7 +801,10 @@ static func other_ways(known: Dictionary, catalogue: MapCatalogue, window: MapWi
 	other["holes"] = holes
 	other["way_holes"] = way_holes
 	var job: Dictionary = (known["job"] as Dictionary).duplicate()
-	job["cache"] = cache_of(int(known["seed"]), known["look"], holes, known["land"])
+	var look: Dictionary = (known["look"] as Dictionary).duplicate()
+	look["way_land"] = WayLand.of(catalogue, window, space, storey, ways_in_sight(catalogue, window, space, storey))
+	other["look"] = look
+	job["cache"] = cache_of(int(known["seed"]), look, holes, known["land"])
 	other["job"] = job
 	return other
 
@@ -1120,7 +1127,8 @@ static func keep(made: Dictionary, cache: String) -> Dictionary:
 		"tops": made["tops"], "over": made["over"], "grid_origin": made["grid_origin"], "columns": made["columns"], "rows": made["rows"],
 		"vertices": made["vertices"], "rock_points": made["rock"], "ground_points": made["ground"], "make_ms": made["ms"],
 		"tiles": made["tiles"], "sea": made["meshes"]["sea"], "sea_y": made.get("sea_y", NAN),
-		"field": made.get("field", null), "land": made["meshes"]["land"], "land_key": made["land_key"]}
+		"field": made.get("field", null), "land": made["meshes"]["land"], "land_key": made["land_key"],
+		"way_land": made["meshes"]["way_land"], "way_water": made["meshes"]["way_water"]}
 	_made[cache] = kept
 	_made_order.erase(cache)
 	_made_order.append(cache)
@@ -1169,6 +1177,25 @@ func take(made: Dictionary, job: Dictionary) -> void:
 		DrawReach.none(ground)
 		ground.layers = RenderLayers.OUTSIDE_LAYER
 		body.add_child(ground)
+	if kept["way_land"] != null:
+		var beyond := MeshInstance3D.new()
+		beyond.name = "WayLand"
+		beyond.mesh = kept["way_land"]
+		beyond.material_override = frame_material(looks["ground"])
+		DrawReach.none(beyond)
+		beyond.layers = RenderLayers.OUTSIDE_LAYER
+		body.add_child(beyond)
+	if kept["way_water"] != null:
+		var sheet := MeshInstance3D.new()
+		sheet.name = "WayWater"
+		sheet.mesh = kept["way_water"]
+		var water: ShaderMaterial = WaterShaders.reach_of(sheet)
+		water.set_shader_parameter("sea_color", GroundKinds.SEA_COLOUR)
+		water.set_shader_parameter("deep_sea_color", GroundKinds.DEEP_SEA_COLOUR)
+		sheet.material_override = water
+		DrawReach.none(sheet)
+		sheet.layers = RenderLayers.OUTSIDE_LAYER
+		body.add_child(sheet)
 	city.follow(frame, map_window.origin, _catalogue, threaded)
 	waters.take(kept, job)
 	tufts.add_cover({} if bool(job.get("frame_land", false)) else kept["cover"])
@@ -1237,6 +1264,7 @@ func frame_material(fallback: ShaderMaterial) -> ShaderMaterial:
 		"frame_cover": cover, "cover_scale": scale_uv, "cover_corner": corner,
 		"gravel_sample": RoomAttach.floor_sample(CoverCodecs.LAYER_GRAVEL),
 		"rock_sample": RoomAttach.floor_sample(CoverCodecs.LAYER_ROCK),
+		"sand_sample": RoomAttach.floor_sample(CoverCodecs.LAYER_SAND),
 		"use_texture": false, "gs_albedo_map": maps["gs_albedo_map"],
 		"grass_sample": RoomAttach.floor_sample(CoverCodecs.LAYER_GRASS_SHORT),
 		"soil_sample": RoomAttach.floor_sample(CoverCodecs.LAYER_WORN_GROUND),

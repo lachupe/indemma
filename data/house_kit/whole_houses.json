@@ -1,0 +1,447 @@
+{
+ "schema": "whole-houses-4",
+ "houses": [
+  {
+   "rooms": [
+    "113702"
+   ],
+   "key": "mume:2782772",
+   "frame": "space:house-113702",
+   "design": "113702"
+  },
+  {
+   "rooms": [
+    "113698"
+   ],
+   "key": "mume:15571698",
+   "frame": "space:house-113698",
+   "design": "113698"
+  },
+  {
+   "rooms": [
+    "649"
+   ],
+   "key": "mume:2961778",
+   "frame": "space:a-small-farmhouse",
+   "design": "649"
+  },
+  {
+   "rooms": [
+    "650"
+   ],
+   "key": "mume:1100625",
+   "frame": "space:a-small-farmhouse",
+   "design": "650"
+  },
+  {
+   "rooms": [
+    "126"
+   ],
+   "key": "mume:12852454",
+   "frame": "space:house-126",
+   "design": "126"
+  },
+  {
+   "rooms": [
+    "1390"
+   ],
+   "key": "mm:1390",
+   "frame": "space:house-1390",
+   "design": "1390"
+  },
+  {
+   "rooms": [
+    "113072"
+   ],
+   "key": "mume:14532233",
+   "frame": "space:house-113072",
+   "design": "113072"
+  },
+  {
+   "rooms": [
+    "18769"
+   ],
+   "key": "mume:9028567",
+   "frame": "space:house-18769",
+   "design": "18769"
+  },
+  {
+   "rooms": [
+    "10960"
+   ],
+   "key": "mume:12450983",
+   "frame": "space:house-10960",
+   "design": "10960"
+  },
+  {
+   "rooms": [
+    "5514"
+   ],
+   "key": "mume:4058990",
+   "frame": "space:house-5514",
+   "design": "5514"
+  },
+  {
+   "rooms": [
+    "16852"
+   ],
+   "key": "mume:10047903",
+   "frame": "space:house-16852",
+   "design": "16852"
+  },
+  {
+   "rooms": [
+    "11394"
+   ],
+   "key": "mume:3073758",
+   "frame": "space:house-11394",
+   "design": "11394"
+  },
+  {
+   "rooms": [
+    "103449"
+   ],
+   "key": "mume:8268949",
+   "frame": "space:house-103449",
+   "design": "103449"
+  },
+  {
+   "rooms": [
+    "10991"
+   ],
+   "key": "mume:14917937",
+   "frame": "space:house-10991",
+   "design": "10991"
+  },
+  {
+   "rooms": [
+    "11030"
+   ],
+   "key": "mume:4134669",
+   "frame": "space:house-11030",
+   "design": "11030"
+  },
+  {
+   "rooms": [
+    "112678"
+   ],
+   "key": "mume:1391170",
+   "frame": "space:house-112678",
+   "design": "112678"
+  },
+  {
+   "rooms": [
+    "11289"
+   ],
+   "key": "mume:3509656",
+   "frame": "space:house-11289",
+   "design": "11289"
+  },
+  {
+   "rooms": [
+    "113070"
+   ],
+   "key": "mume:15052001",
+   "frame": "space:house-113070",
+   "design": "113070"
+  },
+  {
+   "rooms": [
+    "113080"
+   ],
+   "key": "mume:4207237",
+   "frame": "space:house-113080",
+   "design": "113080"
+  },
+  {
+   "rooms": [
+    "11331"
+   ],
+   "key": "mume:1571916",
+   "frame": "space:house-11331",
+   "design": "11331"
+  },
+  {
+   "rooms": [
+    "11360"
+   ],
+   "key": "mume:6701556",
+   "frame": "space:house-11360",
+   "design": "11360"
+  },
+  {
+   "rooms": [
+    "113683"
+   ],
+   "key": "mume:4555180",
+   "frame": "space:house-113683",
+   "design": "113683"
+  },
+  {
+   "rooms": [
+    "113693"
+   ],
+   "key": "mume:3326800",
+   "frame": "space:house-113693",
+   "design": "113693"
+  },
+  {
+   "rooms": [
+    "11404"
+   ],
+   "key": "mume:10204550",
+   "frame": "space:house-11404",
+   "design": "11404"
+  },
+  {
+   "rooms": [
+    "1152"
+   ],
+   "key": "mume:930646",
+   "frame": "space:house-1152",
+   "design": "1152"
+  },
+  {
+   "rooms": [
+    "117262"
+   ],
+   "key": "mume:13686114",
+   "frame": "space:house-117262",
+   "design": "117262"
+  },
+  {
+   "rooms": [
+    "11935"
+   ],
+   "key": "mume:11599596",
+   "frame": "space:house-11935",
+   "design": "11935"
+  },
+  {
+   "rooms": [
+    "119768"
+   ],
+   "key": "mume:2165804",
+   "frame": "space:house-119768",
+   "design": "119768"
+  },
+  {
+   "rooms": [
+    "120206"
+   ],
+   "key": "mume:15894075",
+   "frame": "space:house-120206",
+   "design": "120206"
+  },
+  {
+   "rooms": [
+    "12035"
+   ],
+   "key": "mume:8470341",
+   "frame": "space:house-12035",
+   "design": "12035"
+  },
+  {
+   "rooms": [
+    "13125"
+   ],
+   "key": "mume:15313940",
+   "frame": "space:house-13125",
+   "design": "13125"
+  },
+  {
+   "rooms": [
+    "13150"
+   ],
+   "key": "mume:5508354",
+   "frame": "space:house-13150",
+   "design": "13150"
+  },
+  {
+   "rooms": [
+    "13880"
+   ],
+   "key": "mume:14721531",
+   "frame": "space:house-13880",
+   "design": "13880"
+  },
+  {
+   "rooms": [
+    "1389"
+   ],
+   "key": "mm:1389",
+   "frame": "space:house-1389",
+   "design": "1389"
+  },
+  {
+   "rooms": [
+    "14358"
+   ],
+   "key": "mume:12853317",
+   "frame": "space:house-14358",
+   "design": "14358"
+  },
+  {
+   "rooms": [
+    "2044"
+   ],
+   "key": "mume:2780329",
+   "frame": "space:house-2044",
+   "design": "2044"
+  },
+  {
+   "rooms": [
+    "2389"
+   ],
+   "key": "mm:2389",
+   "frame": "space:house-2389",
+   "design": "2389"
+  },
+  {
+   "rooms": [
+    "438"
+   ],
+   "key": "mume:15661896",
+   "frame": "space:house-438",
+   "design": "438"
+  },
+  {
+   "rooms": [
+    "4750"
+   ],
+   "key": "mume:1594453",
+   "frame": "space:house-4750",
+   "design": "4750"
+  },
+  {
+   "rooms": [
+    "7360"
+   ],
+   "key": "mume:6537452",
+   "frame": "space:house-7360",
+   "design": "7360"
+  },
+  {
+   "rooms": [
+    "8558"
+   ],
+   "key": "mume:953",
+   "frame": "space:an-old-mountain-hut",
+   "design": "8558"
+  },
+  {
+   "rooms": [
+    "973"
+   ],
+   "key": "mume:16420778",
+   "frame": "space:house-973",
+   "design": "973"
+  },
+  {
+   "rooms": [
+    "9547"
+   ],
+   "key": "mume:8488284",
+   "frame": "space:humble-home",
+   "design": "9547"
+  },
+  {
+   "rooms": [
+    "18767"
+   ],
+   "key": "mume:16760879",
+   "frame": "space:house-18767",
+   "design": "18767"
+  },
+  {
+   "rooms": [
+    "99026"
+   ],
+   "key": "mume:12342787",
+   "frame": "space:house-99026",
+   "design": "99026"
+  },
+  {
+   "rooms": [
+    "101801"
+   ],
+   "key": "mume:7891355",
+   "frame": "space:a-farmer-s-hut",
+   "design": "101801"
+  },
+  {
+   "rooms": [
+    "3079"
+   ],
+   "key": "mume:11987493",
+   "frame": "space:house-3079",
+   "design": "3079"
+  }
+ ],
+ "under": [
+  {
+   "rooms": [
+    "118124"
+   ],
+   "key": "mume:6762355",
+   "frame": "space:cosy-smial",
+   "design": "118124"
+  },
+  {
+   "rooms": [
+    "118125"
+   ],
+   "key": "mume:13642783",
+   "frame": "space:cosy-smial",
+   "design": "118125"
+  }
+ ],
+ "outsides": {
+  "space:a-farmer-s-hut": "101801",
+  "space:a-small-farmhouse": "650-649",
+  "space:an-old-mountain-hut": "8558",
+  "space:house-103449": "103449",
+  "space:house-10960": "10960",
+  "space:house-10991": "10991",
+  "space:house-11030": "11030",
+  "space:house-112678": "112678",
+  "space:house-11289": "11289",
+  "space:house-113070": "113070",
+  "space:house-113072": "113072",
+  "space:house-113080": "113080",
+  "space:house-11331": "11331",
+  "space:house-11360": "11360",
+  "space:house-113683": "113683",
+  "space:house-113693": "113693",
+  "space:house-113698": "113698",
+  "space:house-113702": "113702",
+  "space:house-11394": "11394",
+  "space:house-11404": "11404",
+  "space:house-1152": "1152",
+  "space:house-117262": "117262",
+  "space:house-11935": "11935",
+  "space:house-119768": "119768",
+  "space:house-120206": "120206",
+  "space:house-12035": "12035",
+  "space:house-126": "126",
+  "space:house-13125": "13125",
+  "space:house-13150": "13150",
+  "space:house-13880": "13880",
+  "space:house-1389": "1389",
+  "space:house-1390": "1390",
+  "space:house-14358": "14358",
+  "space:house-16852": "16852",
+  "space:house-18767": "18767",
+  "space:house-18769": "18769",
+  "space:house-2044": "2044",
+  "space:house-2389": "2389",
+  "space:house-3079": "3079",
+  "space:house-438": "438",
+  "space:house-4750": "4750",
+  "space:house-5514": "5514",
+  "space:house-7360": "7360",
+  "space:house-973": "973",
+  "space:house-99026": "99026",
+  "space:humble-home": "9547"
+ }
+}

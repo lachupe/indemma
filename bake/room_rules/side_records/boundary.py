@@ -219,8 +219,13 @@ def town_open(w, rid):
     return ""
 
 
+def over_open_water(w, rid):
+    return any(p.water_terrain(w, other) in WATER for other in w.layout.under(rid))
+
+
 def open_span(w, rid):
-    return look_sky(w, rid) == "open" and town_open(w, rid) == "bridge"
+    sky = look_sky(w, rid)
+    return (sky == "open" or (sky == "underground" and over_open_water(w, rid))) and town_open(w, rid) == "bridge"
 
 
 def own_side(w, rid, t, kind):

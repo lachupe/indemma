@@ -864,7 +864,8 @@ def way_seams(place, storey, view):
     uniq, count = np.unique(e, axis=0, return_counts=True)
     lone = uniq[count == 1]
     mid = (v[lone[:, 0]] + v[lone[:, 1]]) / 2.0
-    mid = mid[~mesh.declared(StoreyField(place, storey), mid[:, 0], -mid[:, 2])]
+    f = StoreyField(place, storey)
+    mid = mid[~(mesh.declared(f, mid[:, 0], -mid[:, 2]) | mesh.apart(f, v, t)[lone].all(axis=1))]
     boxes = [(r, direction, round_opening(mid, box)) for r, direction, box in way_boxes(place, storey)]
     from bake.cave_shell import ways
     sky = np.zeros(len(mid), bool)

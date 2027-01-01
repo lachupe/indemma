@@ -194,10 +194,15 @@ func geometry_checks() -> void:
 	await process_frame
 
 func stair_model_checks() -> void:
-	var spirals: Array[String] = NatureKit.way_pieces("winding", "stone")
+	var spirals: Array[String] = []
+	for piece: String in NatureKit.way_pieces("winding", "stone"):
+		if RoomWaysBuilder.way_allowed(NatureKit.entry_of(piece).get("way", {}) as Dictionary, "", false):
+			spirals.append(piece)
+		else:
+			hand_spiral_checks(piece)
 	var flights: Array[String] = NatureKit.way_pieces("stairs", "stone")
 	check(spirals.size() == 1 and NatureKit.way_pieces("winding", "wood").is_empty(),
-		"A stone winding stair has a model, a wooden one stays built: %s" % str(spirals))
+		"One winding stair is chosen without a hand line in stone, none in wood: %s" % str(spirals))
 	check(flights.size() >= 4 and NatureKit.way_pieces("stairs", "wood").size() >= 2,
 		"Stone flights have several models, wooden ones two or more: %s, %s" % [str(flights), str(NatureKit.way_pieces("stairs", "wood"))])
 	var h: float = Grid.LEVEL_HEIGHT
@@ -242,6 +247,24 @@ func stair_model_checks() -> void:
 			var high: Vector2 = towards(flight, fbox, false, 0.0)
 			check(high.y > 0.3 if up else high.y < -0.3, "and %s to the back: its high end at %s" % ["rises" if up else "falls", str(high)])
 			flight.free()
+		node.free()
+
+func hand_spiral_checks(piece: String) -> void:
+	check(not RoomWaysBuilder.cut_from_rock(piece), "A wooden spiral chosen by hand keeps its wood in a room under rock: %s" % piece)
+	var h: float = Grid.LEVEL_HEIGHT
+	for direction: String in ["up", "down"]:
+		var up: bool = direction == "up"
+		var node: MeshInstance3D = RoomWaysBuilder.way_model(piece, up, h, WayShape.size("winding"))
+		var box: AABB = node.transform * node.mesh.get_aabb()
+		check(absf(box.size.y - h) < 0.01 and absf(box.position.y - (0.0 if up else -h)) < 0.01 and maxf(box.size.x, box.size.z) < WayShape.size("winding").x,
+			"It fills the reach %s inside the opening: %s" % [direction, str(box)])
+		check(faces_agree_with_normals(node), "and its faces wind with its normals, %s" % direction)
+		var steps: TriangleMesh = node.mesh.generate_triangle_mesh()
+		var path: PackedVector3Array = WayShape.route({"way": "winding", WayShape.REACH: h}, direction)
+		for at: Vector3 in path.slice(0, path.size() - 1):
+			var hit: Dictionary = steps.intersect_ray(node.transform.affine_inverse() * (at + Vector3.UP * 0.5), Vector3.DOWN)
+			check(not hit.is_empty() and (node.transform * (hit["position"] as Vector3)).distance_to(at) < 0.02,
+				"and a tread lies where the way %s is walked, at %s: %s" % [direction, str(at), str(hit)])
 		node.free()
 
 func spiral_turn_checks() -> void:
@@ -468,7 +491,7 @@ func ground_way_checks(view: MapRoomView, direction: String, room_end: Dictionar
 	RoomGroundFrame.ground_node(view).add_child(well)
 	var stairs := Node3D.new()
 	well.add_child(stairs)
-	WayBuilder.build(view, well, stairs, direction, anchor)
+	WayBuilder.finish(view, WayBuilder.begin(view, well, stairs, direction, anchor))
 	var land: Node3D = well.get_node(NodePath(String(RoomGroundFrame.LAND_FRAME))) as Node3D
 	check(land.global_basis.is_equal_approx(Basis.IDENTITY), said + ": a way over the ground is laid on the land as planned: %s" % land.global_basis)
 	var walked: PackedVector3Array = WayShape.route(anchor, direction)

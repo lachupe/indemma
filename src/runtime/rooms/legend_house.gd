@@ -3,22 +3,53 @@ extends RefCounted
 
 const NODE: String = "LegendHouse"
 
-static func build(root: Node3D, catalogue: MapCatalogue, overlay: MapOverlay, record: Dictionary) -> Node3D:
+static func build(root: Node3D, catalogue: MapCatalogue, overlay: MapOverlay, record: Dictionary, ahead: HouseDraft = null) -> Node3D:
 	var entrance: String = SpaceSchema.front_into(record)
 	var unturn := Transform3D(root.transform.basis.orthonormalized().inverse(), Vector3.ZERO)
 	var row := HouseKitCrown.outer_row(str(record.get("id", "")))
 	if not row.is_empty():
-		var placed := planned_house(root, catalogue, overlay, record, entrance, row, unturn, "its outer plan %s" % str(row.get("key", "")))
+		var placed := planned_house(root, catalogue, overlay, record, entrance, row, unturn, "its outer plan %s" % str(row.get("key", "")), ahead)
 		if placed != null:
 			return placed
 	var design_name: String = plot_design(catalogue, entrance)
 	if not design_name.is_empty():
-		var made := stored_house(root, catalogue, overlay, record, entrance, design_name, unturn)
+		var made := stored_house(root, catalogue, overlay, record, entrance, design_name, unturn, ahead)
 		if made != null:
 			return made
+	if not OldKit.stands(catalogue, [entrance], OldKit.FRONTS):
+		return wall_kit_node(root, record, unturn, "nothing, the legend's home %s has no plan")
 	if garden_home(record):
 		return garden_house(root, catalogue, overlay, record, entrance, unturn)
 	return wall_kit_house(root, catalogue, overlay, record, entrance, unturn)
+
+static func draft_of(catalogue: MapCatalogue, overlay: MapOverlay, record: Dictionary) -> HouseDraft:
+	var entrance: String = SpaceSchema.front_into(record)
+	var plan := HouseKitCrown.outer_row(str(record.get("id", "")))
+	if plan.is_empty():
+		var design_name: String = plot_design(catalogue, entrance)
+		if not design_name.is_empty():
+			plan = stored_plan(catalogue, plot_of(design_name), entrance, home_rooms(record, entrance))
+	if plan.is_empty():
+		return null
+	var house := roof_of(catalogue, overlay, record, entrance)
+	var draft := HouseDraft.planned(house, entrance, targets_of(plan))
+	house.free()
+	return draft
+
+static func plot_of(design_name: String) -> Dictionary:
+	return TypedRead.dict_of(JsonFile.fixed(HouseKitCrown.PLOT_FOLDER + design_name + ".json"))
+
+static func targets_of(plan: Dictionary) -> Array[Dictionary]:
+	return [{"crown": plan, "shift": Vector3.ZERO}]
+
+static func roof_of(catalogue: MapCatalogue, overlay: MapOverlay, record: Dictionary, entrance: String) -> MapRoof:
+	var house := MapRoof.new()
+	house.map_catalogue = catalogue
+	house.map_overlay = overlay
+	house.rooms.assign(home_rooms(record, entrance))
+	house.cells.assign([Vector3i.ZERO])
+	house.anchor_id = entrance
+	return house
 
 static func plot_design(catalogue: MapCatalogue, entrance: String) -> String:
 	for row_variant: Variant in BakedEdges.plots_on(catalogue):
@@ -66,31 +97,27 @@ static func home_rooms(record: Dictionary, entrance: String) -> Array[String]:
 	return found
 
 static func stored_house(root: Node3D, catalogue: MapCatalogue, overlay: MapOverlay, record: Dictionary, entrance: String,
-		design_name: String, unturn: Transform3D) -> MapRoof:
-	var design := TypedRead.dict_of(JsonFile.fixed(HouseKitCrown.PLOT_FOLDER + design_name + ".json"))
-	var plan := stored_plan(catalogue, design, entrance, home_rooms(record, entrance))
+		design_name: String, unturn: Transform3D, ahead: HouseDraft = null) -> MapRoof:
+	var plan := stored_plan(catalogue, plot_of(design_name), entrance, home_rooms(record, entrance))
 	if plan.is_empty():
 		return null
-	var house := planned_house(root, catalogue, overlay, record, entrance, plan, unturn, "its stored plot house %s" % design_name)
+	var house := planned_house(root, catalogue, overlay, record, entrance, plan, unturn, "its stored plot house %s" % design_name, ahead)
 	if house != null:
 		house.set_meta("design", design_name)
 	return house
 
 static func planned_house(root: Node3D, catalogue: MapCatalogue, overlay: MapOverlay, record: Dictionary, entrance: String,
-		plan: Dictionary, unturn: Transform3D, source: String) -> MapRoof:
-	var house := MapRoof.new()
+		plan: Dictionary, unturn: Transform3D, source: String, ahead: HouseDraft = null) -> MapRoof:
+	var house := roof_of(catalogue, overlay, record, entrance)
+	house.draft = ahead
 	house.name = NODE
 	house.set_meta("origin", "legend_house")
 	house.set_meta("evidence", "the house of the legend's home %s, %s" % [str(record.get("id", "")), source])
 	house.transform = unturn
-	house.map_catalogue = catalogue
-	house.map_overlay = overlay
-	house.rooms.assign(home_rooms(record, entrance))
-	house.cells.assign([Vector3i.ZERO])
-	house.anchor_id = entrance
 	root.add_child(house)
-	var targets: Array[Dictionary] = [{"crown": plan, "shift": Vector3.ZERO}]
-	if not HouseKitCrown.draw_plans(house, entrance, targets):
+	var stood: bool = HouseKitCrown.draw_plans(house, entrance, targets_of(plan))
+	house.draft = null
+	if not stood:
 		root.remove_child(house)
 		house.free()
 		return null
@@ -116,12 +143,15 @@ static func wall_kit_facts(catalogue: MapCatalogue, overlay: MapOverlay, record:
 	return {"front": front, "family": family, "baked": baked, "culture": str(baked.get("culture", "")), "kit": str(baked.get("kit", "")),
 		"look": str(baked.get("look", "")), "tint": colours[0], "saturation": float(colours[1]), "door_side": (SpaceSchema.front_side(record) + 2) % 4}
 
-static func wall_kit_body(house: Node3D, entrance: String, data: Dictionary, modelled: bool, face_out: float = 0.0) -> void:
+static func wall_kit_body(house: Node3D, entrance: String, data: Dictionary, modelled: bool, face_out: float = 0.0,
+		bare_side: int = -1) -> void:
 	var tint: Color = data["tint"]
 	var family: String = data["family"]
 	var kit: String = data["kit"]
 	var look: String = data["look"]
 	for side: int in range(0 if modelled else 4):
+		if side == bare_side:
+			continue
 		var offset: Vector3i = Grid.OFFSETS[side]
 		var normal := Vector3(offset.x, 0.0, -offset.y)
 		var tangent := Vector3(-normal.z, 0.0, normal.x)
@@ -148,7 +178,7 @@ static func wall_kit_body(house: Node3D, entrance: String, data: Dictionary, mod
 						WallKits.tint_of(CaveKit.kit_of(mesh)) if own else tint, 1.0 if own else float(data["saturation"]))
 			node.set_meta("opaque_material", node.material_override)
 			house.add_child(node)
-	if house.get_child_count() == 0 and not modelled:
+	if house.get_child_count() == 0 and not modelled and bare_side < 0:
 		var walls := MeshInstance3D.new()
 		walls.name = "Walls"
 		walls.mesh = ShapeLibrary.make_box(Vector3(Grid.SIZE - 0.1, MapRoof.BASE, Grid.SIZE - 0.1))
@@ -167,9 +197,9 @@ static func wall_kit_node(root: Node3D, record: Dictionary, unturn: Transform3D,
 
 static func garden_house(root: Node3D, catalogue: MapCatalogue, overlay: MapOverlay, record: Dictionary, entrance: String,
 		unturn: Transform3D) -> Node3D:
-	var house := wall_kit_node(root, record, unturn, "the walls and gate of the legend's garden %s, under the open sky")
+	var house := wall_kit_node(root, record, unturn, "the walls of the legend's garden %s, under the open sky, its street side the street's own fence or hedge")
 	var data := wall_kit_facts(catalogue, overlay, record, entrance)
-	wall_kit_body(house, entrance, data, false, HouseKitCrown.PROUD)
+	wall_kit_body(house, entrance, data, false, HouseKitCrown.PROUD, int(data["door_side"]))
 	MaterialLibrary.keep_under(house)
 	return house
 
@@ -187,6 +217,7 @@ static func wall_kit_house(root: Node3D, catalogue: MapCatalogue, overlay: MapOv
 		MaterialLibrary.keep_under(house)
 		return house
 	var roof := MapRoof.new()
+	roof.old_drawer = OldKit.FRONTS
 	roof.transform = unturn
 	roof.map_catalogue = catalogue
 	roof.map_overlay = overlay

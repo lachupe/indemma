@@ -89,6 +89,8 @@ func configure(map: MapCatalogue, knowledge: Dictionary, on: bool) -> void:
 				found[direction] = true
 			if record.has("used"):
 				walked[direction] = true
+				if row_conceals(WayRecords.side_row(map, id, direction)):
+					found[direction] = true
 		for direction: String in found:
 			for face: Array in faces(map, id, direction):
 				var held: Dictionary = secrets.get(face[0], {})
@@ -164,6 +166,10 @@ func use(id: String, direction: String) -> bool:
 		return false
 	walked[direction] = true
 	used_exits[id] = walked
+	var held: Object = _map.get_ref() if _map != null else null
+	var map := held as MapCatalogue
+	if map != null and row_conceals(WayRecords.side_row(map, id, direction)):
+		learn(id, direction)
 	return enabled and not signs_early
 
 func deathtrap_warned(id: String) -> bool:

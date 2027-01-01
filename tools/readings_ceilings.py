@@ -13,7 +13,7 @@ provenance: the verdict, its basis, the told height, the reader's quotes.
 
 The layer loads in MapOverlay.DEFAULTS under readings.json, so a hand's `ceiling_rise` (the statues' halls) wins.
 
-  python3 tools/readings_ceilings.py [--proposals=<ceilings.json>] [--out=<layer.json>] [--dry-run]
+  python3 tools/readings_ceilings.py [--proposals=<ceilings.json>] [--sizes=<cave_sizes.json>] [--out=<layer.json>] [--dry-run]
 """
 import argparse
 import collections
@@ -22,15 +22,19 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # the project, for the package bake
+from bake.cave_shell.mesh import HEIGHT  # noqa: E402
 from bake.inputs import overlay_layer
 
 from bake.shared import paths as store_paths  # noqa: E402
 ROOT = store_paths.ROOT
 PROPOSALS = os.path.join(ROOT, 'data', 'world', 'readings', 'ceilings.json')
+SIZES = os.path.join(ROOT, 'data', 'world', 'readings', 'cave_sizes.json')
 LAYER = os.path.join(ROOT, 'data', 'overlays', 'readings_ceilings.json')
 RISE = (0.0, 20.0)      # OverlaySchema's "rise"
 UNSEEN = 'out_of_sight'    # the verdict of a ceiling lost in the dark: `ceiling_unseen`, no rise (step 2)
 NOTE = 'reading (tools/readings_ceilings.py, FEAT.18)'
+SIZE_NOTE = 'cave size reading (tools/readings_ceilings.py, FEAT.925)'
+CAVE_KIND = HEIGHT['chamber']
 
 
 def plan(proposals):
@@ -61,6 +65,27 @@ def plan(proposals):
     return rooms, counts
 
 
+def with_cave_roofs(rooms, counts, halls):
+    out = dict(rooms)
+    for name in sorted(halls):
+        hall = halls[name]
+        if 'roof' not in hall:
+            continue
+        held = [out.get(key, {}) for key in hall['rooms']]
+        unseen = hall['roof'] == 'unseen' or any(old.get('ceiling_unseen') for old in held)
+        rise = None if unseen else max([round(hall['roof'] - CAVE_KIND, 1)] + [old.get('ceiling_rise', 0.0) for old in held])
+        for key, old in zip(hall['rooms'], held, strict=True):
+            if (unseen and old.get('ceiling_unseen')) or (not unseen and old.get('ceiling_rise') == rise):
+                counts['cave roof as high already'] += 1
+                continue
+            told = 'out_of_sight' if unseen else '%g m' % round(rise + CAVE_KIND, 1)
+            out[key] = {('ceiling_unseen' if unseen else 'ceiling_rise'): (True if unseen else rise),
+                        'ceiling_hall': old.get('ceiling_hall') or name,
+                        'note': '%s: roof %s, hall %s; %s' % (SIZE_NOTE, told, name, hall['evidence'])}
+            counts['written: cave roof'] += 1
+    return dict(sorted(out.items())), counts
+
+
 def layer_of(rooms, counts):
     return overlay_layer.layer(
         comment=[
@@ -68,6 +93,7 @@ def layer_of(rooms, counts):
             'ceilings.json: per room the `ceiling_rise` the cloud reading of its hall proposes, or `ceiling_unseen` where it finds the ceiling out of sight, and its hall (`ceiling_hall`). A SHIPPED layer '
             '(MapOverlay.DEFAULTS) under readings.json, so a hand wins. Never edit by hand: run the tool again; put a '
             'correction in readings.json. Each room\'s `note` is its provenance.',
+            'The great halls of caves take their roof from data/world/readings/cave_sizes.json where it is the higher (FEAT.925).',
             'Rooms written: %d. %s.' % (len(rooms), '; '.join('%s %d' % (k, counts[k]) for k in sorted(counts))),
         ],
         rooms=rooms,
@@ -77,11 +103,14 @@ def layer_of(rooms, counts):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     parser.add_argument('--proposals', default=PROPOSALS)
+    parser.add_argument('--sizes', default=SIZES)
     parser.add_argument('--out', default=LAYER)
     parser.add_argument('--dry-run', action='store_true')
     args = parser.parse_args(argv)
     with open(args.proposals, encoding='utf-8') as handle:
         rooms, counts = plan(json.load(handle)['rooms'])
+    with open(args.sizes, encoding='utf-8') as handle:
+        rooms, counts = with_cave_roofs(rooms, counts, json.load(handle)['halls'])
     for key in sorted(counts):
         print('%5d  %s' % (counts[key], key))
     print('%5d  rooms written' % len(rooms))

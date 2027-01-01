@@ -45,6 +45,7 @@ room whatever its roof does with the room's own walls: the building keeps its ki
 """
 from __future__ import annotations
 
+import copy
 import math
 import os
 import re
@@ -59,14 +60,17 @@ from bake.inputs.curtain_spec import WALL_KITS
 from bake.inputs.town_ring import COMPOUND_SIDE, COURSE, LOW_WALL, NO_EXIT, PALISADE, RUINED, STONE, WATERFRONT, WAY_KINDS, Outside, outlined, text_of, why_none
 from bake.room_rules import wall_kits
 from bake.room_rules.side_records.city_way import fenced_inside
-from bake.shared import meet
+from bake.shared import keys as room_keys
+from bake.shared import mapxml, meet, paths
 from bake.shared.grid import CELL_UNITS as CELL
-from bake.side_pieces import hedge_ring, model_floor, side_variants
+from bake.side_pieces import gap_rule, hedge_ring, model_floor, side_variants
 from bake.side_pieces import side_kits as sk
 from bake.sockets import curtain_walls, gem_layout
 
 YIELDING = (*COURSE, LOW_WALL)
-RING_HOUSES = {"space:tharbad": [("11527:east|", "11493:south|", "11493:east|", "quay_house")]}
+STREET_PLOTS = "data/house_kit/street_plots.json"
+CAMP_OUTSIDES = "data/render/camp_outsides.json"
+BUILT_CLOSURES = ("building_back", "drystone_wall", "ruined_wall", "fence", "palisade", "wall", "town_wall")
 from bake.shared.grid import RING_OUT as OUT  # noqa: E402
 INWARD_MOST = 1.5
 from bake.shared.grid import RING_SINK as SINK  # noqa: E402
@@ -1156,6 +1160,86 @@ def plan(world, edges):
     return out
 
 
+def village_ways(world, edges, sides):
+    """{edge key: the course kind laid on it, "" for none; `sides`: the pass's side records, a face whose record closes it with no
+    fence, wall or battlement keeps what it has} of the ways shown openly into a village seen from outside (the user: the village takes
+    care of its exits). The face outside lays no course where the village's symbol draws its own edge there (symbol_draws_edge()), else its own
+    record's; the face inside lays the village's own kind with the way's opening (village_course()). A palisade's inner face is the ring's (plan_ring()), a stone town's ways are its gates, a way indoors, a
+    building's own wall and a secret way stay as they are."""
+    ring = world.get("ring") or {}
+    kinds, town, indoors, frame = ring.get("kind") or {}, ring.get("town") or {}, ring.get("indoors") or (), ring.get("frame") or {}
+    out = {}
+    for e in edges:
+        a, b = e.get("a"), e.get("b") or e.get("across")
+        if e.get("kind") not in WAY_KINDS or secret_way(e) or e.get("dir_a") not in pw.SIDES or not b or a in indoors or b in indoors:
+            continue
+        if any((e.get(face) or {}).get("built") for face in ("kit_a", "kit_b")):
+            continue
+        for own, other in ((a, b), (b, a)):
+            place, kind = town.get(own), kinds.get(own)
+            if not place or frame.get(own) != place or town.get(other) == place or kind not in (*YIELDING, PALISADE):
+                continue
+            rec = sides.get(e["key"]) or {}
+            if own not in (a, e.get("b")):
+                if symbol_draws_edge(world, e, other) and str(rec.get("blocker") or (rec.get("enclosure") or {}).get("kind")) in BUILT_CLOSURES:
+                    out.setdefault(e["key"], "")
+            elif kind in COURSE:
+                out[e["key"]] = kind
+    return out
+
+
+def camp_symbols(path=""):
+    """{space: icon} of the composed outsides (CAMP_OUTSIDES, what the client draws a village's symbol from) that draw an edge round the place."""
+    rows = paths.read_json(path or os.path.join(paths.ROOT, CAMP_OUTSIDES))
+    return {space: row["icon"] for space, row in rows.items() if isinstance(row, dict) and row.get("sides", "none") != "none"}
+
+
+def symbol_draws_edge(world, e, room):
+    """Whether way `e` out of `room` shows its village as a symbol that draws the village's edge: the portal's model, by its own icon, a composed
+    outside (`world`'s `camp_symbols`, camp_symbols()). A quiet house, a waymark, a path or a leaf in a wall draws none."""
+    portal = e.get("portal") or {}
+    shown = room == e.get("a") and portal.get("look", "model") == "model" and portal.get("icon")
+    return bool(shown) and (world.get("camp_symbols") or {}).get(portal.get("space")) == portal["icon"]
+
+
+def village_course(P, world, e, g, kind, ways, given, ground, rec=None):
+    """(pieces, pieces moved or dropped) of village way `e`'s inside face: the village's course (lay_course()) round the stretches `given`, clear
+    of `ways`. Where a piece dropped from a way would leave GAP_MOST or more open beside it, the widest piece that reaches into the way stands
+    against its edge instead, so the course runs up to the way's own width, or to that of the entrance in the side's record `rec` where that is
+    wider than the walk through it."""
+    laid = P.off_given(lay_course(P, e, g, kind, (g.nx, g.ny), 0.0, ground), given)
+    kept, cleared = P.clear_ways(laid, ways, ground)
+    k = P.sm.scale_of(world, e)
+    spans = way_spans(g, 0.0, ways, P.sb.HEDGE_H)
+    if (rec or {}).get("entrance"):
+        at, width = P.entrance_gap(g, rec)
+        spans.append((at - width * k / 2.0, at + width * k / 2.0))
+    spans = gap_rule.merge(spans)
+    given = [*P.exempt_spans(g, ways), *given, *P.sw.wet_spans(g, ground)]
+    closed = P.blocking_spans(kept, k)
+    least = P.sc.ENTRANCE_RUN_LEAST * k
+    if all(gap_rule.widest(gap_rule.gaps(closed, max(0.0, lo), min(g.L, hi), (), given)) < gap_rule.GAP_MOST * k
+           for a, b in spans for lo, hi in ((a - least, a), (b, b + least)) if min(g.L, hi) > max(0.0, lo)):
+        return kept, cleared
+    moved, beside = [], {}
+    for p in laid:
+        reach = max(p.ar, p.wr)
+        into = next(((a, b) for a, b in spans if p.u - reach < b and p.u + reach > a), None) if P.closes(p, k) else None
+        if into is None:
+            moved.append(p)
+            continue
+        a, b = into
+        for past, edge, u in ((p.u - reach < a, a, a - reach), (p.u + reach > b, b, b + reach)):
+            if past and (edge not in beside or reach > max(beside[edge].ar, beside[edge].wr)):
+                beside[edge] = copy.copy(p)
+                beside[edge].u = u
+                beside[edge].x, beside[edge].y = g.xy(u, p.v)
+    stood, _ = P.stand(ground, [*moved, *beside.values()], side=g)
+    dry, _ = P.sw.out_of_water(stood, ground)
+    out, _ = P.clear_ways(dry, ways, ground)
+    return out, cleared
+
+
 def front_of(e, room):
     """(along, width, depth) units of the building model a front way `e` from `room` stands beyond its side (bake/planes/front_rules.py: a
     hut, house, tower or chapel drawn as a model, its front on the side line, its footprint outside), or None (no such model, or a hand set
@@ -1181,28 +1265,85 @@ def segment(P, world, e):
     return P.plan_to_world(st[0]), P.plan_to_world(st[1])
 
 
-def fit_ring_houses(world, rows, segs, plots=RING_HOUSES):
+def street_plots(map_path, path=""):
+    """[(room, side, frame)] of the planned houses of `path` (STREET_PLOTS) one cell deep: what the ring reads of them, without how they look."""
+    plots = {key: plot for key, plot in paths.read_json(path or os.path.join(paths.ROOT, STREET_PLOTS)).items() if plot.get("depth_m", CELL) == CELL}
+    return sorted((str(room.id), plots[key]["side"], plots[key]["frame"]) for room in mapxml.rooms_of(map_path)
+                  if (key := room_keys.room_key(room.id, room.server)) in plots)
+
+
+def planned_houses(world):
+    """[(room, side)] of the planned houses (street_plots()) beside the streets of `world`'s towns."""
+    towns = set(((world.get("ring") or {}).get("town") or {}).values())
+    return [(room, side) for room, side, frame in world.get("street_plots") or () if frame in towns]
+
+
+def beyond_lot(lot, side, rects):
+    """The length of side `side` of the one-cell `lot` that `rects` stand against from outside."""
+    nx, ny = pw.SIDES[side]
+    next_cell = (lot[0] + nx, lot[1] + ny, lot[2] + nx, lot[3] + ny)
+    axis = 1 if nx else 0
+    edge = (lot[2] if nx > 0 else lot[0]) if nx else (lot[3] if ny > 0 else lot[1])
+    near = 0 if nx + ny > 0 else 2
+    spans = sorted((max(r[axis], lot[axis]), min(r[axis + 2], lot[axis + 2])) for r in rects
+                   if pw.rects_share(r, next_cell) and math.isclose(r[1 - axis + near], edge, abs_tol=meet.MEET_WITHIN))
+    covered, at = 0.0, lot[axis]
+    for lo, hi in spans:
+        covered += max(hi - max(lo, at), 0.0)
+        at = max(at, hi)
+    return covered
+
+
+def near_ground(world, rid):
+    """Whether room `rid` stands on the ground or one storey from it, where its walls still bound a lot beside a street."""
+    row = (world.get("frame_rows") or {}).get(rid)
+    return row is None or abs(int(row[4])) <= 1
+
+
+def fit_ring_houses(world, rows, segs, plots):
+    """A planned house of `plots` [(room, side)] whose lot has one side left free by the town's rooms belongs to the town: the ring runs along
+    that side, and the outline's sides against the lot are party walls. Any other lot leaves the ring as it is."""
     towns = (world.get("ring") or {}).get("town") or {}
-    for town, lots in plots.items():
-        for street, turn, back, design in lots:
-            if not all(key in segs and towns.get(rows[key]["room"]) == town and rows[key]["kind"] == STONE for key in (street, turn, back)):
-                continue
-            if rows[street]["gate"] or rows[turn]["gate"] or rows[street]["roofed"] or not rows[turn]["roofed"]:
-                continue
-            p, q, normal = segs[street]
-            if normal != segs[back][2] or not math.isclose(math.dist(p, q), CELL):
-                continue
-            shifted = tuple((x + CELL * normal[0], y + CELL * normal[1]) for x, y in (p, q))
-            if not any({a, b} == set(segs[turn][:2]) and b in segs[back][:2] for a, b in zip((p, q), shifted, strict=True)):
-                continue
-            rect = pw.drawn_rect(world["rooms"][rows[street]["room"]])
-            lot = tuple(v + normal[i % 2] for i, v in enumerate(rect))
-            if any(pw.rects_share(lot, pw.drawn_rect(room)) for room in world["rooms"].values()):
-                continue
-            segs[street] = (*shifted, normal)
-            rows[street]["house"] = design
-            rows[turn]["why"] = "party wall"
-            del segs[turn]
+    for room, side in plots:
+        street = next((key for key in sorted(segs) if (rows[key]["room"], rows[key]["side"]) == (room, side)), None)
+        if street is None or rows[street]["kind"] != STONE or rows[street]["gate"] or rows[street]["roofed"]:
+            continue
+        p, q, normal = segs[street]
+        if not math.isclose(math.dist(p, q), CELL):
+            continue
+        ends = (*p, *q, p[0] + CELL * normal[0], p[1] + CELL * normal[1])
+        lot = tuple((v + CELL / 2.0) / CELL for v in (min(ends[::2]), min(ends[1::2]), max(ends[::2]), max(ends[1::2])))
+        if any(pw.rects_share(lot, pw.drawn_rect(other)) for other in world["rooms"].values()):
+            continue
+        beside = [rid for rid in world.get("frame_rows") or world["rooms"] if towns.get(rid) == towns.get(room) and near_ground(world, rid)]
+        rects = [room_rect(world, rid) for rid in beside]
+        length = {s: beyond_lot(lot, s, rects) for s, n in pw.SIDES.items() if n != (-normal[0], -normal[1])}
+        free = [s for s, covered in length.items() if covered <= meet.MEET_WITHIN]
+        if len(free) != 1 or any(covered < 1.0 - meet.MEET_WITHIN for s, covered in length.items() if s != free[0]):
+            continue
+        lines = {n: lot_side(lot, n) for n in pw.SIDES.values()}
+        party = [key for key, (a, b, n) in segs.items() if key != street and on_line((a, b), lines[-n[0], -n[1]])]
+        if any(rows[key]["gate"] or rows[key]["kind"] != STONE for key in party):
+            continue
+        for key in party:
+            rows[key]["why"] = "party wall"
+            del segs[key]
+        out = pw.SIDES[free[0]]
+        segs[street] = (*lines[out], out)
+        rows[street]["moved"] = True
+
+
+def lot_side(lot, out):
+    """(p, q) in world units, p < q, of the side of `lot` that faces `out`."""
+    x = (lot[2],) * 2 if out[0] > 0 else (lot[0],) * 2 if out[0] < 0 else (lot[0], lot[2])
+    y = (lot[3],) * 2 if out[1] > 0 else (lot[1],) * 2 if out[1] < 0 else (lot[1], lot[3])
+    p, q = ((a * CELL - CELL / 2.0, b * CELL - CELL / 2.0) for a, b in zip(x, y, strict=True))
+    return p, q
+
+
+def on_line(seg, line):
+    (px, py), (qx, qy) = line
+    return all(min(px, qx) - 0.01 <= x <= max(px, qx) + 0.01 and min(py, qy) - 0.01 <= y <= max(py, qy) + 0.01 for x, y in seg)
 
 
 def ends_of(segs):
@@ -1336,7 +1477,7 @@ def lay_side(P, world, e, row, g, ends, ground, ways, gate_model=None, ceded=())
     from bake.side_pieces import side_stretches as stretches, way_clear
     k = P.sm.scale_of(world, e)
     out = (g.nx * row["out"], g.ny * row["out"])
-    off = (OUT * k + (CELL if row.get("house") else 0.0)) * row["out"]
+    off = OUT * k * row["out"]
     kind = row["kind"]
     if kind in COURSE:
         mounds = not world.get("diked")
@@ -1625,7 +1766,7 @@ def plan_ring(P, world, edges, by_key, geos, ground, index, held, counts):
             row["why"] = "shore"
             continue
         segs[key] = (seg[0], seg[1], (n[0] * row["out"], n[1] * row["out"]))
-    fit_ring_houses(world, rows, segs)
+    fit_ring_houses(world, rows, segs, planned_houses(world))
     ends, corners = ends_of(segs)
     roofed = {r["room"] for r in rows.values() if r["roofed"]}
     beside = {}
@@ -1670,10 +1811,13 @@ def plan_ring(P, world, edges, by_key, geos, ground, index, held, counts):
         towers.setdefault(keys[0], []).append((pt, o, any(rows[k]["roofed"] for k in keys)))
 
     def side_of(key):
-        if geos.get(key) is not None:
+        moved = rows[key].get("moved")
+        if geos.get(key) is not None and not moved:
             return geos[key]
-        p, q, _ = segs[key]
-        return P.Geo(key, p, q, pw.SIDES[by_key[key]["dir_a"]], -P.ENCLOSURE_BAND / 2.0, P.ENCLOSURE_BAND / 2.0, P.sc.run_course(key, 1, P.ENCLOSURE_BAND))
+        p, q, out = segs[key]
+        sign = rows[key]["out"]
+        normal = (out[0] * sign, out[1] * sign) if moved else pw.SIDES[by_key[key]["dir_a"]]
+        return P.Geo(key, p, q, normal, -P.ENCLOSURE_BAND / 2.0, P.ENCLOSURE_BAND / 2.0, P.sc.run_course(key, 1, P.ENCLOSURE_BAND))
     lines, stood = {key: side_of(key) for key in sorted(segs)}, {}
     for key, g in lines.items():
         row = rows[key]
@@ -1775,11 +1919,11 @@ def covered_on(g, towers, v=0.0, past=0.0):
 def own_course(kind, own_stones, before):
     """Whether a side's own candidates `own_stones` are its town's course already, so a ring of `kind` (`before`, its stones) is not laid beside it:
     mostly the ring's own mesh, or for a low wall the drystone course of a people without a low wall of their own make
-    (side_compose.low_town_walls())."""
+    (side_compose.low_town_walls()) or a fence."""
     from bake.side_pieces.side_compose import TOWN_EDGE_KINDS
     own = Counter(str(p.mesh) for p in own_stones if not str(p.mesh).startswith("kit:")).most_common(1)
     return bool(own) and own[0][0] in {str(p.mesh) for p in before} \
-        or kind == LOW_WALL and any(p.kind == TOWN_EDGE_KINDS[LOW_WALL][1] for p in own_stones)
+        or kind == LOW_WALL and any(p.kind in (TOWN_EDGE_KINDS[LOW_WALL][1], "fence") for p in own_stones)
 
 
 def place_rings(P, R, stones_of, world, city, held, why, counts, extra=None):
@@ -1808,7 +1952,7 @@ def place_rings(P, R, stones_of, world, city, held, why, counts, extra=None):
         if not before and (row.get("wet") or row["kind"] in YIELDING and not row["gate"]):
             row["why"] = "water" if row.get("wet") else "bridge" if row.get("bridge_held") else "no ground"
             continue
-        if before and row["kind"] in YIELDING and not row["gate"] and own_course(row["kind"], own_stones, before):
+        if before and row["kind"] in YIELDING and not row["gate"] and (e.get("bears") or own_course(row["kind"], own_stones, before)):
             result["laid"].append(key)
             continue
         if row["kind"] in YIELDING and row["gate"] and key not in city:

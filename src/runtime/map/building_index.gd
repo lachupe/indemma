@@ -6,6 +6,10 @@ const PLANS := &"building_plans"
 const CROWNS_PATH: String = "res://data/house_kit/fornost_crowns.json"
 const TOWERS_PATH: String = "res://data/house_kit/tower_bodies.json"
 const ROOF_GONE: String = "gone"
+const WHOLE_PLAN: String = "whole"
+const SMALL: String = "small"
+const UNDER: String = "under"
+const OPENINGS: Array[String] = ["blind_glass", "bay_light"]
 
 var catalogue: MapCatalogue
 var kept_from := Callable()
@@ -98,7 +102,11 @@ func configure(map_data: MapCatalogue, plans: Dictionary = {}, site_facts := Cal
 	if map_data != null:
 		var plans_in_use := resolve(candidates)
 		for anchor: String in refused(map_data, plans, plans_in_use):
-			push_warning("the planned house of %s does not fit its rooms and is not drawn" % anchor)
+			var why := "the planned house of %s does not fit its rooms and is not drawn" % anchor
+			if TypedRead.flag(TypedRead.dict(plans, anchor), WHOLE_PLAN):
+				push_error(why)
+			else:
+				push_warning(why)
 		if site_facts.is_valid():
 			plans_in_use.merge(TypedRead.dict_of(site_facts.call(map_data, TypedRead.dict(plans_in_use, "sockets"))))
 		map_data.derived_set(PLANS, &"current", plans_in_use)
@@ -238,9 +246,12 @@ func compatible_plans(plans: Dictionary) -> Dictionary:
 		var rooms := TypedRead.arr(plan, "rooms")
 		if rooms.any(func(id: String) -> bool: return counts[id] != 1):
 			continue
-		if fits(anchor, rooms, TypedRead.arr(plan, "offsets"), plot_of(plan), TypedRead.arr(plan, "spans")) and not TypedRead.dict(plan, "finish").is_empty():
+		if fits(anchor, rooms, TypedRead.arr(plan, "offsets"), plot_of(plan), TypedRead.arr(plan, "spans"), sky_of(plan)) and not TypedRead.dict(plan, "finish").is_empty():
 			candidates[anchor] = plan
 	return candidates
+
+static func sky_of(plan: Dictionary) -> String:
+	return BakedRooms.UNDERGROUND if TypedRead.flag(plan, UNDER) else BakedRooms.ROOFED
 
 static func plot_of(plan: Dictionary) -> Vector2:
 	var size := TypedRead.arr(plan, "size")
@@ -266,7 +277,7 @@ static func room_beyond(plan: Dictionary, room: String, side: int) -> bool:
 	var beyond := Rect2(own.position + Vector2(step.x, step.y) * own.size, own.size).grow(-0.01)
 	return TypedRead.arr(plan, "rooms").any(func(other: String) -> bool: return other != room and room_rect(plan, other).intersects(beyond))
 
-func fits(anchor: String, rooms: Array, offsets: Array, plot: Vector2, spans: Array = []) -> bool:
+func fits(anchor: String, rooms: Array, offsets: Array, plot: Vector2, spans: Array = [], sky: String = BakedRooms.ROOFED) -> bool:
 	if catalogue == null or catalogue.layout == null or rooms.is_empty() or rooms.front() != anchor or offsets.size() != rooms.size():
 		return false
 	if not spans.is_empty() and spans.size() != rooms.size():
@@ -275,7 +286,7 @@ func fits(anchor: String, rooms: Array, offsets: Array, plot: Vector2, spans: Ar
 	for i: int in rooms.size():
 		var id: String = rooms[i]
 		var offset := TypedRead.arr_of(offsets[i])
-		if not catalogue.placed(id) or BakedRooms.sky(catalogue, id) != BakedRooms.ROOFED or offset.size() != 2:
+		if not catalogue.placed(id) or BakedRooms.sky(catalogue, id) != sky or offset.size() != 2:
 			return false
 		if layout.frame_of(id) != layout.frame_of(anchor) or layout.cell_of(id).z != layout.cell_of(anchor).z:
 			return false
@@ -288,6 +299,10 @@ func fits(anchor: String, rooms: Array, offsets: Array, plot: Vector2, spans: Ar
 			return false
 	return true
 
+static func reach_of(body: Array, normal: Vector3) -> float:
+	var at := 0 if normal.x < -0.5 else (1 if normal.x > 0.5 else (2 if normal.z < -0.5 else 3))
+	return TypedRead.num_of(body[at])
+
 static func ground_windows(plan: Dictionary, offset: Array, span := Vector2.ONE) -> Dictionary:
 	var windows: Dictionary[int, Array] = {}
 	if offset.size() != 2:
@@ -295,7 +310,7 @@ static func ground_windows(plan: Dictionary, offset: Array, span := Vector2.ONE)
 	var plot := plot_of(plan) * Grid.SIZE
 	var centre := Vector3(TypedRead.num_of(offset[0]) * plot.x, 0, -TypedRead.num_of(offset[1]) * plot.y)
 	for item: Dictionary in TypedRead.arr(plan, "miniature_ground"):
-		if TypedRead.text(item, "part") != "blind_glass":
+		if TypedRead.text(item, "part") not in OPENINGS:
 			continue
 		var point := TypedRead.arr(item, "origin")
 		var size := TypedRead.arr(item, "size")
@@ -307,6 +322,10 @@ static func ground_windows(plan: Dictionary, offset: Array, span := Vector2.ONE)
 		var extent := Vector2(TypedRead.num_of(size[0]), TypedRead.num_of(size[1]))
 		var room := plot * span
 		var half := Vector2(room.x, room.y) * 0.5 if is_zero_approx(outward.x) else Vector2(room.y, room.x) * 0.5
+		if TypedRead.flag(plan, SMALL):
+			var body := TypedRead.arr(plan, "body")
+			var across := Vector3.UP.cross(outward)
+			half = Vector2(minf(reach_of(body, across), reach_of(body, -across)), reach_of(body, outward))
 		if absf(local.dot(outward) - half.y) > 1.0 or absf(along) + extent.x * 0.5 >= half.x:
 			continue
 		if extent.x <= 0.0 or extent.y <= 0.0:
@@ -341,10 +360,11 @@ func resolve(candidates: Dictionary) -> Dictionary:
 		var plan := TypedRead.dict(candidates, anchor)
 		var members := TypedRead.arr(plan, "rooms")
 		var level := RectIndex.authored_cell(catalogue.layout, anchor).z
-		var cluster := building(key_held(anchor))
-		if cluster.is_empty():
+		var under := TypedRead.flag(plan, UNDER)
+		var cluster := {} if under else building(key_held(anchor))
+		if cluster.is_empty() and not under:
 			continue
-		var part := on_level(cluster, level, level, catalogue.layout)
+		var part := {"anchor": anchor, "rooms": members} if under else on_level(cluster, level, level, catalogue.layout)
 		var rooms := {}
 		for room: String in TypedRead.arr(part, "rooms"):
 			rooms[room] = true
@@ -594,7 +614,7 @@ static func join_planned_rooms(members: Array, keys: Dictionary, clusters: Dicti
 		var own_site: Vector3i = sites[at]
 		for i: int in held.size():
 			var site: Vector3i = sites[i]
-			if site.z == own_site.z and (held[i] not in members or held.find(held[i]) != i):
+			if site.z == own_site.z and held[i] not in members:
 				return {}
 		var edges := TypedRead.arr(cluster, "eaves")
 		var caps := TypedRead.arr(cluster, "capped")

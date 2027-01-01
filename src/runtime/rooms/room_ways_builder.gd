@@ -20,7 +20,7 @@ const BANK_STEPS: Array[String] = ["rock_flat", "grey_slab", "rock_small_flat"]
 
 const RoomCeiling = preload("res://src/runtime/rooms/room_ceiling.gd")
 
-static var _meshes: Dictionary = {}
+static var kept_shapes: Dictionary = {}
 
 const ROCK_MATERIALS: Array[String] = ["stone", "rock"]
 
@@ -29,10 +29,12 @@ const CLIMB_DOWN_CLIP: String = "Climb_Down"
 const CLIMB_CLIP: String = "ClimbUp_1m"
 
 const FLIGHT_STEPS: int = 16
+const HANDRAIL_HIGH: float = 0.88
+const NEWEL_HIGH: float = 1.1
 
 const THIN_WINDING: Array[String] = ["wood", "iron"]
 
-static func build(view: MapRoomView, parent: Node3D, direction: String, anchor: Dictionary) -> void:
+static func plan(view: MapRoomView, parent: Node3D, direction: String, anchor: Dictionary) -> RoomWayPlan:
 	var kind: String = str(anchor.get("way", "stairs"))
 	var material: String = str(anchor.get("way_material", ""))
 	var lining: String = WayMouth.lining(view)
@@ -46,10 +48,10 @@ static func build(view: MapRoomView, parent: Node3D, direction: String, anchor: 
 		if standing != null:
 			parent.add_child(standing)
 			view.side_facts.model_way[direction] = true
-			return
+			return null
 	if space_head(view, direction):
 		view.side_facts.model_way[direction] = true
-		return
+		return null
 	if str(anchor.get(WayShape.FOOT_BY, "")) == WayShape.FOOT_LAND or (direction == "down" and view.surfaced):
 		var ground: Callable = view_ground(view)
 		var floor_y: float = WayShape.foot_of(anchor)
@@ -92,27 +94,41 @@ static func build(view: MapRoomView, parent: Node3D, direction: String, anchor: 
 			anchor.get(WayMouth.SKIRT_TOPS, ""), anchor.get(WayMouth.OPEN_AIR, false)] + "|%s" % [anchor.get(WayMouth.INTO_TREE, false)] \
 		+ "|%s|%s|%s|%s|%s" % [anchor.get(KitStair.KIT, ""), ledge, carved_rail, returning, anchor.get(KitStair.BROKEN, false)] \
 		+ ("|%.2f" % view.wall_scale if carved_rail or (kind == "stairs" and material == "wood") else "")
-	var meshes: Array = ModelMeshes.keep(_meshes, key, func() -> Array:
-		var mesher := Mesher.new(kit, RoomCeiling.swatch(family, view.wall_kit if of_kit else "") if kit else Vector2.ZERO)
-		mesher.own_normals = walled
-		mesher.rail = view.wall_scale
-		shape(mesher, kind, direction, size, material, lining, door, anchor)
-		var parts: ArrayMesh
-		if of_kit:
-			if returning:
-				KitStair.return_landing(mesher, size)
-			parts = KitStair.laid(stair_kit, direction == "up", reach, size, true, not ledge.is_empty(), bool(anchor[KitStair.BROKEN]))
-		elif carved_rail:
-			parts = KitStair.spiral_balustrade(direction == "up", reach, view.wall_scale) if kind == "winding" \
-				else KitStair.balustrade(direction == "up", reach, size, door, view.wall_scale)
-		return [mesher.solid_mesh(), mesher.plain_mesh(), mesher.rough_mesh(), mesher.model, mesher.timber_mesh(), mesher.dark_mesh(), mesher.shaft_mesh(),
-			mesher.colour_of(mesher.shaft_stuff), parts])
+	var planned := RoomWayPlan.new()
+	planned.direction = direction
+	planned.kind = kind
+	planned.material = material
+	planned.lining = lining
+	planned.family = family
+	planned.walls = walls
+	planned.anchor = anchor
+	planned.size = size
+	planned.reach = reach
+	planned.rail = view.wall_scale
+	planned.door = door
+	planned.kit = kit
+	planned.walled = walled
+	planned.of_kit = of_kit
+	planned.carved_rail = carved_rail
+	planned.returning = returning
+	planned.ledge = ledge
+	planned.stair_kit = stair_kit
+	planned.wall_kit = view.wall_kit
+	planned.key = key
+	return planned
+
+static func draft_of(plan: RoomWayPlan) -> WayDraft:
+	return null if kept_shapes.has(plan.key) else plan.draft()
+
+static func hang(view: MapRoomView, parent: Node3D, plan: RoomWayPlan, drafted: WayDraft) -> void:
+	var anchor: Dictionary = plan.anchor
+	var meshes: Array = ModelMeshes.keep(kept_shapes, plan.key, plan.meshes.bind(drafted))
 	if meshes[2] != null:
 		var rock := MeshInstance3D.new()
 		rock.name = "Rock"
 		SightLand.mark(rock)
 		rock.mesh = meshes[2]
-		rock.material_override = WayMaterial.over(Palette.shade(null, view.wall_rock(walls), 0.0, 0.0, Palette.DETAIL_ROCK) if walled \
+		rock.material_override = WayMaterial.over(Palette.shade(null, view.wall_rock(plan.walls), 0.0, 0.0, Palette.DETAIL_ROCK) if plan.walled \
 			else view.face_material(), WayMaterial.ROCK)
 		DrawReach.none(rock)
 		parent.add_child(rock)
@@ -120,10 +136,10 @@ static func build(view: MapRoomView, parent: Node3D, direction: String, anchor: 
 		var solid := MeshInstance3D.new()
 		solid.name = "Stone"
 		solid.mesh = meshes[0]
-		var stone: Color = view.wall_rock(walls)
+		var stone: Color = view.wall_rock(plan.walls)
 		solid.material_override = WayMaterial.over(Palette.shade(null, Color(minf(stone.r * STONE_LIFT, 1.0), minf(stone.g * STONE_LIFT, 1.0),
-			minf(stone.b * STONE_LIFT, 1.0), stone.a), 0.0, 0.0, Palette.DETAIL_ROCK), WayMaterial.STONE) if walled \
-			else view.kit_material(CaveKit.mesh("wall", family, view.wall_kit if of_kit else ""))
+			minf(stone.b * STONE_LIFT, 1.0), stone.a), 0.0, 0.0, Palette.DETAIL_ROCK), WayMaterial.STONE) if plan.walled \
+			else view.kit_material(CaveKit.mesh("wall", plan.family, view.wall_kit if plan.of_kit else ""))
 		parent.add_child(solid)
 	for part: Array in [[meshes[1], "Plain", WayMaterial.STONE], [meshes[4], "Timber", WayMaterial.TIMBER]]:
 		if part[0] == null:
@@ -149,14 +165,17 @@ static func build(view: MapRoomView, parent: Node3D, direction: String, anchor: 
 		var laid := MeshInstance3D.new()
 		laid.name = "StairParts"
 		laid.mesh = meshes[8]
-		laid.material_override = view.kit_material(KitStair.parts_of(stair_kit)[0])
+		laid.material_override = view.kit_material(KitStair.parts_of(plan.stair_kit)[0])
 		parent.add_child(laid)
 	if not str(meshes[3]).is_empty():
-		var stair: MeshInstance3D = way_model(str(meshes[3]), direction == "up", reach, size)
-		if walled and material in ROCK_MATERIALS:
+		var stair: MeshInstance3D = way_model(str(meshes[3]), plan.direction == "up", plan.reach, plan.size)
+		if plan.walled and plan.material in ROCK_MATERIALS and cut_from_rock(str(meshes[3])):
 			for surface: int in range(stair.mesh.get_surface_count()):
-				stair.set_surface_override_material(surface, view.wall_rock_material(stair.mesh, surface, walls))
+				stair.set_surface_override_material(surface, view.wall_rock_material(stair.mesh, surface, plan.walls))
 		parent.add_child(stair)
+
+static func cut_from_rock(piece: String) -> bool:
+	return TypedRead.text(TypedRead.dict(NatureKit.entry_of(piece), "way"), "made_of", "rock") in ROCK_MATERIALS
 
 const STONE_LIFT: float = 1.3
 
@@ -347,7 +366,7 @@ static func way_model(piece: String, up: bool, h: float, size: Vector2) -> MeshI
 		var run: float = float(way.get("run", 1.0))
 		var across: float = float(way.get("across", 1.0))
 		var key: String = "model|%s|flight|%s" % [piece, NatureMeshes.made_for()]
-		node.mesh = NatureMeshes.mesh(piece) if up else ModelMeshes.keep(_meshes, key, func() -> Mesh: return ModelMeshes.mirrored(NatureMeshes.mesh(piece)))
+		node.mesh = NatureMeshes.mesh(piece) if up else ModelMeshes.keep(kept_shapes, key, func() -> Mesh: return ModelMeshes.mirrored(NatureMeshes.mesh(piece)))
 		node.basis = Basis.from_scale(Vector3((size.x - 0.2) / across, tall, size.y / run)) * Basis(Vector3.UP, deg_to_rad(turn if up else -(turn + 180.0)))
 		return node
 	var bottom: float = float(way.get("bottom_angle", -90.0))
@@ -359,7 +378,7 @@ static func way_model(piece: String, up: bool, h: float, size: Vector2) -> MeshI
 	var start: float = bottom if up else bottom + turn_by
 	var spread: float = 1.5 / (NatureKit.width_of(piece) * 0.5)
 	var key: String = "model|%s|%s|%s" % [piece, up, NatureMeshes.made_for()]
-	node.mesh = ModelMeshes.keep(_meshes, key, func() -> Mesh: return spiral_mesh(NatureMeshes.mesh(piece), deg_to_rad(start + 90.0), mirror))
+	node.mesh = ModelMeshes.keep(kept_shapes, key, func() -> Mesh: return spiral_mesh(NatureMeshes.mesh(piece), deg_to_rad(start + 90.0), mirror))
 	node.scale = Vector3(spread, tall, spread)
 	return node
 
@@ -835,7 +854,7 @@ class Mesher:
 			if not open_through:
 				dark_tri(mid_dark, Vector3(outline[k].x, dark_y, outline[k].y), Vector3(outline[j].x, dark_y, outline[j].y))
 
-	func round_kerb(cut: Rect2, outline: PackedVector2Array, stuff: String, tops: PackedFloat32Array = PackedFloat32Array()) -> void:
+	func round_kerb(cut: Rect2, outline: PackedVector2Array, stuff: String, tops: PackedFloat32Array, step_off: Vector2) -> void:
 		var n: int = outline.size()
 		if n < 3:
 			return
@@ -843,8 +862,8 @@ class Mesher:
 		var width: float = minf(0.14, minf(cut.size.x, cut.size.y) * 0.125)
 		var tall: float = 0.16
 		var kerb_stuff: String = "wood_dark" if stuff == "wood" else stuff
-		var gap: float = -PI * 0.5
-		var gap_half: float = 0.45
+		var gap: float = -PI * 0.5 + (step_off.x + step_off.y) * 0.5
+		var gap_half: float = (step_off.y - step_off.x) * 0.5
 		var has_tops: bool = tops.size() == n
 		for k: int in range(n):
 			var j: int = (k + 1) % n
@@ -1149,7 +1168,10 @@ class Mesher:
 		var inner: float = radius * 0.21
 		var outer: float = radius - 0.08
 		var low: float = 0.0 if up else -height
-		tube(Vector3.UP * low, Vector3.UP * (low + height), inner, inner, "onyx", 16)
+		tube(Vector3.UP * low, Vector3.UP * (low + height + (0.0 if up else NEWEL_HIGH)), inner, inner, "onyx", 16)
+		if not up:
+			var rail_end: Vector3 = Vector3.UP * (HANDRAIL_HIGH + rise * 0.5)
+			tube(WayShape.grand_spoke(0, up) * (inner + 0.1) + rail_end, WayShape.grand_spoke(0, up) * (inner - 0.1) + rail_end, 0.07, 0.07, "brass", 8)
 		for i: int in range(count):
 			var a := WayShape.grand_spoke(i, up)
 			var b := WayShape.grand_spoke(i + 1, up)
@@ -1163,7 +1185,7 @@ class Mesher:
 			stair_block(a, b, inner - 0.05, edge, top - 0.08, top + 0.12, "brass")
 			var post: Vector3 = (a + b) * (inner + 0.1) * 0.5 + Vector3.UP * top
 			box(post + Vector3.UP * 0.49, Vector3(0.16, 0.8, 0.16), "onyx")
-			var rail: Vector3 = Vector3.UP * (top + 0.88)
+			var rail: Vector3 = Vector3.UP * (top + HANDRAIL_HIGH)
 			var slope: Vector3 = Vector3.UP * rise * (0.5 if up else -0.5)
 			tube(a * (inner + 0.1) + rail - slope, b * (inner + 0.1) + rail + slope, 0.07, 0.07, "brass", 8)
 			steps += 1

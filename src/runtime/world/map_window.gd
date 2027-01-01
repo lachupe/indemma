@@ -56,6 +56,7 @@ func storeys_drawn() -> Array[int]:
 	return out
 
 var surround_level: int = 0
+var _open_grounds: Dictionary[StringName, Dictionary] = {}
 var body_pin: String = ""
 var _left: Array = []
 const LEFT_PIN_MOST: int = 160
@@ -252,6 +253,7 @@ func configure(map_data: MapCatalogue, visual_data: MapOverlay, first: String) -
 	house_fronts.clear()
 	exit_lines.use_map(map_data, visual_data)
 	configure_buildings()
+	RoomCeiling.halls_of(catalogue, overlay)
 	var start: Vector3i = catalogue.room_table.coordinate(first)
 	origin = Vector3i(start.x, start.y, 0)
 	cache.drop_all()
@@ -327,14 +329,14 @@ func ground_placement(id: String) -> Transform3D:
 
 func spot(id: String, name: String) -> Vector3:
 	var anchor: Dictionary = places(id).get("spot:" + name, {})
-	return in_room(id, WayShape.point(anchor) if not anchor.is_empty() else Vector3.ZERO)
+	return in_room(id, WholeHouse.kept_inside(catalogue, id, WayShape.point(anchor) if not anchor.is_empty() else Vector3.ZERO))
 
 func role_spots(id: String) -> Dictionary:
 	var result: Dictionary = {}
 	var anchors: Dictionary = places(id)
 	for role: String in RoomSpots.ROLES:
 		if anchors.has("spot:" + role):
-			result[role] = in_room(id, WayShape.point(anchors["spot:" + role]))
+			result[role] = in_room(id, WholeHouse.kept_inside(catalogue, id, WayShape.point(anchors["spot:" + role])))
 	return result
 
 func refresh(id: String) -> void:
@@ -700,6 +702,7 @@ func stream(delta: float) -> void:
 		return
 	follow_reach()
 	local_spaces.apply_shells()
+	local_spaces.drop_unawaited_fronts()
 	barrier_preload.poll()
 	edges.sync()
 	_budget_wait -= delta
@@ -922,6 +925,13 @@ func can_predict() -> bool:
 
 func shell_draft(space: StringName) -> HouseDraft:
 	return warmer.shell_drafts.get(space)
+
+func take_portal_draft(space: StringName) -> HouseDraft:
+	var draft: HouseDraft = warmer.portal_drafts.get(space)
+	if draft == null or not draft.ready():
+		return null
+	warmer.portal_drafts.erase(space)
+	return draft
 
 func warm_ahead(until: int) -> void:
 	if not warmer.enabled or KitLoad.reader.closed() or Time.get_ticks_usec() >= until:
@@ -1750,7 +1760,32 @@ func surround_storey(id: String) -> int:
 		return surface
 	while base < own and not StoreyRead.bank_rooms(catalogue.layout, frame, base).is_empty():
 		base += 1
-	return base
+	return ground_storey(frame, base, own)
+
+func ground_storey(frame: StringName, least: int, most: int) -> int:
+	var highest: int = least
+	for storey: int in open_grounds(frame):
+		if storey <= most:
+			highest = maxi(highest, storey)
+	return highest
+
+func open_grounds(frame: StringName) -> Dictionary[int, bool]:
+	var layout: MapLayout = catalogue.layout
+	var land := FrameLandFile.of(catalogue)
+	var state: Array = [land.get_instance_id(), layout.get_instance_id(), layout.version]
+	var kept: Dictionary = _open_grounds.get(frame, {})
+	if kept.get("state") == state:
+		return kept["storeys"]
+	var storeys: Dictionary[int, bool] = {}
+	for id: String in SpaceRead.members_of(layout, frame):
+		var storey: int = layout.storey_of(id)
+		if storeys.has(storey) or layout.frame_of(id) != frame or layout.undrawn(id) or BakedRooms.look_sky(catalogue, id) != BakedRooms.OPEN:
+			continue
+		var index: int = land.index_of(frame, layout.rect_of(id).get_center() + Vector2(0.5, 0.5))
+		if index >= 0 and land.storey_at_index(frame, index) == storey:
+			storeys[storey] = true
+	_open_grounds[frame] = {"state": state, "storeys": storeys}
+	return storeys
 
 func reach_for(id: String) -> int:
 	if catalogue == null or not catalogue.room_table.has(id):

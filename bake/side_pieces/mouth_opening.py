@@ -25,9 +25,7 @@ def footprints_of(folder):
     if not os.path.exists(path):
         return sm.mouth_laid_of(folder)
     with open(path, encoding="utf-8") as handle:
-        markers = json.load(handle).get("markers") or {}
-    knobs = [key.rsplit(":", 1) for key, row in markers.items() if row.get("piece") in small_seats.KNOBS]
-    cut = {(room, mouth_land.SIDES.get(word, "")) for room, word in knobs}
+        cut = small_seats.knob_sides(json.load(handle))
     return {place: points for place, points in sm.mouth_laid_of(folder).items() if place not in cut}
 
 

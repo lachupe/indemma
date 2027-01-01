@@ -4,10 +4,17 @@ import math
 import numpy as np
 
 from bake.room_rules.side_records.frame_rect import lattice_rect
-from bake.shared import grid
+from bake.shared import grid, side_key
 
 FLOAT = 0.05
 HERO_BURY = 0.15
+HANGS = 0.3
+ON_FLOOR = 0.4
+LEVEL_FLOOR = 0.5
+WALL_NEAR = 0.2
+POST_BODY = 0.7
+KIT_WALL = "k"
+SKY = 8
 ROUNDED = 0.01
 OVERHANG_MOST = 0.1
 SLIVER = 1e-3
@@ -161,6 +168,72 @@ def over_lower_room(post, foot, low, ground, at):
     held = min(max(low, *(r[4] for r in rooms)), floor)
     square = (x - reach, y - reach, x + reach, y + reach)
     return float(min(held, max(foot, open_ground(square, rooms, lambda px, py: surface(px, py, drawn, under, at, ground.per)))))
+
+
+def reach_ground(pieces, ground, world, buried):
+    """Draws each post that still hangs once seat() has read its foot down to what lies under it, its top kept; how many. seat() reads the foot
+    on the slope between a floor's edge and the land beside it, so a post at a corner can end in the air. A post hangs where its foot is over the
+    storey's own land in all of its footprint, on no floor or wall top (levels_near(), or its own level floor) and over no wall that carries it: a
+    kit piece of its pass, or a roofed room's of another deck or storey (`world`'s "frame_rows": that room's own post stands there too). It goes
+    down to the highest of the land's lowest point there and the levels under it, at most one storey: a post over a deeper drop stays, and so does
+    one of a room of `buried` (foot_course.underground()), whose land is rock. The land's own pass has no rows and a storey of no frame has rows
+    without a sky or walls (side_frames.world_storeys()): both are left."""
+    rows = {rid: row for rid, row in (world.get("frame_rows") or {}).items() if len(row) > SKY}
+    storey = next((rows[rid][4] for rid in world["rooms"] if rid in rows), None)
+    if storey is None:
+        return 0
+    walls = [p for key in sorted(pieces) for p in pieces[key] if p.role.startswith("kit_") and p.role != "kit_post"]
+    moved = 0
+    for key in sorted(pieces):
+        own = ground.of(key)
+        land = getattr(own, "land", None)
+        if land is None or not buried.isdisjoint(side_key.rooms_of(key)):
+            continue
+        for p in pieces[key]:
+            if p.role != "kit_post" or getattr(p, "held_up", False):
+                continue
+            to = hangs_over(p, own, land, rows, storey, walls)
+            if to is not None and p.z - to <= grid.LEVEL_HEIGHT:
+                p.h, p.z = p.h + p.z - to, round(to, 3)
+                moved += 1
+    return moved
+
+
+def hangs_over(post, own, land, rows, storey, walls):
+    """The height reach_ground() draws `post` down to, None where it stands on something."""
+    half = max(post.wr, post.r)
+    X, Y = (v.ravel() for v in np.meshgrid(post.x + half * np.linspace(-1.0, 1.0, 5), post.y + half * np.linspace(-1.0, 1.0, 5)))
+    lies = land.at(X, Y)
+    if post.z - lies.max() <= HANGS:
+        return None
+    levels, carried = levels_near(post, half, rows, storey)
+    floor = own.at(X, Y)
+    if carried or any(abs(post.z - level) <= ON_FLOOR for level in levels) or (np.ptp(floor) < LEVEL_FLOOR and abs(post.z - floor.min()) <= LEVEL_FLOOR):
+        return None
+    for w in walls:
+        dx, dy, c, s = post.x - w.x, post.y - w.y, math.cos(w.yaw), math.sin(w.yaw)
+        beside = abs(dx * c + dy * s) <= w.ar + half * POST_BODY and abs(dy * c - dx * s) <= half + WALL_NEAR
+        if beside and w.z < post.z - HANGS <= w.z + w.h:
+            return None
+    return float(max([lies.min(), *(level for level in levels if level < post.z)]))
+
+
+def levels_near(post, half, rows, storey):
+    """What the rooms of `rows` under `post`'s footprint (`half` wide each way) give it to stand on, from `storey`'s level: the floors of its own
+    storey, of every deck, and the wall tops of the lower ones; and whether a roofed room's wall on the post's line has its foot inside it."""
+    x, y, reach = post.x / grid.CELL_UNITS + 0.5, post.y / grid.CELL_UNITS + 0.5, half / grid.CELL_UNITS
+    levels, carried = [], False
+    for row in rows.values():
+        x0, y0, x1, y1 = lattice_rect(row)
+        if row[4] > storey or not (x0 < x + reach and x - reach < x1 and y0 < y + reach and y - reach < y1):
+            continue
+        floor = row[5] + (row[4] - storey) * grid.LEVEL_HEIGHT
+        top = floor + grid.WALL_HEIGHT * min(row[6], 1.0)
+        levels.append(floor if row[4] == storey else top)
+        if row[SKY] == "roofed" and floor < post.z - HANGS <= top:
+            on_line = (abs(x - x0), abs(y - y1), abs(x - x1), abs(y - y0))
+            carried = carried or any(letter == KIT_WALL and gap < reach for letter, gap in zip(row[7], on_line, strict=False))
+    return levels, carried
 
 
 def surface(x, y, drawn, under, at, per):

@@ -82,25 +82,37 @@ class Patches:
         return "%d/%d kept" % (self.hits, self.hits + self.misses)
 
 
-def solved_planes(solve, tables, keep, inputs, descs, hold, side_facts, say=print, **kw):
+def solved_planes(solve, tables, keep, inputs, descs, hold, side_facts, say=print, constraints=None, **kw):
     """room_planes.solve() of the planes stage, its result a piece (FEAT.517 R2 A): kind `<store>.room_planes.solve`, key "all", read back
     where the content digest of every argument (content_digest()), the planes' tuning and the stage's code key is equal. The piece holds what the
     solve leaves: its planes, its report and the tables returned with the solution. `solve`: room_planes.solve. `keep` None (no store): solved
-    as always."""
+    as always. `constraints` (constraint_pieces.taken()) are keyed by their sum: the code that built them did not run here, so the piece's code
+    does not name it."""
+    if constraints is not None:
+        kw["constraints"] = constraints
     if not (keep or {}).get("store"):
         return solve(inputs, descs, hold, side_facts, say, result=tables, **kw)
+    from bake.shared.common import Clock
     from bake.shared.grid import TUNING
+    clock = Clock()
     named = dict({"inputs": inputs, "descs": descs, "hold": hold, "side_facts": side_facts}, **kw)
+    if constraints is not None:
+        named["constraints"] = constraints.sum
     parts = {name: content_digest(value).hex() for name, value in sorted(named.items())}
     dig = digest(parts, dict(TUNING))
+    clock.lap("keyed")
     pieces = Patches(keep["store"] + ".room_planes", "solve")
     got = pieces.get("all", dig)
+    clock.lap("asked")
     if got is None:
         planes = solve(inputs, descs, hold, side_facts, say, result=tables, **kw)
+        clock.lap("solved")
         pieces.put("all", dig, {"planes": planes, "result": tables})
     else:
         planes = got["planes"]
         tables.update(got["result"])
         say("room planes: the solve read back from the store (its inputs byte-equal)")
     say("room planes: piece %s" % pieces.done())
+    clock.lap("kept")
+    say(clock.line("room planes, their piece"))
     return planes

@@ -27,6 +27,12 @@ WATERFRONT = 4.0
 FRONT_STRAIGHT = 1.0
 FRONT_NARROW = 0.5
 ROCK_SLOPE = 4.5
+BEACH_BITE = 0.28
+BEACH_LAP = 0.12
+BEACH_RISE = 0.15
+BEACH_SLOPE = 5.0
+BEACH_BED = 0.35
+BEACH_RUN = 0.6
 SHAPES = ("keeps", "cliffs", "rocks", "streams")
 
 
@@ -52,7 +58,7 @@ def read(overlays_dir=hand_layer_files.OVERLAYS):
         lines += [row["wood"] for row in coast.get("streams", ()) if row.get("wood")]
         if any(len(line) < 2 or any(len(point) != 3 for point in line) for line in lines):
             raise ValueError("%s: %s: a line needs two points of [x, y, half width]" % (FILE, space))
-        if not entry.get("reason") or any(not row.get("reason") for name in SHAPES for row in coast.get(name, ())):
+        if not entry.get("reason") or any(not row.get("reason") for name in (*SHAPES, "beaches") for row in coast.get(name, ())):
             raise ValueError("%s: %s: a statement without its reason" % (FILE, space))
         out[str(space)] = on_lattice(coast)
     return out
@@ -70,6 +76,7 @@ def on_lattice(coast):
         out[name] = [dict(row, line=moved(row["line"]), **({"wood": moved(row["wood"])} if row.get("wood") else {})) for row in coast.get(name, ())]
     for row in out["streams"]:
         row["under"] = [[x + 0.5, y + 0.5] for x, y in row.get("under", ())]
+    out["beaches"] = [dict(row, at=[row["at"][0] + 0.5, row["at"][1] + 0.5]) for row in coast.get("beaches", ())]
     return out
 
 
@@ -89,6 +96,55 @@ def rooms_over(row, rects):
     if None in out:
         raise ValueError("%s: a stream under %s, where no room is" % (FILE, row["under"]))
     return out
+
+
+def beach_rooms(coast, rects):
+    """The rooms the hand states as a beach: the land draws their floor."""
+    out = [room_at(rects, *row["at"]) for row in (coast or {}).get("beaches", ())]
+    if None in out:
+        raise ValueError("%s: a beach where no room is" % FILE)
+    return out
+
+
+def lay_beach(rect, top, levels, px, py, open_, kind, water, height):
+    """A beach room's floor as sand on the land's own points, `open_` and wet kind given: water beside a side comes in over it, the sea
+    (`levels` {body: (level, whether the sea)}) in a deep bow and a pond in a shallow one, and the sand rises from every water to the
+    floor's height `top`. Returns the sand's points, which run out over the dry ground round the room."""
+    dry, wet = open_
+    x0, y0, x1, y1 = rect
+    gx, gy = np.meshgrid(px, py)
+    wx, wy = wander(gx, gy)
+    ragged = np.clip((np.hypot(wx - gx, wy - gy) * CELL / face_line.WANDER / (1.0 + SLOW) - 0.5) * 2.0, -1.0, 1.0)
+    room = (gx > x0) & (gx < x1) & (gy > y0) & (gy < y1)
+    water[room], kind[room] = 0, dry
+    rows, columns = np.nonzero(room)
+    top_row, last_row, left, right = rows.min(), rows.max(), columns.min(), columns.max()
+    outside = {"north": (np.full(rows.shape, top_row - 1), columns), "south": (np.full(rows.shape, last_row + 1), columns),
+               "west": (rows, np.full(rows.shape, left - 1)), "east": (rows, np.full(rows.shape, right + 1))}
+    for side, beside in outside.items():
+        body = water[np.clip(beside[0], 0, water.shape[0] - 1), np.clip(beside[1], 0, water.shape[1] - 1)]
+        here = (rows, columns)
+        past, _ = beyond_side(rect, side, gx[here], gy[here])
+        along = gx[here] - (x0 + x1) / 2.0 if side in ("north", "south") else gy[here] - (y0 + y1) / 2.0
+        deep = np.array([(BEACH_BITE if levels[int(b)][1] else BEACH_LAP) if b else 0.0 for b in body])
+        bow = deep * (1.0 - (2.0 * along) ** 2) * (1.0 + 0.3 * ragged[here])
+        laid = (body > 0) & (-past < bow) & (water[here] == 0)
+        water[rows[laid], columns[laid]], kind[rows[laid], columns[laid]] = body[laid], wet
+    apart = np.hypot(np.maximum(np.maximum(x0 - gx, gx - x1), 0.0), np.maximum(np.maximum(y0 - gy, gy - y1), 0.0))
+    sand = (kind == dry) & (water == 0) & (apart <= BEACH_RUN * (1.0 + 0.4 * ragged))
+    rise = np.full(kind.shape, float(top))
+    around = apart <= 1.0
+    for body in np.unique(water[around & (water > 0)]):
+        pool = np.argwhere(around & (water == body))
+        spots = np.stack([gx[pool[:, 0], pool[:, 1]], gy[pool[:, 0], pool[:, 1]]], 1)
+        far = np.hypot(gx[..., None] - spots[:, 0], gy[..., None] - spots[:, 1]).min(-1)
+        rise = np.minimum(rise, levels[int(body)][0] + BEACH_RISE + (far - 1.0 / grid.FINE) * BEACH_SLOPE)
+        flooded = room & (water == body)
+        height[flooded] = levels[int(body)][0] - BEACH_BED
+    height[room & sand] = rise[room & sand]
+    skirt = sand & ~room
+    height[skirt] = np.maximum(height[skirt], np.minimum(rise[skirt], top - apart[skirt] * BEACH_SLOPE / 2.0))
+    return sand
 
 
 def wander(gx, gy):

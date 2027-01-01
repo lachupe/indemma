@@ -63,6 +63,49 @@ class PlateFit(unittest.TestCase):
             self.assertEqual(fitted["way"], small, (finish, door))
             self.assertTrue(opening_fits(Plates(2.6), fitted))
 
+    def test_a_slope_said_by_the_words_stays_a_slope_on_a_small_plate(self):
+        for finish in (ws.FINISHED, ws.FINISH_NATURAL):
+            start = dict(way("slope", (0.0, 0.0)), way_door=False, way_origin="words")
+            fitted = plate_fit.fit_on_plate(Plates(2.0), "1", start, finish)
+            self.assertEqual((fitted["way"], fitted.get("small_kind")), ("slope", "slope"), finish)
+            self.assertTrue(opening_fits(Plates(2.0), fitted))
+
+    def test_the_small_slope_runs_as_long_as_its_plate_holds(self):
+        start = dict(way("slope", (0.0, 0.0)), way_origin="words")
+        runs = [float(plate_fit.fit_on_plate(Plates(radius), "1", start, ws.FINISHED)["size"][1]) for radius in (2.0, 3.0)]
+        small = plate_fit.small_kind(ws.FINISH_NATURAL)["size"]
+        self.assertGreater(runs[0], float(small[1]))
+        self.assertGreater(runs[1], runs[0] + 1.0)
+        longer = dict(start, **plate_fit.small_slope(plate_fit.slope_runs()[0]))
+        self.assertEqual(plate_fit.fit_once(plate_rim.plate_from(Plates(2.0).entry, (0.0, 0.0)), longer)["plate_fit"], plate_fit.NOWHERE)
+
+    def test_a_longer_small_slope_never_takes_where_people_stand(self):
+        start = dict(way("slope", (0.2, 1.3)), way_origin="words")
+        plate = Plates(3.0)
+        fitted = plate_fit.fit_on_plate(plate, "1", start, ws.FINISHED)
+        self.assertEqual(fitted["way"], "slope")
+        self.assertTrue(plate_fit.clear_at(fitted, (ws.F(fitted["at"][0]), ws.F(fitted["at"][1]))))
+        longer = [run for run in plate_fit.slope_runs() if run > float(fitted["size"][1])]
+        covering = plate_fit.fit_on(plate_rim.plate_from(plate.entry, (0.0, 0.0)), start, plate_fit.small_slope(longer[-1]),
+                                    dict(start, plate_fit=plate_fit.NOWHERE))
+        self.assertNotEqual(covering["plate_fit"], plate_fit.NOWHERE)
+
+    def test_a_slope_behind_a_door_keeps_the_trapdoor(self):
+        start = dict(way("slope", (0.0, 0.0)), way_door=True, way_origin="words")
+        fitted = plate_fit.fit_on_plate(Plates(2.0), "1", start, ws.FINISH_NATURAL)
+        self.assertEqual((fitted["way"], fitted.get("small_kind")), ("trapdoor", "slope"))
+
+    def test_a_slope_the_words_do_not_say_takes_the_small_kind(self):
+        for origin in ("terrain", ""):
+            fitted = plate_fit.fit_on_plate(Plates(2.0), "1", dict(way("slope", (0.0, 0.0)), way_origin=origin), ws.FINISH_NATURAL)
+            self.assertEqual((fitted["way"], fitted.get("small_kind")), ("hole", "slope"), origin)
+
+    def test_a_plate_too_small_for_a_small_slope_still_takes_the_hole(self):
+        start = dict(way("slope", (0.0, 0.0)), way_origin="words")
+        fitted = plate_fit.fit_on_plate(Plates(1.7), "1", start, ws.FINISH_NATURAL)
+        self.assertEqual((fitted["way"], fitted.get("small_kind")), ("hole", "slope"))
+        self.assertTrue(opening_fits(Plates(1.7), fitted))
+
     def test_no_plate_holds_it_says_nowhere(self):
         fitted = plate_fit.fit_on_plate(Plates(0.8), "1", way("stairs", (0.0, 0.0)), ws.FINISHED)
         self.assertEqual(fitted["plate_fit"], plate_fit.NOWHERE)

@@ -6074,7 +6074,7 @@
 			"kit": "openings-generated",
 			"item": 15,
 			"what": "Durin's Bridge: one slender curving span of dark grey stone without rail or kerb between two square Dwarven abutment blocks (about 16 m long)",
-			"walk": {"width": 0.92, "across": 0.006, "top": 2.293, "under": 0.315, "level": [-4.475, 4.475], "profile": [2.207, 1.977, 2.134, 2.255, 2.293, 2.247, 2.103, 1.91, 2.137]}
+			"walk": {"width": 0.92, "across": 0.006, "top": 2.293, "under": 0.315, "level": [-4.475, 4.475], "profile": [2.207, 1.977, 2.134, 2.255, 2.293, 2.247, 2.103, 1.91, 2.137], "outer": 0.971}
 		},
 		"opening_field_gate_leaf": {
 			"path": "res://assets/props/meshy-openings/Field_Gate_Leaf.glb",
@@ -6125,7 +6125,7 @@
 			"kit": "openings-generated",
 			"item": 14,
 			"what": "the Last Bridge over the Mitheithel: an old Dunedain road bridge of three great round arches of grey blocks, cutwater piers, broken parapet stubs (about 27 m long, 7 wide, 9 high)",
-			"walk": {"width": 4.24, "across": -1.281, "top": 7.973, "under": 1.8, "level": [-13.505, 13.505], "profile": [7.991, 7.992, 8.006, 8.006, 7.973, 7.991, 8.01, 7.987, 8.0]}
+			"walk": {"width": 4.24, "across": -1.281, "top": 7.973, "under": 1.8, "level": [-13.505, 13.505], "profile": [7.991, 7.992, 8.006, 8.006, 7.973, 7.991, 8.01, 7.987, 8.0], "outer": 4.323}
 		},
 		"opening_palisade_gate_tower": {
 			"path": "res://assets/props/meshy-openings/Palisade_Gate_Tower.glb",
@@ -7150,7 +7150,7 @@
 			"centre": false,
 			"kit": "house-parts-dwarven",
 			"what": "a three-way junction of a solid dwarven causeway: level paving with a low worn kerb, dust and rubble at its edges, sheer masonry sides that go black 14 below; the way along X from -8 to 8, the arm to z 8, origin on the deck's middle",
-			"walk": {"width": 6.64, "across": -2.25, "top": 14.0, "under": 0.03, "level": [-7.92, 7.92], "profile": [14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0]}
+			"walk": {"width": 6.64, "across": -2.25, "top": 14.0, "under": 0.03, "level": [-7.92, 7.92], "profile": [14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0], "outer": 7.0}
 		},
 		"dwarven_causeway_bend": {
 			"path": "res://assets/house_parts/dwarven/causeway-bend.glb",
@@ -7164,7 +7164,7 @@
 			"centre": false,
 			"kit": "house-parts-dwarven",
 			"what": "a bend of the solid dwarven causeway: the long arm from x -8, the short arm to z 8, origin on the deck's middle",
-			"walk": {"width": 11.12, "across": -0.01, "top": 14.0, "under": 0.03, "level": [-5.693, 5.693], "profile": [14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.019]}
+			"walk": {"width": 11.12, "across": -0.01, "top": 14.0, "under": 0.03, "level": [-5.693, 5.693], "profile": [14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.019], "outer": 11.5}
 		},
 		"white_rock_blade": {
 			"path": "res://assets/house_parts/dwarven/white-rock.glb",
@@ -7189,7 +7189,7 @@
 			"kit": "kits-study2-props",
 			"item": 7,
 			"what": "an L corner piece of the ancient dwarven causeway: paved deck with low parapets on marble columns, fitted 2026-11-15 (tools/blender/fit_corner.py) to the cell: arms along its middle like the span, long arm from x -8 to 3.65, short arm to z 8, origin on the deck's middle",
-			"walk": {"width": 6.68, "across": 0.515, "top": 10.161, "under": 0.62, "level": [-4.49, 5.773], "profile": [10.792, 10.167, 10.166, 10.172, 10.161, 10.168, 10.162, 10.165, 10.148]}
+			"walk": {"width": 6.68, "across": 0.515, "top": 10.161, "under": 0.62, "level": [-4.49, 5.773], "profile": [10.792, 10.167, 10.166, 10.172, 10.161, 10.168, 10.162, 10.165, 10.148], "outer": 11.599}
 		},
 		"ks2_dwarven_causeway_span": {
 			"path": "res://assets/props/meshy-ks2/Dwarven_Causeway_Span.glb",
@@ -7200,7 +7200,7 @@
 			"kit": "kits-study2-props",
 			"item": 6,
 			"what": "a straight span of the ancient dwarven causeway (Great Causeway, Eregion): a paved deck with a low parapet each side on a shallow arch, a pair of dark marble columns at each end; one piece 16 m long, columns at its ends so spans join end to end along the long axis (X)",
-			"walk": {"width": 5.84, "across": 0.005, "top": 10.21, "under": 0.533, "level": [-7.92, 7.92], "profile": [10.237, 10.237, 10.222, 10.207, 10.21, 10.209, 10.223, 10.219, 10.247]}
+			"walk": {"width": 5.84, "across": 0.005, "top": 10.21, "under": 0.533, "level": [-7.92, 7.92], "profile": [10.237, 10.237, 10.222, 10.207, 10.21, 10.209, 10.223, 10.219, 10.247], "outer": 7.198}
 		},
 		"ks2_tower_small_elven": {
 			"path": "res://assets/props/meshy-ks2/Tower_Small_Elven.glb",
@@ -12789,7 +12789,7 @@
 			"kit": "bridges-1219",
 			"item": 6,
 			"what": "a slender high-arched elven bridge of pale white stone without pillars, carved leaf banisters, thin silver lines in the roadway (16 m long, 3.6 wide)",
-			"walk": {"width": 2.56, "across": 0.027, "top": 3.85, "under": 1.037, "level": [-0.881, 2.642], "profile": [1.206, 1.246, 1.733, 3.02, 3.85, 3.729, 2.732, 1.605, 1.222]}
+			"walk": {"width": 2.56, "across": 0.027, "top": 3.85, "under": 1.037, "level": [-0.881, 2.642], "profile": [1.206, 1.246, 1.733, 3.02, 3.85, 3.729, 2.732, 1.605, 1.222], "outer": 3.611}
 		},
 		"br1219_fallen_trunk": {
 			"path": "res://assets/props/meshy-bridges/Fallen_Oak_Trunk_Bridge.glb",
@@ -12800,7 +12800,7 @@
 			"kit": "bridges-1219",
 			"item": 5,
 			"what": "one great fallen oak trunk lying level as a bridge, furrowed bark, broken ends and branch stubs (16 m long, about 3.6 thick)",
-			"walk": {"width": 1.44, "across": -0.001, "top": 2.842, "under": 1.87, "level": [-6.165, 7.926], "profile": [1.013, 2.901, 2.866, 2.857, 2.842, 2.863, 2.82, 2.863, 3.04]}
+			"walk": {"width": 1.44, "across": -0.001, "top": 2.842, "under": 1.87, "level": [-6.165, 7.926], "profile": [1.013, 2.901, 2.866, 2.857, 2.842, 2.863, 2.82, 2.863, 3.04], "outer": 1.44}
 		},
 		"br1219_narrow_weathered_stone": {
 			"path": "res://assets/props/meshy-bridges/Weathered_Narrow_Bridge.glb",
@@ -12811,7 +12811,7 @@
 			"kit": "bridges-1219",
 			"item": 1,
 			"what": "a narrow ancient stone footbridge: one long run of weather-beaten grey slabs on a very low arch, no rail or kerb (16 m long, about 2 m wide)",
-			"walk": {"width": 1.96, "across": -0.04, "top": 1.574, "under": 0.856, "level": [-2.637, 2.637], "profile": [0.822, 0.985, 1.255, 1.484, 1.574, 1.495, 1.268, 1.039, 0.84]}
+			"walk": {"width": 1.96, "across": -0.04, "top": 1.574, "under": 0.856, "level": [-2.637, 2.637], "profile": [0.822, 0.985, 1.255, 1.484, 1.574, 1.495, 1.268, 1.039, 0.84], "outer": 2.014}
 		},
 		"br1219_plank_rotten": {
 			"path": "res://assets/props/meshy-bridges/Rotten_Plank_Bridge.glb",
@@ -12822,7 +12822,7 @@
 			"kit": "bridges-1219",
 			"item": 4,
 			"what": "a rickety rotten plank footbridge on two beams, boards missing, cracked or sunk, one crooked pole rail, the other broken to stumps (16 m long, 3 wide)",
-			"walk": {"width": 2.56, "across": -0.056, "top": 0.738, "under": 0.697, "level": [-7.905, 7.905], "profile": [0.541, 0.623, 0.721, 0.754, 0.738, 0.759, 0.628, 0.716, 0.729]}
+			"walk": {"width": 2.56, "across": -0.056, "top": 0.738, "under": 0.697, "level": [-7.905, 7.905], "profile": [0.541, 0.623, 0.721, 0.754, 0.738, 0.759, 0.628, 0.716, 0.729], "outer": 2.57}
 		},
 		"br1219_ruined_stone": {
 			"path": "res://assets/props/meshy-bridges/Crumbled_Stone_Bridge.glb",
@@ -12833,7 +12833,7 @@
 			"kit": "bridges-1219",
 			"item": 3,
 			"what": "a ruined low-arched granite bridge, still crossable: two holes in the roadway, the parapets broken to stumps, sagging slabs (16 m long)",
-			"walk": {"width": 3.52, "across": -0.001, "top": 2.284, "under": 0.473, "level": [-2.638, 2.638], "profile": [2.344, 2.31, 1.493, 2.294, 2.284, 2.288, 1.493, 2.326, 2.381]}
+			"walk": {"width": 3.52, "across": -0.001, "top": 2.284, "under": 0.473, "level": [-2.638, 2.638], "profile": [2.344, 2.31, 1.493, 2.294, 2.284, 2.288, 1.493, 2.326, 2.381], "outer": 4.369}
 		},
 		"br1219_stone_arch": {
 			"path": "res://assets/props/meshy-bridges/Stone_Arch_Bridge.glb",
@@ -12844,7 +12844,7 @@
 			"kit": "bridges-1219",
 			"item": 2,
 			"what": "an old single-arch stone bridge of dressed grey stone, wedge arch stones, a low solid parapet each side with corner posts (16 m long, 4.4 wide)",
-			"walk": {"width": 2.96, "across": 0.009, "top": 3.787, "under": 1.151, "level": [-2.641, 2.641], "profile": [2.021, 2.726, 3.266, 3.629, 3.787, 3.629, 3.265, 2.725, 2.023]}
+			"walk": {"width": 2.96, "across": 0.009, "top": 3.787, "under": 1.151, "level": [-2.641, 2.641], "profile": [2.021, 2.726, 3.266, 3.629, 3.787, 3.629, 3.265, 2.725, 2.023], "outer": 3.866}
 		},
 		"br1219_web": {
 			"path": "res://assets/props/meshy-bridges/Spider_Web_Bridge.glb",
@@ -12855,7 +12855,7 @@
 			"kit": "bridges-1219",
 			"item": 7,
 			"what": "a bridge spun by giant spiders: thick grey silk strands pulled taut and knotted into a walkway, drooping strands under it (16 m long, 3 wide)",
-			"walk": {"width": 1.92, "across": 0.035, "top": 3.172, "under": 1.119, "level": [-7.91, 6.152], "profile": [3.415, 3.251, 3.179, 3.231, 3.172, 3.178, 3.11, 3.228, 2.724]}
+			"walk": {"width": 1.92, "across": 0.035, "top": 3.172, "under": 1.119, "level": [-7.91, 6.152], "profile": [3.415, 3.251, 3.179, 3.231, 3.172, 3.178, 3.11, 3.228, 2.724], "outer": 2.423}
 		},
 		"ruins1219_beehive_skep": {
 			"path": "res://assets/props/meshy-ruins-props/Beehive_Skep.glb",
@@ -13611,7 +13611,8 @@
 			"height": 3.05,
 			"kit": "feat17-murals",
 			"what": "dwarven: faint gold and silver inlay in the chisel lines, cool stone greys and warm lamplight ochre, of a procession",
-			"picture": "dwarven/murals/dw-frieze-relief-craftsmen"
+			"picture": "dwarven/murals/dw-frieze-relief-craftsmen",
+			"on_rock": "res://assets/murals/dw-frieze-relief-craftsmen_rock.png"
 		},
 		"mural_dw-frieze-relief-great-battle": {
 			"path": "res://assets/murals/dw-frieze-relief-great-battle.tscn",
@@ -14431,7 +14432,8 @@
 			"height": 3.05,
 			"kit": "feat17-murals",
 			"what": "other: the celebrated bards of Elves and Men side by side, with harps, flutes and lutes",
-			"picture": "other/murals/other-frieze-bards"
+			"picture": "other/murals/other-frieze-bards",
+			"on_rock": "res://assets/murals/other-frieze-bards_rock.png"
 		},
 		"mural_other-frieze-carved-pine-branch": {
 			"path": "res://assets/murals/other-frieze-carved-pine-branch.tscn",
@@ -14622,7 +14624,8 @@
 			"height": 3.05,
 			"kit": "feat17-murals",
 			"what": "other: soft eroded engraving, of a few lines of worn engraved marks across the tablet, ornament-like and unreadable,",
-			"picture": "other/murals/stone-plaque-worn-lines"
+			"picture": "other/murals/stone-plaque-worn-lines",
+			"on_rock": "res://assets/murals/stone-plaque-worn-lines_rock.png"
 		},
 		"mural_tharbad-centre-beast-slayers": {
 			"path": "res://assets/murals/tharbad-centre-beast-slayers.tscn",
@@ -15163,6 +15166,23 @@
 		"town_seepage_row": {"stand_in": "panel", "path": "res://assets/house_parts/town_finish/tharbad-seepage-row.glb", "width": 1.2417, "depth": 0.0035, "height": 1.2846, "centre": false, "kit": "town-rooms-1226", "item": 37, "what": "level hairline crack with three narrow trickles of water, 1.2 x 1.3 m, no backing; the back is at -Z (the Hall of the Assassins 11639)"},
 		"town_seepage_single": {"stand_in": "panel", "path": "res://assets/house_parts/town_finish/tharbad-seepage-single.glb", "width": 0.3824, "depth": 0.004, "height": 1.8215, "centre": false, "kit": "town-rooms-1226", "item": 38, "what": "steep hairline crack with one long and one short trickle of water, 0.4 x 1.8 m, no backing; the back is at -Z (the Hall of the Assassins 11639)"},
 		"town_seepage_forked": {"stand_in": "panel", "path": "res://assets/house_parts/town_finish/tharbad-seepage-forked.glb", "width": 0.7823, "depth": 0.018, "height": 1.7511, "centre": false, "kit": "town-rooms-1226", "item": 39, "what": "forked hairline crack with two narrow trickles of water, 0.8 x 1.8 m, no backing; the back is at -Z (the Hall of the Assassins 11639)"},
+		"town_chute_water": {"stand_in": "block", "path": "res://assets/house_parts/town_finish/tharbad-chute-water.glb", "width": 1.38, "depth": 1.38, "height": 4.0055, "centre": false, "kit": "town-rooms-1226", "item": 40, "water": {"swirls": [[0.13, 0.64, -2.32, 0.2, 0.96, 1, 0.05], [0.11, 0.6, -2.37, 0.14, 0.96, 1, 0.06], [0.08, 0.54, -2.36, 0.17, 0.96, 1, 0.045], [0.05, 0.49, -2.42, 0.12, 0.96, 1, 0.06], [0.0, 0.43, -2.4, 0.15, 0.96, 1, 0.045], [-0.05, 0.37, -2.45, 0.11, 0.96, 1, 0.05], [-0.09, 0.3, -2.45, 0.13, 0.96, 1, 0.04], [-0.14, 0.23, -2.49, 0.1, 0.96, 1, 0.035]]}, "what": "water curling down the inside of a square shaft round a dark throat, 1.4 m wide and 4 m deep, no floor (a Watery Chute 11695)"},
+		"town_chute_lip": {"stand_in": "block", "path": "res://assets/house_parts/town_finish/tharbad-chute-lip.glb", "width": 3.5712, "depth": 4.2149, "height": 0.6812, "centre": false, "kit": "town-rooms-1226", "item": 41, "what": "broken slabs with an open middle of 1.2 m and cracks running out over the floor, low towards +X (a Watery Chute 11695)"},
+		"town_snagged_rocks": {"stand_in": "block", "path": "res://assets/house_parts/town_finish/tharbad-snagged-rocks.glb", "width": 1.5679, "depth": 1.1347, "height": 0.9201, "centre": false, "kit": "town-rooms-1226", "item": 42, "what": "six pointed rocks with three torn strips of cloth caught on them, 1.6 m (a Watery Chute 11695)"},
+		"town_packed_fall": {"stand_in": "block", "path": "res://assets/house_parts/town_finish/tharbad-packed-fall.glb", "width": 16.0, "depth": 2.5863, "height": 5.8267, "centre": false, "kit": "town-rooms-1226", "item": 43, "what": "packed earth, stones and broken beams from wall to wall and up to a hewn roof, 15.5 x 5.8 m; the back is at -Z (End of the Corridor 11720)"},
+		"town_blocked_end": {"stand_in": "block", "path": "res://assets/house_parts/town_finish/tharbad-blocked-end.glb", "width": 16.0934, "depth": 2.2287, "height": 5.9043, "centre": false, "kit": "town-rooms-1226", "item": 44, "what": "large fractured blocks with dark closed joints from wall to wall and up to a vault, 15.6 m wide; the back is at -Z (the West Corridor 11721)"},
+		"town_blood_pool": {"stand_in": "panel", "path": "res://assets/house_parts/town_finish/tharbad-blood-pool.glb", "width": 2.2958, "depth": 1.3763, "height": 0.03, "centre": false, "kit": "town-rooms-1226", "item": 45, "what": "thin dark pool of blood, 1.3 m, with three trails towards +X (End of the Corridor 11720)"},
+		"town_round_wall": {"stand_in": "panel", "path": "res://assets/house_parts/town_finish/tharbad-round-wall.glb", "width": 10.7744, "depth": 2.2767, "height": 6.8, "centre": false, "kit": "town-rooms-1226", "item": 46, "wall_fade": true, "what": "a quarter of a smooth round stone wall, 7.35 m from the middle and 6.8 m high (a Small Empty Chamber 95746)"},
+		"town_round_wall_arched": {"stand_in": "panel", "path": "res://assets/house_parts/town_finish/tharbad-round-wall-arched.glb", "width": 10.7744, "depth": 2.5267, "height": 6.8, "centre": false, "kit": "town-rooms-1226", "item": 47, "wall_fade": true, "what": "the same quarter with an arched opening 2.5 m wide and 2.6 m high in its middle (a Small Empty Chamber 95746)"},
+		"town_chamber_ceiling": {"stand_in": "arch", "path": "res://assets/house_parts/town_finish/tharbad-chamber-ceiling.glb", "width": 14.8, "depth": 14.8, "height": 1.3, "centre": false, "kit": "town-rooms-1226", "item": 48, "what": "flat round stone ceiling 7.6 m over the floor with a square recess of 2 m, curved down to the round wall (a Small Empty Chamber 95746)"},
+		"town_rough_boards": {"stand_in": "panel", "path": "res://assets/house_parts/town_finish/tharbad-rough-boards.glb", "width": 3.2569, "depth": 0.1575, "height": 2.7168, "centre": false, "kit": "town-rooms-1226", "item": 49, "wall_fade": true, "what": "rough planks nailed over the left part and the head of an archway, 1.95 m free beneath and beside them (a Small Empty Chamber 95746)"},
+		"town_low_dome": {"stand_in": "arch", "path": "res://assets/house_parts/town_finish/tharbad-low-dome.glb", "width": 14.8, "depth": 14.8, "height": 3.2, "centre": false, "kit": "town-rooms-1226", "item": 50, "what": "smooth stone ceiling, 3.2 m high in the middle and curving down to 0.4 m on all sides (102444)"},
+		"town_empty_bracket": {"stand_in": "panel", "path": "res://assets/house_parts/town_finish/tharbad-empty-bracket.glb", "width": 0.26, "depth": 0.7695, "height": 0.44, "centre": false, "kit": "town-rooms-1226", "item": 51, "wall_fade": true, "what": "wrought iron torch bracket with nothing in it, on a stone of its own wall (93648, 93833)"},
+		"town_ceiling_beads": {"stand_in": "panel", "path": "res://assets/house_parts/town_finish/tharbad-ceiling-beads.glb", "width": 0.2765, "depth": 0.1161, "height": 0.099, "centre": false, "kit": "town-rooms-1226", "item": 52, "what": "five beads of water under a ceiling (93648)"},
+		"town_ceiling_beads_few": {"stand_in": "panel", "path": "res://assets/house_parts/town_finish/tharbad-ceiling-beads-few.glb", "width": 0.1499, "depth": 0.0846, "height": 0.0942, "centre": false, "kit": "town-rooms-1226", "item": 53, "what": "two beads of water under a ceiling (93648)"},
+		"town_mica_band": {"stand_in": "panel", "path": "res://assets/house_parts/town_finish/tharbad-mica-band.glb", "width": 14.88, "depth": 0.516, "height": 1.384, "centre": false, "kit": "town-rooms-1226", "item": 54, "wall_fade": true, "what": "a course of smooth grey slabs with flecks of mica high on every wall (93833)"},
+		"town_mica_ceiling": {"stand_in": "panel", "path": "res://assets/house_parts/town_finish/tharbad-mica-ceiling.glb", "width": 14.894, "depth": 14.894, "height": 0.016, "centre": false, "kit": "town-rooms-1226", "item": 55, "what": "smooth grey ceiling slabs with flecks of mica, a whole room (93833)"},
+		"town_mica_floor": {"stand_in": "panel", "path": "res://assets/house_parts/town_finish/tharbad-mica-floor.glb", "width": 14.814, "depth": 14.814, "height": 0.041, "centre": false, "kit": "town-rooms-1226", "item": 56, "what": "smooth grey floor slabs with flecks of mica, a whole room (93833)"},
 		"lorien_garden_knot": {"stand_in": "block", "path": "res://assets/house_parts/lorien_rooms/garden-knot.glb", "width": 14.5, "depth": 14.5, "height": 0.125, "centre": false, "kit": "lorien-rooms-1226", "item": 9, "what": "gravel walks edged in white marble, a six-leaved knot between two rings, open to the north and east (Galadriel's Garden 21958)"},
 		"lorien_garden_fields": {"stand_in": "block", "path": "res://assets/house_parts/lorien_rooms/garden-fields.glb", "width": 15.6, "depth": 15.6, "height": 0.065, "centre": false, "kit": "lorien-rooms-1226", "item": 10, "what": "eight winding trodden walks and a ring that part the flowers into fields (Galadriel's Garden 21965)"},
 		"lorien_hill_stair": {"stand_in": "block", "path": "res://assets/house_parts/lorien_rooms/hill-stair.glb", "width": 2.615, "depth": 3.911, "height": 1.35, "centre": false, "flight": true, "kit": "lorien-rooms-1226", "item": 11, "what": "six steps of white polished marble up to a railed landing, toward +Z (The Winding Path 21969)"},
@@ -15915,7 +15935,7 @@
 			"width": 17.700,
 			"depth": 15.050,
 			"height": 4.8,
-			"whole": {"width": 17.700, "height": 4.862, "depth": 24.277},
+			"whole": {"width": 17.700, "height": 4.854, "depth": 24.277},
 			"centre": false,
 			"kit": "small-towns-fornost-1226",
 			"item": 1,
@@ -16853,39 +16873,21 @@
 			"item": 4,
 			"what": "massive rectangular pale stone pedestal bearing a bronze plaque in Arnor Square (3894)"
 		},
-		"fornost_ulmo_floor_mosaic": {
-			"stand_in": "block",
-			"path": "res://assets/house_parts/fornost_landmarks/ulmo-floor-mosaic.glb",
-			"width": 3.8,
-			"depth": 3.8,
-			"height": 0.05,
-			"centre": false,
-			"kit": "fornost-landmarks-1226",
-			"item": 5,
-			"what": "flat inlaid stone floor mosaic of Ulmo with waves and golden trident in Entrance to the Thermal Baths (3914)"
-		},
-		"fornost_oil_winch": {
-			"stand_in": "block",
-			"path": "res://assets/house_parts/fornost_landmarks/oil-winch.glb",
-			"width": 2.3,
-			"depth": 1.2,
-			"height": 2.05,
-			"centre": false,
-			"kit": "fornost-landmarks-1226",
-			"item": 6,
-			"what": "timber trunnion winch rig holding a tilting iron oil cauldron in Above the Gate of Fornost (17857)"
-		},
-		"fornost_murder_grate": {
-			"stand_in": "block",
-			"path": "res://assets/house_parts/fornost_landmarks/murder-grate.glb",
-			"width": 2.4,
-			"depth": 1.0,
-			"height": 0.036,
-			"centre": false,
-			"kit": "fornost-landmarks-1226",
-			"item": 7,
-			"what": "flat recessed iron murder-hole grate strip in the floor of Above the Gate of Fornost (17857)"
-		},
+		"fornost_ulmo_floor": {"called": "Mosaic of Ulmo", "stand_in": "block", "path": "res://assets/house_parts/fornost_inlays/ulmo-floor-mosaic.glb", "width": 11.6, "depth": 11.6, "height": 0.024, "centre": false, "kit": "fornost-inlays-1231", "item": 1, "what": "the floor of the thermal baths' entrance, a worn mosaic of small stones: Ulmo with helm and horn among waves, fish and shells, flat in the floor (3914)"},
+		"fornost_arnor_arms_eketta": {"called": "Coat-of-arms of the Eketta family", "stand_in": "block", "path": "res://assets/house_parts/fornost_inlays/arnor-arms-eketta.glb", "width": 3.9, "depth": 4.7, "height": 0.024, "centre": false, "kit": "fornost-inlays-1231", "item": 2, "what": "the arms of the Eketta family inlaid in the pavement in coloured stones, faded, flat in the road (104201)"},
+		"fornost_arnor_arms_noirins": {"called": "Coat-of-arms of the Noirins family", "stand_in": "block", "path": "res://assets/house_parts/fornost_inlays/arnor-arms-noirins.glb", "width": 3.9, "depth": 4.7, "height": 0.024, "centre": false, "kit": "fornost-inlays-1231", "item": 3, "what": "the arms of the Noirins family inlaid in the pavement in coloured stones, worn, flat in the road (104206)"},
+		"fornost_arnor_arms_tarma": {"called": "Coat-of-arms of the Tarma family", "stand_in": "block", "path": "res://assets/house_parts/fornost_inlays/arnor-arms-tarma.glb", "width": 3.9, "depth": 4.7, "height": 0.024, "centre": false, "kit": "fornost-inlays-1231", "item": 4, "what": "the arms of the Tarma family inlaid in the pavement in coloured stones, nearly whole, flat in the road (104207)"},
+		"fornost_arnor_arms_orros": {"called": "Coat-of-arms of the Orros family", "stand_in": "block", "path": "res://assets/house_parts/fornost_inlays/arnor-arms-orros.glb", "width": 3.9, "depth": 4.7, "height": 0.024, "centre": false, "kit": "fornost-inlays-1231", "item": 5, "what": "the arms of the Orros family inlaid in the pavement in coloured stones, still colourful, flat in the road (104228)"},
+		"fornost_arnor_arms_hyarrs": {"called": "Coat-of-arms of the Hyarrs family", "stand_in": "block", "path": "res://assets/house_parts/fornost_inlays/arnor-arms-hyarrs.glb", "width": 3.9, "depth": 4.7, "height": 0.024, "centre": false, "kit": "fornost-inlays-1231", "item": 6, "what": "the arms of the Hyarrs family inlaid in the pavement in coloured stones, faded, flat in the road (108501)"},
+		"fornost_arnor_arms_emeries": {"called": "Coat-of-arms of the Emeries family", "stand_in": "block", "path": "res://assets/house_parts/fornost_inlays/arnor-arms-emeries.glb", "width": 3.9, "depth": 4.7, "height": 0.024, "centre": false, "kit": "fornost-inlays-1231", "item": 7, "what": "the arms of the Emeries family inlaid in the pavement in coloured stones, half under dirt, flat in the road (108502)"},
+		"fornost_arnor_arms_foros": {"called": "Coat-of-arms of the Foros family", "stand_in": "block", "path": "res://assets/house_parts/fornost_inlays/arnor-arms-foros.glb", "width": 3.9, "depth": 4.7, "height": 0.024, "centre": false, "kit": "fornost-inlays-1231", "item": 8, "what": "the arms of the Foros family inlaid in the pavement in coloured stones, shattered, flat in the road (108503)"},
+		"fornost_washing_over_road_a": {"stand_in": "block", "path": "res://assets/house_parts/fornost_laundry/washing-over-the-road-a.glb", "width": 15.9169, "depth": 1.5433, "height": 2.1264, "centre": false, "kit": "fornost-laundry-1231", "item": 1, "what": "a rope from house front to house front over Short Street, its sheets, blanket and clothes blown out by the wind (3923)"},
+		"fornost_washing_over_road_b": {"stand_in": "block", "path": "res://assets/house_parts/fornost_laundry/washing-over-the-road-b.glb", "width": 15.9169, "depth": 1.6325, "height": 2.2228, "centre": false, "kit": "fornost-laundry-1231", "item": 2, "what": "a second rope of washing over Short Street: tunics, shirts, a sheet, a striped blanket and hose in the wind (3923)"},
+		"fornost_washing_house_front": {"stand_in": "block", "path": "res://assets/house_parts/fornost_laundry/washing-between-houses.glb", "width": 5.8053, "depth": 1.6222, "height": 1.3892, "centre": false, "kit": "fornost-laundry-1231", "item": 3, "what": "a short rope of washing on two iron stays before a house front of Short Street (3923)"},
+		"fornost_oil_pot": {"called": "Oil pot", "stand_in": "block", "path": "res://assets/house_parts/fornost_gatehouse/oil-pot-on-its-axis.glb", "width": 2.78, "depth": 2.2505, "height": 2.4925, "centre": false, "kit": "fornost-gatehouse-1231", "item": 1, "what": "a great iron oil pot that tips on its axis between two trestles, chained to a winch with cranks and a ratchet, in Above the Gate of Fornost (17857)"},
+		"fornost_barred_opening": {"called": "Holes in the floor", "stand_in": "block", "path": "res://assets/house_parts/fornost_gatehouse/barred-opening.glb", "width": 2.54, "depth": 1.3581, "height": 0.1699, "centre": false, "kit": "fornost-gatehouse-1231", "item": 2, "what": "a barred opening in the floor within a curb of dressed stone, in Above the Gate of Fornost (17857)"},
+		"fornost_passage_below": {"called": "Holes in the floor", "stand_in": "block", "path": "res://assets/house_parts/fornost_gatehouse/passage-below.glb", "width": 2.2, "depth": 1.0, "height": 0.024, "centre": false, "kit": "fornost-gatehouse-1231", "item": 3, "what": "the sheet at the bottom of the barred opening over the gate of Fornost: the cobbled passage between gate and portcullis seen from above by torchlight (17857)"},
+		"fornost_thermal_basin": {"called": "Pool", "stand_in": "block", "path": "res://assets/house_parts/fornost_baths/thermal-basin.glb", "width": 12.3904, "depth": 12.8671, "height": 0.4297, "centre": false, "kit": "fornost-baths-1231", "item": 1, "water": {"clear": true, "tint": [0.46, 0.39, 0.16], "pools": [[0.33, 5.6]]}, "what": "the round basin of dressed stone that nearly fills In the Pool of the Thermal Baths of Fornost (3915), sulphur-stained within, its warm yellowish water real water"},
 		"fornost_sanctuary_chandelier": {
 			"stand_in": "item",
 			"path": "res://assets/house_parts/fornost_landmarks/sanctuary-chandelier.glb",
@@ -16896,83 +16898,6 @@
 			"kit": "fornost-landmarks-1226",
 			"item": 8,
 			"what": "sparkling tiered crystal and gilded-ring chandelier with scented candles for A Dimly-lit Sanctuary (17859)"
-		},
-		"fornost_arnor_crest_eketta": {
-			"stand_in": "block",
-			"path": "res://assets/house_parts/fornost_landmarks/arnor-crest-eketta.glb",
-			"width": 2.6,
-			"depth": 2.6,
-			"height": 0.048,
-			"centre": false,
-			"kit": "fornost-landmarks-1226",
-			"item": 9,
-			"what": "inlaid coloured-stone coat-of-arms of House Eketta in the white pavement of Arnor Lane (104201)"
-		},
-		"fornost_arnor_crest_noirins": {
-			"stand_in": "block",
-			"path": "res://assets/house_parts/fornost_landmarks/arnor-crest-noirins.glb",
-			"width": 2.6,
-			"depth": 2.6,
-			"height": 0.048,
-			"centre": false,
-			"kit": "fornost-landmarks-1226",
-			"item": 10,
-			"what": "inlaid coloured-stone coat-of-arms of House Noirins in the pavement of Arnor Lane (104206)"
-		},
-		"fornost_arnor_crest_tarma": {
-			"stand_in": "block",
-			"path": "res://assets/house_parts/fornost_landmarks/arnor-crest-tarma.glb",
-			"width": 2.6,
-			"depth": 2.6,
-			"height": 0.048,
-			"centre": false,
-			"kit": "fornost-landmarks-1226",
-			"item": 11,
-			"what": "inlaid coloured-stone coat-of-arms of House Tarma in the pavement of The End of Arnor Lane (104207)"
-		},
-		"fornost_arnor_crest_orros": {
-			"stand_in": "block",
-			"path": "res://assets/house_parts/fornost_landmarks/arnor-crest-orros.glb",
-			"width": 2.6,
-			"depth": 2.6,
-			"height": 0.048,
-			"centre": false,
-			"kit": "fornost-landmarks-1226",
-			"item": 12,
-			"what": "inlaid coloured-stone coat-of-arms of House Orros in the white pavement of Arnor Lane (104228)"
-		},
-		"fornost_arnor_crest_hyarrs": {
-			"stand_in": "block",
-			"path": "res://assets/house_parts/fornost_landmarks/arnor-crest-hyarrs.glb",
-			"width": 2.6,
-			"depth": 2.6,
-			"height": 0.048,
-			"centre": false,
-			"kit": "fornost-landmarks-1226",
-			"item": 13,
-			"what": "inlaid coloured-stone coat-of-arms of House Hyarrs in the white pavement of A Bend in Arnor Lane (108501)"
-		},
-		"fornost_arnor_crest_emeries": {
-			"stand_in": "block",
-			"path": "res://assets/house_parts/fornost_landmarks/arnor-crest-emeries.glb",
-			"width": 2.6,
-			"depth": 2.6,
-			"height": 0.048,
-			"centre": false,
-			"kit": "fornost-landmarks-1226",
-			"item": 14,
-			"what": "inlaid coloured-stone coat-of-arms of House Emeries in the roadway of Arnor Lane (108502)"
-		},
-		"fornost_arnor_crest_foros": {
-			"stand_in": "block",
-			"path": "res://assets/house_parts/fornost_landmarks/arnor-crest-foros.glb",
-			"width": 2.6,
-			"depth": 2.6,
-			"height": 0.048,
-			"centre": false,
-			"kit": "fornost-landmarks-1226",
-			"item": 15,
-			"what": "shattered inlaid coloured-stone coat-of-arms of House Foros in front of the broken theatre on Arnor Lane (108503)"
 		},
 		"fornost_arcade_materials_stack": {
 			"stand_in": "block",
@@ -17857,17 +17782,6 @@
 			"kit": "fornost-round2-1226",
 			"item": 9,
 			"what": "oak postal counter with pigeonhole letter-sorting rack and public writing desk for Post Office (3883)"
-		},
-		"fornost_thermal_pool_rim": {
-			"stand_in": "block",
-			"path": "res://assets/house_parts/fornost_round2/thermal-pool-rim.glb",
-			"width": 6.56,
-			"depth": 6.56,
-			"height": 0.22,
-			"centre": false,
-			"kit": "fornost-round2-1226",
-			"item": 10,
-			"what": "shallow octagonal dressed-stone thermal bath basin with warm pale-yellowish sulphur spring water for In the Pool (3915)"
 		},
 		"fornost_briefing_lectern": {
 			"stand_in": "block",
@@ -18835,6 +18749,15 @@
 				"sink": 0.0
 			}
 		},
-		"gem_carrock": {"path": "res://assets/props/meshy-gems/Carrock.glb", "width": 18.9774, "depth": 18.2389, "height": 16.9932, "centre": true, "kit": "gem-models", "item": 1, "what": "The Carrock: a great dark grey rock in the river, steps up one face and a cave mouth, flat on top", "gem": {"size": [18.24, 18.98], "floor": 0.0, "sink": 3.03, "doors": [90], "solid": [[-8.94, -1.52, -6.71, 8.58], [-6.71, -4.6, -4.47, 8.76], [-4.47, -6.03, -2.23, 8.55], [-2.23, -7.32, 0.01, 8.82], [0.01, -8.49, 2.25, 7.84], [2.25, -9.39, 4.49, 5.71], [4.49, -8.84, 6.73, 4.66], [6.73, -6.16, 8.97, 1.15]], "measured": "2026-12-28: the source mesh at 19.9 wide and 21.13 high; door 90 is the face of its steps and cave (glTF +z)"}}
+		"gem_carrock": {"path": "res://assets/props/meshy-gems/Carrock.glb", "width": 18.9774, "depth": 18.2389, "height": 16.9932, "centre": true, "kit": "gem-models", "item": 1, "what": "The Carrock: a great dark grey rock in the river, steps up one face and a cave mouth, flat on top", "gem": {"size": [18.24, 18.98], "floor": 0.0, "sink": 3.03, "doors": [90], "solid": [[-8.94, -1.52, -6.71, 8.58], [-6.71, -4.6, -4.47, 8.76], [-4.47, -6.03, -2.23, 8.55], [-2.23, -7.32, 0.01, 8.82], [0.01, -8.49, 2.25, 7.84], [2.25, -9.39, 4.49, 5.71], [4.49, -8.84, 6.73, 4.66], [6.73, -6.16, 8.97, 1.15]], "measured": "2026-12-28: the source mesh at 19.9 wide and 21.13 high; door 90 is the face of its steps and cave (glTF +z)"}},
+		"smial_cask_stack": {"stand_in": "block", "path": "res://assets/house_parts/smial/cask-stack.glb", "width": 2.7, "depth": 1.09, "height": 1.6141, "centre": false, "kit": "smial-1231", "item": 1, "what": "five hooped oak casks lying on a cradle, three below and two in the hollows, each with a tap and a bung"},
+		"smial_wine_rack": {"stand_in": "block", "path": "res://assets/house_parts/smial/wine-rack.glb", "width": 1.78, "depth": 0.46, "height": 1.71, "centre": false, "kit": "smial-1231", "item": 2, "what": "an oak wine rack of square holes, bottles lying in most of them, their necks to -Z"},
+		"smial_wine_glasses": {"stand_in": "block", "path": "res://assets/house_parts/smial/wine-glasses.glb", "width": 0.9652, "depth": 0.6031, "height": 0.1781, "centre": false, "kit": "smial-1231", "item": 3, "what": "seventeen empty wine glasses left on a floor, dregs in many"},
+		"smial_scarlet_blanket": {"stand_in": "block", "path": "res://assets/house_parts/smial/scarlet-blanket.glb", "width": 1.7008, "depth": 1.2809, "height": 0.1208, "centre": false, "kit": "smial-1231", "item": 4, "what": "a large scarlet wool blanket thrown down in folds"},
+		"winding_wood_carved": {"stand_in": "block", "path": "res://assets/house_parts/smial/winding-carved.glb", "width": 3.0, "depth": 3.0, "height": 4.6, "centre": false, "kit": "smial-1231", "item": 5, "what": "a carved wooden winding stair of eighteen steps round a twisted newel, a rail on turned balusters outside", "way": {"kind": "winding", "materials": ["stone"], "hand_only": true, "made_of": "wood", "bottom_angle": -90.0, "turn": 340.0}},
+		"smial_stair_guard": {"stand_in": "block", "path": "res://assets/house_parts/smial/stair-guard.glb", "width": 3.5788, "depth": 3.3799, "height": 1.01, "centre": false, "kit": "smial-1231", "item": 6, "what": "a carved oak guard round a round opening in a floor, turned balusters and posts on a curb, open to -Z"},
+		"mine_shaft_fence": {"stand_in": "block", "path": "res://assets/house_parts/mine/shaft-fence.glb", "width": 4.1038, "depth": 3.8101, "height": 1.1672, "centre": false, "kit": "mine-0101", "item": 1, "what": "a sturdy fence of square posts and round rails round a shaft 1.8 by 1.6, open to -Z"},
+		"mine_hoist_platform": {"stand_in": "block", "path": "res://assets/house_parts/mine/hoist-platform.glb", "width": 3.28, "depth": 2.5193, "height": 2.6737, "centre": false, "kit": "mine-0101", "item": 2, "what": "a plank platform before a shaft, boards of one side out over it, a windlass and a rope over a sheave with a bucket hanging; the walk comes in from -Z and stays free down the middle"},
+		"mine_ore_buckets": {"stand_in": "block", "path": "res://assets/house_parts/mine/ore-buckets.glb", "width": 1.641, "depth": 0.7801, "height": 0.815, "centre": false, "kit": "mine-0101", "item": 3, "what": "twenty empty iron ore buckets nested in five stacks and one lying"}
 	}
 }
