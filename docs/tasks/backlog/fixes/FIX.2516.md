@@ -46,3 +46,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Note 2027-01-01
+
+A step between two storeys leaves the walks of other rooms alone where they pass beside its UPPER room (b4c4544380, 1 Jan 2027), but not where they pass beside its LOWER room. Eight steps take the land up to 8 units under both floors of a walk that only passes by: for example 16480>16503 (walk 16479-16480), 17398>17403, 7048>7047, 114172>114171. Left out of that mend on purpose: with both sides kept 13 steps change, not 5, and that wants a look first. The mend belongs in bake/planes/massifs.py passing_walks(), on the lower side too. Measure: <storage>/topics/bugfixing-1230/o18-walk/passing.py on the next land bake's kept land. It wakes the plane tiles, so it goes with the next land bake.
