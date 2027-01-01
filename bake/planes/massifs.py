@@ -33,6 +33,7 @@ from bake.shared.noise import smoothstep  # noqa: E402  (3.0 - 2.0 t there, 3 - 
 from bake.edges import doorways
 from bake.land import face_line
 from bake.shared import land_codecs  # noqa: E402
+from bake.shared import way_shape  # noqa: E402
 from bake.shared.grid import FINE, UNIT, east_cells, north_cells, shared_side  # noqa: E402
 from bake.shared.common import env  # noqa: E402
 from bake.water import fall_cliff
@@ -382,6 +383,7 @@ STEP_FULL = 3              # points either side of the line at full weight (the 
 STEP_WOBBLE = face_line.WANDER   # units either way the face's line wanders off the cell line at the most (the natural face line)
 STEP_EASE = 2              # points over which a step's land eases into what is kept (walks, water, other walked sides)
 STEP_WALKED_KEEP = 2.0     # units inside a room along its other walked sides kept as solved (the walk meets its neighbour there)
+STEP_SMOOTH_REACH = 2
 STEP_END = 3               # points past the side's shared stretch over which the step eases out
 STEP_TAIL = 0.1            # units: the least jump a step's cut runs on with into the eased land past its full weight
 STEP_CLASSES = ("natural", "cultivated")
@@ -580,18 +582,33 @@ def walked_bands(st, ex, ny, depth):
     return out
 
 
-def passing_walks(st, upper):
-    """Points of the window on a walk between two other rooms than the step's `upper` (bake/edges/doorways.py map_mask(), the stand areas
-    the tiles held): its plateau leaves them as solved, or it would bar a way that is not its own (14679 N, a crevice's floor under the
-    ledge 14676 that shares its cell)."""
+def passing_walks(st, upper=None):
+    """Points of the window on a walk between two rooms, other than the step's `upper` where one is given (bake/edges/doorways.py
+    map_mask(), the stand areas the tiles held): its plateau leaves them as solved, or it would bar a way that is not its own
+    (14679 N, a crevice's floor under the ledge 14676 that shares its cell)."""
     j0, j1, i0, i1 = st.win
     cores = {k: (c[0] - i0, c[1] - i0, c[2] - j0, c[3] - j0) for k, c in getattr(st, "cores", {}).items()}
     skip = {upper} | {k for k in cores if st.klass.get(k) in doorways.SKIP_CLASS}
     return doorways.map_mask((j1 - j0, i1 - i0), cores, {k: st.info[k].get("exits") for k in cores}, {k: st.info[k]["rect"] for k in cores}, skip)
 
 
+def step_keep(st, own, passing, held):
+    """The points a side's step leaves as solved: `held` everywhere, the walk tubes outside the pair's `own` ground, and the walks
+    `passing` over its top."""
+    return np.where(own, held, st.keep | held) | passing
+
+
+def keep_ease(mask):
+    """How much of a step is laid beside the kept points: 0 on them, 1 from STEP_EASE points away."""
+    return smoothstep(0.0, float(STEP_EASE), dist_points(mask, STEP_EASE + 1))
+
+
 def lay_step(st, h):
-    """One up/down pair's step on its window of the solved land `h`: (new land, cut bits, report)."""
+    """One up/down pair's step on its window of the solved land `h`: (new land, cut bits, report).
+
+    A face taller than a ladder climbs (way_shape.ladder_most()) all along its line runs whole past the ends of the rooms' other walked sides, so that it
+    holds a path in lanes: their bands are kept there only on the walks, and within STEP_SMOOTH_REACH points (the 3 by 3 median's
+    corner) of a walk's points that the last smoothing may move."""
     box = st.box
     j0, j1, i0, i1 = st.win
     H, W = h.shape
@@ -602,8 +619,8 @@ def lay_step(st, h):
     xs, zs = ex * 16.0, ny * 16.0
     stand = st.owner != ""
     wet = getattr(st, "wet", st.keep)
-    fixed = wet | ~st.seen | walked_bands(st, ex, ny, STEP_WALKED_KEEP)
-    keep = st.keep | fixed
+    bands = walked_bands(st, ex, ny, STEP_WALKED_KEEP)
+    keep = st.keep | wet | ~st.seen | bands
 
     def inside(rid, slack=0.0):
         rx0, ry0, rw, rhh = st.info[rid]["rect"]
@@ -646,8 +663,18 @@ def lay_step(st, h):
         # plateau a point or two wide: blades at 8478, 8551, 116255); water, unseen land and the other walked sides stay kept
         top_side = inside(hi) & (s_ > 0)
         own = top_side | (inside(sd["across"][0]) & (s_ <= 0) if sd["across"] and sd["across"][0] in st.info else False)
-        keep_s = np.where(own, fixed, keep) | (top_side & passing_walks(st, hi))
-        ease_keep = smoothstep(0.0, float(STEP_EASE), dist_points(keep_s, STEP_EASE + 1))
+        passing = top_side & passing_walks(st, hi)
+        fixed = wet | ~st.seen
+        keep_s = step_keep(st, own, passing, fixed | bands)
+        ease_keep = keep_ease(keep_s)
+        line = (np.abs(s_) <= UNIT) & (out_ <= 0)
+        lowest = np.min(plane_at(hi, line) - plane_at(st.lo, line), initial=st.planes[hi][0] - st.planes[st.lo][0])
+        if lowest > way_shape.ladder_most():
+            crossing = passing_walks(st)
+            walks = st.keep | (dist_points(crossing & ~st.keep, STEP_SMOOTH_REACH + 1) <= STEP_SMOOTH_REACH) | crossing
+            freer = step_keep(st, own, passing, fixed | (bands & ((np.abs(s_) > STEP_FULL * UNIT) | walks)))
+            ease_keep = np.where(walks, ease_keep, keep_ease(freer))
+            keep_s = np.where(walks, keep_s, freer)
         # the half of each room toward the side at full weight: the top runs flat from the upper room's stand to the lip and the
         # foot from the face to the lower room's (eased back to the solved land, a lip stood as a rim and a foot as a trench: blades)
         half = (w if L in "ew" else hh) * 8.0

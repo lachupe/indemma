@@ -17,6 +17,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
 sys.path.insert(0, ROOT)  # the project, for the package bake
 from bake.planes import massifs  # noqa: E402
+from bake.shared import way_shape  # noqa: E402
 
 BOX = {"west": 0, "north": 4}
 
@@ -106,6 +107,48 @@ class PassingWalk(unittest.TestCase):
         self.assertGreater(float((alone - h)[upper].max()), 1.0)
         self.assertLess(float((new - h)[upper].max()), 0.01, "no plateau over the walk")
         self.assertGreater(r["edges"], 8, "the face is still cut beside it")
+
+
+class WalkedBeside(unittest.TestCase):
+    """A step whose upper and lower room are both walked to a room north of them."""
+
+    def laid(self, rise, slope=0.0):
+        rows = [room("1", 1, 1, 3.0 + rise, [("down", ["2"], []), ("north", ["3"], [])]), room("2", 2, 1, 3.0, [("up", ["1"], []), ("north", ["4"], [])]),
+                room("3", 1, 2, 3.0 + rise, [("south", ["1"], [])]), room("4", 2, 2, 3.0, [("south", ["2"], [])])]
+        (states, _), info = prepared(rows, {("1", "2"): {"hi": "1", "lo": "2", "step": 5.0, "letter": "e"}})
+        st = states[0]
+        st.planes["1"] = (st.planes["1"][0], slope, 0.0)
+        h, ex, ny = solved_land(st, info)
+        st.keep = (np.abs(ny - 1.5) < 0.3) & ((np.abs(ex - 1.0) < 0.1) | (np.abs(ex - 2.0) < 0.1))
+        new, _bits, _r = massifs.lay_step(st, h)
+        return st, h, new, ex, ny
+
+    def jumps(self, rise):
+        st, _h, new, _ex, ny = self.laid(rise)
+        rows = (ny[:, 0] > 0.5) & (ny[:, 0] < 1.5)
+        return np.abs(np.diff(new[rows], axis=1)).max(axis=1), st.sides[0]["covered"]
+
+    def test_a_face_taller_than_a_ladder_climbs_runs_whole_to_the_walked_sides(self):
+        for rise in (way_shape.ladder_most() + 1.0, way_shape.ladder_most() * 3.0):
+            jumps, covered = self.jumps(rise)
+            self.assertEqual(covered, 1.0)
+            self.assertGreater(float(jumps.min()), rise * 0.9, "one clean face along the whole side")
+
+    def test_a_lower_face_leaves_the_walked_sides_as_solved(self):
+        st, h, new, ex, ny = self.laid(way_shape.ladder_most() - 1.0)
+        bands = massifs.walked_bands(st, ex, ny, massifs.STEP_WALKED_KEEP)
+        self.assertTrue(np.allclose(new[bands], h[bands]))
+
+    def test_rooms_far_apart_whose_planes_meet_in_a_lower_face_leave_the_walked_sides_as_solved(self):
+        st, h, new, ex, ny = self.laid(way_shape.ladder_most() + 1.0, slope=-0.3)
+        bands = massifs.walked_bands(st, ex, ny, massifs.STEP_WALKED_KEEP)
+        self.assertTrue(np.allclose(new[bands], h[bands]))
+
+    def test_the_walk_over_a_walked_side_stays_as_solved_beside_a_tall_face(self):
+        st, h, new, ex, ny = self.laid(way_shape.ladder_most() * 3.0)
+        walk = st.keep & massifs.walked_bands(st, ex, ny, massifs.STEP_WALKED_KEEP)
+        self.assertTrue(walk.any())
+        self.assertTrue(np.allclose(new[walk], h[walk]))
 
 
 class NoCut(unittest.TestCase):
