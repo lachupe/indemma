@@ -924,6 +924,13 @@ func can_predict() -> bool:
 func shell_draft(space: StringName) -> HouseDraft:
 	return warmer.shell_drafts.get(space)
 
+func take_portal_draft(space: StringName) -> HouseDraft:
+	var draft: HouseDraft = warmer.portal_drafts.get(space)
+	if draft == null or not draft.ready():
+		return null
+	warmer.portal_drafts.erase(space)
+	return draft
+
 func warm_ahead(until: int) -> void:
 	if not warmer.enabled or KitLoad.reader.closed() or Time.get_ticks_usec() >= until:
 		return

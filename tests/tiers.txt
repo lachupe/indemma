@@ -529,6 +529,7 @@ side_one_drawer_smoke map
 plan_job_smoke fast
 way_builder_smoke fast
 way_drafts_smoke fast
+portal_draft_smoke fast
 wall_stuff_smoke fast
 trunk_middles_smoke fast
 cliff_side_agreement_smoke map

@@ -31,6 +31,7 @@ var hot_reads: int = 0
 var _kind_pieces: Dictionary[String, Array] = {}
 var space_files: Dictionary[StringName, PackedStringArray] = {}
 var shell_drafts: Dictionary[StringName, HouseDraft] = {}
+var portal_drafts: Dictionary[StringName, HouseDraft] = {}
 var outside_drafts: Dictionary[StringName, OutsideDraft] = {}
 var split_tasks: Dictionary[StringName, int] = {}
 var _splits: Dictionary[StringName, Array] = {}
@@ -332,15 +333,23 @@ func shell_step(space: StringName, until: int) -> bool:
 	if not shell_drafts.has(space):
 		var path: String = LocalSpaceRoot.shell_plan(_catalogue, space)
 		if path.is_empty():
-			return true
+			return portal_step(space, until)
 		shell_drafts[space] = HouseDraft.of_shell(path, str(space))
 	return shell_drafts[space].step(until)
 
+func portal_step(space: StringName, until: int) -> bool:
+	if not portal_drafts.has(space):
+		var src: Dictionary = LocalSpaceRoot.portal_source(_catalogue, space)
+		portal_drafts[space] = HouseDraft.of_portal(str(space), src) if not src.is_empty() else null
+	var draft: HouseDraft = portal_drafts[space]
+	return draft == null or draft.step(until)
+
 func drop_shells() -> void:
-	for draft: HouseDraft in shell_drafts.values():
-		if draft.task >= 0:
-			draft.finish_task()
-	shell_drafts.clear()
+	for drafts: Dictionary[StringName, HouseDraft] in [shell_drafts, portal_drafts]:
+		for draft: HouseDraft in drafts.values():
+			if draft != null and draft.task >= 0:
+				draft.finish_task()
+		drafts.clear()
 	for outside: OutsideDraft in outside_drafts.values():
 		outside.let_go()
 	outside_drafts.clear()

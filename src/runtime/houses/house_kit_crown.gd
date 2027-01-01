@@ -887,7 +887,16 @@ class Panes:
 		return glass
 
 
-static func append_plan(src: Dictionary, shift: Vector3, body: Pour, foot: Pour, panes: Panes, icon: PortalIcon = null,
+static func piece_pose(piece: Dictionary, shift: Vector3) -> Transform3D:
+	var turn := Vector3(
+		deg_to_rad(_as_float(piece.get("pitch", 0.0))),
+		deg_to_rad(_as_float(piece.get("yaw", 0.0))),
+		deg_to_rad(_as_float(piece.get("roll", 0.0))),
+	)
+	return Transform3D(Basis.from_euler(turn), _as_vec3(piece.get("origin")) + shift)
+
+
+static func append_plan(src: Dictionary, shift: Vector3, body: Pour, foot: Pour, panes: Panes, leaves: bool = true,
 		stock: HouseKitParts.Stock = HouseKitParts.Stock.new()) -> void:
 	var placements := TypedRead.arr(src, "placements")
 	var filled := HouseKitParts.fill(src, stock)
@@ -912,27 +921,20 @@ static func append_plan(src: Dictionary, shift: Vector3, body: Pour, foot: Pour,
 		if kind != "hull" and (sz.x <= 0.001 or sz.y <= 0.001 or sz.z <= 0.001):
 			continue
 		var part: String = str(p.get("part", ""))
-		var rot := Vector3(
-			deg_to_rad(_as_float(p.get("pitch", 0.0))),
-			deg_to_rad(_as_float(p.get("yaw", 0.0))),
-			deg_to_rad(_as_float(p.get("roll", 0.0))),
-		)
-		var pos: Vector3 = _as_vec3(p.get("origin")) + shift
-		if part == "door_leaf" and icon != null:
-			portal_leaf(icon, src, p, sz, Transform3D(Basis.from_euler(rot), pos))
+		if part == "door_leaf" and not leaves:
 			continue
+		var pose := piece_pose(p, shift)
 		var mat_name: String = str(p.get("material", "plaster"))
 		if HouseKitParts.is_pane(p):
 			if filled.panes.has(at):
 				panes.add(Transform3D(Basis.IDENTITY, shift) * filled.panes[at], p)
 				continue
 			var scale_v := Vector3(maxf(sz.x, 0.08), maxf(sz.y, 0.08), maxf(sz.z, 0.08))
-			panes.add(Transform3D(Basis.from_euler(rot) * Basis.from_scale(scale_v), pos), p)
+			panes.add(Transform3D(pose.basis * Basis.from_scale(scale_v), pose.origin), p)
 			continue
 		var pour := foot if part == "plinth" else body
 		var held := pour.tools
 		var colour := str(p.get("colour", ""))
-		var pose := Transform3D(Basis.from_euler(rot), pos)
 		var stands := curtain_wall(src, p)
 		if filled.taken.has(at):
 			if filled.taken[at] == HouseKitParts.Level.RELIEF:
@@ -1475,7 +1477,7 @@ static func stand_rows(holder: Node3D, finish: Dictionary, rows: Array, centre: 
 	var offset := TypedRead.arr(finish, "offset")
 	var pour := Pour.new(true)
 	var shift := centre - Vector3(_as_float(offset[0]), 0.0, -_as_float(offset[1])) * Grid.SIZE
-	append_plan({"placements": rows, "family": TypedRead.dict(finish, "plan").get("family", "")}, shift, pour, pour, Panes.new("", false), null,
+	append_plan({"placements": rows, "family": TypedRead.dict(finish, "plan").get("family", "")}, shift, pour, pour, Panes.new("", false), true,
 		HouseKitParts.Stock.new(true, cuts))
 	for node: MeshInstance3D in pour.nodes():
 		node.name = label
@@ -1818,20 +1820,36 @@ static func await_parts(holder: Node3D, waits: PackedStringArray) -> void:
 	ModelMeshes.mark(held.mesh, waits)
 	holder.add_child(held)
 
+static func portal_source(catalogue: MapCatalogue, space_id: String, way: Dictionary, whole: bool) -> Dictionary:
+	var room := TypedRead.text(way, "room")
+	var dir := TypedRead.text(way, "dir")
+	var src := portal_plan(space_id, "%s:%s" % [room, dir], whole)
+	if src.has("way") and catalogue != null and not portal_fits(src, WayRecords.side_row(catalogue, room, dir), space_id, catalogue):
+		return {}
+	return shut_bays(catalogue, src)
+
+
+static func hang_leaves(icon: PortalIcon, src: Dictionary) -> bool:
+	var found := false
+	for piece: Dictionary in TypedRead.arr(src, "placements"):
+		if piece.get("part") != "door_leaf":
+			continue
+		found = true
+		var size := _as_vec3(piece.get("size"))
+		if size.x > 0.001 and size.y > 0.001 and size.z > 0.001:
+			portal_leaf(icon, src, piece, size, piece_pose(piece, Vector3.ZERO))
+	return found
+
+
 static func build_portal(icon: PortalIcon, space_id: String) -> bool:
-	var src := portal_plan(space_id, "%s:%s" % [icon.outside_room(), TypedRead.text(icon.way_in(), "dir")], icon.kind != PortalIcon.WAYMARK)
+	var src := portal_source(icon.catalogue_of(), space_id, icon.way_in(), icon.kind != PortalIcon.WAYMARK)
 	if src.is_empty():
 		return false
-	if src.has("way") and icon.catalogue_of() != null:
-		var row := WayRecords.side_row(icon.catalogue_of(), icon.outside_room(), TypedRead.text(icon.way_in(), "dir"))
-		if not portal_fits(src, row, space_id, icon.catalogue_of()):
-			return false
-	src = shut_bays(icon.catalogue_of(), src)
-	var walled := src.has("way") and not TypedRead.arr(src, "placements").any(func(p: Dictionary) -> bool: return p.get("part") == "door_leaf")
-	var body := Pour.new()
-	var foot := Pour.new()
-	var panes := Panes.new(space_id, true)
-	append_plan(src, Vector3.ZERO, body, foot, panes, icon)
+	var walled := not hang_leaves(icon, src) and src.has("way")
+	var draft := HouseDraft.portal_ready(icon.portal_ahead, space_id, src)
+	var body := draft.pour
+	var foot := draft.foot
+	var panes := draft.panes
 	if body.kinds.is_empty() and body.waits.is_empty():
 		return false
 	var is_old: bool = src.get("old", false) == true

@@ -70,6 +70,18 @@ static func shell_plan(map: MapCatalogue, id: StringName) -> String:
 	var path := TypedRead.text(record, "model")
 	return path if shelled(map.layout, record, TypedRead.text(record, "display")) and HouseKitCrown.is_shell(path) else ""
 
+static func portal_source(map: MapCatalogue, id: StringName) -> Dictionary:
+	var record: Dictionary = map.layout.space(id)
+	if record.is_empty():
+		return {}
+	var shown: String = str(record.get("display", "portal"))
+	if shown == "portal":
+		if str(record.get("outside", "")) == "none" or GemStand.fronts(map.layout, id) or not CampOutside.row_of(record).is_empty():
+			return {}
+	elif not stood_by_kit(map.layout, record, shown):
+		return {}
+	return HouseKitCrown.portal_source(map, str(id), map.layout.front_way(id), str(record.get("icon", "house")) != PortalIcon.WAYMARK)
+
 static func model_files(map: MapCatalogue, id: StringName) -> PackedStringArray:
 	var files := PackedStringArray()
 	var record: Dictionary = map.layout.space(id)
@@ -259,6 +271,8 @@ func add_icon(shown: Dictionary) -> void:
 	icon = PortalIcon.new()
 	if window != null:
 		icon.houses_ahead = window.warmer.outside_houses(StringName(str(shown.get("id", ""))))
+		if not has_meta("side_door"):
+			icon.portal_ahead = window.take_portal_draft(space)
 	add_child(icon)
 	icon.build(BuildingFront.with_entrance(catalogue, shown, EntranceModels.way_of(catalogue, record, entry)), look())
 	WayCover.hang(icon, catalogue, TypedRead.text(entry, "room"), TypedRead.text(entry, "dir"))
@@ -926,6 +940,7 @@ func build_shell() -> void:
 	made.transform = layout.frame_transform(space).affine_inverse() * RectIndex.footprint_transform(layout, space)
 	if stood_by_kit(layout, record, display):
 		made.kind = str(record.get("icon", record.get("family", "house")))
+		made.portal_ahead = window.take_portal_draft(space) if window != null else null
 		if HouseKitCrown.build_portal(made, str(space)):
 			stand_shell(made)
 		else:
