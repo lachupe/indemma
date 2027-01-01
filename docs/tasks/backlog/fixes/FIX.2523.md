@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+track: "Bugfixing"
 ---
 
 # FIX.2523 — Whoever places or moves a room learns of a conflict at that moment; the later check only counts what slipped through
