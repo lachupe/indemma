@@ -389,7 +389,7 @@ class Shell(NamedTuple):
     rows: list[dict]
 
 
-def shell_of(design: kit_house.Design, middle: tuple[float, float], eaves: Eaves) -> Shell:
+def built_from(design: kit_house.Design, middle: tuple[float, float], eaves: Eaves) -> Shell:
     fixture = fixture_of(design, AS_MADE if form_of(design) else eaves)
     doc = planned(design, fixture)
     leaves = leaf_rows(doc, middle, "ruined" if design.state == COTTAGE else "")
@@ -417,8 +417,8 @@ def built(name: str) -> dict:
     design = kit_house.Design.read(name)
     kind = kind_of(design)
     middle = tuple(float(v) / 2 for v in fixture_of(design).size)
-    plot = shell_of(design, middle, AS_MADE)
-    shell, *settled = door_view.cleared(lambda cut, lift: shell_of(design, middle, Eaves(cut, lift)), lambda made: door_view.lacking(made.rows, doorways(made.rows, made.leaves)), reach_of(design))
+    plot = built_from(design, middle, AS_MADE)
+    shell, *settled = door_view.cleared(lambda cut, lift: built_from(design, middle, Eaves(cut, lift)), lambda made: door_view.lacking(made.rows, doorways(made.rows, made.leaves)), reach_of(design))
     fixture, doc, leaves, rows = shell
     eaves = Eaves(*settled)
     changes = {"ground": ground_across(name, fixture, middle, leaves, rows), "frame": frame_across(design, fixture, middle, leaves, rows, eaves)}

@@ -65,7 +65,7 @@ class Designs(unittest.TestCase):
         for name in STORED:
             design = kit_house.Design.read(name)
             middle = tuple(float(side) / 2 for side in plain_houses.fixture_of(design).size)
-            leaves = plain_houses.shell_of(design, middle, plain_houses.AS_MADE).leaves
+            leaves = plain_houses.built_from(design, middle, plain_houses.AS_MADE).leaves
             with self.subTest(name=name), open(os.path.join(ROOT, "data", "house_kit", "plain", name + ".json"), encoding="utf-8") as handle:
                 rows = json.load(handle)["placements"]
                 doors = plain_houses.doorways(rows, leaves)
