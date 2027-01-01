@@ -718,10 +718,8 @@ def packs_record(root, repo, old):
     world = old.get('world', {}).get('commit')
     for name in PACK_NAMES:
         pk = Pack(root, name, sums, repo)
-        if name == 'world':
-            current = bool(world) and old['world']['sha256'] == pk.sha256
-        else:
-            current = tree_sha(repo, pk.store + '.json') == pk.sha256
+        recorded = old['world']['sha256'] if name == 'world' and world else None
+        current = (recorded if name == 'world' else tree_sha(repo, pk.store + '.json')) == pk.sha256
         if pk.files and current:
             out[name] = pk.entry(world if name == 'world' else None)
         else:

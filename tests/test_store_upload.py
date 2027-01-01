@@ -21,7 +21,6 @@ import store_upload  # noqa: E402
 import store_world_files  # noqa: E402
 import test_store_check  # noqa: E402
 
-
 GIT = '''#!/usr/bin/env bash
 for word in "$@"; do
   if [[ "$word" == bundle && -f "{hook}" ]]; then source "{hook}"; fi
