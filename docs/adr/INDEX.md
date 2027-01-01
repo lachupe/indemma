@@ -109,6 +109,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - [0312 — The far levels ship from the bake as BC3 tiles in parts under 100 MB](0312-the-far-levels-ship-from-the-bake-as-bc3-tiles-in-parts-under-100-mb.md) · accepted · bake, release, shaders, perf, store
 - [0476 — The room you stand in is built whole first, then rooms outward, in small pieces](0476-the-room-you-stand-in-is-built-whole-first-then-rooms-outward-in-small.md) · accepted, revised in part by 0532 · perf, streaming, rooms
 - [0459 — Each bake step owns a code folder, and a kept result is keyed by the code that ran for it](0459-each-bake-step-owns-a-code-folder-and-a-kept-result-is-keyed-by-the-co.md) · accepted · bake, store, perf, architecture
+- [0620 — Whoever places a room learns at once that it stands on another](0620-whoever-places-a-room-learns-at-once-that-it-stands-on-another.md) · accepted · map-edits, overlays, hand, testing
 - [0529 — A place given by hand stands in one file, the hand layer; the retired layout editor's file is no layer](0529-a-place-given-by-hand-stands-in-one-file-the-hand-layer-the-retired-la.md) · accepted · overlays, map-edits, bake
 - [0526 — The rules for bake steps and bake code stand on one page, each with its check](0526-the-rules-for-bake-steps-and-bake-code-stand-on-one-page-each-with-its.md) · accepted · bake, architecture, process
 - [0525 — A kept bake result is renewed by the code and data that make it, never by a number or a sample](0525-a-kept-bake-result-is-renewed-by-the-code-and-data-that-make-it-never.md) · accepted · bake, perf
@@ -411,7 +412,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **ground**: 0498
 - **growth**: 0498
 - **guide**: 0489
-- **hand**: 0210, 0332, 0487
+- **hand**: 0210, 0332, 0487, 0620
 - **heights**: 0005, 0017, 0018, 0103, 0168, 0180, 0203, 0377, 0443, 0451, 0466, 0471, 0543, 0586
 - **hills**: 0443, 0499
 - **houses**: 0062, 0085, 0128, 0134, 0135, 0146, 0163, 0215, 0216, 0231, 0259, 0382, 0384, 0386, 0425, 0439, 0482, 0487, 0505, 0530, 0531, 0542, 0548, 0568, 0570, 0616
@@ -436,7 +437,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **lore**: 0124
 - **main-thread**: 0546
 - **map**: 0265, 0396
-- **map-edits**: 0010, 0187, 0281, 0500, 0502, 0508, 0529
+- **map-edits**: 0010, 0187, 0281, 0500, 0502, 0508, 0529, 0620
 - **memory**: 0464, 0469, 0573, 0575
 - **menus**: 0165
 - **meshy**: 0484, 0485
@@ -450,7 +451,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **network**: 0223
 - **openings**: 0493
 - **overlay**: 0544
-- **overlays**: 0010, 0255, 0471, 0487, 0529
+- **overlays**: 0010, 0255, 0471, 0487, 0529, 0620
 - **palette**: 0489
 - **pandora**: 0005, 0471
 - **perf**: 0258, 0270, 0271, 0312, 0350, 0360, 0361, 0372, 0415, 0428, 0458, 0459, 0460, 0463, 0464, 0465, 0467, 0469, 0476, 0478, 0503, 0525, 0527, 0532, 0553, 0555, 0561, 0573, 0575, 0576, 0601, 0611
@@ -500,7 +501,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **studies**: 0204
 - **surface**: 0467
 - **terrain**: 0439
-- **testing**: 0534
+- **testing**: 0534, 0620
 - **tests**: 0173, 0212, 0223, 0450, 0471, 0490, 0513, 0518, 0544
 - **theme**: 0489
 - **tickets**: 0222, 0296, 0365, 0448, 0509, 0511, 0519, 0521, 0522, 0549
