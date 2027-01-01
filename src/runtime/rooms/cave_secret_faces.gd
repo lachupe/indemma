@@ -41,6 +41,12 @@ static func back_of(map: MapCatalogue, id: String, side: int) -> String:
 static func known(map: MapCatalogue, key: String) -> bool:
 	return not DiscoveryPolicy.of(map).way_unknown(map, key.get_slice(":", 0), key.get_slice(":", 1))
 
+static func closes(map: MapCatalogue, room: String, side: String) -> bool:
+	var file: TileStore = TileStore.of(map)
+	if not file.frame_of.has(room):
+		return false
+	return TypedRead.dict(TypedRead.dict(file.frames, file.frame_of[room]), "secrets").has("%s:%s" % [room, side])
+
 static func openings(store: TileStore, catalogue: MapCatalogue, id: String, storey: int) -> Callable:
 	var held := OpenFloors.new()
 	held.file = weakref(store)
