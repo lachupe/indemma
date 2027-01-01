@@ -11,11 +11,12 @@ verification: {"visual": "Behind each of the six street fronts stands a whole ho
 topic_plan: "self"
 fast_check: "python -m unittest tests.test_street_rows"
 deep_check: "street_row_smoke and street level after scheduled bake"
-implementers: ["01a2ba48-15a0-7892-b09f-ea0ded9eaa7f", "House Kit Grey Havens"]
 stage: "in-progress"
 branch: "feat/havens-four-plots-0101"
 worktree: "mume3d-havens-four-0101"
 assignment: {"session": "01a2ba48-15a0-7892-b09f-ea0ded9eaa7f", "name": "House Kit Grey Havens", "machine": "archalpha", "worktree": "mume3d-havens-four-0101", "branch": "feat/havens-four-plots-0101", "started": "2026-12-31T22:41:33Z"}
+implementers: ["01a2ba48-15a0-7892-b09f-ea0ded9eaa7f", "House Kit Grey Havens"]
+review: {"reviewer": "freshplots", "model": "Codex", "day": "2027-01-01", "sha": "ac3acf8531", "verdict": "land", "check": ["test_street_rows.py", "street_row_smoke"], "remaining": "Scheduled bake, staged miniature and wall checks, then street-level views in storage/readings/havens-replace/review-1231/after-bake.txt", "source": "storage/readings/havens-replace/review-1231/second4.md and storage/jobs/havens-four-0101-runtime.log", "topic": {}, "recorded_by": "01a2ba48-15a0-7892-b09f-ea0ded9eaa7f"}
 ---
 
 # MAPEDIT.1847 — Grey Havens: planned houses behind six street fronts that stand without one
@@ -58,3 +59,15 @@ Codex architectural decision 31 Dec under “Take over more style designing plea
 ## Note 2026-12-31
 
 Delivery feat/havens-plots-clean-0101 @ cb0ed92228 on 9b57bb71c9. Four plots and eight owned faces including two long sides. Buildings stay inside their footprints. At the narrow Valinor return I chose a single pointed light because the inner wall measures 1.44 m. The well shutter is recessed and the two 8 m sections meet at a tile line. No new door or changed way. Evidence storage/readings/havens-replace/review-1231/plate.png, compared, second4.md. A+B+C+D and Forlond board tests pass. Same 12 unrelated wall census discrepancies as the base on 0.6.3 data. Godot queued. Post-bake verify 1616, 1637, 1642, 1669, 1670, 1680, 1685, 1688. Look at back corner posts and stair clearance.
+
+## Independent review 2027-01-01 · ac3acf8531 · freshplots
+
+- reviewer: freshplots
+- model: Codex
+- day: 2027-01-01
+- sha: ac3acf8531
+- verdict: land
+- check: test_street_rows.py, street_row_smoke
+- remaining: Scheduled bake, staged miniature and wall checks, then street-level views in storage/readings/havens-replace/review-1231/after-bake.txt
+- source: storage/readings/havens-replace/review-1231/second4.md and storage/jobs/havens-four-0101-runtime.log
+- recorded_by: 01a2ba48-15a0-7892-b09f-ea0ded9eaa7f
