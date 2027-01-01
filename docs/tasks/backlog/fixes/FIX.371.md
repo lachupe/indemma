@@ -152,3 +152,7 @@ Checked again by the verification session on the pictures of main 8cbc59f499 (th
 ## Note 2027-01-01
 
 The user, 1 Jan 2027, asked to choose between a path cut back and forth into the cliff with the rooms' floors unchanged (recommended) and a gentler ramp over three or more cells: "Do the recommended option". So: the switchback cut into the face, floors unchanged, for the next bake.
+
+## Note 2027-01-01
+
+1 Jan: built, fix/long-climbs-0101 @ 5597ce66dd, for the next bake (wakes step 5 and what reads it, 6w, 8s). 97 climbs taller than a ladder: paths in lanes 69 to 83, ladders 28 to 14 (11 of them ladders by their words). 8551 to 8563 gets seven lanes; floors and walks unchanged. The path is a rock shelf 0.75 in front of the face, not a notch in it. Review 417 running; Godot, bake and pictures owed.
