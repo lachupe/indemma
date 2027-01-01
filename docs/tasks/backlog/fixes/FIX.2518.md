@@ -57,3 +57,7 @@ Free RAM is read in one place, MachineMemory.available_in: MemAvailable where th
 ## Seen in Godot's Windows build under Wine (2027-01-01)
 
 The official 4.7.2 Windows build, run under Wine on a machine with 31226 MB RAM and 30719 MB swap: 'available' is 61946 MB (their sum) before and after the program takes 1024 MB; 'free', and so MachineMemory.available_bytes, goes from 7168 to 5669 MB (other programs were running too). No /proc/meminfo there, and machine_available_mb is filled. Wine is not Windows: the last proof is a Windows player's next log, in which machine_available_mb moves. Program: <storage>/perf/radeon-0101/winmem.
+
+## Handed over (2027-01-01)
+
+fix/2518-windows-memory-0101 @ 8a0efa4c59, the user: 'Finish the fix and land?'. Landing gate red only in old_kit_smoke (room 101801, MAPEDIT.1857, red on main) and in test_project_audit for a record another session was writing; its failing classes pass on the same tip since. After landing: needs a Windows player's log in which machine_available_mb moves.
