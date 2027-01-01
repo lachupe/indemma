@@ -89,6 +89,7 @@ MESHES = ["rock", "stone", "log", "wall", "fence", "post", "mound", "reed", "sno
           "rubble", "scree", "thicket", "lip_crag", "crown", "limb", "field_wall",
           "wall_broken", "fence_fallen", "ruin_run", "ruin_breach", "ruin_run_numenorean", "field_wall_short"]
 ROUND_MESHES = ("rock", "mound", "scree", "thicket", "lip_crag")
+LOOSE_MESHES = ("rock", "stone", "rubble", "scree", "mound")
 ROLES = ["core", "hero", "cover", "small", "enclosure", "join", "filler", "frame", "lintel", "ford", "mouth", "kit_wall", "kit_seam", "kit_post", "kit_door", "kit_mouth",
          "kit_plain", "kit_lining"]
 CLOSES_BIT = 0x80
@@ -607,7 +608,8 @@ def columns(ps):
     return {"x": np.array([p.x for p in ps]), "y": np.array([p.y for p in ps]), "r": np.array([p.r for p in ps]), "h": np.array([p.h for p in ps]),
             "blo": np.array([p.blo for p in ps]), "bhi": np.array([min(p.bhi, SINK_MOST.get(p.mesh, p.bhi)) for p in ps]), "lift": np.array([p.lift for p in ps]),
             "grow": np.array([GROW.get(p.mesh, 3.0) for p in ps]), "most": np.array([p.most for p in ps]),
-            "yaw": np.array([p.yaw for p in ps]), "along": np.array([p.mesh in ALONG_MESHES for p in ps], bool)}
+            "yaw": np.array([p.yaw for p in ps]), "along": np.array([p.mesh in ALONG_MESHES for p in ps], bool),
+            "seen": np.array([p.wr / p.r if p.mesh in LOOSE_MESHES and p.r > 0 else 1.0 for p in ps])}
 
 
 def stand(ground, ps, on_cut=False, fell=None, steep=False, side=None):
@@ -618,7 +620,8 @@ def stand(ground, ps, on_cut=False, fell=None, steep=False, side=None):
     if not ps:
         return [], 0
     c = columns(ps)
-    z, r, h, ok = piece_footing.footing(ground, c["x"], c["y"], c["r"], c["h"], c["blo"], c["bhi"], c["lift"], c["grow"], c["most"], steep=steep, YAW=c["yaw"], ALONG=c["along"])
+    z, r, h, ok = piece_footing.footing(ground, c["x"], c["y"], c["r"], c["h"], c["blo"], c["bhi"], c["lift"], c["grow"], c["most"], steep=steep, YAW=c["yaw"], ALONG=c["along"],
+                                    SEEN=c["seen"])
     if ground.cuts is not None or ground.closed is not None:
         ring_x = c["x"][:, None] + (0.0 if on_cut else c["r"][:, None]) * piece_footing.RING_X[None, :]
         ring_y = c["y"][:, None] + (0.0 if on_cut else c["r"][:, None]) * piece_footing.RING_Y[None, :]
@@ -1666,6 +1669,10 @@ def verify(result, world, edges, doc, ground, support=None, beside=()):
         for stands in {id(g): g for g in grounds}.values():
             idx = np.nonzero(np.array([grounds[e] is stands for e in c["edge"]], bool))[0]
             bad = piece_footing.check_footing(stands, *(c[k][idx] for k in ("x", "y", "z", "r", "h", "bhi", "hero", "lift", "yaw")), along[idx], tiled[idx])
+            loose = idx[[ps[i].mesh in LOOSE_MESHES and ps[i].lift <= 0 for i in idx]]
+            hangs = len(piece_footing.loose_hanging(stands, *(c[k][loose] for k in ("x", "y", "z", "wr")))) if len(loose) else 0
+            if hangs:
+                warn["T1_loose_hangs"] += hangs
             found += [(int(idx[i]), n, name) for n, name in enumerate(("band", "hero_bury", "overhang")) for i in bad[n]]
         for i, _, name in sorted(found, key=lambda f: (f[1], f[0])):
             fails["T1"].append((keys[c["edge"][i]], name))
