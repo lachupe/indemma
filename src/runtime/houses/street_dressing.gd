@@ -305,6 +305,7 @@ static func shared_runs(runs: Array[Vector2], others: Array[Vector2]) -> Array[V
 
 static func is_street(catalogue: MapCatalogue, id: String) -> bool:
 	return catalogue.layout.terrain_of(id) == "CITY" and BakedRooms.sky(catalogue, id) == BakedRooms.OPEN \
+		and TypedRead.dict(BakedRooms.record(catalogue, id, "look"), "stands_on").is_empty() \
 		and not catalogue.layout.is_bridge(id) and not BakedRooms.flag(catalogue, id, "natural_city") \
 		and PropLooks.bridge_room(OverlayKeys.stable_key(catalogue, id)).get("kind") != "embankment"
 

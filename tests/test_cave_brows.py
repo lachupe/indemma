@@ -153,6 +153,22 @@ class Brows(unittest.TestCase):
                 for height in start + (HIGH - start) * np.array([0.4, 0.6, 0.8]):
                     self.assertGreater(wall_from(parts, x + off, line, height), 0.2, "%s: open at %s, %s" % (said, off, height))
 
+    def test_no_brow_hangs_upside_down_from_a_frame_to_a_taller_room_across(self):
+        built, turned_over = 0, []
+        for owner in OWNERS:
+            for x, y in SPOTS:
+                p = place([room(1, x, y, owner=owner, ceiling=5.6), room(2, x, y + 1, owner=owner, ceiling=18.0)], [("1", "2")])
+                p.windows = [("1", "north", WINDOW, "2"), ("2", "south", dict(WINDOW, at=[0.0, -8.0]), "1")]
+                f = StoreyField(p, 0)
+                *_grid, pts, tri, _cells, rings, loops, coarse = mesh.plan_of(f)
+                mouths = mesh.mouths_of(f, pts, tri, rings, loops)
+                for foot, head in mesh.walls(f, loops, [ring < coarse for ring in rings], mesh.SEED, mouths)[-1]:
+                    built += 1
+                    if (head[:, 1] - foot[:, 1]).min() < -0.02:
+                        turned_over.append((owner, x, y, round(float((head[:, 1] - foot[:, 1]).min()), 2)))
+        self.assertGreater(built, 0)
+        self.assertEqual(turned_over, [])
+
     def test_a_person_passes_under_the_wall(self):
         for said, _f, parts, x, line in openings():
             self.assertGreater(wide(parts, x, line, PERSON), 1.2, said)

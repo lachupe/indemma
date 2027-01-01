@@ -19,6 +19,9 @@ floor, never on another room's stand area or a walk; the terrace before it as fo
 value's lip is cut rock, a hump's or a bank's earth. The side bake holds that closure side under `mouth` (the footprint, mouth_seats.json
 `laid`; bake/side_pieces/side_small.py under_mouth()): one stage draws that rock.
 
+A mouth hidden on its face (covered_on()) leaves the land, the cuts and the rock as they were: what it would change is its patch, its
+footprint `hidden_laid` (bake/planes/mouth_patch.py, FIX.2069), so no reader of the baked land tells it from the hillside beside it.
+
 Raised (land = max(land, stamp)), then a terrace before the face (terrace(), the general cut and fill a building's plinth reuses): from
 the room's edge to the face's foot the land is set to the floor, cut into a slope where it stood higher, filled where lower, inside an
 irregular outline (never a box), the face FACE_LEAST or more over the floor behind it, a short apron before it; a rock mouth's terrace
@@ -38,6 +41,7 @@ of the cell beyond stands RISE or more over it (bake/tools/verify.py verify_mout
 world folder (SEATS), and the report is mouth_land.json beside word_cliffs.json."""
 from __future__ import annotations
 
+import functools
 import json
 import math
 import os
@@ -46,13 +50,15 @@ import numpy as np
 
 from bake.planes.walked_surface import surface_of, water_levels, water_surface
 from bake.shared.land_samples import load_fine
-from bake.planes import abrupt_face, building_fronts, mouth_frames, mouth_relief
+from bake.planes import abrupt_face, building_fronts, mouth_frames, mouth_patch, mouth_relief
 from bake.water import mouth_water
 from bake.land import face_line
 from bake.sockets import gem_fronts
-from bake.shared import land_codecs, vocab
+from bake.edges import door_sites
+from bake.shared import land_codecs, land_mask, vocab
 from bake.shared.grid import FINE, UNIT, east_cells, north_cells
 from bake.shared import code_ran
+from bake.shared.secret_faces import covered_on
 from bake.shared.noise import smoothstep, value_noise
 
 RAISING = ("rock_face", "outcrop", "fissure", "hump")
@@ -113,6 +119,7 @@ UNLAID = {
     "bridge": "under a bridge",
     "moves": "would move another's land",
     "flat": mouth_relief.ALONE,
+    "loose": "its pocket does not hold in the bank",
 }
 OPEN_LOW = 0.5 - TOLERANCE
 DIPS = "the threshold dips"
@@ -174,7 +181,55 @@ def mouths_of(edges, values=RAISING):
         hand = p.get("hand_front") or {}
         out.append(dict({"key": e.get("key", ""), "room": room, "side": letter, "value": value, "ground": mouth_water.own_class(e, face)},
                         **({"hand": hand} if hand.get("inside") else {}),
-                        **({"along": float(hand["along"])} if "along" in hand else {})))
+                        **({"along": float(hand["along"])} if "along" in hand else {}),
+                        **({"hidden": True} if covered_on(e, face) else {})))
+    return out
+
+
+def hidden_places(edges):
+    """{(room, side letter)} of the cave ways hidden on their face (covered_on()): the mouths of this stage and the cave ways it seats no
+    mouth for (a rock or a pocket stands there once found)."""
+    from bake.planes import mouth_choice
+    places = {(m["room"], m["side"]) for m in mouths_of(edges, SEATED) if m.get("hidden")}
+    for key, edge, portal in mouth_choice.ways_in(edges):
+        room, name = key.split(":", 1)
+        if name in SIDES and mouth_choice.is_cave(portal) and covered_on(edge, portal.get("face")):
+            places.add((room, SIDES[name]))
+    return places
+
+
+def shown_doors(doors, edges):
+    """`doors` (bake/edges/door_sites.py doors_of()) less those of hidden_places(): the land's own passes hold no threshold there, the
+    hillside stays as if there were no way (FIX.2069); the threshold is part of the way's patch (hidden_thresholds())."""
+    hidden = hidden_places(edges)
+    return [d for d in doors if (str(d["room"]), SIDES.get(d["side"], d["side"])) not in hidden]
+
+
+def hidden_thresholds(shape, box, doors, places, rooms_doc, threshold):
+    """{(room, side letter): (window, hold(fine))} of the doors of `places` (hidden_places()): what `threshold(fine, door)` holds there."""
+    out = {}
+    for d in doors or ():
+        place = (str(d["room"]), SIDES.get(d["side"], d["side"]))
+        if place not in places:
+            continue
+        for _d, _floor, win, _weight in door_sites.thresholds(shape, box, [d], rooms_doc):
+            out[place] = (win, functools.partial(threshold, door=d))
+    return out
+
+
+def doorway_patches(fine, holds, mouths):
+    """{"room:side": patch} of the hidden doors of `holds` that no mouth of `mouths` carries: the threshold alone (bake/planes/mouth_patch.py)."""
+    names = vocab.names(4)
+    own = {(m["room"], m["side"]) for m in mouths}
+    out = {}
+    for (room, letter), (win, hold) in sorted(holds.items()):
+        if (room, letter) in own:
+            continue
+        apart = mouth_patch.Window(win, fine, None, None)
+        hold(fine)
+        patch = apart.patch()
+        if patch:
+            out["%s:%s" % (room, names[letter])] = patch
     return out
 
 
@@ -1167,7 +1222,8 @@ def lay_bank(m, plate, h, win, box, keep, stands, wet, roof=None, canyon=None):
     """One `bank` mouth (an opening in a water room's shore, where the shore rises in front of it: 11152 S, 71268 W) on its window of the land
     `h`: (new land, cut bits (the pocket's), a report row, the terrace's footprint and face). No stamp: a terrace (terrace()) cut into the
     shore at the room's floor, which is the water's level, its back BANK_BACK past where the water ends across the side's middle (shore_of(),
-    may be inside the room), and the pocket at its back (pocket()), its front the seat, as for a raising mouth. `keep`: water, walks and
+    may be inside the room), and the pocket at its back (pocket()), its front the seat, as for a raising mouth. A pocket that does not hold there (a
+    bank lower than the opening) lays nothing (UNLAID "loose"): no bare body is left on the bank. `keep`: water, walks and
     terraces laid before (never touched); `stands`: the other rooms' stand areas; `wet`: the water mask."""
     j0, j1, i0, i1 = win
     letter = m["side"]
@@ -1208,15 +1264,14 @@ def lay_bank(m, plate, h, win, box, keep, stands, wet, roof=None, canyon=None):
         row["unlaid"] = UNLAID["tear"]
         row["rim"] = [round(up, 1), round(down, 1)]
         return None, None, row, None
-    fault = pocket_fault(out, along, np.where(wet, 0.0, new - base), back, roof=None if roof is None else roofed(new, roof, base),
-                         half=framed)
-    if fault is None:
-        row["seat"] = [round(float(back), 2), 0.0]
-        row["face_top"] = mouth_frames.face_top(out, along, back, np.where(wet, 0.0, new - base))
-        row["framed"] = round(float(framed), 3)
-        row["fill"] = mouth_frames.fill_of(out, along, back)
-    else:
-        row["unseated"] = fault
+    if pocket_fault(out, along, np.where(wet, 0.0, new - base), back, roof=None if roof is None else roofed(new, roof, base),
+                    half=framed) is not None:
+        row["unlaid"] = UNLAID["loose"]
+        return None, None, row, None
+    row["seat"] = [round(float(back), 2), 0.0]
+    row["face_top"] = mouth_frames.face_top(out, along, back, np.where(wet, 0.0, new - base))
+    row["framed"] = round(float(framed), 3)
+    row["fill"] = mouth_frames.fill_of(out, along, back)
     bits, edges = cut_bits((wall,), new, keep)
     moved = new - hd
     row.update({"cut_edges": edges, "raised_points": int((moved > 0.05).sum()), "raised_most": round(float(moved.max()), 2),
@@ -1225,7 +1280,7 @@ def lay_bank(m, plate, h, win, box, keep, stands, wet, roof=None, canyon=None):
 
 
 def lay_all(mouths, plates, fine, box, wet, cores, corridors, cuts=None, rock=None, roof=None, ways=None, mouth_doors=None, canyon=None, pieces=None,
-            level=None, drops=frozenset()):
+            level=None, drops=frozenset(), holds=None):
     """Every mouth on the land `fine` (the whole fine grid, in place), and its cuts and rock paint when given: (rows, laid). A terrace once
     laid is kept from the mouths after it (two rooms a cell apart, each with a mouth into it: the second's rock never fills the first's
     notch). `wet`: the water mask; `cores`: [(room, (c0, c1, d0, d1))] the stand areas; `corridors`: corridors.bin's rows. A mouth whose cell
@@ -1236,8 +1291,9 @@ def lay_all(mouths, plates, fine, box, wet, cores, corridors, cuts=None, rock=No
     `canyon`: int8 over the grid, the canyons' held parts (FEAT.227; canyon_rim()); a row's `canyon`: those beside its footprint ({part: runs}).
     `level`: float over the grid, the water's reach level where the bake wrote water, NaN elsewhere (walked_surface.water_levels()).
     `drops`: {(from, to)} of the one-way drops (drops_of()): one from a face's height over the mouth's floor into the mouth's room is a fall,
-    no walk that holds the bank under it."""
-    return _lay_all(mouths, plates, fine, box, wet, cores, corridors, cuts, rock, roof, ways, mouth_doors, canyon, pieces, level, drops)
+    no walk that holds the bank under it. A mouth `hidden` changes no grid: its row's `patch` holds what laying it would change
+    (bake/planes/mouth_patch.py), its threshold of `holds` (hidden_thresholds()) under it; its footprint is kept from the later ones."""
+    return _lay_all(mouths, plates, fine, box, wet, cores, corridors, cuts, rock, roof, ways, mouth_doors, canyon, pieces, level, drops, holds)
 
 
 def corridor_boxes(corridors):
@@ -1281,8 +1337,9 @@ class _Laying:
     areas that meet it (their medians); commit() writes them only in its window."""
 
     def __init__(self, plates, fine, box, wet, cores, corridors, cuts, rock, roof, ways, mouth_doors, canyon, pieces, level=None,
-                 drops=frozenset()):
+                 drops=frozenset(), holds=None):
         self.drops = drops
+        self.holds = holds or {}
         self.plates, self.fine, self.box, self.wet, self.cores, self.corridors = plates, fine, box, wet, cores, corridors
         self.level = level
         self.cuts, self.rock, self.ways, self.mouth_doors, self.canyon, self.pieces = cuts, rock, ways, mouth_doors, canyon, pieces
@@ -1312,10 +1369,17 @@ class _Laying:
         banked = m["value"] == BANK and not band
         inner = 0.0 if m["stand_in"] is None else (m["stand_in"] + 2.0 * APRON_LEN) / CELL
         win = window_of(plate, m["side"], self.box, BANK_IN / CELL if banked else max(WINDOW_IN, inner))
+        hold = self.hold_of(m)
+        if hold:
+            d0, d1, c0, c1 = hold[0]
+            win = (min(win[0], d0), max(win[1], d1), min(win[2], c0), max(win[3], c1))
         j0, j1, i0, i1 = win
         if j0 < 0 or i0 < 0 or j1 > self.fine.shape[0] or i1 > self.fine.shape[1]:
             return (dict(row, skipped="the window leaves the map"),) + none
         return row, m, plate, shut, floor, band, banked, win
+
+    def hold_of(self, m):
+        return self.holds.get((m["room"], m["side"])) if m.get("hidden") else None
 
     def stands_in(self, win):
         j0, j1, i0, i1 = win
@@ -1331,6 +1395,14 @@ class _Laying:
         return {"fine": (j0, j1, i0, i1), "held": win}
 
     def compute(self, m_given):
+        hold, win = self.hold_of(m_given), self.plan(m_given)[-1]
+        if not hold or win is None:
+            return self.compute_on(m_given)
+        with land_mask.put_back(self.fine, win):
+            hold[1](self.fine)
+            return self.compute_on(m_given)
+
+    def compute_on(self, m_given):
         row, m, plate, shut, floor, band, banked, win = self.plan(m_given)
         if win is None:
             return {"row": row}
@@ -1415,6 +1487,22 @@ class _Laying:
         return new, bits, dict(row, hill=True), footprint
 
     def commit(self, m, out):
+        if not m.get("hidden"):
+            self.commit_on(m, out)
+            return
+        hold = self.hold_of(m)
+        win = out.get("win") or (hold[0] if hold else None)
+        if win is None:
+            self.commit_on(m, out)
+        else:
+            apart = mouth_patch.Window(win, self.fine, self.cuts, self.rock)
+            if hold:
+                hold[1](self.fine)
+            self.commit_on(m, out)
+            self.rows[-1]["patch"] = apart.patch(runs_text(self.rows[-1].get("footprint") or ()))
+        self.rows[-1]["hidden"] = True
+
+    def commit_on(self, m, out):
         row = out["row"]
         if "win" not in out:
             self.rows.append(row)
@@ -1459,9 +1547,9 @@ class _Laying:
 
 
 def _lay_all(mouths, plates, fine, box, wet, cores, corridors, cuts, rock, roof, ways, mouth_doors, canyon, pieces=None, level=None,
-             drops=frozenset()):
+             drops=frozenset(), holds=None):
     from bake.shared import piece_runner
-    pass_ = _Laying(plates, fine, box, wet, cores, corridors, cuts, rock, roof, ways, mouth_doors, canyon, pieces, level, drops)
+    pass_ = _Laying(plates, fine, box, wet, cores, corridors, cuts, rock, roof, ways, mouth_doors, canyon, pieces, level, drops, holds)
     if pieces is not None:
         pieces.preload()
     piece_runner.in_order("mouth_land", mouths, pass_.region, pass_.compute, pass_.commit, {"fine": fine, "held": pass_.held})
@@ -1476,7 +1564,7 @@ def report_path():
 SEATS = "mouth_seats.json"
 
 
-def write_seats(world, rows, looks=None, sites=None):
+def write_seats(world, rows, looks=None, sites=None, doorways=None):
     """Each laid mouth's seat ([out, along] or [out, along, step]: units past the room's side, units along it from its middle, and the height
     of a neighbour's step that is the pocket's back wall, E20) into the world folder's SEATS, by
     "room:side" (the room outside, the side's name): the land stage's own file, never the edge stage's table (one writer a file). A mouth
@@ -1490,24 +1578,40 @@ def write_seats(world, rows, looks=None, sites=None):
     draws the low opening, CaveMouth.crawl_of()), `frames` each seated mouth's frame model, its scale and its leaf, or a bare opening
     (bake/planes/mouth_frames.py frames_of()), `frame_none_fits` those no model fits (the game's plain frame), `banks` mouth_water.up_banks() (FIX.636)."""
     names = vocab.names(4)
+    hidden = [r for r in rows if r.get("hidden")]
+    every, rows = rows, [r for r in rows if not r.get("hidden")]
+    theirs = {mouth_patch.apart(k): v for k, v in land_of(hidden).items()}
+    doorways = doorways or {}
+    theirs.update({mouth_patch.HIDDEN: sorted(["%s:%s" % (r["room"], names[r["side"]]) for r in hidden] + list(doorways)),
+                   mouth_patch.KEY: dict(sorted([("%s:%s" % (r["room"], names[r["side"]]), r["patch"]) for r in hidden if r.get("patch")]
+                                                + list(doorways.items())))})
+    ours, rows = land_of(rows), every
     seats = {"%s:%s" % (r["room"], names[r["side"]]): r["seat"] for r in rows if "seat" in r}
     unlaid = {"%s:%s" % (r["room"], names[r["side"]]): r["unlaid"] for r in rows if "unlaid" in r}
     tilt = sorted("%s:%s" % (r["room"], names[r["side"]]) for r in rows if r.get("tilted"))
     crawl = sorted("%s:%s" % (r["room"], names[r["side"]]) for r in rows if r.get("crawl") and "seat" in r)
-    laid = {"%s:%s" % (r["room"], names[r["side"]]): " ".join("%d:%d-%d" % tuple(t) for t in r["footprint"]) for r in rows if r.get("footprint")}
-    canyon = {"%s:%s" % (r["room"], names[r["side"]]): {k: " ".join("%d:%d-%d" % tuple(t) for t in v) for k, v in r["canyon"].items()}
-              for r in rows if r.get("canyon") and r.get("footprint")}
-    stood = {"%s:%s" % (r["room"], names[r["side"]]): " ".join("%d:%d-%d" % tuple(t) for t in r["stood"]) for r in rows
-             if r.get("stood") and r.get("footprint")}
-    raised = {"%s:%s" % (r["room"], names[r["side"]]): " ".join("%d:%d-%d" % tuple(t) for t in r["raised"]) for r in rows
-              if r.get("raised") and r.get("footprint")}
     frames, none_fits = mouth_frames.frames_of(rows, looks or {})
     hill = sorted("%s:%s" % (r["room"], names[r["side"]]) for r in rows if r.get("hill") and r.get("footprint"))
     world.dump(SEATS, {"tool": "bake/planes/mouth_land.py", "seats": dict(sorted(seats.items())), "band": sorted("%s:%s" % (r["room"], names[r["side"]])
                for r in rows if r.get("band") and r.get("footprint")), "moved_others": sum(int(r.get("moved_others", 0)) for r in rows),
-               "laid": dict(sorted(laid.items())), "canyon": dict(sorted(canyon.items())), "stood": dict(sorted(stood.items())), "raised": dict(sorted(raised.items())), "unlaid": dict(sorted(unlaid.items())), "tilted": tilt, "crawl": crawl,
+               **ours, **(theirs if hidden or doorways else {}), "unlaid": dict(sorted(unlaid.items())), "tilted": tilt, "crawl": crawl,
                "frames": frames, "frame_none_fits": none_fits, "hill": hill, "banks": mouth_water.up_banks(sites)}, end="\n", indent="\t", ensure_ascii=False)
     return len(seats)
+
+
+def runs_text(runs):
+    return " ".join("%d:%d-%d" % tuple(t) for t in runs)
+
+
+def land_of(rows):
+    """{`laid`, `canyon`, `stood`, `raised`} of the laid rows, each {"room:side": runs} (mouth_seats.json's)."""
+    names = vocab.names(4)
+    text = runs_text
+    of = {"%s:%s" % (r["room"], names[r["side"]]): r for r in rows if r.get("footprint")}
+    return {"laid": {k: text(r["footprint"]) for k, r in sorted(of.items())},
+            "canyon": {k: {p: text(v) for p, v in r["canyon"].items()} for k, r in sorted(of.items()) if r.get("canyon")},
+            "stood": {k: text(r["stood"]) for k, r in sorted(of.items()) if r.get("stood")},
+            "raised": {k: text(r["raised"]) for k, r in sorted(of.items()) if r.get("raised")}}
 
 
 def laid_check(world, fine, plates, box, mouths):
@@ -1515,11 +1619,20 @@ def laid_check(world, fine, plates, box, mouths):
     why}): the contract --verify holds the final land to (no later pass breaks a laid mouth; Held), read as the world stores it (stored())."""
     from bake.planes.mouth_faults import mouth_faults
     doc = world.load(SEATS)
-    _checked, faults = mouth_faults(mouth_relief.as_laid(checked_mouths(mouths, doc), doc), plates, stored(fine), box, doc.get("seats", {}), None, set(doc.get("unlaid", {})),
+    _checked, faults = mouth_faults(mouth_relief.as_laid(checked_mouths(mouths, doc), doc), plates,
+                              stored(mouth_patch.found_land(fine, doc)), box, doc.get("seats", {}), None, set(doc.get("unlaid", {})),
                                     {m["key"] for m in mouths if m.get("crawl")}, doc.get("frames"))
     doc["faults_laid"] = dict(sorted(faults))
     world.dump(SEATS, doc, end="\n", indent="\t", ensure_ascii=False)
     return doc["faults_laid"]
+
+
+def finish(world, fine, plates, box, held=None):
+    """The hidden mouths' patches held to the finished land (mouth_patch.finish()), in mouth_seats.json: the join's last word on them."""
+    doc = world.load(SEATS)
+    if doc.get(mouth_patch.KEY):
+        mouth_patch.finish(doc, fine, deck_roof(plates, box, fine.shape), held)
+        world.dump(SEATS, doc, end="\n", indent="\t", ensure_ascii=False)
 
 
 def edges_of(world):
@@ -1531,7 +1644,7 @@ def edges_of(world):
     return gem_fronts.fitted(edges, world.load("surface.json") if world.exists("surface.json") else None)
 
 
-def apply(world, say=print, fine=None, wet=None, doors=None, canyon=None, pieces=None, people=None, level=None):
+def apply(world, say=print, fine=None, wet=None, doors=None, canyon=None, pieces=None, people=None, level=None, threshold=None):
     """Every raising and bank mouth on the world folder's land, in place (a WorldFolder or its path). Returns the counts. The join
     (tools/planes_join.py) passes its land `fine` (float32, changed in place, not written: the join writes it) and its water `wet` (bool):
     the mouths are laid there once the rooms of water stand at their reaches' levels and the closed sides' banks and the beds are made (the
@@ -1542,7 +1655,8 @@ def apply(world, say=print, fine=None, wet=None, doors=None, canyon=None, pieces
     behind its room (Fable E7/E12): the canyon's points in a laid footprint are let go, the rest are its own cliff (lay_all()). `pieces`:
     bake/join_pieces.Patches, each mouth's laying an object (_lay_all(), FEAT.517 R2 A). `people`: {MMapper id: people} of the people step's
     file (bake/inputs/folk.py ids_of()), the building fronts' cultures. `level`: the join's water reach levels over the grid (NaN where
-    dry), from the same water as `wet`; a standalone run reads them from water.json and water.bin (water_levels())."""
+    dry), from the same water as `wet`; a standalone run reads them from water.json and water.bin (water_levels()). `threshold(fine,
+    door)`: the doors' hold on one door (the join's door_sites.hold()), which the hidden mouths' doors get in their patches alone."""
     from bake.planes import planes_faces as pf
     from bake.shared.world_io import as_folder, read_raster
     world = as_folder(world)
@@ -1590,10 +1704,13 @@ def apply(world, say=print, fine=None, wet=None, doors=None, canyon=None, pieces
                                              heights["rooms"])]
     else:
         mouth_doors = None
+    holds = None if threshold is None else hidden_thresholds(fine.shape, box, doors, hidden_places(edges), heights["rooms"], threshold)
+    doorways = doorway_patches(fine, holds or {}, mouths)
     rows, laid = lay_all(mouths, plates, fine, box, wet, cores, corridors, cuts, rock, ways=ways, mouth_doors=mouth_doors,
                          canyon=None if canyon is None else np.where(canyon.mask, canyon.part, 0).astype(np.int8), pieces=pieces,
-                         level=water_levels(world, fine.shape) if level is None else level, drops=drops_of(edges))
-    seated = write_seats(world, rows, looks, sites)
+                         level=water_levels(world, fine.shape) if level is None else level, drops=drops_of(edges),
+                         holds=holds)
+    seated = write_seats(world, rows, looks, sites, doorways)
     if canyon is not None:
         canyon.release(laid_mask(world, fine.shape))
     building_fronts.apply(world, edges, rows, mouths, plates, fine, box, wet, cores, corridors, doors, heights, sites, people, say)
@@ -1604,6 +1721,7 @@ def apply(world, say=print, fine=None, wet=None, doors=None, canyon=None, pieces
     say("mouth land: frames: %d models picked, frame: none fits %d" % (len(framed.get("frames", {})), len(framed.get("frame_none_fits", []))))
     laid_check(world, fine, plates, box, mouths)
     if not given:
+        finish(world, fine, plates, box)
         world.put_fine(fine, meta)
     world.put_raster(cspec["file"], cuts, 6)
     world.put_raster(rspec["file"], rock, 6)
@@ -1611,7 +1729,8 @@ def apply(world, say=print, fine=None, wet=None, doors=None, canyon=None, pieces
     path = report_path()
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w") as handle:
-        json.dump({"tool": "bake/planes/mouth_land.py", "mouths": [{k: v for k, v in r.items() if k != "footprint"} for r in rows]}, handle, indent=1)
+        json.dump({"tool": "bake/planes/mouth_land.py", "mouths": [{k: v for k, v in r.items() if k not in ("footprint", "patch")} for r in rows]},
+                  handle, indent=1)
         handle.write("\n")
     why = {}
     for r in rows:

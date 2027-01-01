@@ -783,10 +783,16 @@ static func build_rope(view: RoomObjectView, variant: String) -> void:
 		var turn: MeshInstance3D = view.mesh(view.shapes.torus(0.13 - i * 0.015, 0.18 - i * 0.015), coil_at + Vector3(0, 0.025 + i * 0.045, 0), hemp)
 		turn.scale = Vector3(1.0, 0.8, 1.0)
 
+const STOVE_PIPE := Vector3(0.22, 0.0, -0.18)
+const STOVE_PIPE_THICK: float = 0.07
+const STOVE_TOP: float = 0.82
+const STOVE_PIPE_TOP: float = 2.18
+const STOVE_PIPE_NAME: String = "Pipe"
+
 ## An iron stove against the wall behind it (TODO Y.13, the readings' `stove`): a black box on four stub legs, its
 ## door and a plate on top, a flue pipe up the wall.
 static func build_stove(view: RoomObjectView) -> void:
-	var black: StandardMaterial3D = view.material(Color(0.16, 0.16, 0.16), 0.7, 0, 0.3)
+	var black := stove_black(view)
 	view.box(Vector3(0, 0.5, 0), Vector3(0.8, 0.6, 0.6), black)
 	view.box(Vector3(0, 0.82, 0), Vector3(0.86, 0.04, 0.66), black)
 	for x: float in [-0.34, 0.34]:
@@ -794,7 +800,15 @@ static func build_stove(view: RoomObjectView) -> void:
 			view.box(Vector3(x, 0.1, z), Vector3(0.07, 0.2, 0.07), black)
 	view.box(Vector3(-0.1, 0.48, 0.305), Vector3(0.36, 0.3, 0.02), view.iron)
 	view.box(Vector3(0.12, 0.48, 0.32), Vector3(0.04, 0.04, 0.03), view.material(Color(0.35, 0.33, 0.3)))
-	view.cylinder(Vector3(0.22, 1.5, -0.18), 0.07, 1.36, black)
+	view.cylinder(STOVE_PIPE + Vector3.UP * (STOVE_TOP + STOVE_PIPE_TOP) * 0.5, STOVE_PIPE_THICK, STOVE_PIPE_TOP - STOVE_TOP, black)
+
+static func raise_stove_pipe(view: RoomObjectView, top: float) -> void:
+	if top <= STOVE_PIPE_TOP or view.has_node(STOVE_PIPE_NAME):
+		return
+	view.cylinder(STOVE_PIPE + Vector3.UP * (STOVE_PIPE_TOP + top) * 0.5, STOVE_PIPE_THICK, top - STOVE_PIPE_TOP, stove_black(view)).name = STOVE_PIPE_NAME
+
+static func stove_black(view: RoomObjectView) -> StandardMaterial3D:
+	return view.material(Color(0.16, 0.16, 0.16), 0.7, 0, 0.3)
 
 ## A lever set in the wall behind it (TODO Y.13, the readings' `lever`): an iron plate at waist height with a slot, a
 ## wooden handle standing up out of it and an iron knob on its end.

@@ -2,6 +2,7 @@ import ast
 import inspect
 import json
 import os
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -15,7 +16,8 @@ import test_transform_edge_land as made  # noqa: E402
 
 from bake import world_bake  # noqa: E402
 from bake.land import side_ground  # noqa: E402
-from bake.shared import code_ran  # noqa: E402
+from bake.shared import beside as beside_step  # noqa: E402
+from bake.shared import code_ran, pool_size  # noqa: E402
 from bake.shared.store import ENV as STORE_ENV  # noqa: E402
 from bake.shared.store import Store  # noqa: E402
 from bake.side_pieces import land_sides, side_land  # noqa: E402
@@ -107,6 +109,44 @@ class Question(unittest.TestCase):
         with self.assertRaises(LookupError):
             self.ask()
         self.assertFalse(os.path.exists(self.answer))
+
+
+class BesideTheWriteStage(unittest.TestCase):
+    """The question runs while the world's files are written; the planes stage starts its process on the whole answer or not at all."""
+
+    def planes_stage(self, program):
+        beside, said = beside_step.Beside(made.QUIET), []
+        self.addCleanup(beside.stop)
+        with tempfile.TemporaryDirectory() as out:
+            answer = os.path.join(out, side_land.TAKEN)
+            with mock.patch.object(pool_size, "fits", return_value=True):
+                beside.start("land_sides", lambda **more: subprocess.Popen([sys.executable, "-c", program, answer], **more))
+            args = SimpleNamespace(out=out, map="map", tile_pieces=True, planes_faces="all")
+            ctx = SimpleNamespace(args=args, planes_dump="dump", rooms={}, spaces={}, spaces_source={}, solve={"flows": []}, _edges_table={"edges": []}, beside=beside)
+
+            def planes(*_words):
+                with open(answer, encoding="utf-8") as handle:
+                    said.append(json.load(handle))
+            with mock.patch("bake.planes.sites.write"), mock.patch("bake.rooms.room_floors.write"), mock.patch("bake.cave_shell.rooms.floor_rooms"), \
+                    mock.patch("bake.planes.planes_faces_stage.in_a_process", planes), mock.patch("bake.planes.planes_guard.failures", return_value=""), \
+                    mock.patch("bake.shared.ctx.fork_context", return_value=SimpleNamespace()), mock.patch.dict(os.environ, {"MUME_PLANES_IN_PROCESS": ""}), \
+                    mock.patch.object(world_bake, "relist_rising", return_value=[]), mock.patch.object(world_bake, "land_spaces", return_value=()), \
+                    mock.patch.object(world_bake, "log"):
+                try:
+                    world_bake.planes_stage(ctx)
+                    self.assertFalse(os.path.exists(answer), "the answer leaves the folder after the planes")
+                except RuntimeError as error:
+                    return said, str(error)
+        return said, ""
+
+    def test_the_planes_wait_for_the_whole_answer(self):
+        program = "import sys, time\nhandle = open(sys.argv[1], 'w')\nhandle.write('{')\nhandle.flush()\ntime.sleep(1)\nhandle.write('\"sides\": 1}')\n"
+        self.assertEqual(self.planes_stage(program), ([{"sides": 1}], ""))
+
+    def test_a_question_that_fails_stops_the_step_before_the_planes(self):
+        said, why = self.planes_stage("raise SystemExit(2)")
+        self.assertEqual(said, [])
+        self.assertIn("land_sides, beside the step, failed", why)
 
 
 class LandsCode(unittest.TestCase):

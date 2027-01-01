@@ -121,7 +121,7 @@ or the water goes on where it stopped. The view holds the half-laid furniture in
 hidden and the room keeps the rung SHELL until all is laid. `MapProps.build()` runs the same
 steps to the end. Within `room.props`, `props.items` covers item selection, `props.slot` covers
 ordinary placement checks and fallback search, and `props.nodes` covers holder
-creation and dressing. Nested costs are subtracted from the parent. Each reported
+creation and dressing, and `props.settle` the settling of a whole house's things. Nested costs are subtracted from the parent. Each reported
 owner is a total for the frame and can include multiple rooms.
 
 ## Script work on many threads

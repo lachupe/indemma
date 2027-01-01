@@ -323,7 +323,8 @@ const OPEN_PLACE_NAMES: Array[String] = ["balcony", "terrace", "terrasse", "pati
 const ROOFLESS_BUILDING_NAMES: Array[String] = ["hut", "huts", "house", "houses", "home", "cottage", "cabin", "shack", "shed", "hovel", "barn",
 	"stable", "stables", "storeroom", "store room", "storage", "building", "farmhouse", "watchtower", "watchroom", "watch room", "guardroom",
 	"guard room", "tower", "shelter", "cellar", "quarters", "inn", "tavern", "shop", "chapel", "temple", "mill", "smithy", "workshop"]
-const ROOFLESS_OPEN_NAMES: Array[String] = ["top", "under", "beneath", "below", "above", "before", "outside", "in front of", "yard", "courtyard"]
+const ROOFLESS_OPEN_NAMES: Array[String] = ["top", "under", "beneath", "below", "above", "before", "outside", "in front of", "yard", "courtyard",
+	"path to", "path towards", "trail to", "trail towards", "lane to", "lane towards"]
 const ENCLOSURE_NAMES: Array[String] = ["pen", "pens", "corral", "corrals", "stall", "stalls", "sty", "pigsty", "kennel", "kennels"]
 const BESIDE_NAMES: Array[String] = ["by", "beside", "near", "behind", "path", "trail"]
 

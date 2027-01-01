@@ -18,7 +18,9 @@ static func mark(view: MapRoomView, frame: Transform3D, anchor: Dictionary) -> v
 	var cut: Rect2 = WayShape.hole(anchor)
 	if cut.size.x <= 0.0 or cut.size.y <= 0.0:
 		cut = WayShape.footprint(anchor)
-	cut = cut.grow(WayShape.opening_margin())
+	mark_rect(view, frame, cut.grow(WayShape.opening_margin()))
+
+static func mark_rect(view: MapRoomView, frame: Transform3D, cut: Rect2) -> void:
 	var corners := PackedVector3Array()
 	for corner: Vector2 in [cut.position, Vector2(cut.end.x, cut.position.y), cut.end, Vector2(cut.position.x, cut.end.y)]:
 		corners.append(frame * Vector3(corner.x, 0.0, corner.y))
@@ -107,7 +109,7 @@ static func ground_wells(catalogue: MapCatalogue, id: String, storey: int, origi
 		return found
 	var hidden: Array[String] = CaveSecretFaces.floor_ways(store, id, storey)
 	for key: String in hidden:
-		if CaveSecretFaces.known(catalogue, key):
+		if CaveSecretFaces.opened(catalogue, store, key):
 			found.append(CaveSecretFaces.floor_rect(store, id, key))
 	if hidden.is_empty() and way_open(catalogue, id, patch) and within_shell(catalogue, store, id):
 		found.append(course_rect(way))

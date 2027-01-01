@@ -14,6 +14,8 @@ const HOLLOW_FROM: float = 0.38
 const HOLLOW_TO: float = 0.78
 const FAR: String = "far"
 const MINI: String = "mini"
+const FOUND: String = "found"
+const FACES_FOUND: String = "faces_found.bin"
 
 class Rig extends RefCounted:
 	var viewports: Array[SubViewport] = []
@@ -41,11 +43,13 @@ var plane_texel: float = 0.0
 var shown: Image
 var shown_texture: ImageTexture
 var shown_changed: bool = false
+var faces_plain: Image = null
 var near_held: Array[Texture] = []
 var reducers: Array[SubViewport] = []
 var reduce_materials: Array[ShaderMaterial] = []
 var flat_crowns: float = 0.0
 var flat_hollow: float = 0.0
+var input_wait_usec: int = 0
 
 func _initialize() -> void:
 	run.call_deferred()
@@ -95,6 +99,10 @@ func run() -> void:
 			done(1)
 			return
 	print("far_tiles: %d tiles in %.1f s on %s" % [rows.size(), float(Time.get_ticks_msec() - started) / 1000.0, driver])
+	var waited: String = JSON.stringify({"input_wait_s": float(input_wait_usec) / 1000000.0})
+	if not write_output(jobs.path_join("waited.json"), waited.to_utf8_buffer()):
+		done(1)
+		return
 	done(0)
 
 static func kind_of(row: Dictionary) -> String:
@@ -228,6 +236,23 @@ func show_classes(jobs: String, row: Dictionary) -> bool:
 		shown_changed = false
 	return true
 
+func show_faces(jobs: String, row: Dictionary) -> bool:
+	var found: bool = kind_of(row) == FOUND
+	if found == (faces_plain != null):
+		return true
+	if not found:
+		surface.faces_texture.update(faces_plain)
+		faces_plain = null
+		return true
+	var plain: Image = surface.faces_texture.get_image()
+	var raw: PackedByteArray = FileAccess.get_file_as_bytes(jobs.path_join(FACES_FOUND))
+	if raw.size() != plain.get_data().size():
+		push_error("far_tiles: %s is %d bytes, not the %d of the faces" % [FACES_FOUND, raw.size(), plain.get_data().size()])
+		return false
+	surface.faces_texture.update(Image.create_from_data(plain.get_width(), plain.get_height(), false, plain.get_format(), raw))
+	faces_plain = plain
+	return true
+
 func raster_of(jobs: String, name: String) -> Image:
 	return Image.create_from_data(surface.width, surface.height, false, Image.FORMAT_RGBA8,
 		FileAccess.get_file_as_bytes(jobs.path_join("%s.bin" % name)))
@@ -249,8 +274,12 @@ func turn(jobs: String, row: Dictionary) -> bool:
 	while lying(jobs) > LYING_MOST or not FileAccess.file_exists(given):
 		if FileAccess.file_exists(stop):
 			break
+		var lacking: bool = not FileAccess.file_exists(given)
+		var began: int = Time.get_ticks_usec()
 		OS.delay_msec(WAIT_MS)
 		await process_frame
+		if lacking:
+			input_wait_usec += Time.get_ticks_usec() - began
 	if FileAccess.file_exists(stop):
 		push_error("far_tiles: stopped by its driver")
 		return false
@@ -319,7 +348,7 @@ func draw_place(jobs: String, row: Dictionary, given: Given) -> bool:
 	var texel: float = num(row, "texel")
 	var units: Vector2 = vector_of(row, "units")
 	var corner: Vector2 = corner_of(row)
-	if not show_classes(jobs, row):
+	if not show_classes(jobs, row) or not show_faces(jobs, row):
 		return false
 	var rig: Rig = place_rig
 	Painter.field(rig.materials, field_of(given), texel, corner)
@@ -434,6 +463,8 @@ func draw_place(jobs: String, row: Dictionary, given: Given) -> bool:
 func draw_row(jobs: String, row: Dictionary, given: Given) -> bool:
 	if kind_of(row) != FAR:
 		return await draw_place(jobs, row, given)
+	if not show_faces(jobs, row):
+		return false
 	var rig: Rig = far_rig
 	var texel: float = num(row, "texel")
 	var pixels: Vector2i = pixels_of(row)

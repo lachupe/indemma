@@ -16,6 +16,8 @@ static func build(root: Node3D, catalogue: MapCatalogue, overlay: MapOverlay, re
 		var made := stored_house(root, catalogue, overlay, record, entrance, design_name, unturn, ahead)
 		if made != null:
 			return made
+	if not OldKit.stands(catalogue, [entrance], OldKit.FRONTS):
+		return wall_kit_node(root, record, unturn, "nothing, the legend's home %s has no plan")
 	if garden_home(record):
 		return garden_house(root, catalogue, overlay, record, entrance, unturn)
 	return wall_kit_house(root, catalogue, overlay, record, entrance, unturn)
@@ -141,12 +143,15 @@ static func wall_kit_facts(catalogue: MapCatalogue, overlay: MapOverlay, record:
 	return {"front": front, "family": family, "baked": baked, "culture": str(baked.get("culture", "")), "kit": str(baked.get("kit", "")),
 		"look": str(baked.get("look", "")), "tint": colours[0], "saturation": float(colours[1]), "door_side": (SpaceSchema.front_side(record) + 2) % 4}
 
-static func wall_kit_body(house: Node3D, entrance: String, data: Dictionary, modelled: bool, face_out: float = 0.0) -> void:
+static func wall_kit_body(house: Node3D, entrance: String, data: Dictionary, modelled: bool, face_out: float = 0.0,
+		bare_side: int = -1) -> void:
 	var tint: Color = data["tint"]
 	var family: String = data["family"]
 	var kit: String = data["kit"]
 	var look: String = data["look"]
 	for side: int in range(0 if modelled else 4):
+		if side == bare_side:
+			continue
 		var offset: Vector3i = Grid.OFFSETS[side]
 		var normal := Vector3(offset.x, 0.0, -offset.y)
 		var tangent := Vector3(-normal.z, 0.0, normal.x)
@@ -173,7 +178,7 @@ static func wall_kit_body(house: Node3D, entrance: String, data: Dictionary, mod
 						WallKits.tint_of(CaveKit.kit_of(mesh)) if own else tint, 1.0 if own else float(data["saturation"]))
 			node.set_meta("opaque_material", node.material_override)
 			house.add_child(node)
-	if house.get_child_count() == 0 and not modelled:
+	if house.get_child_count() == 0 and not modelled and bare_side < 0:
 		var walls := MeshInstance3D.new()
 		walls.name = "Walls"
 		walls.mesh = ShapeLibrary.make_box(Vector3(Grid.SIZE - 0.1, MapRoof.BASE, Grid.SIZE - 0.1))
@@ -192,9 +197,9 @@ static func wall_kit_node(root: Node3D, record: Dictionary, unturn: Transform3D,
 
 static func garden_house(root: Node3D, catalogue: MapCatalogue, overlay: MapOverlay, record: Dictionary, entrance: String,
 		unturn: Transform3D) -> Node3D:
-	var house := wall_kit_node(root, record, unturn, "the walls and gate of the legend's garden %s, under the open sky")
+	var house := wall_kit_node(root, record, unturn, "the walls of the legend's garden %s, under the open sky, its street side the street's own fence or hedge")
 	var data := wall_kit_facts(catalogue, overlay, record, entrance)
-	wall_kit_body(house, entrance, data, false, HouseKitCrown.PROUD)
+	wall_kit_body(house, entrance, data, false, HouseKitCrown.PROUD, int(data["door_side"]))
 	MaterialLibrary.keep_under(house)
 	return house
 
@@ -212,6 +217,7 @@ static func wall_kit_house(root: Node3D, catalogue: MapCatalogue, overlay: MapOv
 		MaterialLibrary.keep_under(house)
 		return house
 	var roof := MapRoof.new()
+	roof.old_drawer = OldKit.FRONTS
 	roof.transform = unturn
 	roof.map_catalogue = catalogue
 	roof.map_overlay = overlay

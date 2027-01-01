@@ -315,6 +315,11 @@ class Guard:
         m = self.mask & self.soft
         self.values[m] = fine[m]
 
+    def follow(self, fine, mask):
+        """The held points of `mask` take the land as it stands, as held from now on: a later rule that owns them moved them."""
+        m = self.mask & np.asarray(mask, bool)
+        self.values[m] = fine[m]
+
     def walls(self):
         """Bool over the grid: the held wall and lip points (a sharp face's own, never another stage's step: mouth_land.rim_steps())."""
         return wall_points(self.part, self.mask)

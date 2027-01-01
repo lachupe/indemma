@@ -71,12 +71,15 @@ static func side_row(catalogue: Object, id: String, direction: String) -> Dictio
 	for pair: Variant in sides_of(catalogue, id):
 		var row: Dictionary = TypedRead.dict_of(rows.get(str((pair as Array)[0]), {}))
 		var face: Dictionary = TypedRead.dict(TypedRead.dict(row, "faces"), str((pair as Array)[1]))
-		if str(face.get("dir", "")) == direction or exit_of(face) == direction:
+		if face_answers(face, direction):
 			return row
 	return {}
 
 static func exit_of(face: Dictionary) -> String:
 	return TypedRead.text(face, "stands", TypedRead.text(face, "dir"))
+
+static func face_answers(face: Dictionary, direction: String) -> bool:
+	return str(face.get("dir", "")) == direction or exit_of(face) == direction
 
 static func stood(catalogue: Object, id: String, direction: String) -> bool:
 	return TypedRead.dict(side_row(catalogue, id, direction), "faces").values().any(func(face: Variant) -> bool:
@@ -106,7 +109,7 @@ static func side_hangs_own_gate(catalogue: Object, id: String, direction: String
 	var faces: Dictionary = TypedRead.dict(row, "faces")
 	for f: String in faces:
 		var face: Dictionary = TypedRead.dict(faces, f)
-		if face.get("room") == id and face.get("dir") == direction:
+		if face.get("room") == id and face_answers(face, direction):
 			return hangs_own_gate(row, f)
 	return false
 
@@ -216,7 +219,7 @@ static func decode(record: Dictionary, direction: String) -> Dictionary:
 	for pair: Array in [["arrow_off", WayShape.MOUTH_AT], [ARRIVE_OFF, WayShape.ARRIVE_AT]]:
 		var off: Variant = record.get(pair[0])
 		if off is Array and (off as Array).size() == 2 and place.has("way"):
-			var local: Vector3 = Basis(Vector3.UP, WayShape.exit_turn(direction, place)).inverse() * Vector3(float(off[0]), 0.0, -float(off[1]))
+			var local: Vector3 = WayShape.turned(direction, place).inverse() * Vector3(float(off[0]), 0.0, -float(off[1]))
 			place[pair[1]] = [local.x, local.z]
 	if not place.has(WayShape.MOUTH_AT) and place.has("ground_route"):
 		off_the_route(place, direction)
@@ -302,6 +305,8 @@ static func encode(direction: String, place: Dictionary, kept: Array[Rect2] = []
 		row["plate_fit"] = str(place["plate_fit"])
 	if place.has("small_kind"):
 		row["small_kind"] = str(place["small_kind"])
+	if place.has("in_passage"):
+		row["in_passage"] = str(place["in_passage"])
 	row["branch"] = str(place.get("branch", place.get("placed_by", "")))
 	if place.has("passage"):
 		row["passage"] = place["passage"]
@@ -339,6 +344,9 @@ static func encode(direction: String, place: Dictionary, kept: Array[Rect2] = []
 		row["opening_off"] = offsets(RoomSpots.hole_rect(place).grow(WayShape.opening_margin()), here)
 		var mouth: Vector3 = WayShape.in_room(direction, place, WayShape.mouth(place))
 		row["arrow_off"] = [snappedf(mouth.x - here.x, 0.01), snappedf(-mouth.z - here.y, 0.01)]
+		var arrive: Vector2 = arrive_spot(direction, place, kept if not kept.is_empty() else kept_of({direction: place}))
+		if arrive.is_finite():
+			row[ARRIVE_OFF] = [snappedf(arrive.x - here.x, 0.01), snappedf(-arrive.y - here.y, 0.01)]
 	return row
 
 static func stand_box(record: Dictionary, direction: String, dims: Vector2, scale: float) -> Rect2:

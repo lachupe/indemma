@@ -54,7 +54,7 @@ func kinds() -> void:
 	var holder := Node3D.new()
 	root.add_child(holder)
 	var border := BorderSite.new()
-	var floor := FloorJob.new([PackedFloat32Array(), [], 0.0, PackedFloat32Array(), PackedFloat32Array()])
+	var floor := FloorJob.new([PackedFloat32Array(), [], 0.0, PackedFloat32Array(), PackedFloat32Array(), []])
 	var skirt := SkirtJob.new(holder, {})
 	var jobs: Array[PlanJob] = [floor, border, skirt]
 	var orders: Array[int] = [0, 2, 3]

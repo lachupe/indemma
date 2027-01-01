@@ -25,6 +25,8 @@ original stays the source. Normally run through tools/gem_leaves.py, which write
 """
 import os as _guard_os, sys as _guard_sys  # tools/write_guard.py: never over the input without --in-place
 _guard_sys.path.insert(0, _guard_os.path.join(_guard_os.path.dirname(_guard_os.path.abspath(__file__)), ".."))
+_guard_sys.path.insert(0, _guard_os.path.dirname(_guard_os.path.abspath(__file__)))
+import leaf_faces  # noqa: E402
 import write_guard  # noqa: E402
 import bpy, bmesh, sys, json, math
 from mathutils import Vector, Matrix
@@ -310,6 +312,30 @@ def wood_uv_box():
 PLANK = None
 
 
+def lay_flat(bm, uvl, o, geo, dfront, thickness):
+    """A leaf flat in its plane from the wall's own faces: of each spot the face that stood in front (tools/blender/leaf_faces.py), its
+    back the same, and its thickness closed along its outline alone."""
+    faces = [[(*to_local(o, Vector(co)), *uv) for co, uv in zip(vs, uvs, strict=True)] for vs, uvs in geo]
+    pieces = leaf_faces.front_only(faces)
+
+    def face(corners):
+        try:
+            f = bm.faces.new([bm.verts.new(from_local(o, p[0], p[1], d)) for p, d in corners])
+        except ValueError:
+            return
+        for l, (p, _d) in zip(f.loops, corners, strict=True):
+            l[uvl].uv = (p[3], p[4])
+
+    back = dfront + thickness
+    for piece in pieces:
+        face([(p, dfront) for p in piece])
+        face([(p, back) for p in reversed(piece)])
+    for p, q in leaf_faces.rim(pieces):
+        face([(p, dfront), (p, back), (q, back), (q, dfront)])
+    for f in bm.faces:
+        f.normal_update()
+
+
 def make_leaf(name, o, d0, pts_leaf, thickness, recess, geo=None, hinge_a=None):
     """A leaf as its own object: the outline (or the wall's faces) as a front, extruded by thickness, its origin on the
     hinge line (hinge_a along the wall) at the leaf's back plane."""
@@ -319,41 +345,42 @@ def make_leaf(name, o, d0, pts_leaf, thickness, recess, geo=None, hinge_a=None):
     uvl = bm.loops.layers.uv.verify()
     dfront = d0 + recess
     sill = sill_of(o)
-    if geo:
-        for vs, uvs in geo:
-            nv = []
-            for co in vs:
-                a, z, d = to_local(o, Vector(co))
-                # (a stone block keeps the wall's own relief, so that shut it is that wall; a leaf is laid flat in its plane)
-                nv.append(bm.verts.new(from_local(o, a, z, d if o.get("slide") else dfront)))
-            try:
-                f = bm.faces.new(nv)
-            except ValueError:
-                continue
-            for l, uv in zip(f.loops, uvs):
-                l[uvl].uv = uv
-    else:
-        box = PLANK
-        vs = [bm.verts.new(from_local(o, a, max(z, sill), dfront)) for a, z in pts_leaf]
-        f = bm.faces.new(vs)
-        amin = min(a for a, z in pts_leaf); amax = max(a for a, z in pts_leaf)
-        zmax = max(z for a, z in pts_leaf)
-        for l in f.loops:
-            a, z, d = to_local(o, l.vert.co)
-            u = box[0] + (a - amin) / (amax - amin) * (box[2] - box[0])
-            v = box[1] + (max(z, sill) - sill) / (zmax - sill) * (box[3] - box[1])
-            l[uvl].uv = (u, v)
-    # Extrude backward by thickness.
-    faces = bm.faces[:]
-    for f in faces:
-        f.normal_update()
-    ret = bmesh.ops.extrude_face_region(bm, geom=faces)
-    newv = [e for e in ret["geom"] if isinstance(e, bmesh.types.BMVert)]
     out, along, inn = frame_of(o)
-    bmesh.ops.translate(bm, verts=newv, vec=inn * thickness)
-    for f in bm.faces:
-        f.normal_update()
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+    if geo and not o.get("slide"):
+        lay_flat(bm, uvl, o, geo, dfront, thickness)
+    else:
+        if geo:
+            for vs, uvs in geo:
+                # (a stone block keeps the wall's own relief, so that shut it is that wall)
+                nv = [bm.verts.new(Vector(co)) for co in vs]
+                try:
+                    f = bm.faces.new(nv)
+                except ValueError:
+                    continue
+                for l, uv in zip(f.loops, uvs, strict=True):
+                    l[uvl].uv = uv
+            bmesh.ops.remove_doubles(bm, verts=bm.verts[:], dist=1e-4)
+        else:
+            box = PLANK
+            vs = [bm.verts.new(from_local(o, a, max(z, sill), dfront)) for a, z in pts_leaf]
+            f = bm.faces.new(vs)
+            amin = min(a for a, z in pts_leaf); amax = max(a for a, z in pts_leaf)
+            zmax = max(z for a, z in pts_leaf)
+            for l in f.loops:
+                a, z, d = to_local(o, l.vert.co)
+                u = box[0] + (a - amin) / (amax - amin) * (box[2] - box[0])
+                v = box[1] + (max(z, sill) - sill) / (zmax - sill) * (box[3] - box[1])
+                l[uvl].uv = (u, v)
+        # Extrude backward by thickness.
+        faces = bm.faces[:]
+        for f in faces:
+            f.normal_update()
+        ret = bmesh.ops.extrude_face_region(bm, geom=faces)
+        newv = [e for e in ret["geom"] if isinstance(e, bmesh.types.BMVert)]
+        bmesh.ops.translate(bm, verts=newv, vec=inn * thickness)
+        for f in bm.faces:
+            f.normal_update()
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
     bm.to_mesh(mesh)
     bm.free()
     ob = bpy.data.objects.new(name, mesh)

@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from bake.shared import exit_rule, land_samples
+from bake.shared import exit_rule, land_mask, land_samples
 from bake.shared.common import f16_down, f16_up
 from bake.shared.land_codecs import CUT_EAST, CUT_SOUTH
 from bake.water import bank_ways, water_ends
@@ -167,26 +167,26 @@ def _owed(land, box, doc, wet, around, tight=None):
     return need, bare, stopped
 
 
-def _ease(land, crests, tight, wet, keep):
-    """Lowers `land` (in place) along owed()'s `tight` lines so that none falls more than CLOSED_BANK a point; a bank's own crest stays.
+def _ease(raised, crests, tight, wet, keep):
+    """Lowers `raised` (in place) along owed()'s `tight` lines so that none falls more than CLOSED_BANK a point; a bank's own crest stays.
     Returns the points lowered."""
     from bake.water import water_verdict as V
     floors = {}
     for _, _, level, J, I, share in crests:
         whole = level + V.CLOSED_BANK - V.step_of(level + V.CLOSED_BANK)
         for j, i, part in zip(J.tolist(), I.tolist(), share.tolist(), strict=True):
-            if part >= 1.0 and float(land[j, i]) >= whole - TOUCH:
+            if part >= 1.0 and float(raised[j, i]) >= whole - TOUCH:
                 floors[(j, i)] = max(floors.get((j, i), whole), whole)
     eased = set()
     for line, middle, low in tight:
-        top = max(low, min(float(land[line[0]]), middle + V.CLOSED_BANK * len(line)))
+        top = max(low, min(float(raised[line[0]]), middle + V.CLOSED_BANK * len(line)))
         step, below = (top - middle) / len(line), middle
         for k, point in reversed(list(enumerate(line))):
             height = max(min(float(f16_up(top - step * k)), float(f16_down(below + V.CLOSED_BANK))), floors.get(point, -np.inf))
-            if not ((wet is not None and wet[point]) or (keep is not None and keep[point])) and float(land[point]) > height:
-                land[point] = f16_up(height)
+            if not ((wet is not None and wet[point]) or (keep is not None and keep[point])) and float(raised[point]) > height:
+                raised[point] = f16_up(height)
                 eased.add(point)
-            below = float(land[point])
+            below = float(raised[point])
     return eased
 
 
@@ -195,18 +195,24 @@ def raise_backs(land, box, plates, doc, levels, cores, exits=None, wet=None, kee
     lacked one, "steeper": [room, side, step] of the backs a middle or an exit's line made steeper than the bank's fall, "eased":
     how many points of the lines over CLOSED_BANK a point _ease() lowered}."""
     around = _around(land.shape, box, plates, doc, levels, cores, exits, keep, cuts)
-    need, bare, stopped = _owed(land, box, doc, wet, around)
+    raised = land.copy()
+    need, bare, stopped = _owed(raised, box, doc, wet, around)
     sides, before = len(bare), {}
     while need:
         for (j, i), height in need.items():
-            before.setdefault((j, i), float(land[j, i]))
-            land[j, i] = height
-        need = _owed(land, box, doc, wet, around)[0]
-    largest = max((float(land[j, i]) - under for (j, i), under in before.items()), default=0.0)
+            before.setdefault((j, i), float(raised[j, i]))
+            raised[j, i] = height
+        need = _owed(raised, box, doc, wet, around)[0]
+    largest = max((float(raised[j, i]) - under for (j, i), under in before.items()), default=0.0)
     tight = []
-    _owed(land, box, doc, wet, around, tight)
-    eased = _ease(land, around[3], tight, wet, around[2])
-    stopped = _owed(land, box, doc, wet, around)[2]
+    _owed(raised, box, doc, wet, around, tight)
+    eased = _ease(raised, around[3], tight, wet, around[2])
+    stopped = _owed(raised, box, doc, wet, around)[2]
+    changed = np.argwhere(raised != land)
+    if len(changed):
+        (j0, i0), (j1, i1) = changed.min(axis=0), changed.max(axis=0) + 1
+        win = slice(j0, j1), slice(i0, i1)
+        land_mask.write(land, raised[win], raised[win] != land[win], (j0, j1, i0, i1), np.ones((j1 - j0, i1 - i0), bool))
     return {"points": len(before), "largest": round(largest, 3), "sides": sides, "eased": len(eased),
             "steeper": [[r, w, round(v, 2)] for (r, w), v in sorted(stopped.items(), key=lambda kv: (int(kv[0][0]), kv[0][1]))]}
 

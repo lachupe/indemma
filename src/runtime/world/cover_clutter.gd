@@ -170,6 +170,21 @@ func forget_meshes() -> void:
 	_looks.clear()
 	_focus = Vector2(INF, INF)
 
+func land_changed(areas: Array[Rect2]) -> void:
+	var size: int = chunk_size()
+	_jobs.bump(PLANS)
+	_asked.clear()
+	for chunk: Vector2i in _plans.keys():
+		if not chunks.has(chunk) or FoundLand.meets(areas, CoverPlan.chunk_box(chunk, size)):
+			if _progress.has(chunk):
+				release_admitted(_progress[chunk][3])
+				_progress.erase(chunk)
+			_plans.erase(chunk)
+	for chunk: Vector2i in chunks.keys():
+		if FoundLand.meets(areas, CoverPlan.chunk_box(chunk, size)):
+			free_chunk(chunk)
+	_focus = Vector2(INF, INF)
+
 func clear_all() -> void:
 	_jobs.bump(PLANS)
 	_asked.clear()
@@ -515,6 +530,7 @@ func settle_of(window: MapWindow, chunk: Vector2i) -> CoverSettle:
 		Vector3(corner.position.x - _origin.x * Grid.SIZE, -_origin.z * Grid.LEVEL_HEIGHT, corner.position.y + _origin.y * Grid.SIZE),
 		DistanceDial.on(dial_of(window)), look_table(), known)
 	settle.roofs = roofs_of(window, chunk, size)
+	settle.bare = BuriedWays.bare(window.catalogue)
 	if layer != "grass":
 		settle.way_lines = way_lines_of(window, chunk, size)
 	return settle

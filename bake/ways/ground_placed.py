@@ -11,6 +11,7 @@ from bake.ways import deck_ends, ground_anchor, ground_ends, ground_passage, gro
 from bake.shared.ground_reach import side_toward
 
 CLIMBS = ("climb", "ladder", "rope", "rope_ladder")
+STAIRS = ("stairs", "winding")
 LANDING_LEAST = 1.0
 HOLE_ASIDE = 2.4
 SIDES = ("west", "north", "east", "south")
@@ -42,6 +43,11 @@ def pair_text(w, rid, far):
             said.append(w.catalogue.name(room))
             said.append(w.catalogue.field(room, "description", ""))
     return " ".join(said)
+
+
+def cut_through(pair):
+    kind = str(pair["kind"])
+    return kind == "slope" or (kind in STAIRS and str(pair.get("origin", "")) == "words")
 
 
 def fall_aside(w, laid, rid, far):
@@ -107,9 +113,11 @@ class Ground:
         behind_door = bool(planned) and not wanted and not handed_plain and shell_ways.closed_step(ways, planned)
         if wanted or behind_door:
             back = opposite(direction)
-            pair_kind = kind if rid == str(planned["lo"]) else str(ways.aloft_climb(far, back, rid, ways.way_of(far, back))["kind"])
-            if wanted or (pair_kind == "slope" and ground_plan.mapped_door(w, rid, far)):
-                through = ground_passage.passage(ways, planned, pair_kind, text)
+            pair = way
+            if rid != str(planned["lo"]) and ways.far(far, back) == rid:
+                pair = ways.aloft_climb(far, back, rid, ways.way_of(far, back))
+            if wanted or (cut_through(pair) and ground_plan.mapped_door(w, rid, far)):
+                through = ground_passage.passage(ways, planned, str(pair["kind"]), text)
                 if through and ground_plan.mapped_door(w, rid, far):
                     ground_plan.behind_side(ways, through, text)
                 landing = ground_passage.passage_landing(laid, through)
@@ -154,18 +162,22 @@ class Ground:
     @staticmethod
     def _passage(laid, rid, far, planned, landing, anchor, one_storey):
         anchor["branch"] = "side passage"
+        if planned["chosen_by"] == "water":
+            anchor["way"] = "water"
         if one_storey:
-            if anchor["drawn_here"]:
+            if planned["builder"] == rid:
                 anchor["passage"] = ground_passage.passage_ends(laid, rid, planned)
             return
         upper = laid.stand_height(rid) > laid.stand_height(far)
         anchor["passage"] = ground_passage.passage_ends(laid, rid, planned, landing if upper else 0.0)
-        if upper and (1.0 - landing) * float(planned["run"]) >= LANDING_LEAST:
+        if not upper or planned["piece"] == "arrow":
+            return
+        if (1.0 - landing) * float(planned["run"]) >= LANDING_LEAST:
             anchor["landing"] = not bool(anchor.get("drawn_here", False))
             anchor["drawn_here"] = True
             anchor["landing_from"] = snapped(landing, 0.001)
             anchor["facing_way"] = "ground"
-        elif upper:
+        else:
             anchor["drawn_here"] = False
             anchor["facing_way"] = "arrow"
             anchor.pop("passage", None)

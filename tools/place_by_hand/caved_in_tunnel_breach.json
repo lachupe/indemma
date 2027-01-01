@@ -1,0 +1,14 @@
+{
+	"name": "caved-in-tunnel-breach",
+	"who": "2026-12-31, FEAT.897",
+	"rooms": [
+		{
+			"room": "map:119190",
+			"frame": "space:the-troll-caves",
+			"fields": {
+				"doorway_kits": {"east": "dwarven_breach"}
+			},
+			"evidence": "FEAT.897: Caved-in Tunnel, \"To the east the cave-in left a big hole in the wall leading into darkness\"; Natural Cavern 119191, \"to the west there is a big hole leading to what seems to be an artificial tunnel which was exposed after a cave-in\". A broken opening in place of the carved gate. Undo: drop this line"
+		}
+	]
+}

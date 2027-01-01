@@ -222,11 +222,41 @@ class TheCoverStandsAsHighAsTheCourseBeside(unittest.TestCase):
         beside = [(4.0, 4.4), (12.0, 5.6)]
         self.assertEqual(self.cover(beside)[0], self.cover(beside)[0])
 
-    def test_built_courses_take_no_growth_from_beside(self):
+    def test_built_courses_take_no_extra_piece_from_beside(self):
         for kind in ("fence", "palisade", "building_back"):
             with self.subTest(kind=kind):
                 got, _, _ = self.cover([(4.0, 4.4), (12.0, 4.4)], kind=kind)
-                self.assertEqual(got, side_pieces.course_stones(kind, 1.2, None, KEY, "a"))
+                laid = side_pieces.course_stones(kind, 1.2, None, KEY, "a")
+                self.assertEqual([s[:3] + [s[4], s[5]] for s in got], [s[:3] + [s[4], s[5]] for s in laid])
+
+    def footed(self, kind, lows, highs):
+        g = self.side("north")
+        ps = []
+        for u, h, sink in zip((6.6, 9.4), lows, highs, strict=True):
+            p = self.piece(g, u, 1.0, kind=kind, tall=h)
+            p.under, p.z = 3.0, 3.0 - sink
+            ps.append(p)
+        window = {"at": [0.0, 0.0], "width": 1.2, "height": 2.2, "depth": 1.2}
+        row = {"key": KEY, "drawer": "way_object", "kind": "door", "leaf": {"kind": "thicket", "hinge": "a", "size": [1.2, 2.2]},
+               "faces": {f: {"room": "1" if f == "a" else "2", "dir": "north" if f == "a" else "south", "frame": "world", "covered": f == "a",
+                             "secret": f == "a", "window": dict(window)} for f in "ab"}}
+        middle = g.xy(8.0, 0.0)
+        rec = {"enclosure": {"kind": kind, "family": "natural"}, "family": "natural",
+               "entrance": {"at": [middle[0] + side_pieces.PLAN_SHIFT, middle[1] + side_pieces.PLAN_SHIFT], "width": 1.2}}
+        answers, _, _ = side_pieces.face_walls({"pieces": {KEY: ps}, "geos": {KEY: g}, "sides": {KEY: rec}}, [], {KEY: row}, {})
+        face_got = answers[KEY]["faces"]["a"]
+        return face_got["cover"]["stones"], face_got["flanks"]
+
+    def test_a_straight_cover_has_the_sink_and_top_of_the_lower_piece_beside(self):
+        for kind in ("drystone_wall", "ruined_wall", "fence", "field_fence"):
+            for heights, sinks in (((1.9, 2.4), (0.2, 0.3)), ((2.4, 1.9), (0.3, 0.2))):
+                with self.subTest(kind=kind, heights=heights):
+                    stones, _ = self.footed(kind, heights, sinks)
+                    self.assertEqual({(s[3], s[6]) for s in stones}, {(-0.2, 1.9)})
+
+    def test_the_height_beside_is_counted_from_the_ground_not_from_the_pieces_foot(self):
+        _, flanks = self.footed("drystone_wall", (1.9, 2.4), (0.17, 0.4))
+        self.assertEqual(flanks, [1.73, 2.0])
 
 
 class TheConcealedFramesTag(unittest.TestCase):
@@ -307,7 +337,7 @@ RING = {"of": "ring", "path": "wall.glb", "scale": 2.0, "width": 5.0, "height": 
 
 
 class TheGapInTheTownRing(unittest.TestCase):
-    """FIX.1983 (18799 east): the town ring's gap at a hidden way with no gate stood open; the run that closes it is the cover of the face in the
+    """FIX.1983: the town ring's gap at a hidden way with no gate stood open; the run that closes it is the cover of the face in the
     ring's frame, and of no other."""
 
     KEY = "1:north|2:south"
@@ -323,7 +353,8 @@ class TheGapInTheTownRing(unittest.TestCase):
         faces = {"b": {"room": "2", "dir": "south", "covered": True, "secret": True, "window": {"at": [0.0, -8.0]}}}
         answers = {"b": {"wall": "course:fence", "cover": dict(self.COURSE)}}
         info = {"row": {"cover_wall": dict(self.RUN)}, "off_middle": off_middle, "geo": self.geo()}
-        return side_pieces.gap_covers(faces, answers, {"2:south|": info}), answers["b"]["cover"]
+        side_pieces.gap_covers(faces, answers, {"2:south|": info})
+        return answers["b"]["cover"]
 
     def covers(self, secret=True, off_middle=0.0, run=None, ends=((0.0, 0.0), (16.0, 0.0))):
         g = self.geo(ends)
@@ -336,7 +367,6 @@ class TheGapInTheTownRing(unittest.TestCase):
                 "plan": {"2:south|": {"gate": True, "kind": "palisade", "gate_cover": {"cover": dict(run or self.RUN), "off_middle": off_middle}}}}
         result = {"pieces": {}, "geos": {"ring:town/2#0": g}, "sides": {}, "ring": ring}
         answers, _, _ = side_pieces.face_walls(result, [], {self.KEY: row}, {})
-        self.unfit = result.get("unfit_covers", [])
         return {f: answers[self.KEY]["faces"][f]["cover"] for f in "ab"}
 
     def test_the_face_in_the_rings_frame_is_closed_by_the_run(self):
@@ -348,25 +378,53 @@ class TheGapInTheTownRing(unittest.TestCase):
         self.assertEqual(self.covers(secret=False), {"a": None, "b": None})
 
     def test_a_face_with_a_course_of_its_own_keeps_it_in_front_and_the_run_behind(self):
-        unfit, cover = self.beside_a_course()
-        self.assertEqual(unfit, [])
+        cover = self.beside_a_course()
         self.assertEqual(cover, dict(self.COURSE, behind=dict(self.RUN, of="ring", turned=False, span=[2.0, 2.44])))
         self.assertTrue(way_records.cover_ok(cover, "course:fence"))
 
     def test_only_a_run_of_the_ring_stands_behind_a_course(self):
-        _, cover = self.beside_a_course()
+        cover = self.beside_a_course()
         for bad in (dict(cover, behind=dict(self.COURSE)), dict(cover, behind=dict(cover["behind"], scale=0.0)),
                     dict(cover["behind"], behind=dict(cover["behind"]))):
             self.assertFalse(way_records.cover_ok(bad, "course:fence"), bad)
 
-    def test_a_run_that_does_not_fit_stands_behind_no_course_and_is_listed(self):
-        unfit, cover = self.beside_a_course(off_middle=1.0)
-        self.assertEqual(cover, dict(self.COURSE))
-        self.assertEqual(unfit, ["2:south: the ring's gap is 1.00 off the way's window"])
+    def test_a_hidden_face_in_the_rings_gap_gets_the_run_unless_drawn_rocks_fill_it(self):
+        words = way_records.MADE_LEAVES + way_records.OWN_STANDING + ("rocks", "growth", "cloth", "curtain", "none", "")
+        worn = [None, {"of": "kit", "family": "stone", "kit": "city", "reach": [0.0, 0.0]}] + [{"of": "leaf", "word": word} for word in words]
+        walls = ("none", "kit", "course:city", "model:inn", "land")
+        cases = [(wall, own) for wall in walls for own in worn] + [("course:fence", dict(self.COURSE))]
+        faces = {"b": {"room": "2", "dir": "south", "covered": True, "secret": True, "window": {"at": [0.0, -8.0], "width": 2.9, "height": 2.4}}}
+        open_to_sight = []
+        for wall, own in cases:
+            answers = {"b": {"wall": wall, "cover": own and dict(own)}}
+            side_pieces.gap_covers(faces, answers, {"2:south|": {"row": {"cover_wall": dict(self.RUN)}, "off_middle": 0.0, "geo": self.geo()}})
+            cover = answers["b"]["cover"] or {}
+            if wall != "none" and own == {"of": "leaf", "word": "rocks"}:
+                if cover != own:
+                    open_to_sight.append((wall, own))
+                continue
+            closing = cover.get("behind") if cover.get("of") == "course" else cover
+            if not (closing and closing.get("of") == "ring" and way_records.cover_ok(cover, wall)):
+                open_to_sight.append((wall, own))
+        self.assertEqual(open_to_sight, [])
 
-    def test_a_run_that_does_not_fit_the_window_keeps_the_old_cover_and_is_listed(self):
-        self.assertEqual(self.covers(off_middle=1.0)["b"], {"of": "leaf", "word": ""})
-        self.assertEqual(self.unfit, ["2:south: the ring's gap is 1.00 off the way's window"])
+    def test_a_face_with_a_kit_wall_of_its_own_keeps_it_before_the_run(self):
+        own = {"of": "kit", "family": "stone", "kit": "city", "reach": [0.3, 0.15]}
+        faces = {"b": {"room": "2", "dir": "south", "covered": True, "secret": True, "window": {"at": [0.0, -8.0], "width": 2.9, "height": 2.4}}}
+        for span, kept in (((2.0, 2.44), True), ((-0.2, 0.2), True), ((-1.0, 1.0), False)):
+            answers = {"b": {"wall": "kit", "cover": dict(own)}}
+            side_pieces.gap_covers(faces, answers, {"2:south|": {"row": {"cover_wall": dict(self.RUN, span=span)}, "off_middle": 0.0, "geo": self.geo()}})
+            cover = answers["b"]["cover"]
+            self.assertEqual(cover["of"], "ring", span)
+            self.assertEqual(cover.get("bay"), dict(own, width=2.9, height=2.4) if kept else None, span)
+            self.assertTrue(way_records.cover_ok(cover, "kit"), span)
+
+    def test_a_run_that_does_not_fit_the_window_is_listed_and_not_laid(self):
+        faces = {"b": {"room": "2", "dir": "south", "covered": True, "secret": True, "window": {"at": [0.0, -8.0]}}}
+        answers = {"b": {"wall": "course:fence", "cover": dict(self.COURSE)}}
+        info = {"row": {"cover_wall": dict(self.RUN)}, "off_middle": 1.0, "geo": self.geo()}
+        self.assertEqual(side_pieces.gap_covers(faces, answers, {"2:south|": info}), ["2:south: the ring's gap is 1.00 off the way's window"])
+        self.assertEqual(answers["b"]["cover"], self.COURSE)
 
     def test_a_leaning_runs_rise_is_turned_to_the_faces_own_hand(self):
         run = dict(self.RUN, rise=0.3)

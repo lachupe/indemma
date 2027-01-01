@@ -184,7 +184,10 @@ static func passage(layout: MapLayout, way: Dictionary, kind: String, text: Stri
 		reach = maxf(reach, run)
 		low = Vector3(high.x + away.x * reach, low.y, high.z + away.y * reach)
 	var result: Dictionary = between(layout, low if low_id == lo else high, high if low_id == lo else low, false, "", false, true)
-	as_piece(result, "path" if kind == "slope" else "steps", "side passage")
+	if kind == "water":
+		as_piece(result, "arrow", "water")
+	else:
+		as_piece(result, "path" if kind == "slope" else "steps", "side passage")
 	result["branch"] = "side passage"
 	result["lo"] = lo
 	result["hi"] = hi
@@ -328,14 +331,32 @@ static func leads(layout: MapLayout, from: String, to: String) -> bool:
 const BESIDE_IN: float = 1.6
 const BESIDE_GRADE: float = 0.9
 
+static func outer_edge(deck: String, along: Vector3, out: Vector3, u: float) -> float:
+	var half: float = WayShape.deck_width() * 0.5
+	var yaw: float = 0.0
+	var rooms: Dictionary = TypedRead.dict_of(TypedRead.dict_of(JsonFile.cached(BridgeCatalogue.PATH)).get("rooms", {}))
+	for raw: Variant in rooms.values():
+		var room: Dictionary = TypedRead.dict_of(raw)
+		if str(int(TypedRead.num(room, "map_id", -1))) != deck or TypedRead.text(room, "role") != "span":
+			continue
+		var walk: Dictionary = BridgeCatalogue.walk_of(TypedRead.text(room, "model"))
+		if walk.is_empty():
+			break
+		half = TypedRead.num(walk, "outer") * TypedRead.num(room, BridgeCatalogue.FIT_SCALE, 1.0) * 0.5
+		yaw = deg_to_rad(TypedRead.num(room, BridgeCatalogue.FIT_YAW, 0.0))
+		break
+	var turned: Vector3 = along.rotated(Vector3.UP, yaw)
+	return (u * turned.dot(out) + half) / cos(yaw)
+
 static func beside_ends(layout: MapLayout, deck: String, under: String, side: int) -> Array:
 	var ground: GroundHeight = layout.ground
 	var middle: Vector2 = layout.rect_of(deck).get_center()
 	var centre := Vector3(middle.x * Grid.SIZE, 0.0, -middle.y * Grid.SIZE)
 	var along := Vector3(Grid.OFFSETS[side].x, 0.0, -Grid.OFFSETS[side].y)
 	var across := Vector3(-along.z, 0.0, along.x)
-	var out: float = WayShape.deck_width() * 0.5 + WayShape.width() * 0.5
-	var head: Vector3 = centre + along * (Grid.SIZE * 0.5 - BESIDE_IN) + across * out
+	var u: float = Grid.SIZE * 0.5 - BESIDE_IN
+	var out: float = maxf(outer_edge(deck, along, across, u), outer_edge(deck, along, across, 0.0)) + WayShape.width() * 0.5
+	var head: Vector3 = centre + along * u + across * out
 	head.y = ground.stand_height(deck)
 	var low: float = ground.at(head.x, head.z) if ground.land_holds(under) else ground.stand_height(under)
 	var run: float = clampf(absf(head.y - low) / BESIDE_GRADE, WayShape.width(), Grid.SIZE * 0.5 - BESIDE_IN)
@@ -401,7 +422,8 @@ static func deck_ladder(layout: MapLayout, deck: String, under: String, side: in
 		var out := Vector3(-along.z, 0.0, along.x) * sign
 		var t: float = 0.0
 		while t <= span:
-			var head: Vector3 = centre + along * (Grid.SIZE * 0.5 - BESIDE_IN - t) + out * (WayShape.deck_width() * 0.5 + LADDER_OUT)
+			var u: float = Grid.SIZE * 0.5 - BESIDE_IN - t
+			var head: Vector3 = centre + along * u + out * (outer_edge(deck, along, out, u) + LADDER_OUT)
 			head.y = top
 			var hung: Dictionary = ladder_hung(layout, under, water, head, out, along)
 			var found: Dictionary = ladder_found(deck, head, out, hung)

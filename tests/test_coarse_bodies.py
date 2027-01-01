@@ -3,15 +3,21 @@
     python3 -m unittest tests.test_coarse_bodies
 """
 import itertools
+import os
+import tempfile
+import time
 import types
 import unittest
 import unittest.mock
 
 import numpy as np
 
+from bake import world_bake
 from bake.coarse_plan import coarse_bodies as cb
 from bake.coarse_plan import plan_world as pw
 from bake.inputs import side_words
+from bake.shared import beside as beside_step
+from bake.shared import pool_size
 from bake.surface import ridge_lips as rl
 from bake.surface import surface_window as sw
 from bake.surface.surface_cuts import make_area
@@ -40,6 +46,77 @@ def run(rooms, edges, **world_kw):
 
 def all_closed_edges(result, edges):
     return {e["key"] for e in edges if e["kind"] == "closed"}
+
+
+class BesideTheStamp(unittest.TestCase):
+    """world_bake.fine_field_stage() plans the coarse bodies beside the stamp: the surface is handed the hand's ridges and then the plan's, as in order."""
+
+    def ridges(self, plan):
+        beside = beside_step.Beside(lambda line: None)
+        self.addCleanup(beside.stop)
+        ctx = types.SimpleNamespace(args=types.SimpleNamespace(map="map", out="out"), beside=beside, _edges_table={"edges": [1]})
+        land_extras, floors = {"ridges": [{"id": "hand"}], "lakes": ["mere"]}, {"1": 2.0}
+        with unittest.mock.patch.object(world_bake.coarse_bodies, "coarse_plan", plan), \
+                unittest.mock.patch.object(world_bake.step_pieces, "kinds_digest", return_value="kinds"), unittest.mock.patch.object(world_bake, "log"):
+            world_bake.coarse_beside(ctx, floors)
+            floors["1"], land_extras["lakes"] = 9.0, []
+            return land_extras, world_bake.coarse_ridges(ctx, land_extras)
+
+    def test_the_surface_gets_the_hands_ridges_then_the_plans(self):
+        def plan(map_path, table, floors, overlays, out, digest):
+            return [{"id": "front", "of": [map_path, table(), floors, out, digest]}], "the report"
+        given, got = self.ridges(plan)
+        self.assertEqual(got, {"ridges": [{"id": "hand"}, {"id": "front", "of": ["map", {"edges": [1]}, {"1": 2.0}, "out", "kinds"]}], "lakes": []})
+        self.assertEqual(given["ridges"], [{"id": "hand"}])
+
+    def test_a_plan_that_fails_stops_the_step_by_its_name(self):
+        def plan(*_words):
+            raise ValueError("no row of the edge table")
+        with self.assertRaisesRegex(RuntimeError, "coarse_bodies, beside the step, failed: (.|\n)*no row of the edge table"):
+            self.ridges(plan)
+
+    def test_the_stamp_and_the_plan_run_at_once_and_the_surface_gets_both(self):
+        with tempfile.TemporaryDirectory() as folder:
+            stamping, planned = (os.path.join(folder, name) for name in ("stamping", "planned"))
+
+            def waits_for(path):
+                until = time.monotonic() + 20
+                while not os.path.exists(path):
+                    self.assertLess(time.monotonic(), until, "the stamp and the plan ran one after the other")
+                    time.sleep(0.01)
+
+            def plan(*_words):
+                waits_for(stamping)
+                open(planned, "w").close()
+                return [{"id": "front"}], "the report"
+
+            def stamp(*words, **_more):
+                open(stamping, "w").close()
+                waits_for(planned)
+                self.assertEqual(words[-1]["land_extras"]["ridges"], [{"id": "hand"}])
+                return "fine", {}, [], {"rooms": 0}, {"fixed": {}}, {"specs": [], "deathtraps": set(), "coarse": None}
+
+            def surface(solved, *_words, **_more):
+                handed.append(solved["land_extras"]["ridges"])
+                return {"fine": "the surface"}
+            handed, name = [], unittest.mock.patch.object
+            step = beside_step.Beside(lambda line: None)
+            self.addCleanup(step.stop)
+            ctx = unittest.mock.MagicMock(beside=step, in_spaces=set(), height={"1": 2.0}, height_report={"story": {}}, _edges_table={"edges": [], "houses": {}},
+                                          solve={"house_rooms": set(), "beds": {}, "flows": []}, heights={"height_curve": [[0.0, 1.0]]}, spaces_source={},
+                                          story={"statement_edges": [], "unions": [], "needs": {}}, rooms={}, spaces={}, started=0.0)
+            ctx.args.out, ctx.args.map = folder, "map"
+            stubs = {"read_land_extras": lambda: {"ridges": [{"id": "hand"}], "lakes": []}, "hand_open_sides": lambda _map: ([], []), "fine_stage": stamp, "surface_stage": surface,
+                     "surface_entrances": lambda _spaces: [], "land_cells": lambda _spaces: [], "land_kept": lambda _source: {}, "overlay_ids": lambda *_words: {},
+                     "story_finish": lambda *_words: {"summary": {}}, "log": lambda _line: None}
+            with unittest.mock.patch.multiple(world_bake, **stubs), name(world_bake.coarse_bodies, "coarse_plan", plan), name(world_bake.step_pieces, "kinds_digest", return_value="kinds"), \
+                    name(world_bake.side_hand, "sea_cliffs", return_value=[]), name(world_bake.landform_field, "load", return_value={}), \
+                    name(world_bake.landform_field, "canyon_inputs", return_value={}), name(world_bake.arda_cache, "room_cells", return_value=[]), \
+                    name(world_bake.water_falls, "bake_water_falls", return_value=[]), name(world_bake.aloft_tree, "found_aloft", return_value=[]), \
+                    name(world_bake.aloft_deck, "settle", return_value={}), name(pool_size, "fits", return_value=True):
+                world_bake.fine_field_stage(ctx)
+            self.assertEqual(handed, [[{"id": "hand"}, {"id": "front"}]])
+            self.assertEqual(ctx.fine, "the surface")
 
 
 class Coarse(unittest.TestCase):
@@ -477,6 +554,11 @@ class Words(unittest.TestCase):
         self.assertEqual(kinds["to the north"], {"escarpment"})
         self.assertEqual((kinds["northward"], kinds["northwards"]), (plain, plain))
         self.assertIn("rocky cliffs", side_words.side_sentences(said % "northward", "north"))
+
+    def test_what_stands_to_a_heading_raises_land(self):
+        for said in ("The mountain walls rise in sheer cliffs %s.", "The mountains rise in rocky cliffs %s."):
+            rooms = row(4, terrain="FOREST", text=said % "northwards")
+            self.assertEqual({c["kind"] for c in run(rooms, closed(rooms, "north"))[1]["chains"]}, {"escarpment"}, said)
 
     def test_ravine_words_with_a_cliff_stay_the_ravines(self):
         rooms = row(4, terrain="HILLS", text="Sheer cliffs on either side of the gorge.")

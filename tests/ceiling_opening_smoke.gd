@@ -10,6 +10,7 @@ func _initialize() -> void:
 
 func run() -> void:
 	snap_checks()
+	open_side_checks()
 	for kind: String in [Ceiling.VAULT, Ceiling.HEWN]:
 		for dwarven: bool in [false, true]:
 			for side: int in [0, 2]:
@@ -31,6 +32,29 @@ func snap_checks() -> void:
 			for side: int in [0, 1]:
 				check(Ceiling.hole_touches(opened, side) == (left < Ceiling.SIDE_SNAP),
 					"A room of %s cells: %.1f real metres of ceiling at side %d %s" % [stretch, left, side, "go" if left < Ceiling.SIDE_SNAP else "stay"])
+
+func closed_outward(faces: PackedVector3Array, side: int, along: float, height: float) -> bool:
+	var at := Ceiling.on_side(side, along, height)
+	var out: Vector3 = Ceiling.NORMALS[side]
+	for i: int in range(0, faces.size(), 3):
+		if (faces[i + 2] - faces[i]).cross(faces[i + 1] - faces[i]).dot(out) > 0.0 \
+				and Geometry3D.segment_intersects_triangle(at + out * 0.05, at - out * 0.05, faces[i], faces[i + 1], faces[i + 2]) != null:
+			return true
+	return false
+
+func open_side_checks() -> void:
+	var edge := Ceiling.standard_edge()
+	check(absf(edge - 3.93) < 0.02, "A built room's ceiling starts at 3.93, where the rock of a bridge's mouth ends (bake/cave_shell/field.py MOUTH_ROOF): %.2f" % edge)
+	for finish: String in [Ceiling.TIMBER, Ceiling.ROCK, Ceiling.CUT, Ceiling.HEWN, Ceiling.VAULT, "domed", "unseen"]:
+		var kind: String = Ceiling.HEWN if finish in ["domed", "unseen"] else finish
+		var plan := vault(kind, false, 0, Ceiling.MOUTH, Rect2())
+		var sides: Array[String] = [Ceiling.MOUTH, Ceiling.MOUTH, Ceiling.MOUTH, Ceiling.MOUTH]
+		plan.merge({"sides": sides, "edge": edge, "rise": Ceiling.RISE[kind], "large": false, "domed": finish == "domed", "unseen": finish == "unseen"}, true)
+		var faces := GpuReadback.faces(Ceiling.mesh_for(plan))
+		for side: int in 4:
+			for along: float in [-7.3, -3.1, 0.2, 4.4, 7.6]:
+				for over: float in [0.02, 0.12, 0.22, 0.33]:
+					check(closed_outward(faces, side, along, edge + over), "%s: an open side is closed to who looks in from outside, side %d at %.1f, %.2f over the edge" % [finish, side, along, over])
 
 func vault(kind: String, dwarven: bool, side: int, state: String, hole: Rect2) -> Dictionary:
 	var sides: Array[String] = [Ceiling.WALL, Ceiling.WALL, Ceiling.WALL, Ceiling.WALL]

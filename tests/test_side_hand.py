@@ -12,6 +12,7 @@ import unittest
 import unittest.mock
 
 from bake.coarse_plan import plan_world as pw
+from bake.room_rules import wall_kits
 from bake.side_plan import side_hand as sh
 from bake.side_pieces import side_compose as sc
 
@@ -154,6 +155,17 @@ class StandIns(unittest.TestCase):
         self.assertEqual(rec.get("by"), sc.HAND_BY)
         self.assertIsNone(rec.get("reason"))
         self.assertIsNone(rec.get("moved"))
+
+    def test_a_hand_mountain_line_takes_the_place_of_a_caves_wall_beside_an_open_road(self):
+        rooms = {"5": {"x": 10, "y": 10, "z": 0, "terrain": "ROAD", "floor": 0.0, "name": "Road", "text": ""}}
+        edge = {"key": "5:north|", "a": "5", "dir_a": "north", "kind": "closed", "closure_a": {"kind": "rock"},
+                "kit_a": {"built": False, "cause": "cave", "family": "natural", "hewn": False, "pack": wall_kits.packs()["natural"], "plain": True, "roofed": False}}
+        world = pw.make_world(rooms)
+        self.assertEqual(sc.compose(world, [dict(edge)])["sides"][edge["key"]].get("by"), "kit")
+        world = dict(pw.make_world(rooms), hand_sides={("5", "north"): ("crag", "road-rock")})
+        rec = sc.compose(world, [dict(edge)])["sides"][edge["key"]]
+        self.assertEqual((rec.get("blocker"), rec.get("by"), rec.get("family")), ("crag", sc.HAND_BY, "rock"))
+        self.assertTrue(rec.get("closing"))
 
 
 class OverWall(unittest.TestCase):

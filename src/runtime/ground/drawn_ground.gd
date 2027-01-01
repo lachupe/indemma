@@ -2,6 +2,7 @@ class_name DrawnGround
 extends RefCounted
 
 const WALKED_FLOOR: StringName = &"walked_floor"
+const WET_FLOOR: StringName = &"wet_floor"
 
 static func in_room(room: Node, local: Vector3) -> float:
 	if room.has_meta(WALKED_FLOOR):
@@ -14,6 +15,34 @@ static func in_room(room: Node, local: Vector3) -> float:
 	var drawn: float = drawn_in_room(room, local)
 	var swum: float = swum_level(room, local)
 	return maxf(drawn, swum) if not is_nan(swum) else drawn
+
+static func beach_height(local: Vector3, layout: MapLayout, id: String) -> float:
+	var frame: StringName = layout.frame_of(id)
+	var placed: Transform3D = RectIndex.room_transform(layout, id, frame)
+	var y: float = FrameLandFile.of(layout.catalogue()).slope_at(frame, beach_middle(local, layout, id))
+	return 0.0 if is_nan(y) else (y - placed.origin.y) / placed.basis.get_scale().y
+
+static func beach_wet(local: Vector3, layout: MapLayout, id: String) -> bool:
+	return TypedRead.flag(FrameLandFile.of(layout.catalogue()).spot_at(layout.frame_of(id), beach_middle(local, layout, id)), "wet")
+
+static func beach_middle(local: Vector3, layout: MapLayout, id: String) -> Vector2:
+	var across: Vector3 = RectIndex.room_transform(layout, id, layout.frame_of(id)).basis * local
+	return layout.rect_of(id).get_center() + Vector2(across.x, -across.z) / Grid.SIZE
+
+static func wet_in_room(room: Node, local: Vector3) -> bool:
+	if room == null or not room.has_meta(WET_FLOOR):
+		return false
+	var wet: Callable = room.get_meta(WET_FLOOR)
+	var covered: bool = wet.call(local)
+	return covered
+
+static func ashore(room: Node, local: Vector3, stand: Vector3) -> Vector3:
+	var spot: Vector3 = local
+	for step: int in range(8):
+		if not wet_in_room(room, spot):
+			return spot
+		spot = spot.lerp(Vector3(stand.x, spot.y, stand.z), 0.3)
+	return Vector3(stand.x, local.y, stand.z)
 
 static func drawn_in_room(room: Node, local: Vector3) -> float:
 	if room == null:
@@ -132,6 +161,9 @@ static func crown_lift(profile: PackedFloat32Array, arm: Rect2, at: Vector2, spa
 		return road
 	return half_lift(profile, arm, at.y) + (road - road_lift(profile, 0.5)) * arm_share(arm, at.y)
 
+static func elbow_lift(profile: PackedFloat32Array, elbow: Vector2i, at: Vector2, span: float) -> float:
+	return road_lift(profile, 0.5 + elbow.x * maxf(0.0, maxf(at.x * elbow.x, at.y * elbow.y)) / span)
+
 static func deck_lift(view: Node3D, point: Vector3) -> float:
 	if view == null or not view.has_meta(DECK_ARCH):
 		return 0.0
@@ -150,6 +182,9 @@ static func deck_lift(view: Node3D, point: Vector3) -> float:
 		if record.has("arms"):
 			var to_deck: Transform3D = record["to_deck"]
 			var on_deck: Vector3 = to_deck * local
+			var elbow: Vector2i = record.get("elbow", Vector2i.ZERO)
+			if elbow != Vector2i.ZERO:
+				return elbow_lift(profile, elbow, Vector2(on_deck.x, on_deck.z), TypedRead.num(record, "span"))
 			for arm: Rect2 in record["arms"]:
 				if on_deck.x >= arm.position.x and on_deck.x <= arm.end.x and arm_out(arm, on_deck.z) > 0.0:
 					lift = arm_lift(profile, arm, Vector2(on_deck.x, on_deck.z), TypedRead.num(record, "span"))

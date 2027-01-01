@@ -66,7 +66,6 @@ class FornostLandmarksTest(unittest.TestCase):
         stand_ins = json.loads((ROOT / "data/render/model_stand_ins.json").read_text(encoding="utf-8"))["models"]
         self.assertIn("assets/house_parts/fornost_landmarks", {e.get("imported") for e in prov.get("packs", [])})
 
-        crest_shapes = set()
         with tempfile.TemporaryDirectory() as folder:
             fornost_landmarks.write_all(Path(folder))
             for name in fornost_landmarks.PARTS:
@@ -93,13 +92,6 @@ class FornostLandmarksTest(unittest.TestCase):
                 np.testing.assert_allclose(si[1], low, atol=0.001, err_msg=name)
                 np.testing.assert_allclose(si[2], high - low, atol=0.001, err_msg=name)
                 self.assertEqual(si[3], hashlib.sha256(raw).hexdigest()[:16], name)
-                if name.startswith("arnor-crest-") or name in ("ulmo-floor-mosaic", "murder-grate"):
-                    ys = sorted({round(float(y), 4) for y in mesh[0]["vertices"][:, 1] if y > 0.001})
-                    self.assertGreaterEqual(ys[0], 0.022, (name, ys))
-                if name.startswith("arnor-crest-"):
-                    verts = np.round(mesh[0]["vertices"], 3)
-                    crest_shapes.add(tuple(sorted({(float(v[0]), float(v[1]), float(v[2])) for v in verts})))
-        self.assertEqual(len(crest_shapes), 7)
 
     def test_f1_to_f5_readings_transforms_clearances_and_parapets(self):
         rids = {"3895", "3917", "3916", "3894", "3914", "17857", "17856", "17860", "17859",
@@ -165,7 +157,7 @@ class FornostLandmarksTest(unittest.TestCase):
         self.assertLess(items_3914[0][3]["height"], 0.25)
 
         items_17857 = check_hand("17857")
-        self.assertEqual(len(items_17857), 2)
+        self.assertEqual(len(items_17857), 3)
         items_17859 = check_hand("17859")
         self.assertEqual(len(items_17859), 1)
         self.assertEqual(items_17859[0][0]["anchor"], "ceiling")

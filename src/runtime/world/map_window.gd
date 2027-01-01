@@ -121,6 +121,11 @@ func lids_version() -> int:
 func lids_seen() -> BuildingIndex.Seen:
 	return BuildingIndex.Seen.new(roofing.top_storey(), current, catalogue)
 
+func renew_ways(keys: Array[String]) -> void:
+	for root: LocalSpaceRoot in local_spaces.space_roots.values() + local_spaces.resting_spaces.values():
+		if root.way_key() in keys:
+			local_spaces.renew_root(root)
+
 func resync_local_spaces() -> void:
 	local_spaces.resync_spaces()
 
@@ -329,14 +334,14 @@ func ground_placement(id: String) -> Transform3D:
 
 func spot(id: String, name: String) -> Vector3:
 	var anchor: Dictionary = places(id).get("spot:" + name, {})
-	return in_room(id, WayShape.point(anchor) if not anchor.is_empty() else Vector3.ZERO)
+	return in_room(id, WholeHouse.kept_inside(catalogue, id, WayShape.point(anchor) if not anchor.is_empty() else Vector3.ZERO))
 
 func role_spots(id: String) -> Dictionary:
 	var result: Dictionary = {}
 	var anchors: Dictionary = places(id)
 	for role: String in RoomSpots.ROLES:
 		if anchors.has("spot:" + role):
-			result[role] = in_room(id, WayShape.point(anchors["spot:" + role]))
+			result[role] = in_room(id, WholeHouse.kept_inside(catalogue, id, WayShape.point(anchors["spot:" + role])))
 	return result
 
 func refresh(id: String) -> void:

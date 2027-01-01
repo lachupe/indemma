@@ -30,8 +30,10 @@ PLATE = {"c": [5.0, 5.0], "f": 15.0, "tilt": [0.0, 0.0], "part": [16.0, 16.0]}
 SHAPE = (100, 100)
 
 
-def lay(letter="e", land_at=None, held_at=None, piece="tower", plate=None, hand=None, set_into="", wet_at=None, core_at=None, houses=(), on_water=False, gated=False, classes_dry=False, key=""):
+def lay(letter="e", land_at=None, held_at=None, piece="tower", plate=None, hand=None, set_into="", wet_at=None, core_at=None, houses=(), on_water=False, gated=False, classes_dry=False, key="", afloat=False):
     m = {"key": key or "100:%s|2:x" % letter, "room": "100", "side": letter, "piece": piece, "set_into": set_into}
+    if afloat:
+        m["afloat"] = True
     if on_water:
         m["on_water"] = True
     if gated:
@@ -298,6 +300,24 @@ class Fronts(unittest.TestCase):
         other = lay("e", wet_at=lake, piece="house")[2]
         self.assertIn("moved", other, "a house its words do not stand over the water is moved there last, never dropped (ADR 0216)")
         self.assertNotIn("no_ground", other)
+
+    def test_a_front_afloat_stands_at_its_doorway_with_no_gap_and_no_land(self):
+        _b, new, row, laid, _o, _a = lay("e", plate=dict(PLATE, kind="bridge"), piece="house", on_water=True, afloat=True)
+        self.assertTrue(row.get("on_water"), row)
+        self.assertNotIn("gap", row)
+        self.assertNotIn("unlaid", row)
+        self.assertNotIn("moved", row)
+        self.assertIsNone(new)
+        self.assertIsNone(laid)
+        self.assertNotIn("afloat", bf.written(dict(row, afloat=True)))
+
+    def test_the_words_of_a_house_afloat_mark_a_front_of_any_piece(self):
+        words = {"1": "A small, grubby room is pontooned to the side of the bridge.", "2": "Surprisingly, there is no sensation of floating.",
+                 "3": "The way over a pontoon bridge.", "4": "A Floating House"}
+        fronts = [{"piece": piece, "into": into} for piece, into in (("gate", "1"), ("hut", "2"), ("house", "3"), ("house", "4"))]
+        bf.mark_on_water(fronts, words)
+        self.assertEqual([bool(f.get("afloat")) for f in fronts], [True, False, False, True])
+        self.assertEqual([bool(f.get("on_water")) for f in fronts], [True, False, False, True])
 
     def test_the_water_words_and_their_mark(self):
         self.assertTrue(bf.on_water_words("Hythe on the Celebrant. this structure is designed to house a variety of slender boats and barges"))

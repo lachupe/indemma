@@ -53,10 +53,7 @@ var stats: Dictionary = {"chunks": 0, "quads": 0, "falls": 0, "build_us": 0, "mo
 
 func _init() -> void:
 	name = "WaterReaches"
-	material = ShaderMaterial.new()
-	WaterShaders.bind_reach(self, material)
-	material.set_shader_parameter("sea_color", GroundKinds.SEA_COLOUR)
-	material.set_shader_parameter("deep_sea_color", GroundKinds.DEEP_SEA_COLOUR)
+	material = dressed(self, ShaderMaterial.new())
 	fall_material = MaterialLibrary.shaded(FALL_SHADER)
 	cascade_material = MaterialLibrary.shaded_with(FALL_SHADER, {"opacity": 0.5, "speed": 2.2})
 	crash_material = MaterialLibrary.shaded(CRASH_SHADER)
@@ -73,12 +70,7 @@ func configure(loaded: WorldSurfaceScript, map: MapCatalogue, window_origin: Vec
 		return
 	_group = WaterSheet.groups(surface.water_levels.size() - 1, surface.water_steps)
 	_parted = WaterSheet.apart(surface.water_steps)
-	_pace = PackedFloat32Array()
-	_pace.resize(surface.water_levels.size())
-	for step: Variant in surface.water_steps:
-		var from: int = int((step as Dictionary).get("upper", 0))
-		if from > 0 and from < _pace.size():
-			_pace[from] = minf(_pace[from] + float((step as Dictionary).get("drop", 0.0)) * RUN_PER_DROP, RUN_PACE_MOST)
+	_pace = pace_of(surface)
 	var chunk: int = WorldSurfaceScript.WATER_CHUNK
 	for k: int in range(surface.water_falls.size()):
 		var lip: Array = (surface.water_falls[k] as Dictionary).get("lip", [])
@@ -201,15 +193,34 @@ func point_scene(i: float, j: float) -> Vector2:
 	var cell_y: float = float(surface.north) + 0.5 - (j + 0.5) / 8.0
 	return Vector2((cell_x - origin.x) * Grid.SIZE, -(cell_y - origin.y) * Grid.SIZE)
 
+static func dressed(node: Node, made: ShaderMaterial) -> ShaderMaterial:
+	WaterShaders.bind_reach(node, made)
+	made.set_shader_parameter("sea_color", GroundKinds.SEA_COLOUR)
+	made.set_shader_parameter("deep_sea_color", GroundKinds.DEEP_SEA_COLOUR)
+	return made
+
+static func pace_of(loaded: WorldSurfaceScript) -> PackedFloat32Array:
+	var pace := PackedFloat32Array()
+	pace.resize(loaded.water_levels.size())
+	for step: Variant in loaded.water_steps:
+		var from: int = int((step as Dictionary).get("upper", 0))
+		if from > 0 and from < pace.size():
+			pace[from] = minf(pace[from] + float((step as Dictionary).get("drop", 0.0)) * RUN_PER_DROP, RUN_PACE_MOST)
+	return pace
+
+static func sheet_tint(flow: Vector2, pace: float, ramp: float, marsh: bool) -> Color:
+	var running: float = 0.0 if marsh else clampf((RUN_BASE if flow.length() > 0.01 else 0.0) + pace + ramp * RUN_PER_RAMP, 0.0, 1.0)
+	return Color(flow.x * 0.5 + 0.5, flow.y * 0.5 + 0.5, running, 0.0 if marsh else 1.0)
+
+static func gravel_bed(map: MapCatalogue, x: int, y: int) -> bool:
+	var layout: MapLayout = map.layout
+	return layout.rooms_at(MapLayout.WORLD, Vector3i(x, y, 0)).any(func(id: String) -> bool:
+		return layout.storey_of(id) == 0 and BakedRooms.water_terrain(map, id) in REACH_TERRAINS and RoomFloors.of(map, id) == "gravel")
+
 func gravel_at(x: int, y: int) -> bool:
 	var key := Vector2i(x, y)
 	if not _gravel.has(key):
-		var layout: MapLayout = catalogue.layout
-		_gravel[key] = false
-		for id: String in layout.rooms_at(MapLayout.WORLD, Vector3i(x, y, 0)):
-			if layout.storey_of(id) == 0 and BakedRooms.water_terrain(catalogue, id) in REACH_TERRAINS and RoomFloors.of(catalogue, id) == "gravel":
-				_gravel[key] = true
-				break
+		_gravel[key] = gravel_bed(catalogue, x, y)
 	return _gravel[key]
 
 func cell_drawn(x: int, y: int) -> bool:
@@ -323,9 +334,7 @@ func build_chunk(key: Vector2i) -> void:
 						vertices.append(Vector3(at.x, height, at.y))
 						var flow: Vector2 = flows[reach] if reach < flows.size() else Vector2.ZERO
 						var marsh: bool = reach < surface.water_marsh.size() and surface.water_marsh[reach] == 1
-						var running: float = 0.0 if marsh else clampf((RUN_BASE if flow.length() > 0.01 else 0.0) + _pace[reach]
-							+ absf(height - levels[reach]) * RUN_PER_RAMP, 0.0, 1.0)
-						colours.append(Color(flow.x * 0.5 + 0.5, -flow.y * 0.5 + 0.5, running, 0.0 if marsh else 1.0))
+						colours.append(sheet_tint(Vector2(flow.x, -flow.y), _pace[reach], absf(height - levels[reach]), marsh))
 						var look: int = own if own > 0 else reach
 						var of_marsh: bool = look < surface.water_marsh.size() and surface.water_marsh[look] == 1
 						var of_sea: bool = look < surface.water_sea.size() and surface.water_sea[look] == 1
