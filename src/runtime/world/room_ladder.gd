@@ -19,6 +19,7 @@ class Piecework:
 	var ahead: bool = false
 	var made: bool = false
 	var ways: StringName = &""
+	var houses: HousesAhead
 
 class Tail:
 	extends Node
@@ -76,6 +77,9 @@ func rung_of(id: String) -> int:
 
 func building(id: String) -> bool:
 	return _building.has(id)
+
+func job_of(id: String) -> Piecework:
+	return _building.get(id)
 
 func part_built(id: String) -> MapRoomView:
 	return _building[id].view if _building.has(id) else null
@@ -161,6 +165,7 @@ func _replace_prop(nearest: MapRoomView) -> bool:
 func step(until: int) -> Array[String]:
 	var woken: Array[String] = []
 	_poll_jobs()
+	_step_houses(until)
 	while until < 0 or Time.get_ticks_usec() < until:
 		if not _ready_props.is_empty():
 			var body: MapRoomView = window.views.get(window.current)
@@ -179,6 +184,7 @@ func step(until: int) -> Array[String]:
 
 func step_background(until: int) -> void:
 	_poll_jobs()
+	_step_houses(until)
 	while until < 0 or Time.get_ticks_usec() < until:
 		if not _lay(until) and not _piece(true, false, until < 0):
 			return
@@ -301,6 +307,22 @@ func _poll_jobs() -> void:
 	if jobs.pending() > 0:
 		jobs.poll()
 
+func _step_houses(until: int) -> void:
+	var most: int = mini(until, Time.get_ticks_usec() + HousesAhead.STEP_USEC)
+	for job: Piecework in _building.values() + _ahead:
+		if job.houses != null and Time.get_ticks_usec() < most:
+			job.houses.step(most)
+
+func _send_houses(job: Piecework) -> void:
+	var designs: Dictionary[String, String] = RoomTown.houses_ahead(job.view)
+	if not designs.is_empty():
+		job.houses = HousesAhead.new(designs)
+
+func _drop_houses(job: Piecework) -> void:
+	if job.houses != null:
+		job.houses.let_go()
+		job.houses = null
+
 func _finish_jobs() -> void:
 	jobs.drain()
 	while jobs.pending() > 0:
@@ -325,6 +347,7 @@ func _stop(id: String) -> void:
 
 func cancel(job: Piecework) -> void:
 	jobs.cancel(job.ways)
+	_drop_houses(job)
 	if job.view != null and is_instance_valid(job.view):
 		window.plans.cancel(job.view)
 		window.retire(job.view)
@@ -343,7 +366,7 @@ func _next_job(ahead: bool, at_once: bool) -> Piecework:
 	while at < window.pending.size():
 		var id: String = window.pending[at]
 		if _building.has(id):
-			if at_once or not ways_hold(_building[id]):
+			if at_once or not _held(_building[id]):
 				return _building[id]
 			at += 1
 			continue
@@ -361,13 +384,20 @@ func _next_job(ahead: bool, at_once: bool) -> Piecework:
 	while ahead and at < _ahead.size():
 		var job: Piecework = _ahead[at]
 		if job.made or reach_preload.wants_ahead(job.id) or job.view != null:
-			if at_once or not ways_hold(job):
+			if at_once or not _held(job):
 				return job
 			at += 1
 			continue
 		_ahead.remove_at(at)
 		cancelled += 1
 	return null
+
+func _held(job: Piecework) -> bool:
+	return ways_hold(job) or houses_hold(job)
+
+func houses_hold(job: Piecework) -> bool:
+	return job.houses != null and is_instance_valid(job.view) and job.view.tail_next() and job.houses.waits() \
+		and job.houses.out_msec() < RestingPool.PLAN_STALL_MSEC
 
 func ways_wait(job: Piecework) -> bool:
 	return job.view != null and is_instance_valid(job.view) and job.view.ways_wait()
@@ -437,12 +467,18 @@ func _build_job(job: Piecework, at_once: bool) -> bool:
 		return true
 	if job.view == null:
 		_make(job, true)
+		if ways_threaded and not at_once:
+			_send_houses(job)
 	else:
 		if ways_wait(job):
 			jobs.cancel(job.ways)
+		if job.houses != null and job.view.tail_next():
+			job.view.houses_laid = job.houses.take()
+			job.houses = null
 		plans.enter(job.view)
 		var more: bool = job.view.build_next_piece()
 		if not more:
+			job.view.houses_laid.clear()
 			job.view.soil_near = null
 			_made(job)
 		else:
@@ -478,6 +514,7 @@ func _made(job: Piecework) -> void:
 	job.place.call(view)
 
 func _drop(job: Piecework) -> void:
+	_drop_houses(job)
 	cancelled += 1
 	if job.ahead:
 		_ahead.erase(job)

@@ -305,6 +305,12 @@ it is placed only once its last way hangs. A way still out after `RestingPool.PL
 shape, is shaped in place by the room's next piece. A build at once (`build_now()`, `settle()`) shapes the way in place, and so does every
 build under the headless display, whose renderer has no lock for meshes made on workers (`RoomLadder.ways_threaded`).
 
+**Town houses ahead of their piece.** The houses a street room stands at its sides (`RoomTown.houses_ahead()`) are drafted
+(`HousesAhead`, `HouseDraft`) from the moment the room is begun: laid out on a worker, their meshes made one at a time on the main
+thread. The room is passed over before the piece that stands them until they are ready, `RestingPool.PLAN_STALL_MSEC` at most; a
+house not ready then, and every house of a build at once, is laid in place. Only surveyed plots have a house
+(`street_widths.json`, `street_plots.json`): no random house fronts stand along a town's streets (FEAT.116).
+
 **Data ahead of the build:**
 
 - `MapWindow.configure()` gathers the map's ceiling halls (`RoomCeiling.halls_of()`) before the first room is asked for, so that no

@@ -1368,10 +1368,20 @@ static func boarded(catalogue: MapCatalogue, rooms: Array) -> bool:
 				or not TypedRead.arr(HouseKitRoofs.lid_plan(room), "board").is_empty())
 
 
+static func ring_plan(design: String) -> Dictionary:
+	return TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(RING_PATH)), design)
+
+
+static func ring_draft(design: String, edge: String) -> HouseDraft:
+	var house := MapRoof.new()
+	var draft := HouseDraft.planned(house, edge, [{"crown": ring_plan(design), "shift": Vector3.ZERO}])
+	house.free()
+	return draft
+
+
 static func stand_house(holder: Node3D, design: String, centre: Vector3, edge: String,
-		stretch: Vector3 = Vector3(0.85, 1.0, 0.85), finish: String = "") -> void:
-	var designs: Dictionary = JsonFile.fixed(RING_PATH)
-	var plan := TypedRead.dict(designs, design)
+		stretch: Vector3 = Vector3(0.85, 1.0, 0.85), finish: String = "", ahead: HouseDraft = null) -> void:
+	var plan := ring_plan(design)
 	if plan.is_empty():
 		push_error("Missing ring house design " + design)
 		return
@@ -1387,7 +1397,9 @@ static func stand_house(holder: Node3D, design: String, centre: Vector3, edge: S
 				piece.erase("colour")
 	holder.add_child(house)
 	house.add_to_group(MapRoof.STANDING_HOUSE)
+	house.draft = ahead
 	draw_plans(house, edge, [{"crown": plan, "shift": Vector3.ZERO}])
+	house.draft = null
 
 
 static func _vertical_span(p: Dictionary, origin: Vector3) -> Vector2:

@@ -301,6 +301,9 @@ func begin_build(catalogue: MapCatalogue, overlay: MapOverlay, room_id: String, 
 	built_facts.record(self, catalogue, overlay, patch)
 	if phases != null: phases.lap(RoomPhases.FACTS)
 
+func tail_next() -> bool:
+	return _build_step == PIECE_TAIL
+
 func build_next_piece() -> bool:
 	var catalogue: MapCatalogue = _catalogue
 	var overlay: MapOverlay = _overlay
@@ -419,6 +422,7 @@ func build_tail_piece(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	FrameBudget.end(&"room.tail")
 	if phases != null: phases.lap(RoomPhases.TAIL)
 
+var houses_laid: Dictionary[String, HouseDraft] = {}
 var _ways_done: int = 0
 var way_started: WayBuilder.Started
 var _climbs: Array[PathClimbs.Climb] = []

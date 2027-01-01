@@ -3,6 +3,8 @@ extends "res://tests/far_ring_smoke.gd"
 
 const STAIRS: Array[Vector2i] = [Vector2i(-9, 9), Vector2i(-8, 9)]
 const UPPER_FIRST: int = 950
+const STREET: Vector2i = Vector2i(9, -10)
+const HOUSE_SIDE: String = "south"
 
 class SlowFrame extends Node:
 	func _process(_delta: float) -> void:
@@ -22,6 +24,8 @@ func run() -> void:
 	for cell: Vector2i in STAIRS:
 		overlay.data["rooms"][at(cell)] = {"way_models": {"up": "built"}}
 	bake_made_up(map, overlay)
+	var streets: Dictionary = JsonFile.fixed(HouseKitCrown.STREETS_PATH)
+	streets[at(STREET)] = {"axis": "ew", "west": 2.5, "centre": 2.5, "east": 2.5, "fronts": {HOUSE_SIDE: "alley_house"}}
 	var window := MapWindow.new()
 	root.add_child(window)
 	window.configure(map, overlay, at(Vector2i.ZERO))
@@ -31,6 +35,7 @@ func run() -> void:
 	await check_order(window)
 	await check_cancel(window)
 	check_ways_out(window)
+	await check_houses_out(window)
 	check_rungs(window)
 	check_side_rebuild(window)
 	check_build_now(window)
@@ -264,7 +269,7 @@ func add_room(map: MapCatalogue, id: String, cell: Vector3i, terrain: String, ex
 		var upper: String = str(UPPER_FIRST + at_stairs)
 		exits["up"] = upper
 		super.add_room(map, upper, Vector3i(cell.x, cell.y, 1), "FIELD", {"down": id})
-	super.add_room(map, id, cell, terrain, exits)
+	super.add_room(map, id, cell, "CITY" if Vector2i(cell.x, cell.y) == STREET else terrain, exits)
 
 func check_ways_out(window: MapWindow) -> void:
 	var threaded: bool = window.ladder.ways_threaded
@@ -406,6 +411,111 @@ func check_way_dropped(window: MapWindow) -> void:
 	gate.post()
 	window.ladder.settle()
 	check(late.is_empty(), "and nothing takes what they bring later")
+
+func street_job(window: MapWindow) -> RoomLadder.Piecework:
+	window.refresh(at(Vector2i.ZERO))
+	window.settle_now()
+	window.resting_pool.flush_resting()
+	window.ladder.ways_threaded = true
+	window.refresh(at(STREET))
+	var id: String = at(STREET)
+	var limit: int = Time.get_ticks_msec() + 30000
+	while window.pending.has(id) and Time.get_ticks_msec() < limit:
+		window.ladder.step(Time.get_ticks_usec() + 200)
+		var job: RoomLadder.Piecework = window.ladder.job_of(id)
+		if job != null and job.houses != null:
+			return job
+	check(false, "the ladder has a street's house laid ahead")
+	return null
+
+func town_house(view: MapRoomView) -> MapRoof:
+	var house := view.get_node_or_null("AlleyHouses/%s/RingHouse" % HOUSE_SIDE) as MapRoof
+	check(house != null, "the street's house stands")
+	return house
+
+func hung_of(house: MapRoof, draft: HouseDraft) -> int:
+	if house == null or draft.pour == null:
+		return 0
+	var laid: Array = draft.pour.meshes.values()
+	return house.pieces.filter(func(piece: MeshInstance3D) -> bool: return laid.has(piece.mesh)).size()
+
+func check_houses_out(window: MapWindow) -> void:
+	var threaded: bool = window.ladder.ways_threaded
+	await check_house_hung(window)
+	await check_house_lost(window)
+	check_house_at_once(window)
+	check_house_dropped(window)
+	window.ladder.ways_threaded = threaded
+	window.settle_now()
+	Workers.end_all()
+
+func check_house_hung(window: MapWindow) -> void:
+	var job: RoomLadder.Piecework = street_job(window)
+	if job == null:
+		return
+	var draft: HouseDraft = job.houses.drafts[job.id + HOUSE_SIDE]
+	var held: bool = false
+	var limit: int = Time.get_ticks_msec() + 30000
+	while window.ladder.building(job.id) and Time.get_ticks_msec() < limit:
+		held = held or window.ladder.houses_hold(job)
+		KitLoad.poll()
+		await process_frame
+		window.ladder.step(Time.get_ticks_usec() + 1000)
+	check(held, "the room waits for its house before the piece that stands it")
+	check(draft.ready() and made_whole(window, job.view), "and is placed once the house is laid")
+	check(hung_of(town_house(job.view), draft) > 0, "the house that stands is the one laid ahead")
+	check(job.houses == null and job.view.houses_laid.is_empty(), "and nothing keeps its draft")
+
+func stuck(window: MapWindow, job: RoomLadder.Piecework, gate: Semaphore) -> HouseDraft:
+	var draft := HouseDraft.new("stuck", [], false, true)
+	draft.task = Workers.start(func() -> void:
+		var limit: int = Time.get_ticks_msec() + 30000
+		while not gate.try_wait() and Time.get_ticks_msec() < limit:
+			OS.delay_msec(1))
+	job.houses.let_go()
+	job.houses.drafts[job.id + HOUSE_SIDE] = draft
+	while window.ladder.building(job.id) and not job.view.tail_next():
+		window.ladder.step(Time.get_ticks_usec() + 200)
+	check(window.ladder.houses_hold(job), "a room whose house is not laid waits before the piece that stands it")
+	return draft
+
+func check_house_lost(window: MapWindow) -> void:
+	var job: RoomLadder.Piecework = street_job(window)
+	if job == null:
+		return
+	var gate := Semaphore.new()
+	var draft: HouseDraft = stuck(window, job, gate)
+	var others: int = 0
+	var limit: int = Time.get_ticks_msec() + RestingPool.PLAN_STALL_MSEC + 30000
+	while window.ladder.building(job.id) and Time.get_ticks_msec() < limit:
+		window.ladder.step(Time.get_ticks_usec() + 1000)
+		others = maxi(others, window.ladder.rooms_building() - 1)
+	check(others > 0, "the next room is built meanwhile")
+	check(made_whole(window, job.view) and town_house(job.view) != null, "a house that never comes is laid in place, and the room is placed")
+	check(draft.task < 0 and not gate.try_wait(), "and its draft is let go, not waited for")
+	gate.post()
+	await process_frame
+
+func check_house_at_once(window: MapWindow) -> void:
+	var job: RoomLadder.Piecework = street_job(window)
+	if job == null:
+		return
+	var gate := Semaphore.new()
+	stuck(window, job, gate)
+	window.ladder.settle()
+	check(made_whole(window, job.view) and town_house(job.view) != null, "a room whose house is out is built at once")
+	gate.post()
+
+func check_house_dropped(window: MapWindow) -> void:
+	var job: RoomLadder.Piecework = street_job(window)
+	if job == null:
+		return
+	var gate := Semaphore.new()
+	var draft: HouseDraft = stuck(window, job, gate)
+	window.refresh(at(Vector2i(-6, 6)))
+	check(not window.ladder.building(job.id) and job.houses == null and draft.task < 0, "a room given up lets its house go")
+	gate.post()
+	window.ladder.settle()
 
 func check_rungs(window: MapWindow) -> void:
 	var wrong: Array[String] = []
