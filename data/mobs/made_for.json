@@ -48,7 +48,8 @@
    "pack": "meshy-agent-three-bodies-2027-01-01",
    "mobs": [
     "bartender and cook",
-    "innkeeper"
+    "innkeeper",
+    "old innkeeper"
    ],
    "request": "mob:innkeeper",
    "said": "Ping tripo, i did click. Send new requests, mount and wire new bodies",
