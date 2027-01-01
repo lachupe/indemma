@@ -153,7 +153,7 @@ func check_renewal(window: MapWindow) -> void:
 	for round: int in range(50):
 		if ladder.building(id):
 			break
-		ladder.step(Time.get_ticks_usec() + 1)
+		ladder.next_piece(false, true, false)
 	var stopped: int = ladder.cancelled
 	check(ladder.building(id) and window.view_of(id) == old, "a room to be renewed is built in pieces beside the one that stands")
 	window.renew_rooms([id])
@@ -421,7 +421,7 @@ func street_job(window: MapWindow) -> RoomLadder.Piecework:
 	var id: String = at(STREET)
 	var limit: int = Time.get_ticks_msec() + 30000
 	while window.pending.has(id) and Time.get_ticks_msec() < limit:
-		window.ladder.step(Time.get_ticks_usec() + 200)
+		window.ladder.next_piece(false, true, false)
 		var job: RoomLadder.Piecework = window.ladder.job_of(id)
 		if job != null and job.houses != null:
 			window.ladder.ways_threaded = false
