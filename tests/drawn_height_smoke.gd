@@ -102,7 +102,7 @@ func run() -> void:
 
 func check_deferred_once(relief: PackedFloat32Array, holes: Array[Rect2], grid: Dictionary) -> void:
 	var said: String = "with %d holes" % holes.size()
-	var job := FloorJob.new([relief, holes, 0.0, PackedFloat32Array(), PackedFloat32Array()])
+	var job := FloorJob.new([relief, holes, 0.0, PackedFloat32Array(), PackedFloat32Array(), holes.slice(0, 1)])
 	var facts := RoomGroundFacts.new()
 	facts.relief = relief
 	var xs: PackedFloat32Array = grid["xs"]
