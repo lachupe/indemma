@@ -15,7 +15,7 @@ from bake.shared import outer_crowns  # noqa: E402
 from bake.tools import place_walls_census  # noqa: E402
 from bake.ways import way_records  # noqa: E402
 from tools import house_drawers  # noqa: E402
-from tools.house_lab import checks, homes, laid_town, whole_houses, whole_plan, whole_size  # noqa: E402
+from tools.house_lab import checks, laid_town, whole_houses, whole_plan, whole_size  # noqa: E402
 
 STEP, JOINT = 0.1, 0.02
 SIDES = {"north": (0, -1), "south": (0, 1), "east": (1, 1), "west": (1, -1)}
@@ -102,13 +102,15 @@ class Refusals(unittest.TestCase):
             with self.subTest(name=name), self.assertRaisesRegex(whole_houses.NoHouse, "one west to east row"):
                 whole_houses.one_row({"a": [1.0, 0.0, 1.0, 1.0], "b": other}, ["a", "b"])
 
-    def test_a_doorway_on_the_land_that_two_rooms_would_both_draw_is_refused(self):
-        space, home = next((space, home) for space, home in outer_crowns.kit_plans(str(ROOT)).items() if space == "space:a-small-farmhouse")
-        members = [whole_plan.Seen("649", (1.0, 1.0)), whole_plan.Seen("650", (1.0, 1.0))]
-        self.assertEqual(whole_plan.seen_doors(homes.Look.from_saved(home["look"]), home["door_side"]), [], space)
-        door = [whole_plan.Way(home["door_side"], 0.0, 1.2, 2.2)]
-        with mock.patch.object(whole_plan, "seen_doors", return_value=door), self.assertRaisesRegex(whole_plan.NoPlan, "more than one"):
-            whole_plan.outside(home, members, {})
+    def test_a_doorway_on_the_land_stands_in_the_wall_of_the_one_room_that_holds_it(self):
+        spans = [(whole_plan.Seen("649", (1.0, 1.0)), 6.0), (whole_plan.Seen("650", (1.0, 1.0)), 4.0)]
+        for side, at, room in (("north", -2.0, "649"), ("south", 3.0, "650"), ("west", 0.0, "649"), ("east", 0.0, "650")):
+            with self.subTest(side=side, at=at):
+                door = whole_plan.Way(side, at, 1.2, 2.2)
+                self.assertEqual(whole_plan.doorways_held([door], spans, 10.0), {"649": [], "650": []} | {room: [door]})
+        for at in (1.0, 5.0):
+            with self.subTest(at=at), self.assertRaisesRegex(whole_plan.NoPlan, "no one room"):
+                whole_plan.doorways_held([whole_plan.Way("north", at, 1.2, 2.2)], spans, 10.0)
 
     def test_a_leaf_in_a_doorway_said_to_be_empty_is_refused(self):
         with self.assertRaisesRegex(whole_plan.NoPlan, "nothing hangs"):
@@ -436,7 +438,8 @@ class WholeHouses(unittest.TestCase):
             for room, side in sorted(doorways & kept):
                 switched += 1
                 head = f"{room}/{side}/"
-                hung = {row["key"] for row in drawn["placements"] if row["part"] in ("home_dark", "door_leaf")}
+                turn = next(row["yaw"] for row in drawn["placements"] if row["key"].startswith(head))
+                hung = {row["key"] for row in drawn["placements"] if row["part"] in ("home_dark", "door_leaf") and row["yaw"] == turn}
                 with self.subTest(space=space):
                     self.assertTrue(all(row["key"].startswith(head) for row in shut))
                     self.assertEqual({key for row in shut for key in row.get("drops", [])}, hung)

@@ -5,6 +5,7 @@ const DOOR_EDGE: String = "home:north|lane:south"
 const PLAIN_EDGE: String = "home:south|yard:north"
 const HOME_TILE := Vector4i(0, 0, 0, 0)
 const DOORWAY_PARTS: Array[String] = ["door", "gate", "door_leaf", "home_dark"]
+const TIMBER_ON_THE_WALL: Array[String] = ["brace", "stud", "mid_rail", "top_rail"]
 const WALL_STEP: float = 0.05
 const WALL_FOOT: float = 0.1
 
@@ -529,7 +530,7 @@ func span_of(placements: Array, side: String) -> Vector2:
 	return out
 
 func gaps_in(wall: Array, side: String) -> Array:
-	var solid := wall.filter(func(piece: Dictionary) -> bool: return float(piece["size"][1]) > 0.0 and not is_plinth(piece))
+	var solid := wall.filter(func(piece: Dictionary) -> bool: return float(piece["size"][1]) > 0.0 and not is_plinth(piece) and not piece["part"] in TIMBER_ON_THE_WALL)
 	var ends := span_of(solid, side)
 	var top := 0.0
 	for piece: Dictionary in solid:

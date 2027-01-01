@@ -1837,7 +1837,7 @@ static func build_portal(icon: PortalIcon, space_id: String) -> bool:
 		icon.add_child(panes.node())
 	icon.glows.append_array(ChimneySmoke.of_plan(icon, src, Transform3D.IDENTITY, icon.hearth(), space_id))
 	_place_props(icon, src)
-	if walled or src.get("lamp", true) == false or TypedRead.flag(TypedRead.dict(src, "look"), "blind"):
+	if walled or src.get("lamp", true) == false:
 		icon.set_meta(NO_LAMP_META, true)
 	if src.has("door_foot"):
 		icon.set_meta(DOOR_SIDE_META, TypedRead.text(src, "door_side"))

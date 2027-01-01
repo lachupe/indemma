@@ -456,6 +456,24 @@ def shut_side(room: str, side: str, opened: list[dict], plain: list[dict], hung:
     return [{**foot, "key": f"{head}shut", "way": [room, side], "drops": drops}, *(row for row in wall if row is not foot)]
 
 
+def doorways_held(doors: list[Way], spans: list[tuple[Seen, float]], long: float) -> dict[str, list[Way]]:
+    """The doorways of the home by the room whose own wall holds them."""
+    held: dict[str, list[Way]] = {seen.room: [] for seen, _ in spans}
+    for way in doors:
+        if way.side in ("north", "south"):
+            left, found = -long / 2, []
+            for seen, wide in spans:
+                if left - 0.001 <= way.at - way.width / 2 and way.at + way.width / 2 <= left + wide + 0.001:
+                    found.append(seen.room)
+                left += wide
+        else:
+            found = [spans[0 if way.side == "west" else -1][0].room]
+        if len(found) != 1:
+            raise NoPlan(f"the doorway {way.side} of the home stands in the wall of no one room of {', '.join(held)}")
+        held[found[0]].append(way)
+    return held
+
+
 def outside(home: dict, members: list[Seen], kept: dict[str, list[str]]) -> dict:
     """The house as the land shows it: the forms of its rooms, laid at the size of its site, with the door where its way is."""
     look, front = homes.Look.from_saved(home["look"]), home["door_side"]
@@ -463,18 +481,18 @@ def outside(home: dict, members: list[Seen], kept: dict[str, list[str]]) -> dict
     deep = look.depth if long == look.length else look.length
     own = homes.laid(look, home["look"]["seed"], front)["placements"]
     doors = seen_doors(look, front)
-    if doors and len(members) > 1:
-        raise NoPlan(f"the doorway of the home would be drawn on more than one of {', '.join(seen.room for seen in members)}: a house of several rooms with a doorway on the land is not drawn yet")
+    spans = share(members, "x", long)
+    held = doorways_held(doors, spans, long)
     leaves = [row for row in home["placements"] if row["part"] == "door_leaf"]
     hung = [row for row in own if "/hall/" in row["key"]] + leaves
     rows, shut, left = [], [], -long / 2
-    for seen, wide in share(members, "x", long):
+    for seen, wide in spans:
         form = forms()[seen.room]
         inner = body_of(form, seen.size, ())
         shown = deep if len(members) == 1 else deep * min(1.0, inner.size[1] / max(body_of(forms()[other.room], other.size, ()).size[1] for other in members))
         shift = left + wide / 2
         left += wide
-        ways = [way._replace(at=way.at - (shift if way.side in ("north", "south") else 0.0)) for way in doors]
+        ways = [way._replace(at=way.at - (shift if way.side in ("north", "south") else 0.0)) for way in held[seen.room]]
         body, ways = around(Body(wide / 2, wide / 2, shown / 2, shown / 2), ways)
         touch = tuple(side for side, shared in (("west", seen != members[0]), ("east", seen != members[-1])) if shared)
         for side in {way.side for way in ways}:
@@ -536,9 +554,8 @@ def look_high(ways: list[Way]) -> float:
 def seen_doors(look: homes.Look, front: str) -> list[Way]:
     wide, high = homes.table()["doors"][look.door]
     turn = homes.FACING[front] - homes.SIDES[homes.front_of(look)]
-    found = [] if look.blind else [("front", look.shift)]
     ways = []
-    for word, at in [*found, *look.doorways]:
+    for word, at in [("front", look.shift), *look.doorways]:
         local = homes.wall_of(look, word)
         x, _, z = homes.turned(homes.turned((at, 0.0, homes.halves(look)[local]), homes.SIDES[local]), turn)
         side = homes.COMPASS[(homes.LOCAL_SIDES.index(word) + homes.COMPASS.index(front)) % 4]
