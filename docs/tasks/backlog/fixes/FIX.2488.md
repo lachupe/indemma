@@ -10,6 +10,7 @@ verification: {"test": "test_cave_shell_overhead.py: a look past the ways ends o
 topic_plan: "self"
 fast_check: "test_cave_shell_overhead.py"
 deep_check: "landing gate"
+track: "Bugfixing"
 ---
 
 # FIX.2488 — Rest of the slit over a cave's lip: 120948 loses 30 looks, the ceiling's edge stands off the hall's sides at 63 corners
