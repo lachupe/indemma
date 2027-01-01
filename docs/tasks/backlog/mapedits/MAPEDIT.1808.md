@@ -95,3 +95,7 @@ The landing a293b5b0093c names it in a `Fixes:` trailer, but its rooms (8036) pr
 ## Picture of the baked world, 2027-01-01
 
 8036, 8037 and 8050 on 731735053e: panels level, gallery parapet even, nothing hanging. Looks right; the automatic check compares only 8036, while the change is in 8058, 8050 and their neighbours. Left: one picture from the request's own camera. (storage/topics/town-reports-1231/pics-main/riv-8036.png, riv-8037.png, riv-8050.png)
+
+## Picture from the reported side, 2027-01-01
+
+8036 looking east on 731735053e (bridge and tower fixes on main 7905a77fa8, nothing in Rivendell): one even parapet and frieze over the painted arch, the large left panel is gone; 8037 from above shows the stair clear. Passes. (storage/topics/town-reports-1231/pics-more/riv-8036-east.png, riv-8037-raised.png)
