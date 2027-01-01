@@ -11,10 +11,11 @@ topic_plan: "self"
 fast_check: "a smoke on CaveSecretFaces for 4020 down"
 deep_check: "pictures of 4020, nothing found and all found"
 track: "Bugfixing"
-implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing", "mume-7c"]
 landed: "4aa79e65d4bb 2027-01-01"
+implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing", "mume-7c"]
+review: {"reviewer": "independent reviewer of reviews 392-407", "model": "Fable 5.2", "day": "2027-01-01", "sha": "377092dba1", "verdict": "land", "check": ["test_cave_shell.py"], "remaining": "Review 398b: cave_secret_patches_smoke and four views (been above, only below, found from below, Discovery off) are owed.", "source": "<storage>/topics/bugfixing-1230/review-392-397.md", "landed": "4aa79e65d4bb 2027-01-01", "topic": {}, "recorded_by": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a"}
 stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 In 4020 the floor is open over the way down with nothing found; 3852 alone shows nothing"
+stage_note: "Missing to close: the rest of the work: Review 398b: cave_secret_patches_smoke and four views (been above, only below, found from below, Discovery off) are owed. \u00b7 planned: scenario \u00b7 In 4020 the floor is open over the way down with nothing found; 3852 alone shows nothing"
 ---
 
 # FIX.2381 — A cave floor stays whole over a way down that is open to see from above
@@ -73,3 +74,15 @@ Plan only, not built (branch fix/ways-next-0101). The level side passage to the 
 ## Note 2026-12-31
 
 31 Dec: counted, the only way of its kind among 3957 cave rooms. The level passage to the lip is already carved in the bake since 57b436bab0; missing are the open end past the lip, the cut in the cliff over the pond and its cover until the way up is known. First look after the next bake whether the tunnel reaches the lip. Plan: storage/topics/bugfixing-1230/o2-ways/findings.md
+
+## Independent review 2027-01-01 · 377092dba1 · independent reviewer of reviews 392-407
+
+- reviewer: independent reviewer of reviews 392-407
+- model: Fable 5.2
+- day: 2027-01-01
+- sha: 377092dba1
+- verdict: land
+- check: test_cave_shell.py
+- remaining: Review 398b: cave_secret_patches_smoke and four views (been above, only below, found from below, Discovery off) are owed.
+- source: <storage>/topics/bugfixing-1230/review-392-397.md
+- recorded_by: 2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a
