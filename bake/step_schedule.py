@@ -6,7 +6,8 @@ step prints is one block: the blocks come in the order the steps started, the ol
 that is the plain order.
 
 A step that fails ends the run: no other starts, those that run get SIGTERM and are waited for. A stop (SIGTERM) goes to each running step,
-a second one too. With more than 1 at once the steps are told so by a ledger (bake/steps_beside.py). RESULTS in the work folder
+a second one too. With more than 1 at once the steps are told so by a ledger (bake/steps_beside.py), and a step of AFTER
+also waits for the later one named there: both want most of the memory, and a pool keeps the size it got at its start. RESULTS in the work folder
 holds afterwards the tag and title of the step the run ended at and a line for each step's wall time. release.sh runs it as
 `python3 -m bake.step_schedule`.
 
@@ -30,6 +31,7 @@ RESULTS = "schedule.txt"
 LEDGER = "steps-running.jsonl"
 OUT, ERR = 1, 2
 NO_SLOT, STOPPED = 75, 143
+AFTER = {"8f": "8t"}
 
 
 class Block:
@@ -100,6 +102,9 @@ class Schedule:
         self.steps = [item for item in plan if isinstance(item, Step)]
         tags = {step.tag for step in self.steps}
         self.waits = {step.tag: step_folders.waits_for(step.tag) & tags for step in self.steps}
+        for tag, first in AFTER.items():
+            if at_once > 1 and {tag, first} <= tags:
+                self.waits[tag] = self.waits[tag] | {first}
         self.printer = Printer()
         self.selector = selectors.DefaultSelector()
         self.running, self.started = [], []
