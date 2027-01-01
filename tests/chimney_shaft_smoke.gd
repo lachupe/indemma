@@ -162,7 +162,7 @@ func check_core() -> void:
 			var middle: Vector2 = level["middle"]
 			middles[middle] = true
 	if not pillar_ordered():
-		check(middles.is_empty(), "No model with a pillar is ordered, so every level keeps the one tower: %s" % [middles.keys()])
+		check(middles.is_empty(), "No model is ordered on the pillar's room, so every level keeps the one tower: %s" % [middles.keys()])
 		return
 	check(middles.size() == 1, "The stair's pillar is one column on its levels: %s" % [middles.keys()])
 	for id: String in ["37521", "37813"]:
@@ -175,23 +175,24 @@ func check_core() -> void:
 		var spans: Array[Vector2] = []
 		for child: Node in shaft.tower.get_children():
 			var part := child as MeshInstance3D
-			var box: AABB = part.transform * part.mesh.get_aabb()
+			var box: AABB = shaft.tower.transform * part.transform * part.mesh.get_aabb()
 			spans.append(Vector2(box.position.y, box.end.y))
 		spans.sort()
 		var gaps: Array[float] = []
 		for k: int in range(1, spans.size()):
 			if absf(spans[k].x - spans[k - 1].y) > 0.001:
 				gaps.append(spans[k].x)
-		var floor_y: float = shaft.level["floor"]
+		var floor_y: float = TypedRead.num(shaft.level, "floor") - RectIndex.units(app.window.origin).y
 		check(gaps.is_empty(), "%s: no gap in the pillar: %s" % [id, gaps])
 		check(spans[0].x <= floor_y - ChimneyShaft.TOWER_UNDER and spans[-1].y >= floor_y + ChimneyShaft.TOWER_OVER, "%s: from the dark to the dark: %s %s" % [id, spans[0], spans[-1]])
 
 func pillar_ordered() -> bool:
 	var layer: Variant = JSON.parse_string(FileAccess.get_file_as_string(GemSchema.GEMS_LAYER))
 	for row: Variant in TypedRead.arr(TypedRead.dict_of(layer), "gems"):
-		var piece: String = TypedRead.text(TypedRead.dict_of(row), "piece")
-		if not TypedRead.dict(TypedRead.dict(NatureKit.entry_of(piece), "gem"), "pillar").is_empty():
-			return true
+		var rooms: Dictionary = TypedRead.dict(TypedRead.dict_of(row), "rooms")
+		for entry: Dictionary in ChimneyLevels.LEVELS:
+			if entry.has("core") and rooms.has("mume:%s" % entry["core"]):
+				return true
 	return false
 
 func check_asks(neighbour: String) -> void:

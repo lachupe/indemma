@@ -18,7 +18,8 @@ func _initialize() -> void:
 func run() -> void:
 	for turn: float in [0.0, 37.0, 90.0, 180.0, 270.0]:
 		for scale: float in [1.0, 1.5]:
-			check_place({"at": [3.25, -1.5], "turn": turn, "scale": scale})
+			for sink: float in [0.0, 0.4]:
+				check_place({"at": [3.25, -1.5], "turn": turn, "scale": scale, "sink": sink})
 	for floor_y: float in [20.0, 24.6]:
 		check_column(floor_y)
 	check_cliffs()
@@ -27,8 +28,7 @@ func run() -> void:
 	end_test(1 if failed else 0)
 
 func core_for(row: Dictionary) -> Dictionary:
-	return {"pillar": PILLAR, "storey": 0, "turn": row["turn"], "scale": row["scale"], "base": 20.0,
-		"middle": ChimneyLevels.pillar_from_cell(row, PILLAR) / Grid.SIZE}
+	return ChimneyLevels.core_from(row, PILLAR, Vector3i.ZERO, 20.0)
 
 func parts_of(pier: Node3D) -> Array[MeshInstance3D]:
 	var parts: Array[MeshInstance3D] = []
@@ -36,7 +36,7 @@ func parts_of(pier: Node3D) -> Array[MeshInstance3D]:
 	return parts
 
 func check_place(row: Dictionary) -> void:
-	var what: String = "turned %s, scaled %s" % [row["turn"], row["scale"]]
+	var what: String = "turned %s, scaled %s, sunk %s" % [row["turn"], row["scale"], row["sink"]]
 	var model: Transform3D = GemLeaves.floor_spot(row)
 	var at: Array = PILLAR["at"]
 	var middle := Vector3(TypedRead.num_of(at[0]), 0.0, TypedRead.num_of(at[1]))

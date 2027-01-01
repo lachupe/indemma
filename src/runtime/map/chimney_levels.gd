@@ -69,12 +69,13 @@ static func core_of(catalogue: MapCatalogue, server: String, frame: StringName) 
 		var pillar: Dictionary = TypedRead.dict(TypedRead.dict(NatureKit.entry_of(TypedRead.text(row, "piece")), "gem"), "pillar")
 		if pillar.is_empty():
 			continue
-		var cell: Vector3i = layout.cell_of(id)
-		var scale: float = TypedRead.num(row, "scale", 1.0)
-		var east_north: Vector2 = pillar_from_cell(row, pillar)
-		return {"pillar": pillar, "storey": cell.z, "turn": TypedRead.num(row, "turn"), "scale": scale,
-			"base": layout.ground.stand_height(id) - TypedRead.num(row, "sink") * scale, "middle": Vector2(cell.x, cell.y) + east_north / Grid.SIZE}
+		return core_from(row, pillar, layout.cell_of(id), layout.ground.stand_height(id))
 	return {}
+
+static func core_from(row: Dictionary, pillar: Dictionary, cell: Vector3i, floor_y: float) -> Dictionary:
+	var scale: float = TypedRead.num(row, "scale", 1.0)
+	return {"pillar": pillar, "storey": cell.z, "turn": TypedRead.num(row, "turn"), "scale": scale,
+		"base": floor_y - TypedRead.num(row, "sink") * scale, "middle": Vector2(cell.x, cell.y) + pillar_from_cell(row, pillar) / Grid.SIZE}
 
 static func pillar_from_cell(row: Dictionary, pillar: Dictionary) -> Vector2:
 	var at: Array = row["at"]
