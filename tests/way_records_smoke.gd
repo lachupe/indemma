@@ -182,8 +182,8 @@ func deck_ladder_checks() -> void:
 	check(absf(arrived.x) < WayShape.deck_width() * 0.5 and is_equal_approx(arrived.z, 3.5),
 		"Arriving up a deck ladder lands inside the bridge deck: %s" % [arrived])
 	var holder := Node3D.new()
-	var built: Node3D = GroundWayBuilder.build(holder, PackedVector3Array([Vector3(3.8, 4.0, 0.0), Vector3(3.8, 0.0, 0.0)]),
-		"rope", [], WayShape.width(), PackedVector3Array(), null, [], "", "", Color.WHITE, Vector3(0.0, 0.0, 1.0))
+	var built: Node3D = GroundWayBuilder.hang(holder, GroundWayBuilder.plan(PackedVector3Array([Vector3(3.8, 4.0, 0.0), Vector3(3.8, 0.0, 0.0)]),
+		"rope", [], WayShape.width(), PackedVector3Array(), null, [], "", "", Color.WHITE, Vector3(0.0, 0.0, 1.0)))
 	var timber: MeshInstance3D = built.get_node_or_null("Timber") as MeshInstance3D
 	check(timber != null and timber.mesh != null, "A ground rope ladder builds its timber mesh")
 	if timber != null and timber.mesh != null:

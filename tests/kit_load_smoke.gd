@@ -961,6 +961,8 @@ func models_listed_and_loaded() -> void:
 	check(missed_rock.is_empty(), "every cave, rock and mural picture is preloaded before play (%d missed, first %s)" % [missed_rock.size(), missed_rock.slice(0, 3)])
 	var land_pictures: Array = Array(LandMaterials.pictures()).filter(func(path: String) -> bool: return ResourceLoader.exists(path) and not path in listed)
 	check(not LandMaterials.pictures().is_empty() and land_pictures.is_empty(), "the land's material arrays are preloaded before play (%d missed)" % land_pictures.size())
+	var house_pictures: Array = Array(HouseScans.pictures()).filter(func(path: String) -> bool: return not path in listed)
+	check(HouseScans.pictures().size() == 2 and house_pictures.is_empty(), "the scans every house wears are loaded before play (%d missed)" % house_pictures.size())
 	var walls: Dictionary = TypedRead.dict_of(JsonFile.read(WallSurfaces.TABLE))
 	var pack: Dictionary = TypedRead.dict(walls, "pack")
 	var wall_folder: String = "res://%s/" % TypedRead.text(pack, "folder")

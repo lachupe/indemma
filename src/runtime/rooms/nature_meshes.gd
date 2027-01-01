@@ -614,37 +614,37 @@ static func trunk_at(piece: String, height: float) -> Vector2:
 	var model: Mesh = mesh(piece)
 	if model == null:
 		return Vector2.INF
-	var band: int = maxi(0, int((height - model.get_aabb().position.y) / TRUNK_BAND))
-	var kept: Dictionary = model.get_meta(TRUNKS, {})
-	if kept.has(band):
-		return kept[band]
-	var found := Vector2.INF
-	if model.get_surface_count() > 0:
-		var points := PackedVector3Array()
-		for surface: int in range(model.get_surface_count()):
-			var arrays: Array = GpuReadback.arrays(model, surface)
-			points.append_array(full_points(arrays))
-		var box: AABB = model.get_aabb()
-		var reach: float = maxf(box.size.x, box.size.z) * 0.12
-		var middle := Vector2.INF
-		for step: int in range(band + 1):
-			var low: float = box.position.y + step * TRUNK_BAND
-			var sum := Vector2.ZERO
-			var count: int = 0
-			for point: Vector3 in points:
-				if point.y < low or point.y >= low + TRUNK_BAND:
-					continue
-				var flat := Vector2(point.x, point.z)
-				if middle != Vector2.INF and flat.distance_to(middle) > reach:
-					continue
-				sum += flat
-				count += 1
-			if count > 0:
-				middle = sum / float(count)
-		found = middle
-	kept[band] = found
-	model.set_meta(TRUNKS, kept)
-	return found
+	if not model.has_meta(TRUNKS):
+		model.set_meta(TRUNKS, trunk_middles(model))
+	var middles: PackedVector2Array = model.get_meta(TRUNKS)
+	if middles.is_empty():
+		return Vector2.INF
+	return middles[clampi(int((height - model.get_aabb().position.y) / TRUNK_BAND), 0, middles.size() - 1)]
+
+static func trunk_middles(model: Mesh) -> PackedVector2Array:
+	var box: AABB = model.get_aabb()
+	var bands: Array[PackedVector2Array] = []
+	for surface: int in range(model.get_surface_count()):
+		for point: Vector3 in full_points(GpuReadback.arrays(model, surface)):
+			var band: int = maxi(0, int((point.y - box.position.y) / TRUNK_BAND))
+			while bands.size() <= band:
+				bands.append(PackedVector2Array())
+			bands[band].append(Vector2(point.x, point.z))
+	var reach: float = maxf(box.size.x, box.size.z) * 0.12
+	var middles := PackedVector2Array()
+	var middle := Vector2.INF
+	for band: PackedVector2Array in bands:
+		var sum := Vector2.ZERO
+		var count: int = 0
+		for flat: Vector2 in band:
+			if middle != Vector2.INF and flat.distance_to(middle) > reach:
+				continue
+			sum += flat
+			count += 1
+		if count > 0:
+			middle = sum / float(count)
+		middles.append(middle)
+	return middles
 
 static func crown(piece: String) -> Mesh:
 	return ModelMeshes.of(CROWN_KEY + piece, _make_crown.bind(piece))
