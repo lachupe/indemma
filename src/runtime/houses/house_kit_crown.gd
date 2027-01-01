@@ -398,16 +398,38 @@ static func add_course(holder: Node3D, label: String, boxes: Array[AABB], materi
 	add_beams(holder, label, beams, material)
 
 static func add_beams(holder: Node3D, label: String, beams: Array[Transform3D], material: Material) -> void:
+	add_shared(holder, label, beams_mesh(beams), material)
+
+static func beams_mesh(beams: Array[Transform3D]) -> ArrayMesh:
 	var tool := SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for beam: Transform3D in beams:
 		_append_box(tool, Vector3.ONE, beam)
+	return GpuReadback.made(tool)
+
+static func add_shared(holder: Node3D, label: String, mesh: Mesh, material: Material) -> MeshInstance3D:
 	var course := MeshInstance3D.new()
 	course.name = label
-	course.mesh = GpuReadback.made(tool)
+	course.mesh = mesh
 	course.material_override = material
 	course.set_meta("opaque_material", material)
 	holder.add_child(course)
+	return course
+
+const LEAF_RINGS: String = "res://data/house_kit/leaf_rings.json"
+static func leaf_ring(path: String) -> Dictionary:
+	return TypedRead.dict(TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(LEAF_RINGS)), "leaves"), path)
+
+static func ring_mesh(ring: Dictionary) -> ArrayMesh:
+	var out := _as_vec3(ring.get("at")).z
+	var beams: Array[Transform3D] = []
+	for face: float in [1.0, -1.0]:
+		for each: Variant in TypedRead.arr(ring, "fittings"):
+			var row := TypedRead.dict_of(each)
+			var at := _as_vec3(row.get("at"))
+			beams.append(Transform3D(Basis(Vector3.BACK, deg_to_rad(_as_float(row.get("turn")))) * Basis.from_scale(_as_vec3(row.get("size"))),
+					Vector3(at.x, at.y, face * (out + at.z))))
+	return beams_mesh(beams)
 
 static func append_box(tool: SurfaceTool, size: Vector3, xform: Transform3D) -> void:
 	_append_box(tool, size, xform)

@@ -9,7 +9,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from tools.house_lab import door_iron  # noqa: E402
+from tools.house_lab import door_iron, part_mesh  # noqa: E402
 
 KIT = ROOT / "data" / "house_kit"
 AUTHORED = ("space:house-15120", "space:the-inner-yard", "space:beorns-hall", "space:house-12344")
@@ -53,6 +53,22 @@ class DoorIron(unittest.TestCase):
                     self.assertGreaterEqual(row["at"][0] - half[0], 0.0)
                     self.assertLessEqual(row["at"][0] + half[0], wide)
                     self.assertLessEqual(abs(row["at"][1]) + half[1], high / 2)
+
+    def test_a_kit_leaf_with_no_handle_of_its_own_carries_the_shared_ring(self) -> None:
+        table = json.loads((KIT / "leaf_rings.json").read_text(encoding="utf-8"))["leaves"]
+        self.assertEqual(list(table), ["res://assets/house_parts/bree/door-leaf.glb"])
+        held = table["res://assets/house_parts/bree/door-leaf.glb"]
+        plate = {"at": [0.0, 0.0, 0.007], "size": [0.09, 0.14, 0.026]}
+        self.assertEqual(held["fittings"], [{k: v for k, v in row.items() if k != "near"} for row in door_iron.ring(0.0, door_iron.PROUD)] + [plate])
+        vertices = [tuple(at) for part in part_mesh.read(ROOT / "assets" / "house_parts" / "bree" / "door-leaf.glb") for at in part["vertices"]]
+        low, high = ([pick(at[axis] for at in vertices) for axis in range(3)] for pick in (min, max))
+        across, up, out = held["at"]
+        reach = door_iron.RING[0] + door_iron.RING[1]
+        self.assertGreater(across - reach, low[0])
+        self.assertLess(across + reach, 0.0)
+        self.assertTrue(low[1] + high[1] * 0.4 < up < high[1] * 0.6)
+        self.assertLess(out - door_iron.SUNK, high[2])
+        self.assertGreater(out + held["fittings"][0]["at"][2] + door_iron.RING[1] / 2, high[2])
 
     def test_a_home_shows_no_door_that_cannot_open(self) -> None:
         for space, plan in json.loads((KIT / "outer" / "homes.json").read_text(encoding="utf-8"))["spaces"].items():
