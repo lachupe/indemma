@@ -331,7 +331,9 @@ static func ledge_sections(course: PackedVector3Array, legs: Array = []) -> Arra
 		var p: Vector3 = course[i]
 		if i > 1:
 			along += Vector2(p.x - course[i - 1].x, p.z - course[i - 1].z).length()
-		sections.append([p - out * (WayShape.ledge_into() + room[i - 1][0]), p, along, out, room[i - 1], i - 1])
+		var free: PackedFloat64Array = room[i - 1]
+		var stands_out: float = free[0]
+		sections.append([p - out * (WayShape.ledge_into() + stands_out), p, along, out, free, i - 1])
 	return sections
 
 ## A section no walk cuts back (ledge_cut()'s `room`).
@@ -363,9 +365,12 @@ static func ledge_cut(p: Vector3, out: Vector3, along: float, room := PackedFloa
 		elif k in [0, 1, 11, 12]:
 			y = maxf(y, -room[2])
 		elif k == 10:
-			y = maxf(y, -room[2] * 0.5)
+			var down: float = room[2]
+			y = maxf(y, -down * 0.5)
 		if LEDGE_RAMPED.has(k):
-			y = minf(y, room[5] * LEDGE_RAMPED[k].x - LEDGE_RAMPED[k].y)
+			var ramped: Vector2 = LEDGE_RAMPED[k]
+			var edge: float = room[5]
+			y = minf(y, edge * ramped.x - ramped.y)
 		points.append(p + out * x + Vector3.UP * y)
 	return points
 
@@ -645,8 +650,9 @@ static func into_cliff(stages: Array, k: int, ahead: Vector3 = Vector3.FORWARD) 
 	var into: Vector3 = ahead
 	var best: int = 2 * stages.size()
 	for j: int in range(stages.size()):
-		var up: Vector3 = stages[j][1] - stages[j][0]
-		var level := Vector3(up.x, 0.0, up.z)
+		var foot: Vector3 = stages[j][0]
+		var top: Vector3 = stages[j][1]
+		var level := Vector3(top.x - foot.x, 0.0, top.z - foot.z)
 		if level.length() <= 0.01:
 			continue
 		var cost: int = absi(j - k)
