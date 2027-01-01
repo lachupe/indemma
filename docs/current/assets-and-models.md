@@ -86,6 +86,13 @@ rooms'. In its own room and in those, the crowd's places and the player's spot k
 any height: the piece's `gem.solid` boxes, else its size. A keeper's own spot is not tested. Only its own room draws it,
 and walks still cross it.
 
+A row with `floor_of`, a list of rooms, says the model is the whole floor of each of them: a stair's landing, a crossing
+of stone. The game lays no floor of its own there, strews nothing and makes up no furniture; only props the hand stands
+remain. Name a room only where the model covers all a body may walk on; nothing measures that. In a room that is a bridge
+it replaces the props, while the bed far under the crossing (water, lava, a dark drop) stays, so take the old bridge's
+reading out in the same change. A room whose floor the cave's rock draws (the cave step) or whose ground the land draws
+(the check `model_floors`) is refused. A model that fails its fit is not drawn and its rooms keep their floors.
+
 ## Where the files live
 
 - **In git**: `assets/cavekit` (Kenney's Modular Cave Kit, GLB only), `assets/dungeonkit` (worked stone, the same

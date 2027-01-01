@@ -2,6 +2,7 @@
 extends "res://tests/test_support.gd"
 
 const WorldSurfaceScript = preload("res://src/shared/map/world_surface.gd")
+const HouseFurniture = preload("res://src/runtime/houses/house_furniture.gd")
 
 const FOOT: String = "1"
 const TOP: String = "2"
@@ -26,6 +27,7 @@ func run() -> void:
 		check_eq(floor_of(made, id).input, floor_of(plain, id).input, "and room %s's floor is the same as before" % id)
 	made.layout.ground.land.surface.read_sockets({"list": [], "floor": []})
 	check(floor_of(made, TOP).laid, "with the model gone the room has its own floor again")
+	dressing()
 	print("Model floor smoke: " + ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
 
@@ -40,3 +42,35 @@ func made_map(models: Array) -> MapCatalogue:
 	surface.read_sockets({"list": [], "floor": models})
 	map.layout.ground.land.surface = surface
 	return map
+
+func dressing() -> void:
+	check(RoomProps.load_rules(), "the prop rules load: " + RoomProps.error)
+	for named: bool in [false, true]:
+		var map := MapCatalogue.new()
+		var overlay := MapOverlay.new()
+		map.index_room({"room_id": TOP, "server_id": "1002", "name": "A Dining Hall", "map_position_enu": [3, 0, 0], "fields": {"terrain": ["INDOORS"]}, "exits": {}})
+		overlay.set_room_entry(TOP, {"add": [{"prop": "barrel", "origin": "reading", "evidence": "Room furnishings"},
+			{"prop": "chest", "origin": "hand", "evidence": "Placed by hand"}]})
+		bake_made_up(map, overlay)
+		if map.layout.ground == null or map.layout.ground.land == null:
+			map.layout.take_grounds({TOP: {"f": 0.0}})
+		var surface: WorldSurfaceScript = WorldSurfaceScript.new()
+		surface.read_sockets({"list": [], "floor": [{"id": "gem.stair", "drawn": true, "rooms": {FOOT: "on"}, "floor_of": [TOP] if named else []}]})
+		map.layout.ground.land.surface = surface
+		var view := MapRoomView.new()
+		root.add_child(view)
+		view.build_map_room(map, overlay, TOP)
+		check_eq(HouseFurniture.purpose(view, map).is_empty(), named, "furniture is made up only where the floor is no model's (%s)" % named)
+		var laying := PropLaying.new(view, map, overlay)
+		while laying.run(FrameBudget.AT_ONCE):
+			pass
+		check_eq(kinds_kept(laying), ["chest"] if named else ["barrel", "chest"], "on a model only the hand's props stay (%s)" % named)
+		view.free()
+
+func kinds_kept(laying: PropLaying) -> Array[String]:
+	var kept: Array[String] = []
+	for item: Dictionary in laying.items:
+		if str(item["prop"]) in ["barrel", "chest"]:
+			kept.append(str(item["prop"]))
+	kept.sort()
+	return kept

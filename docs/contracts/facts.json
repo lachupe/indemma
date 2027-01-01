@@ -2580,7 +2580,8 @@
    "guards": [
     "tests/model_floor_smoke.gd",
     "tests/test_socket_fit.py",
-    "tests/test_cave_shell.py"
+    "tests/test_cave_shell.py",
+    "tests/test_model_floors_verified.py"
    ],
    "drawn_check": "tests/model_floor_smoke.gd (the floor as RoomFloor gives it to every drawer)",
    "ticket": "FEAT.939",
