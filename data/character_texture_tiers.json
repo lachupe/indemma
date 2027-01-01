@@ -4,25 +4,25 @@
 		"res://assets/creatures/meshy/Harry_Goatleaf_Meshy.glb": {
 			"class": "big",
 			"medium": "res://assets/texture_variants/characters/medium/creatures/meshy/Harry_Goatleaf_Meshy.glb",
-			"source": "tripo-studio/four-bodies-0101/work/harry-eyes.glb",
+			"source": "tripo-studio/four-bodies-0101/finished/harry.glb",
 			"finish": "--smooth --turn 0.0"
 		},
 		"res://assets/creatures/meshy/Lamplighter_Meshy.glb": {
 			"class": "big",
 			"medium": "res://assets/texture_variants/characters/medium/creatures/meshy/Lamplighter_Meshy.glb",
-			"source": "tripo-studio/four-bodies-0101/work/lamp-lighter-eyes.glb",
+			"source": "tripo-studio/four-bodies-0101/finished/lamp-lighter.glb",
 			"finish": "--smooth --turn 0.0"
 		},
 		"res://assets/creatures/meshy/Thurn_Meshy.glb": {
 			"class": "big",
 			"medium": "res://assets/texture_variants/characters/medium/creatures/meshy/Thurn_Meshy.glb",
-			"source": "tripo-studio/four-bodies-0101/work/thurn-eyes.glb",
+			"source": "tripo-studio/four-bodies-0101/finished/thurn.glb",
 			"finish": "--smooth --turn 0.0"
 		},
 		"res://assets/creatures/meshy/Youngling_Stonehide_Meshy.glb": {
 			"class": "big",
 			"medium": "res://assets/texture_variants/characters/medium/creatures/meshy/Youngling_Stonehide_Meshy.glb",
-			"source": "tripo-studio/four-bodies-0101/work/young-troll-eyes.glb",
+			"source": "tripo-studio/four-bodies-0101/finished/young-troll.glb",
 			"finish": "--smooth --turn 0.0"
 		},
 		"res://assets/creatures/meshy/players/Beorning_Warrior_Female_Meshy.glb": {
