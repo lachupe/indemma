@@ -10,12 +10,13 @@ verification: {"visual": "After the next bake no loose rock hangs on the cliff b
 topic_plan: "self"
 fast_check: "tests.test_side_pieces"
 deep_check: "bake side check T0/T1, pictures of 8345"
-implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "Pull"]
 stage: "handed-over"
 branch: "fix/cliff-rocks-0101@4b36e0963f"
 worktree: "mume3d-me-rocks"
 stage_note: "gated; independent review still to do"
 assignment: {"session": "2e348d3e-1bd7-53f9-a43e-a98404ee970d", "name": "Pull", "machine": "archalpha", "worktree": "mume3d-me-rocks", "branch": "fix/cliff-rocks-0101@4b36e0963f", "started": "2027-01-01T05:28:40Z"}
+implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "Pull"]
+review: {"reviewer": "a01320c429029d2fd", "model": "opus", "day": "2027-01-01", "sha": "0964d1fab2f8", "verdict": "land", "check": ["test_side_pieces.py", "test_wall_slopes.py"], "remaining": "look at 8345 and 16351 after the bake; T1_loose_hangs in a real bake; time on a quiet machine", "source": "<storage>/topics/town-reports-1231/REVIEW-rocks-round3.md", "topic": {}, "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d"}
 ---
 
 # FIX.2509 — Loose rocks, stones and scree hang in the air on cliff faces (63,326 pieces map-wide), seen beside the Wolf Gate at 8345
@@ -57,3 +58,15 @@ Capture rooms: 8345
 Updated: 2027-01-01
 Implemented: in the bake; visible only after the next bake.
 Blockers / unverified: the look in the game until a bake has run; side closure was proven offline with the real side stage.
+
+## Independent review 2027-01-01 · 0964d1fab2f8 · a01320c429029d2fd
+
+- reviewer: a01320c429029d2fd
+- model: opus
+- day: 2027-01-01
+- sha: 0964d1fab2f8
+- verdict: land
+- check: test_side_pieces.py, test_wall_slopes.py
+- remaining: look at 8345 and 16351 after the bake; T1_loose_hangs in a real bake; time on a quiet machine
+- source: <storage>/topics/town-reports-1231/REVIEW-rocks-round3.md
+- recorded_by: 2e348d3e-1bd7-53f9-a43e-a98404ee970d
