@@ -29,6 +29,9 @@ const UNDERCUT: float = 0.3
 const COLLAR_EVERY: float = 12.0
 const COLLAR_OUT: float = 0.7
 const COLLAR_HIGH: float = 1.5
+const GLOW := Color(0.80, 0.95, 1.20)
+const GLOW_FROM := Vector3(0.55, 0.65, -0.52)
+const GLOW_AWAY: float = 0.32
 
 class Rock extends RefCounted:
 	var soft := FastNoiseLite.new()
@@ -80,7 +83,7 @@ static func build(catalogue: MapCatalogue, level: Dictionary, origin: Vector3i) 
 	var node := MeshInstance3D.new()
 	node.name = "Chasm"
 	node.mesh = mesh(rims, level, origin)
-	node.material_override = ChimneyShaft.walls_material()
+	node.material_override = MaterialLibrary.standard(Color.WHITE, 1.0, MaterialLibrary.VERTEX_COLOURS | MaterialLibrary.CULL_OFF | MaterialLibrary.NO_FOG | MaterialLibrary.UNSHADED)
 	DrawReach.none(node)
 	return node
 
@@ -146,9 +149,17 @@ static func add_rock(tool: SurfaceTool, upper: Row, lower: Row, turn: int) -> vo
 		var order: Array[int] = [0, 1, 2, 0, 2, 3]
 		if (i + turn) % 2 == 0:
 			order = [0, 1, 3, 1, 2, 3]
-		for t: int in order:
-			tool.set_color(tones[t])
-			tool.add_vertex(corners[t])
+		for k: int in range(0, order.size(), 3):
+			add_lit(tool, corners, tones, order.slice(k, k + 3))
+
+static func add_lit(tool: SurfaceTool, corners: Array[Vector3], tones: Array[Color], order: Array[int]) -> void:
+	var normal: Vector3 = (corners[order[1]] - corners[order[0]]).cross(corners[order[2]] - corners[order[0]]).normalized()
+	var facing: float = 0.5 + 0.5 * normal.dot(GLOW_FROM.normalized())
+	var shade: float = lerpf(GLOW_AWAY, 1.0, facing * facing)
+	for t: int in order:
+		var tone: Color = tones[t]
+		tool.set_color(Color(tone.r * GLOW.r * shade, tone.g * GLOW.g * shade, tone.b * GLOW.b * shade))
+		tool.add_vertex(corners[t])
 
 static func outward(line: PackedVector2Array, i: int) -> Vector2:
 	var count: int = line.size()
@@ -180,9 +191,9 @@ static func band(tool: SurfaceTool, upper: Array[Vector3], lower: Array[Vector3]
 	for i: int in range(upper.size()):
 		var j: int = (i + 1) % upper.size()
 		var corners: Array[Vector3] = [upper[i], upper[j], lower[j], lower[i]]
-		for t: int in [0, 1, 2, 0, 2, 3]:
-			tool.set_color(high if t < 2 else low)
-			tool.add_vertex(corners[t])
+		var tones: Array[Color] = [high, high, low, low]
+		add_lit(tool, corners, tones, [0, 1, 2])
+		add_lit(tool, corners, tones, [0, 2, 3])
 
 static func add_bottom(tool: SurfaceTool, loop: PackedVector2Array, height: float, origin: Vector3i) -> void:
 	var bounds := Rect2(loop[0], Vector2.ZERO)
