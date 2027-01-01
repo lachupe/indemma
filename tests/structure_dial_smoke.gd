@@ -274,8 +274,8 @@ func khuzur_portal_rule() -> void:
 	var built: bool = HouseKitCrown.build_portal(khuzur.icon, "space:house-15120")
 	check(built, "HouseKitCrown.build_portal builds space:house-15120")
 	check(khuzur.icon.pieces.size() >= 3, "Khuzur portal has batched wall/timber/roof pieces")
-	var panes := khuzur.icon.get_node_or_null("HouseKitWindowPanes") as MultiMeshInstance3D
-	check(panes != null and panes.multimesh != null and panes.multimesh.instance_count >= 4, "Khuzur portal has batched HouseKitWindowPanes")
+	var panes := khuzur.icon.get_node_or_null("HouseKitWindowPanes") as MeshInstance3D
+	check(panes != null and panes in khuzur.icon.pieces, "Khuzur portal's window glass stands among its pieces")
 	var plinth := khuzur.icon.get_node_or_null(Placement.FOOT) as MeshInstance3D
 	check(plinth != null and Placement.is_foot(plinth), "Khuzur portal has a deep plinth labelled Foot")
 	var box: AABB = ModelFooting.bounds(khuzur.icon)

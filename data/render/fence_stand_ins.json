@@ -1,0 +1,10 @@
+{
+  "note": "A side piece is narrower than it is tall or about square. A family model whose own length is over `longest` times its height is pressed into a smear on it, so the client draws the model named here in its place. `upright` models are uprights side by side or woven rods, which only grow thinner or denser. Only sides of a room of a place the found layer gives one of `near_found_icons`, or of a room one open exit from it or its front room, draw the stand-in. The baked variant index stays as it is.",
+  "longest": 1.6,
+  "near_found_icons": ["village"],
+  "stand_ins": {
+    "m1121_fence_split_rail": "rustic_fence_rail_three_post",
+    "next_post_rail_fence_run": "rustic_fence_rail_three_post"
+  },
+  "upright": ["m1121_fence_wattle", "orc_palisade_run"]
+}

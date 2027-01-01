@@ -41,7 +41,7 @@ func follow() -> void:
 		if drawn.has_meta(PropLights.PORCH_LAMP):
 			PropLights.put_porch_out(drawn, _dark)
 			continue
-		var panes := PieceSurfaces.own_override(drawn) as ShaderMaterial if drawn is MultiMeshInstance3D else null
+		var panes := PieceSurfaces.own_override(drawn) as ShaderMaterial
 		if panes != null and panes.shader == HouseKitCrown.WINDOW_SHADER:
 			PieceSurfaces.dress(drawn, {PANE_PARAMETER: 1.0 if _dark else null})
 
