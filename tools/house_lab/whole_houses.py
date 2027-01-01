@@ -158,8 +158,8 @@ class Site:
         home = outer_crowns.kit_plans(str(ROOT)).get(space) or {}
         if not isinstance(home.get("look"), dict) or not home.get("door_side"):
             raise NoHouse(f"{space}: no planned home stands outside")
-        made = whole_plan.outside(home, [Seen(room, self.size(room)) for room in members])
-        return {"schema": OUTSIDE_SCHEMA, "rooms": members, "key": made["key"], "old": made["old"], "placements": made["placements"]}
+        made = whole_plan.outside(home, [Seen(room, self.size(room)) for room in members], {room: [way.side for way in ways_of(self.sides, room)[1]] for room in members})
+        return {"schema": OUTSIDE_SCHEMA, "rooms": members, "key": made["key"], "old": made["old"], **{name: made[name] for name in ("placements", "shut") if name in made}}
 
     def same_ridge(self, room: str, space: str) -> None:
         shown, kept = ways_of(self.sides, room)

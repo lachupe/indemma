@@ -61,7 +61,7 @@ static func drawn_outside(space: String, row: Dictionary) -> Dictionary:
 	if name.is_empty():
 		return row
 	var drawn := TypedRead.dict_of(JsonFile.fixed(OUTSIDE_FOLDER + name + ".json"))
-	return row.merged({"key": drawn["key"], "placements": drawn["placements"], "old": drawn["old"]}, true)
+	return row.merged({"key": drawn["key"], "placements": drawn["placements"], "shut": TypedRead.arr(drawn, "shut"), "old": drawn["old"]}, true)
 
 static func is_whole(plan: Dictionary) -> bool:
 	return TypedRead.flag(plan, BuildingIndex.WHOLE_PLAN)
