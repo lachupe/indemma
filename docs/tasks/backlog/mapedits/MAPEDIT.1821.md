@@ -15,7 +15,7 @@ deep_check: "the request camera after the bake"
 reporter: "86c4c606"
 landed: "864de26ea55d 2026-12-31"
 implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "Mapedit and map fixes", "Pull"]
-stage: "handed-over"
+stage: "in-progress"
 branch: "mapedit/lorien-round-0101"
 worktree: "mume3d-me-banks"
 assignment: {"session": "2e348d3e-1bd7-53f9-a43e-a98404ee970d", "name": "Pull", "machine": "archalpha", "worktree": "mume3d-me-banks", "branch": "mapedit/lorien-round-0101", "started": "2027-01-01T04:58:48Z"}
