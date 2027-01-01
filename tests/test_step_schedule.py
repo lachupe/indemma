@@ -149,6 +149,14 @@ class Schedule(StubRelease):
 
 
 class After(unittest.TestCase):
+    def test_steps_that_wait_for_each_other_are_a_failure(self):
+        with tempfile.TemporaryDirectory() as work:
+            script = ("import sys; from bake import step_schedule as s; s.AFTER = {'8f': '8n'}; "
+                      "sys.exit(s.Schedule([s.Step(t, t, t, ['false']) for t in ('8f', '8n')], sys.argv[1], at_once=2).run())")
+            done = subprocess.run([sys.executable, "-c", script, work], cwd=ROOT, capture_output=True, text=True, timeout=30)
+        self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
+        self.assertIn("never ran: 8f 8n", done.stderr)
+
     def waits(self, at_once, left_out=()):
         plan = [step_schedule.Step(tag, tag, tag, [tag]) for tag in step_folders.order() if tag not in left_out]
         return step_schedule.Schedule(plan, "", at_once=at_once).waits
@@ -172,7 +180,9 @@ class WholeRelease(StubRelease):
         machine.write_text(machine.read_text() + "[[ \"${1:-}\" != --export ]] || echo BAKE_STEPS=2\n")
         done = self.release()
         self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
-        self.assertEqual(sorted(self.traced()), sorted(tag for tag in STUB_TAGS if tag not in NOT_STUBBED))
+        ran = self.traced()
+        self.assertEqual(sorted(ran), sorted(tag for tag in STUB_TAGS if tag not in NOT_STUBBED))
+        self.assertLess(ran.index("8t"), ran.index("8f"))
 
 
 class Sizing(unittest.TestCase):

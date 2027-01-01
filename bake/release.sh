@@ -25,7 +25,8 @@
 # to <scratch>/bake-kept/ (the newest one kept). A failed one is kept with failed.json under <scratch>/bake-failed/ and never places or pushes.
 # Whether a release is needed is bake/needs.py's one answer.
 #
-# bake/step_schedule.py runs the steps: a step starts when every earlier step it reads from has ended well (bake/step_folders.py waits_for()).
+# bake/step_schedule.py runs the steps: a step starts when every earlier step it reads from has ended well (bake/step_folders.py waits_for()),
+# and with more than one at once the far levels also when the room tiles have (AFTER).
 # With more than one at once a step's lines still come whole: those of the step that started first as they are printed, the next step's after
 # them. When a step fails no other starts and the one beside it is stopped; what that one finished is in the store.
 #
