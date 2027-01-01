@@ -83,9 +83,23 @@ static func build(catalogue: MapCatalogue, level: Dictionary, origin: Vector3i) 
 	var node := MeshInstance3D.new()
 	node.name = "Chasm"
 	node.mesh = mesh(rims, level, origin)
-	node.material_override = MaterialLibrary.standard(Color.WHITE, 1.0, MaterialLibrary.VERTEX_COLOURS | MaterialLibrary.CULL_OFF | MaterialLibrary.NO_FOG | MaterialLibrary.UNSHADED)
+	node.material_override = painted()
 	DrawReach.none(node)
 	return node
+
+static func painted() -> StandardMaterial3D:
+	return MaterialLibrary.standard(Color.WHITE, 1.0, MaterialLibrary.VERTEX_COLOURS | MaterialLibrary.CULL_OFF | MaterialLibrary.NO_FOG | MaterialLibrary.UNSHADED)
+
+static func warm_drawn() -> Array[Dictionary]:
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	tool.set_smooth_group(FLAT)
+	add_bottom(tool, PackedVector2Array([Vector2.ZERO, Vector2.ONE]), 0.0, Vector3i.ZERO)
+	tool.generate_normals()
+	var node := MeshInstance3D.new()
+	node.mesh = GpuReadback.made(tool)
+	node.material_override = painted()
+	return [{"piece": node}]
 
 static func mesh(rims: Array[ChimneyShaft.Rim], level: Dictionary, origin: Vector3i) -> Mesh:
 	var tool := SurfaceTool.new()
