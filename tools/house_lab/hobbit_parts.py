@@ -555,7 +555,7 @@ def reach_at(points, x):
 
 
 def knob(front):
-    made, rings = Solid("body", smooth=70.0), []
+    made, rings = Solid("accent", smooth=70.0), []
     for r, z in ((0.1, front - 0.02), (0.1, front + 0.012), (0.045, front + 0.025), (0.035, front + 0.06), (0.075, front + 0.085), (0.088, front + 0.12), (0.07, front + 0.155), (0.03, front + 0.172)):
         rings.append([made.at((r * math.cos(t), r * math.sin(t), z), BRASS) for t in np.linspace(0.0, math.tau, 10, endpoint=False)])
     return made.loft(rings)
@@ -585,7 +585,7 @@ def leaf(spec, name, paint):
     for y in (-0.52, 0.52):
         span = math.sqrt(max(0.0, half ** 2 - y ** 2)) - 0.1 if spec["kind"] == "round" else half - 0.05
         line = [(-span, y - 0.045), (span * 0.72, y - 0.03), (span * 0.86, y - 0.07), (span * 0.97, y), (span * 0.86, y + 0.07), (span * 0.72, y + 0.03), (-span, y + 0.045)]
-        straps.append(slab(line, ((0.0, 0.04, 0.8), (0.0, 0.08, 0.9), (0.008, 0.087, 1.0))))
+        straps.append(slab(line, ((0.0, 0.04, 0.8), (0.0, 0.08, 0.9), (0.008, 0.087, 1.0)), "trim"))
     return [*made, *painted(straps, IRON), knob(0.065)]
 
 
@@ -686,6 +686,7 @@ def coloured(solid, tone):
     return solid
 
 
+METALS = {"trim": "iron", "accent": "brass"}
 BRASS, IRON = np.array((1.0, 0.72, 0.3)), np.array((0.09, 0.085, 0.08))
 GLASS_FAR = (0.1, 0.13, 0.17)
 

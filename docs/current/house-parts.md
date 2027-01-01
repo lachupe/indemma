@@ -40,6 +40,7 @@ not all in the building at the drawn size and place it was written for; the olde
 It is read by the game only, so a change needs no bake; a group the hand has newly joined is one building only after the next bake.
 
 The rows of `kit_portal` stand in `data/house_kit/outer_crowns.json` and in one file per batch under `data/house_kit/outer/`; a place stands in one of them only. `python3 tools/house_lab/outer_homes.py space:NAME ...` builds the named places of `outer/homes.json` and leaves the others as stored; `--world CHECKOUT` reads another checkout's `data/world`; `--check` writes nothing and names the places whose stored row is stale. A front that `no_door` names keeps its door and its leaf, and has a shut state (`shut`) without them. The ratchet needs no line for a batch: rooms that leave an old drawer change nothing in it.
+Far off, a modelled outside leaf is a box of its opening's size. A round leaf is a disc of sixteen sides in its own mean paint instead (`HouseKitParts.disc()`): its own points say whether it is round, so no list names it, and it turns in the same mesh. The iron straps and the brass knob of a hobbit leaf are surfaces of their own (`trim`, `accent`) in the shared `iron` and `brass` of `materials.json`; they turn with the boards and are not drawn far off.
 
 Caves, mines and ships are in no row. The wall kits under the older lids keep their dwarven, elven, Numenorean and orcish meshes. Their
 placement moves to the plan. `--json=FILE` writes every place with its rooms, people, building type and frame.
