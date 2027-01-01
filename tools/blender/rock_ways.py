@@ -13,6 +13,11 @@ FRAGMENTS = ("meshy-models-1121/Rock_Angular.glb", "meshy-lcplants/Boulder_Small
              "meshy-models-1121/Rock_Flat_Slab.glb")
 FALL = "meshy-cave-formations/Cave_Rubble_Collapse.glb"
 CREASE = math.radians(38)
+SCREEN_GAMMA = 2.2
+STONE_ROUND = 0.55
+LIES_ALONG = 0.4
+FACES_FAN = 1.0
+STONE_CUTS = np.array([(1, 0.1, 0.1), (-0.15, 1, 0.05), (0.1, -0.1, 1), (0.66, 0.6, 0.25), (-0.6, 0.55, 0.45), (0.3, -0.5, 0.72)])
 
 
 def lattice(seed):
@@ -179,7 +184,7 @@ def fractured(name, field, low, high, step, budget, gone, ease):
 
 def tint(mesh, light):
     layer = mesh.color_attributes.new("Color", "FLOAT_COLOR", "POINT")
-    light = np.clip(light, 0, 1)
+    light = np.clip(light / np.percentile(light, 70), 0, 1) ** (1 / SCREEN_GAMMA)
     layer.data.foreach_set("color", np.stack([light, light, light, np.ones(len(light))], axis=1).ravel().tolist())
     mesh.color_attributes.render_color_index = 0
 
@@ -261,6 +266,9 @@ def tor(top=4.6, root=7.2):
         a = math.radians(turn)
         sides.append((math.cos(a), math.sin(a), far, batter))
     middle = np.array([0.95, 0.95])
+    corner = np.array([math.cos(math.radians(140)), math.sin(math.radians(140))])
+    fallen = ((-2.8, 0.9, 0.5, 0.5), (-3.0, 2.0, 0.3, 0.28), (-2.5, 3.9, 0.7, 0.7), (-1.6, 5.0, 0.48, 0.42), (0.2, 5.75, 0.66, 0.6),
+              (1.5, 6.15, 0.36, 0.32), (0.75, -2.4, 0.5, 0.42), (-0.1, -2.6, 0.3, 0.25))
 
     def field(p):
         level = np.clip((top - 0.3 - p[:, 2]) / 0.7, 0, 1)
@@ -268,9 +276,12 @@ def tor(top=4.6, root=7.2):
         flat = p[:, :2] + sway
         down = top - p[:, 2]
         body = np.full(len(p), -9.0)
+        spread = 0.5 * np.exp(-np.maximum(0, p[:, 2] + 0.15 + 0.5 * noise(grid, p * np.array([1, 1, 0.3]) + 71, 1.5)) / 0.55) - 0.25
         for nx, ny, far, batter in sides:
-            plane = (flat[:, 0] - middle[0]) * nx + (flat[:, 1] - middle[1]) * ny - far - 0.1 - batter * down
+            plane = (flat[:, 0] - middle[0]) * nx + (flat[:, 1] - middle[1]) * ny - far - 0.1 - batter * down - spread
             body = np.maximum(body, plane) + 0.09 * np.clip(0.5 - np.abs(body - plane), 0, 1)
+        past = (flat[:, 0] - middle[0]) * corner[0] + (flat[:, 1] - middle[1]) * corner[1] - 4.15 - 0.16 * down - spread
+        body = -joined(-body, -past, 0.25)
         warped = np.stack([flat[:, 0], flat[:, 1], p[:, 2] + 0.14 * p[:, 0] - 0.08 * p[:, 1] + 0.3 * noise(grid, p + 60, 2.0)], axis=1)
         slab, rim = cells(6, warped, (2.7, 2.5, 3.9))
         chip, edge = cells(14, warped + 5, (1.15, 1.25, 0.8))
@@ -290,7 +301,16 @@ def tor(top=4.6, root=7.2):
         gully = np.maximum(np.maximum(tread - p[:, 2], p[:, 0] - inner), p[:, 1] - 4.4)
         body = -joined(-body, gully, 0.1)
         grain = rough(grid, p, ((1.5, 0.08), (0.55, 0.07), (0.24, 0.03)))
-        return body + grain * (0.25 + 0.75 * level)
+        body = body + grain * (0.25 + 0.75 * level)
+        for x, y, broad, high in fallen:
+            turned = 2.3 * x + y
+            at = p - np.array([x, y, -0.25])
+            along = np.stack([at[:, 0] * math.cos(turned) + at[:, 1] * math.sin(turned), at[:, 1] * math.cos(turned) - at[:, 0] * math.sin(turned),
+                              at[:, 2] + 0.25 * at[:, 0]], axis=1) / np.array([broad, broad * 0.75, high])
+            cut = np.max(np.abs(along @ STONE_CUTS.T), axis=1) + 0.1 * noise(grid, p + 7 * x, 0.35)
+            body = np.minimum(body, (cut - 0.95) * high * 0.8)
+        reach = np.maximum(np.abs(p[:, 0] - 1.4) - 4.65, np.abs(p[:, 1] - 1.8) - 4.73)
+        return np.maximum(body, reach + 0.08 * noise(grid, p + 90, 0.7))
 
     def gone(c):
         return c.z < (-1.3 if c.x < 0.9 else -root)
@@ -354,6 +374,36 @@ def source(rel):
     return mesh
 
 
+def broad_face_out(mesh, flat, shape, out, draw):
+    normals = np.array([p.normal for p in mesh.polygons]) / np.array(shape)
+    size = np.linalg.norm(normals, axis=1)
+    area = np.array([p.area for p in mesh.polygons]) * size
+    normals /= size[:, None]
+    best, turn = -1.0, None
+    for _ in range(36):
+        tried = Euler((draw.uniform(-0.7, 0.7), draw.uniform(-0.7, 0.7), draw.uniform(0, math.tau))).to_matrix()
+        seen = area @ np.clip(normals @ np.array(flat @ tried).T @ np.array(out), 0, 1) ** 14
+        if seen > best:
+            best, turn = seen, tried
+    return turn
+
+
+def round_stones(mesh):
+    at = np.array([v.co for v in mesh.vertices])
+    middle = np.zeros(len(at) * 3)
+    mesh.attributes["middle"].data.foreach_get("vector", middle)
+    out = at - middle.reshape(-1, 3)
+    out /= np.maximum(np.linalg.norm(out, axis=1, keepdims=True), 1e-9)
+    normals = []
+    for polygon in mesh.polygons:
+        flat = np.array(polygon.normal)
+        for v in polygon.vertices:
+            n = flat + STONE_ROUND * out[v]
+            normals.append((n / np.linalg.norm(n)).tolist())
+    mesh.polygons.foreach_set("use_smooth", [True] * len(mesh.polygons))
+    mesh.normals_split_custom_set(normals)
+
+
 def heap_top(x, y, height):
     spread = 3.55 + 0.3 * np.sin(2.1 * x + 0.6) + 0.25 * np.sin(1.7 * y - 0.4)
     front = np.maximum(0, -(y + 0.2)) / spread
@@ -379,11 +429,15 @@ def rubble_heap(height=4.3):
                         float(heap_top(np.array([x]), np.array([y - e]), height)[0] - heap_top(np.array([x]), np.array([y + e]), height)[0]) / (2 * e), 1.0))
         if top <= 0:
             top, slope = 0.0, Vector((0, 0, 1))
-        flat = Vector((0, 0, 1)).rotation_difference(slope.normalized()).to_matrix()
-        shape = (size * draw.uniform(0.85, 1.35), size * draw.uniform(0.75, 1.1), size * draw.uniform(0.5, 0.85))
-        turn = Euler((draw.uniform(-0.5, 0.5), draw.uniform(-0.5, 0.5), draw.uniform(0, math.tau))).to_matrix()
+        flat = Matrix.Identity(3).lerp(Vector((0, 0, 1)).rotation_difference(slope.normalized()).to_matrix(), LIES_ALONG)
+        shape = (size * draw.uniform(0.85, 1.35), size * draw.uniform(0.75, 1.1), size * draw.uniform(0.6, 0.95))
+        aside = math.atan2(y - 3.0, x) + draw.uniform(-FACES_FAN, FACES_FAN)
+        out = Vector((math.cos(aside), math.sin(aside), (1.85 - top) / 4.5))
+        turn = broad_face_out(mesh, flat, shape, out.normalized(), draw)
         copy = mesh.copy()
         copy.transform(Matrix.Translation((x, y, top + shape[2] * (0.5 - sunk) + lift)) @ (flat @ turn).to_4x4() @ Matrix.Diagonal((*shape, 1)))
+        middle = copy.attributes.new("middle", "FLOAT_VECTOR", "POINT")
+        middle.data.foreach_set("vector", [x, y, top + shape[2] * (0.5 - sunk) + lift] * len(copy.vertices))
         obj = bpy.data.objects.new("stone", copy)
         bpy.context.collection.objects.link(obj)
         parts.append(obj)
@@ -397,6 +451,8 @@ def rubble_heap(height=4.3):
     faces = [(i * 17 + j, (i + 1) * 17 + j, (i + 1) * 17 + j + 1, i * 17 + j + 1) for i in range(20) for j in range(16)]
     under = new_object("under", flat, np.array(faces))
     cull(under.data, lambda c: c.z < -0.3)
+    under.data.attributes.new("middle", "FLOAT_VECTOR", "POINT").data.foreach_set(
+        "vector", [c for v in under.data.vertices for c in (v.co.x, v.co.y, -99.0)])
     parts.append(under)
     for x, y, size in ((-1.5, -1.0, 1.5), (1.35, -0.45, 1.6), (0.1, -2.0, 1.35), (-0.85, 0.4, 1.1), (2.35, -1.5, 1.2), (-2.5, 0.5, 1.3),
                        (0.55, -1.0, 1.0), (2.2, 1.0, 1.45), (-0.9, -2.9, 1.0), (-1.9, 2.2, 1.4), (1.5, 2.6, 1.3), (0.3, 0.7, 0.9)):
@@ -428,8 +484,7 @@ def rubble_heap(height=4.3):
     obj.name = "Way_Rubble_Climb"
     mesh = obj.data
     cull(mesh, lambda c: c.z < -0.12)
-    mesh.polygons.foreach_set("use_smooth", [True] * len(mesh.polygons))
-    mesh.set_sharp_from_angle(angle=math.radians(30))
+    round_stones(mesh)
     at = np.array([v.co for v in mesh.vertices])
     over = at[:, 2] - np.maximum(0, heap_top(at[:, 0], at[:, 1], height))
     tint(mesh, 0.5 + 0.5 * np.clip((over + 0.12) / 0.34, 0, 1))
