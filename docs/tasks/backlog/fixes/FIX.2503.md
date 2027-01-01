@@ -12,36 +12,31 @@ verification: {}
 # FIX.2503 — Far view: a miniature drawn without its sheer ground stops the bake (cliff_near reads None)
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: found by the one-time type check of BAKE.136; the user, 2027-01-01, answered "fine" to closing that ticket after being told this mistake gets its own small ticket.
+Outcome: `cliff_near()` in bake/far/land_place.py:429 handles a miniature without sheer ground. Its branch for `sheer is None` reads `sheer.shape`, so it raises AttributeError in place of giving "cliff seen everywhere".
+Depends on: none.
+Constraints: docs/contracts/bake-rules.md; the same bytes for every miniature that has its sheer ground. The change wakes the steps that read this file, so it goes with the next far view change, never with a bake of its own.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: none new.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- `laid_mini()` with a drawn miniature whose `sheer` is None lays its cliff over the whole miniature, or `sheer` stops being optional there and a piece without it is refused by name. The fixer finds out whether such a piece can still come from the store and chooses by that.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+A unit test of `cliff_near()` and `laid_mini()` without sheer ground; then the next normal bake.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- `cliff_near()` is called from `flat_cliff()` (guarded against None) and from `laid_mini()` at line 511 (not guarded). `Drawn.sheer` is None by default and when the unpacked piece has none (bake/far/land_drawn.py:71, 325).
+- bake1231b passed without hitting it. In since a3f58010a9 (PERF.216).
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2027-01-01 Europe
+Commit: none (ticket only)
+Implemented: nothing yet
+Validation: none
+Next action: fix with the next far view change
+Blockers / unverified: whether a piece without sheer ground can still occur
