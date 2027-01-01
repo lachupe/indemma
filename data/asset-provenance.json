@@ -33693,6 +33693,40 @@
 			]
 		},
 		{
+			"id": "durins-chimney-crossing-0127",
+			"name": "Crossing and surviving ring of Durin's Chimney",
+			"author": "modelled by the project with tools/house_lab/chimney_crossing.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/moria",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2027-01-01",
+			"notes": [
+				"Original vertex-coloured geometry from the crossing data beside the tool. Regenerate with python3 -m tools.house_lab.chimney_crossing."
+			]
+		},
+		{
+			"id": "durins-chimney-stair-0127",
+			"name": "Surviving stair round the pillar of Durin's Chimney",
+			"author": "modelled by the project with tools/house_lab/chimney_stair.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/moria",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2027-01-01",
+			"notes": [
+				"Original vertex-coloured geometry from the room texts and the stair data beside the tool. Regenerate with python3 -m tools.house_lab.chimney_stair."
+			]
+		},
+		{
 			"id": "havens-pier-barrier-1226",
 			"name": "Timber pier barrier for the Pier of the Grey Havens (1653)",
 			"author": "modelled by the project with tools/house_lab/havens_quays.py",
