@@ -36,7 +36,9 @@ func run() -> void:
 		if not await room_checks(id, look):
 			end_test(1)
 			return
-		hung += int(look == SilverSpan.LOOK)
+		var ceiling := app.window.view_of(id).ceiling
+		var chained := ceiling != null and ceiling.has_node(Chains.NODE)
+		hung += int(chained)
 		plain += int(look == "silver")
 	check(hung > 0 and plain > 0, "a hung and a plain silver bridge were visited: %d, %d" % [hung, plain])
 	print("silver chains smoke: %d hung, %d plain" % [hung, plain])
@@ -62,7 +64,7 @@ func room_checks(id: String, look: String) -> bool:
 	var built := deck.find_children("*", "RoomObjectView", true, false) if deck != null else []
 	check(built.size() > 0 and (built[0] as Node).get_meta(ObjectBridges.LOOK_META) == look, "%s: its deck is built as %s" % [id, look])
 	var chains := room.ceiling.get_node_or_null(Chains.NODE) as MeshInstance3D if room.ceiling != null else null
-	check((chains != null) == (look == SilverSpan.LOOK), "%s (%s): chains hang only over a hung bridge" % [id, look])
+	check((chains != null) == hangs(room), "%s (%s): chains hang over a straight hung bridge with a ceiling in sight, and nowhere else" % [id, look])
 	if chains == null or built.is_empty():
 		return true
 	touch_checks(id, room, built[0] as Node3D, chains)
@@ -71,6 +73,11 @@ func room_checks(id: String, look: String) -> bool:
 	room.set_ceiling(true)
 	check(chains.is_visible_in_tree(), "%s: the chains come back with the ceiling" % id)
 	return true
+
+
+func hangs(room: MapRoomView) -> bool:
+	return room.ceiling != null and room.ceiling.mesh != null and not TypedRead.flag(room.ceiling.get_meta("ceiling_plan") as Dictionary, "unseen") \
+		and not Chains.hung_deck(room, app.catalogue, app.overlay).is_empty()
 
 
 func touch_checks(id: String, room: MapRoomView, deck: Node3D, chains: MeshInstance3D) -> void:

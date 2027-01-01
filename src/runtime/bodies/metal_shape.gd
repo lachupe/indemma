@@ -18,7 +18,21 @@ func _init() -> void:
 func mesh() -> ArrayMesh:
 	_silver.index()
 	_iron.index()
-	var made := GpuReadback.made(_iron, GpuReadback.made(_silver))
+	return dressed(GpuReadback.made(_iron, GpuReadback.made(_silver)))
+
+
+static func joined(parts: Array[Mesh], places: PackedVector3Array) -> ArrayMesh:
+	var made: ArrayMesh = null
+	for surface: int in 2:
+		var tool := SurfaceTool.new()
+		tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+		for i: int in parts.size():
+			GpuReadback.append(tool, parts[i], surface, Transform3D(Basis.IDENTITY, places[i]))
+		made = GpuReadback.made(tool, made)
+	return dressed(made)
+
+
+static func dressed(made: ArrayMesh) -> ArrayMesh:
 	made.surface_set_material(0, MaterialLibrary.standard(Color.WHITE, 0.35, MaterialLibrary.VERTEX_COLOURS, 0.5))
 	made.surface_set_material(1, MaterialLibrary.standard(Color.WHITE, 0.54, MaterialLibrary.VERTEX_COLOURS, 0.42))
 	return made

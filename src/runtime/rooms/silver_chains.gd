@@ -15,7 +15,9 @@ static func build(ceiling: MeshInstance3D, room: MapRoomView, catalogue: MapCata
 	var openings: Array[Vector3] = []
 	openings.assign(TypedRead.arr(slot, "openings"))
 	var level := MapProps.deck_level(catalogue, room.id) if not room.deck_front.is_empty() else 0.0
-	var hole: Rect2 = plan["hole"]
+	var hole := (plan["hole"] as Rect2)
+	if hole.has_area():
+		hole = hole.grow(SilverSpan.SOCKET_RADIUS)
 	var feet := PackedVector3Array()
 	var rises := PackedFloat32Array()
 	for foot: Vector3 in SilverSpan.stations(DeckSpans.edge_openings(openings, WayShape.deck_width())):

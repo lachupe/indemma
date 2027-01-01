@@ -8,6 +8,8 @@ const RAILS: Dictionary[float, float] = {1.08: 0.035, 0.62: 0.016}
 const SEAT_END: float = 7.85
 const GIRDER_IN: float = 0.3
 const RAIL_IN: float = 0.1
+const SHOE_Y: float = -0.1895
+const SHOE_HEIGHT: float = 0.093
 
 const SLATS: int = 32
 const SLAT_HALF: float = 3.498
@@ -24,6 +26,7 @@ const GRAIN_ROWS: int = 6
 const CHAIN_FOOT: float = 0.2
 const JOINT: float = 1.1
 const SOCKET: float = 0.19
+const SOCKET_RADIUS: float = 0.1
 const CORE: float = 0.03
 const STRANDS: int = 6
 const STRAND_SIDES: int = 5
@@ -64,16 +67,17 @@ static func stations(edges: Array[Vector3]) -> PackedVector3Array:
 
 
 static func upper_mesh(feet: PackedVector3Array, rises: PackedFloat32Array) -> ArrayMesh:
+	var parts: Array[Mesh] = []
+	for rise: float in rises:
+		parts.append(MaterialLibrary.shapes().built("silver_chain|%.4f" % rise, upper_chain.bind(rise)))
+	return MetalShape.joined(parts, feet)
+
+
+static func upper_chain(rise: float) -> ArrayMesh:
 	var metal := MetalShape.new()
-	for i: int in feet.size():
-		var rise := rises[i]
-		chain(metal, feet[i], JOINT, rise - SOCKET + 0.03)
-		metal.turned(
-			feet[i],
-			[Vector2(rise - SOCKET, 0.063), Vector2(rise - 0.15, 0.077), Vector2(rise - 0.13, 0.06), Vector2(rise - 0.064, 0.1), Vector2(rise, 0.1)],
-			[MetalShape.BURNISHED, MetalShape.DARK_SILVER, MetalShape.FOLDED, MetalShape.COLD_IRON],
-			12
-		)
+	chain(metal, Vector3.ZERO, JOINT, rise - SOCKET + 0.03)
+	metal.turned(Vector3.ZERO, [Vector2(rise - SOCKET, 0.063), Vector2(rise - 0.15, 0.077), Vector2(rise - 0.13, 0.06), Vector2(rise - 0.064, SOCKET_RADIUS),
+		Vector2(rise, SOCKET_RADIUS)], [MetalShape.BURNISHED, MetalShape.DARK_SILVER, MetalShape.FOLDED, MetalShape.COLD_IRON], 12)
 	return metal.mesh()
 
 
@@ -124,7 +128,7 @@ static func girder(metal: MetalShape, z: float) -> void:
 
 
 static func guard(metal: MetalShape, x: float, side: float) -> void:
-	metal.box(MetalShape.DARK_SILVER, Vector3(x, -0.171, side * (edge() - 0.107)), Vector3(0.132, 0.093, 0.35))
+	metal.box(MetalShape.DARK_SILVER, Vector3(x, SHOE_Y, side * (edge() - 0.107)), Vector3(0.132, SHOE_HEIGHT, 0.35))
 	metal.turned(
 		Vector3(x, 0, side * edge()),
 		[Vector2(-0.18, 0.047), Vector2(0, 0.066), Vector2(0.085, 0.062), Vector2(0.19, 0.035), Vector2(0.98, 0.024), Vector2(1.05, 0.048), Vector2(1.08, 0.036)],
@@ -134,7 +138,7 @@ static func guard(metal: MetalShape, x: float, side: float) -> void:
 
 
 static func hanger_foot(metal: MetalShape, foot: Vector3) -> void:
-	metal.box(MetalShape.DARK_SILVER, foot + Vector3(0, -0.18, -0.1 * signf(foot.z)), Vector3(0.176, 0.12, 0.42))
+	metal.box(MetalShape.DARK_SILVER, foot + Vector3(0, SHOE_Y, -0.09 * signf(foot.z)), Vector3(0.176, SHOE_HEIGHT, 0.392))
 	metal.turned(
 		foot,
 		[Vector2(-0.24, 0.065), Vector2(-0.21, 0.105), Vector2(0.055, 0.105), Vector2(0.1, 0.076), Vector2(0.19, 0.065), Vector2(0.2, 0.083), Vector2(0.23, 0.083), Vector2(0.25, 0.05)],

@@ -370,11 +370,6 @@ static func build_elven(view: RoomObjectView) -> void:
 			view.box(Vector3((run.x + run.y) / 2, 0.72, z), Vector3(run.y - run.x, 0.04, 0.22), silver)
 	build_arch_under(view, white, 2.4)
 
-## A bridge of silvery metal, the Gleaming Bridge's "slender bridge of silvery metal" (1817) and the Gilded Suspension
-## Bridge's "iron slats ... fine silver folded over" (13361, 13367): slats across the way on two beams, and slender
-## posts and rails, all pale metal. They were planks and the iron bridge's dark grey (the user's bridge survey,
-## 2026-09-30: "names/descriptions saying stone, marble, white, gleaming, iron, gilded ... should pick the matching
-## variant"). Only a little metallic: Forward+ has little to reflect over the map, and a mirror-like metal read dark.
 static func build_bridge_silver(view: RoomObjectView) -> void:
 	var shades: Array[StandardMaterial3D] = [view.material(Color(0.74, 0.76, 0.79), 0.4, 0, 0.35), view.material(Color(0.66, 0.68, 0.72), 0.4, 0, 0.35)]
 	var count: int = int(DECK_LENGTH / 0.5)
