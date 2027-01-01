@@ -61,3 +61,7 @@ The user, 2026-12-31, on the plain previews of the tool-cut passage and the orc 
 ## The user's answer on natural caves, 2027-01-01
 
 Asked whether natural caves get the new large, uneven faces or keep today's rounded ledges, the user said: "YES, Large and uneven! We want those too! Some round caves happen, i bet as well. Can we have both? And apply where needed?" So natural rock gets large uneven faces, and caves that are round stay round. A census of the room texts (1,907 natural cave rooms): 158 read round or smooth, 102 both, 532 uneven, 1,115 say neither. Smooth or circular in a text often speaks of a floor or a path, so the words pick candidates and the reading decides. The user asked for a trial first: "Do a poc? Show me how it might look like?" Trial pictures, no bake, from the High Worker session.
+
+## Note 2027-01-01
+
+Trial 2027-01-01 (game pictures sent to the user, no bake): storage/topics/uneven-poc, settings in caves/export_form.py. Natural caves uneven: blocks about 6.5 by 6.5 by 5 units, 1.7 deep, sides over 0.35, lean 10-20 degrees, shelf rings off. Shape alone was not enough: natural rock's baked mottling (soft 1.0 against 0.3 for hewn) hid it, and the carried lamp casts no shadow. What made it readable: mottling at the hewn level, and baked shade by form (cracks darker, edges lighter). A calmer stone texture changed little, so no texture work is needed. Round caves: rings off, smooth walls. Rule as before: uneven unless the room's text describes round walls. Waits for the user's look.
