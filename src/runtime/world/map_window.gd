@@ -701,6 +701,7 @@ func stream(delta: float) -> void:
 		return
 	follow_reach()
 	local_spaces.apply_shells()
+	local_spaces.drop_unawaited_fronts()
 	barrier_preload.poll()
 	edges.sync()
 	_budget_wait -= delta

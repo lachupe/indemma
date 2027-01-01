@@ -52,6 +52,7 @@ func follow(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 		return
 	if not is_same(catalogue, _catalogue) or not is_same(overlay, _overlay):
 		_prioritize({}, true)
+		keep_fronts({})
 	_catalogue = catalogue
 	_overlay = overlay
 	gems_left = HouseKitCrown.warm_gems(_catalogue.gem_drafts, HouseKitCrown.gem_ids(), Time.get_ticks_usec())
@@ -344,12 +345,20 @@ func portal_step(space: StringName, until: int) -> bool:
 	var draft: HouseDraft = portal_drafts[space]
 	return draft == null or draft.step(until)
 
+func keep_fronts(awaited: Dictionary[StringName, bool]) -> void:
+	for space: StringName in portal_drafts.keys():
+		if awaited.has(space):
+			continue
+		if portal_drafts[space] != null:
+			portal_drafts[space].let_go()
+		portal_drafts.erase(space)
+
 func drop_shells() -> void:
-	for drafts: Dictionary[StringName, HouseDraft] in [shell_drafts, portal_drafts]:
-		for draft: HouseDraft in drafts.values():
-			if draft != null and draft.task >= 0:
-				draft.finish_task()
-		drafts.clear()
+	for draft: HouseDraft in shell_drafts.values():
+		if draft.task >= 0:
+			draft.finish_task()
+	shell_drafts.clear()
+	keep_fronts({})
 	for outside: OutsideDraft in outside_drafts.values():
 		outside.let_go()
 	outside_drafts.clear()

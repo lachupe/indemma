@@ -17,6 +17,13 @@ func run() -> void:
 		await same_either_way(space)
 	another_front(spaces)
 	taken_once(spaces[0])
+	var map: MapCatalogue = front_map(spaces)
+	check(await await_frames_until(func() -> bool:
+		KitLoad.poll()
+		return HouseKitCrown.warm_gems(map.gem_drafts, HouseKitCrown.gem_ids(), Time.get_ticks_usec()).is_empty()),
+		"the gem drafts, which the warmer begins with any map, are whole")
+	kept_while_awaited(map, spaces)
+	let_go_running(map, spaces[0])
 	print("the longest main-thread step of a house front laid ahead: %.1f ms" % (longest / 1000.0))
 	if longest > FrameBudget.SLICE_CAP_USEC:
 		push_warning("one step of a house front held the main thread %.1f ms" % (longest / 1000.0))
@@ -116,4 +123,58 @@ func taken_once(space: String) -> void:
 	while not draft.step(Time.get_ticks_usec()):
 		pass
 	check(window.take_portal_draft(StringName(space)) == draft and window.warmer.portal_drafts.is_empty(), "a front laid ahead is handed over once")
+	window.free()
+
+func front_map(spaces: Array[String]) -> MapCatalogue:
+	var map := MapCatalogue.new()
+	map.index_room({"room_id": "1", "server_id": "", "name": "A field", "attributes": {}, "map_position_enu": [0, 0, 0],
+		"fields": {"terrain": ["FIELD"], "description": ["Grass under the sky."], "sundeath": ["SUNDEATH"]}, "exits": {}})
+	bake_made_up(map)
+	for space: String in spaces:
+		map.layout.frames.spaces[StringName(space)] = {"id": space, "display": "portal", "icon": "house"}
+	return map
+
+func warmed(map: MapCatalogue, overlay: MapOverlay) -> MapWindow:
+	var window := MapWindow.new()
+	window.catalogue = map
+	window.overlay = overlay
+	window.warmer.enabled = true
+	window.warmer.follow(map, overlay)
+	return window
+
+func kept_while_awaited(map: MapCatalogue, spaces: Array[String]) -> void:
+	var overlay := MapOverlay.new()
+	var window: MapWindow = warmed(map, overlay)
+	var fronts: Dictionary[StringName, HouseDraft] = window.warmer.portal_drafts
+	for space: String in spaces.slice(0, 3):
+		fronts[StringName(space)] = HouseDraft.of_portal(space, source(space), true)
+	fronts[&"no front"] = null
+	window.local_spaces.spaces_waiting.append(StringName(spaces[0]))
+	window.local_spaces.spaces_ahead.append([StringName(spaces[1])])
+	window.local_spaces.drop_unawaited_fronts()
+	check_eq(fronts.keys(), [StringName(spaces[0]), StringName(spaces[1])], "only the fronts of houses still awaited are kept")
+	window.warmer.follow(map, overlay)
+	check_eq(fronts.size(), 2, "they stay while the map is the same")
+	var another := MapCatalogue.new()
+	another.gem_drafts = map.gem_drafts
+	window.warmer.follow(another, overlay)
+	check(fronts.is_empty(), "and none is carried over to another map")
+	window.free()
+
+func let_go_running(map: MapCatalogue, space: String) -> void:
+	var window: MapWindow = warmed(map, MapOverlay.new())
+	var let_go: Array[bool] = []
+	var ended: Array[bool] = []
+	var draft := HouseDraft.of_portal(space, source(space), true)
+	draft.task = Workers.start(func() -> void:
+		var limit: int = Time.get_ticks_msec() + 3000
+		while let_go.is_empty() and Time.get_ticks_msec() < limit:
+			OS.delay_msec(1)
+		ended.append(true))
+	window.warmer.portal_drafts[StringName(space)] = draft
+	window.warmer.keep_fronts({})
+	check(ended.is_empty() and window.warmer.portal_drafts.is_empty(), "a front still being laid is let go without waiting for it")
+	let_go.append(true)
+	Workers.end_all()
+	check_eq(ended, [true], "and ends with the pool's other work")
 	window.free()

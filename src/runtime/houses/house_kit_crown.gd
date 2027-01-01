@@ -1846,7 +1846,7 @@ static func build_portal(icon: PortalIcon, space_id: String) -> bool:
 	if src.is_empty():
 		return false
 	var walled := not hang_leaves(icon, src) and src.has("way")
-	var draft := HouseDraft.portal_ready(icon.portal_ahead, space_id, src)
+	var draft := HouseDraft.portal_ready(icon.take_portal_ahead(), space_id, src)
 	var body := draft.pour
 	var foot := draft.foot
 	var panes := draft.panes

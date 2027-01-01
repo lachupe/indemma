@@ -80,6 +80,11 @@ static func named_model(record: Dictionary) -> String:
 	var path: String = str(record.get("model", ""))
 	return "" if path.is_empty() or path == EntranceModels.BUILT else path
 
+func take_portal_ahead() -> HouseDraft:
+	var held: HouseDraft = portal_ahead
+	portal_ahead = null
+	return held
+
 func build(record: Dictionary, look: Dictionary) -> void:
 	model_look = look
 	earthen = false

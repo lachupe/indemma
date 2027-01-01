@@ -169,6 +169,11 @@ func start() -> void:
 	task = Workers.start(func() -> void: own.supply_and_lay(), null, true, "House draft")
 
 
+func let_go() -> void:
+	Workers.let_go(task)
+	task = -1
+
+
 func finish_task() -> void:
 	Workers.wait(task)
 	Workers.forget(task)
