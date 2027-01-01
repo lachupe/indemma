@@ -1,6 +1,3 @@
-"""FIX.2514: the sky the found layer records (data/overlays/found.json facts.sky, tools/found_gd/steps/record_sky.gd) is the whole sky rule's
-answer for every room of the map: the room rules' own rule (bake/room_rules/room_facts/sky.py), asked with the rooms beside one on MMapper's
-grid as the record asks it, gives the same. A record that leaves a part of the rule out roofs sunlit yards, battlements and ships' decks."""
 import collections
 import os
 import sys
@@ -18,8 +15,6 @@ BESIDE = ((-1, 0), (0, 1), (1, 0), (0, -1))
 
 
 class OnGrid:
-    """The rooms beside one on MMapper's grid, as the layout answers it (Layout.beside())."""
-
     def __init__(self, rooms):
         self.cells = {rid: tuple(room["coord"]) for rid, room in rooms.items()}
         self.at = collections.defaultdict(list)
