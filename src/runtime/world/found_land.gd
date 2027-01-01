@@ -12,17 +12,23 @@ const PARTS: Array[Array] = [["h", &"fine", 1, true], ["c", &"cuts", 1, false], 
 signal changed(areas: Dictionary[String, Rect2], cuts: Array[Vector2i], faced: Array[String])
 
 var threaded: bool = true
+var hidden: Array = []
 var _jobs := JobQueue.new()
 var _busy: bool = false
 var _seen: Array = []
 var _surface: WorldSurfaceScript = null
+var _read_for: Array = []
+var _seats: Dictionary = {}
 
 func follow(catalogue: MapCatalogue, surface: WorldSurfaceScript, ground: GroundHeight) -> void:
 	_jobs.poll(1)
 	if catalogue == null or surface == null or not surface.loaded or surface.fine == null:
 		return
-	var seats: Dictionary = BuriedWays.seats(catalogue)
-	var hidden: Array = BuriedWays.covered_keys(seats)
+	var read_for: Array = [catalogue.get_instance_id(), surface.get_instance_id()]
+	if read_for != _read_for:
+		_read_for = read_for
+		_seats = BuriedWays.seats(catalogue)
+		hidden = BuriedWays.covered_keys(_seats)
 	if hidden.is_empty():
 		return
 	if not is_same(surface, _surface):
@@ -58,8 +64,8 @@ func follow(catalogue: MapCatalogue, surface: WorldSurfaceScript, ground: Ground
 		"ground": weakref(ground) if ground != null else null}
 	var west: int = surface.west
 	var north: int = surface.north
-	_jobs.run(JOB, _jobs.stamp(JOB), laid_over.bind(images, state["record"], TypedRead.dict(seats, PATCHES),
-		TypedRead.dict(seats, FOOTPRINT), wanted, laid.duplicate()), func(made: Dictionary) -> void:
+	_jobs.run(JOB, _jobs.stamp(JOB), laid_over.bind(images, state["record"], TypedRead.dict(_seats, PATCHES),
+		TypedRead.dict(_seats, FOOTPRINT), wanted, laid.duplicate()), func(made: Dictionary) -> void:
 		take(held, made, west, north))
 	if not threaded:
 		finish()
