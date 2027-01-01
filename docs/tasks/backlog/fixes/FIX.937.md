@@ -5,9 +5,14 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "P1 Bug Triage"
 track: "Bugfixing"
-implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "98eadd96-ad25-5797-8023-ee0843e66119", "Bugfixing", "Tickets Verification", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "90ee6dc4-b7eb-49ef-ac97-6f02dc780513", "98eadd96-ad25-5797-8023-ee0843e66119", "Bugfixing", "P1 Bug Triage", "Tickets Verification", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "in-progress"
+branch: "fix/937-pandora-place-0101"
+worktree: "mume3d-fix937-f3"
+stage_note: "F3 slice: remove map.sha1 check in tools/pandora_place.py and stamp in bake/inputs/pandora_match.py (no bake)"
+assignment: {"session": "90ee6dc4-b7eb-49ef-ac97-6f02dc780513", "name": "P1 Bug Triage", "machine": "archalpha", "worktree": "mume3d-fix937-f3", "branch": "fix/937-pandora-place-0101", "started": "2027-01-01T21:49:44Z"}
 ---
 
 # FIX.937 — FIX.915 follow-ups: the map hash still compared (F3), the forbid's hole (F4), adopt-by-match on the editor path (F5), mume: keys built by hand and bare map ids (F6), the lineage stop in release and land (F7)
