@@ -9909,6 +9909,51 @@
    "state": "settled"
   },
   {
+   "id": "way.climbed_piece",
+   "state": "settled",
+   "ticket": "FIX.2262",
+   "drawn_check": "tests/way_grounds_smoke.gd (the words: loose rock is rubble, bare rock and silence stay as they are, a named rope stays; a climb over a pile of rubble draws a piece)",
+   "sees": "which installed piece draws a climb or hole that would otherwise hang a rope: the words of both its rooms that speak of the way, loose rock a rubble slope, a named rope, ladder or piton or nothing said unchanged; the piece wears the room's own rock and the way's foot lies before it, and up ways draw it only in a cave with rock behind it and the standing place, the other ways and the open sides clear of it, its footprint slimmed to no less than 0.7 of its width before it is given up, turned a quarter where its back finds no rock the way it faces, moved off its opening by at most half of it, the whole piece inside the room's own box, the floor under it where it lies kept clear and spots moved off it in the game (only what is placed after the ways are built keeps off it: the dressing the same build has already laid, borders, face dressing and late props, is not laid again, and what is baked does not keep off it), and a way down wears a rock wall with ledges in its shaft; with no piece registered nothing changes",
+   "stage": "6 game",
+   "owner": "src/runtime/rooms/way_ground.gd:of",
+   "record": "data/props/way_grounds.json (the words); data/props/ways.json (which sentences speak of the way); data/props/imported_pieces.json (`way` kinds climb_rubble, climb_shaft)",
+   "readers": [
+    "src/runtime/rooms/room_ways_builder.gd:climbed_model"
+   ],
+   "mirrors": [],
+   "guards": [
+    "tests/way_grounds_smoke.gd"
+   ],
+   "forbid": []
+  },
+  {
+   "id": "way.rock_top",
+   "state": "settled",
+   "ticket": "FIX.892",
+   "drawn_check": "tests/way_grounds_smoke.gd (the foot room draws the rock up to the upper floor in the land's rock, the way up is left out only then, both ends of the way lie on the descent)",
+   "sees": "a room on the top of a rock that stands over its foot room and is smaller than it: the foot room draws the rock from below its floor to the upper floor in the land's rock, one stands on it with no floor laid and nothing dressed on top, both ends of the way lie on the rock's own descent, the descent always on the model's west, and the foot room's dressing, floor spots and standing places keep off the floor the rock takes, by the row alone so the bake does the same; with no piece registered nothing changes; with the row there and its model not installed the game draws the old way and the top room's floor, while both ways are still laid along the rock's course and floor spots still keep off its floor",
+   "stage": "6 game",
+   "owner": "src/shared/map/rock_site.gd:foot_of",
+   "record": "data/world/rooms.json.gz (names, sky), the layout's rects and floors; data/props/way_grounds.json `rock_top`; data/props/imported_pieces.json (`way` kind rock_tor, its `ground`)",
+   "readers": [
+    "src/runtime/rooms/rock_top.gd:build",
+    "src/runtime/rooms/rock_top.gd:draws_way",
+    "src/runtime/rooms/rock_top.gd:stands_on_one",
+    "src/shared/map/room_anchors.gd:resolve",
+    "src/shared/map/room_spots.gd:assemble",
+    "src/shared/rooms/kept_clear.gd:of_ways",
+    "src/shared/rooms/active_area.gd:of_room",
+    "src/runtime/rooms/room_ways_builder.gd:plan",
+    "src/runtime/rooms/room_attach.gd:ground",
+    "src/runtime/rooms/map_terrain.gd:build"
+   ],
+   "mirrors": [],
+   "guards": [
+    "tests/way_grounds_smoke.gd"
+   ],
+   "forbid": []
+  },
+  {
    "id": "way.open_air_face",
    "sees": "how a way up with nothing overhead stands: a climb or hole up (way_shapes.json `open_air_faced`) whose room and far room are under the open sky (BakedRooms.look_sky), the far room with none of way_shapes.json `overhead_marks` (a tree, house, bridge, deck, platform, wall top: something drawn above; WayMouth.open_air) and no model of its own is a rock face with its holds, never a rope, frame, slab or railed landing in the air, in the room and on the shaft rim of a way into a local space alike, where the rim is one massive rock from the ground whose top is the landing, rounded at its shoulder, uneven, with worn ledges up its face readable at play distance and drawn in the way pieces' own rock material (FIX.1000 2026-12-20), except a face whose words name timber (FIX.1252), which keeps its timber landing over a timber face; a climb or hole up into a tree (the far room up a tree by its aloft or one_tree mark or by its name: WayMouth.into_tree_of) is never rock-faced: in the room it is a trunk, and its shaft rim, like a tree way's, is a trunk with boughs under the timber landing (FIX.1314); a trapdoor, rope, rope ladder, ladder, tree and any way under a roof keep their own look (ADR 0426)",
    "stage": "6 game",
@@ -13673,6 +13718,26 @@
    "drawn_check": "tests/test_cave_shell.py test_the_rock_ends_on_its_own_edge_toward_a_room_under_the_sky_with_the_way_a_mouth (no straight edge on the open side's line, the mouth open at three heights, no rock over the open room's floor past the lap, no void seen from it) and test_the_shell_closes_a_side_into_a_built_room_up_to_its_ceiling_whatever_its_kit; tests/side_one_drawer_smoke.gd: where drawer_of() says `shell`, no side piece and no wall of the room's own stands",
    "ticket": "FIX.954; MAPEDIT.1417 (the way out of the frame); FIX.1041 (hidden ways out)",
    "state": "settled"
+  },
+  {
+   "id": "shell.near_look",
+   "state": "settled",
+   "ticket": "FIX.2262",
+   "drawn_check": "tests/way_grounds_smoke.gd (made-up points give the tone and the overlays; the heap wears its cave's rock with what covers the walls beside it, built at once and by the window's job alike)",
+   "sees": "how a piece standing at a way in a cave takes the look of the walls beside it: the mean tone of the shell's own points near the way, as bright as their open half since the piece brings its own shade, and the overlays over them (wet, moss, organic, mineral, crystal), a piece asked after the looks were ordered staying for the next order; the room's stone stays what the shell says, and with no wall near the plain rock stays",
+   "stage": "6 game",
+   "owner": "src/runtime/rooms/shell_skin.gd:look_of",
+   "record": "cave_shell.bin: each point's tone and layer bytes, as the shell itself is drawn from",
+   "readers": [
+    "src/runtime/rooms/room_ways_builder.gd:dress_climb",
+    "src/runtime/world/room_ladder.gd",
+    "src/runtime/world/shaders/cave_shell_top.gdshader"
+   ],
+   "mirrors": [],
+   "guards": [
+    "tests/way_grounds_smoke.gd"
+   ],
+   "forbid": []
   },
   {
    "id": "shell.surface",

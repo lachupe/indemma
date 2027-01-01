@@ -8891,6 +8891,36 @@
 			]
 		},
 		{
+			"id": "own-rock-2026-12-31",
+			"name": "Indemma's own rock pieces: a heap of fallen rock, a shaft wall with ledges and a flat-topped tor",
+			"author": "made with Blender by tools/blender/rock_ways.py; the heap's stones are cut from installed Meshy rock models",
+			"url": "https://www.meshy.ai",
+			"license": "Meshy terms, as the source models: output of a paid plan belongs to the subscriber (licence: the user checks before publication)",
+			"attribution_required": false,
+			"imported": "assets/props/own-rock",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-31",
+			"files": [
+				{
+					"path": "assets/props/own-rock/Rock_Tor_Flat_Top.glb",
+					"bytes": 503612,
+					"sha256": "9cdfa68826350300f7783e35614a8b47021591bb615d12e8d69d309ac6d123ac"
+				},
+				{
+					"path": "assets/props/own-rock/Way_Rock_Shaft.glb",
+					"bytes": 104784,
+					"sha256": "f8af4c604a481418168dbb783054cf87ca24a5bd2469285cf50cbf20db254cd5"
+				},
+				{
+					"path": "assets/props/own-rock/Way_Rubble_Climb.glb",
+					"bytes": 641896,
+					"sha256": "1ab71cbfe475008be0d729e2b3c9f469e038578ada76b8982e38ecbd9935cbb4"
+				}
+			]
+		},
+		{
 			"id": "meshy-ways-2026-10-08",
 			"name": "Meshy AI: the way kit (narrow and wide cave mouths, a two-storey cleft, a rock lintel, a timbered mine opening, a plain stone arch, a scree slope, rock-cut steps, the iron throne of the Raised Dais)",
 			"author": "generated with Meshy AI (meshy.ai) on the user's paid subscription, through its REST API: pictures by Meshy text-to-image (nano-banana-2) from Indemma's prompts, models by Meshy image-to-3D (meshy-t2)",

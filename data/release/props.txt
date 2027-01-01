@@ -2262,6 +2262,9 @@ meshy-ways/Way_Scree_Slope.glb
 meshy-ways/Way_Scree_Slope_Image_0.jpg
 meshy-ways/Way_Stone_Arch_Plain.glb
 meshy-ways/Way_Stone_Arch_Plain_Image_0.jpg
+own-rock/Rock_Tor_Flat_Top.glb
+own-rock/Way_Rock_Shaft.glb
+own-rock/Way_Rubble_Climb.glb
 quaternius-items/Backpack.fbx
 quaternius-items/Bag.fbx
 quaternius-items/Chest_Closed.fbx

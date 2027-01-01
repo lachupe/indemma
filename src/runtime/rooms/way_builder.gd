@@ -133,7 +133,7 @@ static func finish_room(view: MapRoomView, started: Started) -> Vector3:
 		RoomWaysBuilder.hang(view, way, started.room, started.draft)
 	if direction == "up" and TypedRead.text(anchor, "way") == "winding" and view.terrain == "CITY":
 		tower_landing(view, way, anchor)
-	var arrow: Vector3 = way.position + WayShape.mouth(anchor) + Vector3.UP * 0.35
+	var arrow: Vector3 = way.position + WayShape.mouth(TypedRead.dict_of(view.anchors.get("exit:" + direction, anchor))) + Vector3.UP * 0.35
 	var far_down: String = KnownWays.far_end(catalogue, view.id, "down", DiscoveryPolicy.of(catalogue)) if direction == "down" else ""
 	var deep: bool = not far_down.is_empty() and view.laid_out(far_down) \
 		and catalogue.layout.ground.stand_height(view.id) - catalogue.layout.ground.stand_height(far_down) > WayShape.stair_most()
