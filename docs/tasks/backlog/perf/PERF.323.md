@@ -7,6 +7,7 @@ area: "perf"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+review: {"reviewer": "Claude subagent (Opus), fresh context", "model": "Claude Opus", "day": "2027-01-01", "sha": "2be457dc7f34", "verdict": "land", "check": ["found_land_smoke"], "measured": "making the list 1.6 ms a frame before, 0 after", "remaining": "none", "source": "storage/topics/hidden-list-0101/REVIEW.md", "topic": {}, "recorded_by": "d166a7ab-cd58-5fc9-98a4-64cf6941fdbb"}
 ---
 
 # PERF.323 — The list of hidden ways is built anew every frame
@@ -46,3 +47,16 @@ Blockers / unverified: none
 ## Note 2027-01-01
 
 The list costs 1.53 to 1.68 ms each time it is made, and it was made in every frame. Kept now until the map or its land is another one: branch perf/323-hidden-list-0101 @ 1da78e3d20. Land in a settled view: 1.98 to 2.57 ms a frame before (the start room), 0.11 to 0.14 ms after (1607), headless on arch. found_land_smoke 57 checks green with the new check; no bake step wakes. Logs: storage/topics/arrival-minute-0101/now-1.log and now-3.log. Left: review, landing gate, hand over together with PERF.245.
+
+## Independent review 2027-01-01 · 2be457dc7f34 · Claude subagent (Opus), fresh context
+
+- reviewer: Claude subagent (Opus), fresh context
+- model: Claude Opus
+- day: 2027-01-01
+- sha: 2be457dc7f34
+- verdict: land
+- check: found_land_smoke
+- measured: making the list 1.6 ms a frame before, 0 after
+- remaining: none
+- source: storage/topics/hidden-list-0101/REVIEW.md
+- recorded_by: d166a7ab-cd58-5fc9-98a4-64cf6941fdbb
