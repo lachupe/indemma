@@ -24,6 +24,7 @@ func run() -> void:
 	check_replacements(window)
 	await check_order(window)
 	await check_cancel(window)
+	check_ways_out(window)
 	check_rungs(window)
 	check_side_rebuild(window)
 	check_build_now(window)
@@ -250,6 +251,33 @@ func check_cancel(window: MapWindow) -> void:
 		"a room that left the window is cancelled before it is finished: %s (cancelled %d)" % [left, window.ladder.cancelled - before])
 	var calm: bool = await await_frames_until(window.settled, 60.0)
 	check(calm, "the window settles after the cancelled build")
+
+func check_ways_out(window: MapWindow) -> void:
+	window.settle_now()
+	window.resting_pool.flush_resting()
+	window.refresh(at(Vector2i(6, 6)))
+	var limit: int = Time.get_ticks_msec() + 30000
+	var held: MapRoomView = null
+	while held == null and Time.get_ticks_msec() < limit:
+		window.ladder.step(Time.get_ticks_usec() + 200)
+		for id: String in window.pending:
+			held = window.ladder.part_built(id) if held == null else held
+	check(held != null, "a room is part-built")
+	if held == null:
+		return
+	var out := WayBuilder.Started.new()
+	out.draft = WayDraft.new(func() -> Array: return [])
+	out.draft.send()
+	held.way_started = out
+	while window.ladder.rooms_building() < 2 and Time.get_ticks_msec() < limit:
+		window.ladder.step(Time.get_ticks_usec() + 1000)
+	check(window.ladder.building(held.id) and window.ladder.rooms_building() > 1, "a room whose way is still being shaped is passed over, and the next is built")
+	for turn: int in range(400):
+		window.ladder.step(Time.get_ticks_usec() + 1000)
+	check(window.ladder.building(held.id) and window.views.get(held.id) != held, "and stands nowhere before its way is there")
+	held.way_started = null
+	window.settle_now()
+	check(not window.ladder.building(held.id) and window.views.get(held.id) == held, "once it is, the same room is built on and placed")
 
 func check_rungs(window: MapWindow) -> void:
 	var wrong: Array[String] = []

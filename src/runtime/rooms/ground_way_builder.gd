@@ -78,17 +78,56 @@ static func looks(catalogue: MapCatalogue) -> Array[Dictionary]:
 				"planned": str(way.get("look", ""))})
 	return rows
 
-static func build(parent: Node3D, points: PackedVector3Array, piece: String, faces: Array, width: float = WayShape.width(),
+static func plan(points: PackedVector3Array, piece: String, faces: Array, width: float = WayShape.width(),
 		course: PackedVector3Array = PackedVector3Array(), rock: Material = null, stages: Array = [], look: String = "",
-		look_by: String = "", tint: Color = Color.WHITE, rope_across: Vector3 = Vector3.RIGHT, legs: Array = []) -> Node3D:
+		look_by: String = "", tint: Color = Color.WHITE, rope_across: Vector3 = Vector3.RIGHT, legs: Array = []) -> GroundWayPlan:
+	var planned := GroundWayPlan.new()
+	planned.points = points
+	planned.piece = piece
+	planned.faces = faces
+	planned.width = width
+	planned.course = course
+	planned.rock = rock
+	planned.stages = stages
+	planned.look = drawn_look(piece, look, rock != null, look_by)
+	planned.tint = tint
+	planned.rope_across = rope_across
+	planned.legs = legs
+	return planned
+
+static func hang(parent: Node3D, plan: GroundWayPlan, drafted: WayDraft = null) -> Node3D:
 	var node := Node3D.new()
 	node.name = "GroundWay"
-	node.set_meta("piece", piece)
-	look = drawn_look(piece, look, rock != null, look_by)
-	node.set_meta("look", look)
+	node.set_meta("piece", plan.piece)
+	node.set_meta("look", plan.look)
 	parent.add_child(node)
-	if points.size() < 2 or piece == "arrow":
+	if plan.bare():
 		return node
+	var stone: ShaderMaterial = WayMaterial.over(plan.rock as ShaderMaterial, WayMaterial.ROCK) if plan.rock is ShaderMaterial \
+		else WayMaterial.plain(Color.WHITE, WayMaterial.STONE)
+	var meshes: Array = drafted.parts() if drafted != null else shaped(plan)
+	for part: Array in [[meshes[0], "Rock", stone], [meshes[1], "Piece", stone], [meshes[2], "Timber", WayMaterial.plain(plan.tint, WayMaterial.TIMBER)]]:
+		if part[0] == null:
+			continue
+		var view := MeshInstance3D.new()
+		view.name = str(part[1])
+		view.mesh = part[0]
+		view.material_override = part[2]
+		DrawReach.none(view)
+		node.add_child(view)
+	return node
+
+static func shaped(plan: GroundWayPlan) -> Array:
+	var points: PackedVector3Array = plan.points
+	var piece: String = plan.piece
+	var faces: Array = plan.faces
+	var width: float = plan.width
+	var course: PackedVector3Array = plan.course
+	var stages: Array = plan.stages
+	var look: String = plan.look
+	var rope_across: Vector3 = plan.rope_across
+	var legs: Array = plan.legs
+	var natural: bool = plan.rock != null
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var wood := SurfaceTool.new()
@@ -104,7 +143,7 @@ static func build(parent: Node3D, points: PackedVector3Array, piece: String, fac
 			if look == "boulders":
 				boulder_steps(rough, points, width)
 				roughed = true
-			elif rock != null:
+			elif natural:
 				steps(rough, points, width, trod(), true)
 				roughed = true
 			else:
@@ -126,7 +165,7 @@ static func build(parent: Node3D, points: PackedVector3Array, piece: String, fac
 							roughed = true
 							if look == "scramble":
 								scramble_on(rough, up, ahead)
-							elif rock != null:
+							elif natural:
 								holds_on(rough, up, 0.42 if look in ["holds", "crack"] else 0.85, ahead)
 							if look == "crack":
 								crack_on(rough, st, up, ahead)
@@ -147,7 +186,7 @@ static func build(parent: Node3D, points: PackedVector3Array, piece: String, fac
 							if look == "boulders":
 								boulder_steps(rough, flight, width)
 								roughed = true
-							elif rock != null:
+							elif natural:
 								steps(rough, flight, width, trod(), true)
 								roughed = true
 							else:
@@ -158,39 +197,23 @@ static func build(parent: Node3D, points: PackedVector3Array, piece: String, fac
 			var high: Vector3 = points[0] if points[0].y >= points[points.size() - 1].y else points[points.size() - 1]
 			var low: Vector3 = points[points.size() - 1] if high == points[0] else points[0]
 			m.rope_ladder(high, Vector3(high.x, low.y, high.z), rope_across)
-	var stone: ShaderMaterial = WayMaterial.over(rock as ShaderMaterial, WayMaterial.ROCK) if rock is ShaderMaterial \
-		else WayMaterial.plain(Color.WHITE, WayMaterial.STONE)
+	var rock_mesh: ArrayMesh = null
 	if roughed:
-		var rock_mesh: ArrayMesh = GpuReadback.made(rough)
-		if rock != null and rock_mesh.get_surface_count() > 0:
+		rock_mesh = GpuReadback.made(rough)
+		if natural and rock_mesh.get_surface_count() > 0:
 			var arrays: Array = GpuReadback.arrays(rock_mesh, 0)
 			land_lit(arrays)
 			rock_mesh = ArrayMesh.new()
 			GpuReadback.add_held(rock_mesh, Mesh.PRIMITIVE_TRIANGLES, arrays)
-		if rock_mesh.get_surface_count() > 0:
-			var rock_view := MeshInstance3D.new()
-			rock_view.name = "Rock"
-			rock_view.mesh = rock_mesh
-			rock_view.material_override = stone
-			DrawReach.none(rock_view)
-			node.add_child(rock_view)
-	for part: Array in [[st, "Piece", stone], [wood, "Timber", WayMaterial.plain(tint, WayMaterial.TIMBER)]]:
-		var builder: SurfaceTool = part[0]
-		builder.generate_normals()
-		var mesh: ArrayMesh = GpuReadback.made(builder)
-		if builder == wood and m.timber_used:
-			GpuReadback.add_held(mesh, Mesh.PRIMITIVE_TRIANGLES, GpuReadback.arrays(GpuReadback.made(m.timber), 0))
-		if mesh.get_surface_count() == 0:
-			continue
-		if builder == st and rock is ShaderMaterial:
-			mesh = as_rock(mesh)
-		var view := MeshInstance3D.new()
-		view.name = str(part[1])
-		view.mesh = mesh
-		view.material_override = part[2]
-		DrawReach.none(view)
-		node.add_child(view)
-	return node
+	st.generate_normals()
+	var laid: ArrayMesh = GpuReadback.made(st)
+	if laid.get_surface_count() > 0 and plan.rock is ShaderMaterial:
+		laid = as_rock(laid)
+	wood.generate_normals()
+	var timber: ArrayMesh = GpuReadback.made(wood)
+	if m.timber_used:
+		GpuReadback.add_held(timber, Mesh.PRIMITIVE_TRIANGLES, GpuReadback.arrays(GpuReadback.made(m.timber), 0))
+	return [rock_mesh, laid, timber].map(func(mesh: ArrayMesh) -> ArrayMesh: return mesh if mesh != null and mesh.get_surface_count() > 0 else null)
 
 ## The laid stone of `mesh` (its vertex colours shades of STONE and TREAD) as shades of the rock it is drawn in, in natural rock
 ## (build()): each colour over STONE, no more than 1, so that a stone is the face's rock a shade lighter or darker, not that rock

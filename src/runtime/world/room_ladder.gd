@@ -75,6 +75,9 @@ func rung_of(id: String) -> int:
 func building(id: String) -> bool:
 	return _building.has(id)
 
+func part_built(id: String) -> MapRoomView:
+	return _building[id].view if _building.has(id) else null
+
 func idle() -> bool:
 	return _building.is_empty() and _ahead.is_empty() and _props.is_empty() and _ready_props.is_empty() and _faces.pending() == 0
 
@@ -168,14 +171,14 @@ func step(until: int) -> Array[String]:
 			continue
 		if (not resting_pool.waking.is_empty() or not _building.is_empty()) and _lay(until):
 			continue
-		if not _piece(false, true):
+		if not _piece(false, true, until < 0):
 			break
 	return woken
 
 func step_background(until: int) -> void:
 	_poll_faces()
 	while until < 0 or Time.get_ticks_usec() < until:
-		if not _lay(until) and not _piece(true, false):
+		if not _lay(until) and not _piece(true, false, until < 0):
 			return
 
 func _lay(until: int) -> bool:
@@ -206,7 +209,7 @@ func _next_plan() -> int:
 func settle() -> Array[String]:
 	var woken: Array[String] = []
 	for round: int in range(MapWindow.SETTLE_ROUNDS * 4):
-		while _build_piece(true):
+		while _build_piece():
 			pass
 		window.plans.finish_all()
 		CaveWebSeats.finish_all(window.catalogue)
@@ -316,6 +319,7 @@ func _stop(id: String) -> void:
 
 func cancel(job: Piecework) -> void:
 	if job.view != null and is_instance_valid(job.view):
+		_faces.cancel(_ways_owner(job.view))
 		window.plans.cancel(job.view)
 		window.retire(job.view)
 	cancelled += 1
@@ -328,13 +332,17 @@ func drop_all() -> void:
 	_building.clear()
 	_ahead.clear()
 
-func _next_job(ahead: bool) -> Piecework:
-	while not window.pending.is_empty():
-		var id: String = window.pending[0]
+func _next_job(ahead: bool, at_once: bool) -> Piecework:
+	var at: int = 0
+	while at < window.pending.size():
+		var id: String = window.pending[at]
 		if _building.has(id):
-			return _building[id]
+			if at_once or not ways_wait(_building[id]):
+				return _building[id]
+			at += 1
+			continue
 		if not window.wants_build(id):
-			window.pending.pop_front()
+			window.pending.remove_at(at)
 			continue
 		var job := Piecework.new()
 		job.id = id
@@ -343,15 +351,30 @@ func _next_job(ahead: bool) -> Piecework:
 		job.place = window.rest_made
 		_building[id] = job
 		return job
-	while ahead and not _ahead.is_empty():
-		var job: Piecework = _ahead[0]
+	at = 0
+	while ahead and at < _ahead.size():
+		var job: Piecework = _ahead[at]
 		if job.made or reach_preload.wants_ahead(job.id) or job.view != null:
-			return job
-		_ahead.pop_front()
+			if at_once or not ways_wait(job):
+				return job
+			at += 1
+			continue
+		_ahead.remove_at(at)
 		cancelled += 1
 	return null
 
-func _piece(ahead: bool, window_only: bool) -> bool:
+func ways_wait(job: Piecework) -> bool:
+	return job.view != null and is_instance_valid(job.view) and job.view.ways_wait()
+
+func _ways_owner(view: MapRoomView) -> StringName:
+	return StringName("ways:%d" % view.get_instance_id())
+
+func _send_ways(view: MapRoomView) -> void:
+	for draft: WayDraft in view.way_drafts():
+		if draft.unsent():
+			_faces.run(_ways_owner(view), 0, draft.send(), draft.take)
+
+func _piece(ahead: bool, window_only: bool, at_once: bool) -> bool:
 	if not window.stepped_now() and body_whole():
 		var space: StringName = local_spaces.next_space()
 		if not space.is_empty():
@@ -360,14 +383,14 @@ func _piece(ahead: bool, window_only: bool) -> bool:
 			spaces_built += 1
 			_note_piece(str(space), RoomRung.SHELL, started)
 			return true
-	var job: Piecework = _next_job(ahead)
+	var job: Piecework = _next_job(ahead, at_once)
 	var props: MapRoomView = _props_view(window_only)
 	if not _ready_props.is_empty():
 		var ready: MapRoomView = _next_replacement(window_only)
 		if ready != null and (job == null or _ring(ready) <= _job_ring(job)) and (props == null or _ring(ready) <= _ring(props)):
 			return _replace_prop(ready)
 	if job != null and (props == null or _job_ring(job) <= _ring(props)):
-		return _build_job(job)
+		return _build_job(job, at_once)
 	if props == null:
 		return false
 	_props_of(props)
@@ -392,13 +415,13 @@ func _ring(view: MapRoomView) -> float:
 	var windowed: bool = window.views.get(view.id) == view or (resting_pool.resting.get(view.id) == view and view.id in resting_pool.waking)
 	return ring + (0.0 if windowed else AHEAD_ORDER)
 
-func _build_piece(ahead: bool) -> bool:
-	var job: Piecework = _next_job(ahead)
+func _build_piece() -> bool:
+	var job: Piecework = _next_job(true, true)
 	if job == null:
 		return false
-	return _build_job(job)
+	return _build_job(job, true)
 
-func _build_job(job: Piecework) -> bool:
+func _build_job(job: Piecework, at_once: bool) -> bool:
 	var started: int = Time.get_ticks_usec()
 	var plans: RoomPlans = window.plans
 	if job.view != null and not is_instance_valid(job.view):
@@ -414,6 +437,8 @@ func _build_job(job: Piecework) -> bool:
 			_made(job)
 		else:
 			plans.leave()
+			if not at_once:
+				_send_ways(job.view)
 	_note_piece(job.id, RoomRung.SHELL, started)
 	return true
 

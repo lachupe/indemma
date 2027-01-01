@@ -32,7 +32,7 @@ const FLIGHT_STEPS: int = 16
 
 const THIN_WINDING: Array[String] = ["wood", "iron"]
 
-static func build(view: MapRoomView, parent: Node3D, direction: String, anchor: Dictionary) -> void:
+static func plan(view: MapRoomView, parent: Node3D, direction: String, anchor: Dictionary) -> RoomWayPlan:
 	var kind: String = str(anchor.get("way", "stairs"))
 	var material: String = str(anchor.get("way_material", ""))
 	var lining: String = WayMouth.lining(view)
@@ -46,10 +46,10 @@ static func build(view: MapRoomView, parent: Node3D, direction: String, anchor: 
 		if standing != null:
 			parent.add_child(standing)
 			view.side_facts.model_way[direction] = true
-			return
+			return null
 	if space_head(view, direction):
 		view.side_facts.model_way[direction] = true
-		return
+		return null
 	if str(anchor.get(WayShape.FOOT_BY, "")) == WayShape.FOOT_LAND or (direction == "down" and view.surfaced):
 		var ground: Callable = view_ground(view)
 		var floor_y: float = WayShape.foot_of(anchor)
@@ -92,27 +92,41 @@ static func build(view: MapRoomView, parent: Node3D, direction: String, anchor: 
 			anchor.get(WayMouth.SKIRT_TOPS, ""), anchor.get(WayMouth.OPEN_AIR, false)] + "|%s" % [anchor.get(WayMouth.INTO_TREE, false)] \
 		+ "|%s|%s|%s|%s|%s" % [anchor.get(KitStair.KIT, ""), ledge, carved_rail, returning, anchor.get(KitStair.BROKEN, false)] \
 		+ ("|%.2f" % view.wall_scale if carved_rail or (kind == "stairs" and material == "wood") else "")
-	var meshes: Array = ModelMeshes.keep(_meshes, key, func() -> Array:
-		var mesher := Mesher.new(kit, RoomCeiling.swatch(family, view.wall_kit if of_kit else "") if kit else Vector2.ZERO)
-		mesher.own_normals = walled
-		mesher.rail = view.wall_scale
-		shape(mesher, kind, direction, size, material, lining, door, anchor)
-		var parts: ArrayMesh
-		if of_kit:
-			if returning:
-				KitStair.return_landing(mesher, size)
-			parts = KitStair.laid(stair_kit, direction == "up", reach, size, true, not ledge.is_empty(), bool(anchor[KitStair.BROKEN]))
-		elif carved_rail:
-			parts = KitStair.spiral_balustrade(direction == "up", reach, view.wall_scale) if kind == "winding" \
-				else KitStair.balustrade(direction == "up", reach, size, door, view.wall_scale)
-		return [mesher.solid_mesh(), mesher.plain_mesh(), mesher.rough_mesh(), mesher.model, mesher.timber_mesh(), mesher.dark_mesh(), mesher.shaft_mesh(),
-			mesher.colour_of(mesher.shaft_stuff), parts])
+	var planned := RoomWayPlan.new()
+	planned.direction = direction
+	planned.kind = kind
+	planned.material = material
+	planned.lining = lining
+	planned.family = family
+	planned.walls = walls
+	planned.anchor = anchor
+	planned.size = size
+	planned.reach = reach
+	planned.rail = view.wall_scale
+	planned.door = door
+	planned.kit = kit
+	planned.walled = walled
+	planned.of_kit = of_kit
+	planned.carved_rail = carved_rail
+	planned.returning = returning
+	planned.ledge = ledge
+	planned.stair_kit = stair_kit
+	planned.wall_kit = view.wall_kit
+	planned.key = key
+	return planned
+
+static func draft_of(plan: RoomWayPlan) -> WayDraft:
+	return null if _meshes.has(plan.key) else plan.draft()
+
+static func hang(view: MapRoomView, parent: Node3D, plan: RoomWayPlan, drafted: WayDraft) -> void:
+	var anchor: Dictionary = plan.anchor
+	var meshes: Array = ModelMeshes.keep(_meshes, plan.key, plan.meshes.bind(drafted))
 	if meshes[2] != null:
 		var rock := MeshInstance3D.new()
 		rock.name = "Rock"
 		SightLand.mark(rock)
 		rock.mesh = meshes[2]
-		rock.material_override = WayMaterial.over(Palette.shade(null, view.wall_rock(walls), 0.0, 0.0, Palette.DETAIL_ROCK) if walled \
+		rock.material_override = WayMaterial.over(Palette.shade(null, view.wall_rock(plan.walls), 0.0, 0.0, Palette.DETAIL_ROCK) if plan.walled \
 			else view.face_material(), WayMaterial.ROCK)
 		DrawReach.none(rock)
 		parent.add_child(rock)
@@ -120,10 +134,10 @@ static func build(view: MapRoomView, parent: Node3D, direction: String, anchor: 
 		var solid := MeshInstance3D.new()
 		solid.name = "Stone"
 		solid.mesh = meshes[0]
-		var stone: Color = view.wall_rock(walls)
+		var stone: Color = view.wall_rock(plan.walls)
 		solid.material_override = WayMaterial.over(Palette.shade(null, Color(minf(stone.r * STONE_LIFT, 1.0), minf(stone.g * STONE_LIFT, 1.0),
-			minf(stone.b * STONE_LIFT, 1.0), stone.a), 0.0, 0.0, Palette.DETAIL_ROCK), WayMaterial.STONE) if walled \
-			else view.kit_material(CaveKit.mesh("wall", family, view.wall_kit if of_kit else ""))
+			minf(stone.b * STONE_LIFT, 1.0), stone.a), 0.0, 0.0, Palette.DETAIL_ROCK), WayMaterial.STONE) if plan.walled \
+			else view.kit_material(CaveKit.mesh("wall", plan.family, view.wall_kit if plan.of_kit else ""))
 		parent.add_child(solid)
 	for part: Array in [[meshes[1], "Plain", WayMaterial.STONE], [meshes[4], "Timber", WayMaterial.TIMBER]]:
 		if part[0] == null:
@@ -149,13 +163,13 @@ static func build(view: MapRoomView, parent: Node3D, direction: String, anchor: 
 		var laid := MeshInstance3D.new()
 		laid.name = "StairParts"
 		laid.mesh = meshes[8]
-		laid.material_override = view.kit_material(KitStair.parts_of(stair_kit)[0])
+		laid.material_override = view.kit_material(KitStair.parts_of(plan.stair_kit)[0])
 		parent.add_child(laid)
 	if not str(meshes[3]).is_empty():
-		var stair: MeshInstance3D = way_model(str(meshes[3]), direction == "up", reach, size)
-		if walled and material in ROCK_MATERIALS:
+		var stair: MeshInstance3D = way_model(str(meshes[3]), plan.direction == "up", plan.reach, plan.size)
+		if plan.walled and plan.material in ROCK_MATERIALS:
 			for surface: int in range(stair.mesh.get_surface_count()):
-				stair.set_surface_override_material(surface, view.wall_rock_material(stair.mesh, surface, walls))
+				stair.set_surface_override_material(surface, view.wall_rock_material(stair.mesh, surface, plan.walls))
 		parent.add_child(stair)
 
 const STONE_LIFT: float = 1.3

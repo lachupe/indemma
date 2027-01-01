@@ -10,7 +10,7 @@ extends "res://tests/test_support.gd"
 #   - STRATA: the facets' shades follow the rock's strata, and only a little warmer or cooler -- no checkerboard of brown
 #     and blue-grey squares (round 4's captures): the hue of every facet within HUE_MOST.
 #   - TEXTURED (FIX.272, the user 2026-10-25: "This exits down, they lack some texture"): no piece of a way draws with an
-#     untextured or default material. Every piece and look GroundWayBuilder.build() draws, in natural rock and in a built
+#     untextured or default material. Every piece and look GroundWayBuilder draws, in natural rock and in a built
 #     place, and a way down's mouth: each mesh on WayMaterial's grain (WayMaterial.untextured_under() empty), its timber on
 #     the timber grain and its stone on rock's; RoomWaysBuilder's Mesher keeps timber in a surface of its own; and no
 #     builder of a way makes a flat StandardMaterial3D of its own.
@@ -132,8 +132,8 @@ func check_textured(course: PackedVector3Array) -> void:
 	for piece: String in pieces:
 		for look: String in pieces[piece]:
 			for rock: Variant in [null, face_rock]:
-				var node: Node3D = GroundWayBuilder.build(holder, points, piece, faces, WayShape.width(), course if piece == "ledge" else PackedVector3Array(),
-					rock as Material, [], look)
+				var node: Node3D = GroundWayBuilder.hang(holder, GroundWayBuilder.plan(points, piece, faces, WayShape.width(), course if piece == "ledge" else PackedVector3Array(),
+					rock as Material, [], look))
 				var said: String = "%s/%s in %s" % [piece, look if not look.is_empty() else "-", "natural rock" if rock != null else "a built place"]
 				var meshes: Array[Node] = node.find_children("*", "MeshInstance3D", true, false)
 				built += meshes.size()

@@ -122,7 +122,7 @@ func private_stair(laid: BakedMapLoad.Loaded, index: BuildingIndex) -> void:
 		var direction := "down" if room == "8015" else "up"
 		var anchor := TypedRead.dict(view.anchors, "exit:" + direction)
 		if not anchor.is_empty():
-			view.build_vertical_exit(direction)
+			view.finish_vertical_exit(view.begin_vertical_exit(direction))
 		var frame := view.stair_frames.get(direction) as Node3D
 		var way: Node3D = frame.get_node_or_null("Way") as Node3D if frame != null else null
 		var parts: MeshInstance3D = way.get_node_or_null("StairParts") as MeshInstance3D if way != null else null
@@ -153,7 +153,7 @@ func garden_bridge_stairs(laid: BakedMapLoad.Loaded, index: BuildingIndex) -> vo
 		var linked := KnownWays.far_end(laid.catalogue, lower, "up", knowledge) == span
 		check(linked and view.anchors.has("exit:up"), "The garden stair returns to " + span)
 		if linked and view.anchors.has("exit:up"):
-			view.build_vertical_exit("up")
+			view.finish_vertical_exit(view.begin_vertical_exit("up"))
 			var frame := view.stair_frames.get("up") as Node3D
 			var parts: MeshInstance3D = frame.get_node_or_null("Way/StairParts") as MeshInstance3D if frame != null else null
 			var anchor := TypedRead.dict(view.anchors, "exit:up")
@@ -174,7 +174,7 @@ func entrance_stairs(laid: BakedMapLoad.Loaded, index: BuildingIndex) -> void:
 		var view := MapRoomView.new()
 		view.begin_build(laid.catalogue, laid.overlay, room, index)
 		for direction: String in view.vertical_exits:
-			view.build_vertical_exit(direction)
+			view.finish_vertical_exit(view.begin_vertical_exit(direction))
 		window.views[room] = view
 		window.add_child(view)
 	var middle := window.views["8050"]
