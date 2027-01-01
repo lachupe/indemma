@@ -25,8 +25,6 @@ extends HBoxContainer
 #                "—" while never said. The client sends no `stat` by itself (mume.org/rules/robots): the
 #                click is the player's press, asked of the action model like any other.
 #   Mood         one click swaps wimpy and aggressive, two (or a right click) open every mood (ModeBadges).
-#   Cast         the spellcasting effort, GMCP Char.Vitals' (CharModes): one click swaps quick and normal,
-#                two (or a right click) open every effort. A choice sends `change spellcasting <effort>`.
 #   Alert        goes between normal and paranoid (ModeBadges).
 # What a click does is said nowhere on the line: it is each cell's hint, shown while Alt is held (KeyHints).
 # The menus open upward. Mouse only. Ride, climb, swim and sneak are the left group's (ModeLetters); the
@@ -94,6 +92,7 @@ var menu := PopupMenu.new()
 var named: bool = true
 var local_effort: String = "normal"
 var _effort_picked: bool = false
+var _last_effort: String = ""
 var _since: float = 0.0
 var _stat_cell: Button = null
 ## The row's width with the names written, every cell at its widest; -1 until measured.
@@ -154,6 +153,9 @@ func bind(character_sheet: CharSheet, character_vitals: CharVitals, character_mo
 	modes = character_modes
 	send = sender
 	gate = session_gate
+	_effort_picked = false
+	local_effort = "normal"
+	_last_effort = effort_now()
 	badges.bind(vitals, modes, sheet, send)
 	refresh()
 
@@ -403,6 +405,7 @@ func choose_spellcasting(word: String) -> void:
 	var before: String = effort_now()
 	_effort_picked = true
 	local_effort = word
+	_last_effort = word
 	if before != word:
 		effort_changed.emit(word)
 	refresh()
@@ -471,6 +474,12 @@ func refresh() -> void:
 			HudStyle.game_info(cell, tip)
 		cell.modulate.a = HudStyle.HELD_ALPHA if reading else figure_alpha(figure_age(figure), sheet != null and sheet.doubtful(figure))
 	badges.refresh()
+	var cur_effort: String = effort_now()
+	if not _last_effort.is_empty() and cur_effort != _last_effort:
+		_last_effort = cur_effort
+		effort_changed.emit(cur_effort)
+	elif _last_effort.is_empty():
+		_last_effort = cur_effort
 	var words: String = effort_text()
 	if effort.text != words:
 		effort.text = words
@@ -540,9 +549,6 @@ func effort_for_cast() -> String:
 		return "normal" if not server.is_empty() and server != "normal" else ""
 	return eff
 
-## The lists `#cycle` steps through that the stats own (FEAT.478 slice 2, KeyCycles): `cast`, applied through
-## `#change cast` as a click on the effort is (MUME's `change spellcasting X`), and the mode row's mood and alert; the
-## strip beside the row the effort cell stands in.
 func own_cycles(cycles: KeyCycles) -> void:
 	badges.own_cycles(cycles)
 	cycles.own("cast", effort_now, func(word: String) -> String: return "#change cast " + word, badges.row_rect)

@@ -131,12 +131,18 @@ func bind_targets(source: TargetState) -> void:
 
 func _on_targets_selection_changed(info: Dictionary) -> void:
 	var kind: StringName = StringName(str(info.get("kind", "")))
-	if kind not in [TargetState.KIND_INVENTORY, TargetState.KIND_EQUIPMENT, TargetState.KIND_CONTAINER_ITEM, TargetState.KIND_ROOM_ITEM]:
-		if not selected_source.is_empty():
-			selected_source.clear()
-			doll.selected_source = {}
-			actions_button.disabled = true
-			refresh_action_bar()
+	var src: Variant = info.get("source")
+	if kind in [TargetState.KIND_INVENTORY, TargetState.KIND_EQUIPMENT, TargetState.KIND_CONTAINER_ITEM, TargetState.KIND_ROOM_ITEM] \
+			and src is Dictionary and not (src as Dictionary).is_empty():
+		selected_source = (src as Dictionary).duplicate(true)
+		doll.selected_source = selected_source
+		actions_button.disabled = false
+		refresh_action_bar()
+	elif not selected_source.is_empty():
+		selected_source.clear()
+		doll.selected_source = {}
+		actions_button.disabled = true
+		refresh_action_bar()
 	_redraw_slots()
 
 func _on_targets_changed() -> void:
@@ -150,22 +156,30 @@ func is_target_source(role: String, idx: int, tab_id: String) -> bool:
 	if targets == null or not targets.target_is_object():
 		return false
 	var src: Variant = targets.target_object.get("source")
-	if not src is Dictionary:
-		return false
-	var d: Dictionary = src
-	return str(d.get("role", "")) == role and int(d.get("index", -1)) == idx and str(d.get("tab", "")) == tab_id
+	if src is Dictionary and not (src as Dictionary).is_empty():
+		var d: Dictionary = src
+		return str(d.get("role", "")) == role and int(d.get("index", -1)) == idx and str(d.get("tab", "")) == tab_id
+	if role == "ground" and targets.target_kind == TargetState.KIND_ROOM_ITEM:
+		var thing_idx: int = targets.target_thing_index()
+		if thing_idx >= 0 and idx >= 0 and idx < ground_items.size():
+			return TypedRead.int_of(ground_items[idx], "index", idx) == thing_idx
+	return false
 
 func is_selected_source(role: String, idx: int, tab_id: String) -> bool:
-	if not selected_source.is_empty() and str(selected_source.get("role", "")) == role \
-			and int(selected_source.get("index", -1)) == idx and str(selected_source.get("tab", "")) == tab_id:
-		return true
-	if targets == null or not targets.selection_is_object():
+	if targets != null:
+		if not targets.selection_is_object():
+			return false
+		var src: Variant = targets.selection.get("source")
+		if src is Dictionary and not (src as Dictionary).is_empty():
+			var d: Dictionary = src
+			return str(d.get("role", "")) == role and int(d.get("index", -1)) == idx and str(d.get("tab", "")) == tab_id
+		if role == "ground" and targets.selection_kind() == TargetState.KIND_ROOM_ITEM:
+			var thing_idx: int = targets.selection_thing_index()
+			if thing_idx >= 0 and idx >= 0 and idx < ground_items.size():
+				return TypedRead.int_of(ground_items[idx], "index", idx) == thing_idx
 		return false
-	var src: Variant = targets.selection.get("source")
-	if not src is Dictionary:
-		return false
-	var d: Dictionary = src
-	return str(d.get("role", "")) == role and int(d.get("index", -1)) == idx and str(d.get("tab", "")) == tab_id
+	return not selected_source.is_empty() and str(selected_source.get("role", "")) == role \
+		and int(selected_source.get("index", -1)) == idx and str(selected_source.get("tab", "")) == tab_id
 var scroll_positions: Dictionary = {}
 var context_menu := PopupMenu.new()
 var destination_dialog := ConfirmationDialog.new()
@@ -795,6 +809,8 @@ func rename_tabs(renamed: Dictionary[String, String]) -> void:
 	if selected_source.has("tab"):
 		var from: String = str(selected_source["tab"])
 		selected_source["tab"] = renamed.get(from, from)
+		if targets != null and targets.selection_kind() == TargetState.KIND_CONTAINER_ITEM:
+			_publish_selection(selected_source)
 	for held: Dictionary in [scroll_positions, tab_states]:
 		var was: Dictionary = held.duplicate()
 		for id: String in renamed:
@@ -1108,7 +1124,7 @@ func clear_selection() -> void:
 	actions_button.disabled = true
 	refresh_action_bar()
 	_redraw_slots()
-	if had and targets != null and targets.selection_kind() in [TargetState.KIND_INVENTORY, TargetState.KIND_EQUIPMENT, TargetState.KIND_CONTAINER_ITEM]:
+	if had and targets != null and targets.selection_kind() in [TargetState.KIND_INVENTORY, TargetState.KIND_EQUIPMENT, TargetState.KIND_CONTAINER_ITEM, TargetState.KIND_ROOM_ITEM]:
 		targets.clear_selection()
 
 func show_shop(keeper: String) -> void:
@@ -1521,8 +1537,6 @@ func _selection_info_for(source: Dictionary) -> Dictionary:
 		container_name = model.container_target(tab_id)
 		if container_name.is_empty():
 			container_name = tab_id
-	if raw_word.is_empty() and not item_name.is_empty():
-		raw_word = classifier.keyword(item_name, int(item.get("count", 1)))
 	var qualified: String = TargetState.qualify_word(kind, raw_word)
 	var title: String = item_name if not item_name.is_empty() else raw_word
 	if role == "equipment" and not title.is_empty():
@@ -1542,7 +1556,7 @@ func _publish_selection(source: Dictionary) -> void:
 		return
 	var info: Dictionary = _selection_info_for(source)
 	var kind: StringName = StringName(str(info.get("kind", "")))
-	if kind == TargetState.KIND_NONE or str(info.get("word", "")).is_empty():
+	if kind == TargetState.KIND_NONE:
 		return
 	targets.select_thing(kind, info)
 

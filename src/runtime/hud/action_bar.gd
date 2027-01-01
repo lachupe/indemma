@@ -6,6 +6,7 @@ signal spell_effort_changed(spell: String, mode: String)
 
 const POLL_S: float = 0.5
 const EFFORT_MODES: PackedStringArray = ["hud", "none", "quick", "fast", "normal", "careful", "thorough"]
+const EFFORT_LABELS: PackedStringArray = ["Follow HUD", "Server default", "Fixed: quick", "Fixed: fast", "Fixed: normal", "Fixed: careful", "Fixed: thorough"]
 
 var rows: Array[ActionButtons] = []
 var engine: CommandEngine = null

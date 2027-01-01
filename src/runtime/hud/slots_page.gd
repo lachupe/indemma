@@ -312,7 +312,7 @@ func _build_detail_card() -> void:
 	speed_bar.add_theme_constant_override("separation", HudStyle.GAP)
 	speed_bar.add_child(HudStyle.text("Casting speed:", HudStyle.SMALL_SIZE, &"text_dim"))
 	speed_picker.name = "CastingSpeed"
-	for item_label: String in ["Follow HUD", "Server default", "Fixed: quick", "Fixed: fast", "Fixed: normal", "Fixed: careful", "Fixed: thorough"]:
+	for item_label: String in ActionBar.EFFORT_LABELS:
 		speed_picker.add_item(item_label)
 	speed_picker.tooltip_text = "Choose whether HUD casting speed affects this spell"
 	speed_picker.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)

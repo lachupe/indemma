@@ -931,6 +931,15 @@ func _door_word() -> String:
 	var raw: String = str(door_source.call()).strip_edges()
 	return "" if raw.is_empty() or raw == "exit" or raw == "—" else raw
 
+func _selected_object_res() -> Dictionary:
+	var bag: String = targets.selection_container()
+	if not bag.is_empty():
+		return {"word": "", "error": "Take it out of %s first." % bag, "prompt": "", "from_red_figure": false}
+	var word: String = targets.selection_word()
+	if word.is_empty():
+		return {"word": "", "error": "Cannot target that item unambiguously.", "prompt": "", "from_red_figure": false}
+	return {"word": word, "error": "", "prompt": "", "from_red_figure": false}
+
 func resolve_aim(entry: Dictionary) -> Dictionary:
 	var empty_res: Dictionary = {"word": "", "error": "", "prompt": "", "from_red_figure": false}
 	if targets == null:
@@ -967,17 +976,9 @@ func resolve_aim(entry: Dictionary) -> Dictionary:
 			if in_fight and not red_word.is_empty():
 				return {"word": red_word, "error": "", "prompt": "", "from_red_figure": targets.target_id() >= 0}
 			if sel_obj and (red_word.is_empty() or targets.selection_at() >= targets.target_at):
-				var bag: String = targets.selection_container()
-				if not bag.is_empty():
-					return {"word": "", "error": "Take it out of %s first." % bag, "prompt": "", "from_red_figure": false}
-				return {"word": targets.selection_word(), "error": "", "prompt": "", "from_red_figure": false}
+				return _selected_object_res()
 			if not red_word.is_empty():
 				return {"word": red_word, "error": "", "prompt": "", "from_red_figure": targets.target_id() >= 0}
-			if sel_obj:
-				var bag: String = targets.selection_container()
-				if not bag.is_empty():
-					return {"word": "", "error": "Take it out of %s first." % bag, "prompt": "", "from_red_figure": false}
-				return {"word": targets.selection_word(), "error": "", "prompt": "", "from_red_figure": false}
 			return {"word": "", "error": "Target a foe or select an object first.", "prompt": "", "from_red_figure": false}
 		"ally", "ally_or_self":
 			if targets.selection_kind() == TargetState.KIND_SELF:
@@ -997,10 +998,7 @@ func resolve_aim(entry: Dictionary) -> Dictionary:
 			return {"word": "", "error": "Select an ally first.", "prompt": "", "from_red_figure": false}
 		"ally_or_object":
 			if targets.selection_is_object():
-				var bag: String = targets.selection_container()
-				if not bag.is_empty():
-					return {"word": "", "error": "Take it out of %s first." % bag, "prompt": "", "from_red_figure": false}
-				return {"word": targets.selection_word(), "error": "", "prompt": "", "from_red_figure": false}
+				return _selected_object_res()
 			if targets.selection_kind() == TargetState.KIND_SELF:
 				return empty_res
 			if targets.selection_is_ally():
@@ -1010,26 +1008,20 @@ func resolve_aim(entry: Dictionary) -> Dictionary:
 			return empty_res
 		"object":
 			if targets.selection_is_object():
-				var bag: String = targets.selection_container()
-				if not bag.is_empty():
-					return {"word": "", "error": "Take it out of %s first." % bag, "prompt": "", "from_red_figure": false}
-				return {"word": targets.selection_word(), "error": "", "prompt": "", "from_red_figure": false}
+				return _selected_object_res()
 			if targets.target_is_object():
 				return {"word": targets.target_word(), "error": "", "prompt": "", "from_red_figure": false}
 			var wanted: String = str(entry.get("prefer_tag", "object"))
 			return {"word": "", "error": "Select a %s first." % wanted, "prompt": "", "from_red_figure": false}
-		"object_or_figure":
-			if spell_name == "divination":
-				if targets.selection_kind() == TargetState.KIND_FIGURE:
-					return {"word": targets.selection_word(), "error": "", "prompt": "", "from_red_figure": false}
-				if targets.target_id() >= 0:
-					return {"word": targets.target_word(), "error": "", "prompt": "", "from_red_figure": false}
-				return {"word": "", "error": "Select a figure first.", "prompt": "", "from_red_figure": false}
-			if targets.selection_is_object():
-				var bag: String = targets.selection_container()
-				if not bag.is_empty():
-					return {"word": "", "error": "Take it out of %s first." % bag, "prompt": "", "from_red_figure": false}
+		"figure":
+			if targets.selection_kind() == TargetState.KIND_FIGURE:
 				return {"word": targets.selection_word(), "error": "", "prompt": "", "from_red_figure": false}
+			if targets.target_id() >= 0:
+				return {"word": targets.target_word(), "error": "", "prompt": "", "from_red_figure": false}
+			return {"word": "", "error": "Select a figure first.", "prompt": "", "from_red_figure": false}
+		"object_or_figure":
+			if targets.selection_is_object():
+				return _selected_object_res()
 			if targets.selection_kind() == TargetState.KIND_FIGURE:
 				return {"word": targets.selection_word(), "error": "", "prompt": "", "from_red_figure": false}
 			if not targets.target_word().is_empty():
@@ -1048,10 +1040,7 @@ func resolve_aim(entry: Dictionary) -> Dictionary:
 			if targets.selection_is_door():
 				return {"word": targets.selection_word(), "error": "", "prompt": "", "from_red_figure": false}
 			if targets.selection_is_object():
-				var bag: String = targets.selection_container()
-				if not bag.is_empty():
-					return {"word": "", "error": "Take it out of %s first." % bag, "prompt": "", "from_red_figure": false}
-				return {"word": targets.selection_word(), "error": "", "prompt": "", "from_red_figure": false}
+				return _selected_object_res()
 			if targets.target_is_door() or targets.target_is_object():
 				return {"word": targets.target_word(), "error": "", "prompt": "", "from_red_figure": false}
 			var door_w: String = _door_word()
@@ -1130,8 +1119,13 @@ func use(entry: Dictionary) -> void:
 			ActionNotice.flash(buttons[place_of(entry)])
 		return
 	var ask_label: String = str(resolved.get("prompt", ""))
-	if not ask_label.is_empty() and run_cell.is_valid():
-		if model != null and not model.press(action_of(entry), about(entry)):
+	if not ask_label.is_empty():
+		if not run_cell.is_valid():
+			var hud: Hud = hud_of()
+			if hud != null:
+				hud.notice().say("Enter %s in the command line." % ask_label)
+			if buttons.has(place_of(entry)):
+				ActionNotice.flash(buttons[place_of(entry)])
 			return
 		send_from(entry, func() -> void: run_cell.call(command_for(entry, "") + " $0", ask_label, {}))
 		light(place_of(entry))

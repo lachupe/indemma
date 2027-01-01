@@ -432,6 +432,8 @@ func row_clicked(kind: StringName, key: Variant) -> void:
 		select_figure(person)
 	elif kind == InfoBar.THING and key is int:
 		var thing: int = key
+		if commands != null:
+			commands.select_thing_by_index(thing)
 		thing_card.click_thing(thing)
 
 ## Whether a key aims (Space held): a click then says where to escape to, and opens no card (ThingCard.held).

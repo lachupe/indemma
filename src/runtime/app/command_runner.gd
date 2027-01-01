@@ -1,6 +1,8 @@
 class_name CommandRunner
 extends RefCounted
 
+const RoomContentsScript = preload("res://src/runtime/session/room_contents.gd")
+
 signal config_imported(files: PackedStringArray)
 
 # Where a Command meets the game (TODO 9.7, FEAT.365; CONTEXT.md: Command, Alias, Binding, Client command, Prompted
@@ -78,6 +80,7 @@ var _bound_about: Dictionary = {}
 var _way_menu: PopupMenu = null
 var _way_commands: Array[String] = []
 var _way_place: Dictionary[String, String] = {}
+var _way_target_door: Dictionary[String, String] = {}
 
 func _init(explorer_ports: Contexts) -> void:
 	HeldNodes.own(self)
@@ -1167,7 +1170,7 @@ func _select_room_item(args: String, context: Dictionary) -> void:
 	if ports.ui.combat == null or ports.ui.combat.targets == null:
 		return
 	var info: Dictionary = _room_item_info(args, context)
-	if not str(info["word"]).is_empty():
+	if not str(info["word"]).is_empty() or TypedRead.int_of(info, "thing", -1) >= 0:
 		ports.ui.combat.targets.select_thing(TargetState.KIND_ROOM_ITEM, info)
 
 ## #cycle LIST typed or run from a button (a key's press is KeyPresses' own): the toggle, to the list's partner.
@@ -1318,6 +1321,7 @@ func clear_place_context() -> void:
 		_way_menu.clear()
 		_way_commands.clear()
 		_way_place.clear()
+		_way_target_door.clear()
 
 func door_menu() -> PopupMenu:
 	return _way_menu
@@ -1368,6 +1372,7 @@ func _open_way_menu(one: Dictionary, word: String, dir: String, state: String, p
 	_way_menu.clear()
 	_way_commands.clear()
 	_way_place.clear()
+	_way_target_door.clear()
 	_way_menu.add_separator("%s (%s)" % [word, dir] if not dir.is_empty() else word)
 	var door_row_ui: DoorRow = ports.ui.hud.doors
 	for action: Dictionary in DoorRow.ACTIONS:
@@ -1387,7 +1392,8 @@ func _open_way_menu(one: Dictionary, word: String, dir: String, state: String, p
 	_way_commands.append("#var door=" + full_door)
 	_way_menu.add_item("Set as current door", set_id)
 	var tgt_id: int = _way_commands.size()
-	_way_commands.append("#target_door:" + dir + ":" + full_door)
+	_way_target_door = {"dir": dir, "door": word}
+	_way_commands.append("#target")
 	_way_menu.add_item("Set as combat target", tgt_id)
 	var catalogue: MapCatalogue = ports.map.catalogue() if ports.map != null else null
 	if land_zones != null and catalogue != null and not here.is_empty() and not dir.is_empty():
@@ -1404,16 +1410,8 @@ func _on_way_menu_item(id: int) -> void:
 	if id < 0 or id >= _way_commands.size():
 		return
 	var cmd: String = _way_commands[id]
-	if cmd.begins_with("#target_door:"):
-		var parts: PackedStringArray = cmd.split(":", true, 2)
-		if parts.size() == 3 and ports.ui.combat != null and ports.ui.combat.targets != null:
-			ports.ui.combat.targets.target_thing(TargetState.KIND_DOOR, {
-				"word": parts[2],
-				"raw_word": parts[2],
-				"title": parts[2],
-				"dir": parts[1],
-			})
-			_begin()
+	if cmd == "#target" and not _way_target_door.is_empty():
+		target("", _way_target_door)
 		return
 	if cmd.is_empty():
 		return
@@ -1440,16 +1438,21 @@ func right_click(point: Vector2) -> bool:
 static func on_marker(context: Dictionary) -> bool:
 	return context.has("loot") and TypedRead.dict(context, "loot").is_empty()
 
+func _thing_word(thing_index: int) -> String:
+	if thing_card == null or thing_card.containers == null or thing_card.containers.contents == null:
+		return ""
+	var contents: RoomContentsScript = thing_card.containers.contents
+	var word: String = contents.target_for(thing_index)
+	if word.is_empty() and session_controller != null and session_controller.readers != null:
+		word = LootRows.plain_target(contents.objects, thing_index, session_controller.readers.classifier())
+	return word
+
+func select_thing_by_index(thing_index: int) -> void:
+	var word: String = _thing_word(thing_index)
+	_select_room_item(word, {"thing": thing_index, "item": word})
+
 func thing_press(thing_index: int, press: InputEventMouseButton) -> bool:
-	var word: String = ""
-	if thing_card != null and thing_card.containers != null and thing_card.containers.contents != null:
-		word = str(thing_card.containers.contents.call("target_for", thing_index))
-		if word.is_empty():
-			var raw_obj: Variant = thing_card.containers.contents.call("object_at", thing_index)
-			var obj: Dictionary = TypedRead.dict_of(raw_obj)
-			word = str(obj.get("target", obj.get("keyword", "")))
-			if word.is_empty():
-				word = InfoBar.thing_name(obj)
+	var word: String = _thing_word(thing_index)
 	return item_press({"point": ports.ui.viewport().get_mouse_position(), "thing": thing_index, "item": word}, press)
 
 func item_press(context: Dictionary, press: InputEventMouseButton) -> bool:

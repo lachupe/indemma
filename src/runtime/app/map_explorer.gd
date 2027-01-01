@@ -1035,8 +1035,6 @@ func setup_ui() -> void:
 	zones.setup(hud)
 	thing_card.examine_popup = examine_popup
 	examine_popup.thing_card = thing_card
-	thing_card.changed.connect(func(kind: StringName, key: int) -> void:
-		hud.info.things_list.set_picked(key if kind == ThingCard.THING else null))
 	hud.info.selection = func() -> int: return combat.targets.shown_id()
 	hud.info.target = func() -> int: return combat.targets.selected
 	hud.info.thing_selection = func() -> int: return combat.targets.selection_thing_index()

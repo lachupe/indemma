@@ -347,8 +347,8 @@ func level_fits() -> bool:
 func _draw() -> void:
 	if hero:
 		draw_hero()
-	if chosen:
-		draw_rect(Rect2(Vector2.ZERO, size).grow(-1.0), HudStyle.ink(self, &"focus"), false, 2.0)
+		if chosen:
+			draw_rect(Rect2(Vector2.ZERO, size).grow(-1.0), HudStyle.ink(self, &"focus"), false, 2.0)
 		return
 	var who: String = shown_name()
 	if who.is_empty() and level < 0:

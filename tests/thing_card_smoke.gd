@@ -820,7 +820,8 @@ func in_the_game() -> void:
 	link.sent.clear()
 	app.room_context.clear()
 	app.room_menu.show_room_context(chest_at)
-	check(link.sent == ["examine chest"] and app.room_context.item_count == 0, "a right click on the chest sends `examine chest` and no menu: %s" % [link.sent])
+	check(link.sent.is_empty() and app.combat.targets.target_word() == "room.chest" and app.room_context.item_count == 0,
+		"a right click on the chest sets Red Target to room.chest and opens no menu: %s / %s" % [link.sent, app.combat.targets.target_word()])
 	check(menu_at(chest_at, "A wooden chest stands in the corner") == chest_words, "the right-click menu on the chest has the same: %s" % [menu_words("A wooden chest stands in the corner")])
 	var reaches: int = card.containers.reaches
 	app.room_menu.on_context_item(ContainerView.ID_UNLOCK)
@@ -1006,7 +1007,10 @@ func in_the_game() -> void:
 	app.combat.targets.show(ORC2)
 	link.sent.clear()
 	await click_at(row_point(things, CORPSE))
-	check(card.up() and card.kind == ThingCard.THING and card.key == CORPSE and app.combat.targets.shown == ORC2, "a thing's row opens its card in a fight too")
+	check(card.up() and card.kind == ThingCard.THING and card.key == CORPSE
+		and app.combat.targets.selection_kind() == TargetState.KIND_ROOM_ITEM
+		and app.combat.targets.selection_thing_index() == CORPSE,
+		"a thing's row opens its card and blue-selects it in a fight too")
 	card.close()
 	# The chest stands at the room's front edge; at 1280x800 in a fight the fight line and the cells (HUD v1 slice 1,
 	# b7e5aa4ba) cover its lower half and the quick actions' strip over them its upper. The strip is switched off

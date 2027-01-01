@@ -103,7 +103,7 @@
     "detect invisibility": {"kind": "spell", "usable": true, "short": "DInvis", "target": "none", "aim": "self", "effort_default": "none", "fight": false},
     "detect magic": {"kind": "spell", "usable": true, "short": "DMagic", "target": "none", "aim": "self", "effort_default": "none", "fight": false},
     "detect poison": {"kind": "spell", "usable": true, "short": "DPoison", "target": "ally", "aim": "ally_or_object", "effort_default": "none", "fight": false},
-    "divination": {"kind": "spell", "usable": true, "short": "Divine", "target": "none", "aim": "object_or_figure", "effort_default": "none", "fight": false},
+    "divination": {"kind": "spell", "usable": true, "short": "Divine", "target": "none", "aim": "figure", "effort_default": "none", "fight": false},
     "enchant": {"kind": "spell", "usable": true, "short": "Enchant", "target": "none", "aim": "object", "prefer_tag": "weapon", "effort_default": "none", "fight": false},
     "find the path": {"kind": "spell", "usable": true, "short": "Path", "target": "none", "aim": "prompted", "prompt": "key:", "effort_default": "none", "fight": false},
     "identify": {"kind": "spell", "usable": true, "short": "Identify", "target": "none", "aim": "object_or_figure", "effort_default": "none", "fight": false},

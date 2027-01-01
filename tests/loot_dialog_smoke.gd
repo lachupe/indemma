@@ -513,7 +513,8 @@ func in_the_game() -> void:
 	link.sent.clear()
 	var torch_at: Vector2 = icon_point("A torch lies here")
 	await click_at(torch_at, MOUSE_BUTTON_RIGHT)
-	check(link.sent.is_empty(), "no sure word: nothing sent: %s" % [link.sent])
+	check(link.sent.is_empty() and app.combat.targets.target_word() == "room.2.sword",
+		"no sure word: nothing sent and red target unchanged: %s / %s" % [link.sent, app.combat.targets.target_word()])
 	app.room_context.hide()
 	# Double left click: get that very thing (play:Double Left on item, #take).
 	link.sent.clear()

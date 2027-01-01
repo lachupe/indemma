@@ -95,7 +95,7 @@ func _init() -> void:
 	speed_bar.visible = false
 	speed_bar.add_child(HudStyle.text("Casting speed:", HudStyle.TINY_SIZE, &"text_dim"))
 	speed_picker.name = "CastingSpeed"
-	for item_label: String in ["Follow HUD", "Server default", "Fixed: quick", "Fixed: fast", "Fixed: normal", "Fixed: careful", "Fixed: thorough"]:
+	for item_label: String in ActionBar.EFFORT_LABELS:
 		speed_picker.add_item(item_label)
 	speed_picker.tooltip_text = "Choose whether HUD casting speed affects this spell"
 	speed_picker.size_flags_horizontal = Control.SIZE_EXPAND_FILL
