@@ -423,7 +423,7 @@ func check_worked_door() -> void:
 	var view := MapRoomView.new()
 	view.id = "1"
 	root.add_child(view)
-	for shape: String in ["square", "arch"]:
+	for shape: String in ["square", "open", "arch"]:
 		for hidden: bool in [false, true]:
 			var size := Vector2(1.2, 2.2) if shape == "square" else Vector2(2.7, 3.4)
 			var label: String = "a %s rock door in a %s opening" % ["hidden" if hidden else "known", shape]
@@ -433,9 +433,9 @@ func check_worked_door() -> void:
 			var leaf: MeshInstance3D = leaf_in(holder)
 			check((leaf.mesh is BoxMesh) != hidden, "%s: a cut slab when known, bare rock when hidden" % label)
 			var framed: bool = holder.get_children().any(func(stone: Node) -> bool: return (stone as MeshInstance3D).mesh is BoxMesh and stone != leaf)
-			check(framed == (shape == "square" and not hidden), "%s: hewn jambs only where nothing else frames it" % label)
+			check(framed == (shape != "arch" and not hidden), "%s: hewn jambs only where nothing else frames it" % label)
 			check_out_of_gap(holder, leaf, size.x, label)
-			if shape == "square":
+			if shape != "arch":
 				check_no_way_round(holder, leaf, size, label)
 			if framed:
 				check_closed_above(holder, size, label)

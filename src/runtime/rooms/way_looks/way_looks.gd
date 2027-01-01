@@ -94,7 +94,7 @@ static func build(view: MapRoomView, holder: Node3D, side: int, leaf: Dictionary
 			if kind == "plug":
 				WayLid.hang_clump_leaf(view, holder, turn, "rock", size.x, size.y, PLUG_DEPTH, PLUG_DEPTH * 0.9, side)
 			elif kind == "boulder" and not secret:
-				hang_worked_door(view, holder, turn, side, size, TypedRead.text(TypedRead.dict(leaf, "opening"), "shape") == "square")
+				hang_worked_door(view, holder, turn, side, size, TypedRead.text(TypedRead.dict(leaf, "opening"), "shape") != DoorwayOpenings.ARCH)
 			else:
 				hang_boulder_leaf(view, holder, turn, side, size, kind == "heap", TypedRead.arr(leaf, "covering"), catalogue)
 		"burrow":
