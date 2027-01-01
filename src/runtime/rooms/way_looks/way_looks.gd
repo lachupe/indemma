@@ -182,6 +182,7 @@ static func leaf_of_row(model: Dictionary) -> WallKits.Leaf:
 ## The rocks a door of rock is (hang_boulder_leaf()): the bank's broad boulders, those of them present.
 const DOOR_BOULDERS: Array[String] = ["boulder", "boulder_round_a", "boulder_round_b", "grey_boulder"]
 const BOULDER_SINK: float = 0.14
+const STEEP_QUARTERS: Dictionary[String, int] = {"rock": 0, "boulder_round_b": 3, "rock_f": 2, "outcrop_b": 2, "rock_tall": 1, "outcrop": 1, "head_stone_b": 2}
 const MOSS_TONE := Color(0.66, 0.8, 0.5)
 const IVY_CLUMPS: Array[String] = ["temple_ivy_hanging_a", "temple_ivy_hanging_b"]
 const IVY_LEVELS: Array[float] = [0.05, 0.1, 0.15, 0.2, 0.25, 0.3]
@@ -205,7 +206,7 @@ static func hang_boulder_leaf(view: MapRoomView, holder: Node3D, turn: Transform
 	if mesh == null:
 		return
 	var bounds: AABB = mesh.get_aabb()
-	var across: float = size.x * DoorwayOpenings.BOULDER_LAP
+	var across: float = DoorwayOpenings.boulder_across(size.x)
 	var need_tall: float = size.y / (1.0 - BOULDER_SINK)
 	var wide: float = across / maxf(bounds.size.x, 0.01)
 	var tall_scale: float = need_tall / maxf(bounds.size.y, 0.01)
@@ -221,6 +222,7 @@ static func hang_boulder_leaf(view: MapRoomView, holder: Node3D, turn: Transform
 	leaf.set_meta("made", "rock")
 	holder.add_child(leaf)
 	var ground: float = minf(RoomDoors.ground_at(view, holder, turn, Vector3.ZERO), 0.0) - tall * BOULDER_SINK
+	square_leaf(view, leaf, bounds, stretch, rng)
 	if heap:
 		heap_stones(view, leaf, bounds, stretch, rng)
 	var foot: Vector3 = Vector3(bounds.get_center().x, bounds.position.y, bounds.get_center().z)
@@ -232,32 +234,53 @@ static func hang_boulder_leaf(view: MapRoomView, holder: Node3D, turn: Transform
 		hang_vines(view, leaf, side, bounds, stretch)
 	if heap:
 		WayRubbleLook.lay(view, holder, turn, leaf, side, size.x * 0.5, tall + HEAP_SIZE.y, null, catalogue)
-	var stones: Array[String] = NatureKit.present(NatureKit.BANK_ROCKS)
-	if stones.is_empty():
-		return
+	stand_shoulders(view, holder, turn, size, rng)
+
+static func stand_shoulders(view: MapRoomView, holder: Node3D, turn: Transform3D, size: Vector2, rng: RandomNumberGenerator) -> void:
 	for sign_value: float in [-1.0, 1.0]:
-		var stone_piece: String = stones[rng.randi() % stones.size()]
-		var stone_mesh: Mesh = NatureMeshes.mesh(stone_piece)
-		if stone_mesh == null:
-			continue
-		var stone_bounds: AABB = stone_mesh.get_aabb()
-		var stone: float = rng.randf_range(1.5, 2.0)
-		var scale: float = stone / maxf(maxf(stone_bounds.size.x, stone_bounds.size.z), 0.01)
-		var high: float = minf(stone_bounds.size.y * scale, rng.randf_range(1.1, 1.6))
-		var reach: float = Vector2(stone_bounds.size.x, stone_bounds.size.z).length() * scale * 0.5
-		var at: Vector3 = Vector3(sign_value * (size.x * 0.5 + reach), 0.0, rng.randf_range(0.35, 0.6))
-		var shoulder := MeshInstance3D.new()
+		var full := Vector3(rng.randf_range(1.9, 2.5), size.y * rng.randf_range(1.3, 1.5) / (1.0 - BOULDER_SINK), rng.randf_range(1.9, 2.4))
+		var shoulder: MeshInstance3D = steep_rock(view, sign_value, full, rng)
+		if shoulder == null:
+			return
+		var at := Vector3(sign_value * (size.x + full.x) * 0.5, 0.0, rng.randf_range(0.0, 0.3))
+		at.y = minf(RoomDoors.ground_at(view, holder, turn, at), 0.0) - full.y * BOULDER_SINK
 		shoulder.name = "DoorShoulder"
-		shoulder.mesh = stone_mesh
-		var stone_material: ShaderMaterial = view.shaded_material(stone_mesh, rng.randi() % view.SHADES.size())
-		shoulder.material_override = stone_material
-		shoulder.set_meta("opaque_material", stone_material)
-		var stone_stretch := Vector3(scale, high / maxf(stone_bounds.size.y, 0.01), scale)
-		var stone_foot := Vector3(stone_bounds.get_center().x, stone_bounds.position.y, stone_bounds.get_center().z)
-		var sunk: float = minf(RoomDoors.ground_at(view, holder, turn, at), 0.0) - high * BOULDER_SINK
-		shoulder.transform = turn * Transform3D(Basis(Vector3.UP, rng.randf_range(0.0, TAU)) * Basis.from_scale(stone_stretch),
-			Vector3(at.x, sunk, at.z)) * Transform3D(Basis(), -stone_foot)
+		shoulder.transform = turn * Transform3D(Basis(), at) * shoulder.transform
 		holder.add_child(shoulder, true)
+
+static func square_leaf(view: MapRoomView, leaf: MeshInstance3D, bounds: AABB, stretch: Vector3, rng: RandomNumberGenerator) -> void:
+	var whole: Vector3 = bounds.size * stretch
+	var foot := Vector3(bounds.get_center().x, bounds.position.y, bounds.get_center().z)
+	for sign_value: float in [-1.0, 1.0]:
+		var full := Vector3(whole.x * rng.randf_range(0.48, 0.56), whole.y * rng.randf_range(1.1, 1.18), whole.z * rng.randf_range(0.6, 0.75))
+		var corner: MeshInstance3D = steep_rock(view, -sign_value, full, rng)
+		if corner == null:
+			return
+		corner.name = "DoorCorner"
+		corner.transform = Transform3D(Basis.from_scale(Vector3.ONE / stretch), foot + Vector3(sign_value * (whole.x - full.x) * 0.5, 0.0, 0.0) / stretch) * corner.transform
+		leaf.add_child(corner, true)
+
+static func steep_rock(view: MapRoomView, sign_value: float, full: Vector3, rng: RandomNumberGenerator) -> MeshInstance3D:
+	var named: Array[String] = []
+	named.assign(STEEP_QUARTERS.keys())
+	named = NatureKit.present(named)
+	if named.is_empty():
+		return null
+	var piece: String = named[rng.randi() % named.size()]
+	var mesh: Mesh = NatureMeshes.mesh(piece)
+	if mesh == null:
+		return null
+	var facing := Basis(Vector3.UP, (STEEP_QUARTERS[piece] + (0 if sign_value > 0.0 else 2)) * PI * 0.5)
+	var turned: AABB = Transform3D(facing) * mesh.get_aabb()
+	var stretch: Vector3 = full / turned.size.max(Vector3.ONE * 0.01)
+	var foot := Vector3(turned.get_center().x, turned.position.y, turned.get_center().z)
+	var rock := MeshInstance3D.new()
+	rock.mesh = mesh
+	var material: ShaderMaterial = view.shaded_material(mesh, rng.randi() % view.SHADES.size())
+	rock.material_override = material
+	rock.set_meta("opaque_material", material)
+	rock.transform = Transform3D(Basis.from_scale(stretch), -foot * stretch) * Transform3D(facing)
+	return rock
 
 static func hang_vines(view: MapRoomView, leaf: MeshInstance3D, side: int, bounds: AABB, stretch: Vector3) -> void:
 	var clumps: Array[String] = NatureKit.present(IVY_CLUMPS)
