@@ -11,6 +11,9 @@ LATCH = 0.2
 RING = (0.075, 0.022, 6)
 STYLES = {"log": "banded", "patch": "patched", **dict.fromkeys(("stone", "brick", "mud", "daub", "plaster", "limewash", "whitewash"), "railed")}
 RUINED = "ruined"
+STEPS = ((0.0, 1.0, 0.13, 0.0), (0.0, 0.16, 0.28, 0.004), (0.16, 0.3, 0.2, 0.004), (0.8, 0.9, 0.24, 0.004))
+BRONZE = {"metal": "brass", "colour": "8f6a3c"}
+ROSETTE, DROP = (0.1, 0.016), (0.065, 0.016, 8)
 
 
 def style_of(wall: str, worn: bool = False) -> str:
@@ -53,9 +56,37 @@ def mounted(leaf: dict, style: str, kind: str = "plank", kicked: bool = False) -
     return leaf | {"fittings": rows}
 
 
-def ring(along: float, out: float) -> list[dict]:
-    radius, thick, count = RING
+def stepped(leaf: dict, kind: str = "plank") -> dict:
+    """The leaf row with squared forged fittings: on both faces two straps that widen in steps at the hinge and before their end, and a stepped plate with a ring outside and a latch bar inside."""
+    wide, high, thick = leaf["size"]
+    wide /= 2 if kind == PAIRED and wide > PAIR_WIDTH else 1
+    up, reach, deep = (high / 2 - 0.3) * 0.9, wide - 0.2, PROUD + SUNK
+    front, back = thick / 2 - 0.01, -thick / 2 - 0.012
+    rows = []
+    for z in (front + (PROUD - SUNK) / 2, back - (PROUD - SUNK) / 2):
+        face = math.copysign(1.0, z)
+        rows += [fitting((GAP + (low + end) / 2 * reach, hand * up, z + face * out), ((end - low) * reach, tall, deep)) for low, end, tall, out in STEPS for hand in (-1, 1)]
+        rows += [fitting((wide - 0.16, 0.0, z + face * out), (across, tall, deep)) for across, tall, out in ((0.11, 0.34, 0.0), (0.2, 0.2, 0.003))]
+    rows += ring(wide - 0.16, front + PROUD)
+    rows.append(fitting((wide - GAP - LATCH / 2, 0.0, back - 0.02), (LATCH, 0.055, deep)))
+    return leaf | {"fittings": rows}
+
+
+def rosettes(leaf: dict, along: float, up: float) -> dict:
+    """The leaf row with a slim bronze rosette and a drop ring on each face, `along` from the hinge edge and `up` from the middle of one leaf."""
+    half = leaf["size"][2] / 2
+    across, thick = ROSETTE
+    rows = []
+    for face in (1, -1):
+        rows += [fitting((along, up, face * (half + 0.004 + out)), (side, side, thick), turn=turn, **BRONZE)
+                 for side, turn, out in ((across, 0.0, 0.0), (across, 45.0, 0.002), (0.03, 45.0, 0.01))]
+        rows += [row | {"at": [row["at"][0], row["at"][1], round(face * row["at"][2], 4)]} | BRONZE for row in ring(along, half + 0.006, up, DROP)]
+    return leaf | {"fittings": rows}
+
+
+def ring(along: float, out: float, up: float = 0.0, shape: tuple[float, float, int] = RING) -> list[dict]:
+    radius, thick, count = shape
     step = 2 * math.pi / count
     side = 2 * radius * math.tan(step / 2)
-    return [fitting((along + radius * math.cos(i * step), -radius - 0.01 + radius * math.sin(i * step), out + 0.004), (thick, side, thick), turn=round(math.degrees(i * step), 1), near=True)
+    return [fitting((along + radius * math.cos(i * step), up - radius - 0.01 + radius * math.sin(i * step), out + 0.004), (thick, side, thick), turn=round(math.degrees(i * step), 1), near=True)
             for i in range(count)]

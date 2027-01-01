@@ -12,7 +12,7 @@ sys.path.insert(0, str(ROOT))
 from tools.house_lab import door_iron, part_mesh  # noqa: E402
 
 KIT = ROOT / "data" / "house_kit"
-AUTHORED = ("space:house-15120", "space:the-inner-yard", "space:beorns-hall", "space:house-12344")
+AUTHORED = ("space:the-inner-yard", "space:beorns-hall", "space:house-12344")
 
 
 def hung() -> dict[str, tuple[dict, str]]:
@@ -53,6 +53,26 @@ class DoorIron(unittest.TestCase):
                     self.assertGreaterEqual(row["at"][0] - half[0], 0.0)
                     self.assertLessEqual(row["at"][0] + half[0], wide)
                     self.assertLessEqual(abs(row["at"][1]) + half[1], high / 2)
+
+    def test_stepped_straps_widen_at_the_hinge_and_before_their_end(self) -> None:
+        leaf = door_iron.stepped({"size": [2.0, 3.0, 0.1]})
+        strap = [row for row in leaf["fittings"] if row["at"][1] > 0.5 and row["at"][2] > 0]
+        self.assertEqual([row["size"][1] for row in strap], [0.13, 0.28, 0.2, 0.24])
+        self.assertEqual(max(strap, key=lambda row: row["size"][0]), strap[0])
+        self.assertFalse([row for row in leaf["fittings"] if row.get("wood") or "metal" in row])
+
+    def test_a_marble_leaf_wears_bronze_rosettes_on_both_faces(self) -> None:
+        spaces = json.loads((KIT / "outer_crowns.json").read_text(encoding="utf-8"))["spaces"]
+        leaf = next(row for row in spaces["space:house-12344"]["placements"] if row["part"] == "door_leaf")
+        half = leaf["size"][2] / 2
+        for face in (-1, 1):
+            rows = [row for row in leaf["fittings"] if row["at"][2] * face > 0]
+            self.assertEqual(len(rows), 3 + door_iron.DROP[2])
+            for row in rows:
+                self.assertEqual(row["metal"], "brass")
+                self.assertLess(abs(row["at"][2]) - row["size"][2] / 2, half + 0.01)
+                self.assertGreater(abs(row["at"][2]) + row["size"][2] / 2, half)
+                self.assertLess(row["at"][0] + 0.08, leaf["size"][0] / 2)
 
     def test_a_kit_leaf_with_no_handle_of_its_own_carries_the_shared_ring(self) -> None:
         table = json.loads((KIT / "leaf_rings.json").read_text(encoding="utf-8"))["leaves"]

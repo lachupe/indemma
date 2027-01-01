@@ -46,6 +46,7 @@ No eave hangs before a doorway or its casing. A whole house measures its own roo
 
 The iron and the ledges of an outside door leaf are `fittings` of the leaf's own row (`tools/house_lab/door_iron.py`): boxes at their distance from the hinge edge, laid into the turning leaf (`HouseKitCrown._mount_fittings()`), on both faces. The wall decides them: short straps and a latch bar on boards, bands across and a ring on logs, a middle rail and a ring on stone, plaster or daub, a board nailed aslant on a ramshackle door, a kick board on a house's second door. The fittings marked `near` are drawn only close by.
 A kit leaf modelled with no handle gets one from `data/house_kit/leaf_rings.json`: where the plate stands on the leaf and the same ring as rows. `WayLid.hang_ring()` lays it on both faces of the leaf itself, so it turns with the leaf, and keeps it round on a stretched leaf. Only `bree/door-leaf` has such a row; the other leaves are modelled with their own.
+The builder of an authored house may choose other fittings for its leaf: `stepped()` lays squared dark straps and plates that step, `rosettes()` a slim bronze rosette with a drop ring over the leaf's modelled pull and the same on its other face. A row may name its `metal` and `colour`; without them it is iron.
 
 Caves, mines and ships are in no row. The wall kits under the older lids keep their dwarven, elven, Numenorean and orcish meshes. Their
 placement moves to the plan. `--json=FILE` writes every place with its rooms, people, building type and frame.

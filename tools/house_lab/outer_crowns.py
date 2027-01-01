@@ -334,7 +334,8 @@ def authored_crowns() -> dict:
 
 
 def khuzur_plan(rows: dict) -> dict:
-    return portal_plan(_khuzur_fixture(), ["15120", "15121"], KHUZUR, rows)
+    doc = portal_plan(_khuzur_fixture(), ["15120", "15121"], KHUZUR, rows)
+    return doc | {"placements": [door_iron.stepped(row, doc["leaf_kind"]) if row["part"] == "door_leaf" else row for row in doc["placements"]]}
 
 
 def build_outer_crowns() -> dict:

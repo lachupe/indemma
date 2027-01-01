@@ -1743,8 +1743,8 @@ static func _mount_fittings(pour: Pour, piece: Dictionary, size: Vector3, hinge_
 		var row := TypedRead.dict_of(each)
 		var at := _as_vec3(row.get("at"))
 		var wood := TypedRead.flag(row, "wood")
-		var kind := TypedRead.text(piece, "material") if wood else "iron"
-		var colour := TypedRead.text(piece, "colour") if wood else ""
+		var kind := TypedRead.text(piece, "material") if wood else TypedRead.text(row, "metal", "iron")
+		var colour := TypedRead.text(piece if wood else row, "colour")
 		var turn := Basis(Vector3.BACK, deg_to_rad(_as_float(row.get("turn"))) * hand)
 		var held: Dictionary[String, SurfaceTool] = pour.only_near if TypedRead.flag(row, "near") else pour.tools
 		_append_box(pour.tool_of(kind, colour, held), _as_vec3(row.get("size")),
