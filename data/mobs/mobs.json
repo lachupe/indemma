@@ -1983,6 +1983,11 @@
     "sides": {
      "race": "name"
     }
+   },
+   "model": {
+    "archetype": "man",
+    "at": "2027-01-01",
+    "by": "hand"
    }
   },
   "bass": {
@@ -4030,6 +4035,11 @@
      "race": "name",
      "side": "name"
     }
+   },
+   "model": {
+    "archetype": "soldier",
+    "at": "2027-01-01",
+    "by": "hand"
    }
   },
   "bree guard's quartermaster": {
@@ -12913,6 +12923,11 @@
      "race": "name",
      "side": "name"
     }
+   },
+   "model": {
+    "archetype": "elf",
+    "at": "2027-01-01",
+    "by": "hand"
    }
   },
   "elven girl": {
@@ -17170,6 +17185,11 @@
      "race": "name",
      "side": "name"
     }
+   },
+   "model": {
+    "archetype": "soldier",
+    "at": "2027-01-01",
+    "by": "hand"
    }
   },
   "gathrain": {
@@ -19216,6 +19236,11 @@
      "race": "name",
      "side": "name"
     }
+   },
+   "model": {
+    "archetype": "elf",
+    "at": "2027-01-01",
+    "by": "hand"
    }
   },
   "grey-cloaked man": {
@@ -19420,6 +19445,23 @@
      {
       "level": "?",
       "notes": "sneak, good moves"
+     }
+    ]
+   }
+  },
+  "grinder": {
+   "sources": {
+    "examined": [
+     {
+      "at": "2027-01-01",
+      "description": "You see a huge troll who likes to store things. Maybe that includes you? If you\nare lucky then that includes you alive!!",
+      "equipment": [
+       "<worn on finger>     a ring"
+      ],
+      "keywords": [
+       "grinder"
+      ],
+      "with": "examine grinder"
      }
     ]
    }
@@ -20205,13 +20247,18 @@
       "with": "examine harry"
      }
     ]
+   },
+   "model": {
+    "archetype": "soldier",
+    "at": "2027-01-01",
+    "by": "hand"
    }
   },
   "harry the bree gatekeeper": {
    "aggro_group": "bree-guards",
    "model": {
     "archetype": "soldier",
-    "at": "2026-10-28",
+    "at": "2027-01-01",
     "by": "hand"
    },
    "names": [
@@ -20358,6 +20405,11 @@
       "pb": "GO"
      }
     ]
+   },
+   "model": {
+    "archetype": "soldier",
+    "at": "2027-01-01",
+    "by": "hand"
    }
   },
   "haughty elm": {
@@ -23079,6 +23131,11 @@
     "sides": {
      "race": "name"
     }
+   },
+   "model": {
+    "archetype": "man",
+    "at": "2027-01-01",
+    "by": "hand"
    }
   },
   "insolent scholar": {
@@ -44920,6 +44977,17 @@
    ],
    "side": "shadow",
    "sources": {
+    "examined": [
+     {
+      "at": "2027-01-01",
+      "description": "This very young troll is just waiting for a fight. It is not as strong as its\nparents but a lot faster. And somewhere nearby there ought to be older trolls\nlooking after the younger ones.",
+      "equipment": [],
+      "keywords": [
+       "troll"
+      ],
+      "with": "examine troll"
+     }
+    ],
     "mobs.yml": [
      {
       "name_from": "trophy",

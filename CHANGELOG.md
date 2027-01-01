@@ -6,6 +6,17 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2027-01-01 — Vulkan start, stutters, distant roofs, new bodies and small cave and map fixes
+
+- Fixed: walking from room to room no longer risks a small stutter while the game works out which distant houses keep their roofs.
+- Fixed: on slow computers, distant roofs and domes now appear within a few seconds instead of sometimes not at all.
+- Fixed: roofs no longer vanish from houses whose walls you can still see, such as the glass dome in Rivendell.
+- Fixed: loose flat pieces of ground no longer float in the rock around caves.
+- Grinder and the young troll of the Troll Warrens now show their descriptions.
+- Fixed: a fault in the ground's shader that could likely stop the game from starting with Vulkan on some Radeon cards.
+- Added: the young troll, Thurn, Harry Goatleaf and the lamp-lighter of Bree each have a body of their own.
+- Added: Eldinor, the steward of the Valar and the old innkeeper have bodies of their own.
+
 ## 2027-01-01 — Fixed: the guardroom beside the pontoon bridge now floats at its door.
 
 ## 2027-01-01 — Streets and woods between the rooms are dressed again without errors.
@@ -285,15 +296,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2027-01-01 — The check of house walls tells town walls, open-air buildings and planned houses apart.
 
 ## 2027-01-01 — A test keeps both ways into the ruined temple by the Last Bridge open
-
-## 2027-01-01 — The ruined temple by the Last Bridge now shows its failing west wall and the broken columns in its domed hall.
-
-## 2027-01-01 — The bridge under Weathertop ends on rock inside its room instead of running out through the closed south side.
-
-## 2027-01-01 — The bridge across the fissure under Weathertop ends on a rock ledge at its closed south side.
-
-## 2027-01-01 — Fixed: no square of pale ground round a small house; the field runs up to its walls.
-
-## 2027-01-01 — No loose slab of rock stands before a cave wall where two ways lie side by side.
-
-## 2027-01-01 — The ruined temple by the Last Bridge has its loading stand-in from the new model.

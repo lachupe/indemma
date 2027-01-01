@@ -1,6 +1,48 @@
 {
 	"_comment": "FEAT.102, tools/meshy/character_tiers.py: a canonical character body (1024 px, the Low tier) to its texture tiers. class: player (every tier) or big (a big or important mob: medium at most). medium and high: the 2048 and 4096 px copies, only the images differing. source: the 4K master, relative to keep/ (never in the store); finish: the meshy_finish.py flags it went through besides --texture.",
 	"bodies": {
+		"res://assets/creatures/meshy/Eldinor_Meshy.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/meshy/Eldinor_Meshy.glb",
+			"source": "tripo-studio/three-bodies-0101/finished/eldinor.glb",
+			"finish": "--smooth --turn 0.0"
+		},
+		"res://assets/creatures/meshy/Harry_Goatleaf_Meshy.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/meshy/Harry_Goatleaf_Meshy.glb",
+			"source": "tripo-studio/four-bodies-0101/finished/harry.glb",
+			"finish": "--smooth --turn 0.0"
+		},
+		"res://assets/creatures/meshy/Lamplighter_Meshy.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/meshy/Lamplighter_Meshy.glb",
+			"source": "tripo-studio/four-bodies-0101/finished/lamp-lighter.glb",
+			"finish": "--smooth --turn 0.0"
+		},
+		"res://assets/creatures/meshy/Old_Innkeeper_Meshy.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/meshy/Old_Innkeeper_Meshy.glb",
+			"source": "tripo-studio/three-bodies-0101/finished/innkeeper.glb",
+			"finish": "--smooth --turn 0.0"
+		},
+		"res://assets/creatures/meshy/Steward_Of_The_Valar_Meshy.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/meshy/Steward_Of_The_Valar_Meshy.glb",
+			"source": "tripo-studio/three-bodies-0101/finished/steward.glb",
+			"finish": "--smooth --turn 0.0"
+		},
+		"res://assets/creatures/meshy/Thurn_Meshy.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/meshy/Thurn_Meshy.glb",
+			"source": "tripo-studio/four-bodies-0101/finished/thurn.glb",
+			"finish": "--smooth --turn 0.0"
+		},
+		"res://assets/creatures/meshy/Youngling_Stonehide_Meshy.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/meshy/Youngling_Stonehide_Meshy.glb",
+			"source": "tripo-studio/four-bodies-0101/finished/young-troll.glb",
+			"finish": "--smooth --turn 0.0"
+		},
 		"res://assets/creatures/meshy/players/Beorning_Warrior_Female_Meshy.glb": {
 			"class": "player",
 			"medium": "res://assets/texture_variants/characters/medium/creatures/meshy/players/Beorning_Warrior_Female_Meshy.glb",

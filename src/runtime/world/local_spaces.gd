@@ -52,7 +52,7 @@ func sync_spaces(holding: Dictionary[String, bool], defer: bool = false) -> void
 	_near_held = {}
 	for space: StringName in wanted:
 		_near_held[space] = true
-	_far_held = far_spaces()
+	_far_held = standing_spaces() if window.far_unsure else far_spaces()
 	for space: StringName in _far_held:
 		if not wanted.has(space):
 			wanted[space] = true
@@ -95,8 +95,15 @@ var _far_held: Array[StringName] = []
 func far_spaces() -> Array[StringName]:
 	var layout: MapLayout = window.catalogue.layout
 	var found: Array[StringName] = []
-	for space: StringName in held_spaces(window.far_rooms):
+	for space: StringName in held_spaces(window.far_doorways):
 		if not layout.miniature_space(space):
+			found.append(space)
+	return found
+
+func standing_spaces() -> Array[StringName]:
+	var found: Array[StringName] = []
+	for space: StringName in space_roots:
+		if side_door_room(space).is_empty() and not window.catalogue.layout.miniature_space(space):
 			found.append(space)
 	return found
 
@@ -425,9 +432,8 @@ func lidded_roots() -> Dictionary:
 			whole[space] = space_roots[space]
 	return whole
 
-func homes_over(index: Dictionary) -> Dictionary:
+static func homes_over(layout: MapLayout, index: Dictionary) -> Dictionary:
 	if not index.has("homes_over"):
-		var layout: MapLayout = window.catalogue.layout
 		var found: Dictionary[String, Array] = {}
 		for space: StringName in TypedRead.dict(index, "order"):
 			var record: Dictionary = layout.space(space)
@@ -444,7 +450,7 @@ func spaces_held_with(room: String, index: Dictionary) -> Array[StringName]:
 	var held: Array[StringName] = []
 	held.assign(TypedRead.arr(TypedRead.dict(index, "by_room"), room))
 	var standing: Array[StringName] = []
-	standing.assign(TypedRead.arr(homes_over(index), room))
+	standing.assign(TypedRead.arr(homes_over(window.catalogue.layout, index), room))
 	held.append_array(standing)
 	if window.catalogue.discovering():
 		for space: StringName in HouseReach.places_beside(window.catalogue, room):
