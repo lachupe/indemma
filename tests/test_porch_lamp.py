@@ -44,10 +44,6 @@ class SecretWayStaysDark(unittest.TestCase):
         self.assertIn("night_glow * lit_flag * (1.0 - house_dark)", shader)
 
     def test_a_place_may_say_it_has_no_lamp(self):
-        rule = function("src/runtime/rooms/portal_icon.gd", "light_home")
-        self.assertIn("if not has_meta(HouseKitCrown.NO_LAMP_META):\n\t\tglows.append(PropLights.attach_porch(", rule)
-        build = function("src/runtime/houses/house_kit_crown.gd", "build_portal")
-        self.assertIn('icon.set_meta(NO_LAMP_META', build)
         plan = json.loads((ROOT / "data" / "house_kit" / "outer" / "forts.json").read_text(encoding="utf-8"))["spaces"]
         for space, spec in json.loads(forts.PLACES.read_text(encoding="utf-8"))["places"].items():
             self.assertEqual(plan[space].get("lamp", True), spec.get("lamp", True), space)

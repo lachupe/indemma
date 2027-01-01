@@ -12553,6 +12553,27 @@
    "state": "settled"
   },
   {
+   "id": "house.porch_lantern",
+   "sees": "where the lantern by a lived-in house's door hangs: on the wall beside the door at head height, clear of the leaf, the casing, the windows and the eave, away from the hinge where both sides hold it; a house with no such wall shows no fitting and keeps its light",
+   "stage": "6 game",
+   "owner": "tools/house_lab/porch_lanterns.py:spot_on",
+   "record": "data/house_kit/porch_lanterns.json {model, scale, spaces: {space: {at, side}}}",
+   "readers": [
+    "src/runtime/rooms/porch_lantern.gd",
+    "src/runtime/houses/house_kit_crown.gd:build_portal",
+    "src/runtime/rooms/portal_icon.gd:light_home"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_porch_lanterns.py",
+    "tests/lighting_smoke.gd"
+   ],
+   "drawn_check": "tests/lighting_smoke.gd (porch_lantern_checks: the lantern at its place, the glow inside it, no globe without it)",
+   "ticket": "FIX.2496",
+   "state": "settled"
+  },
+  {
    "id": "house.old_kit",
    "sees": "which rooms the older building systems still draw: walls hung side by side by the side kit, older roof lids, hobbit hills, and houses built in code. A room that is not listed gets nothing from them; the list only gets shorter",
    "stage": "6 game",

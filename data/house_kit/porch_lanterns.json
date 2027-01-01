@@ -1,0 +1,623 @@
+{
+ "schema": "porch-lanterns-1",
+ "model": "res://assets/props/meshy-bm-halls/Dwarven_Wall_Lantern.glb",
+ "scale": 0.55,
+ "spaces": {
+  "space:a-farmer-s-hut": {
+   "at": [
+    -2.006,
+    1.65,
+    -2.325
+   ],
+   "side": "north"
+  },
+  "space:a-large-foyer-3": {
+   "at": [
+    -5.565,
+    1.5,
+    1.406
+   ],
+   "side": "west"
+  },
+  "space:a-small-farmhouse": {
+   "at": [
+    2.806,
+    1.65,
+    -3.348
+   ],
+   "side": "north"
+  },
+  "space:abandoned-farmhouse": {
+   "at": [
+    -3.201,
+    1.4,
+    -2.706
+   ],
+   "side": "west"
+  },
+  "space:abandoned-mountain-cabin": {
+   "at": [
+    -2.677,
+    1.4,
+    -1.106
+   ],
+   "side": "west"
+  },
+  "space:an-abandoned-mountain-cabin": {
+   "at": [
+    -2.592,
+    1.35,
+    2.106
+   ],
+   "side": "west"
+  },
+  "space:an-elegant-kitchen": {
+   "at": [
+    -2.706,
+    1.35,
+    -3.192
+   ],
+   "side": "north"
+  },
+  "space:an-old-mountain-hut": {
+   "at": [
+    -2.432,
+    1.65,
+    -0.406
+   ],
+   "side": "west"
+  },
+  "space:an-untidy-kitchen": {
+   "at": [
+    -0.156,
+    1.4,
+    2.676
+   ],
+   "side": "south"
+  },
+  "space:barracks": {
+   "at": [
+    0.906,
+    1.65,
+    -5.948
+   ],
+   "side": "north"
+  },
+  "space:decaying-building": {
+   "at": [
+    3.098,
+    1.65,
+    0.806
+   ],
+   "side": "east"
+  },
+  "space:dilapidated-hut": {
+   "at": [
+    2.678,
+    1.4,
+    1.706
+   ],
+   "side": "east"
+  },
+  "space:entranceway-inside-a-farmhouse": {
+   "at": [
+    3.408,
+    1.35,
+    -1.106
+   ],
+   "side": "east"
+  },
+  "space:flimsy-hut": {
+   "at": [
+    0.006,
+    1.45,
+    2.602
+   ],
+   "side": "south"
+  },
+  "space:fortress": {
+   "at": [
+    1.306,
+    1.7,
+    -4.461
+   ],
+   "side": "north"
+  },
+  "space:house-103449": {
+   "at": [
+    2.006,
+    1.5,
+    -2.535
+   ],
+   "side": "north"
+  },
+  "space:house-108540": {
+   "at": [
+    -1.806,
+    1.65,
+    4.986
+   ],
+   "side": "south"
+  },
+  "space:house-10960": {
+   "at": [
+    -3.148,
+    1.65,
+    2.306
+   ],
+   "side": "west"
+  },
+  "space:house-110144": {
+   "at": [
+    1.446,
+    1.75,
+    -3.348
+   ],
+   "side": "north"
+  },
+  "space:house-11030": {
+   "at": [
+    1.856,
+    1.65,
+    -4.948
+   ],
+   "side": "north"
+  },
+  "space:house-11106": {
+   "at": [
+    1.806,
+    1.65,
+    -4.986
+   ],
+   "side": "north"
+  },
+  "space:house-11110": {
+   "at": [
+    -3.506,
+    1.4,
+    3.199
+   ],
+   "side": "south"
+  },
+  "space:house-112678": {
+   "at": [
+    -2.206,
+    1.65,
+    -3.698
+   ],
+   "side": "north"
+  },
+  "space:house-11288": {
+   "at": [
+    -3.403,
+    1.65,
+    2.756
+   ],
+   "side": "west"
+  },
+  "space:house-11289": {
+   "at": [
+    -5.948,
+    1.65,
+    1.506
+   ],
+   "side": "west"
+  },
+  "space:house-113070": {
+   "at": [
+    1.856,
+    1.65,
+    -5.948
+   ],
+   "side": "north"
+  },
+  "space:house-113072": {
+   "at": [
+    0.206,
+    1.65,
+    -2.648
+   ],
+   "side": "north"
+  },
+  "space:house-113080": {
+   "at": [
+    -3.048,
+    1.65,
+    -1.206
+   ],
+   "side": "west"
+  },
+  "space:house-11331": {
+   "at": [
+    -2.006,
+    1.65,
+    2.548
+   ],
+   "side": "south"
+  },
+  "space:house-113683": {
+   "at": [
+    -5.948,
+    1.65,
+    -1.856
+   ],
+   "side": "west"
+  },
+  "space:house-113693": {
+   "at": [
+    3.048,
+    1.65,
+    -1.206
+   ],
+   "side": "east"
+  },
+  "space:house-113698": {
+   "at": [
+    -1.206,
+    1.65,
+    3.148
+   ],
+   "side": "south"
+  },
+  "space:house-113702": {
+   "at": [
+    -1.206,
+    1.65,
+    3.148
+   ],
+   "side": "south"
+  },
+  "space:house-114942": {
+   "at": [
+    -1.496,
+    1.65,
+    6.723
+   ],
+   "side": "south"
+  },
+  "space:house-117262": {
+   "at": [
+    -2.425,
+    1.65,
+    2.006
+   ],
+   "side": "west"
+  },
+  "space:house-11935": {
+   "at": [
+    1.506,
+    1.65,
+    4.948
+   ],
+   "side": "south"
+  },
+  "space:house-119768": {
+   "at": [
+    0.106,
+    1.65,
+    -3.048
+   ],
+   "side": "north"
+  },
+  "space:house-12035": {
+   "at": [
+    2.325,
+    1.65,
+    -2.006
+   ],
+   "side": "east"
+  },
+  "space:house-12198": {
+   "at": [
+    0.056,
+    1.65,
+    3.138
+   ],
+   "side": "south"
+  },
+  "space:house-12969": {
+   "at": [
+    1.081,
+    1.65,
+    -4.148
+   ],
+   "side": "north"
+  },
+  "space:house-13125": {
+   "at": [
+    -2.525,
+    1.65,
+    1.206
+   ],
+   "side": "west"
+  },
+  "space:house-13150": {
+   "at": [
+    1.206,
+    1.65,
+    3.348
+   ],
+   "side": "south"
+  },
+  "space:house-1389": {
+   "at": [
+    -1.506,
+    1.65,
+    -5.448
+   ],
+   "side": "north"
+  },
+  "space:house-1390": {
+   "at": [
+    -1.506,
+    1.65,
+    -5.448
+   ],
+   "side": "north"
+  },
+  "space:house-1396": {
+   "at": [
+    -2.492,
+    1.4,
+    0.406
+   ],
+   "side": "west"
+  },
+  "space:house-1483": {
+   "at": [
+    -2.756,
+    1.65,
+    -3.203
+   ],
+   "side": "north"
+  },
+  "space:house-15920": {
+   "at": [
+    -0.006,
+    1.65,
+    -2.508
+   ],
+   "side": "north"
+  },
+  "space:house-16852": {
+   "at": [
+    4.948,
+    1.65,
+    -1.506
+   ],
+   "side": "east"
+  },
+  "space:house-18767": {
+   "at": [
+    2.106,
+    1.65,
+    -2.325
+   ],
+   "side": "north"
+  },
+  "space:house-18769": {
+   "at": [
+    0.394,
+    1.65,
+    3.348
+   ],
+   "side": "south"
+  },
+  "space:house-2044": {
+   "at": [
+    -2.006,
+    1.65,
+    -2.525
+   ],
+   "side": "north"
+  },
+  "space:house-2176": {
+   "at": [
+    0.644,
+    1.45,
+    3.201
+   ],
+   "side": "south"
+  },
+  "space:house-2410": {
+   "at": [
+    -0.156,
+    1.4,
+    2.586
+   ],
+   "side": "south"
+  },
+  "space:house-2841": {
+   "at": [
+    -3.348,
+    1.75,
+    -1.446
+   ],
+   "side": "west"
+  },
+  "space:house-2890": {
+   "at": [
+    -1.406,
+    1.65,
+    -5.992
+   ],
+   "side": "north"
+  },
+  "space:house-3079": {
+   "at": [
+    3.248,
+    1.65,
+    0.106
+   ],
+   "side": "east"
+  },
+  "space:house-438": {
+   "at": [
+    -2.348,
+    1.65,
+    -0.406
+   ],
+   "side": "west"
+  },
+  "space:house-4644": {
+   "at": [
+    -0.006,
+    1.65,
+    -2.518
+   ],
+   "side": "north"
+  },
+  "space:house-4750": {
+   "at": [
+    2.006,
+    1.65,
+    2.325
+   ],
+   "side": "south"
+  },
+  "space:house-5514": {
+   "at": [
+    -2.106,
+    1.65,
+    2.448
+   ],
+   "side": "south"
+  },
+  "space:house-7360": {
+   "at": [
+    -2.006,
+    1.65,
+    -2.325
+   ],
+   "side": "north"
+  },
+  "space:house-878": {
+   "at": [
+    3.501,
+    1.45,
+    -0.044
+   ],
+   "side": "east"
+  },
+  "space:house-973": {
+   "at": [
+    2.426,
+    1.5,
+    -0.306
+   ],
+   "side": "east"
+  },
+  "space:house-99026": {
+   "at": [
+    2.206,
+    1.65,
+    2.648
+   ],
+   "side": "south"
+  },
+  "space:humble-home": {
+   "at": [
+    -3.233,
+    1.5,
+    -2.306
+   ],
+   "side": "west"
+  },
+  "space:inside-the-watchtower": {
+   "at": [
+    1.356,
+    1.65,
+    -3.648
+   ],
+   "side": "north"
+  },
+  "space:mayor-of-newbury-s-office": {
+   "at": [
+    1.156,
+    1.65,
+    3.118
+   ],
+   "side": "south"
+  },
+  "space:old-watchtower": {
+   "at": [
+    0.981,
+    1.45,
+    -2.812
+   ],
+   "side": "north"
+  },
+  "space:ranger-outpost": {
+   "at": [
+    1.156,
+    1.65,
+    -3.259
+   ],
+   "side": "north"
+  },
+  "space:roadside-alehouse": {
+   "at": [
+    -3.392,
+    1.65,
+    -0.444
+   ],
+   "side": "west"
+  },
+  "space:rundown-entryway": {
+   "at": [
+    -0.906,
+    1.65,
+    -2.713
+   ],
+   "side": "north"
+  },
+  "space:seedy-hideout": {
+   "at": [
+    -1.106,
+    1.35,
+    -3.138
+   ],
+   "side": "north"
+  },
+  "space:shepherdess-home": {
+   "at": [
+    -2.006,
+    1.4,
+    -2.773
+   ],
+   "side": "north"
+  },
+  "space:sleeping-quarters": {
+   "at": [
+    -2.492,
+    1.45,
+    0.106
+   ],
+   "side": "west"
+  },
+  "space:stone-walled-corridor-2": {
+   "at": [
+    1.731,
+    1.45,
+    -5.098
+   ],
+   "side": "north"
+  },
+  "space:the-guardroom-by-the-covered-bridge": {
+   "at": [
+    0.981,
+    1.6,
+    -2.484
+   ],
+   "side": "north"
+  },
+  "space:the-remains-of-an-inn": {
+   "at": [
+    -1.556,
+    1.75,
+    2.098
+   ],
+   "side": "south"
+  }
+ }
+}

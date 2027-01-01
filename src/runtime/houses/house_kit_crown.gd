@@ -2024,6 +2024,7 @@ static func build_portal(icon: PortalIcon, space_id: String) -> bool:
 	if src.has("door_foot"):
 		icon.set_meta(DOOR_SIDE_META, TypedRead.text(src, "door_side"))
 		icon.set_meta(DOOR_FOOT_META, _as_vec3(src.get("door_foot")))
+		PorchLantern.mark(icon, space_id)
 	if not body.waits.is_empty():
 		await_parts(icon, body.waits)
 	return true
