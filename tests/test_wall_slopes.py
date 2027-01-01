@@ -84,6 +84,11 @@ class RocksInADip(unittest.TestCase):
                 grown = [p for _, _, ps, _ in self.each((kind,), ("wild", "town", "field")) for p in ps if p.mesh == "thicket"]
                 self.assertEqual(len(grown), 0)
 
+    def test_a_settled_sides_fillers_are_stakes_or_fence_never_rock_or_bushes(self):
+        meshes = {p.mesh for _, _, _, added in self.each(("fence", "field_fence"), ("town",)) for p in added if p.role == "filler"}
+        self.assertTrue(meshes)
+        self.assertLessEqual(meshes, {"post", "fence"})
+
     def filler(self, kind, deep, half):
         ground, g = land(lambda X, Y: self.FLOOR - deep + 0.0 * np.asarray(X, float)), sp.sb.sub(sp, side_geo(LENGTH), -half, half)
         return g, sp.shown_filler(g, random.Random(1), kind, 8.0, 0.0, 1.6, ground, ground, [], [], self.FLOOR, self.FLOOR, (7.0, 9.0))
