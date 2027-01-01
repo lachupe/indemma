@@ -172,7 +172,7 @@ func read() -> bool:
 func seat() -> bool:
 	KitLoad.open_scope()
 	if _at < _specs.size():
-		_parts.append_array(CampOutside.seated(_specs[_at], _at))
+		_parts.append_array(CampOutside.seated(_specs[_at], CampOutside.body_of(_specs, _at)))
 		_at += 1
 	else:
 		MiniatureMeshes.name_sources(_parts)
