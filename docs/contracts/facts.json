@@ -12535,7 +12535,7 @@
     "tests/test_shared_place.py"
    ],
    "drawn_check": "tests/whole_house_smoke.gd (no older panel, lid or model beside the house; every roofed room on a shared side has a wall of its own); tests/test_shared_place.py OneDrawer (one drawer a room over every list)",
-   "ticket": "FEAT.941",
+   "ticket": "FEAT.944",
    "state": "settled"
   },
   {

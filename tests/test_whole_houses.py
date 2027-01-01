@@ -165,11 +165,12 @@ class SharedSides(unittest.TestCase):
             for x in (-7.9, 7.9):
                 for z in (-7.9, 7.9):
                     row = {"key": "post/vertex/0,0", "shape": "box", "yaw": 0.0, "pitch": 0.0, "roll": 0.0, "origin": [x, 2.0, z], "size": [0.6, 4.0, 0.6]}
-                    cut = whole_plan.trimmed(row, "north" if z < 0 else "south", body, touch)
-                    for side in SIDES:
-                        with self.subTest(touch=touch, x=x, z=z, side=side):
-                            over = self.out(row, side)
-                            self.assertAlmostEqual(self.out(cut, side), min(over, CELL_EDGE) if side in touch else over, places=3)
+                    for own in ("north" if z < 0 else "south", "west" if x < 0 else "east"):
+                        cut = whole_plan.trimmed(row, own, body, touch)
+                        for side in SIDES:
+                            with self.subTest(touch=touch, x=x, z=z, own=own, side=side):
+                                over = self.out(row, side)
+                                self.assertAlmostEqual(self.out(cut, side), min(over, CELL_EDGE) if side in touch else over, places=3)
 
     def out(self, row: dict, side: str) -> float:
         across, sign = SIDES[side]

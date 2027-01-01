@@ -458,11 +458,6 @@ func roof_look(id: String) -> Dictionary:
 		"roof": Color(0.63, 0.47, 0.33) * wash, "gable": Color(0.58, 0.53, 0.45) * wash,
 	}
 
-## Shows the ceilings over the window's roofed rooms, for the first-person view, or hides them. `lazily` (the view's
-## toggle, MapExplorer.set_first_person()) builds at once only those of the room the body stands in and the rooms
-## its exits lead to (ceilings_near()), and shows those built before; the rest wait in ceilings_pending, nearest
-## first, for the window's frames (build_waiting_ceilings()): all of them at once were 57-63 ms of the toggle's
-## frame in Bree. The rooms the window builds meanwhile get theirs as they are built (create_room()).
 func set_ceilings(on: bool, lazily: bool = false) -> void:
 	if on != ceilings:
 		roof_changes += 1

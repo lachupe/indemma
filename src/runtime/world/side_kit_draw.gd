@@ -1299,7 +1299,7 @@ func add_carving(holder: Node3D, part: String, pick: int, flat: float, rows: Pac
 static func stand_whole(holder: Node3D, pieces: SidePieces, catalogue: MapCatalogue, edge: String, tile: Vector4i, faces: Array[Array], finishes: Dictionary, blind: bool) -> void:
 	var sockets := BuildingIndex.resolved(catalogue, "sockets")
 	var marked := false
-	holder.set_meta(CLOSED_META, [edge, side_state(catalogue, edge), PackedStringArray()])
+	hold_state(holder, catalogue, edge)
 	for face: Array in faces:
 		var room := str(face[0])
 		var side := TypedRead.int_val(face[1])
@@ -1474,15 +1474,18 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 				if plan_finish.has("part") and along_tile(boundary, normal) and frame_edge(pieces, catalogue, owner, side) == edge:
 					var spot := frame_centre(catalogue.layout, owner, side, tile) - normal * TypedRead.num(TypedRead.dict(plan_finish, "part"), "out")
 					HouseWays.hang_front(holder, plan_finish, owner, Vector3(spot.x, seats[0].x, spot.z))
+			var shown := opening
+			if shared:
+				var kept := walled and not (reading[1] as PackedStringArray).is_empty()
+				shown = {} if kept else TypedRead.dict(HouseDoor.drawn_face(catalogue, owner, Grid.SIDES[int(seats[0].z)]), "window")
 			if owners == 2 or shared:
-				var logged := LogWalls.log_wall(holder, pieces, catalogue, edge, finishes, seats, boundary, tile, spans, opening, headers, frame_cuts)
+				var logged := LogWalls.log_wall(holder, pieces, catalogue, edge, finishes, seats, boundary, tile, spans, shown, headers, frame_cuts)
 				if not logged.is_empty():
 					framing = logged + ["halved"] if shared else logged
 					timbers = logged
 			if shared:
-				var kept := walled and not (reading[1] as PackedStringArray).is_empty()
 				var own_finish := TypedRead.dict(finishes, owner)
-				var rows := SharedSides.outer_rows(own_finish, owner, int(seats[0].z), {} if kept else opening)
+				var rows := SharedSides.outer_rows(own_finish, owner, int(seats[0].z), shown)
 				SharedSides.stand_outer(holder, pieces, catalogue, edge, own_finish, owner, seats[0], boundary, tile, rows, frame_cuts)
 				if not rows.is_empty() and timbers.is_empty():
 					framing = framing + ["planned"]

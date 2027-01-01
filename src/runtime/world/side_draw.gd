@@ -540,24 +540,28 @@ func kit_row(kit: Array, keeps: Callable = Callable()) -> Array:
 	var look: Array = pieces.kit_looks[look_index] if look_index < pieces.kit_looks.size() else []
 	return [kit[3], look, int(kit[5]), kept.size() / 12, kept, bias, plan, wall_run]
 
-func beside_prepared(posed: Dictionary, tile: Vector4i) -> Dictionary:
-	var beside: Dictionary = {}
+func beside_steps(posed: Dictionary, tile: Vector4i, beside: Dictionary, edges: PackedStringArray) -> Array[Callable]:
+	var steps: Array[Callable] = []
 	for kit: Array in posed["kits"] as Array:
 		var edge: String = kit[0]
 		var named := SharedSides.besides(catalogue, edge)
 		for room: String in named:
-			var record := TypedRead.dict(named, room)
-			if not SharedSides.is_baked(record):
-				continue
-			var row := kit_row(kit, SharedSides.keeps.bind(edge, room, record, tile))
-			if row.is_empty():
-				continue
-			if not beside.has(edge):
-				beside[edge] = {}
-			if not beside[edge].has(room):
-				beside[edge][room] = {}
-			beside[edge][room]["%s|%d|%d" % [kit[3], int(kit[4]), int(kit[5])]] = row
-	return beside
+			if SharedSides.is_baked(TypedRead.dict(named, room)) and edge in edges:
+				steps.append(_keep_beside.bind(beside, kit, room, tile))
+	return steps
+
+func _keep_beside(beside: Dictionary, kit: Array, room: String, tile: Vector4i) -> int:
+	var edge: String = kit[0]
+	var record := TypedRead.dict(SharedSides.besides(catalogue, edge), room)
+	var row := kit_row(kit, SharedSides.keeps.bind(edge, room, record, tile))
+	if row.is_empty():
+		return 0
+	if not beside.has(edge):
+		beside[edge] = {}
+	if not beside[edge].has(room):
+		beside[edge][room] = {}
+	beside[edge][room]["%s|%d|%d" % [kit[3], int(kit[4]), int(kit[5])]] = row
+	return 0
 
 func makes_of(posed: Dictionary) -> Array[Callable]:
 	var out: Array[Callable] = []
@@ -836,7 +840,9 @@ func renew_steps(tile: Vector4i) -> Array[Callable]:
 	var edges := SideKitDraw.outdated_edges(node, catalogue) if node != null else PackedStringArray()
 	if edges.is_empty():
 		return steps
-	var prepared := prepared_of(node.get_meta(&"side_posed"), tile)
+	var posed: Dictionary = node.get_meta(&"side_posed")
+	var prepared := prepared_of(posed)
+	steps.append_array(beside_steps(posed, tile, prepared[SharedSides.BESIDE], edges))
 	for edge: String in edges:
 		for owner: String in SharedSides.owners_on(catalogue, edge):
 			steps.append(_renew_kits.bind(tile, node, edge, prepared, owner))
@@ -890,16 +896,17 @@ func upload_steps(tile: Vector4i) -> Array[Callable]:
 	for bank: Array in posed["banks"] as Array:
 		if bank[1] != null:
 			steps.append(_add_bank.bind(tile, node, bank))
-	var prepared := prepared_of(posed, tile)
+	var prepared := prepared_of(posed)
+	steps.append_array(beside_steps(posed, tile, prepared[SharedSides.BESIDE], PackedStringArray((prepared["groups"] as Dictionary).keys())))
 	for edge: String in prepared["groups"]:
 		for owner: String in SharedSides.owners_on(catalogue, edge):
 			steps.append(_add_kits.bind(node, kits_of(tile, edge, prepared, owner)))
 	steps.append(_finish_upload.bind(tile, node))
 	return steps
 
-func prepared_of(posed: Dictionary, tile: Vector4i) -> Dictionary:
+func prepared_of(posed: Dictionary) -> Dictionary:
 	var prepared: Dictionary = kit_prepared(posed)
-	prepared[SharedSides.BESIDE] = beside_prepared(posed, tile)
+	prepared[SharedSides.BESIDE] = {}
 	var courses := BuildingIndex.resolved(catalogue, "courses")
 	if not courses.is_empty():
 		var edges := PackedInt32Array(posed["edges"])
