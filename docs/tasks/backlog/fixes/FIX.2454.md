@@ -27,9 +27,8 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Test-only: tests/test_readings_shipped_plain_run.py (the shipped table equals a fresh run of the rule) and tests/test_edges_door_look.py.
+Nothing a player sees changes, so no pictures: the game reads these rows only beside a door the map has.
 
 ## Decisions and evidence
 
@@ -53,4 +52,4 @@ Request: left over from FIX.1664. Counted 31 Dec 2026 on main 96c9af9449: 46 row
 
 ## Note 2027-01-01
 
-1 Jan: mended on fix/land-bake-d-0101 together with FIX.2315, reviewed (383); needs the next bake to show.
+1 Jan: mended on fix/land-bake-d-0101 together with FIX.2315, reviewed (383): on an exit without the map's door flag an answer 'door' stays only when its quote names a door, 46 rows to 13. Nothing seen in the game changes.
