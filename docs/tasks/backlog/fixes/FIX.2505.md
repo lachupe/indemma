@@ -34,7 +34,7 @@ Test: walk_round_smoke. Independent review 394 on 2027-01-01 (storage/topics/bug
 
 ## Decisions and evidence
 
-Mended: src/runtime/world/walker.gd takes the facing from the piece walked (fix/facing-and-rock-0101 @ 50a45cc661, in fix/client-bundle-b-0101).
+Mended: src/runtime/app/walker.gd takes the facing from the piece walked (fix/facing-and-rock-0101 @ 50a45cc661, in fix/client-bundle-b-0101).
 
 ## Handoff / resume
 
