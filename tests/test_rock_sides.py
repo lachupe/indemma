@@ -13,7 +13,10 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.dirname(HERE), HERE]
-from bake.cave_shell import mesh, rooms as R  # noqa: E402
+from test_cave_shell import place, room  # noqa: E402
+
+from bake.cave_shell import mesh  # noqa: E402
+from bake.cave_shell import rooms as R  # noqa: E402
 from bake.cave_shell.field import StoreyField  # noqa: E402
 from bake.coarse_plan import plan_world  # noqa: E402
 from bake.edges import doorway_openings, kit_face  # noqa: E402
@@ -23,10 +26,9 @@ from bake.side_pieces import rock_sides, side_frames, side_pieces  # noqa: E402
 from bake.side_pieces import side_kits as sk  # noqa: E402
 from bake.tools import cave_shell_census as census  # noqa: E402
 from bake.ways import way_records  # noqa: E402
-from tools import door_fit  # noqa: E402
-from test_cave_shell import place, room  # noqa: E402
 from tests import test_side_frames as frame_maps  # noqa: E402
 from tests import test_side_kits as side_kit_maps  # noqa: E402
+from tools import door_fit  # noqa: E402
 
 HEWN_FILES = "house_parts/hewn/"
 TOLD = {"c": {"frame": "f", "watery": False, "sky": "underground"}, "h": {"frame": "f", "watery": False, "sky": "roofed"}}
@@ -237,11 +239,11 @@ class TheWorkedRooms(unittest.TestCase):
                 asked = []
                 rock = {"rooms": ["c"], "watery": [], "worked": sorted(rock_sides.worked_of(self.facts(said)))}
 
-                def mark(e, rooms, watery, made, asked=asked, to=rock_sides.marked):
+                def mark(e, rooms, watery, made, asked=asked, face=face, to=rock_sides.marked):
                     asked.append(to(edge(face), rooms, watery, made).get(rock_sides.FIELD))
                     return e
 
-                with mock.patch.object(rock_sides, "marked", mark), mock.patch.object(side_frames.side_open, "left_to_tower", lambda *_args: [edge(face)]):
+                with mock.patch.object(rock_sides, "marked", mark), mock.patch.object(side_frames.side_open, "left_to_tower", return_value=[edge(face)]):
                     self.lay(rock)
                 self.assertEqual(asked, [self.settled_by(said, "closed", face)[1].get(rock_sides.FIELD)], (why, face))
 
