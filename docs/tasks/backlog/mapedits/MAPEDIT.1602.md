@@ -13,11 +13,12 @@ verification: {"visual": "In 5110 the bridge ends inside the room; nothing leads
 topic_plan: "self"
 fast_check: "tests of the changed module"
 deep_check: "landing gate and pictures after the bake"
-implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "7c9c9544-631c-59f0-8b4a-404938212f80", "Mapedit and map fixes", "Ten map edits 1227"]
 stage: "in-progress"
 branch: "mapedit/1602-bridge-landing-1231"
 worktree: "mume3d-me-greathedge"
 assignment: {"session": "2e348d3e-1bd7-53f9-a43e-a98404ee970d", "name": "Mapedit and map fixes", "machine": "archalpha", "worktree": "mume3d-me-greathedge", "branch": "mapedit/1602-bridge-landing-1231", "started": "2026-12-31T23:15:59Z"}
+implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "7c9c9544-631c-59f0-8b4a-404938212f80", "Mapedit and map fixes", "Ten map edits 1227"]
+review: {"reviewer": "independent reviewer of the bridge trim", "model": "opus", "day": "2027-01-01", "sha": "45910246ab12", "verdict": "land", "check": ["bridge_arch_smoke"], "source": "<storage>/topics/town-reports-1231/REVIEW-2499.md", "topic": {}, "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d"}
 ---
 
 # MAPEDIT.1602 — there is no exit s
@@ -190,4 +191,15 @@ On the pictures of the bridge ending on a rock ledge at the closed south wall, t
 - check: bridge_arch_smoke
 - remaining: one picture of the elbow from the side; landing gate with the bridge smokes
 - source: <storage>/topics/mapedits-1231/REVIEW-1602-L.md
+- recorded_by: 2e348d3e-1bd7-53f9-a43e-a98404ee970d
+
+## Independent review 2027-01-01 · 45910246ab12 · independent reviewer of the bridge trim
+
+- reviewer: independent reviewer of the bridge trim
+- model: opus
+- day: 2027-01-01
+- sha: 45910246ab12
+- verdict: land
+- check: bridge_arch_smoke
+- source: <storage>/topics/town-reports-1231/REVIEW-2499.md
 - recorded_by: 2e348d3e-1bd7-53f9-a43e-a98404ee970d
