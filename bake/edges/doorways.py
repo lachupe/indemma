@@ -213,6 +213,20 @@ def map_pairs(cores, exits_of, rects, skip=()):
     return sorted(out)
 
 
+def joint_mask(shape, cores, exits_of, rects, skip=()):
+    """Bool (rows, cols) of the fine grid: the joints of the doorway pairs whose two cores touch along an edge. No ground lies between such
+    floors; the walk's points beside that edge (walk_points()) are the joint's ends, which no bank may close (17534 | 17535)."""
+    mask = np.zeros(shape, bool)
+    for a, b in map_pairs(cores, exits_of, rects, skip):
+        ca, cb = cores[a], cores[b]
+        across = min(ca[1], cb[1]) - max(ca[0], cb[0]), min(ca[3], cb[3]) - max(ca[2], cb[2])
+        if min(across) == 0 and max(across) > 0:
+            for x, y in walk_points(ca, cb):
+                if 0 <= y < shape[0] and 0 <= x < shape[1]:
+                    mask[y, x] = True
+    return mask
+
+
 def map_mask(shape, cores, exits_of, rects, skip=()):
     """Bool (rows, cols) of the fine grid: every doorway's box (doorway_box()) over the map, the walks the passes after the tiles leave
     as the tiles held them (tools/planes_join.py: straight_faces.wander_off()'s hold beside the stand areas)."""

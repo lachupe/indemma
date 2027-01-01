@@ -119,6 +119,7 @@ UNLAID = {
     "bridge": "under a bridge",
     "moves": "would move another's land",
     "flat": mouth_relief.ALONE,
+    "loose": "its pocket does not hold in the bank",
 }
 OPEN_LOW = 0.5 - TOLERANCE
 DIPS = "the threshold dips"
@@ -1221,7 +1222,8 @@ def lay_bank(m, plate, h, win, box, keep, stands, wet, roof=None, canyon=None):
     """One `bank` mouth (an opening in a water room's shore, where the shore rises in front of it: 11152 S, 71268 W) on its window of the land
     `h`: (new land, cut bits (the pocket's), a report row, the terrace's footprint and face). No stamp: a terrace (terrace()) cut into the
     shore at the room's floor, which is the water's level, its back BANK_BACK past where the water ends across the side's middle (shore_of(),
-    may be inside the room), and the pocket at its back (pocket()), its front the seat, as for a raising mouth. `keep`: water, walks and
+    may be inside the room), and the pocket at its back (pocket()), its front the seat, as for a raising mouth. A pocket that does not hold there (a
+    bank lower than the opening) lays nothing (UNLAID "loose"): no bare body is left on the bank. `keep`: water, walks and
     terraces laid before (never touched); `stands`: the other rooms' stand areas; `wet`: the water mask."""
     j0, j1, i0, i1 = win
     letter = m["side"]
@@ -1262,15 +1264,14 @@ def lay_bank(m, plate, h, win, box, keep, stands, wet, roof=None, canyon=None):
         row["unlaid"] = UNLAID["tear"]
         row["rim"] = [round(up, 1), round(down, 1)]
         return None, None, row, None
-    fault = pocket_fault(out, along, np.where(wet, 0.0, new - base), back, roof=None if roof is None else roofed(new, roof, base),
-                         half=framed)
-    if fault is None:
-        row["seat"] = [round(float(back), 2), 0.0]
-        row["face_top"] = mouth_frames.face_top(out, along, back, np.where(wet, 0.0, new - base))
-        row["framed"] = round(float(framed), 3)
-        row["fill"] = mouth_frames.fill_of(out, along, back)
-    else:
-        row["unseated"] = fault
+    if pocket_fault(out, along, np.where(wet, 0.0, new - base), back, roof=None if roof is None else roofed(new, roof, base),
+                    half=framed) is not None:
+        row["unlaid"] = UNLAID["loose"]
+        return None, None, row, None
+    row["seat"] = [round(float(back), 2), 0.0]
+    row["face_top"] = mouth_frames.face_top(out, along, back, np.where(wet, 0.0, new - base))
+    row["framed"] = round(float(framed), 3)
+    row["fill"] = mouth_frames.fill_of(out, along, back)
     bits, edges = cut_bits((wall,), new, keep)
     moved = new - hd
     row.update({"cut_edges": edges, "raised_points": int((moved > 0.05).sum()), "raised_most": round(float(moved.max()), 2),

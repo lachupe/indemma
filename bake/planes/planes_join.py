@@ -459,9 +459,10 @@ def join_tiles(pf, sb, world, waded, descs, rooms_seen, reaches_before, door_lis
     aloft_edge[:-1, :] |= aloft_mask[1:, :]
     aloft_edge[:, 1:] |= aloft_mask[:, :-1]
     aloft_edge[:, :-1] |= aloft_mask[:, 1:]
-    platforms |= doorways_.map_mask(fine.shape, {k: r["core"] for k, r in hdoc_rooms.items() if r.get("core")},
-                                    {k: m.get("exits") for k, m in ((inputs or {}).get("map") or {}).items()},
-                                    {str(s["id"]): tuple(s["rect"]) for s in (inputs or {}).get("specs") or ()}, no_door) | aloft_edge
+    doorway_args = (fine.shape, {k: r["core"] for k, r in hdoc_rooms.items() if r.get("core")},
+                    {k: m.get("exits") for k, m in ((inputs or {}).get("map") or {}).items()},
+                    {str(s["id"]): tuple(s["rect"]) for s in (inputs or {}).get("specs") or ()}, no_door)
+    platforms |= doorways_.map_mask(*doorway_args) | aloft_edge
     unstraightened = sf_.wander_off(fine, meta["box"], surface_doc["plates"], sf_.owned_mask(world, meta), doors=shown, hold=platforms)
     print("planes and faces: faces off the cell lines: %d runs moved, %d points" % (unstraightened["runs"], unstraightened["points"]), flush=True)
     lap("wander_off")
@@ -485,7 +486,7 @@ def join_tiles(pf, sb, world, waded, descs, rooms_seen, reaches_before, door_lis
                                       open_strips) | channels.mask
     held = bank_rule.stand_hold(fine.shape, meta["box"], land_plates, plate_cores, final > 0, pf.FINE) | pits_.held_mask(fine.shape, meta["box"], middles, (), None, pf.FINE) | firm
     faces.release(canyon_beds_to_raise(faces, final))       # (a canyon's bed dry beside water is a bank: raised to the water's edge, FEAT.227; walls and lips stay held)
-    held = held | faces.mask                    # (the sharp faces' points: no bank, side land or tread moves them)
+    held = held | faces.mask | doorways_.joint_mask(*doorway_args)     # (the sharp faces' points and the joints of touching floors: no bank, side land or tread moves them)
     bank_report = valleys.settle_courses(bank_rule, fine, final, sheet, held, doc, surface_doc["plates"], meta["box"], inputs, pieces=pieces("banks"))
     print("planes and faces: banks: %(raised)d points raised (the most %(most).2f), %(held)d kept by plates, doors and decks, %(ledge)d on ledges" % bank_report, flush=True)
     lap("banks, valleys.settle_courses")
@@ -535,10 +536,14 @@ def join_tiles(pf, sb, world, waded, descs, rooms_seen, reaches_before, door_lis
     # the faces off the cell lines once more, after every pass that moves natural land (the banks, the side land, the mouths' land and this
     # fill): a filled hollow's level floor ends on the line where a word cliff's top stands beyond it (2550/2551 By a Small Stream, the
     # map of 2026-11-25: the fill's floor at 2550's level less PIT_KEEP along 2551's south row, the cliff's held top over it, 9 points on
-    # the line). The held faces, the mouths' land and the platforms are not written (the guards would put them back on the line)
+    # the line). The held faces, the mouths' land and the platforms are not written here (the guards would put them back on the line)
     late_wander = sf_.wander_off(fine, meta["box"], surface_doc["plates"], sf_.owned_mask(world, meta), doors=shown,
                                  hold=platforms | faces.mask | guard.mask | late_keep)
     unstraightened["after_banks"] = late_wander
+    held_wander = sf_.wander_held(fine, meta["box"], surface_doc["plates"], sf_.owned_mask(world, meta), faces, doors=shown,
+                                  hold=platforms | guard.mask | late_keep)
+    unstraightened["held_faces"] = held_wander
+    print("planes and faces: held faces off the cell lines: %(runs)d runs moved, %(points)d points" % held_wander, flush=True)
     print("planes and faces: faces off the cell lines after the banks: %(runs)d runs moved, %(points)d points" % late_wander, flush=True)
     lap("pits.fill after the banks")
     # ... and after it the land under every deck let down off its plane, the last change of all (FIX.293, bridges_under.clear_under_decks():
