@@ -514,6 +514,104 @@ func elbow_stands(deck: Node3D, elbow: Vector2i) -> void:
 	for step: int in range(0, 16):
 		for at: Vector3 in [Vector3(step * 0.5 * elbow.x, 0, 0), Vector3(0, 0, step * 0.5 * elbow.y)] as Array[Vector3]:
 			check(drawn_top(pieces, at) <= crown + 0.03, "%s: no parapet stands across the way at %s" % [elbow, at])
+	elbow_is_clean(deck, elbow, pieces, crown)
+
+func elbow_is_clean(deck: Node3D, elbow: Vector2i, pieces: Array[Array], crown: float) -> void:
+	var backs: int = 0
+	for node: Node in deck.get_children():
+		backs += turned_backs((node as MeshInstance3D).mesh)
+	check_eq(backs, 0, "%s: no stone of the turned deck is shown by its back" % elbow)
+	var open: int = 0
+	var looks: int = 0
+	for step: int in range(-28, 29):
+		for level: float in [0.3, 0.36, 0.42] as Array[float]:
+			var along: float = step * 0.05
+			for look: Array in [[Vector3(0, 0, along), Vector3(-1.9 * elbow.x, 0, along)], [Vector3(along, 0, 0), Vector3(along, 0, -1.9 * elbow.y)]] as Array[Array]:
+				var from: Vector3 = look[0]
+				var to: Vector3 = look[1]
+				looks += 1
+				open += 1 if first_facing(pieces, from + Vector3.UP * (crown + level), to + Vector3.UP * (crown + level)) <= 0.0 else 0
+	check_eq(open, 0, "%s: the parapet's inner face is whole round the outer corner (%d looks)" % [elbow, looks])
+	var holes: int = 0
+	var dark: int = 0
+	var shades: Array[PackedVector3Array] = drawn_shades(deck)
+	var slants: int = 0
+	for step: int in range(0, 13):
+		for aside: int in range(-200, 201):
+			var along: float = step * 0.5 + 0.131
+			var beside: float = aside * 0.0075
+			var back: float = -2.0 * signf(beside)
+			for look: Array in [[Vector3(along * elbow.x, 0, 0), Vector3(0, 0, beside), Vector3(0, 1, back)], [Vector3(0, 0, along * elbow.y), Vector3(beside, 0, 0), Vector3(back, 1, 0)]] as Array[Array]:
+				var middle: Vector3 = look[0]
+				var aside_by: Vector3 = look[1]
+				var eye: Vector3 = look[2]
+				var on: Vector3 = middle + aside_by + Vector3.UP * drawn_top(pieces, middle)
+				slants += 1
+				holes += 1 if first_facing(pieces, on + eye, on - eye * 0.15) <= 0.0 else 0
+				dark += 1 if first_shade(pieces, shades, on + eye, on - eye * 0.15).y < 0.5 else 0
+	check_eq(holes, 0, "%s: the paving is whole from kerb to kerb, seen from the walk (%d looks)" % [elbow, slants])
+	check_eq(dark, 0, "%s: the paving is lit as ground from kerb to kerb (%d looks)" % [elbow, slants])
+	for across: int in range(4):
+		for beside: int in range(4):
+			var at := Vector3((2.2 + across * 0.05) * elbow.x, 0.0, (2.2 + beside * 0.05) * elbow.y)
+			check(drawn_top(pieces, at) == -INF, "%s: nothing stands out in the notch of the turn at %s: %.2f" % [elbow, at, drawn_top(pieces, at)])
+	for step: int in range(-22, 23):
+		for at: Vector3 in [Vector3(-2.2 * elbow.x, 0.0, step * 0.1), Vector3(step * 0.1, 0.0, -2.2 * elbow.y)] as Array[Vector3]:
+			check(drawn_top(pieces, at) < 0.0, "%s: the pier has no ledge beyond the wall at %s: %.2f" % [elbow, at, drawn_top(pieces, at)])
+
+func turned_backs(mesh: Mesh) -> int:
+	var backs: int = 0
+	var stone: TriangleMesh = GpuReadback.triangles(mesh)
+	var points: PackedVector3Array = GpuReadback.faces(mesh)
+	var normals: PackedVector3Array = corner_normals(mesh)
+	for i: int in range(0, points.size(), 3):
+		var facing: Vector3 = (points[i + 2] - points[i]).cross(points[i + 1] - points[i])
+		var out: Vector3 = (normals[i] + normals[i + 1] + normals[i + 2]).normalized()
+		var nearest: float = maxf(facing.dot(normals[i]), maxf(facing.dot(normals[i + 1]), facing.dot(normals[i + 2])))
+		if facing.length() < 0.0001 or nearest >= 0.0:
+			continue
+		var middle: Vector3 = (points[i] + points[i + 1] + points[i + 2]) / 3.0
+		backs += 1 if stone.intersect_segment(middle + out, middle + out * 0.001).is_empty() else 0
+	return backs
+
+func corner_normals(mesh: Mesh) -> PackedVector3Array:
+	var found: PackedVector3Array = []
+	for surface: int in range(mesh.get_surface_count()):
+		var arrays: Array = GpuReadback.arrays(mesh, surface)
+		var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+		if arrays[Mesh.ARRAY_INDEX] is PackedInt32Array and not (arrays[Mesh.ARRAY_INDEX] as PackedInt32Array).is_empty():
+			for corner: int in arrays[Mesh.ARRAY_INDEX] as PackedInt32Array:
+				found.append(normals[corner])
+		else:
+			found.append_array(normals)
+	return found
+
+func drawn_shades(deck: Node3D) -> Array[PackedVector3Array]:
+	var shades: Array[PackedVector3Array] = []
+	for found: Node in deck.find_children("*", "MeshInstance3D", true, false):
+		shades.append(corner_normals((found as MeshInstance3D).mesh))
+	return shades
+
+func first_shade(pieces: Array[Array], shades: Array[PackedVector3Array], from: Vector3, to: Vector3) -> Vector3:
+	var nearest: float = INF
+	var shade := Vector3.ZERO
+	for at: int in range(pieces.size()):
+		var surface: TriangleMesh = pieces[at][0]
+		var frame: Transform3D = pieces[at][1]
+		var back: Transform3D = frame.affine_inverse()
+		var hit: Dictionary = surface.intersect_segment(back * from, back * to)
+		if hit.is_empty():
+			continue
+		var point: Vector3 = hit["position"]
+		if from.distance_to(frame * point) >= nearest:
+			continue
+		nearest = from.distance_to(frame * point)
+		var corner: int = hit["face_index"] * 3
+		var points: PackedVector3Array = surface.get_faces()
+		var facing: Vector3 = (points[corner + 2] - points[corner]).cross(points[corner + 1] - points[corner])
+		var out: Vector3 = shades[at][corner] + shades[at][corner + 1] + shades[at][corner + 2]
+		shade = (back.basis.transposed() * out).normalized() * signf(facing.dot(back.basis * (from - to)))
+	return shade
 
 func side_ways() -> void:
 	const PIECE: String = "br1219_stone_arch"

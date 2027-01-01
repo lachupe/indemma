@@ -7,8 +7,9 @@ const WITHIN: float = 0.05
 const PATCH := Rect2(0.117, 0.122, 0.192, 0.133)
 const PATCH_HIGH: float = 3.3
 const COURSE: float = PATCH_HIGH / 3.0
-const CAP: Array[Vector2] = [Vector2(-0.65, 2.05), Vector2(-0.7, 2.36), Vector2(-0.9, 2.36), Vector2(-0.98, 2.26)]
+const TOP := Vector2(-0.7, 2.04)
 const FOOT_HALF: float = 2.7
+const CLEAR: float = 0.001
 
 static func of(view: MapRoomView, yaw: float, openings: Array) -> Vector2i:
 	if view.sky != BakedRooms.UNDERGROUND or not view.deck_front.is_empty() or openings.size() != 1:
@@ -56,8 +57,40 @@ static func shapes(surfaces: Array[Array], placed: Transform3D, elbow: Vector2i,
 	var leg: ArrayMesh = MeshCarve.carve_surfaces(surfaces, placed, [beyond(elbow)], knots)
 	var lift: Callable = func(x: float, _z: float) -> float:
 		return crown - DrawnGround.road_lift(profile, x / ObjectBridges.DECK_LENGTH + 0.5) if x * elbow.x < 0.0 else 0.0
-	leg = BridgeArch.bent_mesh(leg, placed, lift, BridgeArch.steep_of(lift))
-	return [leg, ModelMeshes.mirrored(leg), pier(crown - BridgeModel.SINK, surfaces[0][2])]
+	leg = faced_out(BridgeArch.bent_mesh(leg, placed, lift, BridgeArch.steep_of(lift)))
+	return [leg, ModelMeshes.mirrored(leg), pier(crown - BridgeModel.SINK, surfaces[0][2], elbow)]
+
+static func faced_out(mesh: ArrayMesh) -> ArrayMesh:
+	var result := ArrayMesh.new()
+	var stone: TriangleMesh = GpuReadback.triangles(mesh)
+	for surface: int in range(mesh.get_surface_count()):
+		var arrays: Array = GpuReadback.arrays(mesh, surface)
+		var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+		var index := PackedInt32Array(range(points.size()))
+		if arrays[Mesh.ARRAY_INDEX] is PackedInt32Array and not (arrays[Mesh.ARRAY_INDEX] as PackedInt32Array).is_empty():
+			index = arrays[Mesh.ARRAY_INDEX]
+		for i: int in range(0, index.size(), 3):
+			var corners: PackedVector3Array = [points[index[i]], points[index[i + 1]], points[index[i + 2]]]
+			var facing: Vector3 = (corners[2] - corners[0]).cross(corners[1] - corners[0])
+			var out := Vector3.ZERO
+			var against: bool = true
+			for corner: int in range(i, i + 3):
+				out += normals[index[corner]]
+				against = against and facing.dot(normals[index[corner]]) < 0.0
+			if against and is_open(stone, corners, out.normalized()):
+				var second: int = index[i + 1]
+				index[i + 1] = index[i + 2]
+				index[i + 2] = second
+		arrays[Mesh.ARRAY_INDEX] = index
+		GpuReadback.add_held(result, Mesh.PRIMITIVE_TRIANGLES, arrays)
+		result.surface_set_material(result.get_surface_count() - 1, mesh.surface_get_material(surface))
+	return result
+
+static func is_open(stone: TriangleMesh, corners: PackedVector3Array, out: Vector3) -> bool:
+	var middle: Vector3 = (corners[0] + corners[1] + corners[2]) / 3.0
+	var looks: Array[Vector3] = [middle, middle.lerp(corners[0], 0.4), middle.lerp(corners[1], 0.4), middle.lerp(corners[2], 0.4)]
+	return looks.any(func(at: Vector3) -> bool: return stone.intersect_segment(at + out * CLEAR, at + out).is_empty())
 
 static func stand(deck: Node3D, made: Array[Mesh], placed: Transform3D, elbow: Vector2i) -> void:
 	deck.add_child(BridgeHalf.node(made[1], turned(elbow, placed)))
@@ -67,11 +100,9 @@ static func stand(deck: Node3D, made: Array[Mesh], placed: Transform3D, elbow: V
 	deck.add_child(foot)
 	deck.set_meta(TURN, elbow)
 
-static func pier(crown: float, stone: Material) -> ArrayMesh:
-	var rings: Array[Vector2] = []
-	for ring: Vector2 in CAP:
-		rings.append(Vector2(crown + ring.x, ring.y))
-	var top: Vector2 = rings[-1]
+static func pier(crown: float, stone: Material, elbow: Vector2i) -> ArrayMesh:
+	var top := Vector2(crown + TOP.x, TOP.y)
+	var rings: Array[Vector2] = [top]
 	var courses: int = ceili((top.x + RoomFloor.CHASM_DROP) / COURSE)
 	for course: int in range(1, courses + 1):
 		rings.append(Vector2(top.x - course * COURSE, lerpf(top.y, FOOT_HALF, float(course) / courses)))
@@ -85,11 +116,15 @@ static func pier(crown: float, stone: Material) -> ArrayMesh:
 			var high: Vector2 = rings[row]
 			var low: Vector2 = rings[row + 1]
 			var corners := PackedVector3Array([Vector3(-high.y, high.x, high.y), Vector3(high.y, high.x, high.y), Vector3(low.y, low.x, low.y), Vector3(-low.y, low.x, low.y)])
-			var normal: Vector3 = turn * Vector3(0.0, low.y - high.y, high.x - low.x).normalized()
+			var placed: PackedVector3Array = Transform3D(turn, Vector3.ZERO) * corners
+			for pick: int in range(placed.size()):
+				var at: Vector3 = placed[pick]
+				placed[pick] = Vector3(minf(at.x * elbow.x, top.y) * elbow.x, at.y, minf(at.z * elbow.y, top.y) * elbow.y)
+			var normal: Vector3 = (placed[2] - placed[0]).cross(placed[1] - placed[0]).normalized()
 			for pick: int in [0, 1, 2, 0, 2, 3] as Array[int]:
 				var at: Vector3 = corners[pick]
 				var shade: float = pow(clampf(1.0 + at.y / ChasmWell.BLACK_FROM, 0.0, 1.0), 1.5)
-				points.append(turn * at)
+				points.append(placed[pick])
 				normals.append(normal)
 				uvs.append(PATCH.position + PATCH.size * Vector2(clampf(at.x / (2.0 * FOOT_HALF) + 0.5, 0.0, 1.0), pingpong((top.x - at.y) / PATCH_HIGH, 1.0)))
 				colours.append(Color(shade, shade, shade))
