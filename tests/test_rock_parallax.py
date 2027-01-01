@@ -8,6 +8,7 @@ import unittest
 from collections.abc import Callable
 from pathlib import Path
 from random import Random
+from types import SimpleNamespace
 
 ROOT = Path(__file__).resolve().parent.parent
 INCLUDE = ROOT / "src/shared/world/shaders/rock_parallax.gdshaderinc"
@@ -223,6 +224,27 @@ def wall_gradients(random: Random, distance: float) -> tuple[Vec, Vec]:
     other = direction(random)
     down = normalize(other - across * dot(across, other))
     return across * (PIXEL * distance), down * (PIXEL * distance * random.uniform(1.0, 6.0))
+
+
+class StoneTurn(unittest.TestCase):
+    def test_a_turned_stone_is_read_where_it_lay_shut(self) -> None:
+        shut, opened = (shader_function(name, CAVE) for name in ("turned_shut", "turned_open"))
+        for degrees in (0.0, 45.0, 90.0):
+            turn = math.radians(degrees)
+            stone = SimpleNamespace(x=0.0, y=0.0, z=math.cos(turn), w=math.sin(turn))
+            for function in (shut, opened):
+                function.__globals__["stone_turn"] = stone
+            random = Random(932)
+            for _ in range(200):
+                way = direction(random)
+                laid = Vec((way.x * math.cos(turn) - way.z * math.sin(turn), way.y, way.z * math.cos(turn) + way.x * math.sin(turn)))
+                back, again = shut(laid), opened(way)
+                assert isinstance(back, Vec)
+                assert isinstance(again, Vec)
+                for got, want in zip((*back, *again), (*way, *laid), strict=True):
+                    self.assertAlmostEqual(got, want, places=9)
+                if degrees == 0.0:
+                    self.assertEqual(back, way)
 
 
 class RockNear(unittest.TestCase):

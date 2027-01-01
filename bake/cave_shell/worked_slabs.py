@@ -3,7 +3,10 @@
 
 An opening that no frame or head of its own shapes has a square throat THROAT at the most, cut in the rock (throats()); the slab laps its head by LAP,
 or by LAP_LOW under walls too low for that, never with less than OVER of air over it (lap_of()). What a slab needs is looked at in the room it turns
-in (checked()); a side where it does not fit gets none and is told (fits())."""
+in (checked()); a side where it does not fit gets none and is told (fits()).
+
+Its back stands GAP before the stone. So that nobody looks through that joint a stop stands on the stone round the throat, between the two outlines STOP
+outside it, and STOP_IN deep in a groove of the slab's back, GROOVE and GROOVE_DEEP, that it leaves clear as the slab turns."""
 from __future__ import annotations
 
 import functools
@@ -19,6 +22,8 @@ THROAT = (2.80, 3.45)
 LAP_LOW, OVER = 0.03, 0.02
 THICK, GAP = 0.48, 0.01
 CLEAR = 0.08
+STOP, GROOVE = (0.010, 0.020), (0.004, 0.026)
+STOP_IN, GROOVE_DEEP, STOP_FOOT = 0.020, 0.026, 0.020
 TURN = 90.0
 TURN_STEP = 1.0
 FOOT_MOST = 0.06
@@ -42,6 +47,11 @@ class Slab(NamedTuple):
     def rim(self):
         """[(x, h)] the right half of its outline from the middle of its head to its foot."""
         return rim(self.door, self.lap)
+
+    @property
+    def stop(self):
+        """The right halves of the outlines of the groove's inner edge, the stop's two and the groove's outer one."""
+        return [rim(self.door, by, by) for by in (GROOVE[0], *STOP, GROOVE[1])]
 
     @property
     def hinge(self):
@@ -213,15 +223,17 @@ def checked(f, slab):
 
 def facts(f):
     """{row key: what the game hangs the storey's slabs by} (way_records.set_shell_slabs()): the face, the opening's width and height, the outline's
-    right half, how far its back stands from the side, how thick it is, where its hinge stands and how far it reaches; with the arched leaves
-    (worked_leaves.found())."""
+    right half, how far its back stands from the side, how thick it is, where its hinge stands and how far it reaches, and its stop (the outlines of
+    Slab.stop, how deep the stop and its groove go into the back and how far behind it the stop is footed); with the arched leaves (worked_leaves.found())."""
     out = worked_leaves.found(f.place, f.storey)[0]
     for slab in fits(f)[0]:
         room = f.place.rooms[slab.room]
         back = room.way_frame.shape(1.0)
         a = 1 if slab.step[0] else 0
         stands = abs(room.centre[1 - a] + (slab.step[0] + slab.step[1]) * room.half[1 - a] - slab.line)
+        rims = [[[round(x / back, 4), round(h / back, 4)] for x, h in points] for points in (slab.rim, *slab.stop)]
+        stop = {"rims": rims[1:], "in": round(STOP_IN / back, 4), "deep": round(GROOVE_DEEP / back, 4), "foot": round((GAP + STOP_FOOT) / back, 4)}
         out[slab.key] = {"face": slab.face, "width": round(2.0 * slab.door.half / back, 3), "height": round(slab.door.top / back, 3),
-                         "rim": [[round(x / back, 4), round(h / back, 4)] for x, h in slab.rim], "out": round(stands / back, 4),
+                         "rim": rims[0], "stop": stop, "out": round(stands / back, 4),
                          "thick": round(THICK / back, 4), "hinge": round(slab.hinge / back, 4), "reach": round(slab.reach / back, 4)}
     return out

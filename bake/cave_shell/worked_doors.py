@@ -44,6 +44,7 @@ SEATED = ((0.0, 0.0), (SEAT, 0.0), (SEAT + 0.02, 0.24), (SEAT + 0.12, 0.24), *((
 REVEAL_MORE = 0.12
 CLIP_FROM = 0.24
 LINTEL = 0.02
+THIN_HEAD = 0.10
 ROUND = 0.005
 
 
@@ -107,6 +108,11 @@ class Doorway(NamedTuple):
     def round(self):
         """Whether the reveals go round the head: else the wall over it is too low for them and they end under a plain lintel."""
         return self.top + self.reveal[-1][0] + REVEAL_MORE <= self.tall + ROUND
+
+    @property
+    def thin(self):
+        """Whether no more than THIN_HEAD of stone is left over the head: reveals cut beside it would leave a strip of it standing over nothing."""
+        return self.tall - self.top <= THIN_HEAD + ROUND
 
     def planes(self):
         """[(a, b, c)] the lines round the opening, a * x + b * h + c units outside each, the widest at any point telling how far out it lies: the

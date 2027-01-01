@@ -144,10 +144,27 @@ bool cut_away(vec3 world, vec3 face, vec3 eye, vec2 lens, float pixel) {
 	return leaves_out(cut_amount(world, eye, cut_focus, cut_radius), lens, pixel);
 }
 
+uniform vec4 stone_turn = vec4(0.0, 0.0, 1.0, 0.0);
+
+vec3 turned_shut(vec3 way) {
+	return vec3(way.x * stone_turn.z + way.z * stone_turn.w, way.y, way.z * stone_turn.z - way.x * stone_turn.w);
+}
+
+vec3 turned_open(vec3 way) {
+	return vec3(way.x * stone_turn.z - way.z * stone_turn.w, way.y, way.z * stone_turn.z + way.x * stone_turn.w);
+}
+
+vec3 stands_shut(vec3 point, vec3 pivot) {
+	return stone_turn.w == 0.0 ? point : pivot + turned_shut(point - pivot);
+}
+
 void fragment() {
-	vec3 world = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
-	vec3 face = cover_face(world, INV_VIEW_MATRIX[3].xyz);
-	vec3 eye = INV_VIEW_MATRIX[3].xyz;
+	vec3 stands = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	vec3 looks = INV_VIEW_MATRIX[3].xyz;
+	vec3 face = cover_face(stands, looks);
+	vec3 pivot = (MODEL_MATRIX * vec4(stone_turn.x, 0.0, stone_turn.y, 1.0)).xyz;
+	vec3 world = stands_shut(stands, pivot);
+	vec3 eye = stands_shut(looks, pivot);
 	vec2 lens = lens_point(VERTEX, (VIEW_MATRIX * vec4(cut_focus, 1.0)).xyz, PROJECTION_MATRIX[3][3] > 0.5);
 	float lens_pixel = pixel_width(lens);
 	vec3 albedo = palette_albedo(UV).rgb;
@@ -157,11 +174,11 @@ void fragment() {
 	float smooth_share = 0.0;
 	float crystal = 0.0;
 	if (rock_textured) {
-		vec3 rock_normal = normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz);
+		vec3 rock_normal = normalize(turned_shut((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz));
 		float rock_away = length(eye - world);
 		vec4 two = top_two();
 		float share = two.z / max(two.z + two.w, 0.0001);
-		vec3 w = rock_projection_weights(rock_normal, mat3(INV_VIEW_MATRIX) * cross(dFdx(VERTEX), dFdy(VERTEX)));
+		vec3 w = rock_projection_weights(rock_normal, turned_shut(mat3(INV_VIEW_MATRIX) * cross(dFdx(VERTEX), dFdy(VERTEX))));
 		float depth = ROCK_RELIEF * stone_relief(two.x);
 		float relief_share = rock_parallax_unfolded(rock_normal, VERTEX, depth, ground_fine ? rock_parallax_share(rock_away) : 0.0);
 		vec3 rock_world = rock_parallax_layer(world, rock_normal, w, (eye - world) / max(rock_away, 0.001), stone_maps, two.x, ROCK_TILE, depth, vec2(1.0, 0.0), false,
@@ -234,16 +251,16 @@ void fragment() {
 		smooth_share = mix(stone_smooth(two.y), stone_smooth(two.x), share);
 		wet = max(wet * (1.0 - dirt * 0.5), slime * 0.7);
 		bent = rock_normal_seen(normalize(mix(bent, rock_normal, dirt * 0.6)), rock_normal, (eye - world) / max(rock_away, 0.001));
-		NORMAL = normalize((VIEW_MATRIX * vec4(bent, 0.0)).xyz);
+		NORMAL = normalize((VIEW_MATRIX * vec4(turned_open(bent), 0.0)).xyz);
 	} else {
-		albedo = surface_detail(albedo, world, face, eye);
+		albedo = surface_detail(albedo, world, turned_shut(face), eye);
 	}
 	albedo *= mix(1.0, WET_DARK, wet);
-	ALBEDO = to_output(dusting(albedo, world, face));
-	if (cut_away(world, face, eye, lens, lens_pixel)) {
+	ALBEDO = to_output(dusting(albedo, stands, face));
+	if (cut_away(stands, face, looks, lens, lens_pixel)) {
 		discard;
 	}
-	if (shell_opened(world, MODEL_MATRIX[3].xyz)) {
+	if (shell_opened(stands, MODEL_MATRIX[3].xyz)) {
 		discard;
 	}
 	ROUGHNESS = mix(mix(mix(0.94, SMOOTH_ROUGH, smooth_share), WET_ROUGH, wet), CRYSTAL_ROUGH, crystal);

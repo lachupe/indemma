@@ -4,6 +4,10 @@ extends "res://tests/test_support.gd"
 const WayFixture = preload("res://tests/way_fixture.gd")
 const SQUARE: Array = [[0.0, 3.51], [1.46, 3.51], [1.46, 0.0]]
 const STEPPED: Array = [[0.0, 3.48], [1.0515, 3.48], [1.46, 2.8332], [1.46, 0.0]]
+const SQUARE_STOP: Array = [[[0.0, 3.454], [1.404, 3.454], [1.404, 0.0]], [[0.0, 3.46], [1.41, 3.46], [1.41, 0.0]],
+	[[0.0, 3.47], [1.42, 3.47], [1.42, 0.0]], [[0.0, 3.476], [1.426, 3.476], [1.426, 0.0]]]
+const STEPPED_STOP: Array = [[[0.0, 3.454], [1.0372, 3.454], [1.404, 2.8732], [1.404, 0.0]], [[0.0, 3.46], [1.0405, 3.46], [1.41, 2.8749], [1.41, 0.0]],
+	[[0.0, 3.47], [1.046, 3.47], [1.42, 2.8778], [1.42, 0.0]], [[0.0, 3.476], [1.0493, 3.476], [1.426, 2.8795], [1.426, 0.0]]]
 
 var failed: bool = false
 
@@ -12,6 +16,8 @@ func run() -> void:
 	it_turns_one_way_whoever_opens_it()
 	both_rooms_see_it_in_one_place()
 	its_mesh_is_closed_and_faces_out()
+	its_stop_stays_on_the_stone()
+	its_stone_turns_with_it()
 	a_slab_with_no_seat_hangs_as_before()
 	a_leaf_told_to_turns_one_way()
 	the_floor_it_sweeps_is_kept_clear()
@@ -20,7 +26,10 @@ func run() -> void:
 func row_of(rim: Array = SQUARE, found_leaf: String = "") -> Dictionary:
 	return WayFixture.row_between("1", 2, "2", {"kind": "slab", "material": "rock", "hinge": "a", "found_leaf": found_leaf, "size": [2.8, 3.45],
 		"opening": {"width": 2.8, "height": 3.45, "depth": 0.15, "shape": "open"},
-		"seat": {"face": "a", "rim": rim, "out": 0.81, "thick": 0.48, "hinge": 1.46, "reach": 3.0392}}, false, 2.8, 3.45, 0.15)
+		"seat": {"face": "a", "rim": rim, "stop": stop_of(rim), "out": 0.81, "thick": 0.48, "hinge": 1.46, "reach": 3.0392}}, false, 2.8, 3.45, 0.15)
+
+func stop_of(rim: Array) -> Dictionary:
+	return {"rims": STEPPED_STOP if rim == STEPPED else SQUARE_STOP, "in": 0.02, "deep": 0.026, "foot": 0.03}
 
 func way_of(row: Dictionary, face: String, floor: float = 0.0) -> WayObject:
 	var way: WayObject = WayObject.make(row, face)
@@ -87,7 +96,7 @@ func its_mesh_is_closed_and_faces_out() -> void:
 	for rim: Array in [SQUARE, STEPPED]:
 		var edges: Dictionary[String, int] = {}
 		var volume: float = 0.0
-		for mesh: Mesh in SeatedSlab.meshes({"rim": rim, "thick": 0.48}):
+		for mesh: Mesh in SeatedSlab.meshes({"rim": rim, "stop": stop_of(rim), "thick": 0.48}).slice(0, 2):
 			var arrays: Array = GpuReadback.arrays(mesh, 0)
 			var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 			var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
@@ -100,6 +109,49 @@ func its_mesh_is_closed_and_faces_out() -> void:
 					edges[ends[0] + ends[1]] = edges.get(ends[0] + ends[1], 0) + 1
 		check(edges.values().all(func(count: int) -> bool: return count == 2), "the slab is closed")
 		check(volume > 4.0 and volume < 2.92 * 3.52 * 0.48, "and solid (%.2f)" % volume)
+
+func its_stop_stays_on_the_stone() -> void:
+	for rim: Array in [SQUARE, STEPPED]:
+		var way := way_of(row_of(rim), "a")
+		var slab := slab_of(way)
+		var found: Array[Node] = way.find_children(SeatedSlab.STOP, "MeshInstance3D", true, false)
+		check_eq(found.size(), 1, "one stop stands behind it")
+		var stop: MeshInstance3D = found[0]
+		for angle: float in [0.0, PI / 4.0, PI / 2.0]:
+			WayLid.turn_leaf(null, angle, slab)
+			near(stop.transform * stop.mesh.get_aabb(), Vector3(-1.42, 0.0, -0.83), Vector3(1.42, 3.47, -0.78), "it stays where it stands at %.2f" % angle)
+		for point: Vector3 in GpuReadback.arrays(stop.mesh, 0)[Mesh.ARRAY_VERTEX]:
+			check(absf(point.x) > 1.409 or point.y > 2.87, "it stands outside the opening: %s" % point)
+		way.free()
+
+func its_stone_turns_with_it() -> void:
+	var stones: Array[ShaderMaterial] = []
+	for side: int in 2:
+		var stone := ShaderMaterial.new()
+		stone.shader = RockMass.SHELL_SHADER
+		stones.append(stone)
+	for turned: bool in [false, true]:
+		var holder := Node3D.new()
+		holder.position = Vector3(40.0, 4.6, -24.0)
+		holder.rotation.y = PI / 2.0
+		root.add_child(holder)
+		var slab := SeatedSlab.hang(null, holder, row_of()["leaf"]["seat"], 0.0, turned, stones[0], stones[1])
+		var behind := slab.get_node(SeatedSlab.BACK) as MeshInstance3D
+		var shut: Transform3D = holder.transform * slab.transform
+		for angle: float in [0.0, PI / 4.0, PI / 2.0]:
+			WayLid.turn_leaf(null, angle, slab)
+			var stands: Transform3D = holder.transform * slab.transform
+			for piece: MeshInstance3D in [slab, behind]:
+				var worn := piece.material_override as ShaderMaterial
+				check(not worn in stones, "its stone is its own")
+				var turn: Vector4 = worn.get_shader_parameter("stone_turn")
+				var pivot: Vector3 = stands * Vector3(turn.x, 0.0, turn.y)
+				for point: Vector3 in GpuReadback.arrays(piece.mesh, 0)[Mesh.ARRAY_VERTEX]:
+					var way: Vector3 = stands * point - pivot
+					var laid: Vector3 = pivot + Vector3(way.x * turn.z + way.z * turn.w, way.y, way.z * turn.z - way.x * turn.w)
+					check(laid.distance_to(shut * point) < 0.001, "the stone at %s lies on it as it lay shut, at %.2f" % [point, angle])
+		holder.free()
+	check_eq(stones[0].get_shader_parameter("stone_turn"), null, "the wall's own stone is not turned")
 
 func a_slab_with_no_seat_hangs_as_before() -> void:
 	var row := row_of()

@@ -68,6 +68,31 @@ def prism(slab, side, turn=0.0):
     return np.array(fans + sides)
 
 
+def looks_past(lap, moved, sunk, stopped):
+    """How many straight looks pass between the stone beside an opening and the slab shut before it, in the plane across the opening's edge: (how far
+    outside the opening, how far out of the stone). `moved` and `sunk`: how far the file's grid puts the stone's edge and its face."""
+    gap, deep = worked_slabs.GAP, worked_slabs.GAP + worked_slabs.GROOVE_DEEP
+    far, (a, b), (c, d) = gap + worked_slabs.THICK, worked_slabs.GROOVE, worked_slabs.STOP
+    leaf = [(-3.0, gap, a, deep), (-3.0, deep, lap, far), (b, gap, lap, deep)] if stopped else [(-3.0, gap, lap, far)]
+    stop = [(c, -worked_slabs.STOP_FOOT, d, gap + worked_slabs.STOP_IN)] if stopped else []
+    solid = np.array([(moved, -3.0, 3.0, sunk), *leaf, *stop])
+    corners = np.array([(x, z) for x0, z0, x1, z1 in solid for x in (x0, x1) for z in (z0, z1) if abs(x) < 1.0 and z > -1.0])
+    steps = np.array([(x, z) for x in (-2e-4, 2e-4) for z in (-2e-4, 2e-4)])
+    points = (corners[:, None] + steps[None]).reshape(-1, 2)
+    one, two = (points[k.ravel()] for k in np.meshgrid(np.arange(len(points)), np.arange(len(points)), indexing="ij"))
+    way = two - one
+    long = np.hypot(*way.T)
+    one, way = one[long > 1e-3], (way[long > 1e-3].T / long[long > 1e-3]).T
+    way = np.where(way[:, :1] < 0.0, -way, way)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        low, high = (solid[:, None, :2] - one[None]) / way[None], (solid[:, None, 2:] - one[None]) / way[None]
+    first, last = np.minimum(low, high).max(axis=2), np.maximum(low, high).min(axis=2)
+    free = ~(first < last - 1e-9).any(axis=0)
+    past = one + way * ((1.0 - one[:, 0]) / np.where(way[:, 0] == 0.0, 1.0, way[:, 0]))[:, None]
+    before = one + way * ((-0.5 - one[:, 0]) / np.where(way[:, 0] == 0.0, 1.0, way[:, 0]))[:, None]
+    return int((free & (way[:, 0] > 1e-6) & (past[:, 1] > sunk) & (before[:, 1] < gap)).sum())
+
+
 def built(p):
     f = StoreyField(p, 0)
     return f, mesh.build(f)
@@ -274,6 +299,40 @@ class WorkedRooms(unittest.TestCase):
             self.assertAlmostEqual(float(rim[:, 0].max()), 1.46)
             np.testing.assert_allclose(door_of.out(rim[1:-1, 0], rim[1:-1, 1]), worked_doors.LAP, atol=1e-6)
 
+    def test_no_look_passes_the_joint_behind_a_slab_from_either_side(self):
+        for lap, moved, sunk in itertools.product((worked_doors.LAP, worked_slabs.LAP_LOW), (-1.0 / 128.0, 0.0, 1.0 / 128.0), (-1.0 / 128.0, 0.0, 1.0 / 128.0)):
+            self.assertEqual(looks_past(lap, moved, sunk, True), 0, (lap, moved, sunk))
+            self.assertGreater(looks_past(lap, moved, min(sunk, 0.0), False), 0, (lap, moved, sunk))
+
+    def test_a_slab_turns_clear_of_the_stop_behind_it(self):
+        for head, lap in itertools.product(("square", "stepped", "house_parts/dwarven/gate-wide"), (worked_doors.LAP, worked_slabs.LAP_LOW)):
+            opening = worked_doors.Doorway(0.0, 1.4, 3.45, head, 4.3, True)
+            slab = worked_slabs.Slab("k", "a", "1", (1, 0), 0.0, opening, lap)
+            self.assertEqual({len(one) for one in slab.stop}, {len(slab.rim)})
+            held = []
+            for by in np.linspace(*worked_slabs.STOP, 5):
+                (x, h), share = np.array(worked_slabs.rim(opening, by, by)).T, np.linspace(0.0, 1.0, 40)[:, None]
+                held.append(np.stack([(x[:-1] * (1.0 - share) + x[1:] * share).ravel(), (h[:-1] * (1.0 - share) + h[1:] * share).ravel()], axis=1))
+            off, high = np.concatenate([np.concatenate(held) * (1.0, 1.0), np.concatenate(held) * (-1.0, 1.0)]).T
+            for turn, deep in itertools.product(np.radians(np.arange(0.0, 90.1, 0.25)), np.linspace(-0.01 - worked_slabs.STOP_FOOT, worked_slabs.STOP_IN, 6)):
+                along, into = slab.hinge - off, deep
+                across = slab.hinge - (along * np.cos(turn) + into * np.sin(turn))
+                behind = into * np.cos(turn) - along * np.sin(turn)
+                out = opening.out(across, high)
+                met = (behind > 1e-9) & (behind < worked_slabs.THICK) & (np.abs(across) < slab.hinge) & (high < opening.top + lap)
+                free = (behind < worked_slabs.GROOVE_DEEP) & (out > worked_slabs.GROOVE[0]) & (out < worked_slabs.GROOVE[1])
+                self.assertFalse(bool((met & ~free).any()), (head, lap, float(np.degrees(turn)), deep))
+
+    def test_no_reveal_is_cut_where_a_strip_of_stone_would_be_left_over_it(self):
+        for top, cut in ((3.45, False), (3.40, False), (3.35, True)):
+            p = door(place([made(1, 10, 10, chamber=False), made(2, 11, 10, chamber=False)], [("1", "2")]), "1", "2", "east", 2.8, top, 1.1, head="square")
+            f, parts = built(p)
+            self.assertEqual([len(found) for found in mesh.loose_edges(f, parts)], [0, 0])
+            self.assertEqual("reveal" in {row[2] for row in worked_walls.unfit(f)}, not cut, top)
+            tri, (x, y) = faces(parts), (10.5 * R.CELL, 10.0 * R.CELL)
+            for off, height in itertools.product((-1.45, 1.45, -1.7, 1.7), (0.2, 1.8, 3.2)):
+                self.assertAlmostEqual(reach(tri, (x - 4.0, height, -(y + off)), (1.0, 0.0, 0.0)), 3.2 + (0.0 if not cut else 0.24 if abs(off) < 1.5 else 0.12), delta=0.02, msg=str((top, off, height)))
+
     def test_a_leaf_cut_to_its_frame_shuts_its_arch_and_turns_clear_of_it(self):
         self.assertFalse(worked_leaves.READY & worked_leaves.FITTING)
         rims = {}
@@ -314,7 +373,9 @@ class WorkedRooms(unittest.TestCase):
         facts = worked_slabs.facts(StoreyField(p, 0))
         self.assertEqual(way_records.set_shell_slabs(doc, facts), None)
         row = doc["sides"]["rows"]["k"]
-        self.assertEqual(row["leaf"]["seat"], {"face": "a", "rim": [[0.0, 3.51], [1.46, 3.51], [1.46, 0.0]], "out": 0.81, "thick": 0.48, "hinge": 1.46, "reach": 3.0392})
+        self.assertEqual(row["leaf"]["seat"], {"face": "a", "rim": [[0.0, 3.51], [1.46, 3.51], [1.46, 0.0]], "out": 0.81, "thick": 0.48, "hinge": 1.46, "reach": 3.0392,
+                                                  "stop": {"rims": [[[0.0, 3.45 + by], [1.4 + by, 3.45 + by], [1.4 + by, 0.0]] for by in (0.004, 0.01, 0.02, 0.026)],
+                                                           "in": 0.02, "deep": 0.026, "foot": 0.03}})
         self.assertEqual((row["leaf"]["size"], row["opening"]["width"], row["faces"]["b"]["window"]["height"]), ([2.8, 3.45], 2.8, 3.45))
         with self.assertRaises(ValueError):
             way_records.set_shell_slabs(doc, {"k": {**facts["k"], "face": "b"}})

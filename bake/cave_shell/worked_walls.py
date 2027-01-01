@@ -74,6 +74,9 @@ def faces(f, tall_of):
                 wide = door.reveal[-1][0]
                 if told_no_outline:
                     amiss.append((r.id, step, "head", "nothing tells its outline"))
+                if door.thin:
+                    amiss.append((r.id, step, "reveal", "%.2f of stone over the head" % (door.tall - door.top)))
+                    continue
                 near = [other for other in mine if other is not row and max(other[2] - hi, lo - other[3]) < 2.0 * wide]
                 a = 1 if step[0] else 0
                 ends = r.centre[a] - r.half[a] + worked.WALL, r.centre[a] + r.half[a] - worked.WALL

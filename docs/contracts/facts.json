@@ -13578,7 +13578,7 @@
   },
   {
    "id": "shell.worked_slab",
-   "sees": "what a moving slab before a worked wall of a cave shell room hangs by: the throat cut where nothing shapes its opening, its outline, where its back stands, its hinge and how far it reaches; which arched leaf hangs at the face of such a wall and which is held for want of its own outline",
+   "sees": "what a moving slab before a worked wall of a cave shell room hangs by: the throat cut where nothing shapes its opening, its outline, where its back stands, its hinge and how far it reaches, and the stop on the stone behind it that closes the joint to every look; which arched leaf hangs at the face of such a wall and which is held for want of its own outline",
    "stage": "3 bake Python",
    "owner": "bake/cave_shell/worked_slabs.py:facts",
    "record": "ways.json.gz: a side row's leaf.seat, with the leaf's size and the windows of its faces; an arched leaf's leaf.fixed and its window's near",
@@ -13599,6 +13599,27 @@
     "tests/seated_slab_smoke.gd"
    ],
    "drawn_check": "tests/test_worked_rooms.py test_a_moving_slab_shuts_a_square_throat_where_nothing_shapes_the_opening; tests/seated_slab_smoke.gd (the same place from both rooms, shut and open)",
+   "ticket": "FEAT.932",
+   "state": "open"
+  },
+  {
+   "id": "shell.stone_turn",
+   "sees": "how the stone of a moving slab lies on it as it turns: as the wall's beside it while the slab is shut, and carried round with the slab on both faces and its thickness",
+   "stage": "6 game",
+   "owner": "src/runtime/rooms/door.gd:stone_turn",
+   "record": "",
+   "readers": [
+    "src/runtime/rooms/way_lid.gd",
+    "src/runtime/rooms/way_looks/seated_slab.gd",
+    "src/runtime/world/shaders/cave_shell_top.gdshader"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_rock_parallax.py",
+    "tests/seated_slab_smoke.gd"
+   ],
+   "drawn_check": "tests/seated_slab_smoke.gd its_stone_turns_with_it (every corner of both faces at 0, 45 and 90 degrees); tests/test_rock_parallax.py StoneTurn (the shader's own lines)",
    "ticket": "FEAT.932",
    "state": "open"
   },
