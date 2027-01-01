@@ -295,6 +295,20 @@ func _front_footing() -> void:
 	var walls: AABB = FrontFooting.box_of(FrontFooting.body_of(cabin).slice(0, laid))
 	var base: AABB = FrontFooting.box_of(stone)
 	check(base.size.x * base.size.z >= walls.size.x * walls.size.z * 0.5, "the footing stands under the whole cabin, not under its step: %s, walls %s" % [base, walls])
+	var block := BoxMesh.new()
+	var apart: Array[MeshInstance3D] = []
+	for x: float in [-4.5, 4.5, 0.0]:
+		var part := MeshInstance3D.new()
+		part.mesh = block
+		part.position.x = x
+		apart.append(part)
+	apart[2].scale = Vector3(10.0, 3.0, 1.0)
+	var feet: Array[MeshInstance3D] = [apart[0], apart[1]]
+	var wide: Array[MeshInstance3D] = [apart[2]]
+	check(not FrontFooting.carries(feet, wide), "two small feet at the ends of a house do not carry it")
+	check(FrontFooting.carries(wide, wide), "a stone foot under the whole house carries it")
+	for part: MeshInstance3D in apart:
+		part.free()
 	var grained := MeshInstance3D.new()
 	grained.material_override = HouseKitCrown.crown_material("home_stone", "")
 	check(FrontFooting.stone_of(grained) != grained.material_override, "a finish laid along a part's own grain is not stretched over a footing")

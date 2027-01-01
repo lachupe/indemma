@@ -57,9 +57,12 @@ static func lay_under(icon: PortalIcon, pieces: Array[MeshInstance3D], material:
 static func carries(feet: Array[MeshInstance3D], body: Array[MeshInstance3D]) -> bool:
 	if feet.is_empty():
 		return false
-	var under: Vector3 = box_of(feet).size
+	var under: float = 0.0
+	for foot: MeshInstance3D in feet:
+		var part: Vector3 = (foot.transform * foot.mesh.get_aabb()).size
+		under += part.x * part.z
 	var over: Vector3 = box_of(body).size
-	return under.x * under.z >= over.x * over.z * CARRIES_SHARE
+	return under >= over.x * over.z * CARRIES_SHARE
 
 
 ## The stone a footing under `foot` is built of: the foot's own, or plain masonry where that finish follows the grain laid into
@@ -101,8 +104,8 @@ static func outline_of(pieces: Array[MeshInstance3D], most: float) -> PackedVect
 		if (piece.transform * piece.mesh.get_aabb()).position.y > most:
 			continue
 		for surface: int in piece.mesh.get_surface_count():
-			for vertex: Vector3 in GpuReadback.arrays(piece.mesh, surface)[Mesh.ARRAY_VERTEX] as PackedVector3Array:
-				var at: Vector3 = piece.transform * vertex
+			var vertices: PackedVector3Array = GpuReadback.arrays(piece.mesh, surface)[Mesh.ARRAY_VERTEX]
+			for at: Vector3 in piece.transform * vertices:
 				if at.y <= most:
 					points.append(Vector2(at.x, at.z))
 	return Geometry2D.convex_hull(points) if points.size() >= 3 else PackedVector2Array()
