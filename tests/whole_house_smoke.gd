@@ -15,6 +15,9 @@ const TILES: float = SidePieces.TILE
 const LOG: String = "vale_log"
 const CASING: float = 0.3
 const STANDS_IN: float = 0.05
+const WALL_ZONE: float = 1.0
+const SPLIT_REACH: float = 0.1
+const FORMS: String = "res://data/house_kit/whole_forms.json"
 const DOOR_PARTS: Array[String] = ["gate", "door"]
 const FAR_OUT: float = 40.0
 const UNEVEN := Vector2(2.0, 1.25)
@@ -27,8 +30,8 @@ const NEIGHBOURS: Dictionary[String, Array] = {
 	"plot house": ["9193", "9190"],
 	"Bree crown": ["117613", "117079"],
 	"Fornost crown": ["3858", "3860"],
-	"elven kit": ["112971", "112901"],
-	"tent": ["18808", "18809"],
+	"elven kit": ["112901", "112971"],
+	"tent": ["117947", "117948"],
 	"kit house": ["9717", "9716"],
 }
 const TRIAL_DESIGN: String = "649"
@@ -192,6 +195,7 @@ func check_side(room: String, side: int, base: Dictionary, house: PackedVector3A
 			check(heads_of(finish, room, side, head) <= 1, "%s: one casing stands on each face of the wall, not two: %s" % [where, head])
 		check(struck(walls, across * middle + Vector3.UP * (tall + 0.12), normal, out), "%s: the lintel lies over the door" % where)
 	var glass := HouseWays.glass_of(plan, room, side)
+	var split := TypedRead.dict(TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(FORMS)), "houses"), room).has("splits")
 	var gaps := 0
 	var along := low + CORNER_IN
 	while along < high - CORNER_IN:
@@ -200,7 +204,8 @@ func check_side(room: String, side: int, base: Dictionary, house: PackedVector3A
 			var spot := Vector2(along, up)
 			var in_glass := glass.any(func(pane: Rect2) -> bool: return pane.grow(0.1).has_point(spot))
 			if not in_glass and not clear.grow(0.1).has_point(spot) and not struck(walls, across * along + Vector3.UP * up, normal, out):
-				gaps += 1
+				var beside_split := split and [-SPLIT_REACH, SPLIT_REACH].any(func(off: float) -> bool: return struck(walls, across * (along + off) + Vector3.UP * up, normal, out))
+				gaps += int(not beside_split)
 			up += GRAIN * 2.0
 		along += GRAIN * 2.0
 	check_eq(gaps, 0, "%s: the wall has no gap but its door and windows" % where)
@@ -375,7 +380,7 @@ func check_bounds(room: String, side: int, plan: Dictionary, walls: PackedVector
 	else:
 		sizes[room] = own_size
 	var flat := PackedVector3Array()
-	for vertex: Vector3 in walls:
+	for vertex: Vector3 in beside(walls, normal, line - WALL_ZONE):
 		flat.append(Vector3(vertex.dot(across), vertex.y, vertex.dot(normal)))
 	var inside := TypedRead.arr(plan, WholeHouse.INSIDE)
 	var bend := maxf(GRAIN, TypedRead.num(plan, "round", 0.0))

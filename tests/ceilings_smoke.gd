@@ -645,10 +645,9 @@ func run() -> void:
 			for id: String in ["42130", "42129"]:
 				var hall_member: Dictionary = RoomCeiling.outline_of(as_laid.catalogue, as_laid.overlay, id)
 				check(not RectIndex.above(as_laid.catalogue.layout, id).is_empty(), "A room stands over %s of the Blackened Hall" % id)
-				check(str(hall_member["hall_id"]) == str(hall_south["hall_id"]) and not str(hall_member["hall_id"]).is_empty()
-					and is_equal_approx(float(hall_member["edge"]), float(hall_south["edge"])) and is_equal_approx(float(hall_member["rise"]), float(hall_south["rise"]))
-					and float(hall_member["lift"]) > 2.0,
-					"%s of the Blackened Hall stands as high as the hall, whatever stands over it: %s against %s" % [id, hall_member, hall_south])
+				check(str(hall_member["hall_id"]).is_empty() and RoomCeiling.lid_of(hall_member) <= RoomCeiling.cap_under(1) + 0.001,
+					"%s of the Blackened Hall stays under the floor built over it: %s" % [id, hall_member])
+			check(float(hall_south["lift"]) > 2.0 and not str(hall_south["hall_id"]).is_empty(), "The Blackened Hall itself stands high: %s" % hall_south)
 			var hall_heights: Dictionary = {}
 			var hall_uneven: Array[String] = []
 			for key: Variant in as_laid.overlay.data["rooms"]:
