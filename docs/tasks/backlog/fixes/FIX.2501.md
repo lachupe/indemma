@@ -6,7 +6,10 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "Both reciprocal stairwell faces meet, unlike a split or inconsistent pair"}
+topic_plan: "self"
+fast_check: "portal_read_smoke"
+deep_check: "Check 4981 and 116347 using both live and baked edges"
 ---
 
 # FIX.2501 — Recognise reciprocal vertical stairwell portals in the hand placement probe
