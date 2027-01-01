@@ -651,6 +651,12 @@
     }
   },
   "domes": {
+    "the Vault of Athoin": {
+      "rooms": ["5129", "5130"],
+      "height": 36.0,
+      "hole": 0.0,
+      "why": "MAPEDIT.1851 (Weathertop reconstruction, 2027-01-01). The cavern is higher than it is wide (5129). Carry one closed crystal vault over both halves of the 32 m span, clear of the royal passages. Undo with the vault placements in weathertop-vault-1851."
+    },
     "the Handsome Cavern": {
       "rooms": ["8136", "8137"],
       "height": 16.0,
