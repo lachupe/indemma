@@ -53,7 +53,7 @@ func made_surface() -> WorldSurfaceScript:
 	return made
 
 func write_seats() -> void:
-	var seats: Dictionary = {"drawn": {ONE: {"drawn": "pocket"}}, "seats": {ONE: [0.0, 0.0]}, "hidden": [ONE, TWO],
+	var seats: Dictionary = {"drawn": {ONE: {"drawn": "pocket"}, TWO: {"drawn": "knob", "hidden": true}}, "seats": {ONE: [0.0, 0.0]}, "hidden": [ONE],
 		"hidden_patch": {
 			ONE: {"h": "20:18=5,5,5,5;21:18=4,4,4,4", "c": "21:18=1,1", "f": "5:4=200/33,100/33", "fw": {"1": "nB2e--"}},
 			TWO: {"h": "21:20=9,9", "c": "21:19=2", "f": "5:5=7/8", "fw": {"1": "sS1"}}},

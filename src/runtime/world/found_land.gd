@@ -22,7 +22,7 @@ func follow(catalogue: MapCatalogue, surface: WorldSurfaceScript, ground: Ground
 	if catalogue == null or surface == null or not surface.loaded or surface.fine == null:
 		return
 	var seats: Dictionary = BuriedWays.seats(catalogue)
-	var hidden: Array = TypedRead.arr(seats, BuriedWays.HIDDEN)
+	var hidden: Array = BuriedWays.covered_keys(seats)
 	if hidden.is_empty():
 		return
 	if not is_same(surface, _surface):
@@ -238,9 +238,7 @@ static func redraw(window: MapWindow, keys: Array[String], area: Rect2, faced: A
 	for hook: Node in window.get_children():
 		if hook is WindowHook and area.has_area():
 			(hook as WindowHook).land_changed(area)
-	for root: LocalSpaceRoot in window.local_spaces.space_roots.values() + window.local_spaces.resting_spaces.values():
-		if root.way_key() in keys:
-			window.local_spaces.renew_root(root)
+	window.renew_ways(keys)
 	var rooms: Array[String] = rooms_under(window.catalogue, keys, area)
 	for room: String in faced:
 		if window.catalogue.room_table.has(room) and not room in rooms:

@@ -120,6 +120,11 @@ func lids_version() -> int:
 func lids_seen() -> BuildingIndex.Seen:
 	return BuildingIndex.Seen.new(roofing.top_storey(), current, catalogue)
 
+func renew_ways(keys: Array[String]) -> void:
+	for root: LocalSpaceRoot in local_spaces.space_roots.values() + local_spaces.resting_spaces.values():
+		if root.way_key() in keys:
+			local_spaces.renew_root(root)
+
 func resync_local_spaces() -> void:
 	local_spaces.resync_spaces()
 
