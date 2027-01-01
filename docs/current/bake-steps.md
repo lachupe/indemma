@@ -421,9 +421,18 @@ One run of `bake/world_bake.py` (tier `release-land`, `--tile-pieces`). Its stag
 - **Redo**: every stage runs; inside, surface, mountain, planes and paint tiles are read back where their input hash is
   unchanged. A pass over the whole map (the stamp, the solved surface, the room planes, the word cliffs, the join, the face kinds) is read back
   while everything it reads is the same, else it runs whole. A result kept so names the files its own making read, not what the step had opened before.
+- **The coarse bodies are planned beside the stamp** (`world_bake.coarse_beside()`, `beside.Beside`): the stamp is handed no ridge
+  (`fine_stage.stamp_view()`, which is also all its key holds of the settings), and the surface waits for the plan.
+- **The room planes stand on the surface's constraints** (`constraint_pieces.handed()`, `taken()`): the surface sums what the plane solve reads of them
+  when they are built, the planes' process takes them over a file and builds them again only where a sum moved. The kept solve is keyed by that sum.
 - **Its own side plan is a question** (`world_bake.ask_land_sides()`): a process of its own (`bake/side_pieces/land_sides.py`) composes it and writes
   what the land takes of it (`side_land.taken_of()`: which sides are secret, on a plate, or have an entrance and where). The plan's code is not
   step 5's code. When that code changed, the runner asks again before it wakes the step (`bake/step_asks.py`); the same answer leaves the land asleep (BAKE.170).
+  It reads the store and committed files alone, so it runs beside the write stage, the sites and the room floors (`beside.Beside`); the
+  planes stage waits for it before its own process, whose kept passes are keyed by what stands in the folder.
+- **What the stamp and the surface keep for the next bake is written beside the step** (`surface_resume.kept_beside()`): the stamp while the surface
+  is solved, the surface's pieces and its state once the side plan's ground is put, for the store takes one writer at a time. The planes wait for
+  both. A write that fails fails the step; a step that fails otherwise ends them first; one killed midway leaves the store as it was.
 - **The tiles of the planes stage**: what one reads, what its kept result holds and when it is read back: [below](#the-tiles-of-the-planes-stage).
 - **Traps**: it lays the land by the edge table before the land's answers and by its own side plan. Both leave its folder:
   the release's are 7's, with the answers. `world.json` leaves too (7c writes the final pair), and `corridors.bin` (7p writes it).
