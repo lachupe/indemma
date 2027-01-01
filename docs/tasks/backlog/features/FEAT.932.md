@@ -49,12 +49,12 @@ Not cured by this ticket: 16 built walls whose sloping side is stretched in one 
 
 ## Handoff / resume
 
-Updated: 2026-12-31
-Commit: none, planning only
-Implemented: nothing
-Validation: census script totals equal the independent inventory of the release
-Next action: stage 0 after the coming bake has landed
-Blockers / unverified: FEAT.931 has no work of its own yet; numbers after the bake are a prediction
+Updated: 2027-01-01
+Commit: 52d7eefdad on feat/932-worked-rooms-c-0101 (not landed; it builds on feat/932-worked-rooms-0101 @ 5fdb3a553e)
+Implemented, outside Moria: caves whose words tell of worked walls are drawn by the cave's rock (frames in `hewn_kept` keep their hewn stone, Moria for now); 17523 is a worked room; 99010, 123175, 123177, 123178, 123180 and 123186 are natural caves; the frames of 10365 and 103989 join the cave system; a tunnel that leads elsewhere ends in the dark before the cave next door
+Validation: cave tests green; on the whole map, built in memory, 12 tunnel ends with another cave right across are all closed, no holes or folds; no Godot, bake or picture yet
+Next action: review of the last commit, then land with the next planned bake; repeat the count of old panels on the baked data; pictures of 17523, 99010, 123180, 123186, 10365, 103988 and 116613 toward 96473, from both sides with the ceiling
+Blockers / unverified: open rooms outside Moria: 102852, 109782, 113256, 113266, 113268, 110128, 5427, 21961 (each needs a decision on its shape or its door); all of Moria but the Chimney is stage 5; the user's look
 
 ## Note 2027-01-01
 
