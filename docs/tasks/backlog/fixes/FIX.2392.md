@@ -112,3 +112,7 @@ The user, 31 Dec 2026, asked whether a stone footing shall be built that closes 
 ## Note 2027-01-01
 
 1 Jan 2027: the guardroom's mend (fix/guardroom-afloat-0101) is merged by House kit into the shared bake now being prepared. After it: rules_build_smoke green for the guardroom, and a picture.
+
+## Note 2027-01-01
+
+1 Jan 2027, the user, asked 'May the no-rebake update land with that one known failure, the guardroom on water, left for the next bake?': 'Yes, fix things'.
