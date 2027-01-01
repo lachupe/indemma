@@ -374,7 +374,7 @@ func step_clear(id: String) -> bool:
 		return false
 	var towards: Vector3 = walker.aim_again(actor, id, walker.player_spot(id, ports.body.came_from()), RoomOccupants.WALK_SECONDS)
 	if not towards.is_zero_approx():
-		ports.body.set_facing(towards)
+		ports.body.set_facing(camera_controller.fps_forward() if ports.body.first_person() else towards)
 	place_people(id)
 	return true
 

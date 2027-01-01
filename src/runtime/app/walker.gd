@@ -62,12 +62,15 @@ func climbs_of(id: String) -> Array[ModelTop]:
 	var none: Array[ModelTop] = []
 	return ModelTop.climbs(window.catalogue, id, window.active_frame, window.origin) if window != null else none
 
+static func feet_of(figure: EntityView) -> Vector3:
+	return RoomOccupants.mover(figure).position
+
 func climb_held(figure: EntityView, id: String) -> ModelTop:
 	var tops: Array[ModelTop] = climbs_of(id)
 	for top: ModelTop in climbs_of(id):
 		tops.append_array(climbs_of(top.other(id)))
 	for top: ModelTop in tops:
-		if ModelTop.on_climb(top.route(top.foot, top.room), figure.position) > 0:
+		if ModelTop.on_climb(top.route(top.foot, top.room), feet_of(figure)) > 0:
 			return top
 	return null
 
@@ -339,7 +342,7 @@ func path_within(id: String, start: Vector3, goal: Vector3) -> PackedVector3Arra
 func climb_model(figure: EntityView, strides: PackedStringArray, from: String, to: String, duration: float) -> Vector3:
 	var chain: PackedStringArray = strides_over_climb(figure, strides, from, to)
 	figure.set_meta(STRIDES, chain)
-	return follow_strides(figure, chain, maxi(place_on(figure.position, chain), 0), player_spot(to, ""), duration)
+	return follow_strides(figure, chain, maxi(place_on(feet_of(figure), chain), 0), player_spot(to, ""), duration)
 
 func strides_over_climb(figure: EntityView, strides: PackedStringArray, from: String, to: String) -> PackedStringArray:
 	var step := PackedStringArray([from, CLIMBED, to])
@@ -348,9 +351,9 @@ func strides_over_climb(figure: EntityView, strides: PackedStringArray, from: St
 		if strides.size() < 3 or strides[-3] != to or climb_between(to, from).is_empty():
 			return strides.slice(at - at % 2) + PackedStringArray([CLIMBED, to])
 		return strides.slice(at - at % 2, strides.size() - 2) if at < strides.size() - 2 else step
-	if place_on(figure.position, step) == 0:
+	if place_on(feet_of(figure), step) == 0:
 		for top: ModelTop in climbs_of(from):
-			if on_way_up_or_down(top.route(top.other(from), from), figure.position) >= 0:
+			if on_way_up_or_down(top.route(top.other(from), from), feet_of(figure)) >= 0:
 				return PackedStringArray([top.other(from), CLIMBED]) + step
 	return step
 
@@ -366,7 +369,7 @@ func follow_strides(figure: EntityView, strides: PackedStringArray, at: int, goa
 		climbs += 1
 		winding += int(top_of(upper) == null or not open_floor(strides[k - 1]).is_empty() or not open_floor(strides[k + 1]).is_empty())
 		towards = RectIndex.flat(climb[-1] - climb[0])
-	return climb_along(figure, path_of_strides(strides, at, figure.position, goal), towards, strides[-1], duration, climbs == 0 or winding > 0)
+	return climb_along(figure, path_of_strides(strides, at, feet_of(figure), goal), towards, strides[-1], duration, climbs == 0 or winding > 0)
 
 func path_of_strides(strides: PackedStringArray, at: int, start: Vector3, goal: Vector3) -> PackedVector3Array:
 	var path := PackedVector3Array()
@@ -407,7 +410,7 @@ static func on_way_up_or_down(climb: PackedVector3Array, at: Vector3) -> int:
 
 func climb_along(figure: EntityView, path: PackedVector3Array, towards: Vector3, to: String, duration: float, turning: bool) -> Vector3:
 	var walked: float = 0.0
-	var at := figure.position
+	var at := feet_of(figure)
 	var headings: Array[Vector3] = []
 	var reached: Array[float] = []
 	for point: Vector3 in path:
@@ -431,7 +434,7 @@ func climb_along(figure: EntityView, path: PackedVector3Array, towards: Vector3,
 const TURN_STEP: StringName = &"turn_step"
 
 func turn_along(figure: EntityView, headings: Array[Vector3], reached: Array[float], seconds: float, goal: Vector3) -> void:
-	var step: int = int(figure.get_meta(TURN_STEP, 0)) + 1
+	var step: int = TypedRead.int_val(figure.get_meta(TURN_STEP, 0)) + 1
 	figure.set_meta(TURN_STEP, step)
 	var first: int = 0
 	while first < headings.size() - 1 and headings[first].length() < 0.01:
@@ -442,7 +445,7 @@ func turn_along(figure: EntityView, headings: Array[Vector3], reached: Array[flo
 		if heading.length() < 0.01:
 			continue
 		Later.after(figure, seconds * reached[k - 1] / maxf(reached[-1], 0.001), func() -> void:
-			if figure.target_position == goal and int(figure.get_meta(TURN_STEP, 0)) == step:
+			if RoomOccupants.mover(figure).target_position == goal and TypedRead.int_val(figure.get_meta(TURN_STEP, 0)) == step:
 				figure.face_towards(heading))
 
 func walk_into(figure: EntityView, from: String, to: String, duration: float, walked: String = "") -> Vector3:
@@ -600,7 +603,7 @@ func floor_point(id: String, at: Vector2) -> Vector3:
 func stride_at(figure: EntityView, strides: PackedStringArray, into: String) -> int:
 	if strides.is_empty() or strides[-1] != into or not RoomOccupants.mover(figure).moving():
 		return -1
-	return place_on(figure.position, strides)
+	return place_on(feet_of(figure), strides)
 
 func place_on(point: Vector3, strides: PackedStringArray) -> int:
 	if climb_ahead(strides, 0):
@@ -737,8 +740,6 @@ func aim_again(figure: EntityView, id: String, goal: Vector3, duration: float) -
 func path_in(figure: EntityView, id: String, goal: Vector3) -> PackedVector3Array:
 	var strides: PackedStringArray = strides_of(figure)
 	var at: int = stride_at(figure, strides, id)
-	if at >= 0 and climb_ahead(strides, at):
-		return path_of_strides(strides, at, figure.position, goal)
 	var floored: FloorWalk = walk_on_floors(strides.slice(at), figure.position, goal) if at >= 0 else null
 	if floored == null:
 		return path_on_floor(id, figure.position, goal)
