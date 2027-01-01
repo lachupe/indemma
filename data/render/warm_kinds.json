@@ -52,6 +52,7 @@
 		{"m":"res://src/runtime/houses/shaders/house_wall_fade.gdshader","f":63,"p":3,"i":false,"s":"catalogue"},
 		{"m":"res://src/runtime/houses/shaders/house_wall_fade.gdshader","f":7,"p":3,"i":false,"s":"catalogue"},
 		{"m":"res://src/runtime/houses/shaders/view_archet.gdshader","f":23,"p":3,"i":false,"s":"catalogue"},
+		{"m":"res://src/runtime/houses/shaders/view_country.gdshader","f":23,"p":3,"i":false,"s":"catalogue"},
 		{"m":"res://src/runtime/world/shaders/body_shell.gdshader","f":134220807,"p":3,"i":true,"s":"catalogue"},
 		{"m":"res://src/runtime/world/shaders/body_shell.gdshader","f":23,"p":3,"i":false,"s":"catalogue"},
 		{"m":"res://src/runtime/world/shaders/body_shell.gdshader","f":3079,"p":3,"i":true,"s":"catalogue"},
