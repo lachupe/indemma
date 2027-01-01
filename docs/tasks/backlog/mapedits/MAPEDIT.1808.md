@@ -91,3 +91,7 @@ Pushed 8f415ab952 on mapedit/1808-front-panels-1230. The level ground beside a h
 ## Verification 2026-12-31: failed
 
 The landing a293b5b0093c names it in a `Fixes:` trailer, but its rooms (8036) printed the same before and after the package (tools/room_changes.py show MAPEDIT.1808): an unchanged room cannot pass, so it is open again.
+
+## Picture of the baked world, 2027-01-01
+
+8036, 8037 and 8050 on 731735053e: panels level, gallery parapet even, nothing hanging. Looks right; the automatic check compares only 8036, while the change is in 8058, 8050 and their neighbours. Left: one picture from the request's own camera. (storage/topics/town-reports-1231/pics-main/riv-8036.png, riv-8037.png, riv-8050.png)
