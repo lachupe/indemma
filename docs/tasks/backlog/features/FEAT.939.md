@@ -12,9 +12,10 @@ fast_check: "Compare room contacts, standing margins, supported span and stair e
 deep_check: "Godot sweep both ways, open floor and crowd tests and five normal camera views"
 implementers: ["01a2bd47-5ffd-7e30-b947-3a9dff311031", "Moria"]
 stage: "in-progress"
-branch: "feat/moria-chimney-939"
-worktree: "mume3d-moria-chimney-939"
-assignment: {"session": "01a2bd47-5ffd-7e30-b947-3a9dff311031", "name": "Moria", "machine": "archalpha", "worktree": "mume3d-moria-chimney-939", "branch": "feat/moria-chimney-939", "started": "2027-01-01T08:21:48Z"}
+branch: "feat/moria-chimney-fit-939"
+worktree: "mume3d-moria-fit-939"
+stage_note: "Integration worktree includes the four models and placement for testing."
+assignment: {"session": "01a2bd47-5ffd-7e30-b947-3a9dff311031", "name": "Moria", "machine": "archalpha", "worktree": "mume3d-moria-fit-939", "branch": "feat/moria-chimney-fit-939", "started": "2027-01-01T12:51:58Z"}
 ---
 
 # FEAT.939 — Moria | Walk Durin's Chimney planks and surviving stair on supported stone in the baked world
