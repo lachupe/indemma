@@ -3,6 +3,7 @@ extends VBoxContainer
 
 signal file_asked(path: String)
 signal keymap_asked
+signal guide_asked
 
 const ALL_TABS: Array[String] = ["bindings", "aliases", "actions", "gags", "vars", "slots"]
 const KIND_BIND: int = 0
@@ -132,6 +133,7 @@ func _init() -> void:
 	bind_fields.add_child(combo_banner)
 
 	code_box.changed.connect(_on_bind_field_edited)
+	code_box.guide_asked.connect(func() -> void: guide_asked.emit())
 	bind_fields.add_child(code_box)
 
 	list_fields.name = "ListFields"

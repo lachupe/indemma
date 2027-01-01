@@ -1380,7 +1380,21 @@ func full_dialog_region() -> Rect2:
 	return window_area()
 
 func settings_region() -> Rect2:
-	return full_dialog_region()
+	var left: float = room_panel_rect().end.x
+	for panel: Control in left_side:
+		if panel.is_visible_in_tree():
+			left = maxf(left, panel.get_rect().end.x)
+	if base.visible and frame.is_visible_in_tree():
+		left = maxf(left, frame.get_rect().end.x)
+	var members: Rect2 = group_band()
+	if members.has_area() and not group.view.across():
+		left = maxf(left, members.end.x)
+	var bottom: float = screen.y - maxf(MARGIN, WindowPlace.bottom_band())
+	if bars.is_visible_in_tree():
+		bottom = minf(bottom, bars.position.y)
+	if strip.is_visible_in_tree():
+		bottom = minf(bottom, strip.position.y)
+	return sheet_region(Vector2(screen.x - strip_reserve(), bottom), left, window_top())
 
 func place_door_actions() -> void:
 	if not doors.visible:

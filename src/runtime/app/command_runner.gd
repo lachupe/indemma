@@ -1957,6 +1957,7 @@ func ensure_bindings_page() -> BindingsPage:
 	if bindings_page == null:
 		bindings_page = BindingsPage.new()
 		bindings_page.file_asked.connect(open_rules_file)
+		bindings_page.guide_asked.connect(open_client_docs)
 		bindings_page.keymap_asked.connect(func() -> void:
 			if open_keymap_view.is_valid():
 				open_keymap_view.call())
@@ -1973,6 +1974,7 @@ func ensure_aliases_page() -> AliasesPage:
 	if aliases_page == null:
 		aliases_page = AliasesPage.new()
 		aliases_page.file_asked.connect(open_rules_file)
+		aliases_page.guide_asked.connect(open_client_docs)
 	aliases_page.bind(engine, character_display_name)
 	return aliases_page
 
@@ -1980,6 +1982,7 @@ func ensure_actions_page() -> ActionsPage:
 	if actions_page == null:
 		actions_page = ActionsPage.new()
 		actions_page.file_asked.connect(open_rules_file)
+		actions_page.guide_asked.connect(open_client_docs)
 	actions_page.bind(engine, character_display_name)
 	return actions_page
 

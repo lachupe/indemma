@@ -2,6 +2,7 @@ class_name AliasesPage
 extends VBoxContainer
 
 signal file_asked(path: String)
+signal guide_asked
 
 const ALL_TABS: Array[String] = ["bindings", "aliases", "actions", "gags", "vars", "slots"]
 
@@ -40,6 +41,7 @@ func _init() -> void:
 
 	code_box.set_chips(PackedStringArray(["$0", "$1", "$2", "$target", "$door", "$tell"]))
 	code_box.changed.connect(_on_edited)
+	code_box.guide_asked.connect(func() -> void: guide_asked.emit())
 	shell.detail_body.add_child(code_box)
 
 	test_card.name = "AliasPreviewCard"

@@ -18,7 +18,7 @@ signal delete_asked
 signal reset_asked
 
 const CUSTOM_SCOPE: String = "custom"
-const SIDE_BY_SIDE: float = 760.0
+const SIDE_BY_SIDE: float = 640.0
 const LAST_SECTION: String = "Last section"
 const SORT_WORDS: PackedStringArray = ["By name", "By file", "In file order"]
 const MENU_SORT_BASE: int = 10
@@ -236,6 +236,8 @@ func fit_width(width: float) -> void:
 	if split.vertical != stacked:
 		split.vertical = stacked
 	split_rule.visible = not stacked
+	master.size_flags_stretch_ratio = 0.40 if stacked else 0.95
+	detail.size_flags_stretch_ratio = 0.60 if stacked else 1.05
 
 func configure_columns(titles: Array[String], ratios: Array[int], on_column: int = -1) -> void:
 	_ratios = ratios
@@ -347,6 +349,7 @@ func clear_selection() -> void:
 func head_item(top: TreeItem, words: String) -> TreeItem:
 	var head: TreeItem = list.create_item(top)
 	head.set_text(0, words)
+	head.set_expand_right(0, true)
 	head.set_custom_color(0, HudStyle.ink(list, &"accent"))
 	for at: int in range(list.columns):
 		head.set_selectable(at, false)
@@ -355,6 +358,7 @@ func head_item(top: TreeItem, words: String) -> TreeItem:
 func warning_item(parent: TreeItem, words: String) -> TreeItem:
 	var line: TreeItem = list.create_item(parent)
 	line.set_text(0, words)
+	line.set_expand_right(0, true)
 	line.set_tooltip_text(0, words)
 	line.set_custom_color(0, HudStyle.ink(list, &"warning"))
 	for at: int in range(list.columns):

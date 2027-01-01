@@ -2,6 +2,7 @@ class_name ActionsPage
 extends VBoxContainer
 
 signal file_asked(path: String)
+signal guide_asked
 
 const ALL_TABS: Array[String] = ["bindings", "aliases", "actions", "gags", "vars", "slots"]
 const TYPE_ACTION: int = 0
@@ -144,6 +145,7 @@ func _init() -> void:
 	event_pane.add_child(event_desc)
 
 	code_box.changed.connect(_on_edited)
+	code_box.guide_asked.connect(func() -> void: guide_asked.emit())
 	shell.detail_body.add_child(code_box)
 	switch_tip.name = "SwitchTip"
 	switch_tip.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

@@ -100,24 +100,34 @@ func safe_layout() -> void:
 			if control.is_visible_in_tree():
 				protected.append(control.get_global_rect())
 		var dialog_area: Rect2 = hud.full_dialog_region()
+		var settings_area: Rect2 = hud.settings_region()
 		var protected_right: float = maxf(hud.frame.get_global_rect().end.x, app.console.get_global_rect().end.x)
 		check(is_equal_approx(dialog_area.position.x, ceilf(protected_right + Hud.MARGIN))
 			and is_equal_approx(dialog_area.end.x, hud.toolbox.get_global_rect().position.x - Hud.MARGIN)
 			and dialog_area.end.y <= float(resolution.y) - maxf(Hud.MARGIN, WindowPlace.bottom_band()) + 0.5,
 			"%s: the dialog gets the width between the protected column and the toolbox down to the loading band: %s" % [resolution, dialog_area])
-		check(dialog_area.encloses(log.get_global_rect()) and dialog_area.encloses(settings.get_global_rect()),
-			"%s: Log %s and Settings %s fit the shared area %s" % [resolution, log.get_global_rect(), settings.get_global_rect(), dialog_area])
-		for area: Rect2 in [dialog_area, hud.settings_region(), log.get_global_rect(), settings.get_global_rect()]:
+		check(dialog_area.encloses(log.get_global_rect()) and settings_area.encloses(settings.get_global_rect()),
+			"%s: Log %s fits %s and Settings %s fits %s" % [resolution, log.get_global_rect(), dialog_area, settings.get_global_rect(), settings_area])
+		for area: Rect2 in [dialog_area, log.get_global_rect()]:
 			check(area.has_area() and Rect2(Vector2.ZERO, Vector2(resolution)).encloses(area),
 				"%s: the dialog area fits the viewport: %s" % [resolution, area])
 			for block: Rect2 in protected:
 				check(not area.intersects(block), "%s: dialog %s stays clear of HUD block %s" % [resolution, area, block])
+		var settings_protected: Array[Rect2] = [hud.frame.get_global_rect(), room]
+		for control: Control in [hud.bars, hud.system, hud.toolbox, hud.strip]:
+			if control.is_visible_in_tree():
+				settings_protected.append(control.get_global_rect())
+		for area: Rect2 in [settings_area, settings.get_global_rect()]:
+			check(area.has_area() and Rect2(Vector2.ZERO, Vector2(resolution)).encloses(area),
+				"%s: the Settings area fits the viewport: %s" % [resolution, area])
+			for block: Rect2 in settings_protected:
+				check(not area.intersects(block), "%s: Settings %s stays clear of HUD block %s" % [resolution, area, block])
 		for tab: String in [SettingsWindow.BINDINGS, SettingsWindow.FILES]:
 			settings.open(tab)
 			await settle(4)
 			var editor: Control = settings.pages.get(tab) as Control
 			var clipped: Control = editor if tab in SettingsWindow.WORKSPACE_TABS else (editor.get_parent().get_parent() as Control)
-			check(editor != null and dialog_area.encloses(settings.get_global_rect()) and settings.get_global_rect().encloses(clipped.get_global_rect()),
+			check(editor != null and settings_area.encloses(settings.get_global_rect()) and settings.get_global_rect().encloses(clipped.get_global_rect()),
 				"%s: %s fits the workspace" % [resolution, tab])
 		settings.close()
 		log.close()

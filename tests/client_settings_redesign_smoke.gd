@@ -259,6 +259,15 @@ func check_aliases_actions_line_rules() -> void:
 	aliases.test_args.text_changed.emit("Kili friend")
 	check(aliases.test_output.text.contains("tell Kili hello friend (Kili friend)"),
 		"Aliases live preview expands $0/$1/$2: '%s'" % aliases.test_output.text)
+	check(aliases.code_box.edit.code_completion_prefixes.has("#") and aliases.code_box.edit.code_completion_prefixes.has("$"),
+		"CommandCodeBox enables # and $ autocomplete prefixes")
+	check(aliases.code_box.var_button.is_visible_in_tree() and aliases.code_box.insert_button.is_visible_in_tree()
+		and not aliases.code_box.help_card.visible, "CommandCodeBox shows + $var, + #client, and collapsed ? help")
+	aliases.code_box.help_button.button_pressed = true
+	aliases.code_box.help_button.pressed.emit()
+	check(aliases.code_box.help_card.visible, "clicking ? opens inline command & variable quick help")
+	aliases.code_box.help_button.button_pressed = false
+	aliases.code_box.help_button.pressed.emit()
 
 	settings.open(SettingsWindow.ACTIONS)
 	await settle(2)
