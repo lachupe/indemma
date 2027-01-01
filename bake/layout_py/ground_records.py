@@ -171,7 +171,7 @@ class Grounds:
 
     def model_floor(self, rid):
         surface = ground_choice.land_of(self.layout).surface
-        gem = surface.model_floor_of(rid) if surface is not None else ""
+        gem = surface.model_floor_of(rid) if surface is not None else None
         if gem and self.surfaced(rid):
             raise ValueError("gems_hand.json %s: floor_of names %s, whose ground the land draws: the floor would lie there twice" % (gem, rid))
         return True if gem else None

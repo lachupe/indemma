@@ -25,13 +25,12 @@ static func build(catalogue: MapCatalogue, level: Dictionary, origin: Vector3i) 
 	var axis: Vector2 = level["middle"]
 	var floor_y: float = float(level["floor"])
 	var core: Dictionary = TypedRead.dict(level, "core")
-	var lowest_stone: float = ChimneyChasm.lowest_floor(level)
 	var node := Node3D.new()
 	node.name = "Depths"
 	var matte: int = MaterialLibrary.VERTEX_COLOURS | MaterialLibrary.MATTE
 	var spans: Array[Vector2] = [Vector2(floor_y + BAND_OVER, floor_y + REACH)]
 	if core.is_empty():
-		spans.push_front(Vector2(floor_y - REACH, lowest_stone - BAND_UNDER))
+		spans.push_front(Vector2(floor_y - REACH, floor_y - BAND_UNDER))
 	for side: int in [-1, 1]:
 		var face := MeshInstance3D.new()
 		face.name = "Face%s" % ("West" if side < 0 else "East")
@@ -39,22 +38,16 @@ static func build(catalogue: MapCatalogue, level: Dictionary, origin: Vector3i) 
 		DrawReach.none(face)
 		face.material_override = MaterialLibrary.standard(Color.WHITE, 1.0, matte)
 		node.add_child(face)
-	var count: int = int(LAYERS_BY_DETAIL.get(GraphicsSettings.live_prop_detail(), 5))
-	var chosen: Array[Dictionary] = near_layers(layers(catalogue), lowest_stone, floor_y, count)
 	if not core.is_empty():
-		chosen.assign(chosen.filter(func(layer: Dictionary) -> bool: return float(layer["y"]) > floor_y))
+		return node
+	var count: int = int(LAYERS_BY_DETAIL.get(GraphicsSettings.live_prop_detail(), 5))
+	var chosen: Array[Dictionary] = near_layers(layers(catalogue), floor_y, count)
 	var boxes: Array[Transform3D] = []
 	var box_shades: Array[float] = []
 	var mouths: Array[Transform3D] = []
 	for layer: Dictionary in chosen:
-		if core.is_empty():
-			lay(layer, axis, origin, boxes, box_shades, mouths)
-		else:
-			lay_ledges(layer, axis, origin, boxes, box_shades)
+		lay(layer, axis, origin, boxes, box_shades, mouths)
 	node.add_child(multi("Stonework", BoxMesh.new(), boxes, box_shades, floor_y, origin, MaterialLibrary.standard(Color.WHITE, 1.0, matte)))
-	node.set_meta("layers", chosen.size())
-	if not core.is_empty():
-		return node
 	var quad := QuadMesh.new()
 	quad.size = Vector2(1.0, 1.0)
 	var dark: Array[float] = []
@@ -70,6 +63,7 @@ static func build(catalogue: MapCatalogue, level: Dictionary, origin: Vector3i) 
 	glow.shadow_enabled = false
 	glow.position = ChimneyShaft.in_window(axis, floor_y - REACH * 0.9, origin)
 	node.add_child(glow)
+	node.set_meta("layers", chosen.size())
 	return node
 
 static func layers(catalogue: MapCatalogue) -> Array[Dictionary]:
@@ -92,12 +86,12 @@ static func layers(catalogue: MapCatalogue) -> Array[Dictionary]:
 	found.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return float(a["y"]) < float(b["y"]))
 	return found
 
-static func near_layers(all: Array[Dictionary], lowest_stone: float, floor_y: float, count: int) -> Array[Dictionary]:
+static func near_layers(all: Array[Dictionary], floor_y: float, count: int) -> Array[Dictionary]:
 	var under: Array[Dictionary] = []
 	var over: Array[Dictionary] = []
 	for layer: Dictionary in all:
 		var y: float = float(layer["y"])
-		if y < lowest_stone - BAND_UNDER:
+		if y < floor_y - BAND_UNDER:
 			under.append(layer)
 		elif y > floor_y + BAND_OVER:
 			over.append(layer)
@@ -150,17 +144,6 @@ static func lay(layer: Dictionary, axis: Vector2, origin: Vector3i, boxes: Array
 				var step: Vector3 = ledge + inward * 0.6 + Vector3(0.0, 0.8 * float(s + 1), run * float(s + 1) + length * 0.5 * signf(run))
 				boxes.append(Transform3D(Basis.from_scale(Vector3(1.2, 0.35, absf(run) + 0.1)), step))
 				shades.append(0.85)
-
-static func lay_ledges(layer: Dictionary, axis: Vector2, origin: Vector3i, boxes: Array[Transform3D], shades: Array[float]) -> void:
-	var rng := RandomNumberGenerator.new()
-	rng.seed = int(layer["seed"]) * 7919 + 13
-	for side: int in [-1, 1]:
-		var length: float = rng.randf_range(10.0, 30.0)
-		var deep: float = rng.randf_range(2.0, 4.0)
-		var north: float = axis.y + rng.randf_range(-FACE_ALONG * 0.7, FACE_ALONG * 0.7)
-		var at: Vector3 = ChimneyShaft.in_window(Vector2(axis.x + side * face_out(axis, side), north), float(layer["y"]), origin)
-		boxes.append(Transform3D(Basis.from_scale(Vector3(deep, 0.7, length)), at + Vector3(-side * deep * 0.5, 0.0, 0.0)))
-		shades.append(0.9)
 
 static func multi(title: String, mesh: Mesh, places: Array[Transform3D], shades: Array[float], floor_y: float, origin: Vector3i,
 		material: Material) -> MultiMeshInstance3D:

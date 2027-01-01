@@ -11,7 +11,6 @@ const TOWER_DIM_REACH: float = 50.0
 const TOWER_STONE := Color(0.50, 0.48, 0.45)
 const CORE_WALL_OUT: float = 0.0
 const CORE_WALL_OUT_NOISE: float = 0.4
-const CORE_WALL_ROUGH: float = 0.9
 const WALL_TOP: float = 0.3
 const WALL_DEPTH: float = 30.0
 const WALL_RING: float = 4.0
@@ -27,6 +26,10 @@ const LIP_RISE_NOISE: float = 2.2
 const LIP_BACK: float = 9.0
 const SHADE_FOOT: float = 0.0
 const ROCK := Color(0.42, 0.39, 0.35)
+
+class Rim extends RefCounted:
+	var points := PackedVector2Array()
+	var rises := PackedFloat32Array()
 
 var level: Dictionary = {}
 var tower: Node3D
@@ -114,14 +117,13 @@ func build(catalogue: MapCatalogue, found: Array[Dictionary], origin: Vector3i) 
 			depths = ChimneyDepths.build(catalogue, entry, origin)
 			if depths != null:
 				add_child(depths)
-		var made: MeshInstance3D = build_walls(catalogue, entry, origin)
+		var made: MeshInstance3D = ChimneyChasm.build(catalogue, entry, origin) if entry.has("core") else build_walls(catalogue, entry, origin)
 		if made != null:
-			made.name = "Walls" if walls == null else "Walls%d" % get_child_count()
+			if not entry.has("core"):
+				made.name = "Walls" if walls == null else "Walls%d" % get_child_count()
 			add_child(made)
 			if walls == null:
 				walls = made
-			if entry.has("core"):
-				add_child(ChimneyChasm.build(catalogue, entry, origin))
 	if level.is_empty() and not found.is_empty():
 		level = found[0]
 
@@ -179,15 +181,15 @@ static func matte_looks(mesh: Mesh) -> Array[Material]:
 			looks.append(MaterialLibrary.standard(TOWER_STONE, 1.0, MaterialLibrary.MATTE))
 	return looks
 
-static func build_walls(catalogue: MapCatalogue, found: Dictionary, origin: Vector3i) -> MeshInstance3D:
-	var cells: Array[Vector2i] = ChimneyLevels.outline_cells(catalogue, found)
-	if cells.is_empty():
-		return null
+static func rock_noise() -> FastNoiseLite:
 	var noise := FastNoiseLite.new()
 	noise.seed = 1399634
 	noise.frequency = 0.08
-	var floor_y: float = float(found["floor"])
-	var top: float = floor_y - WALL_TOP
+	return noise
+
+static func rims(catalogue: MapCatalogue, found: Dictionary) -> Array[Rim]:
+	var made: Array[Rim] = []
+	var cells: Array[Vector2i] = ChimneyLevels.outline_cells(catalogue, found)
 	var layout: MapLayout = catalogue.layout
 	var occupied: Dictionary = {}
 	var storeys: Array[int] = ChimneyLevels.storeys_of(found)
@@ -197,36 +199,40 @@ static func build_walls(catalogue: MapCatalogue, found: Dictionary, origin: Vect
 				var near := Vector2i(cell.x + dx, cell.y + dy)
 				if not near in cells and storeys.any(func(z: int) -> bool: return not layout.rooms_at(found["frame"], Vector3i(near.x, near.y, z)).is_empty()):
 					occupied[near] = true
-	var snug: bool = found.has("core")
-	var set_back := Vector2(CORE_WALL_OUT, CORE_WALL_OUT_NOISE) if snug else Vector2(WALL_OUT, WALL_OUT_NOISE)
-	var rough: float = CORE_WALL_ROUGH if snug else WALL_ROUGH
-	var drop: float = ChimneyChasm.wall_drop(found) if snug else WALL_DEPTH
+	var set_back := Vector2(CORE_WALL_OUT, CORE_WALL_OUT_NOISE) if found.has("core") else Vector2(WALL_OUT, WALL_OUT_NOISE)
+	var noise: FastNoiseLite = rock_noise()
+	for loop: PackedVector2Array in outline_loops(cells):
+		made.append(wander(loop, noise, occupied, set_back))
+	return made
+
+static func build_walls(catalogue: MapCatalogue, found: Dictionary, origin: Vector3i) -> MeshInstance3D:
+	var noise: FastNoiseLite = rock_noise()
+	var floor_y: float = float(found["floor"])
+	var top: float = floor_y - WALL_TOP
 	var tool := SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var made: int = 0
-	for loop: PackedVector2Array in outline_loops(cells):
-		var made_loop: Array = wander(loop, noise, occupied, set_back)
-		var points: PackedVector2Array = made_loop[0]
-		var rises: PackedFloat32Array = made_loop[1]
-		var rings: int = ceili(drop / WALL_RING)
+	for rim: Rim in rims(catalogue, found):
+		var points: PackedVector2Array = rim.points
+		var rises: PackedFloat32Array = rim.rises
+		var rings: int = ceili(WALL_DEPTH / WALL_RING)
 		var count: int = points.size()
 		for r: int in range(rings):
 			for i: int in range(count):
 				var j: int = (i + 1) % count
 				var corners: Array[Vector3] = []
-				var tints: Array[Color] = []
+				var shades: Array[float] = []
 				for pair: Vector2i in [Vector2i(i, r), Vector2i(j, r), Vector2i(j, r + 1), Vector2i(i, r + 1)]:
-					var depth: float = minf(pair.y * WALL_RING, drop)
+					var depth: float = minf(pair.y * WALL_RING, WALL_DEPTH)
 					var height: float = floor_y + rises[pair.x] if pair.y == 0 else top - depth
 					var p: Vector2 = points[pair.x]
-					var push: float = 0.0 if snug and pair.y == 0 else noise.get_noise_3d(p.x * 3.0, depth * 0.35, p.y * 3.0) * rough
+					var push: float = noise.get_noise_3d(p.x * 3.0, depth * 0.35, p.y * 3.0) * WALL_ROUGH
 					var normal: Vector2 = outward(points, pair.x)
 					var at: Vector2 = p + normal * push / Grid.SIZE
 					corners.append(in_window(at, height, origin))
-					var shade: float = lerpf(SHADE_TOP, SHADE_FOOT, pow(minf(depth / WALL_DEPTH, 1.0), 0.6))
-					tints.append(ChimneyChasm.stone(depth) if snug else Color(ROCK.r * shade, ROCK.g * shade, ROCK.b * shade))
+					shades.append(lerpf(SHADE_TOP, SHADE_FOOT, pow(depth / WALL_DEPTH, 0.6)))
 				for t: int in [0, 1, 2, 0, 2, 3]:
-					tool.set_color(tints[t])
+					tool.set_color(Color(ROCK.r * shades[t], ROCK.g * shades[t], ROCK.b * shades[t]))
 					tool.add_vertex(corners[t])
 				made += 2
 		for i: int in range(count):
@@ -240,8 +246,6 @@ static func build_walls(catalogue: MapCatalogue, found: Dictionary, origin: Vect
 				tool.set_color(Color(ROCK.r * SHADE_TOP, ROCK.g * SHADE_TOP, ROCK.b * SHADE_TOP))
 				tool.add_vertex(quad[t])
 			made += 2
-		if snug:
-			continue
 		ChimneyChasm.add_bottom(tool, points, top - WALL_DEPTH, origin)
 		made += 2
 	if made == 0:
@@ -274,7 +278,7 @@ static func outward(points: PackedVector2Array, i: int) -> Vector2:
 	var along: Vector2 = points[(i + 1) % count] - points[(i - 1 + count) % count]
 	return Vector2(along.y, -along.x).normalized()
 
-static func wander(loop: PackedVector2Array, noise: FastNoiseLite, occupied: Dictionary, set_back: Vector2) -> Array:
+static func wander(loop: PackedVector2Array, noise: FastNoiseLite, occupied: Dictionary, set_back: Vector2) -> Rim:
 	var step: float = WALL_ALONG / Grid.SIZE
 	var dense := PackedVector2Array()
 	for i: int in range(loop.size()):
@@ -308,7 +312,10 @@ static func wander(loop: PackedVector2Array, noise: FastNoiseLite, occupied: Dic
 			lifted.append(lerpf(rises[i], rises[j], 0.75))
 		pushed = smooth
 		rises = lifted
-	return [pushed, rises]
+	var rim := Rim.new()
+	rim.points = pushed
+	rim.rises = rises
+	return rim
 
 static func outline_loops(cells: Array[Vector2i]) -> Array[PackedVector2Array]:
 	var inside: Dictionary[Vector2i, bool] = {}

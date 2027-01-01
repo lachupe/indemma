@@ -2591,14 +2591,13 @@
   },
   {
    "id": "chimney.chasm",
-   "sees": "how deep Durin's Chimney looks under a level round the stair's own pillar: how dark its stone is at each depth, where the level's walls end and the receding cliff takes over, and where the black closes it",
+   "sees": "how deep Durin's Chimney looks under a level round the stair's own pillar: how dark its stone is at each depth, where its broken rock stands out and falls back, and where the black closes it",
    "stage": "game runtime",
    "owner": "src/runtime/world/chimney_chasm.gd:light",
-   "record": "`DEPTH`, `SEEN_DEPTH`, `DARKEN` and the cliff's courses in src/runtime/world/chimney_chasm.gd",
+   "record": "`DEPTH`, `SEEN_DEPTH`, `DARKEN` and the blocks of `Rock` in src/runtime/world/chimney_chasm.gd",
    "readers": [
     "src/runtime/world/chimney_shaft.gd",
-    "src/runtime/world/chimney_pier.gd",
-    "src/runtime/world/chimney_depths.gd"
+    "src/runtime/world/chimney_pier.gd"
    ],
    "mirrors": [],
    "forbid": [],
@@ -2606,7 +2605,7 @@
     "tests/chimney_pier_smoke.gd",
     "tests/chimney_shaft_smoke.gd"
    ],
-   "drawn_check": "tests/chimney_pier_smoke.gd (made-up shaft: darkens to black, ledges stand out, the opening stays free) and tests/chimney_shaft_smoke.gd (the shipped map: no light and no door under the floor)",
+   "drawn_check": "tests/chimney_pier_smoke.gd (made-up shaft: darkens to black, no shelf runs round, the opening stays free) and tests/chimney_shaft_smoke.gd (the shipped map: no light and no door under the floor)",
    "ticket": "FEAT.939",
    "state": "settled"
   },
