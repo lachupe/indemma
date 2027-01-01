@@ -77,3 +77,7 @@ Picture tool (#doors open): a first try is commit 4b0ba3e222, taken back out of 
 - remaining: 456 different-frame shutting side door rows (including 111188 north) still keep the default swing pending user decision.
 - source: <storage>/topics/bugfixing-1230/review-334.md
 - recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
+
+## Note 2027-01-01
+
+1 Jan: the 456 rows with faces in two frames are in work on fix/leaves-two-frames-0101.
