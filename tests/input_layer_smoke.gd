@@ -290,6 +290,7 @@ func run() -> void:
 	page.pick(clear_row)
 	page.start_capture()
 	await press("Ctrl+K")
+	page.save_entry()
 	check(keys.command_for("line", InputBindings.parse_chord("Ctrl+K").event()) == "#edit clear"
 		and keys.command_for("line", InputBindings.parse_chord("Ctrl+U").event()).is_empty(), "moving a shortcut through the editor replaces the original")
 	app.commands.engine.reset_binding(InputBindings.key_of("line:Ctrl+K"))

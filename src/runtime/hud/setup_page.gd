@@ -10,7 +10,7 @@ signal back_asked
 const INTRO: String = "The game's own keys work as they are. On top of them go your files: core.txt, shared by all your characters, and one file a character. " \
 	+ "This is what the proposed ones hold; both are yours to change afterwards."
 const NONE: String = "None"
-const USE: String = "Use Azazello's"
+const USE: String = "Use starter setup"
 const GO_ON: String = "Go on with your files"
 
 var intro := HudStyle.text(INTRO, HudStyle.SMALL_SIZE, &"text_dim")

@@ -106,18 +106,21 @@ func reset_under_an_include(dialog: KeysDialog) -> void:
 		"Reset says what the included file holds: '%s'" % dialog.note.text)
 
 func raw_line_over_built_in(dialog: KeysDialog) -> void:
-	var found: int = dialog.shown.find_custom(func(row: Array) -> bool: return str(row[0]).begins_with("#list view") and str(row[3]) == "system")
-	check(found >= 0, "the built-in view list is listed")
+	dialog.show_tab("vars")
+	var found: int = dialog.shown.find_custom(func(row: Array) -> bool: return str(row[0]) == "view" and str(row[1]) == "list" and str(row[3]) == "system")
+	check(found >= 0, "the built-in view list is listed under Variables & Lists")
 	if found < 0:
+		dialog.show_tab("bindings")
 		return
 	dialog.pick(found)
-	check(dialog.raw_line, "as a raw line")
+	check(not dialog.raw_line and dialog.var_kind_picker.selected == 1, "view list opens as a structured cycle list")
 	dialog.layer_picker.select(0)
-	dialog.command_field.text = "#list view=transcript, log"
+	dialog.command_field.text = "transcript, log"
 	dialog.check_syntax()
 	dialog.save_entry()
-	check(dialog.note.text.contains("view now does") and dialog.note.text.contains("over built-in: "),
-		"a raw line over a built-in one gets the fields' note: '%s'" % dialog.note.text)
+	check(app.commands.engine.core.lists.get("view", "") == "transcript, log",
+		"overriding a built-in cycle list saves to core: '%s'" % app.commands.engine.core.lists.get("view", ""))
+	dialog.show_tab("bindings")
 
 func run() -> void:
 	app = load("res://scenes/world.tscn").instantiate()
@@ -153,8 +156,11 @@ func run() -> void:
 	dialog.command_field.text = "say first"
 	await click(dialog.press_button)
 	await key("F5")
+	check(dialog.input_field.text == "F5" and dialog.is_dirty() and keys.command_for(InputBindings.PLAY, f5) == held,
+		"Press capture fills F5 without silently auto-saving before Save is clicked")
+	await click(dialog.save_button)
 	check(app.commands.engine.core.bindings.get("play|F5", "") + app.commands.engine.character.bindings.get("play|F5", "") == "say first"
-		and dialog.save_button.text == "Save", "a built-in key is saved at once: '%s' / %s" % [dialog.note.text, dialog.save_button.text])
+		and dialog.save_button.text == "Save", "Save writes the captured built-in override: '%s' / %s" % [dialog.note.text, dialog.save_button.text])
 	check(dialog.note.text.contains("now does") and dialog.note.text.contains("over built-in: " + held) and not dialog.conflict_label.visible,
 		"the note names the built-in command now covered: '%s'" % dialog.note.text)
 
@@ -199,7 +205,8 @@ func run() -> void:
 	dialog.command_field.text = "say tee"
 	dialog.start_capture()
 	await key("T")
-	check(play_command(keys, "T") == "say tee", "T is taken at once: %s, '%s'" % [play_command(keys, "T"), dialog.note.text])
+	await click(dialog.save_button)
+	check(play_command(keys, "T") == "say tee", "T is saved when Save is clicked: %s, '%s'" % [play_command(keys, "T"), dialog.note.text])
 	dialog.pick(row_of(dialog, "T"))
 	await click(dialog.reset_button)
 	check(play_command(keys, "T") == tee and dialog.note.text.contains("built-in again"),
@@ -209,6 +216,7 @@ func run() -> void:
 	check(play_command(keys, "Ctrl+F10").is_empty(), "Ctrl+F10 is free")
 	dialog.start_capture()
 	await key("Ctrl+F10")
+	await click(dialog.save_button)
 	check(play_command(keys, "Ctrl+F10") == tee and play_command(keys, "T").is_empty(),
 		"the command moves and T is silent: '%s' / '%s', '%s'" % [play_command(keys, "Ctrl+F10"), play_command(keys, "T"), dialog.note.text])
 
@@ -231,9 +239,10 @@ func run() -> void:
 	dialog.command_field.text = "open exit"
 	dialog.start_capture()
 	await key("Ctrl+F11")
+	await click(dialog.save_button)
 	var ctrl_f11: InputEventKey = InputBindings.parse_chord("Ctrl+F11").event()
 	check(keys.command_for(InputBindings.PLAY, ctrl_f11) == "open exit" and dialog.note.text.contains("now does"),
-		"a free key is taken at once: %s, '%s'" % [keys.command_for(InputBindings.PLAY, ctrl_f11), dialog.note.text])
+		"a free key is saved on Save: %s, '%s'" % [keys.command_for(InputBindings.PLAY, ctrl_f11), dialog.note.text])
 
 	dialog.new_entry()
 	dialog.start_capture()

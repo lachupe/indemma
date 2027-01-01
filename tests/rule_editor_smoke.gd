@@ -209,23 +209,34 @@ func outside() -> void:
 
 func raw_lines() -> void:
 	dialog.show_tab("gags")
-	var level: int = dialog.shown.find_custom(func(row: Array) -> bool: return str(row[2]).begins_with("#level") and str(row[3]) == "core")
-	check(level >= 0, "a line of a kind the editor has no form for is shown, not lost: %s" % [names()])
+	var level: int = dialog.shown.find_custom(func(row: Array) -> bool: return str(row[1]) == "level" and str(row[3]) == "core")
+	check(level >= 0, "level line rule is listed in Line Rules: %s" % [names()])
 	if level >= 0:
 		dialog.pick(level)
-		check(dialog.raw_line and dialog.command_field.visible and not dialog.input_field.visible, "as the whole line")
-		var line: String = dialog.command_field.text
-		dialog.command_field.text = "#alias other=x"
-		dialog.check_syntax()
-		check(dialog.save_button.disabled, "it cannot turn into another kind")
-		dialog.command_field.text = line.replace("7", "4")
+		check(not dialog.raw_line and dialog.line_rule_form.visible and dialog.line_rule_form.current_kind() == "level"
+			and dialog.line_rule_form.level_picker.get_selected_id() == 7,
+			"a #level line opens in the structured LineRuleForm")
+		dialog.line_rule_form.level_picker.select(dialog.line_rule_form.level_picker.get_item_index(4))
 		dialog.save_entry()
-		check(core_text().contains(line.replace("7", "4")) and not core_text().contains(line), "and is saved in place: %s" % core_text())
+		check(core_text().contains("#level tells=4") and not core_text().contains("#level tells=7"),
+			"level edit saves cleanly in place: %s" % core_text())
 	var gag: int = row_of(">rain ^Rain falls")
 	check(gag >= 0, "the character's gag is listed")
 	if gag >= 0:
 		dialog.switch_row(gag, false)
 		check(own_text().contains("#gag >-rain ^Rain falls"), "its tick switches the gag, which stays a gag: %s" % own_text())
+	dialog.show_tab("actions")
+	var raw_evt: int = dialog.shown.find_custom(func(row: Array) -> bool: return bool(row[RuleRows.INFO]["raw"]) and str(row[2]).begins_with("#event"))
+	check(raw_evt >= 0, "an unsupported #event line still falls back to raw_line cleanly")
+	if raw_evt >= 0:
+		dialog.pick(raw_evt)
+		check(dialog.raw_line and dialog.command_field.visible and not dialog.input_field.visible, "as the whole line")
+		var evt_line: String = dialog.command_field.text
+		dialog.command_field.text = "#alias other=x"
+		dialog.check_syntax()
+		check(dialog.save_button.disabled, "it cannot turn into another kind")
+		dialog.command_field.text = evt_line
+		dialog.check_syntax()
 
 func system_lines() -> void:
 	dialog.show_tab("bindings")

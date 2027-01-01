@@ -7,14 +7,20 @@ signal asked(what: String)
 signal file_asked(path: String)
 
 const TABS: Array[String] = ["bindings", "aliases", "actions", "gags", "vars", "slots"]
-const TAB_WORDS: Array[String] = ["Bindings", "Aliases", "Actions", "Gags & Marks", "Variables", "Slots & Quick"]
-const KIND_WORDS: Dictionary[String, String] = {"bindings": "binding", "aliases": "alias", "actions": "action", "gags": "gag",
+const TAB_WORDS: Array[String] = ["Bindings", "Aliases", "Actions", "Line Rules", "Variables & Lists", "Slots & Quick"]
+const KIND_WORDS: Dictionary[String, String] = {"bindings": "binding", "aliases": "alias", "actions": "action", "gags": "line rule",
 	"vars": "variable"}
 const COLUMNS: Dictionary[String, Array] = {
 	"bindings": ["Input", "Command", "From", ""], "aliases": ["Alias", "Summary", "From", ""],
-	"vars": ["Variable", "Value", "From", ""], "actions": ["Pattern", "Summary", "From", "On"],
-	"gags": ["Pattern", "Kept out this session", "From", "On"],
+	"vars": ["Name", "Value / Options", "From", ""], "actions": ["Pattern", "Summary", "From", "On"],
+	"gags": ["Pattern / Event", "Effect", "From", "On"],
 }
+const LINE_FILTERS: Array[String] = ["all", "gag", "level", "mark", "reaction"]
+const LINE_FILTER_LABELS: Dictionary[String, String] = {
+	"all": "All", "gag": "Gags (0)", "level": "Levels", "mark": "Marks", "reaction": "Reactions",
+}
+const MOUSE_BUTTON_WORDS: PackedStringArray = ["Mouse…", "Left", "Right", "Middle", "Double Left", "Wheel Up", "Wheel Down"]
+const MOUSE_TARGET_WORDS: PackedStringArray = ["Anywhere", "on mob", "on player", "on item", "on door", "on room"]
 const RATIOS: Dictionary[String, Array] = {"bindings": [2, 4, 1, 0], "aliases": [2, 5, 1, 0], "vars": [2, 4, 1, 0],
 	"actions": [4, 3, 1, 1], "gags": [5, 2, 1, 1]}
 const ON_COLUMN: int = 3
@@ -26,22 +32,22 @@ const CONTEXT_HEADS: Dictionary[String, String] = {
 }
 const COMBOS: String = "combos"
 const NEW_NOTES: Dictionary[String, String] = {
-	"bindings": "New binding: type a key or click Press…, then the commands, one step a line; Save keeps it.",
+	"bindings": "New binding: type a key or click Press… / Combo…, then the commands, one step a line; Save keeps it.",
 	"aliases": "New alias: its name, then the commands, one step a line ($0, $1 … for what follows it); Save keeps it.",
-	"vars": "New variable: its name, then its value; Save keeps it.",
-	"actions": "New action: [>label] the pattern ($1 one word, &1 any text, ^ the line's start), then the commands; Save keeps it.",
-	"gags": "New gag: [>label] the pattern; lines that match stay out of the Log (the Transcript keeps them).",
+	"vars": "New variable or cycle list: pick Variable (#var) or Cycle list (#list), enter name and value/options; Save keeps it.",
+	"actions": "New action: optional Label, pattern ($1 one word, &1 any text, ^ start of line), and commands; Save keeps it.",
+	"gags": "New line rule: pick Gag, Level, Mark, or Reaction, enter the pattern or event kind, and Save.",
 }
 const INPUT_HINTS: Dictionary[String, String] = {"bindings": "Key…", "aliases": "Alias name",
-	"vars": "Variable name", "actions": "[>label] pattern", "gags": "[>label] pattern"}
+	"vars": "Variable or list name", "actions": "Pattern (e.g. ^You smile)", "gags": "Pattern or event kind"}
 const SORT_WORDS: Array[String] = ["By name", "By file", "In file order"]
 const LAST_SECTION: String = "Last section"
 const MOVE_WORDS: String = "Move it here"
 const TRIGGER_MODES: Array[String] = ["", "press", "release", "hold"]
 const TRIGGER_LABELS: Array[String] = ["Auto", "On press", "On release", "Hold"]
-const BUILTIN_VARS: PackedStringArray = ["target", "door", "mob", "player", "item", "follower", "me", "0", "1", "2"]
+const BUILTIN_VARS: PackedStringArray = ["target", "selected", "selected_kind", "door", "effort", "cast_effort", "tell", "tellers", "mob", "player", "item", "follower", "me", "0", "1", "2"]
 const SIDE_BY_SIDE: float = 600.0
-const COMMAND_LINES: int = 4
+const COMMAND_LINES: int = 3
 
 var engine: CommandEngine = null
 var bindings: InputBindings = null
@@ -70,16 +76,53 @@ var body := BoxContainer.new()
 var master := VBoxContainer.new()
 var detail := VBoxContainer.new()
 var detail_title := HudStyle.text("", HudStyle.BODY_SIZE, &"title")
+var dirty_bar := PanelContainer.new()
+var dirty_label := HudStyle.text("Unsaved changes", HudStyle.SMALL_SIZE, &"warning")
+var dirty_discard_button := Button.new()
+var dirty_save_button := Button.new()
 var input_field := LineEdit.new()
 var press_button := Button.new()
+var combo_button := Button.new()
+var physical_box := CheckBox.new()
+var mouse_row := HFlowContainer.new()
+var mouse_btn_picker := OptionButton.new()
+var mouse_target_picker := OptionButton.new()
+var mouse_apply_button := Button.new()
+var keymap_button := Button.new()
 var context_picker := OptionButton.new()
 var trigger_picker := OptionButton.new()
-var combo_hint := HudStyle.text("Tip: use + for two-key combos (e.g. hold W, tap E: W+E fires as E is let go).", HudStyle.TINY_SIZE, &"text_dim")
+var combo_hint := HudStyle.text("Tip: use Combo… or + for two-key combos (e.g. W+E fires as E is let go).", HudStyle.TINY_SIZE, &"text_dim")
+var action_head_row := HBoxContainer.new()
+var action_label_field := LineEdit.new()
+var action_enabled_box := CheckBox.new()
+var action_slot_button := Button.new()
+var action_sample_box := VBoxContainer.new()
+var action_sample_field := LineEdit.new()
+var action_sample_result := HudStyle.text("", HudStyle.TINY_SIZE, &"text_dim")
+var alias_usage_label := HudStyle.text("", HudStyle.TINY_SIZE, &"text_dim")
+var alias_quick_row := HBoxContainer.new()
+var alias_slot_button := Button.new()
+var alias_bind_button := Button.new()
+var alias_preview_box := VBoxContainer.new()
+var alias_args_field := LineEdit.new()
+var alias_preview_label := HudStyle.text("", HudStyle.TINY_SIZE, &"text_dim")
+var var_kind_row := HBoxContainer.new()
+var var_kind_picker := OptionButton.new()
+var session_only_box := CheckBox.new()
+var builtin_vars_toggle := Button.new()
+var builtin_vars_panel := VBoxContainer.new()
+var builtin_vars_open: bool = false
+var line_filter_bar := HFlowContainer.new()
+var line_filter_buttons: Dictionary[String, Button] = {}
+var line_filter: String = "all"
+var line_rule_form := LineRuleForm.new()
 var command_head := HudStyle.text("Commands: one step a line", HudStyle.TINY_SIZE, &"text_dim")
 var command_field := CodeEdit.new()
 var syntax_label := HudStyle.text("", HudStyle.TINY_SIZE, &"good")
 var layer_picker := OptionButton.new()
 var new_button := Button.new()
+var duplicate_button := Button.new()
+var move_layer_button := Button.new()
 var save_button := Button.new()
 var remove_button := Button.new()
 var reset_button := Button.new()
@@ -88,11 +131,22 @@ var note := HudStyle.text("", HudStyle.TINY_SIZE, &"text_dim")
 var close_button := Button.new()
 var layers_note := HudStyle.text("", HudStyle.TINY_SIZE, &"text_dim")
 var foot := KeysFoot.new()
+var files_button := Button.new()
+var files_popup := FilesIncludesPopup.new()
 var slots_page := SlotsPage.new()
 var tab: String = "bindings"
 var on_close: Callable
 var _head: HBoxContainer
 var capturing: bool = false
+var capturing_combo: bool = false
+var _combo_first: String = ""
+var _dirty: bool = false
+var _filling_form: bool = false
+var _pending_switch: Callable = Callable()
+var _picked_index: int = -1
+var _reverting_tab: bool = false
+var _programmatic_switch: bool = false
+var _reverting_pick: bool = false
 var state_label := HudStyle.text("", HudStyle.SMALL_SIZE, &"text_dim")
 var conflict_label := HudStyle.text("", HudStyle.SMALL_SIZE, &"warning")
 var problems: PackedStringArray = []
@@ -124,6 +178,11 @@ func _init() -> void:
 	workspace.add_child(slots_page)
 	column.add_child(foot)
 	column.add_child(footer())
+	files_popup.path_requested.connect(func(path: String) -> void: file_asked.emit(path))
+	files_popup.reload_requested.connect(func() -> void:
+		asked.emit("reload")
+		refresh())
+	add_child(files_popup)
 	resized.connect(func() -> void: fit_width(size.x))
 
 func top_line() -> HBoxContainer:
@@ -137,9 +196,19 @@ func top_line() -> HBoxContainer:
 	tabs.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	tabs.clip_tabs = true
 	tabs.tab_changed.connect(func(index: int) -> void:
+		if _reverting_tab:
+			return
+		if _dirty and not _programmatic_switch and index != TABS.find(tab):
+			_reverting_tab = true
+			tabs.current_tab = TABS.find(tab)
+			_reverting_tab = false
+			request_tab(index)
+			return
 		tab = TABS[index]
+		clear_dirty()
 		end_capture()
 		picked = []
+		_picked_index = -1
 		refresh()
 		new_entry())
 	line.add_child(tabs)
@@ -185,6 +254,23 @@ func master_column() -> VBoxContainer:
 	file_button.name = "OpenFile"
 	file_button.tooltip_text = "The picked line's file: its path is shown and copied to the clipboard"
 	order.add_child(file_button)
+	HudStyle.window_button(keymap_button, "Keyboard Map", &"", func() -> void: asked.emit("keymap"))
+	keymap_button.name = "OpenKeymap"
+	keymap_button.tooltip_text = "Open the visual keyboard map to inspect or click a key to edit"
+	order.add_child(keymap_button)
+	line_filter_bar.name = "LineFilterBar"
+	line_filter_bar.add_theme_constant_override("h_separation", HudStyle.GAP)
+	line_filter_bar.add_theme_constant_override("v_separation", 4)
+	for which: String in LINE_FILTERS:
+		var chip := Button.new()
+		chip.name = "LineFilter_" + which
+		chip.toggle_mode = true
+		HudStyle.window_button(chip, LINE_FILTER_LABELS[which], &"", func() -> void: set_line_filter(which))
+		chip.add_theme_font_size_override("font_size", HudStyle.TINY_SIZE)
+		line_filter_buttons[which] = chip
+		line_filter_bar.add_child(chip)
+	line_filter_bar.visible = false
+	master.add_child(line_filter_bar)
 	for control: Control in [file_picker, sort_picker, overridden_box]:
 		control.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
 		HudStyle.keep_keys_away(control)
@@ -194,9 +280,11 @@ func master_column() -> VBoxContainer:
 	for at: int in range(ON_COLUMN):
 		list.set_column_clip_content(at, true)
 	list.item_selected.connect(func() -> void:
+		if _reverting_pick or _filling_form:
+			return
 		var item: TreeItem = list.get_selected()
 		if item != null and item.get_metadata(0) != null:
-			pick(int(item.get_metadata(0))))
+			request_pick(int(item.get_metadata(0))))
 	list.item_edited.connect(on_item_edited)
 	list.resized.connect(fit_columns)
 	HudStyle.on_theme(list, fit_columns)
@@ -230,38 +318,161 @@ func detail_column() -> VBoxContainer:
 	layer_picker.item_selected.connect(func(_i: int) -> void:
 		fill_sections()
 		show_state()
-		check_syntax())
+		check_syntax()
+		update_buttons()
+		mark_dirty())
 	head.add_child(layer_picker)
 	section_picker.name = "Section"
 	section_picker.clip_text = true
 	section_picker.custom_minimum_size.x = 110.0
 	section_picker.tooltip_text = "The section of the file a new line goes to"
 	head.add_child(section_picker)
+	dirty_bar.name = "DirtyBar"
+	dirty_bar.add_theme_stylebox_override("panel", HudStyle.panel(&"surface_well", 6.0, true))
+	var dirty_row := HBoxContainer.new()
+	dirty_row.add_theme_constant_override("separation", HudStyle.GAP)
+	dirty_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	dirty_row.add_child(dirty_label)
+	HudStyle.window_button(dirty_discard_button, "Discard", &"", discard_and_continue)
+	dirty_discard_button.name = "DirtyDiscard"
+	dirty_row.add_child(dirty_discard_button)
+	HudStyle.window_button(dirty_save_button, "Save", &"primary", save_and_continue)
+	dirty_save_button.name = "DirtySave"
+	dirty_row.add_child(dirty_save_button)
+	dirty_bar.add_child(dirty_row)
+	dirty_bar.visible = false
+	detail.add_child(dirty_bar)
 	state_label.name = "EditorState"
 	state_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	detail.add_child(state_label)
+	action_head_row.name = "ActionHeadRow"
+	action_head_row.add_theme_constant_override("separation", HudStyle.GAP)
+	action_head_row.add_child(HudStyle.text("Label:", HudStyle.SMALL_SIZE, &"text_dim"))
+	action_label_field.name = "ActionLabel"
+	action_label_field.placeholder_text = "Optional label (enables On/Off & slot switch)"
+	action_label_field.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	action_label_field.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
+	action_label_field.text_changed.connect(func(_t: String) -> void:
+		update_action_buttons()
+		check_syntax()
+		mark_dirty())
+	action_head_row.add_child(action_label_field)
+	action_enabled_box.name = "ActionEnabled"
+	action_enabled_box.text = "Start enabled"
+	action_enabled_box.button_pressed = true
+	action_enabled_box.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
+	HudStyle.keep_keys_away(action_enabled_box)
+	action_enabled_box.toggled.connect(func(_on: bool) -> void: mark_dirty())
+	action_head_row.add_child(action_enabled_box)
+	HudStyle.window_button(action_slot_button, "Put switch on Slot…", &"", assign_action_switch_to_slot)
+	action_slot_button.name = "ActionToSlot"
+	action_head_row.add_child(action_slot_button)
+	action_head_row.visible = false
+	detail.add_child(action_head_row)
+	var_kind_row.name = "VarKindRow"
+	var_kind_row.add_theme_constant_override("separation", HudStyle.GAP)
+	var_kind_row.add_child(HudStyle.text("Kind:", HudStyle.SMALL_SIZE, &"text_dim"))
+	var_kind_picker.name = "VarKind"
+	var_kind_picker.add_item("Variable (#var)")
+	var_kind_picker.add_item("Cycle list (#list)")
+	var_kind_picker.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
+	HudStyle.keep_keys_away(var_kind_picker)
+	var_kind_picker.item_selected.connect(func(_i: int) -> void:
+		show_fields()
+		show_state()
+		check_syntax()
+		update_buttons()
+		mark_dirty())
+	var_kind_row.add_child(var_kind_picker)
+	session_only_box.name = "SessionOnly"
+	session_only_box.text = "Session only (do not save to file)"
+	session_only_box.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
+	HudStyle.keep_keys_away(session_only_box)
+	session_only_box.toggled.connect(func(_on: bool) -> void:
+		show_state()
+		check_syntax()
+		update_buttons()
+		mark_dirty())
+	var_kind_row.add_child(session_only_box)
+	var_kind_row.visible = false
+	detail.add_child(var_kind_row)
 	var names := HBoxContainer.new()
 	names.add_theme_constant_override("separation", HudStyle.GAP)
 	detail.add_child(names)
 	for context: String in InputBindings.CONTEXTS:
-		context_picker.add_item(context)
+		context_picker.add_item(CONTEXT_HEADS.get(context, context))
+	context_picker.fit_to_longest_item = false
+	context_picker.custom_minimum_size.x = 105.0
+	context_picker.clip_text = true
 	context_picker.select(InputBindings.CONTEXTS.find(InputBindings.PLAY))
 	names.add_child(context_picker)
 	trigger_picker.name = "TriggerMode"
 	for label: String in TRIGGER_LABELS:
 		trigger_picker.add_item(label)
+	trigger_picker.fit_to_longest_item = false
+	trigger_picker.custom_minimum_size.x = 82.0
+	trigger_picker.clip_text = true
 	trigger_picker.select(0)
 	names.add_child(trigger_picker)
 	input_field.name = "Name"
+	input_field.custom_minimum_size.x = 84.0
 	input_field.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	input_field.add_theme_font_override(&"font", HudStyle.monospace())
 	names.add_child(input_field)
 	press_button.text = "Press…"
+	press_button.name = "PressKey"
 	press_button.pressed.connect(start_capture)
 	names.add_child(press_button)
+	combo_button.text = "Combo…"
+	combo_button.name = "CaptureCombo"
+	combo_button.tooltip_text = "Press two keys in sequence for a combo (such as W+E)"
+	combo_button.pressed.connect(start_combo_capture)
+	names.add_child(combo_button)
+	physical_box.name = "PhysicalKey"
+	physical_box.text = "Physical"
+	physical_box.tooltip_text = "Bind by physical key position regardless of keyboard layout"
+	physical_box.toggled.connect(on_physical_toggled)
+	names.add_child(physical_box)
+	mouse_row.name = "MouseBuilder"
+	mouse_row.add_theme_constant_override("h_separation", HudStyle.GAP)
+	mouse_row.add_theme_constant_override("v_separation", 4)
+	mouse_btn_picker.name = "MouseButton"
+	for mb: String in MOUSE_BUTTON_WORDS:
+		mouse_btn_picker.add_item(mb)
+	mouse_row.add_child(mouse_btn_picker)
+	mouse_target_picker.name = "MouseTarget"
+	for mt: String in MOUSE_TARGET_WORDS:
+		mouse_target_picker.add_item(mt)
+	mouse_row.add_child(mouse_target_picker)
+	HudStyle.window_button(mouse_apply_button, "Use mouse", &"", apply_mouse_builder)
+	mouse_apply_button.name = "MouseApply"
+	mouse_row.add_child(mouse_apply_button)
+	mouse_row.visible = false
+	detail.add_child(mouse_row)
 	combo_hint.name = "ComboHint"
 	combo_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	combo_hint.visible = false
 	detail.add_child(combo_hint)
+	line_rule_form.changed.connect(func() -> void:
+		line_rule_form.update_sample(input_field.text, engine.fates if engine != null else null)
+		check_syntax()
+		mark_dirty())
+	line_rule_form.visible = false
+	detail.add_child(line_rule_form)
+	alias_usage_label.name = "AliasUsage"
+	alias_usage_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	alias_usage_label.visible = false
+	detail.add_child(alias_usage_label)
+	alias_quick_row.name = "AliasQuickRow"
+	alias_quick_row.add_theme_constant_override("separation", HudStyle.GAP)
+	HudStyle.window_button(alias_slot_button, "Assign to Slot…", &"", assign_alias_to_slot)
+	alias_slot_button.name = "AliasToSlot"
+	alias_quick_row.add_child(alias_slot_button)
+	HudStyle.window_button(alias_bind_button, "Bind Key…", &"", bind_alias_to_key)
+	alias_bind_button.name = "AliasToKey"
+	alias_quick_row.add_child(alias_bind_button)
+	alias_quick_row.visible = false
+	detail.add_child(alias_quick_row)
 	conflict_label.name = "Conflict"
 	conflict_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	conflict_label.visible = false
@@ -276,20 +487,82 @@ func detail_column() -> VBoxContainer:
 	command_field.wrap_mode = TextEdit.LINE_WRAPPING_BOUNDARY
 	command_field.code_completion_enabled = true
 	detail.add_child(command_field)
+	action_sample_box.name = "ActionSampleBox"
+	action_sample_box.add_theme_constant_override("separation", 4)
+	var action_sample_line := HBoxContainer.new()
+	action_sample_line.add_theme_constant_override("separation", HudStyle.GAP)
+	action_sample_line.add_child(HudStyle.text("Test line:", HudStyle.TINY_SIZE, &"text_dim"))
+	action_sample_field.name = "ActionSample"
+	action_sample_field.placeholder_text = "Paste a sample MUME line to test $1..$9 / &1..&9…"
+	action_sample_field.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	action_sample_field.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
+	action_sample_field.text_changed.connect(func(_t: String) -> void: update_action_sample())
+	action_sample_line.add_child(action_sample_field)
+	action_sample_box.add_child(action_sample_line)
+	action_sample_result.name = "ActionSampleResult"
+	action_sample_result.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	action_sample_box.add_child(action_sample_result)
+	action_sample_box.visible = false
+	detail.add_child(action_sample_box)
+	alias_preview_box.name = "AliasPreviewBox"
+	alias_preview_box.add_theme_constant_override("separation", 4)
+	var alias_args_line := HBoxContainer.new()
+	alias_args_line.add_theme_constant_override("separation", HudStyle.GAP)
+	alias_args_line.add_child(HudStyle.text("Test args:", HudStyle.TINY_SIZE, &"text_dim"))
+	alias_args_field.name = "AliasArgs"
+	alias_args_field.placeholder_text = "Sample arguments (e.g. orc sword)…"
+	alias_args_field.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	alias_args_field.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
+	alias_args_field.text_changed.connect(func(_t: String) -> void: update_alias_preview())
+	alias_args_line.add_child(alias_args_field)
+	alias_preview_box.add_child(alias_args_line)
+	alias_preview_label.name = "AliasPreview"
+	alias_preview_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	alias_preview_box.add_child(alias_preview_label)
+	alias_preview_box.visible = false
+	detail.add_child(alias_preview_box)
+	HudStyle.bare_button(builtin_vars_toggle, "▸ Built-in & Live Variables", HudStyle.SMALL_SIZE)
+	builtin_vars_toggle.name = "BuiltinVarsToggle"
+	builtin_vars_toggle.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	builtin_vars_toggle.pressed.connect(func() -> void: set_builtin_vars_open(not builtin_vars_open))
+	builtin_vars_toggle.visible = false
+	detail.add_child(builtin_vars_toggle)
+	builtin_vars_panel.name = "BuiltinVarsPanel"
+	builtin_vars_panel.add_theme_constant_override("separation", 2)
+	builtin_vars_panel.visible = false
+	detail.add_child(builtin_vars_panel)
 	syntax_label.name = "Syntax"
 	syntax_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	detail.add_child(syntax_label)
 	input_field.text_changed.connect(func(_t: String) -> void:
-		show_conflict()
-		check_syntax())
-	command_field.text_changed.connect(func() -> void:
+		sync_physical_box()
+		if tab == "gags":
+			line_rule_form.update_parts(input_field.text)
+			line_rule_form.update_sample(input_field.text, engine.fates if engine != null else null)
+		elif tab == "actions":
+			update_action_sample()
+		elif tab == "aliases":
+			update_alias_usage()
+		update_buttons()
 		show_conflict()
 		check_syntax()
-		update_completion())
-	context_picker.item_selected.connect(func(_i: int) -> void: show_conflict())
-	trigger_picker.item_selected.connect(func(_i: int) -> void: show_conflict())
-	var edit := HBoxContainer.new()
-	edit.add_theme_constant_override("separation", HudStyle.GAP)
+		mark_dirty())
+	command_field.text_changed.connect(func() -> void:
+		if tab == "aliases":
+			update_alias_preview()
+		show_conflict()
+		check_syntax()
+		update_completion()
+		mark_dirty())
+	context_picker.item_selected.connect(func(_i: int) -> void:
+		show_conflict()
+		mark_dirty())
+	trigger_picker.item_selected.connect(func(_i: int) -> void:
+		show_conflict()
+		mark_dirty())
+	var edit := HFlowContainer.new()
+	edit.add_theme_constant_override("h_separation", HudStyle.GAP)
+	edit.add_theme_constant_override("v_separation", 4)
 	detail.add_child(edit)
 	HudStyle.window_button(remove_button, "Delete", &"danger", remove_entry)
 	edit.add_child(remove_button)
@@ -297,14 +570,17 @@ func detail_column() -> VBoxContainer:
 	edit.add_child(reset_button)
 	HudStyle.window_button(switch_button, "Switch off", &"", switch_entry)
 	edit.add_child(switch_button)
-	var gap := Control.new()
-	gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	edit.add_child(gap)
+	HudStyle.window_button(duplicate_button, "Duplicate", &"", duplicate_entry)
+	duplicate_button.name = "Duplicate"
+	edit.add_child(duplicate_button)
+	HudStyle.window_button(move_layer_button, "Move to Core", &"", move_layer_entry)
+	move_layer_button.name = "MoveLayer"
+	edit.add_child(move_layer_button)
 	HudStyle.window_button(save_button, "Save", &"primary", save_entry)
 	edit.add_child(save_button)
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	detail.add_child(note)
-	for control: Control in [press_button, context_picker, trigger_picker, layer_picker, section_picker]:
+	for control: Control in [press_button, combo_button, physical_box, mouse_btn_picker, mouse_target_picker, context_picker, trigger_picker, layer_picker, section_picker]:
 		control.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
 		HudStyle.keep_keys_away(control)
 	for control: Control in [input_field, command_field]:
@@ -315,6 +591,10 @@ func footer() -> HFlowContainer:
 	var made := HFlowContainer.new()
 	made.add_theme_constant_override("h_separation", HudStyle.GAP)
 	made.add_theme_constant_override("v_separation", HudStyle.GAP_ROW)
+	HudStyle.window_button(files_button, "Files & Includes…", &"", open_files_popup)
+	files_button.name = "FilesIncludes"
+	files_button.tooltip_text = "View config load order, #include files, copy paths, or reload"
+	made.add_child(files_button)
 	var setup: Button = HudStyle.window_button(null, "Setup…", &"", func() -> void: asked.emit("setup"))
 	setup.name = "Setup"
 	setup.tooltip_text = "What the proposed setup holds: use it, bring your own, or start empty"
@@ -325,10 +605,10 @@ func footer() -> HFlowContainer:
 	HudStyle.tint(ai_button, &"accent")
 	ai_button.tooltip_text = "Copy or save an AI prompt and guide to convert your client settings"
 	made.add_child(ai_button)
-	var copy_reset: Button = HudStyle.window_button(null, "Copy / Reset rules…", &"", func() -> void:
+	var copy_reset: Button = HudStyle.window_button(null, "Profiles & Reset…", &"", func() -> void:
 		asked.emit("copy_reset"))
 	copy_reset.name = "CopyReset"
-	copy_reset.tooltip_text = "Copy from another character, reset to a class template, or wipe rules"
+	copy_reset.tooltip_text = "Copy rules and slots, reset to a starter, or wipe bindings"
 	made.add_child(copy_reset)
 	var reload_button: Button = HudStyle.window_button(null, "Reload files", &"", func() -> void:
 		asked.emit("reload")
@@ -401,7 +681,9 @@ func embed(closing: Callable) -> void:
 
 func show_tab(which: String) -> void:
 	if which in TABS:
+		_programmatic_switch = true
 		tabs.current_tab = TABS.find(which)
+		_programmatic_switch = false
 
 func show_slot(number: int) -> void:
 	show_tab("slots")
@@ -447,7 +729,10 @@ func entries() -> Array[Array]:
 func rows_of(which: String, search: String, layer: String) -> Array[Array]:
 	if engine == null or which == "slots":
 		return []
-	return RuleRows.shown(RuleRows.every(engine, which, TABS), search, layer, overridden_box.button_pressed)
+	var rows: Array[Array] = RuleRows.shown(RuleRows.every(engine, which, TABS), search, layer, overridden_box.button_pressed)
+	if which == "gags" and line_filter != "all":
+		rows = rows.filter(func(row: Array) -> bool: return str(row[1]) == line_filter)
+	return rows
 
 func places() -> Dictionary:
 	var out: Dictionary = {}
@@ -535,6 +820,11 @@ func refresh() -> void:
 	layers_note.tooltip_text = "\n".join(layers)
 	layers_note.visible = not layers.is_empty()
 	foot.visible = binding_tab
+	keymap_button.visible = binding_tab
+	line_filter_bar.visible = tab == "gags"
+	for which: String in LINE_FILTERS:
+		if line_filter_buttons.has(which):
+			line_filter_buttons[which].set_pressed_no_signal(line_filter == which)
 	fill_table()
 	if picked_row().is_empty():
 		forget_pick()
@@ -543,27 +833,60 @@ func refresh() -> void:
 	show_state()
 	show_conflict()
 	check_syntax()
+	if tab == "vars" and builtin_vars_open:
+		fill_builtin_vars()
 
 func show_fields() -> void:
 	var binding_tab: bool = tab == "bindings" and not raw_line
-	input_field.placeholder_text = INPUT_HINTS[tab]
+	var line_tab: bool = tab == "gags" and not raw_line
+	var action_tab: bool = tab == "actions" and not raw_line
+	var alias_tab: bool = tab == "aliases" and not raw_line
+	var vars_tab: bool = tab == "vars" and not raw_line
+	var is_list: bool = vars_tab and var_kind_picker.selected == 1
+	input_field.placeholder_text = "Cycle list name (e.g. cast)" if is_list else INPUT_HINTS[tab]
 	input_field.visible = not raw_line
 	context_picker.visible = binding_tab
 	trigger_picker.visible = binding_tab
-	combo_hint.visible = binding_tab
+	combo_hint.visible = false
 	press_button.visible = binding_tab
+	combo_button.visible = binding_tab
+	physical_box.visible = binding_tab
+	mouse_row.visible = binding_tab
 	reset_button.visible = binding_tab
+	line_rule_form.visible = line_tab
+	action_head_row.visible = action_tab
+	action_sample_box.visible = action_tab
+	alias_usage_label.visible = alias_tab
+	alias_quick_row.visible = alias_tab
+	alias_preview_box.visible = alias_tab
+	var_kind_row.visible = vars_tab
+	session_only_box.visible = vars_tab and not is_list
+	builtin_vars_toggle.visible = vars_tab
+	builtin_vars_panel.visible = vars_tab and builtin_vars_open
 	switch_button.visible = tab in ["actions", "gags"]
-	command_field.visible = tab != "gags" or raw_line
+	command_field.visible = not line_tab or raw_line
 	command_head.visible = command_field.visible
-	command_head.text = "The whole line, as it stands in the file" if raw_line else "Value" if tab == "vars" \
-		else "Commands: one step a line (empty: unbound)" if binding_tab else "Commands: one step a line"
-	remove_button.text = "Unbind" if binding_tab else "Delete"
-	section_picker.visible = picked_key.is_empty() and section_picker.item_count > 1
+	command_head.text = "The whole line, as it stands in the file" if raw_line \
+		else "Options (comma-separated, 2 or more)" if is_list \
+		else "Value" if tab == "vars" \
+		else "Commands: one step a line (empty: disabled)" if binding_tab else "Commands: one step a line"
+	var has_builtin_under: bool = binding_tab and not binding_key().is_empty() and not built_in_under("bind|" + binding_key()).is_empty()
+	remove_button.text = "Disable key" if has_builtin_under else "Unbind" if binding_tab else "Delete"
+	section_picker.visible = picked_key.is_empty() and section_picker.item_count > 1 and not (vars_tab and not is_list and session_only_box.button_pressed)
+	update_action_buttons()
+	if alias_tab:
+		update_alias_usage()
+		update_alias_preview()
+	elif action_tab:
+		update_action_sample()
+	elif line_tab:
+		line_rule_form.update_parts(input_field.text)
+		line_rule_form.update_sample(input_field.text, engine.fates if engine != null else null)
 
 func forget_pick() -> void:
 	move_onto = ""
 	picked = []
+	_picked_index = -1
 	picked_from = ""
 	picked_key = ""
 	raw_line = false
@@ -621,6 +944,11 @@ func fill_table() -> void:
 			if not heads.has(words):
 				heads[words] = head_item(top, words)
 			parent = heads[words]
+		elif tab == "vars":
+			var vgroup: String = "Cycle lists (#list)" if str(row[1]) == "list" else "Variables (#var)"
+			if not heads.has(vgroup):
+				heads[vgroup] = head_item(top, vgroup)
+			parent = heads[vgroup]
 		elif tab == "bindings":
 			var context: String = str(row[1])
 			if context == InputBindings.PLAY and InputBindings.is_combo(InputBindings.parse(str(row[0]))):
@@ -640,7 +968,8 @@ func fill_table() -> void:
 		var command: String = str(row[2])
 		var action: Dictionary = row[4] if row.size() > 4 and row[4] is Dictionary else {}
 		var off: bool = not action.is_empty() and not bool(action.get("on", true))
-		item.set_text(1, summary(command, filter.text) if not command.is_empty() or tab != "bindings" else "(unbound)")
+		var shown_cmd: String = RuleHelpers.resolve_binding_command(command, slots_page.rows) if tab == "bindings" and not command.is_empty() else command
+		item.set_text(1, summary(shown_cmd, filter.text) if not shown_cmd.is_empty() or tab != "bindings" else "(disabled)")
 		var covered: String = built_in_under(str(row[RuleRows.INFO]["key"])) if tab == "bindings" and over.is_empty() \
 			and str(row[3]) != "system" else ""
 		item.set_text(2, shown_source(str(row[3])) + (", over built-in" if not covered.is_empty() else ""))
@@ -760,8 +1089,19 @@ func update_buttons() -> void:
 	var action: Dictionary = row[4] if row.size() > 4 and row[4] is Dictionary else {}
 	switch_button.disabled = str(action.get("label", "")).is_empty()
 	switch_button.text = "Switch on" if not action.is_empty() and not bool(action.get("on", true)) else "Switch off"
+	var binding_tab: bool = tab == "bindings" and not raw_line
+	var has_builtin_under: bool = binding_tab and not key.is_empty() and not built_in_under("bind|" + key).is_empty()
+	remove_button.text = "Disable key" if has_builtin_under else "Unbind" if binding_tab else "Delete"
 	remove_button.disabled = (tab != "bindings" or raw_line) and (row.is_empty() or (not own(origin) and (raw_line or origin != RuleRows.SESSION)))
+	duplicate_button.disabled = row.is_empty()
+	var is_session_var: bool = tab == "vars" and not raw_line and var_kind_picker.selected == 0 and session_only_box.button_pressed
+	var can_move: bool = own(origin) and not raw_line and not picked_key.is_empty() and not layer_picker.is_item_disabled(1) and not is_session_var
+	move_layer_button.visible = not row.is_empty() and own(origin)
+	move_layer_button.disabled = not can_move
+	move_layer_button.text = "Move to %s" % (layer_picker.get_item_text(1) if origin == "core" else "Core")
 	save_button.disabled = not problems.is_empty()
+	dirty_save_button.disabled = save_button.disabled
+	dirty_save_button.disabled = save_button.disabled
 
 func picked_row() -> Array:
 	var item: TreeItem = list.get_selected()
@@ -784,11 +1124,25 @@ func binding_key() -> String:
 func new_entry() -> void:
 	if tab == "slots":
 		return
+	_filling_form = true
+	clear_dirty()
 	list.deselect_all()
 	end_capture()
 	save_button.text = "Save"
 	input_field.text = ""
 	command_field.text = ""
+	action_label_field.text = ""
+	action_enabled_box.set_pressed_no_signal(true)
+	action_sample_field.text = ""
+	action_sample_result.text = ""
+	alias_args_field.text = ""
+	alias_preview_label.text = ""
+	var_kind_picker.select(0)
+	session_only_box.set_pressed_no_signal(false)
+	line_rule_form.reset_for_new(line_filter if line_filter in LineRuleForm.KINDS else "gag")
+	physical_box.set_pressed_no_signal(false)
+	mouse_btn_picker.select(0)
+	mouse_target_picker.select(0)
 	context_picker.select(InputBindings.CONTEXTS.find(InputBindings.PLAY))
 	trigger_picker.select(0)
 	layer_picker.select(1 if not layer_picker.is_item_disabled(1) else 0)
@@ -796,6 +1150,7 @@ func new_entry() -> void:
 	show_fields()
 	detail_title.text = "New %s" % KIND_WORDS[tab]
 	note.text = NEW_NOTES[tab] + " (%s)" % layer_picker.get_item_text(layer_picker.selected)
+	_filling_form = false
 	update_buttons()
 	show_state()
 	show_conflict()
@@ -806,13 +1161,16 @@ func new_entry() -> void:
 func pick(index: int) -> void:
 	if index < 0 or index >= shown.size():
 		return
+	_filling_form = true
+	clear_dirty()
+	_picked_index = index
 	var row: Array = shown[index]
 	select_index(index)
 	move_onto = ""
 	picked_from = str(row[3])
 	picked_key = str(row[RuleRows.INFO]["key"])
 	raw_line = bool(row[RuleRows.INFO]["raw"])
-	show_fields()
+	var action: Dictionary = row[4] if row.size() > 4 and row[4] is Dictionary else {}
 	var raw_input: String = str(row[0])
 	if tab == "bindings" and not raw_line:
 		var mode_idx: int = 0
@@ -824,7 +1182,18 @@ func pick(index: int) -> void:
 				break
 		trigger_picker.select(mode_idx)
 		context_picker.select(maxi(InputBindings.CONTEXTS.find(str(row[1])), 0))
+	elif tab == "actions" and not raw_line and not action.is_empty():
+		action_label_field.text = str(action.get("label", ""))
+		action_enabled_box.set_pressed_no_signal(bool(action.get("on", true)))
+		raw_input = str(action.get("pattern", raw_input))
+	elif tab == "gags" and not raw_line and not action.is_empty():
+		line_rule_form.load_rule(action)
+		raw_input = str(action.get("pattern", raw_input))
+	elif tab == "vars" and not raw_line:
+		var_kind_picker.select(1 if str(row[1]) == "list" else 0)
+		session_only_box.set_pressed_no_signal(str(row[3]) == RuleRows.SESSION)
 	input_field.text = raw_input
+	sync_physical_box()
 	if raw_line or tab == "vars":
 		command_field.text = str(row[2])
 	else:
@@ -834,6 +1203,8 @@ func pick(index: int) -> void:
 	save_button.text = "Save"
 	detail_title.text = "Edit %s · %s" % [KIND_WORDS[tab], row[0]]
 	note.text = ""
+	show_fields()
+	_filling_form = false
 	update_buttons()
 	show_state()
 	show_conflict()
@@ -864,15 +1235,35 @@ func entry_line(removing: bool = false, in_file: bool = false) -> String:
 		"aliases":
 			return "#unalias %s%s" % [layer, name] if removing else "#alias %s%s={%s}" % [layer, name, commands]
 		"vars":
+			if var_kind_picker.selected == 1:
+				return "" if removing else "#list %s%s=%s" % [layer, name, commands]
+			if not removing and session_only_box.button_pressed and not in_file:
+				return "#var %s={%s}" % [name, commands]
 			return "#unvar %s%s" % [where, name] if removing else "#var %s%s={%s}" % [where, name, commands]
-		"actions", "gags":
+		"actions":
+			var full_name: String = name
+			if not full_name.begins_with(">"):
+				var lbl: String = action_label_field.text.strip_edges()
+				var on: bool = action_enabled_box.button_pressed
+				if not lbl.is_empty() or not on:
+					full_name = ">%s%s %s" % ["" if on else "-", lbl, full_name]
 			if removing:
-				var head: Array = InputProfile.label_of(name)
+				var head: Array = InputProfile.label_of(full_name)
 				var word: String = str(head[0]["label"]) if not str(head[0]["label"]).is_empty() else str(head[1])
-				return "#un%s %s%s" % ["gag" if tab == "gags" else "action", where, word]
-			if tab == "gags":
+				return "#unaction %s%s" % [where, word]
+			return "#action %s%s={%s}" % [layer, full_name.replace("\\=", "=").replace("=", "\\="), commands]
+		"gags":
+			var kind: String = line_rule_form.current_kind()
+			if removing:
+				var lbl: String = line_rule_form.label_field.text.strip_edges()
+				if lbl.is_empty() and name.begins_with(">"):
+					var head: Array = InputProfile.label_of(name)
+					lbl = str(head[0]["label"])
+				var word: String = lbl if not lbl.is_empty() else name
+				return "#un%s %s%s" % [kind, where, word]
+			if name.begins_with(">") and kind == "gag":
 				return "#gag %s%s" % [layer, name]
-			return "#action %s%s={%s}" % [layer, name.replace("\\=", "=").replace("=", "\\="), commands]
+			return line_rule_form.build_line(name, layer)
 	var context: String = InputBindings.CONTEXTS[context_picker.selected]
 	var bound: String = binding_input_text()
 	var input: String = bound if context == InputBindings.PLAY else context + ":" + bound
@@ -934,13 +1325,15 @@ func check_syntax() -> void:
 	if tab == "slots":
 		return
 	if problems.is_empty():
-		var where: String = "Core rules" if layer_picker.selected == 0 else "%s's rules" % layer_picker.get_item_text(1)
+		var session_only: bool = tab == "vars" and var_kind_picker.selected == 0 and session_only_box.button_pressed
+		var where: String = "this session only" if session_only else ("Core rules" if layer_picker.selected == 0 else "%s's rules" % layer_picker.get_item_text(1))
 		syntax_label.text = "Syntax OK · saves to %s" % where
 		HudStyle.tint(syntax_label, &"good")
 	else:
 		syntax_label.text = " · ".join(problems)
 		HudStyle.tint(syntax_label, &"warning")
 	save_button.disabled = not problems.is_empty()
+	dirty_save_button.disabled = save_button.disabled
 
 func syntax_problems() -> PackedStringArray:
 	var found: PackedStringArray = []
@@ -948,12 +1341,25 @@ func syntax_problems() -> PackedStringArray:
 		var why: String = raw_problem()
 		return found if why.is_empty() else PackedStringArray([why])
 	var name: String = input_field.text.strip_edges()
+	if tab == "vars" and var_kind_picker.selected == 1:
+		if not name.is_empty() and not CommandEngine.valid_name(name):
+			found.append("%s is no name (letters, digits, _ . -)" % name)
+		if not name.is_empty() and InputBindings.list_options(command_field.text).size() < 2:
+			found.append("a cycle list needs at least two comma-separated options")
+		return found
 	if tab in ["aliases", "vars"] and not name.is_empty() and not CommandEngine.valid_name(name):
 		found.append("%s is no name (letters, digits, _ . -)" % name)
-	if tab in ["actions", "gags"] and not name.is_empty() and InputProfile.label_of(name)[0].has("label") \
-			and not str(InputProfile.label_of(name)[0]["label"]).is_empty() and not InputProfile.valid_label(str(InputProfile.label_of(name)[0]["label"])):
-		found.append("the label is too long or holds = ; or braces")
-	if tab in ["gags", "vars"]:
+	if tab == "gags":
+		return line_rule_form.validation_problems(name)
+	if tab == "actions":
+		var lbl: String = action_label_field.text.strip_edges()
+		if not lbl.is_empty() and not CommandEngine.valid_name(lbl):
+			found.append("%s is no label name (letters, digits, _ . -)" % lbl)
+		if not name.is_empty() and InputProfile.label_of(name)[0].has("label"):
+			var inline_lbl: String = str(InputProfile.label_of(name)[0]["label"])
+			if not inline_lbl.is_empty() and not CommandEngine.valid_name(inline_lbl):
+				found.append("%s is no label name (letters, digits, _ . -)" % inline_lbl)
+	if tab == "vars":
 		return found
 	var depth: int = 0
 	var lines: PackedStringArray = command_field.text.split("\n")
@@ -992,26 +1398,28 @@ func raw_problem() -> String:
 		return "this line stays a line of its own kind (%s)" % str(picked_row()[0]).get_slice(" ", 0) if not picked_row().is_empty() else "another kind of line"
 	return why
 
-func save_raw() -> void:
+func save_raw() -> bool:
 	var line: String = command_field.text.strip_edges()
 	var trial := InputProfile.new()
 	if not trial.read_line(line).is_empty():
-		return
+		return false
 	var key: String = trial.taken_key
 	var into: InputProfile = target_layer()
 	if stands_already(into, key, trial.line_of(key)):
 		refuse_name(into, key)
-		return
+		return false
 	if renames(into, key):
 		into.moves.append({"from": picked_key, "key": key, "line": line})
 		into.drop_line(picked_key)
 	into.copy_line(trial, key)
 	engine.hold(into, key, trial.held(key)[RuleRows.id_of(key)])
 	engine.changed.emit(InputProfile.kind_of_key(key), into)
+	clear_dirty()
 	refresh()
 	pick(shown.find_custom(func(row: Array) -> bool: return str(row[RuleRows.INFO]["key"]) == key and str(row[3]) == into.name))
 	if tab == "bindings":
 		note.text = saved_note(key, into.line_of(key))
+	return true
 
 func stands_already(into: InputProfile, key: String, line: String) -> bool:
 	if key.is_empty() or (picked_from == into.name and key == picked_key) or not into.has_line(key):
@@ -1045,48 +1453,57 @@ func run_in_place(moving: String, key: String, line: String) -> void:
 		if renamed:
 			into.held(was)[RuleRows.id_of(was)] = old
 
-func save_entry() -> void:
+func save_entry() -> bool:
 	if engine == null or (input_field.text.strip_edges().is_empty() and not raw_line):
-		return
+		return false
 	check_syntax()
 	if not problems.is_empty():
 		note.text = "Not saved: " + " · ".join(problems)
-		return
+		return false
 	var into: InputProfile = target_layer()
 	if raw_line:
-		save_raw()
-		return
+		return save_raw()
+	var session_only: bool = tab == "vars" and var_kind_picker.selected == 0 and session_only_box.button_pressed
 	var trial := InputProfile.new()
 	var key: String = trial.taken_key if trial.read_line(entry_line(false, true)).is_empty() else ""
 	var line: String = trial.line_of(key) if not key.is_empty() else ""
 	var over_character: bool = hides_character_key(key)
-	if (stands_already(into, key, line) or over_character) and (tab != "bindings" or move_onto != key):
+	if not session_only and (stands_already(into, key, line) or over_character) and (tab != "bindings" or move_onto != key):
 		if tab != "bindings":
 			refuse_name(into, key)
-			return
+			return false
 		move_onto = key
 		save_button.text = MOVE_WORDS
 		note.text = "Not saved: %s is taken by a line of yours, %s. \"%s\" replaces it." % [InputBindings.shown_key(key),
 			(engine.character if over_character else into).line_of(key).get_slice("\n", 0), MOVE_WORDS]
-		return
+		return false
 	var moving: String = moved_from()
 	if over_character:
 		engine.run("#unbind -char %s" % InputBindings.shown_key(key.trim_prefix("bind|")))
 	save_button.text = "Save"
 	var saved_name: String = input_field.text.strip_edges()
-	var saved_to: String = target_layer().name
-	run_in_place(moving, key, line)
-	if not moving.is_empty() and not engine.stopped():
+	var saved_to: String = RuleRows.SESSION if session_only else target_layer().name
+	if session_only:
+		engine.run(entry_line())
+	else:
+		run_in_place(moving, key, line)
+	if engine.stopped():
+		return false
+	if not moving.is_empty():
 		var layer: String = "-char " if layer_picker.selected == 1 else ""
 		engine.run("#unbind %s%s" % [layer, moving])
 	picked = []
+	clear_dirty()
 	refresh()
 	for index: int in range(shown.size()):
-		if str(shown[index][0]) == saved_name and (str(shown[index][3]) == saved_to or not overridden_box.button_pressed) and (tab != "bindings" or str(shown[index][1]) == InputBindings.CONTEXTS[context_picker.selected]):
+		if (str(shown[index][0]) == saved_name or (not key.is_empty() and str(shown[index][RuleRows.INFO]["key"]) == key)) \
+				and (str(shown[index][3]) == saved_to or not overridden_box.button_pressed or (tab == "vars" and session_only_box.button_pressed)) \
+				and (tab != "bindings" or str(shown[index][1]) == InputBindings.CONTEXTS[context_picker.selected]):
 			pick(index)
 			break
-	if tab == "bindings" and not engine.stopped():
+	if tab == "bindings":
 		note.text = saved_note(key, command_text().strip_edges()) + silenced_note(moving)
+	return true
 
 func saved_note(key: String, command: String) -> String:
 	var id: String = RuleRows.id_of(key)
@@ -1129,6 +1546,13 @@ func moved_from() -> String:
 	return str(picked[0]) if context == InputBindings.PLAY else context + ":" + str(picked[0])
 
 func remove_entry() -> void:
+	if tab == "vars" and var_kind_picker.selected == 1 and own(picked_from) and not picked_key.is_empty():
+		var from_list: InputProfile = engine.core if picked_from == "core" else engine.character
+		engine.drop(from_list, picked_key)
+		engine.changed.emit("bindings", from_list)
+		refresh()
+		new_entry()
+		return
 	if raw_line and own(picked_from):
 		var from: InputProfile = engine.core if picked_from == "core" else engine.character
 		engine.drop(from, picked_key)
@@ -1170,12 +1594,26 @@ func open_file() -> void:
 
 func start_capture() -> void:
 	capturing = true
+	capturing_combo = false
+	_combo_first = ""
 	press_button.text = "Press a key…"
+	combo_button.text = "Combo…"
 	save_button.text = "Save"
-	note.text = "The next key or mouse button is taken as the input."
+	note.text = "The next key or mouse button is taken as the input (click Save when ready)."
+
+func start_combo_capture() -> void:
+	capturing = true
+	capturing_combo = true
+	_combo_first = ""
+	combo_button.text = "1st key…"
+	press_button.text = "Press…"
+	save_button.text = "Save"
+	note.text = "Press the first key of the combo (Esc cancels)."
 
 func start_slot_capture() -> void:
 	capturing = true
+	capturing_combo = false
+	_combo_first = ""
 	slots_page.key_button.text = SlotsPage.KEY_WAIT_WORDS
 
 func _input(event: InputEvent) -> void:
@@ -1190,15 +1628,35 @@ func _input(event: InputEvent) -> void:
 	if event is InputEventKey and event.is_pressed() and not event.is_echo():
 		get_viewport().set_input_as_handled()
 		var key: InputEventKey = event
+		if key.keycode == KEY_ESCAPE and capturing_combo:
+			end_capture()
+			note.text = "Combo capture cancelled."
+			return
 		if is_modifier_key(key):
 			return
 		var written: String = KeysDialog.key_input(key)
 		if written.is_empty():
 			note.text = "That key has no name a binding can use (%s); press another." % KeysDialog.key_label(key)
 			return
+		if capturing_combo:
+			if key.ctrl_pressed or key.alt_pressed or key.shift_pressed or key.meta_pressed or InputBindings.Chord.on_keypad(key.physical_keycode):
+				note.text = "Combos use two plain non-keypad keys (no Ctrl/Alt/Shift)."
+				return
+			if _combo_first.is_empty():
+				_combo_first = written
+				combo_button.text = "%s + …" % _combo_first
+				note.text = "First key %s recorded. Now press the second key…" % _combo_first
+				return
+			if written == _combo_first:
+				note.text = "Press a different second key than %s (Esc cancels)." % _combo_first
+				return
+			var combo_written: String = "%s+%s" % [_combo_first, written]
+			end_capture()
+			captured(combo_written)
+			return
 		end_capture()
 		captured(written)
-	elif event is InputEventMouseButton and event.is_pressed():
+	elif event is InputEventMouseButton and event.is_pressed() and not capturing_combo:
 		get_viewport().set_input_as_handled()
 		var written: String = InputBindings.of_mouse(event)
 		if written.is_empty():
@@ -1225,7 +1683,10 @@ func captured(written: String) -> void:
 
 func end_capture() -> void:
 	capturing = false
+	capturing_combo = false
+	_combo_first = ""
 	press_button.text = "Press…"
+	combo_button.text = "Combo…"
 	slots_page.key_button.text = SlotsPage.KEY_WORDS
 
 static func key_input(key: InputEventKey) -> String:
@@ -1252,29 +1713,358 @@ static func key_label(key: InputEventKey) -> String:
 	return "label %s, keycode %d, place %d" % [InputBindings.key_name(key.key_label), key.keycode, key.physical_keycode]
 
 func take(written: String) -> void:
-	input_field.text = written
-	var owner: String = owner_of(written)
+	var final_written: String = _with_physical(written, physical_box.button_pressed)
+	input_field.text = final_written
+	sync_physical_box()
+	mark_dirty()
+	var owner: String = owner_of(final_written)
 	var command: String = command_text().strip_edges()
 	update_buttons()
 	show_conflict()
+	check_syntax()
 	if not owner.is_empty():
 		save_button.text = MOVE_WORDS
 		move_onto = "bind|" + binding_key()
-		note.text = "%s is taken: %s. \"Move it here\" takes it from there%s; Press… for another key." % [written, owner,
+		note.text = "%s is taken: %s. Review Core/Character and click \"%s\" to take it%s." % [final_written, owner, MOVE_WORDS,
 			"" if not command.is_empty() else " (type the command first)"]
 		if is_inside_tree():
 			command_field.grab_focus()
 		return
+	var covered: String = built_in_under("bind|" + binding_key())
 	if command.is_empty():
-		var covered: String = built_in_under("bind|" + binding_key())
-		note.text = "%s is built-in (%s): type the command, then Save." % [written, covered] if not covered.is_empty() \
-			else "%s is free: type the command, then Save." % written
+		note.text = "%s is built-in (%s): type the command, then Save." % [final_written, covered] if not covered.is_empty() \
+			else "%s is free: type the command, then Save." % final_written
 		if is_inside_tree():
 			command_field.grab_focus()
+	else:
+		note.text = "%s filled%s: review Core/Character and click Save." % [final_written,
+			" (overrides built-in: %s)" % covered if not covered.is_empty() else ""]
+
+static func _supports_physical(text: String) -> bool:
+	var trimmed: String = text.strip_edges()
+	if trimmed.is_empty():
+		return true
+	for prefix: String in ["press:", "release:", "hold:"]:
+		if trimmed.begins_with(prefix):
+			trimmed = trimmed.trim_prefix(prefix).strip_edges()
+			break
+	if trimmed.contains(" on ") or trimmed.begins_with("Mouse ") or trimmed.begins_with("Wheel ") or trimmed.begins_with("Double "):
+		return false
+	if trimmed in ["Left", "Right", "Middle"]:
+		return false
+	var spec: InputBindings.Spec = InputBindings.parse(trimmed)
+	if spec != null and (InputBindings.is_combo(spec) or spec.button > 0):
+		return false
+	return true
+
+static func _has_physical(text: String) -> bool:
+	var trimmed: String = text.strip_edges()
+	if trimmed.is_empty():
+		return false
+	for prefix: String in ["press:", "release:", "hold:"]:
+		if trimmed.begins_with(prefix):
+			trimmed = trimmed.trim_prefix(prefix).strip_edges()
+			break
+	var parts: PackedStringArray = trimmed.split("+")
+	return parts[parts.size() - 1].strip_edges().to_lower().begins_with("physical ")
+
+static func _with_physical(text: String, on: bool) -> String:
+	var trimmed: String = text.strip_edges()
+	if trimmed.is_empty() or not _supports_physical(trimmed):
+		return trimmed
+	var mode_prefix: String = ""
+	for prefix: String in ["press:", "release:", "hold:"]:
+		if trimmed.begins_with(prefix):
+			mode_prefix = prefix
+			trimmed = trimmed.trim_prefix(prefix).strip_edges()
+			break
+	var parts: PackedStringArray = trimmed.split("+")
+	var last_idx: int = parts.size() - 1
+	var last: String = parts[last_idx].strip_edges()
+	var is_phys: bool = last.to_lower().begins_with("physical ")
+	if on:
+		if not is_phys:
+			parts[last_idx] = "Physical " + last
+	elif is_phys:
+		parts[last_idx] = last.substr(9).strip_edges()
+	return mode_prefix + "+".join(parts)
+
+func set_line_filter(which: String) -> void:
+	line_filter = which if which in LINE_FILTERS else "all"
+	refresh()
+
+func mark_dirty() -> void:
+	if _filling_form:
 		return
-	save_entry()
+	_dirty = true
+
+func clear_dirty() -> void:
+	_dirty = false
+	_pending_switch = Callable()
+	dirty_bar.visible = false
+
+func is_dirty() -> bool:
+	return _dirty
+
+func request_pick(index: int) -> void:
+	if not _dirty:
+		pick(index)
+		return
+	if index == _picked_index:
+		return
+	_pending_switch = func() -> void: pick(index)
+	dirty_bar.visible = true
+	_reverting_pick = true
+	if _picked_index >= 0 and _picked_index < shown.size():
+		select_index(_picked_index)
+	else:
+		list.deselect_all()
+	_reverting_pick = false
+
+func request_tab(index: int) -> void:
+	if index < 0 or index >= TABS.size():
+		return
+	if not _dirty:
+		_programmatic_switch = true
+		tabs.current_tab = index
+		_programmatic_switch = false
+		return
+	_pending_switch = func() -> void:
+		_programmatic_switch = true
+		tabs.current_tab = index
+		_programmatic_switch = false
+	dirty_bar.visible = true
+
+func discard_and_continue() -> void:
+	var next: Callable = _pending_switch
+	clear_dirty()
+	if next.is_valid():
+		next.call()
+
+func save_and_continue() -> void:
+	var next: Callable = _pending_switch
+	if save_entry() and next.is_valid():
+		next.call()
+
+func sync_physical_box() -> void:
+	var was: bool = _filling_form
+	_filling_form = true
+	var text: String = input_field.text.strip_edges()
+	var can_phys: bool = _supports_physical(text)
+	physical_box.disabled = not can_phys
+	physical_box.set_pressed_no_signal(can_phys and _has_physical(text))
+	_filling_form = was
+
+func on_physical_toggled(on: bool) -> void:
+	if _filling_form:
+		return
+	var text: String = input_field.text.strip_edges()
+	if not _supports_physical(text):
+		sync_physical_box()
+		return
+	var updated: String = _with_physical(text, on)
+	if updated == text:
+		return
+	input_field.text = updated
+	update_buttons()
+	show_conflict()
+	check_syntax()
+	mark_dirty()
+
+func apply_mouse_builder() -> void:
+	if mouse_btn_picker.selected <= 0:
+		return
+	var btn: String = MOUSE_BUTTON_WORDS[mouse_btn_picker.selected]
+	var tgt: String = "" if mouse_target_picker.selected <= 0 else MOUSE_TARGET_WORDS[mouse_target_picker.selected]
+	var composed: String = ("%s %s" % [btn, tgt]).strip_edges() if not tgt.is_empty() else ("Mouse " + btn if btn in ["Left", "Right"] else btn)
+	take(composed)
+
+func open_binding_for(key_input: String, context: String = InputBindings.PLAY) -> void:
+	show_tab("bindings")
+	filter.text = ""
+	layer_filter = RuleRows.ALL
+	refresh()
+	var wanted_key: String = InputBindings.key_of(context + ":" + key_input)
+	for idx: int in range(shown.size()):
+		if str(shown[idx][RuleRows.INFO]["key"]) == "bind|" + wanted_key:
+			pick(idx)
+			return
+	for idx: int in range(shown.size()):
+		if str(shown[idx][0]).to_lower() == key_input.to_lower() and str(shown[idx][1]) == context:
+			pick(idx)
+			return
+	new_entry()
+	var ctx_idx: int = InputBindings.CONTEXTS.find(context)
+	if ctx_idx >= 0:
+		context_picker.select(ctx_idx)
+	input_field.text = key_input
+	sync_physical_box()
+	update_buttons()
+	show_conflict()
+	check_syntax()
+
+func open_files_popup() -> void:
+	files_popup.open_for(engine, files_button, shown_source)
+
+func update_action_buttons() -> void:
+	var lbl: String = action_label_field.text.strip_edges()
+	action_slot_button.disabled = lbl.is_empty() or not CommandEngine.valid_name(lbl)
+
+func update_action_sample() -> void:
+	var res: Dictionary = RuleHelpers.test_action_pattern(input_field.text, action_sample_field.text)
+	var err: String = str(res["error"])
+	if not err.is_empty() and not input_field.text.strip_edges().is_empty():
+		action_sample_result.text = "Pattern error: %s" % err
+		HudStyle.tint(action_sample_result, &"warning")
+		return
+	if action_sample_field.text.strip_edges().is_empty():
+		action_sample_result.text = ""
+		return
+	if bool(res["matched"]):
+		var caps: String = RuleHelpers.format_captures(res["captures"] as Dictionary)
+		action_sample_result.text = "Matches" + (" · %s" % caps if not caps.is_empty() else "")
+		HudStyle.tint(action_sample_result, &"good")
+	else:
+		action_sample_result.text = "Does not match sample line."
+		HudStyle.tint(action_sample_result, &"text_dim")
+
+func assign_action_switch_to_slot() -> void:
+	var lbl: String = action_label_field.text.strip_edges()
+	if lbl.is_empty():
+		return
+	var free_slot: int = _first_free_slot_number()
+	show_slot(free_slot)
+	var switch_cmd: String = "#action !%s" % lbl
+	var idx: int = slots_page.hold_names.find(SlotsPage.SWITCH_PREFIX + switch_cmd)
+	if idx >= 0:
+		slots_page.holds.select(idx)
+		slots_page.holds.item_selected.emit(idx)
+	else:
+		slots_page.customize_as_command()
+		slots_page.label_field.text = lbl
+		slots_page.command_field.text = switch_cmd
+
+func update_alias_usage() -> void:
+	var alias_name: String = input_field.text.strip_edges()
+	var uses: PackedStringArray = RuleHelpers.alias_usages(alias_name, engine, slots_page.rows)
+	alias_usage_label.text = "Used by: %s" % ", ".join(uses) if not uses.is_empty() else "Not assigned to any slot or key yet."
+	alias_slot_button.disabled = alias_name.is_empty()
+	alias_bind_button.disabled = alias_name.is_empty()
+
+func update_alias_preview() -> void:
+	if engine == null or command_field.text.strip_edges().is_empty():
+		alias_preview_label.text = ""
+		return
+	var steps: PackedStringArray = RuleHelpers.preview_alias(engine, command_field.text, alias_args_field.text)
+	alias_preview_label.text = "Sends: " + " ; ".join(steps) if not steps.is_empty() else ""
+
+func assign_alias_to_slot() -> void:
+	var alias_name: String = input_field.text.strip_edges()
+	if alias_name.is_empty():
+		return
+	var free_slot: int = _first_free_slot_number()
+	show_slot(free_slot)
+	var idx: int = slots_page.hold_names.find(SlotsPage.ALIAS_PREFIX + alias_name)
+	if idx >= 0:
+		slots_page.holds.select(idx)
+		slots_page.holds.item_selected.emit(idx)
+
+func bind_alias_to_key() -> void:
+	var alias_name: String = input_field.text.strip_edges()
+	if alias_name.is_empty():
+		return
+	show_tab("bindings")
+	new_entry()
+	command_field.text = alias_name
+	check_syntax()
+	note.text = "Pick a key for alias '%s' (Press… or type it), then click Save." % alias_name
+
+func _first_free_slot_number() -> int:
+	for row: ActionButtons in slots_page.rows:
+		if row == null:
+			continue
+		var free_place: int = row.first_free()
+		if free_place >= 0:
+			return row.first_slot + free_place
+	return 1
+
+func set_builtin_vars_open(on: bool) -> void:
+	builtin_vars_open = on
+	builtin_vars_toggle.text = ("▾ " if on else "▸ ") + "Built-in & Live Variables"
+	builtin_vars_panel.visible = tab == "vars" and on
+	if on:
+		fill_builtin_vars()
+
+func fill_builtin_vars() -> void:
+	for child: Node in builtin_vars_panel.get_children():
+		builtin_vars_panel.remove_child(child)
+		child.queue_free()
+	for row: Array in RuleHelpers.builtin_var_rows(engine):
+		var line := HudStyle.text("$%s = %s  ·  %s" % [str(row[0]), str(row[1]), str(row[2])], HudStyle.TINY_SIZE, &"text_dim")
+		line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		builtin_vars_panel.add_child(line)
+
+func duplicate_entry() -> void:
+	if picked_row().is_empty():
+		return
+	list.deselect_all()
+	forget_pick()
+	detail_title.text = "Duplicate %s" % KIND_WORDS[tab]
+	save_button.text = "Save"
+	note.text = "Change the name or input, then click Save to add a copy."
+	mark_dirty()
+	update_buttons()
+	show_state()
+	show_conflict()
+	check_syntax()
+	if is_inside_tree():
+		input_field.grab_focus()
+
+func move_layer_entry() -> void:
+	if engine == null or not own(picked_from) or picked_key.is_empty() or layer_picker.is_item_disabled(1):
+		return
+	if tab == "vars" and not raw_line and var_kind_picker.selected == 0 and session_only_box.button_pressed:
+		return
+	check_syntax()
+	if not problems.is_empty():
+		note.text = "Not moved: " + " · ".join(problems)
+		return
+	var from_index: int = layer_picker.selected
+	var from_name: String = picked_from
+	var from_layer: InputProfile = engine.core if from_name == "core" else engine.character
+	var old_key: String = picked_key
+	var to_index: int = 1 if from_name == "core" else 0
+	var to_layer: InputProfile = engine.core if to_index == 0 else engine.character
+	if to_layer.has_line(old_key) and to_layer.line_of(old_key) != from_layer.line_of(old_key):
+		refuse_name(to_layer, old_key)
+		return
+	layer_picker.select(to_index)
+	picked_from = ""
+	picked_key = ""
+	if tab == "bindings" and from_layer == engine.character:
+		move_onto = old_key
+	var ok: bool = save_entry()
+	if not ok:
+		layer_picker.select(from_index)
+		picked_from = from_name
+		picked_key = old_key
+		move_onto = ""
+		update_buttons()
+		show_state()
+		return
+	if to_layer != from_layer and from_layer.has_line(old_key):
+		engine.drop(from_layer, old_key)
+		engine.changed.emit(InputProfile.kind_of_key(old_key), from_layer)
+		refresh()
+		var moved_idx: int = shown.find_custom(func(row: Array) -> bool: return str(row[RuleRows.INFO]["key"]) == old_key and str(row[3]) == to_layer.name)
+		if moved_idx >= 0:
+			pick(moved_idx)
+		note.text = "Moved to %s." % shown_source(to_layer.name)
 
 func show_state() -> void:
+	if tab == "vars" and not raw_line and var_kind_picker.selected == 0 and session_only_box.button_pressed:
+		state_label.text = "Session only: sets the variable for this session without saving to disk."
+		return
 	var row: Array = picked_row()
 	var where: String = "the Core profile" if layer_picker.selected == 0 else "the Character profile (%s)" % layer_picker.get_item_text(layer_picker.selected)
 	if row.is_empty():

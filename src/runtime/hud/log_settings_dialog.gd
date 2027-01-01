@@ -16,6 +16,7 @@ var engine: Callable
 var reload_rules: Callable
 var edit_rule: Callable
 var new_rule: Callable
+var open_line_rules: Callable
 var region: Callable
 var full_screen: Callable
 var set_full_screen: Callable
@@ -182,6 +183,10 @@ func fill_line_rules() -> void:
 		var buttons := HBoxContainer.new()
 		buttons.add_theme_constant_override("separation", HudStyle.GAP)
 		buttons.add_child(button("reload", "Reload rules", reload))
+		if open_line_rules.is_valid():
+			buttons.add_child(button("manage_line_rules", "Manage in Client Settings…", func() -> void:
+				close()
+				open_line_rules.call()))
 		column.add_child(buttons)
 
 func fill_rules(rules: CommandEngine) -> void:

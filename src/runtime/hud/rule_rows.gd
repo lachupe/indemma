@@ -8,7 +8,13 @@ const BY_FILE: String = "file"
 const IN_ORDER: String = "order"
 const SORTS: Array[String] = [BY_NAME, BY_FILE, IN_ORDER]
 const LINE_RULES: Array[String] = ["gag", "level", "mark", "reaction"]
-const EDITED: Dictionary[String, Array] = {"bindings": ["bind"], "aliases": ["alias"], "vars": ["var"], "actions": ["action"], "gags": ["gag"]}
+const EDITED: Dictionary[String, Array] = {
+	"bindings": ["bind"],
+	"aliases": ["alias"],
+	"vars": ["var", "list"],
+	"actions": ["action"],
+	"gags": ["gag", "level", "mark", "reaction"],
+}
 const ELSEWHERE: Array[String] = ["button", "include", "quick"]
 const OTHER: String = "other"
 const SESSION: String = "this session"
@@ -27,6 +33,8 @@ static func tab_of(layer: InputProfile, key: String, tabs: Array[String]) -> Str
 		return ""
 	if verb in LINE_RULES:
 		return "gags"
+	if verb == "list":
+		return "vars"
 	var kind: String = InputProfile.kind_of_key(key)
 	return kind if kind in tabs else "actions"
 
@@ -82,10 +90,18 @@ static func row_of(engine: CommandEngine, layer: InputProfile, key: String, tab:
 			return [id.substr(id.find("|") + 1), id.get_slice("|", 0), layer.bindings[id], layer.name, action, info]
 		"var":
 			return [id, "", str(engine.vars.get(id, layer.vars[id])) if over.is_empty() else layer.vars[id], layer.name, action, info]
+		"list":
+			return [id, "list", layer.lists[id], layer.name, action, info]
 		"alias":
 			return [id, InputBindings.PLAY, layer.aliases[id], layer.name, action, info]
 		"gag":
-			return [written_action(action), "", hits_of(engine, action) if over.is_empty() else "", layer.name, action, info]
+			return [written_action(action), "gag", hits_of(engine, action) if over.is_empty() else "", layer.name, action, info]
+		"level":
+			return [written_action(action), "level", "Level %d" % int(action.get("level", 0)), layer.name, action, info]
+		"mark":
+			return [written_action(action), "mark", InputProfile.mark_words(action), layer.name, action, info]
+		"reaction":
+			return [written_action(action), "reaction", InputProfile.reaction_words(action), layer.name, action, info]
 	return [written_action(action), "", str(action.get("commands", "")), layer.name, action, info]
 
 static func written_action(action: Dictionary) -> String:

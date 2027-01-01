@@ -30,6 +30,7 @@ const CONTROL_WIDTH: float = 260.0
 const PREVIEW_WIDTH: float = 176.0
 const RAIL_WIDTH: float = 160.0
 const RAIL_WINDOW: float = 640.0
+const CLIENT_RAIL_WINDOW: float = 960.0
 const SIZE_CLASS: StringName = &"workspace"
 const REFRESH_SECONDS: float = 0.5
 const ROWS_PAGE: StringName = &"settings_rows_page"
@@ -328,7 +329,8 @@ func mark_category() -> void:
 	selector.select(TABS.find(tab))
 
 func fit_categories(width: float) -> void:
-	var wide: bool = width >= RAIL_WINDOW
+	var threshold: float = CLIENT_RAIL_WINDOW if current() == CLIENT else RAIL_WINDOW
+	var wide: bool = width >= threshold
 	rail_frame.visible = wide
 	rail.visible = wide
 	rail_rule.visible = wide
@@ -366,6 +368,8 @@ func show_tab_content() -> void:
 	var tab: String = current()
 	if not pages.has(tab):
 		build(tab)
+	var area_w: float = (region.call() as Rect2).size.x if region.is_valid() else (size.x if size.x > 0.0 else (get_viewport_rect().size.x if is_inside_tree() else RAIL_WINDOW))
+	fit_categories(area_w)
 	tab_shown.emit(tab)
 	place.call_deferred()
 

@@ -1949,11 +1949,22 @@ func open_slot_workbench(number: int) -> void:
 	open_dialog()
 	page.show_slot(number)
 
+func open_line_rules() -> void:
+	var page: KeysDialog = keys_page()
+	open_dialog()
+	page.show_tab("gags")
+
+func open_binding_for(key_input: String, context: String = InputBindings.PLAY) -> void:
+	var page: KeysDialog = keys_page()
+	open_dialog()
+	page.open_binding_for(key_input, context)
+
 func on_dialog_asked(what: String) -> void:
 	match what:
 		"ai_docs": open_client_docs()
 		"copy_reset": open_copy_reset()
 		"setup": ports.ui.hud.menu.windows.open("setup")
+		"keymap": main_menu.open_keymap()
 		"export": export_file("")
 		"reload": reload(true)
 
@@ -2006,6 +2017,7 @@ func open_copy_reset() -> void:
 		ports.ui.hud.add_popup(copy_reset)
 		DialogStack.join(copy_reset, copy_reset.close)
 		copy_reset.changed.connect(rules_file_changed)
+		copy_reset.slots_copy_requested.connect(copy_character_slots)
 		copy_reset.bindings_reset_asked.connect(func() -> void:
 			reset_bindings(func(words: String) -> void:
 				if dialog != null:
@@ -2024,6 +2036,34 @@ func rules_file_changed(character: String, _words: String) -> void:
 	reload(true)
 	if dialog != null:
 		dialog.refresh()
+
+func copy_character_slots(from_character: String, to_character: String) -> void:
+	var store: ProfileStore = ports.session.profiles() if ports != null and ports.session != null else null
+	if store == null or ports.ui == null or ports.ui.hud == null:
+		return
+	var from_slug: String = ""
+	var to_slug: String = ""
+	for entry: Dictionary in store.list():
+		var slug: String = str(entry.get("slug", ""))
+		var full: Dictionary = store.load_profile(slug)
+		var played_key: String = InputProfile.slug(ProfileStore.plays_of(full) if not full.is_empty() else slug)
+		if played_key == InputProfile.slug(from_character):
+			from_slug = slug
+		if played_key == InputProfile.slug(to_character):
+			to_slug = slug
+	if from_slug.is_empty() or to_slug.is_empty() or from_slug == to_slug:
+		return
+	var dst: Dictionary = store.load_profile(to_slug)
+	if dst.is_empty():
+		return
+	if store.copy_groups(dst, from_slug, PackedStringArray([ProfileStore.GROUP_ACTION_BAR]), false) == OK:
+		var reloaded: Dictionary = store.load_profile(to_slug)
+		var rows: Array[ActionButtons] = cell_rows()
+		for row: ActionButtons in rows:
+			if row != null and TypedRead.text(row.profile, "slug") == to_slug:
+				row.open_profile(store, reloaded)
+		if dialog != null:
+			dialog.slots_page.refresh()
 
 func reset_bindings(then: Callable = Callable()) -> void:
 	var stood: Dictionary[String, Dictionary] = {}

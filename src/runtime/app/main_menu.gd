@@ -568,6 +568,8 @@ func open_keymap() -> void:
 		keymap = KeymapOverlay.new()
 		keymap.bindings = ports.ui.hud.bindings
 		keymap.edit_requested.connect(ports.ui.hud.menu.windows.open.bind("keys"))
+		keymap.edit_key_requested.connect(func(key_input: String, context: String) -> void:
+			commands.open_binding_for(key_input, context))
 		ports.ui.hud.add_popup(keymap)
 		DialogStack.join(keymap, keymap.close)
 	keymap.open()

@@ -2,6 +2,7 @@ class_name KeymapOverlay
 extends PanelContainer
 
 signal edit_requested
+signal edit_key_requested(key_input: String, context: String)
 
 const UNIT: float = 30.0
 const LEAST_UNIT: float = 22.0
@@ -85,6 +86,7 @@ var filter := LineEdit.new()
 var board := Control.new()
 var bar := PanelContainer.new()
 var bar_label := HudStyle.text(IDLE, HudStyle.SMALL_SIZE, &"text")
+var bar_edit_button := Button.new()
 var legend := HBoxContainer.new()
 var legend_body: ScrollContainer = null
 var count_label := HudStyle.text("", HudStyle.TINY_SIZE, &"text_dim")
@@ -174,10 +176,18 @@ func _init() -> void:
 	relayout()
 	bar.name = "HoverBar"
 	bar.add_theme_stylebox_override("panel", HudStyle.panel(&"surface_well", 6.0, true))
+	var bar_row := HBoxContainer.new()
+	bar_row.add_theme_constant_override("separation", HudStyle.GAP)
 	bar_label.name = "HoverText"
 	bar_label.clip_text = true
+	bar_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	bar_label.custom_minimum_size.x = 100.0
-	bar.add_child(bar_label)
+	bar_row.add_child(bar_label)
+	bar_edit_button.name = "EditKey"
+	HudStyle.window_button(bar_edit_button, "Edit key…", &"", edit_selected_key)
+	bar_edit_button.visible = false
+	bar_row.add_child(bar_edit_button)
+	bar.add_child(bar_row)
 	column.add_child(bar)
 	legend.name = "Legend"
 	legend.add_theme_constant_override("separation", HudStyle.GAP_COLUMN)
@@ -350,6 +360,30 @@ func edit() -> void:
 	close()
 	edit_requested.emit()
 
+func edit_selected_key() -> void:
+	var target_input: String = ""
+	var target_context: String = InputBindings.PLAY
+	if pinned_row >= 0 and pinned_row < rows.size():
+		var row: Dictionary = rows[pinned_row]
+		target_input = str(row["input"])
+		var key: String = str(row["key"])
+		target_context = key.get_slice("|", 0) if key.contains("|") else InputBindings.PLAY
+	elif not pinned_cap.is_empty():
+		var mine: Array[Dictionary] = rows_of_cap(pinned_cap)
+		var bare: int = mine.find_custom(func(row: Dictionary) -> bool: return bool(row["plain"]))
+		if bare >= 0:
+			var row: Dictionary = mine[bare]
+			target_input = str(row["input"])
+			var key: String = str(row["key"])
+			target_context = key.get_slice("|", 0) if key.contains("|") else InputBindings.PLAY
+		else:
+			target_input = pinned_cap
+	if target_input.is_empty():
+		edit()
+		return
+	close()
+	edit_key_requested.emit(target_input, target_context)
+
 func matches(row: Dictionary) -> bool:
 	var needle: String = filter.text.strip_edges().to_lower()
 	return needle.is_empty() or str(row["blob"]).contains(needle)
@@ -440,6 +474,13 @@ func show_bar() -> void:
 		bar_label.text = words_for_cap(pinned_cap)
 	else:
 		bar_label.text = IDLE
+	var has_pick: bool = (pinned_row >= 0 and pinned_row < rows.size()) or not pinned_cap.is_empty()
+	bar_edit_button.visible = has_pick
+	if pinned_row >= 0 and pinned_row < rows.size():
+		bar_edit_button.text = "Edit %s…" % str(rows[pinned_row]["shown"])
+	elif not pinned_cap.is_empty():
+		var has_plain: bool = rows_of_cap(pinned_cap).any(func(row: Dictionary) -> bool: return bool(row["plain"]))
+		bar_edit_button.text = ("Edit %s…" if has_plain else "+ Bind %s…") % pinned_cap
 
 func hover(cap: Cap) -> void:
 	hovered = cap.id if cap != null else ""

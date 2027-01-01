@@ -2,6 +2,7 @@ class_name RulesChoice
 extends VBoxContainer
 
 signal changed(character: String, words: String)
+signal slots_copy_requested(from_character: String, to_character: String)
 
 const HEADING: String = "Keys, aliases and actions"
 const NOTHING: String = "Nothing of its own: shipped keys and core"
@@ -13,9 +14,11 @@ var root: String = ""
 var character: String = ""
 var shown_name: String = ""
 var can_change: bool = false
+var allow_slot_copy: bool = false
 var heading := HudStyle.text(HEADING, HudStyle.SMALL_SIZE, &"text_dim")
 var pick := OptionButton.new()
 var change := Button.new()
+var copy_slots_box := CheckBox.new()
 var question := VBoxContainer.new()
 var question_label := HudStyle.text("", HudStyle.SMALL_SIZE, &"warning")
 var keep_button := Button.new()
@@ -45,6 +48,13 @@ func _init() -> void:
 	HudStyle.window_button(change, "Use this", &"", ask)
 	change.name = "Change"
 	row.add_child(change)
+	copy_slots_box.name = "CopyActionSlots"
+	copy_slots_box.text = "Also copy action bar slots"
+	copy_slots_box.button_pressed = true
+	copy_slots_box.visible = false
+	copy_slots_box.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
+	HudStyle.keep_keys_away(copy_slots_box)
+	add_child(copy_slots_box)
 	question.name = "Question"
 	question.visible = false
 	question.add_theme_constant_override("separation", HudStyle.GAP_ROW)
@@ -136,6 +146,9 @@ func show_choice() -> void:
 	question.visible = false
 	pick.disabled = not can_change or _busy
 	change.disabled = pick.disabled or pick.selected == _current or pick.selected < 0
+	var from_other: bool = pick.selected >= 0 and pick.selected < _choices.size() and not _choices[pick.selected][1].is_empty()
+	copy_slots_box.visible = allow_slot_copy and can_change and from_other
+	copy_slots_box.disabled = pick.disabled
 
 func asking() -> bool:
 	return question.visible and is_visible_in_tree()
@@ -171,12 +184,13 @@ func replace_it() -> void:
 	if change.disabled:
 		return
 	var chosen: PackedStringArray = _choices[pick.selected]
+	var want_slots: bool = copy_slots_box.visible and copy_slots_box.button_pressed and not chosen[1].is_empty()
 	wait(true)
 	IoQueue.ask(CharConfigCopy.restart.bind(root, character, chosen[0], chosen[1]) if chosen[2].is_empty()
 		else CharConfigCopy.restore.bind(root, character, chosen[2]), ConfigTree.folder(root),
-		replaced.bind(character, shown_name, pick.get_item_text(pick.selected), _reading))
+		replaced.bind(character, shown_name, pick.get_item_text(pick.selected), _reading, chosen[1] if want_slots else ""))
 
-func replaced(made: CharConfigCopy.Outcome, of_character: String, named: String, words: String, reading: int) -> void:
+func replaced(made: CharConfigCopy.Outcome, of_character: String, named: String, words: String, reading: int, copy_slots_from: String = "") -> void:
 	var here: bool = reading == _reading
 	if here:
 		wait(false)
@@ -186,6 +200,8 @@ func replaced(made: CharConfigCopy.Outcome, of_character: String, named: String,
 		return
 	var told: String = "%s now has: %s.%s" % [named, words,
 		" The file before is kept as %s." % made.files[0].get_file() if made.files[0].ends_with(CharConfigCopy.BACKUP) else ""]
+	if not copy_slots_from.is_empty():
+		slots_copy_requested.emit(copy_slots_from, of_character)
 	if here:
 		read_standing()
 		say(told)
