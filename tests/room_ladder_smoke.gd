@@ -424,6 +424,7 @@ func street_job(window: MapWindow) -> RoomLadder.Piecework:
 		window.ladder.step(Time.get_ticks_usec() + 200)
 		var job: RoomLadder.Piecework = window.ladder.job_of(id)
 		if job != null and job.houses != null:
+			window.ladder.ways_threaded = false
 			return job
 	check(false, "the ladder has a street's house laid ahead")
 	return null
@@ -441,7 +442,7 @@ func hung_of(house: MapRoof, draft: HouseDraft) -> int:
 
 func check_houses_out(window: MapWindow) -> void:
 	var threaded: bool = window.ladder.ways_threaded
-	await check_house_hung(window)
+	check_house_hung(window)
 	await check_house_lost(window)
 	check_house_at_once(window)
 	check_house_dropped(window)
@@ -449,19 +450,26 @@ func check_houses_out(window: MapWindow) -> void:
 	window.settle_now()
 	Workers.end_all()
 
+func laid_on_worker(draft: HouseDraft) -> bool:
+	var limit: int = Time.get_ticks_msec() + 30000
+	while Time.get_ticks_msec() < limit:
+		if draft.task < 0 or Workers.is_done(draft.task):
+			if draft.task >= 0 and draft.stock.complete():
+				return true
+			KitLoad.poll()
+			draft.step(0)
+		OS.delay_msec(1)
+	return false
+
 func check_house_hung(window: MapWindow) -> void:
 	var job: RoomLadder.Piecework = street_job(window)
 	if job == null:
 		return
 	var draft: HouseDraft = job.houses.drafts[job.id + HOUSE_SIDE]
-	var held: bool = false
+	check(laid_on_worker(draft) and not draft.ready(), "a worker lays the house, and its meshes are left to the ladder")
 	var limit: int = Time.get_ticks_msec() + 30000
 	while window.ladder.building(job.id) and Time.get_ticks_msec() < limit:
-		held = held or window.ladder.houses_hold(job)
-		KitLoad.poll()
-		await process_frame
 		window.ladder.step(Time.get_ticks_usec() + 1000)
-	check(held, "the room waits for its house before the piece that stands it")
 	check(draft.ready() and made_whole(window, job.view), "and is placed once the house is laid")
 	check(hung_of(town_house(job.view), draft) > 0, "the house that stands is the one laid ahead")
 	check(job.houses == null and job.view.houses_laid.is_empty(), "and nothing keeps its draft")
