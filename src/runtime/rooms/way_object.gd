@@ -242,10 +242,10 @@ func shares_leaf() -> bool:
 func stands_in_for_hinge() -> bool:
 	var faces := TypedRead.dict(row, "faces")
 	var hinge := hinge_of(row)
-	if not shares_leaf() or holds_hinge() or not _catalogue.discovering() or not faces.has(hinge) \
+	if not shares_leaf() or holds_hinge() or not faces.has(hinge) \
 			or TypedRead.dict(faces, hinge).get("frame") != TypedRead.dict(faces, face).get("frame"):
 		return false
-	return not other_faces().any(func(way: WayObject) -> bool: return way.holds_hinge() and (way.get_parent() as Node3D).is_visible_in_tree())
+	return not other_faces().any(func(way: WayObject) -> bool: return way.holds_hinge() and way.is_visible_in_tree())
 
 func other_faces() -> Array[WayObject]:
 	var out: Array[WayObject] = []
@@ -262,13 +262,12 @@ func tell_other_faces() -> void:
 func announce(stands: bool) -> void:
 	if not shares_leaf():
 		return
-	var holder := get_parent() as Node3D
 	var heard := tell_other_faces if holds_hinge() else reseat
-	if holder != null and stands != holder.visibility_changed.is_connected(heard):
+	if stands != visibility_changed.is_connected(heard):
 		if stands:
-			holder.visibility_changed.connect(heard, 0 if holds_hinge() else CONNECT_DEFERRED)
+			visibility_changed.connect(heard, 0 if holds_hinge() else CONNECT_DEFERRED)
 		else:
-			holder.visibility_changed.disconnect(heard)
+			visibility_changed.disconnect(heard)
 	if holds_hinge():
 		tell_other_faces()
 	elif stands:

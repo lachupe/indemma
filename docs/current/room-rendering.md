@@ -267,10 +267,11 @@ the body's room's leaves from Room.Info, and the room across's copy with them: a
 room, a DELAYED door slowly. A leaf is a `MeshInstance3D` named `DoorLeaf*` carrying a `Door` (`Door.of()`).
 
 **Which face hangs it.** A way with one hinge hangs its leaf from the hinge face, in that room's view or on the front of
-its unknown house. With Discovery on, while neither stands, the other face of the same frame hangs it, so a door or gate
-never stands open for want of the room behind it, and never twice. The ways decide this among themselves as they enter,
-leave, show and hide (`WayObject.stands_in_for_hinge()`, `reseat()`), not from what is known; a secret way keeps its own
-rules (MAPEDIT.1768).
+its unknown house. While neither shows it (the hinge room not yet known, or its leaf drawn only from inside its house) the
+other face of the same frame hangs it, with Discovery on or off, so a door or gate never stands open for want of the room
+behind it, and never twice. The ways decide this among themselves as they enter, leave, show and hide
+(`WayObject.stands_in_for_hinge()`, `reseat()`), not from what is known; a secret way keeps its own rules (MAPEDIT.1768,
+FIX.2460).
 
 **A door secret from one room only.** With Discovery on and the way not found, the room it is secret from has the cover and the other room the leaf
 (ADR 0504). Many leaves are built for both rooms (a slab as deep as the wall, a boulder, a bookcase on each face), so while the way is shut
