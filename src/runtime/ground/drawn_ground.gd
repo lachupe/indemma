@@ -155,6 +155,9 @@ static func crown_lift(profile: PackedFloat32Array, arm: Rect2, at: Vector2, spa
 		return road
 	return half_lift(profile, arm, at.y) + (road - road_lift(profile, 0.5)) * arm_share(arm, at.y)
 
+static func elbow_lift(profile: PackedFloat32Array, elbow: Vector2i, at: Vector2, span: float) -> float:
+	return road_lift(profile, 0.5 + elbow.x * maxf(0.0, maxf(at.x * elbow.x, at.y * elbow.y)) / span)
+
 static func deck_lift(view: Node3D, point: Vector3) -> float:
 	if view == null or not view.has_meta(DECK_ARCH):
 		return 0.0
@@ -173,6 +176,9 @@ static func deck_lift(view: Node3D, point: Vector3) -> float:
 		if record.has("arms"):
 			var to_deck: Transform3D = record["to_deck"]
 			var on_deck: Vector3 = to_deck * local
+			var elbow: Vector2i = record.get("elbow", Vector2i.ZERO)
+			if elbow != Vector2i.ZERO:
+				return elbow_lift(profile, elbow, Vector2(on_deck.x, on_deck.z), TypedRead.num(record, "span"))
 			for arm: Rect2 in record["arms"]:
 				if on_deck.x >= arm.position.x and on_deck.x <= arm.end.x and arm_out(arm, on_deck.z) > 0.0:
 					lift = arm_lift(profile, arm, Vector2(on_deck.x, on_deck.z), TypedRead.num(record, "span"))
