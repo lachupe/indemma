@@ -23,6 +23,7 @@ func run() -> void:
 		return HouseKitCrown.warm_gems(map.gem_drafts, HouseKitCrown.gem_ids(), Time.get_ticks_usec()).is_empty()),
 		"the gem drafts, which the warmer begins with any map, are whole")
 	await handed_on(map, spaces)
+	await handed_to_shell(spaces, map.gem_drafts)
 	kept_while_awaited(map, spaces)
 	let_go_running(map, spaces[0])
 	print("the longest main-thread step of a house front laid ahead: %.1f ms" % (longest / 1000.0))
@@ -160,19 +161,52 @@ func handed_on(map: MapCatalogue, spaces: Array[String]) -> void:
 			break
 	var draft: HouseDraft = window.warmer.portal_drafts.get(space)
 	check(draft != null and draft.ready(), "the warmer lays the front of a house that is to stand")
+	var made: LocalSpaceRoot = root_of(map, window, space)
+	made.add_icon(made.record)
+	hangs_ahead(window, draft, made.icon, "the house")
+	made.free()
+	window.free()
+
+func root_of(map: MapCatalogue, window: MapWindow, space: StringName) -> LocalSpaceRoot:
 	var made := LocalSpaceRoot.new()
 	made.catalogue = map
-	made.overlay = overlay
+	made.overlay = window.overlay
 	made.window = window
 	made.space = space
 	made.record = map.layout.space(space)
 	root.add_child(made)
-	made.add_icon(made.record)
-	check(window.warmer.portal_drafts.is_empty() and made.icon.portal_ahead == null, "the house takes the front and nothing keeps its draft")
-	if draft != null:
-		var laid: Array = draft.pour.kinds.keys().map(func(key: String) -> Mesh: return draft.pour.mesh_of(key))
-		var hung: Array = made.icon.pieces.map(func(piece: MeshInstance3D) -> Mesh: return piece.mesh).filter(func(mesh: Mesh) -> bool: return laid.has(mesh))
-		check(not hung.is_empty(), "and the front that hangs is the one laid ahead: %d of %d shapes" % [hung.size(), laid.size()])
+	return made
+
+func hangs_ahead(window: MapWindow, draft: HouseDraft, icon: PortalIcon, told: String) -> void:
+	check(icon != null, told + " stands")
+	if icon == null or draft == null:
+		return
+	check(window.warmer.portal_drafts.is_empty() and icon.portal_ahead == null, told + " takes the front and nothing keeps its draft")
+	var laid: Array = draft.pour.kinds.keys().map(func(key: String) -> Mesh: return draft.pour.mesh_of(key))
+	var hung: Array = icon.pieces.map(func(piece: MeshInstance3D) -> Mesh: return piece.mesh).filter(func(mesh: Mesh) -> bool: return laid.has(mesh))
+	check(not hung.is_empty(), "and the front of %s is the one laid ahead: %d of %d shapes" % [told, hung.size(), laid.size()])
+
+func handed_to_shell(spaces: Array[String], gems: Dictionary) -> void:
+	var map: MapCatalogue = front_map(spaces)
+	map.gem_drafts = gems
+	var standing: Array[String] = []
+	for id: String in spaces:
+		var row: Dictionary = map.layout.frames.spaces[StringName(id)]
+		row["display"] = "miniature"
+		row["members"] = TypedRead.arr(HouseKitCrown.portal_plan(id), "rooms")
+		if not LocalSpaceRoot.portal_source(map, StringName(id)).is_empty():
+			standing.append(id)
+	check(not standing.is_empty(), "a shipped front stands over the rooms it covers")
+	if standing.is_empty():
+		return
+	var space := StringName(standing[0])
+	var window: MapWindow = warmed(map, MapOverlay.new())
+	var draft: HouseDraft = await drafted(standing[0])
+	window.warmer.portal_drafts[space] = draft
+	var made: LocalSpaceRoot = root_of(map, window, space)
+	made.display = "miniature"
+	made.build_shell()
+	hangs_ahead(window, draft, made.shell, "the shell over its rooms")
 	made.free()
 	window.free()
 

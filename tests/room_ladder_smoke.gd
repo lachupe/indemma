@@ -267,7 +267,6 @@ func add_room(map: MapCatalogue, id: String, cell: Vector3i, terrain: String, ex
 
 func check_ways_out(window: MapWindow) -> void:
 	var threaded: bool = window.ladder.ways_threaded
-	window.ladder.ways_threaded = true
 	check_way_hung(window)
 	check_way_lost(window)
 	for settled: bool in [true, false]:
@@ -281,6 +280,7 @@ func room_with_way_out(window: MapWindow) -> MapRoomView:
 	window.settle_now()
 	window.resting_pool.flush_resting()
 	RoomWaysBuilder.kept_shapes.clear()
+	window.ladder.ways_threaded = true
 	window.refresh(at(STAIRS[0]))
 	var limit: int = Time.get_ticks_msec() + 30000
 	while not window.pending.is_empty() and Time.get_ticks_msec() < limit:
@@ -302,6 +302,25 @@ func made_whole(window: MapWindow, view: MapRoomView) -> bool:
 func drawn_meshes(view: MapRoomView) -> Array:
 	return view.find_children("*", "MeshInstance3D", true, false).map(func(node: Node) -> Mesh: return (node as MeshInstance3D).mesh)
 
+func end_way_job(window: MapWindow, held: MapRoomView) -> void:
+	window.ladder.ways_threaded = false
+	window.ladder.jobs.cancel(ways_owner(held))
+	window.ladder.jobs.drain()
+
+func stand_in(window: MapWindow, held: MapRoomView, gate: Semaphore) -> int:
+	end_way_job(window, held)
+	var wait_for_gate: Callable = func() -> Variant:
+		var limit: int = Time.get_ticks_msec() + 30000
+		while not gate.try_wait() and Time.get_ticks_msec() < limit:
+			OS.delay_msec(1)
+		return null
+	var sent: int = 0
+	for draft: WayDraft in held.way_drafts():
+		if draft.waits():
+			window.ladder.jobs.run(ways_owner(held), 0, wait_for_gate, func(made: Variant) -> void: draft.take(made))
+			sent += 1
+	return sent
+
 func check_way_hung(window: MapWindow) -> void:
 	var held: MapRoomView = room_with_way_out(window)
 	if held == null:
@@ -312,6 +331,8 @@ func check_way_hung(window: MapWindow) -> void:
 	while draft.waits() and Time.get_ticks_msec() < limit:
 		OS.delay_msec(1)
 		window.ladder.jobs.poll()
+	window.ladder.ways_threaded = false
+	window.ladder.jobs.drain()
 	check(not draft.waits() and window.ladder.building(held.id), "the worker's shapes are taken by the draft before the room is done")
 	if draft.waits():
 		return
@@ -326,7 +347,7 @@ func check_way_lost(window: MapWindow) -> void:
 	var held: MapRoomView = room_with_way_out(window)
 	if held == null:
 		return
-	window.ladder.jobs.cancel(ways_owner(held))
+	end_way_job(window, held)
 	var draft: WayDraft = held.way_drafts()[0]
 	var others: int = 0
 	while draft.out_msec() < RestingPool.PLAN_STALL_MSEC / 2:
@@ -344,6 +365,11 @@ func check_way_at_once(window: MapWindow, settled: bool) -> void:
 	var held: MapRoomView = room_with_way_out(window)
 	if held == null:
 		return
+	var gate := Semaphore.new()
+	var sent: int = stand_in(window, held, gate)
+	check(sent > 0 and held.ways_wait() and window.ladder.jobs.busy(ways_owner(held)), "a way is still out when the room is asked for (%s)" % said)
+	if settled:
+		gate.post(sent)
 	var taken: Array[int] = []
 	window.ladder.jobs.run(&"another", 0, func() -> int: return 7, func(made: int) -> void: taken.append(made))
 	if settled:
@@ -351,6 +377,8 @@ func check_way_at_once(window: MapWindow, settled: bool) -> void:
 	else:
 		window.ladder.step(-1)
 	check(made_whole(window, held) and not window.ladder.jobs.busy(ways_owner(held)), "a room whose way is out is built at once and leaves no job behind (%s)" % said)
+	if not settled:
+		gate.post(sent)
 	window.ladder.settle()
 	check_eq(window.ladder.jobs.pending(), 0, "no job is left (%s)" % said)
 	check_eq(taken, [7], "and a job sent beside the way is taken (%s)" % said)
@@ -360,6 +388,7 @@ func check_way_dropped(window: MapWindow) -> void:
 	if held == null:
 		return
 	var owner: StringName = ways_owner(held)
+	end_way_job(window, held)
 	var gate := Semaphore.new()
 	var late: Array[bool] = []
 	var wait_for_gate: Callable = func() -> bool:
