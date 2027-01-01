@@ -24,7 +24,9 @@ Fact and owner — house.whole_house, tools/house_lab/whole_plan.py. Coordinate 
 
 - Prove clearance by clipping roof planes against the approach, including both edges of the usable opening. Cover the full width of wider gates, secondary approaches, actual signed ground rise and camera in the final check. Do not infer this from wall height alone.
 - Preserve the threshold, exit owner, leaf size, window count, foundation, interior size and roof footprint. Continue the wall and lining to the roof without gaps or floating trim. Keep existing roof damage, cover and pitch. Check multiple rooms and shared ridges together.
-- No local cut or gable at an undiscovered exit. Recheck concealment at 13125, 2044 and 7360 from both sides. Preserve the existing short eave at 110528 and the entrance hood at 104817.
+- No local cut or gable at an undiscovered exit. Check every front from both sides and in every state. Preserve the existing short eave at 110528 and the entrance hood at 104817.
+
+Capture rooms: 101801, 104817, 110528, 99026
 
 ## Validation
 
@@ -35,6 +37,10 @@ At 15326f9d2e, run PYTHONPATH=.:tools python3 -B ../storage/topics/buildings-stu
 At 101801 the underside of the thatch drops to 1.6562 m. Eighteen of 48 primary fronts fall below the 1.70 m figure. Four more are below their 2.10 m door leaf. 104817 is the counterexample to a simple lowest-vertex rule. The hood protects the path even though both outer drips are low. Evidence in storage/topics/buildings-study-1231/pasture/next/clearance.csv.
 
 The architect proposes raising the wall plate continuously where necessary. Test a 2.15 m minimum on a level approach as a design study, with extra clearance for taller openings or raised ground. Avoid a special hood revealing a concealed entrance. Do not raise a separate roof mesh off its walls.
+
+## Decision 2027-01-01, a stated overhang stays
+
+The architect, 2027-01-01, passed on by House Kit Rivendell: "Keep the authored short overhang on 110528 as FIX.2496 specifies, lift only what remains above the casing. Treat explicitly authored overhangs as fixed through the shared rule. Preserve the west light, east stove, and north doorway." Every other eave gives way first, by a fifth of its reach at most.
 
 ## Handoff / resume
 

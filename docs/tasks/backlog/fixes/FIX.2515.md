@@ -12,36 +12,42 @@ verification: {}
 # FIX.2515 — Inside a country house the eave of its own roof hangs before the doorway
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: found while the eaves outside were mended (FIX.2496). Standing in the room of a country house, the eave of the room's own roof hangs before its doorway. At 101801 the eave stands at about 2.16 m and the opening at 2.7 m.
+Outcome: the doorway seen from the room is clear of its own roof. The outside houses (FIX.2496, FIX.2513) are not part of this.
+Constraints: the architect, 2027-01-01: walking clearance and the camera come first. Look at those before changing a shape. The look of the whole house comes before a fixed headroom (the user, FIX.2496). An overhang stated in a house's own form stays as it is.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: house.whole_house, tools/house_lab/whole_plan.py (`inside()`); the measure is `cleared()` in tools/house_lab/door_view.py. The wall height inside comes from `tall` in data/house_kit/whole_forms.json.
+
+Examples, with the lowest edge of the eave before an opening of 2.7 m:
+
+| doorway | eave, m |
+|---|---|
+| 101801 north, 438 west, 9547 west | 2.1 to 2.2 |
+| 103449 north, 119768 north, 4750 south, 8558 west, 973 east, 18767 north | 2.2 to 2.3 |
+| 113080 west, 113693 east, 3079 east | 2.4 |
+| 112678 north, 113702 south, 18769 south | 2.5 |
+| 10960 west | 2.7 |
+
+Capture rooms: 101801, 438, 103449, 3079
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The player figure walks in and out of each example without meeting the roof, with the door open.
+- The camera neither catches on the eave nor looks into the underside of the roof while walking through, in both directions.
+- Only then the look: from the room no roof hangs before the opening or its frame.
+- Inside and outside stay one house: same ridge, windows, doorway place, hearth and furniture. Every state of a front is treated alike.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Fast: tests/test_whole_houses.py with the eave measured on the inside plans too. Deep: tests/whole_house_smoke.gd and a walk with captures at the example rooms on a matching build.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Measured from the stored inside plans on fix/2496-doors-eaves-0101. Nothing was seen in the game yet.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2027-01-01 CET
+Implemented: nothing
+Next action: walk the examples and watch the camera, then bring the architect the choice between a higher room wall and a shorter inside eave.
+Blockers / unverified: whether the roof is drawn at all where the camera stands in the room.
