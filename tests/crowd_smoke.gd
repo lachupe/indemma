@@ -908,6 +908,7 @@ func wet_beach(view: MapRoomView, place: Place) -> void:
 	check(not PropSlots.usable(view, far_in, post, none), "a post is not put up in the water")
 	view.remove_meta(DrawnGround.WET_FLOOR)
 	check(PropSlots.usable(view, far_in, post, none), "the same place on dry ground takes it")
+	check(PropSlots.usable(null, far_in, post, none), "a place beside a room is judged without a room")
 
 func measured_flat(view: MapRoomView, place: Place) -> void:
 	var record: Dictionary = {"zone": square(OPEN_HALF, OPEN_HALF)}
