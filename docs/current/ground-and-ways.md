@@ -246,7 +246,8 @@ once on the final land (release step 8s, `bake/ways/ledge_course.py`) and the ga
 the land or hanging off it, at a tread or on the shelf between two treads (FIX.1305). Its two legs (the record's `legs`), from each room's end of the way to the first and the last tread, follow the land:
 no steeper than ground that is no face, never through rock, air or the shelf's own rock (`leg_walks()`). Where the first start of the lanes has no
 such leg they start elsewhere on the face (`starts()`: the other side, along the band, more and shorter lanes), and on a face taller than a ladder climbs at last between the land's own
-heights beside the way's line, where the foot or the rim slopes along the face (`face_ends()`, `lane_levels()`); else the way is a ladder ("no course"). At a turn the lower lane stands 1.15 farther out and
+heights beside the way's line, where the foot or the rim slopes along the face (`face_ends()`, `lane_levels()`); else the way is a ladder ("no course"). So that lanes fit, the land's step
+(`bake/planes/massifs.py` `lay_step()`) makes a face taller than a ladder climbs all along its line one whole face, past the ends of the rooms' other walked sides; the walks there stay as solved. At a turn the lower lane stands 1.15 farther out and
 the upper lane's rock ends beside it; away from the turn the lower lane goes back under the upper one, whose underside thins, so that a figure's height (2.0) is free over
 the treads but for the turn itself and the middle of lanes too short for both (`ledge_shelf.py`, its twin `LedgeShelf`, which the drawn section reads). No land is cut for a ledge (BAKE.102). A ladder on the land stands in stages against each face (`land_stages()`). `GroundWayBuilder` builds the
 piece in the drawing room's `Ground`, the room at the pair's lower end (`drawer()`). A figure walks
