@@ -12,39 +12,36 @@ verification: {}
 # PERF.323 — The list of hidden ways is built anew every frame
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: found by Performance tickets on 2027-01-01 while measuring a view in which nothing moves.
+Outcome: the list of hidden ways is made once for a map, not in every frame. How a found way changes the land stays as it is.
+Depends on: none
+Constraints: a way found, forgotten, or Discovery switched on or off still changes the land at once; the baked map's seats file stays the only source.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: none new; the hidden ways are read by BuriedWays from the baked mouth seats.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- In a frame in which nothing changed the list is not made again.
+- Another map has its own list.
+- A found way is still laid into the land and a forgotten one taken out.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+found_land_smoke
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- Making the list takes 1.53 to 1.68 ms (storage/topics/arrival-minute-0101/now-3.log). Land in a settled view: 1.91 to 2.57 ms a frame before at the start room (now-1.log), 0.11 to 0.14 ms after at 1607. The two places differ, so only the 1.6 ms of the list are proven directly.
+- Independent review: LAND (storage/topics/hidden-list-0101/REVIEW.md).
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2027-01-01, CET
+Commit: 2be457dc7f, merged into perf/245-sound-steps-0101
+Implemented: FoundLand keeps the list until the map is another one.
+Validation: reviewed; the landing gate on the joined branch is still to run.
+Next action: landing gate once the running landing is on main, then hand over.
+Blockers / unverified: none
 
 ## Note 2027-01-01
 
