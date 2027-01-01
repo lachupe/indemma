@@ -106,7 +106,7 @@ store; nothing went to GitHub.
 - The independent review found eight faults in three rounds (`<storage>/fix2397/review/findings.md`), all repaired with tests. The worst: a library
   checkout that lacked a left-out picture could push and drop it from the library without `--prune`.
 
-## Switch to the new repository (agreed in general by the user 2026-12-30; the hour still to ask)
+## Switch to the new repository (agreed by the user; directly after package bake0101b)
 
 Built and rehearsed with FEAT.915 on `feat/915-store-switch` (2027-01-01). It replaces the plan of 2026-12-30; commands and their order:
 `docs/manual/store-and-machine.md`, "A new store repository".
@@ -190,7 +190,10 @@ Nothing the bake writes changes. Never start a bake for it: it rides with the ne
 Step 1 is on main since 2026-12-30 (package bake1230e, 738ef9d5ac). First real push under it: props, store commit 182003aa (MAPEDIT.1814, another session):
 5616 files in the manifest, 4073 stored, 1543 (641 MB) only inside their .glb; each of them cut out and its sha256 right, none missing, none lost from
 the manifest (`<storage>/fix2397/check_push.py`).
-Next action: the last stage of FEAT.915 lands with a bake that runs anyway; then ask the user for the hour of the switch and tell the landing session.
+The user, 2027-01-01 evening: "Land the code, finish the move?", right after a list of the steps left (the repository made, filled, arch changed over, the record
+landed, the old one archived). Read as the go for them, directly after the code lands.
+Next action: the code is in package bake0101b (its bake is finished; its release file world-83422f1b-2844bfbad62b.bundle arrived on GitHub, 540 MB). Once it is on main: the switch
+at once. The landing session is asked to start nothing in that hour (board b9c237ce38ad).
 After the switch: step 3 (size guard) and step 4.
 Blockers / unverified: the hour of the switch; the bundle of 2026-10-29 counts as lost. The user, 2026-12-30: "Either gone or in the
 WD backup". Looked for by name on the WD drive (the project's backup folder: `keep/`, its archive, the cleanup, removed-checkout and release folders, the
