@@ -101,3 +101,7 @@ Heights compared on 31 December, asked by the user: "Can you compare the output 
 ## Decision 2026-12-31: option B
 
 The user, 2026-12-31, on "If you want Godot out anyway, the clean way is to move these rules into C++ once, for both the game and the bake": "Ow, hell, do it then". So option B: one implementation of the ground and planting rules in the C++ core, loaded by the game as its native library and by the bake without Godot; the GDScript producers go in the same change. They had been told: a big job, almost no time saved. Condition kept: every room's ground, plants, stamps and asks equal to today's.
+
+## Parked 2027-01-01
+
+The user, 2027-01-01: "Park c++ move for now". This replaces the go of 31 December. Godot stays in step 8t. Price told: about 7,000 lines of rules, and about 15,000 lines of map reading they use; hardly any bake time saved (8t 97 s can run beside 8f 263 s).
