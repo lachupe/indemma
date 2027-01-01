@@ -18,6 +18,9 @@ var roofs: Dictionary[String, MapRoof] = {}
 var masses: Array[Node3D] = []
 var natural: bool = false
 var icon: PortalIcon
+var lay: DrapeJob
+var after_lay: Array[Callable] = []
+const LAY_STEP_USEC: int = 2000
 var ground: Node3D
 var cap: MeshInstance3D
 var cap_faded: bool = false
@@ -181,8 +184,7 @@ func configure(map: MapCatalogue, visuals: MapOverlay, id: StringName, index: Bu
 func stand_model(shown: Dictionary, origin: Vector3i, ground_too: bool = false) -> void:
 	if BuildingFront.in_course(self):
 		if BuildingFront.stand_front(self, BuildingFront.course_shown(shown), origin, ground_too):
-			BuildingFront.record_opening(self, origin)
-			BuildingFront.mark_structure(self)
+			once_laid(mark_opening.bind(origin))
 		return
 	if not BuildingFront.stand_front(self, shown, origin, ground_too):
 		add_icon(shown)
@@ -193,13 +195,70 @@ func stand_model(shown: Dictionary, origin: Vector3i, ground_too: bool = false) 
 		CaveMouth.knob_stood(icon)
 		if icon != null and not icon.earthen:
 			var way: Dictionary = EntranceModels.way_of(catalogue, record, entry)
-			HouseDoor.adopt(catalogue, icon, str(way.get("room", entry.get("room", ""))), str(way.get("dir", entry.get("dir", ""))), icon.drop_piece)
+			once_laid(HouseDoor.adopt.bind(catalogue, icon, str(way.get("room", entry.get("room", ""))), str(way.get("dir", entry.get("dir", ""))),
+				icon.drop_piece))
+	once_laid(finish_standing.bind(origin))
+
+func finish_standing(origin: Vector3i) -> void:
 	ModelFooting.submerge(self, origin)
+	mark_opening(origin)
+
+func mark_opening(origin: Vector3i) -> void:
 	BuildingFront.record_opening(self, origin)
 	BuildingFront.mark_structure(self)
 
+func lay_later(job: DrapeJob) -> void:
+	if lay != null:
+		lay.cancel()
+	after_lay.clear()
+	lay = job
+	icon.visible = false
+	set_process(true)
+
+static func relight_panes(pieces: Array[MeshInstance3D]) -> void:
+	for piece: MeshInstance3D in pieces:
+		for child: Node in piece.get_children():
+			if child is WindowLight.PieceGlass:
+				(child as WindowLight.PieceGlass).relight()
+
+func once_laid(then: Callable) -> void:
+	if lay == null:
+		then.call()
+	else:
+		after_lay.append(then)
+
+func _ready() -> void:
+	set_process(lay != null)
+
+func _process(_delta: float) -> void:
+	lay_on()
+
+func lay_on() -> void:
+	if lay == null:
+		set_process(false)
+		return
+	var until: int = Time.get_ticks_usec() + mini(LAY_STEP_USEC, FrameBudget.left_now(&"settlement.lay"))
+	FrameBudget.begin(&"settlement.lay")
+	var laid: bool = lay.step(until)
+	FrameBudget.end(&"settlement.lay")
+	if not laid:
+		return
+	relight_panes(lay.pieces)
+	lay = null
+	set_process(false)
+	for then: Callable in after_lay:
+		then.call()
+	after_lay.clear()
+	icon.visible = true
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE and lay != null:
+		lay.cancel()
+
 func add_icon(shown: Dictionary) -> void:
 	icon = PortalIcon.new()
+	if window != null:
+		icon.houses_ahead = window.warmer.outside_houses(StringName(str(shown.get("id", ""))))
 	add_child(icon)
 	icon.build(BuildingFront.with_entrance(catalogue, shown, EntranceModels.way_of(catalogue, record, entry)), look())
 	WayCover.hang(icon, catalogue, TypedRead.text(entry, "room"), TypedRead.text(entry, "dir"))
@@ -316,10 +375,14 @@ func configure_portal(map: MapCatalogue, visuals: MapOverlay, way: Dictionary, i
 		shown["model"] = EntranceModels.BUILT
 	var hand_outside: bool = str(way["by"]) == "hand"
 	if hand_outside:
+		var kept: Dictionary = layout.space(space)
+		var own: String = str(way["model"])
+		if own.is_empty() and str(way["icon"]) == str(kept.get("icon", "")):
+			own = str(kept.get("model", ""))
 		shown["icon"] = str(way["icon"])
 		shown.erase("smial_rooms")
-		if not str(way["model"]).is_empty():
-			shown["model"] = str(way["model"])
+		if not own.is_empty():
+			shown["model"] = own
 	var height: float = 0.0
 	if way.has("sized"):
 		height = -float(way.get("sink", 0.0))

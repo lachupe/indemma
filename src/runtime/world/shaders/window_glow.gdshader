@@ -12,7 +12,7 @@ varying vec3 pane_position;
 varying vec4 pane_meta;
 
 void vertex() {
-	pane_meta = INSTANCE_CUSTOM;
+	pane_meta = INSTANCE_CUSTOM + vec4(UV2, 0.0, 0.0);
 	pane_position = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 }
 
