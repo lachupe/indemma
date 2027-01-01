@@ -24,7 +24,7 @@ const WALL_LEAVES: Array[String] = ["slab", "furniture", "cloth", "inlay", "rock
 ## The leaves WayObject draws itself (a field's and a palisade's gate): no look here.
 const OWN_LEAVES: Array[String] = ["field_gate", "palisade_gate"]
 ## The metals of a plated leaf (door_look.metal_of() of the bake): its colour, roughness and metallic.
-const METAL_TONES: Dictionary = {"iron": [Color("5a5b5e"), 0.5, 0.6], "bronze": [Color("8f6a3c"), 0.42, 0.65], "silver": [Color("c2c7cc"), 0.34, 0.7]}
+const METAL_TONES: Dictionary = {"iron": [Color("3b3a3a"), 0.6, 0.45], "bronze": [Color("5e4324"), 0.5, 0.5], "silver": [Color("74797e"), 0.42, 0.55]}
 const PLUG_DEPTH: float = 0.8
 const PLANNED_WALL_HALF: float = 0.5
 const HUNG_BY_THE_JAMB: Array[String] = ["plank", "kit", "timber_gate", "iron_gate", "portcullis"]
