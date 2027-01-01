@@ -14,6 +14,7 @@ landed: "697d4e3ffa4f 2027-01-01"
 review: {"reviewer": "floors reviewer (fresh)", "model": "opus", "day": "2026-12-31", "sha": "875a7cf1d057", "verdict": "land", "check": ["active_area_smoke"], "remaining": "active_area_smoke must run before landing; views 119803 110561 101332", "source": "<storage>/topics/town-reports-1231/REVIEW-floors.md", "topic": {}, "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d", "landed": "697d4e3ffa4f 2027-01-01"}
 stage: "live"
 stage_note: "Missing to close: the rest of the work: active_area_smoke must run before landing; views 119803 110561 101332; the builder's name, to know the review is independent (ticket_review.py attribute MAPEDIT.1845 --session=NAME); the picture check (the request stores a camera)"
+implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d"]
 ---
 
 # MAPEDIT.1845 — this thing shouldnt starn in the way, really
