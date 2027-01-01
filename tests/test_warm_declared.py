@@ -59,6 +59,7 @@ HELD_ELSEWHERE = {
     "rooms/town_kit.gd": "held by the catalogue rows of the census",
     "rooms/wall_pieces.gd": "held by the catalogue rows of the census; SurfaceTool format to be read on a run",
     "rooms/way_builder.gd": "the house wall shader on a stair or arch part, declared by HouseScans.warm_drawn()",
+    "rooms/way_lid.gd": "the ring of a plank leaf: plain boxes of HouseKitCrown.beams_mesh (normals only: format 7), held by the plain rows",
     "rooms/way_looks/way_looks.gd": "plain courses (HouseKitCrown.add_course sets normals only: format 7), held by the plain rows",
     "rooms/way_object.gd": "the web (alpha, two-sided) at format 23, held; the woven source is plain",
     "world/barrier_preload.gd": "builds the barrier meshes ahead, drawn in the materials of rooms/barrier_* (see them)",
