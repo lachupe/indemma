@@ -295,6 +295,31 @@ func _front_footing() -> void:
 	var walls: AABB = FrontFooting.box_of(FrontFooting.body_of(cabin).slice(0, laid))
 	var base: AABB = FrontFooting.box_of(stone)
 	check(base.size.x * base.size.z >= walls.size.x * walls.size.z * 0.5, "the footing stands under the whole cabin, not under its step: %s, walls %s" % [base, walls])
+	var block := BoxMesh.new()
+	var apart: Array[MeshInstance3D] = []
+	for x: float in [-4.5, 4.5, 0.0]:
+		var part := MeshInstance3D.new()
+		part.mesh = block
+		part.position.x = x
+		apart.append(part)
+	apart[2].scale = Vector3(10.0, 3.0, 1.0)
+	var feet: Array[MeshInstance3D] = [apart[0], apart[1]]
+	var wide: Array[MeshInstance3D] = [apart[2]]
+	check(not FrontFooting.carries(feet, wide), "two small feet at the ends of a house do not carry it")
+	check(FrontFooting.carries(wide, wide), "a stone foot under the whole house carries it")
+	for part: MeshInstance3D in apart:
+		part.free()
+	var walls_foot: float = INF
+	for row: Dictionary in HouseKitCrown.portal_plan("space:house-878")["placements"]:
+		if str(row["key"]).contains("/skirt/xp/"):
+			walls_foot = float(row["origin"][1]) - float(row["size"][1]) * 0.5
+	var under_walls: AABB = FrontFooting.box_of(stone.slice(0, 1))
+	check(absf(under_walls.end.y - walls_foot) < 0.05, "the stone meets the walls' foot, not the lower board at the door: %.2f, walls %.2f" % [under_walls.end.y, walls_foot])
+	var eaved := PackedVector3Array()
+	for corner: Vector2 in [Vector2(-1.0, -1.0), Vector2(1.0, -1.0), Vector2(1.0, 1.0), Vector2(-1.0, 1.0)]:
+		eaved.append(Vector3(corner.x * 2.0, 0.0, corner.y * 2.0))
+		eaved.append(Vector3(corner.x * 4.0, 1.5, corner.y * 4.0))
+	check_eq(FrontFooting.foot_level(eaved, AABB(Vector3(-4.0, 0.0, -4.0), Vector3(8.0, 5.0, 8.0))), 0.0, "wide low eaves are not the foot of a house")
 	var grained := MeshInstance3D.new()
 	grained.material_override = HouseKitCrown.crown_material("home_stone", "")
 	check(FrontFooting.stone_of(grained) != grained.material_override, "a finish laid along a part's own grain is not stretched over a footing")
