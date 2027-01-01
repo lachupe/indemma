@@ -11,10 +11,11 @@ verification: {"scenario": "no black face seen from 2016 at the FIX.2258 camera"
 topic_plan: "self"
 fast_check: "terrain_smoke"
 deep_check: "2016 picture"
-implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
 landed: "2bcee51c84a9 2027-01-01"
+implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
+review: {"reviewer": "Reviews (Antigravity)", "model": "Gemini Neon", "day": "2027-01-01", "sha": "2bcee51c84", "verdict": "land", "check": ["test_land_shader.py"], "remaining": "The picture from the FIX.2258 camera is still owed.", "source": "<storage>/topics/bugfixing-1230/reviews/review-376.md", "landed": "2bcee51c84a9 2027-01-01", "topic": {}, "recorded_by": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a"}
 stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 no black face seen from 2016 at the FIX.2258 camera"
+stage_note: "Missing to close: the rest of the work: The picture from the FIX.2258 camera is still owed. \u00b7 planned: scenario \u00b7 no black face seen from 2016 at the FIX.2258 camera"
 ---
 
 # FIX.2398 — Black pit at the south-west corner of the dug-in hut of 2005, seen from 2016
@@ -39,3 +40,15 @@ Capture rooms: 2016 2005 2004
 ## Note 2026-12-31
 
 31 Dec: main 2081f0838b, from 2016 toward the south-west: no black face or pit in this view (v2398.png, same run); the ticket's own camera (FIX.2258) is still owed before it can close.
+
+## Independent review 2027-01-01 · 2bcee51c84 · Reviews (Antigravity)
+
+- reviewer: Reviews (Antigravity)
+- model: Gemini Neon
+- day: 2027-01-01
+- sha: 2bcee51c84
+- verdict: land
+- check: test_land_shader.py
+- remaining: The picture from the FIX.2258 camera is still owed.
+- source: <storage>/topics/bugfixing-1230/reviews/review-376.md
+- recorded_by: 2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a
