@@ -122,6 +122,7 @@ func check_all(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayout) 
 	var hand: Variant = JsonFile.read_if_exists(MOUTHS_HAND)
 	var excepted: Dictionary = (hand as Dictionary).get("mouths", {}) if hand is Dictionary else {}
 	var floating: Array[String] = []
+	var footed: Array[String] = []
 	var buried: Array[String] = []
 	var hollow: Array[String] = []
 	var bare: Array[String] = []
@@ -204,6 +205,8 @@ func check_all(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayout) 
 				var placed: Transform3D = made.transform * made.icon.transform
 				var box: AABB = ModelFooting.bounds(made.icon)
 				var over: float = ModelFloat.air(made, Vector3i.ZERO)
+				if made.icon.has_meta(FrontFooting.META):
+					footed.append("%s %.2f" % [label, float(made.icon.get_meta(FrontFooting.META))])
 				var front: Vector3 = placed * Vector3(box.get_center().x, box.position.y, box.position.z + 0.6)
 				var base: float = NAN
 				if str(made.icon.get_meta(CaveMouth.MOUTH, "")) == "hole" and made.icon.has_meta(CaveMouth.CENTRE) and not bool(made.record.get("inside", false)):
@@ -247,6 +250,7 @@ func check_all(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayout) 
 			made.queue_free()
 	print("entrances: %s" % [counts])
 	print("entrances: skipped, off storey 0 (the land serves storey 0 only) %d %s" % [off_storey.size(), off_storey])
+	print("entrances: on a stone footing %d %s" % [footed.size(), footed])
 	print("entrances: floating %d %s" % [floating.size(), floating.slice(0, 20)])
 	print("entrances: buried %d %s" % [buried.size(), buried])
 	print("entrances: open behind the plate %d %s" % [hollow.size(), hollow])
