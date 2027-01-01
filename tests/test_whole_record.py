@@ -177,6 +177,20 @@ class Windows(unittest.TestCase):
         self.assertTrue(frames[0])
         self.assertEqual(frames[0], frames[1])
 
+    def test_each_face_of_a_log_wall_takes_the_colour_its_form_gives_its_logs(self):
+        timber = {"wall_material": "log", "wall_pattern": "logs", "lining_material": "log"}
+        for more, outer, inner in (({}, whole_plan.LOG_COLOUR, whole_plan.LOG_COLOUR), ({"wall_logs": "817f6f"}, "817f6f", whole_plan.LOG_COLOUR), ({"wall_logs": "817f6f", "lining_logs": "8a7c65"}, "817f6f", "8a7c65")):
+            for made in (inside(form(**timber, **more)), outside(form(**timber, **more))):
+                logs = [row for rows in made.ground.values() for row in rows if row["part"] == "vale_log"]
+                within = {row["colour"] for row in logs if row["role"] == "interior" or "/reveal-" in row["key"]}
+                self.assertEqual(({row["colour"] for row in logs if row["role"] != "interior" and "/reveal-" not in row["key"]}, within), ({outer}, {inner}))
+
+    def test_a_colour_for_logs_is_refused_on_a_face_without_logs(self):
+        for field in ("wall_logs", "lining_logs"):
+            skin = field.partition("_")[0]
+            with self.assertRaisesRegex(whole_record.NoPlan, f"{field} is '817f6f': {skin}_material is no log"):
+                whole_record.checked("1", form(**{f"{skin}_material": "stone", field: "817f6f"}))
+
     def test_a_form_is_not_changed_by_building_from_it(self):
         said = form(windows=windows({"north": {"count": 1, "shape": "round"}}))
         before = copy.deepcopy(said)

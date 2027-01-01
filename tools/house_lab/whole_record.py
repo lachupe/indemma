@@ -69,9 +69,11 @@ FIELDS: dict[str, tuple[Callable[[object], bool], str]] = {
     "state": one_of("kept", "old", "broken"),
     "wall_material": one_of(*WALLS),
     "wall_colour": COLOUR,
+    "wall_logs": COLOUR,
     "wall_pattern": one_of(*P.FACE_PATTERNS, "logs", "patched", "squared"),
     "lining_material": one_of(*WALLS, "carved_wood"),
     "lining_colour": COLOUR,
+    "lining_logs": COLOUR,
     "tall": METRES,
     "body": (lambda value: isinstance(value, dict) and set(value) == set(SIDES) and all(number(line) and line > 0 for line in value.values()), "the metres from the middle to each of the four sides"),
     "roof_form": one_of(*P.ROOF_FORMS),
@@ -145,6 +147,9 @@ def checked(room: str, form: dict, text_of: Callable[[str], str] | None = None) 
             raise refused(room, field, row["is"], f"it has to be {FIELDS[field][1]}")
         if not any(row.get(source) for source in SOURCES):
             raise refused(room, field, row["is"], "it gives neither the words it rests on nor a reason")
+    for skin in ("wall", "lining"):
+        if f"{skin}_logs" in form and form.get(f"{skin}_material", {}).get("is") != "log":
+            raise refused(room, f"{skin}_logs", form[f"{skin}_logs"]["is"], f"{skin}_material is no log")
     if "windows" in form and "window_shape" in form and ("shape" in form["windows"] or any(isinstance(said, dict) and "shape" in said for said in form["windows"]["is"].values())):
         raise refused(room, "window_shape", form["window_shape"]["is"], "windows already says the shape")
     if "chimney" in form and form["chimney"]["is"] == form.get("hearth", {}).get("is"):

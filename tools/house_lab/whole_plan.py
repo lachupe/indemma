@@ -34,6 +34,7 @@ APART = 0.32
 LOG_HIGH, LOG_THICK, LOG_LAP = 0.5, 0.56, 1.0
 LOG_BACK, LOG_BACK_INSIDE = 0.27, 0.33
 UPRIGHT_FROM, LOG_LEAST = 0.3, 0.45
+LOG_COLOUR = "c8b08c"
 TIMBER, IRON = "timber", "rust_iron"
 FITTED: dict[str, dict[str, float]] = {}
 FRONTS = {"along the door": lambda side: "x" if side in ("north", "south") else "z", "through the door": lambda side: "z" if side in ("north", "south") else "x"}
@@ -315,7 +316,7 @@ def board_of(material: str) -> str:
     return "plank" if material == "log" else material
 
 
-def logged(row: dict, side: str, within: bool, small: bool) -> list[dict]:
+def logged(row: dict, side: str, within: bool, small: bool, colour: str) -> list[dict]:
     """The logs of a stretch of wall lie with their backs in the board, their fronts where the board's face was."""
     foot, high = row["origin"][1] - row["size"][1] / 2, row["size"][1]
     count = max(1, round(high / LOG_HIGH))
@@ -336,7 +337,7 @@ def logged(row: dict, side: str, within: bool, small: bool) -> list[dict]:
         origin = [row["origin"][0], round(up, 4), row["origin"][2]]
         origin[at] = round(face + into * LOG_THICK / 2, 4)
         made.append({**row, "key": f"{row['key']}/log-{i}", "part": "vale_log", "shape": "anchor", "origin": origin,
-                     "size": [round(long, 4), round(tall, 4), LOG_THICK], "material": "home_log", "colour": "c8b08c"})
+                     "size": [round(long, 4), round(tall, 4), LOG_THICK], "material": "home_log", "colour": colour})
     return made
 
 
@@ -429,7 +430,7 @@ def laid(name: str, form: dict, body: Body, front: str, ways: list[Way], kept: l
         within = row["role"] == "interior" or "/reveal-" in row["key"]
         skin = lining if within else wall
         skinned = skin["material"] == "log" and side not in touch and (row["part"] in ("wall", "wall_half", "plain_end") or "/reveal-" in row["key"]) and not row["key"].startswith("post/")
-        ground[side] += logged(row, side, within, small(form)) if skinned else [row]
+        ground[side] += logged(row, side, within, small(form), skin.get("logs", LOG_COLOUR)) if skinned else [row]
     for way in ways:
         if way.compact:
             frame_door(ground, body, way, tall)
@@ -455,10 +456,10 @@ def laid(name: str, form: dict, body: Body, front: str, ways: list[Way], kept: l
         for within, skin, thick, at in ((False, wall, SKIN, face - SKIN / 2), (True, lining, WALL - SKIN, face - (WALL + SKIN) / 2)):
             row = box(bay, "bay/lining" if within else "bay/wall", "wall", middle - half - long / 2, tall / 2, at,
                       (long, tall, thick), board_of(skin["material"]), skin["colour"], role="interior" if within else "exterior")
-            rows.extend(logged(row, bay, within, True) if skin["material"] == "log" else [row])
+            rows.extend(logged(row, bay, within, True, skin.get("logs", LOG_COLOUR)) if skin["material"] == "log" else [row])
         over = box(bay, "bay/over-stove", "wall", middle, (whole_openings.HOB + tall) / 2, face - (WALL + SKIN) / 2, (2 * half, tall - whole_openings.HOB, WALL - SKIN),
                    board_of(lining["material"]), lining["colour"], role="interior")
-        rows.extend(logged(over, bay, True, True) if lining["material"] == "log" else [over])
+        rows.extend(logged(over, bay, True, True, lining.get("logs", LOG_COLOUR)) if lining["material"] == "log" else [over])
         ground[bay] = rows + whole_openings.workshop(bay, face, middle, tall, half, long, outside=window == OUTSIDE_WINDOW)
     roof = [row for row in outer if not row.get("ground")]
     for row in roof:
