@@ -1,4 +1,4 @@
-"""release.sh's steps, each started as soon as all it waits for has ended well (step_folders.waits_for()), at most BAKE_STEPS of machine.conf at once.
+"""release.sh's steps, each started as soon as all it waits for has ended well (step_folders.waits_for(), AFTER), at most BAKE_STEPS of machine.conf at once.
 
 release.sh hands its steps and left-out lines over on stdin, words that end in NUL, in the recipe's order: `step TAG TITLE LINE N WORD...`
 (LINE: the command as bash quotes it, N: the number of its words) and `say LINE`. Each step runs as `bake.step_folders run`. What a
@@ -6,11 +6,12 @@ step prints is one block: the blocks come in the order the steps started, the ol
 that is the plain order.
 
 A step that fails ends the run: no other starts, those that run get SIGTERM and are waited for. A stop (SIGTERM) goes to each running step,
-a second one too. With more than 1 at once the steps are told so by a ledger (bake/steps_beside.py). RESULTS in the work folder
+a second one too. With more than 1 at once the steps are told so by a ledger (bake/steps_beside.py), and a step of AFTER
+also waits for the later one named there: both want most of the memory, and a pool keeps the size it got at its start. RESULTS in the work folder
 holds afterwards the tag and title of the step the run ended at and a line for each step's wall time. release.sh runs it as
 `python3 -m bake.step_schedule`.
 
-Exit: 0 every step ran, 1 a step failed, 75 its Godot got no slot, 143 stopped."""
+Exit: 0 every step ran, 1 a step failed or some wait for each other, 75 its Godot got no slot, 143 stopped."""
 from __future__ import annotations
 
 import argparse
@@ -30,6 +31,7 @@ RESULTS = "schedule.txt"
 LEDGER = "steps-running.jsonl"
 OUT, ERR = 1, 2
 NO_SLOT, STOPPED = 75, 143
+AFTER = {"8f": "8t"}
 
 
 class Block:
@@ -100,6 +102,9 @@ class Schedule:
         self.steps = [item for item in plan if isinstance(item, Step)]
         tags = {step.tag for step in self.steps}
         self.waits = {step.tag: step_folders.waits_for(step.tag) & tags for step in self.steps}
+        for tag, first in AFTER.items():
+            if at_once > 1 and {tag, first} <= tags:
+                self.waits[tag] = self.waits[tag] | {first}
         self.printer = Printer()
         self.selector = selectors.DefaultSelector()
         self.running, self.started = [], []
@@ -139,6 +144,11 @@ class Schedule:
         if self.ledger and os.path.exists(self.ledger):
             os.remove(self.ledger)
         self._write_results(results)
+        stuck = [step.tag for step in self.steps if step.child is None]
+        if stuck and self.failed is None and not self.stops:
+            self.printer.open().put(ERR, "release.sh: these steps wait for each other and never ran: %s" % " ".join(stuck))
+            self.printer.flush()
+            return 1
         if self.stops:
             return STOPPED
         return 0 if self.failed is None else NO_SLOT if self.no_slot else 1
