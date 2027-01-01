@@ -5,11 +5,17 @@ status: "open"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "Client settings redesign"
 verification: {"test": "client_settings_redesign_smoke, client_settings_smoke, keys_capture_smoke, rule_editor_smoke, settings_window_smoke, log_settings_smoke, keymap_overlay_smoke, slot_panel_redesign_smoke, test_hud_style_contract, test_hud_window_rules"}
 topic_plan: "self"
 fast_check: "client_settings_redesign_smoke, client_settings_smoke, keys_capture_smoke, settings_window_smoke"
 deep_check: "quick_gate --landing"
+implementers: ["Client settings redesign"]
+stage: "in-progress"
+branch: "feat/client-settings-redesign"
+worktree: "mume3d-client-settings"
+stage_note: "Implementing approved client settings redesign."
+assignment: {"session": "Client settings redesign", "name": "Client settings redesign", "machine": "archalpha", "worktree": "mume3d-client-settings", "branch": "feat/client-settings-redesign", "started": "2027-01-01T19:25:42Z"}
 ---
 
 # FEAT.946 — Client settings redesign: unified Settings rail, safe key/combo/mouse capture, structured rule editors, and Files & Setup
