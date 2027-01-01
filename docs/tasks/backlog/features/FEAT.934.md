@@ -11,11 +11,12 @@ topic_plan: "self"
 fast_check: "Run tower geometry checks and generated plan comparisons"
 deep_check: "Inspect landed approach, sentry room and lookout in game"
 track: "House kit"
-implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "House Kit Rivendell"]
 stage: "in-progress"
 branch: "feat/grey-tower-0101"
 worktree: "mume3d-grey-tower-0101"
 assignment: {"session": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "name": "House Kit Rivendell", "machine": "archalpha", "worktree": "mume3d-grey-tower-0101", "branch": "feat/grey-tower-0101", "started": "2027-01-01T00:36:20Z"}
+implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "House Kit Rivendell"]
+review: {"reviewer": "Codex review_high", "model": "Codex", "day": "2027-01-01", "sha": "fad03b6bcb06", "verdict": "land", "check": ["test_watch_rooms.py", "test_badland_tower.py"], "source": "Independent Codex reviews in storage/topics/site-atlas-0101/review-high.md and review-towers.md. Gate and post-bake views still due.", "topic": {}, "recorded_by": "01a2b484-7cd8-7d62-942e-dcd483625d8a"}
 ---
 
 # FEAT.934 — Grey Mountains dark tower, slate entrance, sentry murals and lookout
@@ -37,3 +38,14 @@ Review generated geometry and focused tests before landing. Check the approach a
 ## Decisions and evidence
 
 Private site atlas of 2027-01-01, Grey Mountains and Fornost road books.
+
+## Independent review 2027-01-01 · fad03b6bcb06 · Codex review_high
+
+- reviewer: Codex review_high
+- model: Codex
+- day: 2027-01-01
+- sha: fad03b6bcb06
+- verdict: land
+- check: test_watch_rooms.py, test_badland_tower.py
+- source: Independent Codex reviews in storage/topics/site-atlas-0101/review-high.md and review-towers.md. Gate and post-bake views still due.
+- recorded_by: 01a2b484-7cd8-7d62-942e-dcd483625d8a
