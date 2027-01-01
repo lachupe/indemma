@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Found 2027-01-01 in a player's log
+
+Found with FIX.2517 when the user asked: "75 GB? How comes?" - OS.get_memory_info()['available'] on Windows is CommitLimit (RAM plus page file), a constant; godot source platform/windows/os_windows.cpp get_memory_info(). On a 64 GB PC it says 75138 MB from the first to the last line. 'free' is PhysicalAvailable, the RAM that is really left. - MemoryBudget.available_bytes() uses 'available' wherever /proc/meminfo is missing. So on Windows the 'half of what is available' limit never bites, the low-water mark never comes, and nothing is given back when other programs fill the RAM: the room cache keeps its 50 % share of all RAM. - Same field: StartPick.this_machine(), QuitExit's check, SystemReport and the SHADER lines of the warm-up. ProcessMemory gives -1 for the game's own memory on Windows, so our logs cannot show a shortage there. Read in code and one log; no run on Windows yet. Wanted: one place that tells the free RAM on every system ('free' on Windows; macOS to be looked at), all callers through it, and the game's own memory on Windows in the logs.
