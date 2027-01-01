@@ -359,6 +359,19 @@ class Mouths(unittest.TestCase):
                 for h in np.arange(3.6, mesh.under(deck, 0), 0.2):
                     self.assertTrue(seen(parts, np.array([px, h, -(cy + hy + 0.3)]), np.array([0.0, 0.0, 1.0]), 0.5), (px, h))
 
+    def test_the_bank_over_a_dry_cave_under_a_bridge_stands_over_the_water_as_far_as_the_bridges_side(self):
+        for x, y in PLACES:
+            p = self.split(x, y)
+            dry, wet = p.rooms["2"], p.rooms["1"]
+            parts = {name: facing(part) for name, part in mesh.build(StoreyField(p, 0)).items()}
+            (cx, cy), (hx, hy) = dry.centre, dry.half
+            over = lambda px, back, parts=parts, top=cy + hy, water=wet.floor: seen(
+                parts, np.array([px, mesh.LEVEL, -(top - back)]), np.array([0.0, -1.0, 0.0]), mesh.LEVEL - water)
+            for px in np.linspace(cx - hx + 0.5, cx + hx - 1.3, 30):
+                for back in np.arange(0.05, F.MOUTH_IN - 0.1, 0.1):
+                    self.assertTrue(over(px, back), (x, y, px, back))
+            self.assertFalse(over(wet.centre[0], 0.4), (x, y))
+
     def test_only_open_water_joined_across_a_side_past_which_nothing_stands_is_a_mouth(self):
         def past(change=None, **how):
             p = self.rooms(10, 10, **how)
