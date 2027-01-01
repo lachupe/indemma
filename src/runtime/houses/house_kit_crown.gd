@@ -1079,11 +1079,39 @@ static func shut_bays(catalogue: MapCatalogue, crown: Dictionary) -> Dictionary:
 
 
 const ROOM_LEAVES: String = "res://data/house_kit/room_leaves.json"
+static func room_fittings(room: String) -> Array:
+	return TypedRead.arr(TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(ROOM_LEAVES)), "rooms"), room)
+
+
+static func hang_fittings(leaf: MeshInstance3D, rows: Array, board: Dictionary, wide: float, hinge_left: bool) -> void:
+	var courses: Dictionary[String, Array] = {}
+	for each: Variant in rows:
+		var row := TypedRead.dict_of(each)
+		var laid: Array = courses.get_or_add("/".join(fitting_stuff(row, board)), [])
+		laid.append(fitting_pose(row, wide, hinge_left) * Transform3D(Basis.from_scale(_as_vec3(row.get("size"))), Vector3.ZERO))
+	for stuff: String in courses:
+		var beams: Array[Transform3D] = []
+		beams.assign(courses[stuff])
+		var material := HouseScans.material_for(stuff.get_slice("/", 0), stuff.get_slice("/", 1))
+		add_shared(leaf, "Fittings", beams_mesh(beams), material).set_meta(WayLid.OUTSIDE_BOUNDS, true)
+
+
+static func fitting_stuff(row: Dictionary, board: Dictionary) -> PackedStringArray:
+	if TypedRead.flag(row, "wood"):
+		return PackedStringArray([TypedRead.text(board, "material"), TypedRead.text(board, "colour")])
+	return PackedStringArray([TypedRead.text(row, "material", "iron"), TypedRead.text(row, "colour")])
+
+
+static func fitting_pose(row: Dictionary, wide: float, hinge_left: bool) -> Transform3D:
+	var hand := 1.0 if hinge_left else -1.0
+	var at := _as_vec3(row.get("at"))
+	return Transform3D(Basis(Vector3.BACK, deg_to_rad(_as_float(row.get("turn"))) * hand), Vector3((at.x - wide * 0.5) * hand, at.y, at.z))
+
+
 static func room_leaf(plan: Dictionary, rooms: Array) -> Dictionary:
-	var held := TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(ROOM_LEAVES)), "rooms")
 	var more: Array = []
 	for room: Variant in rooms:
-		more.append_array(TypedRead.arr(held, str(room)))
+		more.append_array(room_fittings(str(room)))
 	if more.is_empty():
 		return plan
 	var rows := TypedRead.arr(plan, "placements").map(func(piece: Dictionary) -> Dictionary:
@@ -1752,18 +1780,12 @@ static func _leaf_meshes(src: Dictionary, piece: Dictionary, size: Vector3, hing
 
 static func _mount_fittings(pour: Pour, piece: Dictionary, size: Vector3, hinge_left: bool, pose: Transform3D) -> Array[String]:
 	var keys: Array[String] = []
-	var hand := 1.0 if hinge_left else -1.0
 	for each: Variant in TypedRead.arr(piece, "fittings"):
 		var row := TypedRead.dict_of(each)
-		var at := _as_vec3(row.get("at"))
-		var wood := TypedRead.flag(row, "wood")
-		var kind := TypedRead.text(piece, "material") if wood else TypedRead.text(row, "material", "iron")
-		var colour := TypedRead.text(piece if wood else row, "colour")
-		var turn := Basis(Vector3.BACK, deg_to_rad(_as_float(row.get("turn"))) * hand)
+		var stuff := fitting_stuff(row, piece)
 		var held: Dictionary[String, SurfaceTool] = pour.only_near if TypedRead.flag(row, "near") else pour.tools
-		_append_box(pour.tool_of(kind, colour, held), _as_vec3(row.get("size")),
-				pose * Transform3D(turn, Vector3((at.x - size.x * 0.5) * hand, at.y, at.z)))
-		var key := pour.key_of(kind, colour)
+		_append_box(pour.tool_of(stuff[0], stuff[1], held), _as_vec3(row.get("size")), pose * fitting_pose(row, size.x, hinge_left))
+		var key := pour.key_of(stuff[0], stuff[1])
 		if not keys.has(key):
 			keys.append(key)
 	return keys
