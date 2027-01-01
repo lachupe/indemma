@@ -13589,7 +13589,8 @@
     "bake/ways/shell_pieces.py",
     "bake/ways/way_records.py",
     "src/runtime/rooms/way_looks/seated_slab.gd",
-    "src/runtime/rooms/way_object.gd"
+    "src/runtime/rooms/way_object.gd",
+    "src/shared/rooms/kept_clear.gd"
    ],
    "mirrors": [],
    "forbid": [],

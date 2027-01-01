@@ -14,6 +14,7 @@ func run() -> void:
 	its_mesh_is_closed_and_faces_out()
 	a_slab_with_no_seat_hangs_as_before()
 	a_leaf_told_to_turns_one_way()
+	the_floor_it_sweeps_is_kept_clear()
 	end_test(1 if failed else 0)
 
 func row_of(rim: Array = SQUARE, found_leaf: String = "") -> Dictionary:
@@ -118,3 +119,22 @@ func a_leaf_told_to_turns_one_way() -> void:
 		for leaf: MeshInstance3D in WayObject.hung_leaves(way):
 			check_eq(Door.of(leaf).fixed, fixed, "a leaf turns one way where its row says so")
 		way.free()
+
+func the_floor_it_sweeps_is_kept_clear() -> void:
+	var row := row_of()
+	var seat: Dictionary = row["leaf"]["seat"]
+	for side: String in Grid.SIDES:
+		var out: Vector3 = RectIndex.side_normal(Grid.SIDES.find(side))
+		var face := {"dir": side, "window": {"at": [out.x * 8.0, -out.z * 8.0]}}
+		var kept: Rect2 = KeptClear.slab_swing(face, seat).grow(0.001)
+		var way: Transform3D = WayObject.window_transform(face)
+		var holder := Node3D.new()
+		root.add_child(holder)
+		var slab := SeatedSlab.hang(null, holder, seat, 0.0, false, null, null)
+		for angle: float in [0.0, 0.5, 1.0, PI / 2.0]:
+			var box: AABB = slab.mesh.get_aabb()
+			for corner: int in 8:
+				var at: Vector3 = way * Door.of(slab).transform_at(angle) * box.get_endpoint(corner)
+				check(kept.has_point(Vector2(at.x, at.z)), "%s: %s is swept and kept clear (%s)" % [side, at, kept])
+		check(not kept.has_point(Vector2.ZERO), "%s: the room's middle stays free" % side)
+		holder.free()

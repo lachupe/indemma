@@ -1,18 +1,12 @@
 class_name SeatedSlab
 extends RefCounted
 
-## A moving slab before the worked wall it shuts (the row's leaf.seat, bake/cave_shell/worked_slabs.py facts()): one solid with its opening's own
-## head, its front in the stone of the room it stands in and its back in that of the room across. It turns about one hinge, into the room it stands
-## in, whichever room it is opened from.
-
 const SWING: float = PI / 2.0
 const BACK: String = "SlabBack"
 
 static func seat_of(leaf: Dictionary) -> Dictionary:
 	return TypedRead.dict(leaf, "seat") if TypedRead.text(leaf, "kind") == "slab" else {}
 
-## Hangs the slab of `seat` in `node`, a frame on the middle of the opening, +Z out of the room of the side it is drawn from, with the room's own zero
-## at `zero` in it: `turned` where that is the room across.
 static func hang(view: MapRoomView, node: Node3D, seat: Dictionary, zero: float, turned: bool, front: Material, back: Material) -> WayLooks.Slab:
 	var out: float = TypedRead.num(seat, "out")
 	var thick: float = TypedRead.num(seat, "thick")
@@ -43,7 +37,6 @@ static func wear(piece: MeshInstance3D, material: Material) -> void:
 	piece.material_override = material
 	piece.set_meta("opaque_material", material)
 
-## [the slab's front and edges, its back], its back on z = 0 and its thickness towards -Z, standing on y = 0.
 static func meshes(seat: Dictionary) -> Array[Mesh]:
 	var thick: float = TypedRead.num(seat, "thick")
 	var rim := outline(seat)
@@ -70,7 +63,6 @@ static func meshes(seat: Dictionary) -> Array[Mesh]:
 		triangle(back, behind, Vector3(middle.x, middle.y, 0.0), Vector3(one.x, one.y, 0.0), Vector3(two.x, two.y, 0.0), Vector3.BACK)
 	return [solid(front, facing), solid(back, behind)]
 
-## The slab's whole outline, round from one foot to the other.
 static func outline(seat: Dictionary) -> PackedVector2Array:
 	var right := PackedVector2Array()
 	for said: Variant in TypedRead.arr(seat, "rim"):
