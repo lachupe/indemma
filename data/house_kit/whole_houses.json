@@ -440,6 +440,22 @@
    "key": "mume:12093608",
    "frame": "space:elven-village-2",
    "design": "1593"
+  },
+  {
+   "rooms": [
+    "118007"
+   ],
+   "key": "mume:4934551",
+   "frame": "space:lumberjack-s-hut-2",
+   "design": "118007"
+  },
+  {
+   "rooms": [
+    "105513"
+   ],
+   "key": "mume:1354132",
+   "frame": "space:an-abandoned-hut-2",
+   "design": "105513"
   }
  ],
  "under": [
@@ -463,6 +479,7 @@
  "outsides": {
   "space:a-farmer-s-hut": "101801",
   "space:a-small-farmhouse": "650-649",
+  "space:an-abandoned-hut-2": "105513",
   "space:an-old-mountain-hut": "8558",
   "space:herder-s-lodge": "104817",
   "space:house-103449": "103449",
@@ -509,6 +526,7 @@
   "space:house-99026": "99026",
   "space:humble-home": "9547",
   "space:inside-a-cottage": "104543",
+  "space:lumberjack-s-hut-2": "118007",
   "space:shepherd-s-home": "110528"
  }
 }

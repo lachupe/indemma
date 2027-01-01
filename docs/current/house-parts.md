@@ -562,8 +562,8 @@ A building seen from open ground takes one of two footings (`plot_house.py`):
   out, and why. `rules` holds what no form decides for itself: the windows, two under the eaves and one in a gable end of a dwelling, none by the hearth, the
   shelves or a neighbour. Where a surveyed site cannot take the usual count, `window_limits` caps the unnamed lights by compass side on both faces.
   `windows` states them instead: `{"is": {"east": 1, "north": 0}, "shape": "round", "words": "..."}`. A side left out has none, and zero is an answer. A side may
-  say its own shape, `{"count": 1, "shape": "narrow"}`. The shapes are `rectangular`, `narrow` (two thirds as wide), `square` and `round`; the sill and the bay are
-  the same for all. A stated window on a wall the hearth, the shelves or the next room takes is an error. Check that the corner posts stay on the measured plot.
+  say its own shape, `{"count": 1, "shape": "narrow"}`. The shapes are `rectangular`, `narrow` (two thirds as wide), `square`, `round`, `broad` (five thirds as
+  wide, in the next wider bay: a picture window) and `tiny` (square, three fifths as wide, in the next narrower bay). The sill is the same for all, the bay for all but those two. A stated window on a wall the hearth, the shelves or the next room takes is an error. Check that the corner posts stay on the measured plot.
   `window_shape` gives one shape to all windows of a house without `windows`, and to those of a `windows` that names none; `round` fits an annular casing through the wall. A `country` view shows cultivated fields by day or night, or grassland
   when `plains` is set. Only the interior has a view. The outer house keeps its normal window lights.
   `roof_cover` may name a main covering (shingle, slate or tile) and what it is mended with: `{"is": {"main": "shingle", "patch": ["brick", "plank"]}, "ours": "..."}`.
@@ -611,6 +611,7 @@ A building seen from open ground takes one of two footings (`plot_house.py`):
   without a window and under the eave, and is refused where the eave leaves it too low (`tools/house_lab/whole_sign.py`). `trough` stands a rusty iron trough with green water clear of every way (`tools/house_lab/water_trough.py`);
   the room's own trough is then suppressed in `readings.json`. `trunks` (two tones or more, on log walls) lets the walls stand as tree trunks side by side, `trunk_tables` cuts tables from some of them and keeps every
   other thing off their floor (`stands` in the plan), `mirror` hangs a large mirror on the wall of its side (`tools/house_lab/living_wood.py`). `wall_corners` gives the corners the colour of the walls where the street sees the house itself.
+  `puddle` (`{"at": [x, z], "wide": w}`) lays standing water in a wet rim on an earthen floor (`tools/house_lab/floor_water.py`); one under a wall or before a way is an error.
   The lean-to of the practice yard (21421) is a course of `fort_courts.json`, made by `tools/house_lab/yard_shelter.py` from the stable's west wall. `tests/test_shabby_well_pair.py`.
 - **Whole house in a shared place**: a room of a village or a street takes a whole house by one hand row in `shared` of `data/house_kit/whole_forms.json`, beside its form: its stable key (`rooms`),
   its `frame`, the drawer that gives the room up (`replaces`: `plot`, `bree_crown`, `fornost_crown`, `elven_roof`, `old_roof`), and for each side another roofed room touches, which rooms stand `beside` and
@@ -621,7 +622,8 @@ A building seen from open ground takes one of two footings (`plot_house.py`):
   the street sees the house itself. `tests/test_shared_place.py` also holds that every room has one drawer.
 - **Plot on the land**: a one-room home that keeps a surveyed plot at full scale on a field. `data/house_kit/land_plots.json` holds one row per home: its `room`, the field in `front`,
   the `way` (the side of the field one leaves through to enter, so the door is on the plot's opposite wall), the `plot` rectangle in cells and the models it `replaces`. Every step takes the row from
-  `outer_crowns.land_plots()` and refuses a home whose front, way or rectangle has changed.
+  `outer_crowns.land_plots()` and refuses a home whose front, way or rectangle has changed. The field's stand area (`core` in `heights.json`) ends at the plot's inner line
+  (`house_solve.clear_plots()`), so nobody is stood inside the house.
 - **Whole room under a hill**: a room the map calls underground whose words make it a home. `tools/house_lab/smial_rooms.py` holds its walls; the same
   command writes its plan and lists it under `under` in `whole_houses.json`. It has walls only: its floor, ceiling and stair are the room's own, its outside
   stays the model on the land, and the game lays neither roof nor land for it. No land lies behind its wall, so a round window of such a room names the drawn

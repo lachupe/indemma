@@ -11,7 +11,7 @@ from tools.house_lab.whole_openings import SIDES
 
 SOURCES = ("words", "ours", "drawn", "elsewhere")
 UNSOURCED = ("key", "not_shown")
-SHAPES = ("rectangular", "round", "narrow", "square")
+SHAPES = ("rectangular", "round", "narrow", "square", "broad", "tiny")
 OPEN = "open"
 KINDS = ("barn", "building", "cabin", "cottage", "farmhouse", "hideaway", "home", "house", "hut", "pigsty", "shack", "shed", "shelter", "shop", "stable", "tavern")
 WALLS = ("log", *(infill for infill in P.INFILLS if infill))
@@ -96,6 +96,7 @@ FIELDS: dict[str, tuple[Callable[[object], bool], str]] = {
     "trunks": (lambda value: isinstance(value, list) and len(value) > 1 and all(map(colour, value)) and len(set(value)) == len(value), "two or more tones, each six hexadecimal digits in lower case"),
     "trunk_tables": (lambda value: bool(value) and by_side(lambda count: whole(count) and count > 0)(value), "a whole number from 1 for each named side"),
     "mirror": SIDE,
+    "puddle": (lambda value: isinstance(value, dict) and set(value) == {"at", "wide"} and isinstance(value["at"], list) and len(value["at"]) == 2 and all(map(number, value["at"])) and number(value["wide"]) and value["wide"] > 0, "a place `at` and how `wide` it is"),
     "trough": (lambda value: isinstance(value, dict) and set(value) == {"at", "long"} and isinstance(value["at"], list) and len(value["at"]) == 2 and all(map(number, value["at"])) and number(value["long"]) and value["long"] > 0, "a place `at` and how `long` it is"),
     "shutters": one_of("", *P.PAINTS),
     "hearth": SIDE,

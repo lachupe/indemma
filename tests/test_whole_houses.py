@@ -16,7 +16,7 @@ from bake.shared import manifest, outer_crowns  # noqa: E402
 from bake.tools import place_walls_census  # noqa: E402
 from bake.ways import way_records  # noqa: E402
 from tools import house_drawers  # noqa: E402
-from tools.house_lab import checks, door_view, homes, laid_town, split_boards, whole_houses, whole_plan, whole_record, whole_size  # noqa: E402
+from tools.house_lab import checks, door_view, floor_water, homes, laid_town, split_boards, whole_houses, whole_plan, whole_record, whole_size  # noqa: E402
 
 STEP, JOINT = 0.1, 0.02
 SIDES = {"north": (0, -1), "south": (0, 1), "east": (1, 1), "west": (1, -1)}
@@ -37,7 +37,7 @@ SAYS = {
     "body": r"\bsmall\b|\blength\b|\bnarrow\b|\btiny\b|\blittle\b", "size": r"\bsmall\b|\blength\b|\btiny\b|\blittle\b", "door": r"door", "shutters": r"shutter|simple|sparse", "roof_broken": r"roof.*damaged|\bholes?\b",
 }
 COUNT_OF = {"no": 0, "a": 1, "one": 1, "two": 2, "three": 3, "four": 4}
-WINDOWS_COUNTED = re.compile(r"\b(no|a|one|two|three|four)\b(?:,? (?:small|large|narrow|little|round|square))* windows?\b")
+WINDOWS_COUNTED = re.compile(r"\b(no|a|one|two|three|four)\b(?:,? (?:small|large|narrow|little|round|square|tiny|picture))* windows?\b")
 
 
 def boxes(rows: list[dict], parts: set[str]) -> list[tuple]:
@@ -268,6 +268,27 @@ class WholeHouses(unittest.TestCase):
         room = [row["key"] for row in self.plans["126"]["placements"] + self.plans["126"]["miniature_ground"] if row["part"] == "blind_glass"]
         self.assertEqual([len(land), len(room)], [2, 2])
         self.assertTrue(all(key.startswith("126/east/") for key in land) and all(key.startswith("east/") for key in room))
+
+    def test_a_broad_window_is_the_widest_and_a_tiny_one_the_smallest(self):
+        for plain in (whole_plan.INSIDE_WINDOW, whole_plan.OUTSIDE_WINDOW):
+            tiny, narrow, broad = (whole_plan.shaped(plain, shape) for shape in ("tiny", "narrow", "broad"))
+            self.assertTrue(tiny.wide < narrow.wide < plain.wide < broad.wide)
+            self.assertTrue(tiny.head < plain.head == broad.head == narrow.head)
+            self.assertTrue(tiny.span < plain.span == narrow.span < broad.span)
+            self.assertEqual({tiny.foot, narrow.foot, broad.foot}, {plain.foot})
+
+    def test_a_puddle_lies_flat_on_the_floor_clear_of_the_walls_and_the_ways(self):
+        within = [4.0, 4.0, 4.0, 4.0]
+        way = whole_plan.Way("north", 2.0, 1.1, 2.1, (), False, False)
+        rows = floor_water.lying({"at": [2.3, -2.3], "wide": 1.9}, within, [])
+        for row in rows:
+            low, high = checks.extents(row)[1], checks.extents(row)[4]
+            self.assertGreaterEqual(low, -0.05)
+            self.assertLess(high, 0.03)
+        self.assertNotIn("glass", {row["material"] for row in rows})
+        for said, ways in (({"at": [3.5, -2.3], "wide": 1.9}, []), ({"at": [2.3, -2.3], "wide": 1.9}, [way])):
+            with self.assertRaises(whole_plan.NoPlan):
+                floor_water.lying(said, within, ways)
 
     def test_the_tiny_shack_at_its_old_floor_is_refused(self):
         site, room = self.site, "14358"
@@ -531,6 +552,10 @@ class WholeHouses(unittest.TestCase):
                 found = [along for along, _ in windows_of(side_rows(plan, side), side)]
                 seen += bool(found)
                 with self.subTest(room=room, side=side):
+                    if found and whole_plan.shape_of(whole_plan.forms()[room], side) == "broad":
+                        wide = whole_plan.shaped(glass, "broad").span
+                        self.assertGreaterEqual(min(map(abs, found)) - wide / 2, whole_plan.DOOR_SPANS[0] / 2 + whole_plan.APART)
+                        continue
                     self.assertIn(found, ([], [off], [-off, off]))
         self.assertGreater(seen, 1)
 
