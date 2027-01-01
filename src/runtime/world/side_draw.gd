@@ -9,6 +9,7 @@ const KIND_OF: Dictionary[String, String] = {
 }
 const CONIFERS: JSON = preload("res://data/render/side_conifers.json")
 const FAMILIES: JSON = preload("res://data/props/side_families.json")
+const STAND_INS: JSON = preload("res://data/render/fence_stand_ins.json")
 const VARIANT: String = "#"
 const REGION: String = "~"
 const MODEL_TRIAL_ENV: String = "INDEMMA_SIDE_MODELS"
@@ -319,6 +320,7 @@ func start_fill(near: Vector2, frame: int, keep_drawn: bool = false) -> void:
 	var stands := TypedRead.arr(CONIFERS.data as Dictionary, "stands")
 	leans["conifers"] = conifers_of(catalogue.room_table, pieces, _looks, stands)
 	leans["planted"] = SideFill.planted_spots(catalogue, attached.overlay if attached != null else null)
+	leans["near"] = stand_in_rooms(catalogue, attached.overlay if attached != null else null)
 	_fill.start(MapBake.in_map(catalogue, SideChunks.FILE), pieces, near, frame, _dial, _looks, leans, keep_drawn)
 
 func fill_now(near: Vector2 = Vector2.ZERO, frame: int = 0) -> void:
@@ -1423,7 +1425,47 @@ static func modelled(key: String) -> bool:
 static func model_of(key: String) -> String:
 	var models: Array = models_of(base_of(key))
 	var at: int = variant_in(key)
-	return str(models[at]) if at < models.size() else ""
+	var named: String = str(models[at]) if at < models.size() else ""
+	return named
+
+static func stand_in_rooms(map: MapCatalogue, overlay: MapOverlay) -> Dictionary[String, bool]:
+	var rooms: Dictionary[String, bool] = {}
+	if map == null or map.layout == null or overlay == null:
+		return rooms
+	var icons: Array = TypedRead.arr(TypedRead.dict_of(STAND_INS.data), "near_found_icons")
+	var places: Dictionary = TypedRead.dict(overlay.found, "spaces")
+	var near: Dictionary[StringName, bool] = {}
+	for place: String in places:
+		if TypedRead.text(TypedRead.dict(places, place), "icon") in icons:
+			near[StringName(place)] = true
+	var frame_of: Dictionary = map.layout.frames.frame_of
+	for id: String in frame_of:
+		var space: StringName = frame_of[id]
+		if not near.has(space):
+			continue
+		rooms[id] = true
+		for direction: String in map.room_table.exits(id):
+			if KnownWays.secret_of(map, id, direction):
+				continue
+			for other: String in map.room_table.leads(id, direction):
+				rooms[other] = true
+	for space: StringName in near:
+		var front: String = str(map.layout.front_way(space).get("room", ""))
+		if not front.is_empty():
+			rooms[front] = true
+	return rooms
+
+static func stand_in_of(drawn: String, key: String, rooms: Dictionary) -> String:
+	var mesh_name: String = base_of(drawn)
+	var models: Array = models_of(mesh_name)
+	var at: int = variant_in(drawn)
+	var swaps: Dictionary = TypedRead.dict(TypedRead.dict_of(STAND_INS.data), "stand_ins")
+	if at >= models.size() or not swaps.has(models[at]):
+		return drawn
+	for part: String in key.get_slice("#", 0).replace("|", ":").replace("/", ":").split(":"):
+		if rooms.has(part):
+			return drawn_of(mesh_name, models.find(swaps[models[at]]))
+	return drawn
 
 static func model_mesh(key: String) -> Mesh:
 	return NatureMeshes.mesh(model_of(key), bool(family(base_of(key)).get("reduced", false)))
