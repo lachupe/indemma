@@ -10,6 +10,7 @@ verification: {"scenario": "Preserve 117141 north seat. Inspect thorn, slit, ent
 topic_plan: "self"
 fast_check: "Focused generator tests and geometry checks"
 deep_check: "Inspect landed approach through the fissure and gate from the road"
+track: "House kit"
 ---
 
 # FEAT.935 — Fornost road Black Tower, leaning stonework and entrance
