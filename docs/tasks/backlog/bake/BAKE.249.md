@@ -98,3 +98,7 @@ Handed over 21:18 on perf/300-gate-list-44-0101 @ 9308e19b0f; its landing gate i
 - remaining: 8f's time in the next full bake
 - source: <storage>/topics/gate-44-0101/REVIEW.md
 - recorded_by: d166a7ab-cd58-5fc9-98a4-64cf6941fdbb
+
+## Note 2027-01-01
+
+Step 7 in bake0101b, 36 s in bake1231b against 96 s: no fault in the step. It ran twice that evening with the same input counts (75465 edges), first 96.3 s by the clock and 97 s of processor time, then 46.6 s and 82 s. The step's own work grew little; the first run mostly waited, for the disk or for other work on the machine, which of the two is not known. Nothing to repair; compare it again in the next bake that runs through. Logs: storage/bake-logs/20270101-184536-world/step7.log and 20270101-190016-world/step7.log.
