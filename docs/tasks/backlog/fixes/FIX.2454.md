@@ -11,11 +11,12 @@ verification: {"test": "tests/test_readings_shipped_plain_run.py is green on the
 topic_plan: "self"
 fast_check: "tests/test_readings_shipped_plain_run.py"
 deep_check: "none: no drawn thing changes"
-implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
 landed: "ee8fcdb25d9a 2027-01-01"
 landed_work: "1549c3363ae9"
+implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
+review: {"reviewer": "independent reviewer of reviews 392-407", "model": "Fable 5.2", "day": "2027-01-01", "sha": "081c87a187", "verdict": "land", "check": ["test_edges_door_look.py", "test_way_records_contract.py"], "remaining": "Review 383: a view after the change and the smokes on the joined branch were owed.", "source": "<storage>/topics/bugfixing-1230/review-392-397.md", "landed": "ee8fcdb25d9a 2027-01-01", "topic": {}, "recorded_by": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a"}
 stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
+stage_note: "Missing to close: the rest of the work: Review 383: a view after the change and the smokes on the joined branch were owed.; a review of what landed (3 commit(s) with changes after the judged 081c87a187)"
 ---
 
 # FIX.2454 — Stored door answers on exits the map gives no door flag: each decided by the room words, or refused by the check
@@ -61,3 +62,15 @@ Request: left over from FIX.1664. Counted 31 Dec 2026 on main 96c9af9449: 46 row
 ## Note 2027-01-01
 
 1 Jan: mended on fix/land-bake-d-0101 together with FIX.2315, reviewed (383): on an exit without the map's door flag an answer 'door' stays only when its quote names a door, 46 rows to 13. Nothing seen in the game changes.
+
+## Independent review 2027-01-01 · 081c87a187 · independent reviewer of reviews 392-407
+
+- reviewer: independent reviewer of reviews 392-407
+- model: Fable 5.2
+- day: 2027-01-01
+- sha: 081c87a187
+- verdict: land
+- check: test_edges_door_look.py, test_way_records_contract.py
+- remaining: Review 383: a view after the change and the smokes on the joined branch were owed.
+- source: <storage>/topics/bugfixing-1230/review-392-397.md
+- recorded_by: 2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a
