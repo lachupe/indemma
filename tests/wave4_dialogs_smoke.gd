@@ -251,6 +251,7 @@ func check_dialogs_and_layouts() -> void:
 			and names == PackedStringArray(["Warlords", "Joint list", "Conquerors", "Explorers", "War"]),
 			"War section shows its tabs, Warlords first and selected: %s" % [names])
 		for pair: Array in [[1, "view warshared"], [2, "view conquerors"], [3, "view explorers"], [4, "view war"], [0, "view warlords"]]:
+			text_reader.end_wait()
 			global_reader.war_tabs.tab_clicked.emit(int(pair[0]))
 			check(sent[-1] == pair[1], "war tab %s asks %s: %s" % [pair[0], pair[1], sent[-1]])
 		global_reader.select_section("viewed", {}, false)
