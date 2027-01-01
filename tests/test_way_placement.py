@@ -526,9 +526,22 @@ class PairedPlacement(unittest.TestCase):
         with mock.patch.object(way_lean, "face_sides", return_value=SHUT):
             self.assertFalse(ways.described_corner("1", "up", "ladder", "nw", OPEN, SHUT))
 
+    def test_named_corners_attach_before_after_or_within_the_matched_way(self):
+        for text, slot in (("Also, in the far northwestern corner of the barn, you can barely make out the ladder.", "nw"),
+                           ("In the north-west corner there is a flight of stairs leading up.", "nw"),
+                           ("In the south-western corner of the room a stair leads upwards.", "sw"),
+                           ("A rickety ladder lies off in the northwest corner.", "nw"),
+                           ("A set of stairs occupies the northeast corner, spiralling upward.", "ne")):
+            with self.subTest(text=text):
+                self.assertEqual(self.ways(low=text).way_of("1", "up").get("corner"), slot)
+
     def test_an_unrelated_object_does_not_assign_a_corner_to_the_way(self):
         for text in ("In the southeast corner of the bank lies a fire pit made of large stones.",
-                     "In the northwest corner is a gate and stairs lead up.", "Stairs lead up beside a window in the northeast corner."):
+                     "In the northwest corner is a gate and stairs lead up.", "Stairs lead up beside a window in the northeast corner.",
+                     "A chest stands in the northwest corner, opposite a ladder leading up.",
+                     "A ladder leads up opposite a chest in the northwest corner.",
+                     "In the southeast corner a chest stands beside a ladder leading up.",
+                     "A ladder in the northeast corner or the southwest corner would reach the loft."):
             with self.subTest(text=text):
                 self.assertNotIn("corner", self.ways(low=text).way_of("1", "up"))
 

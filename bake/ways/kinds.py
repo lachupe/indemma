@@ -32,7 +32,14 @@ UNBUILT_KINDS = ("climb", "hole", "slope")
 DIRECTION_REACH = 48
 DIRECTION = re.compile(r"(?<![a-z-])(north|south|east|west)(?:ern|wards?)?(?![a-z-])", re.ASCII)
 CORNER = re.compile(r"\b(north|south)[ -]?(east|west)(?:ern)? corner\b", re.ASCII)
-CORNER_BREAK = re.compile(r"[.;:]|\b(?:and|but|while|whereas|door|gate|window)\b", re.ASCII)
+CORNER_LOCATIVE = r"(?:in|at|from) (?:the )?(?:far )?"
+CORNER_START = re.compile(r"(?:^|[,;:] )" + CORNER_LOCATIVE + r"$", re.ASCII)
+CORNER_TO_WAY = re.compile(
+    r"(?: of (?:the |this )?[a-z-]+)?,? "
+    r"(?:(?:there )?(?:is|are|stands?|lies?|rises?) |you (?:can|may) (?:(?:barely|just) )?(?:see|make out|find|notice) )?"
+    r"(?:(?:a|an|the) )?(?:(?:large|small|narrow|wide|steep|wooden|stone|iron|rickety|old) ){0,3}(?:(?:flight|set) of )?", re.ASCII)
+WAY_TO_CORNER = re.compile(
+    r" (?:(?:(?:is|are|stands?|lies?(?: off)?|(?:leads?|goes|go|rises?) (?:up|down)) )?" + CORNER_LOCATIVE + r"|occupies the )", re.ASCII)
 CLAUSE_CUTS = (", ", "; ", " while ", " whereas ", " but ")
 VIEW_CUTS = CLAUSE_CUTS + (" which ",)
 
@@ -384,12 +391,19 @@ def material_for(kind, said, terrains):
 
 
 def corner_near(text, found):
-    corners = set()
-    for match in CORNER.finditer(text):
-        between = text[min(found.end(), match.end()):max(found.start(), match.start())]
-        if len(between) <= DIRECTION_REACH and not CORNER_BREAK.search(between):
-            corners.add(match[1][0] + match[2][0])
-    return corners.pop() if len(corners) == 1 else ""
+    matches = list(CORNER.finditer(text))
+    if len(matches) != 1:
+        return ""
+    corner = matches[0]
+    if corner.end() <= found.start():
+        if not CORNER_START.search(text[:corner.start()]):
+            return ""
+        linked = CORNER_TO_WAY.fullmatch(text[corner.end():found.start()])
+    elif found.end() <= corner.start():
+        linked = WAY_TO_CORNER.fullmatch(text[found.end():corner.start()])
+    else:
+        linked = re.fullmatch(r"(?:stairs?|staircases?|stairways?|steps) occupies the ", text[found.start():corner.start()])
+    return corner[1][0] + corner[2][0] if linked else ""
 
 
 def directions_near(text, found):
