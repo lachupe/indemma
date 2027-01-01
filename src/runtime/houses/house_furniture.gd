@@ -4,13 +4,14 @@ class Layout extends Node3D:
 	var footprints: Array[Vector3] = []
 	var metres := Vector2.ONE
 	var within := Rect2()
+	var drawn := 1.0
 
 	func local_size(size: Vector2, turned: bool) -> Vector2:
-		return (Vector2(size.y, size.x) if turned else size) / metres
+		return (Vector2(size.y, size.x) if turned else size) * drawn / metres
 
 	func fit(group: Node3D, turned: bool) -> void:
 		var basis := Basis(Vector3.UP, PI / 2 if turned else 0.0)
-		group.basis = basis.scaled(Vector3(1.0 / metres.x, 1, 1.0 / metres.y))
+		group.basis = basis.scaled(Vector3(drawn / metres.x, drawn, drawn / metres.y))
 
 const Ceiling = preload("res://src/runtime/rooms/room_ceiling.gd")
 const WALL_LIMIT := Grid.SIZE * 0.5 - 0.82
@@ -213,6 +214,8 @@ static func build(room: MapRoomView, props: Node3D, use: String, occupied: Array
 	var seated := false
 	var scale := PlayZone.scale_in(room.play_zone)
 	var stand := PlayZone.stand_of(room.play_zone)
+	var plan := WholeHouse.plan_of(catalogue, room.id)
+	var drawn := BuildingIndex.drawn_at(plan)
 	for child: Node in props.get_children():
 		var prop := child as Node3D
 		if prop == null:
@@ -225,6 +228,8 @@ static func build(room: MapRoomView, props: Node3D, use: String, occupied: Array
 		if scale < 1.0 and (ZoneDressing.frame(prop) or ZoneDressing.on_wall(prop)):
 			var seated_pose := ZoneDressing.prop_pose(prop, layout_pose, scale, stand, Placement.view_ground(room))
 			layout_pose = Transform3D(seated_pose.basis * (1.0 / scale), stand + (seated_pose.origin - stand) / scale)
+		if drawn < 1.0:
+			layout_pose.basis = room.shape_back * layout_pose.basis
 		var bounds := layout_pose * extent
 		if bounds.size.y > 0 and bounds.position.y < STALL_HEIGHT:
 			taken.append_array(PropSlots.rect_footprints(Rect2(bounds.position.x, bounds.position.z, bounds.size.x, bounds.size.z)))
@@ -239,8 +244,11 @@ static func build(room: MapRoomView, props: Node3D, use: String, occupied: Array
 	furniture.name = "HouseFurniture"
 	furniture.metres = catalogue.layout.dims_of(room.id)
 	var dims := furniture.metres
+	furniture.drawn = drawn
 	if WholeHouse.is_small(catalogue, room.id):
-		furniture.within = WholeHouse.inside_of(WholeHouse.plan_of(catalogue, room.id))
+		var inside := WholeHouse.inside_of(plan)
+		var plot := BuildingIndex.plot_of(plan)
+		furniture.within = Rect2(inside.position / plot, inside.size / plot)
 	area.play_scale = maxf(1.0, 1.0 / minf(dims.x, dims.y))
 	room.add_child(furniture)
 	var spots: Array[Vector3] = []
@@ -266,7 +274,7 @@ static func build(room: MapRoomView, props: Node3D, use: String, occupied: Array
 			for table: AABB in tables:
 				var count := 0
 				for axis: Vector3 in [Vector3.BACK, Vector3.FORWARD, Vector3.LEFT, Vector3.RIGHT]:
-					var at := table.get_center() + axis * (table.size.dot(axis.abs()) * 0.5 + 0.72 / (dims.x if axis.x != 0 else dims.y))
+					var at := table.get_center() + axis * (table.size.dot(axis.abs()) * 0.5 + 0.72 * drawn / (dims.x if axis.x != 0 else dims.y))
 					at.y = 0.0
 					if try_group(room, furniture, area, taken, spots, "Bench", at, axis.x != 0, Vector2(1.65, 0.42)):
 						count += 1

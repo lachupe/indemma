@@ -29,7 +29,7 @@ CELL_EDGE = 8.0
 LEAF = re.compile(r"leaf|barn-door/(left|right)|stable-door/(left|right)")
 WOOD = r"wood|plank|board|log"
 SAYS = {
-    "wall_material": {"plank": WOOD, "log": r"\blog", "stone": r"stone", "plaster": r"plaster|daub"}, "lining_material": {"plank": WOOD, "log": WOOD, "stone": r"stone", "plaster": r"plaster|daub"},
+    "kind": {"tavern": r"tavern|\bbar\b|\binn\b"}, "wall_material": {"plank": WOOD, "log": r"\blog|\btrees\b", "stone": r"stone", "plaster": r"plaster|daub"}, "lining_material": {"plank": WOOD, "log": WOOD, "stone": r"stone", "plaster": r"plaster|daub"},
     "roof_cover": {"thatch": r"thatch|straw", "shingle": r"shingle", "slate": r"slate", "tile": r"tile"}, "roof_ends": {"gable": r"peaked|gable"}, "roof_form": {"low": r"\blow\b"},
     "wall_colour": r"white|grey|brown|paint|\bred\b", "lining_colour": r"white|grey|brown|paint", "wall_pattern": r"plank|board|log|post|beam", "tall": r"small|low|high|large|claustrophobic",
     "state": r"kept|clean|tidy|neat|comfortabl|worn|\bold\b|sagging|crumbled|disrepair|chewed|\bdirty\b|\brot(ted)?\b|abandoned|run-down|broken down|dilapidated|\bdecay\b|\bdusty\b|\bcracks\b|\bcracked\b",
@@ -75,6 +75,19 @@ def in_next_wall(plan: dict, row: dict, side: str) -> bool:
     """A corner piece within the thickness of the wall round the corner."""
     return row["key"].startswith("post/") and any(other != side and sign * row["origin"][0 if across else 2] - row["size"][0 if across else 2] / 2 >= plan["inside"][whole_plan.Body._fields.index(other)]
                                                   for other, (across, sign) in SIDES.items())
+
+
+def drawn_at(plan: dict) -> float:
+    return plan.get("scale", 1.0)
+
+
+def drawn_size(plan: dict, axis: int) -> float:
+    """The cells across which a side of the smaller house may lie at the line; of every other house the whole cell."""
+    return plan["size"][1 - axis] if "scale" in plan else 1.0
+
+
+def drawn_way(plan: dict, way: whole_plan.Way) -> whole_plan.Way:
+    return way._replace(at=way.at * drawn_at(plan), width=way.width * drawn_at(plan), height=way.height * drawn_at(plan))
 
 
 def in_doorway(point: tuple[int, int], way: whole_plan.Way) -> bool:
@@ -229,7 +242,7 @@ class WholeHouses(unittest.TestCase):
                         continue
                     self.assertTrue(self.quoted(where["room"], where["words"]))
                     says = SAYS.get(name, {})
-                    says = says if isinstance(says, str) else choice["is"] if name == "kind" else says.get(choice["is"]) if isinstance(choice["is"], str) else None
+                    says = says if isinstance(says, str) else says.get(choice["is"], choice["is"] if name == "kind" else None) if isinstance(choice["is"], str) else None
                     if says:
                         self.assertRegex(where["words"].replace("farm house", "farmhouse"), says)
 
@@ -289,7 +302,7 @@ class WholeHouses(unittest.TestCase):
                 self.assertNotIn(room, inside_only)
                 if self.roof_to_come(room):
                     self.skipTest(f"{room}: the hand layer roofs it, the world was baked before (NEEDS BAKE)")
-                self.assertEqual((rect[6], rect[7], rect[8]), (1.0, "kkkk", "roofed"))
+                self.assertEqual((rect[6], rect[7], rect[8]), (drawn_at(self.plans[room]), "kkkk", "roofed"))
 
     def test_the_game_takes_every_whole_plan(self):
         lids = {room: cluster for cluster in self.world.clusters.values() for room in cluster["rooms"]}
@@ -305,7 +318,11 @@ class WholeHouses(unittest.TestCase):
                 if self.roof_to_come(room):
                     self.skipTest(f"{room}: the hand layer roofs it, the world was baked before (NEEDS BAKE)")
                 self.assertEqual(self.world.rooms[room]["sky"], "roofed")
-                self.assertEqual(set(map(str, lids[room]["rooms"])), {room})
+                under = set(map(str, lids[room]["rooms"]))
+                self.assertIn(room, under)
+                if under != {room}:
+                    self.assertTrue(under <= set(self.shared), "one lid over several houses: each of them has a shared row")
+                    self.assertFalse(any(lids[room].get("capped", ())) or lids[room]["roof"].get("house"), "the game parts only a plain lid between its houses")
                 self.assertFalse(lids[room]["roof"].get("unwalled"))
 
     def test_each_wall_is_closed_but_for_the_doorways_first_seen(self):
@@ -320,8 +337,9 @@ class WholeHouses(unittest.TestCase):
                         self.assertEqual(open_at, set())
                         self.assertEqual(plan["frames"][whole_plan.ROOM][side]["way"], [])
                         continue
-                    self.assertEqual({point for point in open_at if not in_doorway(point, way)}, set())
-                    self.assertGreater(len(open_at) * STEP * STEP, 0.8 * way.width * way.height)
+                    drawn = drawn_way(plan, way)
+                    self.assertEqual({point for point in open_at if not in_doorway(point, drawn)}, set())
+                    self.assertGreater(len(open_at) * STEP * STEP, 0.8 * drawn.width * drawn.height)
                     stored = plan["frames"][whole_plan.ROOM][side]["way"]
                     self.assertTrue(all(abs(a - b) <= CENTIMETRE for a, b in zip(stored, way.window, strict=True)))
 
@@ -415,9 +433,9 @@ class WholeHouses(unittest.TestCase):
             rows = drawn.get("miniature_ground") or drawn["placements"]
             if "miniature_ground" not in drawn and drawn["key"].count("-") > 1:
                 continue
-            feet = [box for box in boxes(rows, {"plinth"}) if box[1] < -1.0]
+            feet = [box for box in boxes(rows, {"plinth"}) if box[1] < -drawn_at(drawn)]
             for side, (at, sign) in SIDES.items():
-                if "inside" in drawn and reach(drawn, side) == CELL_EDGE:
+                if "inside" in drawn and reach(drawn, side) == CELL_EDGE * drawn_size(drawn, at):
                     continue
                 line = max(max(box[2 - at * 2] * sign, box[5 - at * 2] * sign) for box in feet)
                 spans = sorted((box[at * 2], box[at * 2 + 3]) for box in feet if max(box[2 - at * 2] * sign, box[5 - at * 2] * sign) > line - 0.1)
@@ -432,7 +450,7 @@ class WholeHouses(unittest.TestCase):
 
     def test_four_corner_posts_stand_at_the_ends_of_the_walls(self):
         for room, plan in self.plans.items():
-            posts = {tuple(round(float(v), 1) for v in row["key"].split("/")[2].split(",")) for row in plan["miniature_ground"] if row["key"].startswith("post/")}
+            posts = {tuple(round(float(v) * drawn_at(plan), 1) for v in row["key"].split("/")[2].split(",")) for row in plan["miniature_ground"] if row["key"].startswith("post/")}
             with self.subTest(room=room):
                 wide, deep = whole_plan.Body(*plan["body"]).size
                 self.assertEqual(posts, {(x, z) for x in (0.0, round(wide, 1)) for z in (0.0, round(deep, 1))})
@@ -537,7 +555,7 @@ class WholeHouses(unittest.TestCase):
         for room, plan in self.plans.items():
             rows = plan["miniature_ground"] + [row for part in plan.get("doors", ()) for row in part["ground"]]
             logged = {row["key"].rsplit("/", 1)[0] for row in rows if row["part"] == "vale_log"}
-            if not logged or not plan.get("small"):
+            if not logged or not plan.get("small") or "trunks" in whole_plan.forms()[room]:
                 continue
             found = [row for row in rows if row["part"] != "vale_log" and ((row["part"] == "plain_end" and row["role"] == "interior") or "/reveal-" in row["key"]) and row["size"][0] >= whole_plan.UPRIGHT_FROM and not row["key"].startswith("post/")]
             piers += sum(row["size"][0] < 0.6 for row in found)

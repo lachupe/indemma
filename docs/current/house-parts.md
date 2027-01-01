@@ -608,12 +608,15 @@ A building seen from open ground takes one of two footings (`plot_house.py`):
 - **Split boards, sign and trough of a whole house**: `splits` (`scattered` or `wide`) makes every wall no neighbour touches one thin skin of boards on posts and rails, with gaps cut clean through it, so daylight falls in
   and the floor runs on to the posts (`tools/house_lab/split_boards.py`); boards within and without only, and no hearth or shelf on such walls. `sign` hangs a trade's painted board beside the doorway of its side, on the hand
   without a window and under the eave, and is refused where the eave leaves it too low (`tools/house_lab/whole_sign.py`). `trough` stands a rusty iron trough with green water clear of every way (`tools/house_lab/water_trough.py`);
-  the room's own trough is then suppressed in `readings.json`. `wall_corners` gives the corners the colour of the walls where the street sees the house itself.
+  the room's own trough is then suppressed in `readings.json`. `trunks` (two tones or more, on log walls) lets the walls stand as tree trunks side by side, `trunk_tables` cuts tables from some of them and keeps every
+  other thing off their floor (`stands` in the plan), `mirror` hangs a large mirror on the wall of its side (`tools/house_lab/living_wood.py`). `wall_corners` gives the corners the colour of the walls where the street sees the house itself.
   The lean-to of the practice yard (21421) is a course of `fort_courts.json`, made by `tools/house_lab/yard_shelter.py` from the stable's west wall. `tests/test_shabby_well_pair.py`.
 - **Whole house in a shared place**: a room of a village or a street takes a whole house by one hand row in `shared` of `data/house_kit/whole_forms.json`, beside its form: its stable key (`rooms`),
   its `frame`, the drawer that gives the room up (`replaces`: `plot`, `bree_crown`, `fornost_crown`, `elven_roof`, `old_roof`), and for each side another roofed room touches, which rooms stand `beside` and
   whether the house `stands` `flush` or `clear`. `tools/house_lab/shared_place.py` holds the row against the baked world and refuses it, by key and room, where anything no longer fits; no piece may
-  pass the line to a neighbour. Nothing is chosen by a rule. A house of several rooms, one on several storeys and one of Beorn's or the shack's crowns are refused so far. It has no file in `whole_outside`:
+  pass the line to a neighbour. Nothing is chosen by a rule. A row of two rooms is one house in two halves: `plot_house.rooms_of_join` has to allow the pair (ADR 0621), the halves have the same walls, roof and breadth, and
+  each runs flush to the other. Three rooms or more go to the user first; one on several storeys and one of Beorn's or the shack's crowns are refused so far. Rooms with a `scale` under 1 get the plan at their own full
+  measure, drawn at that scale (`tools/house_lab/drawn_scale.py`; `scale` in the plan, and the game takes it only where the room has the same scale). It has no file in `whole_outside`:
   the street sees the house itself. `tests/test_shared_place.py` also holds that every room has one drawer.
 - **Plot on the land**: a one-room home that keeps a surveyed plot at full scale on a field. `data/house_kit/land_plots.json` holds one row per home: its `room`, the field in `front`,
   the `way` (the side of the field one leaves through to enter, so the door is on the plot's opposite wall), the `plot` rectangle in cells and the models it `replaces`. Every step takes the row from

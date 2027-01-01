@@ -93,6 +93,9 @@ FIELDS: dict[str, tuple[Callable[[object], bool], str]] = {
     "ridge": one_of("along the door", "through the door", "x", "z"),
     "door": one_of("house", "barn", "stable", "empty", "painted"),
     "sign": (lambda value: isinstance(value, dict) and set(value) == {"side", "emblem"} and value["side"] in SIDES and value["emblem"] in plot_house.table()["signs"], "a side and the emblem of a painted sign"),
+    "trunks": (lambda value: isinstance(value, list) and len(value) > 1 and all(map(colour, value)) and len(set(value)) == len(value), "two or more tones, each six hexadecimal digits in lower case"),
+    "trunk_tables": (lambda value: bool(value) and by_side(lambda count: whole(count) and count > 0)(value), "a whole number from 1 for each named side"),
+    "mirror": SIDE,
     "trough": (lambda value: isinstance(value, dict) and set(value) == {"at", "long"} and isinstance(value["at"], list) and len(value["at"]) == 2 and all(map(number, value["at"])) and number(value["long"]) and value["long"] > 0, "a place `at` and how `long` it is"),
     "shutters": one_of("", *P.PAINTS),
     "hearth": SIDE,
@@ -159,6 +162,10 @@ def checked(room: str, form: dict, text_of: Callable[[str], str] | None = None) 
     for skin in ("wall", "lining"):
         if f"{skin}_logs" in form and form.get(f"{skin}_material", {}).get("is") != "log":
             raise refused(room, f"{skin}_logs", form[f"{skin}_logs"]["is"], f"{skin}_material is no log")
+    if "trunks" in form and ({form["wall_material"]["is"], form["lining_material"]["is"]} != {"log"} or "wall_logs" in form or "lining_logs" in form):
+        raise refused(room, "trunks", form["trunks"]["is"], "only a wall of logs, within and without, stands as trunks, and their tones are its colours")
+    if "trunk_tables" in form and "trunks" not in form:
+        raise refused(room, "trunk_tables", form["trunk_tables"]["is"], "no trunk stands in the wall to cut them from")
     if "windows" in form and "window_shape" in form and ("shape" in form["windows"] or any(isinstance(said, dict) and "shape" in said for said in form["windows"]["is"].values())):
         raise refused(room, "window_shape", form["window_shape"]["is"], "windows already says the shape")
     if "chimney" in form and form["chimney"]["is"] == form.get("hearth", {}).get("is"):

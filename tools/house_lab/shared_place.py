@@ -7,6 +7,7 @@ from collections.abc import Iterable
 from pathlib import Path
 from typing import NamedTuple
 
+from bake.room_rules.side_records import plot_house
 from bake.shared.grid import LEVEL_HEIGHT
 from tools.house_lab import checks, whole_plan
 from tools.house_lab import parts as P
@@ -23,6 +24,10 @@ NEAR = 0.01
 EAVE = 0.8
 OVER_STREET = whole_plan.STANDS_OUT + EAVE
 ROOFED = "roofed"
+MOST_ROOMS = 2
+ACROSS = {"west": ("north", "south"), "east": ("north", "south"), "north": ("west", "east"), "south": ("west", "east")}
+ONE_LOOK = ("state", "tall", "ridge", "trunks")
+ONE_SKIN = ("wall_", "lining_", "roof_")
 
 
 class NoRow(ValueError):
@@ -71,15 +76,18 @@ def drawers(plots: Iterable[dict]) -> dict[str, list[Drawer]]:
 
 
 def touches(rect: list, other: list) -> list[str]:
-    """The sides of a room on which another stands: they share a stretch of the line, not a corner alone."""
+    """The sides of a room on which another stands: they share a stretch of the line, not a corner alone. A rect is its south-west corner and its size."""
     found = []
     for side, (dx, dy) in STEPS.items():
-        apart = (other[0] - rect[0], other[1] - rect[1])
-        reach = ((rect[2] + other[2]) / 2, (rect[3] + other[3]) / 2)
         across, along = (0, 1) if dx else (1, 0)
-        if abs(apart[across] - (dx + dy) * reach[across]) < NEAR and abs(apart[along]) < reach[along] - NEAR:
+        line, far = (rect[across] + rect[across + 2], other[across]) if dx + dy > 0 else (rect[across], other[across] + other[across + 2])
+        if abs(far - line) < NEAR and lap(rect, other, along) > NEAR:
             found.append(side)
     return found
+
+
+def lap(rect: list, other: list, axis: int) -> float:
+    return min(rect[axis] + rect[axis + 2], other[axis] + other[axis + 2]) - max(rect[axis], other[axis])
 
 
 def level(rect: list, other: list) -> bool:
@@ -99,7 +107,7 @@ def beside(rooms: dict, room: str) -> dict[str, set[str]]:
 
 def stacked(rooms: dict, room: str) -> list[str]:
     here = rooms[room]
-    return sorted(other for other, rect in rooms.items() if other != room and not level(rect, here) and all(abs(rect[at] - here[at]) < (rect[at + 2] + here[at + 2]) / 2 - NEAR for at in (0, 1)))
+    return sorted(other for other, rect in rooms.items() if other != room and not level(rect, here) and all(lap(rect, here, at) > NEAR for at in (0, 1)))
 
 
 def shaped(row: dict) -> None:
@@ -109,8 +117,8 @@ def shaped(row: dict) -> None:
     if not isinstance(rooms, list) or not rooms or not all(isinstance(key, str) for key in rooms):
         raise NoRow(f"rooms is {rooms!r}: a shared row names its rooms by their stable keys")
     name = ", ".join(rooms)
-    if len(rooms) > 1:
-        raise NoRow(f"{name}: a house of several rooms inside a shared place is not drawn yet")
+    if len(rooms) > MOST_ROOMS:
+        raise NoRow(f"{name}: a house of {len(rooms)} rooms: one of three or more is shown to the user first")
     if row["replaces"] not in REPLACES:
         raise NoRow(f"{name}: replaces is {row['replaces']!r}: it has to be one of {', '.join(REPLACES)}")
     if not isinstance(row["sides"], dict) or not set(row["sides"]) <= set(STEPS):
@@ -122,11 +130,57 @@ def shaped(row: dict) -> None:
         raise NoRow(f"{name}: a shared row gives its source and why")
 
 
-def checked(row: dict, forms: dict, frames: dict, records: dict, drawn: dict[str, list[Drawer]]) -> Building:
-    """One row held against the world as it is."""
+def checked(row: dict, forms: dict, frames: dict, records: dict, drawn: dict[str, list[Drawer]]) -> list[Building]:
+    """One row held against the world as it is: a building of one room, or the two halves of one."""
     shaped(row)
-    key = row["rooms"][0]
     numbers = {f"mume:{record['look']['server_id']}": room for room, record in records.items() if record.get("look", {}).get("server_id")}
+    found = [placed(row, key, numbers, forms, frames) for key in row["rooms"]]
+    rooms = frames[row["frame"]]["rooms"]
+    if set(rooms) == set(found):
+        raise NoRow(f"{', '.join(row['rooms'])}, room {', '.join(found)}, has {row['frame']} to itself: it needs no shared row")
+    world = {room: beside(rooms, room) for room in found}
+    join = joined(row, found, numbers, rooms, forms) if len(found) > 1 else {}
+    free = {room: {side: others - set(found) for side, others in sides.items() if others - set(found)} for room, sides in world.items()}
+    outer = {side: set().union(*(sides.get(side, ()) for sides in free.values())) for side in STEPS}
+    outer = {side: others for side, others in outer.items() if others}
+    said = {side: {numbers.get(other, other) for other in what["beside"]} for side, what in row["sides"].items()}
+    if said != outer:
+        listed = "; ".join(f"{side} {', '.join(sorted(outer[side]))}" for side in sorted(outer)) or "none"
+        raise NoRow(f"{', '.join(row['rooms'])}, room {', '.join(found)}: the roofed rooms that touch it are {listed}; its shared row says otherwise")
+    for room in found:
+        replaced(row["replaces"], room, records[room], drawn, found)
+    return [Building(room, row["frame"], row["replaces"], {side: what["stands"] for side, what in row["sides"].items() if side in free[room]} | join.get(room, {})) for room in found]
+
+
+def joined(row: dict, found: list[str], numbers: dict, rooms: dict, forms: dict) -> dict[str, dict[str, str]]:
+    """The side on which each half of one house meets the other, by the one rule for rooms under one roof (ADR 0621)."""
+    def ground_at(room: str) -> plot_house.Ground:
+        rect = rooms[room]
+        return plot_house.Ground(room, row["frame"], tuple(rect[:4]), scale_of(rect), rect[4] * LEVEL_HEIGHT + rect[5])
+
+    try:
+        plot_house.rooms_of_join(row, numbers, ground_at, lambda _frame: "")
+    except plot_house.BadJoin as why:
+        raise NoRow(str(why)) from None
+    first, other = found
+    meets = {first: touches(rooms[first], rooms[other])[0], other: touches(rooms[other], rooms[first])[0]}
+    one, two = forms[first], forms[other]
+    names = [name for name in sorted(one.keys() | two.keys()) if name in ONE_LOOK or name.startswith(ONE_SKIN)]
+    apart = [name for name in names if one.get(name, {}).get("is") != two.get(name, {}).get("is")]
+    bodies = [form.get("body", {}).get("is", {}) for form in (one, two)]
+    apart += [f"body {side}" for side in ACROSS[meets[first]] if bodies[0].get(side) != bodies[1].get(side)]
+    if apart:
+        raise NoRow(f"rooms {first} and {other} are not one house: they differ in {', '.join(apart)}")
+    return {room: {side: FLUSH} for room, side in meets.items()}
+
+
+def scale_of(rect: list) -> float:
+    """What the contents of a room are drawn at; a made-up row may leave it out."""
+    return (rect[6] if len(rect) > 6 else 0.0) or 1.0
+
+
+def placed(row: dict, key: str, numbers: dict, forms: dict, frames: dict) -> str:
+    """The room of a key of the row, where the row says it stands."""
     room = numbers.get(key)
     if room is None:
         raise NoRow(f"{key}: no room of this world has this key")
@@ -137,22 +191,13 @@ def checked(row: dict, forms: dict, frames: dict, records: dict, drawn: dict[str
     held = [name for name, frame in frames.items() if room in frame["rooms"]]
     if held != [row["frame"]]:
         raise NoRow(f"{key}, room {room}, stands in {', '.join(held) or 'no place'}, its shared row says {row['frame']}")
-    rooms = frames[row["frame"]]["rooms"]
-    if set(rooms) == {room}:
-        raise NoRow(f"{key}, room {room}, has {row['frame']} to itself: it needs no shared row")
-    if over := stacked(rooms, room):
+    if over := stacked(frames[row["frame"]]["rooms"], room):
         raise NoRow(f"{key}, room {room}, lies over or under {', '.join(over)}: a house of several storeys is not drawn yet")
-    said = {side: {numbers.get(other, other) for other in what["beside"]} for side, what in row["sides"].items()}
-    world = beside(rooms, room)
-    if said != world:
-        listed = "; ".join(f"{side} {', '.join(sorted(world[side]))}" for side in sorted(world)) or "none"
-        raise NoRow(f"{key}, room {room}: the roofed rooms that touch it are {listed}; its shared row says otherwise")
-    replaced(row["replaces"], room, records[room], drawn)
-    return Building(room, row["frame"], row["replaces"], {side: what["stands"] for side, what in row["sides"].items()})
+    return room
 
 
-def replaced(name: str, room: str, record: dict, drawn: dict[str, list[Drawer]]) -> None:
-    """The named drawer is the one that draws this room today, and draws no other with it."""
+def replaced(name: str, room: str, record: dict, drawn: dict[str, list[Drawer]], house: list[str]) -> None:
+    """The named drawer is the one that draws this room today, and draws no room outside the house with it."""
     for table, who in LATER.items():
         if any(room in crown["rooms"] for crown in crowns(table).values()):
             raise NoRow(f"room {room} is drawn by {who}, which comes after the whole houses")
@@ -161,7 +206,7 @@ def replaced(name: str, room: str, record: dict, drawn: dict[str, list[Drawer]])
     today = drawn.get(room, [])
     if [drawer.name for drawer in today] != ([] if name == "old_roof" else [name]):
         raise NoRow(f"room {room} is drawn today by {', '.join(drawer.name for drawer in today) or 'old_roof'}, its shared row replaces {name}")
-    if today and today[0].rooms != (room,):
+    if today and set(today[0].rooms) not in ({room}, set(house)):
         raise NoRow(f"room {room} shares its {name} with {', '.join(other for other in today[0].rooms if other != room)}: the two lists must hold the same rooms")
 
 
@@ -170,10 +215,10 @@ def buildings(rows: list[dict], forms: dict, frames: dict, records: dict, plots:
     found: dict[str, Building] = {}
     drawn = drawers(plots) if rows else {}
     for row in rows:
-        made = checked(row, forms, frames, records, drawn)
-        if made.room in found:
-            raise NoRow(f"room {made.room} has two shared rows")
-        found[made.room] = made
+        for made in checked(row, forms, frames, records, drawn):
+            if made.room in found:
+                raise NoRow(f"room {made.room} has two shared rows")
+            found[made.room] = made
     return found
 
 
