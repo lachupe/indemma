@@ -1,6 +1,7 @@
 # preflight: change-only
 import json
 import os
+import shutil
 import struct
 import subprocess
 import sys
@@ -11,6 +12,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(os.path.dirname(HERE), 'tools'))
 import store_check  # noqa: E402
+import store_clone  # noqa: E402
 import store_inside  # noqa: E402
 import test_store_check  # noqa: E402
 import texture_imports  # noqa: E402
@@ -162,7 +164,8 @@ class Inside(test_store_check.StoreProject, unittest.TestCase):
         self.put('kit/barrel.glb', model(self.two))
         stale = self.a.read(INDEX)
         with unittest.mock.patch.object(store_inside, 'find', return_value={}), \
-                unittest.mock.patch.object(store_inside, 'write_index'):
+                unittest.mock.patch.object(store_inside, 'write_index'), unittest.mock.patch.object(store_clone, 'HOOKS', ()):
+            os.remove(os.path.join(self.a.repo, '.git/hooks/pre-commit'))
             self.pushed()
         self.assertEqual(self.a.read(INDEX), stale)
         machine = self.other()
@@ -179,7 +182,8 @@ class Inside(test_store_check.StoreProject, unittest.TestCase):
         run('git', 'init', '-q', '--bare', '-b', 'main', fresh)
         tree = subprocess.run(['git', '-C', self.a.repo, 'rev-parse', 'HEAD^{tree}'], capture_output=True, text=True, check=True).stdout.strip()
         root = subprocess.run(['git', '-C', self.a.repo, 'commit-tree', tree, '-m', 'fresh'], capture_output=True, text=True, check=True).stdout.strip()
-        run('git', '-C', self.a.repo, 'push', '-q', fresh, f'{root}:refs/heads/main', 'refs/remotes/origin/world:refs/heads/world')
+        run('git', '-C', self.a.repo, 'push', '-q', fresh, f'{root}:refs/heads/main')
+        shutil.copytree(self.remote + '.files', fresh + '.files')
         machine = self.other(record=record, remote=fresh)
         code, _, out = machine.call(store_check.pull)
         self.assertEqual(code, 1, out)

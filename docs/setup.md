@@ -21,7 +21,7 @@ The private [store](https://github.com/lachupe/indemma-store) holds the original
 [map intake](manual/new-map-intake.md), the Arda inputs, bake inputs and packs. `data/store.json` pins the inputs.
 
 - `tools/store.sh check` reports missing or differing files. Use `--full` for the complete listing and `--json` for a report.
-- `tools/store.sh pull` fetches the store and world, places the selected inputs and packs, then checks them.
+- `tools/store.sh pull` fetches the store and the baked world's release file (it needs `gh`, signed in), places the selected inputs and packs, then checks them.
   `tools/store.sh restore` lists the last three saved sets. `restore NAME` restores one.
 - `python3 tools/store_paths.py repo` locates the store. `MUME_STORE_REPO` can select another checkout.
   `python3 tools/store_paths.py arda` finds Arda inputs, preferring the store's own `arda/` directory.
@@ -37,10 +37,8 @@ here produces a note in the store check. A source with a different digest fails 
 
 See `data/store.json` for the installed pack names, folders, sizes and manifest digests.
 Each library pack has a manifest in the store under `packs/`. The world pack supplies baked outputs in
-`data/world/`. The coordinator replaces the store's `world` branch at release and keeps the previous
-version on `world-prev` for one round. Each landed bake is also kept as a release file of its own (ADR 0614), and a pull takes
-it from there when neither branch holds the world the game record names. Bakes from before 2026-12-31 may have no such file:
-merge main. Keep the tracked recipe, hand layers and readings in Git.
+`data/world/`. Each bake is a release file of its own in the store repository (ADR 0614); none replaces another.
+Bakes from before 2026-12-30 may have no such file: merge main. Keep the tracked recipe, hand layers and readings in Git.
 
 - After a pack change use `tools/store.sh push --only=PACK` and commit the updated `data/store.json`.
   Only the coordinator publishes a world bake. If another branch updated the pack, resolve the conflict
