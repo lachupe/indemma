@@ -288,7 +288,7 @@ def home_kind(names: list[str], kind: str) -> str:
 
 def home_plan(look: homes.Look, seed: str, old: bool, space: str, members: list[str], rows: dict) -> dict:
     key, face, row, size = _entry_of(space, members, rows)
-    return homes.laid(homes.fitted(look, size), seed, face["dir"]) | {"old": old, "rooms": members, "way": key, "way_opening": size, "leaf_kind": row["leaf"]["kind"]}
+    return homes.laid(homes.fitted(look, size, row["leaf"]["kind"]), seed, face["dir"]) | {"old": old, "rooms": members, "way": key, "way_opening": size, "leaf_kind": row["leaf"]["kind"]}
 
 
 def site_of(space: str, record: dict, members: list[str], rows: dict) -> home_site.Site:

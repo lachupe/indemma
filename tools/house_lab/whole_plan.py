@@ -110,7 +110,10 @@ def group(form: dict, name: str) -> dict:
 def span_of(way: Way) -> float:
     if way.compact:
         return way.width + JAMBS
-    return next(span for span in DOOR_SPANS if way.width + JAMBS <= span)
+    found = next((span for span in DOOR_SPANS if way.width + JAMBS <= span), 0.0)
+    if not found:
+        raise NoPlan(f"the {way.side} way is {way.width:.2f} m wide: the widest doorway a wall of a whole house holds is {DOOR_SPANS[-1] - JAMBS:.2f} m, this one is an open passage")
+    return found
 
 
 def small(form: dict) -> bool:

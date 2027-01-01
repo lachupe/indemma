@@ -27,7 +27,7 @@ INNER = 1.0
 WINDOW = (1.0, 1.95)
 WINDOW_AT = 1.5
 DORMER = 1.3
-CASING = {"home": 0.28, "barn": 0.322, "barn_slim": 0.322}
+CASING = {"home": 0.28, "barn": 0.322, "barn_gate": 0.322, "barn_slim": 0.322}
 EAVE_OUT, EAVE_DOWN = 0.75, 0.505
 ROUGH_SIDES = {"zp": "south", "xp": "east", "zn": "north", "xn": "west"}
 PATCH_TONES = ("958672", "74695a", "635648", "a3947d", "52463a")
@@ -96,10 +96,17 @@ class Look:
         return cls(**fields)
 
 
-def fitted(look: Look, opening: list[float]) -> Look:
-    if look.door.startswith("barn"):
-        return replace(look, door="barn" if table()["doors"]["barn"][0] <= opening[0] else "barn_slim")
-    return look
+def fitted(look: Look, opening: list[float], kind: str) -> Look:
+    """The barn door as wide as the way lets it be: a pair where the game hangs that kind of leaf as a pair, else one leaf."""
+    if not look.door.startswith("barn"):
+        return look
+    if opening[0] < table()["doors"]["barn"][0]:
+        return replace(look, door="barn_slim")
+    return replace(look, door="barn" if kind == door_iron.PAIRED else "barn_gate")
+
+
+def leaves_of(door: str) -> int:
+    return 1 if table()["doors"][door][0] <= table()["one_leaf"] or door in table()["whole_leaves"] else 2
 
 
 def spec_of(kind: str, text: str) -> dict:
@@ -478,10 +485,10 @@ class Build:
         self.opening("door", side, at)
         hinge = turned((at - wide / 2, high / 2, self.half[side]), SIDES[side])
         self.lay("door/leaf", "door_leaf", self.on(side, at, high / 2), SIDES[side], (wide, high, 0.09), "oak", look.shutter if look.door == "home" and (look.paint or look.elven) else "6b5138", shape="box")
-        self.rows[-1] = door_iron.mounted(self.rows[-1] | {"pivot": list(hinge), "axis": 1}, door_iron.style_of(look.wall, is_rough(look)))
+        self.rows[-1] = door_iron.mounted(self.rows[-1] | {"pivot": list(hinge), "axis": 1}, door_iron.style_of(look.wall, is_rough(look)), door_iron.PAIRED if leaves_of(look.door) == 2 else "")
         if "broken_door" in look.wear:
             self.lay("door/broken", "home_broken_door", self.on(side, at - 0.14, high / 2 - 0.08, 0.18), (SIDES[side] + 24.0) % 360.0, (wide * 0.92, high * 0.88, 0.09), "oak", "584534", roll=12.0, shape="box")
-        self.hall(side, at, wide, high)
+        self.hall(side, at, look.door)
         if look.porch:
             self.lay("door/porch", "home_porch", self.on(side, at, 0.0, SKIN[look.wall]), SIDES[side], material="home_stone")
         elif look.door == "home" and look.kind in ("hut", "cabin"):
@@ -500,9 +507,12 @@ class Build:
         self.footing(side, at + half + 0.08, self.wide[side] / 2)
         self.footing(side, at - half - 0.08, at + half + 0.08, -0.47)
 
-    def hall(self, side: str, at: float, wide: float, high: float, key: str = "door") -> None:
-        leaf = wide if wide <= table()["one_leaf"] else wide / 2
-        deep, across = leaf + 0.5, wide + 0.6
+    def hall(self, side: str, at: float, door: str, key: str = "door") -> None:
+        wide, high = table()["doors"][door]
+        deep, across = wide / leaves_of(door) + 0.5, wide + 0.6
+        through = self.look.depth if side in ("zp", "zn") else self.look.length
+        if leaves_of(door) == 1 and 0.12 + deep > through:
+            raise ValueError(f"{self.seed}: a door of one leaf {wide:.2f} m wide needs {0.12 + deep:.2f} m behind it to swing, the house is {through:.2f} m deep there")
         spots = {"back": ((at, high / 2, -0.12 - deep), (across, high, 0.1)), "roof": ((at, high + 0.06, -0.12 - deep / 2), (across, 0.1, deep)),
                  "left": ((at - across / 2, high / 2, -0.12 - deep / 2), (0.1, high, deep)), "right": ((at + across / 2, high / 2, -0.12 - deep / 2), (0.1, high, deep))}
         for name, ((x, y, out), size) in spots.items():
@@ -574,14 +584,12 @@ class Build:
                 self.collapsed(side)
                 continue
             if word in further:
-                wide, high = table()["doors"][look.door]
                 self.opening(f"doorway/{word}", side, further[word])
-                self.hall(side, further[word], wide, high, f"doorway/{word}")
+                self.hall(side, further[word], look.door, f"doorway/{word}")
                 continue
             if word in look.extra_doors:
-                wide, high = table()["doors"]["home"]
                 self.opening(f"doorway/{word}", side, 0.0, "home")
-                self.hall(side, 0.0, wide, high, f"doorway/{word}")
+                self.hall(side, 0.0, "home", f"doorway/{word}")
                 continue
             self.wall(side, -self.wide[side] / 2, self.wide[side] / 2)
             self.footing(side, -self.wide[side] / 2, self.wide[side] / 2)
@@ -879,8 +887,8 @@ class Build:
                 self.lay(f"char_stick/{k}", "home_char_stick", (ax, 0.05, az), yaw_a, (sw, 0.11, sd), "oak", tone, shape="box")
         hinge = turned((look.shift - wide / 2, high / 2, self.half[front]), SIDES[front])
         self.lay("door/leaf", "door_leaf", self.on(front, look.shift, high / 2), SIDES[front], (wide, high, 0.09), "oak", "241e19" if "burned" in look.wear else "6b5138", shape="box")
-        self.rows[-1] = door_iron.mounted(self.rows[-1] | {"pivot": list(hinge), "axis": 1}, door_iron.style_of(look.wall, is_rough(look)))
-        self.hall(front, look.shift, wide, high)
+        self.rows[-1] = door_iron.mounted(self.rows[-1] | {"pivot": list(hinge), "axis": 1}, door_iron.style_of(look.wall, is_rough(look)), door_iron.PAIRED if leaves_of(look.door) == 2 else "")
+        self.hall(front, look.shift, look.door)
         return self.rows
 
     def char(self, row: dict, idx: int) -> None:

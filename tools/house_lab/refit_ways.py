@@ -32,7 +32,7 @@ def refit(space: str, plan: dict, rows: dict) -> dict:
     if "look" not in plan:
         return plan | facts
     look = homes.Look.from_saved(plan["look"])
-    slim = homes.fitted(look, facts["way_opening"])
+    slim = homes.fitted(look, facts["way_opening"], facts["leaf_kind"])
     if slim == look:
         return plan | facts
     return plan | homes.laid(slim, plan["look"]["seed"], plan["door_side"]) | facts
