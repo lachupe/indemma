@@ -70,3 +70,7 @@ fix/room-size-words-1229 @ 93ec9d30e4: the 12 hand placements applied on the eng
 - check: test_room_words_size.py
 - source: <storage>/topics/bugfixing-1230/REVIEW-closing-0101.md
 - recorded_by: 2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a
+
+## Note 2027-01-01
+
+Closing review 1 Jan on main b23d4ebf76: met: 87 of 89 rooms have the size their words give (test_room_words_size.py, 17 tests). Needs its landing mark and builder's name to close; 101436 is one cell without a recorded reason.
