@@ -61,3 +61,7 @@ Deep chasm on the levels with the stair's pillar: feat/939-deep-chasm-0101 @ c56
 ## Note 2027-01-01
 
 User, 1 January 2027, Moria session. Go on, let Claude and High Worker finish the Chimney for the next bake. I want to see the actual stonework from the same five views and the split arch from both approaches. Make the chasm feel much deeper. Integrated on feat/moria-chimney-fit-939 @ 9eae2f104d including 411714200d. Four models, six open floors and both climbs, 151 Moria rooms moved or resized, no exits changed. 294 focused Python tests passed. No bake. Next check Godot on new rows, refresh found through designated writer, confirm both map smokes after bake. Keep placement out of any running package.
+
+## Note 2027-01-01
+
+Joined tip with depth: feat/939-chimney-join-0101 @ 411714200d. After the user's 'The rock on the sides of chimney chasm appears as if it has obvious storey. Layered cake' the shelves and the level wall under the rim are gone: broken blocks and clefts from the floor's edge to the black at 160 m. Two reviews of 8137707171 (code: go for the run; shape: one must-fix, the level rim wall, removed in 411714200d). 8 of 9 smokes pass; architecture_smoke red for two lines of others. The rock takes 15 ms to build. Open: the real stair's rows joined in, the walk smokes with them, the five views and the split arch for the user.
