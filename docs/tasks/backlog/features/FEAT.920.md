@@ -77,3 +77,7 @@ Trial 2027-01-01 (game pictures sent to the user, no bake): storage/topics/uneve
 ## Note 2027-01-01
 
 The user, 2027-01-01, on the scanned rock in a cavern: "This looks like a proper hewn rock, for sure save the way you do that or you plan to do that. BUT this is a natural cavern!" So scanned cliff rock is the way for HEWN rock (method: indemma-knowledge proposals/hewn-rock-from-scans-2027-01-01). Natural caverns need a look of their own, trial first.
+
+## Note 2027-01-01
+
+Natural cavern trial (2027-01-01), shown to the user, no verdict yet: the baked cavern turned into a volume, carved by 3D noise, rounded hollows and dripstone, meshed again. 646,100 triangles for a 68 m block at 0.2 m, frame cost not measured; way openings widen; floor unchanged. Scratch: storage/topics/uneven-poc/caves5 (volume.py, carve.py, worn.gdshader, worn_view.gd).
