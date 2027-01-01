@@ -24,6 +24,7 @@ from unittest import mock
 
 import numpy as np
 
+from bake import straight_faces
 from bake.edge_land import land_cells_step, side_banks
 from bake.layout_rooms import stair_pieces
 from bake.people import people_pieces
@@ -32,7 +33,7 @@ from bake.shared import code_ran, map_seed, paths, pool_size, store
 from bake.shared.land_samples import load_fine
 from bake.shared.world_io import WorldFolder
 from bake.surface import constraint_pieces, surface_bake, surface_io
-from bake.planes import face_kinds, land_features, massifs, planes_faces_stage, planes_join, planes_keep, planes_region, side_kinds
+from bake.planes import face_kinds, land_features, massifs, planes_faces_stage, planes_join, planes_keep, planes_region, side_kinds, word_cliffs
 
 
 class CourseLevels(unittest.TestCase):
@@ -283,7 +284,7 @@ class TileReport(unittest.TestCase):
         rooms = [{"id": "1", "x": 1, "y": 1, "terrain": "FOREST", "f": 12.0, "name": "Woods"},
                  {"id": "2", "x": 2, "y": 2, "terrain": "FOREST", "f": 12.0, "name": "Woods"},
                  {"id": "3", "x": 3, "y": 0, "terrain": "WATER", "f": 5.0, "name": "Pond"}]
-        cliff = {"kind": "cliff", "height": 10.0, "way": "up", "angle": 84.0, "source": "words", "quote": "a high cliff rises"}
+        cliff = {"kind": "cliff", "height": 10.0, "way": "up", "angle": 84.0, "source": "hand/cliff", "quote": "a high cliff rises"}
 
         def walled(pc, C, key, inputs, descs, today):
             pc.side_facts["1"] = {"n": dict(cliff)}
@@ -305,6 +306,36 @@ class TileReport(unittest.TestCase):
             self.assertLess(after[icon].max(), before[icon].max() + 1.0, icon)
             self.assertEqual((reports[icon]["side_facts"]["met"], reports[icon]["side_facts"]["unmet"]), (1, 0), "the wall stands in its own room's cell")
             self.assertEqual(reports[icon]["side_facts_final"]["by_pass"]["contract"]["met_final"], 1)
+
+    def camp_stage(self, root):
+        rooms = [{"id": "1", "x": 1, "y": 1, "terrain": "FOREST", "f": 12.0, "name": "Woods"},
+                 {"id": "2", "x": 2, "y": 2, "terrain": "FOREST", "f": 12.0, "name": "Woods"},
+                 {"id": "3", "x": 3, "y": 0, "terrain": "WATER", "f": 5.0, "name": "Pond"}]
+        row = {"room": "2", "side": "west", "space": "camp", "main": True, "display": "portal", "icon": "village", "cells": [(1, 2)]}
+        report = json.loads(self.run_stage(Path(root) / "one", 1.0, 1, rooms=rooms, size=4, extras={"entrances": [row]})[0])
+        self.assertEqual(report["failed"], [], report["tiles"])
+
+    def test_the_stage_hands_the_word_cliffs_the_settlements_own_cells(self):
+        def asked(side_facts, *given, **named):
+            side_facts["1"] = {"n": {"kind": "cliff", "height": 10.0, "way": "up", "angle": 84.0, "source": "hand/cliff", "quote": "a high cliff rises"}}
+            made = candidates(side_facts, *given, **named)
+            sides.extend(made)
+            return made
+        candidates, sides = word_cliffs.candidates, []
+        with tempfile.TemporaryDirectory() as root, mock.patch.object(word_cliffs, "candidates", asked):
+            self.camp_stage(root)
+        self.assertEqual([bool(side.settled.any()) for side in sides], [True])
+
+    def test_the_join_holds_the_settlements_own_cells_against_the_wandering_faces(self):
+        def asked(*given, **named):
+            holds.append(named["hold"][(8 - 2) * 8:(8 - 2) * 8 + 8, 7 * 8:7 * 8 + 8].copy())
+            return wander_off(*given, **named)
+        wander_off, holds = straight_faces.wander_off, []
+        with tempfile.TemporaryDirectory() as root, mock.patch.object(straight_faces, "wander_off", asked):
+            self.camp_stage(root)
+        self.assertTrue(holds)
+        for hold in holds:
+            self.assertTrue(hold.all())
 
     def test_a_wide_side_partly_along_a_deck_gets_the_capped_form_as_a_whole(self):
         from bake import shape_checks

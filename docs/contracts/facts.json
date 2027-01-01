@@ -3789,7 +3789,13 @@
     "bake/planes/planes_region.py",
     "bake/planes/word_cliffs.py"
    ],
-   "mirrors": [],
+   "mirrors": [
+    {
+     "file": "src/shared/map/settle_read.gd:SETTLED_ICONS",
+     "of": "bake/layout_py/settled_icons.py:SETTLED_ICONS",
+     "parity": "tests/test_settled_ground.py"
+    }
+   ],
    "forbid": [],
    "guards": [
     "tests/test_settled_ground.py",

@@ -15,6 +15,7 @@ import json
 import os
 
 from bake.inputs import hand_receipts
+from bake.layout_py.overlay_check import BOUNDARY_KINDS
 from bake.shared import edge_way, side_key
 
 MOUND_KINDS = ("bank", "ditch", "gully")
@@ -28,7 +29,7 @@ HAND_KINDS = {"cliff": "cliff_face", "chasm": "crevice", "slope": "steep_hillsid
               "rapids": "rapids", "palisade": "palisade"}      # rocks across a river, the one kind laid in water (side_water.HAND_WET_KINDS)
 SIDES = ("north", "east", "south", "west")
 RIM_KINDS = ("boulder_field", "crag", "hedgerow", "bramble", "forest_edge", "fence", "palisade", "drystone_wall", "ruined_wall")
-RIM_BOUNDARIES = ("rock", "hedge", "stone")
+RIM_BOUNDARIES = tuple(kind for kind in BOUNDARY_KINDS if kind != "none")
 RIM_FALL = 1.5
 FACE_KINDS = ("cliff_face", "earth_bank", "ledge")    # S4 B1: kinds whose closing element is the land's step (a face, a shelf); side_compose reads them here
 # FIX.798 call C: a hand line of a face kind is a height statement across its side: the land beyond stands `way` (up: over the room, down:
