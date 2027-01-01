@@ -14,7 +14,7 @@ if not __package__:
     sys.path.insert(0, str(ROOT))
 
 from bake.room_rules.side_records import kit_house
-from tools.house_lab import bree_crowns, burnt, elven_fitted, plan, rough, rough_houses, ruins, shut_bays
+from tools.house_lab import bree_crowns, burnt, door_iron, elven_fitted, plan, rough, rough_houses, ruins, shut_bays
 from tools.house_lab import parts as P
 from tools.house_lab.plan import Face, Look, Opening, Shared, room
 
@@ -371,7 +371,8 @@ def built(name: str) -> dict:
     leaves = leaf_rows(doc, middle, "ruined" if design.state == COTTAGE else "")
     rows = outside_rows(design, fixture, doc, middle, leaves)
     changes = {"ground": ground_across(name, fixture, middle, leaves, rows), "frame": frame_across(design, fixture, middle, leaves, rows)}
-    leaves = [leaf for leaf in leaves if (leaf_cell(leaf), leaf["face"]) not in design.gaps]
+    style = door_iron.style_of(design.wall, design.state == "ramshackle")
+    leaves = [door_iron.mounted(leaf, style, kicked=leaf["face"] != "front") for leaf in leaves if (leaf_cell(leaf), leaf["face"]) not in design.gaps]
     solid = [row for row in rows + leaves if row["shape"] != "anchor"]
     held = [at for row in solid if row["part"] not in OVERHANG for at in corners_of(row)]
     crest = max(at[1] for row in solid for at in corners_of(row))

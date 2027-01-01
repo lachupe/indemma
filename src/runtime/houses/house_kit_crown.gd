@@ -1705,10 +1705,32 @@ static func _leaf_meshes(src: Dictionary, piece: Dictionary, size: Vector3, hing
 		_append_box(pour.tool_of(kind, colour, pour.far), size, pose)
 		if not keys.has(pour.key_of(kind, colour)):
 			keys.append(pour.key_of(kind, colour))
+	for key: String in _mount_fittings(pour, piece, size, hinge_left, pose):
+		if not keys.has(key):
+			keys.append(key)
 	var made: Array[Array] = []
 	for key: String in keys:
 		made.append([pour.mesh_of(key), pour.kinds[key][0], pour.kinds[key][1]])
 	return made
+
+
+static func _mount_fittings(pour: Pour, piece: Dictionary, size: Vector3, hinge_left: bool, pose: Transform3D) -> Array[String]:
+	var keys: Array[String] = []
+	var hand := 1.0 if hinge_left else -1.0
+	for each: Variant in TypedRead.arr(piece, "fittings"):
+		var row := TypedRead.dict_of(each)
+		var at := _as_vec3(row.get("at"))
+		var wood := TypedRead.flag(row, "wood")
+		var kind := TypedRead.text(piece, "material") if wood else "iron"
+		var colour := TypedRead.text(piece, "colour") if wood else ""
+		var turn := Basis(Vector3.BACK, deg_to_rad(_as_float(row.get("turn"))) * hand)
+		var held: Dictionary[String, SurfaceTool] = pour.only_near if TypedRead.flag(row, "near") else pour.tools
+		_append_box(pour.tool_of(kind, colour, held), _as_vec3(row.get("size")),
+				pose * Transform3D(turn, Vector3((at.x - size.x * 0.5) * hand, at.y, at.z)))
+		var key := pour.key_of(kind, colour)
+		if not keys.has(key):
+			keys.append(key)
+	return keys
 
 
 static func portal_fits(src: Dictionary, row: Dictionary, space_id: String, catalogue: MapCatalogue) -> bool:

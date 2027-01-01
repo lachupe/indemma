@@ -7,7 +7,7 @@ from fractions import Fraction
 from pathlib import Path
 from typing import NamedTuple
 
-from tools.house_lab import bree_crowns, broken_roof, door_view, homes, pasture, pasture_dress, pasture_roof, plan, whole_openings
+from tools.house_lab import bree_crowns, broken_roof, door_iron, door_view, homes, pasture, pasture_dress, pasture_roof, plan, whole_openings
 from tools.house_lab import parts as P
 from tools.house_lab.whole_openings import SIDES, WALL, box, on_side
 
@@ -584,6 +584,8 @@ def outside(home: dict, members: list[Seen], kept: dict[str, list[str]]) -> dict
     leaves = [row for row in home["placements"] if row["part"] == "door_leaf"]
     if len(leaves) > 1:
         raise NoPlan(f"{len(leaves)} leaves hang in the doorway of the home on the land; a doorway has one")
+    entered = next((seen.room for seen, _ in spans if any(way.side == front for way in held[seen.room])), members[0].room)
+    leaves = [door_iron.mounted(row, door_iron.style_of(group(forms()[entered], "wall")["material"], choice(forms()[entered], "wall_pattern") == "patched"), home["leaf_kind"]) for row in leaves]
     states = {choice(forms()[seen.room], "state") != "kept" for seen in members}
     if len(states) > 1:
         raise NoPlan("one house on the land is worn as a whole: its rooms must be of one state")

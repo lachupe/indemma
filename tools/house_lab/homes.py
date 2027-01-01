@@ -9,7 +9,7 @@ from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import NamedTuple
 
-from tools.house_lab import rough, rough_houses
+from tools.house_lab import door_iron, rough, rough_houses
 
 ROOT = Path(__file__).resolve().parents[2]
 FAMILY = "home"
@@ -458,7 +458,7 @@ class Build:
         self.opening("door", side, at)
         hinge = turned((at - wide / 2, high / 2, self.half[side]), SIDES[side])
         self.lay("door/leaf", "door_leaf", self.on(side, at, high / 2), SIDES[side], (wide, high, 0.09), "oak", look.shutter if look.door == "home" and (look.paint or look.elven) else "6b5138", shape="box")
-        self.rows[-1] |= {"pivot": list(hinge), "axis": 1}
+        self.rows[-1] = door_iron.mounted(self.rows[-1] | {"pivot": list(hinge), "axis": 1}, door_iron.style_of(look.wall, is_rough(look)))
         if "broken_door" in look.wear:
             self.lay("door/broken", "home_broken_door", self.on(side, at - 0.14, high / 2 - 0.08, 0.18), (SIDES[side] + 24.0) % 360.0, (wide * 0.92, high * 0.88, 0.09), "oak", "584534", roll=12.0, shape="box")
         self.hall(side, at, wide, high)
@@ -867,7 +867,7 @@ class Build:
                 self.lay(f"char_stick/{k}", "home_char_stick", (ax, 0.05, az), yaw_a, (sw, 0.11, sd), "oak", tone, shape="box")
         hinge = turned((look.shift - wide / 2, high / 2, self.half[front]), SIDES[front])
         self.lay("door/leaf", "door_leaf", self.on(front, look.shift, high / 2), SIDES[front], (wide, high, 0.09), "oak", "241e19" if "burned" in look.wear else "6b5138", shape="box")
-        self.rows[-1] |= {"pivot": list(hinge), "axis": 1}
+        self.rows[-1] = door_iron.mounted(self.rows[-1] | {"pivot": list(hinge), "axis": 1}, door_iron.style_of(look.wall, is_rough(look)))
         self.hall(front, look.shift, wide, high)
         return self.rows
 

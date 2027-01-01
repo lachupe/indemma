@@ -521,7 +521,8 @@ class WholeHouses(unittest.TestCase):
         for space, drawn in self.outsides.items():
             with self.subTest(space=space):
                 self.assertEqual(set(drawn) - {"shut"}, {"schema", "rooms", "key", "old", "placements"})
-                self.assertEqual([row for row in drawn["placements"] if row["part"] == "door_leaf"], [row for row in homes[space]["placements"] if row["part"] == "door_leaf"])
+                shown, held = ([{name: value for name, value in row.items() if name != "fittings"} for row in plan["placements"] if row["part"] == "door_leaf"] for plan in (drawn, homes[space]))
+                self.assertEqual(shown, held)
 
     def test_a_side_in_its_shut_state_is_one_whole_wall(self):
         switched = 0

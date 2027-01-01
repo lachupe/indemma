@@ -10,6 +10,7 @@ from tools.house_lab.whole_openings import SIDES
 
 BOX = [[0, 1, 3, 2], [4, 6, 7, 5], [0, 4, 5, 1], [2, 3, 7, 6], [0, 2, 6, 4], [1, 5, 7, 3]]
 TRIM = ("gable_beam", "gable_post")
+FRAME_OVER = 0.02
 
 
 class Doorway(NamedTuple):
@@ -52,7 +53,7 @@ def beyond(poly: np.ndarray, axis: int, bound: float, sign: float) -> np.ndarray
 
 
 def doorways(rows: list[dict]) -> list[Doorway]:
-    """Every doorway with its casing. Under a cross gable of its own only the width of the opening counts: the rakes come down beside it."""
+    """Every doorway with its casing; the frame laid at an anchored bay stands a little over its lintel. Under a cross gable of its own only the width of the opening counts: the rakes come down beside it."""
     gabled = any(row["layer"] == "roof" and "/hood-" in row["key"] for row in rows)
     found = []
     for lintel in rows:
@@ -64,8 +65,9 @@ def doorways(rows: list[dict]) -> list[Doorway]:
         along = 0 if SIDES[side][0] == "z" else 2
         frame = [lintel, *(row for row in rows if row["key"].startswith(f"{bay}/jamb-") or (row["key"].startswith(f"{wall}/") and row["key"].endswith("-door/beam")))]
         across = [lintel] if gabled else frame
+        over = FRAME_OVER if any(row["key"] == f"{bay}/anchor" for row in rows) else 0.0
         found.append(Doorway(bay, side, min(row["origin"][along] - row["size"][0] / 2 for row in across), max(row["origin"][along] + row["size"][0] / 2 for row in across),
-                             round(lintel["origin"][1] - lintel["size"][1] / 2, 4), round(max(row["origin"][1] + row["size"][1] / 2 for row in frame), 4), lintel["origin"][2 - along]))
+                             round(lintel["origin"][1] - lintel["size"][1] / 2, 4), round(max(row["origin"][1] + row["size"][1] / 2 for row in frame) + over, 4), lintel["origin"][2 - along]))
     return found
 
 

@@ -40,6 +40,11 @@ not all in the building at the drawn size and place it was written for; the olde
 It is read by the game only, so a change needs no bake; a group the hand has newly joined is one building only after the next bake.
 
 The rows of `kit_portal` stand in `data/house_kit/outer_crowns.json` and in one file per batch under `data/house_kit/outer/`; a place stands in one of them only. `python3 tools/house_lab/outer_homes.py space:NAME ...` builds the named places of `outer/homes.json` and leaves the others as stored; `--world CHECKOUT` reads another checkout's `data/world`; `--check` writes nothing and names the places whose stored row is stale. A front that `no_door` names keeps its door and its leaf, and has a shut state (`shut`) without them. The ratchet needs no line for a batch: rooms that leave an old drawer change nothing in it.
+`python3 tools/house_lab/refit_ways.py --lay` lays every stored home again from its stored look, without a baked world, after a change of the rule that lays them.
+
+No eave hangs before a doorway or its casing. A whole house measures its own roof (`tools/house_lab/door_view.py`) and, where the casing would be covered, raises the wall plate of all its rooms with the roof on it, by no more than is missing; a home of authored pieces reckons the same height (`plate_of()` in `tools/house_lab/homes.py`). A doorway in a gable, or under a cross gable of its own, raises nothing.
+
+The iron and the ledges of an outside door leaf are `fittings` of the leaf's own row (`tools/house_lab/door_iron.py`): boxes at their distance from the hinge edge, laid into the turning leaf (`HouseKitCrown._mount_fittings()`), on both faces. The wall decides them: short straps and a latch bar on boards, bands across and a ring on logs, a middle rail and a ring on stone, plaster or daub, a board nailed aslant on a ramshackle door, a kick board on a house's second door. The fittings marked `near` are drawn only close by.
 
 Caves, mines and ships are in no row. The wall kits under the older lids keep their dwarven, elven, Numenorean and orcish meshes. Their
 placement moves to the plan. `--json=FILE` writes every place with its rooms, people, building type and frame.
