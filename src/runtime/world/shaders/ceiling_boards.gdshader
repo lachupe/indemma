@@ -14,7 +14,7 @@ varying vec3 stone_face;
 
 void vertex() {
 	vec2 axes = UV.x > 0.5 ? VERTEX.xz : vec2(VERTEX.z, VERTEX.x + VERTEX.y);
-	wood_uv = axes * vec2(0.36, 1.15) + vec2(COLOR.r * 11.0, 0.0);
+	wood_uv = axes * vec2(0.36, 1.15) + vec2((COLOR.r + UV.y) * 11.0, 0.0);
 	stone_at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	stone_face = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
 }
