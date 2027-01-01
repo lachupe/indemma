@@ -108,7 +108,7 @@ def _main_on_origin(sc, repo, want_main, remote_main):
     return sc.git(repo, 'merge-base', '--is-ancestor', want_main, f'refs/remotes/origin/{sc.BRANCH}', check=False).returncode == 0
 
 
-def verify_record(sc, root=None, repo=None, strict_world=False, quiet=False):
+def verify_record(sc, root=None, repo=None, quiet=False):
     root = sc.ROOT if root is None else root
     record = committed_record(sc, root)
     if not record:
@@ -141,6 +141,11 @@ def verify_record(sc, root=None, repo=None, strict_world=False, quiet=False):
     return 0
 
 
+def send_alone(sc, repo, store, commit):
+    with store_world_files.only_one(sc, repo):
+        return store_world_files.send(sc, repo, store, commit)
+
+
 def upload_world(sc, root=None):
     root = sc.ROOT if root is None else root
     repo = sc.store_paths.store_repo()
@@ -158,7 +163,7 @@ def upload_world(sc, root=None):
                 f'staged world commit {want_world[:12]} is missing from {repo}; '
                 'run tools/store.sh push --only=world --take-mine, commit data/store.json, then run land.sh again'
             )
-        said = f'already on origin: world {want_world[:12]}' if there else store_world_files.send(sc, repo, world['store'], want_world)
+        said = f'already on origin: world {want_world[:12]}' if there else send_alone(sc, repo, world['store'], want_world)
     except (store_world_files.Unreachable, subprocess.CalledProcessError) as error:
         raise sc.Stop(f'the baked world {want_world[:12]} was not sent: {error}') from error
     print(f'world    {store_world_files.file_name(world["store"], want_world)}: {said}')

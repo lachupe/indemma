@@ -452,7 +452,7 @@ def send_world(repo, root, pk, message):
     """This checkout's world pack as one commit with no parent, sent as a release file of its own. Returns the commit."""
     commit = store_upload.world_commit(sys.modules[__name__], repo, root, pk, message)
     try:
-        said = store_world_files.send(sys.modules[__name__], repo, pk.store, commit)
+        said = store_upload.send_alone(sys.modules[__name__], repo, pk.store, commit)
     except (store_world_files.Unreachable, subprocess.CalledProcessError) as error:
         raise Stop(f'the baked world {pk.store} was not sent: {error}') from error
     store_world_files.keep(sys.modules[__name__], repo, commit, main_world(repo, root))
@@ -742,7 +742,8 @@ def pack_report(root, repo, record):
         here = pack_files(root, name)
         if files is None:
             notes.append(f'pack {name}: its manifest {e["store"]}.json sha256 {e["sha256"][:12]} is not in the store '
-                         f'checkout (tools/store.sh pull fetches it; the machine that made it runs push)')
+                         f'checkout (tools/store.sh pull fetches it; the machine that made it runs push)'
+                         + store_clone.older_history(sys.modules[__name__], repo))
             counts[name] = (e['files'], e['files'], 0, 0)
             missing.append({'where': 'pack', 'store': name, 'path': e['store'] + '.json', 'sha256': e['sha256'],
                             'file': os.path.join(root, e['folder'])})
@@ -1913,7 +1914,7 @@ def main(argv=None):
         does.add_argument('--prune', action='store_true', help='list the files nothing names; with --yes remove them')
         ap.add_argument('--yes', action='store_true')
     elif command == 'verify-record':
-        ap.add_argument('--strict-world', action='store_true')
+        ap.add_argument('--strict-world', action='store_true', help='the same check; land.sh still asks for it')
         ap.add_argument('--quiet', action='store_true')
     elif command not in ('gitignore', 'record', 'world-ready', 'world-pending', 'provenance', 'upload-world'):
         print(__doc__.split('\n\n')[1], file=sys.stderr); return 2
@@ -1931,7 +1932,7 @@ def main(argv=None):
             if command == 'upload-world': return store_upload.upload_world(sys.modules[__name__])
             if command == 'world-files':
                 return store_world_files.command(sys.modules[__name__], ROOT, need_repo(), a.send, a.prune, a.yes)
-            if command == 'verify-record': return store_upload.verify_record(sys.modules[__name__], strict_world=a.strict_world, quiet=a.quiet)
+            if command == 'verify-record': return store_upload.verify_record(sys.modules[__name__], quiet=a.quiet)
             if command == 'record':
                 store_clone.refuse_other_store(sys.modules[__name__], ROOT, need_repo())
                 write_record(); return 0

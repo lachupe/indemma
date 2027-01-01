@@ -109,10 +109,18 @@ pushes and records nothing and says which command changes it (`tools/store_switc
 clone (`tools/store_guard.py`, its `pre-commit` and `pre-push` hooks): it refuses what an older store tool would push, a
 picture the store keeps inside its `.glb` or a bake as the branch `world`, puts the pack's folder back and says to merge main.
 
-**A new store repository** (`tools/store_switch.py`, FIX.2397): `build FOLDER` makes a new history of the newest content, over the pack
-versions main names; `push FOLDER URL` sends it in parts; `files URL` copies the bakes' files; `clone URL` changes a machine's store
-clone over and keeps the old history in it as `refs/archive/main`; `record` writes `data/store.json`. It creates and deletes no
-repository. Land the record before anyone pushes to the store again.
+**A new store repository** (`tools/store_switch.py`, FIX.2397). No push, package or landing between `build` and the landed record. In this order:
+1. `build FOLDER` (a new folder, about 5 GB): a new history of the newest content, over the pack versions named by main and by each
+   release that still has its baked world. It names the old commit it was built from.
+2. `push FOLDER URL` sends it in parts; run it again after a broken connection. It cannot go on after another `build`: empty the new repository first.
+3. `files URL` copies the bakes' files, each checked.
+4. `clone URL` changes this machine's store clone over and keeps the old history in it as `refs/archive/main`. It refuses when the old store
+   took a push after the build. Run it again after an interruption.
+5. `record` writes `data/store.json`; land it. Until then push and record refuse everywhere, and a landing with a bake stops.
+6. `clone URL` on every other machine after it fetched main.
+
+It creates and deletes no repository. A new clone holds no other old pack version; `tools/store.sh check` then names the command that fetches
+the old history from the old repository.
 
 **Traps**: a hard-linked pack file in a worktree must be replaced by writing a new file and renaming it over, never
 written through (it would change the main checkout's); `store.sh check` in the main checkout names such a file and

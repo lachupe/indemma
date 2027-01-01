@@ -1,3 +1,4 @@
+import json
 import os
 import shutil
 import subprocess
@@ -57,18 +58,20 @@ class Store(test_store_check.StoreProject, unittest.TestCase):
 class Guard(Store):
     def old_push(self):
         with mock.patch.object(store_inside, 'find', return_value={}), mock.patch.object(store_inside, 'write_index'):
-            return self.a.call(store_check.push, only=['props'])
+            return self.a.call(store_check.push, only=['props', 'murals'])
 
     def test_a_picture_kept_inside_its_model_is_not_stored_again_by_an_older_tool(self):
         self.pushed()
         before = self.out('rev-parse', 'HEAD')
         self.a.write(PROPS + 'kit/barrel.glb', model(self.one, body=b'another mesh'))
+        self.a.write('indemma/assets/murals/wall.bin', b'a second pack of the same push')
         with self.assertRaises(subprocess.CalledProcessError) as caught:
             self.old_push()
         self.assertIn('Merge indemma\'s main', caught.exception.stderr)
         self.assertEqual(self.out('rev-parse', 'HEAD'), before)
         self.assertEqual(self.out('status', '--porcelain'), '', 'nothing is left for the next push to take along')
-        self.pushed()
+        self.pushed(only=['props'])
+        self.assertNotIn('packs/murals', self.out('ls-tree', '-r', '--name-only', 'HEAD'))
         self.assertFalse(os.path.exists(os.path.join(self.a.beside, STORE + PICTURE)))
         self.assertTrue(os.path.exists(os.path.join(self.a.beside, INDEX)))
 
@@ -109,6 +112,27 @@ class Address(Store):
                     self.assertEqual(code, 'stop')
                     self.assertIn('store_switch.py clone', stop)
 
+    def test_a_version_only_the_old_store_has_is_named_with_its_way_back(self):
+        self.pushed()
+        record = store_check.load_record(self.a.root)
+        record['packs']['props']['sha256'] = '0' * 64
+        self.a.write('indemma/data/store.json', json.dumps(record).encode())
+        with mock.patch.object(store_clone, 'origin', return_value='https://github.com/someone/new-store.git'), self.a.here():
+            said = store_check.show(store_check.report(self.a.root))
+        self.assertIn(f'fetch {store_clone.FORMER}.git main:{store_clone.ARCHIVE}', said)
+        for origin in (store_clone.FORMER, self.remote):
+            with mock.patch.object(store_clone, 'origin', return_value=origin):
+                self.assertEqual(store_clone.older_history(store_check, self.a.repo), '')
+
+    def test_after_the_change_over_the_advice_is_to_land_the_record(self):
+        self.pushed()
+        run('git', '-C', self.a.repo, 'update-ref', store_clone.ARCHIVE, 'HEAD')
+        with mock.patch.object(store_clone, 'origin', return_value='https://github.com/someone/new-store'), \
+                mock.patch.object(store_check, 'main_record', return_value={'store': 'https://github.com/someone/old-store'}):
+            why = store_clone.other_store(store_check, self.a.root, self.a.repo)
+        self.assertIn('land the new data/store.json', why)
+        self.assertNotIn('store_switch.py clone', why)
+
     def test_the_record_names_the_store_the_checkout_belongs_to(self):
         with mock.patch.object(store_clone, 'origin', return_value='git@github.com:someone/new-store.git'):
             self.assertEqual(store_clone.address({'store': 'x'}, store_check, self.a.repo), 'https://github.com/someone/new-store')
@@ -118,6 +142,15 @@ class Address(Store):
 class Switch(Store):
     def setUp(self):
         super().setUp()
+        self.old = b'\xff\xd8oldest picture' * 8
+        self.a.write(PROPS + 'kit/barrel.glb', model(self.old))
+        self.a.write(PROPS + PICTURE, self.old)
+        self.pushed()
+        self.named_by_main()
+        run('git', '-C', self.a.root, 'tag', 'v0.1.0')
+        self.of_release = self.a.read('indemma/data/store.json')
+        self.a.write(PROPS + 'kit/barrel.glb', model(self.one))
+        self.a.write(PROPS + PICTURE, self.one)
         self.pushed()
         self.named_by_main()
         self.mains = self.a.read('indemma/data/store.json')
@@ -142,14 +175,14 @@ class Switch(Store):
             store_switch.push(self.built, self.new)
             store_switch.copy_files(self.a.repo, self.new)
 
-    def test_the_new_store_gives_main_s_packs_and_the_newest(self):
+    def test_the_new_store_gives_the_packs_of_main_a_release_and_the_newest(self):
         before = self.out('rev-parse', 'refs/heads/main', repo=self.remote)
         self.moved()
         self.assertGreater(int(self.out('rev-list', '--count', 'main', repo=self.new)), 2, 'sent in parts')
         self.assertEqual(self.out('rev-parse', 'main^{tree}', repo=self.new), self.out('rev-parse', 'main^{tree}', repo=self.remote))
         self.assertEqual(self.out('rev-parse', 'refs/heads/main', repo=self.remote), before)
         self.assertEqual(sorted(os.listdir(self.new + '.files')), sorted(os.listdir(self.remote + '.files')))
-        for name, record, picture in (('of-main', self.mains, self.one), ('of-newest', self.newest, self.two)):
+        for name, record, picture in (('of-release', self.of_release, self.old), ('of-main', self.mains, self.one), ('of-newest', self.newest, self.two)):
             machine = self.other(name, self.new, record)
             code, stop, out = machine.call(store_check.pull)
             self.assertEqual((code, stop), (0, ''), out)
@@ -200,6 +233,47 @@ class Switch(Store):
         self.pushed()
         self.assertIn('kit/new.bin', self.out('ls-tree', '-r', '--name-only', 'main', repo=self.new))
         self.assertEqual(self.out('rev-parse', 'main', repo=self.remote), before, 'the old store takes nothing more')
+
+    def test_a_push_after_the_build_is_not_lost(self):
+        self.moved()
+        self.a.write(PROPS + 'kit/late.bin', b'pushed after the build')
+        self.pushed()
+        origin = self.out('remote', 'get-url', 'origin')
+        with self.a.here(), self.assertRaisesRegex(store_check.Stop, 'build again'):
+            store_switch.clone(self.a.repo, self.new)
+        self.assertEqual(self.out('remote', 'get-url', 'origin'), origin)
+        self.assertEqual(self.out('for-each-ref', store_switch.ARCHIVE), '')
+
+    def test_a_second_change_over_by_another_spelling_keeps_the_old_history(self):
+        self.moved()
+        old = self.out('rev-parse', 'HEAD')
+        with self.a.here() as out:
+            store_switch.clone(self.a.repo, self.new)
+            self.pushed()
+            with mock.patch.object(store_clone, 'slug', return_value='someone/new-store'):
+                store_switch.clone(self.a.repo, self.new + '/')
+        self.assertIn('already', out.getvalue())
+        self.assertEqual(self.out('rev-parse', store_switch.ARCHIVE), old)
+
+    def test_an_interrupted_change_over_is_finished_by_the_next(self):
+        self.moved()
+        old, true_git = self.out('rev-parse', 'HEAD'), store_check.git
+        for stop in ('set-url', 'reset'):
+            def git(repo, *args, stop=stop, **how):
+                if stop in args:
+                    raise KeyboardInterrupt
+                return true_git(repo, *args, **how)
+            with self.a.here(), mock.patch.object(store_check, 'git', git), self.assertRaises(KeyboardInterrupt):
+                store_switch.clone(self.a.repo, self.new)
+            self.assertEqual(self.out('rev-parse', 'HEAD'), old)
+        os.remove(os.path.join(self.a.repo, '.git/hooks/pre-commit'))
+        with self.a.here():
+            store_switch.clone(self.a.repo, self.new)
+        self.assertEqual(self.out('rev-parse', 'HEAD'), self.out('rev-parse', 'main', repo=self.new))
+        self.assertEqual(self.out('rev-parse', store_switch.ARCHIVE), old)
+        self.assertTrue(os.path.exists(os.path.join(self.a.repo, '.git/hooks/pre-commit')))
+        with self.a.here(), self.assertRaisesRegex(store_check.Stop, 'before its clone changes over'):
+            store_switch.copy_files(self.a.repo, self.new)
 
     def test_a_checkout_with_work_of_its_own_does_not_change_over(self):
         self.moved()

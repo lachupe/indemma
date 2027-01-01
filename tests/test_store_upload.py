@@ -11,6 +11,7 @@ import tempfile
 import time
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
@@ -90,14 +91,14 @@ class StoreStageAndUpload(unittest.TestCase):
         staged_world = rec['packs']['world']['commit']
         self.assertEqual(rec['commit'], staged_main)
         self.assertEqual(store_check.git(self.a.repo, 'rev-parse', store_upload.staged_ref(staged_world)).stdout.strip(), staged_world)
-        self.assertEqual(store_upload.verify_record(store_check, root=self.a.root, repo=self.a.repo, strict_world=True, quiet=True), 1)
+        self.assertEqual(store_upload.verify_record(store_check, root=self.a.root, repo=self.a.repo, quiet=True), 1)
 
         store_check.git(self.a.repo, 'prune', '--expire=now')
         self.assertTrue(store_check.has_commit(self.a.repo, staged_world))
 
         code, stop, out = self.a.call(lambda r: store_upload.upload_world(store_check, root=r))
         self.assertEqual(code, 0, stop)
-        self.assertEqual(store_upload.verify_record(store_check, root=self.a.root, repo=self.a.repo, strict_world=True), 0)
+        self.assertEqual(store_upload.verify_record(store_check, root=self.a.root, repo=self.a.repo), 0)
         self.assertTrue(_sent(self.remote, rec['packs']['world']))
         self.assertTrue(_sent(self.remote, v1), 'the bake before it keeps its file')
         self.assertEqual(store_check.origin_head(self.a.repo, store_check.BRANCH), staged_main)
@@ -106,6 +107,27 @@ class StoreStageAndUpload(unittest.TestCase):
         code2, stop2, out2 = self.a.call(lambda r: store_upload.upload_world(store_check, root=r))
         self.assertEqual(code2, 0, stop2)
         self.assertIn('already on origin', out2)
+
+    def test_a_file_that_arrived_wrong_is_sent_again_not_accepted(self):
+        self._write_world(self.a, 'wrong')
+        self.assertEqual(self.a.call(store_check.push, only=['world'], stage_only=True)[0], 0)
+        world = store_check.load_record(self.a.root)['packs']['world']
+        true_send = store_world_files.Folder.send
+
+        def cut(place, file, name):
+            true_send(place, file, name)
+            with open(os.path.join(place.folder, name), 'r+b') as out:
+                out.truncate(os.path.getsize(file) - 40)
+
+        with mock.patch.object(store_world_files.Folder, 'send', cut):
+            code, stop, _ = self.a.call(lambda r: store_upload.upload_world(store_check, root=r))
+        self.assertEqual(code, 'stop')
+        self.assertIn('did not arrive whole', stop)
+        self.assertEqual(store_upload.verify_record(store_check, root=self.a.root, repo=self.a.repo, quiet=True), 1)
+        code, stop, out = self.a.call(lambda r: store_upload.upload_world(store_check, root=r))
+        self.assertEqual((code, stop), (0, ''), out)
+        fresh = test_store_check.Machine(self.tmp, 'fresh', self.remote)
+        self.assertIn('taken from', store_world_files.take(store_check, fresh.repo, world['store'], world['commit']))
 
     def test_missing_staged_commit_stops_and_expired_refs_are_dropped(self):
         self._write_world(self.a, 'missing')

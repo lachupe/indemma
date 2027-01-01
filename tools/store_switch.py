@@ -1,20 +1,23 @@
 #!/usr/bin/env python3
 """Move the store to a new repository with a fresh history (FIX.2397, FEAT.915; docs/manual/store-and-machine.md).
 
-    python3 tools/store_switch.py build FOLDER        a new history in FOLDER: the newest content (and, under it, the pack
-                                                      versions Indemma's main names where they differ), no picture stored
-                                                      twice, in commits of at most 1.5 GB each
+    python3 tools/store_switch.py build FOLDER        a new history in FOLDER: the newest content and, under it, the pack
+                                                      versions named by Indemma's main and by each release that still has
+                                                      its baked world; no picture twice, commits of at most 1.5 GB
     python3 tools/store_switch.py push FOLDER URL     send that history to URL's main, one commit at a time (run again after
                                                       a broken connection: it goes on where URL stands)
     python3 tools/store_switch.py files URL           copy the baked worlds' release files from this machine's store
                                                       repository to URL's, each checked by its sha256
     python3 tools/store_switch.py clone URL           turn this machine's store checkout to URL; the old history stays in it
-                                                      as refs/archive/main
+                                                      as refs/archive/main. Refused when the old store took a push after
+                                                      the build. Run again after an interruption
     python3 tools/store_switch.py record              write this checkout's data/store.json for the store checkout as it is now
 
-Nothing here creates, archives or deletes a repository. build, push and files change nothing in the store in use.
+In this order, and no push, package or landing between build and the landed record. push cannot go on after another build, and
+build wants a new folder. Nothing here creates, archives or deletes a repository. build, push and files change nothing in the store in use.
 """
 import argparse
+import json
 import os
 import shutil
 import subprocess
@@ -27,8 +30,10 @@ import store_inside  # noqa: E402
 import store_world_files as world_files  # noqa: E402
 
 PART_BYTES = 1_500_000_000
-ARCHIVE = 'refs/archive/main'
+ARCHIVE = store_clone.ARCHIVE
+BUILT_FROM = 'Built-from: '
 NEWEST = 'refs/heads/main'
+SWITCH = 'refs/indemma/switch'
 MAIN = f'refs/remotes/origin/{sc.BRANCH}'
 OLD_WORLDS = ('refs/remotes/origin/world', 'refs/remotes/origin/world-prev')
 
@@ -84,8 +89,8 @@ def chain(repo, tree, parent, title, limit):
         listing = ''.join(f'100644 {blob}\t{path}\0' for path, blob, _ in group)
         subprocess.run(['git', '-C', repo, 'update-index', '-z', '--add', '--index-info'], input=listing, text=True, env=env, check=True)
         half = subprocess.run(['git', '-C', repo, 'write-tree'], env=env, check=True, capture_output=True, text=True).stdout.strip()
-        parent = commit(repo, half, parent, f'{title} ({at} of {len(groups)})')
-    return commit(repo, tree, parent, f'{title} ({len(groups)} of {len(groups)})' if len(groups) > 1 else title)
+        parent = commit(repo, half, parent, f'{title.splitlines()[0]} (part {at})')
+    return commit(repo, tree, parent, title)
 
 
 def commit(repo, tree, parent, message):
@@ -95,6 +100,17 @@ def commit(repo, tree, parent, message):
 def staged_tree(repo):
     sc.git(repo, 'add', '-A')
     return sc.git(repo, 'write-tree').stdout.strip()
+
+
+def named_versions(root, source):
+    files, out = world_files.place(sc, source).files(), []
+    for tag in sc.git(root, 'tag', '--list', 'v*', '--sort=creatordate').stdout.split():
+        shown = sc.git(root, 'show', f'{tag}:data/store.json', check=False)
+        packs = json.loads(shown.stdout).get('packs') or {} if shown.returncode == 0 else {}
+        world = packs.get('world') or {}
+        if world.get('commit') and files.get(world_files.file_name(world['store'], world['commit']), {}).get('whole'):
+            out.append((f'the release {tag}', packs))
+    return [*out, ('Indemma\'s main', sc.main_record(root).get('packs') or {})]
 
 
 def build(root, source, out, limit=PART_BYTES):
@@ -113,19 +129,20 @@ def build(root, source, out, limit=PART_BYTES):
         count, left = slim(out, store)
         print(f'pack     {store}: {count} pictures inside a .glb, {left / 1e6:.0f} MB of them taken out now')
     top = staged_tree(out)
-    named = (sc.main_record(root).get('packs') or {}).items()
-    older = {e['store']: e['sha256'] for name, e in named if name != 'world' and newest.get(e['store']) != e['sha256']}
-    parent = None
-    if older:
-        for store, sha in sorted(older.items()):
+    parent, seen = None, set(newest.items())
+    for who, packs in named_versions(root, source):
+        wanted = {(e['store'], e['sha256']) for name, e in packs.items() if name != 'world'} - seen
+        for store, sha in sorted(wanted):
             held = sc.history_commit(source, store + '.json', sha)
             if held is None:
-                raise sc.Stop(f'main names {store} {sha[:12]}, which the store\'s history does not hold')
+                raise sc.Stop(f'{who} names {store} {sha[:12]}, which the store\'s history does not hold')
             put_version(out, store, held)
             slim(out, store)
-            print(f'pack     {store}: main names an older version, {sha[:12]}; kept in the commit below the newest')
-        parent = chain(out, staged_tree(out), None, 'The pack versions Indemma\'s main names', limit)
-    last = chain(out, top, parent, 'The store\'s newest content', limit)
+            print(f'pack     {store}: {who} names an older version, {sha[:12]}; kept below the newest')
+        if wanted:
+            parent = chain(out, staged_tree(out), parent, f'The pack versions {who} names', limit)
+        seen |= wanted
+    last = chain(out, top, parent, f'The store\'s newest content\n\n{BUILT_FROM}{tip}', limit)
     sc.git(out, 'checkout', '-q', '--detach')
     sc.git(out, 'read-tree', '--reset', '-u', last)
     sc.git(out, 'update-ref', NEWEST, last)
@@ -151,6 +168,8 @@ def push(out, url):
 
 
 def copy_files(repo, url):
+    if same_store(store_clone.origin(sc, repo), url):
+        raise sc.Stop(f'{repo} belongs to {url} already: copy the files before its clone changes over')
     old, new = world_files.place(sc, repo), world_files.place_at(url)
     there, faults = new.files(), 0
     for name, row in sorted(old.files().items()):
@@ -176,37 +195,66 @@ def copy_files(repo, url):
         raise sc.Stop(f'{faults} files did not arrive whole; run this again')
 
 
+def same_store(one, other):
+    return one == other or (store_clone.slug(one) is not None and store_clone.slug(one) == store_clone.slug(other))
+
+
+def built_from(repo, new):
+    said = sc.git(repo, 'log', '--format=%B', f'--grep=^{BUILT_FROM}', new).stdout.splitlines()
+    return next((line.removeprefix(BUILT_FROM) for line in said if line.startswith(BUILT_FROM)), None)
+
+
+def within(repo, commit, history):
+    return sc.git(repo, 'merge-base', '--is-ancestor', commit, history, check=False).returncode == 0
+
+
+def old_tip(repo, same, new):
+    archived = sc.git(repo, 'rev-parse', '-q', '--verify', ARCHIVE, check=False).stdout.strip()
+    if same:
+        last = archived
+    else:
+        sc.git(repo, 'fetch', '-q', 'origin', sc.BRANCH)
+        last = sc.git(repo, 'rev-parse', MAIN).stdout.strip()
+    if not last or (archived and archived != last):
+        raise sc.Stop(f'{ARCHIVE} in {repo} is not the history this change over starts from; look at it first')
+    if not within(repo, 'HEAD', last):
+        raise sc.Stop(f'{repo} has commits that were never pushed')
+    made = built_from(repo, new)
+    if made != last:
+        raise sc.Stop(f'the new store was built from {(made or "nothing it names")[:12]}, and the old one is at {last[:12]}: what was pushed '
+                      f'since would be missing; build again')
+    return last
+
+
 def clone(repo, url):
     was = store_clone.origin(sc, repo)
-    if was == url:
+    same = same_store(was, url)
+    sc.git(repo, 'fetch', '-q', url, f'+{NEWEST}:{SWITCH}')
+    new = sc.git(repo, 'rev-parse', SWITCH).stdout.strip()
+    if same and within(repo, 'HEAD', new):
+        finish(repo)
         print(f'{repo} belongs to {url} already')
         return
     if sc.git(repo, 'status', '--porcelain').stdout.strip():
-        raise sc.Stop(f'{repo} holds changes that are not pushed: tools/store.sh push or look at them first')
+        again = f'; after an interrupted change over: git -C {repo} reset --hard {ARCHIVE}, then this again' if same else ''
+        raise sc.Stop(f'{repo} holds changes that are not pushed: tools/store.sh push or look at them first{again}')
     if sc.git(repo, 'worktree', 'list', '--porcelain').stdout.count('worktree ') != 1:
         raise sc.Stop(f'{repo} has other worktrees; remove them first')
     if sc.git(repo, 'symbolic-ref', '-q', 'HEAD', check=False).stdout.strip() != NEWEST:
         raise sc.Stop(f'{repo} is not on its branch {sc.BRANCH}')
-    sc.git(repo, 'fetch', '-q', 'origin', sc.BRANCH)
-    old = sc.git(repo, 'rev-parse', 'HEAD').stdout.strip()
-    if sc.git(repo, 'merge-base', '--is-ancestor', old, MAIN, check=False).returncode != 0:
-        raise sc.Stop(f'{repo} has commits that were never pushed')
-    last = sc.git(repo, 'rev-parse', MAIN).stdout.strip()
-    sc.git(repo, 'fetch', '-q', url, f'+{NEWEST}:refs/indemma/switch')
-    new = sc.git(repo, 'rev-parse', 'refs/indemma/switch').stdout.strip()
+    last = old_tip(repo, same, new)
     sc.git(repo, 'update-ref', ARCHIVE, last)
     sc.git(repo, 'remote', 'set-url', 'origin', url)
-    try:
-        sc.git(repo, 'update-ref', MAIN, new)
-        sc.git(repo, 'reset', '-q', '--keep', new)
-    except subprocess.CalledProcessError as error:
-        sc.git(repo, 'remote', 'set-url', 'origin', was)
-        sc.git(repo, 'update-ref', MAIN, last)
-        raise sc.Stop(f'{repo} could not change to {url}; it is as it was: {error.stderr}') from error
-    for ref in ('refs/indemma/switch', *OLD_WORLDS):
+    sc.git(repo, 'update-ref', MAIN, new)
+    sc.git(repo, 'reset', '-q', '--keep', new)
+    finish(repo)
+    print(f'{repo} belongs to {url} now, at {new[:12]}; the old history is {ARCHIVE} ({last[:12]})')
+
+
+def finish(repo):
+    for ref in (SWITCH, *OLD_WORLDS):
         sc.git(repo, 'update-ref', '-d', ref, check=False)
     store_clone.guard(sc, repo)
-    print(f'{repo} belongs to {url} now, at {new[:12]}; the old history is {ARCHIVE} ({last[:12]})')
 
 
 def main(argv=None):

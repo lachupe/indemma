@@ -170,6 +170,8 @@ def send(sc, repo, store, commit, where=None):
         where.send(file, name)
     now = where.files().get(name)
     if not now or not now['whole'] or now['bytes'] != size or now['sha256'] not in ('', sha):
+        if now:
+            where.drop(name, now)
         raise sc.Stop(f'the release file {name} did not arrive whole ({now["bytes"] if now else 0} of {size} bytes); run '
                       f'tools/store.sh world-files --send again')
     return f'sent, {size / 1e6:.0f} MB'

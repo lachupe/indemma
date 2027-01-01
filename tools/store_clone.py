@@ -8,6 +8,8 @@ import store_world_files
 GUARD = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'store_guard.py')
 HOOKS = ('pre-commit', 'pre-push')
 MARK = b'indemma store guard'
+FORMER = 'https://github.com/lachupe/indemma-store'
+ARCHIVE = 'refs/archive/main'
 
 
 def slug(url):
@@ -29,6 +31,9 @@ def other_store(sc, root, repo):
     wanted = slug((sc.main_record(root) or sc.load_record(root) or {}).get('store'))
     if not here or not wanted or here == wanted:
         return ''
+    if sc.has_commit(repo, ARCHIVE):
+        return (f'the store checkout {repo} has changed over to {here}, and Indemma\'s main still names {wanted}: land the new '
+                f'data/store.json (tools/store_switch.py record), then git fetch here')
     return (f'the store checkout {repo} belongs to {here}, and Indemma\'s main names {wanted}: '
             f'python3 tools/store_switch.py clone https://github.com/{wanted}.git')
 
@@ -37,6 +42,13 @@ def refuse_other_store(sc, root, repo):
     why = other_store(sc, root, repo)
     if why:
         raise sc.Stop(f'{why}; nothing was copied, pushed or recorded')
+
+
+def older_history(sc, repo):
+    if not repo or sc.has_commit(repo, ARCHIVE) or slug(origin(sc, repo)) in (None, slug(FORMER)):
+        return ''
+    return (f'; a version from before the store moved is only in the old repository: git -C {repo} fetch {FORMER}.git '
+            f'main:{ARCHIVE} (6.4 GB), then pull again')
 
 
 def guard(sc, repo):

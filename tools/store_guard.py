@@ -15,6 +15,15 @@ def git(*args, check=True):
     return subprocess.run(['git', *args], check=check, capture_output=True, text=True)
 
 
+def staged_packs():
+    found = set()
+    for path in git('diff', '--cached', '--name-only', '-z').stdout.split('\0'):
+        parts = path.split('/', 2)
+        if parts[0] == 'packs' and len(parts) > 1:
+            found.add(parts[1].removesuffix(INSIDE).removesuffix('.json') if len(parts) == 2 else parts[1])
+    return sorted(found)
+
+
 def pictures_held_inside():
     packs = {}
     for path in git('diff', '--cached', '--name-only', '-z', '--diff-filter=d').stdout.split('\0'):
@@ -34,7 +43,9 @@ def pictures_held_inside():
 def put_back(pack):
     own = [f'packs/{pack}', f'packs/{pack}.json', f'packs/{pack}{INSIDE}']
     git('reset', '-q', 'HEAD', '--', *own)
-    git('checkout', '-q', 'HEAD', '--', *own)
+    kept = [path for path in own if git('cat-file', '-e', f'HEAD:{path}', check=False).returncode == 0]
+    if kept:
+        git('checkout', '-q', 'HEAD', '--', *kept)
     git('clean', '-fdxq', '--', *own)
 
 
@@ -43,10 +54,12 @@ def pre_commit():
     if not found:
         return 0
     for pack, paths in found.items():
-        put_back(pack)
         print(f'store: {len(paths)} pictures of the pack {pack} are kept inside its .glb files and may not be stored twice '
-              f'({paths[0]}); its folder in the store checkout was put back', file=sys.stderr)
-    print(f'store: nothing was committed: {OLD_TOOL}', file=sys.stderr)
+              f'({paths[0]})', file=sys.stderr)
+    packs = staged_packs()
+    for pack in packs:
+        put_back(pack)
+    print(f'store: nothing was committed, and the store checkout\'s copies of {", ".join(packs)} were put back: {OLD_TOOL}', file=sys.stderr)
     return 1
 
 
