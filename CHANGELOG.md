@@ -6,6 +6,14 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2027-01-02 — Windows memory, open doors, house eaves and fewer stutters
+
+- Fixed: on Windows the game now notices when the PC runs low on memory and gives some back.
+- Fixed: open doors in built walls now fold back flat against the wall instead of sticking out into the room.
+- Fixed: house eaves no longer hang down over their doorways.
+- Fixed: coming back to an area you left a little while ago no longer freezes the game for a moment.
+- A still view costs the processor about 2 ms less in every frame.
+
 ## 2027-01-01 — Vulkan start, stutters, distant roofs, new bodies and small cave and map fixes
 
 - Fixed: walking from room to room no longer risks a small stutter while the game works out which distant houses keep their roofs.
@@ -288,11 +296,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2027-01-01 — At Starlight Square in the Grey Havens a low railing leaves the garden to the west in sight.
 
 ## 2027-01-01 — In the Grey Havens fences close the spring, the vineyard, the yards and the small beach where loose house walls stood.
-
-## 2027-01-01 — In the Grey Havens hedges close the parks, gardens and the shady street where loose house walls stood.
-
-## 2027-01-01 — The check of house walls tells town walls, open-air buildings and planned houses apart.
-
-## 2027-01-01 — The check of house walls tells town walls, open-air buildings and planned houses apart.
-
-## 2027-01-01 — A test keeps both ways into the ruined temple by the Last Bridge open
