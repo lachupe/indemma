@@ -10,7 +10,7 @@ from unittest import mock
 
 import numpy as np
 
-from bake.cave_shell import brickwork, checks, isles, laid_floors, mesh, packing, secrets, step, tone, ways, worked, worked_doors, worked_leaves, worked_slabs, worked_vaults, worked_walls
+from bake.cave_shell import blocks, brickwork, checks, isles, laid_floors, mesh, packing, secrets, step, tone, ways, worked, worked_doors, worked_leaves, worked_slabs, worked_vaults, worked_walls
 from bake.cave_shell import rooms as R
 from bake.cave_shell.field import StoreyField
 from bake.tools import cave_shell_census
@@ -312,6 +312,28 @@ class WorkedRooms(unittest.TestCase):
             self.assertEqual(len(f.shapes.halls_within), 1)
         self.assertGreater(int((before < 0.0).sum()), 100)
         self.assertLess(float(np.abs(after - before).max()), 0.05)
+
+    def test_a_worked_room_lends_nothing_to_a_cave_far_from_it(self):
+        caves = [made(1, 10, 10, "natural", ceiling=36.0), made(2, 11, 10, "rough", ceiling=12.0)]
+        (cx, cy), (hx, hy) = caves[0].centre, caves[0].half
+        x, y = (v.ravel() for v in np.meshgrid(np.arange(cx - hx, cx + 3 * hx + 0.1), np.arange(cy - hy, cy + hy + 0.1)))
+
+        def read(*more):
+            f = StoreyField(place([*caves, *more], [("1", "2")]), 0)
+            return [f(x, y), *mesh.heights(f, x, y), f.blends(x, y, ("wander", "soft", "rise")), f.tunnelled(x, y), mesh.unseen_share(f, x, y),
+                    tone.at(f, x, y), blocks.depth_at(f, x, y)]
+        alone = read()
+        for more in ([made(8, 8, 10)], [made(8, 8, 10), made(9, 10, 13)]):
+            for before, after in zip(alone, read(*more), strict=True):
+                np.testing.assert_allclose(after, before, rtol=0.0, atol=1e-9)
+
+    def test_the_worked_room_nearest_a_point_always_has_its_whole_share(self):
+        rooms = [made(1, 10, 10), made(2, 14, 11), made(3, 20, 10, "natural")]
+        f = StoreyField(place(rooms, []), 0)
+        x, y = (v.ravel() for v in np.meshgrid(np.arange(60.0, 420.0, 7.0), np.arange(60.0, 300.0, 7.0)))
+        lent = f.lent(x, y)
+        np.testing.assert_array_equal(lent[mesh.own_cell(f, x, y), np.arange(len(x))], 1.0)
+        self.assertTrue(np.isfinite(np.stack(mesh.heights(f, x, y))).all())
 
     def test_the_census_counts_a_laid_floor_as_the_floor(self):
         p = place([made(1, 10, 10), made(2, 11, 10)], [("1", "2")])

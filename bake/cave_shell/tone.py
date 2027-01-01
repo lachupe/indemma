@@ -74,13 +74,7 @@ def weights(f, px, py):
             dx, dy = np.abs(px - cx) - hx, np.abs(py - cy) - hy
             past = np.hypot(np.maximum(dx, 0), np.maximum(dy, 0)) + np.minimum(np.maximum(dx, dy), 0)
             clear = np.minimum(clear, np.clip((past + ICE_IN) / ICE_REACH, 0, 1))
-    out = []
-    for r in f.members:
-        (cx, cy), (hx, hy) = r.centre, r.half
-        away = np.hypot(np.maximum(np.abs(px - cx) - hx * 0.6, 0), np.maximum(np.abs(py - cy) - hy * 0.6, 0))
-        w = 1.0 / (away * away + 1.0) ** 2
-        out.append((r, w if r.stone == "ice" else w * clear))
-    return out
+    return [(r, w if r.stone == "ice" else w * clear) for r, w in zip(f.members, f.stone_weights(px, py), strict=True)]
 
 
 def ice_share(f, px, py):

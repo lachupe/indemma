@@ -14,6 +14,7 @@ WALL = 0.5
 OPEN_IN = 3.0
 OPEN_PAST = 0.5
 EASE = 2.0
+LENDS = 16.0
 AT_LINE = 0.05
 NEAR_GRID = 0.017
 OFF_GRID = 0.02
@@ -92,6 +93,13 @@ def walled(off, d, opened, doors, ways):
 def eased(off):
     """1 in a room of worked stone, falling to 0 EASE past its sides: how much of the finish there is its own."""
     return np.clip(1.0 - np.maximum(off, 0.0) / EASE, 0.0, 1.0)
+
+
+def lent(past):
+    """1 where a room of worked stone is the nearest room, falling to 0 where it lies LENDS farther off than that: how much of its height, finish
+    and colour it lends the blend of its storey's rooms there."""
+    share = np.clip(1.0 - past / LENDS, 0.0, 1.0)
+    return share * share * (3.0 - 2.0 * share)
 
 
 def straight(off):

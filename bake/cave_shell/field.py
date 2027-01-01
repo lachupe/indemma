@@ -1133,6 +1133,8 @@ class Shapes:
         self.rects = rects([row[1:6] for row in made if not row[0]])
         self.middles = columns([(*r.centre, 0.0) for r in members], 3)
         self.inner = columns([(*r.centre, r.half[0] * 0.6, r.half[1] * 0.6) for r in members], 4)
+        self.plans = columns([(*r.centre, *r.half) for r in members], 4)
+        self.is_worked = np.array([[worked.is_worked(r)] for r in members], bool)
         self.columnar = any(FINISHES[r.form].column for r in members)
         self.lines, self.prepared, self.guarded = segments(f.lines + f.approach_lines), segments(f.prepared), segments(f.guarded())
         links = [(path, *link_radius(rooms[a], rooms[b])) for a, b, _way, path in f.links]
@@ -1320,6 +1322,28 @@ class StoreyField:
         cx, cy, hx, hy = self.shapes.inner
         return np.hypot(np.maximum(np.abs(x - cx) - hx, 0), np.maximum(np.abs(y - cy) - hy, 0))
 
+    def lent(self, x, y):
+        """How much of its share in the storey's blends each room keeps at a block of points, a row a room: all of it, but a room of worked
+        stone less the farther it lies past the nearest room, none from worked.LENDS on."""
+        if not self.worked:
+            return 1.0
+        cx, cy, hx, hy = self.shapes.plans
+        past = np.maximum(np.maximum(np.abs(x - cx) - hx, np.abs(y - cy) - hy), 0.0)
+        return np.where(self.shapes.is_worked, worked.lent(past - past.min(axis=0)), 1.0)
+
+    def weights(self, x, y):
+        """How much each of the storey's rooms weighs in its finish at a block of points, a row a room."""
+        return 1.0 / (self.apart(x, y) ** 4 + 1.0) * self.lent(x, y)
+
+    def height_weights(self, x, y):
+        """The same in its heights."""
+        out = self.apart(x, y)
+        return 1.0 / (out * out + 1.0) ** 2 * self.lent(x, y)
+
+    def stone_weights(self, px, py):
+        """The same in its stone's colours, at plan points."""
+        return in_blocks(self.height_weights, px, py)
+
     def blended(self, px, py, name):
         """A Finish field `name` at plan points: the nearest rooms' finishes, blended over a few units."""
         return self.blends(px, py, (name,))[0]
@@ -1339,7 +1363,7 @@ class StoreyField:
 
     def made_finishes(self, x, y, names):
         """finishes() made."""
-        weights = 1.0 / (self.apart(x, y) ** 4 + 1.0)
+        weights = self.weights(x, y)
         total = running(weights)
         out = [running(weights * self.kept(("finish", name), lambda name=name: columns([getattr(FINISHES[r.form], name) for r in self.members], 1)[0])) / total
                for name in names]
@@ -1423,7 +1447,7 @@ class StoreyField:
         return in_blocks(self.tunnels, px, py)
 
     def tunnels(self, x, y):
-        weights = 1.0 / (self.apart(x, y) ** 4 + 1.0)
+        weights = self.weights(x, y)
         bore, bowl = self.kept("bores", lambda: columns([(r.bore, r.bowl) for r in self.members], 2))
         inside = weights * (bore > 0)
         within = np.maximum(running(inside), 1e-12)
