@@ -5,11 +5,17 @@ status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "High Worker"
 verification: {"visual": "From the west arcade the half cogwheel in its sluice, the broken forge, the bellows and two broken anvils are seen; all ways and the stair stay clear"}
 topic_plan: "self"
 fast_check: "model bounds and contact checks, hand row checks"
 deep_check: "pictures from the west, the top of the stair and the north approach after the bake"
+implementers: ["4b239d31-938c-5f4c-97ec-74f75b0fed03", "High Worker"]
+stage: "in-progress"
+branch: "mapedit/1853-shattered-forge-0101"
+worktree: "mume3d-1853-forge"
+stage_note: "Design: book D52 and its forge sheet from the House kit architect. Models first; hand rows only after the shared bake of 1 Jan 2027 has landed; goes with the next planned bake."
+assignment: {"session": "4b239d31-938c-5f4c-97ec-74f75b0fed03", "name": "High Worker", "machine": "archalpha", "worktree": "mume3d-1853-forge", "branch": "mapedit/1853-shattered-forge-0101", "started": "2027-01-01T08:22:42Z"}
 ---
 
 # MAPEDIT.1853 — Shattered Forge 119144: broken cogwheel in its sluice, ruined forge, intact bellows, broken anvils
