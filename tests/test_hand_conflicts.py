@@ -237,6 +237,14 @@ class TheNet(MadeUpMap):
         self.assertIn("placing hits open: 1: clash mume:1030 and mume:1031 on land/made-up", hand_conflicts.hits_line(hits))
         self.assertEqual(hand_conflicts.hits_line([]), "")
 
+    def test_the_same_rooms_placed_on_each_other_again_are_a_new_hit(self):
+        conflicts = self.ask({HAND: layer(WEST | SOUTH)})
+        for branch, commit in (("land/one", "abc1234"), ("main", "abc1234"), ("land/two", "def5678"), ("main", "def5678")):
+            self.late_branch.return_value = branch
+            with mock.patch.object(hand_conflicts, "written_in", return_value=commit):
+                hand_conflicts.record(conflicts, "a late check")
+        self.assertEqual([hit["branch"] for hit in hand_conflicts.read_hits()], ["land/one", "land/two"])
+
     def test_a_clash_on_an_authors_branch_is_said_and_not_counted(self):
         conflicts = self.ask({HAND: layer(WEST | SOUTH)})
         self.late_branch.return_value = ""

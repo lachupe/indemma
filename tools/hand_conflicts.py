@@ -398,6 +398,12 @@ def hits_locked(path: Path):
         yield
 
 
+def same_placing(hit: dict, kind: str, by_commit: dict[str, str], branch: str) -> bool:
+    if hit["kind"] != kind or set(hit["rooms"]) != set(by_commit):
+        return False
+    return hit.get("branch") == branch or dict(zip(hit["rooms"], hit["written_in"])) == by_commit
+
+
 def record(conflicts: list[Conflict], by: str) -> list[dict]:
     branch = late_branch()
     if not branch:
@@ -405,15 +411,13 @@ def record(conflicts: list[Conflict], by: str) -> list[dict]:
     path = hits_path()
     with hits_locked(path):
         hits = read_hits()
-        known = {(hit["kind"], tuple(sorted(hit["rooms"]))) for hit in hits}
         for conflict in conflicts:
-            key = conflict.kind, tuple(sorted(conflict.rooms))
-            if key in known:
+            by_commit = dict(zip(conflict.rooms, map(written_in, conflict.rooms)))
+            if any(same_placing(hit, conflict.kind, by_commit, branch) for hit in hits):
                 continue
-            known.add(key)
             hits.append({"date": datetime.date.today().isoformat(), "commit": git_line("rev-parse", "--short=10", "HEAD"), "branch": branch, "found_by": by,
                          "kind": conflict.kind, "rooms": list(conflict.rooms), "placed_by": list(conflict.placed_by),
-                         "written_in": [written_in(room) for room in conflict.rooms]})
+                         "written_in": list(by_commit.values())})
         with tempfile.NamedTemporaryFile("w", dir=path.parent, suffix=".new", delete=False, encoding="utf-8") as fresh:
             fresh.write(json.dumps({"count": len(hits), "hits": hits}, indent=1) + "\n")
         os.replace(fresh.name, path)
