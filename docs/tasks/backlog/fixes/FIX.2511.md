@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "unknown_house_smoke passes, no check loosened"}
+topic_plan: "self"
+fast_check: "unknown_house_smoke"
+deep_check: "none: fixture of one smoke only"
 ---
 
 # FIX.2511 — unknown_house_smoke reads told[NOBODY] and its fixture does not hold it
