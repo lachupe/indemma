@@ -556,6 +556,8 @@ static func gather_some(state: Dictionary, until: int) -> bool:
 			var resolved: Dictionary = overlay.resolve(catalogue, id) if overlay != null and known else {}
 			if known and bool(state["land"]):
 				(state["wells"] as Array[Rect2]).append_array(LandHoles.room_well(catalogue, id, int(state["storey"]), origin, resolved))
+				if BridgeCatalogue.over_chasm(catalogue, id):
+					(state["wells"] as Array[Rect2]).append(rect)
 			if overlay != null and known:
 				if resolved.get("ceiling_unseen") == true and not (resolved.get("ceiling_rise") is float or resolved.get("ceiling_rise") is int):
 					hole["dark"] = true
