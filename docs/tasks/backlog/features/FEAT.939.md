@@ -52,3 +52,7 @@ Implemented: candidate placement and supported floor polygons in the private stu
 Validation: eleven offline tests. The earlier capture predates the new seam.
 Next action: compare production placement and connect the stair, stone and floor data.
 Blockers / unverified: open row export, real map alignment, collision and visual checks before the next shared bake.
+
+## Note 2027-01-01
+
+Deep chasm on the levels with the stair's pillar: feat/939-deep-chasm-0101 @ c565c765b4 (holds the whole join, feat/939-chimney-join-0101 @ 1840fe319b). Reviewed twice (HOLD each time, both must-fixes answered: a ledge test; the last collar ended under the black). Joint run on f7c17f59d6: 15 of 16 smokes passed, architecture_smoke red for two faults of ours (fixed) and two of others (house_inside.gd:64, city_ring.py:1180). Run of 9 smokes on c565c765b4 queued (job deep-chasm). To look at in the first pictures: inner corners of the cliff from 39 m down, bright slivers at the rim.
