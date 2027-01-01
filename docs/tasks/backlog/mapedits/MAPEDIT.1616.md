@@ -13,11 +13,12 @@ verification: {"visual": "113524 shows a whole tunnel with floor, walls and ceil
 topic_plan: "self"
 fast_check: "tests of the changed module"
 deep_check: "landing gate and pictures after the bake"
-implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "7c9c9544-631c-59f0-8b4a-404938212f80", "Pull", "Ten map edits 1227"]
 stage: "in-progress"
 branch: "mapedit/cave-door-0101"
 worktree: "mume3d-me-cavedoor"
 assignment: {"session": "2e348d3e-1bd7-53f9-a43e-a98404ee970d", "name": "Pull", "machine": "archalpha", "worktree": "mume3d-me-cavedoor", "branch": "mapedit/cave-door-0101", "started": "2027-01-01T05:17:25Z"}
+implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "7c9c9544-631c-59f0-8b4a-404938212f80", "Pull", "Ten map edits 1227"]
+review: {"reviewer": "independent reviewer of the cave and door", "model": "opus", "day": "2027-01-01", "sha": "2a62c2003b6e", "verdict": "land", "check": ["instance_surround_smoke"], "remaining": "a picture from the player's place with the ceiling", "source": "<storage>/topics/town-reports-1231/REVIEW-CAVE-DOOR.md", "topic": {}, "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d"}
 ---
 
 # MAPEDIT.1616 — the cave completely broke down
@@ -151,3 +152,15 @@ Pictures of main 2081f0838b, 2026-12-31 (<storage>/rented/results/main-1231-0956
 ## Picture check 2027-01-01, main 7905a77fa8
 
 Fail. Floor and walls are back; three flat orange triangles float at the south end and a black gap lies beside the passage. In work on mapedit/cave-door-0101.
+
+## Independent review 2027-01-01 · 2a62c2003b6e · independent reviewer of the cave and door
+
+- reviewer: independent reviewer of the cave and door
+- model: opus
+- day: 2027-01-01
+- sha: 2a62c2003b6e
+- verdict: land
+- check: instance_surround_smoke
+- remaining: a picture from the player's place with the ceiling
+- source: <storage>/topics/town-reports-1231/REVIEW-CAVE-DOOR.md
+- recorded_by: 2e348d3e-1bd7-53f9-a43e-a98404ee970d
