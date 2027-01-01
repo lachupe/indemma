@@ -74,3 +74,7 @@ Its first step is done: the needles branch is on main (508bbc4cb4, 2026-12-16). 
 ## Note 2027-01-01
 
 Reviews 408 and 409 (1 Jan 2027): land the code, keep the ticket open. Two faults of the first version mended with tests (a raised shore point under its own sheet, a held face beside a mouth's land). In a trial the banks' own height rule leaves a few needles and pits (3 and 4 in 48800 raised points); mouth_land still adds 16 and 2. Count all steps in the next land bake (spikes_added in the join's report) before closing.
+
+## Note 2027-01-01
+
+Causes found (1 Jan 2027, storage o17-land-writers/source/CAUSES.md): of 430 lone points beside rooms in the shipped land 128 are wall points a tile held one by one, 113 free tile land, 66 steps and cliffs written raw (mended by the one writer, at most 54), 60 later join steps, 58 the join's first put-back of walls that a later cliff covers (mended at 1781eb1991), 5 the surface. Left: the cave mouths' skirt over the strip's edge row, the tiles' held wall points.
