@@ -104,3 +104,7 @@ The user, 31 Dec 2026, asked whether a stone footing shall be built that closes 
 ## Note 2027-01-01
 
 1 Jan: split in two. House fronts over falling ground get a stone footing down to the land, drawn by the game (branch fix/client-bundle-b-0101, no bake; waits for its gate and for pictures of the cabin 8228 and the deep entry 110813). The guardroom on water (118836 east) is mended by the next bake (fix/land-bake-d-0101 and the shared bake part); its check in rules_build_smoke stays red until then.
+
+## Note 2027-01-01
+
+1 Jan 2027: the user was shown a house over falling land on its new stone footing and asked 'Does the stone footing in the picture I sent around 12:50 look right to you, so the no-rebake update can land?'. Answer: 'close it'. Read by the Bugfixing session as: the footing is accepted. The ticket stays open until the Guardroom by the Covered Bridge, which stands on water, is mended by the next bake (its mend is in fix/land-bake-d-0101).
