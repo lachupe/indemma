@@ -6,11 +6,11 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-track: "Bugfixing"
 verification: {"test": "test_way_records_contract.py, way_records_smoke, way_object_smoke"}
 topic_plan: "self"
 fast_check: "test_way_records_contract.py"
 deep_check: "landing gate"
+track: "Bugfixing"
 ---
 
 # FIX.2315 — Small faults of ways and doors found by reading, none seen in play today
