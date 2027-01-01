@@ -107,10 +107,13 @@ unsent after 14 days loses its ref without a line in the log.
 Landing gate PASSED on the whole (fcff05ebd7, 20 Python modules); A's own gate is running.
 A's gate PASSED (19 Python modules), handover_check ok, handed over 2026-12-30 18:05. Orga Small keeps it out of the bake of 2026-12-30 (a fault in publishing the
 world would break the package at its end) and takes it with the next bake that runs anyway (board 2fea05499746). Never start a bake for it.
-The bakes of v0.3.1, v0.5.0 and v0.6.0 are held in arch's store clone by `refs/indemma/unsent-worlds/` until their files are sent: no other copy is known.
-Next action: A lands with that next bake, then B. Last stage, at the switch to the new repository: no more branches, and the file is
+A is on main since 2026-12-31 (package bake1231b). First real uploads 2027-01-01, by hand with `tools/store.sh world-files --send`: 7 bakes, 3378 MB, in the
+private draft release `baked-worlds`: main's (b36b1f80), v0.3.1, v0.5.0, v0.6.0, v0.6.1 with v0.6.2, and the landed a87870c5 and f9997caa. 72 to 123 s each, `gh` at
+48 MB of memory. All 7 fetched back from GitHub (20 s for 520 MB) into empty repositories: every file's sha256 right (`<storage>/fix2397/round_trip.py`).
+11 release bakes have no file and are not in arch's clone: v0.0.1, v0.1.0, v0.2.0, v0.2.1 (also v0.2.2), v0.2.3, v0.2.4, v0.3.0, v0.4.0 (also v0.4.1), v0.4.2, v0.4.3, v0.5.1.
+Next action: B (main merged in, 83cb6d2e28) lands alone once its gate is green. Last stage, at the switch to the new repository: no more branches, and the file is
 there before main names the bake.
-Blockers / unverified: no file was uploaded to GitHub yet; its time and memory use are not measured. A run sends at most two bakes, main's first; six wait today.
+Blockers / unverified: a pull that takes its bake from the release file was only tried against the local stand-in, not as a whole against GitHub.
 
 ## Independent review 2026-12-30 · 6cabc236424b · indemma-reviewer (fresh context)
 
