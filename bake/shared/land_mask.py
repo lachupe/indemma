@@ -11,6 +11,8 @@ neighbours in it leaves), the new heights go in where they are finite, and then 
 the write's change beside it gives way instead). tests/test_land_mask.py forbids writing the land through a raw mask anywhere else."""
 from __future__ import annotations
 
+import contextlib
+
 import numpy as np
 
 from bake.shared.needles import NEEDLE, spikes_at
@@ -71,6 +73,18 @@ def write(h, new, mask=None, win=None, keep=None, floor=None, ceiling=None):
     if before is not None:
         _settle(h, before, ring, (j0, j1, i0, i1), moved, keep, floor, ceiling, stats)
     return stats
+
+
+@contextlib.contextmanager
+def put_back(h, win):
+    """Land tried in the window `win` (j0, j1, i0, i1) of `h` and taken back: what the block writes there is gone when it ends, by an error too.
+    No new height is written, so nothing is cleaned or settled."""
+    j0, j1, i0, i1 = win
+    before = h[j0:j1, i0:i1].copy()
+    try:
+        yield
+    finally:
+        h[j0:j1, i0:i1] = before
 
 
 def _settle(h, before, ring, win, moved, keep, floor, ceiling, stats):

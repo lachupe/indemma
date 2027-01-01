@@ -2,18 +2,28 @@ import collections
 import math
 
 from bake.water import marsh
-from bake.land.water_rules import BANK_DROP_MOST, BANK_UNDER, HELD_SHORT
+from bake.land.water_rules import BANK_UNDER, HELD_SHORT
 from bake.shared.common import WATER_TERRAINS, f16_down
 from bake.shared.grid import side_touch
 from bake.shared.rect_index import RectIndex
 
 
 def bank_floors(water, land):
-    """{room of water: the lowest floor of the land rooms ({id: {rect, cx, cy, f}}) whose rects share a side with its rect}."""
+    """{room of water: the lowest floor of its bank rooms}: the land rooms ({id: {rect, cx, cy, f}}) whose rects share a side with its rect,
+    those a cell west, east, north or south of it, and those a cell off its corner where one of the two cells between holds water, so no
+    ground stands between."""
     index = RectIndex(land)
+    cell = {i: (math.floor(r["cx"] + 0.5), math.floor(r["cy"] + 0.5)) for i, r in water.items()}
+    wet = set(cell.values())
     out = {}
     for i, r in water.items():
-        fs = [land[j]["f"] for j in index.near(r["cx"], r["cy"], 1) if side_touch(r["rect"], land[j]["rect"])]
+        x, y = cell[i]
+        fs = []
+        for j in index.near(r["cx"], r["cy"], 1):
+            dx, dy = math.floor(land[j]["cx"] + 0.5) - x, math.floor(land[j]["cy"] + 0.5) - y
+            beside = abs(dx) + abs(dy) == 1 or (abs(dx) == 1 and abs(dy) == 1 and ((x + dx, y) in wet or (x, y + dy) in wet))
+            if beside or side_touch(r["rect"], land[j]["rect"]):
+                fs.append(land[j]["f"])
         if fs:
             out[i] = min(fs)
     return out
@@ -26,8 +36,8 @@ def land_beside(rooms_all, water):
 
 
 def bank_levels(reaches, reach_of, links, banks, floor=None, held=None, course=()):
-    """The banks (BANK_UNDER, BANK_DROP_MOST), in place on the reaches: a reach is let down to BANK_UNDER under the lowest land room
-    beside its rooms (`banks` {room of water: floor}), and every reach downstream of it (on the `course` {(from, to)} of its rooms, or,
+    """The banks (BANK_UNDER), in place on the reaches: a reach is let down, however far, to BANK_UNDER under the lowest bank room
+    of its rooms (`banks` {room of water: floor}), and every reach downstream of it (on the `course` {(from, to)} of its rooms, or,
     with no course either way, joined by `links` and no higher than it was before the banks) is let down to it in turn, as hand_fall_levels() lets the reaches below a fall down: the water never rises downstream
     (FIX.316 WB-3: an upstream reach let down alone ended under the reach downstream of it). A reach holding a room of the hand's floors
     (`held`, its floor in `floor`) is never let down more than HELD_SHORT under that floor, by its bank or by a reach upstream: the hand's
@@ -44,7 +54,7 @@ def bank_levels(reaches, reach_of, links, banks, floor=None, held=None, course=(
     lowered = []
     for k, r in enumerate(reaches):
         b = min((banks[i] for i in r["rooms"] if i in banks), default=None)
-        if b is not None and r["level"] > b - BANK_UNDER and r["level"] - (b - BANK_UNDER) <= BANK_DROP_MOST and b - BANK_UNDER >= least[k]:
+        if b is not None and r["level"] > b - BANK_UNDER and b - BANK_UNDER >= least[k]:
             r["level"] = float(f16_down(b - BANK_UNDER))
             lowered.append(k)
     todo = sorted(lowered, key=lambda k: reaches[k]["level"], reverse=True)

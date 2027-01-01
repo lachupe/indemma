@@ -40,6 +40,7 @@ func run() -> void:
 	if result.error.is_empty():
 		real_ways(result.catalogue)
 		own_ways(result.catalogue, result.overlay)
+		dug_stairs(result.catalogue, result.overlay)
 		var climbed: Dictionary = (MapRoomView.steps_of(result.catalogue, result.overlay, "5425", false, false)[0] as Array[Dictionary])[0]
 		check((climbed.get("stairs", []) as Array).size() == 1, "the small stair from 5426 is known to the rock face it climbs: %s" % [climbed.get("stairs", [])])
 		crossing_ways(result.catalogue, result.overlay)
@@ -66,6 +67,50 @@ func run() -> void:
 		backed_ways(result.catalogue, result.overlay)
 		passages(result.catalogue, result.overlay)
 	end_test(0)
+
+func dug_stairs(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
+	var layout: MapLayout = catalogue.layout
+	var rows: Dictionary = WayRecords.sides(catalogue)
+	var tiles: TileStore = TileStore.of(catalogue)
+	var dug: int = 0
+	var barred: int = 0
+	var shut_in: Array[String] = []
+	var lost: Array[String] = []
+	for id: String in layout.room_table.ids():
+		if not catalogue.drawn(id) or BakedRooms.sky(catalogue, id) != BakedRooms.UNDERGROUND:
+			continue
+		for pair: Variant in WayRecords.sides_of(catalogue, id):
+			var row: Dictionary = TypedRead.dict(rows, str((pair as Array)[0]))
+			var face: Dictionary = TypedRead.dict(TypedRead.dict(row, "faces"), str((pair as Array)[1]))
+			var stands: String = TypedRead.text(face, "stands")
+			var side: int = MapLayout.HORIZONTAL.find(str(face.get("dir", "")))
+			var far: String = str(face.get("far", ""))
+			if stands.is_empty() or side < 0 or not TypedRead.flag(face, "exit") or WayRecords.unseen(face) or not catalogue.drawn(far):
+				continue
+			var blind: Array[Vector3] = []
+			var opened: Array[Vector3] = MapRoomView.openings_of(catalogue, id, side, id, blind)
+			var closed: bool = WayRecords.shuts(row) or TypedRead.flag(face, "secret")
+			if closed:
+				if stands == "up" and not StairRun.seen(catalogue, id, far) and not opened.is_empty() and not MapRoomView.looks_out(catalogue, id, side):
+					barred += 1
+					if blind.is_empty():
+						lost.append("%s %s" % [id, Grid.SIDES[side]])
+				continue
+			var end: Dictionary = TypedRead.dict(WayRecords.ends(catalogue, id, [stands]), stands)
+			if TypedRead.text(end, "branch") != StairRun.PASSAGE or not tiles.owns(id) or not tiles.owns(far) or opened.is_empty():
+				continue
+			dug += 1
+			var steps: Array = MapRoomView.steps_of(catalogue, overlay, id, false, false)[0]
+			var stood: Array = (steps[side] as Dictionary).get("blind", [])
+			var level: Array = MapRoomView.level_step(catalogue, id, side).get("blind", [])
+			var back: int = (side + 2) % 4
+			var above: Array = (MapRoomView.steps_of(catalogue, overlay, far, false, false)[0][back] as Dictionary).get("blind", [])
+			if not stood.is_empty() or not level.is_empty() or not above.is_empty():
+				shut_in.append("%s %s %s" % [id, Grid.SIDES[side], stands])
+	print("face_opening_smoke: stairs in dug passages %d, barred stairs with no flight drawn behind them %d" % [dug, barred])
+	check(dug > 0, "stairs in dug passages were looked at: %d" % dug)
+	check(shut_in.is_empty(), "no dark stands in a stair passage the cave shell digs through (%d of %d): %s" % [shut_in.size(), dug, ", ".join(shut_in)])
+	check(lost.is_empty(), "a stair behind a door or a hidden way keeps its dark (%d of %d): %s" % [lost.size(), barred, ", ".join(lost)])
 
 func jambs() -> void:
 	var side: int = 1
@@ -185,7 +230,8 @@ func leads_next_door(catalogue: MapCatalogue, id: String, side: int, opening: Ve
 		var far: String = str(face.get("far", ""))
 		if MapLayout.HORIZONTAL.find(str(face.get("dir", ""))) != side or not TypedRead.flag(face, "exit") or far.is_empty() or not layout.room_table.has(far):
 			continue
-		if TypedRead.text(face, "stands") == "up" and StairRun.seen(catalogue, id, far):
+		if TypedRead.text(face, "stands") == "up" and (StairRun.seen(catalogue, id, far) \
+				or not WayRecords.shuts(row) and not TypedRead.flag(face, "secret") and MapRoomView.dug_stair(catalogue, id, far)):
 			return true
 		if is_equal_approx(float(TypedRead.dict(face, "window").get("width", 0.0)) * 0.5, opening.y) and catalogue.drawn(far) \
 				and (MapRoomView.abuts(layout, id, side, far) and absf(layout.ground.floor_gap(far, id)) <= MapRoomView.OPENING_SLACK \

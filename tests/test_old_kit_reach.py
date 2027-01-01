@@ -15,11 +15,11 @@ TABLE = "data/props/wall_kits.json"
 PATH_CODE = {"bake/edges/portals.py", "bake/room_rules/wall_kits.py", "bake/side_pieces/side_kits.py",
              "src/runtime/render/texture_stream.gd", "src/runtime/rooms/cave_kit.gd", "src/shared/map/wall_kits.gd"}
 CATALOGUES = {"data/asset-provenance.json", "data/doorway_openings.json", "data/images/library.json", "data/leaf_skins.json",
-              "data/meshy_texture_variants.json", "data/release/texture_variants.txt", "data/release/wallkits.txt",
+              "data/house_kit/old_kit_exceptions.json", "data/meshy_texture_variants.json", "data/release/texture_variants.txt", "data/release/wallkits.txt",
               "data/render/model_stand_ins.json", "data/store.json", "data/world/manifest.json"}
 TOOLS = {"tools/blender/dwarven_gates.py", "tools/blender/elven_gates.py", "tools/blender/elven_stairs.py",
          "tools/blender/pillar_parts.py", "tools/doorway_openings.py", "tools/house_lab/missing_parts_view.py",
-         "tools/lib/house_lab_looks.gd", "tools/meshy/family.json", "tools/meshy/shared_plaster.py", "tools/model_stand_ins.gd",
+         "tools/lib/house_lab_looks.gd", "tools/meshy/family.json", "tools/meshy/shared_plaster.py", "tools/model_stand_ins.gd", "tools/old_kit.py",
          "tools/release/packs.json", "tools/store_check.py", "tools/wall_surfaces.py"}
 WORDS_AND_RECORDS = {"data/overlays/layout_hand.json"}
 FOLDERS = ("data/things/", "data/world/readings/", "tools/place_by_hand/")

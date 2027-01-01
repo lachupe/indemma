@@ -59,9 +59,9 @@ STAGES = {
     ROOMS: Stage("3y", "verify_rooms_verdict", "verify.rooms", ("door_secrets",)),
     LAND: Stage("7y", "verify_land_verdict", "verify.land", (
         "fine_file", "doors", "surface_floors", "pits", "held", "straight_faces", "open_sides", "mouth_land", "water_verdict",
-        "planes_tiles", "canyon_exits", "ground", "seats", "land_faces", "statements", "guarantees", "summit_floors", "deck_ends", "deck_passage", "deck_headroom", "aloft_decks",
+        "planes_tiles", "canyon_exits", "canyon_walks", "ground", "seats", "land_faces", "statements", "guarantees", "summit_floors", "deck_ends", "deck_passage", "deck_headroom", "aloft_decks",
         "gem_thresholds", "house_faults", "house_pads", "dry_plates_sea", "gem_rims", "landmarks", "edge_table", "side_letters", "footprint_levels",
-        "way_in_words", "water_spikes", "places", "storey_seats")),
+        "way_in_words", "water_spikes", "rim_level", "places", "storey_seats")),
     SIDES: Stage("7sy", "verify_sides_verdict", "verify.sides", ("frame_water", "bridge_water", "secret_faces", "art_walls", "own_walls", "side_rows", "support")),
     CAVES: Stage("7ky", "verify_caves_verdict", "verify.caves", ("masonry",)),
     PIECES: Stage("8y", "verify_pieces_verdict", "verify.pieces", ("ground_ways", "layout_pieces", "way_records", "way_sides", "hand_receipts", "door_parts", "standing_houses")),
@@ -72,7 +72,7 @@ STAGES = {
 def mouth_doors(seats):
     """The doors of mouth_seats.json (`seats`) whose land a cave mouth laid, so no threshold is asked of them. A house front and a small piece
     (`markers`: a waymark, a thicket) lay land too, and their doors keep their thresholds: one left out gives its ground to the door next to it."""
-    return set(seats.get("laid") or {}) - set(seats.get("buildings") or {}) - set(seats.get("markers") or {})
+    return (set(seats.get("laid") or {}) | set(seats.get("hidden") or ())) - set(seats.get("buildings") or {}) - set(seats.get("markers") or {})
 
 
 def verify_bands():
@@ -545,10 +545,12 @@ def _verify_fine(folder, pieces, exported=False):
             from bake.edges.door_sites import faults, game_floors
             wet = w.wet()
             door_list = world["doors"]["list"]
+            from bake.planes import mouth_patch
             from bake.planes.mouth_land import SEATS, laid_mask
             mouths, steps = set(), {}
             if os.path.exists(os.path.join(folder, SEATS)):
                 seats = w.mouth_seats()
+                fine = mouth_patch.found_land(fine, seats)
                 for row in (seats.get("buildings") or {}).values():
                     steps.update(row.get("steps") or {})
                 mouths = mouth_doors(seats)
@@ -658,6 +660,7 @@ def _verify_fine(folder, pieces, exported=False):
     run("land_place", lambda: verify_land_place(folder, expect), surface=True)
     run("planes_tiles", lambda: verify_planes_tiles(w, expect))
     run("canyon_exits", lambda: verify_canyon_exits(w, expect))
+    run("canyon_walks", lambda: verify_canyon_walks(w.world(), expect))
     run("ground", lambda: verify_ground(w, expect))
     run("ground_ways", lambda: verify_ground_ways(w, w.fine(), w.world(), expect, w.water()))
     run("seats", lambda: verify_seats(w, expect))
@@ -1061,6 +1064,19 @@ def verify_water_spikes(w, expect):
     expect.count("water_spikes", len(found), told("water points a step over the water they run into", found))
 
 
+def verify_rim_level(w, expect):
+    """The points the rim rule held (planes_faces.json rim_level, FIX.1455) on the land as shipped: moved ones are counted, a dry pit
+    among them fails."""
+    from bake.planes import rim_level
+    held_points = w.planes_faces().get("rim_level")
+    if held_points is None:
+        expect.note("rim_level", "rim_level: not checked, no record of the points the rim rule held: nothing is proven")
+        return
+    moved, pits = rim_level.judge(held_points, w.fine(), w.wet())
+    expect.count("rim_moved", sum(n for _side, n in moved), told("sides with points the rim rule held that a later pass moved", moved))
+    expect(not pits, told("no dry pit at a point the rim rule held", pits), "rim_level", len(pits))
+
+
 EDGE_FILE, WAY_FILE = "edges.json.gz", way_records.NAME
 SHIPPED = (
     ("way_records", (WAY_FILE, EDGE_FILE, "heights.json", "water.json"), verify_way_records), ("way_sides", (WAY_FILE, EDGE_FILE, "cave_shell.bin"), verify_way_sides),
@@ -1071,7 +1087,7 @@ SHIPPED = (
     ("side_rows", ("side_pieces.bin", EDGE_FILE), verify_side_rows), ("door_parts", (WAY_FILE,), verify_door_parts),
     ("art_walls", ("side_pieces.bin", EDGE_FILE), verify_art_walls), ("own_walls", ("side_pieces.bin", EDGE_FILE), verify_own_walls),
     ("masonry", ("cave_shell.bin", EDGE_FILE), verify_masonry), ("way_in_words", ("mouth_seats.json", EDGE_FILE), verify_way_in_words),
-    ("water_spikes", ("water_sheet.bin", "water.json"), verify_water_spikes))
+    ("water_spikes", ("water_sheet.bin", "water.json"), verify_water_spikes), ("rim_level", ("planes_faces.json",), verify_rim_level))
 
 
 def verify_gem_thresholds(folder, expect):
@@ -1564,6 +1580,21 @@ def verify_canyon_exits(folder, expect):
         canyons.get("crossing", 0), canyons.get("notches", 0), canyons.get("bodies", 0)), "canyon_exits")
 
 
+def verify_canyon_walks(world, expect):
+    canyons = (world.get("heights") or {}).get("canyons") or {}
+    windows = canyons["by_window"].values() if "by_window" in canyons else [canyons]
+    rows = [row for row in windows if row and "walks_broken" in row]
+    if not rows:
+        return
+    broken = {tuple(walk[:2]): walk for row in rows for walk in row["walks_broken"]}
+    at_crossings = [walk for walk in broken.values() if walk[5]]
+    deepest = sorted({i for row in rows for i in row["crossings_deepest"]}, key=int)
+    expect.note("canyon_walks", "canyon walks: %d in a crossed canyon stand over their limit after the sink and were within it before %s; %d in "
+                "other canyons" % (len(at_crossings), at_crossings, len(broken) - len(at_crossings)), walks=len(at_crossings))
+    if deepest:
+        expect.note("canyon_crossing_deepest", "canyon crossings lower than every other room of their canyon in the solve: %s" % deepest)
+
+
 def verify_water_verdict(folder, expect, sheets=None):
     """The water's rules on the shipped final land (bake/water/water_verdict.py R1-R8), as notes only in this stage (water track S1): the counts
     are a report and no threshold; a later stage turns each rule into an `expect`."""
@@ -1783,14 +1814,15 @@ def verify_layout_pieces(folder, expect, exported=False, pieces=None):
 def verify_seats(folder, expect):
     """--verify's seat census (bake/tools/seat_census.py, B3 + B11): every model standing on the land at a way (cave mouth frame, building front)
     measured for its sill, size, footing and door. Counting rows whose ceilings only fall (data/count_bands.json seat_*)."""
+    from bake.planes import mouth_patch
     from bake.tools import seat_census as sc
     w = _as_world(folder)
     if not os.path.exists(os.path.join(w.folder, "mouth_seats.json")):
         say("      seats: no mouth_seats.json in this world (not measured)")
         return
     meta = w.world()
-    rows, _unmeasured = sc.census_of(w.folder, w.mouth_seats(), meta, w.surface(meta["surface"]["document"])["plates"],
-                                     w.fine(), w.water_wet(), w.water().get("decks") or {}, w.edges().get("edges") or [])
+    rows, _unmeasured = sc.census_of(w.folder, mouth_patch.found_doc(w.mouth_seats()), meta, w.surface(meta["surface"]["document"])["plates"],
+                                     mouth_patch.found_land(w.fine(), w.mouth_seats()), w.water_wet(), w.water().get("decks") or {}, w.edges().get("edges") or [])
     got = sc.counts(rows)
     for name in sc.CLASSES:
         for r in [r for r in rows if r["class"] == name and r["flag"]][:4]:
@@ -1965,13 +1997,14 @@ def verify_mouth_land(folder, fine, world, expect):
     """--verify's cave mouths (FEAT.224): every seated mouth of edges.json.gz has its pocket at its seat (mouth_seats.json; mouth_faults()),
     but the hand's exceptions (MOUTHS_HAND) and the bake's census of mouths with nothing laid or tilted (ratchets); each failing mouth is
     listed by edge key and why."""
-    from bake.planes import mouth_land as ml
+    from bake.planes import mouth_land as ml, mouth_patch
     w = _as_world(folder)
     if not os.path.exists(os.path.join(w.folder, "edges.json.gz")):
         return
     edges = w.edges().get("edges", [])
     plates = w.surface(world["surface"]["document"])["plates"]
     doc = w.mouth_seats() if os.path.exists(os.path.join(w.folder, ml.SEATS)) else {}
+    fine, doc = mouth_patch.found_land(fine, doc), mouth_patch.found_doc(doc)    # the hidden mouths' land is checked as found
     seats, moved = doc.get("seats", {}), doc.get("moved_others")
     unlaid, tilt = dict(doc.get("unlaid", {})), list(doc.get("tilted", []))
     excepted = mouths_excepted(PROJECT)

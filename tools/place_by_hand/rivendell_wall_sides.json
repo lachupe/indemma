@@ -1,0 +1,165 @@
+{
+ "name": "rivendell-wall-sides",
+ "who": "House kit reading, 2026-12-31, MAPEDIT.1834",
+ "rooms": [
+  {
+   "room": "map:8003",
+   "frame": "space:rivendell-2",
+   "drop": {
+    "wall_kit": "rivendell_wall"
+   },
+   "evidence": "MAPEDIT.1834 (House kit, 2026-12-31, side repair of Rivendell): the loose stone wall south of the track goes; the pavilion there has walls of silken cloth and shows its own. Undo: drop this line (spec rivendell-wall-sides) and state wall_kit rivendell_wall again."
+  },
+  {
+   "room": "map:8020",
+   "frame": "space:rivendell-2",
+   "fields": {
+    "wall_kits_by_side": {
+     "north": "havens_timber"
+    }
+   },
+   "evidence": "MAPEDIT.1834 (House kit, 2026-12-31, side repair of Rivendell): \"to the north, a short walkway leads to a cottage\", and the cottage is made of wooden beams: a timber front. Undo: drop this line (spec rivendell-wall-sides), and state north rivendell_wall again."
+  },
+  {
+   "room": "map:96845",
+   "frame": "space:rivendell-2",
+   "fields": {
+    "wall_kits_by_side": {
+     "north": "havens_timber"
+    }
+   },
+   "evidence": "MAPEDIT.1834 (House kit, 2026-12-31, side repair of Rivendell): the house north of the yard is A Small Wooden Building: a timber front. Undo: drop this line (spec rivendell-wall-sides), and state north rivendell_wall again."
+  },
+  {
+   "room": "map:8066",
+   "frame": "space:magnolia-s-house",
+   "fields": {
+    "side_kinds": {
+     "north": {
+      "kind": "railing",
+      "make": "rivendell_rail",
+      "evidence": "MAPEDIT.1834 (House kit, 2026-12-31, side repair of Rivendell): \"from this place you are able to gaze all the nice spots in rivendell\": a balustrade, not a house wall."
+     },
+     "east": {
+      "kind": "railing",
+      "make": "rivendell_rail",
+      "evidence": "MAPEDIT.1834 (House kit, 2026-12-31, side repair of Rivendell): \"from this place you are able to gaze all the nice spots in rivendell\": a balustrade, not a house wall."
+     },
+     "south": {
+      "kind": "railing",
+      "make": "rivendell_rail",
+      "evidence": "MAPEDIT.1834 (House kit, 2026-12-31, side repair of Rivendell): \"from this place you are able to gaze all the nice spots in rivendell\": a balustrade, not a house wall."
+     },
+     "west": {
+      "kind": "railing",
+      "make": "rivendell_rail",
+      "evidence": "MAPEDIT.1834 (House kit, 2026-12-31, side repair of Rivendell): \"from this place you are able to gaze all the nice spots in rivendell\": a balustrade, not a house wall."
+     }
+    }
+   },
+   "evidence": "MAPEDIT.1834 (House kit, 2026-12-31, side repair of Rivendell): balustrades round the look-out. Undo: drop this line (spec rivendell-wall-sides)."
+  },
+  {
+   "room": "map:119443",
+   "frame": "space:a-terrace",
+   "fields": {
+    "boundaries": {
+     "west": "none"
+    },
+    "side_kinds": {
+     "north": {
+      "kind": "railing",
+      "make": "rivendell_rail",
+      "evidence": "MAPEDIT.1834 (House kit, 2026-12-31, side repair of Rivendell): \"no wall on the western side, not even a rail\": the other open sides have a rail."
+     },
+     "south": {
+      "kind": "railing",
+      "make": "rivendell_rail",
+      "evidence": "MAPEDIT.1834 (House kit, 2026-12-31, side repair of Rivendell): \"no wall on the western side, not even a rail\": the other open sides have a rail."
+     }
+    }
+   },
+   "evidence": "MAPEDIT.1834 (House kit, 2026-12-31, side repair of Rivendell): \"has no wall on the western side, not even a rail\". Undo: drop this line (spec rivendell-wall-sides)."
+  },
+  {
+   "room": "map:99000",
+   "frame": "space:earile-s-garden-of-meditation",
+   "fields": {
+    "side_kinds": {
+     "north": {
+      "kind": "railing",
+      "make": "rivendell_rail",
+      "evidence": "MAPEDIT.1834 (House kit, 2026-12-31, side repair of Rivendell): a humble garden of grass and flowers beside the path, no hedge named: a low balustrade, not a house wall."
+     },
+     "east": {
+      "kind": "railing",
+      "make": "rivendell_rail",
+      "evidence": "MAPEDIT.1834 (House kit, 2026-12-31, side repair of Rivendell): a humble garden of grass and flowers beside the path, no hedge named: a low balustrade, not a house wall."
+     },
+     "south": {
+      "kind": "railing",
+      "make": "rivendell_rail",
+      "evidence": "MAPEDIT.1834 (House kit, 2026-12-31, side repair of Rivendell): a humble garden of grass and flowers beside the path, no hedge named: a low balustrade, not a house wall."
+     },
+     "west": {
+      "kind": "railing",
+      "make": "rivendell_rail",
+      "evidence": "MAPEDIT.1834 (House kit, 2026-12-31, side repair of Rivendell): a humble garden of grass and flowers beside the path, no hedge named: a low balustrade, not a house wall."
+     }
+    }
+   },
+   "evidence": "MAPEDIT.1834 (House kit, 2026-12-31, side repair of Rivendell): balustrades round the garden; the way south stays. Undo: drop this line (spec rivendell-wall-sides)."
+  },
+  {
+   "room": "map:114374",
+   "frame": "space:mangkubumi-s-garden",
+   "fields": {
+    "boundaries": {
+     "east": "hedge"
+    },
+    "wall_kits_by_side": {
+     "west": "rivendell_wall",
+     "north": "rivendell_wall"
+    },
+    "side_kinds": {
+     "north": {
+      "kind": "railing",
+      "make": "rivendell_rail",
+      "evidence": "MAPEDIT.1834 (House kit, 2026-12-31, side repair of Rivendell): \"a few bushes grow on the northern side of the garden, behind a small rock garden\": bushes grow there and nothing closes the garden, so the low balustrade of its west side runs on, not a house wall and not bushes alone."
+     },
+     "east": {
+      "kind": "fence",
+      "evidence": "MAPEDIT.1834 (House kit, 2026-12-31, side repair of Rivendell): the words name flowers and rocks here and no hedge, so a fence closes the garden beside the way, not a house wall and not bushes alone; no railing is laid beside a doorway."
+     },
+     "west": {
+      "kind": "railing",
+      "make": "rivendell_rail",
+      "evidence": "MAPEDIT.1834 (House kit, 2026-12-31, side repair of Rivendell): the words name bushes in the north only: a low balustrade, not a house wall."
+     }
+    }
+   },
+   "drop": {
+    "wall_kit": "rivendell_wall"
+   },
+   "evidence": "MAPEDIT.1834 (House kit, 2026-12-31, side repair of Rivendell): a fence east, a balustrade north and west; the way east stays. Undo: drop this line (spec rivendell-wall-sides) and state wall_kit rivendell_wall again."
+  },
+  {
+   "room": "map:115658",
+   "frame": "space:tindomiel-s-garden-of-twilight",
+   "fields": {
+    "side_kinds": {
+     "north": {
+      "kind": "fence",
+      "evidence": "MAPEDIT.1834 (House kit, 2026-12-31, side repair of Rivendell): an open sanctuary of pillars, no hedge named: the low field wall of its other sides, not a house wall."
+     }
+    }
+   },
+   "drop": {
+    "wall_kits_by_side": {
+     "north": "rivendell_wall"
+    }
+   },
+   "evidence": "MAPEDIT.1834 (House kit, 2026-12-31, side repair of Rivendell): the field wall of the garden runs on along the north; the way north stays. Undo: drop this line (spec rivendell-wall-sides), and state wall_kits_by_side north rivendell_wall again."
+  }
+ ]
+}

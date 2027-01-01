@@ -87,6 +87,17 @@ class TakenWalls(unittest.TestCase):
         for keys, silent in ((["10:south|", "11:north|"], []), (["10:south|", "12:north|"], ["10:south|11:north"]), (["12:south|", "11:north|"], ["10:south|11:north"])):
             self.assertEqual(census.unanswered(both, dict(head, edges=["20:north|", *keys]), rec), silent)
 
+    def test_a_copied_wall_left_out_for_the_room_across_needs_that_rooms_wall_over_the_whole_line(self):
+        for wide, keys, silent in ((3.0, ["11:north|"], []), (3.0, ["12:north|"], ["10:south|11:north"]), (0.5, ["11:north|"], ["10:south|11:north"])):
+            both = table(0.0)
+            both["frames"]["space:t"]["rooms"]["11"] = [-0.5, -0.5, wide, 1.0, 0, 0.0, 1.0, "kkkk"]
+            own = {"built": True, "family": "worked", "cause": "building"}
+            both["edges"][0].update(key="10:south|11:north", b="11", dir_b="north", kit_a=dict(own, of="11"), kit_b=own)
+            head, rec = laid(["kit_wall"], {})
+            rec["edge"][-1] = 1
+            with self.subTest(wide=wide, keys=keys):
+                self.assertEqual(census.unanswered(both, dict(head, edges=["20:north|", *keys]), rec), silent)
+
 
 if __name__ == "__main__":
     unittest.main()

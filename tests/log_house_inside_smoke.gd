@@ -4,14 +4,10 @@ extends "res://tests/test_support.gd"
 
 
 const MapSource = preload("res://tests/map_source.gd")
+const LogWall = preload("res://tests/log_wall.gd")
 const LOG: String = "vale_log"
 const OPENINGS: Array[String] = ["window", "window_sill", "door"]
 const BASE := Vector3(64.0, 0.0, -64.0)
-const ACROSS: float = 0.23
-const UP: float = 0.05
-const BOARD_SHARE: float = 0.12
-const RELIEF: float = 0.11
-const NEAREST: float = 0.5
 const CASING: float = 0.3
 const WOOD: String = "GroundFrame"
 const LEAF_SIDE: float = 0.2
@@ -63,6 +59,9 @@ func run() -> void:
 			continue
 		if OTHER_GENERATOR.has(room):
 			print("left out: room %s is drawn by another generator, %s" % [room, OTHER_GENERATOR[room]])
+			continue
+		if WholeHouse.is_whole(plan):
+			print("left out: room %s is a whole house, whole_house_smoke judges it" % room)
 			continue
 		rooms += 1
 		for side: int in 4:
@@ -153,8 +152,8 @@ func logged(room: String) -> bool:
 	return TypedRead.arr(plan, "miniature_ground").any(func(row: Dictionary) -> bool: return row["part"] == LOG)
 
 func clear_through(wood: PackedVector3Array, way_through: Rect2) -> bool:
-	var size := Vector2i((way_through.size / Vector2(ACROSS, UP)).floor()) + Vector2i.ONE
-	var found := depths(wood, Rect2(way_through.position, Vector2(ACROSS, UP)), size)
+	var size := Vector2i((way_through.size / Vector2(LogWall.ACROSS, LogWall.UP)).floor()) + Vector2i.ONE
+	var found := LogWall.depths(wood, Rect2(way_through.position, Vector2(LogWall.ACROSS, LogWall.UP)), size)
 	return Array(found).all(func(depth: float) -> bool: return depth == INF)
 
 func check_upstairs(file: String, design: Dictionary) -> void:
@@ -197,44 +196,13 @@ func check_upstairs(file: String, design: Dictionary) -> void:
 			for holder: Node3D in [up_logs, up_board]:
 				holder.free()
 
+func judge(what: String, logs: PackedVector3Array, lining: PackedVector3Array, along: float, half: float, heights: Vector2, holes: Array) -> void:
+	var said := LogWall.faults(logs, lining, along, half, heights, holes)
+	check(said.is_empty(), "%s: %s" % [what, "; ".join(said)])
+
 static func vector(value: Variant) -> Vector3:
 	var parts := TypedRead.arr_of(value)
 	return Vector3(TypedRead.num_of(parts[0]), TypedRead.num_of(parts[1]), TypedRead.num_of(parts[2]))
-
-func judge(what: String, logs: PackedVector3Array, lining: PackedVector3Array, along: float, half: float, heights: Vector2, holes: Array) -> void:
-	var columns := int((along - 1.0) * 2.0 / ACROSS) + 1
-	var lines := int((heights.y - heights.x) / UP) + 1
-	var grid := Rect2(-(along - 1.0), heights.x, ACROSS, UP)
-	var wood := depths(logs, grid, Vector2i(columns, lines))
-	var board := depths(lining, grid, Vector2i(columns, lines))
-	var bare: int = 0
-	var met: int = 0
-	var nearest: float = INF
-	var reliefs: Array[float] = []
-	for column: int in columns:
-		var found: Array[float] = []
-		for line: int in lines:
-			var at := line * columns + column
-			var point := grid.position + grid.size * Vector2(column, line)
-			if holes.any(func(hole: Rect2) -> bool: return hole.has_point(point)):
-				continue
-			if minf(wood[at], board[at]) == INF:
-				continue
-			met += 1
-			nearest = minf(nearest, minf(wood[at], board[at]))
-			if board[at] < wood[at]:
-				bare += 1
-			else:
-				found.append(wood[at])
-		if found.size() > lines / 2:
-			found.sort()
-			reliefs.append(found[int(found.size() * 0.9)] - found[int(found.size() * 0.05)])
-	reliefs.sort()
-	var share: float = float(bare) / met if met > 0 else 1.0
-	var relief: float = reliefs[reliefs.size() / 2] if not reliefs.is_empty() else 0.0
-	check(share <= BOARD_SHARE, "%s: flat board shows on %.0f%% of the wall" % [what, share * 100.0])
-	check(relief >= RELIEF, "%s: the logs stand %.2f proud of their seams" % [what, relief])
-	check(nearest >= half - NEAREST, "%s: the wall comes %.2f into the room" % [what, half - nearest])
 
 func openings(finish: Dictionary, rows: Array, centre: Vector3, middle: Vector3, normal: Vector3) -> Array:
 	var found: Dictionary = {}
@@ -283,33 +251,3 @@ func gather(node: Node, under: Transform3D, middle: Vector3, normal: Vector3, wo
 					rest.append(flat)
 	for child: Node in node.get_children():
 		gather(child, placed, middle, normal, wood, rest)
-
-func depths(flat: PackedVector3Array, grid: Rect2, count: Vector2i) -> PackedFloat32Array:
-	var found := PackedFloat32Array()
-	found.resize(count.x * count.y)
-	found.fill(INF)
-	for start: int in range(0, flat.size(), 3):
-		press(found, flat[start], flat[start + 1], flat[start + 2], grid, count)
-	return found
-
-func press(found: PackedFloat32Array, a: Vector3, b: Vector3, c: Vector3, grid: Rect2, count: Vector2i) -> void:
-	if maxf(a.z, maxf(b.z, c.z)) <= 0.0:
-		return
-	var low := Vector2(minf(a.x, minf(b.x, c.x)), minf(a.y, minf(b.y, c.y)))
-	var high := Vector2(maxf(a.x, maxf(b.x, c.x)), maxf(a.y, maxf(b.y, c.y)))
-	var first := Vector2i(((low - grid.position) / grid.size).ceil()).max(Vector2i.ZERO)
-	var last := Vector2i(((high - grid.position) / grid.size).floor()).min(count - Vector2i.ONE)
-	var area := (b.x - a.x) * (c.y - a.y) - (c.x - a.x) * (b.y - a.y)
-	if absf(area) < 1e-9:
-		return
-	for line: int in range(first.y, last.y + 1):
-		for column: int in range(first.x, last.x + 1):
-			var point := grid.position + grid.size * Vector2(column, line)
-			var u := ((point.x - a.x) * (c.y - a.y) - (c.x - a.x) * (point.y - a.y)) / area
-			var v := ((b.x - a.x) * (point.y - a.y) - (point.x - a.x) * (b.y - a.y)) / area
-			if u < -1e-6 or v < -1e-6 or u + v > 1.0 + 1e-6:
-				continue
-			var depth: float = a.z + (b.z - a.z) * u + (c.z - a.z) * v
-			var at := line * count.x + column
-			if depth > 0.0 and depth < found[at]:
-				found[at] = depth

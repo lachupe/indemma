@@ -687,7 +687,7 @@ static func place(layout: MapLayout, record: Dictionary, sky: SkyRule) -> void:
 		set_door(layout, record, -1)
 		put_fit(record, Vector2.ZERO, Vector2.ZERO, Vector2.ZERO, 0.0)
 		record["footprint_by"] = "none"
-		record["footprint_centre"] = Vector3.INF
+		record.erase("footprint_centre")
 		record["display"] = SpaceSchema.said_display(entry) if SpaceSchema.says_display(entry) else "hidden"
 		record["display_by"] = "hand" if SpaceSchema.says_display(entry) else "no way in"
 		record["transform"] = Transform3D.IDENTITY

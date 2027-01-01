@@ -43,6 +43,8 @@ import numpy as np
 
 from bake.shared import vocab
 from bake.shared import land_samples
+from bake.side_plan import canyon_rim
+from bake.shared import secret_faces
 from bake.side_plan import side_facts
 from bake.shared import words
 from bake.side_plan import side_record as sr
@@ -340,8 +342,8 @@ def _demoted(row, across_rows, step):
 def canyon_wall_sides(rooms, canyons, cells):
     """{room id: {side letters}}: the canyon members' walls the land stands (FEAT.227). `canyons` {room id: (body, member row)}
     (landform_field.canyon_rooms(): the row's `walls` {letter: "wall" | ...}, `depth`); `cells` {room id: {letter: room ids in the cell that
-    way}}. bake/planes/canyon_planes.py draws a "wall" side from the member's bed (its floor) up to the rim: the room across's floor, else the floor
-    plus the member's depth; a wall over LAND_STEP is a cliff (a lower one, or land across under the bed, is none)."""
+    way}}. bake/planes/canyon_planes.py draws a "wall" side from the member's bed (its floor) up to the rim
+    (canyon_rim.canyon_rim()): the room across's floor, else the floor plus the member's depth, a bank beside a crossing; a wall over LAND_STEP is a cliff (a lower one, or land across under the bed, is none)."""
     out = {}
     for rid, (_body, row) in (canyons or {}).items():
         own = (rooms.get(rid) or {}).get("floor")
@@ -351,7 +353,7 @@ def canyon_wall_sides(rooms, canyons, cells):
             if kind != "wall":
                 continue
             across = [float(rooms[o]["floor"]) for o in (cells.get(rid) or {}).get(letter, ()) if (rooms.get(o) or {}).get("floor") is not None]
-            rim = min(across) if across else float(own) + float(row.get("depth") or 0.0)
+            rim = canyon_rim.canyon_rim(min(across) if across else None, float(own), float(row.get("depth") or 0.0), bool(row.get("crossing")))
             if rim - float(own) > LAND_STEP:
                 out.setdefault(rid, set()).add(letter)
     return out
@@ -536,7 +538,7 @@ def stage(rooms, world, map_path, canyons=None):
     census = apply(rooms, np.asarray(fine), cuts, box, kinds, curated, exits_of, terrain_of, listing, levels=levels, barriers=barriers,
                    indoors=indoors, cliffs=cliffs, touching=touching, terrains=terrains, no_land=no_land, steep=steep, talk=talk,
                    canyon_walls=canyon_wall_sides(rooms, canyons, cells), built=built,
-                   seats=world.load("mouth_seats.json").get("seats") if world.exists("mouth_seats.json") else None)
+                   seats=secret_faces.shown(world.load("mouth_seats.json"), "seats") if world.exists("mouth_seats.json") else None)
     path = os.environ.get("SIDE_CLOSURE_LIST")
     if path:
         with open(path, "w", encoding="utf-8") as handle:

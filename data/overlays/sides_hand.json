@@ -6,6 +6,18 @@
   "A line of kind wall may state \"held_by\": \"house\" (side_hand.held_sides()): a house of the room fills its sides and closes them, so the bake lays no piece on them (side_pieces holds them as \"house\"); they stay closed for the player and the checks, and a side that is a way (an exit, a door) or a room the map lacks stops the bake (HandLineError), as does any other held_by value (FIX.1632)."
  ],
  "lines": {
+  "isolated-badland-curtain": {
+   "kind": "wall",
+   "sides": [
+    "117141 west",
+    "117161 east",
+    "117141 east",
+    "117128 west"
+   ],
+   "origin": "hand",
+   "held_by": "house",
+   "evidence": "FEAT.936 (2027-01-01). The tower yard in 117141 and both neighbours name the old stonewall on these sides. The fort court stands it down into the western ditch (MAPEDIT.751) and at the eastern rise. North retains its own doorway and wall, south its bridge. Undo with the court and GP.3."
+  },
   "fix773-hedge-104163-north": {
    "kind": "hedge",
    "sides": [
@@ -388,6 +400,15 @@
    "origin": "hand",
    "evidence": "MAPEDIT.705 (the user, 2026-11-12, at The Mitheithel 5557: \"where is my steep cliff to the west??\"; its words: \"To the west, well protected behind the river and by a steep cliff, lies an old ruined fortress\"): the west side of 5557, up to the fortress, is a cliff. Pack-1119, 2026-11-19. Undo: delete this line Way `up`: chosen by UI Fixes for FIX.798 call C (2026-12-03) from the words above, not by the user.",
    "way": "up"
+  },
+  "feat897-119834-road-rock": {
+   "kind": "mountain",
+   "sides": [
+    "119834 north",
+    "119834 south"
+   ],
+   "origin": "hand",
+   "evidence": "FEAT.897, 2026-12-31: 119834 Entrance to a Cave is an open road (ROAD, open sky) before a cavern of the Misty Mountains: \"at the end of a wide road leading into a spacious cavern\", \"To the east the road ends abruptly at a sheer cliff\". Its words name nothing to the north or south, so both closed sides are the mountain's own rock, not the cavern's inner wall (as the user asked of the world's own land, 2026-11-25: \"no kit walls in the open world\"). Read from the words, not the user's own order. West (the cavern's arch) and east (the cliff) are left as they are. Undo: drop this line"
   },
   "mapedit1119-havens-rocky-crag": {
    "kind": "rock",
@@ -1030,7 +1051,7 @@
    ],
    "origin": "hand",
    "evidence": "1796: \"This circular court ... unadorned hedges mark the perimeter\"; exits east and west only. Undo: drop this line."
-   },
+  },
   "fix679-hedge-104198-north": {
    "kind": "hedge",
    "sides": [
@@ -1038,6 +1059,236 @@
    ],
    "origin": "hand",
    "evidence": "104198: \"this trail runs along the southern side of the great hedge\"; 3416: \"to the south runs the great hedge\". The composer drew reeds here, from the lake north of 3416. Hand line added by the MAPEDIT.679 editor on the review's finding, 2026-12-30, not the user's words. Undo: drop this line."
+  },
+  "fix2471-havens-spring-fence": {
+   "kind": "fence",
+   "sides": [
+    "1690 east",
+    "1690 north",
+    "1690 south"
+   ],
+   "origin": "hand",
+   "evidence": "FIX.2471 (closed sides, 2026-12-31): the words \"this lovely area surrounded by a tall gate\". A fence closes these sides instead of house fronts with no house behind them. Undo: drop this line."
+  },
+  "fix2471-havens-fenced-yard-fence": {
+   "kind": "fence",
+   "sides": [
+    "1695 north"
+   ],
+   "origin": "hand",
+   "evidence": "FIX.2471 (closed sides, 2026-12-31): the words \"you have entered a large fenced in area\". A fence closes these sides instead of house fronts with no house behind them. Undo: drop this line."
+  },
+  "fix2471-havens-tree-road-fence": {
+   "kind": "fence",
+   "sides": [
+    "1684 south"
+   ],
+   "origin": "hand",
+   "evidence": "FIX.2471 (closed sides, 2026-12-31): the words \"there is still room for trees planted at irregular intervals\". The words name no house on this side; a fence takes the place of a house front with no house behind it. Undo: drop this line."
+  },
+  "fix2471-havens-vegetable-garden-fence": {
+   "kind": "fence",
+   "sides": [
+    "1698 south"
+   ],
+   "origin": "hand",
+   "evidence": "FIX.2471 (closed sides, 2026-12-31): the words \"some of the elves living near here have joined together to grow a large vegetable garden\". A fence closes these sides instead of house fronts with no house behind them. Undo: drop this line."
+  },
+  "fix2471-havens-fishermans-yard-fence": {
+   "kind": "fence",
+   "sides": [
+    "1730 west"
+   ],
+   "origin": "hand",
+   "evidence": "FIX.2471 (closed sides, 2026-12-31): the words \"this open area has all the supplies any fisherman needs\". A fence closes these sides instead of house fronts with no house behind them. Undo: drop this line."
+  },
+  "fix2471-havens-temple-court-fence": {
+   "kind": "fence",
+   "sides": [
+    "1761 south"
+   ],
+   "origin": "hand",
+   "evidence": "FIX.2471 (closed sides, 2026-12-31): the words \"the huge door to the north is made of white marble\". The words name no house to the south; a fence takes the place of a house front with no house behind it. Undo: drop this line."
+  },
+  "fix2471-havens-beach-fence": {
+   "kind": "fence",
+   "sides": [
+    "1770 east",
+    "1770 north",
+    "1770 west"
+   ],
+   "origin": "hand",
+   "evidence": "FIX.2471 (closed sides, 2026-12-31): the words \"this beach is an idyllic setting to relax in and dream\". A fence closes these sides instead of house fronts with no house behind them. Undo: drop this line."
+  },
+  "fix2471-havens-warriors-yard-fence": {
+   "kind": "fence",
+   "sides": [
+    "1635 east",
+    "1635 north",
+    "1636 south"
+   ],
+   "origin": "hand",
+   "evidence": "FIX.2471 (closed sides, 2026-12-31): the words \"you have entered the yard dedicated to the teaching of warrior skills\". The words name a yard and no planting; a fence closes it toward the main road and the garden to the north. Undo: drop this line."
+  },
+  "tharbad-house-fills-block-e": {
+   "kind": "wall",
+   "sides": [
+    "11507 north",
+    "11517 west",
+    "11520 south"
+   ],
+   "origin": "hand",
+   "held_by": "house",
+   "evidence": "Tharbad, planned houses of MAPEDIT.1635 and MAPEDIT.1804: the shuttered house stands north of 11507, the white house south of 11520 and west of 11517 (“There is a high wall to the west.”), so the house closes the side and no low field wall is laid in front of it. Both houses fill their 16 m lot from end to end, so no side of these places is left open beside them. The side stays closed as a drystone wall for the player and the checks; only the drawing goes. House kit for the user, 2026-12-31 (“properly assigning walls”), FIX.2470. Undo: drop this line."
+  },
+  "fornost-decorative-garden": {
+   "kind": "fence",
+   "sides": [
+    "102594 east",
+    "102594 south",
+    "102594 west"
+   ],
+   "origin": "hand",
+   "evidence": "The user, 2026-12-31: \"There should be either fence, palisade or city wall - some humaine side blocking entrance visually\". A Decorative Garden: Garden Road says \"a small fence lines an entrance of a house\"; a fence closes the garden where a house wall belonged to no building. Undo: drop this line."
+  },
+  "fornost-nice-garden": {
+   "kind": "fence",
+   "sides": [
+    "102596 east",
+    "102596 south",
+    "102596 west"
+   ],
+   "origin": "hand",
+   "evidence": "The user, 2026-12-31: \"There should be either fence, palisade or city wall - some humaine side blocking entrance visually\". A Nice Garden, \"very nice garden with lots of flowers\": a fence closes the garden where a house wall belonged to no building. Undo: drop this line."
+  },
+  "fornost-secluded-garden": {
+   "kind": "fence",
+   "sides": [
+    "108508 south",
+    "108508 west"
+   ],
+   "origin": "hand",
+   "evidence": "The user, 2026-12-31: \"There should be either fence, palisade or city wall - some humaine side blocking entrance visually\". A Secluded Garden, \"a proud garden spreads out here between the buildings\": a fence closes the sides where a house wall belonged to no building; the way west stays. Undo: drop this line."
+  },
+  "fornost-road-twisted-path": {
+   "kind": "thorns",
+   "sides": [
+    "116673 north",
+    "116673 south"
+   ],
+   "origin": "hand",
+   "evidence": "Twisted Path says: \"Layer upon layer of thorny branches line both sides of the almost invisible path. Shifting gaps in the thorny tangle to the north reveal snippets of a small, black tower\". Undo: drop this line."
+  },
+  "fix2471-havens-park-fence": {
+   "kind": "fence",
+   "sides": [
+    "1624 south"
+   ],
+   "origin": "hand",
+   "evidence": "FIX.2471 (closed sides, 2026-12-31): The user, 2026-12-31: \"There should be either fence, palisade or city wall - some humaine side blocking entrance visually, if ther eis none\". The words \"many pretty trees and small bushes\" and \"the city wall lies to the south and east\"; that wall stands a cell further out. A low fence closes the park here. Undo: drop this line."
+  },
+  "fix2471-havens-spider-garden-fence": {
+   "kind": "fence",
+   "sides": [
+    "1666 south"
+   ],
+   "origin": "hand",
+   "evidence": "FIX.2471 (closed sides, 2026-12-31): The user, 2026-12-31: \"There should be either fence, palisade or city wall - some humaine side blocking entrance visually, if ther eis none\". The words \"this is a garden where the not completely tame spiders have been encouraged to freely show their art\". A low fence closes the garden. Undo: drop this line."
+  },
+  "fix2471-havens-grassy-park-fence": {
+   "kind": "fence",
+   "sides": [
+    "1683 south",
+    "1683 west"
+   ],
+   "origin": "hand",
+   "evidence": "FIX.2471 (closed sides, 2026-12-31): The user, 2026-12-31: \"There should be either fence, palisade or city wall - some humaine side blocking entrance visually, if ther eis none\". The words \"the grass is well kept as are the bushes and trees\". A low fence closes the park. Undo: drop this line."
+  },
+  "fix2471-havens-grove-fence": {
+   "kind": "fence",
+   "sides": [
+    "1694 south"
+   ],
+   "origin": "hand",
+   "evidence": "FIX.2471 (closed sides, 2026-12-31): The user, 2026-12-31: \"There should be either fence, palisade or city wall - some humaine side blocking entrance visually, if ther eis none\". The words \"you stand in a dense grove of trees\". They name trees and nothing that closes the grove; a low fence does. Undo: drop this line."
+  },
+  "fix2471-havens-serene-garden-fence": {
+   "kind": "fence",
+   "sides": [
+    "119419 north",
+    "119419 south",
+    "119419 west"
+   ],
+   "origin": "hand",
+   "evidence": "FIX.2471 (closed sides, 2026-12-31): The user, 2026-12-31: \"There should be either fence, palisade or city wall - some humaine side blocking entrance visually, if ther eis none\". The words \"sculpted shrubbery grow abundantly\". They name no hedge as the garden's edge; a low fence closes it, as at the vineyard of the same home (1695). Undo: drop this line."
+  },
+  "rivendell-garden-114374-east": {
+   "kind": "fence",
+   "sides": [
+    "114374 east"
+   ],
+   "origin": "hand",
+   "evidence": "The user, 2026-12-31: \"There should be either fence, palisade or city wall - some humaine side blocking entrance visually\". Mangkubumi's Garden: its words name flowers, rocks and a few bushes in the north, nothing that closes the east. A fence stands beside the way. Undo: drop this line."
+  },
+  "rivendell-lane-101330-south": {
+   "kind": "fence",
+   "sides": [
+    "101330 south"
+   ],
+   "origin": "hand",
+   "evidence": "The user, 2026-12-31: \"There should be either fence, palisade or city wall - some humaine side blocking entrance visually\". \"South of the path the slope is dominated by vineyards\": nothing closes the lane there; the fence of its north side stands on the south too, beside the way. Undo: drop this line."
+  },
+  "rivendell-small-park-101332": {
+   "kind": "fence",
+   "sides": [
+    "101332 east",
+    "101332 west"
+   ],
+   "origin": "hand",
+   "evidence": "The user, 2026-12-31: \"There should be either fence, palisade or city wall - some humaine side blocking entrance visually\". The trees of the park stand round its lawn (\"a circle of tall pine trees surrounds the lawn\"); the fence of its north and south sides closes the park beside the lane, low enough for \"some view over the roofs\". Undo: drop this line."
+  },
+  "fix2471-havens-pond-fence": {
+   "kind": "fence",
+   "sides": [
+    "1716 east",
+    "1717 north"
+   ],
+   "origin": "hand",
+   "evidence": "FIX.2471 (closed sides, 2026-12-31): The user, 2026-12-31: \"There should be either fence, palisade or city wall - some humaine side blocking entrance visually, if ther eis none\". The pond's words name its water, \"the sandy beach to the north\" and no hedge or bank as its edge; the fence of the beach (1770) runs on along the pond where no way leads. Undo: drop this line."
+  },
+  "slate-watch": {
+   "kind": "wall",
+   "sides": [
+    "7874 north",
+    "7874 east",
+    "7874 west",
+    "7875 north",
+    "7875 east",
+    "7875 south",
+    "7875 west"
+   ],
+   "origin": "hand",
+   "held_by": "house",
+   "evidence": "FEAT.934. The slate watch has high slit windows and a four-window lookout. The tower body fills the closed sides and leaves the south entry to its door."
+  },
+  "black-watch": {
+   "kind": "wall",
+   "sides": [
+    "117249 north",
+    "117249 east",
+    "117249 west",
+    "117250 north",
+    "117250 east",
+    "117250 south",
+    "117250 west",
+    "117251 north",
+    "117251 east",
+    "117251 south",
+    "117251 west"
+   ],
+   "origin": "hand",
+   "held_by": "house",
+   "evidence": "FEAT.935. The tower body closes the library, cuts a single southern window in the bedchamber and carries twisted battlements around the open roof."
   }
  }
 }

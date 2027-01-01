@@ -862,6 +862,7 @@ func measured_floors() -> void:
 	var place := Place.new(Floor.new("a measured floor", 16.0, 16.0))
 	await measured_ledge(view, place)
 	await measured_flat(view, place)
+	await wet_beach(view, place)
 	await stretched_ledge(view, "a half-size land room", Vector2(0.5, 0.5), Vector2(1.5, 3.6))
 	await stretched_ledge(view, "an oblong land room", Vector2(1.0, 0.5), Vector2(6.0, 1.5))
 	view.queue_free()
@@ -884,6 +885,30 @@ func measured_ledge(view: MapRoomView, place: Place) -> void:
 	var none: Array[Vector3] = []
 	check(FigureFloor.allows(view, Vector3(0.0, 0.0, 6.0), 0.6, none, none), "the measured floor reaches past the circle")
 	check(not FigureFloor.allows(view, Vector3(3.0, 0.0, 0.0), 0.6, none, none), "and the circle past the ledge is no floor")
+
+func wet_beach(view: MapRoomView, place: Place) -> void:
+	var today: ActiveArea = ActiveArea.outdoor(Vector3.ZERO, ActiveArea.every_side())
+	var none: Array[Vector3] = []
+	var in_sea := Vector3(0.0, 0.0, 3.0)
+	RoomArea.keep(view, today)
+	view.people_floor = {}
+	check(FigureFloor.allows(view, in_sea, 0.6, none, none), "a floor without drawn water is stood on")
+	view.set_meta(DrawnGround.WET_FLOOR, func(local: Vector3) -> bool: return local.z > 1.0)
+	for on_area: bool in [true, false]:
+		check(not FigureFloor.allows(view, in_sea, 0.6, none, none, Transform3D.IDENTITY, on_area), "nobody stands in a beach's water, a keeper neither (%s)" % on_area)
+	check(FigureFloor.allows(view, -in_sea, 0.6, none, none), "the dry part of the beach is stood on")
+	var held: Vector3 = view.to_local(RoomArea.hold_in(view, view.to_global(in_sea)))
+	check(held.z <= 1.0 + EPSILON and held.z > 0.0, "who arrives in the water is held on the shore beside it: %s" % held)
+	var occupants: RoomOccupants = await stood_on(view, today, {}, place, people(8, "standing"))
+	for point: Vector3 in points_of(occupants):
+		check(view.to_local(point).z <= 1.0 + EPSILON, "the crowd keeps to the dry part: %s" % view.to_local(point))
+	await close(occupants)
+	var far_in := {"position": Vector3(4.5, 0.0, 5.0), "yaw": 0.0, "side": -1}
+	var post := {"footprint": 0.4, "place": "quadrant"}
+	check(not PropSlots.usable(view, far_in, post, none), "a post is not put up in the water")
+	view.remove_meta(DrawnGround.WET_FLOOR)
+	check(PropSlots.usable(view, far_in, post, none), "the same place on dry ground takes it")
+	check(PropSlots.usable(null, far_in, post, none), "a place beside a room is judged without a room")
 
 func measured_flat(view: MapRoomView, place: Place) -> void:
 	var record: Dictionary = {"zone": square(OPEN_HALF, OPEN_HALF)}

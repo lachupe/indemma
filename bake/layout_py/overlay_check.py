@@ -12,13 +12,14 @@ import os
 import re
 from itertools import pairwise
 
+from bake.inputs import hall_outline
 from bake.inputs.tree_flag import UP_A_TREE
 from bake.layout_py import godot_math as gm
 from bake.layout_py import map_layout, space_ids, space_schema
 from bake.layout_py.godot_values import godot_str
 from bake.room_rules import model_doors
 from bake.room_rules.room_facts import world
-from bake.shared import dry_ground, grid, keys, overlay_defaults, vocab, way_shape
+from bake.shared import dry_ground, grid, keys, mapxml, overlay_defaults, vocab, way_shape
 from bake.shared import keyed_table
 from bake.shared.common import PROJECT
 
@@ -432,13 +433,18 @@ def space_error(patch):
     return ""
 
 
-def patch_error(patch):
-    """OverlaySchema.patch_error(): '' where a terrain, region, area or room patch is one the game reads, else the first fault."""
+def patch_error(patch, hall=None):
+    """OverlaySchema.patch_error(): '' where a terrain, region, area or room patch is one the game reads, else the first fault. A room of
+    a great hall has its ground, `hall` (hall_outline.Ground), and its hand's things stand anywhere on it."""
     for key, value in patch.items():
         if key not in FIELDS:
             return "Unknown field '%s'" % key
-        if not valid_value(FIELDS[key], value):
-            return "Invalid value for '%s'%s" % (key, (": " + hand_error(value)) if FIELDS[key] == "hand_props" else "")
+        if FIELDS[key] == "hand_props":
+            problem = hand_error(value, hall)
+            if problem:
+                return "Invalid value for '%s': %s" % (key, problem)
+        elif not valid_value(FIELDS[key], value):
+            return "Invalid value for '%s'" % key
     return ""
 
 
@@ -509,12 +515,12 @@ def valid_baked(entry):
     return "n" not in entry or (finite_number(entry["n"]) and 1.0 <= float(entry["n"]) <= 99.0)
 
 
-def hand_error(value):
+def hand_error(value, hall=None):
     if not isinstance(value, list):
         return "a hand list is a list"
     for index, entry in enumerate(value):
         if isinstance(entry, dict) and "anchor" in entry:
-            problem = exact_hand_error(entry)
+            problem = exact_hand_error(entry, hall)
             if problem:
                 return "hand line %d: %s" % (index, problem)
         elif not valid_prop(entry):
@@ -522,7 +528,7 @@ def hand_error(value):
     return ""
 
 
-def exact_hand_error(line):
+def exact_hand_error(line, hall=None):
     anchor = line.get("anchor")
     if not isinstance(anchor, str) or anchor not in EXACT_HAND_ANCHORS:
         return "anchor must be one of %s" % listed(EXACT_HAND_ANCHORS)
@@ -568,8 +574,10 @@ def exact_hand_error(line):
     at = line["at"]
     if not isinstance(at, list) or len(at) != 2:
         return "`at` is [east, north]"
-    if not all(finite_number(axis) and abs(float(axis)) <= ROOM_HALF for axis in at):
+    if not all(finite_number(axis) and (hall is not None or abs(float(axis)) <= ROOM_HALF) for axis in at):
         return "`at` lies within %.0f of the room's middle" % ROOM_HALF
+    if hall is not None and not hall_outline.stands(hall, float(at[0]), float(at[1])):
+        return "`at` lies on the floor of the room's hall, inside its rock"
     if anchor == "ceiling" and (not finite_number(line["drop"]) or not 0.0 <= float(line["drop"]) <= EXACT_HAND_TALLEST):
         return "`drop` is metres down from the ceiling"
     return ""
@@ -1246,7 +1254,8 @@ def shipped_key_faults(ids, resolve, project=PROJECT):
 
 def entry_error(group, key, patch, path):
     """The fault OverlayIO.read_file() stops the layer at `path` on for its entry `group`/`key`, or ''."""
-    reason = space_error(patch) if group == "spaces" else patch_error(patch)
+    hall = hall_outline.of_hand(PROJECT, mapxml.default_map()).get(key) if group == "rooms" and "hand" in patch else None
+    reason = space_error(patch) if group == "spaces" else patch_error(patch, hall)
     if reason:
         return "%s in %s/%s (%s)" % (reason, group, key, path)
     if group == "terrain" and key not in TERRAINS:

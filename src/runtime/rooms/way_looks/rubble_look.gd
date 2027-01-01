@@ -51,7 +51,7 @@ class WholeStone:
 
 	var core: float = INF
 
-static func hang(view: MapRoomView, holder: Node3D, turn: Transform3D, side: int, clear: Vector3, colour: Color, face: int = 0,
+static func hang(view: MapRoomView, holder: Node3D, turn: Transform3D, side: int, clear: Vector3, paint: Variant, face: int = 0,
 		catalogue: MapCatalogue = null, one_stone: bool = false) -> bool:
 	var pool: Array[String] = stone_pool()
 	if pool.is_empty():
@@ -60,8 +60,9 @@ static func hang(view: MapRoomView, holder: Node3D, turn: Transform3D, side: int
 	var half: float = clear.x + LIP + WIDEN * maxf(clear.y - TALL, 0.0)
 	var ground: float = lowest_floor(view, holder, turn, half) - SINK
 	var tall: float = clear.y + LIP - ground
-	var key: String = "%s%s|%.3f|%.3f|%d|%s|%d" % [PILED_KEY, edge, half, tall, int(face != 0), colour.to_html(), int(one_stone)]
-	var made: Callable = lone.bind(pool[0], half, tall, face != 0, colour) if one_stone else heaped.bind(pool, half, tall, face != 0, colour, edge)
+	var mark: String = str((paint as Material).get_instance_id()) if paint is Material else (paint as Color).to_html()
+	var key: String = "%s%s|%.3f|%.3f|%d|%s|%d" % [PILED_KEY, edge, half, tall, int(face != 0), mark, int(one_stone)]
+	var made: Callable = lone.bind(pool[0], half, tall, face != 0, paint) if one_stone else heaped.bind(pool, half, tall, face != 0, paint, edge)
 	var heap := ModelMeshes.of(key, made) as ArrayMesh
 	if heap == null:
 		return false
@@ -81,7 +82,7 @@ static func hang(view: MapRoomView, holder: Node3D, turn: Transform3D, side: int
 		roll_aside(view, holder, turn, leaf, side, clear.x, whole,
 				catalogue if catalogue != null or view.room_build == null else view.room_build.catalogue)
 	else:
-		lay(view, holder, turn, leaf, side, clear.x, tall, colour, catalogue)
+		lay(view, holder, turn, leaf, side, clear.x, tall, paint, catalogue)
 	return true
 
 static func roll_aside(view: MapRoomView, holder: Node3D, turn: Transform3D, leaf: MeshInstance3D, side: int, half: float, shut: AABB,
@@ -200,7 +201,7 @@ static func warm_pieces() -> Array[Callable]:
 		out.append(func() -> void: whole_stone(piece))
 	return out
 
-static func heaped(pool: Array[String], half: float, tall: float, one_sided: bool, colour: Color, edge: String) -> ArrayMesh:
+static func heaped(pool: Array[String], half: float, tall: float, one_sided: bool, paint: Variant, edge: String) -> ArrayMesh:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = (edge + ":stack").hash()
 	var left: Array[String] = pool.duplicate()
@@ -234,11 +235,11 @@ static func heaped(pool: Array[String], half: float, tall: float, one_sided: boo
 		for at: Transform3D in placed:
 			GpuReadback.append(tool, stones[kind], 0, at)
 		GpuReadback.add_surface(out, Mesh.PRIMITIVE_TRIANGLES, tool.commit_to_arrays())
-		out.surface_set_material(out.get_surface_count() - 1, tinted(stones[kind], colour))
+		out.surface_set_material(out.get_surface_count() - 1, painted(stones[kind], paint))
 	out.set_meta(FarLevels.MADE, false)
 	return out
 
-static func lone(piece: String, half: float, tall: float, one_sided: bool, colour: Color) -> ArrayMesh:
+static func lone(piece: String, half: float, tall: float, one_sided: bool, paint: Variant) -> ArrayMesh:
 	var stone: Mesh = whole_stone(piece)
 	if stone == null:
 		return null
@@ -255,7 +256,7 @@ static func lone(piece: String, half: float, tall: float, one_sided: bool, colou
 	GpuReadback.append(tool, stone, 0, at)
 	var out := ArrayMesh.new()
 	GpuReadback.add_surface(out, Mesh.PRIMITIVE_TRIANGLES, tool.commit_to_arrays())
-	out.surface_set_material(0, tinted(stone, colour))
+	out.surface_set_material(0, painted(stone, paint))
 	out.set_meta(FarLevels.MADE, false)
 	return out
 
@@ -526,7 +527,7 @@ static func largest_part(points: PackedVector3Array, index: PackedInt32Array) ->
 			best = part
 	return best
 static func lay(view: MapRoomView, holder: Node3D, turn: Transform3D, leaf: MeshInstance3D, side: int, half: float, tall: float,
-		colour: Variant = null, catalogue: MapCatalogue = null) -> void:
+		paint: Variant = null, catalogue: MapCatalogue = null) -> void:
 	var stones: Array[String] = NatureKit.present(NatureKit.BANK_ROCKS)
 	if stones.is_empty():
 		return
@@ -571,7 +572,7 @@ static func lay(view: MapRoomView, holder: Node3D, turn: Transform3D, leaf: Mesh
 		var scale: float = across / widest
 		var high: float = minf(own.size.y * scale, across * PILE_HIGH)
 		at.y -= high * PILE_SUNK
-		pile_stone(view, pile, mesh, at, Vector3(scale, high / maxf(own.size.y, 0.01), scale), colour, rng)
+		pile_stone(view, pile, mesh, at, Vector3(scale, high / maxf(own.size.y, 0.01), scale), paint, rng)
 		taken.append(Vector3(spot.x, spot.y, radius))
 		below[index % 2].append(Vector4(at.x, at.y + high, at.z, across))
 	for heap: Array in below:
@@ -583,7 +584,7 @@ static func lay(view: MapRoomView, holder: Node3D, turn: Transform3D, leaf: Mesh
 		var scale: float = under.w * rng.randf_range(0.65, 0.8) / maxf(maxf(own.size.x, own.size.z), 0.01)
 		var high: float = minf(own.size.y * scale, under.w * 0.5)
 		pile_stone(view, pile, mesh, Vector3(under.x, under.y - high * PILE_REST, under.z),
-				Vector3(scale, high / maxf(own.size.y, 0.01), scale), colour, rng)
+				Vector3(scale, high / maxf(own.size.y, 0.01), scale), paint, rng)
 	var door: Door = Door.of(leaf)
 	door.open_angle = 1.0
 	door.slide = Vector3.DOWN * tall
@@ -636,13 +637,13 @@ static func free_spot(spots: PackedVector3Array, radius: float, taken: PackedVec
 			nearest = from_mouth
 	return best
 
-static func pile_stone(view: MapRoomView, pile: Node3D, mesh: Mesh, at: Vector3, stretch: Vector3, colour: Variant,
+static func pile_stone(view: MapRoomView, pile: Node3D, mesh: Mesh, at: Vector3, stretch: Vector3, paint: Variant,
 		rng: RandomNumberGenerator) -> void:
 	var own: AABB = mesh.get_aabb()
 	var stone := MeshInstance3D.new()
 	stone.name = "DoorPileStone"
 	stone.mesh = mesh
-	var material: Material = tinted(mesh, colour as Color) if colour != null else view.shaded_material(mesh, rng.randi() % view.SHADES.size())
+	var material: Material = painted(mesh, paint) if paint != null else view.shaded_material(mesh, rng.randi() % view.SHADES.size())
 	stone.material_override = material
 	stone.set_meta("opaque_material", material)
 	stone.set_meta("made", "rock")
@@ -669,6 +670,9 @@ static func lowest_floor(view: MapRoomView, holder: Node3D, turn: Transform3D, h
 		var foot: Vector3 = whole * Vector3(half * k * 0.5, 0.0, 0.0)
 		lowest = minf(lowest, field.floor_at(foot.x, foot.z) - foot.y)
 	return lowest
+
+static func painted(mesh: Mesh, paint: Variant) -> Material:
+	return paint as Material if paint is Material else tinted(mesh, paint as Color)
 
 static func tinted(mesh: Mesh, colour: Color) -> Material:
 	return Palette.shade(mesh.surface_get_material(0) as StandardMaterial3D, Color(minf(colour.r * TINT, 1.0), minf(colour.g * TINT, 1.0), minf(colour.b * TINT, 1.0)), 1.0, LIFT)

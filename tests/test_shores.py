@@ -1,4 +1,4 @@
-"""FIX.294 and FIX.295, the user, 2026-10-25.
+"""FIX.294, the user, 2026-10-25.
 
   - room_planes.shore_cap() (the walked shore's cap in the plane solve): at Mirrormere 16465 and 16466, "the river coastlive looks totally unapproachable, but exit west is there and
     works very well in both rooms": the land a compass exit walks into the water from stands over it as a ramp, not a stair;
@@ -46,46 +46,15 @@ class WalkedShores(unittest.TestCase):
         self.assertGreater(self.rp.shore_cap("mountains"), self.rp.shore_cap("hills"))
 
     def test_a_bank_between_the_water_and_the_cap(self):
-        """FIX.295: the land beside a room of water stands BANK_OVER over it at least (no pit under the river: 110760 beside 110839), and a
-        walked shore at most shore_cap() over it: the window is never empty."""
+        """The land beside the sea stands BANK_OVER over it at least, and a walked shore at most shore_cap() over it: the window is never
+        empty."""
         for cls in ("city", "field", "forest", "hills", "mountains", "rock"):
             self.assertGreater(self.rp.shore_cap(cls), self.rp.BANK_OVER + 1.0, cls)
 
 
-class RiversStep(unittest.TestCase):
-    """110836 Curve in the River (37.38) feeds 110839-110841 (one reach at 33.53), then 110842 at 26.5; the plane solve left 110760 and
-    110781 south of them at 29.67 and 30.30, 110833 at 31.3: the river steps down to lie between its banks (the user's choice)."""
-
-    def setUp(self):
-        from bake.planes import room_planes
-        self.rp = room_planes
-        self.level = {"110836": 37.375, "110839": 33.53125, "110840": 33.53125, "110841": 33.53125, "110842": 26.5}
-        self.joined = [("110836", "110839"), ("110839", "110840"), ("110840", "110841"), ("110841", "110842")]
-
-    def test_the_silverlode_steps_under_its_south_bank(self):
-        beside = {"110839": [29.67, 36.88], "110840": [30.30, 36.9], "110841": [31.3, 36.5], "110836": [38.4], "110842": [27.0]}
-        out = self.rp.step_rivers(self.level, beside, self.joined)
-        self.assertEqual(set(out), {"110839", "110840", "110841"}, "the curve over its banks and the reach below stay")
-        for r in ("110839", "110840", "110841"):
-            self.assertLessEqual(out[r], 29.67 - self.rp.RIVER_BANK_UNDER)
-        self.assertEqual(len({out[r] for r in ("110839", "110840", "110841")}), 1, "never rising downstream: one level")
-
-    def test_a_drop_the_water_stays_off(self):
-        out = self.rp.step_rivers(self.level, {"110839": [33.53 - self.rp.RIVER_STEP_MOST - 1.0]}, self.joined)
-        self.assertEqual(out, {}, "a gorge's floor under a river on its top")
-
-    def test_upstream_stays_and_the_hand_keeps(self):
-        flows = {("110836", "110839"), ("110839", "110840"), ("110840", "110841"), ("110841", "110842")}
-        out = self.rp.step_rivers(self.level, {"110841": [31.0]}, self.joined, flows=flows)
-        self.assertEqual(set(out), {"110841"}, "only it and what it feeds (110842 is lower already): a cascade from 110840")
-        self.assertEqual(set(self.rp.step_rivers(self.level, {"110841": [31.0]}, self.joined)), {"110839", "110840", "110841"},
-                         "no FLOW way: one flat reach")
-        self.assertEqual(self.rp.step_rivers(self.level, {"110841": [31.0]}, self.joined, keep={"110841"}), {})
-
-
 class BankUnderAWalkedWay(unittest.TestCase):
     """A land room of a miniature that a walked way in places has no story floor to measure a bank by (the floor of its seat is nobody's): no
-    bank lifts it, the river steps under it (ADR 0033). The same land with no way in keeps its bank. FIX.1559: 17534 beside river 266."""
+    bank lifts it, and the planes leave the river at its level. The same land with no way in keeps its bank. FIX.1559: 17534 beside river 266."""
 
     def solve(self, way_in):
         from bake.planes import room_planes
@@ -99,15 +68,15 @@ class BankUnderAWalkedWay(unittest.TestCase):
         planes = room_planes.solve(inputs, {}, set(), {}, say=lambda m: None, water_levels={"1": 36.0})
         return room_planes, {room: plane[0] for room, plane in planes.items()}
 
-    def test_the_land_a_way_in_places_keeps_its_height_and_the_river_steps_under_it(self):
+    def test_the_land_a_way_in_places_keeps_its_height(self):
         rp, floor = self.solve(True)
         self.assertAlmostEqual(floor["2"], floor["3"], delta=0.05, msg="the land stands where its way in solves: %s" % floor)
         self.assertLess(floor["2"], 36.0 + rp.BANK_OVER, "no bank lifted it: %s" % floor)
-        self.assertLessEqual(floor["1"], floor["2"] - rp.RIVER_BANK_UNDER + 1e-3, "the river stepped under the land: %s" % floor)
+        self.assertAlmostEqual(floor["1"], 36.0, msg="the planes do not move water: %s" % floor)
 
-    def test_the_same_land_with_no_way_in_keeps_its_bank(self):
+    def test_the_same_land_with_no_way_in_is_not_raised_for_the_river(self):
         rp, floor = self.solve(False)
-        self.assertGreaterEqual(floor["2"], floor["1"] + rp.BANK_OVER - 0.05, "its bank: %s" % floor)
+        self.assertLess(floor["2"], 36.0, "no land rises for a river: %s" % floor)
         self.assertAlmostEqual(floor["1"], 36.0, msg="the river stays: %s" % floor)
 
 
