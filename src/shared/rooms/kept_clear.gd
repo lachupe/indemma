@@ -258,19 +258,34 @@ static func slab_swings(catalogue: MapCatalogue, id: String) -> Array[Rect2]:
 		return kept
 	for pair: Variant in WayRecords.sides_of(catalogue, id):
 		var row: Dictionary = TypedRead.dict(WayRecords.sides(catalogue), str((pair as Array)[0]))
-		var seat: Dictionary = TypedRead.dict(TypedRead.dict(row, "leaf"), "seat")
-		if not seat.is_empty() and TypedRead.text(seat, "face") == str((pair as Array)[1]) and not catalogue.side_concealed(row):
-			kept.append(slab_swing(TypedRead.dict(TypedRead.dict(row, "faces"), TypedRead.text(seat, "face")), seat))
+		var leaf: Dictionary = TypedRead.dict(row, "leaf")
+		var seat: Dictionary = TypedRead.dict(leaf, "seat")
+		var cut: Dictionary = TypedRead.dict(leaf, "cut")
+		var stands: String = TypedRead.text(leaf, "hinge") if seat.is_empty() else TypedRead.text(seat, "face")
+		if seat.is_empty() and cut.is_empty() or stands != str((pair as Array)[1]) or catalogue.side_concealed(row):
+			continue
+		var face: Dictionary = TypedRead.dict(TypedRead.dict(row, "faces"), stands)
+		kept.append(cut_swing(face, cut) if seat.is_empty() else slab_swing(face, seat))
 	return kept
 
+static func cut_swing(face: Dictionary, cut: Dictionary) -> Rect2:
+	var wide: float = 0.0
+	for point: Variant in TypedRead.arr(cut, "front"):
+		wide = maxf(wide, 2.0 * TypedRead.num_of((point as Array)[0]))
+	var near: float = TypedRead.num(TypedRead.dict(face, "window"), "near")
+	return swept(face, AABB(Vector3(-wide * 0.5, 0.0, -near - wide), Vector3(wide, 1.0, wide + TypedRead.num(cut, "thick"))))
+
 static func slab_swing(face: Dictionary, seat: Dictionary) -> Rect2:
+	var hinge: float = TypedRead.num(seat, "hinge")
+	var reach: float = TypedRead.num(seat, "reach")
+	return swept(face, AABB(Vector3(-hinge, 0.0, -TypedRead.num(seat, "out") - reach), Vector3(2.0 * hinge + TypedRead.num(seat, "thick"), 1.0, reach)))
+
+static func swept(face: Dictionary, box: AABB) -> Rect2:
 	var at: Array = TypedRead.arr(TypedRead.dict(face, "window"), "at")
 	var out: Vector3 = RectIndex.side_normal(Grid.SIDES.find(TypedRead.text(face, "dir")))
 	var stands := Transform3D(Basis(Vector3.UP.cross(out), Vector3.UP, out), Vector3(TypedRead.num_of(at[0]), 0.0, -TypedRead.num_of(at[1])))
-	var hinge: float = TypedRead.num(seat, "hinge")
-	var reach: float = TypedRead.num(seat, "reach")
-	var swept: AABB = stands * AABB(Vector3(-hinge, 0.0, -TypedRead.num(seat, "out") - reach), Vector3(2.0 * hinge + TypedRead.num(seat, "thick"), 1.0, reach))
-	return Rect2(swept.position.x, swept.position.z, swept.size.x, swept.size.z)
+	var found: AABB = stands * box
+	return Rect2(found.position.x, found.position.z, found.size.x, found.size.z)
 
 static func of_ways(vertical_exits: Array[String], anchors: Dictionary) -> Array[Rect2]:
 	var kept: Array[Rect2] = []

@@ -78,7 +78,7 @@ def in_wood(f, px, py):
     ours = [bool(r.trunk) for r in f.members]
 
     def share(x, y):
-        weights = 1.0 / (f.apart(x, y) ** 4 + 1.0)
+        weights = f.weights(x, y)
         return weights[ours].sum(axis=0) / weights.sum(axis=0)
     return in_blocks(share, px, py)[:, None]
 

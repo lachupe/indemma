@@ -339,8 +339,7 @@ def blended(f, px, py, way=None):
     follows = f.kept("follows", lambda: worked.followed(f.place, f.members)) if f.worked else None
 
     def read(x, y):
-        out = f.apart(x, y)
-        w = 1.0 / (out * out + 1.0) ** 2
+        w = f.height_weights(x, y)
         if parted is not None:
             w = np.where(parted[own_cell(f, x, y)].T, 0.0, w)
         if follows is not None:
@@ -354,9 +353,8 @@ def blended(f, px, py, way=None):
         tall = f.kept("tall", lambda: fields.columns([(room_height(f.place, r),) for r in f.members], 1))[0]
 
         def own_roof(x, y, way):
-            out = f.apart(x, y)
             cell = brows.roofed_by(brow_cuts(f), way, own_cell(f, x, y))
-            w = np.where(shut[cell].T, 0.0, 1.0 / (out * out + 1.0) ** 2)
+            w = np.where(shut[cell].T, 0.0, f.height_weights(x, y))
             return np.stack([fields.running(w * tall) / fields.running(w), tall[cell, 0], shut[cell].any(axis=1)])
 
         over, own, apart = fields.in_blocks(own_roof, *brows.across(brow_cuts(f), px, py, way), way)
@@ -967,14 +965,12 @@ def veils(f, xs, ys):
 
 
 def unseen_share(f, px, py):
-    total, part = np.zeros(px.shape), np.zeros(px.shape)
-    for r in f.members:
-        (cx, cy), (hx, hy) = r.centre, r.half
-        out = np.hypot(np.maximum(np.abs(px - cx) - hx * 0.6, 0), np.maximum(np.abs(py - cy) - hy * 0.6, 0))
-        w = 1.0 / (out * out + 1.0) ** 2
-        total += w
-        part += w * (1.0 if r.unseen else 0.0)
-    return part / total
+    unseen = [bool(r.unseen) for r in f.members]
+
+    def share(x, y):
+        w = f.height_weights(x, y)
+        return fields.running(w * np.array(unseen, float)[:, None]) / fields.running(w)
+    return fields.in_blocks(share, px, py)
 
 
 def quads(first, rows, n):

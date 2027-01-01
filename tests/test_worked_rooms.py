@@ -10,7 +10,7 @@ from unittest import mock
 
 import numpy as np
 
-from bake.cave_shell import brickwork, checks, isles, laid_floors, mesh, packing, secrets, step, tone, worked, worked_doors, worked_leaves, worked_slabs, worked_vaults, worked_walls, ways
+from bake.cave_shell import blocks, brickwork, checks, isles, laid_floors, mesh, packing, secrets, step, tone, ways, worked, worked_doors, worked_leaves, worked_slabs, worked_vaults, worked_walls
 from bake.cave_shell import rooms as R
 from bake.cave_shell.field import StoreyField
 from bake.tools import cave_shell_census
@@ -103,6 +103,14 @@ def built(p):
 
 def faces(parts, names=SOLID):
     return np.concatenate([parts[n][0][parts[n][-1]] for n in names if len(parts[n][-1])])
+
+
+def joint_depth(joints, u, h):
+    """How deep a wall of brick is to lie at its points: 3/64 back on a bed's and a rise's line, out to the brick's face 2/64 either side of it."""
+    lines = [(row[0], row[-1], bed, bed) for row in joints.rises[:1] for bed in joints.beds]
+    lines += [(x, x, low, high) for row, low, high in zip(joints.rises, joints.beds, joints.beds[1:], strict=False) for x in row]
+    off = np.min([np.maximum(np.abs(u - np.clip(u, a, b)), np.abs(h - np.clip(h, low, high))) for a, b, low, high in lines], axis=0)
+    return -3 / 64 * np.maximum(1.0 - off * 64 / 2, 0.0)
 
 
 def reach(tri, start, way):
@@ -313,6 +321,28 @@ class WorkedRooms(unittest.TestCase):
         self.assertGreater(int((before < 0.0).sum()), 100)
         self.assertLess(float(np.abs(after - before).max()), 0.05)
 
+    def test_a_worked_room_lends_nothing_to_a_cave_far_from_it(self):
+        caves = [made(1, 10, 10, "natural", ceiling=36.0), made(2, 11, 10, "rough", ceiling=12.0)]
+        (cx, cy), (hx, hy) = caves[0].centre, caves[0].half
+        x, y = (v.ravel() for v in np.meshgrid(np.arange(cx - hx, cx + 3 * hx + 0.1), np.arange(cy - hy, cy + hy + 0.1)))
+
+        def read(*more):
+            f = StoreyField(place([*caves, *more], [("1", "2")]), 0)
+            return [f(x, y), *mesh.heights(f, x, y), f.blends(x, y, ("wander", "soft", "rise")), f.tunnelled(x, y), mesh.unseen_share(f, x, y),
+                    tone.at(f, x, y), blocks.depth_at(f, x, y)]
+        alone = read()
+        for more in ([made(8, 8, 10)], [made(8, 8, 10), made(9, 10, 13)]):
+            for before, after in zip(alone, read(*more), strict=True):
+                np.testing.assert_allclose(after, before, rtol=0.0, atol=1e-9)
+
+    def test_the_worked_room_nearest_a_point_always_has_its_whole_share(self):
+        rooms = [made(1, 10, 10), made(2, 14, 11), made(3, 20, 10, "natural")]
+        f = StoreyField(place(rooms, []), 0)
+        x, y = (v.ravel() for v in np.meshgrid(np.arange(60.0, 420.0, 7.0), np.arange(60.0, 300.0, 7.0)))
+        lent = f.lent(x, y)
+        np.testing.assert_array_equal(lent[mesh.own_cell(f, x, y), np.arange(len(x))], 1.0)
+        self.assertTrue(np.isfinite(np.stack(mesh.heights(f, x, y))).all())
+
     def test_the_census_counts_a_laid_floor_as_the_floor(self):
         p = place([made(1, 10, 10), made(2, 11, 10)], [("1", "2")])
         p.rooms["1"].laid = "gravel"
@@ -394,8 +424,12 @@ class WorkedRooms(unittest.TestCase):
     def test_a_leaf_cut_to_its_frame_shuts_its_arch_and_turns_clear_of_it(self):
         self.assertFalse(worked_leaves.CUT & worked_leaves.FITTING)
         for frame, width in sorted(worked_leaves.CUT):
-            cut, thick = worked_leaves.profile(frame, width, 3.4), worked_leaves.THICK
-            opening = worked_doors.Doorway(0.0, width / 2.0, 3.4, frame, np.inf)
+            told, kept = worked_leaves.profile(frame, width, 3.4), worked_leaves.profile(frame, width, 3.4, 0.01)
+            self.assertEqual([round(one.front[0][1] + worked_leaves.FRONT, 6) for one in (told, kept)], [218 / 64, round(218 / 64 - 0.01, 6)])
+            self.assertEqual([h for _x, h in told.front[2:]], [h for _x, h in kept.front[2:]])
+            top = 217 / 64
+            cut, thick = worked_leaves.profile(frame, width, top), worked_leaves.THICK
+            opening = worked_doors.Doorway(0.0, width / 2.0, top, frame, np.inf)
             (x, h), hinge = np.array(cut.front).T, cut.front[-1][0]
             self.assertTrue(np.allclose(opening.out(x[1:-1], h[1:-1]), -worked_leaves.FRONT))
             half = np.concatenate([np.linspace(0.0, hinge, 60), x])
@@ -542,8 +576,20 @@ class WorkedRooms(unittest.TestCase):
                     x0, y0, x1, y1 = one.box
                     inside = near & ((u > x0 - 0.01) & (u < x1 + 0.01) & (h > y0 - 0.01) & (h < y1 + 0.01)).reshape(-1, 3).all(axis=1)
                     self.assertLess(float(off.reshape(-1, 3)[inside].max()), 1e-3)
-                    middle = [v.reshape(-1, 3)[inside].mean(axis=1) for v in (u, h, off)]
-                    np.testing.assert_allclose(middle[2], one.depth(middle[0], middle[1]), atol=0.5 / brickwork.FILE_GRID)
+                    at = [v.reshape(-1, 3)[inside] for v in (u, h, off)]
+                    corner, middle = [v.ravel() for v in at], [v.mean(axis=1) for v in at]
+                    np.testing.assert_allclose(corner[2], joint_depth(one, corner[0], corner[1]), atol=2e-4)
+                    np.testing.assert_allclose(middle[2], joint_depth(one, middle[0], middle[1]), atol=0.5 / 64)
+                    for bed in one.beds:
+                        on = np.abs(corner[1] - bed) < 2e-4
+                        self.assertGreater(int(on.sum()), 4)
+                        np.testing.assert_allclose(corner[2][on], -3 / 64, atol=2e-4)
+                    for (row, low, high), k in itertools.product(zip(one.rises, one.beds, one.beds[1:], strict=False), range(2)):
+                        on = (np.abs(corner[0] - row[k]) < 2e-4) & (corner[1] > low - 1e-4) & (corner[1] < high + 1e-4)
+                        self.assertGreater(int(on.sum()), 1)
+                        np.testing.assert_allclose(corner[2][on], -3 / 64, atol=2e-4)
+                    np.testing.assert_allclose(np.diff(one.beds), 0.62, atol=0.11)
+                    self.assertLessEqual(max(float(np.diff(row).max()) for row in one.rises), 1.6 + 1 / 64)
                     a, b, c = (np.stack([u, h], axis=1).reshape(-1, 3, 2)[inside][:, k] for k in range(3))
                     laid = np.abs((b - a)[:, 0] * (c - a)[:, 1] - (c - a)[:, 0] * (b - a)[:, 1]).sum() / 2.0
                     self.assertAlmostEqual(laid, (x1 - x0) * (y1 - y0), delta=0.05)

@@ -13733,7 +13733,7 @@
   },
   {
    "id": "shell.worked",
-   "sees": "which cave shell rooms are of worked stone: their hollow is their whole rectangle less half a unit a side, with straight upright walls, true corners and a level floor, whatever the rooms beside them are; an opening with a frame or a leaf in it is as wide and as high as its window through the whole wall, which stands 0.3 deeper into the room from the jamb to 0.6 past it; a way with nothing in it keeps its width; none unless the pilot's finish names the room worked",
+   "sees": "which cave shell rooms are of worked stone: their hollow is their whole rectangle less half a unit a side, with straight upright walls, true corners and a level floor, whatever the rooms beside them are; an opening with a frame or a leaf in it is as wide and as high as its window through the whole wall, which stands 0.3 deeper into the room from the jamb to 0.6 past it; a way with nothing in it keeps its width; such a room lends its height, finish and colour to the storey round it no farther than 16 units past the distance of the room nearest to a point; none unless the pilot's finish names the room worked",
    "stage": "3 bake Python",
    "owner": "bake/cave_shell/worked.py:keeps_size",
    "record": "cave_shell.bin: the points of the parts floor, walls, walls_high and ceiling",

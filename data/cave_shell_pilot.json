@@ -188,7 +188,13 @@
       "37519",
       "37522",
       "37768",
-      "111034"
+      "111034",
+      "0",
+      "10",
+      "14",
+      "15",
+      "35",
+      "97369"
     ]
   },
   "finish_why": {
@@ -325,7 +331,13 @@
     "97403": "FEAT.932 (the user, 2027-01-01: \"Get rid of ALL the old hewn panels, including in worked stone rooms. Keep the surface, use the cave system.\"); the first two rooms, which change together for the door between them. Undo: drop 97403 and 119452 from finish.worked and from only, and these two lines.",
     "119452": "FEAT.932 (the user, 2027-01-01: \"Get rid of ALL the old hewn panels, including in worked stone rooms. Keep the surface, use the cave system.\"); the first two rooms, which change together for the door between them. Undo: drop 97403 and 119452 from finish.worked and from only, and these two lines.",
     "97404": "FEAT.932 (the user, 2027-01-01: \"Get rid of ALL the old hewn panels, including in worked stone rooms. Keep the surface, use the cave system.\"); the next two rooms, which change together for the door between them. \"This rocky landing has a smooth stony floor ... The rest lies bare\". Undo: drop 97404 and 119451 from finish.worked and from only, 119451 from work, and these two lines.",
-    "119451": "FEAT.932 (the user, 2027-01-01: \"Get rid of ALL the old hewn panels, including in worked stone rooms. Keep the surface, use the cave system.\"); the next two rooms, which change together for the door between them. \"The natural walls here have been carved and chiseled with an extraordinary pattern that resembles a brick wall\": work brick cuts the joints into the walls. Undo: drop 97404 and 119451 from finish.worked and from only, 119451 from work, and these two lines."
+    "119451": "FEAT.932 (the user, 2027-01-01: \"Get rid of ALL the old hewn panels, including in worked stone rooms. Keep the surface, use the cave system.\"); the next two rooms, which change together for the door between them. \"The natural walls here have been carved and chiseled with an extraordinary pattern that resembles a brick wall\": work brick cuts the joints into the walls. Undo: drop 97404 and 119451 from finish.worked and from only, 119451 from work, and these two lines.",
+    "0": "FEAT.932 (the user, 2027-01-01: \"Get rid of ALL the old hewn panels, including in worked stone rooms. Keep the surface, use the cave system.\"); the last six rooms of the Blue Mountains with old hewn panels. \"the walls still scarred by the picks of Dwarven miners\". Undo: drop 0 from finish.worked and from only, and this line.",
+    "10": "FEAT.932 (the user, 2027-01-01: \"Get rid of ALL the old hewn panels, including in worked stone rooms. Keep the surface, use the cave system.\"); the last six rooms of the Blue Mountains with old hewn panels. \"it is unfinished and unadorned, the wall still scarred by the picks of Dwarven miners\". Undo: drop 10 from finish.worked and from only, and this line.",
+    "14": "FEAT.932 (the user, 2027-01-01: \"Get rid of ALL the old hewn panels, including in worked stone rooms. Keep the surface, use the cave system.\"); the last six rooms of the Blue Mountains with old hewn panels. \"This seems to be a recent excavation\". Undo: drop 14 from finish.worked and from only, and this line.",
+    "15": "FEAT.932 (the user, 2027-01-01: \"Get rid of ALL the old hewn panels, including in worked stone rooms. Keep the surface, use the cave system.\"); the last six rooms of the Blue Mountains with old hewn panels. \"From the pick marks on the walls around you, this passage was purposefully delved\". Undo: drop 15 from finish.worked and from only, and this line.",
+    "35": "FEAT.932 (the user, 2027-01-01: \"Get rid of ALL the old hewn panels, including in worked stone rooms. Keep the surface, use the cave system.\"); the last six rooms of the Blue Mountains with old hewn panels. \"The vertical shaft embarks on a steep descent ... fastened into the rocky walls\". Undo: drop 35 from finish.worked and from only, and this line.",
+    "97369": "FEAT.932 (the user, 2027-01-01: \"Get rid of ALL the old hewn panels, including in worked stone rooms. Keep the surface, use the cave system.\"); the last six rooms of the Blue Mountains with old hewn panels. \"This rocky tunnel is still being excavated\". Undo: drop 97369 from finish.worked and from only, and this line."
   },
   "shape": {
     "111213": "circle",
@@ -785,7 +797,7 @@
     "73": {}
   },
   "only": {
-    "space:the-dwarven-halls-of-the-blue-mountains": ["60", "61", "62", "63", "64", "66", "67", "68", "73", "36", "97403", "119452", "97404", "119451"]
+    "space:the-dwarven-halls-of-the-blue-mountains": ["60", "61", "62", "63", "64", "66", "67", "68", "73", "36", "97403", "119452", "97404", "119451", "0", "10", "14", "15", "35", "97369"]
   },
   "isles": {
     "Entrance to the Mines": {

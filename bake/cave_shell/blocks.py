@@ -289,7 +289,7 @@ def depth_at(f, px, py):
 
     def share(x, y):
         apart = f.apart(x, y)
-        weights = 1.0 / (apart ** 4 + 1.0)
+        weights = f.weights(x, y)
         cut = np.min(apart[deep > 0.0], axis=0)
         plain = np.min(apart[deep == 0.0], axis=0) if (deep == 0.0).any() else np.full(len(x), np.inf)
         return (weights * deep[:, None]).sum(axis=0) / weights.sum(axis=0) * np.clip((plain - cut) / OWN_OVER, 0.0, 1.0)
