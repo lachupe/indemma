@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+track: "Bugfixing"
 ---
 
 # FIX.2525 — After a visit to the room behind, a hidden way's mouth stands in the hillside also for the room that hides it (87 sides, hidden_way_other_room_smoke)
