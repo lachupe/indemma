@@ -50,3 +50,7 @@ Blockers / unverified: <explicit, or none>
 ## Note 2026-12-31
 
 Request: left over from FIX.1664. Counted 31 Dec 2026 on main 96c9af9449: 46 rows of data/door_reads.json say 'door' on an exit the map gives no door flag; 17 right by the words, 28 wrong, 1 an open doorway. No player sees any of them: without a door record bake/edges/doors.py look_facts() never reads the row. Table and words: storage/topics/bugfixing-1230/w11-doors46.md. Proposed rule for tools/readings_exits.py: on an exit without the flag keep 'door' only when its own quote names a door (keeps 13, refuses 33); not yet judged for the 38 gate, trapdoor and hatch answers. No bake for its own sake: goes in when door_reads.json is written again anyway.
+
+## Note 2027-01-01
+
+1 Jan: mended on fix/land-bake-d-0101 together with FIX.2315, reviewed (383); needs the next bake to show.
