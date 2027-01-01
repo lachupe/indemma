@@ -73,3 +73,7 @@ Durin’s Chimney WIP feat/moria-chimney-fit-939 @e446503caf pushed. Seven High 
 ## Note 2027-01-01
 
 The user, 2027-01-01, on a picture of Durins Chimney (arch from the east, old map): "On the screenshot - this IS THE CITY KIT. Dont use this sides, use what dwarf kit uses for blue mountains, use cave system. Aligh with other sessions." So the Chimney's rooms lose their old wall panels WITH the Chimney's bake, not later: 37519 37520 37521 37522 37768 37770 37771 (census of FEAT.932: 51 panels on 13 sides, 2 old arches in 37768).
+
+## Note 2027-01-01
+
+Part 2 (2027-01-01): feat/932-chimney-road-ends-0101 @ b7a928eaa6. 37519, 37522, 37768, 111034 take the worked-stone form; pilot list open_ends leaves 37519 west, 37522 east and 111034 west open onto the bridges. Not seen in the game; AGY review through Moria.
