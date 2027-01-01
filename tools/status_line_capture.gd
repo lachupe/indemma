@@ -153,13 +153,11 @@ func run() -> void:
 	link.feed([[Protocol.CHAR_VITALS, {"ride": true, "mount-moves": "tired", "sneak": "s", "hidden": true, "mood": "berserk"}]])
 	(app.char_sheet as CharSheet).mark_stale("", PackedStringArray(["ob", "db", "pb"]))
 	hud.modes.press("C")
-	hold(hud.modes.pending)
 	await take("r2-04-states-1920x1080")
 	await resize(Vector2i(1366, 768))
-	hold(hud.modes.pending)
 	await take("r2-05-states-1366x768")
 	await resize(Vector2i(1920, 1080))
-	hud.modes.pending.clear()
+	free_buttons(hud.modes.buttons.values())
 	calm()
 
 	# Hungry and thirsty: the troubles at the right end of the line's middle.
@@ -368,7 +366,7 @@ func give(names: PackedStringArray, renewed: PackedStringArray = [], told: Packe
 func forget_effects() -> void:
 	clock = 1000.0
 	(app.char_sheet as CharSheet).affects.clear()
-	(app.hud as Hud).effects.pending.clear()
+	free_buttons((app.hud as Hud).effects.cells.values())
 
 ## The mock's moment (effects-1-switches): Armour on, Shield just renewed, Str off, Bless on, Sanct just faded, BoB
 ## on, Sense off; No quit and Hungry.
@@ -440,7 +438,7 @@ func effects_pictures() -> void:
 	moment()
 	strip.press("armour")
 	await take_effects("e6-waiting-1920x1080")
-	strip.pending.clear()
+	free_buttons(strip.cells.values())
 
 	# The hints, as after Alt has been held.
 	moment()
@@ -511,10 +509,14 @@ func calm() -> void:
 		"sneak": null, "hidden": false, "position": "standing"}]])
 	link.feed([[Protocol.MMAPPER_CHAR_STAT, {"ob": 60, "db": 42, "pb": 55, "armour": 66, "wimpy": 30, "mood": "normal", "affects": [], "wounds": []}]])
 
-## Keeps what waits for MUME's answer waiting for as long as the pictures take: a frame off screen is slow.
-func hold(pending: Dictionary) -> void:
-	for key: Variant in pending:
-		(pending[key] as Dictionary)["at"] = Time.get_ticks_msec() / 1000.0 + 600.0
+func free_buttons(controls: Array) -> void:
+	for control: Control in controls:
+		if not CommandButton.awaits(control):
+			continue
+		var press: CommandPress = CommandButton.joined(control).press
+		for line: CommandLine in press.lines:
+			line.end(CommandLine.UNLISTED, "")
+		press.changed.emit()
 
 ## Another window size, as the screen it stands for.
 func resize(size: Vector2i) -> void:

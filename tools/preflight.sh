@@ -4,8 +4,8 @@
 # and its bake: a red that needs no bake fails the package in about a minute (s1126a, 2026-11-26: two such reds cost two resumes and a
 # rebake). It runs on the tree as it stands; anyone may run it by hand.
 #
-#   tools/preflight.sh [--out=DIR] [--map=PATH] [--dry-run] [--sides-probe=warn] [--rehearsal=warn] [--since=SHA] [--owe=FILE] [SPEC ...]
-#   tools/preflight.sh --owed=FILE [--out=DIR] [--map=PATH] [--rehearsal=warn]     (docs/manual/landing.md, "Checks owed")
+#   tools/preflight.sh [--out=DIR] [--map=PATH] [--dry-run] [--sides-probe=warn] [--checks-probe=warn] [--rehearsal=warn] [--since=SHA] [--owe=FILE] [SPEC ...]
+#   tools/preflight.sh --owed=FILE [--out=DIR] [--map=PATH] [--checks-probe=warn] [--rehearsal=warn]     (docs/manual/landing.md, "Checks owed")
 #
 # Together, in about the slowest module's time:
 #   1. the preflight tier's Python modules (tools/preflight.py modules: by rule, those that read committed data and no baked file),
@@ -24,7 +24,11 @@
 #      as a failed bake left it). Where it cannot run (no copy of the bake-only files with the recorded bytes, <storage>/preflight-sides/ or
 #      a release keep), the last line says "SIDES PROBE NOT RUN (why)": the bake is unprobed. --sides-probe=warn (the coordinator's
 #      recorded override, tools/land_package.sh --sides-probe=warn:REASON) turns its red into a WARN line;
-#   6. when a bake follows, the rehearsal bake (tools/rehearsal.py): the release's own steps on a made-up map of a few rooms, in a scratch
+#   6. when a bake follows, this tree's bake checks on the kept release's world (tools/preflight.py checks, about a minute and a half,
+#      beside the side probe): a check this tree tightened and that world breaks fails here by its name; --checks-probe=warn
+#      (tools/land_package.sh --checks-probe=warn:REASON) turns that red into a WARN line. A narrowed run (--since) owes them, but runs
+#      them when the check code or a check's limits changed;
+#   7. when a bake follows, the rehearsal bake (tools/rehearsal.py): the release's own steps on a made-up map of a few rooms, in a scratch
 #      folder: a first run, one told to run again, an edited one and a cold one. A step that stops or breaks its folder rule
 #      fails here by its name; --rehearsal=warn (the coordinator's recorded override, tools/land_package.sh --rehearsal=warn:REASON) turns
 #      that red into a WARN line. Results that differ between the runs, or a step with nothing to make, are a WARN line and "REHEARSAL DIFFERS" in the last one, never a
@@ -40,13 +44,14 @@
 set -uo pipefail
 cd "$(dirname "$0")/.."
 source tools/machine.sh   # NICE, SCRATCH (TMPDIR), PYTHON_JOBS
-out="" map="" dry=0 specs=() sides_warn=0 rehearsal_warn=0 since="" owe="" owed=""
+out="" map="" dry=0 specs=() sides_warn=0 checks_warn=0 rehearsal_warn=0 since="" owe="" owed=""
 for argument in "$@"; do
   case "$argument" in
     --out=*) out="${argument#--out=}" ;;
     --map=*) map="${argument#--map=}" ;;
     --dry-run) dry=1 ;;
     --sides-probe=warn) sides_warn=1 ;;
+    --checks-probe=warn) checks_warn=1 ;;
     --rehearsal=warn) rehearsal_warn=1 ;;
     --since=*) since="${argument#--since=}" ;;
     --owe=*) owe="${argument#--owe=}" ;;
@@ -58,12 +63,13 @@ done
 [[ -z "$since" || -n "$owe" ]] || { echo "preflight.sh: --since=SHA goes with --owe=FILE" >&2; exit 5; }
 [[ -z "$owed" || -z "$since$owe${specs[*]+"${specs[*]}"}" ]] || { echo "preflight.sh: --owed=FILE goes with no SPEC, --since or --owe" >&2; exit 5; }
 began=$(date +%s)
-modules=() needs="" bake_follows=0 guards=1 map_bound=1 rehearse=0 narrow=0 tier=()
+modules=() needs="" bake_follows=0 guards=1 map_bound=1 checks=0 rehearse=0 narrow=0 tier=()
 owed_of() { sed -n "s/^$1 //p" "$owed"; }
 if [[ -n "$owed" ]]; then
   [[ -s "$owed" ]] || { echo "preflight: PASSED: nothing owed"; exit 0; }
   guards=0
   grep -qx map-bound "$owed" || map_bound=0
+  ! grep -qx checks "$owed" || checks=1
   ! grep -qx rehearsal "$owed" || rehearse=1
   while IFS= read -r module; do [[ ! -f "tests/$module" ]] || modules+=("$module"); done < <(owed_of python)
   while IFS= read -r s; do [[ ! -f "$s" ]] || specs+=("$s"); done < <(owed_of spec)
@@ -76,9 +82,9 @@ tier_size=${#modules[@]} concerned=()
 if [[ -n "$since" ]] && ! git diff --name-only -z "$since" -- > /dev/null 2>&1; then
   echo "preflight: $since is no commit here: the whole preflight runs"; since=""
 fi
-if [[ -n "$since" ]] && (( bake_follows )); then
+if [[ -n "$since" ]]; then
   mapfile -d '' -t changed < <(git diff --no-renames --name-only -z "$since" --)
-  said="$(python3 tools/preflight.py concerned --bake -- "${changed[@]}")" || { echo "preflight: FAILED: tools/preflight.py concerned"; exit 1; }
+  said="$(python3 tools/preflight.py concerned "${tier[@]}" -- "${changed[@]}")" || { echo "preflight: FAILED: tools/preflight.py concerned"; exit 1; }
   mapfile -t concerned < <(grep . <<< "$said")
   narrow=1
 fi
@@ -91,24 +97,33 @@ if (( dry )); then
   else echo "preflight:   3. no spec applied: no place_by_hand check"; fi
   echo "preflight:   4. python3 tools/input_guards.py (the bake's input guards)"
   echo "preflight:   5. tools/preflight.py sides (the side rules T0-T10 with this code on the kept release's world) when bake/needs.py says a bake follows$( (( sides_warn )) && echo "; red held as a WARN (--sides-probe=warn)")"
-  echo "preflight:   6. python3 tools/rehearsal.py (the release's steps on a made-up map) when bake/needs.py says a bake follows$( (( rehearsal_warn )) && echo "; red held as a WARN (--rehearsal=warn)")"
+  echo "preflight:   6. tools/preflight.py checks (the bake's checks with this code on the kept release's world) when bake/needs.py says a bake follows$( (( checks_warn )) && echo "; red held as a WARN (--checks-probe=warn)")"
+  echo "preflight:   7. python3 tools/rehearsal.py (the release's steps on a made-up map) when bake/needs.py says a bake follows$( (( rehearsal_warn )) && echo "; red held as a WARN (--rehearsal=warn)")"
   exit 0
 fi
 out="${out:-$TMPDIR/indemma-preflight-$$}"
 mkdir -p "$out" || exit 5
 owe_these() { printf '%s\n' "$@" | grep . | sort -u > "$owe.new" && mv -f "$owe.new" "$owe" || { echo "preflight: FAILED: cannot write what is owed ($owe)"; exit 1; }; }
+wide=("${modules[@]}")
+if [[ -n "$owe" && -e "$owe" ]] && (( bake_follows == 0 )); then
+  listed="$(python3 tools/preflight.py modules --bake)" && [[ -n "$listed" ]] || { echo "preflight: FAILED: cannot list what is owed (tools/preflight.py modules --bake)"; exit 1; }
+  mapfile -t wide <<< "$listed"
+fi
 if (( narrow )); then
-  owe_these "${modules[@]/#/python }" "${specs[@]/#/spec }" map-bound rehearsal
+  bake_owed=(checks rehearsal)
+  (( bake_follows )) || [[ -e "$owe" ]] || bake_owed=()
+  if (( bake_follows )) && printf '%s\n' "${changed[@]+"${changed[@]}"}" | grep -E '^(bake/verification/|data/(count|verify)_bands\.json$)' > /dev/null; then
+    checks=1 bake_owed=(rehearsal)
+  fi
+  owe_these "${wide[@]/#/python }" "${specs[@]/#/spec }" map-bound "${bake_owed[@]+"${bake_owed[@]}"}"
   modules=("${concerned[@]+"${concerned[@]}"}") rehearse=0
   mapfile -t specs < <(printf '%s\n' "${specs[@]+"${specs[@]}"}" | grep -Fx -f <(printf '%s\n' "${changed[@]}" | grep .))
-  echo "preflight: ${#changed[@]} files changed since ${since:0:10}, when it passed: ${#modules[@]} of $tier_size Python modules and ${#specs[@]} specs before the bake; every module and spec, the map-bound check and the rehearsal are owed before the landing ($owe)"
+  echo "preflight: ${#changed[@]} files changed since ${since:0:10}, when it passed: ${#modules[@]} of $tier_size Python modules and ${#specs[@]} specs before the bake; all $(wc -l < "$owe") parts are owed before the landing ($owe)"
 elif [[ -n "$owe" && -e "$owe" ]] && (( bake_follows == 0 )); then
-  wide="$(python3 tools/preflight.py modules --bake)" && [[ -n "$wide" ]] || { echo "preflight: FAILED: cannot list what is owed (tools/preflight.py modules --bake)"; exit 1; }
-  mapfile -t wide <<< "$wide"
-  owe_these "${wide[@]/#/python }" "${specs[@]/#/spec }" map-bound rehearsal
+  owe_these "${wide[@]/#/python }" "${specs[@]/#/spec }" map-bound checks rehearsal
   echo "preflight: this package has owed checks since its last whole preflight: all $(wc -l < "$owe") are owed again before the landing ($owe)"
 fi
-rm -rf "$out/parts.txt" "$out/sides"
+rm -rf "$out/parts.txt" "$out/sides" "$out/checks"
 part() { python3 tools/part_cache.py run "preflight.$1" "--log=$out/$1.log" "--said=$out/parts.txt" "${@:2}"; }
 status=0 specs_code=0 noslot=() left=()
 rm -rf "$out/python"
@@ -118,8 +133,14 @@ if (( ${#modules[@]} )); then
   tools/py_tests.sh "$out/python" "${modules[@]}" > "$out/python-runner.log" 2>&1 &
   python_pid=$!
 fi
-sides_pid="" rehearsal_pid=""
-trap '[[ -z "$rehearsal_pid" ]] || kill "$rehearsal_pid" 2>/dev/null' EXIT
+sides_pid="" checks_pid="" rehearsal_pid=""
+tree_of() { local child; echo "$1"; for child in $(ps -o pid= --ppid "$1"); do tree_of "$child"; done; }
+stop_parts() {
+  local pid all=()
+  for pid in $sides_pid $checks_pid; do mapfile -t -O "${#all[@]}" all < <(tree_of "$pid"); done
+  [[ -z "$rehearsal_pid$sides_pid$checks_pid" ]] || kill $rehearsal_pid "${all[@]+"${all[@]}"}" 2>/dev/null
+}
+trap stop_parts EXIT
 trap 'exit 129' HUP
 trap 'exit 130' INT
 trap 'exit 143' TERM
@@ -132,6 +153,17 @@ elif (( narrow )); then
 else
   part sides "--own=$out/sides" -- nice -n "$NICE" python3 tools/preflight.py sides ${map:+"--map=$map"} "--scratch=$out/sides" 2> "$out/sides-runner.log" &
   sides_pid=$!
+  checks=1
+fi
+if [[ -n "$owed" ]]; then :
+elif (( bake_follows == 0 )); then
+  echo "preflight: checks: no bake needed, data/world is the bake of this tree (bake/needs.py): not run"
+elif (( narrow && ! checks )); then
+  echo "preflight: checks: owed, they run before the landing: not run now"
+fi
+if (( checks )); then
+  part checks "--own=$out/checks" -- env PYTHONHASHSEED=0 OMP_NUM_THREADS=1 nice -n "$NICE" python3 tools/preflight.py checks ${map:+"--map=$map"} "--scratch=$out/checks" 2> "$out/checks-runner.log" &
+  checks_pid=$!
 fi
 if (( rehearse )); then
   nice -n "$NICE" python3 tools/rehearsal.py > "$out/rehearsal.log" 2>&1 &
@@ -183,26 +215,36 @@ if [[ -n "$unbound" ]]; then
   status=1 left+=("${specs[@]/#/spec }"); echo "preflight: FAILED: $(wc -l <<< "$unbound") hand spaces of the layers bind no room of the map, so they are not drawn:"
   sed 's/^/preflight:   /' <<< "$unbound"
 fi
-sides_code=0 sides_not_run="" sides_layout=""
-[[ -z "$sides_pid" ]] || { wait "$sides_pid"; sides_code=$?; }
-if [[ -z "$sides_pid" ]]; then :
-elif (( sides_code == 0 )); then
-  grep '^sides: ' "$out/sides.log" | tail -n 3 | sed 's/^/preflight: /'
-elif (( sides_code == 3 )); then
-  sides_layout="layout changed: the side rules run in the bake"
-  grep -m 1 '^sides: LAYOUT CHANGED: ' "$out/sides.log" | sed 's/^/preflight: /'
-elif (( sides_code == 2 )); then
-  sides_not_run="$(grep -m 1 '^sides: NOT RUN: ' "$out/sides.log" | sed 's/^sides: NOT RUN: //')"
-  sides_not_run="${sides_not_run:-no reason said; $out/sides.log}"
-  echo "preflight: SIDES PROBE NOT RUN: $sides_not_run"
-elif (( sides_warn )); then
-  echo "preflight: WARN: the side rules are red with this code on the kept world, held as a warning (--sides-probe=warn, the coordinator's override; $out/sides.log):"
-  grep -v '^sides: note' "$out/sides.log" | sed 's/^/preflight:   /'
-else
-  status=1
-  echo "preflight: FAILED: the side rules with this code on the kept world ($out/sides.log):"
-  grep -v '^sides: note' "$out/sides.log" | sed 's/^/preflight:   /'
-fi
+probe_not_run="" probe_layout=""
+probe_said() {
+  local probe="$1" code="$2" warn="$3" rules="$4" why
+  checks_lines() { [[ "$probe" != checks ]] || grep "^checks: " "$out/checks.log" | sed 's/^/preflight: /'; }
+  red_lines() { if [[ "$probe" == checks ]]; then checks_lines; else grep -v "^$probe: note" "$out/$probe.log" | sed 's/^/preflight:   /'; fi; }
+  if (( code == 0 )); then
+    if [[ "$probe" == checks ]]; then checks_lines
+    else grep "^$probe: " "$out/$probe.log" | tail -n 3 | sed 's/^/preflight: /'; fi
+  elif (( code == 3 )); then
+    probe_layout+="; $probe: layout changed: $rules run in the bake"
+    if [[ "$probe" == checks ]]; then checks_lines
+    else grep -m 1 "^$probe: LAYOUT CHANGED: " "$out/$probe.log" | sed 's/^/preflight: /'; fi
+  elif (( code == 2 )); then
+    why="$(grep -m 1 "^$probe: NOT RUN: " "$out/$probe.log" | sed "s/^$probe: NOT RUN: //")"
+    why="${why:-no reason said; $out/$probe.log}"
+    probe_not_run+="; ${probe^^} PROBE NOT RUN ($why)"
+    echo "preflight: ${probe^^} PROBE NOT RUN: $why"
+  elif (( warn )); then
+    echo "preflight: WARN: $rules are red with this code on the kept world, held as a warning (--$probe-probe=warn, the coordinator's override; $out/$probe.log):"
+    red_lines
+  else
+    status=1
+    [[ "$probe" != checks ]] || left+=(checks)
+    echo "preflight: FAILED: $rules with this code on the kept world ($out/$probe.log):"
+    red_lines
+  fi
+}
+sides_code=0 checks_code=0
+[[ -z "$sides_pid" ]] || { wait "$sides_pid"; sides_code=$?; sides_pid=""; probe_said sides "$sides_code" "$sides_warn" "the side rules"; }
+[[ -z "$checks_pid" ]] || { wait "$checks_pid"; checks_code=$?; checks_pid=""; probe_said checks "$checks_code" "$checks_warn" "the bake checks"; }
 rehearsal_code=0 rehearsal_said=""
 rehearsed="$rehearsal_pid"
 [[ -z "$rehearsed" ]] || { wait "$rehearsed"; rehearsal_code=$?; rehearsal_pid=""; }
@@ -270,7 +312,7 @@ if [[ -n "$owed" ]]; then
 elif [[ -n "$owe" ]] && (( bake_follows && ! narrow && status == 0 && ! ${#noslot[@]} )); then rm -f "$owe"
 fi
 wall=$(( $(date +%s) - began ))
-notice="${sides_not_run:+; SIDES PROBE NOT RUN ($sides_not_run)}${sides_layout:+; sides: $sides_layout}${rehearsal_said:+; $rehearsal_said}"
+notice="$probe_not_run$probe_layout${rehearsal_said:+; $rehearsal_said}"
 if (( status == 0 && ${#noslot[@]} )); then
   echo "preflight: NO SLOT in $wall s (neither pass nor failure; run it again)$notice; logs in $out"
   exit 75

@@ -62,7 +62,7 @@ STAGES = {
         "planes_tiles", "canyon_exits", "ground", "seats", "land_faces", "statements", "guarantees", "summit_floors", "deck_ends", "deck_passage", "deck_headroom", "aloft_decks",
         "gem_thresholds", "house_faults", "house_pads", "dry_plates_sea", "gem_rims", "landmarks", "edge_table", "side_letters", "footprint_levels",
         "way_in_words", "water_spikes", "places", "storey_seats")),
-    SIDES: Stage("7sy", "verify_sides_verdict", "verify.sides", ("frame_water", "secret_faces", "art_walls", "own_walls", "side_rows", "support")),
+    SIDES: Stage("7sy", "verify_sides_verdict", "verify.sides", ("frame_water", "bridge_water", "secret_faces", "art_walls", "own_walls", "side_rows", "support")),
     CAVES: Stage("7ky", "verify_caves_verdict", "verify.caves", ("masonry",)),
     PIECES: Stage("8y", "verify_pieces_verdict", "verify.pieces", ("ground_ways", "layout_pieces", "way_records", "way_sides", "hand_receipts", "door_parts", "standing_houses")),
     RELEASE: Stage("10", "verify_verdict", "verify", ("far_levels", "land_place", "manifest")),
@@ -841,22 +841,27 @@ def pieces_code(pieces, kinds):
 
 
 def verify_door_secrets(pieces, expect):
-    """Each door secret on the faces its edge hides, on step 3's own pieces and under every answer the land may give an edge (kind edge_land)."""
+    """Each edge the map flags hidden a secret and each door secret on the faces its edge hides, on step 3's own pieces and under every answer the land may give an edge (kind edge_land)."""
     from bake.verification import world_rules
     if pieces is None:
         expect.note("door_secrets", "door secrets: judged on the store's pieces, not on a folder alone")
         return
     tx = pieces.d.store.reader()
-    doors, faults, edges = tx.all("door"), set(), 0
+    doors, faults, unhidden, edges = tx.all("door"), set(), set(), 0
     for key in tx.keys("edge"):
         edges += 1
-        faults.update(world_rules.secret_piece_faults(key, [tx.get("edge", key)], doors))
+        records = [tx.get("edge", key)]
+        faults.update(world_rules.secret_piece_faults(key, records, doors))
+        unhidden.update(world_rules.open_hidden_faults(key, records))
     for key in tx.keys("edge_land"):
-        faults.update(world_rules.secret_piece_faults(key, [row["record"] for row in tx.get("edge_land", key)["if"]], doors))
+        records = [row["record"] for row in tx.get("edge_land", key)["if"]]
+        faults.update(world_rules.secret_piece_faults(key, records, doors))
+        unhidden.update(world_rules.open_hidden_faults(key, records))
     if not edges:
         expect.note("door_secrets", "door secrets: not checked, a store without step 3's edges")
         return
-    expect(not faults, told("a door is secret on the faces its edge hides", sorted(faults)), "door_secrets", len(faults))
+    faults |= unhidden
+    expect(not faults, told("a way the map flags hidden is a secret, a door on the faces its edge hides", sorted(faults)), "door_secrets", len(faults))
 
 
 def told(what, faults):
@@ -939,6 +944,19 @@ def verify_frame_water(w, expect):
         head, lands = frame_land.decode(handle.read())
     faults = world_rules.frame_water_faults(head, lands, w.edges()["frames"])
     expect(not faults, told("the frames' water keeps the river rules", faults), "frame_water", len(faults))
+
+
+def verify_bridge_water(w, expect):
+    from bake.shared import paths
+    from bake.side_pieces import frame_land
+    from bake.verification import world_rules
+    with open(os.path.join(w.folder, "frame_land.bin"), "rb") as handle:
+        lands = frame_land.decode(handle.read())[1]
+    facts = paths.read_json(os.path.join(w.folder, "rooms.json.gz"))["rooms"]
+    lost, bare = world_rules.dry_bridges(w.rooms(), facts, lands, w.edges()["frames"])
+    if bare:
+        expect.note("bridge_water", told("note: bridges over no water, though their words tell of some", bare))
+    expect(not lost, told("every bridge of a frame whose words ask for a stream has it in the frame's land", lost), "bridge_water", len(lost))
 
 
 def verify_hand_receipts(w, expect):
@@ -1048,6 +1066,7 @@ SHIPPED = (
     ("way_records", (WAY_FILE, EDGE_FILE, "heights.json", "water.json"), verify_way_records), ("way_sides", (WAY_FILE, EDGE_FILE, "cave_shell.bin"), verify_way_sides),
     ("edge_table", (EDGE_FILE,), verify_edge_table), ("side_letters", ("heights.json",), verify_side_letters),
     ("footprint_levels", ("heights.json", "planes_faces.json"), verify_footprint_levels), ("frame_water", ("frame_land.bin", EDGE_FILE), verify_frame_water),
+    ("bridge_water", ("frame_land.bin", EDGE_FILE, "rooms.json.gz"), verify_bridge_water),
     ("hand_receipts", (hand_receipts.FILE,), verify_hand_receipts), ("secret_faces", ("side_pieces.bin", EDGE_FILE), verify_secret_faces),
     ("side_rows", ("side_pieces.bin", EDGE_FILE), verify_side_rows), ("door_parts", (WAY_FILE,), verify_door_parts),
     ("art_walls", ("side_pieces.bin", EDGE_FILE), verify_art_walls), ("own_walls", ("side_pieces.bin", EDGE_FILE), verify_own_walls),
@@ -1585,6 +1604,10 @@ def verify_open_sides(folder, fine, world, expect):
     say("note: %d bridges over nothing that no rule covers (no water beside, no word of a cut or of water spanned):" % len(bare))
     for b in bare:
         say("  %s: %s" % (b, NO_READING.get(b, "no reading yet: the hand's")))
+    from bake.verification import world_rules
+    for b, said in world_rules.dry_decks(w.rooms(), found).items():
+        expect.note("bridges_under", "note: bridge %s has no water under it, though its words tell of some: %s (%s)" % (
+            b, said, NO_READING.get(b, "no reading yet: the hand's")), bridge=b)
     from bake.water.bridges_under import DECK_CLEAR, deck_ground_faults
     near_decks, over_decks = deck_ground_faults(fine, wet, world["box"], surface["plates"], FINE)
     expect(not near_decks, "bridges: the land of every deck's cell at least %.2f under its top, %d not %s" % (

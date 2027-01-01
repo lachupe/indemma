@@ -108,7 +108,8 @@ def seated(state, map_path, people, props, project=PROJECT, land=None):
     rooms = rule_catalogue(catalogue)
     readers = layout_emit.Readers(catalogue, overlay, layout)
     emit = layout_emit.Emit(catalogue, overlay, readers)
-    world = World(rooms, Overlay.load(rooms, project, props=props), People.of_doc(rooms, people), layout_emit.LiveLayout(emit))
+    world = World(rooms, Overlay.load(rooms, project, props=props, withheld=land.withheld if land is not None else ()),
+                  People.of_doc(rooms, people), layout_emit.LiveLayout(emit))
     world.prepare()
     positions = {rid: tuple(rooms.rooms[rid]["coord"]) for rid in rooms.keys}
     ground = land_layout.Land.of_surface(land.surface, land.source) if land is not None else land_layout.SampledLand(no_land())

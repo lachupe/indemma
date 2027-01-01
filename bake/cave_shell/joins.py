@@ -9,6 +9,8 @@ PROUD = 0.26
 RELIEF_CLEAR = 0.15
 RELIEF_LOOKS = (0.25, 0.5, 0.75, 1.0)
 RELIEF_FADE = 0.9
+HOOD_LEAST, HOOD_BELLY, HOOD_ROLL = 0.6, 2.6, 2.0
+HOOD_RISE, HOOD_ENDS, HOOD_TOP = 4.0, 6.0, 4.0
 LIP_STEP = 0.3
 LIP_ROUND = 1.8
 LIP_CLEAR_HALF, LIP_CLEAR_TOP = 1.32, 2.35
@@ -25,6 +27,8 @@ SILL_RISE = 0.3
 SILL_DROP = 0.6
 SILL_CLEAR = 0.3
 SILL_LEAST = 0.06
+CORNER_LOOK, CORNER_MOST = 0.1, 4.0
+CUT_LAP = 0.05
 
 
 class Side:
@@ -48,14 +52,27 @@ def solid_depth(f, line, along):
     return np.maximum(depth - RELIEF_CLEAR, 0.0)
 
 
-def relief(line, along, height, seed, depth):
+def relief(line, along, height, seed, depth, proud=PROUD):
     x, y = line.at(along, 0.0)
     across = x + y
     rough = 0.65 * value_noise(across / 2.9 + seed, height / 2.3) + 0.35 * value_noise(across / 1.1 + 5.3, height / 0.9 + seed)
     out = RELIEF * np.clip(rough * 1.5 - 0.25, 0.0, 1.0)
     keep = np.clip(np.minimum(along, line.length - along) / RELIEF_FADE, 0.0, 1.0)
     lump = 0.6 * value_noise(across / 1.7 - seed, height / 1.3 + 9.0) + 0.4 * value_noise(across / 0.7 + 2.0, height / 0.6 - seed)
-    return (np.minimum(out, depth) - PROUD * np.clip(lump * 1.8 - 0.4, 0.0, 1.0)) * keep
+    return (np.minimum(out, depth) - proud * np.clip(lump * 1.8 - 0.4, 0.0, 1.0)) * keep
+
+
+def hood(line, along, height, over, crown, seed):
+    """How far the rock over a mouth of a hall stands out into it: nothing at `over`, then a belly of uneven rock that rolls further in toward
+    `crown`, falling to nothing at the side's ends and, in the dark under it, at `crown` itself."""
+    x, y = line.at(along, 0.0)
+    across = x + y
+    rise = np.clip((height - over) / HOOD_RISE, 0.0, 1.0)
+    ends = np.clip(np.minimum(along, line.length - along) / HOOD_ENDS, 0.0, 1.0)
+    top = np.clip((crown - height) / HOOD_TOP, 0.0, 1.0)
+    lump = 0.65 * value_noise(across / 9.0 + seed, height / 8.0) + 0.35 * value_noise(across / 3.5 - seed, height / 3.0 + 4.0)
+    out = HOOD_LEAST + HOOD_BELLY * np.clip(lump * 1.8 - 0.4, 0.0, 1.0) + HOOD_ROLL * np.clip((height - over) / (crown - over), 0.0, 1.0) ** 2
+    return out * rise * rise * (3.0 - 2.0 * rise) * ends * ends * (3.0 - 2.0 * ends) * top * top * (3.0 - 2.0 * top)
 
 
 def rounded(half, top, foot):
@@ -81,7 +98,7 @@ def framed_out(points, half, top, r):
     return out
 
 
-def lip(f, line, gap, ways, foot, level, roof_at, seed, off, over):
+def lip(f, line, gap, ways, foot, level, roof_at, seed, off, over, proud=PROUD):
     a, b = gap
     middle, half = (a + b) / 2.0, (b - a) / 2.0
     along = np.linspace(a, b, max(3, int(np.ceil((b - a) / 0.25)) + 1))
@@ -120,7 +137,7 @@ def lip(f, line, gap, ways, foot, level, roof_at, seed, off, over):
     first[on_top, 1] = np.interp(middle + outer[on_top, 0], along, edge) + wide[on_top]
     first[:, 1] = np.minimum(first[:, 1], over)
     first[:, 0] = np.clip(middle + first[:, 0], 0.0, line.length) - middle
-    set_in = relief(line, middle + first[:, 0], first[:, 1], seed, solid_depth(f, line, middle + first[:, 0])) + COLLAR_SUNK
+    set_in = relief(line, middle + first[:, 0], first[:, 1], seed, solid_depth(f, line, middle + first[:, 0]), proud) + COLLAR_SUNK
     beyond = outer.copy()
     marched = np.zeros(len(outer))
     live = ~on_top
@@ -132,7 +149,7 @@ def lip(f, line, gap, ways, foot, level, roof_at, seed, off, over):
     x, y = line.at(middle + beyond[:, 0], LIP_BACK)
     over = roof_at(x, y) + 0.3
     beyond[:, 1] = np.where(on_top | (points[:, 1] > top - r), over, beyond[:, 1])
-    rings = [placed(first, off + set_in), placed(drawn_in(0.45, 1.7), off + deep(-PROUD, 0.12, 2.0)), placed(points + inward, off + deep(0.3, 0.65, 7.0)),
+    rings = [placed(first, off + set_in), placed(drawn_in(0.45, 1.7), off + deep(-proud, 0.12, 2.0)), placed(points + inward, off + deep(0.3, 0.65, 7.0)),
              placed(drawn_in(0.75, 8.3), off + deep(0.75, 1.0, 11.0)), placed(beyond, LIP_BACK)]
     n = len(points)
     k = np.arange(n - 1)
@@ -156,8 +173,34 @@ def sill_reach(line, gap, shafts):
     return max(reach, SILL_LEAST)
 
 
-def sill(line, gap, ground_at, level, reach=SILL_IN):
-    a, b = max(0.0, gap[0] - SILL_LAP), min(line.length, gap[1] + SILL_LAP)
+def corners(f, line, gap, shafts):
+    """[((from, to) along, reach)] of the floor beyond either end of the sill of `gap`: as far as the hollow goes on behind the jamb there."""
+    out = []
+    for end, sign, room in ((max(0.0, gap[0] - SILL_LAP), -1.0, 0.0), (min(line.length, gap[1] + SILL_LAP), 1.0, line.length)):
+        along = np.arange(0.0, min(abs(room - end), CORNER_MOST) + 1e-9, CORNER_LOOK)
+        A, D = np.meshgrid(end + sign * along, np.arange(CORNER_LOOK, SILL_IN + CORNER_LOOK / 2.0, CORNER_LOOK), indexing="ij")
+        hollow = (f(*line.at(A.reshape(-1), D.reshape(-1))).reshape(A.shape) < 0.0).any(axis=1)
+        if not hollow[0]:
+            continue
+        far = float(np.clip(end + sign * (along[len(hollow) - 1 if hollow.all() else int(np.argmin(hollow))] + SILL_LAP), 0.0, line.length))
+        if abs(far - end) > 1e-3:
+            span = (min(end, far), max(end, far))
+            out.append((span, sill_reach(line, (span[0] + SILL_LAP, span[1] - SILL_LAP), shafts)))
+    return out
+
+
+def turned_in(line, column, to, first):
+    """(points, rows, 2) of the strip that carries the cut end `column` of the cave's wall (its points from foot to head) straight to the side, as
+    deep as `to` at each height: beside the column's own points those on the side, before them (`first`) or after, so that it winds as the wall does."""
+    along = (column[:, 0] - line.x0) * line.ux + (-column[:, 2] - line.y0) * line.uy
+    deep = (column[:, 0] - line.x0) * line.step[0] + (-column[:, 2] - line.y0) * line.step[1]
+    x, y = line.at(along, np.minimum(to, deep))
+    met = np.stack([x, column[:, 1], -y], axis=1)
+    return np.stack([met, column] if first else [column, met], axis=1).reshape(-1, 3)
+
+
+def sill(line, gap, ground_at, level, reach=SILL_IN, lap=SILL_LAP):
+    a, b = max(0.0, gap[0] - lap), min(line.length, gap[1] + lap)
     along = np.linspace(a, b, max(2, int(np.ceil((b - a) / SILL_STEP)) + 1))
     deep = np.array([-SILL_OUT, 0.0, reach / 3.0, reach * 2.0 / 3.0, reach])
     A, D = np.meshgrid(along, deep)

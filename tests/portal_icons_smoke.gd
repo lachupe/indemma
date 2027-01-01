@@ -304,7 +304,7 @@ func entrances(map: MapCatalogue) -> void:
 			housed.append("%s \"%s\" (%s by %s)" % [id, record.get("name", ""), record.get("icon", ""), record.get("icon_rung", "")])
 	check(housed.is_empty(), "No village or town is drawn as a house or a hut (FIX.797 step 4): %s" % [housed])
 	check(wrong.is_empty(), "Every Meshy entrance on the map is where its look belongs: %s" % [wrong])
-	check(by_look.has("tower") and by_look.has("ruin") and not by_look.has("castle"),
+	check(by_look.has("tower") and by_look.has("ruined_tower") and by_look.has("ruined_house") and not by_look.has("castle"),
 		"The map has towers and ruins drawn by the Meshy models, and no castle's towers for a gate (FIX.522): %s" % [by_look.keys()])
 
 func hobbit_hole_models() -> void:

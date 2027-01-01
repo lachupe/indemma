@@ -1,5 +1,7 @@
 extends WindowHook
 
+const PlaceRime = preload("res://src/runtime/world/place_rime.gd")
+
 # What lies on a room's ground, as its words say (TODO Y.12; archive: readings-proposals/ambience.md (git tag docs-archive-2026-10-21)): the `ground_cover`
 # {kind, amount} of data/overlays/readings_ground.json (tools/readings_ground.py, from the readings' quoted rows).
 #
@@ -27,7 +29,7 @@ extends WindowHook
 ## full size, how many to a room at the normal amount, and for a patch its material's roughness and opacity.
 const FAMILIES: Dictionary = {
 	"snow": {"look": "patch", "colours": [Color(0.84, 0.85, 0.86), Color(0.80, 0.82, 0.84)], "size": [1.6, 3.2], "count": 9, "rough": 0.9, "alpha": 0.33},
-	"frost": {"look": "patch", "colours": [Color(0.76, 0.80, 0.83), Color(0.72, 0.77, 0.80)], "size": [2.2, 4.2], "count": 7, "rough": 0.5, "alpha": 0.3},
+	"frost": {"look": "rime", "colours": [Color(0.76, 0.80, 0.83), Color(0.72, 0.77, 0.80)], "size": [2.2, 4.2], "count": 7},
 	"puddle": {"look": "patch", "colours": [Color(0.24, 0.27, 0.29), Color(0.28, 0.30, 0.31)], "size": [0.9, 2.0], "count": 5, "rough": 0.12, "alpha": 0.75},
 	"mud": {"look": "patch", "colours": [Color(0.27, 0.22, 0.17), Color(0.31, 0.25, 0.19)], "size": [1.2, 2.6], "count": 7, "rough": 0.6, "alpha": 0.85},
 	"slime": {"look": "patch", "colours": [Color(0.29, 0.31, 0.24), Color(0.25, 0.27, 0.22)], "size": [0.7, 1.6], "count": 5, "rough": 0.3, "alpha": 0.7},
@@ -58,6 +60,9 @@ const DETAIL: Dictionary = {
 }
 ## The most pieces of a family in the window, whatever the rooms (the iGPU's cap).
 const MOST_PER_FAMILY: int = 1500
+const RIME_USEC: int = 4000
+const RIME_SPILL: float = 4.0
+const RIME_ON_ICE: float = 0.55
 
 var shown: bool = true
 ## A detail word of DETAIL's to use in place of the Graphics dialog's (tests); "" reads the dialog's.
@@ -68,13 +73,19 @@ var layers: Dictionary[String, MultiMeshInstance3D] = {}
 var covered: Array[String] = []
 var skipped: Dictionary[String, String] = {}
 var build_count: int = 0
+var rime: MeshInstance3D
 
+var _drapes: Dictionary[String, PlaceRime] = {}
+var _rimed: Dictionary[String, Array] = {}
+var _rime_drawn: Array[String] = []
+var _rime_pending: bool = false
+var _lacked: Dictionary[String, Array] = {}
+var _outdated: Dictionary[String, bool] = {}
 var _seen := WindowSeen.new()
 var _detail_seen: String = ""
 var _desired_seen: Array[String] = []
 var _cover_rooms: Array[String] = []
 var _built: int = -1
-## Every room's drawable cover, read once for the map and overlay: {"family", "amount", "kind"} by id.
 var _entries: Dictionary[String, Dictionary] = {}
 ## A room's pieces as measured while the layout stands: by id, an Array of [family, Transform3D, Color].
 var _pieces: Dictionary[String, Array] = {}
@@ -91,27 +102,30 @@ func process_frame_work() -> void:
 	var window: MapWindow = attached
 	if window == null or window.catalogue == null:
 		return
+	drop_outdated_rime(window)
 	if stale(window):
 		rebuild()
+	elif _rime_pending:
+		lay_rime()
 	visible = shown and window.details_shown
 
 static func entries_of(map: MapCatalogue, overlay: MapOverlay) -> Dictionary[String, Dictionary]:
 	var found: Dictionary[String, Dictionary] = {}
 	if map == null or overlay == null:
 		return found
-	var rooms: Dictionary = overlay.rooms()
-	for id: Variant in rooms:
-		var entry: Variant = rooms[id]
-		if not entry is Dictionary or not (entry as Dictionary).get("ground_cover") is Dictionary:
-			continue
-		var key: String = str(id)
-		if not map.room_table.has(key) or Vocab.has_terrain("water_and_under", BakedRooms.water_terrain(map, key, "FIELD")):
-			continue
-		var cover: Dictionary = (entry as Dictionary)["ground_cover"]
-		var family: String = str(cover.get("family", ""))
-		if FAMILIES.has(family):
-			found[key] = {"family": family, "amount": str(cover.get("amount", "")), "kind": str(cover.get("kind", ""))}
+	for id: String in overlay.rooms():
+		var entry: Dictionary = entry_of(map, overlay, id)
+		if not entry.is_empty():
+			found[id] = entry
 	return found
+
+static func entry_of(map: MapCatalogue, overlay: MapOverlay, id: String) -> Dictionary:
+	var cover: Dictionary = TypedRead.dict(TypedRead.dict(overlay.rooms(), id), "ground_cover")
+	var family: String = str(cover.get("family", ""))
+	if not FAMILIES.has(family) or not map.room_table.has(id) \
+			or Vocab.has_terrain("water_and_under", BakedRooms.water_terrain(map, id, "FIELD")):
+		return {}
+	return {"family": family, "amount": str(cover.get("amount", "")), "kind": str(cover.get("kind", ""))}
 
 ## The detail in force: the test's, or the Graphics dialog's small-prop detail.
 func detail_now() -> Dictionary:
@@ -125,14 +139,16 @@ func stale(window: MapWindow) -> bool:
 		return true
 	if not is_same(window.desired, _desired_seen):
 		_desired_seen = window.desired
-		if cover_rooms_of(window.desired) != _cover_rooms:
+		if cover_rooms_of(window) != _cover_rooms:
 			return true
 	return built_count(window) != _built
 
-func cover_rooms_of(desired: Array[String]) -> Array[String]:
+func cover_rooms_of(window: MapWindow) -> Array[String]:
 	var found: Array[String] = []
-	for id: String in desired:
-		if _entries.has(id):
+	for id: String in window.desired:
+		if not _entries.has(id):
+			_entries[id] = entry_of(window.catalogue, window.overlay, id) if window.overlay != null else {}
+		if not _entries[id].is_empty():
 			found.append(id)
 	return found
 
@@ -148,18 +164,18 @@ func rebuild() -> void:
 	if window == null or window.catalogue == null:
 		return
 	if not is_same(window.catalogue, _seen.catalogue) or not is_same(window.overlay, _seen.overlay):
-		_entries = entries_of(window.catalogue, window.overlay)
-		_pieces.clear()
+		_entries.clear()
+		forget_pieces()
 	var policy: DiscoveryPolicy = DiscoveryPolicy.of(window.catalogue)
 	if window.catalogue.layout.version != _seen.version or window.active_frame != _seen.frame or window.origin != _seen.origin:
-		_pieces.clear()
+		forget_pieces()
 	var wanted: Dictionary = detail_now()
 	if var_to_str(wanted) != _detail_seen:
-		_pieces.clear()
+		forget_pieces()
 	_seen.take(window)
 	_detail_seen = var_to_str(wanted)
 	_desired_seen = window.desired
-	_cover_rooms = cover_rooms_of(window.desired)
+	_cover_rooms = cover_rooms_of(window)
 	covered.clear()
 	skipped.clear()
 	var here: Vector3 = window.center(window.current) if window.catalogue.room_table.has(window.current) else Vector3.ZERO
@@ -192,8 +208,90 @@ func rebuild() -> void:
 			if by_family[family].size() < MOST_PER_FAMILY:
 				by_family[family].append(piece)
 	draw(by_family)
+	_rime_pending = true
 	_built = built_count(window)
 	build_count += 1
+
+func forget_pieces() -> void:
+	_pieces.clear()
+	_drapes.clear()
+	_rimed.clear()
+	_lacked.clear()
+	_outdated.clear()
+	_rime_drawn = [""]
+	if rime != null:
+		rime.visible = false
+
+func lay_rime() -> void:
+	var window: MapWindow = attached
+	if window == null or window.catalogue == null:
+		return
+	var field: GroundField = null
+	var until: int = Time.get_ticks_usec() + mini(RIME_USEC, FrameBudget.left_now(&"place_cover"))
+	var done: Array[String] = []
+	var rooms: Array[Array] = []
+	var stepped: bool = false
+	var waiting: bool = false
+	for id: String in covered:
+		if str(FAMILIES[_entries[id]["family"]]["look"]) != "rime":
+			continue
+		if not stepped and (not _rimed.has(id) or _outdated.has(id)):
+			if not _drapes.has(id):
+				var reached: Array[String] = reached_by(window, id)
+				if reached.any(func(other: String) -> bool: return window.coming(other)):
+					waiting = true
+				else:
+					var on_ice: bool = str(_entries[id]["kind"]).split("_").has("ice")
+					_lacked[id] = reached.filter(func(other: String) -> bool: return not window.standing(other))
+					_drapes[id] = PlaceRime.new(_pieces[id], RIME_ON_ICE if on_ice else 1.0)
+					stepped = true
+			elif not _drapes[id].read_whole():
+				if field == null:
+					field = FigureWalk.over_rooms(window)
+				var ground := func(x: float, z: float, near_y: float) -> float:
+					return ground_at(window, field, Vector3(x, near_y, z), near_y)
+				_drapes[id].read(ground, until)
+				stepped = true
+			else:
+				_rimed[id] = _drapes[id].arrays(SurfaceRank.offset(SurfaceRank.Layer.COVER) * window.drawn_scale(id))
+				_drapes.erase(id)
+				_outdated.erase(id)
+				_rime_drawn = [""]
+				stepped = true
+		if _rimed.has(id):
+			done.append(id)
+			rooms.append(_rimed[id])
+	_rime_pending = stepped or waiting
+	if done != _rime_drawn:
+		_rime_drawn = done
+		draw_rime(rooms)
+
+func reached_by(window: MapWindow, id: String) -> Array[String]:
+	var layout: MapLayout = window.catalogue.layout
+	var dims: Vector2 = layout.dims_of(id)
+	var radius: float = maxf(dims.x, dims.y) * 0.5 + RIME_SPILL / Grid.SIZE
+	var found: Array[String] = []
+	for level: int in window.levels_drawn(id):
+		found.append_array(RectIndex.near_point(layout, layout.centre_of(id), radius, window.active_frame, level))
+	found.erase(id)
+	return found
+
+func drop_outdated_rime(window: MapWindow) -> void:
+	for id: String in _lacked.keys():
+		if _lacked[id].any(func(other: String) -> bool: return window.standing(other)):
+			_lacked.erase(id)
+			_drapes.erase(id)
+			_outdated[id] = true
+			_rime_pending = true
+
+func draw_rime(rooms: Array[Array]) -> void:
+	if rime == null:
+		if rooms.is_empty():
+			return
+		rime = PlaceRime.instance()
+		add_child(rime)
+	rime.mesh = PlaceRime.mesh_of(rooms)
+	rime.visible = rime.mesh.get_surface_count() > 0
 
 ## A whole number hash of a room, a piece and a salt, 0 to 1 (no sine hash).
 static func hashed(id: String, piece: int, salt: int) -> float:
@@ -245,7 +343,9 @@ func pieces_of(window: MapWindow, field: GroundField, id: String, entry: Diction
 		var stretch: float = lerpf(0.7, 1.3, hashed(id, n, 5))
 		var colour: Color = colours[int(hashed(id, n, 6) * colours.size()) % colours.size()]
 		var lift: float = SurfaceRank.offset(SurfaceRank.Layer.COVER) * scale
-		if patch:
+		if spec["look"] == "rime":
+			basis = basis.scaled_local(Vector3(across * stretch, 1.0, across / stretch))
+		elif patch:
 			basis = basis.scaled_local(Vector3(across * stretch, 1.0, across / stretch))
 			colour.a = float(spec["alpha"]) * lerpf(0.75, 1.0, hashed(id, n, 7))
 			lift += 0.004 * n
@@ -276,6 +376,8 @@ func ground_at(window: MapWindow, field: GroundField, at: Vector3, near_y: float
 ## One MultiMesh per family, its pieces as `by_family` holds them; a family with none hidden.
 func draw(by_family: Dictionary[String, Array]) -> void:
 	for family: String in FAMILIES:
+		if str(FAMILIES[family]["look"]) == "rime":
+			continue
 		var pieces: Array = by_family.get(family, [])
 		var layer: MultiMeshInstance3D = layers.get(family)
 		if pieces.is_empty():
@@ -302,7 +404,14 @@ func make_layer(family: String) -> MultiMeshInstance3D:
 static func warm_drawn() -> Array[Dictionary]:
 	var drawn: Array[Dictionary] = []
 	for family: String in FAMILIES:
-		drawn.append({"piece": layer_of(family)})
+		if str(FAMILIES[family]["look"]) != "rime":
+			drawn.append({"piece": layer_of(family)})
+			continue
+		var sample: MeshInstance3D = PlaceRime.instance()
+		sample.mesh = mesh_of(PackedVector3Array([Vector3.ZERO, Vector3.RIGHT, Vector3.BACK]),
+			PackedVector3Array([Vector3.UP, Vector3.UP, Vector3.UP]),
+			PackedColorArray([Color.WHITE, Color.WHITE, Color.WHITE]), PackedInt32Array([0, 1, 2]))
+		drawn.append({"piece": sample})
 	return drawn
 
 static func layer_of(family: String) -> MultiMeshInstance3D:
@@ -379,6 +488,8 @@ func piece_count() -> int:
 	var count: int = 0
 	for layer: MultiMeshInstance3D in layers.values():
 		count += layer.multimesh.instance_count
+	for id: String in _rime_drawn:
+		count += (_pieces.get(id, []) as Array).size()
 	return count
 
 ## The pieces the last build laid for a room.

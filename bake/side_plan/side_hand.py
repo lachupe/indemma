@@ -288,6 +288,37 @@ def sea_cliffs(map_path, overlays_dir=None):
     return {(str(ids[key]), side) for key, side in cliffs if key in ids}
 
 
+def hand_parapets(map_path, overlays_dir=None):
+    from bake.inputs import room_reading as rr
+    from bake.shared import hand_layer_files, keyed_table
+    try:
+        rooms = keyed_table.load(os.path.join(overlays_dir or hand_layer_files.OVERLAYS, "layout_hand.json"))["rooms"]
+    except FileNotFoundError:
+        return frozenset()
+    height = keyed_table.column(rooms, "side_kinds", keyed_table.EACH, "height")
+    stated = {(key, side) for key, sides in keyed_table.column(rooms, "side_kinds", keyed_table.EACH, "kind").items()
+              for side, kind in sides.items() if kind == "parapet" and height.get(key, {}).get(side) != "low"}
+    if not stated:
+        return frozenset()
+    _, ids = rr.by_key(rr.load(map_path))
+    return frozenset((str(ids[key]), side) for key, side in stated if key in ids)
+
+
+def hand_open(map_path, overlays_dir=None):
+    """{(map room id, side)} the hand's layout leaves open (layout_hand.json `boundaries` "none"): a way there gets no course by its terrain."""
+    from bake.inputs import room_reading as rr
+    from bake.shared import hand_layer_files, keyed_table
+    try:
+        rooms = keyed_table.load(os.path.join(overlays_dir or hand_layer_files.OVERLAYS, "layout_hand.json"))["rooms"]
+    except FileNotFoundError:
+        return frozenset()
+    stated = {(key, side) for key, sides in keyed_table.column(rooms, "boundaries").items() for side, kind in (sides or {}).items() if kind == "none"}
+    if not stated:
+        return frozenset()
+    _, ids = rr.by_key(rr.load(map_path))
+    return frozenset((str(ids[key]), side) for key, side in stated if key in ids)
+
+
 def face_line_receipts(book, file, lines, refused, rooms, floors):
     """The receipts of the hand's face lines (sides_hand.json, face_lines(): FIX.798 call C, a face line is a height
     statement across its side), one a side (row "<line> <room> <side>", field `face_line`). Where a room stands across on the land

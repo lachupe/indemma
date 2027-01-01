@@ -73,17 +73,6 @@ def library_portico_steps() -> MeshBuilder:
     return mesh
 
 
-def library_portico_column() -> MeshBuilder:
-    mesh = MeshBuilder()
-    _box(mesh, -0.42, 0.0, -0.42, 0.42, 0.30, 0.42, STONE_DARK)
-    _box(mesh, -0.35, 0.30, -0.35, 0.35, 0.46, 0.35, STONE)
-    _torus_y(mesh, 0.50, 0.29, 0.05, STONE_LIGHT, 16, 8)
-    _frustum(mesh, 0.0, 0.0, 0.50, 3.65, 0.27, 0.23, STONE_LIGHT, 12)
-    _frustum(mesh, 0.0, 0.0, 3.65, 3.95, 0.24, 0.36, STONE, 12)
-    _box(mesh, -0.42, 3.95, -0.42, 0.42, 4.15, 0.42, STONE_DARK)
-    return mesh
-
-
 def arnor_square_pedestal() -> MeshBuilder:
     mesh = MeshBuilder()
     _box(mesh, -1.20, 0.0, -0.75, 1.20, 0.24, 0.75, STONE_DARK)
@@ -219,7 +208,6 @@ def palace_marble_scaffold() -> MeshBuilder:
 
 PARTS = {
     "library-portico-steps": library_portico_steps,
-    "library-portico-column": library_portico_column,
     "arnor-square-pedestal": arnor_square_pedestal,
     "ulmo-floor-mosaic": ulmo_floor_mosaic,
     "oil-winch": gatehouse_oil_winch,

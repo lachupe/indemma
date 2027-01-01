@@ -30,8 +30,9 @@ LIFT = 0.04
 BED_HALF = 5.35
 GROWN = 1.36
 BRIDGE_FROM, BRIDGE_TO, BRIDGE_HALF, BRIDGE_RISE = 6.62, 18.3, 0.74, 1.15
+BRIDGE_CROSSING = (-2.75, 14.0)
+BRIDGE_SLOPE = BRIDGE_CROSSING[0] / (BRIDGE_CROSSING[1] - BRIDGE_FROM)
 GATE_LANE = (5.25, 6.62)
-ROAD_IN = ((0.0, 17.9), (-0.1, 19.4), (-0.9, 20.8), (-2.6, 21.6))
 OWN_COLOURS = ("land", "bridge", "path-out")
 SILVER = np.array([0.80, 0.82, 0.83], dtype=np.float64)
 SLOPE_FADE_IN = 4.2
@@ -384,8 +385,19 @@ def gate_geometry(data: dict) -> dict:
             "horizontal": data["scale"], "vertical": vertical, "crown": gate["crown"]}
 
 
+def bridge_x(z: float) -> float:
+    return BRIDGE_SLOPE * (z - BRIDGE_FROM)
+
+
 def bridge_feet(data: dict) -> tuple[float, float]:
-    return rampart.LANE_LEVEL * GROWN + 0.05, data["land"](0.0, BRIDGE_TO) + 0.03
+    return rampart.LANE_LEVEL * GROWN + 0.05, data["land"](bridge_x(BRIDGE_TO), BRIDGE_TO) + 0.03
+
+
+def swung(whole: MeshBuilder) -> None:
+    wider = math.hypot(1.0, BRIDGE_SLOPE)
+    whole.verts = [(wider * x + BRIDGE_SLOPE * (z + BRIDGE_FROM), y, z) for x, y, z in whole.verts]
+    turned = [np.array((x / wider, y, z - BRIDGE_SLOPE * x / wider)) for x, y, z in whole.norms]
+    whole.norms = [tuple(float(v) for v in n / np.linalg.norm(n)) for n in turned]
 
 
 def add_shrunk(builder: MeshBuilder, whole: MeshBuilder) -> None:
@@ -411,28 +423,16 @@ def add_bridge(builder: MeshBuilder, data: dict, lod: int) -> None:
     else:
         small_ways.arched_bridge(whole, (0.0, BRIDGE_FROM), (0.0, BRIDGE_TO), BRIDGE_HALF, feet, BRIDGE_RISE, 0.17, 0.26, BRIDGE_WHITE, BRIDGE_WHITE * 0.92,
                                  SILVER, (22, 8)[lod], (13, 0)[lod], True, 0.09)
+    swung(whole)
     add_shrunk(builder, whole)
 
 
-def add_approach(builder: MeshBuilder, data: dict, lod: int) -> None:
+def add_gate_lane(builder: MeshBuilder, data: dict, lod: int) -> None:
     whole = MeshBuilder()
     if lod < 2:
         floor, half = bridge_feet(data)[0], GATE_HALF * GROWN * 0.86
         near, far = GATE_LANE
         whole.add_fan([np.array([-half, floor, near]), np.array([-half, floor, far]), np.array([half, floor, far]), np.array([half, floor, near])], PATH_WHITE)
-        spots = small_ways.curved(ROAD_IN, 0.4 if lod == 0 else 1.0)
-    else:
-        spots = np.array((ROAD_IN[0], ROAD_IN[-1]))
-    lanes = (-1, 0, 1) if lod < 2 else (-1, 1)
-    rows = []
-    for i, spot in enumerate(spots):
-        way = spots[min(i + 1, len(spots) - 1)] - spots[max(i - 1, 0)]
-        side = np.array([-way[1], way[0]]) / np.linalg.norm(way) * BRIDGE_HALF
-        rows.append([np.array([p[0], data["land"](*p) + (0.05 if lod < 2 else 0.3), p[1]]) for p in (spot + side * lane for lane in lanes)])
-    for i, (a, b) in enumerate(pairwise(rows)):
-        for k in range(len(lanes) - 1):
-            face = [a[k], b[k], b[k + 1], a[k + 1]]
-            whole.add_fan(face if np.cross(face[1] - face[0], face[2] - face[0])[1] > 0 else face[::-1], PATH_WHITE * (0.90 + 0.12 * hash2(i, k)))
     add_shrunk(builder, whole)
 
 
@@ -718,7 +718,7 @@ def build_parts(data: dict, lod: int) -> list[tuple[str, MeshBuilder]]:
     land = land_of(data, lod)
     land.draw(part("land"))
     add_bridge(part("bridge"), data, lod)
-    add_approach(part("path-out"), data, lod)
+    add_gate_lane(part("path-out"), data, lod)
     gate = part("gate")
     add_gate(gate, data, lod)
     if lod < 2:
@@ -807,7 +807,7 @@ def main() -> int:
     data = load_lorien_data(world_dir)
     fp = input_fingerprint()
     trees = trees_of(data, land_of(data, 0))
-    extras = {"lorien_small_fingerprint": fp, "road_land": small_ground.land_marks(data["land"], [(0.0, BRIDGE_TO), *small_ways.curved(ROAD_IN, 0.5)]),
+    extras = {"lorien_small_fingerprint": fp, "road_land": small_ground.land_marks(data["land"], [(bridge_x(BRIDGE_TO), BRIDGE_TO)]),
               "trees": len(trees),
               "flets": sorted(f["room"] for tree in trees for f in tree.flets),
               "gate_platforms": sorted(p["room"] for p in data["gate"]["platforms"]),

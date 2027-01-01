@@ -242,6 +242,35 @@ class AHiddenGateStandsNoModel(unittest.TestCase):
         self.assertEqual(ring.gate_model_of(row, (row["side"], self.DECLARED)), self.DECLARED)
 
 
+class ASideRunningBehindABuildingCutsNoGate(unittest.TestCase):
+    """FIX.2300: where the ring goes round the building a way enters, its doorway line carries no ring, so no gate is cut, stood or covered."""
+
+    def lay(self, kind, concealed, gate_model=None):
+        import numpy as np
+
+        from bake.side_pieces import side_pieces as sp
+        ground = sp.Ground(np.full((64, 64), 10.0, np.float32), -2, 4, 8, 8, 8)
+        line = sp.Geo("a:north|", (0.0, 0.0), (16.0, 0.0), (0.0, 1.0), -1.6, 1.6, sp.sc.run_course("a:north|", 1, 3.2))
+        row = {"kind": kind, "out": 1, "gate": True, "into": True, "concealed": concealed, "ruined": False, "side": "north", "front": (0.0, 7.0, 6.0)}
+        way = {"key": "a:north|", "u": 8.0, "w": 3.2, "cx": 8.0, "cy": 0.0, "ax": 1.0, "ay": 0.0, "hl": 1.6, "hw": 1.6, "h": 2.5}
+        with mock.patch.object(sp, "leaf_way", return_value=False):
+            pieces = ring.lay_side(sp, {"rooms": {}}, {"key": "a:north|", "a": "a", "dir_a": "north"}, row, line, (0.0, 0.0), ground, [way], gate_model)
+        return row, pieces
+
+    def test_no_gate_is_claimed_at_the_doorway_line(self):
+        for kind in (ring.PALISADE, ring.STONE, ring.LOW_WALL):
+            for concealed in (False, True):
+                with self.subTest(kind=kind, concealed=concealed):
+                    row, pieces = self.lay(kind, concealed)
+                    self.assertTrue(pieces)
+                    self.assertIsNone(row.get("cut"))
+                    self.assertNotIn("gate_cover", row)
+
+    def test_no_gate_model_stands_across_the_doorway(self):
+        _, pieces = self.lay(ring.PALISADE, False, ring.palisade_gate_model())
+        self.assertFalse([p for p in pieces if p.role == "kit_door"])
+
+
 class Exceptions(unittest.TestCase):
     def test_no_ring_on_a_pier_a_stated_open_side_or_where_the_words_state_a_way_out(self):
         world, edges = town({"t1": (0, 0), "t2": (1, 0), "t3": (2, 0), "t4": (3, 0)}, names={"t1": "On the Long Pier"},
@@ -1355,6 +1384,9 @@ class TownCourse(unittest.TestCase):
         self.assertIn("r:south|", R["result"]["plan"])
         self.assertIn("r:west|", R["result"]["plan"])
         self.assertTrue(all(row["gate"] for row in R["result"]["plan"].values()))
+        wall_key = R["result"]["apart"]["r:south|"]
+        self.assertNotIn(wall_key, R["result"]["gate_ways"])
+        self.assertTrue(self.wall({wall_key: pieces[wall_key]}))
         arches = self.wall(pieces, "Gate_Arch")
         self.assertEqual(len(arches), 1)
         self.assertAlmostEqual(arches[0].h, 6.5, places=3)
@@ -1404,6 +1436,29 @@ class TownCourse(unittest.TestCase):
             "a": {"room": "outside", "dir": "north", "secret": True, "covered": covered_outside, "window": {"height": 2.6, "width": 1.1}},
             "b": {"room": "r", "dir": "south", "secret": True, "covered": covered_r, "window": {"height": 2.6, "width": 1.1}}}}}
         return world, edges
+
+    def test_a_gate_stands_alone_when_the_course_wall_is_cleared(self):
+        world, edges = self.way_world(False)
+        with mock.patch.object(ring, "clear", return_value=[]):
+            R, pieces, _, _ = self.lay(world, edges)
+        result = R["result"]
+        edge = "r:south|"
+        key = result["apart"][edge]
+        self.assertTrue(result["plan"][edge]["arch_gate"])
+        self.assertEqual(result["gate_ways"], {key: edge})
+        self.assertEqual(set(R["course"]["geos"]), {key})
+        self.assertEqual(set(pieces), {key})
+        self.assertEqual(len(self.wall(pieces, "Gate_Arch")), 1)
+
+    def test_a_cut_keeps_its_plan_without_a_wall_or_gate_model(self):
+        world, edges = self.way_world(True, portal=False)
+        with mock.patch.object(ring, "clear", return_value=[]):
+            R, pieces, _, _ = self.lay(world, edges)
+        result = R["result"]
+        self.assertTrue(result["plan"]["r:south|"]["cut"])
+        self.assertNotIn("r:south|", result["apart"])
+        self.assertEqual(result["gate_ways"], {})
+        self.assertEqual(pieces, {})
 
     def wall_answers(self, R, pieces, world, edges, framed=()):
         from bake.side_pieces import side_pieces as sp
@@ -1713,10 +1768,10 @@ class TownCourse(unittest.TestCase):
         from bake.room_rules import wall_kits
         key = "r:south|"
         g = sp.Geo(key, (152.0, 152.0), (168.0, 152.0), (0.0, -1.0), -1.6, 1.6, None)
-        wear = {"look": ["", -1.0, "", [1.0, 1.0, 1.0]], "kit": "numenorean", "family": "worked", "pack": wall_kits.packs()["worked"]}
+        wear = {"look": ["", -1.0, "", [1.0, 1.0, 1.0]], "kit": "old_stone", "family": "worked", "pack": wall_kits.packs()["worked"]}
         rec = {"blocker": sp.sk.KIT, "family": "worked", "faces": {"a": dict(wear, cause="building"), "b": dict(wear, cause="stone")}}
         middles = [2.0, 14.0] if gap else [2.0, 6.0, 10.0, 14.0]
-        ps = [sp.sk.piece(sp, g, "wallkits/numenorean/wall", "kit_wall", u, 0.0, 4.0, 4.15, 0.0, 0, 0, 0.0, False, 0.6) for u in middles]
+        ps = [sp.sk.piece(sp, g, "house_parts/old_stone/wall", "kit_wall", u, 0.0, 4.0, 4.15, 0.0, 0, 0, 0.0, False, 0.6) for u in middles]
         return {"result": {"pieces": {key: ps}, "sides": {key: rec}, "geos": {key: g},
                            "entrances": {key: [0.0, 4.0 + 4.0, "portal", "", {"frame": "none"}]} if gap else {}}}, rec, g
 
@@ -1731,7 +1786,7 @@ class TownCourse(unittest.TestCase):
         faces = answers["outside:north|r:south"]["faces"]
         self.assertEqual([faces[f]["cover"]["of"] for f in "ab"], ["ring", "ring"])
         bay = faces["b"]["cover"]["bay"]
-        self.assertEqual((bay["of"], bay["family"], bay["kit"], bay["width"], bay["height"]), ("kit", "worked", "numenorean", 8.0, 4.15))
+        self.assertEqual((bay["of"], bay["family"], bay["kit"], bay["width"], bay["height"]), ("kit", "worked", "old_stone", 8.0, 4.15))
         self.assertEqual(bay["reach"], sp.kit_across(rec, "r:south|", g, "south", 0.0)["reach"])
         self.assertEqual(faces["b"]["cover"]["span"][0], 0.0, "the ring's wall stands outside the bay")
         self.assertNotIn("bay", faces["a"]["cover"], "the ring's own depth fills the outer face's half")

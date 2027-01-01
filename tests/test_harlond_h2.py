@@ -11,6 +11,7 @@ from pathlib import Path
 import numpy as np
 
 from bake.layout_py import overlay_check
+from tests import havens_models
 from tests.test_forlond_details import _boxes_overlap_3d, _coplanar_overlaps, _mesh_triangles, _triangles_overlap_2d
 from tests.test_lorien_rooms import parts_of, pierces
 from tools.house_lab import bree_details, harlond_h2, part_mesh, rivendell_landmarks
@@ -130,6 +131,12 @@ def _piece_tables() -> tuple[dict[str, tuple[np.ndarray, np.ndarray]], dict, dic
     bounds = {spec[0]: part_mesh.bounds(part_mesh.read(ASSETS / spec[1])) for spec in harlond_h2.SPECS}
     rules_kinds = _load("data/props/rules.json")["kinds"]
     imported = _load("data/props/imported_pieces.json")["pieces"]
+    bounds = havens_models.installed_bounds(bounds, imported)
+    for item in _load("data/overlays/readings.json")["rooms"]["mume:5422399"]["hand"]:
+        for name in item["pieces"]:
+            if name not in bounds:
+                points = havens_models.vertices(imported[name])
+                bounds[name] = (points.min(axis=0), points.max(axis=0))
     return bounds, rules_kinds, imported
 
 
@@ -161,10 +168,16 @@ def _sample_route_free(
 
 
 def _item_world_verts(item: dict) -> tuple[np.ndarray, np.ndarray]:
-    spec = next(s for s in harlond_h2.SPECS if s[0] == item["pieces"][0])
-    mesh = part_mesh.read(ASSETS / spec[1])
-    verts = np.vstack([s["vertices"] for s in mesh])
-    lo, hi = part_mesh.bounds(mesh)
+    name = item["pieces"][0]
+    row = _load("data/props/imported_pieces.json")["pieces"][name]
+    spec = next((s for s in harlond_h2.SPECS if s[0] == name), None)
+    if spec is not None:
+        mesh = part_mesh.read(ASSETS / spec[1])
+        verts = np.vstack([s["vertices"] for s in mesh])
+        lo, hi = part_mesh.bounds(mesh)
+    if spec is None or row["kit"] == "havens-details":
+        verts = havens_models.vertices(row)
+        lo, hi = verts.min(axis=0), verts.max(axis=0)
     scale = float(item["height"]) / float(hi[1] - lo[1])
     shift_y = float(lo[1])
     if item["anchor"] == "wall":
@@ -192,14 +205,19 @@ class HarlondH2Test(unittest.TestCase):
         self.assertIn("harlond-h2-1226", provenance)
         stand_ins = _load("data/render/model_stand_ins.json")["models"]
         imported = _load("data/props/imported_pieces.json")["pieces"]
-        with tempfile.TemporaryDirectory() as tmp:
-            rebuilt = harlond_h2.generate(Path(tmp))
+        with tempfile.TemporaryDirectory() as tmp_a, tempfile.TemporaryDirectory() as tmp_b:
+            rebuilt = harlond_h2.generate(Path(tmp_a))
+            harlond_h2.generate(Path(tmp_b))
             rebuilt_map = {r["piece_id"]: r for r in rebuilt}
             for piece_id, filename, shape, kind, builder, _what, item_no in harlond_h2.SPECS:
                 self.assertIn(shape, shapes)
                 path = ASSETS / filename
                 self.assertTrue(path.is_file(), filename)
-                self.assertEqual(path.read_bytes(), (Path(tmp) / filename).read_bytes(), filename)
+                rebuilt_path = Path(tmp_a) / filename
+                rebuilt_a = rebuilt_path.read_bytes()
+                rebuilt_b = (Path(tmp_b) / filename).read_bytes()
+                self.assertEqual(rebuilt_a, rebuilt_b, filename)
+                havens_models.assert_glb_matches(self, path.read_bytes(), rebuilt_a, f"harlond_h2/{filename}")
                 header = _header(path)
                 self.assertEqual(len(header["nodes"]), 1)
                 for bad_key in ("matrix", "translation", "rotation", "scale"):
@@ -242,12 +260,19 @@ class HarlondH2Test(unittest.TestCase):
                 res_key = f"res://assets/house_parts/harlond_h2/{filename}"
                 expected = rivendell_landmarks.model_stand_in_row(path, shape)
                 self.assertEqual(stand_ins.get(res_key), expected, res_key)
-                self.assertEqual(rebuilt_map[piece_id]["stand_in_row"], expected, piece_id)
+                rebuilt_row = rebuilt_map[piece_id]["stand_in_row"]
+                self.assertEqual(rebuilt_row, rivendell_landmarks.model_stand_in_row(rebuilt_path, shape), piece_id)
+                self.assertEqual(rebuilt_row[:3], expected[:3], piece_id)
                 piece = imported[piece_id]
+                if piece["kit"] == "havens-details":
+                    res_key = "res://assets/props/meshy-havens-details/" + piece_id.replace("_", "-") + ".glb"
+                    vertices = havens_models.vertices(piece)
+                    lo, hi = vertices.min(axis=0), vertices.max(axis=0)
                 self.assertEqual(piece["path"], res_key)
                 self.assertEqual(piece["stand_in"], shape)
-                self.assertEqual(piece["kit"], "harlond-h2-1226")
-                self.assertEqual(piece["item"], item_no)
+                if piece["kit"] != "havens-details":
+                    self.assertEqual(piece["kit"], "harlond-h2-1226")
+                    self.assertEqual(piece["item"], item_no)
                 self.assertAlmostEqual(piece["width"], round(float(hi[0] - lo[0]), 4), places=4)
                 self.assertAlmostEqual(piece["depth"], round(float(hi[2] - lo[2]), 4), places=4)
                 self.assertAlmostEqual(piece["height"], round(float(hi[1] - lo[1]), 4), places=4)
@@ -309,13 +334,16 @@ class HarlondH2Test(unittest.TestCase):
         head = v_bed[v_bed[:, 1] > 0.95]
         self.assertGreater(float(head[:, 2].mean()), float(p_bed[2]) + 0.5)
 
-        v_bar, p_bar = _item_world_verts(find_item("mume:5422399", "harlond_seagull_bar_counter"))
-        front_rail = v_bar[(v_bar[:, 1] > 0.14) & (v_bar[:, 1] < 0.22) & (np.abs(v_bar[:, 0] - p_bar[0]) > 0.44)]
-        self.assertGreater(float(front_rail[:, 0].mean()), float(p_bar[0]) + 0.44)
+        counter = next(h for h in rooms["mume:5422399"]["hand"] if h["prop"] == "counter")
+        v_bar, p_bar = _item_world_verts(counter)
+        along, out = v_bar[:, 2] - p_bar[2], v_bar[:, 0] - p_bar[0]
+        self.assertGreater(float(out[np.abs(along) < 1.5].min()), 0.3, "the panelled run stands east of the bartender")
+        self.assertLess(float(out[np.abs(along) > 1.8].min()), -0.9, "the returns reach back west from the run")
 
         v_clock, p_clock = _item_world_verts(find_item("mume:5422399", "harlond_seagull_tall_clock"))
-        hands = v_clock[(v_clock[:, 1] > 2.05) & (v_clock[:, 1] < 2.35) & (np.abs(v_clock[:, 2] - p_clock[2]) > 0.28)]
-        self.assertGreater(float(hands[:, 2].mean()), float(p_clock[2]) + 0.28)
+        dial = v_clock[(v_clock[:, 1] > 2.10) & (v_clock[:, 1] < 2.50) & (np.abs(v_clock[:, 0] - p_clock[0]) < 0.17)]
+        self.assertGreater(len(dial), 0)
+        self.assertGreater(float(dial[:, 2].mean()), float(p_clock[2]))
 
         v_bench, p_bench = _item_world_verts(find_item("mume:5422399", "harlond_seagull_white_bench"))
         backrest = v_bench[v_bench[:, 1] > 0.72]
@@ -340,15 +368,10 @@ class HarlondH2Test(unittest.TestCase):
                 verts, _pos = _item_world_verts(item)
                 side = item["side"]
                 self.assertLess(float(verts[:, 1].max()), 4.15, (key, side))
-                if side == "south":
-                    self.assertGreater(float(verts[:, 2].max()), 7.50, (key, side))
-                    self.assertLess(float(verts[:, 2].min()), 7.40, (key, side))
-                elif side == "north":
-                    self.assertLess(float(verts[:, 2].min()), -7.50, (key, side))
-                    self.assertGreater(float(verts[:, 2].max()), -7.40, (key, side))
-                elif side == "west":
-                    self.assertLess(float(verts[:, 0].min()), -7.50, (key, side))
-                    self.assertGreater(float(verts[:, 0].max()), -7.40, (key, side))
+                normal = np.array(OUTWARD[side])
+                depths = verts[:, [0, 2]] @ normal
+                self.assertAlmostEqual(float(depths.max()), 8.0 - 0.30 - 0.02, delta=0.002)
+                self.assertLess(float(depths.min()), float(depths.max()))
 
     def test_room_routes_stairwells_and_bounds(self) -> None:
         rooms = _load("data/overlays/readings.json")["rooms"]

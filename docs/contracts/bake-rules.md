@@ -154,8 +154,9 @@ has one, by review. *From* 0466, 0472, 0526.
 ## 4. When a kept result counts
 
 **4.1 As long as everything that made it is the same:** the code that ran, the values and files it read, its arguments, its switches, its row in
-the recipe, the versions of Python and numpy, and for a step with Godot the engine.
-*Held by* `test_step_ran_keys.RanKeys`, `test_step_folders.Runner`, `test_step_folders.TryAll`. *From* 0459, 0472.
+the recipe, the versions of Python and numpy, and for a step with Godot the engine. A key or a stamp reads values, never places in memory: an
+array of objects is refused.
+*Held by* `test_bake_speedups.SurfaceResume.test_an_array_of_objects_is_refused_and_its_part_is_named`, `test_step_ran_keys.RanKeys`, `test_step_folders.Runner`, `test_step_folders.TryAll`. *From* 0459, 0472.
 
 **4.2 Nothing else wakes it.** Not a comment, not a file that was only imported, not a row of a table that the unit does not use. Code counts by
 file: a file counts as soon as one of its functions ran. So a file holds one subject, and a helper for many steps stays small. A step's row
@@ -200,6 +201,7 @@ imported, one that came from memory, and those of another kept result it took. W
 the value stands in the key (4.1). A result that is read back hands the same files on, as if it had been made here. A result whose list of
 files is missing is not read back. So a making is recorded with `making()` in `bake/shared/surface_resume.py`, and where `reads.unchanged()`
 said yes `reads.hand_on()` follows (`bake/shared/reads.py`). Two callers do all this by themselves: `TaskStore` and `call_cache.kept()`.
+A record that takes code alone (`code_ran.span()` without its data) keeps no result; the test names the three that are the record of a step or of kept pieces.
 The runner compares the files of a whole step (`bake/step_folders.py`) and the verdicts those of a check by their own digest
 (`bake/verification/checks.py`); no kept result lies around either, so they hand nothing on.
 *Held by* `test_bake_rules_page.KeptResults`, `test_bake_replay_keeps.KeyHoldsEveryInput`,
@@ -228,9 +230,10 @@ line used.
 *Held by* `test_bake_import_contracts`, `test_bake_folders.BakeFolders.test_no_star_import_in_bake_code`,
 `test_bake_layering.BakeLayering.test_bake_code_leaves_the_search_path_alone`. *From* 0459, 0460.
 
-**5.5 A value kept in memory goes through `code_ran.memo`.** No `lru_cache`, no table of a module that fills while it runs. What is the state of a
-run and no kept value stands in the test by name, with its reason.
-*Held by* `test_code_ran.Memos`. *From* 0459.
+**5.5 A value kept in memory goes through `code_ran.memo`.** No `lru_cache`, no module global set at its first use, no table of a module that fills while it runs. What is the state of a
+run and no kept value stands in the test by name, with its reason. A memo that is hit hands on what its filling used: its code, its data, and the files
+it looked for and did not find and the folders it listed (4.9).
+*Held by* `test_code_ran.Memos` and `test_code_ran.Record.test_a_memo_hit_hands_on_what_its_fill_did_not_find_and_the_folders_it_listed`. *From* 0459.
 
 **5.6 Python that a step starts goes through `bake/shared/step_record.py`,** so that its reads and its code count for the step.
 *Held by* `test_step_record_contract.Contract`, `test_bake_import_contracts.PythonStarts`. *From* 0459.
@@ -278,6 +281,7 @@ A row may be a name instead: it takes that set of `stand_ins`, so many forts sha
 A row names `kits`: a people's kit to `{house, wall}`; `houses`: the rooms of the town's houses whose street walls may carry windows; `keeps`: rooms whose walls stay as they are (the river gates). A side with one of the `houses` rooms across it (or itself one) wears `house`, the kit whose detail piece is a window; every other such side, the town's own wall, a stable, a gate, rock
 or a building the row does not name, wears `wall`, whose pieces carry no window, in the stone of the town's wall where the two meet. Both kits lay the square street gate. A town with no row keeps the people's kit.
 The same guards as `places` apply (a hand's kit, hewn rock, another people's kit, a room whose own words name another material). Nothing else reads the row: the found tool's twin (`tools/found_gd/edges/kit_face.gd`) takes a room's kit from its own words alone and reads neither `places` nor `streets`.
+`returns` is how a town closes the rest of a street's side beside its way (the stretch past the ways of a side, `side_frames.rests()`), where no room's own kit dresses it: the plain wall of the row's `kit`, in the colours most of that kit's own walls on the storey wear (`side_frames.town_face()`). A face with a kit keeps the stretch to itself, and a stretch the edge table states open (its own `open_by` in `runs_a` / `runs_b`, by the room across, else its face's own closure: the waterfront, the sea) stays open, `side_frames.stated_open()`. `low` names, by side key, the stretches that stay a parapet (a park's edge) and their height; `open` the ways nothing stands beside (a pier's end where a ship lies, the way into a village off a street). A ship's row names only the ways off its decks: the client's own bulwark closes that side beside the gangway (`MapRoomView.build_vessel_rails()`). A town with no row keeps the terrain's own courses there.
 A room's hand line may state its kit itself (the room field `wall_kit`): the hand's kit wins over every reading, and the room is a walled building whatever its sky (`presentation.walled_building()`): its closed sides stand in the kit, never in field stone or a fence. A kit whose row names the looks it is itself made of (`made_of`: the orc camp's logs are timber, its hides canvas and leather) shows its own pieces where the room says that look, not the plain wall of the look; for any other look the room's material still decides.
 An old people's set is renewed after these rows are asked (`retired` in the same file, `wall_kits.renewed()`): the room's walls, look and state map it to a modelled kit, and the rules of the section, first match first, name the kit a place or the room's own words call for: Tharbad's town stone for Numenorean work whose room stands in the town's own frame, black, polished and cut rock, plank and post walls.
 A room outside that frame but inside the town's spaces keeps its own wear rather than the town stone of its building (`wall_kits.town_stone_beyond()`). Walls of hewn or living rock borrowed from another room of the building answer to that room's words (`wear.lender()`). Dwarven work is left as it is.
@@ -286,8 +290,8 @@ In the cave shell the floor the reading lays is drawn where the shell has its su
 
 A wear state (worn, neglected, abandoned, forgotten, defiled, ruined) changes a room's walls only when its own name or description names damage or decay of its walls, stones, boards or building (`room_words` `STATE_*`, `words.damage_said()`). A sentence about another building, about what stands off to one side, or about a floor, paving or a pit wears no wall (`STATE_APART`). The roofed rooms of one building wear one kit family, voted by the walls their own words state (`wear.renewal()`, `building_vote()`); hand kits, rows of a town, linings, rooms cut in rock and a room whose words state another material stay. A side with no exit that faces outdoors, where the words state a window, takes the kit's window panel (`words.windows_said()`, `kit_face.window_stated()`; a row's `glazed` names the panel of a kit whose own details are blind): the sides the sentence names, and none elsewhere when they cannot take one; with no side named, one window lays on the first such side (west, north, east, south), windows on all of them but one, and only words of a window in every wall on all, so no plain wall tells where a hidden way is. A built place whose rooms name one stone gives it to the rooms that name none (`wear.place_words()`, a row marked `place`).
 
-*Held by* `tests/test_wall_wear.py`, `tests/test_layout_facts.py`, `tests/test_edges_kits.py`, `tests/test_battlements.py`, `tests/test_retired_kits.py`, `tests/test_state_forms.py`, `tests/test_shell_read_floors.py`, and for `streets` `test_wall_wear.AStreetsWallWearsTheTownsKit`, `test_edges_kits.AStreetsWallByWhatStandsBehindIt`, `tests/test_tharbad_street_edges.py` (the emitted edges of the real town and of the spaces inside it), and for a hand line `tests/test_hand_wall_kits_baked.py`.
-*From* 0174, FEAT.407, FEAT.753.
+*Held by* `tests/test_wall_wear.py`, `tests/test_layout_facts.py`, `tests/test_edges_kits.py`, `tests/test_battlements.py`, `tests/test_retired_kits.py`, `tests/test_state_forms.py`, `tests/test_shell_read_floors.py`, and for `streets` `test_wall_wear.AStreetsWallWearsTheTownsKit`, `test_edges_kits.AStreetsWallByWhatStandsBehindIt`, `tests/test_tharbad_street_edges.py` (the emitted edges of the real town and of the spaces inside it), and for a hand line `tests/test_hand_wall_kits_baked.py`, and for `returns` `tests/test_town_returns.py`.
+*From* 0174, FEAT.407, FEAT.753, MAPEDIT.1809, MAPEDIT.1810.
 
 **5.15 A window stands only where there is open air before it.** What stands before a stretch of wall is one fact
 (wall.stands_before, `bake/inputs/open_air.py`): another closed room, rock, raised earth, the town's wall or a lane's house within three units,
@@ -299,12 +303,12 @@ reads ways or secrets, so no window tells of a hidden one. The one window that l
 *From* FIX.1638.
 
 **5.16 The ground inside a town slopes only where its space states a hillside.** The `hillside` of a space in `data/overlays/layout_hand.json` gives the height of the town's ground at every point: lines from south to north with a height at each point, straight between the points
-and from line to line, in metres over the floor of the storey it names. `bake/inputs/hillside_spec.py` is its one reader. The rooms it names stand on it and their floors slope with it; a room in `ramps` has a sloping floor of its own; under a room in `over` the ground runs on. Open ground takes the higher of the slope and the town's own land; where the slope lies below its storey's floor, a ledge under the town, it takes the slope. A named room states no height of its
+and from line to line, in metres over the floor of the storey it names. `bake/inputs/hillside_spec.py` is its one reader. The rooms it names stand on it and their floors slope with it; a room in `ramps` has a sloping floor of its own, a `[y, height]` profile or, for a floor that also turns across, two or more lines as `lines` states them; under a room in `over` the ground runs on. Open ground takes the higher of the slope and the town's own land; where the slope lies below its storey's floor, a ledge under the town, it takes the slope. A wall over a room of a lower storey stands level where the slope beside it lies a storey or more down: that ground is the lower room's. Ground nearer to a floor of the wall's storey with no room under it keeps the slope. A named room states no height of its
 own (`elevation`, `instance_grade`): the layout stops on both. The town's land, the floors, the homes' doors, the walls' feet and the storey shown to a walker all follow from the one statement: on a ledge below the storey the slope is measured from, that storey is shown, for the ground is its land. Where one of two rooms stands on the hillside they meet across a side where their
 floors do, within `FLOORS_MEET`, whatever their storeys and the word of their exit, and the way between them is the ground itself, no stair; a way up or down over a greater rise, a storey at most, is a stair between them (`bake/layout_py/town_hill.py` `beside`, the ground record's `hb`, which the game reads). A town that states none keeps every byte of its land. No code names a town, a room or a height of one.
 Ordinary hillside lanes keep a maximum grade of 17.5%. On a paired up/down climb where both ramp rooms touch one cell north and one storey down, the trail may descend 8 m per 16 m cell. The floor edges must meet along that trail. Terrain profiles can rise to 184 m while room ramps retain their 46 m height limit.
 *Held by* `tests/test_hillside.py`, `tests/test_way_placement.py`, `tests/test_hand_exits_meet.py`, `tests/test_overlay_check.py`, `tests/town_hillside_smoke.gd`.
-*From* FEAT.763, MAPEDIT.1527.
+*From* FEAT.763, MAPEDIT.1527, MAPEDIT.1808.
 
 **5.17 The words name the way, never the view.** The kind of a way up or down is read from the rooms' sentences. A shape the land has as well (a slope, a climb) does not count in a clause about the distance or the horizon. A walked way with a door in the floor opens
 the floor only as wide as its lid (`under_door` in `data/props/way_shapes.json`), in the bake and in the game alike. A hidden lid of planks stays planks when it is found; it is a face of rock only where the room above it is natural rock underground.
@@ -345,6 +349,29 @@ The ground listed under `clear` there (the strip of the room behind the gate tha
 **5.24 A way's window stands where its two rooms meet, or in the middle of its own side.** The rooms meet where the neighbour reaches past the side's line by more than `TOUCHING` (`way_sides.py`): a room that lies inside its neighbour with the far edges level shares no stretch. A portal's `hand_front.along` moves the window of its face, except where a gate stands before the house (`gated`): there it places the house alone. In a built wall (`side_kit`) the hand's place holds only while the whole opening stays on the stretch the two rooms share; else the window stands in the middle of that stretch, where the wall is cut (`hand_holds()`).
 *Held by* `tests/test_edges_sides.py`, `tests/test_way_window_gates.py`.
 *From* FEAT.633, the bake of 2026-12-25.
+
+**5.25 A rail stands on the floor that carries it.** A rail or a low wall on a side of a room's floor keeps that floor and its own height across a
+drop; it never grows down to land read across the edge (`side_kits.rail_seats()`). The elven low wall also stands on open land and follows that
+land down, so a room's floor carries it only where a room of a lower storey lies under that floor beside the module
+(`piece_footing.over_lower()`).
+*Held by* `tests/test_side_kits.py`.
+*From* MAPEDIT.1567, MAPEDIT.1808.
+
+**5.26 A stream in a place is a stream, and its bank is the ground beside it.** Water rooms of a town, a wood or another place get a winding
+course with a bed, a level under the floors beside it and a drawn bank, never a full square of water (`frame_course.py`). A bridge whose words
+ask for a stream has one under its deck. The course ends rounded before dry ground; at a cliff it falls only where lower water lies in reach.
+What stands on a stream's side has its foot on the drawn bank, and past the brink of a storey's drop on the ground below, never in the air.
+Level ground that a wall or a house of a hillside needs wins over the bank, and the bank never falls onto the floor of a room below. A
+bridge's own stream in the open land that lost every point under the deck is laid again in its closed bed (`bridges_under.py`).
+*Held by* `tests/test_frame_course.py`, `tests/test_hillside.py`, `tests/test_frame_water_baked.py`, `tests/test_bridges_under.py`, and the
+checks `frame_water` and `bridge_water` in the bake.
+*From* MAPEDIT.1818, MAPEDIT.1819, MAPEDIT.1823.
+
+**5.27 A side a hand leaves open gets no guessed course.** A side set to "none" under `boundaries` in `data/overlays/layout_hand.json` is open
+(`side_hand.hand_open()`): a way there gets no course that only the terrain or the neighbouring sides suggest. A covered way, a way with a
+door, a side whose words name a course and a way through a kit wall keep theirs.
+*Held by* `tests/test_side_compose.py`, `tests/test_side_kits.py`.
+*From* MAPEDIT.1825, MAPEDIT.1827.
 
 ## 6. Edits made by hand
 
@@ -426,7 +453,7 @@ takes the whole map.
 | `7c` | decides ground cover and the bounds of planted rows in shared cells | tile |
 | `7y` | judges the finished land and stops the bake on a fault | check |
 | `7s` | places every wall, fence, front and cliff side | side |
-| `7sy` | judges the sides and what stands on the land, and stops the bake on a fault | check |
+| `7sy` | judges the sides and what stands on the land, and stops the bake on a fault; `bridge_water` stops it where a bridge in a place has lost the stream its words ask for, and only names a bridge over a dry ravine | check |
 | `7k` | makes the cave shells and the play zones | cave |
 | `7ky` | judges the cave shells and stops the bake on a fault | check |
 | `8s` | seats every way on the finished land and fixes its heights | room |
@@ -472,12 +499,14 @@ it deletes the line. Whoever finds another breach adds a line, with a ticket.
 | 2.5 | `mountain_block` of `5` holds two clocks; `edge_land.inputs` of `6e`, `baked_export` of `8x`, `room_tiles.export` of `8te` and `side_chunk.export` of `8ce` hold positions in the store; the kept verdict `layout_pieces` of `8y` holds the sum of the piece of `8x`, and every kept verdict holds full paths | FEAT.586 |
 | 2.5 | `room_tiles.bin` of `8te` holds the sums of the scripts that made it | BAKE.104 |
 | 2.5 | `room_tiles.bin` of `8te` holds the sum of `rooms.var`, by which the game knows that the baked prop list and appearances fit its rooms; the sum belongs in `manifest.json` of step `9` | BAKE.235 |
+| 2.5 3.4 | The stored bytes of `frame_storeys` of `7s` depend on how many workers made them; the values and the output files do not | BAKE.243 |
 | 2.6 | Ten steps from `7p` to `8t` read files of other steps | FEAT.586 |
 | 3.1 3.2 | `1m`, `1r`, `1t`, `3l`, `5h`, `5`, `6e`, `6c`, `6w`, `7`, `7p`, `7c`, `7s`, `8s`, `8`, `8o`, `8g`, `8t` and `8m` work on the whole map, or gather all of it, after a small edit; `props` does after a change of the map | BAKE.109 |
 | 3.3 | `world_edges`, `surface_doc`, `world_meta`, `surface_inputs` and the two of `heights_objects` are documents about the whole map, each in one piece | FEAT.586 |
 | 3.5 | The passes of step 5 after its tiles run over the whole map, on one core | BAKE.164 |
 | 3.7 | `6e`, `6c`, `7p`, `7c`, `7s`, `8i`, `8tp` and `8c` have no test of their own, only the rehearsal bake, whose differences warn; `8t` has neither | FEAT.586 |
-| 4.2 | A change of one table row that any room read makes all rooms of `8t` again: which rows a room reads is not kept per room | BAKE.149 |
+| 4.1 | The list of model sizes a side piece of `7s` keeps depends on what its worker laid before it: `side_kits.bounds()` hands a read on only once | BAKE.242 |
+| 4.2 | A change of one table row that any room read makes all rooms of `8t` again: which rows a room reads is not kept per room | BAKE.190 |
 | 4.2 | Shaders and `run.sh` count by their bytes: a comment in a shader wakes `8f`, one in `run.sh` wakes `8g`, `8f` and `8t` | FEAT.586 |
 | 4.2 | One sum over 14 tables, the box and the land's shape stands in every side of `7s`: a change of one makes all sides again | FEAT.586 |
 | 4.2 | `8` is woken by 55 files and opens 24 of them; for the other steps the next bake tells | PERF.196 |
@@ -487,11 +516,10 @@ it deletes the line. Whoever finds another breach adds a line, with a ticket.
 | 4.3 | One index of the store, of the rooms in a space and in a frame, is made again after a change of its code only when somebody raises its `index_version`; the test names it | FEAT.586 |
 | 4.6 | The height data, the floor shifts, the bake calls and the surface state have caches with rules of their own | FEAT.586 |
 | 4.8 | Kinds that nobody writes any more stay in the store | BAKE.139 |
-| 4.9 | The kept ground of Arda (`bake/land/arda_cache.py`) records only the code of its making. The one table it takes stands in its key, so nothing old comes back today | BAKE.159 |
 | 5.1 | The library module `story_cache` imports `bake_inputs`, which belongs to the runner | FEAT.586 |
 | 5.3 | Two modules still import a tool; the test names them | FEAT.586 |
 | 5.4 | Five modules still edit the search path; the test names them | FEAT.586 |
-| 6.1 | Three readers of floors and ground kinds pass over the hand layer | BAKE.147 |
+| 5.5 | `WATER_TERRAIN` of `map_layout` and `_PICTURES` of `produce` are still kept in a module global. Neither can bring back something old today; the test names both and says why | FIX.2395 |
 | 6.2 | 59 of the 77 fields that a room's hand line may carry end the bake without an answer (`open` in `ROOM_FIELD_ANSWERS`) | FIX.832 |
 | 7.2 | No check judges what `3l` and `3r` decide, and the game opens a release only after step `11` | FEAT.709 |
 | 7.5 | 19 counts still stop `7y` when they pass a number, and one stops `props` | FIX.737 |

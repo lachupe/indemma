@@ -10,8 +10,8 @@ const MISSING: int = 4
 const MAKE_USEC: int = 6000
 const START_USEC: int = 90000
 const CLOSE_LEAST: int = 8
-const CLOSE_MOST: int = 512
-const CLOSE_FRAMED: int = 128
+const CLOSE_THREADS: int = 4
+const CLOSE_SHARE: int = 128
 const RECORD_TAGS: Array[int] = [TileStore.RECORDS_ONLY]
 const TAGS: Array[int] = [TileStore.GEOMETRY]
 const PLACED: StringName = &"placed"
@@ -56,6 +56,31 @@ class Batch:
 		_lock.unlock()
 		if busy:
 			_idle.wait()
+
+class WallBatch:
+	extends Batch
+	var folded: Array[WallColumns.Folded] = []
+
+	func _init(rooms: Array[String], make_of: Callable) -> void:
+		super(rooms, make_of)
+		folded.resize(ceili(rooms.size() / float(CLOSE_SHARE)))
+
+	func make_share(share: int) -> void:
+		var end: int = mini((share + 1) * CLOSE_SHARE, ids.size())
+		var out := WallColumns.Folded.new()
+		for k: int in range(share * CLOSE_SHARE, end):
+			if not made[k] is RoomWalls:
+				make(k)
+			if not made[k] is RoomWalls:
+				return
+			var walls: RoomWalls = made[k]
+			out.add(walls)
+			made[k] = null
+		folded[share] = out
+
+	func store(walls: WallColumns, k: int) -> void:
+		@warning_ignore("integer_division")
+		walls.keep_folded(ids[k], folded[k / CLOSE_SHARE], k % CLOSE_SHARE)
 
 var store: TileStore = null
 var stage: int = IDLE
@@ -117,8 +142,8 @@ var _to_close: Array[String] = []
 var _closed_at: int = -1
 var _closed_configured: int = -1
 var _closed_version: int = -1
-var _facts: Batch = null
-var _closing: Batch = null
+var _facts: WallBatch = null
+var _closing: WallBatch = null
 var dropped_groups := PackedInt64Array()
 var _buildings: WeakRef = null
 var closures_made: int = 0
@@ -508,7 +533,7 @@ func close_some(catalogue: MapCatalogue, until: int, block: bool) -> bool:
 		while _closing.kept < _closing.ids.size():
 			var id: String = _closing.ids[_closing.kept]
 			if not _walls.has(id):
-				_walls.keep(id, _closing.made[_closing.kept])
+				_closing.store(_walls, _closing.kept)
 				closures_made += 1
 			_closing.kept += 1
 			if until >= 0 and Time.get_ticks_usec() >= until:
@@ -518,11 +543,11 @@ func close_some(catalogue: MapCatalogue, until: int, block: bool) -> bool:
 		facts_ms = Time.get_ticks_msec() - facts_from_ms
 	return dropped_groups.is_empty()
 
-func _next_facts(catalogue: MapCatalogue, block: bool) -> Batch:
-	return null if rooms_waiting and not block else _start_facts(catalogue, block)
+func _next_facts(catalogue: MapCatalogue, block: bool) -> WallBatch:
+	return null if rooms_waiting and not block else _start_facts(catalogue)
 
-func _start_facts(catalogue: MapCatalogue, block: bool) -> Batch:
-	var most: int = CLOSE_LEAST if not FanOut.may_fan_out() else CLOSE_MOST if block else CLOSE_FRAMED
+func _start_facts(catalogue: MapCatalogue) -> WallBatch:
+	var most: int = CLOSE_THREADS * CLOSE_SHARE if FanOut.may_fan_out() else CLOSE_LEAST
 	var ids: Array[String] = []
 	while not _to_close.is_empty() and ids.size() < most:
 		var id: String = _to_close.pop_back()
@@ -535,9 +560,9 @@ func _start_facts(catalogue: MapCatalogue, block: bool) -> Batch:
 	facts_batches += 1
 	if facts_from_ms < 0:
 		facts_from_ms = Time.get_ticks_msec()
-	var batch := Batch.new(ids, func(id: String) -> RoomWalls: return ShellFacts.of(catalogue, overlay, id, buildings))
+	var batch := WallBatch.new(ids, func(id: String) -> RoomWalls: return ShellFacts.of(catalogue, overlay, id, buildings))
 	batch.make(0)
-	batch.group = Workers.start_fan_out(func(k: int) -> void: batch.make(k + 1), ids.size() - 1, "RoomFill.facts")
+	batch.group = Workers.start_fan_out(func(share: int) -> void: batch.make_share(share), batch.folded.size(), "RoomFill.facts")
 	return batch
 
 func _facts_left() -> int:

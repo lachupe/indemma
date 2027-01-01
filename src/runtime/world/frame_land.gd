@@ -35,12 +35,12 @@ const BEHIND_SIDE: float = 0.3
 const WALL_FACE: float = 0.15
 ## Points a ground quad spans at most along a row (half a cell), so that the land's colour changes over it (soil_at()) unstreaked.
 const RUN_MOST: int = 4
+const FLAT: PackedVector3Array = [Vector3.UP, Vector3.UP, Vector3.UP, Vector3.UP, Vector3.UP, Vector3.UP]
 ## The open land's dry earth (InstanceSurround.DRY_EARTH) and how much of it shows in patches.
 const DRY_SHARE: float = 0.4
 ## The soil's noise (soil_at()): its seed, and its frequency a window unit (patches some eight cells across).
 const SOIL_SEED: int = 231
 const SOIL_FREQUENCY: float = 0.008
-const BODY_LOOK: Dictionary = {"daylight": 1.0, "body": 1.0}
 
 ## The window coordinate of a point's left edge (column `i`) and top edge (row `j`).
 static func window_x(land: Dictionary, per: int, origin: Vector3i, i: int) -> float:
@@ -89,9 +89,7 @@ static func make(land: FrameLandFile, frame: StringName, origin: Vector3i, groun
 	var norms := PackedVector3Array()
 	var cols := PackedColorArray()
 	var ground: Color = grounds[0] if not grounds.is_empty() else Color(0.42, 0.45, 0.34)
-	var noise := FastNoiseLite.new()
-	noise.seed = SOIL_SEED
-	noise.frequency = SOIL_FREQUENCY
+	var soil := Soil.new(grounds, origin, (wide + 1) * (deep + 1))
 	var bed: Color = ground * BED_SHADE
 	bed.a = 0.5
 	var sheets: Dictionary = {}
@@ -105,10 +103,14 @@ static func make(land: FrameLandFile, frame: StringName, origin: Vector3i, groun
 		if cut_floor.has("banks"):
 			join_banks(corners, heights, kinds, waters, cut_floor["banks"], e, per, origin)
 	var levels := {}
+	var sheet_levels := {}
 	for body_info: Dictionary in e.get("bodies", []):
 		var id := int(body_info["id"])
-		if water_kind(e, id) == "river" and sheet_shown(e, id, shown, cut + lift):
-			levels[id] = water_level(e, id) - lift
+		if not sheet_shown(e, id, shown, cut + lift):
+			continue
+		sheet_levels[id] = water_level(e, id) - lift
+		if water_kind(e, id) == "river":
+			levels[id] = sheet_levels[id]
 	var cover := land.cover_plane(frame)
 	var masonry: Dictionary[int, Vector2] = {}
 	var shore := Shore.contour(corners, heights, kinds, waters, wide, deep, Grid.SIZE / per, levels)
@@ -136,13 +138,13 @@ static func make(land: FrameLandFile, frame: StringName, origin: Vector3i, groun
 				continue
 			var h: float = heights[k]
 			var w: int = waters[k]
+			var top: int = j * (wide + 1) + i
+			var low: int = top + wide + 1
 			var edges: PackedFloat32Array = beside if kind == OPEN else corners
 			if tapered(edges, splits, wide, j, i):
 				var rises := quad_corners(edges, splits, wide, j, i)
 				var xa: float = window_x(e, per, origin, i)
 				var xb: float = window_x(e, per, origin, i + 1)
-				var top: int = j * (wide + 1) + i
-				var low: int = top + wide + 1
 				if shore.has(top) or shore.has(top + 1) or shore.has(low) or shore.has(low + 1):
 					var points: Array[Vector3] = [Vector3(xa, h, z0), Vector3(xb, h, z0), Vector3(xb, h, z1), Vector3(xa, h, z1)]
 					var indices: Array[int] = [top, top + 1, low + 1, low]
@@ -154,8 +156,8 @@ static func make(land: FrameLandFile, frame: StringName, origin: Vector3i, groun
 							points[m].y = rises[m]
 						if shore.has(idx):
 							points[m] += shore[idx] as Vector3
-						shades.append(bed if w != 0 else soil_at(points[m], grounds, origin, noise))
-					Shore.bank(verts, norms, cols, points, shades, center, bed if w != 0 else soil_at(center, grounds, origin, noise))
+						shades.append(bed if w != 0 else soil.at(points[m]))
+					Shore.bank(verts, norms, cols, points, shades, center, bed if w != 0 else soil.at(center))
 					if w != 0:
 						for m: int in 4:
 							points[m].y = levels[w]
@@ -163,7 +165,7 @@ static func make(land: FrameLandFile, frame: StringName, origin: Vector3i, groun
 					i += 1
 					continue
 				slope_quad(verts, norms, cols, Vector3(xa, rises[0], z0), Vector3(xb, rises[1], z0), Vector3(xb, rises[2], z1),
-					Vector3(xa, rises[3], z1), h, bed if w != 0 else Color.TRANSPARENT, grounds, origin, noise, gradients, top, low)
+					Vector3(xa, rises[3], z1), h, bed if w != 0 else Color.TRANSPARENT, soil, gradients, top, low)
 				if w != 0 and sheet_shown(e, w, shown, cut + lift):
 					sheet_quad(sheets, w, water_level(e, w) - lift, xa, xb, z0, z1)
 				i += 1
@@ -178,14 +180,15 @@ static func make(land: FrameLandFile, frame: StringName, origin: Vector3i, groun
 			if w != 0:
 				quad(verts, norms, cols, Vector3(x0, y, z0), Vector3(x1, y, z0), Vector3(x1, y, z1), Vector3(x0, y, z1), Vector3.UP, bed)
 			else:
-				soil_quad(verts, norms, cols, Vector3(x0, y, z0), Vector3(x1, y, z0), Vector3(x1, y, z1), Vector3(x0, y, z1), grounds, origin, noise)
+				soil_quad(verts, norms, cols, Vector3(x0, y, z0), Vector3(x1, y, z0), Vector3(x1, y, z1), Vector3(x0, y, z1), soil, top, top + run - i, low)
 			if w != 0 and sheet_shown(e, w, shown, cut + lift):
 				sheet_quad(sheets, w, water_level(e, w) - lift, x0, x1, z0, z1)
 			i = run
+	var treads := Shore.treads(verts, waters, wide, start, Grid.SIZE / per, TypedRead.arr(e, "bodies"), sheet_levels)
 	for j: int in range(deep):
 		for i: int in range(wide - 1):
 			var k: int = j * wide + i
-			if kinds[k] == ROCK or kinds[k + 1] == ROCK:
+			if (heights[k] == heights[k + 1] and kinds[k] == kinds[k + 1]) or kinds[k] == ROCK or kinds[k + 1] == ROCK:
 				continue
 			var step: float = heights[k] - heights[k + 1]
 			var first := j * (wide + 1) + i + 1
@@ -222,6 +225,9 @@ static func make(land: FrameLandFile, frame: StringName, origin: Vector3i, groun
 		var i: int = 0
 		while i < wide:
 			var k: int = j * wide + i
+			if heights[k] == heights[k + wide] and kinds[k] == kinds[k + wide]:
+				i += 1
+				continue
 			var step: float = heights[k] - heights[k + wide]
 			var first := (j + 1) * (wide + 1) + i
 			var walled := at_wall(corners, beside, first, first + 1)
@@ -266,13 +272,44 @@ static func make(land: FrameLandFile, frame: StringName, origin: Vector3i, groun
 			if retaining != 0:
 				mark_masonry(masonry, verts, cols, begun, retaining, levels.get(retaining, lo))
 			i = run
+	for drop: Dictionary in Shore.falls(waters, kinds, wide, deep, levels):
+		var cell: Vector2i = drop["cell"]
+		var body_id: int = drop["body"]
+		var from_y: float = drop["from"]
+		var to_y: float = drop["to"]
+		var near := Vector2(window_x(e, per, origin, cell.x), window_z(e, per, origin, cell.y))
+		var past := Vector2(window_x(e, per, origin, cell.x + 1), window_z(e, per, origin, cell.y + 1))
+		if bool(drop["down"]):
+			sheet_patch(sheets, body_id, Vector3(near.x, from_y, past.y), Vector3(past.x, from_y, past.y), Vector3(past.x, to_y, past.y), Vector3(near.x, to_y, past.y))
+		else:
+			sheet_patch(sheets, body_id, Vector3(past.x, from_y, near.y), Vector3(past.x, to_y, near.y), Vector3(past.x, to_y, past.y), Vector3(past.x, from_y, past.y))
 	add_far(e, per, origin, border_profile(heights, kinds, waters, corners, beside, far, e, per, origin, blocked, floors), ground, bed, [verts, norms, cols],
 		sheets, shown, cut + lift, lift, voids)
 	var water: Dictionary = {}
 	for id: Variant in sheets:
 		water[id] = [(sheets[id] as Dictionary)["verts"], (sheets[id] as Dictionary)["norms"], (sheets[id] as Dictionary)["cols"]]
 	var trees := grove_roots(e, per, origin, shown, land, frame, kinds, heights, beside)
-	return {"ground": [verts, norms, cols], "masonry": masonry, "water": water, "map_origin": Vector2(origin.x, -origin.y) * Grid.SIZE, "trees": trees}
+	return {"ground": [verts, norms, cols], "masonry": masonry, "water": water, "map_origin": Vector2(origin.x, -origin.y) * Grid.SIZE, "trees": trees,
+		"treads": treads,
+		"drawn": {"heights": heights, "kinds": kinds, "blocked": blocked, "start": start, "step": Grid.SIZE / per, "wide": wide}}
+
+static func stands_over(drawn: Dictionary, rect: Rect2, level: float) -> bool:
+	if drawn.is_empty():
+		return false
+	var heights: PackedFloat32Array = drawn["heights"]
+	var kinds: PackedByteArray = drawn["kinds"]
+	var blocked: PackedByteArray = drawn["blocked"]
+	var wide: int = drawn["wide"]
+	var step: float = drawn["step"]
+	var start: Vector2 = drawn["start"]
+	var low := Vector2i(((rect.position - start) / step).round()).max(Vector2i.ZERO)
+	var high := Vector2i(((rect.end - start) / step).round()).min(Vector2i(wide, heights.size() / wide))
+	for j: int in range(low.y, high.y):
+		for i: int in range(low.x, high.x):
+			var k: int = j * wide + i
+			if heights[k] > level and kinds[k] != ROCK and (blocked.is_empty() or blocked[k] == 0):
+				return true
+	return false
 
 static func grove_roots(e: Dictionary, per: int, origin: Vector3i, shown: int, land: FrameLandFile, frame: StringName,
 		kinds: PackedByteArray, heights: PackedFloat32Array, corners: PackedFloat32Array) -> Dictionary[String, Array]:
@@ -300,18 +337,14 @@ static func join_soil(corners: PackedFloat32Array, heights: PackedFloat32Array, 
 	for j: int in range(1, deep):
 		for i: int in range(1, wide):
 			var k := j * wide + i
-			if not is_nan(corners[k + j]):
-				continue
 			var a := k - wide - 1
 			var b := k - wide
 			var c := k - 1
+			if (heights[k] == heights[c] and heights[k] == heights[b] and heights[k] == heights[a]) or not is_nan(corners[k + j]):
+				continue
 			if kinds[a] != OPEN or kinds[b] != OPEN or kinds[c] != OPEN or kinds[k] != OPEN:
 				continue
 			if waters[a] or waters[b] or waters[c] or waters[k]:
-				continue
-			var high := maxf(maxf(heights[a], heights[b]), maxf(heights[c], heights[k]))
-			var low := minf(minf(heights[a], heights[b]), minf(heights[c], heights[k]))
-			if high == low:
 				continue
 			var hillside := slope.size() == heights.size() and slope[a] != 0 and slope[b] != 0 and slope[c] != 0 and slope[k] != 0
 			join_corner(corners, gradients, k + j, heights[a], heights[b], heights[c], heights[k], spacing, hillside)
@@ -435,6 +468,9 @@ static func join_walled(corners: PackedFloat32Array, gradients: PackedVector3Arr
 	for j: int in range(1, deep):
 		for i: int in range(1, wide):
 			var k := j * wide + i
+			var kind := kinds[k]
+			if kind == kinds[k - 1] and kind == kinds[k - wide] and kind == kinds[k - wide - 1]:
+				continue
 			if not is_nan(corners[k + j]) or in_doorway(doorways, Vector2i(i, j), start + Vector2(i, j) * spacing, spacing):
 				continue
 			var points: Array[int] = [k - wide - 1, k - wide, k - 1, k]
@@ -528,20 +564,45 @@ static func join_slope(corners: PackedFloat32Array, heights: PackedFloat32Array,
 	var reach: Rect2 = rect.grow(spacing)
 	var beside: Array = floors.filter(func(other: Dictionary) -> bool:
 		return not other.has("socket") and not other.has("channel") and reach.intersects(other["rect"]))
+	var cells: int = roundi(Grid.SIZE / ReliefMaths.RELIEF_STEP)
+	var met: Dictionary[Vector2i, float] = {}
 	for j: int in range(maxi(1, first.y), mini(last.y + 1, deep)):
 		for i: int in range(maxi(1, first.x), mini(last.x + 1, wide)):
 			if i != first.x and i != last.x and j != first.y and j != last.y:
 				continue
-			var point: Vector2 = start + Vector2(i, j) * spacing
-			var y: float = floor_at(plot, point)
-			for other: Dictionary in beside:
-				if (other["rect"] as Rect2).grow(SLIVER).has_point(point):
-					y = minf(y, floor_at(other, point))
+			var y: float = seam_at(plot, beside, start + Vector2(i, j) * spacing)
 			var meets: bool = true
 			for k: int in [(j - 1) * wide + i - 1, (j - 1) * wide + i, j * wide + i - 1, j * wide + i]:
 				meets = meets and kinds[k] != ROCK and waters[k] == 0 and absf(heights[k] - y) <= minf(spacing, 2.0)
 			if meets:
-				corners[j * (wide + 1) + i] = y
+				met[Vector2i(i, j)] = y
+	var sunk: Dictionary[Vector2i, float] = {}
+	for from: Vector2i in met:
+		for axis: int in 2:
+			var along: int = 1 - axis
+			var to: Vector2i = from
+			to[axis] += 1
+			if not met.has(to) or (from[along] != first[along] and from[along] != last[along]):
+				continue
+			var a: Vector2 = start + Vector2(from) * spacing
+			var over: float = 0.0
+			for node: int in range(1, cells):
+				var at: Vector2 = a
+				at[axis] = rect.position[axis] + rect.size[axis] * node / cells
+				var share: float = (at[axis] - a[axis]) / spacing
+				if share > 0.0 and share < 1.0:
+					over = maxf(over, lerpf(met[from], met[to], share) - seam_at(plot, beside, at))
+			sunk[from] = maxf(sunk.get(from, 0.0), over)
+			sunk[to] = maxf(sunk.get(to, 0.0), over)
+	for at: Vector2i in met:
+		corners[at.y * (wide + 1) + at.x] = met[at] - sunk.get(at, 0.0)
+
+static func seam_at(plot: Dictionary, beside: Array, point: Vector2) -> float:
+	var y: float = floor_at(plot, point)
+	for other: Dictionary in beside:
+		if (other["rect"] as Rect2).grow(SLIVER).has_point(point):
+			y = minf(y, floor_at(other, point))
+	return y
 
 static func floor_at(plot: Dictionary, at: Vector2) -> float:
 	var level: float = float(plot["floor"]) + SurfaceRank.offset(SurfaceRank.Layer.FRAME_LAND)
@@ -833,7 +894,7 @@ static func edge_tapered(corners: PackedFloat32Array, a: int, b: int) -> bool:
 	return not (is_nan(corners[a]) and is_nan(corners[b]))
 
 static func slope_quad(verts: PackedVector3Array, norms: PackedVector3Array, cols: PackedColorArray, a: Vector3, b: Vector3, c: Vector3, d: Vector3,
-		own: float, colour: Color, grounds: Array, origin: Vector3i, noise: FastNoiseLite, gradients: PackedVector3Array, top: int, low: int) -> void:
+		own: float, colour: Color, soil: Soil, gradients: PackedVector3Array, top: int, low: int) -> void:
 	a.y = own if is_nan(a.y) else a.y
 	b.y = own if is_nan(b.y) else b.y
 	c.y = own if is_nan(c.y) else c.y
@@ -843,8 +904,7 @@ static func slope_quad(verts: PackedVector3Array, norms: PackedVector3Array, col
 		normal = -normal
 	var shades: Array[Color] = [colour, colour, colour, colour]
 	if colour.a <= 0.0:
-		shades = [soil_at(a, grounds, origin, noise), soil_at(b, grounds, origin, noise), soil_at(c, grounds, origin, noise),
-			soil_at(d, grounds, origin, noise)]
+		shades = [soil.corner(top, a), soil.corner(top + 1, b), soil.corner(low + 1, c), soil.corner(low, d)]
 	verts.append_array(PackedVector3Array([a, b, c, a, c, d]))
 	var indices: Array[int] = [top, top + 1, low + 1, low]
 	for m: int in [0, 1, 2, 0, 2, 3]:
@@ -1045,7 +1105,7 @@ static func water_level(e: Dictionary, id: int) -> float:
 	return 0.0
 
 static func body_look(e: Dictionary, id: int, map_origin: Vector2) -> Dictionary:
-	var look := BODY_LOOK.merged({"map_origin": map_origin})
+	var look := WaterShaders.BODY_LOOK.merged({"map_origin": map_origin})
 	for info: Dictionary in e.get("bodies", []):
 		if int(info["id"]) != id or info.get("kind") != "river" or not info.has("current"):
 			continue
@@ -1066,15 +1126,37 @@ static func face_colour(face: int, families: Array, seed_index: int) -> Color:
 	var shade: float = 0.92 + 0.16 * float(hash(seed_index) % 4) / 3.0
 	return Color(base.r * shade, base.g * shade, base.b * shade)
 
-## A top of the open land, each corner in the soil's colour there (soil_at()).
 static func soil_quad(verts: PackedVector3Array, norms: PackedVector3Array, cols: PackedColorArray, a: Vector3, b: Vector3, c: Vector3, d: Vector3,
-		grounds: Array, origin: Vector3i, noise: FastNoiseLite) -> void:
-	var corners: Array[Color] = [soil_at(a, grounds, origin, noise), soil_at(b, grounds, origin, noise), soil_at(c, grounds, origin, noise),
-		soil_at(d, grounds, origin, noise)]
+		soil: Soil, from: int, to: int, low: int) -> void:
+	var first := soil.corner(from, a)
+	var third := soil.corner(low + to - from, c)
 	verts.append_array(PackedVector3Array([a, b, c, a, c, d]))
-	for n: int in [0, 1, 2, 0, 2, 3]:
-		norms.append(Vector3.UP)
-		cols.append(corners[n])
+	norms.append_array(FLAT)
+	cols.append_array(PackedColorArray([first, soil.corner(to, b), third, first, third, soil.corner(low, d)]))
+
+class Soil:
+	extends RefCounted
+
+	var grounds: Array
+	var origin: Vector3i
+	var noise := FastNoiseLite.new()
+	var colours := PackedColorArray()
+
+	func _init(of: Array, at_origin: Vector3i, corners: int) -> void:
+		grounds = of
+		origin = at_origin
+		noise.seed = SOIL_SEED
+		noise.frequency = SOIL_FREQUENCY
+		colours.resize(corners)
+		colours.fill(Color.TRANSPARENT)
+
+	func corner(index: int, point: Vector3) -> Color:
+		if colours[index].a == 0.0:
+			colours[index] = at(point)
+		return colours[index]
+
+	func at(point: Vector3) -> Color:
+		return FrameLand.soil_at(point, grounds, origin, noise)
 
 ## The open land's colour at window point `at`: patches of the world's grounds round the instance and of dry earth, by a noise of the
 ## world's position (the window's origin added, so a storey's window and another's agree), as SurroundField's soil.
@@ -1324,7 +1406,8 @@ static func meshes_of(made: Dictionary, reaches: Dictionary[int, Dictionary] = {
 		if reaches.has(id):
 			river.assign(reaches[id])
 		meshes[id] = mesh_of(made["water"][id], {}, river)
-	return {"ground": mesh_of(made["ground"], made["masonry"]), "water": meshes, "map_origin": made["map_origin"], "trees": TypedRead.dict(made, "trees")}
+	return {"ground": mesh_of(made["ground"], made["masonry"]), "water": meshes, "map_origin": made["map_origin"], "trees": TypedRead.dict(made, "trees"),
+		"treads": TypedRead.dict(made, "treads"), "drawn": TypedRead.dict(made, "drawn")}
 
 ## build_from()'s node under `parent`, where there is a land.
 static func add_to(parent: Node3D, made: Dictionary, file: FrameLandFile, frame: StringName, ground_material: Material) -> void:

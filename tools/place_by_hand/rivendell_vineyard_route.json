@@ -1,0 +1,69 @@
+{
+	"name": "rivendell-vineyard-route",
+	"who": "the user, MAPEDIT.1799 and MAPEDIT.1800: \"Do exit up with staid then long lane, then one more drawn exit up next to the last room, and then the player lands in the room 1n. Actually, sort of this fake roads, so that every room represents the exits properly.\"",
+	"note": "Points are cells of the town's frame (x = X / 16, y = -Z / 16), from the foot up, without heights: the bake lays them on the hillside. `stairs`: the points a stair starts at, each running straight to the next point. `width`: the clear walk. The three benches at the bends are hand rows of 101335 in data/overlays/readings.json, beside its railing: a `hand` list here would replace the one there. In world units the points are X,Z 6370,408 / 6370,396 / 6370,392 / 6365,380 / 6371,364 / 6368,352 / 6365,340 / 6371,330 / 6368,322 / 6368,320 / 6368,310.",
+	"rooms": [
+		{
+			"room": "map:8020",
+			"frame": "space:rivendell-2",
+			"fields": {
+				"path_course": {
+					"up": {
+						"points": [
+							[
+								398.125,
+								-25.5
+							],
+							[
+								398.125,
+								-24.75
+							],
+							[
+								398.125,
+								-24.5
+							],
+							[
+								397.8125,
+								-23.75
+							],
+							[
+								398.1875,
+								-22.75
+							],
+							[
+								398.0,
+								-22.0
+							],
+							[
+								397.8125,
+								-21.25
+							],
+							[
+								398.1875,
+								-20.625
+							],
+							[
+								398.0,
+								-20.125
+							],
+							[
+								398.0,
+								-20.0
+							],
+							[
+								398.0,
+								-19.375
+							]
+						],
+						"width": 3.2,
+						"stairs": [
+							0,
+							9
+						]
+					}
+				}
+			},
+			"evidence": "8020 Vineyards, up to 101335 Steep Path through the Vineyards: a stair of eight broad steps, a winding gravel lane and a second stair of eight steps to the level ground at the top, where before one arrow lay on the seam. The room texts: \"small benches have been set at the bends of the path\", \"serpentine route\". Undo: drop this line (spec rivendell-vineyard-route)."
+		}
+	]
+}

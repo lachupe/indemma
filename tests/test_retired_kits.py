@@ -24,7 +24,7 @@ from bake.room_rules.room_facts.people import People  # noqa: E402
 from bake.room_rules.room_facts.world import World  # noqa: E402
 
 OLD_FOLDERS = ("wallkits/", "cavekit/", "dungeonkit/")
-KEPT_FOLDERS = ("wallkits/low_walls/", "wallkits/eaves/")
+KEPT_FOLDERS = ("wallkits/eaves/",)
 DWARVEN_WAITING = {"dwarven", "dwarven_ruined", "dwarven_defiled", "dwarven_cut"}
 OLD_KIT_ROWS = DWARVEN_WAITING | {
     "elven", "elven_house", "elven_house_ruined",
@@ -38,12 +38,8 @@ def is_old(own):
     return path.startswith(OLD_FOLDERS) and not path.startswith(KEPT_FOLDERS)
 
 
-def wall_files(row):
-    return [*row.get("files", {}).values(), *[own for own_list in row.get("variants", {}).values() for own in own_list]]
-
-
 def old_kits():
-    return {name for name, row in wall_kits.kits().items() if any(map(is_old, wall_files(row)))}
+    return {name for name, row in wall_kits.kits().items() if "wall" not in row["files"]}
 
 
 def borrowed(node):
@@ -94,6 +90,12 @@ class RetiredKits(unittest.TestCase):
     def test_no_place_street_or_stand_in_names_an_old_kit(self):
         for part in ("places", "streets", "stand_ins"):
             self.assertEqual(set(), names_in(wall_kits.table()[part], old_kits()), part)
+
+    def test_no_form_turns_a_kit_into_an_old_one(self):
+        old = old_kits()
+        turned = {(kit, state, new) for kit, forms in wall_kits.table()["forms"].items()
+                  for state, new in forms.items() if new != kit and new in old}
+        self.assertEqual(set(), turned)
 
     def test_the_choosing_rule_never_gives_an_old_wall_but_dwarven_work(self):
         old = old_kits()

@@ -9,7 +9,7 @@ from bake.shared.common import PROJECT
 
 TABLE = "data/house_kit/outer_crowns.json"
 KIT_TABLES = (TABLE, "data/house_kit/outer/forts.json", "data/house_kit/outer/homes.json", "data/house_kit/outer/hobbit.json",
-              "data/house_kit/outer/ruins.json")
+              "data/house_kit/outer/rock_homes.json", "data/house_kit/outer/ruins.json")
 
 
 @code_ran.memo()
@@ -40,3 +40,18 @@ def hangs_leaf(space, way_in, key, whole, project=PROJECT):
     if plan.get("way", key) != key or plan.get("leaf_kind") in (None, "none"):
         return False
     return any(part.get("part") == "door_leaf" for part in plan.get("placements") or ())
+
+
+def own_leaf(space, room, side, project=PROJECT):
+    for part in (kit_plans(project).get(space) or {}).get("placements") or ():
+        if part.get("part") == "door_leaf" and part.get("way") == [room, side]:
+            return part
+    return {}
+
+
+def door_along(space, room, side, project=PROJECT):
+    leaf = own_leaf(space, room, side, project)
+    if not leaf:
+        return None
+    east, _up, south = leaf["origin"]
+    return float(east) if side in ("north", "south") else -float(south)

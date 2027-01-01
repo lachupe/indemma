@@ -407,7 +407,7 @@ licences and installed files `asset-provenance.json`'s, the model the game draws
 | `tests/test_image_library.py`, `tests/test_bulk_images.py`, `tests/test_things.py`, `tests/test_import_mobs.py` | The picture library, bulk pictures, things records, the mob import | python_unittests |
 | `python3 tools/meshy/test_prompt.py` | `prompt.py` and `family.json`, nothing sent | by hand |
 | `creatures_smoke`, `mobs_smoke`, `weapons_smoke`, `weapon_assets_smoke`, `figure_pool_smoke`, `skin_binding_smoke`, `demo_studio_smoke` | Catalogue, mob data, weapons and their files, bodies | fast |
-| `wall_kits_smoke`, `door_leaf_kits_smoke`, `way_kit_smoke`, `meshy_looks_smoke` | Wall kits, door leaves, way models, kit looks on prop kinds | fast |
+| `wall_kits_smoke`, `door_leaf_kits_smoke`, `way_kit_smoke`, `loose_stone_smoke`, `meshy_looks_smoke` | Wall kits, door leaves, way models, loose stone pieces, kit looks on prop kinds | fast |
 | `animation_smoke`, `notables_smoke`, `body_scale_smoke`, `props_smoke` | Clips and retargets, notables, body heights, props | map |
 
 Run them with `tests/run_all.sh NAME ...` (`docs/current/testing-and-tools.md`). After installing assets, import

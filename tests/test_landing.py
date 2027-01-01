@@ -1251,6 +1251,12 @@ class AWorldFreshButNotOneVerifiedBake(LandBase):
         self.assertTrue(self.owed.exists())
         self.assertFalse(moved)
 
+    def test_the_checks_override_reaches_the_owed_checks(self):
+        done, _ = self.bake_first("--dry-run", "--checks-probe=warn", STUB_OWED_RED="")
+        said = done.stdout + done.stderr
+        self.assertEqual(done.returncode, 0, said)
+        self.assertRegex(said, r"stub preflight --owed=.* --checks-probe=warn")
+
     def test_a_red_owed_check_pushes_nothing(self):
         done, moved = self.bake_first(STUB_OWED_RED="1")
         self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
@@ -1302,6 +1308,51 @@ class FactsCheckScope(LandBase):
         done = self.land(wt, "--gate")
         self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
         self.assertIn("facts.py check refused", done.stderr)
+
+
+class AReleaseCheck(LandBase):
+    """FIX.2439: a landing with a bake or a changed release list runs the release closure check and refuses when it skipped.
+    tests/test_release_closure.py is a stub here that skips, passes or fails by STUB_CLOSURE."""
+
+    def setUp(self):
+        super().setUp()
+        other = self.worktree("seed-closure")
+        shutil.copy(ROOT / "tools/release_check.py", other / "tools/release_check.py")
+        self.commit(other, "a closure check", tests__test_release_closure_dot_py=(
+            "import os\nimport unittest\n\n\nclass Closure(unittest.TestCase):\n    def test_closure(self):\n"
+            "        if os.environ.get('STUB_CLOSURE') == 'skip':\n            self.skipTest('no store checkout here')\n"
+            "        self.assertEqual(os.environ.get('STUB_CLOSURE'), 'pass')\n"))
+        git(other, "push", "-q", "origin", "HEAD:main")
+
+    def release_list_landing(self, closure):
+        wt = self.worktree("release-" + closure)
+        self.commit(wt, "a list\n\nChangelog: List (T.11)", data__release__models_dot_txt=closure)
+        return self.land(wt, "--gate", STUB_CLOSURE=closure)
+
+    def test_a_skipped_check_refuses_a_changed_release_list_and_says_what_to_run(self):
+        before = git(self.scratch.origin, "rev-parse", "main").stdout
+        done = self.release_list_landing("skip")
+        self.assertEqual(done.returncode, 5, done.stdout + done.stderr)
+        self.assertIn("tools/store.sh pull", done.stderr)
+        self.assertEqual(git(self.scratch.origin, "rev-parse", "main").stdout, before)
+
+    def test_a_skipped_check_refuses_a_carried_bake(self):
+        wt = self.worktree("world")
+        self.commit(wt, "a world\n\nChangelog: World (T.12)", data__world__manifest_dot_json="{}")
+        done = self.land(wt, "--gate", STUB_CLOSURE="skip")
+        self.assertEqual(done.returncode, 5, done.stdout + done.stderr)
+
+    def test_a_failed_check_stops_and_a_passed_one_lands(self):
+        failed = self.release_list_landing("fail")
+        self.assertEqual(failed.returncode, 1, failed.stdout + failed.stderr)
+        passed = self.release_list_landing("pass")
+        self.assertEqual(passed.returncode, 0, passed.stdout + passed.stderr)
+
+    def test_another_landing_does_not_need_it(self):
+        wt = self.worktree("other")
+        self.commit(wt, "other\n\nChangelog: Other (T.13)", other_dot_txt="o", data__world__bake_pending_dot_json="{}")
+        done = self.land(wt, "--gate", STUB_CLOSURE="skip")
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
 
 
 class MainMovedByABakeInput(LandBase):

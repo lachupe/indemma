@@ -115,6 +115,7 @@ func run() -> void:
 	for word: String in ["about", "state", "errors", "frames", "dialogs", "story", "engine", "windows"]:
 		var told: Dictionary = await ask(word)
 		check(bool(told.get("ok", false)), "%s answers: %s" % [word, JSON.stringify(told).left(200)])
+	await resting_state_is_left_alone()
 	await long_story_is_cut()
 	check(str((await ask("look", "readers.vitals")).get("object", "")) == "CharVitals", "look reads an object")
 	var found: Dictionary = await ask("find", "ConsolePanel")
@@ -130,7 +131,7 @@ func run() -> void:
 	link.feed([["MMapper.Session.State", {"role": "driving", "upstream": "connected", "game": "playing", "echo": true, "trade": 1}]])
 	await settle()
 	check(bool((await ask("feed", "Char.Vitals {\"hp\":17}")).get("ok", false)) and int(app.readers.vitals.vitals.get("hp", 0)) == 17, "a package is fed")
-	check(bool((await ask("hold")).get("ok", false)) and not app.link.is_processing(), "the link is held")
+	check(bool((await ask("hold")).get("ok", false)) and app.link.held, "the link is held")
 
 	check(await refused("set", "game_hands.own_client true") and await refused("own", "") and await refused("own", "guess") and not app.game_hands.own_client, "a visit cannot be made the game's own client")
 	check(await refused("call", "game_hands.set [\"own_client\", true]") and await refused("call", "commands.set_indexed [\"scripts:allowed\", true]"), "nor round it")
@@ -216,7 +217,7 @@ func run() -> void:
 
 	visitor.put_data(TelnetLines.message(GameHands.ASK, {"id": 900, "word": "stop"}))
 	check(await wait_until(func() -> bool: return not app.client_port.connected(), 5.0), "the visitor leaves")
-	check(app.link.is_processing(), "and nothing stays held")
+	check(not app.link.held, "and nothing stays held")
 	check(await let_in() and bool((await ask("about")).get("ok", false)), "a second visit is answered")
 	var costs: Dictionary = (await ask("frames")).get("recording_costs", {})
 	print("inspector_smoke: recording costs %s" % [costs])
@@ -470,9 +471,9 @@ func commands_typed() -> void:
 	check("\n".join(app.console.all_lines()).contains("buttons: "), "the same commands are typed in the game")
 	app.commands.run_typed("#drive hold")
 	await settle(2)
-	check(not app.link.is_processing(), "the link is held by a typed line")
+	check(app.link.held, "the link is held by a typed line")
 	app.game_hands.attend(GameHands.HOLD_MOST_S + 1.0)
-	check(app.link.is_processing(), "and goes on by itself")
+	check(not app.link.held, "and goes on by itself")
 	app.commands.run_typed("#drive set hud.hints.hold_seconds 9")
 	await settle(3)
 	check("\n".join(app.console.all_lines()).contains("needs Player scripts"), "a refusal is told")
@@ -623,6 +624,35 @@ func answer_in(bytes: PackedByteArray) -> Dictionary:
 			return told if told is Dictionary else {}
 		start = bytes.find(TelnetLines.IAC, end + 2)
 	return {}
+
+func resting_state_is_left_alone() -> void:
+	var inspector: Inspector = app.inspector
+	check(inspector.recording and inspector.followed.is_empty(), "the record is kept and nothing is followed")
+	await settle(5)
+	var looked: int = inspector.looked_at_state
+	var frames: int = 0
+	var began: int = Time.get_ticks_msec()
+	while Time.get_ticks_msec() - began < 600:
+		await process_frame
+		frames += 1
+	var most: int = ceili(600.0 / Inspector.STATE_LOOKED_AT_EVERY_MSEC) + 3
+	check(inspector.looked_at_state - looked <= most, "at rest the state is compared a few times a second, not every frame: %d in %d frames" % [
+		inspector.looked_at_state - looked, frames])
+	var before: int = inspector.record.entries.size()
+	app.readers.vitals.vitals["wimpy"] = 23
+	var told: bool = await wait_until(func() -> bool: return JSON.stringify(inspector.record.entries.slice(before)).contains("wimpy"), 3.0)
+	check(told, "a change no package brought is still told")
+	before = inspector.record.entries.size()
+	app.readers.vitals.vitals["wimpy"] = 24
+	link.feed([["Char.Vitals", {"hp": 18}]])
+	var since: Array[Dictionary] = inspector.record.entries.slice(before)
+	var first: Dictionary = since[0] if not since.is_empty() else {}
+	check(JSON.stringify(first).contains("wimpy") and not JSON.stringify(first).contains("Char.Vitals"),
+		"a change from before a package is told first and not as the package's: %s" % [first])
+	before = inspector.record.entries.size()
+	app.readers.vitals.vitals["wimpy"] = 25
+	await inspector.ask("state")
+	check(JSON.stringify(inspector.record.entries.slice(before)).contains("wimpy"), "an answer is given after the record has caught up")
 
 func long_story_is_cut() -> void:
 	const PHRASE: String = "seven-crooked-lanterns"

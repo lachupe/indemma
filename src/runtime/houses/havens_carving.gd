@@ -17,6 +17,7 @@ const SILVER: Color = Color("e2ebec")
 const LIMESTONE: Color = Color("f7f2e3")
 const TIDE: Color = Color("a6b0ab")
 const PATINA: Array[Color] = [Color("c7d7d1"), Color("d2dbd7"), Color("bdcfcb")]
+const RELIEF: float = 0.35
 
 var _tool := SurfaceTool.new()
 var _plane := Transform3D.IDENTITY
@@ -52,6 +53,7 @@ static func variant(house: String, edge: String, reverse: bool) -> int:
 
 func _rib(start: Vector2, control: Vector2, finish: Vector2, width: float) -> void:
 	var previous := PackedVector3Array()
+	var outward := -_plane.basis.z.normalized()
 	for step: int in range(13):
 		var t := step / 12.0
 		var point := start.lerp(control, t).lerp(control.lerp(finish, t), t)
@@ -64,7 +66,7 @@ func _rib(start: Vector2, control: Vector2, finish: Vector2, width: float) -> vo
 		if step > 0:
 			for i: int in range(2):
 				var normal := (section[i] - previous[i]).cross(previous[i + 1] - previous[i]).normalized()
-				HouseKitCrown.emit_quad(_tool, previous[i], section[i], section[i + 1], previous[i + 1], normal)
+				HouseKitCrown.emit_quad(_tool, previous[i], section[i], section[i + 1], previous[i + 1], outward.slerp(normal, RELIEF))
 		previous = section
 
 func _leaf(root: Vector2, tip: Vector2, bend: float, width: float) -> void:

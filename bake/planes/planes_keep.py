@@ -4,8 +4,8 @@
 A tile leaves two pieces: its result (planes_region.run()'s report and result) and its block, the land as it is laid (bake/planes/tile_laying.py). The
 result is read back where the tile's input pieces are unchanged (bake/shared/tile_pieces.py) and its earlier neighbours left the land its solve may
 read as they left it when it was solved (Land.seen(), the live part of the key). The block is read back where the state of its window is the one it was
-laid on (Land.key(), kept in it). NoKeep keeps nothing: every tile is solved and laid. Everything after the tiles (the massifs, the word cliffs, the
-join, the contract, the face kinds) runs again on the world so made.
+laid on (Land.key(), kept in it). NoKeep keeps nothing: every tile is solved and laid. The passes after the tiles read the whole
+world so made: the word cliffs, the join and the face kinds are kept whole (bake/planes/stage_folder.py kept_pass()), the others run again.
 """
 from __future__ import annotations
 
@@ -104,15 +104,16 @@ TILE_READS = {
     "in.under_water": ROOM,
     "in.ridges": ROOMS_IN,
     "in.lakes": ROOMS_IN,
+    "in.walks": ROOMS_IN,
     "in.entrances": ROOMS_IN,
     "in.falls": ROOMS_IN,
     "in.canyon_gorges": ROOMS_IN,
     "in.sea_cliffs": ROOMS_IN,
     "in.houses": ROOMS_IN,
     "in.sockets": ROOMS_IN,
-    "in.summits": WHOLE,
+    "in.summits": not_read("bake/surface/surface_window.py raster_summits (the surface's tiles); a tile keeps them as the land it is given"),
     "in.rivers": WHOLE,
-    "in.mountain": WHOLE,
+    "in.mountain": GRID,
     "in.sea_level": WHOLE,
     "in.way_down_reach": WHOLE,
     "in.way_hole_margin": WHOLE,
@@ -141,6 +142,7 @@ TILE_READS = {
     "pc.front_stairs": ROOM,
     "pc.front_stairs_at_face": ROOM,
     "pc.waterways": WHOLE,
+    "pc.laid_ground": CELLS,
     "pc.footprint_cells": CELLS,
     "pc.vacated_cells": CELLS,
     "pc.deck_cells": CELLS,
@@ -231,7 +233,42 @@ class SeenLand:
         return self._fine[at]
 
 
+class SeenMountain:
+    """The mountains' field (bake/mountain/field.py MountainField) as a tile's window reads it, by the whole grid's points: a point outside the
+    window its key covers, less the cell the coarser grid is read across, raises, since no key names it. `up` and `share` are for the stamps of the
+    constraint pieces (constraint_pieces.Reach), which decide only what is read back."""
+
+    def __init__(self, field, cells, shape):
+        self._field, self.win = field, window_of(cells, field.box, shape, READ_CELLS - 1)
+        self.up, self.share = field.up, field.share
+
+    def _inside(self, j0, j1, i0, i1):
+        if j0 < self.win[0] or j1 > self.win[1] or i0 < self.win[2] or i1 > self.win[3]:
+            raise TileReadError("a tile read the mountains at %s, outside the points its key covers %s" % ((j0, j1, i0, i1), self.win))
+
+    def block(self, j0, j1, i0, i1):
+        self._inside(j0, j1, i0, i1)
+        return self._field.block(j0, j1, i0, i1)
+
+    def share_block(self, j0, j1, i0, i1):
+        self._inside(j0, j1, i0, i1)
+        return self._field.share_block(j0, j1, i0, i1)
+
+    def at(self, js, is_):
+        if len(js):
+            self._inside(int(np.min(js)), int(np.max(js)) + 1, int(np.min(is_)), int(np.max(is_)) + 1)
+        return self._field.at(js, is_)
+
+
+def seen_whole(whole, cells):
+    """The whole map's parts (surface_bake.whole_map_of()) as the window of the tile at `cells` sees them."""
+    field = whole["mountain"]
+    return whole if field is None else dict(whole, mountain=SeenMountain(field, cells, (field.up.rows, field.up.columns)))
+
+
 def _cells(name, value):
+    if isinstance(value, dict):
+        return dict(zip(sorted(_cells(name, list(value))), (value[c] for c in sorted(value)), strict=True))
     out = set()
     for c in value:
         if not (isinstance(c, (list, tuple)) and len(c) == 2):
@@ -242,7 +279,7 @@ def _cells(name, value):
 
 class Inputs:
     """What the planes tiles read, sorted by TILE_READS into the records bake/shared/tile_pieces.py compares: `fields` {name: {room: value}},
-    `ctx` {name: digest}, `windows` {name: grid} and `runs` {name: (water runs, levels)} (windowed per tile), `cells` {name: set of (x, y)} (per
+    `ctx` {name: digest}, `windows` {name: grid} and `runs` {name: (water runs, levels)} (windowed per tile), `cells` {name: set of (x, y), or {(x, y): value}} (per
     tile, the cells in its window)."""
 
     def __init__(self, room_ids, fine_shape):
@@ -304,7 +341,8 @@ class Inputs:
         for n, (runs, levels) in self.runs.items():
             out["w." + n] = runs_digest(runs, levels, window_of(cells, box, self.fine_shape, margin))
         for n, s in self.cells.items():
-            out["c." + n] = digest_of(sorted(c for c in s if x0 - margin <= c[0] <= x1 + margin and y0 - margin <= c[1] <= y1 + margin))
+            near = sorted(c for c in s if x0 - margin <= c[0] <= x1 + margin and y0 - margin <= c[1] <= y1 + margin)
+            out["c." + n] = digest_of([(c, s[c]) for c in near] if isinstance(s, dict) else near)
         return out
 
 

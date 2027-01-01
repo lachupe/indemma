@@ -263,7 +263,7 @@ func room_panel_checks(hud: Hud) -> void:
 		"and nothing under an ordinary way out: %s" % hud.info.exits_text())
 	hud.menu.registry.set_developer(false)
 	app.update_room_details()
-	app.mob_db.record_examined("renegade uruk", "examine uruk", "uruk", "A renegade uruk stands here, scowling.")
+	app.mob_db.record_examined("renegade uruk", "examine uruk", "uruk", "A renegade uruk stands here, scowling.\nA renegade uruk is in an excellent condition.")
 	app.link.feed([["Room.Chars.Set", [
 		{"id": 7, "name": "a renegade uruk", "type": "npc"},
 		{"id": 8, "name": "a renegade uruk", "type": "npc"},
@@ -695,9 +695,9 @@ func examine_checks(link: OfflineLink) -> void:
 	check(link.sent.back() == "look uruk", "the look is sent")
 	check(app.mob_db.examining(), "and the database waits for the reply")
 	link.feed([["MMapper.Terminal.Output", {"text": "A tall, scarred orc.\r\n", "source": "mud", "goAhead": false}]])
-	link.feed([["MMapper.Terminal.Output", {"text": "It is in excellent condition.\n* HP:Fine> ", "source": "mud", "goAhead": true}]])
+	link.feed([["MMapper.Terminal.Output", {"text": "A renegade uruk is in an excellent condition.\n* HP:Fine> ", "source": "mud", "goAhead": true}]])
 	var record: Dictionary = app.mob_db.entry("renegade uruk")
-	check(str(record.get("description", "")) == "A tall, scarred orc.\nIt is in excellent condition.",
+	check(str(record.get("description", "")) == "A tall, scarred orc.",
 		"the reply up to the prompt becomes the description: %s" % str(record.get("description", "")))
 	check("uruk" in record.get("keywords", []), "and the word it answered to is a keyword")
 

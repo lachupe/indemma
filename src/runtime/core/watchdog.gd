@@ -23,6 +23,7 @@ var _beat_ms: int = 0
 var _beat_frame: int = -1
 var _budget: FrameBudget = null
 var _holds: Dictionary[StringName, Array] = {}
+var _end_at_ms: int = 0
 var _running: bool = false
 var _thread: Thread = null
 var _task_dir: String = ""
@@ -94,6 +95,12 @@ func hold(key: StringName, why: String, most_s: float) -> void:
 	_lock.unlock()
 
 
+func end_within(most_s: float) -> void:
+	_lock.lock()
+	_end_at_ms = Time.get_ticks_msec() + int(most_s * 1000.0)
+	_lock.unlock()
+
+
 func release(key: StringName) -> void:
 	_lock.lock()
 	_holds.erase(key)
@@ -159,7 +166,9 @@ func _watch() -> void:
 		_lock.lock()
 		if now - last > PERIOD_MS + SUSPEND_GAP_MS:
 			_beat_ms = now
+			_end_at_ms += now - last if _end_at_ms > 0 else 0
 		last = now
+		var overdue: bool = _end_at_ms > 0 and now > _end_at_ms
 		var silent_ms: int = now - _beat_ms
 		var frame: int = _beat_frame
 		var allowed_s: float = deadline_s
@@ -176,13 +185,13 @@ func _watch() -> void:
 		if frame != seen_frame:
 			seen_frame = frame
 			ran_at_beat = main_clock()[0]
-		if paused or silent_ms <= int(allowed_s * 1000.0):
+		if not overdue and (paused or silent_ms <= int(allowed_s * 1000.0)):
 			continue
-		if UncleanExit.state_of(marker_path) == UncleanExit.CRASHED:
+		if not overdue and UncleanExit.state_of(marker_path) == UncleanExit.CRASHED:
 			if silent_ms <= int((allowed_s + CRASH_MOST_S) * 1000.0):
 				continue
 			OS.kill(OS.get_process_id())
-		stalled(silent_ms, frame, budget, holds, ran_at_beat)
+		stalled(silent_ms, frame, budget, holds, ran_at_beat, overdue)
 		return
 
 
@@ -202,8 +211,9 @@ func running() -> bool:
 	return going
 
 
-func stalled(silent_ms: int, frame: int, budget: FrameBudget, holds: PackedStringArray, ran_at_beat: int) -> void:
-	var first: String = "no frame for %.1f s (frame %d never ended); the game is stopped." % [silent_ms / 1000.0, frame + 1]
+func stalled(silent_ms: int, frame: int, budget: FrameBudget, holds: PackedStringArray, ran_at_beat: int,
+		overdue: bool = false) -> void:
+	var first: String = "the quit did not end in time; the game is stopped." if overdue else "no frame for %.1f s (frame %d never ended); the game is stopped." % [silent_ms / 1000.0, frame + 1]
 	var the_frame: String = budget.stall_words() if budget != null else "no frame budget is watching"
 	var words: String = "Watchdog: " + first
 	words += "\n  the frame: " + the_frame

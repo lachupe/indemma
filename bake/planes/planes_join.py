@@ -315,7 +315,7 @@ def join_tiles(pf, sb, world, waded, descs, rooms_seen, reaches_before, door_lis
         cores = [r["core"] for rid, r in heights_rooms.items()
                  if r.get("core") and rid not in doc["rooms"]]
         before = final.copy()
-        banks = wbk.closed_side_banks(fine, final, doc, inputs, meta_box, plates_doc, cores, say=lambda m: print(m, flush=True), held=channels.mask, cuts=bank_backs.land_cuts(world), keep=patch_keep)
+        banks = wbk.closed_side_banks(fine, final, doc, inputs, meta_box, plates_doc, cores, say=lambda m: print(m, flush=True), held=channels.mask | faces.laid(), cuts=bank_backs.land_cuts(world), keep=patch_keep)
         doc["checks"]["closed_sides"] = banks["sides"]
         doc["checks"]["closed_sides_banked"] = len(banks["banked"])
         doc.update(closed_sides=[list(b) for b in banks["closed"]], open_corners=banks["open_corners"], open_ways=banks["open_ways"])

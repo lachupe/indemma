@@ -1,0 +1,12 @@
+{
+	"name": "corner-houses-1230",
+	"who": "MAPEDIT.1774, 2026-12-30",
+	"rooms": [],
+	"spaces": {
+		"space:a-stone-farmhouse": {"front": "map:2237 east", "portals": {"map:2237 east": {"at": [139.28125, -86.8125]}}, "evidence": "MAPEDIT.1774: the farmhouse east of the yard 2237 stood with its corner inside the barn south of it; it stands a little further north along the same side"},
+		"space:a-wooden-barn": {"front": "map:2237 south", "portals": {"map:2237 south": {"at": [138.8125, -87.28125]}}, "evidence": "MAPEDIT.1774: the barn south of the yard 2237 stood with its corner inside the farmhouse; it stands a little further west along the same side"},
+		"space:large-tent": {"front": "map:18258 east", "portals": {"map:18258 east": {"at": [339.28125, -251.1875]}}, "evidence": "MAPEDIT.1774: the tent east of 18258 stood with its corner inside the tent north of it; it stands a little further south along the same side"},
+		"space:large-tent-2": {"front": "map:18258 north", "portals": {"map:18258 north": {"at": [338.8125, -250.71875]}}, "evidence": "MAPEDIT.1774: the tent north of 18258 stood with its corner inside the tent east of it; it stands a little further west along the same side"}
+	},
+	"watch": [2237, 2238, 2246, 2247, 2248, 18249, 18257, 18258, 18794, 18795]
+}

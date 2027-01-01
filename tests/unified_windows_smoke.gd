@@ -34,8 +34,8 @@ func run() -> void:
 
 	# Specific behavioral checks on each migrated window.
 	var global_reader: GlobalReaderWindow = windows[1][1] as GlobalReaderWindow
-	check(global_reader.shell.tab_bar.tab_count == 7,
-		"GlobalReaderWindow TabBar has 7 sections: %d" % global_reader.shell.tab_bar.tab_count)
+	check(global_reader.shell.tab_bar.tab_count == GlobalReaderWindow.SECTIONS.size(),
+		"GlobalReaderWindow TabBar has a tab for every section: %d" % global_reader.shell.tab_bar.tab_count)
 	check(not global_reader.shell.head_row.is_ancestor_of(global_reader.next_unread_button)
 		and not global_reader.shell.head_row.is_ancestor_of(global_reader.catchup_button),
 		"GlobalReaderWindow Next unread and Catch up are out of the title bar")
@@ -61,6 +61,28 @@ func run() -> void:
 	await settle(1)
 	check(room_sent == ["look board"], "RoomReaderWindow auto-loads room fixture on open: %s" % [room_sent])
 	room_reader.close()
+
+	var foot: WindowShell = room_reader.shell
+	foot.set_status("A long line of words. ".repeat(40))
+	check(foot.status_label.tooltip_text == foot.status_label.text, "a status cut short says all its words in its tooltip")
+	foot.set_status("Short")
+	check(foot.status_label.tooltip_text.is_empty(), "a status that fits has no tooltip: %s" % foot.status_label.tooltip_text)
+
+	var loose: Dictionary[Control, Array] = {
+		global_reader: [&"help_go", &"maps_row"],
+		room_reader: [&"fixture_label"],
+		windows[0][1]: [&"people_page:search_input", &"journal_page:body_pane", &"field_page:scout_body"],
+		windows[6][1]: [&"layout_scroll"],
+	}
+	for reader: Control in loose:
+		for part: StringName in loose[reader]:
+			check((reader.get_indexed(NodePath(part)) as Control).get_parent() == null, "%s holds its %s loose" % [reader.name, part])
+		root.remove_child(reader)
+		root.add_child(reader)
+		await settle(1)
+		for part: StringName in loose[reader]:
+			check(is_instance_valid(reader.get_indexed(NodePath(part))), "%s keeps its %s when it is shown again" % [reader.name, part])
+	check(room_reader.state == reader_state, "RoomReaderWindow keeps its boards when it is shown again")
 
 	var trophies: Control = windows[3][1]
 	check((trophies.get("cut_note") as Control).get_parent() == trophies.get("foot"),

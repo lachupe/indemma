@@ -14,6 +14,7 @@ func run() -> void:
 	_a_house_round_the_figure_opens_only_towards_the_eye()
 	_a_built_model_marks_its_plate_where_it_stands()
 	_a_house_stands_on_the_room_the_record_names()
+	_every_model_house_casts_its_shadow()
 	end_test(0)
 
 func _layout() -> MapLayout:
@@ -129,6 +130,23 @@ func _a_hill_house_wears_turf_only_where_no_land_lies_under_it() -> void:
 				check_eq(piece in roof.labels, row[1], "%s lays its own %s only where the frame it is drawn in has no land" % [label, piece])
 			roof.free()
 
+func _every_model_house_casts_its_shadow() -> void:
+	var drawn := Rect2(-Grid.SIZE / 2.0, -Grid.SIZE / 2.0, Grid.SIZE, Grid.SIZE)
+	var specs: Array[Dictionary] = [{"rect": drawn, "sides": ["bank", "bank", "bank", "front"], "banks": [0.0, 0.0, 0.0, 0.0]}]
+	for named: String in ["", "res://assets/props/meshy-houses/Large_Tent.glb", "res://assets/town/meshy-shire/Hobbit_Stone_Cottage.glb"]:
+		var roof := MapRoof.new()
+		roof.anchor_id = "7"
+		roof.named_model = named
+		check(roof.build_turf_model(specs, Vector3.BACK, 0.0), "the house '%s' stands as a model" % named)
+		var seen: int = 0
+		for at: int in roof.pieces.size():
+			if roof.labels[at] != MapRoof.TURF_MODEL:
+				continue
+			seen += 1
+			check_eq(roof.pieces[at].cast_shadow, GeometryInstance3D.SHADOW_CASTING_SETTING_ON, "piece %d of the house '%s' casts its shadow" % [at, named])
+		check(seen > 0, "the house '%s' has pieces of its model" % named)
+		roof.free()
+
 func _a_house_round_the_figure_opens_only_towards_the_eye() -> void:
 	var wood := Palette.shade(null, Color(0.5, 0.4, 0.3), 1.0, 0.0, Palette.DETAIL_NONE)
 	var roof := MapRoof.new()
@@ -235,7 +253,7 @@ func _a_built_model_marks_its_plate_where_it_stands() -> void:
 func _a_house_stands_on_the_room_the_record_names() -> void:
 	var cells: Array[Vector3i] = [Vector3i(0, 0, 0), Vector3i(1, 0, 0), Vector3i(0, -1, 0), Vector3i(1, -1, 0), Vector3i(1, -2, 0)]
 	var rooms: Array[String] = ["1", "2", "3", "4", "5"]
-	for stands: Array in [[], ["1"]]:
+	for stands: Array in [[], ["1"], ["9"]]:
 		var roof := MapRoof.new()
 		roof.anchor_id = "1"
 		roof.rooms = rooms.duplicate()
@@ -251,9 +269,10 @@ func _a_house_stands_on_the_room_the_record_names() -> void:
 		var eaves: Dictionary[Vector3i, Array] = {}
 		roof.build_turf(cells, present, eaves, cells[0], {}, null)
 		var centre: Vector3 = roof.turf_extent.get_center()
-		if stands.is_empty():
-			check(Vector2(centre.x, centre.z).distance_to(Vector2(0.5, 1.0) * Grid.SIZE) < Grid.SIZE * 0.25,
-				"a house no line stands on a room stands in the middle of its rooms: %s" % centre)
+		if stands != ["1"]:
+			check(Vector2(centre.x, centre.z).distance_to(Vector2(0.5, 1.0) * Grid.SIZE) < Grid.SIZE * 0.25 \
+				and roof.turf_extent.size.x > Grid.SIZE * 0.25 and roof.turf_extent.size.z > Grid.SIZE * 0.25,
+				"a house no line stands on a room of this lid (%s) stands in the middle of its rooms, at a size: %s" % [stands, roof.turf_extent])
 		else:
 			var own := Rect2(-Grid.SIZE / 2.0, -Grid.SIZE / 2.0, Grid.SIZE, Grid.SIZE)
 			var box := Rect2(roof.turf_extent.position.x, roof.turf_extent.position.z, roof.turf_extent.size.x, roof.turf_extent.size.z)

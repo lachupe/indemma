@@ -168,6 +168,7 @@ var floor_picture: FloorPicture = null
 var side_facts := SideFacts.new()
 var phases: RoomPhases
 var plans: RoomPlans
+var laying: PropLaying
 var soil_near: Variant = null
 var plan_pending: bool = false
 var rung: int = RoomRung.NONE
@@ -232,7 +233,7 @@ func begin_build(catalogue: MapCatalogue, overlay: MapOverlay, room_id: String, 
 	_side_records.clear()
 	side_standing = SidePieces.standing_in(catalogue, id)
 	room_build = RoomBuild.begin(self, catalogue, overlay)
-	open_over = catalogue != null and catalogue.room_table.has(id) and StoreyRead.open_above(catalogue.layout, id)
+	open_over = catalogue != null and catalogue.room_table.has(id) and StoreyRead.open_overhead(catalogue, id)
 	wall_scale = MapLayout.room_scale(catalogue.layout, id) if catalogue != null and catalogue.room_table.has(id) else 1.0
 	_overlay = overlay
 	RoomGroundFrame.make_ground(self, catalogue.layout.ground.relief_scale(id))
@@ -332,6 +333,7 @@ func build_ground_piece(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	var flet := MallornFrames.flet_of(id) if aloft else {}
 	if not flet.is_empty():
 		MallornFlet.build(self, flet, TreeDeck.stair_holes(self))
+		FletOpenings.keep(catalogue, self, TreeDeck.stair_holes(self))
 	if not aloft:
 		MallornFlet.build_ground(self, catalogue)
 	var across: Array = steps_of(catalogue, overlay, id, miniature, aloft)
@@ -361,6 +363,7 @@ func build_side_piece(catalogue: MapCatalogue, side: int) -> void:
 		RoomExits.build_exit_marker(self, catalogue, Grid.SIDES[side], along_marker + Vector3.UP * DrawnGround.in_room(self, along_marker))
 		if phases != null: phases.lap(RoomPhases.MARKERS)
 		return
+	closed = ShellFacts.whole_side(closed)
 	take_side(side, closed)
 	if phases != null: phases.lap(RoomPhases.SIDE_FACTS)
 	FrameBudget.begin(&"room.sides", id)
@@ -416,7 +419,10 @@ func build_tail_piece(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 func build_ways_piece(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	for direction: String in vertical_exits:
 		var beside := roof_walk.way_at(direction) if roof_walk != null else Vector3.INF
-		var stepped := roof_walk == null or (roof_walk.walked() and not beside.is_finite())
+		var climb := ModelTop.way_in_room(catalogue, id, direction)
+		if climb.is_finite():
+			beside = RoomGroundFrame.ground_node(self).transform.affine_inverse() * climb
+		var stepped := not climb.is_finite() and (roof_walk == null or (roof_walk.walked() and not beside.is_finite()))
 		if stepped and spiral_share.is_empty() and not RoomExits.in_piece(catalogue, id, direction):
 			var entry: Dictionary = KnownExits.entry(catalogue, id, direction)
 			build_vertical_exit(direction)
@@ -426,9 +432,9 @@ func build_ways_piece(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 			arrow.position = (beside if beside.is_finite() else WayShape.point(anchors["exit:" + direction])) + Vector3.UP * 0.35
 			RoomGroundFrame.ground_node(self).add_child(arrow)
 		if KnownWays.shown(catalogue, id, direction, DiscoveryPolicy.of(catalogue)):
-			RoomExits.build_exit_marker(self, catalogue, direction, WayShape.point(anchors["exit:" + direction]) + Vector3.UP)
+			RoomExits.build_exit_marker(self, catalogue, direction, (climb if climb.is_finite() else WayShape.point(anchors["exit:" + direction])) + Vector3.UP)
 		elif anchors.has("exit:" + direction):
-			RoomExits.build_way_out_label(self, catalogue, direction, WayShape.point(anchors["exit:" + direction]) + Vector3.UP)
+			RoomExits.build_way_out_label(self, catalogue, direction, (climb if climb.is_finite() else WayShape.point(anchors["exit:" + direction])) + Vector3.UP)
 	if roof_walk == null or roof_walk.walked():
 		build_way_fills()
 		RoomWindows.build(self, catalogue)
@@ -505,7 +511,8 @@ func build_vessel_rails(catalogue: MapCatalogue) -> void:
 	if str(deck_front.get("kind", "")) != BakedRooms.VESSEL or miniature or not MapLayout.unit_room(catalogue.layout, id):
 		return
 	for side: int in range(4):
-		if not Grid.SIDES[side] in deck_front.get("water_sides", []) or not catalogue.room_table.leads(id, Grid.SIDES[side]).is_empty():
+		var gangway: bool = str(BakedEdges.portal_on(catalogue, id, Grid.SIDES[side]).get("icon", "")) == "ship"
+		if not gangway and (not Grid.SIDES[side] in deck_front.get("water_sides", []) or not catalogue.room_table.leads(id, Grid.SIDES[side]).is_empty()):
 			continue
 		var rail := RoomObjectView.new()
 		rail.name = "Bulwark_" + Grid.SIDES[side]
@@ -513,7 +520,7 @@ func build_vessel_rails(catalogue: MapCatalogue) -> void:
 			ObjectBridges.build_bulwark(rail, ObjectBridges.FERRY_BEAM)
 			rail.position = normals[side] * (ObjectBridges.FERRY_LENGTH / 2)
 		else:
-			ObjectBridges.build_bulwark(rail, Grid.SIZE)
+			ObjectBridges.build_bulwark(rail, Grid.SIZE, ObjectBridges.GANGWAY_GAP if gangway else 0.0)
 			rail.position = normals[side] * (Grid.SIZE / 2)
 		rail.rotation.y = atan2(normals[side].x, normals[side].z)
 		add_child(rail)
@@ -867,14 +874,17 @@ static func openings_of(catalogue: MapCatalogue, id: String, side: int, owner: S
 		if MapLayout.HORIZONTAL.find(str(face.get("dir", ""))) != facing or not window.has("at") or not window.has("width"):
 			continue
 		var far: String = str(face.get("far", ""))
-		if not TypedRead.flag(face, "exit") \
-				or not (WayRecords.shuts(row) or leads_elsewhere(layout, owner, facing, far) or passes_under(layout, owner, facing, far)) or HouseDoor.kept_from(catalogue, row, owner):
+		var stair: String = TypedRead.text(face, "stands")
+		var parted: bool = WayRecords.shuts(row) or leads_elsewhere(layout, owner, facing, far) or passes_under(layout, owner, facing, far)
+		if not TypedRead.flag(face, "exit") or WayRecords.unseen(face) or not (parted or stair == "up") or HouseDoor.kept_from(catalogue, row, owner):
 			continue
 		var centre: float = opening_centre(layout, pieces, ways, id, owner, side, window)
 		var high: float = float(window.get("height", 0.0))
 		var opening := Vector3(centre, float(window["width"]) * 0.5, drop + high)
 		found.append(opening)
-		if (owner == id or drop < -ElevationRead.SAME) and dark_behind(catalogue, owner, facing, far, high, not TypedRead.text(face, "stands").is_empty()):
+		if stair == "up" and StairRun.seen(catalogue, owner, far):
+			continue
+		if (owner == id or drop < -ElevationRead.SAME) and dark_behind(catalogue, owner, facing, far, high, not stair.is_empty()):
 			blind.append(opening)
 			if built_passage(catalogue, owner, far):
 				passage.append(opening)
@@ -919,7 +929,7 @@ static func shell_depth(catalogue: MapCatalogue, id: String, side: int) -> float
 	var rows: Dictionary = WayRecords.sides(catalogue)
 	for pair: Variant in WayRecords.sides_of(catalogue, id):
 		var face: Dictionary = TypedRead.dict(TypedRead.dict(TypedRead.dict(rows, str((pair as Array)[0])), "faces"), str((pair as Array)[1]))
-		if MapLayout.HORIZONTAL.find(str(face.get("dir", ""))) == side:
+		if MapLayout.HORIZONTAL.find(str(face.get("dir", ""))) == side and not WayRecords.unseen(face):
 			deepest = maxf(deepest, TypedRead.num(TypedRead.dict(face, "window"), "depth"))
 	return deepest
 
@@ -935,7 +945,7 @@ static func shell_blind(catalogue: MapCatalogue, id: String, side: int) -> Array
 		var face: Dictionary = TypedRead.dict(TypedRead.dict(TypedRead.dict(rows, str((pair as Array)[0])), "faces"), str((pair as Array)[1]))
 		var window: Dictionary = TypedRead.dict(face, "window")
 		var far: String = str(face.get("far", ""))
-		if MapLayout.HORIZONTAL.find(str(face.get("dir", ""))) != side or not TypedRead.flag(face, "exit") \
+		if MapLayout.HORIZONTAL.find(str(face.get("dir", ""))) != side or not TypedRead.flag(face, "exit") or WayRecords.unseen(face) \
 				or not window.has("at") or not window.has("width") or not layout.room_table.has(far) or not shell_ends_open(catalogue, id, side, far):
 			continue
 		var opening := Vector3(opening_centre(layout, pieces, ways, id, id, side, window), float(window["width"]) * 0.5 + SHELL_MOUTH, float(window.get("height", 0.0)) + SHELL_MOUTH)

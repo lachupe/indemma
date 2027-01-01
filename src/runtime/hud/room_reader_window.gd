@@ -43,6 +43,7 @@ var newest_first: bool = true
 var _scroll_to_selected: bool = false
 
 func _init() -> void:
+	HeldNodes.own(self)
 	name = "RoomReaderWindow"
 	visible = false
 	HudStyle.window_ground(self, HudStyle.WINDOW_MARGIN)
@@ -163,14 +164,6 @@ func _init() -> void:
 
 	_sync_fixture()
 	pane.show_empty("Look at a room board, check a mailbox, or read a sign")
-
-func _exit_tree() -> void:
-	for control: Control in [fixture_label, board_query, board_go, mode_unread_button, mode_recent_button,
-			mode_threads_button, mode_all_button, next_unread_button, write_button]:
-		if is_instance_valid(control) and control.get_parent() == null:
-			control.free()
-	state = null
-	queries = null
 
 func _on_reset_position() -> void:
 	WindowFrame.forget(self)
@@ -398,7 +391,7 @@ func rebuild_index() -> void:
 		index_box.add_child(empty)
 	if _scroll_to_selected and selected_btn != null:
 		_scroll_to_selected = false
-		ReaderPane.scroll_if_ancestor.call_deferred(index_scroll, selected_btn)
+		Later.deferred(ReaderPane.scroll_if_ancestor, [index_scroll, selected_btn])
 
 func _show_more_rows() -> void:
 	visible_row_limit += ROW_PAGE
@@ -600,7 +593,7 @@ func _sync_fixture() -> void:
 		shell.set_controls(null, [])
 	_sync_post_tools()
 	var refresh_tip: String = "Read this room's %s" % kind if avail else "No readable board or fixture in this room"
-	shell.set_refresh_state(refresh_tip, avail, false, true)
+	shell.set_refresh_state(refresh_tip, avail, true)
 	write_button.disabled = not avail or kind != "notice board"
 	if not avail:
 		write_button.tooltip_text = "No board in this room to write on"

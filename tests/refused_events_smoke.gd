@@ -24,6 +24,7 @@ extends "res://tests/test_support.gd"
 #
 #   ./run.sh --headless --script tests/refused_events_smoke.gd
 
+const Answers = preload("res://tests/command_answer_support.gd")
 const DoorStateScript = preload("res://src/runtime/features/door_state.gd")
 const FightHooksScript = preload("res://src/runtime/features/fight_hooks.gd")
 const GATE: Dictionary = {"east": {"flags": ["DOOR", "EXIT"], "door_flags": [], "door_name": "gate"}}
@@ -67,6 +68,7 @@ func _initialize() -> void:
 
 func record(text: String) -> bool:
 	sent.append(text)
+	Answers.enrol(text)
 	return true
 
 ## One package to everything that reads it, as the link hands it out; a refusal goes to the model as the session
@@ -360,8 +362,9 @@ func the_mood_pill() -> void:
 	sent.clear()
 	badges.choose_mood("wimpy")
 	check(sent == ["change mood wimpy"] and badges.waiting("mood"), "out of a fight the mood's click is sent at once: %s" % [sent])
+	Answers.answer(badges)
 	fight("berserk")
-	check(not badges.waiting("mood"), "MUME's Char.Vitals answers it")
+	check(not badges.waiting("mood"), "its own answer ends the wait")
 	# Berserk in a fight: the rule holds the first press.
 	sent.clear()
 	badges.choose_mood("wimpy")
@@ -374,10 +377,10 @@ func the_mood_pill() -> void:
 	clock_now += 0.6
 	badges.choose_mood("wimpy")
 	look()
-	check(sent == ["change mood wimpy"] and badges.waiting("mood") and badges.mood.disabled and badges.mood.modulate.a < 0.6,
+	check(sent == ["change mood wimpy"] and badges.waiting("mood") and badges.mood.disabled and badges.mood.modulate.a <= HudStyle.HELD_ALPHA + 0.01,
 		"the second press within a second sends, and the pill waits: %s" % [sent])
 	# The keys' step asks the same question.
-	badges.pending.clear()
+	Answers.answer(badges)
 	later(5.0)
 	sent.clear()
 	badges.press_mood(-1)
@@ -388,15 +391,18 @@ func the_mood_pill() -> void:
 	# MUME refuses: the wait ends at once, with its words.
 	clock_now += 0.4
 	say(Protocol.MMAPPER_CHAR_REFUSED, {"reason": "busy", "text": BUSY_LINE})
+	check(badges.waiting("mood"), "a Refused event names no command, so the pill still waits")
+	Answers.answer(badges, CommandLine.REFUSED, BUSY_LINE)
+	badges.refresh()
 	check(not badges.waiting("mood") and not badges.mood.disabled and notice.shown_text() == BUSY_LINE,
-		"a Refused event ends the pill's wait at once, with MUME's words: \"%s\"" % notice.shown_text())
+		"the refusal of its own line ends the pill's wait, with MUME's words: \"%s\"" % notice.shown_text())
 	# The alertness has no rule against it: sent at the first press, in a fight too.
 	later(40.0)
 	sent.clear()
 	say(Protocol.CHAR_VITALS, {"alertness": "normal"})
 	badges.press_alertness()
 	check(sent == ["change alertness paranoid"], "the alertness is asked too, and nothing holds it: %s" % [sent])
-	badges.pending.clear()
+	Answers.answer(badges)
 
 func the_letter() -> void:
 	later(40.0)
@@ -405,26 +411,29 @@ func the_letter() -> void:
 	sent.clear()
 	ride.pressed.emit()
 	look()
-	check(sent.is_empty() and not letters.waiting("ride") and notice.shown_text().begins_with("No way! You are fighting for your life!"),
+	check(sent.is_empty() and not letters.waiting("R") and notice.shown_text().begins_with("No way! You are fighting for your life!"),
 		"R in a fight (lead): held by the rule, with MUME's line: \"%s\"" % notice.shown_text())
 	clock_now += 0.5
 	ride.pressed.emit()
 	look()
-	check(sent == ["lead"] and letters.waiting("ride") and ride.disabled, "the second click within a second sends, and the letter waits: %s" % [sent])
+	check(sent == ["lead"] and letters.waiting("R") and ride.disabled, "the second click within a second sends, and the letter waits: %s" % [sent])
 	clock_now += 0.5
 	say(Protocol.MMAPPER_CHAR_REFUSED, {"action": "lead", "reason": "unwilling", "target": "A pack horse", "text": UNWILLING_LINE})
-	check(not letters.waiting("ride") and not ride.disabled and notice.shown_text() == UNWILLING_LINE,
-		"a Refused event for lead ends R's wait at once, with MUME's words: \"%s\"" % notice.shown_text())
+	Answers.answer(letters, CommandLine.REFUSED, UNWILLING_LINE)
+	letters.refresh()
+	check(not letters.waiting("R") and not ride.disabled and notice.shown_text() == UNWILLING_LINE,
+		"the refusal of lead ends R's wait, with MUME's words: \"%s\"" % notice.shown_text())
 	# Riding, no fight: lead is free, and MUME's refusal of a typed dismount ends the wait as well.
 	later(40.0)
 	calm("normal", true)
 	sent.clear()
 	ride.pressed.emit()
 	look()
-	check(sent == ["lead"] and letters.waiting("ride"), "out of a fight R is sent at once")
+	check(sent == ["lead"] and letters.waiting("R"), "out of a fight R is sent at once")
 	later(4.0)
 	say(Protocol.MMAPPER_CHAR_REFUSED, {"action": "dismount", "reason": "already", "text": "You are not riding."})
-	check(not letters.waiting("ride"), "a refusal about the mount, whoever sent the command, ends it too")
+	check(letters.waiting("R"), "a refusal of somebody's typed dismount does not end it")
+	Answers.answer(letters)
 
 func nothing_by_itself() -> void:
 	later(40.0)

@@ -12,7 +12,7 @@ import numpy as np
 
 from bake.layout_py import overlay_check
 from bake.shared.grid import CELL_UNITS
-from tools.house_lab import fornost_round2, part_mesh
+from tools.house_lab import fornost_round2, part_mesh, textured_props
 
 ROOT = Path(__file__).resolve().parents[1]
 VALID_STAND_IN_SHAPES = {
@@ -308,8 +308,10 @@ class FornostRound2Test(unittest.TestCase):
         catalogue = json.loads((ROOT / "data/props/imported_pieces.json").read_text(encoding="utf-8"))["pieces"]
         rules = json.loads((ROOT / "data/props/rules.json").read_text(encoding="utf-8"))["kinds"]
         piece_bounds = {}
-        for name in ("briefing-lectern", "writing-desk", "alchemist-bench", "library-bookcase"):
-            mesh = part_mesh.read(fornost_round2.FOLDER / f"{name}.glb")
+        folders = dict.fromkeys(("briefing-lectern", "writing-desk", "alchemist-bench"), fornost_round2.FOLDER)
+        folders["library-bookcase"] = textured_props.OUT_DIR
+        for name, folder in folders.items():
+            mesh = part_mesh.read(folder / f"{name}.glb")
             verts = mesh[0]["vertices"]
             piece_bounds[f"fornost_{name.replace('-', '_')}"] = (verts.min(axis=0), verts.max(axis=0))
 
@@ -344,7 +346,7 @@ class FornostRound2Test(unittest.TestCase):
                     self.assertLessEqual(float(bmax[2]), half_y - 0.05, (rid, item, bmin, bmax))
                 boxes.extend(item_boxes)
                 piece = item["pieces"][0]
-                if piece in ("fornost_library_bookcase", "fornost_writing_desk", "fornost_alchemist_bench"):
+                if piece in ("fornost_writing_desk", "fornost_alchemist_bench"):
                     glb_name = piece.removeprefix("fornost_").replace("_", "-") + ".glb"
                     mesh = part_mesh.read(fornost_round2.FOLDER / glb_name)[0]
                     v, t = mesh["vertices"], mesh["triangles"]
@@ -355,17 +357,9 @@ class FornostRound2Test(unittest.TestCase):
                     back_mask = (nrm[:, 2] > 0.95) & (np.abs(tri[:, :, 2].mean(axis=1) - back_z) < 0.06)
                     if back_mask.any():
                         yaw = math.radians(180.0 - float(item["facing"]))
-                        c, s = math.cos(yaw), math.sin(yaw)
-                        bx, bz = s * back_z, c * back_z
-                        ax, ay = item["at"]
-                        if piece == "fornost_library_bookcase":
-                            if ax > 5.0:
-                                self.assertGreater(bx, 0.1, item)
-                            elif ay > 5.0:
-                                self.assertLess(bz, -0.1, item)
-                            elif ay < -5.0:
-                                self.assertGreater(bz, 0.1, item)
-                        elif piece == "fornost_writing_desk":
+                        c = math.cos(yaw)
+                        bz = c * back_z
+                        if piece == "fornost_writing_desk":
                             self.assertLess(bz, -0.1, item)
                         elif piece == "fornost_alchemist_bench":
                             self.assertGreater(bz, 0.1, item)

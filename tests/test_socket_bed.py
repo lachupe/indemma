@@ -15,6 +15,7 @@
 
     python3 -m unittest tests.test_socket_bed
 """
+import copy
 import math
 import os
 import sys
@@ -290,6 +291,37 @@ def constraints(inputs):
     C = sb.build_constraints(inputs, 1, lambda m: None)
     return {"beds": dict(C.beds), "plates": dict(C.plate_by_id), "rows": list(C.sockets), "recs": list(C.corridor_records),
             "portal_sides": dict(C.portal_sides), "rooms": dict(C.rooms)}
+
+
+class Inputs(unittest.TestCase):
+    """The surface's inputs are what the planes tiles are keyed by: laying the beds leaves them as they were handed over."""
+
+    def test_the_constraints_leave_the_sockets_they_are_given_alone(self):
+        inputs = camp()
+        gem = dict(inputs["sockets"][0], turn_auto=True, scale_auto=True, told=8.0)
+        inputs["sockets"] = [gem]
+        given = copy.deepcopy(gem)
+        row = constraints(inputs)["rows"][0]
+        self.assertTrue(row["laid"], row)
+        self.assertNotEqual((row["scale"], row["turn"]), (given.get("scale"), given["turn"]))
+        self.assertEqual(gem, given)
+
+    def test_the_planes_stage_pairs_the_rooms_the_active_bridges_and_the_gems_beds(self):
+        from bake.planes import land_features
+        from bake.surface import surface_bake as sb
+        inputs = camp()
+        ways = [("east", ["999"], []), ("west", ["82"], [])]
+        inputs["map"]["92"] = {"name": "A Bridge", "terrain": "ROAD", "exits": ways, "x": 9, "y": 2, "z": 0, "rect": (8.5, 1.75, 1.0, 0.5)}
+        inputs["fixed"]["92"] = {"kind": "bridge", "floor": 12.0}
+        C = sb.build_constraints(inputs, 1, lambda m: None)
+        (bed, laid), = C.beds.items()
+        rooms, bridges = land_features.paired_rooms(C)
+        self.assertEqual((sorted(rooms), bridges), (sorted([*C.rooms, "92", bed]), ["92"]))
+        self.assertEqual(rooms["92"], {"rect": (8.5, 1.75, 1.0, 0.5), "exits": ways})
+        self.assertEqual(rooms[bed], {"rect": laid["rect"], "exits": laid.get("exits")})
+        self.assertEqual(rooms["42"], {"rect": C.rooms["42"]["rect"], "exits": inputs["map"]["42"]["exits"]})
+        del C.plate_by_id["92"], C.plate_by_id[bed]
+        self.assertEqual(sorted(land_features.paired_rooms(C)[0]), sorted(C.rooms))
 
 
 class SeenOnly(unittest.TestCase):

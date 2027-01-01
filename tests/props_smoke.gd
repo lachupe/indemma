@@ -179,7 +179,7 @@ func run() -> void:
 					"Kind %s names town piece %s, with a pack piece or a built shape beside it" % [kind, piece["town"]])
 			if piece.has("piece"):
 				check(NatureKit.has(str(piece["piece"])), "Kind %s names unknown piece %s" % [kind, piece["piece"]])
-				if NatureKit.available():
+				if NatureKit.available() and model_released(str(piece["piece"])):
 					check(NatureMeshes.mesh(str(piece["piece"])) != null, "Piece %s has a mesh" % piece["piece"])
 				for entry: Variant in piece.get("any", []):
 					check(NatureKit.has(PropLooks.model_name(entry)) and NatureMeshes.mesh(PropLooks.model_name(entry)) != null,
@@ -2312,7 +2312,7 @@ func check_log_ashore() -> void:
 	var spec: Dictionary = PropNames.kind_row("log")
 	var item: Dictionary = {"prop": "log", "where": "near the eroding slope", "evidence": "fallen trees lodged near the bank"}
 	sheet.wet = func(_i: int, j: int) -> bool: return j >= 2 and j <= 5
-	var grid := PropSlots.FloatingGrid.new(view, map)
+	var grid := FloatingGrid.new(view, map)
 	for named: Array in [["north", Vector3(0.0, 0.0, 1.0)], ["south", Vector3(0.0, 0.0, -1.0)], ["north", Vector3(0.0, 0.0, 6.4)]]:
 		var toward: String = named[0]
 		item["prop"] = "log@" + toward
@@ -2323,7 +2323,7 @@ func check_log_ashore() -> void:
 	sheet.wet = func(_i: int, j: int) -> bool: return j <= 4
 	item["prop"] = "log@north"
 	var covered: Dictionary = {"position": Vector3(0.0, 0.0, -6.0), "yaw": 0.0, "side": -1}
-	grid = PropSlots.FloatingGrid.new(view, map)
+	grid = FloatingGrid.new(view, map)
 	check(not PropLand.on_water(view, map, covered), "The painted bank calls the north edge dry")
 	var moved: Dictionary = log_laid(view, map, item, covered)
 	check(moved != covered and PropLand.dry(grid, spec, moved), "A log under the drawn water leaves the painted bank for dry ground: %s" % str(moved))
@@ -2336,7 +2336,7 @@ func check_log_ashore() -> void:
 	sheet.wet = func(i: int, j: int) -> bool: return i < 4 or j < 4
 	ground.slope = 0.2
 	item["prop"] = "log"
-	grid = PropSlots.FloatingGrid.new(view, map)
+	grid = FloatingGrid.new(view, map)
 	check(grid.wet_at(Vector3(-0.5, 0.0, -0.5)), "A quad with one dry corner still draws water over the land below it")
 	var shallow: Dictionary = {"position": Vector3(0.2, 0.0, 0.2), "yaw": 0.0, "side": -1}
 	var up: Dictionary = log_laid(view, map, item, shallow)

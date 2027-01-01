@@ -3,10 +3,10 @@ extends "res://src/shared/rooms/prop_plan.gd"
 
 const HouseFurniture = preload("res://src/runtime/houses/house_furniture.gd")
 const RoomCeiling = preload("res://src/runtime/rooms/room_ceiling.gd")
-const WaterQuads = preload("res://src/runtime/ground/water_quads.gd")
 const GAP_STEP: float = 0.5
 const CROWN: float = 2.0
 const TREE_SHELVES: StringName = &"tree_shelves"
+const STONE_RESTS: StringName = &"stone_rests"
 const GROUND_COVER: float = 0.4
 const GROUND_COVER_KINDS: Array[String] = ["grass", "grass_large", "reed", "stones", "scree", "slab_grass"]
 const ACCENT_INSET: float = 0.45
@@ -100,25 +100,18 @@ static func spaced_from(id: String, catalogue: MapCatalogue, overlay: MapOverlay
 	if layout == null:
 		return result
 	var reach: float = float(spec.get("spacing", 0.0)) - float(spec.get("footprint", 0.5)) - MARGIN
-	var frame: StringName = layout.frame_of(id)
-	var cell: Vector3i = layout.cell_of(id)
 	var centre: Vector2 = layout.centre_of(id)
-	var seen: Dictionary = {}
-	for dx: int in [-1, 0, 1]:
-		for dy: int in [-1, 0, 1]:
-			for other: Variant in layout.rooms_at(frame, cell + Vector3i(dx, dy, 0)):
-				var neighbour: String = str(other)
-				if seen.has(neighbour) or neighbour == id or not neighbour.is_valid_int() or int(neighbour) >= int(id) \
-						or not layout.ground.same_band(id, neighbour) or layout.frame_of(neighbour) != frame:
-					continue
-				seen[neighbour] = true
-				var offset: Vector2 = (layout.centre_of(neighbour) - centre) * Grid.SIZE
-				for spot: Vector2 in spaced_spots(neighbour, catalogue, overlay, kind, memo):
-					result.append(Vector3(offset.x + spot.x, -offset.y + spot.y, reach))
+	for neighbour: String in SpacedProps.neighbours(layout, id):
+		var offset: Vector2 = (layout.centre_of(neighbour) - centre) * Grid.SIZE
+		for spot: Vector2 in spaced_spots(neighbour, catalogue, overlay, kind, memo):
+			result.append(Vector3(offset.x + spot.x, -offset.y + spot.y, reach))
 	return result
 
+static func spaced_key(id: String, kind: String) -> String:
+	return "%s:%s" % [kind, id]
+
 static func spaced_spots(id: String, catalogue: MapCatalogue, overlay: MapOverlay, kind: String, memo: Dictionary) -> Array[Vector2]:
-	var memo_key: String = "%s:%s" % [kind, id]
+	var memo_key: String = spaced_key(id, kind)
 	if memo.has(memo_key):
 		return memo[memo_key]
 	var result: Array[Vector2] = []
@@ -170,6 +163,13 @@ static func is_ground_cover(kind: String) -> bool:
 static func scatter_kind(batch: Node) -> String:
 	return String(batch.name).trim_prefix("Terrain_").trim_prefix(FeatureDressing.BATCH_PREFIX)
 
+static func keep_off(room: MapRoomView, rect: Rect2) -> void:
+	var held: Array[Rect2] = []
+	held.assign(room.get_meta(STONE_RESTS, []) as Array)
+	if not held.has(rect):
+		held.append(rect)
+	room.set_meta(STONE_RESTS, held)
+
 static func occupied(room: MapRoomView, scatter: bool = true) -> Array[Vector3]:
 	var result: Array[Vector3] = _scatter_taken(room) if scatter else ([] as Array[Vector3])
 	_append_firm(room, result)
@@ -183,7 +183,7 @@ static func placement_taken(room: MapRoomView, firm: Array[Vector3]) -> Array[Ve
 	return taken
 
 static func _scatter_taken(room: MapRoomView) -> Array[Vector3]:
-	var result := CaveFormations.footprints(room)
+	var own := CaveFormations.footprints(room)
 	for child: Node in room.get_children():
 		var batch := child as MultiMeshInstance3D
 		if batch == null or not bool(batch.get_meta("decorative", false)):
@@ -203,7 +203,24 @@ static func _scatter_taken(room: MapRoomView) -> Array[Vector3]:
 			var radius: float = reach * pose.basis.get_scale().x * DialRanks.floor_share(room, kind, pose.origin)
 			if radius < GROUND_COVER:
 				continue
-			result.append(Vector3(pose.origin.x, pose.origin.z, radius))
+			own.append(Vector3(pose.origin.x, pose.origin.z, radius))
+	var squeeze := Vector2(minf(room.shape_back.x.x / room.shape_back.y.y, 1.0), minf(room.shape_back.z.z / room.shape_back.y.y, 1.0))
+	if squeeze == Vector2.ONE:
+		return own
+	var result: Array[Vector3] = []
+	for circle: Vector3 in own:
+		result.append_array(ground_footprints(circle, squeeze))
+	return result
+
+static func ground_footprints(circle: Vector3, squeeze: Vector2) -> Array[Vector3]:
+	var radius: float = circle.z * minf(squeeze.x, squeeze.y)
+	var out: float = circle.z * maxf(squeeze.x, squeeze.y) - radius
+	var axis: Vector2 = Vector2.RIGHT if squeeze.x > squeeze.y else Vector2.DOWN
+	var steps: int = maxi(1, ceili(out / radius))
+	var result: Array[Vector3] = []
+	for step: int in range(-steps, steps + 1):
+		var at: Vector2 = Vector2(circle.x, circle.y) + axis * (out * step / steps)
+		result.append(Vector3(at.x, at.y, radius))
 	return result
 
 static func _append_firm(room: MapRoomView, result: Array[Vector3]) -> void:
@@ -224,6 +241,8 @@ static func _append_firm(room: MapRoomView, result: Array[Vector3]) -> void:
 	result.append_array(RoomCliffs.cliff_taken(room))
 	result.append_array(RoomTrees.trunk_taken(room))
 	result.append_array(MallornFlet.taken(room))
+	for rest: Rect2 in room.get_meta(STONE_RESTS, []):
+		result.append_array(rect_footprints(rest))
 
 static func on_named_side(slot: Dictionary, toward: String) -> bool:
 	var direction: Vector3 = toward_direction(toward)
@@ -232,14 +251,17 @@ static func on_named_side(slot: Dictionary, toward: String) -> bool:
 	var point: Vector3 = slot["position"]
 	return Vector3(point.x, 0.0, point.z).normalized().dot(direction) > 0.6
 
-static func clear_scatter(room: MapRoomView, circles: Array[Vector3]) -> void:
+static func clear_scatter(room: MapRoomView, circles: Array[Vector3], spared: String = "") -> void:
 	for child: Node in room.get_children():
 		var batch := child as MultiMeshInstance3D
 		if batch == null or not bool(batch.get_meta("decorative", false)) or bool(batch.get_meta("overhead", false)):
 			continue
 		var kind: String = scatter_kind(batch)
+		if not spared.is_empty() and kind.contains(spared):
+			continue
 		var reach: float = NatureMeshes.drawn_radius_of(kind) if NatureKit.has(kind) else 1.0
 		var placements: Array = BatchPoses.of(batch)
+		var cleared: Dictionary[int, Transform3D] = {}
 		for i: int in range(placements.size()):
 			var pose: Transform3D = placements[i]
 			var radius: float = reach * pose.basis.get_scale().x * DialRanks.floor_share(room, kind, pose.origin)
@@ -247,11 +269,10 @@ static func clear_scatter(room: MapRoomView, circles: Array[Vector3]) -> void:
 				continue
 			for circle: Vector3 in circles:
 				if Vector2(pose.origin.x, pose.origin.z).distance_to(Vector2(circle.x, circle.y)) < radius + circle.z:
-					placements[i] = Transform3D(Basis.from_scale(Vector3.ONE * 0.0001), pose.origin)
-					if batch.multimesh != null and i < batch.multimesh.instance_count:
-						batch.multimesh.set_instance_transform(i, placements[i])
+					cleared[i] = Transform3D(Basis.from_scale(Vector3.ONE * 0.0001), pose.origin)
 					if NatureKit.is_tree(kind): WoodCrowns.drop_on(room, pose.origin)
 					break
+		BatchPoses.move(batch, cleared)
 
 static func rect_footprints(rect: Rect2) -> Array[Vector3]:
 	var result: Array[Vector3] = []
@@ -914,66 +935,12 @@ const FLOAT_LEVEL_MOST: float = 0.02
 const FLOAT_RIM: Array[Vector2] = [Vector2.ZERO, Vector2(1, 0), Vector2(-1, 0), Vector2(0, 1), Vector2(0, -1), Vector2(0.707, 0.707),
 	Vector2(0.707, -0.707), Vector2(-0.707, 0.707), Vector2(-0.707, -0.707)]
 
-class FloatingGrid:
-	extends RefCounted
-
-	var room: MapRoomView
-	var catalogue: MapCatalogue
-	var frame: StringName
-	var placed: Transform3D
-	var world: GroundHeight
-	var lands: FrameLandFile
-	var body_id: int
-	var origin: Vector2
-	var level: float
-	var sampled := {}
-	var wet: Array[Dictionary] = []
-	var group := PackedInt32Array()
-	var parted: Dictionary = {}
-
-	func _init(view: MapRoomView, map: MapCatalogue) -> void:
-		room = view
-		catalogue = map
-		var layout: MapLayout = map.layout
-		frame = layout.frame_of(view.id)
-		if frame == MapLayout.WORLD and view.surfaced:
-			world = layout.ground
-			placed = RectIndex.room_transform(layout, view.id)
-		elif frame != MapLayout.WORLD and FrameLandFile.sheet_room(layout, view.id):
-			lands = FrameLandFile.of(layout.catalogue())
-			placed = RectIndex.room_transform(layout, view.id, frame)
-			var middle: Vector2 = layout.rect_of(view.id).get_center()
-			var body := lands.body_at(frame, middle)
-			origin = middle + Vector2(0.5, 0.5)
-			body_id = int(body["id"])
-			level = float(body["level"]) - placed.origin.y
-
-	func wet_at(point: Vector3) -> bool:
-		if world != null:
-			var surface := world.land.surface
-			if surface != null and group.is_empty():
-				group = WaterSheet.groups(surface.water_levels.size() - 1, surface.water_steps)
-				parted = WaterSheet.apart(surface.water_steps)
-			var at: Vector3 = placed * point
-			return WaterQuads.drawn_depth(world, at.x, at.z, group, parted) > 0.0
-		if lands != null:
-			var across: Vector3 = placed.basis * point
-			return lands.wet_at(frame, origin + Vector2(across.x, -across.z) / Grid.SIZE, body_id)
-		return PropLand.on_water(room, catalogue, {"position": point})
-
 static func floating_slot(grid: FloatingGrid, sides: Array[Dictionary], spec: Dictionary, taken: Array[Vector3],
 		rng: RandomNumberGenerator, toward: String, pinned: Array) -> Dictionary:
 	if not pinned.is_empty():
 		return float_on_water(grid, spec, pinned_slot(pinned))
 	var radius: float = float(spec.get("footprint", 0.5))
-	if grid.sampled.is_empty() or grid.sampled != spec:
-		grid.wet.clear()
-		for candidate: Dictionary in gap_slots(radius):
-			var found := float_on_water(grid, spec, candidate)
-			if not found.is_empty():
-				grid.wet.append(found)
-		if grid.world != null or grid.lands != null:
-			grid.sampled = spec.duplicate()
+	grid.sample(spec, FrameBudget.AT_ONCE)
 	if grid.wet.is_empty():
 		return {}
 	var wet: Array[Dictionary] = grid.wet.duplicate()

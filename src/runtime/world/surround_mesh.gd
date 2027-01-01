@@ -3,8 +3,29 @@ extends RefCounted
 
 const RoomCeiling = preload("res://src/runtime/rooms/room_ceiling.gd")
 
+const COVER_CELLS: int = 4
+
 static func work_of(known: Dictionary) -> Callable:
-	return make_all.bind(known["holes"], known["look"], int(known["seed"]), known.get("land", {}))
+	var holes: Array[Dictionary] = known["holes"]
+	var land := TypedRead.dict(known, "land")
+	return make_all.bind(holes, known["look"], int(known["seed"]), land, InstanceSurround.land_made(land_key(holes, land)))
+
+static func voids_of(holes: Array[Dictionary], land: Dictionary) -> Array[Rect2]:
+	var voids: Array[Rect2] = []
+	for hole: Dictionary in holes:
+		if bool(hole.get("void", false)):
+			voids.append(hole["rect"] as Rect2)
+	voids.append_array(land.get("wells", [] as Array[Rect2]))
+	return voids
+
+static func land_key(holes: Array[Dictionary], land: Dictionary) -> String:
+	if land.is_empty():
+		return ""
+	var file: FrameLandFile = land["file"]
+	return "%s|%d|%s|%d|%d" % [land.get("key", ""), file.get_instance_id(), land["grounds"], voids_of(holes, land).hash(), TypedRead.dict(land, "reaches").hash()]
+
+static func shelled(file: FrameLandFile, space: StringName, storey: int) -> bool:
+	return file.loaded and TypedRead.dict(TypedRead.dict(TypedRead.dict(file.header, "shells"), str(space)), "storeys").has(str(storey))
 
 static func land_values(catalogue: MapCatalogue, space: StringName, origin: Vector3i, grounds: Array, storey: int, floors: Array = [],
 		wells: Array[Rect2] = [], overlay: MapOverlay = null) -> Dictionary:
@@ -59,24 +80,35 @@ static func river_reach(river: Dictionary[Rect2, Vector2], rect: Rect2, pace: fl
 			return
 	river[left] = flow
 
-static func make_all(holes: Array[Dictionary], look: Dictionary, seed: int, land: Dictionary) -> Dictionary:
+static func make_all(holes: Array[Dictionary], look: Dictionary, seed: int, land: Dictionary, land_kept: Dictionary = {}) -> Dictionary:
 	var made: Dictionary = make(holes, look, seed)
 	if made.is_empty():
 		return made
-	var land_arrays: Dictionary = {}
-	if not land.is_empty():
-		var voids: Array[Rect2] = []
-		for hole: Dictionary in holes:
-			if bool(hole.get("void", false)):
-				voids.append(hole["rect"] as Rect2)
-		voids.append_array(land.get("wells", [] as Array[Rect2]))
-		land_arrays = FrameLand.make(land["file"], StringName(land["frame"]), land["origin"], land["grounds"], int(land["storey"]),
-			land.get("floors", []), voids)
-	var reaches: Dictionary[int, Dictionary] = {}
-	reaches.assign(TypedRead.dict(land, "reaches"))
+	var land_meshes: Dictionary = land_kept
+	if not land.is_empty() and land_meshes.is_empty():
+		var reaches: Dictionary[int, Dictionary] = {}
+		reaches.assign(TypedRead.dict(land, "reaches"))
+		land_meshes = FrameLand.meshes_of(FrameLand.make(land["file"], StringName(land["frame"]), land["origin"], land["grounds"], int(land["storey"]),
+			land.get("floors", []), voids_of(holes, land)), reaches)
+	made["land_key"] = land_key(holes, land)
+	TypedRead.dict(made, "over")["land"] = TypedRead.dict(land_meshes, "drawn")
 	made["meshes"] = {"rock": mesh_of(made["rock_arrays"]), "ground": mesh_of(made["ground_arrays"]),
-		"sea": mesh_of(made.get("sea_arrays", [])), "land": FrameLand.meshes_of(land_arrays, reaches)}
+		"sea": mesh_of(made.get("sea_arrays", [])), "land": land_meshes}
 	return made
+
+static func stands_over(over: Dictionary, rect: Rect2, level: float) -> bool:
+	var tops: PackedFloat32Array = over["tops"]
+	var wide: int = over["wide"]
+	var start: Vector2 = over["start"]
+	var low := Vector2i(((rect.position - start) / InstanceSurround.FINE).round())
+	var high := Vector2i(((rect.end - start) / InstanceSurround.FINE).round())
+	if low.x < 0 or low.y < 0 or high.x > wide or high.y * wide > tops.size():
+		return true
+	for v: int in range(low.y, high.y):
+		for u: int in range(low.x, high.x):
+			if tops[v * wide + u] > level:
+				return true
+	return FrameLand.stands_over(TypedRead.dict(over, "land"), rect, level)
 
 static func mesh_of(arrays: Array) -> ArrayMesh:
 	if arrays.is_empty():
@@ -162,6 +194,11 @@ static func make(holes: Array[Dictionary], look: Dictionary, seed: int) -> Dicti
 	var tops := PackedFloat32Array()
 	tops.resize(columns * rows)
 	tops.fill(-INF)
+	var on_land: bool = look.has("land_cap")
+	var cover_wide: int = columns * COVER_CELLS
+	var cover_tops := PackedFloat32Array()
+	cover_tops.resize(cover_wide * rows * COVER_CELLS)
+	cover_tops.fill(-INF)
 	var steps: Array[float] = [InstanceSurround.FINE, InstanceSurround.MID, InstanceSurround.COARSE]
 	for row: int in range(rows):
 		for column: int in range(columns):
@@ -240,6 +277,7 @@ static func make(holes: Array[Dictionary], look: Dictionary, seed: int) -> Dicti
 			tops[row * columns + column] = top
 			for j: int in range(count):
 				for i: int in range(count):
+					var cover_top: float = -INF
 					var nw: int = j * (count + 1) + i
 					var ne: int = nw + 1
 					var sw: int = nw + count + 1
@@ -265,8 +303,14 @@ static func make(holes: Array[Dictionary], look: Dictionary, seed: int) -> Dicti
 								Vector3(points[c].x, field.sea_y, points[c].z), GroundKinds.DEEP_SEA_COLOUR, GroundKinds.DEEP_SEA_COLOUR, GroundKinds.DEEP_SEA_COLOUR, Vector3.UP, Vector3.UP, Vector3.UP)
 						var stony: bool = rocky[a] + rocky[b] + rocky[c] >= 1.5 or field.over_land_gap(points[a], points[b], points[c])
 						var shade: float = grain if stony else 1.0
+						if stony or not on_land:
+							cover_top = maxf(cover_top, maxf(points[a].y, maxf(points[b].y, points[c].y)))
 						(rock_faces if stony else ground_faces).triangle(points[a], points[b], points[c],
 							tints[a] * shade, tints[b] * shade, tints[c] * shade, normals[a], normals[b], normals[c])
+					if cover_top > -INF:
+						for v: int in range(corner.y + j * span, corner.y + (j + 1) * span):
+							for u: int in range(corner.x + i * span, corner.x + (i + 1) * span):
+								cover_tops[v * cover_wide + u] = cover_top
 	var tiled_ms: float = (Time.get_ticks_usec() - started) / 1000.0
 	var middle := Vector2(start.x + columns * InstanceSurround.TILE * 0.5, start.y + rows * InstanceSurround.TILE * 0.5)
 	var half := Vector2(columns * InstanceSurround.TILE * 0.5, rows * InstanceSurround.TILE * 0.5)
@@ -324,7 +368,7 @@ static func make(holes: Array[Dictionary], look: Dictionary, seed: int) -> Dicti
 	return {"rock_arrays": rock_faces.arrays(), "ground_arrays": ground_faces.arrays(), "cover": cover,
 		"sea_arrays": sea_faces.arrays(), "sea_y": field.sea_y if field.has_sea else NAN, "field": field if field.has_sea else null,
 		"phases": {"classify": classified, "tiles": tiled_ms, "skirt": skirted, "cover": (Time.get_ticks_usec() - started) / 1000.0},
-		"tops": tops, "grid_origin": start, "columns": columns, "rows": rows, "vertices": field.sampled,
+		"tops": tops, "over": {"tops": cover_tops, "start": start, "wide": cover_wide}, "grid_origin": start, "columns": columns, "rows": rows, "vertices": field.sampled,
 		"rock": field.rock_points, "ground": field.ground_points, "tiles": tiled,
 		"ms": (Time.get_ticks_usec() - started) / 1000.0}
 

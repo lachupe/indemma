@@ -8,53 +8,14 @@ static var shared_meshes: Dictionary[String, Mesh] = {}
 static func build_cave_details(room: MapRoomView, catalogue: MapCatalogue) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = (OverlayKeys.stable_key(catalogue, room.id) + ":cave-v1").hash()
-	var pillars: Mesh = CaveKit.mesh("pillar", room.masonry, room.wall_kit, OverlayKeys.stable_key(catalogue, room.id))
-	var rubble: Mesh = CaveKit.mesh("rubble", room.masonry, room.wall_kit)
-
 	var relief: PackedFloat32Array = room.ground_facts.relief
-	if pillars != null:
-		var placed: Array[Transform3D] = []
-		if room.hewn:
-			placed = []
-		elif room.masonry == "worked":
-			placed = colonnade(room, catalogue)
-			var parts: Array[Mesh] = CaveKit.pillar_parts(room.wall_kit, OverlayKeys.stable_key(catalogue, room.id))
-			var tops: PackedFloat32Array = []
-			for index: int in range(placed.size()):
-				var top: float = pillars.get_aabb().end.y
-				if room._overlay != null and room.sky != BakedRooms.OPEN:
-					var over: float = RoomCeiling.height_over(room, catalogue, room._overlay, placed[index].origin) + 0.15
-					if over > 1.5:
-						top = over
-				tops.append(top)
-				if parts.is_empty() and pillars.get_aabb().end.y > 0.0:
-					placed[index] = Transform3D(placed[index].basis.scaled(Vector3(1.0, top / pillars.get_aabb().end.y, 1.0)),
-						placed[index].origin)
-			if not parts.is_empty() and not placed.is_empty():
-				if not relief.is_empty():
-					placed.assign(DressingPlan.settle(placed, relief, "pillar", room.ground_facts.land_edge,
-						room.ground_facts.relief_scale))
-				var by_part: Dictionary = {}
-				for index: int in range(placed.size()):
-					for piece: Array in CaveKit.pillar_stack(parts, tops[index]):
-						if not by_part.has(piece[0]):
-							by_part[piece[0]] = [] as Array[Transform3D]
-						(by_part[piece[0]] as Array[Transform3D]).append(Transform3D(placed[index].basis.scaled(Vector3(1.0, float(piece[2]), 1.0)),
-							placed[index].origin + Vector3.UP * float(piece[1])))
-				for part: int in range(3):
-					if by_part.has(parts[part]):
-						batch(room, PILLAR_BATCHES[part], parts[part], by_part[parts[part]])
-				placed = []
-		elif smooth_floor(catalogue, room.id):
-			placed = []
-		else:
-			placed = [] as Array[Transform3D] if CaveRoomField.of(room) != null else stalagmites(rng, RoomArea.dressing_of(room))
-		if not relief.is_empty() or room.has_meta(CaveRoomField.META):
-			placed.assign(DressingPlan.settle(placed, relief, "pillar", room.ground_facts.land_edge,
-				room.ground_facts.relief_scale, LandPoints.each_point(CaveRoomField.ground_of(room))))
-		batch(room, "CavePillars", CaveFormations.or_pillar(pillars, room), placed)
+	if room.masonry == "worked" and not room.hewn:
+		stand_columns(room, catalogue, colonnade(room, catalogue))
+	elif not room.hewn and not smooth_floor(catalogue, room.id) and CaveRoomField.of(room) == null:
+		batch(room, "CavePillars", CaveFormations.stalagmite(), settled(room, stalagmites(rng, RoomArea.dressing_of(room))))
 
-	if rubble == null or room.has_meta(CaveRoomField.META):
+	var rubble: Mesh = LooseStone.rubble_of(room)
+	if room.has_meta(CaveRoomField.META):
 		return
 	var scatter: Array[Transform3D] = []
 	for i: int in range(3):
@@ -66,7 +27,59 @@ static func build_cave_details(room: MapRoomView, catalogue: MapCatalogue) -> vo
 	if not relief.is_empty():
 		scatter.assign(DressingPlan.settle(scatter, relief, "rubble", room.ground_facts.land_edge,
 				room.ground_facts.relief_scale))
-	batch(room, "CaveFloor", rubble, scatter)
+	batch(room, "CaveFloor", rubble, scatter, LooseStone.rubble_material(room, rubble))
+
+static func settled(room: MapRoomView, placed: Array[Transform3D]) -> Array[Transform3D]:
+	var relief: PackedFloat32Array = room.ground_facts.relief
+	if relief.is_empty() and not room.has_meta(CaveRoomField.META):
+		return placed
+	var found: Array[Transform3D] = []
+	found.assign(DressingPlan.settle(placed, relief, "pillar", room.ground_facts.land_edge,
+		room.ground_facts.relief_scale, LandPoints.each_point(CaveRoomField.ground_of(room))))
+	return found
+
+static func column_top(room: MapRoomView, catalogue: MapCatalogue, at: Vector3, standing: float) -> float:
+	if room._overlay == null or room.sky == BakedRooms.OPEN:
+		return standing
+	var over: float = RoomCeiling.height_over(room, catalogue, room._overlay, at) + 0.15
+	return over if over > 1.5 else standing
+
+static func stand_columns(room: MapRoomView, catalogue: MapCatalogue, placed: Array[Transform3D]) -> void:
+	var parts: Array[Mesh] = CaveKit.pillar_parts(room.wall_kit, OverlayKeys.stable_key(catalogue, room.id))
+	if parts.is_empty():
+		var column: Mesh = LooseStone.mesh("pillar", room.masonry)
+		if column == null:
+			return
+		var standing: float = column.get_aabb().end.y
+		for index: int in range(placed.size()):
+			var origin: Vector3 = placed[index].origin
+			placed[index] = Transform3D(placed[index].basis.scaled(Vector3(1.0, column_top(room, catalogue, origin, standing) / standing, 1.0)), origin)
+		batch(room, "CavePillars", column, settled(room, placed))
+		return
+	var whole: float = 0.0
+	for part: Mesh in parts:
+		whole += part.get_aabb().end.y
+	var tops: PackedFloat32Array = []
+	for one: Transform3D in placed:
+		tops.append(column_top(room, catalogue, one.origin, whole))
+	var relief: PackedFloat32Array = room.ground_facts.relief
+	if not relief.is_empty():
+		placed.assign(DressingPlan.settle(placed, relief, "pillar", room.ground_facts.land_edge,
+			room.ground_facts.relief_scale))
+	var by_part: Dictionary[Mesh, Array] = {}
+	for index: int in range(placed.size()):
+		for piece: Array in CaveKit.pillar_stack(parts, tops[index]):
+			var part: Mesh = piece[0]
+			var raised: float = piece[1]
+			var stretch: float = piece[2]
+			if not by_part.has(part):
+				by_part[part] = [] as Array[Transform3D]
+			by_part[part].append(Transform3D(placed[index].basis.scaled(Vector3(1.0, stretch, 1.0)), placed[index].origin + Vector3.UP * raised))
+	for index: int in range(parts.size()):
+		if by_part.has(parts[index]):
+			var stood: Array[Transform3D] = []
+			stood.assign(by_part[parts[index]])
+			batch(room, PILLAR_BATCHES[index], parts[index], stood)
 
 static func colonnade(room: MapRoomView, catalogue: MapCatalogue) -> Array[Transform3D]:
 	var ways: int = 0
@@ -101,10 +114,11 @@ static func stalagmites(rng: RandomNumberGenerator, area: ActiveArea) -> Array[T
 
 const PILLAR_BATCHES: Array[String] = ["CavePillarFeet", "CavePillars", "CavePillarHeads"]
 
-static func batch(room: MapRoomView, label: String, mesh: Mesh, placements: Array[Transform3D]) -> void:
-	if placements.is_empty():
+static func batch(room: MapRoomView, label: String, mesh: Mesh, placements: Array[Transform3D],
+		finish: ShaderMaterial = null) -> void:
+	if mesh == null or placements.is_empty():
 		return
-	var material: ShaderMaterial = Palette.loose(room.kit_material(mesh))
+	var material: ShaderMaterial = Palette.loose(finish if finish != null else room.kit_material(mesh))
 	var instances := MultiMesh.new()
 	instances.transform_format = MultiMesh.TRANSFORM_3D
 	instances.mesh = mesh
@@ -221,7 +235,7 @@ static func crown_mesh() -> ArrayMesh:
 	if _crown != null:
 		return _crown
 	var ball := ShapeLibrary.make_sphere(1.0, 2.0, 9, 5)
-	var arrays: Array = ball.get_mesh_arrays()
+	var arrays: Array = GpuReadback.arrays(ball, 0)
 	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 	for i: int in range(points.size()):
 		var p: Vector3 = points[i]

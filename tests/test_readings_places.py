@@ -195,7 +195,15 @@ class Shipped(unittest.TestCase):
                 self.assertTrue(key not in hand or accept[key]["look_sky"].get("over_hand"), key)
             if "masonry" in accept[key]:
                 self.assertIn(entry["masonry"], ("natural", "worked", "hewn"), key)
-                self.assertNotIn(key, stone, key)
+                self.assertTrue(key not in stone or (entry["masonry"] == "hewn" and stone[key].endswith("masonry worked")), key)
+
+    def test_a_hewn_row_stays_under_a_hands_built(self):
+        readings = {"farm": {"prompt": "pr-1", "rooms": [{"key": "k:hole", "name": "Hole", "setting": "under_rock", "made": "hewn", "basis": "stated", "quote": "q"}]}}
+        row = {"place": "farm", "key": "k:hole", "line": "masonry"}
+        rooms, refused = rp.plan([row], readings, {}, {}, set(), {"k:hole": "layout_hand.json masonry worked"})
+        self.assertEqual((refused, rooms["k:hole"]["masonry"]), ([], "hewn"))
+        refused = rp.plan([row], readings, {}, {}, set(), {"k:hole": "layout_hand.json masonry natural"})[1]
+        self.assertIn("a hand states", refused[0])
 
     def test_batch_m1_states_no_sky_and_no_hewn_room(self):
         """Batch M1 (APPLY-PLAN.md): the walls' stone of rooms already drawn under the ground, natural or built; a hewn

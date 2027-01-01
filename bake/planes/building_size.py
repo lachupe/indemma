@@ -115,7 +115,8 @@ def model_size(path):
         from bake.room_rules import model_doors
         size = model_doors.standing_house(path).get("size")
         return tuple(size) if size else None
-    return glb.measure(os.path.join(ROOT, str(path).removeprefix("res://")), path, BOUNDS, _scene_size)
+    BOUNDS[path] = glb.measure(os.path.join(ROOT, str(path).removeprefix("res://")), _scene_size)
+    return BOUNDS[path]
 
 
 def _scene_size(doc):

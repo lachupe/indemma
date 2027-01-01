@@ -87,14 +87,32 @@ static func upright_facing() -> Vector3:
 static func grand_winding(whole: Vector2) -> bool:
 	return whole.x >= size("winding").x * 2.0 and is_equal_approx(whole.x, whole.y)
 
-static func grand_steps() -> int:
+static func grand_turn_steps() -> int:
 	return int(_number("grand_winding_steps"))
+
+static func grand_steps(reach: float) -> int:
+	return grand_turn_steps() * maxi(1, roundi(reach / Grid.LEVEL_HEIGHT))
+
+static func grand_stands_free(whole: Vector2, reach: float) -> bool:
+	return grand_winding(whole) and grand_steps(reach) > grand_turn_steps()
+
+static func grand_post() -> float:
+	return _number("grand_post")
+
+static func grand_well_posts(whole: Vector2, reach: float) -> PackedVector3Array:
+	var posts := PackedVector3Array()
+	if not grand_stands_free(whole, reach):
+		return posts
+	var radius: float = whole.x / 2.0 + opening_margin() + grand_post() / 2.0
+	for k: int in range(int(_number("grand_step_off")), grand_turn_steps() + 1):
+		posts.append(grand_spoke(k, false) * radius)
+	return posts
 
 static func grand_height(i: int, up: bool, rise: float) -> float:
 	return (i + 1 if up else -i) * rise
 
 static func grand_spoke(step: float, up: bool) -> Vector3:
-	var angle: float = step * TAU / grand_steps()
+	var angle: float = step * TAU / grand_turn_steps()
 	return Vector3((-1.0 if up else 1.0) * sin(angle), 0.0, -cos(angle))
 
 static func winding_steps() -> int:
@@ -144,6 +162,12 @@ static func ladder_lean() -> float:
 
 static func width() -> float:
 	return _number("width")
+
+static func lane_edge() -> float:
+	return _number("lane_edge")
+
+static func way_kept() -> float:
+	return _number("way_kept")
 
 static func model_widest() -> float:
 	return _number("model_widest")
@@ -257,6 +281,8 @@ static func arrive(anchor: Dictionary) -> Vector3:
 	return mouth(anchor)
 
 const BACK: String = "back"
+const OPENING_WOBBLE: float = 0.22
+const WOBBLE_SHARE: float = 0.3
 
 static func back_of(anchor: Dictionary) -> Basis:
 	var back: Array = anchor.get(BACK, [1.0, 1.0])
@@ -309,8 +335,9 @@ static func route(anchor: Dictionary, direction: String) -> PackedVector3Array:
 		points.append(Vector3(at.x, 0.0, at.y))
 	elif kind == "winding" and grand_winding(size_of(anchor)):
 		var radius: float = back * 0.72
-		var rise: float = reach_of(anchor, direction) / grand_steps()
-		for i: int in range((grand_steps() >> 1) - 1, -1, -1):
+		var count: int = grand_steps(reach_of(anchor, direction))
+		var rise: float = reach_of(anchor, direction) / count
+		for i: int in range((count >> 1) - 1, -1, -1):
 			points.append(grand_spoke(i + 0.5, up) * radius + Vector3.UP * grand_height(i, up, rise))
 		points.append(grand_spoke(0.5, up) * (back - 0.2) + Vector3.UP * grand_height(0, up, rise))
 	elif kind == "winding":
@@ -354,6 +381,10 @@ static func hatch(anchor: Dictionary, direction: String) -> Dictionary:
 		return {"center": Vector3(0.0, top, along), "size": wide}
 	var cut: Rect2 = hole(anchor).grow(opening_margin())
 	return {"center": Vector3(cut.get_center().x, float(lids["down_y"]), cut.get_center().y), "size": cut.size}
+
+static func whole_hatch(size: Vector2, top: float, scale: float) -> Dictionary:
+	var wobble: float = minf(OPENING_WOBBLE / scale, minf(size.x, size.y) / 2.0 * WOBBLE_SHARE)
+	return {"center": Vector3(0.0, top, 0.0), "size": size + Vector2.ONE * 2.0 * wobble}
 
 static func finish(hewn: bool, masonry: String, in_rock: bool, natural_ground: bool) -> String:
 	if hewn:

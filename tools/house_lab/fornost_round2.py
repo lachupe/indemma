@@ -32,7 +32,6 @@ BRONZE = "a87c3c"
 BOOK_RED = "8f2e28"
 BOOK_BLUE = "2f4a73"
 BOOK_GREEN = "3d6642"
-BOOK_OCHRE = "a87e38"
 FLASK_EMERALD = "3ca36a"
 FLASK_COBALT = "3b6eb8"
 FLASK_AMBER = "d48c2e"
@@ -341,30 +340,6 @@ def alchemist_bench() -> MeshBuilder:
     return mesh
 
 
-def library_bookcase() -> MeshBuilder:
-    mesh = MeshBuilder()
-    _box(mesh, -1.32, 0.0, -0.28, 1.32, 0.12, 0.28, WOOD_DARK)
-    _box(mesh, -1.32, 2.50, -0.28, 1.32, 2.62, 0.28, WOOD_DARK)
-    for sx in (-1.25, 1.25):
-        _box(mesh, sx - 0.055, 0.10, -0.26, sx + 0.055, 2.52, 0.26, WOOD)
-    _box(mesh, -1.24, 0.105, -0.27, 1.24, 2.515, -0.19, WOOD_DARK)
-    book_cols = (BOOK_RED, BOOK_BLUE, BOOK_GREEN, BOOK_OCHRE, PARCHMENT)
-    for s_idx, sy in enumerate((0.56, 1.04, 1.52, 2.00)):
-        _box(mesh, -1.22, sy - 0.035, -0.21, 1.22, sy + 0.035, 0.24, WOOD)
-        base_y = sy + 0.028
-        for b in range(10):
-            bx = -1.10 + b * 0.23
-            bh = 0.28 + 0.025 * ((b + s_idx) % 4)
-            bd = 0.18 + 0.012 * (b % 3)
-            _box(mesh, bx - 0.085, base_y, -0.16, bx + 0.085, base_y + bh, -0.16 + bd, book_cols[(b + s_idx) % len(book_cols)])
-    for b in range(10):
-        bx = -1.10 + b * 0.23
-        bh = 0.29 + 0.022 * (b % 4)
-        bd = 0.18 + 0.012 * ((b + 1) % 3)
-        _box(mesh, bx - 0.085, 0.115, -0.16, bx + 0.085, 0.115 + bh, -0.16 + bd, book_cols[(b + 2) % len(book_cols)])
-    return mesh
-
-
 PARTS = {
     "jesters-stage": jesters_stage,
     "jesters-canopy": jesters_canopy,
@@ -383,7 +358,6 @@ PARTS = {
     "passage-flank": passage_flank,
     "tower-foot": tower_foot,
     "alchemist-bench": alchemist_bench,
-    "library-bookcase": library_bookcase,
 }
 
 

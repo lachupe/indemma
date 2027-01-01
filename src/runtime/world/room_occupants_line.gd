@@ -28,8 +28,8 @@ var _fought_until: int = 0
 var _fighting: bool = false
 var _due: int = 0
 var _aimed_until: Dictionary[int, int] = {}
-var _whose: Dictionary[int, FriendRules.Whose] = {}
-var _last_known: Dictionary[int, FriendRules.Whose] = {}
+var _whose: Dictionary[int, FightSides.Whose] = {}
+var _last_known: Dictionary[int, FightSides.Whose] = {}
 var _settled: Dictionary[int, Camp] = {}
 var _settled_known: Dictionary[int, Camp] = {}
 var _riders: Dictionary[int, int] = {}
@@ -272,14 +272,14 @@ func known(occ: RoomOccupants, unit: int) -> Camp:
 	var id: int = _riders.get(unit, unit)
 	if not _whose.has(id):
 		_whose[id] = sides.call(id)
-		if _whose[id] == FriendRules.Whose.NOBODYS:
-			_whose[id] = _last_known.get(id, FriendRules.Whose.NOBODYS)
-	if _whose[id] != FriendRules.Whose.NOBODYS:
+		if _whose[id] == FightSides.Whose.NOBODYS:
+			_whose[id] = _last_known.get(id, FightSides.Whose.NOBODYS)
+	if _whose[id] != FightSides.Whose.NOBODYS:
 		_last_known[id] = _whose[id]
 	match _whose[id]:
-		FriendRules.Whose.OURS:
+		FightSides.Whose.OURS:
 			return Camp.OURS
-		FriendRules.Whose.ENEMYS:
+		FightSides.Whose.ENEMYS:
 			return Camp.THEIRS
 	return Camp.NONE
 

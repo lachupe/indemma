@@ -17,10 +17,8 @@ if not __package__:
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from bake.inputs import ring_course
-from bake.shared.grid import CELL_UNITS
-from tools.house_lab import small_approach, small_ground, small_streets
+from tools.house_lab import small_approach, small_ground, small_masonry, small_streets
 from tools.house_lab.havens_small import MeshBuilder, srgb_hex
-from tools.house_lab.small_form import small_form
 
 ROOT = Path(__file__).resolve().parents[2]
 KIT = ROOT / "data/house_kit"
@@ -31,16 +29,20 @@ ICON_PLAN = KIT / "fornost_small.json"
 MATERIAL_FILE = KIT / "materials.json"
 PIECES = ROOT / "data/props/imported_pieces.json"
 LEAF_PIECE = "opening_door_leaf_studded_gate"
-SCALE = 0.82
-VERTICAL = 0.105
+SCALE = (1.38, 1.07)
 SOUTH = 7.05
-GATE_X = -2.05
+GATE_X = -3.47
 BED = 7.5
 GROUND_LIFT = 0.025
-WALL_HEIGHT = 1.02
-WALL_THICK = 0.19
-MINI_PALISADE_HEIGHT = 0.49
-LEAF_SCALE = 0.27
+WALL_HEIGHT = 2.4
+WALL_THICK = 0.4
+MINI_PALISADE_HEIGHT = 1.5
+TOWER_HEIGHT = 3.5
+TOWER_RADIUS = 0.5
+TOWER_APART = 5.6
+GATE_TOWER = (4.2, 0.56)
+GATE_HOUSE = 3.4
+LEAF_SCALE = 0.5
 LEAF_RECORD = json.loads(PIECES.read_text(encoding="utf-8"))["pieces"][LEAF_PIECE]
 LEAF_WIDTH = LEAF_RECORD["width"] * LEAF_SCALE
 LEAF_DEPTH = LEAF_RECORD["depth"] * LEAF_SCALE
@@ -50,31 +52,31 @@ GATE_HALF = LEAF_WIDTH + LEAF_DEPTH / 2 + GATE_CLEARANCE
 GATE_WIDTH = 2 * GATE_HALF
 GATE_SWEEP = (GATE_X - GATE_HALF, SOUTH - math.hypot(LEAF_WIDTH, LEAF_DEPTH / 2) - GATE_CLEARANCE,
               GATE_X + GATE_HALF, SOUTH + LEAF_DEPTH / 2 + GATE_CLEARANCE)
-GATE_LINTEL = 0.9
-STONE = srgb_hex("aea99d")
-CAP = srgb_hex("ccc6b7")
+GATE_LINTEL = 1.77
+STONE = srgb_hex("a1a3a8")
+WALL_STONE = srgb_hex("9c9fa5")
+CAP = srgb_hex("b4b6ba")
 WOOD = srgb_hex("77634b")
 EARTH = srgb_hex("81745f")
 GRASS = srgb_hex("758052")
-PAVING = srgb_hex("aaa397")
+PAVING = srgb_hex("958e80")
 WATER = srgb_hex("576e70")
 DARK = srgb_hex("393a36")
 LIMITS = (19500, 4900, 300)
-SLATE = srgb_hex("5d6163")
-STRAW = srgb_hex("97865a")
+SLATE = (srgb_hex("515b69"), srgb_hex("5d6369"), srgb_hex("4a5363"), srgb_hex("68645f"))
+HOUSE_STONE = (srgb_hex("aaa9a8"), srgb_hex("9da1a8"), srgb_hex("b5aea0"), srgb_hex("999490"))
 MUD = srgb_hex("6b6350")
 LEAF = srgb_hex("56683a")
 BLOSSOM = (srgb_hex("c9a24c"), srgb_hex("b7707a"), srgb_hex("d8d2c0"))
 CLOTH = (srgb_hex("9e4a3a"), srgb_hex("c2a45a"), srgb_hex("5d7480"), srgb_hex("b9ad93"))
 LUSH = 0.9
-GROUND_STEP = (0.22, 0.56)
-STREET_HALF = 0.17
-YARD_TRIES = 260
-FACE_LEAST = 0.02
+GROUND_STEP = (0.56, 1.2)
+FAR_RIDGE = 2.95
+STREET_HALF = 0.36
 LEVEL_BACK = 0.02
-CELL_AT = (218, -28)
 GEM = "gem.fornost-town"
-APPROACH = ((2.24, 11.76, 1.45), (2.38, 10.74, 0.74), (GATE_X, 7.85, 0.57))
+APPROACH = ((0.54, 16.6, 2.16), (0.35, 15.05, 1.8), (-0.1, 13.5, 1.5), (-2.0, 11.4, 1.25), (GATE_X, 9.9, 1.05),
+            (GATE_X, 8.8, 1.0), (GATE_X, 7.95, 0.95))
 POND = "3852"
 TOWERS = ("116183", "116184")
 SQUARES = ("3894", "3919", "3885", "108514", "3881", "3920", "119803", "3890", "116913", "3857", "3856", "3854")
@@ -104,7 +106,7 @@ def fingerprint(parts: list) -> str:
 
 
 def source_fingerprint(designs: list[str]) -> str:
-    paths = [CROWN_FILE, MATERIAL_FILE, Path(__file__), *(ROOT / "tools/house_lab" / name for name in ("small_form.py", "small_ground.py", "small_streets.py", "small_greenery.py", "small_ways.py", "small_approach.py"))]
+    paths = [CROWN_FILE, MATERIAL_FILE, Path(__file__), *(ROOT / "tools/house_lab" / name for name in ("small_form.py", "small_ground.py", "small_streets.py", "small_greenery.py", "small_ways.py", "small_approach.py", "small_masonry.py"))]
     paths.extend(KIT / "plots" / (design + ".json") for design in sorted(designs))
     return fingerprint([load(ICON_PLAN), LEAF_RECORD, [(str(path.relative_to(ROOT)), hashlib.sha256(path.read_bytes()).hexdigest()) for path in paths]])
 
@@ -195,16 +197,16 @@ def load_town(world: Path, *, planned: bool = False) -> dict:
     related = {rid: {k: descriptions[rid][k] for k in ("floor_terrain", "text")} for rid in rooms}
     laid = {"entry": entry}
     streets = sorted(((point(laid, a), point(laid, b)), poor) for (a, b), poor in streets)
-    patch = small_ground.painted_patch(world, CELL_AT)
+    patch = small_ground.painted_patch(world, small_ground.socket_centre(world, GEM))
     return {"rooms": rooms, "plans": plans, "designs": sorted(set(designs)), "courses": courses,
-            "streets": streets, "patch": patch, "land": small_ground.land_around(world, GEM), "owned": sorted(rid for rid in owned if rooms[rid][4] == 0),
+            "houses": plan["houses"], "streets": streets, "patch": patch, "land": small_ground.land_around(world, GEM), "owned": sorted(rid for rid in owned if rooms[rid][4] == 0),
             "squares": [rid for rid in SQUARES if rid in rooms], "gardens": [rid for rid in GARDENS if rid in rooms],
             "entry": entry, "cuts": cuts, "related": related,
             "world_fingerprint": fingerprint([rooms, cuts, entry, related, streets, patch.tolist(), sorted((a, m, d["key"]) for a, m, d in plans)])}
 
 
 def point(town: dict, xy: tuple) -> tuple[float, float]:
-    return GATE_X + (xy[0] - town["entry"][0]) * SCALE, SOUTH - (xy[1] - town["entry"][1]) * SCALE
+    return GATE_X + (xy[0] - town["entry"][0]) * SCALE[0], SOUTH - (xy[1] - town["entry"][1]) * SCALE[1]
 
 
 def bounds(town: dict, rid: str) -> tuple[float, float, float, float]:
@@ -274,7 +276,7 @@ def add_pond(builder: MeshBuilder, town: dict, lod: int) -> None:
     x, z = point(town, centre(town["rooms"][POND]))
     count = (18, 9)[lod]
     turns = [math.tau * k / count for k in range(count)]
-    reach = [0.33 * (1.0 + 0.13 * math.sin(2 * a + 0.6) + 0.07 * math.sin(5 * a)) for a in turns]
+    reach = [0.5 * (1.0 + 0.13 * math.sin(2 * a + 0.6) + 0.07 * math.sin(5 * a)) for a in turns]
     level = GROUND_LIFT + 0.012
     shore = [np.array([x + r * math.cos(a), level, z + 0.86 * r * math.sin(a)]) for a, r in zip(turns, reach, strict=True)]
     bank = [np.array([x + 1.2 * r * math.cos(a), GROUND_LIFT, z + 1.03 * r * math.sin(a)]) for a, r in zip(turns, reach, strict=True)]
@@ -286,91 +288,18 @@ def add_pond(builder: MeshBuilder, town: dict, lod: int) -> None:
         builder.add_tri(shore[k], bank[n], bank[k], MUD, GRASS, GRASS)
 
 
-def open_ground(town: dict):
-    polygons = [ring_polygon(town, course) for course in town["courses"]]
-    held = [bounds(town, rid) for rid in town["owned"]] + [bounds(town, rid) for rid in (*town["squares"], *town["gardens"], *TOWERS)]
-    roads = [(min(a[0], b[0]) - STREET_HALF, min(a[1], b[1]) - STREET_HALF, max(a[0], b[0]) + STREET_HALF, max(a[1], b[1]) + STREET_HALF)
-             for (a, b), _ in town["streets"]]
-    held += [small_streets.grown(road, -0.012) for road in roads]
-    left, inner, right, outer = GATE_SWEEP
-    held.append((left - 0.12, inner - 0.2, right + 0.12, outer))
-
-    def free(rect) -> bool:
-        x0, z0, x1, z1 = rect
-        spots = [(x, z) for x in (x0, (x0 + x1) / 2, x1) for z in (z0, (z0 + z1) / 2, z1)]
-        if not any(all(small_streets.within(polygon, x, z) > WALL_THICK / 2 + 0.04 for x, z in spots) for polygon in polygons):
-            return False
-        return not any(small_streets.overlap(rect, other) for other in held)
-
-    return free
-
-
-def lots(town: dict) -> list[tuple]:
-    free = open_ground(town)
-
-    def size(rng, index: int) -> tuple[float, float, float]:
-        return rng.uniform(0.27, 0.4), rng.uniform(0.32, 0.46), rng.choice((0.015, 0.015, 0.05, 0.14))
-
-    lines = [line for line, _ in town["streets"]]
-    return [(rect, toward, town["streets"][index][1]) for rect, toward, index in small_streets.rows_along(lines, STREET_HALF + 0.015, free, size, SPACE, 0.07)]
-
-
-def add_lots(builder: MeshBuilder, town: dict, lod: int) -> None:
-    rng = random.Random("fornost-looks")
-    for at, (rect, toward, poor) in enumerate(lots(town)):
-        x0, z0, x1, z1 = rect
-        drawn = [rng.random() for _ in range(9)]
-        if poor and drawn[0] < 0.62:
-            small_streets.ruin(builder, small_streets.grown(rect, -0.03), STONE * 0.94, 0.3 + 0.4 * drawn[1], 0.05, f"fornost-{at}", lod)
-            continue
-        eave = 0.5 + 0.3 * drawn[2] - (0.12 if poor else 0.0)
-        look = {"base": 0.05, "eave": eave, "ridge": eave + min(x1 - x0, z1 - z0) * (0.5 + 0.2 * drawn[3]), "wall": STONE * (0.86 + 0.2 * drawn[4]),
-                "roof": (STRAW, SLATE, SLATE)[int(drawn[5] * 3)] * (0.9 + 0.16 * drawn[6]), "trim": CAP, "wood": WOOD * 0.8, "glass": DARK,
-                "along_x": (x1 - x0) > (z1 - z0), "storeys": 2 if eave > 0.56 else 1, "door": 0.36 + 0.28 * drawn[7], "chimney": drawn[8] < 0.6,
-                "flat": not poor and drawn[8] > 0.84}
-        small_streets.stone_house(builder, rect, toward, look, 1.0, lod)
-
-
 def add_greenery(builder: MeshBuilder, town: dict, lod: int) -> None:
     for rid in town["gardens"]:
+        if rid == POND:
+            continue
         rng = random.Random(f"fornost-garden-{rid}")
-        x0, z0, x1, z1 = small_streets.grown(bounds(town, rid), -0.1)
+        x0, z0, x1, z1 = small_streets.grown(bounds(town, rid), -0.2)
         wild = rid in WILD
-        for k in range((5 if wild else 3) if lod == 0 else 1):
-            x, z = rng.uniform(x0, x1), rng.uniform(z0, z1)
-            if rid == POND:
-                x, z = (x0, x1)[k % 2] + rng.uniform(-0.05, 0.05), (z0, z1)[k // 2 % 2] + rng.uniform(-0.05, 0.05)
-            small_streets.tree(builder, x, z, rng.uniform(0.42, 0.72) if wild else rng.uniform(0.24, 0.4), LEAF, WOOD * 0.8, f"{rid}-{k}", lod)
-        if not wild and lod == 0:
-            for k in range(3):
-                x, z = x0 + (x1 - x0) * (k + 0.5) / 3, rng.uniform(z0 + 0.05, z1 - 0.05)
-                builder.add_box(x - 0.08, GROUND_LIFT, z - 0.03, x + 0.08, GROUND_LIFT + 0.045, z + 0.03, LEAF * 0.85, BLOSSOM[k])
+        x, z = rng.uniform(x0, x1), rng.uniform(z0, z1)
+        small_streets.tree(builder, x, z, rng.uniform(1.35, 2.0) if wild else rng.uniform(1.0, 1.35), LEAF * rng.uniform(0.85, 1.05), WOOD * 0.8, f"{rid}-0", lod)
     for rid in RUINS:
         if rid in town["rooms"]:
-            small_streets.ruin(builder, small_streets.grown(bounds(town, rid), -0.12), STONE * 0.92, 0.5, 0.055, f"fornost-ruin-{rid}", lod)
-
-
-def add_yards(builder: MeshBuilder, town: dict, lod: int) -> None:
-    free, built = open_ground(town), [small_streets.grown(rect, 0.05) for rect, _, _ in lots(town)]
-    rng = random.Random("fornost-yards")
-    spots = [spot for course in town["courses"] for spot in ring_polygon(town, course)]
-    (west, north), (east, south) = (tuple(pick(spot[k] for spot in spots) for k in (0, 1)) for pick in (min, max))
-    for at in range(YARD_TRIES):
-        kind = ("ruin", "tree", "tree", "bed", "bed")[at % 5]
-        wide, deep = {"ruin": (0.42, 0.36), "tree": (0.3, 0.3), "bed": (0.34, 0.24)}[kind]
-        x, z = rng.uniform(west, east), rng.uniform(north, south)
-        rect = (x - wide / 2, z - deep / 2, x + wide / 2, z + deep / 2)
-        if not free(rect) or any(small_streets.overlap(rect, other) for other in built):
-            continue
-        built.append(small_streets.grown(rect, 0.09))
-        if kind == "tree":
-            small_streets.tree(builder, x, z, rng.uniform(0.38, 0.66), LEAF, WOOD * 0.8, f"yard-{at}", lod)
-        elif kind == "ruin":
-            small_streets.ruin(builder, rect, STONE * 0.92, rng.uniform(0.2, 0.42), 0.05, f"yard-{at}", lod)
-        elif lod == 0:
-            for k in range(3):
-                line = z - deep / 2 + deep * (k + 0.5) / 3
-                builder.add_box(x - wide / 2, GROUND_LIFT - 0.01, line - 0.022, x + wide / 2, GROUND_LIFT + 0.028, line + 0.022, MUD, LEAF * (0.95 + 0.12 * k))
+            small_streets.ruin(builder, small_streets.grown(bounds(town, rid), -0.1), STONE * 0.86, 1.2, 0.15, f"fornost-ruin-{rid}", lod)
 
 
 def add_market(builder: MeshBuilder, town: dict, lod: int) -> None:
@@ -378,74 +307,33 @@ def add_market(builder: MeshBuilder, town: dict, lod: int) -> None:
         return
     for order, rid in enumerate(STALLS):
         x, z = point(town, centre(town["rooms"][rid]))
-        for k, (dx, dz) in enumerate(((-0.2, -0.22), (0.17, 0.2))):
-            cx, cz = x + dx, z + dz
-            builder.add_box(cx - 0.085, GROUND_LIFT, cz - 0.04, cx + 0.085, GROUND_LIFT + 0.06, cz + 0.04, WOOD, WOOD * 1.25)
-            for px in (cx - 0.095, cx + 0.095):
-                builder.add_box(px - 0.007, GROUND_LIFT, cz - 0.06, px + 0.007, GROUND_LIFT + 0.17, cz - 0.046, WOOD * 0.8)
-            cloth = CLOTH[(order + k) % len(CLOTH)]
-            tops = [(cx - 0.11, 0.2, cz - 0.075), (cx + 0.11, 0.2, cz - 0.075), (cx + 0.11, 0.16, cz + 0.07), (cx - 0.11, 0.16, cz + 0.07)]
-            small_streets.facing(builder, tops, cloth, small_streets.UP)
-            small_streets.facing(builder, tops, cloth * 0.7, -small_streets.UP)
+        frame = small_masonry.Frame(x + 0.1, z + 0.12, (12, -8, 90, 4)[order], GROUND_LIFT)
+        cloth = CLOTH[order % len(CLOTH)] * 0.85
+        frame.box(builder, (-0.24, 0.0, -0.1), (0.24, 0.2, 0.1), WOOD, WOOD * 1.25)
+        for u in (-0.27, 0.27):
+            frame.box(builder, (u - 0.02, 0.0, -0.18), (u + 0.02, 0.5, -0.14), WOOD * 0.8)
+        tops = [(-0.33, 0.56, -0.22), (0.33, 0.56, -0.22), (0.33, 0.42, 0.24), (-0.33, 0.42, 0.24)]
+        frame.face(builder, tops, cloth, (0, 1, 0))
+        frame.face(builder, tops, cloth * 0.6, (0, -1, 0))
 
 
-def box_run(builder, a, b, low, high, thick, paint, top=None):
-    x0, z0 = a
-    x1, z1 = b
-    builder.add_box(min(x0, x1) - thick / 2, low, min(z0, z1) - thick / 2,
-                    max(x0, x1) + thick / 2, high, max(z0, z1) + thick / 2, paint, top)
-
-
-def cylinder(builder, x, z, y0, y1, radius, sides, paint, lid=True, top_radius=None):
-    other = radius if top_radius is None else top_radius
-    for i in range(sides):
-        a, b = 2 * math.pi * i / sides, 2 * math.pi * (i + 1) / sides
-        p = np.array([x + radius * math.cos(a), y0, z + radius * math.sin(a)])
-        q = np.array([x + radius * math.cos(b), y0, z + radius * math.sin(b)])
-        r = np.array([x + other * math.cos(b), y1, z + other * math.sin(b)])
-        s = np.array([x + other * math.cos(a), y1, z + other * math.sin(a)])
-        builder.add_fan([q, p, s, r], paint)
-        if lid and other > 0:
-            builder.add_tri(np.array([x, y1, z]), r, s, paint)
-
-
-def add_wall_run(builder, a, b, kind, lod):
-    length = math.dist(a, b)
-    if length <= 0.01:
+def add_palisade(builder: MeshBuilder, a: tuple, b: tuple, lod: int) -> None:
+    frame, long = small_masonry.Frame((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, math.degrees(math.atan2(a[1] - b[1], b[0] - a[0]))), math.dist(a, b)
+    if long <= 0.01:
         return
-    if kind == "stone":
-        box_run(builder, a, b, 0.0, WALL_HEIGHT, WALL_THICK, STONE, CAP)
-        if lod == 2:
-            return
-        pitch = 0.32 if lod == 0 else 0.6
-        count = max(1, round(length / pitch))
-        for i in range(count):
-            mid = (i + 0.5) / count
-            p = tuple(t + (u - t) * mid for t, u in zip(a, b, strict=True))
-            d = tuple((u - t) / length * min(pitch * 0.31, length / (3 * count)) for t, u in zip(a, b, strict=True))
-            box_run(builder, tuple(p[j] - d[j] for j in range(2)), tuple(p[j] + d[j] for j in range(2)), WALL_HEIGHT, WALL_HEIGHT + 0.11, 0.21, CAP)
-    elif lod > 0:
-        box_run(builder, a, b, 0.0, MINI_PALISADE_HEIGHT, 0.12, WOOD)
-    else:
-        count = max(1, math.ceil(length / (0.13 if lod == 0 else 0.24)))
-        for i in range(count):
-            p = tuple(t + (u - t) * (i + 0.5) / count for t, u in zip(a, b, strict=True))
-            radius = length / (2 * count)
-            cylinder(builder, *p, 0.0, MINI_PALISADE_HEIGHT, radius, 4, WOOD, False)
-            cylinder(builder, *p, MINI_PALISADE_HEIGHT, MINI_PALISADE_HEIGHT + 0.12, radius, 4, WOOD, False, 0.0)
-
-
-def add_tower(builder, x, z, height, lod, radius=None):
-    if radius is None:
-        radius = 0.25 if height > 1.5 else 0.20
-    sides = 10 if lod == 0 else 6 if lod == 1 else 4
-    cylinder(builder, x, z, 0.0, height - 0.12, radius, sides, STONE)
-    if lod != 2:
-        cylinder(builder, x, z, height - 0.24, height - 0.12, radius + 0.035, sides, CAP)
-        for i in range(sides):
-            a = 2 * math.pi * i / sides
-            px, pz = x + (radius - 0.025) * math.cos(a), z + (radius - 0.025) * math.sin(a)
-            builder.add_box(px - 0.055, height - 0.12, pz - 0.055, px + 0.055, height, pz + 0.055, CAP)
+    if lod == 2:
+        frame.box(builder, (-long / 2, 0.0, -0.08), (long / 2, MINI_PALISADE_HEIGHT, 0.08), WOOD * 0.8)
+        return
+    rng, count = random.Random(f"fornost-stakes-{a}-{b}"), max(1, round(long / (0.17, 0.5)[lod]))
+    half = long / count / 2
+    for k in range(count):
+        u, tall, tone = long * ((k + 0.5) / count - 0.5), MINI_PALISADE_HEIGHT * rng.uniform(0.9, 1.04), WOOD * rng.uniform(0.66, 0.96)
+        for side in (-1, 1):
+            deep = side * 0.07
+            frame.face(builder, [(u - half, 0.0, deep), (u + half, 0.0, deep), (u + half, tall - 0.12, deep), (u, tall, 0.0), (u - half, tall - 0.12, deep)], tone, (0, 0, side))
+    if lod == 0:
+        for y in (0.42, 0.9):
+            frame.box(builder, (-long / 2, y, -0.11), (long / 2, y + 0.08, 0.11), WOOD * 0.62)
 
 
 def gate_spans(town: dict, wall: dict) -> list[tuple[float, float, str]]:
@@ -464,204 +352,123 @@ def gate_spans(town: dict, wall: dict) -> list[tuple[float, float, str]]:
 
 def add_ring(builder: MeshBuilder, town: dict, lod: int) -> None:
     for course in town["courses"]:
+        polygon, stood = ring_polygon(town, course), []
         for wall in ring_course.wall_segments(course):
             a, b = point(town, wall["a"]), point(town, wall["b"])
             axis = 0 if a[0] != b[0] else 1
             fixed = a[1 - axis]
-            lo, hi = sorted((a[axis], b[axis]))
+            low, high = sorted((a[axis], b[axis]))
+
             def at(value, axis=axis, fixed=fixed):
                 return (value, fixed) if axis == 0 else (fixed, value)
+            middle = (low + high) / 2
+            out = next(way for way in ((at(middle, axis, fixed + s)[0] - at(middle)[0], at(middle, axis, fixed + s)[1] - at(middle)[1]) for s in (-0.3, 0.3))
+                       if small_streets.within(polygon, at(middle)[0] + way[0], at(middle)[1] + way[1]) < 0.0)
+            name = f"fornost-wall-{a}-{b}"
+
+            def run(start, end, name=name, out=out, kind=wall["kind"], at=at):
+                if end - start > 0.02:
+                    if kind == "palisade":
+                        add_palisade(builder, at(start), at(end), lod)
+                    else:
+                        small_masonry.curtain(builder, at(start), at(end), out, WALL_HEIGHT, WALL_THICK, WALL_STONE, CAP, lod, f"{name}-{start:.2f}")
+            begin = low
             for start, end, room in gate_spans(town, wall):
-                if start - WALL_THICK / 2 > lo:
-                    add_wall_run(builder, at(lo), at(start - WALL_THICK / 2), wall["kind"], lod)
                 if room == "3855":
-                    box_run(builder, at(start), at(end), GATE_LINTEL, WALL_HEIGHT + 0.24, WALL_THICK + 0.13, STONE, CAP)
-                elif wall["kind"] == "palisade":
-                    box_run(builder, at(start), at(end), 0.0, MINI_PALISADE_HEIGHT, 0.09, WOOD)
-                else:
-                    box_run(builder, at(start), at(end), 0.42, WALL_HEIGHT, WALL_THICK, STONE, CAP)
-                lo = end + WALL_THICK / 2
-            if hi > lo:
-                add_wall_run(builder, at(lo), at(hi), wall["kind"], lod)
-        for tower in ring_course.towers(course):
-            x, z = point(town, tower)
-            if abs(z - SOUTH) < 0.01:
-                radius = min(0.25, abs(x - GATE_X) - GATE_HALF)
-                if radius <= 0.0:
-                    raise ValueError("A stated gate tower stands within the gate sweep")
-                add_tower(builder, x, z, 2.4, lod, radius)
-            else:
-                add_tower(builder, x, z, 1.62, lod)
+                    run(begin, start - 2 * GATE_TOWER[1] + 0.04)
+                    begin = end + 2 * GATE_TOWER[1] - 0.04
+                    add_gate(builder, lod)
+            run(begin, high)
+            if wall["kind"] == "stone":
+                first = GATE_X + GATE_HALF + 2 * GATE_TOWER[1] if fixed == SOUTH else low
+                bays = max(1, round((high - first) / TOWER_APART))
+                stood.extend(at(first + (high - first) * k / bays) for k in range(1, bays))
         for corner in ring_course.corners(course):
-            if corner.outer and "stone" in (corner.before["kind"], corner.after["kind"]) and lod < 2:
-                x, z = point(town, corner.at)
-                add_tower(builder, x, z, 1.28, lod)
+            if corner.outer and "stone" in (corner.before["kind"], corner.after["kind"]):
+                stood.append(point(town, corner.at))
+        stood.append(point(town, course_foot(course)))
+        for k, (x, z) in enumerate(sorted(set(stood))):
+            small_masonry.round_tower(builder, x, z, TOWER_HEIGHT * (1.0, 0.94, 1.04)[k % 3], TOWER_RADIUS, WALL_STONE, CAP, lod, f"fornost-tower-{k}")
 
 
-def colour_of(materials: dict, kind: str, tint: str) -> np.ndarray:
-    spec = materials["materials"].get(kind, {})
-    layer = next((row for row in materials["layers"] if row["id"] == spec.get("layer")), {})
-    return srgb_hex(tint or spec.get("colour", layer.get("mean", "9c9485")))
+def course_foot(course: dict) -> tuple[float, float]:
+    return next(iter(ring_course.cliff_segments(course)))["a"]
 
 
-def above_ground(corners: list[np.ndarray]) -> list[np.ndarray]:
-    visible = []
-    for previous, current in zip(corners[-1:] + corners[:-1], corners, strict=True):
-        if (previous[1] < 0) != (current[1] < 0):
-            intersection = previous + (current - previous) * (-previous[1] / (current[1] - previous[1]))
-            intersection[1] = 0.0
-            visible.append(intersection)
-        if current[1] >= 0:
-            visible.append(current)
-    return visible
-
-
-def spread(corners: list[np.ndarray]) -> float:
-    if len(corners) < 3:
-        return 0.0
-    return float(np.linalg.norm(sum(np.cross(a - corners[0], b - corners[0]) for a, b in pairwise(corners[1:])))) / 2
-
-
-def add_plan(builder: MeshBuilder, town: dict, anchor: str, plan: dict, materials: dict, lod: int) -> None:
-    x, z = point(town, centre(town["rooms"][anchor]))
-    small = small_form(plan["placements"])
-    if not small["faces"]:
+def add_gate(builder: MeshBuilder, lod: int) -> None:
+    tall, half = GATE_TOWER
+    for side in (-1, 1):
+        small_masonry.square_tower(builder, GATE_X + side * (GATE_HALF + half), SOUTH - 0.05, tall, half, WALL_STONE, CAP, lod, f"fornost-gate-{side}")
+    left, right, deep = GATE_X - GATE_HALF, GATE_X + GATE_HALF, WALL_THICK / 2 + 0.1
+    top = GATE_HOUSE - 0.25
+    if lod == 2:
+        builder.add_box(left, GATE_LINTEL, SOUTH - deep, right, GATE_HOUSE, SOUTH + deep, WALL_STONE, CAP)
         return
-    def placed(own):
-        return np.array([x + own[0] * SCALE / CELL_UNITS, own[1] * VERTICAL, z + own[2] * SCALE / CELL_UNITS])
-    for face in small["faces"]:
-        paint = colour_of(materials, *small["paints"][face[0]])
-        corners = above_ground([placed(face[i:i + 3]) for i in range(1, len(face), 3)])
-        if lod > 0 and spread(corners) < FACE_LEAST:
-            continue
-        builder.add_fan(corners, paint)
-    if lod == 0:
-        for px, py, pz, width, height, yaw in small["panes"]:
-            theta = math.radians(yaw)
-            across = np.array([math.cos(theta) * width, 0, -math.sin(theta) * width])
-            bottom = np.array([px, py, pz])
-            up = np.array([0, height, 0])
-            builder.add_fan(above_ground([placed(p) for p in [bottom, bottom + across, bottom + across + up, bottom + up]]), DARK)
-
-
-def ridge(plan: dict) -> float:
-    faces = small_form(plan["placements"])["faces"]
-    return max([plan["wall_top"], *(float(face[i + 1]) for face in faces for i in range(1, len(face), 3))])
+    rng = random.Random("fornost-gate")
+    for side in (-1, 1):
+        z = SOUTH + side * deep
+        small_masonry.coursed(builder, (left, z), (right, z), GATE_LINTEL, top, (0, side), WALL_STONE, rng, lod, 0.22, 0.4)
+    for y, up in ((GATE_LINTEL, -1.0), (top, 1.0)):
+        small_streets.facing(builder, [(left, y, SOUTH - deep), (right, y, SOUTH - deep), (right, y, SOUTH + deep), (left, y, SOUTH + deep)], CAP * (0.45 if up < 0 else 0.86), (0, up, 0))
+    frame = small_masonry.Frame(GATE_X, SOUTH, 0.0)
+    small_masonry.merlons(builder, frame, right - left, deep - 0.05, top, CAP, rng, 0.11, 0.36, 0.25)
+    if lod:
+        return
+    stones, inner, outer = 9, GATE_HALF * 0.98, GATE_HALF * 0.98 + 0.2
+    for k in range(stones):
+        turns = [math.pi * (k + share) / stones for share in (0.04, 0.96)]
+        ring = [(math.cos(turn) * reach, GATE_LINTEL + 0.02 + 0.62 * math.sin(turn) * reach / inner) for turn, reach in ((turns[0], inner), (turns[0], outer), (turns[1], outer), (turns[1], inner))]
+        ring = [(min(max(u, -GATE_HALF), GATE_HALF), y) for u, y in ring]
+        frame.face(builder, [(u, y, deep + 0.025) for u, y in ring], CAP * rng.uniform(0.94, 1.12), (0, 0, 1))
+    shade = [(math.cos(math.pi * k / 8) * inner, GATE_LINTEL + 0.02 + 0.62 * math.sin(math.pi * k / 8), deep + 0.012) for k in range(9)]
+    frame.face(builder, shade, WALL_STONE * 0.42, (0, 0, 1))
 
 
 def add_houses(builder: MeshBuilder, town: dict, lod: int) -> None:
-    materials = load(MATERIAL_FILE)
-    if lod < 2:
-        for anchor, _, plan in town["plans"]:
-            add_plan(builder, town, anchor, plan, materials, lod)
-    else:
-        groups = {}
-        for anchor, rooms, plan in town["plans"]:
-            if plan["key"] == "fornost-wall-row":
-                continue
-            x, y = centre(town["rooms"][anchor])
-            groups.setdefault((int(x // 2.5), int(y // 2.5)), []).append((rooms, plan))
-        for group in groups.values():
-            boxes = [bounds(town, rid) for rooms, _ in group for rid in rooms if town["rooms"][rid][4] == 0]
-            top = max(ridge(plan) for _, plan in group) * VERTICAL
-            left, near = min(b[0] for b in boxes), min(b[1] for b in boxes)
-            right, far = max(b[2] for b in boxes), max(b[3] for b in boxes)
-            builder.add_box(left, 0.0, near, right, top, far, STONE, WOOD)
-    if lod < 2:
-        for _anchor, rooms, plan in town["plans"]:
-            if plan["key"] != "fornost-wall-row":
-                continue
-            for rid in rooms:
-                x0, z0, x1, z1 = bounds(town, rid)
-                add_walk(builder, (x0, z0 + 0.06, x1, z1 - WALL_THICK / 2))
-
-
-def add_walk(builder: MeshBuilder, rect: tuple[float, float, float, float]) -> None:
-    x0, z0, x1, z1 = rect
-    left, inside, right, outside = GATE_SWEEP
-    spans = [(x0, x1)]
-    if z0 < outside and z1 > inside and x0 < right and x1 > left:
-        spans = [(x0, min(x1, left)), (max(x0, right), x1)]
-    for low, high in spans:
-        if high > low:
-            builder.add_box(low, 0.0, z0, high, WALL_HEIGHT - 0.09, z1, STONE, CAP)
+    west, south = town["entry"]
+    for k, row in enumerate(town["houses"]):
+        if lod == 2 and row["ridge"] < FAR_RIDGE:
+            continue
+        spot = point(town, (west + row["at"][0], south + row["at"][1]))
+        name = f"fornost-house-{k}"
+        rng = random.Random(name)
+        if row.get("ruin"):
+            wide, deep = (v / 2 for v in row["size"])
+            small_streets.ruin(builder, (spot[0] - wide, spot[1] - deep, spot[0] + wide, spot[1] + deep), HOUSE_STONE[k % 4] * 0.88, row["ridge"], 0.16, name, lod)
+            continue
+        look = {"eave": row["eave"], "ridge": row["ridge"], "along": row.get("along", "x"), "front": tuple(row.get("front", (0, 1))), "door": 0.5 + rng.uniform(-0.12, 0.12),
+                "wall": HOUSE_STONE[k % 4] * rng.uniform(0.95, 1.05), "roof": SLATE[(k * 3 + k // 4) % 4] * rng.uniform(0.92, 1.06), "wood": WOOD * 0.72, "glass": DARK * 0.8,
+                "trim": CAP * 0.95, "chimneys": row.get("chimneys", 1), "patched": row.get("patched", 0.0)}
+        small_masonry.stone_house(builder, spot, tuple(row["size"]), row.get("turn", 0.0), look, lod, name)
 
 
 def add_landmarks(builder: MeshBuilder, town: dict, lod: int) -> None:
     x, z = point(town, centre(town["rooms"]["116184"]))
-    add_tower(builder, x, z, 1.8, lod)
+    small_masonry.round_tower(builder, x - 0.15, z, 3.7, 0.58, STONE, CAP, lod, "fornost-glade-tower", SLATE[0], 1.05)
+    x, z = point(town, centre(town["rooms"]["3892"]))
+    small_masonry.round_tower(builder, x, z, 1.95, 0.85, HOUSE_STONE[2], CAP, lod, "fornost-temple", SLATE[1], 1.0)
     if lod == 2:
         return
     x, z = point(town, centre(town["rooms"]["3890"]))
-    count = 10 if lod == 0 else 6
-    radius = 0.17
-    cylinder(builder, x, z, 0.0, 0.13, radius, count, STONE, False)
-    for i in range(count):
-        a, b = 2 * math.pi * i / count, 2 * math.pi * (i + 1) / count
-        builder.add_fan([np.array([x + r * math.cos(theta), 0.13, z + r * math.sin(theta)])
-                         for r, theta in [(radius, a), (radius * 0.64, a), (radius * 0.64, b), (radius, b)]], CAP)
-    cylinder(builder, x, z, 0.0, GROUND_LIFT + 0.03, radius * 0.62, count, WATER)
+    count, radius = (10, 6)[lod], 0.28
+    ring = [(math.cos(math.tau * k / count), math.sin(math.tau * k / count)) for k in range(count + 1)]
+    for (c0, s0), (c1, s1) in pairwise(ring):
+        small_streets.facing(builder, [(x + radius * c, y, z + radius * s) for c, s, y in ((c0, s0, 0.0), (c1, s1, 0.0), (c1, s1, 0.24), (c0, s0, 0.24))], STONE * 0.9, (c0 + c1, 0.0, s0 + s1))
+        small_streets.facing(builder, [(x + r * c, 0.24, z + r * s) for c, s, r in ((c0, s0, radius), (c1, s1, radius), (c1, s1, radius * 0.6), (c0, s0, radius * 0.6))], CAP, small_streets.UP)
+        small_streets.facing(builder, [(x, 0.12, z), (x + 0.62 * radius * c0, 0.12, z + 0.62 * radius * s0), (x + 0.62 * radius * c1, 0.12, z + 0.62 * radius * s1)], WATER * 0.7, small_streets.UP)
+    frame = small_masonry.Frame(x, z, 0.0)
+    for u in (-0.22, 0.22):
+        frame.box(builder, (u - 0.025, 0.2, -0.025), (u + 0.025, 0.72, 0.025), WOOD * 0.8)
+    for side in (-1, 1):
+        frame.face(builder, [(-0.32, 0.66, side * 0.22), (0.32, 0.66, side * 0.22), (0.32, 0.86, 0.0), (-0.32, 0.86, 0.0)], SLATE[2], (0, 1, side))
     x, z = point(town, centre(town["rooms"]["116183"]))
-    for k, (dx, dz) in enumerate(((-0.18, 0.12), (0.18, -0.17), (-0.19, -0.21), (0.2, 0.2))):
-        small_streets.tree(builder, x + dx, z + dz, 0.72, LEAF * 0.82, WOOD * 0.7, f"glade-{k}", lod)
-    if "3877" in town["rooms"]:
-        gx, gz = point(town, centre(town["rooms"]["3877"]))
-        px = gx + (-5.2 / CELL_UNITS) * SCALE
-        dz = (3.6 / CELL_UNITS) * SCALE
-        ph = 3.6 * VERTICAL
-        lh = 4.80 * VERTICAL
-        for sz in (-dz, dz):
-            builder.add_box(px - 0.026, GROUND_LIFT, gz + sz - 0.026, px + 0.026, GROUND_LIFT + ph, gz + sz + 0.026, STONE, CAP)
-        builder.add_box(px - 0.028, GROUND_LIFT + ph - 0.005, gz - 0.165, px + 0.028, GROUND_LIFT + lh - 0.025, gz + 0.165, STONE, CAP)
-        if lod == 0:
-            for cz_off, ch in ((-0.12, 0.028), (0.0, 0.020), (0.12, 0.030)):
-                builder.add_box(px - 0.024, GROUND_LIFT + lh - 0.025, gz + cz_off - 0.024, px + 0.024, GROUND_LIFT + lh - 0.025 + ch, gz + cz_off + 0.024, CAP, STONE)
-    if lod != 0:
-        return
-    if "3874" in town["rooms"]:
-        jx, jz = point(town, centre(town["rooms"]["3874"]))
-        kx = jx + (-4.0 / CELL_UNITS) * SCALE
-        kz = jz + (4.6 / CELL_UNITS) * SCALE
-        ch = 3.05 * VERTICAL
-        red = srgb_hex("9e2a28")
-        gold = srgb_hex("cfa03a")
-        for ox in (-0.082, 0.082):
-            for oz in (-0.072, 0.072):
-                builder.add_box(kx + ox - 0.008, GROUND_LIFT, kz + oz - 0.008, kx + ox + 0.008, GROUND_LIFT + ch, kz + oz + 0.008, WOOD)
-        builder.add_box(kx - 0.097, GROUND_LIFT + ch, kz - 0.085, kx + 0.097, GROUND_LIFT + ch + 0.035, kz + 0.085, red, gold)
-        builder.add_box(kx - 0.062, GROUND_LIFT + ch + 0.035, kz - 0.052, kx + 0.062, GROUND_LIFT + ch + 0.072, kz + 0.052, gold, red)
-    if "3930" in town["rooms"]:
-        cx, cz = point(town, centre(town["rooms"]["3930"]))
-        px = cx + (-3.4 / CELL_UNITS) * SCALE
-        pz = cz - (3.4 / CELL_UNITS) * SCALE
-        cylinder(builder, px, pz, GROUND_LIFT, GROUND_LIFT + 0.055, 0.085, 8, WOOD, False)
-        cylinder(builder, px, pz, GROUND_LIFT, GROUND_LIFT + 0.025, 0.072, 8, srgb_hex("bfa97c"))
-    if "3915" in town["rooms"]:
-        tx, tz = point(town, centre(town["rooms"]["3915"]))
-        pz = tz - (1.4 / CELL_UNITS) * SCALE
-        cylinder(builder, tx, pz, GROUND_LIFT, GROUND_LIFT + 0.032, 0.125, 8, STONE, False)
-        cylinder(builder, tx, pz, GROUND_LIFT, GROUND_LIFT + 0.022, 0.105, 8, srgb_hex("c8c27a"))
-    if "3895" in town["rooms"]:
-        lx, lz = point(town, centre(town["rooms"]["3895"]))
-        door_x = lx - 0.25 * SCALE
-        south_z = lz + 0.41 * SCALE
-        builder.add_box(door_x - 0.13, GROUND_LIFT, south_z - 0.06, door_x + 0.13, GROUND_LIFT + 0.03, south_z + 0.02, STONE, CAP)
-        for ox in (-0.14, -0.08, 0.08, 0.14):
-            cylinder(builder, door_x + ox, south_z - 0.03, GROUND_LIFT, GROUND_LIFT + 0.34, 0.022, 4, CAP)
-    if "3894" in town["rooms"]:
-        ax, az = point(town, centre(town["rooms"]["3894"]))
-        builder.add_box(ax - 0.07, GROUND_LIFT, az - 0.045, ax + 0.07, GROUND_LIFT + 0.11, az + 0.045, CAP, STONE)
-        builder.add_box(ax - 0.035, GROUND_LIFT + 0.04, az + 0.045, ax + 0.035, GROUND_LIFT + 0.09, az + 0.052, srgb_hex("9e7742"))
-        fx, fz = ax + 0.18, az - 0.14
-        cylinder(builder, fx, fz, GROUND_LIFT, GROUND_LIFT + 0.07, 0.075, 6, CAP, False)
-        quad(builder, fx - 0.045, fz - 0.045, fx + 0.045, fz + 0.045, GROUND_LIFT + 0.06, WATER)
-    for rid, hex_col in (
-        ("104201", "486380"), ("104206", "7d3f3d"), ("104207", "4a6849"), ("104228", "b08a4f"),
-        ("108501", "6a5678"), ("108502", "9c7d52"), ("108503", "784245"),
-    ):
-        if rid in town["rooms"]:
-            cx, cz = point(town, centre(town["rooms"][rid]))
-            quad(builder, cx - 0.07, cz - 0.07, cx + 0.07, cz + 0.07, GROUND_LIFT + 0.008, srgb_hex(hex_col))
+    for k, (dx, dz) in enumerate(((-0.2, 0.16), (0.2, -0.3))):
+        small_streets.tree(builder, x + dx, z + dz, 1.5 + 0.2 * k, LEAF * 0.8, WOOD * 0.7, f"glade-{k}", lod)
+    gx, gz = point(town, centre(town["rooms"]["3877"]))
+    arch = small_masonry.Frame(gx - 0.35, gz, 90.0)
+    for side in (-1, 1):
+        arch.box(builder, (side * 0.36 - 0.09, 0.0, -0.1), (side * 0.36 + 0.09, 0.8, 0.1), STONE * 0.86, CAP)
+    arch.box(builder, (-0.45, 0.8, -0.11), (0.45, 1.0, 0.11), STONE * 0.95, CAP)
 
 
 def build_lod(town: dict, lod: int) -> tuple[MeshBuilder, tuple[int, int]]:
@@ -669,9 +476,7 @@ def build_lod(town: dict, lod: int) -> tuple[MeshBuilder, tuple[int, int]]:
     add_ground(builder, town, lod)
     ground = len(builder.verts), len(builder.indices)
     if lod < 2:
-        add_lots(builder, town, lod)
         add_greenery(builder, town, lod)
-        add_yards(builder, town, lod)
         add_market(builder, town, lod)
     add_houses(builder, town, lod)
     add_ring(builder, town, lod)
@@ -709,7 +514,7 @@ def main(argv: list[str] | None = None) -> int:
                 raise ValueError(f"Fornost{suffix} triangle budget exceeded")
         return 0
     extra = {"fornost_source": source_fingerprint(town["designs"]), "fornost_world": town["world_fingerprint"],
-             "designs": town["designs"], "space": SPACE, "houses": len(town["plans"]), "road_land": small_approach.marks(town["land"], APPROACH)}
+             "designs": town["designs"], "space": SPACE, "houses": len(town["houses"]), "road_land": small_approach.marks(town["land"], APPROACH)}
     for lod, (suffix, limit) in enumerate(zip(suffixes, LIMITS, strict=True)):
         mesh, ground = build_lod(town, lod)
         if mesh.tri_count() > limit:

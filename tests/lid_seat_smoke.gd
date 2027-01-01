@@ -23,6 +23,7 @@ func run() -> void:
 		var board: AABB = roof.fascia.global_transform * roof.fascia.mesh.get_aabb()
 		check(board.position.y <= 4.15 + TOLERANCE and absf(board.end.y - lowest_edge(roof)) < TOLERANCE,
 			"from the lowest wall's top to the eaves: %s" % board)
+		check(faces_out(roof.fascia.mesh), "and turns its lit side to whoever stands outside")
 	var balcony := house(1.0, [4.15, 4.4, 4.15, 1.0], 0.0, 3)
 	var lid: MapRoof = balcony[0]
 	var view: MapRoomView = balcony[1]
@@ -105,6 +106,24 @@ func house(scale: float, walls: Array, ascent: float, railing: int = -1) -> Arra
 	roof.refresh_extent()
 	roof.fit({"a": view}, null)
 	return [roof, view, walls, ascent]
+
+func faces_out(board: Mesh) -> bool:
+	var arrays: Array = board.surface_get_arrays(0)
+	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+	var corners: PackedInt32Array = PackedInt32Array(range(points.size()))
+	if arrays[Mesh.ARRAY_INDEX] != null:
+		corners = arrays[Mesh.ARRAY_INDEX]
+	var middle: Vector3 = board.get_aabb().get_center()
+	for first: int in range(0, corners.size(), 3):
+		var a: Vector3 = points[corners[first]]
+		var b: Vector3 = points[corners[first + 1]]
+		var c: Vector3 = points[corners[first + 2]]
+		var normal: Vector3 = normals[corners[first]]
+		var out: Vector3 = (a + b + c) / 3.0 - middle
+		if normal.dot(Vector3(out.x, 0.0, out.z)) <= 0.0 or normal.dot((c - a).cross(b - a)) <= 0.0:
+			return false
+	return not corners.is_empty()
 
 func lowest_edge(roof: MapRoof) -> float:
 	var lowest: float = INF

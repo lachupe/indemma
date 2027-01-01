@@ -17,7 +17,8 @@ The ground they stand on is in [ground-and-ways.md](ground-and-ways.md).
 | `src/shared/map/map_overlay.gd` | `room_props()`, `room_items()`, `collect_items()`, `stale_edits()`: the layers merged into items |
 | `src/runtime/rooms/room_seeding.gd` | `RoomSeeding.seeded_items()`: the region's accents, drawn from the terrain's generator |
 | `src/runtime/rooms/people_floor.gd` | `PeopleFloor`: the floor the room's people stand on, from the bake's record |
-| `src/runtime/rooms/map_props.gd` | `MapProps.build()`: slots, footprints and building each prop in the room |
+| `src/runtime/rooms/prop_laying.gd` | `PropLaying`: a room's furniture laid in steps, each item in its slot (`MapProps.build()` runs them all at once) |
+| `src/runtime/rooms/map_props.gd` | `MapProps`: footprints and building each prop's own nodes |
 | `src/runtime/bodies/object_view.gd` | `RoomObjectView`: the procedural shapes no pack supplies (well, hearth, bed, bridge decks, mine cart ...) |
 | `src/runtime/ground/placement.gd` | `Placement.place(node, spot, footing)`: the one placement for everything on the land |
 | `src/runtime/rooms/prop_arrangement.gd` | `PropArrangement`: how many of a thing the words say, and how they stand (columns) |
@@ -95,7 +96,7 @@ keeps the region's default.
 
 ## Where a prop stands
 
-`MapProps.build()` places each item by its kind's `place`:
+`PropLaying` places each item by its kind's `place`:
 
 | Place | Where |
 |---|---|
@@ -276,7 +277,7 @@ two things about everybody in it, and `RoomOccupantsFight.fight_places()` only f
 
 - **Side** (`camp_of()`): the player's company is ours. Working outwards along the blows (`settle()`), whoever fights
   the company or is fought by it stands opposite and whoever fights one of those stands with us, whatever
-  `FriendRules.whose()` says of him, so an ungrouped ally's charmed troll fighting an orc stands on our half; where the
+  `FightSides.whose()` says of him, so an ungrouped ally's charmed troll fighting an orc stands on our half; where the
   company is not in the fight, a blow between two of different known sides settles it the same way
   (`by_known_foes()`). Sides settled so stay while the fight lasts, also after that blow has run out (FIX.1728), until two
   on one side trade blows, somebody turns out to be of another known side or the company joins in: then they are worked out

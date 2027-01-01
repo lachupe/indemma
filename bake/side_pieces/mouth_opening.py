@@ -5,7 +5,7 @@ import json
 import os
 
 from bake.coarse_plan import plan_world as pw
-from bake.planes import mouth_frames, mouth_land
+from bake.planes import mouth_frames, mouth_land, small_seats
 from bake.side_pieces import gap_rule
 from bake.side_pieces import side_portals as portals
 from bake.side_pieces import side_small as sm
@@ -16,6 +16,19 @@ ON_LINE = 1.0
 PARALLEL = 0.9
 WORDS = {letter: word for word, letter in mouth_land.SIDES.items() if len(word) > 1}
 CLOSED = ("closed", "void")
+
+
+def footprints_of(folder):
+    """The laid cave mouths' footprints (side_small.mouth_laid_of()) less the land cut down before a knob of rock (mouth_seats.json `markers` of
+    small_seats.KNOBS, FIX.2331): the rock stands before the side and the side keeps its own wall; the cut is no mouth's footprint."""
+    path = os.path.join(folder, mouth_land.SEATS)
+    if not os.path.exists(path):
+        return sm.mouth_laid_of(folder)
+    with open(path, encoding="utf-8") as handle:
+        markers = json.load(handle).get("markers") or {}
+    knobs = [key.rsplit(":", 1) for key, row in markers.items() if row.get("piece") in small_seats.KNOBS]
+    cut = {(room, mouth_land.SIDES.get(word, "")) for room, word in knobs}
+    return {place: points for place, points in sm.mouth_laid_of(folder).items() if place not in cut}
 
 
 def openings_of(folder, heights, laid):

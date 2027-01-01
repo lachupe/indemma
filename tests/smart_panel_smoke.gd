@@ -1,6 +1,7 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
+const Answers = preload("res://tests/command_answer_support.gd")
 const TESTER: Dictionary = {"id": 1, "name": "Tester", "type": "you", "mapid": 100, "hp": 90, "maxhp": 100}
 const GANDALF: Dictionary = {"id": 2, "name": "Gandalf", "type": "ally", "mapid": 100, "hp": 80, "maxhp": 100, "leader": true}
 const BASH_LINE: String = "An orc sends you sprawling with a powerful bash."
@@ -32,6 +33,7 @@ func _initialize() -> void:
 
 func record(text: String) -> bool:
 	sent.append(text)
+	Answers.enrol(text)
 	return true
 
 func say(package: String, payload: Variant) -> void:
@@ -72,7 +74,7 @@ func large_why() -> String:
 	return str(strip.shown[0].get("why", "")) if strip.visible else ""
 
 func waiting_cell() -> bool:
-	return is_equal_approx(strip.cells[0].modulate.a, SmartPanel.WAITING_ALPHA)
+	return is_equal_approx(strip.cells[0].modulate.a, HudStyle.HELD_ALPHA)
 
 func alt_words() -> Array[String]:
 	var found: Array[String] = []
@@ -145,7 +147,7 @@ func run() -> void:
 	if failed:
 		end_test(1)
 		return
-	print("PASS: the smart panel: its switch, every row of the ranking, the flat state, one command a click, the wait, Wake then Stand then Assist, the exact target, the friends' block, Rescue, Flee at the wimpy, Bashed, the press functions, nothing without a press")
+	print("PASS: the smart panel: its switch, every row of the ranking, the flat state, one command a click, the wait, Wake then Stand then Assist, the exact target, whoever is picked, Rescue, Flee at the wimpy, Bashed, the press functions, nothing without a press")
 	end_test(0)
 
 func top(lone: ActionModel, parts: Dictionary, context: Dictionary = {}) -> Array[String]:
@@ -226,15 +228,12 @@ func the_ranking() -> void:
 		"12: not while resting: %s" % [top(lone, {"vitals": full.merged({"position": "resting"}, true), "followers": [{"kind": "mount", "here": true, "state": "following"}]})])
 	check(top(lone, {"vitals": full.merged({"position": "standing"}, true), "followers": [{"kind": "mount", "here": false, "state": "following"}]}) == ["Standing · nothing to do"],
 		"12: not with the mount elsewhere")
-	for spared: Dictionary in [{"kind": "creature", "id": 9, "anger": true, "title": "Innkeeper"}, {"kind": "ally", "id": 2, "friend": true, "title": "Gandalf"}]:
-		var at: Dictionary = {"fight_ready": true, "fight_aimed": true, "fight_action": "bash", "fight_words": "Bash " + str(spared["title"]),
-			"fight_why": "bash", "fight_figure": int(spared["id"]), "about": {"fight": spared}}
-		for vitals_now: Dictionary in [fighting, full.merged({"position": "standing"}, true)]:
-			lone.update(ActionFacts.from({"vitals": vitals_now}))
-			var offered: Array[Dictionary] = lone.ranked(null, at)
-			var chosen: Dictionary = lone.choose(offered)
-			check(not offered.any(func(offer: Dictionary) -> bool: return str(offer["do"]) == "fight") and str(chosen["large"]["do"]) != "fight",
-				"no attack on %s is offered, %s: %s" % [spared["title"], "fighting" if vitals_now == fighting else "calm", offered.map(func(offer: Dictionary) -> String: return str(offer["words"]))])
+	for whom: Dictionary in [{"kind": "creature", "id": 9, "title": "Innkeeper"}, {"kind": "ally", "id": 2, "title": "Gandalf"}]:
+		var at: Dictionary = {"fight_ready": true, "fight_aimed": true, "fight_action": "bash", "fight_words": "Bash " + str(whom["title"]),
+			"fight_why": "bash", "fight_figure": int(whom["id"]), "about": {"fight": whom}}
+		lone.update(ActionFacts.from({"vitals": fighting}))
+		check(lone.ranked(null, at).any(func(offer: Dictionary) -> bool: return str(offer["do"]) == "fight" and str(offer["words"]) == "Bash " + str(whom["title"])),
+			"the fight action is offered at whoever is picked: %s" % whom["title"])
 	var worn: Dictionary = {"hp": 40, "maxhp": 100, "mp": 100, "maxmp": 100, "opponent": null, "ride": false, "position": "standing"}
 	check(top(lone, {"vitals": worn})[0] == "Rest", "12: tired, no enemy near: Rest")
 	check(top(lone, {"vitals": worn, "room": {"enemy_here": true}})[0] == "Standing · nothing to do", "12: not with an enemy player in the room")
@@ -313,7 +312,7 @@ func the_flat_state() -> void:
 	check(hud.smart == panel and panel.model == model and strip.panel == panel, "the ranking is the strip's, bound to the one model")
 	check(bool(panel.shown_large.get("flat", false)) and str(panel.shown_large["words"]) == "Standing · nothing to do" and strip.shown[0].is_empty()
 		and alt_words() == ["Rest"], "nothing urgent: the first cell is empty, Rest beside it: %s" % [alt_words()])
-	check(click(strip.cells[0]).is_empty() and panel.sends == 0 and panel.pending.is_empty(), "and a press there does nothing")
+	check(click(strip.cells[0]).is_empty() and panel.sends == 0 and panel.made == null, "and a press there does nothing")
 	playing = false
 	look()
 	check(not strip.visible and panel.offers.is_empty(), "out of the game nothing is offered")
@@ -336,24 +335,27 @@ func the_chain() -> void:
 	check(large_text() == "Wake" and large_why() == "a fight in the room" and is_equal_approx(strip.cells[0].modulate.a, 1.0),
 		"asleep while the group fights: Wake, large and lit, with why: '%s' · '%s'" % [large_text(), large_why()])
 	check(click(strip.cells[0]) == ["wake"], "a click sends `wake`, once")
-	check(large_text() == "Wake" and waiting_cell() and not panel.pending.is_empty(),
+	check(large_text() == "Wake" and waiting_cell() and panel.made.waits(),
 		"while it waits the cell fades: '%s'" % large_text())
 	var mashed: Array[String] = []
 	for press: int in range(5):
 		clock_now += 0.1
 		mashed.append_array(click(strip.cells[0]))
 	check(mashed.is_empty() and panel.sends == sent_before + 1, "clicks while it waits do nothing: %s" % [mashed])
+	Answers.answer(strip)
 	say("Char.Vitals", {"position": "sitting"})
-	check(panel.pending.is_empty() and large_text() == "Stand", "MUME answers (sitting): the ranking is taken afresh: '%s'" % large_text())
+	check(not panel.made.waits() and large_text() == "Stand", "MUME answers (sitting): the ranking is taken afresh: '%s'" % large_text())
 	check(click(strip.cells[0]) == ["stand"] and waiting_cell(), "the next click sends `stand`")
+	Answers.answer(strip)
 	say("Char.Vitals", {"position": "standing"})
 	check(large_text() == "Assist Gandalf" and large_why() == "fighting Orc", "standing, the leader fighting: '%s' · '%s'" % [large_text(), large_why()])
 	check(alt_words().has("Flee"), "Flee stands beside it: %s" % [alt_words()])
-	check(click(strip.cells[0]) == ["assist gandalf"] and bar.waiting("assist") and not panel.pending.is_empty(),
+	check(click(strip.cells[0]) == ["assist gandalf"] and bar.waiting("assist") and panel.made.waits(),
 		"the next click sends `assist gandalf`, through the fight line's own wait")
 	check(click(strip.cells[0]).is_empty() and act(bar.press_assist).is_empty(), "one wait: neither the panel nor the Assist button sends again")
+	Answers.answer(strip)
 	say("Char.Vitals", {"position": "fighting", "opponent": "an orc", "opponent-hits": "fine"})
-	check(not bar.waiting("assist") and panel.pending.is_empty() and panel.sends == sent_before + 3, "MUME answers (an opponent): three clicks, three commands")
+	check(not bar.waiting("assist") and not panel.made.waits() and panel.sends == sent_before + 3, "MUME answers (an opponent): three clicks, three commands")
 
 func the_assist_offer() -> void:
 	var member: Dictionary = {"id": 3, "name": "Kwarin", "type": "ally", "mapid": 100, "hp": 90, "maxhp": 100}
@@ -371,7 +373,7 @@ func the_assist_offer() -> void:
 			say("Group.Set", [GANDALF, TESTER, member])
 			say("Room.Chars.Set", [{"id": 12, "name": "Kwarin", "type": "ally"}, {"id": 24, "name": "a brown fox", "type": "npc"}])
 			clock_now += 10.0
-			bar.pending.clear()
+			Answers.answer(bar)
 			look()
 			check(not assist.visible, "%s, nobody fights: no Assist" % how)
 			say("Room.Chars.Set", [friend, fox])
@@ -381,7 +383,7 @@ func the_assist_offer() -> void:
 			if actions:
 				check(large_text() == "Assist Kwarin", "%s: the quick actions offer it too: '%s'" % [how, large_text()])
 			check(click(assist) == ["assist kwarin"] and assist.disabled and click(assist).is_empty(), "%s: one press, one `assist kwarin`" % how)
-	bar.pending.clear()
+	Answers.answer(bar)
 	say("Room.Chars.Set", [friend, {"id": 24, "name": "*an elf*", "type": "enemy", "fighting": 12}])
 	look()
 	check(not assist.visible, "the member fights a player: no Assist is offered")
@@ -410,23 +412,15 @@ func the_fight_action() -> void:
 	look()
 	check(large_text() == "Bash Orc" and large_why() == "bash 2.orc", "fighting: slot 1 at the exact target: '%s' · '%s'" % [large_text(), large_why()])
 	check(click(strip.cells[0]) == ["bash 2.orc"], "a click sends the slot's command with the exact words")
-	check(click(strip.cells[0]).is_empty(), "and not again while it waits")
+	check(click(strip.cells[0]) == ["bash 2.orc"], "and again: a skill's press always goes")
+	Answers.answer(strip)
 	clock_now += 1.5
 	look()
 	director.targets.select(21)
 	clock_now += 2.0
 	look()
-	var at_friend: Array[String] = []
-	for offer: Dictionary in panel.offers:
-		if str(offer["do"]) == "fight":
-			at_friend.append(str(offer["words"]))
-	check(at_friend.is_empty() and large_text().is_empty() and bool(panel.shown_large.get("flat", false)) and not alt_words().any(func(words: String) -> bool: return words.begins_with("Bash")),
-		"a friend picked: no attack on him is offered, large or beside: '%s' %s %s" % [large_text(), alt_words(), at_friend])
-	var mashed: Array[String] = []
-	for press: int in range(6):
-		clock_now += 0.1
-		mashed.append_array(click(strip.cells[0]))
-	check(mashed.is_empty(), "mashing the first cell sends nothing: %s" % [mashed])
+	check(large_text() == "Bash Gandalf" and click(strip.cells[0]) == ["bash gandalf"],
+		"a member of the group picked: the fight action is at him, one press sends it: '%s' %s" % [large_text(), sent])
 	director.targets.select(8)
 	clock_now += 3.0
 	look()
@@ -436,9 +430,10 @@ func the_rescue() -> void:
 	check(large_text() == "Rescue Gandalf" and large_why() == "wounded · fought by Orc",
 		"the orc is on Gandalf, wounded: '%s' · '%s'" % [large_text(), large_why()])
 	check(alt_words() == ["Flee", "Bash Orc"], "Flee and the fight action beside it: %s" % [alt_words()])
-	check(click(strip.cells[0]) == ["rescue gandalf"] and bar.waiting("rescue") and not panel.pending.is_empty(), "a click sends `rescue gandalf`, and the cell waits")
+	check(click(strip.cells[0]) == ["rescue gandalf"] and bar.waiting("rescue") and panel.made.waits(), "a click sends `rescue gandalf`, and the cell waits")
 	check(click(strip.cells[0]).is_empty() and click(strip.cells[0]).is_empty(), "clicks while it waits do nothing")
 	check(click(strip.cells[2]) == ["bash 2.orc"], "an alternative is its own action: one command")
+	Answers.answer(hud)
 	clock_now += 1.5
 	say("Char.Vitals", {"buffer": "you", "buffer-hits": "fine"})
 	say("Room.Chars.Update", {"id": 8, "fighting": "you"})
@@ -449,8 +444,8 @@ func the_wimpy() -> void:
 	say("Char.Vitals", {"hp": 20})
 	check(model.current_facts().at_wimpy == ActionFacts.YES and large_text() == "Flee" and large_why() == "at the wimpy",
 		"at the wimpy: Flee is the first cell: '%s' · '%s'" % [large_text(), large_why()])
-	check(click(strip.cells[0]) == ["flee"] and not panel.pending.is_empty(), "a click sends `flee`, once")
-	check(click(strip.cells[0]).is_empty(), "not twice by the cell")
+	check(click(strip.cells[0]) == ["flee"] and panel.made.waits(), "a click sends `flee`, once")
+	check(click(strip.cells[0]) == ["flee"], "and again: Flee is never held")
 	check(click(bar.flee) == ["flee"] and click(bar.flee) == ["flee"],
 		"Flee keeps its own button, which sends every press")
 	clock_now += 2.0
@@ -465,7 +460,7 @@ func the_bash() -> void:
 	look()
 	check(large_text() == "Bashed · 7 s" and large_why().contains("Flee"), "MUME's line gives the seconds: '%s' · '%s'" % [large_text(), large_why()])
 	check(click(strip.cells[0]) == ["flee"], "pinned and at the wimpy: a click sends Flee, which MUME holds")
-	check(click(strip.cells[0]).is_empty() and click(strip.cells[0]).is_empty(), "once")
+	check(click(strip.cells[0]) == ["flee"], "and every press goes")
 	clock_now += 2.0
 	say("Char.Vitals", {"hp": 80})
 	check(large_text() == "Bashed · 5 s" and large_why() == "wait it out", "the seconds count down: '%s' · '%s'" % [large_text(), large_why()])

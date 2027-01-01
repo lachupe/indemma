@@ -14,6 +14,7 @@ import os
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 import numpy as np
 
@@ -24,6 +25,7 @@ from bake.inputs import hand_readers  # noqa: E402
 from bake.shared.grid import UNIT  # noqa: E402
 from bake.sockets.socket_fit import GRADE_TOL  # noqa: E402
 from bake.shared.surface_recipe import NEED_PAD  # noqa: E402
+from bake.surface import surface_bake, surface_io  # noqa: E402
 from bake.surface.surface_corridors import apply_walks, corridor  # noqa: E402
 
 PROVENANCE = {"reason": "softer", "author": "the user", "made": "2026-11-29"}
@@ -50,6 +52,29 @@ class Reader(unittest.TestCase):
                           {"id": "LW.5", "rooms": ["1", "2"], "grade": 0.5}])
         self.assertEqual([r["id"] for r in rows], ["LW.1"])
         self.assertEqual(hand_readers.walk_grades(rows), {frozenset({"8536", "8543"}): 0.4})
+
+
+class SurfaceInputs(unittest.TestCase):
+    """What the hand's walks are to the surface and the planes tiles: a pair of rooms and a grade."""
+
+    def handed(self, rows):
+        with tempfile.TemporaryDirectory() as folder:
+            path = os.path.join(folder, "land_hand.json")
+            with open(path, "w") as handle:
+                json.dump({"walks": [dict(PROVENANCE, **row) for row in rows]}, handle)
+            extras = hand_readers.read_land_extras(path)
+        solved = {"mode": "release", "room_cells": [], "land_extras": extras}
+        with mock.patch.object(surface_io, "edge_houses", return_value=[]), mock.patch.object(surface_bake, "build", return_value={}) as build:
+            surface_io.surface_stage(solved, {}, [], {}, {}, {}, {}, set(), [[0]], None, {}, 1, None, 1)
+        return build.call_args.args[0]["walks"]
+
+    def test_two_texts_of_one_meaning_are_one_value(self):
+        plain = self.handed([{"id": "W.1", "rooms": ["9", "10"], "grade": 0.4}, {"id": "W.2", "rooms": ["1", "2"], "grade": 0.5}])
+        self.assertEqual(plain, [{"rooms": ["1", "2"], "grade": 0.5}, {"rooms": ["9", "10"], "grade": 0.4}])
+        self.assertEqual(self.handed([{"id": "W.7", "rooms": [2, 1], "grade": 0.5, "reason": "softer"}, {"id": "W.2", "rooms": ["10", "9"], "grade": 0.40},
+                                      {"id": "W.3", "rooms": ["9", "10"], "grade": 0.8, "made": "2026-12-29"}]), plain)
+        self.assertNotEqual(self.handed([{"id": "W.2", "rooms": ["1", "2"], "grade": 0.5}]), plain)
+        self.assertEqual(self.handed([]), [])
 
 
 class Corridor(unittest.TestCase):

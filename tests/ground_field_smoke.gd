@@ -215,6 +215,7 @@ func on_map(map_path: String) -> void:
 	if course != null:
 		floor_facts(course)
 	await floor_facts_of_undrawn(walker)
+	await banks_match(walker)
 	# Under the Nen-i-Sul bridge.
 	await visit("5375")
 	var under: MapRoomView = app.window.view_of("5375")
@@ -278,6 +279,49 @@ func floor_facts(view: MapRoomView) -> Dictionary:
 				continue
 			check(material.get_shader_parameter(StringName(str(key))) == view.floor_inputs[key], "%s: the material's %s equals the floor's facts" % [view.id, key])
 	return record
+
+func banked_rooms(most: int) -> Array[String]:
+	var layout: MapLayout = app.catalogue.layout
+	var file := FrameLandFile.of(layout.catalogue())
+	var found: Array[String] = []
+	var places: Dictionary[StringName, bool] = {}
+	for id: String in app.catalogue.room_table.ids():
+		var frame: StringName = layout.frame_of(id)
+		if not places.has(frame) and file.banked_room(frame, id, layout.rect_of(id)) and GroundKinds.WATER_TYPES.has(layout.ground.ground_type(id)):
+			places[frame] = true
+			found.append(id)
+			if found.size() >= most:
+				break
+	return found
+
+func banks_match(walker: Walker) -> void:
+	var banked := banked_rooms(3)
+	print("  rooms of streams in their beds to visit: %s" % [banked])
+	for id: String in banked:
+		await visit(id)
+		var view: MapRoomView = app.window.view_of(id)
+		var body: Node3D = app.window.surround.body
+		var land: MeshInstance3D = body.get_node_or_null("FrameLand/Land") as MeshInstance3D if body != null else null
+		check(view != null and land != null, "%s: the room and its land stand" % id)
+		if view == null or land == null:
+			continue
+		var solid := GpuReadback.triangles(land.mesh as ArrayMesh)
+		var to_land: Transform3D = land.global_transform.affine_inverse()
+		var field := walker.ground_field()
+		var banks := 0
+		for i: int in range(-7, 8, 2):
+			for j: int in range(-7, 8, 2):
+				var spot: Vector3 = view.global_transform * Vector3(i, 0.0, j)
+				var found: Dictionary = field.surface(spot.x, spot.z, view.global_position.y)
+				if str(found["room"]) != id or found["kind"] != GroundField.BANK:
+					continue
+				var hit := solid.intersect_segment(to_land * (spot + Vector3.UP * 3.0), to_land * (spot + Vector3.DOWN * 6.0))
+				if hit.is_empty():
+					continue
+				banks += 1
+				var drawn: float = (land.global_transform * (hit["position"] as Vector3)).y
+				check(absf(float(found["ground_y"]) - drawn) < 0.01, "%s at (%d, %d): the foot is at %.3f on a bank drawn at %.3f" % [id, i, j, found["ground_y"], drawn])
+		check(banks > 0, "%s: points of the bank are compared" % id)
 
 func undrawn_views(cave: bool, limit: int) -> Array[String]:
 	var found: Array[String] = []

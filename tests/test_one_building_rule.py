@@ -63,6 +63,19 @@ class OneRoof(unittest.TestCase):
         entry = overlay_load.space_keys({"one_roof": [["mm:1", "mm:2"]]}, lambda key: key.split(":")[1])
         self.assertEqual(entry["one_roof"], [["1", "2"]])
 
+    def test_mume_keys_in_a_group_are_bound_to_the_map_s_rooms(self):
+        catalogue = types.SimpleNamespace(server_ids={"701": "1", "702": "2"}, room_of_key=lambda key, own=False: "")
+        layer = {"spaces": {"space:s": {"one_roof": [["mume:701", "mume:702"]]}}}
+        overlay_load.bind_spaces(layer, catalogue)
+        layout = layout_of(layer["spaces"]["space:s"])
+        self.assertTrue(space_nesting.one_roof(layout, "space:s", "1", "2"))
+
+    def test_the_rooms_a_space_names_keep_their_mume_keys(self):
+        catalogue = types.SimpleNamespace(server_ids={"701": "1"}, room_of_key=lambda key, own=False: "")
+        layer = {"spaces": {"space:s": {"rooms": ["mume:701"], "add": ["mume:701"]}}}
+        overlay_load.bind_spaces(layer, catalogue)
+        self.assertEqual(layer["spaces"]["space:s"], {"rooms": ["mume:701"], "add": ["mume:701"]})
+
     def test_a_group_has_two_rooms_none_twice(self):
         self.assertTrue(overlay_check.valid_room_groups([["mume:1", "mume:2"]]))
         for wrong in ([], [["mume:1"]], [["mume:1", "mume:1"]], ["mume:1", "mume:2"], [["map:1", "map:2"]]):

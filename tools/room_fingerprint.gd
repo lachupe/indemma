@@ -89,7 +89,11 @@ func run() -> void:
 		RoomPlans.build(plans if steps else null, view, false, view.build_map_room.bind(catalogue, overlay, id, buildings),
 			func() -> void:
 				RoomMaterials.dress(view, catalogue, overlay)
-				MapProps.build(view, catalogue, overlay)
+				if steps:
+					while PropLaying.advance(view, catalogue, overlay, 0):
+						pass
+				else:
+					MapProps.build(view, catalogue, overlay)
 				BridgeAbutment.build(view, catalogue)
 				view.mark_rock())
 		main_usec += Time.get_ticks_usec() - from
@@ -258,7 +262,7 @@ static func walk(view: MapRoomView, node: Node, path: String, lines: Array[Strin
 		var groups: Array = []
 		for group: StringName in child.get_groups():
 			# (the probes' own mark of a barrier side, FEAT.91 package 1, draws nothing)
-			if not str(group).begins_with("_") and group != RoomBorders.BARRIER:
+			if not str(group).begins_with("_") and group != RoomBorders.BARRIER and group != InsideOnly.CHANGED:
 				groups.append(str(group))
 		if not groups.is_empty():
 			groups.sort()

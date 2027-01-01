@@ -77,6 +77,7 @@ static func turn_leaf(_view: MapRoomView, angle: float, leaf: MeshInstance3D) ->
 	if door.laid != null:
 		door.laid.visible = not is_zero_approx(angle)
 		leaf.visible = not is_equal_approx(angle, door.open_angle)
+		InsideOnly.look_again(leaf)
 
 ## Where a leaf on a side turns about when it swings away, into the room across (set_door_open()): the hinge's
 ## jamb, on the other face of all the leaf takes up shut -- its own mesh and what stands on it, a bookcase -- so
@@ -173,6 +174,29 @@ static func door_parts(view: MapRoomView, direction: String) -> Array[MeshInstan
 		for mesh: MeshInstance3D in WayObject.meshes_at(at, named):
 			if mesh.is_visible_in_tree() and not parts.has(mesh):
 				parts.append(mesh)
+	if direction in MapLayout.VERTICAL:
+		parts.append_array(path_parts(view, direction))
+	return parts
+
+static func path_parts(view: MapRoomView, direction: String) -> Array[MeshInstance3D]:
+	var parts: Array[MeshInstance3D] = []
+	var anchor: Dictionary = view.anchors.get("exit:" + direction, {})
+	if not anchor.has("ground_way") or str(lid_of(view, direction).get("leaf", "")) != "none":
+		return parts
+	var planned: Dictionary = anchor["ground_way"]
+	var far: String = str(planned["hi"]) if str(planned["lo"]) == view.id else str(planned["lo"])
+	var faces: Array = [[view, direction]]
+	var window: Node = view.get_parent()
+	var views: Variant = window.get("views") if window != null else null
+	if views is Dictionary and (views as Dictionary).get(far) is MapRoomView:
+		faces.append([(views as Dictionary)[far], "down" if direction == "up" else "up"])
+	for face: Array in faces:
+		for drawn: Node in (face[0] as MapRoomView).find_children("*", "Node3D", true, false):
+			if str(drawn.get_meta(&"way_path", "")) != str(face[1]):
+				continue
+			for mesh: MeshInstance3D in drawn.find_children("*", "MeshInstance3D", true, false):
+				if mesh.is_visible_in_tree():
+					parts.append(mesh)
 	return parts
 
 static func shown_leaves(view: MapRoomView, direction: String) -> Array[MeshInstance3D]:
@@ -353,8 +377,7 @@ static func fitted(bounds: AABB, turn: Basis, size: Vector3) -> Transform3D:
 ## The lids of a way up or down (the bake's lid leaves): the plank lid between rails (hatch over a way up, trapdoor over a way down),
 ## a carpet, growth, a boulder, a coffin, an altar.
 const LIDS: Array[String] = ["hatch", "trapdoor", "carpet", "growth", "boulder", "coffin", "altar"]
-## What a found secret's `found_leaf` hangs as (D4): cut branches, a boulder of the bank, the rock's own face, a slab flush with the wall, a wooden board.
-const FOUND_AS: Dictionary = {"branches": "branches", "boulder": "boulder", "rock": "rockdoor", "stonedoor": "slab", "board": "plank"}
+const FOUND_AS: Dictionary = {"branches": "branches", "boulder": "boulder", "rock": "rockdoor", "stonedoor": "slab", "board": "plank", "kit": "kit"}
 ## The materials of a stone leaf (a kit leaf of them is hung in the grey of stone).
 const STONY: Array[String] = ["stone", "rock", "marble", "granite"]
 

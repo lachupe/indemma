@@ -50,7 +50,7 @@ how large is in [map-layout.md](map-layout.md); its floor and the ground under i
 | markers | the exit's marker and the grid's guide |
 | tail | the plinth, a town's fronts and props, the lamp, a cave mouth's daylight |
 | ways | ways up and down, their doors and markers |
-| props | `MapProps.build()` |
+| props | `PropLaying`, in steps |
 | finish | bridge abutments, the unstretch, a miniature's labels, the rock layer, the ceiling |
 
 Every piece is in the room's own frame (16 units across, ±8) and is drawn at the room's scale; a long or small room is
@@ -155,7 +155,7 @@ ring behind it; a way the city keeps has its flanks under `ring:town/<room>#n`. 
 (`side_frames.ring_pieces()`), the stated town wall as the game's own builders' side (`side_city.own_keys()`'s wall branch,
 `LowWallRun`'s `town_wall` and its tower). A hedge, fence or low-wall town keeps the course `side_compose.town_courses()` lays; the ring
 counts it. A closed side with a balustrade of its kit (`side_kits.railed()`) gets that balustrade instead, no course and no such ring (`why` `rail`).
-The low wall of an elven town (its rooms' people, `culture`) is no course of field stones but its own make, `low-wall-elven`: `side_compose.low_town_walls()` gives those sides that run,
+The low wall of an elven town (its rooms' people, `culture`) is no course of field stones but its own make, `house_parts/rivendell/garden-wall`: `side_compose.low_town_walls()` gives those sides that run,
 and where the ring has a low-wall line of its own it stands the same model. Any other people's low wall is the drystone course. side_pieces.bin's header carries `ring` ({key: [kind, why no ring, gate, laid]}); `bake/tools/place_walls_census.py` holds it
 (`ring_missing`, `ring_inner`, `ring_on_exception`, `gate_missing`, a miniature's `exit_bare`: 0 each, `tests/place_walls_ratchet.json`)
 and `tests/test_city_ring.py` holds the rules and that no other file lays a town's wall. Since FIX.536 (the user, 2026-11-15: "It is in general always a ring, except for exceptions: piers, harbours, ferries, places where
@@ -286,6 +286,10 @@ higher than that cover (measured as drawn, with a tolerance of 0.05: `WayObject.
 changed in height. A leaf not higher than its cover is drawn for every room. The leaf's collider stays where it is. Found, open or with Discovery
 off the leaf is as before (FIX.1517).
 
+Whether a tagged, blinded or facing node shows is judged by `InsideOnly.follow()`: all of them when the player's room, the place stood in
+or the roofs' state (`WindowRoofs.walls_state()`) changes, otherwise only those that asked for it. Tagging, blinding and coming back into
+the tree ask by themselves; code that sets `visible` on such a node by other means calls `InsideOnly.look_again()` after it.
+
 An entrance's frame in the side tiles (`side_frame.frame_pieces()`, roles `frame`, `lintel` and `mouth`) carries the way's tag in
 `side_pieces.bin`'s `concealed_frames`: the bake writes each edge with a covered secret face and a frame, with the rooms that may see
 the way. While Discovery is on and the way is not found (`DiscoveryPolicy.frame_concealed()`), `SideDraw` draws those pieces in a
@@ -365,7 +369,8 @@ on neighbouring cells meet, a room a hand drew narrower keeping its size while i
 rectangle (`MapLayout.scale_of()`), so one building's rooms stand one height under one lid. The building's key is its lowest room id. Every roofed group has a lid whatever its size, except a group in
 rock (`under_rock()`: its ways lead only to rooms under rock), a group with a room of its own under rock (`sunk()`), a
 town's streets (`streets()`, whose off-street groups are buildings of their own), a room up a tree (its canopy roofs it)
-and `lidless()` rooms. `building` in the overlay puts a room in or out by hand. The index is lazy: only the window's
+and `lidless()` rooms. Inside an instance rooms do not join through their exits, so the streets are looked for over
+the exits (`on_street()`): a street room there has no lid of its own either. `building` in the overlay puts a room in or out by hand. The index is lazy: only the window's
 rooms are asked.
 
 **The lid** (`MapRoof.build()`): one ridge per building the long way, a gable where the ridge reaches the footprint's

@@ -104,25 +104,13 @@ func build(field: CaveRoomField, centre: Vector2, offset: Vector2, start: Array,
 	var direction := previous[2] - first
 	var flow := (Vector2(direction.x, direction.z) * field.stretch).normalized() * PACE
 	var corners := Vector4(flow.x, flow.y, flow.x, flow.y)
-	mesh = ribbon(_faces)
+	mesh = WaterShaders.level_sheet(_faces)
 	name = "CaveStream"
 	layers = RenderLayers.ROCK_LAYER
 	set_meta(StandClear.WALKABLE, true)
 	DrawReach.none(self)
 	WaterShaders.bind_surface(self, water(centre, field.stretch, corners))
 	return true
-
-static func ribbon(faces: PackedVector3Array) -> ArrayMesh:
-	var normals := PackedVector3Array()
-	normals.resize(faces.size())
-	normals.fill(Vector3.UP)
-	var arrays: Array
-	arrays.resize(Mesh.ARRAY_MAX)
-	arrays[Mesh.ARRAY_VERTEX] = faces
-	arrays[Mesh.ARRAY_NORMAL] = normals
-	var made := ArrayMesh.new()
-	GpuReadback.add_held(made, Mesh.PRIMITIVE_TRIANGLES, arrays)
-	return made
 
 static func water(centre: Vector2, stretch: Vector2, flow: Vector4) -> ShaderMaterial:
 	return MaterialLibrary.shaded_with(WaterShaders.surface_shader(), {
@@ -132,7 +120,7 @@ static func water(centre: Vector2, stretch: Vector2, flow: Vector4) -> ShaderMat
 
 static func warm_drawn() -> Array[Dictionary]:
 	var piece := MeshInstance3D.new()
-	piece.mesh = ribbon(PackedVector3Array([Vector3.ZERO, Vector3.RIGHT, Vector3.BACK]))
+	piece.mesh = WaterShaders.level_sheet(PackedVector3Array([Vector3.ZERO, Vector3.RIGHT, Vector3.BACK]))
 	WaterShaders.bind_surface(piece, water(Vector2.ZERO, Vector2.ONE, Vector4.ZERO))
 	return [{"piece": piece}]
 

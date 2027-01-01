@@ -27,6 +27,8 @@ var _parts: Node3D
 var _awaiting: int = 0
 var _inner: Array[Node3D] = []
 var _looks_down: bool = false
+var _thinned: Dictionary[String, Mesh] = {}
+var _threaded: bool = false
 
 
 func follow(space: StringName, origin: Vector3i, catalogue: MapCatalogue, threaded: bool) -> void:
@@ -107,6 +109,7 @@ func take(made: Variant) -> void:
 
 
 func stand_some(until: int) -> void:
+	_threaded = until >= 0
 	while not _left.is_empty():
 		var next: RefCounted = _left.pop_back()
 		if next is CityBatches.Batch:
@@ -154,6 +157,10 @@ func stand(batch: CityBatches.Batch, under: Node3D) -> void:
 			KitLoad.when_in(KitLoad.paths_of(mesh), stand_late.bind(batch, under.get_instance_id()), gave_up.bind(batch, under.get_instance_id()))
 			return
 		material = worn(mesh, batch.wear, batch.curve)
+		if not batch.clear.is_empty():
+			mesh = thinned(mesh, batch, under)
+			if mesh == null:
+				return
 	var many := MultiMesh.new()
 	many.transform_format = MultiMesh.TRANSFORM_3D
 	many.use_custom_data = batch.custom
@@ -172,6 +179,25 @@ func stand(batch: CityBatches.Batch, under: Node3D) -> void:
 	if not batch.shadow:
 		DrawReach.none(node)
 	under.add_child(node, true)
+
+
+func thinned(mesh: Mesh, batch: CityBatches.Batch, under: Node3D) -> Mesh:
+	var key := "%s %s" % [batch.file, batch.stood]
+	if _thinned.has(key):
+		return _thinned[key]
+	if not _threaded:
+		_thinned[key] = CityBatches.cleared(mesh, batch.stood, batch.clear)
+		return _thinned[key]
+	var surfaces := CityBatches.surfaces_of(mesh)
+	_jobs.run(OWNER, _jobs.stamp(OWNER), CityBatches.kept_of.bind(surfaces, batch.stood, batch.clear), stand_thinned.bind(key, mesh, surfaces, batch, under.get_instance_id()))
+	return null
+
+
+func stand_thinned(kept: Array[PackedInt32Array], key: String, mesh: Mesh, surfaces: Array[Array], batch: CityBatches.Batch, id: int) -> void:
+	_thinned[key] = CityBatches.thinned(mesh, surfaces, kept)
+	var under := instance_from_id(id) as Node3D
+	if under != null and not under.is_queued_for_deletion():
+		stand(batch, under)
 
 
 func stand_late(batch: CityBatches.Batch, id: int) -> void:
@@ -212,7 +238,7 @@ func lay(sheet: CityBatches.Sheet) -> void:
 			node.material_override = hazed(MaterialLibrary.shaded_with(RIVER, {}))
 		_:
 			var flow := Vector4(0.5, 0.0, 0.5, 0.0)
-			WaterShaders.bind_surface(node, MaterialLibrary.shaded_with(WaterShaders.surface_shader(), FrameLand.BODY_LOOK.merged({"flow_north": flow, "flow_south": flow})))
+			WaterShaders.bind_surface(node, MaterialLibrary.shaded_with(WaterShaders.surface_shader(), WaterShaders.BODY_LOOK.merged({"flow_north": flow, "flow_south": flow})))
 
 
 static func turf(curve: Vector3) -> ShaderMaterial:
