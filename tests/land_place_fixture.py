@@ -5,7 +5,7 @@ import sys
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from bake.far import land_drawn, land_place  # noqa: E402
+from bake.far import land_drawn, land_found, land_place  # noqa: E402
 from bake.far import land_place_file as lpf  # noqa: E402
 
 UNITS = 3 * lpf.SIDE
@@ -127,8 +127,8 @@ def other_ground(at, layer, near_colour):
     return change
 
 
-def summaries_of(land, minis=()):
-    return [{key: land_place.summary(key, land.tile(key), minis, what) for key in TILES} for what in (land_place.GROUNDS, land_place.SPOTS)]
+def summaries_of(land, minis=(), founds=None):
+    return [{key: land_place.summary(key, land.tile(key), minis, what, (founds or {}).get(key)) for key in TILES} for what in (land_place.GROUNDS, land_place.SPOTS)]
 
 
 def composed(land, minis=(), pairs=(), points=None, homes=None, laid=(), lit=None, codec=1, look=land_place.accent_look):
@@ -156,16 +156,40 @@ def no_home():
     return land_place.Way(np.full(side, np.inf), np.zeros((*side, 2)), np.zeros(side), np.zeros(side, bool))
 
 
+MOUTH = "12:east"
+MOUTH_BOX = (80, 90, 12, 10)
+
+
+def mouth_shape(box=MOUTH_BOX):
+    left, top, wide, high = box
+    x, y = np.meshgrid(np.arange(left, left + wide), np.arange(top, top + high))
+    return x.ravel(), y.ravel()
+
+
+def hill_land():
+    ground = other_ground(MOUTH_BOX, 12, 200.0)
+    left, top, wide, high = MOUTH_BOX
+
+    def change(weight, land):
+        ground(weight, land)
+        for tone in (land.far, land.cliff):
+            tone[2 * top + ORIGIN:2 * (top + high) + ORIGIN, 2 * left + ORIGIN:2 * (left + wide) + ORIGIN] = 30.0
+    return Land(change=change)
+
+
 def made_up_file(codec=lpf.TONE_CODEC, limit=lpf.PART_LIMIT):
     box = (30, 40, 30, 20)
     land = Land()
     minis = [mini("space:hall", box, Land(change=other_ground(box, 14, 40.0)))]
     rank = np.ones((12, 18), np.uint8)
     pairs = [(PAIR, (land_place.TILE_POINTS - 9, 50), np.random.default_rng(8).integers(0, 256, (12, 18, 8), np.uint8), rank)]
-    held = tuple(land_place.palettes(part) for part in summaries_of(land, minis))
+    hill = hill_land()
+    mouths = [(MOUTH, mouth_shape())]
+    founds = {key: hill.tile(key) for key in TILES if land_found.meets(key, mouth_shape())}
+    held = tuple(land_place.palettes(part) for part in summaries_of(land, minis, founds))
     points = painted()
     tiles = [land_place.built(key, land.tile(key), land_place.neighbours(held, key), *points_at(points, key), no_home(), blank_at(key), pairs, minis, weaker_far,
-                              land_place.accent_look, codec) for key in TILES]
+                              land_place.accent_look, codec, founds.get(key), mouths) for key in TILES]
     exits = {PAIR: [("9", "north", True), ("10", "south", True)]}
     return lpf.split(tiles, land_place.words_of(tiles, exits, minis), codec, limit)
 

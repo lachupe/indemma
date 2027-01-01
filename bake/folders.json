@@ -1691,6 +1691,7 @@
     "bake.far.far_rasters",
     "bake.far.far_world",
     "bake.far.land_drawn",
+    "bake.far.land_found",
     "bake.far.land_place",
     "bake.far.land_place_check",
     "bake.far.land_place_file",
@@ -1702,6 +1703,7 @@
     "bake.land_inputs.land_inputs": "far draws the land's pictures from the land inputs' pieces, read back through the owner's from_pieces and file_bytes",
     "bake.layout.baked_layout": "far reads the miniatures' footprints from the layout's pieces through the layout's own reader of them",
     "bake.layout.room_rows": "far reads the layout's room rows piece through the layout's own reader of it",
+    "bake.planes.mouth_patch": "the land of the mouths hidden on their face, as the planes keep it apart: the near ground's drawings of a found mouth are drawn from it",
     "bake.paint.secret_walks": "the secret walks' patches are read back through the paint step's own reader of its pieces",
     "bake.surface.cover_field": "far draws the ground field's own rule at the far fade (at_points, Window): one rule for the near field and the far pictures",
     "bake.surface.land_table": "the land shader's binding table (the far fade, the ground maps, the far bindings) is one table for the near and far pictures"

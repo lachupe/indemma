@@ -15,6 +15,7 @@ from bake.planes import face_kinds as fk  # noqa: E402
 from bake.planes import mouth_choice, mouth_faces, mouth_patch, small_seats  # noqa: E402
 from bake.planes import mouth_land as ml  # noqa: E402
 from bake.shared import world_io  # noqa: E402
+from bake.shared.store import Store  # noqa: E402
 from bake.side_pieces import side_small  # noqa: E402
 from tests import test_small_seats  # noqa: E402
 from tests.test_mouth_land import BOX, PLATE, SHAPE, flanked, many_mouths  # noqa: E402
@@ -210,6 +211,41 @@ class Seats(unittest.TestCase):
             with self.subTest(covered):
                 self.assertEqual(ml.mouths_of([edge(covered)])[0].get("hidden", False), hidden)
                 self.assertEqual(len(ml.shown_doors(doors, [edge(covered)])), 1 if hidden else 2)
+
+    def test_a_covered_cave_way_with_no_mouth_holds_no_threshold_and_its_patch_is_the_threshold_alone(self):
+        def edge(covered, **portal):
+            return {"key": "100:north|7:south", "kind": "drawn", "way_kind": "portal", "a": "100", "dir_a": "north",
+                    "discovery": {"secret": True, "covered_a": covered}, "portal": {"face": "a", **portal}}
+        doors = [{"room": "100", "side": "n"}]
+        for covered, portal, places in ((True, {"icon": "cave"}, {("100", "n")}), (False, {"icon": "cave"}, set()),
+                                        (True, {"icon": "house"}, set())):
+            with self.subTest(portal=portal, covered=covered):
+                self.assertEqual(ml.hidden_places([edge(covered, **portal)]), places)
+                self.assertEqual(len(ml.shown_doors(doors, [edge(covered, **portal)])), 0 if places else 1)
+        fine = np.full((16, 16), 15.0, np.float32)
+
+        def hold(grid):
+            grid[4:6, 4:6] = 11.0
+        patches = ml.doorway_patches(fine, {("100", "n"): ((2, 8, 2, 8), hold), ("101", "n"): ((2, 8, 2, 8), hold)},
+                                     [{"room": "101", "side": "n"}])
+        self.assertEqual(list(patches), ["100:north"])
+        self.assertTrue((fine == 15.0).all())
+        with tempfile.TemporaryDirectory() as folder:
+            world = world_io.as_folder(folder)
+            ml.write_seats(world, [], doorways=patches)
+            doc = world.load(ml.SEATS)
+        self.assertEqual(doc["hidden"], ["100:north"])
+        self.assertTrue((mouth_patch.found_land(fine, doc)[4:6, 4:6] == 11.0).all())
+
+    def test_the_hidden_mouths_land_goes_to_the_store_and_a_way_no_longer_hidden_leaves_it(self):
+        with tempfile.TemporaryDirectory() as folder:
+            store = Store(os.path.join(folder, "pieces.sqlite"))
+            try:
+                mouth_patch.put_pieces(store, {"hidden_patch": {"1:north": {"h": "0:0=1"}, "2:east": {"h": "0:1=2"}}})
+                mouth_patch.put_pieces(store, {"hidden_patch": {"2:east": {"h": "0:1=3"}}})
+                self.assertEqual(store.reader().all(mouth_patch.PIECES), {"2:east": {"h": "0:1=3"}})
+            finally:
+                store.close()
 
 
 FACE_CELLS = {(1, 1): "1", (2, 1): "2", (6, 1): "3", (7, 1): "4"}

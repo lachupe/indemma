@@ -13,8 +13,21 @@ from bake.planes.mouth_held import stored
 from bake.shared import secret_faces
 
 KEY = "hidden_patch"
+PIECES = "mouth_land.hidden"
+BY = "land.world"
 HIDDEN = secret_faces.HIDDEN
 APART = ("laid", "raised", "stood", "canyon")
+
+
+def put_pieces(store, doc):
+    patches = doc.get(KEY) or {}
+    with store.tx() as tx:
+        for name, patch in sorted(patches.items()):
+            tx.put(PIECES, name, patch, BY)
+        for old in tx.keys(PIECES):
+            if old not in patches:
+                tx.remove(PIECES, old, BY)
+    return len(patches)
 
 
 def apart(name):
