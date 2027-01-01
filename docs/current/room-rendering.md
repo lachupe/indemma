@@ -454,8 +454,9 @@ the kind from the sky, the stone family and the room's words (`TIMBER_WORDS`, `S
 | `vault` | a building of stone: the vault, lower |
 | `timber` | any other house: boards on beams |
 
-Every ceiling meets its sides at one height, so open neighbours join into one roof; a vault runs the way its room is
-open; an opening onto open sky or no room is faced; a way up is a lined shaft with a cap. Large words raise it
+Every ceiling meets its sides at one height, so open neighbours join into one roof; where the vaults of one hall step, as
+over a climbing street, the higher room is closed down to the lower (`RoomCeiling.vaults_level()`); a vault runs the way its
+room is open; an opening onto open sky or no room is faced; a way up is a lined shaft with a cap. Large words raise it
 (`LARGE_RISE`); a hand's `ceiling_rise` and the readings' ceilings layer adjust it. Meshes are shared by kind, height,
 variant and sides.
 

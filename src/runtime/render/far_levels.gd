@@ -37,7 +37,7 @@ static func with_levels(mesh: Mesh) -> Mesh:
 		var arrays: Array = GpuReadback.arrays(source, surface)
 		var lods: Dictionary = {}
 		if source.surface_get_primitive_type(surface) == Mesh.PRIMITIVE_TRIANGLES and not has_own(source, surface):
-			if arrays[Mesh.ARRAY_INDEX] == null:
+			if not arrays[Mesh.ARRAY_INDEX] is PackedInt32Array:
 				arrays[Mesh.ARRAY_INDEX] = PackedInt32Array(range((arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()))
 			lods = levels_of(arrays, size)
 		elif has_own(source, surface):

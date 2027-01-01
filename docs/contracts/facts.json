@@ -13172,7 +13172,7 @@
    "readers": [
     "src/runtime/rooms/land_holes.gd:of_views",
     "src/runtime/rooms/land_holes.gd:room_well",
-    "src/runtime/rooms/way_builder.gd:build_room",
+    "src/runtime/rooms/way_builder.gd:finish_room",
     "src/runtime/world/land_cut_grid.gd:of"
    ],
    "mirrors": [],

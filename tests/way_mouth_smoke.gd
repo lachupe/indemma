@@ -295,7 +295,7 @@ func surfaced_down_checks() -> void:
 			WayShape.FOOT_BY: "plane",
 			WayShape.REACH: 4.6,
 		}
-		RoomWaysBuilder.build(view, way, "down", anchor)
+		RoomWaysBuilder.hang(view, way, RoomWaysBuilder.plan(view, way, "down", anchor), null)
 		var well_node: MeshInstance3D = way.get_node_or_null("Well") as MeshInstance3D
 		check(well_node != null and well_node.mesh != null, "surfaced %s down builds a well" % kind)
 		if well_node != null and well_node.mesh != null:

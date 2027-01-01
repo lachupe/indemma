@@ -22,3 +22,6 @@ func update_owners(_id: String) -> void:
 
 func shell_draft(_space: StringName) -> HouseDraft:
 	return null
+
+func take_portal_draft(_space: StringName) -> HouseDraft:
+	return null
