@@ -65,3 +65,7 @@ re-spirv as 4.7.2 ships it (29a77fc), run alone on far_use and far_walk of v0.6.
 ## Every shader checked; fix ready (2027-01-01)
 
 Asked by the user: 'fix our broken code and then do one run over all our code'. A scratch build of Godot 4.7.2 wrote out every module given to the driver while all 89 shader files and 24 of Godot's own materials were drawn; spirv-val (vulkan1.2) checked them, and re-spirv was run again on every scene module with up to 20 sets of specialization constants. With the fix: 0 bad on Forward+ and on Mobile. Control, land.gdshader and land_lit.gdshader as released in 0.6.2: bad on both (handed to the driver: 10 modules on Forward+, 8 on Mobile). NVIDIA accepted them all. far_use was the only function of the kind; tests/test_shader_outs.py now guards the pattern. Programs, captures and results: <storage>/perf/radeon-0101 (run.sh, check.py, check-all.txt, check-mobile.txt). Not proven: that the player's starts ended because of this. Needed: one Vulkan start on that PC with the release that holds the fix; if it still ends, the 'Application Error' entry of the Windows Event Viewer.
+
+## Note 2027-01-02
+
+Landed on main in 3ee9294987 (2027-01-01). Open until the Radeon player starts once on Vulkan with the next release; if it still ends, ask for the Event Viewer 'Application Error' entry.
