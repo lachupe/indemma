@@ -63,3 +63,7 @@ Blockers / unverified: <explicit, or none>
 - remaining: bake, then views 3923 17857 3915 3914 and the seven arms
 - source: <storage>/topics/town-reports-1231/REVIEW-floors.md
 - recorded_by: 2e348d3e-1bd7-53f9-a43e-a98404ee970d
+
+## active_area_smoke
+
+Passed on integration/town-bake-1231 @ 97ae9c75ce (with scripts_compile_smoke), 2027-01-01.
