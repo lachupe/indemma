@@ -34,12 +34,12 @@ const float ROCK_FINE_SOFT = 0.5;
 const float ROCK_GRAIN = 0.9;
 const float ROCK_TONE = 0.8;
 const float ROCK_BUMP = 0.8;
-const float STONE_RELIEF[16] = {1.0, 0.34, 0.98, 0.62, 1.0, 0.27, 0.14, 0.05, 0.85, 0.12, 1.0, 1.0, 1.0, 1.0, 0.65, 1.0};
-const float STONE_GRAIN[16] = {1.0, 0.37, 0.94, 1.0, 1.0, 0.95, 0.86, 0.63, 1.0, 1.0, 1.0, 0.69, 0.85, 0.8, 1.0, 1.0};
-const float STONE_OWN[16] = {0.0, 0.0, 0.0, 0.0, 0.0, 0.55, 0.5, 0.9, 0.85, 0.9, 0.85, 0.85, 0.85, 0.85, 0.85, 0.85};
+const float STONE_RELIEF[17] = {1.0, 0.34, 0.98, 0.62, 1.0, 0.27, 0.14, 0.05, 0.85, 0.12, 1.0, 1.0, 1.0, 1.0, 0.65, 1.0, 1.0};
+const float STONE_GRAIN[17] = {1.0, 0.37, 0.94, 1.0, 1.0, 0.95, 0.86, 0.63, 1.0, 1.0, 1.0, 0.69, 0.85, 0.8, 1.0, 1.0, 1.0};
+const float STONE_OWN[17] = {0.0, 0.0, 0.0, 0.0, 0.0, 0.55, 0.5, 0.9, 0.85, 0.9, 0.85, 0.85, 0.85, 0.85, 0.85, 0.85, 1.0};
 const int ICE_LAYER = 1;
 const vec3 ICE_BODY = vec3(0.44, 0.62, 0.82);
-const float STONE_SMOOTH[16] = {0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.85};
+const float STONE_SMOOTH[17] = {0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.85, 0.0};
 const float SMOOTH_ROUGH = 0.3;
 const float SMOOTH_SPECULAR = 0.45;
 const vec3 CRYSTAL = vec3(0.46, 0.50, 0.58);
@@ -47,33 +47,33 @@ const float CRYSTAL_ROUGH = 0.1;
 const float CRYSTAL_SPECULAR = 0.65;
 
 float stone_own(float layer) {
-	return STONE_OWN[clamp(int(layer), 0, 15)];
+	return STONE_OWN[clamp(int(layer), 0, 16)];
 }
 
 float stone_relief(float layer) {
-	return STONE_RELIEF[clamp(int(layer), 0, 15)];
+	return STONE_RELIEF[clamp(int(layer), 0, 16)];
 }
 
 float stone_grain(float layer) {
-	return STONE_GRAIN[clamp(int(layer), 0, 15)];
+	return STONE_GRAIN[clamp(int(layer), 0, 16)];
 }
 
 float stone_smooth(float layer) {
-	return STONE_SMOOTH[clamp(int(layer), 0, 15)];
+	return STONE_SMOOTH[clamp(int(layer), 0, 16)];
 }
 
 vec4 top_two() {
 	if (one_surface >= 0) {
 		return vec4(float(one_surface), float(one_surface), 1.0, 0.0);
 	}
-	float w[16] = {surface_weights_0.x, surface_weights_0.y, surface_weights_0.z, surface_weights_0.w, surface_weights_1.x, surface_weights_1.y,
+	float w[17] = {surface_weights_0.x, surface_weights_0.y, surface_weights_0.z, surface_weights_0.w, surface_weights_1.x, surface_weights_1.y,
 		surface_weights_1.z, surface_weights_1.w, surface_weights_2.x, surface_weights_2.y, surface_weights_2.z, surface_weights_2.w,
-		surface_weights_3.x, surface_weights_3.y, surface_weights_3.z, surface_weights_3.w};
+		surface_weights_3.x, surface_weights_3.y, surface_weights_3.z, surface_weights_3.w, surface_rest.w};
 	vec4 best = vec4(0.0, 1.0, w[0], w[1]);
 	if (best.w > best.z) {
 		best = best.yxwz;
 	}
-	for (int i = 2; i < 16; i++) {
+	for (int i = 2; i < 17; i++) {
 		float weight = w[i];
 		if (weight > best.z) {
 			best = vec4(float(i), best.x, weight, best.z);
@@ -157,7 +157,7 @@ void fragment() {
 	float lens_pixel = pixel_width(lens);
 	vec3 albedo = palette_albedo(UV).rgb;
 	vec4 overlays = one_surface < 0 ? surface_overlays : vec4(0.0);
-	vec2 dirt_crystal = one_surface < 0 ? surface_dirt_crystal : vec2(0.0);
+	vec2 dirt_crystal = one_surface < 0 ? surface_rest.xy : vec2(0.0);
 	float wet = overlays.x;
 	float smooth_share = 0.0;
 	float crystal = 0.0;
@@ -194,12 +194,12 @@ void fragment() {
 		albedo = mix(albedo, read.rgb * max(stone_own(two.x), stone_own(two.y)), own);
 		albedo *= mix(1.0, mix(ROCK_HOLLOW, ROCK_CREST, smoothstep(0.12, 0.58, read.a)), ground_fine ? rock_parallax_share(rock_away) : 0.0);
 		vec3 bent = normalize(rock_normal + tilt * ROCK_BUMP * mix(stone_relief(two.y), stone_relief(two.x), share));
-		if (surface_mark > 0.0) {
+		if (surface_rest.z > 0.0) {
 			vec4 cut = stone_read(rock_world, rock_x, rock_y, w, 2.0);
 			vec3 cut_mean = textureLod(stone_maps, vec3(0.5, 0.5, 2.0), 12.0).rgb;
 			float cut_light = dot(cut.rgb, vec3(0.2126, 0.7152, 0.0722)) / max(dot(cut_mean, vec3(0.2126, 0.7152, 0.0722)), 0.05);
-			albedo *= mix(1.0, cut_light, surface_mark);
-			bent = normalize(bent + stone_tilt(rock_world, rock_x, rock_y, w, 2.0) * surface_mark * ROCK_BUMP * stone_relief(2.0));
+			albedo *= mix(1.0, cut_light, surface_rest.z);
+			bent = normalize(bent + stone_tilt(rock_world, rock_x, rock_y, w, 2.0) * surface_rest.z * ROCK_BUMP * stone_relief(2.0));
 		}
 		vec3 stain = rock_world * STAIN_SCALE;
 		float n = 0.0;

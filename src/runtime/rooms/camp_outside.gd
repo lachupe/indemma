@@ -3,6 +3,8 @@ class_name CampOutside
 const PATH: String = "res://data/render/camp_outsides.json"
 const QUIET_HOUSE: String = "farmhouse-stone-kept-0.0.front"
 const QUIET_HOUSE_PLOT := Vector2(16.4, 12.0)
+const GATE_FRAMES: Array[String] = ["opening_gate_frame", "orc_camp_gate_frame"]
+const GATE_LEAF: String = "m1121l_gate_field"
 
 static func row_of(record: Dictionary) -> Dictionary:
 	var row: Dictionary = TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(PATH)), str(record.get("id", "")))
@@ -31,7 +33,8 @@ static func stand(icon: PortalIcon, record: Dictionary) -> bool:
 	return not icon.pieces.is_empty()
 
 static func quiet_house(icon: PortalIcon, across: float, deep: float) -> bool:
-	return house(icon, QUIET_HOUSE, Vector2.ZERO, 180.0, minf(across / QUIET_HOUSE_PLOT.x, deep / QUIET_HOUSE_PLOT.y))
+	var ahead: OutsideHouse = icon.houses_ahead[0] if not icon.houses_ahead.is_empty() else null
+	return house(icon, QUIET_HOUSE, Vector2.ZERO, 180.0, minf(across / QUIET_HOUSE_PLOT.x, deep / QUIET_HOUSE_PLOT.y), 0.0, ahead)
 
 static func house(icon: PortalIcon, design: String, at: Vector2, turn: float, grown: float, unseen: float = 0.0,
 		ahead: OutsideHouse = null) -> bool:
@@ -112,11 +115,31 @@ static func seated(spec: Dictionary, body: int) -> Array[MiniatureMeshes.Part]:
 static func outside_meshes(id: String, row: Dictionary) -> Array:
 	return MiniatureMeshes.of(id, func() -> Array[MiniatureMeshes.Part]: return parts_in(row))
 
+static func body_of(pieces: Array, index: int) -> int:
+	var spec: Dictionary = TypedRead.dict_of(pieces[index])
+	if not TypedRead.text(spec, "piece").begins_with(GATE_LEAF):
+		return index
+	var body: int = index
+	var nearest: float = INF
+	for at: int in range(pieces.size()):
+		var other: Dictionary = TypedRead.dict_of(pieces[at])
+		var piece: String = TypedRead.text(other, "piece")
+		var apart: float = place_of(spec).distance_to(place_of(other))
+		if apart < nearest and apart <= TypedRead.num_of(TypedRead.arr(other, "size")[0]) \
+				and GATE_FRAMES.any(func(frame: String) -> bool: return piece.begins_with(frame)):
+			body = at
+			nearest = apart
+	return body
+
+static func place_of(spec: Dictionary) -> Vector2:
+	var at: Array = TypedRead.arr(spec, "at")
+	return Vector2(TypedRead.num_of(at[0]), TypedRead.num_of(at[1]))
+
 static func parts_in(row: Dictionary) -> Array[MiniatureMeshes.Part]:
 	var parts: Array[MiniatureMeshes.Part] = []
 	var pieces: Array = TypedRead.arr(row, "pieces")
 	for index: int in range(pieces.size()):
-		parts.append_array(seated(TypedRead.dict_of(pieces[index]), index))
+		parts.append_array(seated(TypedRead.dict_of(pieces[index]), body_of(pieces, index)))
 	return parts
 
 static func add_meshes(mesh: Mesh, at: Transform3D, found: Array[Array]) -> void:

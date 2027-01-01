@@ -1,9 +1,24 @@
 class_name RoomTown
 extends RefCounted
 
-## What a settlement puts in a room: the props left about, and the stairs of the town and
-## cave kits. Moved out of MapRoomView as a group (the optimisation plan's R2); each function takes the room it builds in
-## as `view`, which keeps the state; callers call it here (no forwarders).
+const COURTS := "res://data/house_kit/fort_courts.json"
+
+static func build_court(view: MapRoomView, court: Dictionary) -> void:
+	var seat := HouseKitParts.point(court, "seat")
+	var rise := Vector3.UP * DrawnGround.in_room(view, seat)
+	var plans := TypedRead.arr(court, "courses")
+	for course: Dictionary in plans:
+		var side := Grid.SIDES.find(TypedRead.text(course, "side"))
+		var plan: Array[Dictionary] = [{"crown": course, "shift": rise}]
+		var draft := HouseDraft.ready_for(null, view.id, plan, false)
+		for node: MeshInstance3D in draft.pour.nodes():
+			PieceSurfaces.dress(node, {&"house_shade": HouseKitCrown.shade_of(view.id)})
+			view.add_child(node)
+			if side >= 0:
+				view.fade_with_side(side, node)
+	var cut := TypedRead.arr(court, "cut")
+	if cut.size() == 4:
+		LandHoles.mark_rect(view, Transform3D.IDENTITY, Rect2(TypedRead.num_of(cut[0]), TypedRead.num_of(cut[1]), TypedRead.num_of(cut[2]), TypedRead.num_of(cut[3])))
 
 static func in_town(view: MapRoomView) -> bool:
 	var catalogue: MapCatalogue = view.catalogue_of()
@@ -24,6 +39,10 @@ static func houses_ahead(view: MapRoomView) -> Dictionary[String, String]:
 	return designs
 
 static func build_town(view: MapRoomView) -> void:
+	if view.surfaced:
+		var courts := TypedRead.dict_of(JsonFile.fixed(COURTS))
+		if courts.has(view.id):
+			build_court(view, TypedRead.dict(courts, view.id))
 	if not in_town(view):
 		return
 	var catalogue: MapCatalogue = view.catalogue_of()
@@ -358,14 +377,20 @@ static func adjoining_lot(street: Rect2, side: int, inset_m: float = 0.0, depth_
 	var middle := street.get_center() + Vector2(step.x, step.y) * (street.size + extent) * 0.5
 	return Rect2(middle - extent * 0.5, extent).grow(-inset_m / Grid.SIZE)
 
+static func plot_lost(view: MapRoomView, direction: String, why: String) -> void:
+	push_warning("RoomTown: the planned house %s of room %s is not built: %s" % [direction, view.id, why])
+
 static func stand_laid(view: MapRoomView, holder: Node3D, design: String, centre: Vector3, edge: String, stretch: Vector3) -> void:
 	var ahead: HouseDraft = view.houses_laid.get(edge)
 	view.houses_laid.erase(edge)
 	HouseKitCrown.stand_house(holder, design, centre, edge, stretch, "", ahead)
 
-static func plot_beside(view: MapRoomView, catalogue: MapCatalogue) -> Dictionary:
+static func plot_row(view: MapRoomView, catalogue: MapCatalogue) -> Dictionary:
 	var plots: Dictionary = JsonFile.fixed("res://data/house_kit/street_plots.json")
-	var plot := TypedRead.dict(plots, OverlayKeys.stable_key(catalogue, view.id))
+	return TypedRead.dict(plots, OverlayKeys.stable_key(catalogue, view.id))
+
+static func plot_beside(view: MapRoomView, catalogue: MapCatalogue) -> Dictionary:
+	var plot := plot_row(view, catalogue)
 	var direction := TypedRead.text(plot, "side")
 	if not direction in Grid.SIDES or catalogue.layout.frame_of(view.id) != TypedRead.text(plot, "frame") \
 			or not StreetDressing.is_street(catalogue, view.id) or not catalogue.room_table.leads(view.id, direction).is_empty():
@@ -375,16 +400,21 @@ static func plot_beside(view: MapRoomView, catalogue: MapCatalogue) -> Dictionar
 static func street_plot(view: MapRoomView, catalogue: MapCatalogue) -> void:
 	var plot := plot_beside(view, catalogue)
 	if plot.is_empty():
+		var planned := plot_row(view, catalogue)
+		if not planned.is_empty():
+			plot_lost(view, TypedRead.text(planned, "side"), "the room is no street with that side free in the frame %s" % TypedRead.text(planned, "frame"))
 		return
 	var layout := catalogue.layout
 	var frame := layout.frame_of(view.id)
 	var street := layout.rect_of(view.id)
 	var lot := adjoining_lot(street, Grid.SIDES.find(TypedRead.text(plot, "side")), TypedRead.num(plot, "inset_m"), TypedRead.num(plot, "depth_m", Grid.SIZE))
 	if not lot.has_area():
+		plot_lost(view, TypedRead.text(plot, "side"), "the side is no whole cell long")
 		return
 	var level := layout.storey_of(view.id)
 	for floor_index: int in range(level - 1, level + 3):
 		if not layout.is_free(lot, frame, floor_index):
+			plot_lost(view, TypedRead.text(plot, "side"), "another room takes the lot on storey %d" % floor_index)
 			return
 	var land := FrameLandFile.of(catalogue)
 	var floor_y := SpaceRead.floor_in_frame(layout, view.id, frame)
@@ -397,6 +427,7 @@ static func street_plot(view: MapRoomView, catalogue: MapCatalogue) -> void:
 			var sample := lot.position + lot.size * Vector2(x + 0.5, y + 0.5) / samples
 			var ground := land.bed_at(frame, sample)
 			if not is_finite(ground) or not land.body_at(frame, sample).is_empty() or ground > floor_y + 0.35:
+				plot_lost(view, TypedRead.text(plot, "side"), "the ground of the lot is missing, under water or higher than the street")
 				return
 			bottom = minf(bottom, ground)
 			top = maxf(top, ground + PLOT_COVER)

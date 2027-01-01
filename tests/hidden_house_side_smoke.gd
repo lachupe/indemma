@@ -4,6 +4,10 @@ extends "res://tests/test_support.gd"
 const DOOR_EDGE: String = "home:north|lane:south"
 const PLAIN_EDGE: String = "home:south|yard:north"
 const HOME_TILE := Vector4i(0, 0, 0, 0)
+const DOORWAY_PARTS: Array[String] = ["door", "gate", "door_leaf", "home_dark"]
+const TIMBER_ON_THE_WALL: Array[String] = ["brace", "stud", "mid_rail", "top_rail"]
+const WALL_STEP: float = 0.05
+const WALL_FOOT: float = 0.1
 
 class PlotSides extends SidePieces:
 	func _init() -> void:
@@ -184,6 +188,8 @@ func run() -> void:
 	outside_callers_after_a_visit_inside()
 	inside_callers_after_a_visit_outside()
 	planned_bays()
+	a_rooms_own_leaf()
+	homes_on_the_land()
 	print("hidden_house_side_smoke: %s" % ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
 
@@ -414,3 +420,138 @@ func planned_bays() -> void:
 		policy.learn("home", "north")
 		check_eq(keys_of(HouseKitCrown.front_shut(map, plan, front)), doored, "%s, found: the front bay has its door" % kind)
 		check_eq(keys_of(HouseKitCrown.shut_bays(map, named)), doored, "%s, found: so has the bay that names its way" % kind)
+
+func a_rooms_own_leaf() -> void:
+	var plan := TypedRead.dict_of(JsonFile.fixed("res://data/house_kit/plain/hut-plank-kept-0.0.blind.front.json"))
+	var made := func(rooms: Array) -> int:
+		var count := 0
+		for piece: Dictionary in TypedRead.arr(HouseKitCrown.room_leaf(plan, rooms), "placements"):
+			count += TypedRead.arr(piece, "fittings").filter(func(row: Dictionary) -> bool: return row.get("material") == "cloth").size()
+		return count
+	check(made.call(["117248"]) > 0, "the forest shelter's door has its cloth")
+	check_eq(made.call(["1"]), 0, "a house of the same design elsewhere has none")
+
+func homes_on_the_land() -> void:
+	var held := TypedRead.dict_of(JsonFile.fixed(WholeHouse.HOUSES))
+	var outsides := TypedRead.dict(held, WholeHouse.OUTSIDES)
+	var switched := 0
+	for house: Dictionary in TypedRead.arr(held, "houses"):
+		var space := TypedRead.text(house, "frame")
+		if not outsides.has(space):
+			continue
+		var room := str(TypedRead.arr(house, "rooms")[0])
+		var inside := TypedRead.dict_of(JsonFile.fixed(WholeHouse.FOLDER + TypedRead.text(house, "design") + ".json"))
+		var row := HouseKitCrown.outer_row(space)
+		for state: Dictionary in TypedRead.arr(inside, "doors"):
+			var side := TypedRead.text(state, "side")
+			if on_side(TypedRead.arr(row, "placements"), room, side).any(of_doorway):
+				switched += 1
+				home_on_the_land(row, room, side)
+	check(switched > 0, "homes with a side that has a shut state and a doorway are measured")
+	print("sides measured in both states: %d" % switched)
+
+func home_on_the_land(row: Dictionary, room: String, side: String) -> void:
+	var said := "%s %s" % [room, side]
+	var facing: String = Grid.SIDES[(Grid.SIDES.find(side) + 2) % 4]
+	var map := town({})
+	var file := WayRecords.new()
+	file.found = true
+	var way := way_row("covered", "covered")
+	way["key"] = "%s:%s|lane:%s" % [room, side, facing]
+	way["faces"] = {"a": face(room, "lane", 8.0, side, "covered"), "b": face("lane", room, -8.0, facing, "covered")}
+	file.side_rows = {way["key"]: way}
+	map.set_meta(&"way_records", file)
+	var policy := DiscoveryPolicy.of(map)
+	policy.configure(map, {}, false)
+	var all := TypedRead.arr(row, "placements")
+	check_eq(HouseKitCrown.shut_bays(map, row)["placements"], all, "%s: Discovery off, the house stands as drawn" % said)
+	policy.configure(map, {}, true)
+	var shut := TypedRead.arr(HouseKitCrown.shut_bays(map, row), "placements")
+	check(HouseDoor.kept_from_outside(map, room, side), "%s: the side is in its shut state" % said)
+	var opened := on_side(all, room, side)
+	var wall := on_side(shut, room, side)
+	check_eq(keys_in(wall.filter(of_doorway)), [], "%s, shut: no part of a doorway is left" % said)
+	check_eq(shut.filter(func(piece: Dictionary) -> bool: return not piece in wall), all.filter(func(piece: Dictionary) -> bool: return not piece in opened), "%s, shut: the rest of the house is the same" % said)
+	var panes := wall.filter(is_glass)
+	check_eq(panes.map(size_of), opened.filter(is_glass).map(size_of), "%s, shut: the wall has the windows of the house" % said)
+	if not panes.is_empty():
+		var middle: float = panes.reduce(func(sum: float, piece: Dictionary) -> float: return sum + middle_of(along(piece, side)), 0.0) / panes.size()
+		var even := is_equal_approx(snappedf(middle, WALL_FOOT), 0.0) or absf(middle - middle_of(span_of(wall.filter(is_plinth), side))) < WALL_STEP
+		check(even, "%s, shut: the windows stand evenly, as in a wall without a doorway" % said)
+	var keys := keys_in(shut)
+	check(keys.all(func(key: String) -> bool: return keys.count(key) == 1), "%s, shut: no piece is laid twice" % said)
+	var foot := wall.filter(is_plinth)
+	check_eq(foot.size(), 1, "%s, shut: the plinth is one run" % said)
+	if foot.size() == 1:
+		var run_open := span_of(opened.filter(is_plinth), side)
+		check(span_of(foot, side).is_equal_approx(run_open), "%s, shut: the plinth runs from end to end" % said)
+	for name: String in ["part", "material", "colour"]:
+		var plain := {}
+		for piece: Dictionary in all:
+			if not of_doorway(piece):
+				plain[piece.get(name)] = true
+		check(wall.all(func(piece: Dictionary) -> bool: return plain.has(piece.get(name))), "%s, shut: every %s is one of the rest of the house" % [said, name])
+	check_eq(gaps_in(wall, side), [], "%s, shut: the wall is whole" % said)
+	policy.learn(room, side)
+	var found := TypedRead.arr(HouseKitCrown.shut_bays(map, row), "placements")
+	check_eq(found, all, "%s, open: the house stands as drawn" % said)
+	var open_side := on_side(found, room, side)
+	check_eq(open_side.filter(func(piece: Dictionary) -> bool: return piece["part"] == "door_leaf").size(), 1, "%s, open: one leaf hangs" % said)
+	check_eq(open_side.filter(func(piece: Dictionary) -> bool: return piece["part"] in ["door", "gate"] and str(piece["key"]).ends_with("/jamb-left")).size(), 1, "%s, open: in one doorway" % said)
+	check(not gaps_in(open_side.filter(func(piece: Dictionary) -> bool: return not piece["part"] in ["door_leaf", "home_dark"]), side).is_empty(), "%s, open: the wall has its opening" % said)
+
+func on_side(placements: Array, room: String, side: String) -> Array:
+	var yaw := NAN
+	for piece: Dictionary in placements:
+		if str(piece["key"]).begins_with("%s/%s/" % [room, side]):
+			yaw = float(piece["yaw"])
+			break
+	return placements.filter(func(piece: Dictionary) -> bool:
+		return str(piece["key"]).begins_with("%s/%s/" % [room, side]) or piece["part"] in ["door_leaf", "home_dark"] and is_equal_approx(float(piece["yaw"]), yaw))
+
+func keys_in(placements: Array) -> Array:
+	return placements.map(func(piece: Dictionary) -> String: return str(piece["key"]))
+
+func of_doorway(piece: Dictionary) -> bool:
+	var key := str(piece["key"])
+	return piece["part"] in DOORWAY_PARTS or "/barn-door/" in key or key.ends_with("/threshold")
+
+func size_of(piece: Dictionary) -> Array:
+	return piece["size"]
+
+func middle_of(run_along: Vector2) -> float:
+	return (run_along.x + run_along.y) / 2.0
+
+func is_glass(piece: Dictionary) -> bool:
+	return piece["part"] == "blind_glass"
+
+func is_plinth(piece: Dictionary) -> bool:
+	return piece["part"] == "plinth"
+
+func along(piece: Dictionary, side: String) -> Vector2:
+	var at := float(piece["origin"][0 if side in ["north", "south"] else 2])
+	var half := float(piece["size"][0]) / 2.0
+	return Vector2(at - half, at + half)
+
+func span_of(placements: Array, side: String) -> Vector2:
+	var out := Vector2(INF, -INF)
+	for piece: Dictionary in placements:
+		var run_along := along(piece, side)
+		out = Vector2(minf(out.x, run_along.x), maxf(out.y, run_along.y))
+	return out
+
+func gaps_in(wall: Array, side: String) -> Array:
+	var solid := wall.filter(func(piece: Dictionary) -> bool: return float(piece["size"][1]) > 0.0 and not is_plinth(piece) and not piece["part"] in TIMBER_ON_THE_WALL)
+	var ends := span_of(solid, side)
+	var top := 0.0
+	for piece: Dictionary in solid:
+		top = maxf(top, float(piece["origin"][1]) + float(piece["size"][1]) / 2.0)
+	var gaps: Array = []
+	for across: int in range(1, int((ends.y - ends.x) / WALL_STEP)):
+		for up: int in range(int(WALL_FOOT / WALL_STEP), int(top / WALL_STEP)):
+			var at := Vector2(ends.x + across * WALL_STEP, up * WALL_STEP)
+			if not solid.any(func(piece: Dictionary) -> bool:
+				var run_along := along(piece, side)
+				return at.x >= run_along.x - 0.01 and at.x <= run_along.y + 0.01 and absf(at.y - float(piece["origin"][1])) <= float(piece["size"][1]) / 2.0 + 0.01):
+				gaps.append(at)
+	return gaps.slice(0, 3)

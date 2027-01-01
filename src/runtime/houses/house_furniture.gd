@@ -3,6 +3,7 @@ extends RefCounted
 class Layout extends Node3D:
 	var footprints: Array[Vector3] = []
 	var metres := Vector2.ONE
+	var within := Rect2()
 
 	func local_size(size: Vector2, turned: bool) -> Vector2:
 		return (Vector2(size.y, size.x) if turned else size) / metres
@@ -238,6 +239,8 @@ static func build(room: MapRoomView, props: Node3D, use: String, occupied: Array
 	furniture.name = "HouseFurniture"
 	furniture.metres = catalogue.layout.dims_of(room.id)
 	var dims := furniture.metres
+	if WholeHouse.is_small(catalogue, room.id):
+		furniture.within = WholeHouse.inside_of(WholeHouse.plan_of(catalogue, room.id))
 	area.play_scale = maxf(1.0, 1.0 / minf(dims.x, dims.y))
 	room.add_child(furniture)
 	var spots: Array[Vector3] = []
@@ -313,7 +316,7 @@ static func try_group(room: MapRoomView, furniture: Layout, area: ActiveArea, ta
 		label: String, at: Vector3, turned: bool, size: Vector2) -> bool:
 	var span := furniture.local_size(size, turned)
 	var rect := Rect2(Vector2(at.x, at.z) - span * 0.5, span)
-	if not free_area(rect, area, taken, room):
+	if (furniture.within.has_area() and not furniture.within.encloses(rect)) or not free_area(rect, area, taken, room):
 		return false
 	var group := Node3D.new()
 	group.name = label

@@ -15,6 +15,7 @@ hold. Those the cold tour's "drawn but not held" counter and tests/warm_kinds_sm
 
     python3 -m unittest tests.test_warm_declared
 """
+import json
 import os
 import re
 import unittest
@@ -58,6 +59,7 @@ HELD_ELSEWHERE = {
     "rooms/town_kit.gd": "held by the catalogue rows of the census",
     "rooms/wall_pieces.gd": "held by the catalogue rows of the census; SurfaceTool format to be read on a run",
     "rooms/way_builder.gd": "the house wall shader on a stair or arch part, declared by HouseScans.warm_drawn()",
+    "rooms/way_lid.gd": "the ring of a plank leaf: plain boxes of HouseKitCrown.beams_mesh (normals only: format 7), held by the plain rows",
     "rooms/way_looks/way_looks.gd": "plain courses (HouseKitCrown.add_course sets normals only: format 7), held by the plain rows",
     "rooms/way_object.gd": "the web (alpha, two-sided) at format 23, held; the woven source is plain",
     "world/barrier_preload.gd": "builds the barrier meshes ahead, drawn in the materials of rooms/barrier_* (see them)",
@@ -96,6 +98,39 @@ def scripts():
 
 def makers():
     return {path: code for path, code in scripts() if MAKES.search(code)}
+
+
+def shaders_with(path, seen=()):
+    with open(os.path.join(ROOT, path.removeprefix("res://")), encoding="utf-8") as handle:
+        for name in re.findall(r'^#include "(res://[^"]+)"', handle.read(), re.M):
+            if name not in seen:
+                seen = shaders_with(name, (*seen, name))
+    return seen
+
+
+class WindowViews(unittest.TestCase):
+    FOLDER = "res://src/runtime/houses/shaders/"
+
+    def views(self):
+        names = os.listdir(os.path.join(ROOT, self.FOLDER.removeprefix("res://")))
+        return sorted(name for name in names if re.fullmatch(r"view_\w+\.gdshader", name))
+
+    def test_every_view_is_warmed_as_it_is_drawn(self):
+        with open(os.path.join(ROOT, "data", "render", "warm_kinds.json"), encoding="utf-8") as handle:
+            rows = json.load(handle)["kinds"]
+        held = {row["m"]: row["f"] for row in rows if row["m"].startswith(self.FOLDER + "view_")}
+        self.assertEqual(sorted(held), [self.FOLDER + name for name in self.views()])
+        self.assertTrue(self.views())
+
+    def test_only_a_view_shader_carries_a_view(self):
+        views = {self.FOLDER + name for name in self.views()}
+        carried = []
+        for base, _dirs, files in os.walk(RUNTIME):
+            for name in files:
+                path = "res://" + os.path.relpath(os.path.join(base, name), ROOT).replace(os.sep, "/")
+                if name.endswith(".gdshader") and path not in views and any(part.endswith("_view.gdshaderinc") for part in shaders_with(path)):
+                    carried.append(path)
+        self.assertEqual(carried, [], "A window view belongs in a view_NAME.gdshader of its own")
 
 
 class MaterialsAreDeclared(unittest.TestCase):

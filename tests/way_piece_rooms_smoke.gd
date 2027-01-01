@@ -61,6 +61,7 @@ func run() -> void:
 	stacked_rooms()
 	raised_floor()
 	deck_over_river()
+	side_passage_lean()
 	print("Way piece rooms smoke: " + ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
 
@@ -163,6 +164,39 @@ func deck_over_river() -> void:
 	var up: Dictionary = WayRules.placed_own(map, overlay, "30", [], cache, layout).get("up", {})
 	check(not down.has("column") and str(down.get("placed_by", "")) != "linked" and str(up.get("placed_by", "")) != "linked",
 		"so the deck's way down links to no column under it (%s, %s)" % [down, up])
+
+const CLIMBED: Dictionary = {
+	"40": {"cell": Vector3i(40, 20, 0), "terrain": "INDOORS", "exits": {"up": "41", "down": "42"}},
+	"41": {"cell": Vector3i(40, 21, 0), "terrain": "INDOORS", "exits": {"down": "40"}},
+	"42": {"cell": Vector3i(40, 20, -1), "terrain": "INDOORS", "exits": {"up": "40"}},
+}
+
+func side_passage_lean() -> void:
+	var map: MapCatalogue = made_up_catalogue(CLIMBED)
+	BakedFixture.bake_input(map)
+	var overlay: MapOverlay = RoomLook.adopt(MapOverlay.new())
+	var layout: MapLayout = map.layout
+	layout.take_grounds({"40": {"f": 0.0}, "41": {"f": Grid.LEVEL_HEIGHT * 0.5}, "42": {"f": -Grid.LEVEL_HEIGHT}})
+	var was_given: bool = WayRules.shell_given
+	var was_rooms: Dictionary = WayRules.shell_rooms
+	WayRules.shell_given = true
+	var doorways: Array[bool] = [false, false, false, false]
+	var leant: Dictionary = {}
+	for passage: bool in [false, true]:
+		WayRules.shell_rooms = {"40": true, "42": true}
+		if passage:
+			WayRules.shell_rooms["41"] = true
+		var result: Dictionary = {"down": way("down", "ladder")}
+		WayRules.lean(map, overlay, layout, "40", result, {"down": DEPTHS}, doorways, {})
+		leant[passage] = result["down"]
+	var open: Dictionary = leant[false]
+	var shut: Dictionary = leant[true]
+	check(bool(open.get("leaned", false)) and WayRules.in_passage(map, overlay, layout, "40", "down", open) == "40",
+		"with no side passage the climb leans on a wall, and a passage there would climb through it (%s)" % [open])
+	check(WayRules.in_passage(map, overlay, layout, "40", "down", shut).is_empty() and shut.get("at") != open.get("at"),
+		"with the side passage that spot is refused (%s, not %s)" % [shut, open])
+	WayRules.shell_given = was_given
+	WayRules.shell_rooms = was_rooms
 
 static func way(direction: String, kind: String) -> Dictionary:
 	var anchor: Dictionary = WayShape.exit_place(direction)

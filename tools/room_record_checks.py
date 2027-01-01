@@ -57,7 +57,7 @@ DETAIL = set(('black white red green blue grey gray golden gold silver brown yel
 SIZE_WORDS = {'huge', 'large', 'big', 'small', 'tall', 'great', 'little', 'tiny', 'enormous', 'gigantic', 'massive', 'immense', 'vast',
               'giant', 'colossal', 'towering', 'mighty', 'miniature'}
 MATERIAL_SYN = {'roots': {'growth', 'roots'}, 'wood': {'wood', 'timber', 'living_wood'}, 'rock': {'rock', 'stone'},
-                'stone': {'stone', 'rock'}, 'iron': {'iron', 'metal'}, 'metal': {'iron', 'metal'}}
+                'stone': {'stone', 'rock'}, 'iron': {'iron', 'metal'}, 'metal': {'iron', 'metal', 'bronze', 'silver'}}
 CLIFF = {'sheer_cliff', 'cliff', 'rock_face', 'cliff_face', 'gorge', 'chasm', 'waterfall'}
 SLOPE = {'steep_slope': 'T', 'slope': 'S', 'gentle_slope': 'S', 'scree': 'S'}
 THING = {'boulder': 'boulder', 'boulders': 'boulder', 'boulder_field': 'boulder', 'cliff': 'cliff', 'sheer_cliff': 'cliff',

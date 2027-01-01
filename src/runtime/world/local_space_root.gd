@@ -89,6 +89,17 @@ static func front_draft(map: MapCatalogue, overlay: MapOverlay, id: StringName) 
 	var src: Dictionary = portal_source(map, id)
 	return HouseDraft.of_portal(str(id), src) if not src.is_empty() else null
 
+static func stands_nothing(map: MapCatalogue, shown: Dictionary, id: StringName) -> bool:
+	return str(shown.get("outside", "")) == "none" and not CaveMouth.worded(map, shown) or GemStand.fronts(map.layout, id)
+
+static func stands_quiet_house(map: MapCatalogue, id: StringName) -> bool:
+	var record: Dictionary = map.layout.space(id)
+	if not str(record.get("icon", "")) in ["town", "village"] or not PortalIcon.named_model(record).is_empty() \
+			or not CampOutside.row_of(record).is_empty() or not portal_source(map, id).is_empty() or stands_nothing(map, record, id):
+		return false
+	var outside: String = str(map.layout.front_way(id).get("room", ""))
+	return not map.room_table.has(outside) or not BakedRooms.flag(map, outside, "shire")
+
 static func model_files(map: MapCatalogue, id: StringName) -> PackedStringArray:
 	var files := PackedStringArray()
 	var record: Dictionary = map.layout.space(id)
@@ -187,7 +198,7 @@ func configure(map: MapCatalogue, visuals: MapOverlay, id: StringName, index: Bu
 			if lid != null:
 				roofs[lid.anchor_id] = lid
 			return
-		if str(record.get("outside", "")) == "none" and not CaveMouth.worded(map, record) or GemStand.fronts(map.layout, id) or BuildingFront.side_drawn(self):
+		if stands_nothing(map, record, id) or BuildingFront.side_drawn(self):
 			return
 		if str(record.get("icon", "")) == "ship":
 			add_icon(record)
@@ -200,7 +211,14 @@ func configure(map: MapCatalogue, visuals: MapOverlay, id: StringName, index: Bu
 	build_ground()
 	ModelFooting.seat(self, origin, look())
 
+func way_key() -> String:
+	var way: Dictionary = EntranceModels.way_of(catalogue, record, entry)
+	return BuriedWays.key_of(str(way.get("room", entry.get("room", ""))), str(way.get("dir", entry.get("dir", ""))))
+
 func stand_model(shown: Dictionary, origin: Vector3i, ground_too: bool = false) -> void:
+	var key: String = way_key()
+	if BuriedWays.buried(catalogue, key.get_slice(":", 0), key.get_slice(":", 1)):
+		return
 	if BuildingFront.in_course(self):
 		if BuildingFront.stand_front(self, BuildingFront.course_shown(shown), origin, ground_too):
 			once_laid(mark_opening.bind(origin))
@@ -250,17 +268,16 @@ func _ready() -> void:
 	set_process(lay != null)
 
 func _process(_delta: float) -> void:
+	FrameBudget.begin(&"settlement.lay")
 	lay_on()
+	FrameBudget.end(&"settlement.lay")
 
 func lay_on() -> void:
 	if lay == null:
 		set_process(false)
 		return
 	var until: int = Time.get_ticks_usec() + mini(LAY_STEP_USEC, FrameBudget.left_now(&"settlement.lay"))
-	FrameBudget.begin(&"settlement.lay")
-	var laid: bool = lay.step(until)
-	FrameBudget.end(&"settlement.lay")
-	if not laid:
+	if not lay.step(until):
 		return
 	relight_panes(lay.pieces)
 	lay = null
@@ -271,7 +288,7 @@ func lay_on() -> void:
 	icon.visible = true
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_PREDELETE and lay != null:
+	if (what == NOTIFICATION_EXIT_TREE or what == NOTIFICATION_PREDELETE) and lay != null:
 		lay.cancel()
 
 func add_icon(shown: Dictionary) -> void:

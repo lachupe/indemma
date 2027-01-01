@@ -57,8 +57,8 @@ import numpy as np
 from bake.coarse_plan import plan_world as pw
 from bake.inputs import open_air
 from bake.room_rules import wall_kits
-from bake.room_rules.side_records import split_way
-from bake.shared import code_ran, glb, grid, kit_ways, side_key
+from bake.room_rules.side_records import frame_rect, split_way
+from bake.shared import code_ran, glb, grid, kit_ways, meet, side_key
 from bake.side_pieces import battlements as bl
 from bake.side_pieces import model_floor, walk_line
 from bake.side_pieces import side_compose as sc
@@ -114,6 +114,9 @@ POST_TOP = 4.4
 ACROSS = (0.0, 0.5, 1.0)
 FLOOR_IN = 3.0
 LIFT_IN = 1.0
+KIT_SIDE = "k"
+LETTERED = ("west", "north", "east", "south")
+COVERS = 1.8
 ALONG = (-0.45, -0.2, 0.0, 0.2, 0.45)
 
 LOOKS: list = []
@@ -425,7 +428,8 @@ def lone_face(world, e, way=False):
     room's face alone ("room:dir|", side_frames.face_key()): the room across is drawn smaller than its cell (FEAT.210) or stands in another
     storey or frame, and keeps its own side there. `way`: a way through such a wall too (S4b B11: a house's or a cave's door onto an open room,
     side_compose.plan_openings()), its doorway kept, only where the room across is a full room of `world` (a way to another frame is split into
-    its faces first, bake/side_pieces/side_portals.py, S4c C1)."""
+    its faces first, bake/side_pieces/side_portals.py, S4c C1). None too where the face's look is copied from the room across and that room's
+    own wall closes this side (wall_across()): the two would be one wall twice on one line."""
     crossing_way = way and e.get("kind") in WAY_KINDS and e.get("doorway") and (e.get("doorway") or {}).get("piece") != "client"
     if (e.get("kind") not in ("closed", "void") and not crossing_way) or not e.get("b") or (e.get("through") and not crossing_way) or e.get("dir_a") not in sc.SIDES:
         return None
@@ -443,6 +447,8 @@ def lone_face(world, e, way=False):
         return None
     here = e[k]
     side = e["dir_a"] if k == "a" else (e.get("dir_b") or sc.opposite(e["dir_a"]))
+    if not crossing_way and wall_across(world, e, k, o, side):
+        return None
     key = e["key"] if full[o] else "%s:%s|" % (here, side)
     one = {n: v for n, v in e.items() if n not in ("b", "dir_b", "kit_b", "closure_b") + (() if crossing_way else ("doorway", "door"))}
     one.update(key=key, a=here, dir_a=side, kit_a=f, closure_a=e.get("closure_" + k), edge=e["key"])
@@ -450,6 +456,27 @@ def lone_face(world, e, way=False):
     if st is not None:
         one["stretch"] = [list(st[0]), list(st[1])]
     return one
+
+
+def wall_across(world, e, k, o, side):
+    """Whether face `k` ("a" or "b") of closed edge `e`, its room's `side`, needs no wall of its own: its look is copied from the room across
+    (bake/edges/kit_face.py pair_outside_faces(): `of`), that room `o` is one of the frame's rows but not of `world`'s rooms (another storey or
+    deck of the same frame), and that room lays its wall on this line over the whole stretch: a kit side in its row with a look of its own and
+    no low run, its foot at or under this room's floor and its top COVERS or more over it. False wherever one of these fails: a side is never
+    left open."""
+    f, g, rows = e["kit_" + k], e.get("kit_" + o), world.get("frame_rows") or {}
+    mine, other = rows.get(e[k]), rows.get(e[o])
+    if f.get("of") != e[o] or not g or g.get("of") or g.get("low") or g.get("cause", "cave") == "stone" or not packed(g) or not mine or not other or e[o] in world["rooms"]:
+        return False
+    if other[7][LETTERED.index(pw.OPPOSITE[side])] != KIT_SIDE:
+        return False
+    a, b = frame_rect.lattice_rect(mine), frame_rect.lattice_rect(other)
+    axis = 1 if side in ("north", "south") else 0
+    far = side in ("north", "east")
+    if not meet.on_one_line(a[axis + 2 * far], b[axis + 2 * (not far)]) or b[1 - axis] > a[1 - axis] + meet.MEET_WITHIN or b[3 - axis] < a[3 - axis] - meet.MEET_WITHIN:
+        return False
+    floor, foot = (row[5] + row[4] * grid.LEVEL_HEIGHT for row in (mine, other))
+    return foot <= floor and foot + grid.WALL_HEIGHT * min(other[6], 1.0) >= floor + COVERS
 
 
 def ruined_of(world, room, kit, razed=""):
@@ -482,6 +509,9 @@ def record(world, e):
     given = {k: e["kit_" + k] for k in ("a", "b") if e.get("kit_" + k) and (k == "a" or e.get("b"))}
     if not given:
         raise ValueError("kit edge %s has no kit facts on either face (KitFace.of()): the edge bake owns them" % e.get("key"))
+    roofed = len(given) == 2 and all(f.get("roofed") for f in given.values())
+    rock = e.get("rock_face") if len(given) == 2 else None
+    given = {k: f for k, f in given.items() if k != rock}
     faces = {}
     for k, f in given.items():
         kit = ruined_of(world, (e.get("owned_by") or {}).get("room") or e.get(k), str(f.get("face_kit", f.get("kit", "")) or ""),
@@ -508,22 +538,32 @@ def record(world, e):
     for k, o in (("b", "a"), ("a", "b")):
         if k not in faces and o in faces:
             outside = e.get("outside_kit") if o == "a" and "outside_kit" in e else (wall_kits.outer_kit(faces[o]["kit"]) or wall_kits.outside_kit(faces[o]["kit"]))
-            faces[k] = outer_face(faces[o], outside, bool(e.get("outside_bare")) if o == "a" else False)
+            faces[k] = outer_face(faces[o], outside, bool(e.get("outside_bare")) if o == "a" else False) if k != rock else rock_face(faces[o], e["kit_" + k])
+    sill = front_sill(world, e)
+    if sill is not None:
+        faces = {k: dict(f, slab=sill) for k, f in faces.items()}
     deep = round(FACE_DEPTH * 2.2, 2)
     room = world["rooms"].get(e["a"], {})
-    front = any((TABLE.get(f["kit"]) or {}).get("front") for f in faces.values()) and not (len(given) == 2 and all(f.get("roofed") for f in given.values()))
+    front = any((TABLE.get(f["kit"]) or {}).get("front") for f in faces.values()) and not roofed
     shut = airless(world, e, faces)
     return {"blocker": KIT, "family": owner_family(e, given), "by": "kit", "closing": True, "land": False, "plate": False, "fallback": False, "low": min(lows) if lows else 0.0,
             "hewn": any(f.get("hewn") for f in given.values()), "faces": faces, "post": str(e.get("side_kit") or ""), "storey": room.get("z", 0),
             "run": None, "i": 0, "at": [0.0, sc.CELL], "forward": True, "secondary": [],
             "depth": {"total": deep, "a": deep / 2.0, "b": deep / 2.0, "beyond": 0.0}, "seed": sc.seed_of(e["key"], KIT),
-            **({"front": True} if front else {}), **({"blind": dict(e["blind"])} if e.get("blind") else {}), **({"airless": shut} if shut else {})}
+            **({"front": True} if front else {}), **({"blind": dict(e["blind"])} if e.get("blind") else {}), **({"airless": shut} if shut else {}), **({"rock_side": True} if rock else {})}
 
 
 def outer_face(face, outside, bare):
     return {"look": [face["look"][0], face["look"][1], "" if outside else face["look"][2], [1.0, 1.0, 1.0]], "built": False, "kit": str(outside or ""),
             "bare": bare, "outer": True, "under_rock": face["under_rock"], "walls": face["walls"], "family": face["family"], "pack": face["pack"],
             "rock_behind": bool(face["under_rock"])}
+
+
+def rock_face(face, cave):
+    """The face of a side the cave's own rock draws (rock_sides.py): no kit of its own, whatever wall the room across, whose face is `face`, keeps. Of the `cave`
+    room's own face it has whether a floor of its stands there (stands_on(): the built wall keeps its courses, so its arch never stands without wall round it) and
+    `inner` (side_one_wall.two_insides(): a hand's gate of another kit may stand there)."""
+    return dict(outer_face(face, "", False), rock_behind=True, built=bool(cave.get("built")), **({"inner": True} if cave.get("inner") else {}))
 
 
 def kitted(e, rooms):
@@ -573,6 +613,16 @@ def slabbed(world, e, faces):
     """`faces` with `slab` on each face whose room (`e`'s a or b) stands on a slab (world["slabs"], slab_floors())."""
     slabs = world.get("slabs") or {}
     return dict(faces, **{k: dict(f, slab=slabs[e[k]]) for k, f in faces.items() if e.get(k) in slabs})
+
+
+def front_sill(world, e):
+    from bake.side_pieces import frame_hill
+    if not e.get("front_door") or not world.get("slope"):
+        return None
+    hill, storey = world["slope"]
+    if not hill.holds(e["a"]):
+        return None
+    return round(frame_hill.floor_at(hill, e["a"], e["front_door"], storey), 3)
 
 
 def stand_on_slabs(world, sides, by_key, lone):
@@ -1590,6 +1640,13 @@ def meet_runs(sides, geos, pieces):
     return closed
 
 
+def corner_end(ends, sides):
+    """The end (kit, side, u) whose post stands at a corner of the sides `ends`: the first, or, where that one is of hewn stone, the first of a side the cave's
+    rock draws beside a built room's wall (rock_sides.py), whose wall alone is seen there."""
+    first = min(ends)
+    return min([end for end in ends if sides[end[1]].get("rock_side")] or [first]) if wall_kits.row(first[0]).get("stone") == "hewn" else first
+
+
 def lay_posts(P, sides, geos, ground, index, pieces, by_kind, by_role, counts, scales=None, given=None):
     scales = scales or {}
     below = {}
@@ -1611,7 +1668,7 @@ def lay_posts(P, sides, geos, ground, index, pieces, by_kind, by_role, counts, s
             x, y = g.xy(u, 0.0)
             corners.setdefault((round(x * 2.0) / 2.0, round(y * 2.0) / 2.0, rec.get("storey", 0)), []).append((rec["post"], key, u))
     for corner in sorted(corners):
-        kit, key, u = min(corners[corner])
+        kit, key, u = corner_end(corners[corner], sides)
         g, rec, row, stands = geos[key], sides[key], TABLE[kit], ground.of(key)
         varied = (row.get("variants") or {}).get("corner") or []
         file = wall_kits.kit_file(varied[sc.seed_of("corner", *corner) % len(varied)] if varied else row["files"]["corner"])

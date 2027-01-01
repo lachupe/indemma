@@ -9,9 +9,12 @@ import sys
 import time
 from contextlib import nullcontext, suppress
 
+import numpy as np
+
 from bake.room_tiles import kinds, table_versions
 from bake.shared import code_ran, dirty, game_file, keyed_table, manifest, paths, reads, step_record
 from bake.shared.store import Store, canon, store_path
+from bake.side_pieces import tile_pieces
 
 STEP = "room_tiles"
 SHARDS_MOST = 5
@@ -26,7 +29,8 @@ FLOOR = "room_floor"
 FEET = "shard_0.feet"
 ORDER = "shard_0.order"
 FEET_LIST = "feet"
-INPUTS = (FACT, ROW, FLOOR, "room", "exit")
+SIDE_TILE = tile_pieces.KIND
+INPUTS = (FACT, ROW, FLOOR, SIDE_TILE, "room", "exit")
 
 
 def shape(fact):
@@ -75,8 +79,11 @@ def select(tx, step, key):
         if before != key:
             return None, "rooms file changed outside the room queue"
         return set(), "no input changed"
-    rooms = set()
+    rooms, tiles = set(), set()
     for kind, token in changes:
+        if kind == SIDE_TILE:
+            tiles.add(token)
+            continue
         if kind == FLOOR:
             rooms.add(token)
             continue
@@ -93,7 +100,7 @@ def select(tx, step, key):
         elif held.get("key") != token or held.get("shape") != shape(fact):
             return None, "room membership or non-placement facts changed"
         rooms.add(room)
-    readers = tx.readers(kinds.IN, rooms)
+    readers = tx.readers(kinds.IN, rooms | tiles)
     rooms.update(key.split("|", 1)[0] for key in readers)
     return rooms, "room looks and their readers"
 
@@ -103,7 +110,7 @@ def sources(tx, room):
     if not key:
         return {}
     fact = tx.get(FACT, key)
-    result = {"key": key, "reads": sorted(set(room["reads"]))}
+    result = {"key": key, "reads": sorted(set(room["reads"]).union(room.get("tiles", ())))}
     if fact and str(fact["id"]) == room["id"]:
         result["shape"] = shape(fact)
     return result
@@ -122,6 +129,27 @@ def shards_default():
 
 def family_keys(rooms):
     return [room + "|" + family for room in sorted(rooms) for family in kinds.FAMILIES]
+
+
+def closing(data):
+    head, rec = tile_pieces.decode(data)[:2]
+    size = float(head["tile"])
+    rows = rec[rec["role"] & tile_pieces.CLOSES_BIT != 0]
+    out = {}
+    for mesh in np.unique(rows["mesh"]):
+        own = rows[rows["mesh"] == mesh]
+        circles = np.stack([head["x"] * size + own["x"] / 65535.0 * size, head["y"] * size + own["y"] / 65535.0 * size, own["w"] / 200.0], axis=1)
+        out[head["meshes"][int(mesh)]] = circles.astype("<f4").tobytes()
+    return size, out
+
+
+def courses(tx):
+    size, tiles = 0.0, {}
+    for key, data in sorted(tx.all_bytes(SIDE_TILE).items()):
+        size, rows = closing(data)
+        if rows:
+            tiles[key] = rows
+    return {"size": size, "tiles": tiles} if tiles else {}
 
 
 def kept_stamps(store, code, tokens, rooms=None):
@@ -346,6 +374,7 @@ def run(world, map_path, shards, store, say=print):
             tx.put(kinds.HELD, "pending", sorted({*map(tuple, pending), (token, whole)}), STEP)
         else:
             floors = {room: tx.get(FLOOR, room) for room in scope if tx.get(FLOOR, room) is not None}
+        sides = courses(tx) if scope is None or scope else {}
     say("room tiles: %s (%s)" % (reason, "global" if scope is None else "%d rooms" % len(scope)))
     if scope is not None and not scope:
         keyed_table.hand(held_parts)
@@ -357,7 +386,8 @@ def run(world, map_path, shards, store, say=print):
         stamps = os.path.join(folder, "stamps.var")
         kept = kept_stamps(store, code, tokens, scope)
         with open(stamps, "wb") as handle:
-            handle.write(game_file.encode({"stamps": kept, "rooms": sorted(scope) if scope is not None else None, "floors": floors}, native=True))
+            handle.write(game_file.encode({"stamps": kept, "rooms": sorted(scope) if scope is not None else None, "floors": floors,
+                                           "courses": sides}, native=True))
         parts_folder = os.path.join(folder, "parts")
         env = keyed_table.godot_env(parts_folder, dict(os.environ, MUME_WORLD_FINE=os.path.realpath(world)))
         runs, unneeded = [], set()

@@ -238,6 +238,7 @@ profile between them every `SAMPLE` (0.5) and chooses the piece (`choose()`):
 Off the land a step at the middle takes steps up to `STAIR_MOST`, a ladder where the words say so, else nothing (the
 room's own way). A deck's edge down to the room under it is a `rope`; a hand's stair model (`way_models`) is laid as a
 `model` no steeper than `MODEL_GRADE`. Only up and down exits get a piece; a compass exit's way is the land.
+In a room under rock a stair model takes the rock's look, unless its piece says what it is `made_of` (`imported_pieces.json`, `way`): wood stays wood.
 
 A ledge's course (lanes zigzagging up the face, `LedgeShelf.LANE_GRADE`, `LEDGE_LANE_LONG`) is the bake's: `bake/ways/ground_between.py` plans it
 once on the final land (release step 8s, `bake/ways/ledge_course.py`) and the game draws the record's `course`. Its lanes are a rock shelf

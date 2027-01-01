@@ -40,14 +40,17 @@ func run(until: int) -> bool:
 		stood += 1
 		if stood < seats.size() and Time.get_ticks_usec() >= until:
 			return false
+	_finish()
+	seats = []
+	return true
+
+func _finish() -> void:
 	for label: String in TerrainDressing.PILLAR_BATCHES:
 		var ruled: Node = room.get_node_or_null(label)
 		if ruled != null:
 			room.remove_child(ruled)
 			ruled.free()
 	group.set_meta("arranged_" + kind, plan)
-	seats = []
-	return true
 
 func _stand(slot: Dictionary) -> void:
 	var holder: Node3D = MapProps.place(group, spec, appearance, PropLooks.tagged_slot(slot, item, room), room)
@@ -58,8 +61,11 @@ func _stand(slot: Dictionary) -> void:
 		MapProps.reach_ceiling(holder, room, catalogue, overlay, column, worn)
 	if column == null:
 		PropArrangement.slim(holder)
+	_keep(holder, slot, held_as)
+
+func _keep(holder: Node3D, slot: Dictionary, feet: Dictionary) -> void:
 	MapProps.mark(holder, kind, name, appearance, index, item, radius, str(plan["kind"]))
-	taken.append_array(PropSlots.footprints(held_as, slot))
-	firm.append_array(PropSlots.footprints(held_as, slot))
+	taken.append_array(PropSlots.footprints(feet, slot))
+	firm.append_array(PropSlots.footprints(feet, slot))
 	records.append({"name": name, "kind": kind, "position": slot["position"], "yaw": slot["yaw"], "place": "arranged",
 		"index": index, "item": item["id"], "origin": item["origin"], "pinned": false})

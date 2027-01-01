@@ -884,11 +884,13 @@ static func seat(root: LocalSpaceRoot, origin: Vector3i, look: Dictionary) -> Di
 		else:
 			lay.now()
 	var foot: float = float(placed["foot"])
-	# A front the bake stood raises no foot: the bake owns the land under it (a hole is the bake's to fill, not a grey crag of the game's).
+	# A front the bake stood raises no foot of rock (a house gets a stone footing where the land falls away, FrontFooting): the bake owns the land under it (a hole is the bake's to fill, not a grey crag of the game's).
 	# A way-in model, seated or not, raises none either (`entrance`: its base is already at the lowest land, Placement no_foot).
 	if foot > 0.0 and not marker and not stood and not entrance and not settled and not cut and not grounded:
 		lay_foot(icon, box, foot + FOOT_SINK, look)
 		done["foot"] = foot
+	if stood and FrontFooting.wanted(icon):
+		FrontFooting.lay(icon, where.ground)
 	done["drop"] = was - icon.position.y
 	done["footing"] = int(footing)
 	icon.set_meta("footing", done)
@@ -941,7 +943,24 @@ static func add_foot(icon: PortalIcon, box: AABB, depth: float, look: Dictionary
 	var block := ShapeLibrary.make_box(Vector3(high.x - low.x, depth, high.y - low.y))
 	icon.add_piece(block, Transform3D(Basis(), Vector3((low.x + high.x) * 0.5, top - depth * 0.5, (low.y + high.y) * 0.5)), rock, Placement.FOOT)
 
-static func house_skirt(outline: PackedVector2Array, top: float, soil: Callable, scale: float) -> ArrayMesh:
+## A face of a stone footing seen from the side `toward` points to. Stone is drawn on its front only and Godot's front runs
+## clockwise, unlike MapRoof.facing_triangle(), whose faces are for materials drawn on both sides.
+static func stone_triangle(tool: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, toward: Vector3) -> void:
+	var normal: Vector3 = (b - a).cross(c - a)
+	if normal.length_squared() < 1e-10:
+		return
+	var outward: bool = normal.dot(toward) >= 0.0
+	tool.set_normal((normal if outward else -normal).normalized())
+	for point: Vector3 in ([a, c, b] if outward else [a, b, c]):
+		tool.add_vertex(point)
+
+
+static func stone_quad(tool: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3, toward: Vector3) -> void:
+	stone_triangle(tool, a, b, c, toward)
+	stone_triangle(tool, a, c, d, toward)
+
+
+static func house_skirt(outline: PackedVector2Array, top: float, soil: Callable, scale: float, capped: bool = false) -> ArrayMesh:
 	if outline.size() < 4 or scale <= 0.0:
 		return null
 	var rim := PackedVector2Array()
@@ -971,7 +990,13 @@ static func house_skirt(outline: PackedVector2Array, top: float, soil: Callable,
 		var a := Vector3(rim[i].x, top, rim[i].y)
 		var b := Vector3(rim[j].x, top, rim[j].y)
 		var out := (a + b) * 0.5 - Vector3(centre.x, top, centre.y)
-		MapRoof.facing_quad(tool, a, b, Vector3(b.x, bottom[j], b.z), Vector3(a.x, bottom[i], a.z), out)
+		stone_quad(tool, a, b, Vector3(b.x, bottom[j], b.z), Vector3(a.x, bottom[i], a.z), out)
+	if capped:
+		var corners := outline.slice(0, outline.size() - 1)
+		var order := Geometry2D.triangulate_polygon(corners)
+		for i: int in range(0, order.size(), 3):
+			stone_triangle(tool, Vector3(corners[order[i]].x, top, corners[order[i]].y), Vector3(corners[order[i + 1]].x, top, corners[order[i + 1]].y),
+				Vector3(corners[order[i + 2]].x, top, corners[order[i + 2]].y), Vector3.UP)
 	return GpuReadback.made(tool)
 
 
@@ -1093,9 +1118,9 @@ static func waterway_support(outline: PackedVector2Array, top: float, soil: Call
 		var b := polygon[(i + 1) % polygon.size()]
 		var out := ((a + b) * 0.5) - centre
 		var out3 := Vector3(out.x, 0.0, out.y)
-		MapRoof.facing_quad(tool, Vector3(a.x, top, a.y), Vector3(b.x, top, b.y), Vector3(b.x, slab_bottom, b.y), Vector3(a.x, slab_bottom, a.y), out3)
-		MapRoof.facing_triangle(tool, Vector3(centre.x, top, centre.y), Vector3(a.x, top, a.y), Vector3(b.x, top, b.y), Vector3.UP)
-		MapRoof.facing_triangle(tool, Vector3(centre.x, slab_bottom, centre.y), Vector3(a.x, slab_bottom, a.y), Vector3(b.x, slab_bottom, b.y), Vector3.DOWN)
+		stone_quad(tool, Vector3(a.x, top, a.y), Vector3(b.x, top, b.y), Vector3(b.x, slab_bottom, b.y), Vector3(a.x, slab_bottom, a.y), out3)
+		stone_triangle(tool, Vector3(centre.x, top, centre.y), Vector3(a.x, top, a.y), Vector3(b.x, top, b.y), Vector3.UP)
+		stone_triangle(tool, Vector3(centre.x, slab_bottom, centre.y), Vector3(a.x, slab_bottom, a.y), Vector3(b.x, slab_bottom, b.y), Vector3.DOWN)
 		any = true
 	var step := SUPPORT_STEP / maxf(scale, 0.01)
 	for i: int in range(polygon.size()):
@@ -1115,7 +1140,7 @@ static func waterway_support(outline: PackedVector2Array, top: float, soil: Call
 			var bottom0 := minf(top, ground0) - 0.12 / scale
 			var bottom1 := minf(top, ground1) - 0.12 / scale
 			var out := mid - centre
-			MapRoof.facing_quad(tool, Vector3(p0.x, top, p0.y), Vector3(p1.x, top, p1.y),
+			stone_quad(tool, Vector3(p0.x, top, p0.y), Vector3(p1.x, top, p1.y),
 				Vector3(p1.x, bottom1, p1.y), Vector3(p0.x, bottom0, p0.y), Vector3(out.x, 0.0, out.y))
 			any = true
 	if path.size() >= 2:
@@ -1152,9 +1177,9 @@ static func waterway_support(outline: PackedVector2Array, top: float, soil: Call
 					var back0 := face0 + Vector3(thick.x, 0.0, thick.y)
 					var back1 := face1 + Vector3(thick.x, 0.0, thick.y)
 					var toward := Vector3(-normal.x * side, 0.0, -normal.y * side)
-					MapRoof.facing_quad(tool, Vector3(face0.x, top, face0.z), Vector3(face1.x, top, face1.z),
+					stone_quad(tool, Vector3(face0.x, top, face0.z), Vector3(face1.x, top, face1.z),
 						Vector3(face1.x, bottom1, face1.z), Vector3(face0.x, bottom0, face0.z), toward)
-					MapRoof.facing_quad(tool, Vector3(back0.x, top, back0.z), Vector3(back1.x, top, back1.z),
+					stone_quad(tool, Vector3(back0.x, top, back0.z), Vector3(back1.x, top, back1.z),
 						Vector3(back1.x, bottom1, back1.z), Vector3(back0.x, bottom0, back0.z), -toward)
 					any = true
 	return GpuReadback.made(tool) if any else null

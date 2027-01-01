@@ -1929,6 +1929,16 @@
 							"height": 2.2
 						}
 					]
+				},
+				"crocks": {
+					"_comment": "By hand (FEAT.927): the shelf of a plain home: crocks and odds on weathered boards, no books and no bottles.",
+					"pieces": [
+						{
+							"piece": "single_shelf_weathered_timber",
+							"height": 1.5,
+							"widest": 1.6
+						}
+					]
 				}
 			}
 		},
@@ -2261,6 +2271,54 @@
 				{
 					"piece": "orc_hide_partition",
 					"height": 2.1
+				}
+			]
+		},
+		"shaft_fence": {
+			"_comment": "A sturdy fence round the shaft of a mine, open where its platform stands (Entrance to the Mines, FEAT.912). By hand lines.",
+			"place": "edge",
+			"footprint": 2.1,
+			"max": 1,
+			"pieces": [
+				{
+					"piece": "mine_shaft_fence",
+					"height": 1.1672
+				}
+			]
+		},
+		"hoist_platform": {
+			"_comment": "A plank platform out over a shaft with a windlass, a rope and a bucket (Entrance to the Mines, FEAT.912). By hand lines.",
+			"place": "edge",
+			"footprint": 1.7,
+			"max": 1,
+			"pieces": [
+				{
+					"piece": "mine_hoist_platform",
+					"height": 2.6737
+				}
+			]
+		},
+		"ore_buckets": {
+			"_comment": "Empty iron buckets for ore, stacked (Entrance to the Mines, FEAT.912). By hand lines.",
+			"place": "wall",
+			"footprint": 0.8,
+			"max": 1,
+			"pieces": [
+				{
+					"piece": "mine_ore_buckets",
+					"height": 0.815
+				}
+			]
+		},
+		"stair_rail": {
+			"_comment": "A carved guard round the opening a winding stair leaves in the floor of a home (the Cosy Smial at Archet, FEAT.927). By hand lines.",
+			"place": "edge",
+			"footprint": 1.8,
+			"max": 1,
+			"pieces": [
+				{
+					"piece": "smial_stair_guard",
+					"height": 1.01
 				}
 			]
 		},
@@ -3330,7 +3388,51 @@
 					"dz": 0.25,
 					"tint": "f3d98f"
 				}
-			]
+			],
+			"appearances": {
+				"bed": {
+					"_comment": "By hand (FEAT.927): hay somebody sleeps on: three low heaps in one row, as long as a sleeper, and no stack on a pole.",
+					"pieces": [
+						{
+							"piece": "lcplants_haycock_b",
+							"height": 0.6,
+							"dx": -0.5,
+							"tint": "d9c08a"
+						},
+						{
+							"piece": "lcplants_haycock_b",
+							"height": 0.55,
+							"yaw": 1.9,
+							"tint": "d9c08a"
+						},
+						{
+							"piece": "lcplants_haycock_b",
+							"height": 0.6,
+							"dx": 0.5,
+							"yaw": 3.8,
+							"tint": "d9c08a"
+						}
+					]
+				},
+				"loose": {
+					"_comment": "By hand (FEAT.927): loose hay indoors: a round heap with a lower one run out beside it, and no stack on a pole.",
+					"pieces": [
+						{
+							"piece": "lcplants_haycock_a",
+							"height": 1.5,
+							"tint": "f3d98f"
+						},
+						{
+							"piece": "lcplants_haycock_b",
+							"height": 0.8,
+							"dx": 1.0,
+							"dz": 0.3,
+							"yaw": 1.2,
+							"tint": "f3d98f"
+						}
+					]
+				}
+			}
 		},
 		"trough": {
 			"_comment": "Drawn by the Meshy kit medieval-rustic-decor (data/props/meshy_kits/medieval-rustic-decor.json): the wooden trough in place of the built one (the user, 2026-10-08: are the imported props in use?): 1.6 long as the built trough was, turned -35 degrees because the model lies cornerwise in its file, so its long side runs along the wall",

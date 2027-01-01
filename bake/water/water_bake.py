@@ -70,10 +70,10 @@ from bake.water import water_model  # noqa: E402
 from bake.water.water_grid import N4, N8, _box, _depth_in, _dilate  # noqa: E402,F401
 from bake.land.bank_levels import bank_floors, land_beside
 from bake.land.room_reaches import room_reaches
-from bake.land.water_course import water_course
+from bake.land.water_course import map_course
 from bake.land.water_links import water_links
 from bake.water.rect_faces import faces_across
-from bake.land.water_rules import WATER_GAP, BANK_DROP_MOST, BANK_UNDER, HELD_SHORT, LAKE_NAMES, LAKE_SPREAD, SAME_LEVEL
+from bake.land.water_rules import WATER_GAP, BANK_UNDER, HELD_SHORT, LAKE_NAMES, LAKE_SPREAD, SAME_LEVEL
 from bake.water.water_joins import FALL_NAMES, real_fall  # noqa: F401
 from bake.water.water_pieces import WindowInputs, decode_window, encode_window, reach_record, window_key  # noqa: E402
 from bake.water.water_model import CASCADE_LEAST, FALL_CURTAIN, FALL_LEAST, is_fall, step_kind  # noqa: F401
@@ -279,7 +279,7 @@ def reach_slacks(reaches, reach_of, rooms, floor, links, hand, falls, banks, sea
     the outcome (FEAT.517 water; FABLE-WATER.md: about one flip in 10 000 floor steps, so no hysteresis, only the record).
     same_level: SAME_LEVEL against the spread of the reach's river rooms, and against the spread two river reaches side by side would have
     joined; lake_spread: LAKE_SPREAD against a lake's spread (not named); held: HELD_SHORT against the floors of the hand's rooms in it;
-    bank: BANK_UNDER under the bank and BANK_DROP_MOST; sea: the sea's level against the reach's lowest floor."""
+    bank: BANK_UNDER under the bank; sea: the sea's level against the reach's lowest floor."""
     fall_set = {frozenset(tf) for tf in falls}
     lowest = []
     for r in reaches:
@@ -300,7 +300,7 @@ def reach_slacks(reaches, reach_of, rooms, floor, links, hand, falls, banks, sea
         b = min((banks[i] for i in m if i in banks), default=None)
         if b is not None:
             f16_lo = float(f16(lo))
-            sl["bank"] = min(abs(f16_lo - (b - BANK_UNDER)), abs(f16_lo - (b - BANK_UNDER) - BANK_DROP_MOST))
+            sl["bank"] = abs(f16_lo - (b - BANK_UNDER))
         if sea is not None:
             sl["sea"] = abs(lo - float(sea[1]))
         r["slack"] = sl
@@ -349,9 +349,10 @@ def plan(C, h, say):
         hand.update(m for m in lk.get("rooms", []) if m in rooms)
     falls, drops = fall_pairs(getattr(C, "falls", None) or [], rooms)
     sea = (set(getattr(C, "sea_rooms", None) or ()), float(getattr(C, "sea_level", OS.SEA_LEVEL)))
-    banks = bank_floors(rooms, land_beside(C.rooms, rooms))
+    land = land_beside(C.rooms, rooms)
+    banks = bank_floors(rooms, land)
     held = set(getattr(C, "water_held", None) or ())
-    reaches, reach_of = room_reaches(rooms, floor, links, hand, falls, banks, sea if sea[0] else None, drops, held, water_course(ids, rooms)[0])
+    reaches, reach_of = room_reaches(rooms, floor, links, hand, falls, banks, sea if sea[0] else None, drops, held, map_course(C.rooms)[0], land)
     reach_slacks(reaches, reach_of, rooms, floor, links, hand, falls, banks, sea if sea[0] else None, held)
     bodies = []
     for k, r in enumerate(reaches):

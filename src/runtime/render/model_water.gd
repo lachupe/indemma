@@ -8,6 +8,7 @@ const GRAVITY := 9.8
 const THREADS: Array[Vector3] = [Vector3(0.0, 0.6, 1.0), Vector3(-0.85, 0.32, 0.93), Vector3(0.8, 0.38, 0.88), Vector3(0.3, 0.24, 0.8)]
 const SPLASH := 1.5
 const FALL_LAST := 1.0
+const TURN_ROWS := 32
 const POOL_LOOK: Dictionary = {"wave_gain": Vector2(0.09, 0.06), "caustics": 0.2}
 const STILL_LOOK: Dictionary = {"wave_gain": Vector2.ZERO, "tint": Vector3(0.035, 0.055, 0.07), "stillness": 1.0}
 
@@ -16,14 +17,30 @@ static func fill(model: Node3D, key: String, water: Dictionary) -> void:
 	var shapes := MaterialLibrary.shapes()
 	var pools := TypedRead.arr(water, "pools")
 	var falls := TypedRead.arr(water, "falls")
+	var swirls := TypedRead.arr(water, "swirls")
 	if not pools.is_empty():
 		var sheet := laid(model, "Pools", shapes.built("model_pools|" + key, pools_mesh.bind(pools)))
 		var look := WaterShaders.BODY_LOOK.merged(STILL_LOOK if TypedRead.flag(water, "still") else POOL_LOOK)
+		look.merge(own_look(water), true)
 		WaterShaders.bind_surface(sheet, MaterialLibrary.shaded_with(WaterShaders.surface_shader(), look))
 	if not falls.is_empty():
-		var sheet := laid(model, "Falls", shapes.built("model_falls|" + key, falls_mesh.bind(falls)))
-		sheet.material_override = MaterialLibrary.shaded(FALL_SHADER)
-		sheet.sorting_offset = FALL_LAST
+		running(model, "Falls", shapes.built("model_falls|" + key, falls_mesh.bind(falls)))
+	if not swirls.is_empty():
+		running(model, "Swirls", shapes.built("model_swirls|" + key, swirls_mesh.bind(swirls)))
+
+
+static func running(model: Node3D, name: String, mesh: Mesh) -> void:
+	var sheet := laid(model, name, mesh)
+	sheet.material_override = MaterialLibrary.shaded(FALL_SHADER)
+	sheet.sorting_offset = FALL_LAST
+
+
+static func own_look(water: Dictionary) -> Dictionary:
+	var look: Dictionary = {"body": 0.0} if TypedRead.flag(water, "clear") else {}
+	var tint := TypedRead.arr(water, "tint")
+	if tint.size() == 3:
+		look["tint"] = Vector3(TypedRead.num_of(tint[0]), TypedRead.num_of(tint[1]), TypedRead.num_of(tint[2]))
+	return look
 
 
 static func laid(model: Node3D, name: String, mesh: Mesh) -> MeshInstance3D:
@@ -62,6 +79,18 @@ static func falls_mesh(falls: Array) -> Mesh:
 	return water.mesh()
 
 
+static func swirls_mesh(swirls: Array) -> Mesh:
+	var water := FallingWater.new()
+	for value: Variant in swirls:
+		var swirl := TypedRead.arr_of(value)
+		var top := Vector2(TypedRead.num_of(swirl[0]), TypedRead.num_of(swirl[1]))
+		var foot := Vector2(TypedRead.num_of(swirl[2]), TypedRead.num_of(swirl[3]))
+		var strands := roundi(TypedRead.num_of(swirl[5]))
+		for strand: int in strands:
+			water.wind(TAU * strand / strands, top, foot, TypedRead.num_of(swirl[4]), TypedRead.num_of(swirl[6]))
+	return water.mesh()
+
+
 class FallingWater:
 	var points := PackedVector3Array()
 	var ways := PackedVector3Array()
@@ -92,7 +121,28 @@ class FallingWater:
 			var way := (reach + Vector3.DOWN * (2.0 * drop * fallen)).normalized() if row > 0 or not reach.is_zero_approx() else Vector3.DOWN
 			for side: float in [-1.0, 1.0]:
 				add(at, way, mark, Vector2(side, fallen), size)
-		for row: int in ROWS:
+		strip(first, ROWS)
+
+	func wind(turn: float, top: Vector2, foot: Vector2, turns: float, half: float) -> void:
+		var first := points.size()
+		var rows := ceili(TURN_ROWS * turns)
+		var line := PackedVector3Array()
+		var length := 0.0
+		for row: int in rows + 1:
+			var share := float(row) / rows
+			var gone := share * (1.0 + share) / 2.0
+			line.append(Vector3.RIGHT.rotated(Vector3.UP, turn + TAU * turns * gone) * lerpf(top.y, foot.y, gone) + Vector3.UP * lerpf(top.x, foot.x, gone))
+			length += line[row].distance_to(line[maxi(row - 1, 0)])
+		var mark := Color(varied(), 0.0, 0.0)
+		var size := Vector2(half, length * sqrt(2.0 / (GRAVITY * (top.x - foot.x))))
+		for row: int in rows + 1:
+			var way := (line[mini(row + 1, rows)] - line[maxi(row - 1, 0)]).normalized()
+			for side: float in [-1.0, 1.0]:
+				add(line[row], way, mark, Vector2(side, float(row) / rows), size)
+		strip(first, rows)
+
+	func strip(first: int, rows: int) -> void:
+		for row: int in rows:
 			quad(first + row * 2, first + row * 2 + 1, first + row * 2 + 3, first + row * 2 + 2)
 
 	func splash(middle: Vector3, half: float) -> void:
@@ -130,6 +180,6 @@ static func warm_drawn() -> Array[Dictionary]:
 	var drawn: Array[Dictionary] = []
 	for still: bool in [false, true]:
 		var model := MeshInstance3D.new()
-		fill(model, "warm", {"still": still, "pools": [[0.0, 1.0]], "falls": [[1.0, 0.5, 0.0, 0.8, 1, 0.1]]})
+		fill(model, "warm", {"still": still, "pools": [[0.0, 1.0]], "falls": [[1.0, 0.5, 0.0, 0.8, 1, 0.1]], "swirls": [[1.0, 0.5, 0.0, 0.1, 1.0, 1, 0.1]]})
 		drawn.append({"piece": model})
 	return drawn

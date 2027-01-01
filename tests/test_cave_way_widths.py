@@ -167,6 +167,78 @@ class Widths(unittest.TestCase):
             self.assertEqual([len(edges) for edges in mesh.loose_edges(f, step.storey_parts(f, p, 0))], [0, 0], size)
 
 
+class WideHalls(unittest.TestCase):
+    def test_a_wide_room_fills_its_cell_and_keeps_rock_at_its_sides(self):
+        for owner in ("natural", "rough", "finished"):
+            wide, plain = (sized(1, 10.0, 1.0, owner, chamber=True, wide=wide) for wide in ("h", ""))
+            _round, _x, _y, across, along, _corner = StoreyField(place([wide]), 0).shape(wide)
+            self.assertEqual((across, along), (wide.half[0] - fields.HALL_IN, wide.half[1] - fields.HALL_IN), owner)
+            self.assertLess(min(StoreyField(place([plain]), 0).shape(plain)[3:5]), across, owner)
+
+    def test_a_wide_room_leaves_thicker_rock_toward_a_room_of_another_hall_only(self):
+        r = sized(1, 10.0, 1.0, chamber=True, wide="h")
+        beside = [sized(2, 11.0, 1.0, chamber=True, wide="h"), sized(3, 9.0, 1.0)]
+        x0, y0, x1, y1 = fields.hall_box(r, [r, *beside])
+        self.assertEqual((x0 - 160.0, 176.0 - x1), (fields.HALL_ROCK, fields.HALL_IN))
+        self.assertEqual((y0 - 152.0, 168.0 - y1), (fields.HALL_IN, fields.HALL_IN))
+
+    def test_every_room_of_a_roofed_hall_stands_as_high_as_its_roof(self):
+        roof = 12.0
+        for more in ({}, {"chamber": True}, {"folk": "troll"}, {"folk": "troll", "chamber": True}, {"tight": True}):
+            r = sized(1, 10.0, 1.0, **more)
+            r.ceiling, r.roofed = -(roof - mesh.HEIGHT["chamber"]), True
+            self.assertAlmostEqual(mesh.room_height(place([r]), r), roof, msg=more)
+
+    def test_only_two_rooms_of_one_hall_share_a_halls_way(self):
+        plain = [sized(k, 9.0 + k, 1.0, chamber=True) for k in (1, 2)]
+        before = fields.link_radius(*plain)[0]
+        for names, more in ((("h", "h"), True), (("h", "g"), False), (("h", ""), False)):
+            rooms = [sized(k, 9.0 + k, 1.0, chamber=True, wide=name) for k, name in zip((1, 2), names, strict=True)]
+            (self.assertGreater if more else self.assertEqual)(fields.link_radius(*rooms)[0], before, names)
+
+    def test_a_halls_way_stays_inside_the_side_the_rooms_share(self):
+        for size in SIZES:
+            a, b = sized(1, 10.0, size, chamber=True, wide="h"), sized(2, 10.0 + size, 1.0, chamber=True, wide="h")
+            side = R.shared_side(a, b)
+            along = side[3] - side[1]
+            self.assertLessEqual(fields.hall_way(a, b), max(along / 2.0 - fields.HALL_POST, 0.0), size)
+            self.assertLessEqual(fields.hall_way(a, b), fields.HALL_WAY, size)
+
+    def test_a_tunnel_beside_a_wide_hall_is_as_wide_as_beside_any_chamber(self):
+        for more in ({}, {"tight": True}):
+            wide = []
+            for name in ("h", ""):
+                hall, tunnel = sized(1, 10.0, 1.0, chamber=True, wide=name), sized(2, 11.0, 1.0, **more)
+                f = StoreyField(place([hall, tunnel], [("1", "2")]), 0)
+                wide.append(width(f, *tunnel.centre))
+            self.assertAlmostEqual(*wide, delta=0.1, msg=more)
+
+    def test_no_gap_shows_over_a_way_from_a_high_hall_into_a_built_room(self):
+        from bake.tools import cave_shell_census as C
+        for owner, roof, drop in (("natural", 12.0, 0.0), ("rough", 8.0, 2.0), ("finished", 14.0, 0.0)):
+            hall = sized(1, 10.0, 1.0, owner, chamber=True, wide="h")
+            hall.ceiling, hall.roofed = -(roof - mesh.HEIGHT["chamber"]), True
+            built = R.Room("2", "Shattered Forge", "INDOORS", 10.0, hall.south + 1.0, 1.0, 1.0, 0, drop, "dwarven_ruined", "built", False)
+            p = place([hall, built])
+            p.stubs.append(("1", R.STEP["north"], "open", "2"))
+            v, t = C.welded(C.from_parts(mesh.build(StoreyField(p, 0))), C.LID_SEEN)
+            (cx, _cy), side = hall.centre, built.centre[1] - built.half[1]
+            along, high = [c.ravel() for c in np.meshgrid(np.arange(-5.0, 5.01, 0.1), np.arange(drop + mesh.BUILT_CEILING + 0.1, roof - 0.5, 0.2))]
+            for off in (2.0, 4.0, 7.0):
+                eye = np.tile([cx, 1.7, off - side], (len(along), 1))
+                met, _front = C.rays_first(eye, 1.1 * (np.stack([cx + along, high, np.full(len(along), -side)], axis=1) - eye), v, t)
+                self.assertEqual(int((met > 1.0).sum()), 0, "%s, %.0f units off the way" % (owner, off))
+
+    def test_a_wide_hall_is_closed_rock_all_round(self):
+        for owner in ("natural", "rough", "finished"):
+            rooms = [sized(1, 9.0, 1.0, owner), sized(2, 10.0, 1.0, owner, chamber=True, wide="h"), sized(3, 11.0, 1.0, owner, chamber=True, wide="h"),
+                     sized(4, 12.0, 1.0, owner, chamber=True)]
+            p = place(rooms, [("1", "2"), ("2", "3")])
+            f = StoreyField(p, 0)
+            self.assertEqual([len(edges) for edges in mesh.loose_edges(f, step.storey_parts(f, p, 0))], [0, 0], owner)
+            self.assertGreater(float(f(np.array([12.0 * 16.0]), np.array([160.0]))[0]), 0.0, owner)
+
+
 class WaysUpAndDown(unittest.TestCase):
     SPOTS = ((0.0, 6.0), (6.0, 6.0), (-6.0, -5.0), (0.0, 0.0))
 
@@ -238,7 +310,7 @@ class WaysUpAndDown(unittest.TestCase):
         row = lambda west: [west, 0.0, 1.0, 1.0, 0, 0.0, 1.0, "", "", "CAVERN"]
         inputs = {"frame": "space:test", "rows": {"1": row(0.0), "2": row(1.0)}, "mine": [], "pilot": {}, "doors": {},
                   "names": both({"name": "", "desc": ""}), "art": {}, "forms": both("natural"), "chambers": {"1": True, "2": False}, "trunks": {},
-                  "tight": {}, "shown": False, "ceilings": {}, "envelopes": {}, "floor_rows": [], "open_land": [], "bridges": [], "records": None, "index": {}}
+                  "tight": {}, "shown": False, "ceilings": {}, "envelopes": {}, "halls": {}, "floor_rows": [], "open_land": [], "bridges": [], "records": None, "index": {}}
         for said, want in (("small", [(True, False), (False, False)]), ("broad", [(False, False), (False, True)])):
             rooms = R.load_from(dict(inputs, spans=both(said))).rooms
             self.assertEqual([(rooms[k].small, rooms[k].broad) for k in "12"], want, said)

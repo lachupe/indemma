@@ -361,26 +361,50 @@ class PlacesSeenFromOutside(unittest.TestCase):
                 doorways = {side for side, _ in look.doorways} | set(look.extra_doors)
                 parts = [piece["part"] for piece in plan["placements"]]
                 for direction, hidden in ways.items():
-                    if direction == front:
-                        self.assertEqual(look.blind, hidden, direction)
-                    else:
+                    if direction != front:
                         self.assertEqual(homes.compass_to_local(direction, front) in doorways, not hidden, direction)
                 if ways.get(front):
                     hidden_places += 1
-                    self.assertNotIn("door_leaf", parts)
                     panes = [piece["key"] for piece in plan["placements"] if piece["part"] == "window_pane"]
                     lit = {tag.partition(":")[2] for tag in look.wear if tag.startswith("open_window:")}
                     self.assertEqual(len(panes), len(lit))
                     self.assertFalse(lit & {homes.compass_to_local(d, front) for d, hidden in ways.items() if hidden})
-                    self.assertEqual(parts.count("home_door_frame"), len(doorways))
+                    self.assertEqual(parts.count("home_door_frame"), len(doorways) + 1)
         self.assertGreater(hidden_places, 0)
 
-    def test_a_stored_outer_home_is_blind_only_where_its_own_row_gives_the_front_no_door(self) -> None:
+    def test_a_closeable_front_has_one_leaf_and_a_shut_state_without_any_of_its_door(self) -> None:
+        sides = way_records.read_sides(self.baked(way_records.NAME))
         stored = read_json("data", "house_kit", "outer", "homes.json")["spaces"]
-        for space, overrides in listed_outer_homes().items():
-            if space in stored:
-                with self.subTest(space):
-                    self.assertEqual(stored[space]["look"].get("blind", False), stored[space]["door_side"] in overrides.get("no_door", ()))
+        outsides = read_json("data", "house_kit", "whole_houses.json")["outsides"]
+        seen = 0
+        for key, row in sides.items():
+            space = str(row.get("drawer", "")).removeprefix("model:")
+            if space not in stored or (row.get("leaf") or {}).get("kind", "none") == "none":
+                continue
+            plan = stored[space]
+            inner = next(face for face in row["faces"].values() if face["frame"] == space)
+            whole = read_json("data", "house_kit", "whole_outside", f"{outsides[space]}.json") if space in outsides else {}
+            for name, drawn in (("home", plan), ("whole", whole)):
+                if not drawn:
+                    continue
+                with self.subTest(way=key, drawn=name):
+                    leaves = [piece for piece in drawn["placements"] if piece["part"] == "door_leaf"]
+                    self.assertEqual(len(leaves), 1)
+                    self.assertEqual((plan["way"], plan["door_side"]), (key, inner["dir"]))
+                    self.assertEqual(leaves[0]["yaw"], homes.FACING[inner["dir"]])
+                    if not hidden_covered_outside(row, inner):
+                        continue
+                    seen += 1
+                    twins = drawn.get("shut", [])
+                    self.assertEqual([twin["way"] for twin in twins if "way" in twin], [[inner["room"], inner["dir"]]])
+                    homes_shut = {twin["key"].rpartition("/")[0] for twin in twins if "way" in twin}
+                    dropped = {piece for twin in twins for piece in twin.get("drops", [])}
+                    shut = [piece for piece in drawn["placements"] if piece["key"] not in dropped
+                            and not any(piece["key"].startswith(f"{home}/") for home in homes_shut)] + twins
+                    frames = [piece["key"] for piece in shut if piece["part"].endswith("door_frame") and piece["yaw"] == leaves[0]["yaw"]]
+                    hung = [piece["key"] for piece in shut if piece["part"] == "door_leaf" or "/door/hall/" in piece["key"]]
+                    self.assertEqual(frames + hung, [])
+        self.assertGreater(seen, 0)
 
     def test_a_home_whose_row_says_nothing_of_doors_is_built_as_stored_whatever_its_ways_hide(self) -> None:
         sides = way_records.read_sides(self.baked(way_records.NAME))

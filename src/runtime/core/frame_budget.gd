@@ -381,8 +381,11 @@ func frame_target() -> int:
 	var period: int = 1000000 / Engine.max_fps if Engine.max_fps > 0 else target_held_usec
 	return pacing.frame_usec(period, base_held_usec, filling)
 
-func take(owner: StringName, priority: int = -1) -> int:
-	return turns.offer(owner, priority, remaining(), 0 if _turn_pending else pacing.least_turn())
+func take(owner: StringName, priority: int = -1, whole: int = 0) -> int:
+	return turns.offer(owner, priority, remaining(), 0 if _turn_pending else pacing.least_turn(), whole)
+
+func queue(owner: StringName, priority: int) -> void:
+	turns.offer(owner, priority, 0)
 
 func remaining() -> int:
 	roll()

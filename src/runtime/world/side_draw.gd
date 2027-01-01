@@ -44,6 +44,7 @@ const EMPTY_POSED: Dictionary = {"layers": {}, "banks": [], "kits": [], "lines":
 const ROWS_SHOWN: int = 1
 const BANKS_SHOWN: int = 2
 const HOUSE_SHOWN: int = 4
+const OPENED: int = 8
 const META_ROW: StringName = &"side_row"
 const META_STRIDE: StringName = &"side_stride"
 const META_BANK_EDGE: StringName = &"side_bank_edge"
@@ -442,7 +443,44 @@ func mask_of(tile: Vector4i, posed: Dictionary) -> PackedByteArray:
 		var edge: int = edges[k]
 		if edge >= 0 and grade_edge(tile, edge) and shows(edge):
 			mask[k] = HOUSE_SHOWN if courses.has(pieces.edges[edge]) else BANKS_SHOWN | (0 if pieces.shell_gap(edge, tile.x) else ROWS_SHOWN)
+			if opened(pieces.edges[edge]):
+				mask[k] = (mask[k] & ~BANKS_SHOWN) | OPENED
 	return mask
+
+func opened(edge: String) -> bool:
+	var at: Dictionary = BuriedWays.bare(catalogue)
+	return not at.is_empty() and edge.get_slice("|", 1).is_empty() and (at["faces"] as Dictionary).has(edge.get_slice("|", 0))
+
+func cleared(rows: PackedFloat32Array, tile: Vector4i, stride: int) -> PackedFloat32Array:
+	var at: Dictionary = BuriedWays.bare(catalogue)
+	if at.is_empty() or tile.x != 0:
+		return rows
+	var out: PackedFloat32Array = rows.duplicate()
+	@warning_ignore("integer_division")
+	for i: int in out.size() / stride:
+		if BuriedWays.bare_at(at, out[i * stride + 3] + tile.z * SidePieces.TILE, out[i * stride + 11] - tile.w * SidePieces.TILE):
+			for k: int in 12:
+				out[i * stride + k] = 0.0
+	return out
+
+func tile_area(tile: Vector4i) -> Rect2:
+	return Rect2(tile.z * SidePieces.TILE, -(tile.w + 1) * SidePieces.TILE, SidePieces.TILE, SidePieces.TILE)
+
+func land_changed(areas: Array[Rect2]) -> void:
+	var touched: Array = []
+	for tile: Vector4i in built:
+		if tile.x != 0 or not FoundLand.meets(areas, tile_area(tile).grow(SidePieces.TILE)):
+			continue
+		touched.append(tile)
+		var node: Node3D = built[tile]
+		for layer: Node in node.find_children("Side_*", "MultiMeshInstance3D", true, false):
+			if not layer.has_meta(META_ROW):
+				continue
+			var row: Array = layer.get_meta(META_ROW)
+			var stride: int = int(layer.get_meta(META_STRIDE))
+			(layer as MultiMeshInstance3D).multimesh.buffer = cleared(masked(row[0], row[4], masks[tile], stride), tile, stride)
+	remask(touched)
+	tiles_version += 1
 
 static func masked(rows: PackedFloat32Array, edges: PackedInt32Array, mask: PackedByteArray, stride: int) -> PackedFloat32Array:
 	var out: PackedFloat32Array = rows.duplicate()
@@ -475,7 +513,8 @@ func remask(tiles: Array) -> void:
 			var edges: PackedInt32Array = row[4]
 			for local: int in edges:
 				if rows_changed[local] == 1:
-					(layer as MultiMeshInstance3D).multimesh.buffer = masked(row[0], edges, mask, int(layer.get_meta(META_STRIDE)))
+					var stride: int = int(layer.get_meta(META_STRIDE))
+					(layer as MultiMeshInstance3D).multimesh.buffer = cleared(masked(row[0], edges, mask, stride), tile, stride)
 					break
 		for bank: Node in node.get_children():
 			if bank.has_meta(META_BANK_EDGE):
@@ -487,10 +526,18 @@ func mask_kits(node: Node3D, mask: PackedByteArray) -> void:
 	for holder: Node in node.get_children():
 		mask_holder(holder, mask)
 
+static func side_shown(bits: int) -> bool:
+	return bits & (ROWS_SHOWN | HOUSE_SHOWN) != 0 and bits & OPENED == 0
+
 func mask_holder(holder: Node, mask: PackedByteArray) -> void:
-	if not holder.has_meta(SideKitDraw.EDGE_META):
+	var shown := false
+	if holder.has_meta(StreetRow.SIDES_META):
+		for local: int in holder.get_meta(StreetRow.SIDES_META) as PackedInt32Array:
+			shown = shown or side_shown(mask[local])
+	elif holder.has_meta(SideKitDraw.EDGE_META):
+		shown = side_shown(mask[int(holder.get_meta(SideKitDraw.EDGE_META))])
+	else:
 		return
-	var shown: bool = mask[int(holder.get_meta(SideKitDraw.EDGE_META))] & (ROWS_SHOWN | HOUSE_SHOWN) != 0
 	if shown != bool(holder.get_meta(SideKitDraw.MASKED_META, false)):
 		return
 	holder.set_meta(SideKitDraw.MASKED_META, not shown)
@@ -634,7 +681,7 @@ func follow_ring(centre: Vector2, budget: FrameBudget) -> void:
 		_here = centre
 		_reach = reach
 		for tile: Vector4i in built.keys():
-			if tile.x == _frame and centre_of(tile).distance_to(centre) > reach + SidePieces.TILE * 0.75 + KEEP_MARGIN:
+			if tile.x == _frame and not tile_within(tile, centre, reach, true):
 				release(tile)
 		_wanted = waiting()
 		FrameBudget.end(&"side_draw.free")
@@ -725,7 +772,7 @@ func waiting() -> Array[Vector4i]:
 	var missing: Array[Vector4i] = []
 	if _frame < 0 or not _here.is_finite():
 		return missing
-	var radius: float = tile_reach()
+	var radius: float = reach_of_tiles(_reach)
 	var first := Vector2i(((_here - Vector2.ONE * radius) / SidePieces.TILE).floor())
 	var last := Vector2i(((_here + Vector2.ONE * radius) / SidePieces.TILE).floor())
 	for storey: int in _storeys:
@@ -757,11 +804,26 @@ func drawn_keys() -> Array[Vector4i]:
 static func centre_of(tile: Vector4i) -> Vector2:
 	return Vector2((tile.z + 0.5) * SidePieces.TILE, (tile.w + 0.5) * SidePieces.TILE)
 
-func tile_reach() -> float:
-	return _reach + SidePieces.TILE * 0.75
+static func tile_within(tile: Vector4i, here: Vector2, reach: float, standing: bool = false) -> bool:
+	return centre_of(tile).distance_to(here) <= reach_of_tiles(reach, standing)
+
+static func reach_of_tiles(reach: float, standing: bool = false) -> float:
+	return reach + SidePieces.TILE * 0.75 + (KEEP_MARGIN if standing else 0.0)
+
+static func cells_looked(reach: float) -> float:
+	return (reach_of_tiles(reach, true) + SidePieces.TILE * 0.5) / Grid.SIZE
+
+static func walls_reach(room: Rect2, here: Vector2, reach: float, standing: bool = false) -> bool:
+	var first := Vector2i((room.position * Grid.SIZE / SidePieces.TILE).floor())
+	var last := Vector2i((room.end * Grid.SIZE / SidePieces.TILE).floor())
+	for x: int in range(first.x, last.x + 1):
+		for y: int in range(first.y, last.y + 1):
+			if tile_within(Vector4i(0, 0, x, y), here, reach, standing):
+				return true
+	return false
 
 func within_reach(tile: Vector4i) -> bool:
-	return centre_of(tile).distance_to(_here) <= tile_reach()
+	return tile_within(tile, _here, _reach)
 
 func release(tile: Vector4i) -> void:
 	var node: Node3D = built.get(tile)
@@ -781,6 +843,9 @@ func release(tile: Vector4i) -> void:
 	node.queue_free()
 
 func uncount(part: Node) -> void:
+	var row_pieces := TypedRead.int_val(part.get_meta(StreetRow.COUNT_META, 0))
+	instances -= row_pieces
+	layers -= row_pieces
 	for child: Node in part.find_children("*", "MultiMeshInstance3D", true, false):
 		var layer := child as MultiMeshInstance3D
 		if layer != null:
@@ -888,7 +953,7 @@ func _add_layer(tile: Vector4i, node: Node3D, key: String, layer_facts: Dictiona
 	piece_multi.use_custom_data = dialled
 	piece_multi.mesh = mesh
 	piece_multi.instance_count = int(row[1])
-	piece_multi.buffer = masked(row[0], row[4], masks[tile], stride)
+	piece_multi.buffer = cleared(masked(row[0], row[4], masks[tile], stride), tile, stride)
 	var layer: MultiMeshInstance3D = DrawReach.batch(piece_multi, TypedRead.num_of(row[2]))
 	layer.name = "Side_" + key.replace(":", "_").replace(VARIANT, "_v").replace(REGION, "_r_")
 	layer.set_meta(META_ROW, row)

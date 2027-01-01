@@ -4,7 +4,8 @@ nor solves the surface again.
 
 A state is a kind of the piece store (StoreKeep: `land_keep.stamp`, `land_keep.surface`), one state a kind: a pickle of exact values in chunks (the
 surface's is the grid in float32, the cut bits, the water, the borders and the fork context surface_bake's modules read, the SurfaceContext),
-restored into the same objects: the same bytes as a run that made it. No clock and no count of what a run read back is in it.
+restored into the same objects: the same bytes as a run that made it. No clock and no count of what a run read back is in it. Step 5 writes them
+beside its next work (kept_beside()).
 
 The key is the sha256 of the Python and numpy versions, the mode, the tiles asked for and the inputs (a pickle). The code is not in it: a state
 keeps the files its making ran with their sums (code_ran.code()) and is read back only while every one has its sum. The values are keyed as
@@ -46,15 +47,18 @@ class StoreKeep(NamedTuple):
     def within(self, name):
         return self._replace(slot=name)
 
+    def path(self):
+        from bake.shared import paths
+        return self.store_path or paths.bake_store()
+
     def load(self, key, parts=None, say=None):
-        from bake.shared import code_ran, common, paths, reads
+        from bake.shared import code_ran, common, reads
         from bake.shared.store import NoStore, Store
         if common.env("MUME_BAKE_CALL_CACHE") == "off":
             return None
         kind = self.kind()
-        path = self.store_path or paths.bake_store()
         try:
-            store = Store(path, create=False)
+            store = Store(self.path(), create=False)
         except NoStore:
             return None
         try:
@@ -103,26 +107,38 @@ class StoreKeep(NamedTuple):
         return state
 
     def save(self, key, state, parts, reads, code):
-        from bake.shared import paths
+        from bake.shared import common
         from bake.shared.store import Store
-        kind = self.kind()
+        kind, clock = self.kind(), common.Clock()
         data = pickle.dumps(state, protocol=pickle.HIGHEST_PROTOCOL)
-        chunks = [data[i:i + CHUNK_BYTES] for i in range(0, len(data), CHUNK_BYTES)] or [b""]
-        meta = {"key": key, "parts": parts, "reads": reads, "code": code, "chunks": len(chunks), "bytes": len(data)}
-        store = Store(self.store_path or paths.bake_store())
+        clock.lap("pickled")
+        view, starts = memoryview(data), range(0, len(data), CHUNK_BYTES)
+        meta = {"key": key, "parts": parts, "reads": reads, "code": code, "chunks": len(starts), "bytes": len(data)}
+        store = Store(self.path())
         try:
             with store.tx() as tx:
                 tx.put(kind, "meta", meta, STORE_BY)
                 keep_keys = {"meta"}
-                for i, part in enumerate(chunks):
+                for i, start in enumerate(starts):
                     k = "pkl:%d" % i
                     keep_keys.add(k)
-                    tx.put_bytes(kind, k, part, STORE_BY)
+                    tx.put_bytes(kind, k, view[start:start + CHUNK_BYTES], STORE_BY)
                 for old in tx.keys(kind):
                     if old not in keep_keys:
                         tx.remove(kind, old, STORE_BY)
         finally:
             store.close()
+        clock.lap("put")
+        common.log(clock.line("%s kept, %d MB" % (kind, len(data) >> 20)))
+
+
+def kept_beside(beside, name, write, path, held=False):
+    """write() run now, or by `beside` (beside.Beside) in a process of its own while the step goes on. It writes what the step keeps for its
+    next run into the store at `path` and hands nothing back, so what the step makes is the same either way. `held`: Beside.begin()'s."""
+    if beside is None:
+        write()
+    else:
+        beside.begin(name, write, store=path, keeps=True, held=held)
 
 
 def parts_of(inputs, mode, tiles):

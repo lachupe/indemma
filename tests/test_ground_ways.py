@@ -19,6 +19,7 @@ from bake.layout import land_layout  # noqa: E402
 from bake.room_rules.room_facts import reads  # noqa: E402
 from bake.shared import grid, ground_reach, plate_rim, relief_height  # noqa: E402
 from bake.shared.cave_way_size import WAY_NARROW, WAY_TIGHT  # noqa: E402
+from bake.shared import way_shape as ws
 from bake.ways import (  # noqa: E402
     deck_ends,
     ground_anchor,
@@ -417,6 +418,46 @@ class Decks(unittest.TestCase):
         self.assertTrue(ladder["pier"])
         self.assertEqual(ladder["foot"][1], 0.0)
 
+    def test_a_ladder_beside_a_bridge_model_hangs_at_the_outer_face_of_its_drawn_deck(self):
+        for deck, edge in (("deck", 3.5), ("116166", 0.72), ("11216", 1.285)):
+            laid = laid_out({deck: {"cell": (0, 0, 0)}, "river": {"cell": (0, 0, 0), "under": [deck, "n", "s"]}}, height=lambda x, z: -5.0,
+                            held=("river",), floors={deck: 3.0}, water={"river": 1}, levels=[float("nan"), -1.0])
+            w = type("W", (), {"catalogue": Catalogue({deck: {}, "river": {}})})()
+            w.catalogue.rooms["river"]["fields"]["terrain"] = ["WATER"]
+            ladder = deck_ends.deck_ladder(laid, w, deck, "river", 1)
+            self.assertAlmostEqual(abs(ladder["head"][0]), edge + deck_ends.LADDER_OUT, msg=deck)
+            flight = deck_ends.beside_ends(laid, deck, "river", 1)
+            self.assertAlmostEqual(abs(flight[0][0]), edge + 0.5 * ws.number("width"), places=5, msg=deck)
+
+    def test_the_outer_edge_of_a_turned_bridge_model_follows_its_turn(self):
+        along, out = (-1.0, 0.0, 0.0), (0.0, 0.0, -1.0)
+        near, middle, far = (deck_ends.outer_edge("5549", along, out, u) for u in (6.4, 0.0, -6.4))
+        self.assertAlmostEqual(middle, 1.76, places=2)
+        self.assertAlmostEqual(near, 1.20, places=2)
+        self.assertAlmostEqual(far, 2.32, places=2)
+
+    def test_the_bakes_check_measures_a_bridge_ladder_from_the_edge_its_maker_hung_it_on(self):
+        from bake.verification import way_rules
+        from bake.ways import ground_anchor
+
+        def faults(room, direction, far, support, inward=0.0):
+            (ox, oy), line = support["normal"], support["line"]
+            moved = [[x - ox * inward, y - oy * inward, z] for x, y, z in line]
+            return way_rules.ladder_faults({room: {direction: {"far": far, "support": {**support, "line": moved}}}}, lambda points: [-5.0] * len(points))
+
+        for deck, side, aside in itertools.product(("deck", "116166", "11216", "5549"), range(4), (1.0, -1.0)):
+            with self.subTest(deck=deck, side=side, aside=aside):
+                laid = laid_out({deck: {"cell": (0, 0, 0)}, "river": {"cell": (0, 0, 0), "under": [deck, "n", "s"]}}, height=lambda x, z: -5.0,
+                                held=("river",), floors={deck: 3.0}, water={"river": 1}, levels=[float("nan"), -1.0])
+                w = type("W", (), {"catalogue": Catalogue({deck: {}, "river": {}})})()
+                w.catalogue.rooms["river"]["fields"]["terrain"] = ["WATER"]
+                ladder = deck_ends.deck_ladder(laid, w, deck, "river", side, aside)
+                support = ground_anchor.ground_support(laid, deck, {"deck_ladder": ladder, "a": ladder["head"], "b": ladder["foot"]})
+                for room, direction, far in ((deck, "down", "river"), ("river", "up", deck)):
+                    self.assertEqual(faults(room, direction, far, support), [])
+                    on = ["%s %s: its ladder stands on the deck" % (room, direction)]
+                    self.assertEqual(faults(room, direction, far, support, deck_ends.LADDER_OUT + 0.05), on)
+
     def test_a_deck_ladders_down_record_arrives_on_the_deck_never_in_the_air_outside_it(self):
         from bake.shared import way_shape as ws
         from bake.ways import way_encode
@@ -746,6 +787,25 @@ class NoExitRecords(unittest.TestCase):
         self.assertEqual(ways.records("1"), {})
 
 
+class DooredStepInTheRock(unittest.TestCase):
+    def ends(self, said):
+        ways = cave_ways(flags=("DOOR",), said=said)
+        made = []
+        for rid, direction in (("1", "down"), ("2", "up")):
+            told = ways.told(rid, direction)
+            made.append(ways.ground.placed(ways, rid, direction, told.far, told.way, told.deck, ways.ground_plan(rid, direction),
+                                           [False] * 4))
+        return made
+
+    def test_stairs_the_words_tell_of_keep_their_steps_behind_a_door(self):
+        for end in self.ends("A stone staircase leads down."):
+            self.assertEqual((end["way"], end["branch"]), ("stairs", "side passage"))
+
+    def test_a_ladder_the_words_tell_of_stays_a_ladder_behind_a_door(self):
+        for end in self.ends("A wooden ladder leads down."):
+            self.assertEqual((end["way"], end["branch"]), ("ladder", "climb at side"))
+
+
 class FloorStep(unittest.TestCase):
     def ends(self, **scene):
         ways = cave_ways(**scene)
@@ -832,6 +892,51 @@ class FloorStep(unittest.TestCase):
     def test_a_step_whose_line_is_not_clear_keeps_its_plain_ground_way_never_a_climb_at_the_side(self):
         with mock.patch.object(ground_passage, "passage_open", return_value=0.5):
             self.closed()
+
+    def test_a_swim_keeps_the_open_passage_and_both_routes_without_drawing_a_flight(self):
+        for top, storeys in (("WATER", (0, -1)), ("UNDERWATER", (0, -1)), ("UNDERWATER", (0, 0))):
+            with self.subTest(top=top, storeys=storeys):
+                ways = cave_ways(storeys=storeys)
+                for rid, terrain in (("1", top), ("2", "UNDERWATER")):
+                    ways.w.catalogue.rooms[rid]["fields"]["terrain"] = [terrain]
+                ends = {rid: ways.records(rid) for rid in ("1", "2")}
+                doc = {"ends": ends}
+                passages = way_records.shell_passages(doc, ends, set())
+                self.assertEqual(len(passages), 1 if storeys[0] == storeys[1] else 2)
+                self.assertEqual(way_records.shell_passages(doc, ends, {("1", "down"), ("2", "up")}), [])
+                for rid, direction, far in (("1", "down", "2"), ("2", "up", "1")):
+                    end = ends[rid][direction]
+                    self.assertEqual(end["far"], far)
+                    anchor = way_records.native(end["place"])
+                    self.assertEqual((end["way"], anchor["way_kind"]), ("water", "water"))
+                    self.assertEqual((anchor["ground_way"]["piece"], anchor["drawn_here"]), ("arrow", False))
+                    self.assertNotIn("landing", anchor)
+                    self.assertNotIn("landing_from", anchor)
+                    route = anchor["ground_route"]
+                    self.assertGreater(len(route), 1)
+                    self.assertAlmostEqual(route[-1][1], 0.0)
+                    self.assertAlmostEqual(route[0][1], ways.laid.stand_height(far) - ways.laid.stand_height(rid), places=4)
+
+    def test_a_one_way_swim_uses_its_own_kind_when_the_upper_room_has_no_way_back(self):
+        ways = cave_ways(storeys=(0, -1))
+        upper, lower = (ways.w.catalogue.rooms[rid] for rid in ("1", "2"))
+        upper["exits"].clear()
+        upper["fields"]["terrain"] = ["WATER"]
+        lower["fields"]["terrain"] = ["UNDERWATER"]
+        self.assertEqual(ways.records("1"), {})
+        end = ways.records("2")["up"]
+        self.assertEqual((end["way"], end["far"], len(end["passage"])), ("water", "1", 6))
+        self.assertFalse(way_records.native(end["place"])["drawn_here"])
+
+    def test_a_hand_stair_or_slope_keeps_its_piece_even_between_water_rooms(self):
+        for kind, piece in (("stairs", "steps"), ("slope", "path")):
+            ways = cave_ways(storeys=(0, -1), hand=kind)
+            for room in ways.w.catalogue.rooms.values():
+                room["fields"]["terrain"] = ["UNDERWATER"]
+            for rid, direction in (("1", "down"), ("2", "up")):
+                anchor = ways.placed_ways(rid)[direction]
+                self.assertEqual((anchor["way"], anchor["ground_way"]["piece"]), (kind, piece))
+                self.assertTrue(anchor["drawn_here"])
 
     def test_two_storeys_keep_their_passage_with_the_upper_rooms_landing(self):
         upper, lower = self.ends(step=0.0, storeys=(0, -1), back=False)

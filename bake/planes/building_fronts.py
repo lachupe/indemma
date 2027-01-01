@@ -60,7 +60,7 @@ The land under the fronts selected by front_rules (the game draws what it is giv
 
 Written into the land stage's own file (mouth_land.SEATS, mouth_seats.json): `buildings` {"room:side": {along, width, depth, piece,
 slid?, with?, steps?, rise?, inside?, back?, outside?, model?, tall?, laid, why?, no_ground?}} and each laid footprint in `laid` (held from then on, as a mouth's: mouth_land.Held; the side bake holds that
-side). The game: BuildingFront (src/runtime/world/building_front.gd) stands the model there; ModelFooting raises no foot under it."""
+side). The game: BuildingFront (src/runtime/world/building_front.gd) stands the model there; ModelFooting raises no foot of rock under it (a kit house gets a stone footing where the land falls away)."""
 from __future__ import annotations
 
 import functools
@@ -119,6 +119,7 @@ TOWER_LOOK = {
 HOUSES = ("house", "hut")
 LEAN_UNDER = 11.0
 WATER_HOUSE = re.compile(r"\bboat ?houses?\b|\bto house [^.]{0,40}\bboats\b|\b(?:water ?)?mills?\b|\bpier ?houses?\b", re.I)
+AFLOAT = re.compile(r"\bpontooned\b|\b(?:a|on) pontoons?\b(?! bridge)|\bfloating (?:house|room)\b", re.I)
 HOUSE_TALL = 7.0
 HOUSE_LOOK = {"mannish": {"ruined": "front_ruined_house", "": ""}, "dunland": {"ruined": "front_ruined_house", "": ""},
               "": {"ruined": "front_ruined_house", "": ""}}
@@ -498,6 +499,11 @@ def lay(m, plate, h, win, box, held, key, wet=None, house_doors=None, core=None,
         return house_faults.clash(house_faults.box_cells(trial, m["side"], plate), str(m["room"]), houses)
     if "over_line" in hand:
         return from_water(m, row, hd, out, along, floor, held, width, depth, at0)
+    if m.get("afloat"):
+        row.update(width=round(width, 2), depth=round(depth, 2), on_water=True)
+        if at0:
+            row["along"] = round(at0, 2)
+        return None, row, None
     sx, sy = NORMAL[m["side"]]
     tx, ty = (0, 1) if m["side"] in "ew" else (1, 0)
     cx, cy = ml.middle(plate)
@@ -1037,7 +1043,8 @@ def one_house(fronts):
 
 
 INTERNAL = frozenset(("key", "room", "side", "dir", "look", "into", "space", "by", "lean", "only", "size", "model_file", "footprint",
-                      "unlaid", "by_land", "near_tall", "storeys", "ground_room"))
+                      "unlaid", "by_land", "near_tall", "storeys", "ground_room",
+                      "afloat"))
 
 
 def written(row):
@@ -1111,17 +1118,22 @@ def on_water_words(text):
 
 
 def mark_on_water(fronts, texts=None):
-    """Marks `on_water` the house fronts whose house room's words (`texts` {room: name and description}, else the map's) say it stands over the
-    water (on_water_words()): lay_all() stands such a front's model at its doorway over the water, no land laid (FIX.785 slice 2)."""
-    houses = [f for f in fronts if f.get("piece") in HOUSES and f.get("into")]
-    if not houses:
+    """Marks the fronts by their house room's words (`texts` {room: name and description}, else the map's): `on_water` a house front whose
+    house stands over the water (on_water_words()), which lay_all() stands at its doorway over the water where no seat on land holds
+    (FIX.785 slice 2); `afloat` and `on_water` a front of any piece whose words say it floats (AFLOAT), which always stands at its
+    doorway on the water, no gap and no land laid."""
+    entered = [f for f in fronts if f.get("into")]
+    if not entered:
         return
     if texts is None:
         from bake.shared import mapxml
-        wanted = {f["into"] for f in houses}
+        wanted = {f["into"] for f in entered}
         texts = {m.id: "%s. %s" % (m.name or "", m.desc or "") for m in mapxml.rooms_of(mapxml.default_map()) if m.id in wanted}
-    for f in houses:
-        if on_water_words(texts.get(f["into"], "")):
+    for f in entered:
+        words = texts.get(f["into"], "")
+        if AFLOAT.search(words):
+            f["afloat"] = f["on_water"] = True
+        elif f.get("piece") in HOUSES and on_water_words(words):
             f["on_water"] = True
 
 

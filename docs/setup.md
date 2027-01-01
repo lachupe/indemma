@@ -21,7 +21,7 @@ The private [store](https://github.com/lachupe/indemma-store) holds the original
 [map intake](manual/new-map-intake.md), the Arda inputs, bake inputs and packs. `data/store.json` pins the inputs.
 
 - `tools/store.sh check` reports missing or differing files. Use `--full` for the complete listing and `--json` for a report.
-- `tools/store.sh pull` fetches the store and world, places the selected inputs and packs, then checks them.
+- `tools/store.sh pull` fetches the store and the baked world's release file (it needs `gh`, signed in), places the selected inputs and packs, then checks them.
   `tools/store.sh restore` lists the last three saved sets. `restore NAME` restores one.
 - `python3 tools/store_paths.py repo` locates the store. `MUME_STORE_REPO` can select another checkout.
   `python3 tools/store_paths.py arda` finds Arda inputs, preferring the store's own `arda/` directory.
@@ -37,10 +37,8 @@ here produces a note in the store check. A source with a different digest fails 
 
 See `data/store.json` for the installed pack names, folders, sizes and manifest digests.
 Each library pack has a manifest in the store under `packs/`. The world pack supplies baked outputs in
-`data/world/`. The coordinator replaces the store's `world` branch at release and keeps the previous
-version on `world-prev` for one round. Each landed bake is also kept as a release file of its own (ADR 0614), and a pull takes
-it from there when neither branch holds the world the game record names. Bakes from before 2026-12-31 may have no such file:
-merge main. Keep the tracked recipe, hand layers and readings in Git.
+`data/world/`. Each bake is a release file of its own in the store repository (ADR 0614); none replaces another.
+Bakes from before 2026-12-30 may have no such file: merge main. Keep the tracked recipe, hand layers and readings in Git.
 
 - After a pack change use `tools/store.sh push --only=PACK` and commit the updated `data/store.json`.
   Only the coordinator publishes a world bake. If another branch updated the pack, resolve the conflict
@@ -90,7 +88,7 @@ Python tools call `store_paths.machine(KEY)`. An environment variable of the sam
 | `SCRATCH` | base folder for temporary files (`TMPDIR` is set to `<base>/<agent>/<session>/<ticket>`); never `/tmp`, a RAM tmpfs that fills | `<storage>/tmp/<agent>/<session>/<ticket>` beside the checkout |
 | `BAKE_WORKERS` | surface-bake processes (`bake/baseline.sh` keeps its own fixed 8) | all cores |
 | `BAKE_JOBS` | the bake's one-core passes side by side: the planes stage's tiles (FEAT.107; the same bytes for any count) | all cores (a laptop that runs hot: fewer); every bake pool takes at most what memory allows beside it (`bake/shared/pool_size.py`: MemAvailable less the pool's reserve (3 GB) and less the growth still owed in the Godot slot ledger, where running Godots and live pools both write their promises, over the step's charge or, where larger, its worker peak in `<git common dir>/bake-pools/worker-peaks.json`, which only release bakes read and write: the largest of the last three full runs for a pool of real items, the largest ever for the others; a pool of real items without a run near its size gets at most two workers, PERF.2, BAKE.106) |
-| `BAKE_STEPS` | release steps at once (`bake/step_schedule.py`: a step starts when all it reads is made; the same bytes for any count). 2 needs memory for the pools of two steps, which share the free memory (`bake/shared/pool_size.py`); 3 gains nothing more | 1 |
+| `BAKE_STEPS` | release steps at once (`bake/step_schedule.py`: a step starts when all it reads is made, and the far levels only after the room tiles, whose Godots leave them no memory for their workers; the same bytes for any count). 2 needs memory for the pools of two steps, which share the free memory (`bake/shared/pool_size.py`); 3 gains nothing more | 1 |
 | `REHEARSAL_KEEPS` | most kept rehearsal folders in one `--out` folder, for all sessions together (`tools/rehearsal.py`); at the limit folders without a maker, then those of ended sessions, give way; never the new folder or a red run of a live session, and when nothing may give way the rehearsal is not run, naming the folders | 4 |
 | `DEV_MODE` | 1: a game started by `run.sh` starts with the developer options on (the Settings window's Developer page, FEAT.77); never passed to a `--script` run, never read by an exported release | 0 |
 

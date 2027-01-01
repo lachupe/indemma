@@ -237,11 +237,13 @@ static func knob_frame(seed: int, free: bool = false, hand: String = "") -> Dict
 	return frame
 
 const KNOB_MOUTHS: StringName = &"knob_mouths"
+const KNOB_ROOM_IN: float = 0.02
 const KNOB_LEAF_IN: float = 1.1
 const KNOB_LEAF_SUNK: float = 0.14
 const KNOB_BACKING: StringName = &"knob_backing"
 const KNOB_BACKING_GAP: float = 0.01
 const KNOB_PROUD_MOST: float = 1.0
+const KNOB_OPEN_LIP: float = 0.05
 
 static func knob_stood(icon: PortalIcon) -> void:
 	if icon == null or not icon.has_meta(KNOB) or not icon.has_meta(MouthFrame.FRAME_OPENING) or not icon.is_inside_tree():
@@ -302,8 +304,22 @@ static func knob_seat_leaves(node: Node3D, icon: PortalIcon, mouth: Vector2, vie
 	for leaf: MeshInstance3D in leaves:
 		var door: Door = Door.of(leaf)
 		if door.laid == null:
-			door.aside = knob_aside(WayLid.leaf_bounds(leaf, door.transform_at(door.open_angle)), mouth.x * 0.5, behind, backing)
+			var open: AABB = WayLid.leaf_bounds(leaf, door.transform_at(door.open_angle))
+			door.aside = knob_aside(open, mouth.x * 0.5, behind, backing)
+			if view != null:
+				door.aside = held_in_room(door.aside, open.get_center(), view.global_transform.affine_inverse() * node.global_transform)
 		leaf.transform = door.transform_at(door.angle)
+
+static func held_in_room(aside: Vector3, middle: Vector3, to_room: Transform3D) -> Vector3:
+	var there: Vector3 = to_room * (middle + aside)
+	var inward: Vector3 = to_room.basis.z
+	var across_x: bool = absf(inward.x) > absf(inward.z)
+	var at: float = there.x if across_x else there.z
+	var rate: float = inward.x if across_x else inward.z
+	var past: float = at * signf(rate) - (OverlaySchema.ROOM_HALF - KNOB_ROOM_IN)
+	if aside.z > 0.0 and past > 0.0:
+		aside.z = maxf(aside.z - past / absf(rate), 0.0)
+	return aside
 
 static func lay_growth(node: Node3D, leaves: Array[MeshInstance3D], half: float, behind: float, view: Node3D) -> void:
 	var ground: Callable = Placement.view_ground(view)
@@ -338,8 +354,7 @@ static func knob_aside(open: AABB, half: float, behind: float, backing: float) -
 	var push := Vector3.ZERO
 	if open.position.x < half and open.end.x > -half:
 		push.x = half - open.position.x if open.get_center().x >= 0.0 else -half - open.end.x
-	if open.get_center().z > -behind:
-		push.z = -behind - open.get_center().z
+	push.z = -behind - KNOB_OPEN_LIP - open.position.z
 	push.z = minf(push.z, backing - minf(open.end.z, open.position.z + KNOB_PROUD_MOST))
 	return push
 

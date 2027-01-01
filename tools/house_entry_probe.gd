@@ -397,7 +397,7 @@ func check_swing(row: Dictionary, frame: StringName, leaves: Array[MeshInstance3
 		if room == null or app.catalogue.layout.frame_of(id) != frame:
 			continue
 		var area := RoomArea.dressing_of(room)
-		if area.indoor and DoorwayOpenings.reach_in(ActiveArea.leaf_on(row, f)) > 0.0:
+		if area.indoor and DoorwayOpenings.reach_in(ActiveArea.leaf_on(row, f), TypedRead.num(TypedRead.dict(face, "window"), "depth", 0.0)) > 0.0:
 			var centre := WayObject.window_transform(face).origin
 			check(not area.clears_swing(centre, 0.1), label + " indoor furniture ignores the working door in " + id)
 		var furniture := room.get_node_or_null("HouseFurniture")

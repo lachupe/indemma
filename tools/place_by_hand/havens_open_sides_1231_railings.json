@@ -1,0 +1,86 @@
+{
+	"name": "havens-open-sides-1231-railings",
+	"who": "House kit, FIX.2471",
+	"rooms": [
+		{
+			"room": "map:1677",
+			"frame": "space:the-grey-havens",
+			"fields": {
+				"side_kinds": {
+					"east": {
+						"kind": "railing",
+						"make": "havens_rail",
+						"evidence": "FIX.2471 (closed sides, 2026-12-31): the words \"there are no buildings around here, only trees with thick, brushy undergrowth\". A low railing closes this side instead of a house front with no house behind it; the door of the home beside it stays as it is. Undo: drop this line (spec havens-open-sides-1231-railings)."
+					},
+					"west": {
+						"kind": "railing",
+						"make": "havens_rail",
+						"evidence": "FIX.2471 (closed sides, 2026-12-31): the words \"there are no buildings around here, only trees with thick, brushy undergrowth\". A low railing closes this side, as across the street. Undo: drop this line (spec havens-open-sides-1231-railings)."
+					}
+				}
+			},
+			"evidence": "FIX.2471 (closed sides, 2026-12-31): the words \"there are no buildings around here, only trees with thick, brushy undergrowth\". A low railing closes this side instead of a house front with no house behind it; the door of the home beside it stays as it is. Undo: drop this line (spec havens-open-sides-1231-railings)."
+		},
+		{
+			"room": "map:1678",
+			"frame": "space:the-grey-havens",
+			"fields": {
+				"side_kinds": {
+					"east": {
+						"kind": "railing",
+						"make": "havens_rail",
+						"evidence": "FIX.2471 (closed sides, 2026-12-31): the words \"many trees shade this road and the air is a bit cool\". A low railing closes the part of the side with no house behind it; the house front beside it stays. Undo: drop this line (spec havens-open-sides-1231-railings)."
+					}
+				}
+			},
+			"evidence": "FIX.2471 (closed sides, 2026-12-31): the words \"many trees shade this road and the air is a bit cool\". A low railing closes the part of the side with no house behind it; the house front beside it stays. Undo: drop this line (spec havens-open-sides-1231-railings)."
+		},
+		{
+			"room": "map:1679",
+			"frame": "space:the-grey-havens",
+			"fields": {
+				"side_kinds": {
+					"west": {
+						"kind": "railing",
+						"make": "havens_rail",
+						"evidence": "FIX.2471 (closed sides, 2026-12-31): the words \"to the west and east you can see the two parts of a delightful garden\". A low railing leaves the garden in sight. Undo: drop this line (spec havens-open-sides-1231-railings)."
+					}
+				}
+			},
+			"evidence": "FIX.2471 (closed sides, 2026-12-31): the words \"to the west and east you can see the two parts of a delightful garden\". A low railing leaves the garden in sight. Undo: drop this line (spec havens-open-sides-1231-railings)."
+		},
+		{
+			"room": "map:1760",
+			"frame": "space:the-grey-havens",
+			"fields": {
+				"side_kinds": {
+					"west": {
+						"kind": "railing",
+						"make": "havens_rail",
+						"evidence": "FIX.2471 (closed sides, 2026-12-31): the words \"this is really just an extension of the park further east\". A low railing closes the orchard on its west side, as on its north side. Undo: drop this line (spec havens-open-sides-1231-railings)."
+					},
+					"north": {
+						"kind": "railing",
+						"make": "havens_rail",
+						"evidence": "FIX.2471 (closed sides, 2026-12-31): the words \"this is really just an extension of the park further east\". A low railing closes the orchard, as on its west side. Undo: drop this line (spec havens-open-sides-1231-railings)."
+					}
+				}
+			},
+			"evidence": "FIX.2471 (closed sides, 2026-12-31): the words \"this is really just an extension of the park further east\". A low railing closes the orchard on its west side, as on its north side. Undo: drop this line (spec havens-open-sides-1231-railings)."
+		},
+		{
+			"room": "map:1775",
+			"frame": "space:the-grey-havens",
+			"fields": {
+				"side_kinds": {
+					"west": {
+						"kind": "railing",
+						"make": "havens_rail",
+						"evidence": "FIX.2471 (closed sides, 2026-12-31): the words \"the trees lining it make it quite shady\". A low railing closes the lane and runs on from the orchard's (1760 west). Undo: drop this line (spec havens-open-sides-1231-railings)."
+					}
+				}
+			},
+			"evidence": "FIX.2471 (closed sides, 2026-12-31): the words \"the trees lining it make it quite shady\". A low railing closes the lane and runs on from the orchard's (1760 west). Undo: drop this line (spec havens-open-sides-1231-railings)."
+		}
+	]
+}

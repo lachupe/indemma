@@ -35,6 +35,11 @@ const UP_LATE := Vector2(4.0, 7.0)
 const LATE_SHARE: float = 0.15
 const NIGHT_WINDOW_SHARE: float = 0.2
 const NIGHT_WINDOW: float = 0.35
+const VIEW: String = "view"
+const VIEWS: Dictionary[String, Shader] = {
+	"archet": preload("res://src/runtime/houses/shaders/view_archet.gdshader"),
+	"country": preload("res://src/runtime/houses/shaders/view_country.gdshader"),
+}
 const HOUR_UNKNOWN: float = -1.0
 const ROW: int = 16
 const LIT: int = 12
@@ -93,6 +98,26 @@ static func model_floor(above_lowest: float) -> Floor:
 static func house_name(crown: Dictionary, fallback: String) -> String:
 	var rooms := TypedRead.arr(crown, "rooms")
 	return fallback if rooms.is_empty() else str(rooms[0])
+
+
+static func view_of(row: Dictionary) -> String:
+	return TypedRead.text(row, VIEW)
+
+
+static func view_place(row: Dictionary) -> Color:
+	var right := Vector3.LEFT.rotated(Vector3.UP, deg_to_rad(TypedRead.num(row, "yaw")))
+	var centre := HouseKitParts.point(row, "origin")
+	return Color(centre.dot(right), centre.y, 1.0 if TypedRead.flag(row, "plains") else 0.0, 0.0)
+
+
+static func warm_drawn() -> Array[Dictionary]:
+	var drawn: Array[Dictionary] = []
+	for view: String in VIEWS:
+		var pane := MeshInstance3D.new()
+		pane.mesh = ShapeLibrary.make_quad(Vector2.ONE)
+		pane.material_override = MaterialLibrary.shaded(VIEWS[view])
+		drawn.append({"piece": pane})
+	return drawn
 
 
 static func kit_pane(house: String, use: Use, row: Dictionary, glass_rooms: Dictionary[String, String]) -> Color:

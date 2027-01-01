@@ -18,7 +18,7 @@ The raw ties those constants clear are counted apart (`cleared`).
 
     python3 -m bake.tools.two_surfaces_census [--world=DIR] [--map=FILE] [--room=ID ...] [--gap=0.032] [--json] [--tickets]
 
-The map-wide counts are report-only bands in data/count_bands.json (two_surfaces_*): a line each, never a failure.
+The map-wide counts are printed, a line each: no limit holds them, never a failure.
 """
 from __future__ import annotations
 
@@ -418,25 +418,6 @@ def d_other(d, room):
     return sum(row["others"].get(room, 0) for row in d.values())
 
 
-def bands(counts):
-    """The report-only band lines of data/count_bands.json, one a class: never a failure."""
-    from bake.shared import count_bands
-    say = "two surfaces %s: %d rooms"
-    return [count_bands.check("two_surfaces_deck_vs_land", counts["deck_vs_land"], say % ("deck_vs_land", counts["deck_vs_land"]))[1],
-            count_bands.check("two_surfaces_deck_vs_water", counts["deck_vs_water"], say % ("deck_vs_water", counts["deck_vs_water"]))[1],
-            count_bands.check("two_surfaces_deck_vs_deck", counts["deck_vs_deck"], say % ("deck_vs_deck", counts["deck_vs_deck"]))[1],
-            count_bands.check("two_surfaces_plate_vs_deck", counts["plate_vs_deck"], say % ("plate_vs_deck", counts["plate_vs_deck"]))[1],
-            count_bands.check("two_surfaces_plate_vs_plate", counts["plate_vs_plate"], say % ("plate_vs_plate", counts["plate_vs_plate"]))[1],
-            count_bands.check("two_surfaces_plate_vs_land", counts["plate_vs_land"], say % ("plate_vs_land", counts["plate_vs_land"]))[1],
-            count_bands.check("two_surfaces_plate_vs_water", counts["plate_vs_water"], say % ("plate_vs_water", counts["plate_vs_water"]))[1],
-            count_bands.check("two_surfaces_pad_vs_plate", counts["pad_vs_plate"], say % ("pad_vs_plate", counts["pad_vs_plate"]))[1],
-            count_bands.check("two_surfaces_water_vs_land", counts["water_vs_land"], say % ("water_vs_land", counts["water_vs_land"]))[1],
-            count_bands.check("two_surfaces_frame_water_vs_land", counts["frame_water_vs_land"], say % ("frame_water_vs_land", counts["frame_water_vs_land"]))[1],
-            count_bands.check("two_surfaces_frame_room_vs_water", counts["frame_room_vs_water"], say % ("frame_room_vs_water", counts["frame_room_vs_water"]))[1],
-            count_bands.check("two_surfaces_frame_deck_vs_water", counts["frame_deck_vs_water"], say % ("frame_deck_vs_water", counts["frame_deck_vs_water"]))[1],
-            count_bands.check("two_surfaces_frame_room_vs_room", counts["frame_room_vs_room"], say % ("frame_room_vs_room", counts["frame_room_vs_room"]))[1]]
-
-
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--world", default=os.path.join(ROOT, "data", "world"), help="the baked world folder (read only)")
@@ -458,8 +439,8 @@ def main(argv=None):
         print(json.dumps(out, indent=1))
         return 0
     print("two surfaces census: gap %.3f, %d points least, %.1f s" % (out["gap"], out["min_points"], out["seconds"]))
-    for line in bands(out["counts"]):
-        print("  " + line)
+    for c in CLASSES:
+        print("  two surfaces %s: %d rooms" % (c, out["counts"][c]))
     for c in CLASSES:
         rooms = out["classes"][c]
         print("  %s: %s" % (c, ", ".join("%s(%d)" % (r, row["points"]) for r, row in list(rooms.items())[:12]) + (" ..." if len(rooms) > 12 else "")))

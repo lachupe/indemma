@@ -730,7 +730,7 @@ static func rekey_file(path: String, map: MapCatalogue, dry_run: bool = false) -
 		outcome["error"] = "cannot write beside the file"
 		return outcome
 	var check := MapOverlay.new()
-	var readable: bool = not OverlayIO.read_file(check, probe).is_empty()
+	var readable: bool = not OverlayIO.read_as(check, probe, OverlayIO.key_source(path)).is_empty()
 	DirAccess.remove_absolute(probe)
 	if not readable:
 		outcome["error"] = "the rekeyed file would not read back: " + check.error

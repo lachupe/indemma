@@ -1,0 +1,166 @@
+{
+ "name": "weathertop-1851",
+ "who": "Weathertop reconstruction, 2027-01-01",
+ "rooms": [
+  {
+   "room": "map:5132",
+   "frame": "space:weathertop-2",
+   "at": [
+    259.25,
+    -86.875,
+    1
+   ],
+   "size": [
+    0.75,
+    0.75
+   ],
+   "fields": {
+    "door_leaves": {
+     "north": "plank"
+    },
+    "note": "MAPEDIT.1851 (Weathertop reconstruction, 2027-01-01), Research Chamber 5132. The plastered study needs a furnished interior around its pine table. 5134 names ancient oak, so fit a timber leaf instead of the stone slab. Keep the north edge at the ledge and the east wall at the hidden board. Undo: drop this line."
+   },
+   "evidence": "MAPEDIT.1851 (Weathertop reconstruction, 2027-01-01), Research Chamber 5132. The plastered study needs a furnished interior around its pine table. 5134 names ancient oak, so fit a timber leaf instead of the stone slab. Keep the north edge at the ledge and the east wall at the hidden board. Undo: drop this line."
+  },
+  {
+   "room": "map:5133",
+   "frame": "space:weathertop-2",
+   "at": [
+    260.0,
+    -87.0,
+    1
+   ],
+   "size": [
+    0.75,
+    0.75
+   ],
+   "fields": {
+    "note": "MAPEDIT.1851 (Weathertop reconstruction, 2027-01-01), Back Laboratory 5133. Compact the laboratory to the same 12 m span as the furnished study and keep its centre directly above the chute under the grate. Undo: drop this line."
+   },
+   "evidence": "MAPEDIT.1851 (Weathertop reconstruction, 2027-01-01), Back Laboratory 5133. Compact the laboratory to the same 12 m span as the furnished study and keep its centre directly above the chute under the grate. Undo: drop this line."
+  },
+  {
+   "room": "map:79995",
+   "frame": "space:weathertop-2",
+   "fields": {
+    "ceiling_hall": "celepharn",
+    "ceiling_rise": 13.0,
+    "note": "MAPEDIT.1851 (Weathertop reconstruction, 2027-01-01), Entrance to the Great Hall 79995. The stone arch opens onto the slate floor of the same hall. Undo: drop this line."
+   },
+   "evidence": "MAPEDIT.1851 (Weathertop reconstruction, 2027-01-01), Entrance to the Great Hall 79995. The stone arch opens onto the slate floor of the same hall. Undo: drop this line."
+  },
+  {
+   "room": "map:79996",
+   "frame": "space:weathertop-2",
+   "fields": {
+    "ceiling_hall": "celepharn",
+    "ceiling_rise": 13.0,
+    "note": "MAPEDIT.1851 (Weathertop reconstruction, 2027-01-01), The Great Hall of Celepharn 79996. The southeast basalt column supports the vault beside the entrance. Undo: drop this line."
+   },
+   "evidence": "MAPEDIT.1851 (Weathertop reconstruction, 2027-01-01), The Great Hall of Celepharn 79996. The southeast basalt column supports the vault beside the entrance. Undo: drop this line."
+  },
+  {
+   "room": "map:79997",
+   "frame": "space:weathertop-2",
+   "fields": {
+    "ceiling_hall": "celepharn",
+    "ceiling_rise": 13.0,
+    "note": "MAPEDIT.1851 (Weathertop reconstruction, 2027-01-01), The Great Hall of Celepharn 79997. Both black columns are visible from this west wall. Undo: drop this line."
+   },
+   "evidence": "MAPEDIT.1851 (Weathertop reconstruction, 2027-01-01), The Great Hall of Celepharn 79997. Both black columns are visible from this west wall. Undo: drop this line."
+  },
+  {
+   "room": "map:79998",
+   "frame": "space:weathertop-2",
+   "fields": {
+    "ceiling_hall": "celepharn",
+    "ceiling_rise": 13.0,
+    "note": "MAPEDIT.1851 (Weathertop reconstruction, 2027-01-01), The Great Hall of Celepharn 79998. The northeast support rises beside the sunken end. Undo: drop this line."
+   },
+   "evidence": "MAPEDIT.1851 (Weathertop reconstruction, 2027-01-01), The Great Hall of Celepharn 79998. The northeast support rises beside the sunken end. Undo: drop this line."
+  },
+  {
+   "room": "map:79999",
+   "frame": "space:weathertop-2",
+   "fields": {
+    "ceiling_hall": "celepharn",
+    "ceiling_rise": 13.0,
+    "note": "MAPEDIT.1851 (Weathertop reconstruction, 2027-01-01), End of the Great Hall 79999. The sunken audience circle lies under the same vault as the ramp from the centre. Undo: drop this line."
+   },
+   "evidence": "MAPEDIT.1851 (Weathertop reconstruction, 2027-01-01), End of the Great Hall 79999. The sunken audience circle lies under the same vault as the ramp from the centre. Undo: drop this line."
+  },
+  {
+   "room": "map:80000",
+   "frame": "space:weathertop-2",
+   "fields": {
+    "ceiling_hall": "celepharn",
+    "ceiling_rise": 13.0,
+    "note": "MAPEDIT.1851 (Weathertop reconstruction, 2027-01-01), The Great Hall of Celepharn 80000. The northwest support carries the vault above the open north and west routes. Undo: drop this line."
+   },
+   "evidence": "MAPEDIT.1851 (Weathertop reconstruction, 2027-01-01), The Great Hall of Celepharn 80000. The northwest support carries the vault above the open north and west routes. Undo: drop this line."
+  },
+  {
+   "room": "map:80001",
+   "frame": "space:weathertop-2",
+   "fields": {
+    "ceiling_hall": "celepharn",
+    "ceiling_rise": 13.0,
+    "wall_kits_by_side": {
+     "east": "fornost_blind"
+    },
+    "note": "MAPEDIT.1851 (Weathertop reconstruction, 2027-01-01), The Great Hall of Celepharn 80001. Dúnedain reliefs are carved into dark granite above close slate flags. Continue the northern stone kit from both adjacent bays along this east wall. Undo: drop this line."
+   },
+   "evidence": "MAPEDIT.1851 (Weathertop reconstruction, 2027-01-01), The Great Hall of Celepharn 80001. Dúnedain reliefs are carved into dark granite above close slate flags. Continue the northern stone kit from both adjacent bays along this east wall. Undo: drop this line."
+  },
+  {
+   "room": "map:80002",
+   "frame": "space:weathertop-2",
+   "fields": {
+    "ceiling_hall": "celepharn",
+    "ceiling_rise": 13.0,
+    "note": "MAPEDIT.1851 (Weathertop reconstruction, 2027-01-01), The Great Hall of Celepharn 80002. The southwest basalt support belongs to the same vault as the north entrance. Undo: drop this line."
+   },
+   "evidence": "MAPEDIT.1851 (Weathertop reconstruction, 2027-01-01), The Great Hall of Celepharn 80002. The southwest basalt support belongs to the same vault as the north entrance. Undo: drop this line."
+  },
+  {
+   "room": "map:80003",
+   "frame": "space:weathertop-2",
+   "fields": {
+    "ceiling_hall": "celepharn",
+    "ceiling_rise": 13.0,
+    "note": "MAPEDIT.1851 (Weathertop reconstruction, 2027-01-01), Rubbish Heap 80003. Four black pillars carry the vault above the rubbish heap. Keep the hidden flagstone over the maze. Undo: drop this line."
+   },
+   "evidence": "MAPEDIT.1851 (Weathertop reconstruction, 2027-01-01), Rubbish Heap 80003. Four black pillars carry the vault above the rubbish heap. Keep the hidden flagstone over the maze. Undo: drop this line."
+  },
+  {
+   "room": "map:80012",
+   "frame": "space:weathertop",
+   "fields": {
+    "dome": true,
+    "ceiling_rise": 8.0,
+    "note": "MAPEDIT.1851 (Weathertop reconstruction, 2027-01-01), The Dome of Constellations 80012. The blue-black hemisphere over the four ways rises by the radius of the 16 m room above the wall line. Undo: drop this line."
+   },
+   "evidence": "MAPEDIT.1851 (Weathertop reconstruction, 2027-01-01), The Dome of Constellations 80012. The blue-black hemisphere over the four ways rises by the radius of the 16 m room above the wall line. Undo: drop this line."
+  },
+  {
+   "room": "map:96123",
+   "frame": "space:weathertop-2",
+   "fields": {
+    "ceiling_rise": 6.0,
+    "note": "MAPEDIT.1851 (Weathertop reconstruction, 2027-01-01), The Resting Place of the Palantir 96123. The basalt walls curve to a high apex above the glass dais. Lift the lapis star above the adjacent low slate beam room. Undo: drop this line."
+   },
+   "evidence": "MAPEDIT.1851 (Weathertop reconstruction, 2027-01-01), The Resting Place of the Palantir 96123. The basalt walls curve to a high apex above the glass dais. Lift the lapis star above the adjacent low slate beam room. Undo: drop this line."
+  }
+ ],
+ "watch": [
+  4978,
+  5134,
+  79994,
+  80005,
+  80007,
+  80009,
+  80011,
+  80015,
+  96124
+ ]
+}

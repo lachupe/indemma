@@ -76,6 +76,12 @@ func _init(space: String, row: Dictionary) -> void:
 				_shapes.append(shape)
 		named[piece] = true
 
+static func of_quiet_house(space: String) -> OutsideDraft:
+	var made := OutsideDraft.new(space, {})
+	made.houses.append(OutsideHouse.of_plan(CampOutside.plan_path(CampOutside.QUIET_HOUSE), space, 0.0))
+	made.stage = Stage.HOUSES
+	return made
+
 func step(until: int) -> bool:
 	while stage != Stage.DONE:
 		if task >= 0:
@@ -172,7 +178,7 @@ func read() -> bool:
 func seat() -> bool:
 	KitLoad.open_scope()
 	if _at < _specs.size():
-		_parts.append_array(CampOutside.seated(_specs[_at], _at))
+		_parts.append_array(CampOutside.seated(_specs[_at], CampOutside.body_of(_specs, _at)))
 		_at += 1
 	else:
 		MiniatureMeshes.name_sources(_parts)

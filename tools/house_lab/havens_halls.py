@@ -630,7 +630,7 @@ def roof_top(hall: dict) -> float:
     return hall["roof"]["ridge"]["y"] if hall["roof"]["ridge"] else WALL_TOP
 
 
-def far_houses(places: list[HallPlace], most: int) -> list[dict]:
+def far_houses(places: list[HallPlace], most: int, more: list[dict] | None = None) -> list[dict]:
     rows: dict[tuple, dict] = {}
     for place in places:
         if place.hall["glazing"]:
@@ -643,7 +643,7 @@ def far_houses(places: list[HallPlace], most: int) -> list[dict]:
         own = {"rect": [x - hx - reach, z - hz - reach, x + hx + reach, z + hz + reach], "eave": place.height(WALL_TOP), "top": place.height(roof_top(place.hall)),
                "axis": ridge["axis"] if ridge else 0, "foot": place.foot, "wall": place.wall_colour, "slate": place.slate if ridge else TERRACE, "area": hx * hz}
         rows[key] = joined_house(rows[key], own) if key in rows else own
-    houses = list(rows.values())
+    houses = [*rows.values(), *(more or ())]
 
     def cost(one: dict, other: dict) -> float:
         a, b = one["rect"], other["rect"]

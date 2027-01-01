@@ -647,11 +647,15 @@ def blend_blocks(C, results, old, pieces, say):
     return out
 
 
-def solved_surface(inputs, mode, workers, say, tiles, cache, keep=None):
+def solved_surface(inputs, mode, workers, say, tiles, cache, keep=None, ended=None):
     """(state, timing, cpu): the surface solved and finished, the state the rest of build() goes on from and all that is kept of it between runs
-    (`resume`, FEAT.107), so it holds no clock and no count of what this run read back; those are in `timing` and `cpu`."""
+    (`resume`, FEAT.107), so it holds no clock and no count of what this run read back; those are in `timing` and `cpu`. `ended`: a list for the
+    run's pieces, which the caller writes (surface_pieces.Pieces.write()); None writes them here."""
     pieces = surface_pieces.Pieces(keep.get("store"), calculation=__file__) if keep and mode == "release" else None
     C = constraint_pieces.constraints(inputs, workers, say, "surface", pieces)
+    t = time.time()
+    C.handed_parts = constraint_pieces.handed_parts(C)
+    C.timing["constraints summed"] = round(time.time() - t, 1)
     pairs = C.pairs
     C.cache_dir = cache
     laps = CpuLaps(getattr(C, "cpu", None))
@@ -692,10 +696,17 @@ def solved_surface(inputs, mode, workers, say, tiles, cache, keep=None):
     crag_all(C, h, water.get("label"), cutbits, held, say, pieces)
     trace(say, "crags", h)
     unblade_all(C, h, water.get("label"), levels_arr, workers, say, keep=held, pieces=pieces)
-    if pieces is not None:
-        pieces.done(say)
     timing["crags, unblade"] = round(time.time() - t, 1)
     laps.lap("crags, unblade")
+    if pieces is not None:
+        t = time.time()
+        if ended is None:
+            pieces.done(say)
+        else:
+            pieces.end()
+            ended.append(pieces)
+        timing["pieces put"] = round(time.time() - t, 1)
+        laps.lap("pieces put")
     t = time.time()
     rims = plate_rims(C, workers)
     timing["rims"] = round(time.time() - t, 1)
@@ -711,10 +722,11 @@ def solved_surface(inputs, mode, workers, say, tiles, cache, keep=None):
              "water": {"runs": water["runs"], "document": water["document"], "label": water.get("label")}}, timing, laps.cpu)
 
 
-def build(inputs, mode="release", workers=None, say=log, tiles=None, cache=None, resume=None, keep=None):
+def build(inputs, mode="release", workers=None, say=log, tiles=None, cache=None, resume=None, keep=None, beside=None):
     """The surface of the whole map. inputs: see world_bake.surface_inputs(). Returns {"fine" (float16), "cuts" (uint8 bits: 1 cut to the east,
     2 cut to the south), "rock" (rows_t x cols_t x 2 uint8), "owned" (bool cells), "document" (surface.json), "corridors", "timing", "tiles"}.
-    resume: the surface_resume.StoreKeep the solved surface is kept in by its inputs' hash, and read back from where they did not move."""
+    resume: the surface_resume.StoreKeep the solved surface is kept in by its inputs' hash, and read back from where they did not move.
+    beside: the step's beside.Beside, which writes the pieces and the kept surface once the step lets them go; None writes them here."""
     C = ctx.fork_context()
     if mode not in ("quick", "release"):
         raise ValueError("mode quick or release")
@@ -723,15 +735,39 @@ def build(inputs, mode="release", workers=None, say=log, tiles=None, cache=None,
     say("the solved surface (%s), %d workers" % (mode, workers))
     parts = surface_resume.parts_of(inputs, mode, tiles) if resume else None
     key = surface_resume.key_of_parts(parts) if resume else None
+    keyed = round(time.time() - t0, 1)
     state = resume.load(key, parts, say) if resume else None
     read_back = state is not None
     if state is None:
-        with surface_resume.making("surface state") as (made, record):
-            state, timing, cpu = solved_surface(inputs, mode, workers, say, tiles, cache, keep)
-        if resume:
+        ended = []
+
+        def write_pieces():
+            while ended:
+                ended.pop().write(say)
+
+        def write():
+            write_pieces()
+            if resume:
+                resume.save(key, whole, parts, reads=state_reads, code=state_code)
+        try:
+            with surface_resume.making("surface state") as (made, record):
+                state, timing, cpu = solved_surface(inputs, mode, workers, say, tiles, cache, keep, ended)
             t = time.time()
-            resume.save(key, dict(state, C=C.snapshot()), parts, reads=reads.making_fingerprint(made), code=record.code())
-            say("  surface: the solved surface kept (%s, %.1fs)" % (key[:12], time.time() - t))
+            if resume:
+                whole, state_reads, state_code = dict(state, C=C.snapshot()), reads.making_fingerprint(made), record.code()
+            if ended or resume:
+                surface_resume.kept_beside(beside, "land_keep.surface", write, ended[0].d.path if ended else resume.path(), held=True)
+        except (Exception, SystemExit) as error:
+            try:
+                write_pieces()
+            except Exception as second:
+                error.add_note("The surface's pieces could not be written either: %r" % second)
+            raise
+        ended.clear()
+        if resume:
+            timing["kept"] = round(time.time() - t, 1)
+            say("  surface: the solved surface kept%s (%s, %.1fs)" % (" beside the step" if beside else "", key[:12], timing["kept"]))
+        timing["key"] = keyed
     else:
         C.install(state.pop("C"))
         timing, cpu = {"read_back": round(time.time() - t0, 1), "tiles_cached": len(state["tiles"])}, {}
@@ -784,8 +820,8 @@ def build(inputs, mode="release", workers=None, say=log, tiles=None, cache=None,
             mode, timing["total"], len(solved_tiles), timing["tiles_cached"], timing["tile_seconds_sum"],
             "; conjugate gradient %.1f iterations a tile, residual at most %g" % (timing["cg_iterations_mean"], timing["cg_residual_max"])
             if mode == "release" else ""))
-    shown = ("read_back",) if read_back else ("context", "plates", "features", "corridors", "cuts", "solve", "borders", "rivers", "water",
-                                              "crags, unblade", "rims")
+    shown = ("read_back",) if read_back else ("key", "constraints summed", "context", "plates", "features", "corridors", "cuts", "solve", "borders", "rivers", "water",
+                                              "crags, unblade", "pieces put", "rims", "kept")
     say(durations_line("surface (%s; %s)" % (mode, "read back" if read_back else "%d of %d tiles solved" % (len(solved_tiles) - timing["tiles_cached"], len(C.active))), {
         k: timing.get(k) for k in shown + ("outputs", "paint")}, timing["total"], laps.cpu, None))
     return {"fine": fine, "cuts": cutbits, "rock": rock, "owned": owned, "paint": paint, "document": doc, "corridors": corridors, "timing": timing,

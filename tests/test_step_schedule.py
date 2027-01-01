@@ -1,5 +1,5 @@
 """Two release steps at once (bake/step_schedule.py), on a made-up recipe of four steps in a stub checkout: what waits for what, whole blocks of
-lines, a write beside a running step, a failure beside one, a resume, and one at once as the plain order.
+lines, a write beside a running step, a failure beside one, a step that waits for a later one, a resume, and one at once as the plain order.
 
     python3 -m unittest tests.test_step_schedule"""
 import fcntl
@@ -15,7 +15,7 @@ from unittest import mock
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
-from bake import recipe  # noqa: E402
+from bake import recipe, step_folders, step_schedule  # noqa: E402
 from bake.shared import pool_size  # noqa: E402
 from tests.test_bake_recipe import STUB_TAGS, StubRelease  # noqa: E402
 
@@ -148,13 +148,41 @@ class Schedule(StubRelease):
         self.assertFalse(os.path.exists(os.path.join(self.work, "steps-running.jsonl")))
 
 
+class After(unittest.TestCase):
+    def test_steps_that_wait_for_each_other_are_a_failure(self):
+        with tempfile.TemporaryDirectory() as work:
+            script = ("import sys; from bake import step_schedule as s; s.AFTER = {'8f': '8n'}; "
+                      "sys.exit(s.Schedule([s.Step(t, t, t, ['false']) for t in ('8f', '8n')], sys.argv[1], at_once=2).run())")
+            done = subprocess.run([sys.executable, "-c", script, work], cwd=ROOT, capture_output=True, text=True, timeout=30)
+        self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
+        self.assertIn("never ran: 8f 8n", done.stderr)
+
+    def waits(self, at_once, left_out=()):
+        plan = [step_schedule.Step(tag, tag, tag, [tag]) for tag in step_folders.order() if tag not in left_out]
+        return step_schedule.Schedule(plan, "", at_once=at_once).waits
+
+    def test_a_step_of_after_waits_for_the_later_one_only_beside_others(self):
+        for tag, first in step_schedule.AFTER.items():
+            self.assertNotIn(first, self.waits(1)[tag])
+            self.assertEqual(self.waits(2)[tag], self.waits(1)[tag] | {first})
+            self.assertEqual(self.waits(2, left_out=(first,))[tag], self.waits(1)[tag])
+
+    def test_every_step_can_still_start(self):
+        waits, ended = self.waits(2), set()
+        while ready := {tag for tag in waits if tag not in ended and waits[tag] <= ended}:
+            ended |= ready
+        self.assertEqual(ended, set(waits))
+
+
 class WholeRelease(StubRelease):
     def test_release_sh_runs_every_step_once_with_two_at_once(self):
         machine = Path(self.project, "tools/machine.sh")
         machine.write_text(machine.read_text() + "[[ \"${1:-}\" != --export ]] || echo BAKE_STEPS=2\n")
         done = self.release()
         self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
-        self.assertEqual(sorted(self.traced()), sorted(tag for tag in STUB_TAGS if tag not in NOT_STUBBED))
+        ran = self.traced()
+        self.assertEqual(sorted(ran), sorted(tag for tag in STUB_TAGS if tag not in NOT_STUBBED))
+        self.assertLess(ran.index("8t"), ran.index("8f"))
 
 
 class Sizing(unittest.TestCase):

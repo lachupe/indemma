@@ -177,6 +177,9 @@ class Covers(unittest.TestCase):
         self.assertEqual(made.doors.door("1", "east")["cover"], "rocks")
 
 
+UNFOUND = {"found_leaf": "", "found_material": "", "carving": ""}
+
+
 class SecretFaces(unittest.TestCase):
     def test_a_door_hidden_from_one_face_is_secret_on_that_face_alone(self):
         rooms = {"1": {"east": door(["2"], "panel", ["HIDDEN"])}, "2": {"west": door(["1"], "panel")}}
@@ -243,6 +246,29 @@ class SecretFaces(unittest.TestCase):
             with self.subTest(named=named):
                 _edge, faces = self.told(named)
                 self.assertEqual(plots.shut([{"faces": faces}], ["1"]), hidden)
+
+    def leaf_hidden_from(self, hidden, looks):
+        rooms = {"1": {"east": door(["2"], "", ["HIDDEN"] if "1" in hidden else [])}, "2": {"west": door(["1"], "", ["HIDDEN"] if "2" in hidden else [])}}
+        step = world(rooms, PAIR)
+        with mock.patch.object(doors.Doors, "look_of_face", lambda _self, rid, _direction: dict({"leaf": "kit", "look": "", "family": "", "cover": ""}, **looks[rid])):
+            edge = emitted(step)["1:east|2:west"]
+            return edge["door"]["face"], way_sides.row(step, edge)["leaf"]
+
+    def test_a_way_hidden_from_one_face_carries_the_found_door_that_face_knows(self):
+        plated = {"found_leaf": "board", "found_material": "iron", "carving": "plate.glb"}
+        for found in (plated, dict(UNFOUND, found_leaf="kit", found_material="timber")):
+            looks = {"1": dict(UNFOUND, material="stone"), "2": dict(found, material="rock")}
+            face, leaf = self.leaf_hidden_from("2", looks)
+            _face, before = self.leaf_hidden_from("2", dict(looks, **{"2": dict(UNFOUND, material="rock")}))
+            self.assertEqual((face, leaf["found_leaf"], leaf["found_material"], leaf.get("carving", "")), ("a",) + tuple(found[key] for key in UNFOUND))
+            told = tuple(UNFOUND)
+            self.assertEqual({k: v for k, v in leaf.items() if k not in told}, {k: v for k, v in before.items() if k not in told}, "unfound it says what it said")
+
+    def test_a_found_look_that_is_no_hung_door_or_the_same_stuff_or_of_a_plain_way_is_not_carried(self):
+        open_face = dict(UNFOUND, material="timber")
+        for hidden, found in (("2", ("rock", "rock")), ("2", ("branches", "growth")), ("2", ("kit", "timber")), ("", ("board", "iron")), ("12", ("board", "iron"))):
+            _face, leaf = self.leaf_hidden_from(hidden, {"1": open_face, "2": dict(UNFOUND, material="stone", found_leaf=found[0], found_material=found[1])})
+            self.assertEqual((leaf["found_leaf"], leaf["found_material"]), ("", ""), (hidden, found))
 
     def test_a_plain_door_has_no_cover_fields(self):
         edge, faces = self.told("1", hidden="")

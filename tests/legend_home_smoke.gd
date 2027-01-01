@@ -193,14 +193,19 @@ func run() -> void:
 	var garden := LegendHouse.build(garden_root, map, overlay, garden_record)
 	var garden_lids: Array = garden_root.get_children().filter(func(child: Node) -> bool: return child is MapRoof)
 	var garden_plane: float = 0.0
+	var garden_street: Vector3i = Grid.OFFSETS[(SpaceSchema.front_side(garden_record) + 2) % 4]
+	var garden_front: float = 0.0
 	if garden != null:
 		for child: Node in garden.get_children():
 			if child is Node3D:
 				garden_plane = maxf(garden_plane, maxf(absf((child as Node3D).position.x), absf((child as Node3D).position.z)))
+				garden_front = maxf(garden_front, (child as Node3D).position.dot(Vector3(garden_street.x, 0.0, -garden_street.y)))
 	check(garden != null and garden.get_child_count() > 0 and garden_lids.is_empty(),
 		"a legend garden home builds walls and no lid: %s %d" % [garden, garden_lids.size()])
 	check(is_equal_approx(garden_plane, Grid.SIZE * 0.5 + HouseKitCrown.PROUD),
 		"its walls stand on the closed-side line: %.2f" % garden_plane)
+	check(garden_front < Grid.SIZE * 0.5,
+		"and none stands on its street side, which keeps the street's own fence or hedge: %.2f" % garden_front)
 	garden_root.free()
 	var crossing: Dictionary = RectIndex.crossing(layout, "1", "10")
 	check(not crossing.is_empty() and bool(crossing.get("entering", false)) and not bool(crossing.get("jump", false)),

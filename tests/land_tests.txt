@@ -9,6 +9,7 @@ props_smoke               props
 found_fresh_smoke         rules
 shader_compile_smoke      shader
 overlay_compiled_smoke    overlay_merge
+old_kit_smoke             gd,data,bake
 
 test_agent_skills.py            any
 test_project_audit.py           any
@@ -27,6 +28,10 @@ test_hud_style_contract.py      gd
 test_static_lambda_connect.py   gd
 test_found_gd_outside_bake.py   gd,bake
 test_room_table_readers.py      gd
+test_frame_scopes.py            gd
+test_no_game_mouth_land.py      gd
+test_procedural_standins.py     gd
+test_broken_steps.py            gd
 test_code_map.py                py
 test_no_shadowed_imports.py     py
 test_undefined_names.py         py
@@ -48,4 +53,5 @@ test_step_record_contract.py    bake
 test_way_records_contract.py    bake
 test_bake_inputs_contract.py    bake
 test_bake_manifest.py           bake
+test_old_kit_list.py            old_kit
 test_fact_owners.py             gd,data,bake,py,shader

@@ -152,7 +152,7 @@ def level_ways(frame, edges):
             and (e.get("exit_a") or e.get("exit_b")) and e.get("passage") != "vertical"]
 
 
-def spec(frame, grows, why, edges=EDGES, side=None, name=None, keep_sizes=False):
+def spec(frame, grows, why, edges=EDGES, side=None, name=None, keep_sizes=False, who=WHO):
     place = R.load(frame, edges)
     grown = {k for rooms, _, _ in grows for k in ([rooms] if isinstance(rooms, str) else rooms)}
     before = {k: (r.west, r.south, r.width, r.height) for k, r in place.rooms.items()}
@@ -166,13 +166,13 @@ def spec(frame, grows, why, edges=EDGES, side=None, name=None, keep_sizes=False)
     for k, (cx, cy, storey, rw, rh) in sorted(moved.items(), key=lambda kv: (kv[0] not in grown, kv[0])):
         stretched = (rw, rh) != (before[k][2], before[k][3]) and k not in grown
         line = {"room": "map:%s" % k, "frame": frame, "at": [round(cx, 4), round(cy, 4), float(storey)],
-                "evidence": "%s: %s" % (WHO, ("%s grown to %g x %g cells: %s" % (place.rooms[k].name, rw, rh, why)) if k in grown
+                "evidence": "%s: %s" % (who, ("%s grown to %g x %g cells: %s" % (place.rooms[k].name, rw, rh, why)) if k in grown
                                          else ("stretched across the rows put in for %s, so its way still meets" % ", ".join(sorted(grown))) if stretched
                                          else "moved out of the way of %s, its direction from every room kept" % ", ".join(sorted(grown)))}
         if (rw, rh) != (1.0, 1.0):
             line["size"] = [rw, rh]
         rows.append(line)
-    return {"name": name or "cavern-%s" % "-".join(sorted(grown)), "who": WHO, "rooms": rows}
+    return {"name": name or "cavern-%s" % "-".join(sorted(grown)), "who": who, "rooms": rows}
 
 
 def propose(least, edges=EDGES):
@@ -203,6 +203,7 @@ def main(argv=None):
     p.add_argument("--name", help="the spec's name (default cavern-ROOMS)")
     p.add_argument("--out")
     p.add_argument("--why", default="its words make it a great cavern")
+    p.add_argument("--who", default=WHO, help="who asked for it and when, in their words")
     p.add_argument("--keep-sizes", action="store_true", help="moved rooms keep their size; a way pulled apart is a tunnel the shell carves (caves)")
     p.add_argument("--edges", default=EDGES)
     p.add_argument("--propose", action="store_true")
@@ -219,7 +220,7 @@ def main(argv=None):
     if not (a.frame and grows and a.out):
         p.error("FRAME ROOM:WxH [ROOM:WxH ...] --out=SPEC")
     side = None if not a.side else (1 if a.side[1] == "e" else -1, 1 if a.side[0] == "n" else -1)
-    doc = spec(a.frame, grows, a.why, a.edges, side, a.name, a.keep_sizes)
+    doc = spec(a.frame, grows, a.why, a.edges, side, a.name, a.keep_sizes, a.who)
     with open(a.out, "w") as handle:
         json.dump(doc, handle, indent=1)
         handle.write("\n")

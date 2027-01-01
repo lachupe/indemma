@@ -95,7 +95,7 @@ class PerFrame(unittest.TestCase):
 
         changed = {"names": entry("names", room, dict(real["names"][room], desc="a changed word")),
                    "wall art": entry("art", room, ("north",)), "ceilings": entry("ceilings", server, {"ceiling_rise": 1.5}),
-                   "envelopes": entry("envelopes", server, {"envelope": {"place": "changed"}}),
+                   "envelopes": entry("envelopes", server, {"envelope": {"place": "changed"}}), "wide halls": entry("halls", server, ("changed", True)),
                    "doors": dict(real, table=dict(real["table"], doors=dict(real["table"].get("doors") or {}, **{room + ":north": {"leaf": "changed"}}))),
                    "forms": said("forms", "changed"), "chambers": said("chambers", "changed"),
                    "tight ways": dict(real, tight={k: False for k in set(real["tight"]) ^ {room}}),

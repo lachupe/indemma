@@ -3,6 +3,7 @@ extends RefCounted
 const DwarvenHall = preload("res://src/runtime/rooms/dwarven_hall.gd")
 const GradedHall = preload("res://src/runtime/rooms/graded_hall.gd")
 const DwarvenFront = preload("res://src/runtime/rooms/dwarven_front.gd")
+const CeilingShaft = preload("res://src/runtime/rooms/ceiling_shaft.gd")
 
 
 const ROCK: String = "rock"
@@ -136,6 +137,8 @@ static func build(view: MapRoomView, catalogue: MapCatalogue = null, overlay: Ma
 	if TypedRead.flag(plan, "dwarven"):
 		const DwarvenGalleries = preload("res://src/runtime/rooms/dwarven_galleries.gd")
 		DwarvenGalleries.build(node, view, catalogue, plan)
+	const SilverChains = preload("res://src/runtime/rooms/silver_chains.gd")
+	SilverChains.build(node, view, catalogue, overlay, plan)
 	DwarvenFront.close(node, view, catalogue, overlay, plan)
 	return node
 
@@ -304,6 +307,8 @@ static func plan_for(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOve
 		"variant": seed % (VARIANTS if ROCKY.has(kind) else BUILT_VARIANTS), "turn": turn,
 		"family": family, "look": look, "picture": "" if bool(outline.get("unseen", false)) else stone_picture(view, catalogue, overlay, kind, look, bool(outline.get("domed", false))), "board": look_colour(look, "board", BOARD), "beam": look_colour(look, "beam", BEAM),
 		"hole": turn_rect(room_hole, -turn), "room_hole": room_hole,
+		"shaft_top": CeilingShaft.rise_over(view, catalogue, up, scale) if room_hole.has_area() else 0.0,
+		"shaft_dark": room_hole.has_area() and CeilingShaft.into_dark(view, catalogue),
 		"large": outline["large"], "cap": outline["cap"],
 		"sides": sides, "through": through, "room_sides": room_sides.duplicate(),
 		"axis": outline["axis"], "lift": outline.get("lift", 0.0), "tops": outline["tops"],
@@ -722,11 +727,11 @@ static func halls_of(catalogue: MapCatalogue, overlay: MapOverlay) -> Dictionary
 			overlay.set_meta(&"ceiling_halls", kept)
 			forget_halls()
 			reaching.clear()
-			var joined: Dictionary = kept["joined"]
-			for other: String in joined:
+			var of_room: Dictionary = kept["of_room"]
+			for other: String in of_room:
 				if reaches_floor_over(catalogue, overlay, other):
 					reaching.append(other)
-					barred["%s %s" % [joined[other], other]] = true
+					barred["%s %s" % [of_room[other], other]] = true
 	return kept
 
 static func forget_halls() -> void:
@@ -757,6 +762,8 @@ static func gathered_halls(catalogue: MapCatalogue, overlay: MapOverlay, barred:
 		var rise: Variant = (entry as Dictionary).get("ceiling_rise")
 		if (entry as Dictionary).get("ceiling_unseen") == true and not (rise is float or rise is int):
 			name += "|unseen"
+		if barred.has("%s %s" % [name, key]):
+			continue
 		var rect: Rect2 = catalogue.layout.rect_of(str(key))
 		var one: Dictionary = halls.get(name, {})
 		if one.is_empty():
@@ -2239,7 +2246,7 @@ static func build_rock(surface: SurfaceTool, plan: Dictionary, uv: Vector2) -> v
 				p.y = rock_height(plan, p.x, p.z)
 				foot.append(p)
 			walls.append(foot)
-		add_shaft(surface, plan, walls, Color(0.8, 0.8, 0.8), uv)
+		CeilingShaft.add(surface, plan, walls, Color(0.8, 0.8, 0.8), uv)
 
 static func face_side(surface: SurfaceTool, plan: Dictionary, side: int, line: Array[Vector3], top: float,
 		colour: Color, uv: Vector2) -> void:
@@ -2261,38 +2268,6 @@ static func face_side(surface: SurfaceTool, plan: Dictionary, side: int, line: A
 			var q: Vector3 = a.lerp(b, (high - from) / (to - from))
 			quad(surface, p + Vector3.DOWN * 0.02, q + Vector3.DOWN * 0.02, Vector3(q.x, top, q.z), Vector3(p.x, top, p.z),
 				outward, colour, uv)
-
-static func add_shaft(surface: SurfaceTool, plan: Dictionary, feet: Array[Array], colour: Color, uv: Vector2) -> void:
-	var hole: Rect2 = plan["hole"]
-	var half: float = Grid.SIZE / 2.0
-	var highest: float = -INF
-	for foot: Array in feet:
-		for point: Vector3 in foot:
-			highest = maxf(highest, point.y)
-	var cap: float = float(plan.get("cap", INF))
-	var top: float = highest + SHAFT_RISE if cap == INF else maxf(cap, highest + 0.3)
-	var inward: Array[Vector3] = [Vector3.RIGHT, Vector3.BACK, Vector3.LEFT, Vector3.FORWARD]
-	for side: int in range(4):
-		var foot: Array = feet[side]
-		var fixed: float = [hole.position.x, hole.position.y, hole.end.x, hole.end.y][side]
-		var outer: bool = absf(fixed) >= half - 0.01
-		for k: int in range(foot.size() - 1):
-			var a: Vector3 = foot[k]
-			var b: Vector3 = foot[k + 1]
-			var a0 := Vector3(a.x, a.y - SHAFT_FOOT, a.z)
-			var b0 := Vector3(b.x, b.y - SHAFT_FOOT, b.z)
-			var a1 := Vector3(a.x, top, a.z)
-			var b1 := Vector3(b.x, top, b.z)
-			quad(surface, a0, b0, b1, a1, inward[side], colour * 0.95, uv)
-			if outer:
-				quad(surface, a0, b0, b1, a1, -inward[side], colour * 0.95, uv)
-	var x0: float = hole.position.x
-	var x1: float = hole.end.x
-	var z0: float = hole.position.y
-	var z1: float = hole.end.y
-	quad(surface, Vector3(x0, top, z0), Vector3(x1, top, z0), Vector3(x1, top, z1), Vector3(x0, top, z1),
-		Vector3.DOWN, colour * 0.85, uv)
-	add_hole_trim(surface, hole, feet, colour)
 
 const TRIM_DROP: float = 0.22
 const TRIM_OUT: float = 0.16
@@ -2449,7 +2424,7 @@ static func build_dome(surface: SurfaceTool, plan: Dictionary, uv: Vector2, ston
 				pt.y = dome_height(plan, pt.x, pt.z)
 				foot.append(pt)
 			walls.append(foot)
-		add_shaft(target, plan, walls, end_colour, uv)
+		CeilingShaft.add(target, plan, walls, end_colour, uv)
 
 static func vault_height(plan: Dictionary, across: float) -> float:
 	return profile(float(plan["edge"]), float(plan["rise"]), plan.get("hall", Rect2()), 0, 0.0, across)
@@ -2629,7 +2604,7 @@ static func build_vault(surface: SurfaceTool, plan: Dictionary, uv: Vector2, sto
 		face_side(surface, plan, side, line, crown + FACE_OVER, end_colour, uv)
 	if plain:
 		if hole.has_area():
-			add_shaft(surface, plan, vault_feet(plan, hole), end_colour, uv)
+			CeilingShaft.add(surface, plan, vault_feet(plan, hole), end_colour, uv)
 		return
 	var width := rib_width(plan)
 	var depth := rib_depth(plan)
@@ -2700,7 +2675,7 @@ static func build_vault(surface: SurfaceTool, plan: Dictionary, uv: Vector2, sto
 							Vector3(l, h - depth, at), Vector3.BACK if end == 1 else Vector3.FORWARD, rib_colour * 0.85, uv)
 	add_springing_ribs(surface, plan, uv, width, depth, rib_colour, gone)
 	if hole.has_area():
-		add_shaft(surface, plan, vault_feet(plan, hole), end_colour, uv)
+		CeilingShaft.add(surface, plan, vault_feet(plan, hole), end_colour, uv)
 
 const NOTCH_DEEP: float = 1.3
 
@@ -2894,4 +2869,4 @@ static func build_timber(surface: SurfaceTool, plan: Dictionary) -> void:
 				foot.append(Vector3(hole.position.x, edge, fixed))
 				foot.append(Vector3(hole.end.x, edge, fixed))
 			feet.append(foot)
-		add_shaft(surface, plan, feet, board_colour * 1.2, Vector2.ZERO)
+		CeilingShaft.add(surface, plan, feet, board_colour * 1.2, Vector2.ZERO, true)

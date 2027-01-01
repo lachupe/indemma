@@ -54,6 +54,7 @@ func run() -> void:
 	await never_over_the_brink(steps)
 	await others_keep_their_place(steps)
 	await a_deck_holds_its_walker()
+	await a_tower_top_is_walked_to_its_edge()
 	await out_of_what_one_stands_in()
 	await the_mount_walks(steps)
 	await only_from_a_known_place(steps)
@@ -78,7 +79,8 @@ static func world_text() -> String:
 func stays_in(steps: RoomSteps) -> void:
 	await stand(LANE)
 	var from: Vector3 = app.actor.position
-	await hold(KEY_W, 8)
+	await hold(KEY_W, 1)
+	await walked_from(from)
 	check(steps.about and app.actor.strolling, "Shift and W step about")
 	check(RoomOccupants.flat_distance(app.actor.position, from) > 0.2, "the figure moves: %s from %s" % [app.actor.position, from])
 	await let_go(KEY_W)
@@ -193,6 +195,54 @@ func a_deck_holds_its_walker() -> void:
 	if made != null:
 		made.free()
 
+func a_tower_top_is_walked_to_its_edge() -> void:
+	await stand(BRINK)
+	var view: MapRoomView = app.window.view_of(BRINK)
+	var before: Dictionary = view.anchors
+	check(not RoomSteps.in_room(view, Vector3(-6.5, 0.0, -6.5)), "on open ground one keeps to the middle")
+	view.on_building = true
+	check(RoomSteps.in_room(view, Vector3(-6.5, 0.0, -6.5)), "a built floor is walked to its corner")
+	check(not RoomSteps.in_room(view, Vector3(-ROOM_HALF, 0.0, 0.0)), "and not past its edge")
+	view.anchors = before.merged({"exit:down": {"way": "trapdoor", "at": [-4.0, 4.0]}}, true)
+	var opening: Rect2 = RoomExits.stair_hole(view)
+	check(opening.has_area(), "the tower top has a stair hole")
+	check(not RoomSteps.in_room(view, Vector3(opening.get_center().x, 0.0, opening.get_center().y)), "nor over its stair hole")
+	view.anchors = before
+	view.roof_walk = RoofWalk.read({"form": RoofWalk.CAP}, 1)
+	check(not RoomSteps.in_room(view, Vector3(-6.5, 0.0, -6.5)), "a round roof has no corner to stand on")
+	check(RoomSteps.in_room(view, Vector3(-6.5, 0.0, 0.0)), "and is walked to its rim")
+	view.roof_walk = RoofWalk.read({"form": RoofWalk.AIR}, 1)
+	check(not RoomSteps.in_room(view, Vector3(-6.5, 0.0, 0.0)), "a room with no roof of its own keeps to the middle")
+	view.roof_walk = null
+	await hold(KEY_W, 1)
+	await walked_out(view)
+	var reached: Vector3 = view.to_local(app.actor.global_position)
+	check(absf(reached.z) > ActiveArea.RADIUS + 1.0, "held forward, one comes near the edge: %.2f" % reached.z)
+	check(absf(reached.z) <= StandClear.IN_ROOM, "and stops at it: %.2f" % reached.z)
+	app.input_controller.cancel_holds()
+	await stand(LANE)
+	await stand(BRINK)
+	view = app.window.view_of(BRINK)
+	view.on_building = true
+	var start: float = view.to_local(app.actor.global_position).z
+	check(absf(start) < ActiveArea.RADIUS, "the second walk starts from the middle: %.2f" % start)
+	var parapet := MeshInstance3D.new()
+	var shape := BoxMesh.new()
+	shape.size = Vector3(Grid.SIZE, 1.2, 0.5)
+	parapet.mesh = shape
+	view.add_child(parapet)
+	parapet.position = Vector3(0.0, view.to_local(app.actor.global_position).y + 0.6, signf(reached.z) * 6.0)
+	view.remove_meta(StandClear.META)
+	await hold(KEY_W, 1)
+	await walked_out(view)
+	var stopped: Vector3 = view.to_local(app.actor.global_position)
+	check(absf(stopped.z) > ActiveArea.RADIUS and absf(stopped.z) < 6.0 - 0.25, "a parapet is walked up to, not through: %.2f" % stopped.z)
+	app.input_controller.cancel_holds()
+	parapet.free()
+	view.remove_meta(StandClear.META)
+	view.on_building = false
+	await settle(2)
+
 func out_of_what_one_stands_in() -> void:
 	await stand(LANE)
 	var view: MapRoomView = app.window.view_of(LANE)
@@ -293,7 +343,8 @@ func whatever_the_letters_are_bound_to(steps: RoomSteps) -> void:
 	check(bindings.command_for(InputBindings.PLAY, key) == "say hail", "the player's own binding is laid: %s" % bindings.command_for(InputBindings.PLAY, key))
 	await stand(LANE)
 	var from: Vector3 = app.actor.position
-	await hold(KEY_W, 8)
+	await hold(KEY_W, 1)
+	await walked_from(from)
 	check(steps.about and RoomOccupants.flat_distance(app.actor.position, from) > 0.2, "Shift and W walk whatever they are bound to")
 	await let_go(KEY_W)
 	steps.set_on(false)
@@ -331,10 +382,22 @@ func stand(room: String) -> void:
 	app.console.input.release_focus()
 	await settle(3)
 
+func walked_out(view: MapRoomView) -> void:
+	var walk: Dictionary = {"from": app.actor.global_position, "at": app.actor.global_position, "since": Time.get_ticks_msec()}
+	await await_until(func() -> bool:
+		var at: Vector3 = app.actor.global_position
+		if at.distance_to(walk["at"]) > 0.01:
+			walk["at"] = at
+			walk["since"] = Time.get_ticks_msec()
+		return at.distance_to(walk["from"]) > 1.0 * view.scale.x and Time.get_ticks_msec() - int(walk["since"]) > 500, 30.0, "the walk to the edge")
+
 func hold(code: Key, frames: int) -> void:
 	press(KEY_SHIFT, true, false)
 	press(code, true, true)
 	await settle(frames)
+
+func walked_from(from: Vector3) -> void:
+	await await_until(func() -> bool: return RoomOccupants.flat_distance(app.actor.position, from) > 0.2, 3.0, "the figure walks off")
 
 func let_go(code: Key) -> void:
 	press(KEY_SHIFT, false, false)

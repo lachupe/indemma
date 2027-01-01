@@ -43,6 +43,9 @@
 				"streams": [
 					{"line": [[23.6, -78.7, 0.12], [22.6, -79.1, 0.25], [21, -79, 0.3], [20, -79, 0.34]], "level": -0.55, "current": "west", "under": [[21, -79]],
 						"wood": [[23.2, -78.9, 0.9], [22, -79.2, 0.9]], "reason": "1764: a stream pours out of a lush forest in the east and passes under the redwood bridge."}
+				],
+				"beaches": [
+					{"at": [30, -79], "reason": "1714: a small cove with a sharp bend of the shoreline, its sand overtaken by fertile ground (MAPEDIT.1841)."}
 				]
 			}
 		}

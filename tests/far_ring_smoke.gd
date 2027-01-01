@@ -2,16 +2,40 @@
 extends "res://tests/test_support.gd"
 
 const SpaceFixture = preload("res://tests/space_fixture.gd")
+const PlayPacing = preload("res://src/runtime/core/play_pacing.gd")
 
 const SPAN: int = 10
 const NEAR_HOUSE: Array[Vector2i] = [Vector2i(2, 1), Vector2i(3, 1)]
 const FAR_HOUSE: Array[Vector2i] = [Vector2i(6, 0), Vector2i(6, 1)]
-const PAST_HOUSE: Array[Vector2i] = [Vector2i(9, 0), Vector2i(9, 1)]
+const WALLED_HOUSE: Array[Vector2i] = [Vector2i(8, -5), Vector2i(8, -4)]
+const PAST_HOUSE: Array[Vector2i] = [Vector2i(9, -9), Vector2i(10, -9)]
+const TOWARD_HOUSES: Vector2i = Vector2i(3, -2)
 const FAR_DOOR: Vector2i = Vector2i(-6, 0)
 const PAST_DOOR: Vector2i = Vector2i(-9, 0)
 const FAR_SPACE: StringName = &"inst:far"
 const PAST_SPACE: StringName = &"inst:past"
 const NEVER_UNDER_A_LID: Array[String] = ["Label3D", "Light3D", "OmniLight3D", "SpotLight3D"]
+
+const HUNGRY: int = 3
+const WALK_FRAMES: Dictionary[String, int] = {"near": 46, "normal": 92, "far": 92}
+const RELOAD_FRAMES: Dictionary[String, int] = {"near": 80, "normal": 120, "far": 120}
+const WALK_TURNS: Dictionary[String, int] = {"near": 16, "normal": 24, "far": 24}
+const TURN_FRAMES: int = 8
+const FAR_QUEUE: StringName = &"far.rooms"
+
+class FullFrames:
+	extends PlayPacing
+
+	func _init() -> void:
+		online = true
+		reason = "clear"
+		limit = 4000
+
+	func update(_now: int, _connected: bool, _enemy: bool, _fight: bool, _known: bool, _traffic: DelayMeter, _maximum: int = 0) -> void:
+		pass
+
+	func remaining(_left: int, _target: int, _elapsed: int, _now: int) -> int:
+		return 0
 
 var failed: bool = false
 var cells: Dictionary[Vector2i, String] = {}
@@ -25,7 +49,7 @@ func at(cell: Vector2i) -> String:
 	return cells[cell]
 
 func indoors(cell: Vector2i) -> bool:
-	return cell in NEAR_HOUSE or cell in FAR_HOUSE or cell in PAST_HOUSE
+	return cell in NEAR_HOUSE or cell in FAR_HOUSE or cell in WALLED_HOUSE or cell in PAST_HOUSE
 
 func add_room(map: MapCatalogue, id: String, cell: Vector3i, terrain: String, exits: Dictionary) -> void:
 	var ways: Dictionary = {}
@@ -91,23 +115,29 @@ func run() -> void:
 	var far_key: String = key_of(window, FAR_HOUSE)
 	var past_key: String = key_of(window, PAST_HOUSE)
 	check(not key_of(window, NEAR_HOUSE).is_empty() and not far_key.is_empty() and not past_key.is_empty() and far_key != past_key,
-		"the made-up map has its three houses")
+		"the made-up map has its houses")
+	var walled_key: String = key_of(window, WALLED_HOUSE)
+	check(ring_of(window, at(WALLED_HOUSE[0])) > float(DrawReach.far_cells()) + 0.5, "the third house stands past the far ring's rooms")
+	check(window.roofing.roofs.has(walled_key), "a house whose walls stand past the far ring's rooms has its lid")
+	check(not window.roofing.roofs.has(past_key), "a house past the walls drawn has none")
+	check_walls(window, "on arrival")
 	check(window.radius < DrawReach.far_cells(), "the laptop's far ring reaches past its window: %d < %d cells" % [window.radius, DrawReach.far_cells()])
 	for word: String in GraphicsSettings.PROP_CHOICES:
 		set_word(word)
 		window.refresh(window.current)
 		window.settle_now()
 		check_rules(window, word)
+		check_walls(window, word)
 	set_word(laptop)
 	window.refresh(window.current)
 	window.settle_now()
-	check(window.roofing.roofs.has(far_key) and not window.roofing.roofs.has(past_key),
-		"the house in the far ring has its lid with none of its rooms built, the house past it none")
+	check_walls(window, "back on the laptop's word")
+	check(window.roofing.roofs.has(far_key), "the house in the far ring has its lid with none of its rooms built")
 	check(window.local_spaces.space_roots.has(FAR_SPACE) and not window.local_spaces.space_roots.has(PAST_SPACE),
 		"a space whose way in stands in the far ring has its model, one past it none")
 	var far_lid: MapRoof = window.roofing.roofs.get(far_key)
 	var far_lid_id: int = far_lid.get_instance_id() if far_lid != null else 0
-	window.refresh(at(Vector2i(3, 0)))
+	window.refresh(at(TOWARD_HOUSES))
 	window.settle_now()
 	check(window.views.has(at(FAR_HOUSE[0])) and window.views.has(at(FAR_HOUSE[1])), "a step toward it builds the far house's rooms")
 	check(window.roofing.roofs.has(far_key) and window.roofing.roofs[far_key].get_instance_id() == far_lid_id,
@@ -116,15 +146,167 @@ func run() -> void:
 	check(not window.local_spaces.space_roots.has(FAR_SPACE), "and the space whose way in left the far ring lets its model go")
 	check_rules(window, laptop)
 	check_grid(window)
+	check_sliced(window)
 	await check_streamed(window, laptop, far_key)
 	await walk_in_frames(window)
+	await check_full_frames(window)
 	check_rules(window, laptop)
+	check_walls(window, "after a walk")
 	check_discovery(window, map, far_key)
 	set_word("")
 	window.queue_free()
 	await process_frame
 	print("Far ring smoke: " + ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
+
+func walked_whole(window: MapWindow, standing: Dictionary[String, bool]) -> FarWalk:
+	var whole := FarWalk.new()
+	whole.begin(window, DrawReach.far_cells(), standing)
+	whole.step()
+	return whole
+
+func check_same(window: MapWindow, whole: FarWalk, what: String) -> void:
+	check(window.far_rooms.keys() == whole.far_rooms.keys() and window.far_houses.keys() == whole.far_houses.keys()
+		and window.near_houses.keys() == whole.near_houses.keys() and window.walled_rooms.keys() == whole.walled_rooms.keys()
+		and window.far_doorways.keys() == whole.doorways.keys(), "sliced: %s" % what)
+
+func walk_slices(window: MapWindow) -> int:
+	var slices: int = 0
+	while window.far_walk.running and slices < 10000:
+		window.follow_far(0)
+		slices += 1
+	return slices
+
+func check_sliced(window: MapWindow) -> void:
+	var back: String = window.current
+	for word: String in GraphicsSettings.PROP_CHOICES:
+		set_word(word)
+		window.refresh(at(Vector2i.ZERO))
+		window.settle_now()
+		var first: FarWalk = walked_whole(window, window.walled_rooms)
+		check(not first.far_rooms.is_empty() and not first.walled_rooms.is_empty() and not first.doorways.is_empty() and not first.keys.is_empty(),
+			"sliced: %s: the whole walk finds rooms, walls, doorways and houses" % word)
+		window.refresh(at(Vector2i.ZERO))
+		window.follow_far(0)
+		check(window.far_walk.running, "sliced: %s: a slice with no time left stops before the walk is over" % word)
+		var slices: int = 1 + walk_slices(window)
+		check(slices > 5, "sliced: %s: the walk took %d slices" % [word, slices])
+		check_same(window, first, "%s: the walk in slices finds what the whole walk finds" % word)
+		var wanted: Dictionary[String, bool] = window.roofing.keys_wanted()
+		var walked: Dictionary[String, bool] = window.far_walk.keys.merged(window.roofing.keys_of(window.views))
+		check(wanted.size() == walked.size() and wanted.has_all(walked.keys()),
+			"sliced: %s: the houses the walk names are those of its rooms: %s against %s" % [word, walked.keys(), wanted.keys()])
+		window.settle_now()
+		window.refresh(at(Vector2i.ZERO))
+		for slice: int in range(3):
+			window.follow_far(0)
+		window.refresh(at(TOWARD_HOUSES))
+		check(window.far_walk.running and window.far_waiting(), "sliced: %s: a step leaves the walk running" % word)
+		walk_slices(window)
+		check_same(window, first, "%s: a walk begun before the step ends with the answer for where it began" % word)
+		var second: FarWalk = walked_whole(window, window.walled_rooms)
+		check(second.far_rooms.keys() != first.far_rooms.keys(), "sliced: %s: the step changes the far ring" % word)
+		while window.far_waiting() and slices < 20000:
+			window.follow_far(0)
+			slices += 1
+		check_same(window, second, "%s: and the next one finds what the whole walk finds from the new room" % word)
+		window.settle_now()
+	set_word(GraphicsSettings.PRESETS["laptop"]["props"])
+	window.refresh(back)
+	window.settle_now()
+
+func full_frames_until_walked(window: MapWindow, word: String, what: String, limits: Dictionary[String, int] = WALK_FRAMES) -> void:
+	var most: int = limits[word]
+	var frames: int = 0
+	var unserved: int = 0
+	var longest: int = 0
+	var turns: int = 0
+	var ran: int = window.budget.ran.get(FAR_QUEUE, 0)
+	while window.far_waiting() and frames < most * 2:
+		await process_frame
+		for hungry: int in range(HUNGRY):
+			window.budget.take(StringName("hungry.%d" % hungry), MapWindow.PRIORITY_FILL)
+		frames += 1
+		var now: int = window.budget.ran.get(FAR_QUEUE, 0)
+		turns += int(now != ran)
+		unserved = unserved + 1 if now == ran else 0
+		ran = now
+		longest = maxi(longest, unserved)
+	print("full frames: %s: %s: walked in %d frames and %d turns, %d at most without a turn" % [word, what, frames, turns, longest])
+	check(not window.far_waiting() and frames <= most, "full frames: %s: %s: the walk is over in %d frames: %d" % [word, what, most, frames])
+	check(longest < TURN_FRAMES, "full frames: %s: %s: it gets a turn every %d frames: %d" % [word, what, TURN_FRAMES, longest])
+	check(turns <= WALK_TURNS[word], "full frames: %s: %s: it needs at most %d turns: %d" % [word, what, WALK_TURNS[word], turns])
+
+func check_full_frames(window: MapWindow) -> void:
+	var paced: PlayPacing = window.budget.pacing
+	var middle: String = at(Vector2i.ZERO)
+	for word: String in GraphicsSettings.PROP_CHOICES:
+		set_word(word)
+		window.refresh(middle)
+		window.settle_now()
+		window.budget.pacing = FullFrames.new()
+		window.refresh(middle)
+		await full_frames_until_walked(window, word, "a look round")
+		check_same(window, walked_whole(window, window.walled_rooms), word + ": full frames find what the whole walk finds")
+		window.refresh(middle)
+		window.follow_far(0)
+		window.refresh("900")
+		check(not window.far_walk.running and window.far_unsure and window.far_rooms.is_empty(), "full frames: %s: entering a space drops the walk under way" % word)
+		await full_frames_until_walked(window, word, "a switch in mid-walk")
+		check_same(window, walked_whole(window, window.walled_rooms), word + ": after a switch in mid-walk the answer is the new frame's")
+		window.refresh(middle)
+		await full_frames_until_walked(window, word, "the switch back")
+		window.refresh(middle)
+		window.follow_far(0)
+		window.reload_visuals(true)
+		await full_frames_until_walked(window, word, "a reload in mid-walk", RELOAD_FRAMES)
+		check_same(window, walked_whole(window, window.walled_rooms), word + ": after a reload in mid-walk the answer is whole")
+		var corner: String = at(Vector2i(-SPAN, -SPAN))
+		var other: String = at(Vector2i(SPAN, SPAN))
+		window.refresh(corner)
+		window.settle_now()
+		window.refresh(corner)
+		window.follow_far(0)
+		window.refresh(other)
+		await full_frames_until_walked(window, word, "a teleport in mid-walk")
+		check_same(window, walked_whole(window, window.walled_rooms), word + ": after a teleport in mid-walk the answer is the new place's")
+		window.budget.pacing = paced
+		window.settle_now()
+	set_word(GraphicsSettings.PRESETS["laptop"]["props"])
+	window.refresh(middle)
+	window.settle_now()
+	check_near_first(window)
+
+func check_near_first(window: MapWindow) -> void:
+	window.reload_visuals()
+	window.follow_far(0)
+	while window.far_unsure and not window.far_rooms.has(at(Vector2i(3, 0))):
+		window.follow_far(0)
+	check(window.far_unsure and window.far_rooms.has(at(Vector2i.ZERO)) and window.far_rooms.has(at(Vector2i(3, 0))) and not window.far_rooms.has(at(Vector2i(6, 0))),
+		"near first: after a reload the rooms beside the body are known before the walk is over")
+	check(window.roofing.roofs_dirty.has(key_of(window, NEAR_HOUSE)) or window.roofing.roofs.has(key_of(window, NEAR_HOUSE)),
+		"near first: and the lid of the house beside it is asked for")
+	window.settle_now()
+
+func check_walls(window: MapWindow, when: String) -> void:
+	var layout: MapLayout = window.catalogue.layout
+	var sides := SideDraw.new()
+	sides.follow_ring(layout.centre_of(window.current) * Grid.SIZE, window.budget)
+	var roofless: Array[String] = []
+	var walled: int = 0
+	for house: Array[Vector2i] in [NEAR_HOUSE, FAR_HOUSE, WALLED_HOUSE, PAST_HOUSE]:
+		var stands: bool = false
+		for cell: Vector2i in house:
+			var rect: Rect2 = layout.rect_of(at(cell))
+			for corner: Vector2 in [rect.position, rect.end, Vector2(rect.position.x, rect.end.y), Vector2(rect.end.x, rect.position.y)]:
+				var tile := Vector2i((corner * Grid.SIZE / SidePieces.TILE).floor())
+				stands = stands or sides.within_reach(Vector4i(0, 0, tile.x, tile.y))
+		if stands:
+			walled += 1
+			if not window.roofing.roofs.has(key_of(window, house)):
+				roofless.append(key_of(window, house))
+	sides.free()
+	check(walled >= 3 and roofless.is_empty(), "%s: no house stands with its walls drawn and no lid: %s of %d" % [when, roofless, walled])
 
 func check_rules(window: MapWindow, word: String) -> void:
 	var horizon: MapHorizon = window.horizon
@@ -146,14 +328,14 @@ func check_rules(window: MapWindow, word: String) -> void:
 	for key: String in window.roofing.roofs:
 		var held: bool = false
 		for room: Variant in window.buildings.building(key).get("rooms", []):
-			held = held or window.views.has(str(room)) or window.far_rooms.has(str(room))
+			held = held or window.views.has(str(room)) or window.far_rooms.has(str(room)) or window.walled_rooms.has(str(room))
 		if not held:
 			stray.append(key)
 		var lid: MapRoof = window.roofing.roofs[key]
 		for kind: String in NEVER_UNDER_A_LID:
 			if not lid.find_children("*", kind, true, false).is_empty():
 				inside.append("%s:%s" % [key, kind])
-	check(stray.is_empty(), "%s: every lid stands over a building with a room in the window or the far ring: %s" % [word, stray])
+	check(stray.is_empty(), "%s: every lid stands over a building with a room in the window or the far ring or whose walls are drawn: %s" % [word, stray])
 	check(inside.is_empty(), "%s: no word or light stands under a lid: %s" % [word, inside])
 	var missing: Array[String] = []
 	for id: String in window.far_rooms:

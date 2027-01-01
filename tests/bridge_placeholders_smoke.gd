@@ -335,7 +335,7 @@ func check_arm_prefab() -> void:
 func check_model_arms() -> void:
 	var measured: int = 0
 	for piece: String in DeckArms.MODEL_LOOKS:
-		if NatureMeshes.mesh(piece) == null or BridgeModel.walk_of(piece).is_empty():
+		if NatureMeshes.mesh(piece) == null or BridgeCatalogue.walk_of(piece).is_empty():
 			continue
 		var plain: Node3D = BridgeModel.make(piece)
 		check(plain.get_child_count() == 1, "%s: a model with no way across has no arm" % piece)
@@ -393,7 +393,7 @@ func check_corner_model() -> void:
 				apart = maxf(apart, (drawn.transform * made[i] - (old + drawn.position)).length())
 		check(apart < 0.001, "the corner turning %d stands where the mirroring scale put it: %.5f apart" % [turn, apart])
 		var extent: float = (drawn.transform * drawn.mesh.get_aabb()).size.distance_to(source.get_aabb().size)
-		check(extent < 0.0001 and absf(drawn.position.y + source.get_aabb().position.y + BridgeModel.SINK + float(BridgeModel.walk_of(piece).get("top", 0.0))) < 0.0001,
+		check(extent < 0.0001 and absf(drawn.position.y + source.get_aabb().position.y + BridgeModel.SINK + float(BridgeCatalogue.walk_of(piece).get("top", 0.0))) < 0.0001,
 			"and has the same size and the deck's height, turn %d" % turn)
 	check((left.get_child(0) as MeshInstance3D).mesh == (again.get_child(0) as MeshInstance3D).mesh and (right.get_child(0) as MeshInstance3D).mesh == source,
 		"the mirrored corner is made once, the unturned one is the model itself")
@@ -437,7 +437,7 @@ func check_junction_model(look: String) -> void:
 		holder.free()
 
 func check_model_walks() -> void:
-	var walks: Dictionary = ImportedPieces.column(BridgeModel.WALK)
+	var walks: Dictionary = ImportedPieces.column(BridgeCatalogue.WALK)
 	check(not walks.is_empty(), "bridge models carry their roadway's walk")
 	for piece: String in walks:
 		if piece in BridgeModel.CORNER_PIECES or NatureMeshes.mesh(piece) == null:

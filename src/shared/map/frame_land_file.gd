@@ -297,6 +297,25 @@ func spot_at(frame: StringName, middle: Vector2) -> Dictionary:
 	var body := body_at(frame, middle)
 	return {"wet": not body.is_empty(), "y": height_at_index(frame, index) if body.is_empty() else float(body["level"])}
 
+func slope_at(frame: StringName, middle: Vector2) -> float:
+	var step: float = 1.0 / TypedRead.num(header, "per", 8.0)
+	var first := middle + Vector2(0.5, 0.5) - Vector2.ONE * step * 0.5
+	var e := entry(frame)
+	var part := Vector2(fposmod(first.x - TypedRead.num(e, "west"), step), fposmod(first.y - TypedRead.num(e, "north"), step)) / step
+	var total: float = 0.0
+	var held: float = 0.0
+	for corner: Vector2 in [Vector2.ZERO, Vector2.RIGHT, Vector2.DOWN, Vector2.ONE]:
+		var index := index_of(frame, first + corner * step)
+		if index < 0 or not plane_at_index(frame, 1, index) in [OPEN, WATER]:
+			continue
+		var share: float = lerpf(1.0 - part.x, part.x, corner.x) * lerpf(1.0 - part.y, part.y, corner.y)
+		total += height_at_index(frame, index) * share
+		held += share
+	if held <= 0.0:
+		return NAN
+	var body := body_at(frame, middle)
+	return total / held if body.is_empty() else maxf(total / held, TypedRead.num(body, "level"))
+
 func banked_room(frame: StringName, id: String, rect: Rect2) -> bool:
 	return has_frame(frame) and sheet_of(frame, id, rect) and body_at(frame, rect.get_center()).has("course")
 
@@ -326,6 +345,12 @@ static func land_under_deck(layout: MapLayout, id: String) -> bool:
 
 func dike_under(frame: StringName, id: String) -> bool:
 	return id in TypedRead.arr(entry(frame), "spans")
+
+func beach_room(frame: StringName, id: String) -> bool:
+	return id in TypedRead.arr(entry(frame), "beaches")
+
+static func beach_floor(layout: MapLayout, id: String) -> bool:
+	return of(layout.catalogue()).beach_room(layout.frame_of(id), id)
 
 func water_under(frame: StringName, rect: Rect2) -> bool:
 	return not body_at(frame, rect.get_center()).is_empty()

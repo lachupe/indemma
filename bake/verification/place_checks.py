@@ -488,6 +488,8 @@ def plot_faults(plots, frames, sides, houses):
             beside = [row for row in beside if not any(face["room"] in inside for face in row["faces"].values())]
         for hidden, doorways in ((False, plot.cells), (True, plot.hidden)):
             ways, word = plot_table.ways_of(beside, rooms, hidden), "hidden " if hidden else ""
+            if home and not hidden:
+                ways = plot_table.at_the_street(ways, frames, home, rooms[0], rows[rooms[0]])
             for room in rooms:
                 seen, planned = ways.get(room, {}), doorways.get(cells[room], {})
                 for side in sorted(seen.keys() | planned.keys()):

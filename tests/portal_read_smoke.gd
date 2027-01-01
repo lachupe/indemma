@@ -171,16 +171,35 @@ func check_hand_meets(map: MapCatalogue) -> void:
 	BakedFixture.edge_rows(map, {"edges": [edge, split]})
 	check(not HandProbe.way_meets(map, layout, "2", "north", "10"), "Two independent edges cannot make a cross-frame pair")
 	for change: Dictionary in [{"kind": EdgeWay.OPEN}, {"passage": "level"}, {"exit_b": false}, {"dir_b": "west"},
+			{"kind": EdgeWay.VERTICAL, "passage": "vertical"},
 			{"portal": front.merged({"face": "b"}, true)}, {"portal": front.merged({"space": "plain:test"}, true)},
 			{"portal": front.merged({"look": "none", "piece": "none"}, true)}, {"portal": front.merged({"piece": "none"}, true)},
 			{"portal": front.merged({"look": "door", "piece": "door"}, true)}]:
 		BakedFixture.edge_rows(map, {"edges": [edge.merged(change, true)]})
 		check(not HandProbe.way_meets(map, layout, "2", "north", "10"), "An inconsistent baked edge cannot meet: %s" % [change])
+	_check_hand_stair(map)
 	var one_way: Dictionary = {"key": "7:south|30:north", "a": "7", "b": "30", "dir_a": "south", "dir_b": "north",
 		"exit_a": true, "exit_b": true, "kind": EdgeWay.DRAWN, "passage": "into-space",
 		"portal": {"face": "a", "space": "legend:test", "look": "door", "piece": "door"}}
 	BakedFixture.edge_rows(map, {"edges": [one_way]})
 	check(not HandProbe.way_meets(map, layout, "7", "south", "30"), "The baked faces cannot invent a reciprocal map exit")
+
+
+func _check_hand_stair(map: MapCatalogue) -> void:
+	var layout: MapLayout = map.layout
+	var stair: Dictionary = {"face": "a", "space": "cave:test", "look": "stairwell", "piece": "stairwell"}
+	var edge: Dictionary = {"key": "4:up|11:down", "a": "4", "b": "11", "dir_a": "up", "dir_b": "down",
+		"exit_a": true, "exit_b": true, "kind": EdgeWay.VERTICAL, "passage": "vertical", "portal": stair}
+	BakedFixture.edge_rows(map, {"edges": [edge]})
+	check(HandProbe.way_meets(map, layout, "4", "up", "11") and HandProbe.way_meets(map, layout, "11", "down", "4"),
+		"The cave stair meets in both directions across frames")
+	for change: Dictionary in [{"kind": EdgeWay.DRAWN}, {"passage": "into-space"}, {"kind": EdgeWay.DRAWN, "passage": "into-space"},
+			{"bent": true}, {"one_way": true}, {"exit_a": false}, {"exit_b": false}, {"dir_b": "south"}, {"portal": {}},
+			{"portal": stair.merged({"piece": "door"}, true)}, {"portal": stair.merged({"face": "b"}, true)},
+			{"portal": stair.merged({"look": "door"}, true)}, {"portal": stair.merged({"space": "plain:test"}, true)}]:
+		BakedFixture.edge_rows(map, {"edges": [edge.merged(change, true)]})
+		check(not HandProbe.way_meets(map, layout, "4", "up", "11") and not HandProbe.way_meets(map, layout, "11", "down", "4"),
+			"An inconsistent stair cannot meet in either direction: %s" % [change])
 
 
 func room(map: MapCatalogue, id: String, cell: Vector3i, terrain: String, exits: Dictionary) -> void:

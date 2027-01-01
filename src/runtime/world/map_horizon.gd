@@ -719,7 +719,7 @@ func make_tiles(catalogue: MapCatalogue, origin: Vector3i, in_frame: StringName,
 				own.append(poses.size())
 				poses.append(Transform3D(Basis.IDENTITY, Vector3(middle.x, centre.y - RectIndex.units(origin).y, middle.z) + lift))
 				colours.append(colour)
-		else:
+		elif record.has("footprint_centre"):
 			var size: Vector2 = SpaceSchema.fit_units(record, Vector2.ZERO)
 			var centre: Vector3 = (record["footprint_centre"] as Vector3) - RectIndex.units(origin) + lift
 			own.append(poses.size())

@@ -63,9 +63,12 @@ var spaces_built: int = 0
 func _init(owner_window: MapWindow) -> void:
 	window = owner_window
 
-func unlink() -> void:
+func let_houses_go() -> void:
 	for job: Piecework in _building.values() + _ahead:
 		_drop_houses(job)
+
+func unlink() -> void:
+	let_houses_go()
 	resting_pool = null
 	reach_preload = null
 	local_spaces = null
@@ -180,7 +183,7 @@ func step(until: int) -> Array[String]:
 			continue
 		if (not resting_pool.waking.is_empty() or not _building.is_empty()) and _lay(until):
 			continue
-		if not _piece(false, true, until < 0):
+		if not next_piece(false, true, until < 0):
 			break
 	return woken
 
@@ -188,7 +191,7 @@ func step_background(until: int) -> void:
 	_poll_jobs()
 	_step_houses(until)
 	while until < 0 or Time.get_ticks_usec() < until:
-		if not _lay(until) and not _piece(true, false, until < 0):
+		if not _lay(until) and not next_piece(true, false, until < 0):
 			return
 
 func _lay(until: int) -> bool:
@@ -417,7 +420,7 @@ func _send_ways(job: Piecework) -> void:
 		if draft.unsent():
 			jobs.run(job.ways, 0, draft.send(), func(made: Variant) -> void: draft.take(made))
 
-func _piece(ahead: bool, window_only: bool, at_once: bool) -> bool:
+func next_piece(ahead: bool, window_only: bool, at_once: bool) -> bool:
 	if not window.stepped_now() and body_whole():
 		var space: StringName = local_spaces.next_space()
 		if not space.is_empty():

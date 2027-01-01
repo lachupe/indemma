@@ -231,7 +231,7 @@ const CAVE_STONES: Dictionary[String, String] = {
 	"stone_normals": "res://assets/mountain/cave_stones_normals.png",
 }
 const CAVE_STONE_LAYERS: Array[String] = ["", "ice", "hewn", "earth", "mud", "wood", "bark", "web", "granite", "marble", "basalt",
-	"limestone", "chalk", "sandstone", "slate", "obsidian"]
+	"limestone", "chalk", "sandstone", "slate", "obsidian", "rust"]
 static func loaded(path: String) -> Resource:
 	return load(path) if ResourceLoader.exists(path) else null
 
@@ -248,6 +248,22 @@ static func shell_face(catalogue: MapCatalogue, id: String) -> ShaderMaterial:
 	if kept == null:
 		var made: ShaderMaterial = shell_rock(Color.html(colour), store.layers)
 		made.set_shader_parameter("one_surface", surface)
+		kept = catalogue.derived_keep(SHELL_FACES, key, made) as ShaderMaterial
+	return kept
+
+static func arch_face(catalogue: MapCatalogue, id: String, side: String) -> ShaderMaterial:
+	var wall: ShaderMaterial = shell_face(catalogue, id)
+	if wall == null:
+		return null
+	var tone: Array = TileStore.of(catalogue).door_tone(id, side)
+	if tone.is_empty():
+		return null
+	var key: String = "%s|%s" % [id, tone]
+	var kept: ShaderMaterial = catalogue.derived_get(SHELL_FACES, key) as ShaderMaterial
+	if kept == null:
+		var made: ShaderMaterial = wall.duplicate() as ShaderMaterial
+		var base: Color = made.get_shader_parameter("tint")
+		made.set_shader_parameter("tint", base * Color(float(tone[0]), float(tone[1]), float(tone[2])))
 		kept = catalogue.derived_keep(SHELL_FACES, key, made) as ShaderMaterial
 	return kept
 

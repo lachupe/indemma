@@ -325,6 +325,11 @@ class TheOutsideOfAWall(MadeUpKits):
         got = self.worn(side(b=""), {"1": face(family="natural", kit="delve")})
         self.assertEqual((got["outside_kit"], got["outside_bare"]), ("delve_out", True))
 
+    def test_a_wall_with_a_roofed_room_behind_it_is_backed_by_that_rooms_kit_and_never_the_streets_face(self):
+        for behind, want in ((face(kit="hall", roofed=True), "hall"), (face(kit="hall"), "delve_out"), (face(roofed=True), "delve_out")):
+            got = self.worn(side(b=""), {"1": face(family="natural", kit="delve"), "2": behind})
+            self.assertEqual((got["outside_kit"], got["outside_bare"]), (want, True))
+
     def test_a_kit_with_no_outside_of_its_own_is_its_own_outside_and_is_not_bare(self):
         got = self.worn(side(b=""), {"1": face(kit="hall")})
         self.assertEqual((got["outside_kit"], got["outside_bare"]), ("hall", False))

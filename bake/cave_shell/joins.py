@@ -9,6 +9,7 @@ PROUD = 0.26
 RELIEF_CLEAR = 0.15
 RELIEF_LOOKS = (0.25, 0.5, 0.75, 1.0)
 RELIEF_FADE = 0.9
+FOOT_RISE = 0.8
 HOOD_LEAST, HOOD_BELLY, HOOD_ROLL = 0.6, 2.6, 2.0
 HOOD_RISE, HOOD_ENDS, HOOD_TOP = 4.0, 6.0, 4.0
 LIP_STEP = 0.3
@@ -60,6 +61,12 @@ def relief(line, along, height, seed, depth, proud=PROUD):
     keep = np.clip(np.minimum(along, line.length - along) / RELIEF_FADE, 0.0, 1.0)
     lump = 0.6 * value_noise(across / 1.7 - seed, height / 1.3 + 9.0) + 0.4 * value_noise(across / 0.7 + 2.0, height / 0.6 - seed)
     return (np.minimum(out, depth) - proud * np.clip(lump * 1.8 - 0.4, 0.0, 1.0)) * keep
+
+
+def footed(deep, over):
+    """A face's set-back `deep` with none left at the floor `over` is measured from: the rock stands on a built room's side there, over what is
+    laid behind it, and steps back above."""
+    return np.where(deep > 0.0, deep * np.clip(over / FOOT_RISE, 0.0, 1.0), deep)
 
 
 def hood(line, along, height, over, crown, seed):

@@ -31,7 +31,8 @@ STONES = {"ice": ("downloads/cc0-ice-hewn-2026-11-30", "ambientcg-Ice001", "Ice0
           "bark": ("downloads/made-woven-boughs-2026-12-24", "indemma-WovenBoughs", "WovenBoughs"),
           "granite": ("downloads/cc0-cave-rock-2026-12-16", "ambientcg-Granite005A", "Granite005A"),
           "marble": ("downloads/cc0-cave-rock-2026-12-16", "ambientcg-Marble012", "Marble012"),
-          "basalt": ("downloads/cc0-cave-rock-2026-12-16", "ambientcg-Rock035", "Rock035")}
+          "basalt": ("downloads/cc0-cave-rock-2026-12-16", "ambientcg-Rock035", "Rock035"),
+          "rust": ("downloads/cc0-cave-rust-2026-12-31", "ambientcg-Rust002", "Rust002")}
 RELIEF_FROM = {"granite": ("downloads/cc0-cave-rock-2026-12-16", "ambientcg-Rock028", "Rock028")}
 FROM_GROUND = {"limestone": ("layered_rock", "b3ab98", 1, 0.8),
                "chalk": ("layered_rock", "d2cfc5", 1, 0.55),

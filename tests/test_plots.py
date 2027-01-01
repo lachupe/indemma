@@ -828,6 +828,31 @@ class LegendHomes(unittest.TestCase):
                          (1, {(0, 0): {"south": plots.Way(2.75, 3.4)}}, {(0, 0): set()}))
         self.assertEqual(place_checks.plot_faults(rows, frames, sides, []), [])
 
+    def half_street(self, x, wide, **said):
+        made = self.part("The Foyer", self.TOWN, description="A warm foyer.")
+        frames = self.frames({"1": self.cell_row(0, 1)}, {"2": row(x, -0.5, "open", wide)})
+        sides = [way("1", "south", "2", **said)]
+        rows = plots.table([made], frames, sides)
+        return plots.Plot.read(rows[0]["design"]), rows, frames, sides
+
+    def test_a_legend_homes_door_stands_at_the_middle_of_a_half_street(self):
+        for x, at in ((-0.5, -4.0), (0.0, 4.0)):
+            plot, rows, frames, sides = self.half_street(x, 0.5)
+            self.assertEqual(plot.cells, {(0, 0): {"south": plots.Way(2.75, 3.4, at)}})
+            self.assertEqual(place_checks.plot_faults(rows, frames, sides, []), [])
+            middle = [{**rows[0], "design": replace(plot, cells={(0, 0): {"south": plots.Way(2.75, 3.4)}}).name}]
+            self.assertTrue(place_checks.plot_faults(middle, frames, sides, []))
+
+    def test_a_legend_homes_door_too_wide_for_the_half_stays_in_the_middle(self):
+        plot, rows, frames, sides = self.half_street(0.0, 0.5, width=9.0)
+        self.assertEqual(plot.cells[(0, 0)]["south"].at, 0.0)
+        self.assertEqual(place_checks.plot_faults(rows, frames, sides, []), [])
+
+    def test_a_covered_way_of_a_legend_home_stays_where_it_is(self):
+        plot, rows, frames, sides = self.half_street(0.0, 0.5, secret=True)
+        self.assertEqual([w.at for cell in plot.hidden.values() for w in cell.values()], [0.0])
+        self.assertEqual(place_checks.plot_faults(rows, frames, sides, []), [])
+
     def test_a_house_of_a_homes_inner_room_is_judged_in_the_homes_own_frame(self):
         made = {"key": "7", "rooms": ["7"], "kind": "house", "wall": "stone", "state": "kept", "people": "dunedain", "storeys": 1}
         sides = [way("1", "south", "2"), way("7", "west", "1")]

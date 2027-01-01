@@ -178,15 +178,20 @@ def miniature_share(rect, x, y):
     return np.where(away <= 0.0, 0.0, smoothstep(0.0, 1.0, (away - RING_WANDER * loose) / RING))
 
 
-def with_miniature(classes, footprint, box):
-    out = classes.copy()
+def own_box(classes, footprint, box):
     rows, cols = classes.shape[:2]
     per = cols // (box["east"] - box["west"] + 1)
     west, south, wide, high = footprint.rect
     reach = RING + RING_WANDER
     i0, i1 = math.floor((west - reach - box["west"] + 0.5) * per), math.ceil((west + wide + reach - box["west"] + 0.5) * per)
     j0, j1 = math.floor((box["north"] + 0.5 - south - high - reach) * per), math.ceil((box["north"] + 0.5 - south + reach) * per)
-    j, i = np.mgrid[max(j0, 0):min(j1, rows), max(i0, 0):min(i1, cols)]
+    return slice(max(j0, 0), min(j1, rows)), slice(max(i0, 0), min(i1, cols))
+
+
+def with_miniature(classes, footprint, box):
+    out = classes.copy()
+    per = classes.shape[1] // (box["east"] - box["west"] + 1)
+    j, i = np.mgrid[own_box(classes, footprint, box)]
     x, y = points_of(j, i, per, box)
     share = miniature_share(footprint.rect, x, y)[..., None]
     was = classes[j, i, :3]

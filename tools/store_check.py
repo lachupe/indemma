@@ -6,7 +6,7 @@ every file of the store by its path there, sha256 and size, and the store commit
 
     tools/store.sh check [--json] [--full]   the records in git against this machine: missing, differing, extra
     tools/store.sh pull [--local] [--library | --release]     (--release also parks, restorably, the files outside the release set)
-                                             git pull the store checkout and fetch its world branch (--local: not), put
+                                             git pull the store checkout (--local: not), take the recorded bake's release file, put
                                              the Arda inputs and the packs (PACKS) where they are read, then check. In a
                                              worktree a pack's big files (not the world pack's) are hard links to
                                              the main checkout's copies where those are the pack's. What a pull
@@ -17,8 +17,8 @@ every file of the store by its path there, sha256 and size, and the store commit
                                              this checkout hold every file, --release makes it a release one again
     tools/store.sh push [--take-mine | --keep-store] [--prune] [--big] [--only=PACK,..] [-m TEXT]
                                              add this machine's new and changed files (a new map, the Arda inputs,
-                                             the packs) to the store, commit, push (never forced, but for the world
-                                             branch, which holds one bake; on a conflict it names the file and
+                                             the packs) to the store, commit, push (never forced; the baked world
+                                             goes as a release file of its own; on a conflict it names the file and
                                              stops), and write into data/store.json the packs it sent: commit that on
                                              your branch afterwards. From a release checkout a pack is sent as the
                                              library's version with this checkout's files over it: a library file it
@@ -57,19 +57,18 @@ The store's layout (its README.md says the same):
     arda/arda-dem/, arda/me-gis/    the Arda bake inputs (bake.json sources)
     packs/<pack>/, packs/<pack>.json  each pack: the checkout folder's files at their paths in it, and its manifest
 
-The baked world lives on the store's branch `world` (WORLD_BRANCH; the user, 2026-10-29): one commit with no parent,
-holding packs/world-<id8>/ and its manifest, replaced and force-pushed by each release, so that old land does not pile up
-in the store's history; the release it replaces moves to `world-prev` (WORLD_PREV_BRANCH) in the same push, one more round,
-so a release pushed from a branch that never lands does not leave main without its land. The main branch holds the rest
-(its history keeps the world packs and grids of before). Each landed bake is also kept as a file of its own on the draft
-release `baked-worlds` of the store repository (tools/store_world_files.py, FEAT.915): a git bundle of the same commit.
-A pull whose recorded world is on neither branch takes it from there.
+The baked world is not in the store's branches: each bake is one commit with no parent, holding packs/world-<id8>/ and its
+manifest, kept as a file of its own (a git bundle of that commit) on the draft release `baked-worlds` of the store
+repository (tools/store_world_files.py, FEAT.915, ADR 0614). No bake replaces another. The file is there before Indemma's
+main names the bake: a push sends it, a landing sends the bake it staged (upload-world) before it pushes main. The
+record's world entry names the commit; a pull takes the file where this store checkout lacks that commit.
+The store's address is the record's `store` (data/store.json), not a constant here.
 
 The packs (PACKS; S1 of docs/tasks/optimize/PLAN.md, 2026-10-21): folders of the checkout that Indemma's git no longer
 tracks and that move to the store as a unit, everything in them (models, pictures, .import and .uid files, READMEs
 and licences): no scene, resource or script names one of their files by uid://, only by path, so Godot's uids travel
 in the .import files. The world pack is the bake's outputs in data/world (bake/shared/manifest.py OUTPUTS) and the fine
-grid height_fine.bin, one pack a bake, packs/world-<id8>, on the world branch (its manifest's `inputs` is the sha256 of
+grid height_fine.bin, one pack a bake, packs/world-<id8>, in a commit of its own (its manifest's `inputs` is the sha256 of
 the bake's manifest data/world/manifest.json); the others keep their name and the store's history keeps their older
 versions. A pack's manifest (packs/<store name>.json: every file by its path
 in the folder, sha256 and bytes) is its version: data/store.json's "packs" names each pack's folder, store name,
@@ -87,7 +86,7 @@ KEEP_PREVIOUS; `tools/store.sh restore NAME` puts one back whole). A new
 MMapper export is taken in by push from MUME_MAP or <beside>/adra.xml and becomes maps/current.txt; push
 --add-map=FILE[:NAME] keeps another map (the Pandora map, MMapper's .mm2) without making it current.
 
-The store holds only what the release bake and the game need: packs/, maps/, arda/ and the world branch (the user,
+The store holds only what the release bake and the game need: packs/, maps/, arda/ and the baked worlds' files (the user,
 2026-10-29). Sources live in keep/ beside the checkouts (store_paths.keep(), per machine, synced by the user by hand, not
 in git): the Meshy and Tripo jobs (store_paths.store()), the picture library, the readings results and the fine grids
 (store_paths.folder()), rejects, shortlists, split models and any file over 95 MB. Push never sends them, and record
@@ -108,24 +107,14 @@ from bake.shared import manifest; sys.path.append(HERE); import texture_imports 
 import release_set  # noqa: E402
 import house_pack  # noqa: E402
 import store_upload  # noqa: E402
+import store_clone  # noqa: E402
 import store_inside  # noqa: E402
 import store_world_files  # noqa: E402
 
-REPO_URL = 'https://github.com/lachupe/indemma-store'
 RECORD = os.path.join('data', 'store.json')
 BRANCH = 'main'
 MAX_BYTES = 95_000_000          # GitHub refuses a file over 100 MB
 BIG_PUSH = 1_000_000_000        # a push of more than this needs --big
-# The baked world (the world pack: the bake's outputs and the fine grid) lives on a branch of its own in the store, one commit
-# with no parent, overwritten by each release (the user, 2026-10-29: old land stops piling up in the store's history). The
-# store's `main` keeps everything else. data/store.json's world entry names the branch commit it was pushed as.
-WORLD_BRANCH = 'world'
-WORLD_REF = 'refs/remotes/origin/' + WORLD_BRANCH
-# The release the last push replaced, kept one more round on its own branch (rotated by each push of the world): a release
-# pushed from a branch that never lands (release.sh pushes before landing) does not leave Indemma's main without its land.
-# pull reads a record's world from either; at most two bakes are on GitHub.
-WORLD_PREV_BRANCH = 'world-prev'
-WORLD_PREV_REF = 'refs/remotes/origin/' + WORLD_PREV_BRANCH
 # The previous copies a pull replaces (one keeper, keep_previous()): a dated set each under storage/store-kept/, the last
 # KEEP_PREVIOUS sets kept, restored whole by `tools/store.sh restore NAME`.
 KEPT_DIR = 'store-kept'
@@ -404,9 +393,9 @@ def placed(root=ROOT, record=None):
         out.append({'where': 'placed', 'store': 'placed', 'path': f'maps/ (sha256 {made["map_sha256"]})', 'file': map_file(),
                     'sha256': made['map_sha256'], 'why': 'neither data/map nor a map of data/store.json has this sha256'})
     # The grid is a file of the world pack (BAKE.14): pull_packs() puts it, pack_report() checks it. A record from before
-    # the world branch (its world entry has no `branch`) still names it apart, as world/height_fine-<sha8>.bin of the
-    # main tree or its history: until the release that moves the world to the branch lands everywhere.
-    legacy = not ((record.get('packs') or {}).get('world') or {}).get('branch')
+    # its commit of its own (its world entry has no `commit`) still names it apart, as world/height_fine-<sha8>.bin of the
+    # main tree or its history.
+    legacy = not ((record.get('packs') or {}).get('world') or {}).get('commit')
     g = by_sha(files, 'world/height_fine-', made['grid_sha256']) if legacy and made['grid_sha256'] else None
     if g: add(g, os.path.join(root, 'data/world/height_fine.bin'))
     arda = store_paths.arda_pulled(root)  # where pull copies the Arda inputs out to and push reads them from
@@ -416,7 +405,7 @@ def placed(root=ROOT, record=None):
     return out
 
 
-# --- the world branch (WORLD_BRANCH) ---------------------------------------------------------------------------------
+# --- the baked world (a commit of its own, store_world_files) -------------------------------------------------------
 
 def git_bytes(repo, rev, path):
     """The bytes of `path` at commit `rev` of the store, or None (no such commit here, or no such file in it)."""
@@ -429,25 +418,6 @@ def has_commit(repo, rev):
     return bool(rev) and git(repo, 'cat-file', '-e', f'{rev}^{{commit}}', check=False).returncode == 0
 
 
-def world_head(repo, ref=WORLD_REF):
-    """The world branch's commit as last fetched (WORLD_REF; WORLD_PREV_REF for the release before it), or None."""
-    r = git(repo, 'rev-parse', '-q', '--verify', ref, check=False)
-    return r.stdout.strip() if r.returncode == 0 else None
-
-
-def fetch_world(repo):
-    """Fetch the world branch and world-prev from GitHub into WORLD_REF and WORLD_PREV_REF (force-pushed by each release,
-    so the fetch is forced; a branch GitHub lacks is dropped here too). Returns the world branch's commit, or None."""
-    listed = git(repo, 'ls-remote', '--heads', 'origin', WORLD_BRANCH, WORLD_PREV_BRANCH, check=False).stdout
-    heads = {line.split('\t', 1)[1] for line in listed.split('\n') if '\t' in line}
-    for branch, ref in ((WORLD_BRANCH, WORLD_REF), (WORLD_PREV_BRANCH, WORLD_PREV_REF)):
-        if f'refs/heads/{branch}' in heads:
-            git(repo, 'fetch', '-q', 'origin', f'+refs/heads/{branch}:{ref}')
-        else:
-            git(repo, 'update-ref', '-d', ref, check=False)
-    return world_head(repo)
-
-
 def world_store(repo, rev):
     """The store name (packs/world-<id8>) of the world pack commit `rev` holds, or None."""
     if not has_commit(repo, rev): return None
@@ -457,73 +427,47 @@ def world_store(repo, rev):
 
 
 def world_rev(repo, entry):
-    """The commit a record's world entry can be read from: its own `commit` where this store checkout has it, else the
-    world branch or world-prev as fetched where one holds the same manifest; None where none does (two later releases
-    replaced it)."""
-    for rev in (entry.get('commit'), world_head(repo), world_head(repo, WORLD_PREV_REF)):
-        data = git_bytes(repo, rev, entry['store'] + '.json')
-        if data is not None and hashlib.sha256(data).hexdigest() == entry['sha256']:
-            return rev
-    return None
+    """The commit a record's world entry names, where this store checkout has it with the manifest the entry names; else None."""
+    data = git_bytes(repo, entry.get('commit'), entry['store'] + '.json')
+    return entry['commit'] if data is not None and hashlib.sha256(data).hexdigest() == entry['sha256'] else None
 
 
-def kept_world(repo, root):
-    """The store commit of the world this checkout's data/store.json records (before this push rewrites it), when the
-    store checkout has that commit (it was on world or world-prev as fetched); else None."""
-    entry = ((load_record(root) or {}).get('packs') or {}).get('world') or {}
-    commit = entry.get('commit')
-    return commit if entry.get('branch') == WORLD_BRANCH and has_commit(repo, commit) else None
+def main_record(root):
+    """data/store.json at origin/main, as last fetched in ROOT ({} where there is no such ref or it cannot be read)."""
+    r = subprocess.run(['git', '-C', root, 'show', 'refs/remotes/origin/main:data/store.json'], capture_output=True, text=True, check=False)
+    try:
+        record = json.loads(r.stdout) if r.returncode == 0 else {}
+    except ValueError:
+        return {}
+    return record if isinstance(record, dict) else {}
 
 
 def main_world(repo, root):
-    """FIX.853: the store commit of the world Indemma's main names (data/store.json at origin/main, as last fetched in ROOT),
-    when this store checkout has it; else None (no git checkout, no such ref, or the commit is gone). A package that pushes
-    its world more than once (a resumed publish, doors 2026-12-03) carries its own first world in its record by then: the
-    world kept on world-prev must still be main's, or every branch's store check fails until the package lands."""
-    r = subprocess.run(['git', '-C', root, 'show', 'refs/remotes/origin/main:data/store.json'], capture_output=True, text=True)
-    if r.returncode != 0:
-        return None
-    try:
-        entry = (json.loads(r.stdout).get('packs') or {}).get('world') or {}
-    except (ValueError, AttributeError):
-        return None
-    commit = entry.get('commit')
-    return commit if entry.get('branch') == WORLD_BRANCH and has_commit(repo, commit) else None
+    """The store commit of the world Indemma's main names, when this store checkout has it; else None."""
+    commit = ((main_record(root).get('packs') or {}).get('world') or {}).get('commit')
+    return commit if has_commit(repo, commit) else None
 
 
 def send_world(repo, root, pk, message):
-    """The world branch becomes one commit, no parent, holding this checkout's world pack (packs/world-<id8>/ and its
-    manifest), force-pushed to GitHub: the land a release replaces leaves the store's history (the user, 2026-10-29).
-    Returns the commit."""
-    commit = store_upload.build_world_commit(sys.modules[__name__], repo, root, pk, message)
-    # The release the branch holds goes to world-prev first, in the same push: never a moment with neither on GitHub.
-    # FIX.791 9a: world-prev keeps the world this checkout's record names (main's, in a package) wherever the store has
-    # it, not merely the branch's head: on 2026-12-02 two failed packages pushed in turn, the second rotated the first
-    # failed one onto world-prev and main's own world off both refs, and every later package failed at its sync.
-    # FIX.853: main's world first (origin/main's record), wherever the store has it: the record here may already name a world
-    # this package pushed on an earlier attempt.
-    replaced = main_world(repo, root) or kept_world(repo, root) or world_head(repo)
-    refs = [f'+{commit}:refs/heads/{WORLD_BRANCH}']
-    if replaced and replaced != commit:
-        refs.append(f'+{replaced}:refs/heads/{WORLD_PREV_BRANCH}')
-    r = git(repo, 'push', '-q', '--atomic', 'origin', *refs, check=False)
-    if r.returncode != 0:
-        raise Stop(f'git push of the world branch failed:\n{(r.stdout + r.stderr).strip()}')
-    git(repo, 'update-ref', WORLD_REF, commit)
-    if replaced and replaced != commit:
-        git(repo, 'update-ref', WORLD_PREV_REF, replaced)
-        print(f'world    the release it replaces, {world_store(repo, replaced)} at {replaced[:12]}, kept on {WORLD_PREV_BRANCH}')
+    """This checkout's world pack as one commit with no parent, sent as a release file of its own. Returns the commit."""
+    commit = store_upload.world_commit(sys.modules[__name__], repo, root, pk, message)
+    try:
+        said = store_upload.send_alone(sys.modules[__name__], repo, pk.store, commit)
+    except (store_world_files.Unreachable, subprocess.CalledProcessError) as error:
+        raise Stop(f'the baked world {pk.store} was not sent: {error}') from error
+    store_world_files.keep(sys.modules[__name__], repo, commit, main_world(repo, root))
+    print(f'world    {pk.store} at {commit[:12]}: release file {store_world_files.file_name(pk.store, commit)} {said}')
     return commit
 
 
 def drop_world_from_main(repo):
-    """git rm the world packs and the grids from the store's main tree: they live on the world branch now (the main
-    branch's history keeps the old ones until the user's one-time cleanup). Returns how many paths went."""
+    """git rm the world packs and the grids from the store's main tree: each baked world is a release file. Returns how many
+    paths went."""
     gone = sorted(glob.glob(os.path.join(repo, PACKS_DIR, 'world-*')) + glob.glob(os.path.join(repo, 'world', 'height_fine-*.bin')))
     for path in gone:
         git(repo, 'rm', '-r', '-q', '--cached', '--ignore-unmatch', os.path.relpath(path, repo))
         shutil.rmtree(path) if os.path.isdir(path) else os.remove(path)
-        print(f'removed  {os.path.relpath(path, repo)} from the main tree (the world branch holds the baked world)')
+        print(f'removed  {os.path.relpath(path, repo)} from the main tree (a baked world is a release file)')
     return len(gone)
 
 
@@ -731,7 +675,7 @@ class Pack:
     def entry(self, commit=None):
         e = {'folder': self.folder, 'store': self.store, 'sha256': self.sha256, 'files': len(self.files),
              'bytes': sum(b for _, b in self.files.values())}
-        if self.name == 'world': e.update({'branch': WORLD_BRANCH, 'commit': commit})
+        if self.name == 'world': e['commit'] = commit
         if self.made_of: e['made_of'] = self.made_of
         return e
 
@@ -745,7 +689,7 @@ def manifest_of(repo, entry):
     """The manifest a record's pack entry names ({path: {sha256, bytes}}), from the store's tree or its history; None
     when the store lacks it."""
     path = entry['store'] + '.json'
-    if entry.get('branch'):
+    if entry.get('commit'):
         data = git_bytes(repo, world_rev(repo, entry), path)
         return json.loads(data)['files'] if data is not None else None
     if tree_sha(repo, path) == entry['sha256']:
@@ -768,19 +712,16 @@ def checkout_state(root=ROOT):
 
 def packs_record(root, repo, old):
     """data/store.json's "packs" for `tools/store.sh record`: each pack as this checkout has it where the store holds
-    that version as its one current version (the main tree's pack, the world branch's commit), else the old record's
+    that version as its one current version (the main tree's pack; the world the old record names), else the old record's
     entry. Returns (record, unsent pack names). A push records only the packs it sent (write_record(sent=...))."""
     sums, out, unsent = Sums(root), {}, []
-    head = world_head(repo)
+    world = old.get('world', {}).get('commit')
     for name in PACK_NAMES:
         pk = Pack(root, name, sums, repo)
-        if name == 'world':
-            data = git_bytes(repo, head, pk.store + '.json')
-            current = data is not None and hashlib.sha256(data).hexdigest() == pk.sha256
-        else:
-            current = tree_sha(repo, pk.store + '.json') == pk.sha256
+        recorded = old['world']['sha256'] if name == 'world' and world else None
+        current = (recorded if name == 'world' else tree_sha(repo, pk.store + '.json')) == pk.sha256
         if pk.files and current:
-            out[name] = pk.entry(head if name == 'world' else None)
+            out[name] = pk.entry(world if name == 'world' else None)
         else:
             if name in old: out[name] = old[name]
             if pk.files and old.get(name, {}).get('sha256') != pk.sha256: unsent.append(name)
@@ -801,7 +742,8 @@ def pack_report(root, repo, record):
         here = pack_files(root, name)
         if files is None:
             notes.append(f'pack {name}: its manifest {e["store"]}.json sha256 {e["sha256"][:12]} is not in the store '
-                         f'checkout (tools/store.sh pull fetches it; the machine that made it runs push)')
+                         f'checkout (tools/store.sh pull fetches it; the machine that made it runs push)'
+                         + store_clone.older_history(sys.modules[__name__], repo))
             counts[name] = (e['files'], e['files'], 0, 0)
             missing.append({'where': 'pack', 'store': name, 'path': e['store'] + '.json', 'sha256': e['sha256'],
                             'file': os.path.join(root, e['folder'])})
@@ -1030,7 +972,7 @@ def remove_empty_dirs(root, paths, stops):
 def pull_packs(root, repo, record, link_from=None, park=False):
     """Put each pack's version the record names here: its big files hard links to `link_from`'s (the main checkout)
     where those are the pack's (not the world pack's), else copies of the store checkout's, else from the store's
-    history; the world pack from its commit on the world branch. A file of the folder the manifest lacks that this
+    history; the world pack from its own commit. A file of the folder the manifest lacks that this
     checkout got from the store (its record of what pull placed, else the store's history of the pack) is taken away,
     kept first (FIX.769, dropped_files()); one that differs is left and named; one the store never had is new here
     (check lists it). Before a file is replaced, the previous copies are kept (keep_previous()): the whole world pack as it
@@ -1049,7 +991,7 @@ def pull_packs(root, repo, record, link_from=None, park=False):
         if name != 'world':
             t, l = dropped_files(root, repo, name, files, sums, before.get(name))
             dropped += t; dropped_left += l
-        rev = world_rev(repo, e) if e.get('branch') else None
+        rev = world_rev(repo, e) if e.get('commit') else None
         inside[name] = store_inside.Inside(sys.modules[__name__], repo, e, files)
         changed = []
         held = release_set.allowed(root, name, files)
@@ -1060,10 +1002,10 @@ def pull_packs(root, repo, record, link_from=None, park=False):
             here = os.path.isfile(file) and not os.path.islink(file)
             if here and os.path.getsize(file) == v['bytes'] and sums.of(file) == v['sha256']: continue
             src_tree = os.path.join(repo, sp)
-            if here and not e.get('branch') and own_work(repo, name, p, file, src_tree, sums, before.get(name)):
+            if here and not e.get('commit') and own_work(repo, name, p, file, src_tree, sums, before.get(name)):
                 keep.append(f'{e["folder"]}/{p}')
             changed.append((p, v, file, sp, src_tree))
-        if changed and e.get('branch'):
+        if changed and e.get('commit'):
             keep += [f'{e["folder"]}/{p}' for p in pack_files(root, name)]
         for p, v, file, sp, src_tree in changed:
             writes.append((name, e, p, v, file, sp, src_tree, rev))
@@ -1081,7 +1023,7 @@ def pull_packs(root, repo, record, link_from=None, park=False):
             data = git_bytes(repo, rev, sp)
             if data is None:
                 lost.append(f'{e["folder"]}/{p}'); continue
-            put(file, data=data); done = 'from the world branch'
+            put(file, data=data); done = 'from the baked world\'s commit'
         if not done and link_from and name != 'world' and v['bytes'] >= LINK_BYTES and not p.endswith(NO_LINK):
             src = os.path.join(link_from, e['folder'], p)
             if (os.path.isfile(src) and not os.path.islink(src) and os.path.getsize(src) == v['bytes']
@@ -1131,9 +1073,9 @@ def pull_packs(root, repo, record, link_from=None, park=False):
     for p in lost[:20]: print(f'not in the store: {p} (the machine that has it runs tools/store.sh push)')
     if len(lost) > 20: print(f'... and {len(lost) - 20} more not in the store')
     world = packs.get('world', {})
-    if world.get('branch') and world_rev(repo, world) is None:
-        print(f'the world branch holds {world_store(repo, world_head(repo)) or "nothing"}, not this record\'s {world["store"]} '
-              f'(commit {(world.get("commit") or "none")[:12]}): a later release replaced it and no release file gave it; merge indemma\'s main')
+    if world.get('commit') and world_rev(repo, world) is None:
+        print(f'the baked world {world["store"]} (commit {world["commit"][:12]}) this record names is not in this store checkout and '
+              f'no release file gave it: run tools/store.sh pull without --local, or merge indemma\'s main')
     return lost
 
 
@@ -1199,7 +1141,7 @@ def report(root=ROOT, where=None):
 
     work = working_files(repo) if have_repo else {}
     if not have_repo:
-        notes.append(f'no store checkout at {repo}: git clone {REPO_URL} {repo} (docs/setup.md), then tools/store.sh pull')
+        notes.append(f'no store checkout at {repo}: git clone {store_clone.address(record)} {repo} (docs/setup.md), then tools/store.sh pull')
     if record is None:
         notes.append(f'no {RECORD} in this checkout')
     if have_repo and record is not None:
@@ -1254,19 +1196,15 @@ def report(root=ROOT, where=None):
 
 
 def world_notes(root, repo, record):
-    """What check says of the world pack: the record's commit against the world branch as fetched, and world.json's grid
+    """What check says of the world pack: whether this store checkout has the commit the record names, and world.json's grid
     against the pack's height_fine.bin (one line naming both where they differ)."""
     e, notes = (record.get('packs') or {}).get('world'), []
     if not e: return notes
-    if not e.get('branch'):
-        notes.append(f'the world pack {e["store"]} is recorded in the store\'s main tree (before the world branch): '
-                     f'the next release pushes it to the branch `{WORLD_BRANCH}`')
+    if not e.get('commit'):
+        notes.append(f'the world pack {e["store"]} is recorded in the store\'s main tree: the next release keeps its own as a release file')
         return notes
-    head = world_head(repo)
-    if head != e.get('commit'):
-        notes.append(f'the world branch (as fetched) holds {world_store(repo, head) or "nothing"} at {(head or "none")[:12]}, this '
-                     f'record {e["store"]} at {(e.get("commit") or "none")[:12]}' +
-                     ('' if world_rev(repo, e) else ': gone from the store (a later release replaced it), merge indemma\'s main'))
+    if world_rev(repo, e) is None:
+        notes.append(f'the baked world {e["store"]} at {e["commit"][:12]} is not in this store checkout: tools/store.sh pull takes its release file')
     files = manifest_of(repo, e)
     grid = world_made(root)['grid_sha256']
     if files is not None and grid and (files.get('height_fine.bin') or {}).get('sha256') != grid:
@@ -1310,7 +1248,7 @@ def show(rep, full=False):
 def need_repo():
     repo = store_paths.store_repo()
     if not store_paths.has_store_repo():
-        raise Stop(f'no store checkout at {repo}.\n  git clone {REPO_URL} {repo}\n  (docs/setup.md; MUME_STORE_REPO names another place)')
+        raise Stop(f'no store checkout at {repo}.\n  git clone {store_clone.address(load_record())} {repo}\n  (docs/setup.md; MUME_STORE_REPO names another place)')
     return repo
 
 
@@ -1340,14 +1278,15 @@ def pull(root=ROOT, fetch=True, link_from=None, kind=None):
     repo = need_repo()
     if kind: release_set.set_mode(root, kind)
     print(f'checkout {root}: a {release_set.mode(root)} checkout (FEAT.440: tools/store.sh pull --library or --release)')
+    if fetch: store_clone.refuse_unfinished(sys.modules[__name__], repo)
     print(f'store checkout {repo}: {update_from_remote(repo) if fetch else "not fetched (--local)"}')
-    if fetch:
-        head = fetch_world(repo)
-        print(f'world branch: {world_store(repo, head) + " at " + head[:12] if head else "none on GitHub"}')
     record = load_record(root) or {}
+    if fetch:
+        for line in store_clone.pulled(sys.modules[__name__], root, repo): print(line)
     world = (record.get('packs') or {}).get('world') or {}
-    if fetch and world.get('branch') and world.get('commit') and world_rev(repo, world) is None:
-        print(f'world    {store_world_files.take(sys.modules[__name__], repo, world["store"], world["commit"])}')
+    if fetch and world.get('commit') and world_rev(repo, world) is None:
+        taken = store_world_files.take(sys.modules[__name__], repo, world['store'], world['commit'], main_world(repo, root))
+        print(f'world    {taken}')
     if record.get('packs'):
         pull_packs(root, repo, record, link_from if link_from is not None else main_checkout(root), park=(kind == 'release'))
     missing, differing, _ = compare([e for e in placed(root) if not e.get('why')], {})
@@ -1427,8 +1366,9 @@ def extra_maps(specs, work, notes):
 
 def plan_packs(root, repo, only=None):
     """The packs push sends: (send [Pack], conflicts [(pack, why)], notes). A pack is sent whole when the store's tree
-    lacks this version of it and holds no version or the one this checkout's record had (or, for the world pack, its
-    own folder is new); a store version another branch pushed is a conflict."""
+    lacks this version of it and holds no version or the one this checkout's record had; a store version another branch
+    pushed is a conflict. The baked world goes when the record does not name it or its release file is missing; no bake
+    replaces another, so it never conflicts."""
     old, sums = (load_record(root) or {}).get('packs', {}), Sums(root)
     send, conflicts, notes = [], [], []
     for name in PACK_NAMES:
@@ -1436,24 +1376,17 @@ def plan_packs(root, repo, only=None):
         pk = Pack(root, name, sums, repo)
         if not pk.files: continue
         if name == 'world':
-            # The world branch holds one bake: this one is sent where the branch holds none or the one this checkout's
-            # record names (or a record from before the branch); a release another branch pushed is a conflict.
-            head = world_head(repo)
-            held = world_store(repo, head)
-            data = git_bytes(repo, head, held + '.json') if held else None
-            theirs = hashlib.sha256(data).hexdigest() if data is not None else None
-            if theirs == pk.sha256: continue
+            mine = old.get(name, {})
+            if mine.get('sha256') == pk.sha256 and mine.get('commit'):
+                try:
+                    if store_world_files.there(sys.modules[__name__], repo, mine): continue
+                except store_world_files.Unreachable as error:
+                    notes.append(f'pack world: its release file could not be asked for ({error}): not sent'); continue
             grid = world_made(root)['grid_sha256']
             if grid and (pk.files.get('height_fine.bin') or (None,))[0] != grid:
                 notes.append(f'pack world: data/world/height_fine.bin is not the grid world.json names ({grid[:12]}): not sent')
                 continue
-            mine = old.get(name, {})
-            if theirs is None or theirs == mine.get('sha256') or not mine.get('branch'): send.append(pk)
-            else: conflicts.append((pk, f'the world branch holds {held} (manifest sha256 {theirs[:12]}), not the release '
-                                        f'this checkout\'s record names ({mine.get("store", "none")}): another release was '
-                                        f'pushed; merge indemma\'s main first. If that release never landed on main (its '
-                                        f'branch was dropped), --take-mine sends this one; the one it replaces stays on '
-                                        f'{WORLD_PREV_BRANCH} one round'))
+            send.append(pk)
             continue
         theirs = tree_sha(repo, pk.store + '.json')
         if theirs == pk.sha256: continue
@@ -1542,12 +1475,13 @@ def push(root=ROOT, take_mine=False, keep_store=False, big=False, message=None, 
     """`only`: of the packs, send these (a first push of a gigabyte goes in parts); the map, grid and Arda inputs are
     looked at each time. `everything` (--all) and a source folder in `only` are refused (KEEP_RULE)."""
     repo = need_repo()
+    store_clone.refuse_other_store(sys.modules[__name__], root, repo)
+    store_clone.guard(sys.modules[__name__], repo)
     if everything or (only and set(only) & {*store_paths.STORES, *store_paths.FOLDERS}):
         raise Stop(KEEP_RULE)
     if only and set(only) - set(PACK_NAMES):
         raise Stop(f'no pack {", ".join(sorted(set(only) - set(PACK_NAMES)))}: {", ".join(PACK_NAMES)}')
     print(f'store checkout {repo}: {update_from_remote_or_note(repo)}')
-    fetch_world(repo)
     work = working_files(repo)
     copies, conflicts, notes = plan(root, repo, work)
     copies += extra_maps(add_maps or [], work, notes)
@@ -1606,26 +1540,17 @@ def push(root=ROOT, take_mine=False, keep_store=False, big=False, message=None, 
         git(repo, 'commit', '-q', '-m', subject)
         print(f'commit   {len(changed)} files, {total / 1e6:.1f} MB added or changed')
     world = next((pk for pk in packs if pk.name == 'world'), None)
-    if world is None and (only is None or 'world' in only):
-        confirmed = confirmed_world(root, repo)
-        if confirmed:
-            sent['world'] = confirmed
-            print(f'world    {confirmed["store"]} is on branch {WORLD_BRANCH} at {confirmed["commit"][:12]} already (an earlier push '
-                  'reached GitHub): recorded, not sent again')
     if world is not None:
         msg = message or f'world: {world.store_name} from {socket.gethostname()} ({len(world.files)} files, {sum(b for _, b in world.files.values()) / 1e6:.1f} MB)'
         if stage_only:
-            commit, replaced = store_upload.stage_world(sys.modules[__name__], repo, root, world, msg)
+            commit = store_upload.stage_world(sys.modules[__name__], repo, root, world, msg)
             sent['world'] = world.entry(commit)
-            store_upload.save_staged(sys.modules[__name__], repo, commit, replaced)
             print(f'world    {world.store} staged locally at {commit[:12]} (ref {store_upload.staged_ref(commit)})')
         else:
-            commit = send_world(repo, root, world, msg)
-            sent['world'] = world.entry(commit)
-            print(f'world    {world.store} -> branch {WORLD_BRANCH} at {commit[:12]} (force-pushed: the one bake the branch holds)')
+            sent['world'] = world.entry(send_world(repo, root, world, msg))
     if git(repo, 'rev-parse', '-q', '--verify', 'HEAD', check=False).returncode == 0:
         send(repo)
-    verify_sent(repo, {k: v for k, v in sent.items() if k != 'world'} if stage_only else sent)
+    verify_sent(repo, {k: v for k, v in sent.items() if k != 'world'})
     write_record(root, repo, sent)
     return 0
 
@@ -1643,27 +1568,19 @@ def origin_head(repo, branch):
 def verify_sent(repo, sent):
     """FIX.788: a push says done only once GitHub holds what it sent. On 2026-12-02 00:41 a push on a full disk said
     `done` and wrote data/store.json naming a world commit GitHub never got; every store check failed after. Here: the
-    world branch on GitHub points at the world entry's commit, the store branch at this checkout's HEAD, and each pack's
-    manifest is in the commit that carries it. Anything else stops the push before the record is written."""
+    store branch on GitHub points at this checkout's HEAD, and each pack's manifest is in the commit that carries it (a
+    baked world's release file is checked as it is sent, store_world_files.send()). Anything else stops the push before
+    the record is written."""
     missing = []
-    world = sent.get('world')
-    if world:
-        at = origin_head(repo, WORLD_BRANCH)
-        if at != world.get('commit'):
-            missing.append(f'branch {WORLD_BRANCH} on GitHub is at {(at or "nothing")[:12]}, not the world commit '
-                           f'{str(world.get("commit"))[:12]} just sent')
-        elif git(repo, 'cat-file', '-e', f'{world["commit"]}:{world["store"]}.json', check=False).returncode != 0:
-            missing.append(f'the world commit {world["commit"][:12]} lacks its manifest {world["store"]}.json')
-    others = {name: entry for name, entry in sent.items() if name != 'world'}
     head = git(repo, 'rev-parse', '-q', '--verify', 'HEAD', check=False).stdout.strip()
     if head:
         at = origin_head(repo, BRANCH)
         if at != head:
             missing.append(f'branch {BRANCH} on GitHub is at {(at or "nothing")[:12]}, not this checkout\'s {head[:12]}')
-        for name, entry in others.items():
+        for name, entry in sent.items():
             if git(repo, 'cat-file', '-e', f'{head}:{entry["store"]}.json', check=False).returncode != 0:
                 missing.append(f'pack {name}: its manifest {entry["store"]}.json is not in {head[:12]}')
-    elif others:
+    elif sent:
         missing.append('packs were sent but the store checkout has no commit')
     if missing:
         raise Stop('the push did not reach GitHub whole; data/store.json was NOT written (a full disk or a failed git push):\n' +
@@ -1681,7 +1598,7 @@ def update_from_remote_or_note(repo):
 
 def send(repo):
     r = git(repo, 'push', '-q', '-u', 'origin', f'HEAD:{BRANCH}', check=False)
-    where = git(repo, 'remote', 'get-url', 'origin', check=False).stdout.strip() or REPO_URL
+    where = git(repo, 'remote', 'get-url', 'origin', check=False).stdout.strip() or 'the store'
     if r.returncode == 0: print(f'pushed   {git(repo, "rev-parse", "--short", "HEAD").stdout.strip()} to {where}'); return
     if remote_has_branch(repo):
         git(repo, 'fetch', '-q', 'origin', BRANCH)
@@ -1707,21 +1624,22 @@ def write_record(root=ROOT, repo=None, sent=None):
     packs_record()."""
     repo = repo or need_repo()
     files = head_files(repo)
-    old = (load_record(root) or {}).get('packs', {})
+    before = load_record(root) or {}
+    old = before.get('packs', {})
     if sent is not None:
         packs, unsent = {**old, **sent}, []
     else:
         packs, unsent = packs_record(root, repo, old)
     commit = git(repo, 'rev-parse', 'HEAD', check=False).stdout.strip() or None
-    head = {'_comment': 'tools/store.sh (tools/store_check.py): every file of the store repository indemma-store, '
+    head = {'_comment': 'tools/store.sh (tools/store_check.py): every file of the store repository `store`, '
                         'by its path there, sha256 and bytes, as its commit `commit` holds them, but the packs\' '
                         '(packs/); and in `packs` the version of each pack this Indemma commit uses: the checkout '
                         'folder, the store name, the sha256 of its manifest (packs/<store name>.json), its file count '
                         'and bytes. pull and check compare this machine against it; push rewrites it. On a merge '
-                        'conflict here, take either side (in `packs`, the newer pack; for the world pack the one the world '
-                        'branch holds, which tools/store.sh check names), run tools/store.sh pull, then tools/store.sh '
+                        'conflict here, take either side (in `packs`, the newer pack; for the world pack the bake made from '
+                        'the merged inputs), run tools/store.sh pull, then tools/store.sh '
                         'record. A push writes only the entries of the packs it sent. FEAT.47, docs/setup.md',
-            'store': REPO_URL, 'commit': commit}
+            'store': store_clone.address(before, sys.modules[__name__], repo), 'commit': commit}
     body = ',\n'.join(f'\t\t{json.dumps(p)}: {json.dumps({"sha256": s, "bytes": b})}' for p, (s, b) in sorted(files.items()))
     text = json.dumps(head, indent='\t')[:-2] + ',\n\t"files": {\n' + body + '\n\t}'
     if packs:
@@ -1910,7 +1828,7 @@ def record_provenance(provenance, faults):
 def world_pending(root=ROOT):
     """FIX.671, after a release whose store push failed: (code, line). 0: data/world holds one verified world (every world-pack
     output by the sum its manifest.json records, the grid world.json names, and FIX.686: release verify passed on that manifest,
-    VERIFIED) that data/store.json does not record yet: publish it (push --only=world; where the world branch already holds it,
+    VERIFIED) that data/store.json does not record yet: publish it (push --only=world; where a release file already holds it,
     the push only records it). 1: data/store.json records this world: nothing to publish (release step 11 pushes only after
     verify). 3: data/world is not one world (a stale grid, files of another bake, no manifest): nothing may be published;
     a release bakes it again. 4: one world, unpublished, but no stamp of a passed verify on it (verify failed or was
@@ -1934,22 +1852,6 @@ def world_pending(root=ROOT):
     if why:
         return 4, (f'not verified: {why}: no release verify passed on this world; a release bakes and verifies it again (land.sh --bake)')
     return 0, f'pending: data/world is {pk.store_name}, data/store.json records {entry.get("store", "none").split("/")[-1]}'
-
-
-def confirmed_world(root, repo):
-    """FIX.671: the world pack entry to record when the world branch (as just fetched) already holds this checkout's world pack
-    but data/store.json does not name it: a push that timed out after GitHub took it. None otherwise."""
-    pk = Pack(root, 'world', Sums(root))
-    if not pk.files:
-        return None
-    head = world_head(repo)
-    held = world_store(repo, head) if head else None
-    data = git_bytes(repo, head, held + '.json') if held else None
-    if data is None or hashlib.sha256(data).hexdigest() != pk.sha256:
-        return None
-    if (((load_record(root) or {}).get('packs') or {}).get('world') or {}).get('sha256') == pk.sha256:
-        return None
-    return pk.entry(head)
 
 
 @contextlib.contextmanager
@@ -2013,7 +1915,7 @@ def main(argv=None):
         does.add_argument('--prune', action='store_true', help='list the files nothing names; with --yes remove them')
         ap.add_argument('--yes', action='store_true')
     elif command == 'verify-record':
-        ap.add_argument('--strict-world', action='store_true')
+        ap.add_argument('--strict-world', action='store_true', help='the same check; land.sh still asks for it')
         ap.add_argument('--quiet', action='store_true')
     elif command not in ('gitignore', 'record', 'world-ready', 'world-pending', 'provenance', 'upload-world'):
         print(__doc__.split('\n\n')[1], file=sys.stderr); return 2
@@ -2031,8 +1933,10 @@ def main(argv=None):
             if command == 'upload-world': return store_upload.upload_world(sys.modules[__name__])
             if command == 'world-files':
                 return store_world_files.command(sys.modules[__name__], ROOT, need_repo(), a.send, a.prune, a.yes)
-            if command == 'verify-record': return store_upload.verify_record(sys.modules[__name__], strict_world=a.strict_world, quiet=a.quiet)
-            if command == 'record': write_record(); return 0
+            if command == 'verify-record': return store_upload.verify_record(sys.modules[__name__], quiet=a.quiet)
+            if command == 'record':
+                store_clone.refuse_other_store(sys.modules[__name__], ROOT, need_repo())
+                write_record(); return 0
             if command == 'world-ready':
                 line = world_ready()
                 if line: print(line)

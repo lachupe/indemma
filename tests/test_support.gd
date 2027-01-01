@@ -468,6 +468,7 @@ func end_test(code: int = 0) -> void:
 	if Engine.has_meta(RUNNER_META):
 		(Engine.get_meta(RUNNER_META) as Object).call(&"test_finished", code)
 	else:
+		Workers.end_all()
 		quit(code)
 
 func fast_rooms_off() -> void:

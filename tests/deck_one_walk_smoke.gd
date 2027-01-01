@@ -22,7 +22,7 @@ const STEP: float = 0.25
 const PARALLEL: float = 0.998
 ## Every look build_bridge() has an arm or a build for ("" is the plank deck), besides ObjectBridges.PLACEHOLDERS and
 ## WATERFRONT_DECKS.
-const LOOKS: Array[String] = ["", "silver", "gilded", "iron", "natural", "natural_turf", "stone", "marble", "rope", "log", "fallen",
+const LOOKS: Array[String] = ["", "silver", "silver_hung", "gilded", "iron", "natural", "natural_turf", "stone", "marble", "rope", "log", "fallen",
 	"elven", "covered", "covered_stone", "covered_rope", "covered_hide"]
 
 func run() -> void:

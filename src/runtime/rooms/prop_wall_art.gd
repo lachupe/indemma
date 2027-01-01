@@ -163,6 +163,9 @@ static func outer_side(catalogue: MapCatalogue, id: String, side: int) -> bool:
 static func house_parts(finish: Dictionary, side: int, outer: bool, cells: Vector2) -> Array[Dictionary]:
 	var half: float = Grid.SIZE / 2.0
 	var face: float = half - HouseKitCrown.PROUD / cells.y
+	var plan := TypedRead.dict(finish, "plan")
+	if WholeHouse.is_whole(plan) and TypedRead.flag(plan, BuildingIndex.SMALL):
+		face = BuildingIndex.reach_of(TypedRead.arr(plan, WholeHouse.INSIDE), RectIndex.side_normal(side)) / cells.y
 	var framed: bool = outer and not TypedRead.arr(finish, "framing").is_empty()
 	var parts: Array[Dictionary] = [{"from": -half, "to": half, "face": face, "kind": "beam" if framed else "wall"}]
 	for glass: Rect2 in (TypedRead.dict(finish, "windows").get(side, []) if outer else []):
@@ -645,7 +648,7 @@ static func place_wall_art(group: Node3D, room: MapRoomView, sides: Array[Dictio
 					["footprint", 0.0], ["carries", []], ["scenery", false], ["movable", false], ["art", art], ["picture", str(choice["picture"])]]:
 				holder.set_meta(meta[0], meta[1])
 			records.append({"name": MURAL, "kind": MURAL, "position": slot["position"], "yaw": slot["yaw"], "place": "wall",
-				"index": index, "item": item["id"], "origin": item["origin"], "pinned": false})
+				"index": index, "item": item["id"], "origin": item["origin"], "pinned": false, "art": art})
 			var from: float = float(laid["centre"]) - float(laid["width"]) / 2.0
 			var to: float = float(laid["centre"]) + float(laid["width"]) / 2.0
 			if not bool(laid["band"]):

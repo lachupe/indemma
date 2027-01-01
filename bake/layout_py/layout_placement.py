@@ -983,7 +983,7 @@ def place(layout, record, sky, hillside_homes=None):
         set_door(layout, record, -1)
         put_fit(record, gm.ZERO2, gm.ZERO2, gm.ZERO2, 0.0)
         record["footprint_by"] = "none"
-        record["footprint_centre"] = gm.INF3
+        record.pop("footprint_centre", None)
         record["display"] = space_schema.said_display(entry) if space_schema.says_display(entry) else "hidden"
         record["display_by"] = "hand" if space_schema.says_display(entry) else "no way in"
         record["transform"] = gm.IDENTITY

@@ -6,6 +6,9 @@ static func key_source(path: String) -> RoomKey.Source:
 	return RoomKey.Source.SHIPPED if path in MapOverlay.DEFAULTS else RoomKey.Source.OWN
 
 static func read_file(overlay: MapOverlay, path: String) -> Dictionary:
+	return read_as(overlay, path, key_source(path))
+
+static func read_as(overlay: MapOverlay, path: String, source: RoomKey.Source) -> Dictionary:
 	var parsed: Variant = JsonFile.read_quiet(path)
 	if not parsed is Dictionary:
 		overlay.error = "Invalid overlay JSON: " + path
@@ -44,7 +47,7 @@ static func read_file(overlay: MapOverlay, path: String) -> Dictionary:
 			if not patch is Dictionary:
 				overlay.error = "Overlay entry %s/%s must be an object in %s" % [group, key, path]
 				return {}
-			var reason: String = OverlaySchema.space_error(patch) if group == "spaces" else OverlaySchema.patch_error(patch)
+			var reason: String = OverlaySchema.space_error(patch) if group == "spaces" else OverlaySchema.patch_error(patch, source == RoomKey.Source.SHIPPED)
 			if not reason.is_empty():
 				overlay.error = "%s in %s/%s (%s)" % [reason, group, key, path]
 				return {}

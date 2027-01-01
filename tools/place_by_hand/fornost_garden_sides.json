@@ -1,0 +1,127 @@
+{
+	"name": "fornost-garden-sides",
+	"who": "the user, 2026-12-31 (closed sides and walls of Fornost by the room's words)",
+	"rooms": [
+		{
+			"room": "map:102594",
+			"frame": "space:a-decorative-garden",
+			"fields": {
+				"boundaries": {
+					"south": "hedge",
+					"east": "hedge",
+					"west": "hedge"
+				},
+				"side_kinds": {
+					"south": {
+						"kind": "fence",
+						"evidence": "The user, 2026-12-31: \"There should be either fence, palisade or city wall - some humaine side blocking entrance visually\". Garden Road says: \"to the north, a small fence lines an entrance of a house\". The garden shows the same fence from inside. Undo: drop this side"
+					},
+					"east": {
+						"kind": "fence",
+						"evidence": "The user, 2026-12-31: \"There should be either fence, palisade or city wall - some humaine side blocking entrance visually\". Garden Road says: \"a small fence lines an entrance of a house\"; the garden has the same fence on this side, where a house wall belonged to no building. Undo: drop this side"
+					},
+					"west": {
+						"kind": "fence",
+						"evidence": "The user, 2026-12-31: \"There should be either fence, palisade or city wall - some humaine side blocking entrance visually\". Garden Road says: \"a small fence lines an entrance of a house\"; the garden has the same fence on this side, where a house wall belonged to no building. Undo: drop this side"
+					}
+				}
+			},
+			"evidence": "A Decorative Garden: its street side is the small fence Garden Road names, not a house wall. Undo: drop this line (spec fornost-garden-sides)"
+		},
+		{
+			"room": "map:102596",
+			"frame": "space:utgbald-s-home",
+			"fields": {
+				"boundaries": {
+					"south": "hedge",
+					"east": "hedge",
+					"west": "hedge"
+				},
+				"side_kinds": {
+					"south": {
+						"kind": "fence",
+						"evidence": "The user, 2026-12-31: \"There should be either fence, palisade or city wall - some humaine side blocking entrance visually\". The garden has the same fence on its other sides. Undo: drop this side"
+					},
+					"east": {
+						"kind": "fence",
+						"evidence": "The user, 2026-12-31: \"There should be either fence, palisade or city wall - some humaine side blocking entrance visually\". \"Very nice garden with lots of flowers\": a fence closes the garden where a house wall belonged to no building. Undo: drop this side"
+					},
+					"west": {
+						"kind": "fence",
+						"evidence": "The user, 2026-12-31: \"There should be either fence, palisade or city wall - some humaine side blocking entrance visually\". \"Very nice garden with lots of flowers\": a fence closes the garden where a house wall belonged to no building. Undo: drop this side"
+					}
+				}
+			},
+			"evidence": "A Nice Garden (\"very nice garden with lots of flowers\"): its south side is the garden's fence, not a house wall. Undo: drop this line (spec fornost-garden-sides)"
+		},
+		{
+			"room": "map:108508",
+			"frame": "space:a-secluded-garden",
+			"fields": {
+				"boundaries": {
+					"west": "hedge",
+					"south": "hedge"
+				},
+				"side_kinds": {
+					"south": {
+						"kind": "fence",
+						"evidence": "The user, 2026-12-31: \"There should be either fence, palisade or city wall - some humaine side blocking entrance visually\". \"A proud garden spreads out here between the buildings\": a fence closes the side where a house wall belonged to no building. Undo: drop this side"
+					},
+					"west": {
+						"kind": "fence",
+						"evidence": "The user, 2026-12-31: \"There should be either fence, palisade or city wall - some humaine side blocking entrance visually\". The garden has the same fence on its south side; the words name flowers and no hedge. The way to the lane stays. Undo: drop this side"
+					}
+				}
+			},
+			"evidence": "A Secluded Garden (\"a proud garden spreads out here between the buildings\"): its west side is the garden's fence, not a house wall. Undo: drop this line (spec fornost-garden-sides)"
+		},
+		{
+			"room": "map:113516",
+			"frame": "space:front-entrance-of-a-tower",
+			"fields": {
+				"side_kinds": {
+					"east": {
+						"kind": "railing",
+						"make": "rivendell_wood_rail",
+						"evidence": "The user, 2026-12-31: \"There should be either fence, palisade or city wall - some humaine side blocking entrance visually\". The room says: \"an oaken balustrade serves as a railing, its spindles shaped like long dunedain blades\". A plain wooden rail stands in for the blade spindles. Undo: drop this side"
+					},
+					"south": {
+						"kind": "railing",
+						"make": "rivendell_wood_rail",
+						"evidence": "The user, 2026-12-31: \"There should be either fence, palisade or city wall - some humaine side blocking entrance visually\". The room says: \"an oaken balustrade serves as a railing, its spindles shaped like long dunedain blades\". A plain wooden rail stands in for the blade spindles. Undo: drop this side"
+					},
+					"west": {
+						"kind": "railing",
+						"make": "rivendell_wood_rail",
+						"evidence": "The user, 2026-12-31: \"There should be either fence, palisade or city wall - some humaine side blocking entrance visually\". The room says: \"an oaken balustrade serves as a railing, its spindles shaped like long dunedain blades\". A plain wooden rail stands in for the blade spindles. Undo: drop this side"
+					}
+				}
+			},
+			"evidence": "Tower Balcony: an oaken balustrade on its three open sides, not a house wall. Undo: drop this line (spec fornost-garden-sides)"
+		},
+		{
+			"room": "map:119736",
+			"frame": "space:miriath-s-stable-2",
+			"fields": {
+				"side_kinds": {
+					"north": {
+						"kind": "railing",
+						"make": "rivendell_rail",
+						"evidence": "The user, 2026-12-31: \"There should be either fence, palisade or city wall - some humaine side blocking entrance visually\". The room says: \"silver railings trace the terrace on three sides and are covered in slender strands of green ivy\". A pale rail stands in for the silver one. Undo: drop this side"
+					},
+					"south": {
+						"kind": "railing",
+						"make": "rivendell_rail",
+						"evidence": "The user, 2026-12-31: \"There should be either fence, palisade or city wall - some humaine side blocking entrance visually\". The room says: \"silver railings trace the terrace on three sides and are covered in slender strands of green ivy\". A pale rail stands in for the silver one. Undo: drop this side"
+					},
+					"west": {
+						"kind": "railing",
+						"make": "rivendell_rail",
+						"evidence": "The user, 2026-12-31: \"There should be either fence, palisade or city wall - some humaine side blocking entrance visually\". The room says: \"silver railings trace the terrace on three sides and are covered in slender strands of green ivy\". A pale rail stands in for the silver one. Undo: drop this side"
+					}
+				}
+			},
+			"evidence": "Flowery Terrace: railings on its three open sides, not a house wall. Undo: drop this line (spec fornost-garden-sides)"
+		}
+	]
+}

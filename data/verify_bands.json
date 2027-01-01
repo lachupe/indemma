@@ -6,6 +6,7 @@
   "gem_rings": "a ring of wall with an open stretch, a module off its line or a module in an opening is a defect",
   "hand_slopes": "a hand slope whose land falls under the lower of its two floors is a defect",
   "standing_houses": "a standing house off its door size (a scene of its own size also off its plan), on a pad in a river, or with a way down over one is a defect",
+  "rim_level": "a dry pit at a point the rim rule held at its room's floor or at the land beyond a hand line: the player sees a hole",
   "way_floors": "a room under a roof with a way whose materials.floor (what the way's style reads) and room_floors.json (what the game lays) differ on a laid stone floor draws ruts on stone or a bare way on earth: a defect",
   "way_records": "an exit up or down of the map with no way record, whose record leads to another room, or a way record where the map holds no exit (NO_EXIT) is a defect",
   "way_kinds": "a way, at either of its two ends, whose record holds another kind than its edge's is a defect",
@@ -37,6 +38,7 @@
   "side_unlisted": {"base": 0, "basis": "limit", "side": "most", "warn": 0, "fail": null, "why": "closed sides in side_pieces.bin's listing that nothing draws and nothing says why (bake/side_pieces/side_listing.py); report only"},
   "side_left": {"base": 75, "basis": "limit", "side": "most", "warn": 0, "fail": null, "why": "closed sides whose reason in side_pieces.bin's listing is no holder (checks.py SIDE_HOLDERS): 75 is the sum of the limits a reason had until 2026-12-22 (no_destination 2, eased 2, water 2, drop 69, every other 0); report only"},
   "side_open": {"base": 0, "basis": "limit", "side": "most", "warn": 0, "fail": null, "why": "sides with no exit drawn with a walkable gap (side_pieces.bin open_sides, bake/side_pieces/side_pieces.py open_gaps()); report only"},
+  "rim_moved": {"base": 0, "basis": "limit", "side": "most", "warn": 0, "fail": null, "why": "points the rim rule held (planes_faces.json rim_level) that a later pass moved by more than side_hand.RIM_FALL: ways, water and cliffs may rightly move them; report only"},
   "water_spikes": {"base": 0, "basis": "limit", "side": "most", "warn": 0, "fail": 5, "why": "points of water_sheet.bin standing 2.5 or more over the water beside them they run into (bake/verification/world_rules.py sheet_spikes()): 0 on 2026-12-21; fails past 5, the limit tests/test_water_spikes.py held over the map before"}
  }
 }

@@ -434,9 +434,18 @@ def seen_gate(patch, side):
 
 
 @code_ran.memo()
-def door_models(project=PROJECT):
+def door_model_table(project=PROJECT):
     with open(os.path.join(project, DOOR_MODELS), encoding="utf-8") as handle:
-        return json.load(handle).get("doors", {})
+        return json.load(handle)
+
+
+def door_models(project=PROJECT):
+    return door_model_table(project).get("doors", {})
+
+
+def carved_model(stuff, culture):
+    entry = door_model_table().get("carved", {}).get(stuff, {})
+    return str(entry.get("model", "")) if culture in entry.get("cultures", [culture]) else ""
 
 
 def door_model(name):
@@ -652,7 +661,7 @@ class Doors:
                 "palisade": boundary.palisade_gate(step, rid, side),
                 "hedge_gate": kind == "hedge" and bool(boundary.side_style(step, rid, side, beside, kind, step.land).get("gate", False)),
                 "plug": boundary.boulder_door(step, rid, side, beside), "log_big": log_big(step, rid, beside),
-                "faces": door_faces(step, rid, side, named), "model": door_model(named), "reading": reading,
+                "faces": door_faces(step, rid, side, named), "model": door_model(named), "culture": step.people.kit_culture(rid), "reading": reading,
                 "words": self.door_words(rid, direction, far), "far_door": self.plain_door(far, OPPOSITE[direction], rid), "seen_gate": seen_gate(step.resolve(rid), side),
                 "city_gate": edge is not None and into_city(edge) and rid != edge.get(town_face(edge)) and not inside_fence, "own_gate": own_gate,
                 "inside_fence": inside_fence, "gem_palisade": inside_fence and gem_palisade(step, rid),
@@ -730,7 +739,20 @@ class Doors:
         rid = edge["b"] if face_b else edge["a"]
         door = dict(edge["door"], face="b" if face_b else "a")
         door.update(self.look_of_face(rid, edge["dir_a"] if rid == edge["a"] else edge["dir_b"]))
+        door.update(self.found_behind(edge, door))
         return door
+
+    def found_behind(self, edge, door):
+        """The found look of a way hidden from the other face only: the hung door that face knows, where this face's leaf is of other stuff."""
+        from bake.edges import door_look
+        mine, other = door["face"], "a" if door["face"] == "b" else "b"
+        said = edge["discovery"]
+        if not edge[other] or said.get("secret_" + mine, False) or not said.get("secret_" + other, False):
+            return {}
+        look = self.look_of_face(edge[other], edge["dir_" + other])
+        if look.get("found_leaf", "") not in door_look.HUNG_FOUND or look["found_material"] == door.get("material", ""):
+            return {}
+        return {key: look.get(key, "") for key in ("found_leaf", "found_material", "carving")}
 
     def home_way(self, edge, rid, side):
         step = self.step

@@ -22,7 +22,7 @@ class Exhausted extends FrameBudget:
 	func yield_scenery() -> bool:
 		return true
 
-	func take(owner: StringName, priority: int = -1) -> int:
+	func take(owner: StringName, priority: int = -1, _whole: int = 0) -> int:
 		if priority >= 0:
 			waiting.append(owner)
 		return 0
@@ -38,6 +38,7 @@ func run() -> void:
 	await check_slice()
 	check_top_owners()
 	check_turns()
+	check_whole_turn()
 	check_overrun_turn()
 	check_ground_cover_turns()
 	check_adaptive_play()
@@ -174,7 +175,7 @@ func check_machine_memory(record: Dictionary) -> void:
 		check(available > 0 and available < 1 << 24 and swapped >= 0 and swapped < 1 << 24,
 			"a window holds the machine's available memory and swap used in MB: %d, %d" % [available, swapped])
 	else:
-		check(available == -1 and swapped == -1, "no /proc/meminfo, so -1: %d, %d" % [available, swapped])
+		check(available > 0 and swapped == -1, "no /proc/meminfo: the engine's free RAM, and the swap is unknown: %d, %d" % [available, swapped])
 	var made: Dictionary = MachineMemory.megabytes("MemTotal: 8388608 kB\nMemAvailable: 2097152 kB\nSwapTotal: 4194304 kB\nSwapFree: 1048576 kB\n")
 	check(made == {"machine_available_mb": 2048, "machine_swap_used_mb": 3072}, "MemAvailable and swap used from the text: %s" % str(made))
 	check(MachineMemory.megabytes("") == {"machine_available_mb": -1, "machine_swap_used_mb": -1}, "-1 where it cannot be read")
@@ -225,6 +226,18 @@ func check_turns() -> void:
 	var report: Dictionary = turns.take_stats()
 	check(report.wait_frames > 0 and report.stream_over_us == 1100, "report wait and peak overrun independently")
 	check(turns.take_stats().wait_frames == 0 and turns.take_stats().stream_over_us == 0, "reset scheduling peaks after sampling")
+
+func check_whole_turn() -> void:
+	var turns := StreamTurns.new()
+	turns.advance(0)
+	check(turns.offer(&"far", 2, 20, 0, 700) == 20, "a scrap of time is used")
+	turns.advance(1)
+	check(turns.due() and turns.offer(&"far", 2, 0, 2000, 700) == 2000, "and a scrap smaller than the slice asked for keeps the turn owed")
+	turns.advance(2)
+	check(not turns.due(), "a turn taken is no longer owed")
+	check(turns.offer(&"far", 2, 700, 0, 700) == 700, "a whole slice is used")
+	turns.advance(3)
+	check(not turns.due(), "and serves the queue")
 
 func check_overrun_turn() -> void:
 	var turns := StreamTurns.new()

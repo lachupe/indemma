@@ -73,14 +73,12 @@ class CityCrownsTest(unittest.TestCase):
         return doc
 
     def test_ring_houses_are_sealed_and_use_the_city_plan(self) -> None:
-        from bake.side_pieces import city_ring
         from tools.house_lab import city_crowns
         with open(os.path.join(ROOT, "data", "house_kit", "ring_houses.json"), encoding="utf-8") as handle:
             designs = json.load(handle)
         self.assertEqual(designs, city_crowns.ring_houses())
-        for entries in city_ring.RING_HOUSES.values():
-            for _, _, _, design in entries:
-                house = designs[design]
+        for design, house in designs.items():
+            with self.subTest(design=design):
                 self.assertFalse(house["rooms"])
                 parts = {p["part"] for p in house["placements"]}
                 self.assertTrue({"roof_plane", "base_course", "blind_glass"} <= parts)

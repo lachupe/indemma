@@ -108,6 +108,9 @@ func house_parted(house: Array) -> bool:
 func house_shut(house: Array, kept: Callable) -> bool:
 	return discovery != null and discovery.house_shut(self, house, kept)
 
+func way_buried(id: String, direction: String) -> bool:
+	return discovery != null and discovery.way_buried(self, id, direction)
+
 func vertical_way_hidden(id: String, direction: String) -> bool:
 	return discovery != null and discovery.vertical_way_hidden(self, id, direction)
 

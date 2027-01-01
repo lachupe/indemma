@@ -89,14 +89,16 @@ def roofed_rooms(world, rows: dict) -> dict[str, dict]:
     out = {}
     for key, cluster in world.clusters.items():
         roof = cluster["roof"]
-        if key not in rows or str(roof["culture_around"]) not in PEOPLE or (roof.get("house") or {}).get("model") or roof.get("domes") or roof.get("smial"):
+        elven = str(roof["culture_around"]) in PEOPLE
+        own = [str(room) for room in dict.fromkeys(cluster["rooms"]) if elven or world.rooms.get(str(room), {}).get("culture") in PEOPLE]
+        if key not in rows or not own or (roof.get("house") or {}).get("model") or roof.get("domes") or roof.get("smial"):
             continue
         if any(open_kind.search(world.words(room)[0]) for room in cluster["rooms"]):
             continue
         capped = {room for room, held in zip(cluster["rooms"], cluster["capped"], strict=True) if held}
-        for room in dict.fromkeys(cluster["rooms"]):
-            if not roofed_otherwise(world, str(room)) and not larger_than_a_cell(rows.get(str(room))) and world.rooms.get(str(room), {}).get("wall_look") not in (CANVAS, LEATHER):
-                out[str(room)] = {"look": str(roof.get("elven_roof", "")), "house": str(key), "capped": room in capped}
+        for room in own:
+            if not roofed_otherwise(world, room) and not larger_than_a_cell(rows.get(room)) and world.rooms.get(room, {}).get("wall_look") not in (CANVAS, LEATHER):
+                out[room] = {"look": str(roof.get("elven_roof", "")), "house": str(key), "capped": room in capped}
     return out
 
 

@@ -1,0 +1,18 @@
+{
+  "mume:1925227": {
+    "finish": ["cut_stone", "747a80"],
+    "windows": {"faces": ["north", "east", "west"], "centres": [-3.65, 3.65], "width": 0.22, "sill": 2.67, "height": 1.18},
+    "furnishing": "sentry"
+  },
+  "mume:12427382": {
+    "finish": ["cut_stone", "747a80"],
+    "windows": {"faces": ["north", "east", "south", "west"], "centres": [0.0], "width": 1.0, "sill": 0.98, "height": 1.9}
+  },
+  "mume:2518334": {"finish": ["cut_stone", "494d59"], "furnishing": "library"},
+  "mume:10734726": {
+    "finish": ["cut_stone", "494d59"],
+    "windows": {"faces": ["south"], "centres": [0.0], "width": 0.32, "sill": 1.14, "height": 2.18},
+    "furnishing": "bedchamber"
+  },
+  "mume:3234970": {"finish": ["cut_stone", "494d59"], "battlements": "twisted"}
+}

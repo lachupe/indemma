@@ -149,6 +149,7 @@ dw-frieze-mosaic-industry.jpg
 dw-frieze-mosaic-industry.tscn
 dw-frieze-relief-craftsmen.jpg
 dw-frieze-relief-craftsmen.tscn
+dw-frieze-relief-craftsmen_rock.png
 dw-frieze-relief-great-battle.jpg
 dw-frieze-relief-great-battle.tscn
 dw-frieze-relief-great-battle_rock.png
@@ -413,6 +414,7 @@ other-centre-yavanna-two-trees.jpg
 other-centre-yavanna-two-trees.tscn
 other-frieze-bards.jpg
 other-frieze-bards.tscn
+other-frieze-bards_rock.png
 other-frieze-carved-pine-branch.jpg
 other-frieze-carved-pine-branch.tscn
 other-frieze-tree-village-building.jpg
@@ -473,6 +475,7 @@ soot-scrawls.tscn
 soot-scrawls_rock.png
 stone-plaque-worn-lines.jpg
 stone-plaque-worn-lines.tscn
+stone-plaque-worn-lines_rock.png
 tharbad-centre-beast-slayers.jpg
 tharbad-centre-beast-slayers.tscn
 tharbad-centre-oppressive-land.jpg

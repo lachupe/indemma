@@ -102,7 +102,7 @@ def at(f, px, py):
 
 
 LAYERS = ("", "ice", "hewn", "earth", "mud", "wood", "bark", "web", "granite", "marble", "basalt", "limestone", "chalk", "sandstone", "slate",
-          "obsidian")
+          "obsidian", "rust")
 OVERLAYS = ("wet", "moss", "organic", "mineral", "dirt", "crystal")
 OVERLAY_WORDS = {"wet": r"\b(wet|damp\w*|dripping|drips?|slick|glisten\w*|trickl\w+|water-worn|moist)\b",
                  "moss": r"\b(moss\w*|lichen\w*)\b"}
@@ -137,7 +137,7 @@ ROTTED_IN_MUD = re.compile(r"\brott(?:en|ing)\b[^.!?]{0,60}\bmud\b", re.I)
 def surface_of(room):
     """The surface of a room's walls and ceiling (LAYERS): wood or web where its words make it a tree's hollow (tree_of_text()), ice where
     they make it ice, earth or mud where they dig it through earth (ground_of_text()), the surface of the hollow's rock where they name one
-    (rock_of_text(), ROCKS), hewn where hands cut it, else the land's rock."""
+    (rock_of_text(), ROCKS), rust where they make its walls of rusted metal (hollow_of_text()), hewn where hands cut it, else the land's rock."""
     if getattr(room, "tree", ("", ""))[0]:
         return room.tree[0]
     if room.stone == "ice":
@@ -145,7 +145,7 @@ def surface_of(room):
     if getattr(room, "ground", ("", ""))[0]:
         return room.ground[0]
     if getattr(room, "rock", ""):
-        return ROCKS[room.rock]
+        return RUST if room.rock == RUST else ROCKS[room.rock]
     return "hewn" if room.owner in HEWN_FINISHES else ""
 
 
@@ -280,6 +280,19 @@ def rock_of_text(name, desc):
         if hits:
             return ROCK_ANY.search(s, min(hits)).group(1) or ""
     return ""
+
+
+RUST = "rust"
+RUSTED_WALLS = re.compile(r"\bwalls?\b[^.;]{0,40}?\b(?:is|are|was|were)\b(?: \w+){0,2} rusted\b(?! (?:black|brown|red|orange)\b)"
+                          r"|\bwalls?\b[^.;]{0,60}?\bmade of (?:\w+ ){0,2}(?:metal|iron)\b[^.;]{0,40}?\brust(?:ed|y)\b")
+
+
+def hollow_of_text(name, desc):
+    """What a room's words make the walls of its hollow of: RUST where they are metal gone to rust ("The walls of the tube are all rusted",
+    11677), else the rock (rock_of_text()). Rock stained by rust ("the walls have turned red with rust", 9372) is rock."""
+    if RUSTED_WALLS.search(" ".join((desc or "").lower().split())):
+        return RUST
+    return rock_of_text(name, desc)
 
 
 def rocks_of_frame(rooms, edges):

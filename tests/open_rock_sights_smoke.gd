@@ -155,6 +155,29 @@ func final_mask(map: MapCatalogue, store: TileStore) -> void:
 	policy.enabled = false
 	policy.map_revision += 1
 
+func every_cell_of_a_room() -> void:
+	var map := MapCatalogue.new()
+	var places: Dictionary[String, Array] = {"long": [Vector3i(0, 0, 0), Vector2(1.0, 0.0), 3.0], "wide": [Vector3i(1, 4, 0), Vector2(1.5, 4.0), 2.0],
+		"off": [Vector3i(1, 8, 0), Vector2(1.5, 8.0), 1.0], "by-wide": [Vector3i(3, 4, 0), Vector2(3.0, 4.0), 1.0], "by-off": [Vector3i(3, 8, 0), Vector2(3.0, 8.0), 1.0]}
+	for id: String in places:
+		add_room(map, id, places[id][0] as Vector3i, {}, "CAVERN")
+		map.layout.rects.centres[id] = places[id][1] as Vector2
+		map.layout.rects.sizes[id] = Vector2(float(places[id][2]), 1.0)
+	var store := TileStore.new()
+	store.frames = {"cave": {"rooms": places.keys()}}
+	var policy: DiscoveryPolicy = DiscoveryPolicy.of(map)
+	policy.enabled = true
+	policy.visited.assign({"long": true, "by-wide": true, "by-off": true})
+	policy.map_revision += 1
+	var cells := CaveShellCells.new()
+	cells.follow(store, "cave", map, false, [0] as Array[int])
+	for x: int in range(3):
+		check(mask_at(cells, Vector3i(x, 0, 0)), "Discovery: cell %d of the found room of three cells is drawn" % x)
+	for row: int in [4, 8] as Array[int]:
+		for x: int in [1, 2] as Array[int]:
+			check(not mask_at(cells, Vector3i(x, row, 0)), "Discovery: cell %d, %d of the unfound room is not drawn" % [x, row])
+		check(mask_at(cells, Vector3i(3, row, 0)), "Discovery: the found room beside it is drawn (row %d)" % row)
+
 func hidden_way_open(store: TileStore, frame: String, window: MapWindow, discovers: bool, found: bool, seconds: float = OPENS_WITHIN) -> bool:
 	var policy: DiscoveryPolicy = DiscoveryPolicy.of(window.catalogue)
 	var secrets: Dictionary = policy.secrets
@@ -241,6 +264,7 @@ func run() -> void:
 		check(BakedRooms.look_sky(map, id) == BakedRooms.UNDERGROUND, "%s is underground" % id)
 		check(window.levels_drawn(id) == ([layout.storey_of(id)] as Array[int]), "%s draws its own storey alone" % id)
 	final_mask(map, store)
+	every_cell_of_a_room()
 
 	await go("t-D")
 	check(window.sight_rooms.is_empty() and none_of(WATERS, drawn()), "On the way to the bank the water is not drawn yet: %s" % [drawn()])

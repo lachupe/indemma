@@ -90,7 +90,9 @@ func distant_stair_gallery(map_data: MapCatalogue, index: BuildingIndex) -> void
 	window.active_frame = map_data.layout.frame_of(window.current)
 	window.horizon.level = window.shown_storey(window.current)
 	window.hillside_top = window.hillside_above(window.current)
-	window.look_far(10)
+	window.far_walk.begin(window, 10, window.walled_rooms)
+	window.far_walk.step()
+	window.take_far()
 	var rooms := window.window_rooms(window.current, window.reach_for(window.current) * Grid.SIZE)
 	for upper: String in ["8058", "8050", "8046"]:
 		var lower := "8050" if upper == "8058" else ("8037" if upper == "8050" else "8007")

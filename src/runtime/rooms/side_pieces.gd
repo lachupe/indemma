@@ -15,6 +15,7 @@ const STANDING_HEIGHT: float = 0.35
 const STANDING_RADIUS: float = 0.2
 const STANDING_WIDEST: float = 1.5
 const STANDING_VERTICAL: float = 2.5
+const GLASS_META: StringName = &"side_kit_glass"
 
 var loaded: bool = false
 var meshes: PackedStringArray = []
@@ -53,7 +54,6 @@ var _houses: Dictionary = {}
 var _houses_read: bool = false
 var _away: Dictionary[String, bool] = {}
 var entrances: Dictionary = {}
-var ring_houses: Dictionary = {}
 var ring_faces: Dictionary = {}
 var ring_rows: Dictionary = {}
 var arches: Dictionary = {}
@@ -163,6 +163,9 @@ static func sides_of(key: String) -> Array[Array]:
 	for face: String in key.trim_prefix(REST).split("|", false):
 		found.append([face.get_slice(":", 0), Grid.SIDES.find(face.get_slice(":", 1))])
 	return found
+
+static func row_facts(row: Array, meshes: Dictionary) -> Dictionary:
+	return row[8] if row.size() > 8 else meshes.get(str(row[0]), {})
 
 static func rooms_of(key: String) -> PackedStringArray:
 	if is_lip(key) or is_ring(key) or is_lone_rest(key):
@@ -615,7 +618,6 @@ func from_raw(raw: PackedByteArray, began: int = -1) -> bool:
 	if not _read_index(header["side_index"], header.get("tiles", [])):
 		return false
 	entrances = header.get("entrances", {}) as Dictionary if header.get("entrances", {}) is Dictionary else {}
-	ring_houses = TypedRead.dict(header, "ring_houses")
 	ring_rows = TypedRead.dict(header, "ring")
 	ring_faces = ring_boundaries(ring_rows)
 	arches.clear()

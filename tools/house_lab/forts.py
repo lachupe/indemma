@@ -78,20 +78,25 @@ def panes(shape: dict) -> list[dict]:
 
 def leaf(shape: dict) -> dict:
     door = shape["door"]
-    wide, tall, y0, front = door["wide"], door["tall"], door.get("y", 0.0), round(-shape["across"] / 2 + LEAF_BACK, 4)
+    wide, tall, y0, front = door["wide"], door["tall"], door.get("y", 0.0), round(shape.get("front", -shape["across"] / 2) + LEAF_BACK, 4)
     mid_y = round(y0 + tall / 2, 4)
-    return {"key": f"door/{shape['file']}", "part": "door_leaf", "shape": "box", "role": door.get("role", "detail"), "layer": "wall", "origin": [0.0, mid_y, front],
-            "size": [wide, tall, LEAF_DEEP], "yaw": 180.0, "pitch": 0.0, **OAK, "pivot": [round(-wide / 2, 4), mid_y, front], "axis": -1.0}
+    row = {"key": f"door/{shape['file']}", "part": "door_leaf", "shape": "box", "role": door.get("role", "detail"), "layer": "wall", "origin": [0.0, mid_y, front],
+           "size": [wide, tall, LEAF_DEEP], "yaw": 180.0, "pitch": 0.0, **door.get("finish", OAK), "pivot": [round(-wide / 2, 4), mid_y, front], "axis": -1.0}
+    if "way" in door:
+        row["way"] = door["way"]
+    return row
 
 
 def build(space: str, spec: dict) -> dict:
     rows = []
+    leaf_kind = "none"
     for shape in spec["shapes"]:
         rows += [anchor(shape["file"]), *plinth(shape), *panes(shape)]
         if shape.get("door", {}).get("leaf"):
+            leaf_kind = shape["door"].get("kind", "plank")
             rows.append(leaf(shape))
     out = {"key": space.removeprefix("space:"), "family": "castle", "old": spec.get("old", False), "rooms": spec["rooms"],
-           "leaf_kind": "plank" if any(row["part"] == "door_leaf" for row in rows) else "none", "door_side": "north", "placements": rows}
+           "leaf_kind": leaf_kind, "door_side": "north", "placements": rows}
     props = [prop for shape in spec["shapes"] for prop in shape.get("props", [])]
     if props:
         out["props"] = props
@@ -120,8 +125,8 @@ def box_of(rows: list[dict], props: list[dict] = ()) -> tuple[list[float], list[
 def triangles(rows: list[dict]) -> tuple[int, int, int]:
     counts = [0, 0, 0]
     for row in rows:
-        if row["shape"] == "anchor":
-            mesh = mesh_of(Path(row["key"]).name)
+        if row["shape"] == "anchor" or row.get("file"):
+            mesh = mesh_of(Path(row.get("file", row["key"])).name)
             here = part_mesh.triangles(mesh), part_mesh.bold(mesh), part_mesh.bold(mesh, part_mesh.CORE)
         else:
             here = (12 if row["shape"] == "box" else sum(len(face) - 2 for face in row["faces"]),) * 3

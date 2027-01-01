@@ -1,19 +1,11 @@
 class_name WayLid
 extends RefCounted
-## The leaves that swing and are not a side row's (FIX.794, decision 1): a way end's lid -- the hatch over a way up or down
-## (RoomExits.build_vertical_door()) and the door of a way up or down through a side's doorway (WayOpenings.hang_way_door()) -- and the
-## leaves a model carries itself (HouseDoor, a gem's ring gate). How a leaf hangs, turns and swings for DoorState, moved here from
-## RoomDoors. A side way's leaf and cover are WayObject's alone: nothing here hangs one on a side.
+## The leaves that swing and are not a side row's (FIX.794, decision 1): a way end's lid, the hatch over a way up or down
+## (RoomExits.build_vertical_door()), and the leaves a model carries itself (HouseDoor, a gem's ring gate). How a leaf hangs, turns
+## and swings for DoorState. A side way's leaf and cover are WayObject's alone: nothing here hangs one on a side.
 
 
-## How far a door leaf stands open, from shut in its opening.
-##
-## Every door is drawn shut, flush in its opening, until the game says otherwise: MUME closes
-## its doors, and a door is what the player expects to find shut. DoorState opens the leaves
-## of the room the body stands in from MUME's Room.Info, and this is how far they go. Not flat
-## back against the wall, where from the map's height the leaf would vanish into the rock and
-## nothing would say door at all.
-const DOOR_SWING: float = PI * 80.0 / 180.0
+const DOOR_SWING: float = DoorwayOpenings.LEAF_SWING
 
 ## The name of the left leaf of a pair, beside "DoorLeaf", the right (hang_own_leaf()).
 const PAIR_LEAF: String = "DoorLeafPair"
@@ -27,6 +19,11 @@ const LEAF_NAMES: Array[String] = ["DoorLeaf", "DoorLeafB"]
 static func bars_leaf() -> WallKits.Leaf:
 	var bars: WallKits.Leaf = WallKits.iron_gate_leaf()
 	return bars if bars != null and ResourceLoader.exists(bars.path) else null
+
+## The mesh of bars_leaf(), or null where the install holds none.
+static func bars_mesh() -> Mesh:
+	var bars: WallKits.Leaf = bars_leaf()
+	return CaveKit.loaded("look/leaf/%s" % bars.path.get_file(), bars.path) if bars != null else null
 
 static func lid_of(view: MapRoomView, direction: String) -> Dictionary:
 	if view == null:
@@ -202,24 +199,18 @@ static func path_parts(view: MapRoomView, direction: String) -> Array[MeshInstan
 static func shown_leaves(view: MapRoomView, direction: String) -> Array[MeshInstance3D]:
 	return door_leaves(view, direction).filter(func(leaf: MeshInstance3D) -> bool: return leaf.is_visible_in_tree())
 
-## The leaves of the door in one direction: the doorway's on a side (and a gem's gate the way passes), the hatch's up or down; [] for none.
+## The leaves of the door in one direction that a model carries itself: a gem's gate the way passes and a house's own on a side, the
+## hatch's up or down; [] for none.
 static func door_leaves(view: MapRoomView, direction: String) -> Array[MeshInstance3D]:
 	var found: Array[MeshInstance3D] = []
 	var side: int = Grid.SIDES.find(direction)
 	var candidates: Array[Node] = []
 	if side >= 0:
-		# On a side only what a model carries itself: a gem's ring gate (GemStand.hang_gates()) and a house model's own leaves.
 		for leaf_name: String in LEAF_NAMES:
 			candidates.append(view.get_node_or_null(Door.GEM_GATE + direction + "/" + leaf_name))
 		candidates.append_array(HouseDoor.leaves_of(view, direction))
 	elif direction in ["up", "down"]:
 		candidates.append(view.get_node_or_null("Hatch_%s/DoorLeaf" % direction))
-		# The door of a way on a side, up the face to a raised room beside or down it: hung in the doorway the way
-		# builds, named WayDoor_<direction>_<side> (WayOpenings.hang_way_door()). A door state for the way opens it.
-		for group: Node3D in view.wall_groups:
-			for child: Node in group.get_children():
-				if str(child.name).begins_with("WayDoor_%s_" % direction):
-					candidates.append(child)
 	for candidate: Node in candidates:
 		if candidate is MeshInstance3D and Door.of(candidate) != null:
 			found.append(candidate as MeshInstance3D)
@@ -326,6 +317,19 @@ static func hang_own_leaf(view: MapRoomView, surface: Node3D, turn: Transform3D,
 		var hinge := Vector3(-hinge_x if left else hinge_x, 0.0, -clear.z)
 		hang_leaf(view, leaf, turn, Vector3.UP if left else Vector3.DOWN, hinge,
 			Vector3(-scale.x if left else scale.x, scale.y, scale.z), corner, DOOR_SWING)
+		hang_ring(leaf, HouseKitCrown.leaf_ring(own.path), scale)
+
+const RING_MESH: StringName = &"leaf_ring"
+static func hang_ring(leaf: MeshInstance3D, ring: Dictionary, scale: Vector3) -> void:
+	if ring.is_empty():
+		return
+	if not leaf.mesh.has_meta(RING_MESH):
+		leaf.mesh.set_meta(RING_MESH, HouseKitCrown.ring_mesh(ring))
+	var at: Array = TypedRead.arr(ring, "at")
+	var even: float = minf(scale.x, scale.y)
+	var held: MeshInstance3D = HouseKitCrown.add_shared(leaf, "Ring", leaf.mesh.get_meta(RING_MESH) as Mesh, MaterialLibrary.standard(Color("211f20"), 0.54, 0, 0.55))
+	held.transform = Transform3D(Basis.from_scale(Vector3(even / scale.x, even / scale.y, 1.0)), Vector3(float(at[0]), float(at[1]), 0.0))
+	held.set_meta(OUTSIDE_BOUNDS, true)
 
 static func finished(mesh: Mesh, finish: Array) -> ShaderMaterial:
 	return Palette.shade(mesh.surface_get_material(0) as StandardMaterial3D, Color(finish[0], finish[1], finish[2]), 0.0)
@@ -406,45 +410,3 @@ static func state_look(door: Dictionary, found: bool) -> Dictionary:
 	shown["leaf"] = as_leaf
 	shown["material"] = str(door.get("found_material", ""))
 	return shown
-
-## The leaf a way's lid is in the way's doorway (a DoorArch on `arch`): a clump of growth or a boulder over the shaft, nothing where the
-## kit's doorway carries its own doors, else the kit's own leaf (or the dungeon kit's).
-static func arch_leaf_of_lid(lid: Dictionary, arch: Node) -> Dictionary:
-	var facts: DoorArch = DoorArch.of(arch)
-	var shown: Dictionary = lid.duplicate()
-	shown["named"] = str(lid.get("called", lid.get("named", "")))
-	shown["kit"] = facts.leaf_kit if facts != null else ""
-	match str(lid.get("leaf", "")):
-		"growth":
-			shown["leaf"] = "thicket"
-		"boulder":
-			shown["leaf"] = "boulder"
-		"":
-			shown["leaf"] = ""
-		_:
-			shown["leaf"] = "none" if facts != null and not facts.hangs_leaf else "kit"
-	return shown
-
-## Hangs the leaf a way's lid is in the way's doorway `arch` (WayOpenings.hang_way_door()): the arch's leaf as arch_leaf_of_lid() names it --
-## a clump of growth or rock over the shaft, the kit's own leaf (or the dungeon kit's, in stone's grey for a stone door), nothing for "none".
-static func hang_way_leaf(view: MapRoomView, lid: Dictionary, surface: Node3D, turn: Transform3D, side: int, secret: bool, arch: Node) -> void:
-	var shown: Dictionary = arch_leaf_of_lid(lid, arch)
-	var facts: DoorArch = DoorArch.of(arch)
-	var clear: Vector3 = shut_clear(arch, turn, facts.clear if facts != null else Vector3.ZERO)
-	match str(shown.get("leaf", "")):
-		"thicket", "boulder":
-			if NatureKit.available():
-				hang_clump_leaf(view, surface, turn, "growth" if str(shown["leaf"]) == "thicket" else "rock", 2.0 * clear.x, clear.y, clear.z,
-					clear.z * 0.9, side)
-		"kit":
-			var kit: String = str(shown.get("kit", ""))
-			var named: String = "" if secret else str(shown.get("named", ""))
-			var stony: bool = str(shown.get("material", "")) in STONY
-			var own: WallKits.Leaf = WallKits.leaf_of(kit, named)
-			var mesh: Mesh = CaveKit.kit_leaf(kit, named)
-			if own != null and mesh != null:
-				hang_own_leaf(view, surface, turn, secret, clear, own, mesh)
-			elif CaveKit.door_leaf() != null:
-				hang_kit_leaf(view, surface, turn, secret or stony, clear)
-		"":
-			count(view, UNBAKED)

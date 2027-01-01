@@ -347,7 +347,7 @@ static func on_floor(view: MapRoomView, at: Vector3) -> Vector3:
 	var stand: float = layout.ground.stand_height(view.id) - RectIndex.room_transform(layout, view.id, layout.frame_of(view.id)).origin.y
 	var spot: Vector3 = at
 	for step: int in range(8):
-		if DrawnGround.in_room(view, spot) >= stand - POST_DROP:
+		if DrawnGround.in_room(view, spot) >= stand - POST_DROP and not DrawnGround.wet_in_room(view, spot):
 			return spot
 		spot = spot.lerp(Vector3(0.0, spot.y, 0.0), 0.3)
 	return spot

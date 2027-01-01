@@ -22,6 +22,7 @@
     "bake.shared.edge_way",
     "bake.shared.gzip_io",
     "bake.shared.exit_rule",
+    "bake.shared.secret_faces",
     "bake.shared.fault",
     "bake.shared.fineio",
     "bake.shared.game_defaults",
@@ -59,6 +60,7 @@
     "bake.shared.paths",
     "bake.shared.plate_rim",
     "bake.shared.piece_digest",
+    "bake.shared.beside",
     "bake.shared.piece_runner",
     "bake.shared.pool_size",
     "bake.shared.slot_charge",
@@ -126,6 +128,7 @@
     "bake.inputs.hand_layers",
     "bake.inputs.masonry",
     "bake.inputs.hand_readers",
+    "bake.inputs.hall_outline",
     "bake.inputs.hand_receipts",
     "bake.inputs.hillside_spec",
     "bake.inputs.ingest",
@@ -270,6 +273,7 @@
    "name": "side_plan",
    "modules": [
     "bake.side_plan",
+    "bake.side_plan.canyon_rim",
     "bake.side_plan.closed_sides",
     "bake.side_plan.open_sides",
     "bake.side_plan.side_facts",
@@ -715,6 +719,7 @@
     "bake.land.area_solve",
     "bake.land.bank_levels",
     "bake.land.course_joins",
+    "bake.land.course_levels",
     "bake.land.deck_floor",
     "bake.land.face_line",
     "bake.land.fine",
@@ -996,7 +1001,9 @@
     "bake.planes.mouth_frames",
     "bake.planes.mouth_grid",
     "bake.planes.mouth_held",
+    "bake.planes.mouth_faces",
     "bake.planes.mouth_land",
+    "bake.planes.mouth_patch",
     "bake.planes.mouth_relief",
     "bake.planes.mouth_setin",
     "bake.planes.mouth_sunk",
@@ -1006,6 +1013,7 @@
     "bake.planes.planes_guard",
     "bake.planes.planes_keep",
     "bake.planes.planes_region",
+    "bake.planes.rim_level",
     "bake.planes.room_planes",
     "bake.planes.side_angle",
     "bake.planes.side_kinds",
@@ -1029,6 +1037,7 @@
     "bake.land.sea": "the sea mask rule (the land's sea reader): a face kind beside the sea is chalk",
     "bake.land.water_course": "which way the water runs, one owner: the planes' course cut and the water stage's reaches",
     "bake.land.water_links": "the planes' channel joins rooms of water by the one rule of the water links (gap_touch, water_links)",
+    "bake.land.water_rules": "the water's constants of the room-height solve (BANK_STEP, BANK_UNDER, WALK_CAP): how a dry room beside water stands over its level and how far a walk to it may drop",
     "bake.mountain.field": "the mountain step's interface: its field reader (MountainField and the relief rules it keeps: crags, value_noise, the rock constants)",
     "bake.side_pieces.side_small": "the side classifier shares the rules for small obstacles with the side producer",
     "bake.surface.constraint_pieces": "the surface's interface, its constraint pieces: the planes join's key leaves out the fields the constraints do not read (NOT_READ)",
@@ -1354,6 +1363,7 @@
     "bake.side_pieces.model_floor",
     "bake.side_pieces.mouth_opening",
     "bake.side_pieces.piece_footing",
+    "bake.side_pieces.rock_sides",
     "bake.side_pieces.ruined_kits",
     "bake.side_pieces.shell_rock",
     "bake.side_pieces.side_bodies",
@@ -1388,12 +1398,14 @@
     "bake.side_pieces.side_variants",
     "bake.side_pieces.side_wall_openings",
     "bake.side_pieces.side_water",
+    "bake.side_pieces.street_rows",
     "bake.side_pieces.support",
     "bake.side_pieces.tile_pieces",
     "bake.side_pieces.town_houses",
     "bake.side_pieces.tree_heights",
     "bake.side_pieces.walk_line",
     "bake.side_pieces.walk_step",
+    "bake.side_pieces.wall_owners",
     "bake.side_pieces.way_clear",
     "bake.side_pieces.way_mouths",
     "bake.side_pieces.yard_kinds"
@@ -1401,9 +1413,12 @@
    "imports": {
     "bake.coarse_plan.plan_world": "the coarse plan's world: the side pieces stand on its cell grid, its stretches and corners, its decks and the words that say what a side is (one rule with the plan)",
     "bake.edges.kit_face": "the parapet's height (PARAPET_LOW): a roof's plain edge is as low as the edge bake's parapet",
+    "bake.edges.door_look": "the material of a door's leaf (material_of): a leaf that moves from an arch of hewn rock to the built room's gate is read for the wall it then hangs in",
+    "bake.edges.way_opening": "whether a leaf fits a doorway (fitted_leaf): an arch of hewn rock gives way only to a gate its leaf fits",
     "bake.edges.doorway_openings": "the table of what the doorway models measure (document): a model that brings its own floor is seated by that floor's measured heights",
     "bake.edges.edge_index": "the edge table's index by room (edges_by_room, edges_of_rows): the edges step's one indexing of its table, used to find a frame's ways out",
     "bake.coarse_plan.coarse_bodies": "the coarse marks' one writer into an edge table (lay_marks): the land's side plan is composed on the table with step 5's marks",
+    "bake.edges.plots": "a plot home's place on its street (Plot, legend_cell, home_frame_of, front_offset): the home's own model holds the street face it stands on",
     "bake.edges.edge_pieces": "the edges' interface (SCHEMA, load_table): the side pieces' small rooms read the edge table's pieces, the land's side plan the whole table",
     "bake.land.face_line": "the face line's rule (toward, bounded, WANDER): a frame's land lays its faces by the land's one face-line rule",
     "bake.land.landform_field": "the hill rooms and the stated-dry rooms of the land step's compiled objects (hill_and_dry)",
@@ -1431,6 +1446,7 @@
     "bake.ways.way_records": "the ways' interface (sides, window_of, depth_of): the side pieces read the ways' records",
     "bake.ways.wall_pieces": "the ways step's pieces: the side stage puts its face walls as its own kind (one writer a kind)",
     "bake.cave_shell.shell_members": "the cave shell's members' interface (record_of, read): the frames' land lays the shell's frames by release step 6c's pieces",
+    "bake.cave_shell.tone": "whether a room's words make its walls smooth or rough (mark_of_text): the shell's tool marks and the worked walls a cave room keeps are one reading",
     "bake.layout.baked_layout": "the layout step's interface: the ground record of step 6w, whose relief says at what height the walk crosses a side's line (fact floor.joined_side)"
    },
    "rows": {
@@ -1684,6 +1700,7 @@
     "bake.far.far_rasters",
     "bake.far.far_world",
     "bake.far.land_drawn",
+    "bake.far.land_found",
     "bake.far.land_place",
     "bake.far.land_place_check",
     "bake.far.land_place_file",
@@ -1695,6 +1712,7 @@
     "bake.land_inputs.land_inputs": "far draws the land's pictures from the land inputs' pieces, read back through the owner's from_pieces and file_bytes",
     "bake.layout.baked_layout": "far reads the miniatures' footprints from the layout's pieces through the layout's own reader of them",
     "bake.layout.room_rows": "far reads the layout's room rows piece through the layout's own reader of it",
+    "bake.planes.mouth_patch": "the land of the mouths hidden on their face, as the planes keep it apart: the near ground's drawings of a found mouth are drawn from it",
     "bake.paint.secret_walks": "the secret walks' patches are read back through the paint step's own reader of its pieces",
     "bake.surface.cover_field": "far draws the ground field's own rule at the far fade (at_points, Window): one rule for the near field and the far pictures",
     "bake.surface.land_table": "the land shader's binding table (the far fade, the ground maps, the far bindings) is one table for the near and far pictures"
@@ -1729,6 +1747,9 @@
      ],
      "shader_reach": [
       "bake/land_painter/world_terrain_bake.gdshader"
+     ],
+     "data": [
+      "data/props/way_shapes.json"
      ]
     },
     "far_packed": {
@@ -1760,11 +1781,15 @@
       "bake/land_painter/land_reduce.gdshader",
       "bake/land_painter/land_tone.gdshader",
       "bake/land_painter/world_terrain_bake.gdshader"
+     ],
+     "data": [
+      "data/props/way_shapes.json"
      ]
     },
     "land_place": {
      "code": "land_place",
      "data": [
+      "data/props/way_shapes.json",
       "data/render/land_tiles.json"
      ]
     }
@@ -1786,6 +1811,9 @@
     "bake.coarse_plan.coarse_bodies": "the coarse marks the land was laid by, laid on the answered edge table (lay_marks, write_marked)",
     "bake.land.side_ground": "the land step's interface: the rooms' ground and the coarse marks it hands over (read)",
     "bake.side_pieces.side_compose": "the one side plan (write_plan), composed on the answered edge table",
+    "bake.side_pieces.side_pieces": "whether the cave shell takes a side or a built room keeps its wall in the rock (shell_take, told_of): settled on the answered edge table by the side step's one rule",
+    "bake.side_pieces.rock_sides": "who draws a side between a cave's rock and a built wall (settle): written into the answered edge table before the shell reads it",
+    "bake.cave_shell.shell_members": "the rooms the cave shell draws (record_of), the shell's own record in the store",
     "bake.edges.edge_pieces": "the edges step's interface: the edge table's pieces the land's faces are answered from",
     "bake.edges.land_ask": "the edges' own ask of the land (its rows and keys) is the format the land answers",
     "bake.props.kinds": "the props piece kind the face answers are keyed by",
@@ -1917,7 +1945,9 @@
     "bake.room_tiles.produce",
     "bake.room_tiles.table_versions"
    ],
-   "imports": {},
+   "imports": {
+    "bake.side_pieces.tile_pieces": "the side tile pieces 7s puts in the store, their one reader: which sides of a room are closed and by what, so the props of a course stand clear of them"
+   },
    "code": {
     "room_tiles": {
      "python": [
@@ -2096,6 +2126,7 @@
   "bake.verification.way_rules",
   "bake.verification.world_rules",
   "bake.tools.vertical_ways_census",
+  "bake.tools.house_walls_census",
   "bake.tools.walk_depth",
   "bake.tools.wall_owners_census",
   "bake.tools.water_moves",

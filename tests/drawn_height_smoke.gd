@@ -11,6 +11,13 @@ extends "res://tests/test_support.gd"
 
 var failed: bool = false
 
+class CountedLayout extends MapLayout:
+	var asked: int = 0
+
+	func terrain_of(id: String) -> String:
+		asked += 1
+		return super.terrain_of(id)
+
 func run() -> void:
 	# Hill country rising to 3.4 round a room at an odd place of the map, its neighbours higher and lower: knolls,
 	# swells and the level disc in the middle all come into it.
@@ -86,9 +93,64 @@ func run() -> void:
 		unequal += int(RoomRelief.deferred_height([relief, holes, 0.32, PackedFloat32Array(), PackedFloat32Array()], at) != RoomRelief.grid_height(grid, at))
 		unequal += int(RoomRelief.deferred_height([relief, none, 0.0, PackedFloat32Array(), PackedFloat32Array()], at) != RoomRelief.grid_height(whole, at))
 	check(unequal == 0, "A deferred floor's ground is its grid's, cut and uncut, to the bit: %d of 600 differ" % unequal)
+	check_deferred_once(relief, holes, grid)
+	check_deferred_once(relief, none, whole)
+	check_swum_answer()
 	print("drawn height smoke: mesh within %.5f, the function within %.3f; cut: the grid within %.5f, drawn_height() %.4f %s" % [
 		worst, off_function, grid_worst, drawn_worst, "FAILED" if failed else "OK"])
 	end_test(1 if failed else 0)
+
+func check_deferred_once(relief: PackedFloat32Array, holes: Array[Rect2], grid: Dictionary) -> void:
+	var said: String = "with %d holes" % holes.size()
+	var job := FloorJob.new([relief, holes, 0.0, PackedFloat32Array(), PackedFloat32Array(), holes.slice(0, 1)])
+	var facts := RoomGroundFacts.new()
+	facts.relief = relief
+	var xs: PackedFloat32Array = grid["xs"]
+	var zs: PackedFloat32Array = grid["zs"]
+	var points: Array[Vector2] = []
+	for x: float in xs:
+		for z: float in zs:
+			points.append(Vector2(x, z))
+			points.append(Vector2(x + 0.31, z + 0.17))
+			points.append(Vector2(x - 0.11, z + 0.43))
+	var before: Array[float] = []
+	for turn: int in range(3):
+		for at: Vector2 in points:
+			before.append(DrawnGround.relief_floor(facts, job.mesh, Vector3(at.x, 5.0, at.y)))
+	var deferred: RoomRelief.Deferred = job.mesh.get_meta(RoomRelief.FLOOR_INPUTS)
+	check_eq(deferred.worked_out, xs.size() * zs.size(), "a floor still being made works each of its points out once (%s)" % said)
+	job.compute(false)
+	job.lay(null, 0)
+	var unequal: int = 0
+	for index: int in range(before.size()):
+		var at: Vector2 = points[index % points.size()]
+		unequal += int(before[index] != DrawnGround.relief_floor(facts, job.mesh, Vector3(at.x, 5.0, at.y)))
+	check_eq(unequal, 0, "and is read the same, to the bit, before and after it is laid (%s)" % said)
+
+func check_swum_answer() -> void:
+	var map := MapCatalogue.new()
+	for room: Array in [["1", 0, "CITY"], ["2", 1, "RAPIDS"]]:
+		map.index_room({"room_id": room[0], "server_id": "", "name": "Room", "attributes": {}, "map_position_enu": [room[1], 0, 0],
+			"fields": {"terrain": [room[2]]}, "sundeath": ["SUNDEATH"], "exits": {}})
+	var layout := CountedLayout.new(map)
+	map.layout = layout
+	layout.take_grounds({"1": {"surfaced": true}, "2": {"surfaced": true}})
+	layout.ground.attach_sampler(func(x: int, y: int) -> float: return 3.0 * x + 0.5 * y)
+	for id: String in ["1", "2"]:
+		var view := MapRoomView.new()
+		view.id = id
+		view.surfaced = true
+		Placement.keep_land(view, layout)
+		layout.asked = 0
+		var placed: Transform3D = RectIndex.room_transform(layout, id)
+		var unequal: int = 0
+		for step: int in range(40):
+			var local := Vector3(step * 0.4 - 8.0, 0.0, 7.5 - step * 0.37)
+			var at: Vector3 = placed * local
+			unequal += int(DrawnGround.in_room(view, local) != layout.ground.at(at.x, at.z) - placed.origin.y)
+		check_eq(unequal, 0, "room %s on the land is read as the land" % id)
+		check((layout.asked == 0) == (id == "1"), "only a room that may be swum is asked for its water at each read (%s: %d)" % [id, layout.asked])
+		view.free()
 
 static func height_in(a: Vector3, b: Vector3, c: Vector3, at: Vector2) -> float:
 	var v0 := Vector2(b.x - a.x, b.z - a.z)
