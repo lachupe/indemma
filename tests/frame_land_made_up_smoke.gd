@@ -147,6 +147,18 @@ func check_cut_into_hill() -> void:
 	var clay: Color = FrameLand.FAMILY_COLOURS[FrameLand.FAMILY_DEFAULT]
 	check(is_equal_approx(none.r / none.b, clay.r / clay.b), "a face cut into land that states no kind takes the default (%s)" % none)
 
+func check_over_a_find() -> void:
+	var land := FrameLandFile.new()
+	check(land.from_raw(hill_file(0)), "the hill file decodes (%s)" % land.reason)
+	var room := Rect2(8.0, -8.0, 16.0, 16.0)
+	var hill: Dictionary = FrameLand.make(land, &"f", Vector3i.ZERO, [Color.WHITE], 0)["drawn"]
+	check(FrameLand.stands_over(hill, room, 2.9) and not FrameLand.stands_over(hill, room, 3.1), "Land drawn at 3 stands over a room found at its foot")
+	check(not FrameLand.stands_over(hill, Rect2(200.0, 200.0, 16.0, 16.0), 0.0), "and over none beyond its edge")
+	var cut: Dictionary = FrameLand.make(land, &"f", Vector3i.ZERO, [Color.WHITE], 0, [{"rect": room, "floor": 0.0}])["drawn"]
+	check(not FrameLand.stands_over(cut, room, 0.3), "The land made for the room leaves it free")
+	var voids: Array[Rect2] = [room]
+	check(not FrameLand.stands_over(FrameLand.make(land, &"f", Vector3i.ZERO, [Color.WHITE], 0, [], voids)["drawn"], room, 0.3), "and so does a hole in it")
+
 func check_step_seam() -> void:
 	for axis: Vector3 in [Vector3.RIGHT, Vector3.BACK]:
 		for shared: int in 4:
@@ -742,6 +754,7 @@ func run() -> void:
 	check_dry_dike()
 	check_over_dike()
 	check_cut_into_hill()
+	check_over_a_find()
 	var land := FrameLandFile.new()
 	check(land.from_raw(made_up()), "the made-up file decodes (%s)" % land.reason)
 	check(land.has_frame(&"f") and not land.has_frame(&"g"), "a frame has a land by the file")

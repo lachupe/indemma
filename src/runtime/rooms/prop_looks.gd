@@ -169,14 +169,14 @@ static func bridge_model(key: String) -> String:
 	var row := bridge_room(key)
 	return str(row.get("model", row.get("built_model", "")))
 
-## How the catalogue fits the model of the bridge in the room keyed `key` to its crossing (BridgeModel.FIT_SCALE, FIT_YAW): the
+## How the catalogue fits the model of the bridge in the room keyed `key` to its crossing (BridgeCatalogue.FIT_SCALE, FIT_YAW): the
 ## keys its record has, empty where it has none (the model as installed, along the crossing).
 static func bridge_fit(key: String) -> Dictionary:
 	var room: Dictionary = bridge_room(key)
 	var fit: Dictionary = {}
 	if (room.get("kind") == "stone_arch" and room.get("role") == "span") or bool(room.get(BridgeModel.FIT_ARCH, false)):
 		fit[BridgeModel.FIT_ARCH] = true
-	for name: String in [BridgeModel.FIT_SCALE, BridgeModel.FIT_YAW]:
+	for name: String in [BridgeCatalogue.FIT_SCALE, BridgeCatalogue.FIT_YAW]:
 		if room.has(name):
 			fit[name] = float(room[name])
 	return fit

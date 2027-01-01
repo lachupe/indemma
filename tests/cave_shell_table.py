@@ -167,13 +167,13 @@ class Table:
         """What `code` prints, run in a process of its own."""
         return subprocess.run([sys.executable, "-c", code, *args], cwd=ROOT, check=True, capture_output=True, text=True, env=self.environ()).stdout
 
-    def bake(self, name, frames=FRAMES, jobs=2, ways_store=None, **env):
+    def bake(self, name, frames=FRAMES, jobs=2, ways_store=None, ways_from=None, **env):
         """The step's command run on `frames`: (its files' bytes, (tasks read back, tasks baked) or None with no store)."""
         out = os.path.join(self.folder, name)
         os.makedirs(out, exist_ok=True)
         listed = write_json(os.path.join(self.folder, "frames.json"), list(frames))
         done = subprocess.run([sys.executable, "-m", "tests.cave_shell_table", "--out", out, "--frames", listed, "--edges", self.edges, "--jobs", str(jobs),
-                               *(["--ways-store", ways_store] if ways_store else [])], cwd=ROOT, capture_output=True, text=True,
+                               *(["--ways-store", ways_store] if ways_store else ["--ways-from", ways_from] if ways_from else ["--no-ways"])], cwd=ROOT, capture_output=True, text=True,
                               env=self.environ(BAKE_PIECE_WORKERS=str(jobs), **env))
         if done.returncode != 0:
             raise AssertionError("the step failed: " + done.stderr[-3000:])

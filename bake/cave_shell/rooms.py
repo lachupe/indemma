@@ -263,6 +263,8 @@ class Room:
     tight: bool = False
     broad: bool = False
     small: bool = False
+    wide: str = ""
+    roofed: bool = False
     folk: str = ""                 # who it was dug for, by the area's or its own name (folk_of(), folk_size()): "troll" or ""
     ground: tuple = ("", "")       # (walls, floor) its words dig through earth or mud (tone.ground_of_text(), FEAT.453 B)
     rock: str = ""
@@ -371,6 +373,7 @@ class Place:
     open_faces: list = field(default_factory=list)
     under_open: list = field(default_factory=list)
     stepped: list = field(default_factory=list)
+    walled: frozenset = frozenset()
     banks: tuple = ()
     caves: dict = field(default_factory=dict)   # the banks that are cave rooms of their own storey, as they are there (seen_from())
 
@@ -434,6 +437,44 @@ def deck_over_water(over, room):
 
 def spans_water(place, over, storey):
     return any(deck_over_water(over, r) for r in place.rooms.values() if r.storey == storey)
+
+
+def water_past(place, storey):
+    """[(bridge, step, (x0, y0, x1, y1), room)] the stretches of the sides of the bridges over the open water of `storey` past which that water
+    goes on: `room` is open water no part of the bridge covers, joined to the water under the bridge by a way with no door across that side,
+    `step` the way out of the bridge. The stretch is all of the side `room` lies along, over a dry cave beside that water too. None where the
+    two share no side (shared_side()), or a room of the bridge's own storey stands beside it."""
+    out = []
+    decks = [o for o in place.rooms.values() if o.storey == storey + 1 and spans_water(place, o, storey)]
+    for a, b, way, _path in place.links if decks else ():
+        if way in SHUT_WAYS or place.rooms[a].storey != storey:
+            continue
+        for r, o in ((place.rooms[a], place.rooms[b]), (place.rooms[b], place.rooms[a])):
+            side = shared_side(r, o)
+            if side is None or not (open_water(r) and open_water(o)):
+                continue
+            step = step_to(r, side)
+            for deck in decks:
+                if overlap(deck, r) is None or overlap(deck, o) is not None or on_side(deck, step, side) is None:
+                    continue
+                part = shared_side(deck, o)
+                if part is not None and not any(other is not deck and other.storey == deck.storey and other not in place.voids
+                                                and on_side(other, (-step[0], -step[1]), part) for other in place.rooms.values()):
+                    out.append((deck, step, part, o))
+    return sorted(set((deck.id, step, part, o.id) for deck, step, part, o in out))
+
+
+def on_side(room, step, side):
+    """The stretch of `side` (x0, y0, x1, y1) that lies on the side `step` of `room`, None where none does."""
+    axis = 0 if step[0] else 1
+    low = (room.west * CELL, room.south * CELL)
+    high = ((room.west + room.width) * CELL, (room.south + room.height) * CELL)
+    if abs(side[axis] - (high if step[axis] > 0 else low)[axis]) > TOUCH:
+        return None
+    a, b = max(side[1 - axis], low[1 - axis]), min(side[3 - axis], high[1 - axis])
+    if b - a <= TOUCH:
+        return None
+    return (side[0], a, side[2], b) if axis == 0 else (a, side[1], b, side[3])
 
 
 def level_with(place, r, o):
@@ -1023,7 +1064,7 @@ def run_sources(edges_path, map_path, pilot_path, ways):
     with open(pilot_path) as handle:
         pilot = json.load(handle)
     return {"table": table, "names": names, "pilot": pilot, "art": wall_art(), "forms": masonry.forms(table), "chambers": masonry.chambers(table), "tight": tight_ways.tight_rooms(map_path), "spans": tight_ways.spans(map_path),
-            "shafts": open_shafts(), "hills": hillside_spec.read(), "ceilings": space.read_ceilings(), "envelopes": space.read_envelopes(),
+            "shafts": open_shafts(), "hills": hillside_spec.read(), "ceilings": space.read_ceilings(), "envelopes": space.read_envelopes(), "halls": space.read_halls(),
             "floor_rows": floor_rows(names), "records": way_records(edges_path, ways), "index": side_index(edges_path, ways),
             "looks": look_skies(edges_path, ways), "bridges": bridges(edges_path, ways),
             "laid": {key: row["floor"] for key, row in room_materials.resolve().items() if row.get("floor")},
@@ -1056,7 +1097,7 @@ def frame_inputs(frame: str, edges_path, map_path=None, pilot_path="data/cave_sh
            "trunks": table["frames"][frame].get("trunks") or {},
            "tight": {k: run["tight"][k] for k in keys if k in run["tight"]}, "spans": {k: run["spans"][k] for k in keys if k in run["spans"]},
            "shown": frame in run["shafts"], "hill": run["hills"].get(frame), "ceilings": Strict("ceilings", run["ceilings"], servers),
-           "envelopes": Strict("envelopes", run["envelopes"], servers),
+           "envelopes": Strict("envelopes", run["envelopes"], servers), "halls": {s: run["halls"][s] for s in servers if s in run["halls"]},
            "floor_rows": [row for row in run["floor_rows"] if floor_room(row) in rows], "records": None, "index": None,
            "files": run["files"], "laid": {k: run["laid"][s] for k, s in zip(keys, servers, strict=True) if s in run["laid"]}}
     out["open_land"] = open_land(out["mine"], names, run["looks"])
@@ -1122,7 +1163,7 @@ def load_from(inputs) -> Place:
         room.overlays = tone.overlays_of_text(names[k].get("desc", "") if k in names else "", names[k].get("name", "") if k in names else "")
         room.big = big_of(names[k].get("name", ""), names[k].get("desc", "")) if k in names else False
         room.folk = folk_of(names[k].get("name", ""), names[k].get("area", "")) if k in names else ""
-        room.rock = tone.rock_of_text(names[k].get("name", "") if k in names else "", names[k].get("desc", "") if k in names else "")
+        room.rock = tone.hollow_of_text(names[k].get("name", "") if k in names else "", names[k].get("desc", "") if k in names else "")
         room.wear = tone.wear_of_text(names[k].get("name", "") if k in names else "", names[k].get("desc", "") if k in names else "")
         room.art_sides = art.get(k, ())
         room.laid = inputs.get("laid", {}).get(k, "")
@@ -1137,7 +1178,8 @@ def load_from(inputs) -> Place:
     place.open_land = frozenset(inputs["open_land"])
     place.voids = place_voids(frame, rooms, names, inputs["shown"])
     place.closings = closing_sides(rooms, rows, mine, place.open_over if place.voids else None)
-    space.fill(place, names, pilot, inputs["ceilings"], inputs["envelopes"])
+    place.walled = frozenset(frozenset((str(e["a"]), str(e["b"]))) for e in mine if e.get("rock_face"))
+    space.fill(place, names, pilot, inputs["ceilings"], inputs["envelopes"], inputs["halls"])
     records, index = inputs["records"], inputs["index"]
     if records is not None:
         set_crossings(rooms, records, index)

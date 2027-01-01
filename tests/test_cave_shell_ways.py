@@ -399,6 +399,21 @@ class Found(unittest.TestCase):
         rows = {key: row for key, (row, _parts) in got.items()}
         self.assertEqual(set(secrets.drawn(rows, lambda _key: True)), {"2:west+1:up"})
 
+    def test_two_level_ways_of_a_room_have_a_joint_patch_that_holds_neither_shut(self):
+        p = self.passage("", (0.0, 0.0))
+        p.links = []
+        p.secrets = [("1", R.STEP["east"], "east", "2"), ("1", R.STEP["north"], "north", "9")]
+        r = p.rooms["1"]
+        self.assertIn((("1", "east"), ("1", "north")), secrets.wanted(p, 0))
+        got = patches_of(p, StoreyField(p, 0))
+        rows = {key: row for key, (row, _parts) in got.items()}
+        self.assertEqual(set(secrets.drawn(rows, lambda _key: True)), {"1:east+1:north"})
+        eye = np.array([r.centre[0], r.floor + 1.2, -r.centre[1]])
+        for word in ("east", "north"):
+            x, y = R.side_point(r, R.STEP[word])
+            past = np.array([x, r.floor + 1.2, -y])
+            self.assertFalse(self.crossed(got["1:east+1:north"][1], eye, past), word)
+
     def test_a_joint_patch_of_two_rooms_keeps_a_way_not_found_shut(self):
         p = self.passage("up", (5.5, 5.0), keep=True, chamber=True)
         p.links = []
@@ -619,6 +634,31 @@ class Cut(unittest.TestCase):
             chains = ways.rim_loops(whole, ways.cut_shafts(whole, [box]), ways.RIMMED["down"], [box])[0]
             self.assertTrue(any(not closed for _points, closed in chains), "at %s the opening reaches the void" % x)
             self.assertEqual(len(mesh.loose_edges(f, step.storey_parts(StoreyField(p, 0), p, 0))[0]), 0, "at %s" % x)
+
+    def lined_across(self, storeys, voids=()):
+        """How many triangles of the lining of a way down close its shaft from end to end on the side where its cut stops, the room's open east
+        side; one cell east of the room lie the rooms `storeys` (key: storey), `voids` among them."""
+        p = cave("down", "hole", at=(7.8, 0.0))
+        for key, storey in storeys.items():
+            p.rooms[key] = R.Room(key, "Hall", "INDOORS", 10.5, 9.5, 1.0, 1.0, storey, 0.0, "", "built", False)
+        p.voids = [p.rooms[key] for key in voids]
+        p.stubs.append(("1", R.STEP["east"], "open", "3"))
+        p.way_spots[("1", "down")]["stays"] = True
+        ways.seat({0: StoreyField(p, 0)}, p)
+        f = StoreyField(p, 0)
+        parts = ways.opened(mesh.open_voids(mesh.build(f), f), p, 0)
+        v, _n, tri = parts["walls"]
+        corners = v[tri]
+        return int(((corners[:, :, 1].min(axis=1) < -0.5) & (np.ptp(corners[:, :, 2], axis=1) > 1.0)).sum())
+
+    def test_only_a_void_that_opens_this_storey_leaves_a_shaft_unlined_on_its_side(self):
+        built = self.lined_across({"3": 0})
+        self.assertGreater(built, 0)
+        self.assertEqual(self.lined_across({"3": 0, "fall": 2, "hall": 1}, ("fall",)), built, "a room between catches the fall")
+        self.assertEqual(self.lined_across({"3": 0, "fall": 1}, ("fall",)), built, "the room beside the shaft catches it")
+        self.assertEqual(self.lined_across({"3": 0, "pit": -1}, ("pit",)), built, "a pit under this storey")
+        self.assertEqual(self.lined_across({"fall": 1}, ("fall",)), 0, "the fall comes through")
+        self.assertEqual(self.lined_across({"3": 0}, ("3",)), 0, "the void is on this storey")
 
     def test_a_way_ups_rim_runs_round_whole_beside_a_wall(self):
         for kind in ("ladder", "climb"):
@@ -1465,7 +1505,7 @@ class FloorStep(unittest.TestCase):
         both = lambda value: {"1": value, "2": value}
         return R.load_from({"frame": "space:test", "rows": {"1": row(0.0, 0.0, "CAVERN"), "2": row(1.0, -self.STEP, terrain)}, "mine": [edge],
                             "pilot": {}, "doors": {}, "names": both({"name": "Cavern", "desc": ""}), "art": {}, "forms": both("natural"),
-                            "chambers": both(True), "trunks": {}, "tight": {}, "spans": {}, "shown": False, "ceilings": {}, "envelopes": {}, "floor_rows": [], "open_land": [], "bridges": list(bridges),
+                            "chambers": both(True), "trunks": {}, "tight": {}, "spans": {}, "shown": False, "ceilings": {}, "envelopes": {}, "halls": {}, "floor_rows": [], "open_land": [], "bridges": list(bridges),
                             "records": {"schema": 1, "ends": ends, "sides": {"rows": {}}}, "index": {}})
 
     def line(self, p):

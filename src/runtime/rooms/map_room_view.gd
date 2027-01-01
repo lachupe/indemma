@@ -170,6 +170,7 @@ var floor_picture: FloorPicture = null
 var side_facts := SideFacts.new()
 var phases: RoomPhases
 var plans: RoomPlans
+var laying: PropLaying
 var soil_near: Variant = null
 var plan_pending: bool = false
 var rung: int = RoomRung.NONE

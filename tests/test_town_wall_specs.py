@@ -21,6 +21,9 @@ class TownWallSpecs(unittest.TestCase):
         )
         specs = [json.loads((folder / f"{name}.json").read_text(encoding="utf-8")) for name in names]
         layout = json.loads((ROOT / "data/overlays/layout_hand.json").read_text(encoding="utf-8"))["rooms"]
+        texts = [json.loads(path.read_text(encoding="utf-8")) for path in folder.glob("*.json")]
+        dropped = {(row["room"], field) for spec in texts if isinstance(spec.get("rooms"), list)
+                   for row in spec["rooms"] if isinstance(row, dict) for field in row.get("drop", {})}
         keys = hand.stable_keys({row["room"].removeprefix("map:") for spec in specs for row in spec["rooms"]})
         for spec in specs:
             with self.subTest(spec=spec["name"]):
@@ -31,4 +34,6 @@ class TownWallSpecs(unittest.TestCase):
                     self.assertIn(kit, wall_kits.kits())
                     room = hand.keyed(row["room"], keys)
                     for field, value in row["fields"].items():
+                        if (row["room"], field) in dropped and field not in layout.get(room, {}):
+                            continue
                         self.assertEqual(layout[room][field], value, row["room"])

@@ -105,6 +105,7 @@ class Dirty:
         store_mod._note("s", step)
         self._own = store is None
         self.store = store if store is not None else Store(store_path())
+        self.path = self.store.path
         db = self.store.db
         row = db.execute("SELECT code, seen FROM step WHERE name=?", (step,)).fetchone()
         self.known = row is not None
@@ -251,9 +252,19 @@ class Dirty:
             self._held.get(kind, set()).discard(key)
         return True
 
+    def end(self):
+        """The run ends here and its puts wait for done(), which opens the store anew: so a process forked after this may call it. A store that was
+        handed in stays open."""
+        self._end()
+        if self._own:
+            self.store.close()
+            self.store = None
+
     def done(self, *, indexes=None):
         """Puts, removals and the cursor in one transaction, the hold ended; returns {"changed", "same", "removed"} of the run (its
         checkpoints' too)."""
+        if self.store is None:
+            self.store = Store(self.path)
         with self.store.tx() as tx:
             self._write(tx)
             for kind, select in (indexes or {}).items():
@@ -286,5 +297,5 @@ class Dirty:
         if self._holding and (self.puts or self.removals):
             self.checkpoint(0)
         self._end()
-        if self._own:
+        if self._own and self.store is not None:
             self.store.close()

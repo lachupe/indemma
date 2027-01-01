@@ -1,0 +1,170 @@
+{
+	"name": "havens-open-sides-1231-fences",
+	"who": "House kit, FIX.2471",
+	"rooms": [
+		{
+			"room": "map:1625",
+			"frame": "space:the-grey-havens",
+			"fields": {
+				"boundaries": {
+					"south": "hedge"
+				},
+				"side_kinds": {
+					"south": {
+						"kind": "fence",
+						"evidence": "FIX.2471 (closed sides, 2026-12-31): the words \"this lovely area surrounded by a tall gate\". The park shares this edge with the fenced spring (1690). Undo: drop this line (spec havens-open-sides-1231-fences)."
+					}
+				}
+			},
+			"evidence": "FIX.2471 (closed sides, 2026-12-31): the words \"this lovely area surrounded by a tall gate\". The park shares this edge with the fenced spring (1690). Undo: drop this line (spec havens-open-sides-1231-fences)."
+		},
+		{
+			"room": "map:1690",
+			"frame": "space:the-grey-havens",
+			"fields": {
+				"boundaries": {
+					"north": "hedge",
+					"east": "hedge",
+					"south": "hedge"
+				},
+				"side_kinds": {
+					"north": {
+						"kind": "fence",
+						"evidence": "FIX.2471 (closed sides, 2026-12-31): the words \"this lovely area surrounded by a tall gate\". A fence closes these sides instead of house fronts with no house behind them. Undo: drop this line (spec havens-open-sides-1231-fences)."
+					},
+					"east": {
+						"kind": "fence",
+						"evidence": "FIX.2471 (closed sides, 2026-12-31): the words \"this lovely area surrounded by a tall gate\". A fence closes these sides instead of house fronts with no house behind them. Undo: drop this line (spec havens-open-sides-1231-fences)."
+					},
+					"south": {
+						"kind": "fence",
+						"evidence": "FIX.2471 (closed sides, 2026-12-31): the words \"this lovely area surrounded by a tall gate\". A fence closes these sides instead of house fronts with no house behind them. Undo: drop this line (spec havens-open-sides-1231-fences)."
+					}
+				}
+			},
+			"evidence": "FIX.2471 (closed sides, 2026-12-31): the words \"this lovely area surrounded by a tall gate\". A fence closes these sides instead of house fronts with no house behind them. Undo: drop this line (spec havens-open-sides-1231-fences)."
+		},
+		{
+			"room": "map:1695",
+			"frame": "space:the-grey-havens",
+			"fields": {
+				"boundaries": {
+					"north": "hedge"
+				},
+				"side_kinds": {
+					"north": {
+						"kind": "fence",
+						"evidence": "FIX.2471 (closed sides, 2026-12-31): the words \"you have entered a large fenced in area\". A fence closes these sides instead of house fronts with no house behind them. Undo: drop this line (spec havens-open-sides-1231-fences)."
+					}
+				}
+			},
+			"evidence": "FIX.2471 (closed sides, 2026-12-31): the words \"you have entered a large fenced in area\". A fence closes these sides instead of house fronts with no house behind them. Undo: drop this line (spec havens-open-sides-1231-fences)."
+		},
+		{
+			"room": "map:17219",
+			"frame": "space:the-grey-havens",
+			"fields": {
+				"boundaries": {
+					"west": "hedge"
+				},
+				"side_kinds": {
+					"west": {
+						"kind": "fence",
+						"evidence": "FIX.2471 (closed sides, 2026-12-31): the words \"with a small fountain built directly in the middle of the street\". The words name no house on this side; the square shares the edge with the yard of the guild (1635), and a fence closes it. Undo: drop this line (spec havens-open-sides-1231-fences)."
+					}
+				}
+			},
+			"evidence": "FIX.2471 (closed sides, 2026-12-31): the words \"with a small fountain built directly in the middle of the street\". The words name no house on this side; the square shares the edge with the yard of the guild (1635), and a fence closes it. Undo: drop this line (spec havens-open-sides-1231-fences)."
+		},
+		{
+			"room": "map:1684",
+			"frame": "space:the-grey-havens",
+			"fields": {
+				"boundaries": {
+					"south": "hedge"
+				},
+				"side_kinds": {
+					"south": {
+						"kind": "fence",
+						"evidence": "FIX.2471 (closed sides, 2026-12-31): the words \"there is still room for trees planted at irregular intervals\". The words name no house on this side; a fence takes the place of a house front with no house behind it. Undo: drop this line (spec havens-open-sides-1231-fences)."
+					}
+				}
+			},
+			"evidence": "FIX.2471 (closed sides, 2026-12-31): the words \"there is still room for trees planted at irregular intervals\". The words name no house on this side; a fence takes the place of a house front with no house behind it. Undo: drop this line (spec havens-open-sides-1231-fences)."
+		},
+		{
+			"room": "map:1698",
+			"frame": "space:elven-village",
+			"fields": {
+				"boundaries": {
+					"south": "hedge"
+				},
+				"side_kinds": {
+					"south": {
+						"kind": "fence",
+						"evidence": "FIX.2471 (closed sides, 2026-12-31): the words \"some of the elves living near here have joined together to grow a large vegetable garden\". A fence closes these sides instead of house fronts with no house behind them. Undo: drop this line (spec havens-open-sides-1231-fences)."
+					}
+				}
+			},
+			"evidence": "FIX.2471 (closed sides, 2026-12-31): the words \"some of the elves living near here have joined together to grow a large vegetable garden\". A fence closes these sides instead of house fronts with no house behind them. Undo: drop this line (spec havens-open-sides-1231-fences)."
+		},
+		{
+			"room": "map:1730",
+			"frame": "space:the-grey-havens",
+			"fields": {
+				"boundaries": {
+					"west": "hedge"
+				},
+				"side_kinds": {
+					"west": {
+						"kind": "fence",
+						"evidence": "FIX.2471 (closed sides, 2026-12-31): the words \"this open area has all the supplies any fisherman needs\". A fence closes these sides instead of house fronts with no house behind them. Undo: drop this line (spec havens-open-sides-1231-fences)."
+					}
+				}
+			},
+			"evidence": "FIX.2471 (closed sides, 2026-12-31): the words \"this open area has all the supplies any fisherman needs\". A fence closes these sides instead of house fronts with no house behind them. Undo: drop this line (spec havens-open-sides-1231-fences)."
+		},
+		{
+			"room": "map:1761",
+			"frame": "space:the-grey-havens",
+			"fields": {
+				"boundaries": {
+					"south": "hedge"
+				},
+				"side_kinds": {
+					"south": {
+						"kind": "fence",
+						"evidence": "FIX.2471 (closed sides, 2026-12-31): the words \"the huge door to the north is made of white marble\". The words name no house to the south; a fence takes the place of a house front with no house behind it. Undo: drop this line (spec havens-open-sides-1231-fences)."
+					}
+				}
+			},
+			"evidence": "FIX.2471 (closed sides, 2026-12-31): the words \"the huge door to the north is made of white marble\". The words name no house to the south; a fence takes the place of a house front with no house behind it. Undo: drop this line (spec havens-open-sides-1231-fences)."
+		},
+		{
+			"room": "map:1770",
+			"frame": "space:the-grey-havens",
+			"fields": {
+				"boundaries": {
+					"north": "hedge",
+					"east": "hedge",
+					"west": "hedge"
+				},
+				"side_kinds": {
+					"north": {
+						"kind": "fence",
+						"evidence": "FIX.2471 (closed sides, 2026-12-31): the words \"this beach is an idyllic setting to relax in and dream\". A fence closes these sides instead of house fronts with no house behind them. Undo: drop this line (spec havens-open-sides-1231-fences)."
+					},
+					"east": {
+						"kind": "fence",
+						"evidence": "FIX.2471 (closed sides, 2026-12-31): the words \"this beach is an idyllic setting to relax in and dream\". A fence closes these sides instead of house fronts with no house behind them. Undo: drop this line (spec havens-open-sides-1231-fences)."
+					},
+					"west": {
+						"kind": "fence",
+						"evidence": "FIX.2471 (closed sides, 2026-12-31): the words \"this beach is an idyllic setting to relax in and dream\". A fence closes these sides instead of house fronts with no house behind them. Undo: drop this line (spec havens-open-sides-1231-fences)."
+					}
+				}
+			},
+			"evidence": "FIX.2471 (closed sides, 2026-12-31): the words \"this beach is an idyllic setting to relax in and dream\". A fence closes these sides instead of house fronts with no house behind them. Undo: drop this line (spec havens-open-sides-1231-fences)."
+		}
+	]
+}

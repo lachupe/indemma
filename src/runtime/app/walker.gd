@@ -109,7 +109,8 @@ func floor_rect(id: String) -> Rect2:
 	var top := top_of(id)
 	if top != null:
 		return top.rect()
-	var cell: Rect2 = RoomOccupants.floor_rect_of(ports.map.window().placement(id))
+	var placed: Transform3D = ports.map.window().placement(id)
+	var cell: Rect2 = WholeHouse.floor_in(ports.map.catalogue(), id, RoomOccupants.floor_rect_of(placed), placed)
 	var view: MapRoomView = ports.map.window().view_of(id)
 	var deck: Node3D = FigureFloor.deck_of(view)
 	if deck == null:
@@ -208,7 +209,7 @@ func walk_out_local(id: String, side: int, view: MapRoomView) -> Vector3:
 	var stood: Vector3 = way_opening(id, side, view)
 	if stood != Vector3.INF:
 		return stood
-	return door_across(id, side, view) + RectIndex.side_normal(side) * RoomOccupants.ENTRY_RADIUS
+	return door_across(id, side, view) + RectIndex.side_normal(side) * WholeHouse.entry_reach(ports.map.catalogue(), id, side, RoomOccupants.ENTRY_RADIUS)
 
 func step_way(from: String, to: String, walked: String = "") -> String:
 	if ports.map.catalogue() == null or from.is_empty() or not ports.map.catalogue().room_table.has(from):
@@ -777,7 +778,13 @@ func player_spot(id: String, came_from: String) -> Vector3:
 		var climb := climb_of(id)
 		if climb != null and climb.mouth(ports.map.catalogue(), id, came_from).is_finite():
 			came_from = ""
-	return on_drawn_ground(cleared_spot(id, came_from, off_ways(id, spot_in_room(id, came_from))), id)
+	return on_drawn_ground(held_in(id, cleared_spot(id, came_from, held_in(id, off_ways(id, spot_in_room(id, came_from))))), id)
+
+func held_in(id: String, point: Vector3) -> Vector3:
+	var placed: Transform3D = ports.map.window().placement(id)
+	var local: Vector3 = placed.affine_inverse() * point
+	var kept: Vector3 = WholeHouse.kept_inside(ports.map.catalogue(), id, local)
+	return point if kept.is_equal_approx(local) else placed * kept
 
 func off_ways(id: String, point: Vector3) -> Vector3:
 	var window: MapWindow = ports.map.window()
@@ -802,7 +809,9 @@ func cleared_spot(id: String, came_from: String, point: Vector3) -> Vector3:
 	var view: MapRoomView = ports.map.window().view_of(id) if ports.map.window() != null else null
 	if came_from == "up" or came_from == "down" or view == null:
 		return StandClear.clear(view, point)
-	return StandClear.clear(view, point, func(local: Vector3) -> bool: return FigureFloor.allows(view, local, RoomOccupantsFloor.FEET_RADIUS, [], []))
+	var catalogue: MapCatalogue = ports.map.catalogue()
+	return StandClear.clear(view, point, func(local: Vector3) -> bool:
+		return FigureFloor.allows(view, local, RoomOccupantsFloor.FEET_RADIUS, [], []) and WholeHouse.kept_inside(catalogue, id, local).is_equal_approx(local))
 
 func on_drawn_ground(point: Vector3, room: String = "") -> Vector3:
 	if ports.map.catalogue() == null or ports.map.window() == null:

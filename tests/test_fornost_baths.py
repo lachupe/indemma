@@ -47,6 +47,19 @@ class FornostBathsTest(unittest.TestCase):
         for at, size in zip(basin["at"], (row["width"], row["depth"]), strict=True):
             self.assertLess(abs(at) + size / 2, 7.6)
 
+    def test_the_pool_hall_has_a_low_flat_roof_beside_the_rooms_above_it(self):
+        doc = _load("data/house_kit/fornost_crowns.json")
+        crown = doc["crowns"]["3914"]
+        self.assertEqual(crown["rooms"], ["3914", "3915"])
+        self.assertNotIn("3915", doc["crowns"])
+        low = {p["key"].rpartition("/")[2]: p for p in crown["placements"] if p["key"].startswith("roof/low-hall/")}
+        slab, main = low["slab"], next(p for p in crown["placements"] if p["part"] == "roof_plane" and p not in low.values())
+        self.assertEqual([slab["origin"][0], slab["origin"][2], slab["size"][0], slab["size"][2]], [-4.0, -16.0, 8.0, 16.0])
+        self.assertLess(slab["origin"][1], main["origin"][1] - 4)
+        for rim in (low["parapet-west"], low["parapet-north"]):
+            self.assertGreater(rim["origin"][1] + rim["size"][1] / 2, slab["origin"][1] + 1)
+
+
 
 if __name__ == "__main__":
     unittest.main()

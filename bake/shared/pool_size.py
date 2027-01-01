@@ -56,6 +56,10 @@ FLOOR_MB = {
     "planes_windows": 1000,
     "surface_tiles": 1500,
     "way_ends": 700,
+    "land_sides": 1700,
+    "coarse_bodies": 2300,
+    "land_keep.stamp": 1000,
+    "land_keep.surface": 1900,
 }
 FALLING = frozenset(("edges", "rooms", "side_first", "side_laid", "frame_land", "frame_storeys", "surface_tiles", "mountain", "mouth_land",
                      "word_cliffs", "planes_records", "solve_regions", "cover_field", "paint_tiles"))
@@ -255,6 +259,7 @@ def workers_for(step, count=None, want=None, reserve=RESERVE_MB):
     """The processes of `step`'s pool with `count` keys: `want` (else jobs()), capped by the memory rule with `reserve` MB kept free and by
     the keys (at least 1), and to two while a named record knows no run of the step near this size (module doc). BAKE_PIECE_WORKERS in the
     environment is taken as it is (the proofs: N=1, 4, 12)."""
+    returned()
     pool = _POOLS.setdefault(step, {})
     pool["count"] = count
     if os.environ.get(ENV, "").isdigit():
@@ -271,7 +276,17 @@ def workers_for(step, count=None, want=None, reserve=RESERVE_MB):
     return max(1, min(n, (free - reserve - owed_mb()) // worker_mb(step)))
 
 
-_PROMISES = [0]
+def fits(step):
+    """Whether the memory rule sees room for one process of `step` beside this one's work. BAKE_PIECE_WORKERS=1 says no."""
+    returned()
+    if os.environ.get(ENV, "").isdigit():
+        return int(os.environ[ENV]) > 1
+    free = mem_available_mb()
+    return free is None or free - RESERVE_MB - owed_mb() >= worker_mb(step)
+
+
+_PROMISES = {}
+_LONE = {}
 TEST_RUNNERS = ("unittest", "pytest", "python_test_timeout")
 _TEST_RUN = {}
 
@@ -318,29 +333,41 @@ def sizing():
             fcntl.flock(lock, fcntl.LOCK_UN)
 
 
+def _write_promise(folder):
+    """The ledger's one file of this process: the sum of what it promises now, since what a promise holds is counted over all its descendants."""
+    from bake.shared import slot_charge
+    pid = os.getpid()
+    name, mine = "pool.%d.1" % pid, _PROMISES.get((pid, folder))
+    if mine:
+        slot_charge.promise(folder, name, pid, sum(mine.values()))
+    else:
+        slot_charge.withdraw(folder, name)
+
+
 class promised:
     """`with promised(step, n):` (or end()): the pool's promise of n workers at the step's charge in the ledger while it runs. Made just before
     the fork: it notes what of this process is swapped out then (worker_peak_mb()), and the pool's workers and start (note_peak()).
-    `beside`: {step: workers} of pools this process runs at the same time. They share the one promise, since what a promise holds is counted over
-    all of the process's descendants."""
+    `beside`: {step: workers} of pools this process runs at the same time. All that one process promises at a time is one sum in the ledger
+    (_write_promise())."""
+    ALONE = 1
 
     def __init__(self, step, n, beside=None):
         pools = {step: n, **(beside or {})}
         for name, workers in pools.items():
             _POOLS.setdefault(name, {}).update(workers=workers, began=time.monotonic())
         note_swapped()
-        self.folder, self.name = _ledger(), ""
-        if sum(pools.values()) > 1 and self.folder:
-            from bake.shared import slot_charge
-            _PROMISES[0] += 1
-            self.name = "pool.%d.%d" % (os.getpid(), _PROMISES[0])
-            slot_charge.promise(self.folder, self.name, os.getpid(), sum(workers * worker_mb(name) for name, workers in pools.items()) / 1024.0)
+        self.folder, self.owner, self.at = _ledger(), os.getpid(), 0
+        if self.folder and sum(pools.values()) > self.ALONE:
+            mine = _PROMISES.setdefault((self.owner, self.folder), {})
+            self.at = max(mine, default=0) + 1
+            mine[self.at] = sum(workers * worker_mb(name) for name, workers in pools.items()) / 1024.0
+            _write_promise(self.folder)
 
     def end(self):
-        if self.name:
-            from bake.shared import slot_charge
-            slot_charge.withdraw(self.folder, self.name)
-            self.name = ""
+        if self.at and self.owner == os.getpid():
+            del _PROMISES[self.owner, self.folder][self.at]
+            self.at = 0
+            _write_promise(self.folder)
 
     def __enter__(self):
         return self
@@ -348,3 +375,63 @@ class promised:
     def __exit__(self, *exc):
         self.end()
         return False
+
+
+class lone(promised):
+    """The promise of the one process of `step` that this one goes on beside (bake/shared/beside.py), promised though it is one. over(): that
+    process, a multiprocessing one with the connection its answer (whole, value, seconds, peak) comes through, or a Popen without one. answer():
+    waits for its end; the promise ends there, or before that at the step's next pool (returned())."""
+    ALONE = 0
+
+    def __init__(self, step):
+        super().__init__(step, 1)
+        self.step, self.process, self.conn, self.got, self.how, self.failed = step, None, None, None, "", ""
+
+    def over(self, process, conn=None):
+        self.process, self.conn = process, conn
+        _LONE[self] = os.getpid()
+
+    def done(self):
+        return self.conn.poll() if self.conn is not None else self.process.poll() is not None
+
+    def _receive(self):
+        if self.conn is None:
+            code = self.process.wait()
+            self.got, self.how, self.failed = (None,), "a process of its own", "its process ended with code %s" % code if code else ""
+            return
+        try:
+            whole, value, seconds, peak = self.conn.recv()
+        except (EOFError, OSError):
+            self.process.join()
+            self.got, self.failed = (None,), "its process ended with code %s and gave no answer" % self.process.exitcode
+            return
+        self.process.join()
+        self.got, self.how, self.failed = (value,), "%.1fs of its own, peak %d MB" % (seconds, peak), "" if whole else value
+
+    def answer(self):
+        """(fn's value, how it ran); RuntimeError by the step's name where it failed."""
+        if self.got is None:
+            self._receive()
+            self._over()
+        if self.failed:
+            raise RuntimeError("%s, beside the step, failed: %s" % (self.step, self.failed))
+        return self.got[0], self.how
+
+    def kill(self):
+        try:
+            self.process.kill()
+            self.process.join() if self.conn is not None else self.process.wait()
+        finally:
+            self._over()
+
+    def _over(self):
+        _LONE.pop(self, None)
+        self.end()
+
+
+def returned():
+    """Before a pool is sized: each process beside this one (lone) that is done is received, so its memory is no longer promised. One that failed
+    raises here. All of it stands in this file, which no code set holds: when a process ends is no part of what a step runs."""
+    for part in [part for part, owner in _LONE.items() if owner == os.getpid()]:
+        if part.done():
+            part.answer()

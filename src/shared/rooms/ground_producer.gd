@@ -19,14 +19,15 @@ static func produce(sink: RoomSink, key: String, input: Dictionary) -> Dictionar
 	if input.has("relief"):
 		var holes: Array[Rect2] = []
 		holes.assign(input.get("holes", []))
-		batch[INPUTS] = [input["relief"], holes, 0.0, input.get("raises", PackedFloat32Array()), input.get("edge", PackedFloat32Array())]
+		batch[INPUTS] = [input["relief"], holes, 0.0, input.get("raises", PackedFloat32Array()), input.get("edge", PackedFloat32Array()),
+			input.get("round_holes", [])]
 	return batch
 
 static func complete(batch: Dictionary) -> void:
 	if RoomSink.whole(batch) or not batch.has(INPUTS):
 		return
 	var inputs: Array = batch[INPUTS]
-	batch["arrays"] = relief_arrays(inputs[0], inputs[1], inputs[2], inputs[3], inputs[4])
+	batch["arrays"] = relief_arrays(inputs[0], inputs[1], inputs[2], inputs[3], inputs[4], inputs[5])
 
 static func flat_arrays(rectangles: Array, height: float, round_holes: Array = []) -> Array:
 	var vertices := PackedVector3Array()
@@ -40,36 +41,85 @@ static func flat_arrays(rectangles: Array, height: float, round_holes: Array = [
 		for k: int in range(4):
 			normals.append(Vector3.UP)
 		indices.append_array(PackedInt32Array([at, at + 1, at + 2, at, at + 2, at + 3]))
-	var quarter: int = ROUND_SIDES / 4
-	var floor_bounds := Rect2(-8.0, -8.0, 16.0, 16.0)
-	for hole: Rect2 in round_holes:
-		if not hole.has_area() or not floor_bounds.encloses(hole):
-			continue
-		var centre: Vector2 = hole.get_center()
-		var rx: float = hole.size.x * 0.5
-		var rz: float = hole.size.y * 0.5
-		var corners: Array[Vector2] = [
-			Vector2(hole.end.x, hole.end.y),
-			Vector2(hole.position.x, hole.end.y),
-			Vector2(hole.position.x, hole.position.y),
-			Vector2(hole.end.x, hole.position.y),
-		]
-		for q: int in range(4):
-			var at: int = vertices.size()
-			vertices.append(Vector3(corners[q].x, height, corners[q].y))
-			normals.append(Vector3.UP)
-			for k: int in range(quarter + 1):
-				var angle: float = TAU * float(q * quarter + k) / float(ROUND_SIDES)
-				vertices.append(Vector3(centre.x + cos(angle) * rx, height, centre.y + sin(angle) * rz))
-				normals.append(Vector3.UP)
-			for k: int in range(quarter):
-				indices.append_array(PackedInt32Array([at, at + 2 + k, at + 1 + k]))
+	for point: Vector2 in round_corners(round_holes, vertices.size(), indices):
+		vertices.append(Vector3(point.x, height, point.y))
+		normals.append(Vector3.UP)
 	var arrays: Array = []
 	arrays.resize(Mesh.ARRAY_MAX)
 	arrays[Mesh.ARRAY_VERTEX] = vertices
 	arrays[Mesh.ARRAY_NORMAL] = normals
 	arrays[Mesh.ARRAY_INDEX] = indices
 	return arrays
+
+static func round_corners(round_holes: Array, first: int, indices: PackedInt32Array, xs := PackedFloat32Array(),
+		zs := PackedFloat32Array()) -> PackedVector2Array:
+	var points := PackedVector2Array()
+	var quarter: int = ROUND_SIDES / 4
+	var floor_bounds := Rect2(-8.0, -8.0, 16.0, 16.0)
+	for hole: Rect2 in round_holes:
+		if not hole.has_area() or not floor_bounds.encloses(hole):
+			continue
+		var c: Vector2 = hole.get_center()
+		var half: Vector2 = hole.size * 0.5
+		var corners: Array[Vector2] = [hole.end, Vector2(hole.position.x, hole.end.y), hole.position, Vector2(hole.end.x, hole.position.y)]
+		var ends: Array[Vector2] = [Vector2(hole.end.x, c.y), Vector2(c.x, hole.end.y), Vector2(hole.position.x, c.y), Vector2(c.x, hole.position.y)]
+		for q: int in range(4):
+			var arc := PackedVector2Array([ends[q]])
+			for k: int in range(1, quarter):
+				var angle: float = TAU * float(q * quarter + k) / float(ROUND_SIDES)
+				arc.append(c + Vector2(cos(angle), sin(angle)) * half)
+			arc.append(ends[(q + 1) % 4])
+			var corner: int = first + points.size()
+			points.append(corners[q])
+			points.append_array(arc)
+			for k: int in range(1, quarter - 1):
+				indices.append_array(PackedInt32Array([corner, corner + 2 + k, corner + 1 + k]))
+			for side: Array in [[0, 1, false], [quarter, quarter - 1, true]]:
+				var last: int = corner
+				for split: Vector2 in splits(corners[q], arc[side[0]], xs, zs) + PackedVector2Array([arc[side[0]]]):
+					var next: int = first + points.size()
+					if split == arc[side[0]]:
+						next = corner + 1 + int(side[0])
+					else:
+						points.append(split)
+					indices.append_array(PackedInt32Array([last, next, corner + 1 + int(side[1])]) if side[2]
+						else PackedInt32Array([last, corner + 1 + int(side[1]), next]))
+					last = next
+	return points
+
+static func splits(from: Vector2, to: Vector2, xs: PackedFloat32Array, zs: PackedFloat32Array) -> PackedVector2Array:
+	var found := PackedVector2Array()
+	var axis: int = Vector2.AXIS_Y if from.x == to.x else Vector2.AXIS_X
+	for line: float in zs if axis == Vector2.AXIS_Y else xs:
+		if line > minf(from[axis], to[axis]) and line < maxf(from[axis], to[axis]):
+			var at: Vector2 = from
+			at[axis] = line
+			found.append(at)
+	if from[axis] > to[axis]:
+		found.reverse()
+	return found
+
+static func height_on_lines(relief: PackedFloat32Array, land_edge: PackedFloat32Array, point: Vector2, xs: PackedFloat32Array,
+		zs: PackedFloat32Array) -> float:
+	for axis: int in [Vector2.AXIS_X, Vector2.AXIS_Y]:
+		var across: PackedFloat32Array = xs if axis == Vector2.AXIS_X else zs
+		var along: PackedFloat32Array = zs if axis == Vector2.AXIS_X else xs
+		if not across.has(point[axis]):
+			continue
+		var after: int = clampi(along.bsearch(point[1 - axis]), 1, along.size() - 1)
+		var a: Vector2 = point
+		var b: Vector2 = point
+		a[1 - axis] = along[after - 1]
+		b[1 - axis] = along[after]
+		return lerpf(GroundHeight.room_ground_at(relief, land_edge, a), GroundHeight.room_ground_at(relief, land_edge, b),
+			inverse_lerp(along[after - 1], along[after], point[1 - axis]))
+	return GroundHeight.room_ground_at(relief, land_edge, point)
+
+static func relief_normal(relief: PackedFloat32Array, land_edge: PackedFloat32Array, point: Vector2) -> Vector3:
+	return Vector3(GroundHeight.room_ground_at(relief, land_edge, point - Vector2(ReliefMaths.RELIEF_STEP, 0.0))
+		- GroundHeight.room_ground_at(relief, land_edge, point + Vector2(ReliefMaths.RELIEF_STEP, 0.0)), 2.0 * ReliefMaths.RELIEF_STEP,
+		GroundHeight.room_ground_at(relief, land_edge, point - Vector2(0.0, ReliefMaths.RELIEF_STEP))
+		- GroundHeight.room_ground_at(relief, land_edge, point + Vector2(0.0, ReliefMaths.RELIEF_STEP))).normalized()
 
 static func raise_shade(standing: float, raises: PackedFloat32Array, local: Vector2) -> float:
 	return (standing + (GroundHeight.raised_lift_at(raises, local) if raises.size() == 9 else 0.0)) * LIFT_SHADE
@@ -92,7 +142,7 @@ static func sharpen(vertices: PackedVector3Array, normals: PackedVector3Array, s
 				shades.append(shades[corner])
 
 static func relief_arrays(relief: PackedFloat32Array, holes: Array[Rect2], drop: float, raises: PackedFloat32Array,
-		land_edge: PackedFloat32Array) -> Array:
+		land_edge: PackedFloat32Array, round_holes: Array = []) -> Array:
 	var lines: Array = ReliefMaths.relief_lines(holes)
 	var cuts: Array[Rect2] = lines[2]
 	var cut: bool = not cuts.is_empty()
@@ -125,10 +175,7 @@ static func relief_arrays(relief: PackedFloat32Array, holes: Array[Rect2], drop:
 					heights[at - ring] - heights[at + ring]).normalized())
 			else:
 				height = GroundHeight.room_ground_at(relief, land_edge, point)
-				normals.append(Vector3(GroundHeight.room_ground_at(relief, land_edge, point - Vector2(ReliefMaths.RELIEF_STEP, 0.0))
-					- GroundHeight.room_ground_at(relief, land_edge, point + Vector2(ReliefMaths.RELIEF_STEP, 0.0)), 2.0 * ReliefMaths.RELIEF_STEP,
-					GroundHeight.room_ground_at(relief, land_edge, point - Vector2(0.0, ReliefMaths.RELIEF_STEP))
-					- GroundHeight.room_ground_at(relief, land_edge, point + Vector2(0.0, ReliefMaths.RELIEF_STEP))).normalized())
+				normals.append(relief_normal(relief, land_edge, point))
 			vertices.append(Vector3(point.x, height, point.y))
 			if lifted:
 				shades.append(Vector2(height - GroundHeight.room_lift_at(relief, point) + raise_shade(standing, raises, point), 0.0))
@@ -148,6 +195,14 @@ static func relief_arrays(relief: PackedFloat32Array, holes: Array[Rect2], drop:
 			var c: int = a + width + 1
 			var d: int = a + width
 			indices.append_array(PackedInt32Array([a, b, c, a, c, d]))
+	for point: Vector2 in round_corners(round_holes, vertices.size(), indices, xs, zs):
+		var height: float = height_on_lines(relief, land_edge, point, xs, zs)
+		vertices.append(Vector3(point.x, height, point.y))
+		normals.append(relief_normal(relief, land_edge, point))
+		if lifted:
+			shades.append(Vector2(height - GroundHeight.room_lift_at(relief, point) + raise_shade(standing, raises, point), 0.0))
+		elif eased:
+			shades.append(Vector2(GroundHeight.room_relief_at(relief, point), 0.0))
 	if ReliefMaths.built_floor(relief):
 		sharpen(vertices, normals, shades, indices)
 	if drop > 0.0:

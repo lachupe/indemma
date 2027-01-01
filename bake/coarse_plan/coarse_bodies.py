@@ -35,7 +35,7 @@ from bake.surface import desolation
 from bake.land import landform_field
 from bake.coarse_plan.ridge_raise import RAISE
 from bake.coarse_plan.plan_world import DROP_CLOSES, SIDES, WET_TERRAINS, WORDS, apart, both_say_hedge, chains_of, load_world, plate_half, read_edges, segments
-from bake.inputs.side_words import PLACE_WORDS, near_sentences, side_sentences
+from bake.inputs.side_words import near_sentences, raised_sentences
 from bake.shared import call_cache
 
 from bake.shared.grid import CELL_UNITS as CELL  # noqa: E402
@@ -220,8 +220,8 @@ def drop_of(world, s):
 
 
 def side_words(world, s):
-    """The words of the front room's description about the side's direction (side_sentences()), lower case."""
-    return side_sentences(world["rooms"][s["a"]].get("text"), s["side"], directions=PLACE_WORDS)
+    """The words of the front room's description about the side's direction (raised_sentences()), lower case."""
+    return raised_sentences(world["rooms"][s["a"]].get("text"), s["side"])
 
 
 def read_behind(world, chain):

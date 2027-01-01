@@ -43,11 +43,11 @@ static func plan(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOverlay
 	if piece.is_empty() or piece in BridgeModel.BUILT or piece in BridgeModel.CORNER_PIECES:
 		return
 	var source: Mesh = NatureMeshes.mesh(piece)
-	var walk: Dictionary = BridgeModel.walk_of(piece)
+	var walk: Dictionary = BridgeCatalogue.walk_of(piece)
 	if source == null or walk.is_empty():
 		return
 	var fit: Dictionary = TypedRead.dict_of(slot.get(BridgeModel.FIT_SLOT, {}))
-	var job := DeckJob.of(source, walk, float(fit.get(BridgeModel.FIT_SCALE, 1.0)), deg_to_rad(float(fit.get(BridgeModel.FIT_YAW, 0.0))),
+	var job := DeckJob.of(source, walk, float(fit.get(BridgeCatalogue.FIT_SCALE, 1.0)), deg_to_rad(float(fit.get(BridgeCatalogue.FIT_YAW, 0.0))),
 		bool(fit.get(BridgeModel.FIT_ARCH, false)), TypedRead.arr(fit, "openings"), DeckElbow.told(fit))
 	if job.mouths.is_empty() or not job.kept().is_empty():
 		return

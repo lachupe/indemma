@@ -294,6 +294,9 @@ def window_in(part, hole):
     part.add(block((x - 0.006, under, -0.02), (x + 0.006, over, 0.02)), "body", "y", 0.2)
 
 
+BEHIND_THE_BOARDS = 0.7
+
+
 def door_leaf(hinge, w=0.6, h=1.3, boards=5, name="door-leaf", hole=None):
     part = Part("%s-%s" % (name, "left" if hinge < 0 else "right"))
     rng = part.rng
@@ -338,6 +341,8 @@ def door_leaf(hinge, w=0.6, h=1.3, boards=5, name="door-leaf", hole=None):
         for j in range(sides):
             ring.faces.new((grid[i][j], grid[(i + 1) % turns][j], grid[(i + 1) % turns][(j + 1) % sides], grid[i][(j + 1) % sides]))
     part.add(ring, "body", tone=0.2, fine=True)
+    for left, right in ((-w, hole[0]), (hole[1], w)) if hole else ((-w, w),):
+        part.add(block((left + 0.004, -h + 0.012, -0.012), (right - 0.004, h - 0.008, 0.012)), "body", "y", BEHIND_THE_BOARDS)
     return part
 
 

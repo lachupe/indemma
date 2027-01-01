@@ -3,6 +3,7 @@
     python3 -m unittest tests.test_side_pieces
 """
 import colorsys
+import itertools
 import math
 import random
 import statistics
@@ -878,6 +879,80 @@ class Exits(unittest.TestCase):
         doc = {"sides": {}, "runs": {}}
         result = sp.verify(sp.run(world, edges, doc, flat_ground()), world, edges, doc, flat_ground())
         self.assertTrue(result["failures"]["T7"])
+
+
+class VillageExits(unittest.TestCase):
+    KEY = "a:east|b:west"
+
+    def lay(self, kind="fence", way="gate", width=None, inside=True, symbol=True, home="a"):
+        key = home + ":east|b:west"
+        rooms = {home: room(0, 0), "b": room(1, 0)}
+        edge = opening(home, "east", "b", "west", way)
+        edges = [edge, closed(home, "north"), closed("b", "north"), closed(home, "south"), closed("b", "south")]
+        world = pw.make_world(rooms)
+        world["plates"] = {}
+        with banked():
+            composed = sc.compose(world, edges)
+            doc = {"sides": composed["sides"], "runs": composed["runs"]}
+            rec = doc["sides"][key]
+            if width:
+                rec["entrance"]["width"] = width
+            if not inside:
+                rec["enclosure"]["kind"] = "fence"
+                edges[0] = {**{k: v for k, v in edge.items() if k not in ("b", "dir_b")}, "across": "green",
+                            "portal": {"space": "space:green", "icon": "village", "look": "model"}}
+            village = home if inside else "green"
+            world["ring"] = {"kind": {village: kind}, "town": {village: "space:green"}, "frame": {village: "space:green"}}
+            world["camp_symbols"] = {"space:green": "village"} if symbol else {}
+            result = sp.run(world, edges, doc, flat_ground(), (), ())
+            return world, edges, doc, sp.verify(result, world, edges, doc, flat_ground())
+
+    def test_the_villages_course_runs_up_to_the_way_on_both_sides(self):
+        for kind in ("fence", "hedge"):
+            for home, width in itertools.product(("a", "c", "d", "e", "f"), (1.2, 2.0, 2.4, 4.0)):
+                key = home + ":east|b:west"
+                _world, _edges, _doc, result = self.lay(kind, width=width, home=home)
+                for rule in ("T0", "T1", "T3", "T7", "T8"):
+                    self.assertEqual(result["failures"][rule], [], (kind, home, width, rule))
+                g, way = result["geos"][key], result["ways"][key]
+                u, _v = g.uv(way["cx"], way["cy"])
+                spans = sp.blocking_spans(result["pieces"][key])
+                half = max(way["hw"], width / 2.0)
+                for lo, hi in ((u - half - 3.0, u - half), (u + half, u + half + 3.0)):
+                    self.assertLess(gap_rule.widest(gap_rule.gaps(spans, max(0.0, lo), min(g.L, hi))), gap_rule.GAP_MOST, (kind, home, width))
+                closing = [(p.u - max(p.ar, p.wr), p.u + max(p.ar, p.wr)) for p in result["pieces"][key] if sp.closes(p)]
+                self.assertLessEqual(sum(abs(hi - (u - way["hw"])) < 0.01 for _lo, hi in closing), 1, (kind, home, width))
+                self.assertLessEqual(sum(abs(lo - (u + way["hw"])) < 0.01 for lo, _hi in closing), 1, (kind, home, width))
+
+    def test_a_course_moved_to_a_wide_gate_stands_clear_of_its_whole_width(self):
+        for home in ("a", "c", "d", "e", "f"):
+            key = home + ":east|b:west"
+            for width in (4.0, 6.0):
+                _world, _edges, _doc, result = self.lay("fence", width=width, home=home)
+                g, way = result["geos"][key], result["ways"][key]
+                u, _v = g.uv(way["cx"], way["cy"])
+                self.assertLess(way["hw"], width / 2.0)
+                at_walk = [p for p in result["pieces"][key] if sp.closes(p)
+                           and min(abs(abs(p.u - u) - max(p.ar, p.wr) - way["hw"]), 1.0) < 0.01]
+                self.assertEqual(at_walk, [], (home, width))
+
+    def test_a_side_left_to_the_villages_symbol_is_no_bare_side(self):
+        _world, _edges, _doc, result = self.lay(inside=False)
+        self.assertEqual(result["pieces"].get(self.KEY, []), [])
+        self.assertEqual(result["failures"]["T8"], [])
+
+    def test_a_side_with_no_symbol_keeps_its_own_course(self):
+        _world, _edges, _doc, result = self.lay(inside=False, symbol=False)
+        self.assertTrue(result["pieces"][self.KEY])
+        self.assertEqual(result["failures"]["T8"], [])
+
+    def test_a_bare_side_no_symbol_explains_still_fails(self):
+        world, edges, doc, result = self.lay(inside=False, symbol=False)
+        result["pieces"][self.KEY] = []
+        result["failures"]["T8"].clear()
+        with banked():
+            sp.verify(result, world, edges, doc, flat_ground())
+        self.assertEqual([key for key, _why in result["failures"]["T8"]], [self.KEY] * 2)
 
 
 class EntranceRules(unittest.TestCase):

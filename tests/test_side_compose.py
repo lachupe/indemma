@@ -677,6 +677,19 @@ class RoofRooms(unittest.TestCase):
         said = "others have little left besides a ring of crumbling wood\nrising from the edges of a small depression."
         self.assertEqual([kind for kind, rx in sc.WORD_RES if kind in sc.BUILT and rx.search(said)], [])
 
+    def test_crumbling_rock_is_no_ruined_wall(self):
+        for text in ("Its flanks are made of dark crumbling rock.", "A crumbling limestone bluff rises here.",
+                     "The sandy banks have mostly crumbled.", "Ledges of crumbling stone make travel hard."):
+            said = sc.sentences_for({"text": "To the east, " + text[0].lower() + text[1:]}, "east")
+            self.assertEqual([kind for kind, rx in sc.WORD_RES if kind == "ruined_wall" and rx.search(said)], [], text)
+
+    def test_a_crumbling_wall_is_still_a_ruined_wall(self):
+        for text in ("a crumbling stone wall blocks the way.", "a crumbling rock wall seems to stand there.",
+                     "the walls have crumbled long ago.", "old crumbling battlements look down on the rocky ground.",
+                     "a crumbling stone\nwall cuts across the plains.", "piles of crumbling granite bricks are all that stands."):
+            said = sc.sentences_for({"text": "To the east, " + text}, "east")
+            self.assertIn("ruined_wall", [kind for kind, rx in sc.WORD_RES if rx and rx.search(said)], text)
+
     def test_a_wall_seen_here_is_still_this_rooms(self):
         for side, kind, text in (("north", "ruined_wall", "To the north you see a crumbling stone wall."),
                                  ("north", "ruined_wall", "A crumbling stone wall can be seen to the north, on top of the bank."),
@@ -1305,6 +1318,19 @@ class FieldRules(unittest.TestCase):
         door = dict(closed("a", "north"), door={"name": "door"})
         self.assertTrue(sc.building_behind(world, door))
         self.assertFalse(sc.building_behind(world, dict(door, across="b")))
+
+    def test_a_hand_fence_on_a_town_edge_stands_there_and_not_the_plate_wall(self):
+        rooms = {"a": room(0, 0, "CITY")}
+        side = closed("a", "north")
+        plates = {}
+        for name, course in (("edge", {side["key"]: "hedgerow"}), ("inside", {})):
+            world = dict(pw.make_world(rooms), plates={}, hand_sides={("a", "north"): ("fence", "line")})
+            with mock.patch.object(sc, "compose_closed", return_value=({"fence": 9.0}, {"fence": sc.HAND_BY}, 4.0, 0.0, True)), \
+                    mock.patch.object(sc, "town_courses", return_value=course):
+                rec = sc.compose(world, [side])["sides"][side["key"]]
+            self.assertEqual((rec["blocker"], rec["by"]), ("fence", sc.HAND_BY))
+            plates[name] = rec["plate"]
+        self.assertEqual(plates, {"edge": False, "inside": True})
 
     def test_every_side_without_an_exit_carries_a_blocker(self):
         """FIX.546 (the user, 2026-11-17 22:45: "The mounds were used in places where there should be an exit blocked"): a closed side that

@@ -110,8 +110,31 @@ func run() -> void:
 	check_shell_well()
 	check_shell_wiring()
 	check_floor_rule()
+	check_court_cuts()
 	check_chasm_bridge()
 	end_test(1 if failed else 0)
+
+func check_court_cuts() -> void:
+	var courts := TypedRead.dict_of(JsonFile.fixed(RoomTown.COURTS))
+	for room: String in courts:
+		var view := MapRoomView.new()
+		view.id = room
+		view.surfaced = true
+		view.set_meta(DrawnGround.WALKED_FLOOR, func(_point: Vector3) -> float: return 0.0)
+		root.add_child(view)
+		RoomTown.build_town(view)
+		var court := TypedRead.dict(courts, room)
+		var hole := LandHoles.opening_of(view)
+		check(hole.has_area() and LandHoles.of_views({room: view}).size() == 1, "the surfaced court opens its crossing in the land")
+		var fading := 0
+		for course: Dictionary in TypedRead.arr(court, "courses"):
+			var side := Grid.SIDES.find(TypedRead.text(course, "side"))
+			if side >= 0:
+				var members := TypedRead.arr(view.side_followers, side)
+				check(not members.is_empty(), "each curtain follows the camera fade of its own side")
+				fading += members.size()
+		check(view.get_child_count() > fading, "the crossing stays under the traveller when both curtains fade")
+		view.queue_free()
 
 func cave_land() -> FrameLandFile:
 	var land := FrameLandFile.new()

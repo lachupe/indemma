@@ -1,5 +1,6 @@
 """Every hall told in data/cave_shell_pilot.json `isles`, built from the rooms as data/overlays/layout_hand.json lays them: the guard takes it, its
-hollow is closed, and no line of sight at one of its sides goes through the rock beside an opening.
+hollow is closed, no line of sight at one of its sides goes through the rock beside an opening, and a round stair in an opening's recess has room for
+its treads, its rail and a walker's head.
 
     python3 -m unittest tests.test_cave_hall_as_laid
 """
@@ -16,7 +17,9 @@ from bake.cave_shell import isles, mesh, openings, space  # noqa: E402
 from bake.cave_shell import rooms as R  # noqa: E402
 from bake.cave_shell.field import StoreyField  # noqa: E402
 from bake.inputs import hillside_spec  # noqa: E402
-from bake.shared import mapxml  # noqa: E402
+from bake.shared import mapxml, way_shape  # noqa: E402
+from bake.shared.grid import CELL_UNITS as CELL  # noqa: E402
+from bake.shared.grid import LEVEL_HEIGHT  # noqa: E402
 from bake.shared.keys import room_key  # noqa: E402
 from tests.test_cave_shell import place, segment_hits  # noqa: E402
 
@@ -30,6 +33,8 @@ PAST_SIDE = 30.0
 LOW, TOP_OFF = 0.7, 2.0
 CLEAR = 0.6
 HOLE_WIDE, HOLE_HIGH = 2.4, 3.0
+STAIR_FOOT, STAIR_HEAD = 0.3, 2.2
+STAIR_EVERY, STAIR_BEARINGS = 0.25, 72
 
 
 def read(*path):
@@ -49,6 +54,7 @@ def laid(pilot):
         if "at" in local and "space" in local:
             stood[key] = (local["space"], local["at"], entry.get("size", {}).get("cells", (1.0, 1.0)))
     out = {}
+    finish = {str(k): form for form in R.FINISHES for k in pilot["finish"].get(form, ())}
     for name, row in pilot["isles"].items():
         cave = {str(k) for k in row["rooms"]}
         frame, (_x, _y, level), _cells = stood[row["rooms"][0]]
@@ -58,13 +64,46 @@ def laid(pilot):
                 continue
             shell = key in cave
             floor = float(hill.floor(key, x, y)) if hill is not None and hill.holds(key) else 0.0
-            rooms[key] = R.Room(key, "Cavern", "CAVERN", x - wide / 2.0, y - deep / 2.0, wide, deep, int(z), floor, "", "natural" if shell else "built", shell)
+            rooms[key] = R.Room(key, "Cavern", "CAVERN", x - wide / 2.0, y - deep / 2.0, wide, deep, int(z), floor, "", finish.get(key, "natural") if shell else "built", shell)
         ways = {(a, b, d) for a in cave for d, far, _flags in names[a]["exits"] if d in R.STEP for b in far if b in rooms}
         p = place(list(rooms.values()), sorted({tuple(sorted((a, b))) for a, b, _d in ways if b in cave}))
         p.stubs.extend((a, R.STEP[d], "open", b) for a, b, d in sorted(ways) if b not in cave)
         space.fill(p, names, pilot)
         p.isles = isles.isles_of(p.rooms, names, p.links, {name: row}, hill)
         out[name] = p
+    return out
+
+
+def round_stairs(p, pilot):
+    """[(room, (x, y) of its middle, the radius of its rail's outside, the floor it climbs to)] of the round stairs up out of the rooms in a recess open above."""
+    layout = read("data", "overlays", "layout_hand.json")["rooms"]
+    out, beside = [], isles.under_open(p.rooms, pilot)
+    for r in mapxml.rooms_of(MAP):
+        key = str(r.id)
+        if key not in beside:
+            continue
+        end, room = layout[room_key(key, r.server)]["place"]["exit:up"], p.rooms[key]
+        far = p.rooms[next(str(t) for e in r.exits if e.dir == "up" for t in e.to)]
+        x0, y0, x1, y1 = isles.rect(room)
+        middle = ((x0 + x1) / 2.0 + end["at"][0] * (x1 - x0) / CELL, (y0 + y1) / 2.0 + end["at"][1] * (y1 - y0) / CELL)
+        rail = way_shape.size("winding")[0] * end["scale"] / 2.0 + way_shape.opening_margin() + way_shape.number("grand_post")
+        out.append((key, middle, rail, (far.storey - room.storey) * LEVEL_HEIGHT + far.floor))
+    return out
+
+
+def rock_near(parts, middle, reach, low, high):
+    """[(bearing, height)] of the level lines from the axis at `middle` out to `reach` that meet a face of `parts`."""
+    axis = np.array((middle[0], -middle[1]))
+    corners = np.concatenate([part[0][np.asarray(part[-1], int).reshape(-1, 3)] for part in parts.values() if len(part[-1])])
+    flat = corners[:, :, [0, 2]]
+    corners = corners[((flat.min(axis=1) <= axis + reach) & (flat.max(axis=1) >= axis - reach)).all(axis=1)]
+    points, tri = corners.reshape(-1, 3), np.arange(3 * len(corners)).reshape(-1, 3)
+    out = []
+    for height in np.arange(low, high, STAIR_EVERY):
+        for bearing in np.arange(STAIR_BEARINGS) * 360.0 / STAIR_BEARINGS:
+            east, south = np.cos(np.radians(bearing)) * reach, -np.sin(np.radians(bearing)) * reach
+            if segment_hits((axis[0], height, axis[1]), (axis[0] + east, height, axis[1] + south), points, tri).any():
+                out.append((float(bearing), round(float(height), 2)))
     return out
 
 
@@ -139,12 +178,13 @@ def holed(parts, ray):
 class HallAsLaid(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.built = {}
-        for name, p in laid(read("data", "cave_shell_pilot.json")).items():
+        cls.built, cls.stairs, pilot = {}, {}, read("data", "cave_shell_pilot.json")
+        for name, p in laid(pilot).items():
+            cls.stairs[name] = round_stairs(p, pilot)
             hall = p.isles[0]
             f = StoreyField(p, hall.storey)
             floor = isles.floor_of(f)
-            dark = min(space.dark_over(p.rooms[k]) for k in hall.rooms)
+            dark = min(isles.overhead(p.rooms[k]) for k in hall.rooms)
             parts = mesh.build(f)
             cls.built[name] = (f, hall, floor, parts, from_the_air(side_rays(f, hall, floor, dark), parts, floor))
 
@@ -157,6 +197,13 @@ class HallAsLaid(unittest.TestCase):
         for name, (_f, hall, floor, parts, _rays) in self.built.items():
             with self.subTest(hall=name):
                 self.assertEqual(len(openings.lips([hall], floor, parts["floor"])), sum(o.parapet for o in hall.openings))
+
+    def test_a_round_stair_in_a_recess_stands_clear_of_the_rock(self):
+        self.assertTrue(any(self.stairs.values()))
+        for name, (_f, _hall, floor, parts, _rays) in self.built.items():
+            for room, middle, rail, top in self.stairs[name]:
+                with self.subTest(hall=name, room=room):
+                    self.assertEqual(rock_near(parts, middle, rail + CLEAR, floor + STAIR_FOOT, top + STAIR_HEAD), [])
 
     def test_no_line_of_sight_goes_through_a_side(self):
         for name, (_f, _hall, _floor, parts, rays) in self.built.items():

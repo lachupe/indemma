@@ -1,0 +1,27 @@
+#hud hide
+#hour 12
+#weather clear
+#view water-s-inside:100528:eyes:180
+#goto 100528
+#cam outside south 16
+#shot water-s-mouth
+#view water-s-above:100528:orbit:180:0.9:45
+#view water-s-high:100528:orbit:180:1.3:90
+#view water-w-inside:100528:eyes:270
+#goto 100528
+#cam outside west 16
+#shot water-w-mouth
+#view water-w-above:100528:orbit:270:0.9:45
+#view water-w-high:100528:orbit:270:1.3:90
+#view forest-inside:106161:eyes:180
+#goto 106161
+#cam outside south 16
+#shot forest-mouth
+#view forest-above:106161:orbit:180:0.9:45
+#view forest-high:106161:orbit:180:1.3:90
+#view mountain-inside:111100:eyes:270
+#goto 111100
+#cam outside west 16
+#shot mountain-mouth
+#view mountain-above:111100:orbit:270:0.9:45
+#view mountain-high:111100:orbit:270:1.3:90
