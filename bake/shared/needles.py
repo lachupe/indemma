@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import numpy as np
 
+from bake.shared.grid import FINE
 from bake.shared.land_codecs import CUT_EAST, CUT_SOUTH
 
 NEEDLE = 1.0
@@ -79,3 +80,45 @@ def _joined_spikes(h, j, i, rise, cuts):
         lo = np.where(joined, np.minimum(lo, side), lo)
         any_joined |= joined
     return any_joined & (c - hi > rise), any_joined & (lo - c > rise)
+
+
+class Added:
+    """The needles and pits each step of a pass over the land `h` adds beside the rooms (FEAT.643): a step's own fault is told by its name, not
+    sought in the finished land. step(name, h) after each step compares the land with the one the step before left, and judges only the points
+    that changed and the eight round each. A spike counts once, at the step it is new after; one that was there and grew is no new one.
+    `cores`: the rooms' (i0, i1, j0, j1); beside a room is in its cells or the cells round them, so a wild mountain's peaks are not counted.
+    `cuts`: the cut bits of the land as it stands now; the pass sets it again where a step changes them."""
+
+    def __init__(self, h, cores, cuts=None):
+        rows, cols = h.shape
+        self.was, self.cuts, self.steps = h.copy(), cuts, {}
+        self.cells = np.zeros((rows // FINE + 1, cols // FINE + 1), bool)
+        for i0, i1, j0, j1 in cores:
+            self.cells[max(j0 // FINE - 1, 0):(j1 - 1) // FINE + 2, max(i0 // FINE - 1, 0):(i1 - 1) // FINE + 2] = True
+
+    def _beside(self, moved):
+        """(j, i) of the points at `moved` (flat) and the eight round each, each once, off the rim and beside a room."""
+        rows, cols = self.was.shape
+        touched = np.zeros(self.was.shape, bool)
+        j, i = np.divmod(moved, cols)
+        for dj, di in _offsets(1) + [(0, 0)]:
+            touched[np.clip(j + dj, 0, rows - 1), np.clip(i + di, 0, cols - 1)] = True
+        j, i = np.divmod(np.flatnonzero(touched), cols)
+        kept = self.cells[j // FINE, i // FINE] & (j > 0) & (j < rows - 1) & (i > 0) & (i < cols - 1)
+        return j[kept], i[kept]
+
+    def step(self, name, h):
+        """The step `name` done, the land now `h`: [needles, pits] it added beside the rooms, kept in `steps` (a name told twice adds up)."""
+        moved = np.flatnonzero(h != self.was)
+        told = self.steps.setdefault(name, [0, 0])
+        if len(moved):
+            j, i = self._beside(moved)
+            for k, (now, before) in enumerate(zip(spikes_at(h, j, i, cuts=self.cuts), spikes_at(self.was, j, i, cuts=self.cuts))):
+                told[k] += int((now & ~before).sum())
+            self.was.ravel()[moved] = h.ravel()[moved]
+        return told
+
+    def line(self):
+        """The steps that added any, in words."""
+        told = ["%s %d needles %d pits" % (name, *n) for name, n in self.steps.items() if any(n)]
+        return ", ".join(told) or "none"

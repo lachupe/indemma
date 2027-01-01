@@ -237,6 +237,8 @@ def join_tiles(pf, sb, world, waded, descs, rooms_seen, reaches_before, door_lis
     from bake.planes import abrupt_face
     from bake.water import water_bake as wbk
     from bake.shared.common import Clock
+    from bake.shared.needles import Added
+    from bake.water import bank_backs
     from bake.water.water_model import step_kind
     from bake.planes import mouth_land
     from bake.land import house_solve
@@ -263,14 +265,18 @@ def join_tiles(pf, sb, world, waded, descs, rooms_seen, reaches_before, door_lis
                               np.concatenate([h["parts"] for h in held_faces if len(h["rows"])]) if flat else (),
                               np.concatenate([h.get("soft", np.zeros(len(h["rows"]), bool)) for h in held_faces if len(h["rows"])]) if flat else ())
 
+    cut_bits = bank_backs.land_cuts(world)
+    added_spikes = Added(fine, [r["core"] for r in world.load("heights.json")["rooms"].values() if r.get("core")], cut_bits)
+
     def lap(name):
         """A step of the join done: the sharp faces' and the mouths' land put back as laid (abrupt_face.Guard, FEAT.227; mouth_land.Held,
-        FEAT.224), then the step's lap."""
+        FEAT.224), then the needles and pits it added beside rooms counted (needles.Added, FEAT.643) and the step's lap."""
         if faces is not None:
             faces.hold(fine, name)
         if guard is not None:
             guard.hold(fine, name)
         channels.hold(fine)
+        added_spikes.step(name, fine)
         clock.lap(name)
     doc = world.load("water.json")
     runs = read_runs(world)
@@ -318,7 +324,6 @@ def join_tiles(pf, sb, world, waded, descs, rooms_seen, reaches_before, door_lis
     if patch_report:
         print("planes and faces: patch land eased: %s" % ", ".join("%s %d" % kv for kv in sorted(patch_report.items())), flush=True)
     banks = None
-    from bake.water import bank_backs
     if inputs is not None:
         meta_box = world.load("world.json")["box"]
         plates_doc = world.load("surface.json")["plates"]
@@ -407,7 +412,6 @@ def join_tiles(pf, sb, world, waded, descs, rooms_seen, reaches_before, door_lis
     from bake.water import fall_cliff
     plate_keep = plate_keep | fall_cliff.air_cells(fine.shape, meta["box"], inputs)     # a fall is air: no summit or horn raises land in its cell
     hand_horns = horns_.read_hand_horns()
-    cut_bits = bank_backs.land_cuts(world)
     held_tops = hold_summits(fine, meta["box"], read_hand_summits(), pf.FINE, keep=plate_keep, cuts=cut_bits)
     print("planes and faces: hand summits' tops held: %d points" % held_tops, flush=True)
     # the hand's horns (FEAT.227 Ridges B, bake/land/horns.py): laid on the joined land off the rooms' cells (the tiles own a room's land and
@@ -538,6 +542,7 @@ def join_tiles(pf, sb, world, waded, descs, rooms_seen, reaches_before, door_lis
                        doors_.whole_mask(fine.shape, meta["box"], shown, world.load("heights.json")["rooms"]), firm, open_strips, channels.mask)
     faces.still = guard.still = still
     channels.still = still | faces.mask | guard.mask
+    added_spikes.cuts = bank_backs.land_cuts(world)
     lap("mouth_land")
     meta = world.load("world.json")             # (mouth_land wrote the cuts' and the rock's specs)
     # the pits once more, after the last passes that raise land (the banks, the side land): a rim they closed leaves no pit the rooms did
@@ -577,6 +582,7 @@ def join_tiles(pf, sb, world, waded, descs, rooms_seen, reaches_before, door_lis
     walked_rooms = wade.walked(world.load("heights.json")["rooms"], {k: (r or {}).get("terrain") for k, r in rooms_seen.items()}, doc.get("waded") or ())
     walked_raised = wade.walked_beds(fine, water_verdict.sheet_grid(final, doc, sheets), walked_rooms, pf.CHANNEL["SHALLOW"][1])
     print("planes and faces: walked beds raised to wading depth: %d points in %d rooms' walk areas" % (walked_raised, len(walked_rooms)), flush=True)
+    added_spikes.step("wade.walked_beds", fine)
     clock.lap("wade.walked_beds")
     # FEAT.287 R6 on the final land (bake/sockets/socket_fit.py post()): each drawn socket's bed at its level and its ways in walkable, or the gem is
     # not drawn and the bake says why (surface.json `sockets`)
@@ -585,6 +591,7 @@ def join_tiles(pf, sb, world, waded, descs, rooms_seen, reaches_before, door_lis
     socket_rows = (socket_doc.get("sockets") or {}).get("list") or []
     held_beds = socket_fit.hold_beds(socket_rows, fine, meta["box"]["west"], meta["box"]["north"], pf.FINE, mouth_wet, open_strips, still=still | faces.mask | guard.mask)
     channels.hold(fine)
+    added_spikes.step("socket_fit.hold_beds", fine)
     # FIX.1773: the closed sides' banks' backs again on the final land (bank_backs.py): the steps since the banks may have lowered the land behind one
     back_keep = firm | faces.mask | guard.mask | channels.mask
     if patch_keep is not None:
@@ -594,6 +601,7 @@ def join_tiles(pf, sb, world, waded, descs, rooms_seen, reaches_before, door_lis
                                    bank_backs.exit_sides((inputs or {}).get("map")), final > 0, back_keep, bank_backs.land_cuts(world))
     print("planes and faces: closed sides' banks backed: %d points, %d sides lacked it, %d steeper than the bank's fall for a middle or an exit's line%s" % (
         backs["points"], backs["sides"], len(backs["steeper"]), "".join(" %s %s %.1f" % tuple(b) for b in backs["steeper"])), flush=True)
+    added_spikes.step("bank_backs.raise_backs", fine)
     if held_beds:
         print("planes and faces: the AWAY gems' beds held at their levels: %s" % ", ".join("%s %d" % kv for kv in sorted(held_beds.items())), flush=True)
     socket_fails = socket_fit.post(socket_rows, side_land.Fine(fine, meta["box"]["west"], meta["box"]["north"]).at,
@@ -611,6 +619,8 @@ def join_tiles(pf, sb, world, waded, descs, rooms_seen, reaches_before, door_lis
     covered = [d for d in door_list if d not in shown]
     mouth_land.finish(world, fine, surface_doc["plates"], meta["box"],
                       held=doors_.whole_mask(fine.shape, meta["box"], covered, world.load("heights.json")["rooms"]))
+    added_spikes.step("mouth_land.finish", fine)
+    print("planes and faces: needles and pits added beside rooms: " + added_spikes.line(), flush=True)
     world.put_fine(fine, meta)
     # the water's verdicts, decided once on the final land: which steps are falls (water.json), the sheet (water_sheet.bin)
     water_verdict.write(world, meta, final, doc, say=lambda m: print("planes and faces: " + m, flush=True))
@@ -626,6 +636,6 @@ def join_tiles(pf, sb, world, waded, descs, rooms_seen, reaches_before, door_lis
     if store is not None:
         print("planes and faces: join pieces (%s): %s" % (store, ", ".join("%s %s" % (name, p.done()) for name, p in opened)), flush=True)
     print("planes and faces:" + clock.line("join (steps between reaches, sheet beds, pits, doors, banks, land, decks, water verdicts)"), flush=True)
-    return {"steps_added": dict(added), "sheet_bed_lowered": lowered, "pits": pit_report, "banks": {k: v for k, v in bank_report.items() if k != "cells"}, "doors": door_report, "mouth_land": mouths_report, "mouths_held": dict(guard.restored), "faces_held": dict(faces.restored), "land_under_decks": under_decks, "walked_beds_raised": walked_raised, "bank_backs": backs, "side_land": {k: v for k, v in land_report.items() if k not in ("still_steep", "steep_pairs")},
+    return {"steps_added": dict(added), "spikes_added": added_spikes.steps, "sheet_bed_lowered": lowered, "pits": pit_report, "banks": {k: v for k, v in bank_report.items() if k != "cells"}, "doors": door_report, "mouth_land": mouths_report, "mouths_held": dict(guard.restored), "faces_held": dict(faces.restored), "land_under_decks": under_decks, "walked_beds_raised": walked_raised, "bank_backs": backs, "side_land": {k: v for k, v in land_report.items() if k not in ("still_steep", "steep_pairs")},
             "socket_fails": [[g, f["rule"], f["room"], f["detail"]] for g, f in socket_fails],
             "closed_side_banks": None if banks is None else {k: (v if k != "banked" else len(v)) for k, v in banks.items()}}
