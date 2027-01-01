@@ -5,16 +5,16 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "Weathertop reconstruction"
+owner: "Weathertop Deep 1851"
 verification: {"visual": "Research suite and court match their descriptions with all mapped travel retained"}
 topic_plan: "self"
 fast_check: "place_by_hand drift and offline spec replay"
 deep_check: "place_by_hand check and landing gate, whole rooms after package"
-implementers: ["01a2ce69-2e48-7ee0-9cab-971303472c6a", "Weathertop reconstruction"]
+implementers: ["01a2ce69-2e48-7ee0-9cab-971303472c6a", "Weathertop Deep 1851", "Weathertop reconstruction"]
 stage: "in-progress"
-branch: "mapedit/weathertop-1851"
-worktree: "mume3d-weathertop-1851"
-assignment: {"session": "01a2ce69-2e48-7ee0-9cab-971303472c6a", "name": "Weathertop reconstruction", "machine": "archalpha", "worktree": "mume3d-weathertop-1851", "branch": "mapedit/weathertop-1851", "started": "2026-12-31T23:51:25Z"}
+branch: "mapedit/weathertop-deep-1851"
+worktree: "mume3d-weathertop-deep-1851"
+assignment: {"session": "Weathertop Deep 1851", "name": "Weathertop Deep 1851", "machine": "archalpha", "worktree": "mume3d-weathertop-deep-1851", "branch": "mapedit/weathertop-deep-1851", "started": "2027-01-01T01:11:47Z"}
 ---
 
 # MAPEDIT.1851 — Weathertop — reconstruct the Necromancer’s works, Celepharn’s court and the star galleries
