@@ -35,13 +35,13 @@
 				},
 				{
 					"path": "assets/creatures/meshy/Old_Innkeeper_Meshy.glb",
-					"bytes": 773480,
-					"sha256": "7e6293f4440bf1acb75003a326c1e8f238b927a557fce7f4a188b8fe25631b91"
+					"bytes": 773824,
+					"sha256": "c63fa7546a446ede0f66cddb76a9102c526f90bd05fe12d2933f1929a369a25c"
 				},
 				{
 					"path": "assets/creatures/meshy/Old_Innkeeper_Meshy_Image_0.jpg",
-					"bytes": 226324,
-					"sha256": "c003b4817db168f447d696f09bb09a9866e7416697b851c7341f06275720257b"
+					"bytes": 226732,
+					"sha256": "2848f294a26019617f32257c362bb95af948f61c4df45cbacdc38d15b30662cc"
 				},
 				{
 					"path": "assets/creatures/meshy/Steward_Of_The_Valar_Meshy.glb",
@@ -65,13 +65,13 @@
 				},
 				{
 					"path": "assets/texture_variants/characters/medium/creatures/meshy/Old_Innkeeper_Meshy.glb",
-					"bytes": 1014160,
-					"sha256": "ac013ffa1b44fdb32523d0919ace3af042daedbf8d19611e6713594203370858"
+					"bytes": 1014556,
+					"sha256": "588d8e55ff914d7dd01060c7a68a4a95b6dff0df7c155caa02931b70a56792c6"
 				},
 				{
 					"path": "assets/texture_variants/characters/medium/creatures/meshy/Old_Innkeeper_Meshy_Image_0.jpg",
-					"bytes": 467003,
-					"sha256": "14ffb6e29c65b81cdd4d871078ffbc729ac582f754c1fc871c779d1a5d6f1da8"
+					"bytes": 467463,
+					"sha256": "b68df7b53bed21579a79799ae42ad1c53072b448a234f89d2b8a25a4d45a625c"
 				},
 				{
 					"path": "assets/texture_variants/characters/medium/creatures/meshy/Steward_Of_The_Valar_Meshy.glb",
