@@ -6,6 +6,11 @@ const LOWEST_SHARE: float = 0.08
 const AIR_LEAST: float = 0.08
 ## The share of a house's ground its stone foot covers to be the foot of the whole house.
 const CARRIES_SHARE: float = 0.5
+## How far up a house its foot is looked for, as a share of its height, and how far apart two levels of it are told apart.
+const FOOT_SHARE: float = 0.3
+const LEVEL: float = 0.02
+## How far the stone stands out past what it carries, so a board that reaches down into it is not seen in its face.
+const OUT: float = 0.03
 ## The looks of whole models that stand on no wall, so no stone goes under them.
 const WALL_LESS: Array[String] = ["tent", "tree", "smial", "shelter"]
 
@@ -38,7 +43,8 @@ static func lay_under(icon: PortalIcon, pieces: Array[MeshInstance3D], material:
 	var box: AABB = box_of(pieces)
 	if box.size == Vector3.ZERO:
 		return 0.0
-	var top: float = box.position.y
+	var low: PackedVector3Array = low_points(pieces, box.position.y + box.size.y * FOOT_SHARE)
+	var top: float = foot_level(low, box)
 	var rise: float = icon.transform.basis.y.length()
 	var soil := func(point: Vector2) -> float:
 		var at: Vector3 = icon.transform * Vector3(point.x, top, point.y)
@@ -46,7 +52,7 @@ static func lay_under(icon: PortalIcon, pieces: Array[MeshInstance3D], material:
 	var lowest: float = ModelFooting.sample_site(box, Transform3D.IDENTITY, soil).x
 	if not is_finite(lowest) or (top - lowest) * rise <= AIR_LEAST:
 		return 0.0
-	var skirt: ArrayMesh = ModelFooting.house_skirt(outline_of(pieces, top + box.size.y * LOWEST_SHARE), top, soil, rise, true)
+	var skirt: ArrayMesh = ModelFooting.house_skirt(outline_of(low, top + box.size.y * LOWEST_SHARE), top, soil, rise, true)
 	if skirt == null:
 		return 0.0
 	DrawReach.cast(icon.add_piece(skirt, Transform3D.IDENTITY, material, Placement.FOOT))
@@ -98,8 +104,9 @@ static func box_of(pieces: Array[MeshInstance3D]) -> AABB:
 	return box
 
 
-static func outline_of(pieces: Array[MeshInstance3D], most: float) -> PackedVector2Array:
-	var points := PackedVector2Array()
+## Every vertex of `pieces` up to the height `most`, where the pieces stand.
+static func low_points(pieces: Array[MeshInstance3D], most: float) -> PackedVector3Array:
+	var low := PackedVector3Array()
 	for piece: MeshInstance3D in pieces:
 		if (piece.transform * piece.mesh.get_aabb()).position.y > most:
 			continue
@@ -107,5 +114,53 @@ static func outline_of(pieces: Array[MeshInstance3D], most: float) -> PackedVect
 			var vertices: PackedVector3Array = GpuReadback.arrays(piece.mesh, surface)[Mesh.ARRAY_VERTEX]
 			for at: Vector3 in piece.transform * vertices:
 				if at.y <= most:
-					points.append(Vector2(at.x, at.z))
-	return Geometry2D.convex_hull(points) if points.size() >= 3 else PackedVector2Array()
+					low.append(at)
+	return low
+
+
+## The height a house stands on: the lowest at which what reaches down to it spans CARRIES_SHARE of the house's ground, so
+## one board or post that reaches lower does not leave the walls over air. The box's own bottom where no height does.
+static func foot_level(low: PackedVector3Array, box: AABB) -> float:
+	var levels: Dictionary[int, PackedVector2Array] = {}
+	var heights: Dictionary[int, float] = {}
+	for at: Vector3 in low:
+		var level: int = floori((at.y - box.position.y) / LEVEL)
+		if not levels.has(level):
+			levels[level] = PackedVector2Array()
+			heights[level] = at.y
+		levels[level].append(Vector2(at.x, at.z))
+		heights[level] = minf(heights[level], at.y)
+	var order: Array[int] = levels.keys()
+	order.sort()
+	var spanned := PackedVector2Array()
+	for level: int in order:
+		spanned.append_array(levels[level])
+		if spanned.size() < 3:
+			continue
+		spanned = Geometry2D.convex_hull(spanned)
+		if area_of(spanned) >= box.size.x * box.size.z * CARRIES_SHARE:
+			return heights[level]
+	return box.position.y
+
+
+static func area_of(outline: PackedVector2Array) -> float:
+	var twice: float = 0.0
+	for i: int in outline.size():
+		twice += outline[i].cross(outline[(i + 1) % outline.size()])
+	return absf(twice) * 0.5
+
+
+## The ground `low` covers up to the height `most`, OUT wider all round, closed (its last point is its first).
+static func outline_of(low: PackedVector3Array, most: float) -> PackedVector2Array:
+	var points := PackedVector2Array()
+	for at: Vector3 in low:
+		if at.y <= most:
+			points.append(Vector2(at.x, at.z))
+	if points.size() < 3:
+		return PackedVector2Array()
+	var hull: PackedVector2Array = Geometry2D.convex_hull(points)
+	var wider: Array[PackedVector2Array] = Geometry2D.offset_polygon(hull.slice(0, hull.size() - 1), OUT, Geometry2D.JOIN_MITER)
+	if wider.is_empty():
+		return hull
+	wider[0].append(wider[0][0])
+	return wider[0]

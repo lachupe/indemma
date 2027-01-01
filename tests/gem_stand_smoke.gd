@@ -309,6 +309,11 @@ func _front_footing() -> void:
 	check(FrontFooting.carries(wide, wide), "a stone foot under the whole house carries it")
 	for part: MeshInstance3D in apart:
 		part.free()
+	var walls_foot: float = INF
+	for row: Dictionary in HouseKitCrown.portal_plan("space:house-878")["placements"]:
+		if str(row["key"]).contains("/skirt/xp/"):
+			walls_foot = float(row["origin"][1]) - float(row["size"][1]) * 0.5
+	check(absf(base.end.y - walls_foot) < 0.05, "the stone meets the walls' foot, not the lower board at the door: %.2f, walls %.2f" % [base.end.y, walls_foot])
 	var grained := MeshInstance3D.new()
 	grained.material_override = HouseKitCrown.crown_material("home_stone", "")
 	check(FrontFooting.stone_of(grained) != grained.material_override, "a finish laid along a part's own grain is not stretched over a footing")
