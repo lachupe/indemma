@@ -88,6 +88,33 @@ class HillFront(unittest.TestCase):
                 for (cx, cy, _), reach in ((front.door, 1.2), (front.window, 0.6)):
                     self.assertGreater(np.hypot(points[:, 0] - cx, points[:, 1] - cy).min(), reach, level)
 
+    def test_the_grain_runs_along_every_timber(self) -> None:
+        shader = (ROOT / "src" / "runtime" / "houses" / "shaders" / "house_relief.gdshaderinc").read_text(encoding="utf-8")
+        self.assertIn("vec2 grain_uv = (pitch ? courses : UV.yx) / scale_m;", shader)
+        front = self.front("near")
+        for solid in [*front.timbers(), *front.doorway(), *front.light()]:
+            rows, order = solid.rows()
+            corners = rows[order]
+            run = np.array([solid.grain[solid.known[tuple(p)]][0] for p in rows[:, :3].round(4).tolist()])[order]
+            way = np.array([solid.grain[solid.known[tuple(p)]][3:] for p in corners[:, 0, :3].round(4).tolist()])
+            flat = corners[..., 3:6].mean(1)
+            capped = np.abs(np.einsum("nij,nj->ni", way, flat)).max(1) < 0.6
+            self.assertGreater((~capped).sum(), 3)
+            np.testing.assert_allclose(corners[~capped][..., 10], run[~capped], atol=1e-6)
+            long = np.linalg.norm(corners[:, 1:, :3] - corners[:, :1, :3], axis=2).max(1)
+            self.assertLess((np.ptp(corners[~capped][..., 10], axis=1) / long[~capped]).max(), 1.25)
+
+    def test_the_stones_wear_a_row_without_strata_of_their_own(self) -> None:
+        materials = json.loads((ROOT / "data" / "house_kit" / "materials.json").read_text(encoding="utf-8"))["materials"]
+        row = materials[TABLE["looks"][SPEC["look"]]["frame"][0]]
+        self.assertNotEqual(row["layer"], "Rock022")
+        self.assertNotIn("own_grain", row)
+
+    def test_a_stone_keeps_its_tone_from_level_to_level(self) -> None:
+        near, middle = ([np.array(stone.tones).max(0) for stone in self.front(level).stones()] for level in ("near", "middle"))
+        self.assertEqual(len(near), len(middle))
+        np.testing.assert_allclose(near, middle, atol=0.08)
+
     def test_its_look_is_scans_and_real_metal(self) -> None:
         materials = json.loads((ROOT / "data" / "house_kit" / "materials.json").read_text(encoding="utf-8"))["materials"]
         look = TABLE["looks"][SPEC["look"]]

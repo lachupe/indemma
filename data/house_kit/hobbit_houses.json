@@ -24,7 +24,7 @@
     },
     "fieldstone": {
       "wall": ["plaster", "dccdb0"],
-      "frame": ["home_stone", ""],
+      "frame": ["cut_stone", ""],
       "roof": ["turf", ""],
       "comb": ["turf", ""],
       "timber": ["home_timber", ""]

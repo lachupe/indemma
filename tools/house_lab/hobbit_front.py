@@ -26,7 +26,8 @@ class Hewn(Solid):
 
     def member(self, stations, section, tones, slide=0.0, caps=True):
         """Sweeps `section`, (across, out) pairs, past `stations`, (place, across, out, size) each; one tone a station."""
-        gone, rings, before = slide, [], None
+        gone, rings, before, hearts = slide, [], None, []
+        mid = np.mean(section, axis=0)
         for (place, across, out, size), tone in zip(stations, tones, strict=True):
             place, across, out = (np.array(v, float) for v in (place, across, out))
             gone += 0.0 if before is None else float(np.linalg.norm(place - before))
@@ -36,10 +37,13 @@ class Hewn(Solid):
                 self.grain[v] = (gone, a * size + slide * 0.37, b + slide * 0.61, across, out)
                 ring.append(v)
             rings.append(ring)
+            hearts.append((gone, mid[0] * size + slide * 0.37, mid[1] + slide * 0.61, across, out))
+        return self.closed(rings, hearts, caps)
+
+    def closed(self, rings, hearts, caps=True):
         known = len(self.points)
         self.loft(rings, caps=caps)
-        for v in range(known, len(self.points)):
-            self.grain[v] = self.grain[rings[0][0]]
+        self.grain |= dict(zip(range(known, len(self.points)), (hearts[0], hearts[-1]), strict=False))
         return self
 
     def rows(self):
@@ -49,21 +53,12 @@ class Hewn(Solid):
             gone, a, b, across, out = held[tuple(row[:3].tolist())]
             n = row[3:6]
             sides = abs(float(n @ across)), abs(float(n @ out))
-            row[10:12] = (a, b) if max(sides) < 0.5 else (b, gone) if sides[0] > sides[1] else (a, gone)
+            row[10:12] = (b, a) if max(sides) < 0.5 else (gone, b) if sides[0] > sides[1] else (gone, a)
         return rows, order
 
 
-class Stone(Solid):
-    """A stone that shows its own place of the rock's picture."""
-
-    def __init__(self, lot, surface="trim", smooth=38.0):
-        super().__init__(surface, smooth=smooth)
-        self.slide = (lot.uniform(0.0, 9.0), lot.uniform(0.0, 9.0))
-
-    def rows(self):
-        rows, order = super().rows()
-        rows[:, 10:12] += self.slide
-        return rows, order
+def stone_body():
+    return Solid("trim", smooth=38.0)
 
 
 def chamfered(wide, back, front, cut=0.03):
@@ -75,8 +70,8 @@ def plain(wide, back, front):
 
 
 def stone_tone(lot):
-    warm, light = lot.uniform(-1.0, 1.0), lot.uniform(0.74, 1.12)
-    return np.minimum(np.array((1.0 + 0.07 * warm, 1.0, 0.95 - 0.09 * warm)) * light, 1.0)
+    warm, light = lot.uniform(-1.0, 1.0), lot.uniform(0.66, 1.08)
+    return np.minimum(np.array((1.0 + 0.09 * warm, 1.0, 0.93 - 0.11 * warm)) * light, 1.0)
 
 
 def clipped(cell, point, way):
@@ -148,7 +143,7 @@ class Front:
         """The fieldstones: large and standing out at both cheeks, where they run back under the turf, smaller towards the middle."""
         lot, seeds, made = random.Random("laid stones"), self.seeds(), []
         squeeze, near = np.array((1.0, 1.35)), self.level == NEAR
-        for k, seed in enumerate(seeds):
+        for seed in seeds:
             tone, deep, gap = stone_tone(lot), lot.random(), lot.uniform(0.012, 0.022)
             sly = [lot.uniform(0.7, 1.0) for _ in range(3)]
             x, y = seed
@@ -175,7 +170,7 @@ class Front:
             if near:
                 cell = worn(cell)
             middle = np.mean(cell, axis=0)
-            stone, shade = Stone(lot if near else random.Random(k)), 1.0 - 0.28 * smoothstep(self.bank.top(x) - 0.55, self.bank.top(x) - 0.1, y)
+            stone, shade = stone_body(), 1.0 - 0.28 * smoothstep(self.bank.top(x) - 0.55, self.bank.top(x) - 0.1, y)
             rings = ((1.0, -0.045, 0.55), (1.0, proud * 0.55, 0.8), (0.8, proud, 1.0)) if near else ((1.0, -0.045, 0.7), (0.9, proud, 1.0))
             lofted = []
             for share, out, light in rings:
@@ -243,7 +238,7 @@ class Front:
         for k, x in enumerate(POSTS):
             lot = random.Random(f"pad {k}")
             line = [(-0.3, -0.2), (0.29, -0.2), (0.31, 0.12), (0.24, 0.31), (-0.2, 0.33), (-0.31, 0.16)]
-            stone, tone, rings = Stone(lot), stone_tone(lot) * 0.97, []
+            stone, tone, rings = stone_body(), stone_tone(lot) * 0.97, []
             for share, out, light in ((1.0, -0.05, 0.6), (1.0, 0.2, 0.85), (0.8, 0.27, 1.0)) if self.level == NEAR else ((1.0, -0.05, 0.6), (0.9, 0.26, 1.0)):
                 rings.append([stone.at(self.put(x + u * share, v * share if v > 0.0 else v, out), tone * light) for u, v in line])
             made.append(stone.loft(rings))
@@ -264,20 +259,17 @@ class Front:
         return made
 
     def bent(self, solid, stations, section, tone, slide):
-        rings, mean = [], sum(a for a, _ in section) / len(section)
-        for place, way, out, _ in stations:
-            place, out, ring = np.array(place), np.array(out), []
-            gone = slide + math.atan2(way[1], way[0]) % math.tau * mean
+        rings, hearts, mid = [], [], np.mean(section, axis=0)
+        turns = np.unwrap([math.atan2(way[1], way[0]) for _, way, _, _ in stations])
+        for (place, way, out, _), turn in zip(stations, turns, strict=True):
+            place, out, ring, gone = np.array(place), np.array(out), [], slide + turn * mid[0]
             for a, b in section:
                 v = solid.at(place + way * a + out * b, np.ones(3) * tone * (0.55 if b < -0.2 else 1.0))
                 solid.grain[v] = (gone, a + slide, b + slide, way, out)
                 ring.append(v)
             rings.append(ring)
-        known = len(solid.points)
-        solid.loft(rings)
-        for v in range(known, len(solid.points)):
-            solid.grain[v] = solid.grain[rings[0][0]]
-        return solid
+            hearts.append((gone, mid[0] + slide, mid[1] + slide, way, out))
+        return solid.closed(rings, hearts)
 
     def doorway(self):
         near = self.level == NEAR
@@ -330,7 +322,7 @@ class Front:
                 reach, off = (a, b) if side % 2 == 0 else (b, a)
                 line = [(-reach, off), (reach - thick, off), (reach - thick, off - thick), (-reach, off - thick)]
                 line = [(u * hand + lot.uniform(-0.012, 0.012), v + lot.uniform(-0.012, 0.012)) for u, v in line]
-                block, tone = Stone(lot), stone_tone(lot)
+                block, tone = stone_body(), stone_tone(lot)
                 cut = 0.03 if self.level == NEAR else 0.0
                 middle, rings = np.mean(line, axis=0), []
                 for y, inset, light in ((foot + 0.006, cut, 0.7), (foot + 0.03, 0.0, 0.9), (head - 0.03, 0.0, 1.0), (head - 0.004, cut, 0.95)) if self.level == NEAR else ((foot, 0.0, 0.85), (head, 0.0, 1.0)):
@@ -348,7 +340,7 @@ class Front:
         lot = random.Random("step")
         count = {NEAR: 9, MIDDLE: 5, FAR: 4}[self.level]
         line = [(-0.86, 0.1), *((-0.86 * math.cos(t) * lot.uniform(0.95, 1.04), 0.1 - 0.72 * math.sin(t) ** 0.7 * lot.uniform(0.94, 1.04)) for t in np.linspace(0.0, math.pi, count + 2)[1:-1]), (0.86, 0.1)]
-        stone, top, tone = Stone(lot), self.sill - 0.035, np.array((1.0, 0.99, 0.95)) * 0.92
+        stone, top, tone = stone_body(), self.sill - 0.035, np.array((1.0, 0.99, 0.95)) * 0.92
         rings = []
         for share, y, light in ((1.0, -0.2, 0.6), (1.0, top - 0.03, 0.85), (0.96, top, 1.0)):
             rings.append([stone.at((self.door[0] + u * share, y, 0.24 - (v - 0.1) * share), tone * light) for u, v in line])
