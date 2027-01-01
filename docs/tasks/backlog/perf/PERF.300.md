@@ -60,3 +60,7 @@ In play room 728 is never built in one go: the ladder makes it in pieces (ground
 - source: <storage>/topics/room-pieces-0101/REVIEW.md
 - holders: fresh reviewer, 1 January
 - recorded_by: d166a7ab-cd58-5fc9-98a4-64cf6941fdbb
+
+## First part 2027-01-01
+
+Branch perf/300-room-pieces-0101: kit table asked once per mesh, trunk heights in one pass, ways shaped on a worker, kit house fronts laid ahead. Review findings F1 to F7 repaired at a67c78de94. Left, slow pieces of the second run: first mesh of a model (ground about 41, ways 20, spaces 22; a way's own leaves are not in BarrierPreload), Legend houses 9, town houses in the tail 6, RoomCeiling.outline_of in 776 (408 ms, once), knob_on_land 6, ways 118701 and 120162, house materials' first load. Room 728 still has pieces of 176 to 209 ms, most of it keep_clear_of_spaces (164 ms) and first reads of models. 11,908 rooms have trees and props and no floor record; most are taken to be rooms whose ground the land draws, not broken down; 29 rooms of the 158 with a long piece are among them. A headless probe must set RoomLadder.ways_threaded = true. Study, review and logs: <storage>/topics/room-pieces-0101/.
