@@ -58,3 +58,7 @@ Shown/hidden: 21851 4/3, 21890 4/2, 21807 4/2.
 Validation: both smokes pass at f8e4bc1b66 with runtime dressing forced; no quick gate.
 Next action: the user looks at the pictures; do not land before that.
 Blockers / unverified: pictures show trunks through the deck but no visible opening rim; stored packs not re-baked.
+
+## Note 2027-01-01
+
+Closing review 1 Jan on main b23d4ebf76: mallorns stand again in the pictures of 21851, 21890 and 21807. Missing: the user's look at them, and one picture from a flet.
