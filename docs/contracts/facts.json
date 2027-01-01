@@ -2540,6 +2540,24 @@
    "state": "settled"
   },
   {
+   "id": "door.open_leaf",
+   "sees": "how far a door leaf on a side stands open: 80 degrees; in a kit wall, a leaf hung on its jamb whose row's faces stand in no shared frame with its own folds back flat onto the wall's room face beside the opening (180 degrees), or, where the side ends before the leaf does, turns until it meets the corner wall; rolled, parted and lifted leaves, pieces of the wall, knob and cave-mouth leaves keep their own",
+   "stage": "game runtime",
+   "owner": "src/runtime/rooms/way_object.gd:open_flat",
+   "record": "",
+   "readers": [
+    "src/runtime/rooms/way_lid.gd:swing_leaves"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/door_leaf_fit_smoke.gd"
+   ],
+   "drawn_check": "tests/door_leaf_fit_smoke.gd (check_leaves_fold_back)",
+   "ticket": "FIX.2437",
+   "state": "settled"
+  },
+  {
    "id": "side.shell_take",
    "sees": "whether the cave shell draws an edge itself, so that no kit piece stands on it (the shell takes it), or the built room's kit wall closes it (a rock wall; a room nothing draws keeps no wall, so the shell takes that side and stands its rock on it): one answer per edge, baked as the side index's `shell` flag, read by the run time and by 7s, which gives a door the shell takes the square leaf and square opening the edge stage wrote beside its arched answer; the shell closes to that window and its rock stands upright round it",
    "stage": "7s side pieces",
@@ -10421,14 +10439,30 @@
    "id": "machine.memory",
    "sees": "how much memory the machine still has and how much swap is used: the room cache's available-memory rules and the two machine figures of every 10 s window",
    "stage": "game runtime",
-   "owner": "src/runtime/core/machine_memory.gd:field_bytes",
-   "record": "user://logs/frames.history.jsonl (machine_available_mb, machine_swap_used_mb; -1 where unreadable)",
+   "owner": "src/runtime/core/machine_memory.gd:available_in",
+   "record": "user://logs/frames.history.jsonl (machine_available_mb, machine_swap_used_mb; on Windows the free RAM and no swap figure; -1 where unreadable)",
    "readers": [
     "src/runtime/world/memory_budget.gd",
-    "src/runtime/core/render_history.gd"
+    "src/runtime/core/render_history.gd",
+    "src/runtime/core/quit_exit.gd",
+    "src/runtime/render/start_pick.gd",
+    "src/runtime/render/shader_warmup.gd",
+    "src/runtime/app/map_explorer.gd",
+    "src/runtime/world/map_window.gd"
    ],
    "mirrors": [],
    "forbid": [
+    {
+     "pattern": "get_memory_info\\(\\)(\\.get\\(|, )\"(available|free)\"",
+     "paths": [
+      "src/*.gd"
+     ],
+     "allow": [
+      "src/runtime/core/machine_memory.gd"
+     ],
+     "known": [],
+     "removed_by": "FIX.2518 (on Windows 'available' is RAM and page file together, a constant)"
+    },
     {
      "pattern": "/proc/meminfo\"",
      "paths": [
@@ -14474,7 +14508,7 @@
     "tests/music_player_smoke.gd",
     "tests/test_audio_no_game_text.py"
    ],
-   "drawn_check": "tests/music_player_smoke.gd (a made catalogue with two areas: the player on the Music bus holds the track of the body's area at full after the fade, the other track stopped with its place kept; looking at another room changes nothing; a silent engine plays nothing)",
+   "drawn_check": "tests/music_player_smoke.gd (a made catalogue with two areas: the player on the Music bus holds the track of the body's area at full after the fade, the other track paused with its place kept, the last three left at most; looking at another room changes nothing; a silent engine plays nothing)",
    "ticket": "FEAT.529",
    "state": "settled"
   },

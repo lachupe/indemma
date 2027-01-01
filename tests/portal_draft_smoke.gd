@@ -23,6 +23,7 @@ func run() -> void:
 		return HouseKitCrown.warm_gems(map.gem_drafts, HouseKitCrown.gem_ids(), Time.get_ticks_usec()).is_empty()),
 		"the gem drafts, which the warmer begins with any map, are whole")
 	await handed_on(map, spaces)
+	await quiet_house_handed_on(map)
 	await handed_to_shell(spaces, map.gem_drafts)
 	await handed_to_legend(spaces, map.gem_drafts)
 	kept_while_awaited(map, spaces)
@@ -104,7 +105,10 @@ func same_mesh(one: MeshInstance3D, other: MeshInstance3D, told: String) -> void
 		return
 	check_eq(one.mesh.get_surface_count(), other.mesh.get_surface_count(), "as many surfaces, " + told)
 	for surface: int in mini(one.mesh.get_surface_count(), other.mesh.get_surface_count()):
-		check(GpuReadback.arrays(one.mesh, surface) == GpuReadback.arrays(other.mesh, surface), "the same shape, " + told)
+		check(shape_of(one.mesh, surface) == shape_of(other.mesh, surface), "the same shape, " + told)
+
+func shape_of(mesh: Mesh, surface: int) -> Array:
+	return mesh.surface_get_arrays(surface) if GpuReadback.is_shown(mesh) else GpuReadback.arrays(mesh, surface)
 
 func another_front(spaces: Array[String]) -> void:
 	if spaces.size() < 2:
@@ -166,6 +170,33 @@ func handed_on(map: MapCatalogue, spaces: Array[String]) -> void:
 	made.add_icon(made.record)
 	hangs_ahead(window, draft, made.icon, "the house")
 	made.free()
+	window.free()
+
+func quiet_house_handed_on(map: MapCatalogue) -> void:
+	var space := &"space:quiet"
+	map.layout.frames.spaces[space] = {"id": space, "display": "portal", "icon": "village"}
+	var window: MapWindow = warmed(map, MapOverlay.new())
+	check(not window.warmer.shell_ready(space), "a village without a model waits until its quiet house is laid ahead")
+	for turn: int in TURNS_MOST:
+		KitLoad.poll()
+		await process_frame
+		if window.warmer.shell_ready(space):
+			break
+	var houses: Array[OutsideHouse] = window.warmer.outside_houses(space)
+	check(houses.size() == 1 and houses[0].ready(), "the warmer lays the quiet house of a village")
+	var ahead: LocalSpaceRoot = root_of(map, window, space)
+	ahead.add_icon(ahead.record)
+	if not houses.is_empty():
+		hung_from(houses[0], ahead.icon.pieces, "the village")
+	var bare := &"space:bare"
+	map.layout.frames.spaces[bare] = {"id": bare, "display": "portal", "icon": "village", "outside": "none"}
+	check(window.warmer.shell_ready(bare) and window.warmer.outside_houses(bare).is_empty(), "no house is laid for a village that stands nothing")
+	window.warmer.drop_shells()
+	var direct: LocalSpaceRoot = root_of(map, window, space)
+	direct.add_icon(direct.record)
+	same_nodes(ahead.icon, direct.icon, "the quiet house")
+	ahead.free()
+	direct.free()
 	window.free()
 
 func root_of(map: MapCatalogue, window: MapWindow, space: StringName) -> LocalSpaceRoot:

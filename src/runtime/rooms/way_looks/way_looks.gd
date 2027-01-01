@@ -18,6 +18,7 @@ const PIECE: String = "LeafPiece"
 const PIECE_B: String = "LeafPieceB"
 ## How much wider than its leaf the gap a plank leaf is given stands (it was a box door's gap less 0.06).
 const BOX_REBATE: float = 0.06
+const PLANKS: Dictionary[String, String] = {"material": "oak", "colour": "a37048"}
 ## The leaves of a secret that are a piece of the wall itself: a cover over them would hide nothing (the old FaceCover.WALL_LEAVES).
 const WALL_LEAVES: Array[String] = ["slab", "furniture", "cloth", "inlay", "rockdoor"]
 ## The leaves WayObject draws itself (a field's and a palisade's gate): no look here.
@@ -49,7 +50,7 @@ static func build(view: MapRoomView, holder: Node3D, side: int, leaf: Dictionary
 		"plank":
 			build_box_doorway(view, holder, turn, family.is_empty() and material != "stone", size.x + BOX_REBATE, size.y, seat_depth(leaf),
 				(not secret or found) and not material in STONY and (not material in ["iron", "metal"] or not str(leaf.get("carving", "")).is_empty()),
-				str(leaf.get("carving", "")), material)
+				str(leaf.get("carving", "")), material, HouseKitCrown.room_fittings(seen.room))
 		"kit", "timber_gate", "iron_gate", "portcullis":
 			return hang_model(view, leaf.get("model", {}) as Dictionary if leaf.get("model") is Dictionary else {}, holder, turn, secret, size,
 				kind, material, seat_depth(leaf))
@@ -753,7 +754,7 @@ static func plank_detail(leaf: MeshInstance3D, width: float, height: float, left
 		pins.append(AABB(latch + Vector3(hinge * 0.041 * scale, 0, face * 0.009) - grip * 0.5, grip))
 	leaf.mesh = MaterialLibrary.shapes().box(Vector3(width, height, 0.066))
 	leaf.material_override = HouseScans.material_for("oak", "382a22")
-	HouseKitCrown.add_course(leaf, "Planks", boards, HouseScans.material_for("oak", "a37048"))
+	HouseKitCrown.add_course(leaf, "Planks", boards, HouseScans.material_for(PLANKS["material"], PLANKS["colour"]))
 	HouseKitCrown.add_course(leaf, "Straps", hardware, MaterialLibrary.standard(Color("211f20"), 0.54, 0, 0.55))
 	HouseKitCrown.add_course(leaf, "Rivets", pins, MaterialLibrary.standard(Color("c6a575"), 0.39, 0, 0.48))
 
@@ -792,12 +793,8 @@ static func carved_detail(leaf: MeshInstance3D, width: float, height: float, lef
 	leaf.add_child(model)
 	return true
 
-## A plank leaf `gap` wide and `tall` (the row's leaf.size and a rebate), between the posts the bake draws.
-##
-## `rustic`: the door stands in a bank of boulders or a thicket, not in a wall (build_side()), and its frame is
-## dark timber, a shade darker than its leaf, rather than the dressed stone's pale trim.
 static func build_box_doorway(view: MapRoomView, frame: Node3D, turn: Transform3D, rustic: bool, gap: float, tall: float,
-		depth: float = 0.0, detailed := false, carving: String = "", stuff: String = "") -> void:
+		depth: float = 0.0, detailed := false, carving: String = "", stuff: String = "", fittings: Array = []) -> void:
 	var half: float = gap * 0.5 - 0.03
 	var height: float = tall
 	var thickness: float = 0.12
@@ -814,6 +811,7 @@ static func build_box_doorway(view: MapRoomView, frame: Node3D, turn: Transform3
 			finish_leaf(leaf, width, height, left, carving, stuff)
 		elif detailed and METAL_TONES.has(stuff):
 			leaf.material_override = leaf_stuff(stuff)
+		HouseKitCrown.hang_fittings(leaf, fittings, PLANKS, width, left)
 		WayLid.hang_leaf(view, leaf, turn, Vector3.UP if left else Vector3.DOWN, Vector3(-half if left else half, 0.0, -face), Vector3.ONE,
 			Transform3D(Basis(), Vector3(width / 2.0 if left else -width / 2.0, height / 2.0, thickness / 2.0)), PI * 0.5)
 

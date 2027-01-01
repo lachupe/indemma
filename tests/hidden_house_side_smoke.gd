@@ -188,6 +188,7 @@ func run() -> void:
 	outside_callers_after_a_visit_inside()
 	inside_callers_after_a_visit_outside()
 	planned_bays()
+	a_rooms_own_leaf()
 	homes_on_the_land()
 	print("hidden_house_side_smoke: %s" % ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
@@ -419,6 +420,16 @@ func planned_bays() -> void:
 		policy.learn("home", "north")
 		check_eq(keys_of(HouseKitCrown.front_shut(map, plan, front)), doored, "%s, found: the front bay has its door" % kind)
 		check_eq(keys_of(HouseKitCrown.shut_bays(map, named)), doored, "%s, found: so has the bay that names its way" % kind)
+
+func a_rooms_own_leaf() -> void:
+	var plan := TypedRead.dict_of(JsonFile.fixed("res://data/house_kit/plain/hut-plank-kept-0.0.blind.front.json"))
+	var made := func(rooms: Array) -> int:
+		var count := 0
+		for piece: Dictionary in TypedRead.arr(HouseKitCrown.room_leaf(plan, rooms), "placements"):
+			count += TypedRead.arr(piece, "fittings").filter(func(row: Dictionary) -> bool: return row.get("material") == "cloth").size()
+		return count
+	check(made.call(["117248"]) > 0, "the forest shelter's door has its cloth")
+	check_eq(made.call(["1"]), 0, "a house of the same design elsewhere has none")
 
 func homes_on_the_land() -> void:
 	var held := TypedRead.dict_of(JsonFile.fixed(WholeHouse.HOUSES))

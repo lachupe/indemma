@@ -175,7 +175,7 @@ func check_machine_memory(record: Dictionary) -> void:
 		check(available > 0 and available < 1 << 24 and swapped >= 0 and swapped < 1 << 24,
 			"a window holds the machine's available memory and swap used in MB: %d, %d" % [available, swapped])
 	else:
-		check(available == -1 and swapped == -1, "no /proc/meminfo, so -1: %d, %d" % [available, swapped])
+		check(available > 0 and swapped == -1, "no /proc/meminfo: the engine's free RAM, and the swap is unknown: %d, %d" % [available, swapped])
 	var made: Dictionary = MachineMemory.megabytes("MemTotal: 8388608 kB\nMemAvailable: 2097152 kB\nSwapTotal: 4194304 kB\nSwapFree: 1048576 kB\n")
 	check(made == {"machine_available_mb": 2048, "machine_swap_used_mb": 3072}, "MemAvailable and swap used from the text: %s" % str(made))
 	check(MachineMemory.megabytes("") == {"machine_available_mb": -1, "machine_swap_used_mb": -1}, "-1 where it cannot be read")

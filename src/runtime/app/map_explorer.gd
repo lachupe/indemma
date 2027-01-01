@@ -247,7 +247,7 @@ func _ready() -> void:
 	texture_stream.memory.shared = MemoryBudget.shares_memory(RenderingServer.get_video_adapter_type())
 	texture_stream.memory.physical = TypedRead.int_of(OS.get_memory_info(), "physical", -1)
 	texture_stream.memory.low_water = MemoryBudget.low_water(texture_stream.memory.physical)
-	texture_stream.memory.host_available = MemoryBudget.available_bytes
+	texture_stream.memory.host_available = MachineMemory.available_bytes
 	texture_stream.start(get_tree())
 	AntiAliasing.lay(get_viewport(), AntiAliasing.for_run(OS.get_cmdline_user_args()))
 	render_scale.gpu_source = _gpu_usec

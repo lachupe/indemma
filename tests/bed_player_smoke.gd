@@ -19,6 +19,14 @@ const SOUNDS: Dictionary = {
 	"weather.snow": {"files": []},
 }
 
+const RAIN: String = SoundCatalogue.FILES + "/beds/rain.ogg"
+const SNOW: String = SoundCatalogue.FILES + "/beds/snow.ogg"
+
+class Restarting extends LoopVoices:
+	func rest(_key: String, index: int) -> void:
+		voices[index].stop()
+		voices[index].stream = null
+
 func run() -> void:
 	check_fallback()
 	check_order()
@@ -27,6 +35,9 @@ func run() -> void:
 	await check_absent_weather()
 	await check_silent()
 	await check_settled_mix()
+	await check_return()
+	await check_same_sound()
+	await check_resting_bounds()
 	end_test(0)
 
 func made_sounds() -> SoundCatalogue:
@@ -215,3 +226,116 @@ func check_settled_mix() -> void:
 	mixes_again.call("a sounds catalogue read again")
 	engine.queue_free()
 	await settle()
+
+func audible(layer: LoopVoices) -> Array[AudioStreamPlayer]:
+	var out: Array[AudioStreamPlayer] = []
+	for child: Node in layer.get_children():
+		var voice := child as AudioStreamPlayer
+		if voice.playing and not voice.stream_paused:
+			out.append(voice)
+	return out
+
+func heard_alone(layer: LoopVoices, voice: AudioStreamPlayer) -> bool:
+	var sounding: Array[AudioStreamPlayer] = audible(layer)
+	return sounding.size() == 1 and sounding[0] == voice
+
+func check_return() -> void:
+	var engine := made_engine(made_map(), false)
+	var layer: LoopVoices = engine.beds.bed
+	await walk_to(engine, "1")
+	engine.beds.tick(6.0)
+	var field: AudioStreamPlayer = voice_of(layer, "field_day.ogg")
+	await await_until(func() -> bool: return field.get_playback_position() > 1.0, 10.0, "the bed to play on")
+	var playback: AudioStreamPlayback = field.get_stream_playback()
+	await walk_to(engine, "2")
+	engine.beds.tick(6.0)
+	engine.beds.tick(6.0)
+	var marsh: AudioStreamPlayer = voice_of(layer, "marsh.ogg")
+	check(heard_alone(layer, marsh), "the bed left behind is not heard, only the new one")
+	check(layer.fade.places["bed.field"] > 1.0, "its place is kept")
+	await walk_to(engine, "1")
+	check(voice_of(layer, "field_day.ogg") == field and field.get_stream_playback() == playback and field.playing and not field.stream_paused,
+		"a bed come back to goes on with the playback it left, none is made or sought anew")
+	check(absf(field.get_playback_position() - layer.fade.places["bed.field"]) < 0.3, "from the place where it stopped")
+	engine.beds.tick(6.0)
+	engine.beds.tick(6.0)
+	check(heard_alone(layer, field), "and is heard once")
+	engine.beds.renew()
+	check(audible(layer).is_empty() and layer.resting.is_empty() and layer.get_children().all(func(child: Node) -> bool:
+		return (child as AudioStreamPlayer).stream == null), "sounds read again leave no old recording behind")
+	engine.queue_free()
+	await settle()
+
+func check_same_sound() -> void:
+	var engine := made_engine(made_map(), false)
+	var files: Dictionary[String, String] = {"a": RAIN, "b": SNOW, "c": RAIN}
+	var path: Callable = func(key: String) -> String: return files[key]
+	var gain: Callable = func(key: String) -> float: return 0.5 if key == "b" else 1.0
+	var now := LoopVoices.new(engine, SoundMix.AMBIENCE, "Now", path, gain)
+	var before := Restarting.new(engine, SoundMix.AMBIENCE, "Before", path, gain)
+	engine.add_child(now)
+	engine.add_child(before)
+	var differing: PackedStringArray = []
+	var ticks: int = 0
+	var order: Array[String] = ["a", "b", "a", "c", "b", "", "b", "a", "b", "c", "a"]
+	for place: int in order.size():
+		var key: String = order[place]
+		var off: bool = place == 5 or place == 6
+		for layer: LoopVoices in [now, before]:
+			layer.fade.want(key)
+			layer.tick(0.0, 2.0, 0.8, off)
+		await await_until(func() -> bool: return now.settled() and before.settled(), 30.0, "both ways' loads")
+		for turn: int in 5 if key != "c" else 2:
+			for layer: LoopVoices in [now, before]:
+				layer.tick(0.3, 2.0, 0.8, off or key == "b" and turn == 2)
+			ticks += 1
+			if heard_of(now) != heard_of(before):
+				differing.append("%s %d: %s, before %s" % [key, turn, heard_of(now), heard_of(before)])
+	check(differing.is_empty() and ticks > 40, "the same recordings sound at the same gains as when each return started anew: %s" % differing)
+	engine.queue_free()
+	await settle()
+
+func heard_of(layer: LoopVoices) -> Array:
+	var out: Array = []
+	for index: int in layer.voices.size():
+		var voice: AudioStreamPlayer = layer.voices[index]
+		out.append([layer.files[index], voice.playing, voice.stream != null, voice.stream_paused, voice.volume_linear, voice.bus])
+	return out
+
+func check_resting_bounds() -> void:
+	var engine := made_engine(made_map(), false)
+	var files: Dictionary[String, String] = {}
+	var layer := LoopVoices.new(engine, SoundMix.AMBIENCE, "Many", func(key: String) -> String: return files.get(key, RAIN))
+	engine.add_child(layer)
+	var keys: Array[String] = []
+	for index: int in LoopVoices.KEPT + 4:
+		keys.append("loop%d" % index)
+		await play_alone(layer, keys[-1])
+		if index == 0:
+			var first: AudioStreamPlayer = audible(layer)[0]
+			await await_until(func() -> bool: return first.get_playback_position() > 1.0, 10.0, "the first loop to play on")
+	check(layer.resting.size() == LoopVoices.KEPT and layer.get_child_count() <= LoopVoices.KEPT + layer.voices.size() + 1,
+		"only the last loops left rest, %d players for %d loops" % [layer.get_child_count(), keys.size()])
+	check(not layer.resting.has(keys[0]) and layer.fade.places.has(keys[0]), "the first one's playback is let go and its place kept")
+	var left_at: float = layer.fade.places[keys[0]]
+	await play_alone(layer, keys[0])
+	check(audible(layer).size() == 1 and layer.holding_path(RAIN) == keys[0], "and it still starts again")
+	check(left_at > 1.0 and absf(audible(layer)[0].get_playback_position() - left_at) < 0.3, "at the place it was left")
+	var ended: String = keys[-2]
+	layer.resting[ended].voice.stop()
+	await play_alone(layer, ended)
+	check(audible(layer).size() == 1 and layer.holding_path(RAIN) == ended, "a loop whose playback ended while it rested sounds again")
+	var late: String = keys[-1]
+	files[late] = SNOW
+	await play_alone(layer, late)
+	check(layer.holding_path(SNOW) == late and audible(layer).size() == 1 and audible(layer)[0].stream.get_length() == (load(SNOW) as AudioStream).get_length(),
+		"a loop whose recording changed while it rested plays the new one")
+	engine.queue_free()
+	await settle()
+
+func play_alone(layer: LoopVoices, key: String) -> void:
+	layer.fade.want(key)
+	layer.tick(0.0, 1.0, 1.0, false)
+	await await_until(func() -> bool: return layer.settled(), 30.0, "the load of " + key)
+	layer.tick(2.0, 1.0, 1.0, false)
+	layer.tick(2.0, 1.0, 1.0, false)

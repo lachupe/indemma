@@ -11,6 +11,7 @@ func run() -> void:
 	check(MusicPlayer.track_of(map, "1") == "shire" and MusicPlayer.track_of(map, "3") == "" and MusicPlayer.track_of(map, "9") == "",
 		"an area's track is its key; a room with no area or not on the map has none")
 	await check_drawn(map)
+	await check_kept(map)
 	await check_silent(map)
 	end_test(0)
 
@@ -80,6 +81,22 @@ func check_drawn(map: MapCatalogue) -> void:
 	check(angmar != null and angmar.stream_paused and angmar.stream != null, "music off pauses the track and keeps it")
 	engine.reload()
 	check(engine.music.track.fade.places.is_empty(), "reload invalidates saved and currently playing positions")
+	engine.queue_free()
+	await settle()
+
+func check_kept(map: MapCatalogue) -> void:
+	var engine := made_engine(made_contexts(map), false)
+	var track: LoopVoices = engine.music.track
+	var areas: Array[String] = ["shire", "angmar", "bree", "rohan", "trollshaws", "blue-mountains"]
+	for key: String in areas:
+		track.fade.want(key)
+		track.tick(0.0, 1.0, 1.0, false)
+		await await_until(func() -> bool: return track.settled(), 30.0, "the load of " + key)
+		track.tick(2.0, 1.0, 1.0, false)
+		track.tick(2.0, 1.0, 1.0, false)
+	var held: Array[Node] = track.get_children().filter(func(child: Node) -> bool: return (child as AudioStreamPlayer).stream != null)
+	check(track.resting.keys() == areas.slice(2, 5) and held.size() == 4, "of the areas left only the last three keep their recording, %d held" % held.size())
+	check(areas.slice(0, 5).all(func(key: String) -> bool: return track.fade.places.has(key)), "and every one keeps its place")
 	engine.queue_free()
 	await settle()
 
