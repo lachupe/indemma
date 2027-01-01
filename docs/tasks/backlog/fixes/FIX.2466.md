@@ -11,10 +11,11 @@ verification: {"scenario": "11781 west shows no pure black land face in daylight
 topic_plan: "self"
 fast_check: "picture of 11781 west"
 deep_check: "quick_gate --landing"
-implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
 landed: "2bcee51c84a9 2027-01-01"
+implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
+review: {"reviewer": "Reviews (Antigravity)", "model": "Gemini Neon", "day": "2027-01-01", "sha": "2bcee51c84", "verdict": "land", "check": ["test_land_shader.py"], "remaining": "The daylight picture at the ticket's own place is still owed.", "source": "<storage>/topics/bugfixing-1230/reviews/review-376.md", "landed": "2bcee51c84a9 2027-01-01", "topic": {}, "recorded_by": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a"}
 stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 11781 west shows no pure black land face in daylight"
+stage_note: "Missing to close: the rest of the work: The daylight picture at the ticket's own place is still owed. \u00b7 planned: scenario \u00b7 11781 west shows no pure black land face in daylight"
 ---
 
 # FIX.2466 — The land has 8082 dry slots one point wide and 1.5 deep or more, their walls drawn black where they turn from the sun
@@ -62,3 +63,15 @@ Blockers / unverified: <explicit, or none>
 ## Note 2027-01-01
 
 Seen also at 8345 (MAPEDIT.1814 player view) and 107778 (MAPEDIT.1063 play-north, play-south). One capture with the line of 94b64d364e on top of main b23d4ebf76 clears those patches; the black openings left at 107778 look like the cave mouths of 107794 and 107797.
+
+## Independent review 2027-01-01 · 2bcee51c84 · Reviews (Antigravity)
+
+- reviewer: Reviews (Antigravity)
+- model: Gemini Neon
+- day: 2027-01-01
+- sha: 2bcee51c84
+- verdict: land
+- check: test_land_shader.py
+- remaining: The daylight picture at the ticket's own place is still owed.
+- source: <storage>/topics/bugfixing-1230/reviews/review-376.md
+- recorded_by: 2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a
