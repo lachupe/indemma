@@ -106,6 +106,7 @@ func check_cliffs() -> void:
 func check_levels() -> void:
 	var map := made_up_catalogue({LOW: {}, LANDING: {"cell": Vector3i(0, 0, 1)}, BESIDE: {"cell": Vector3i(2, 0, 0)},
 		AXIS: {"cell": Vector3i(30, 3, 0)}, PLAIN: {"cell": Vector3i(31, 0, 5)}})
+	map.layout.take_grounds({LOW: {"f": 0.0}, LANDING: {"f": 0.0}, BESIDE: {"f": 0.0}, AXIS: {"f": 0.0}, PLAIN: {"f": 0.0}})
 	map.room_table.set_server(AXIS, ChimneyLevels.AXIS_ROOM)
 	map.room_table.set_server(LOW, "6868746")
 	map.room_table.set_server(LANDING, "9631024")
