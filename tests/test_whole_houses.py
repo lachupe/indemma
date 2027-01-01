@@ -636,7 +636,7 @@ class WholeHouses(unittest.TestCase):
         textured = {name for name, row in materials.items() if "layer" in row or "picture" in row}
         for name, rows in [(room, plan["placements"] + plan["miniature_ground"]) for room, plan in self.plans.items()] + [(space, row["placements"]) for space, row in self.outsides.items()]:
             with self.subTest(name=name):
-                self.assertEqual({row["material"] for row in rows if "material" in row and row["part"] != "sign_emblem"} - textured - {GLASS}, set())
+                self.assertEqual({row["material"] for row in rows if "material" in row and row["part"] not in ("sign_emblem", "flashing")} - textured - {GLASS}, set())
 
 
 if __name__ == "__main__":

@@ -1167,6 +1167,30 @@
    "trough": {"is": {"at": [2.6, 2.2], "long": 2.4}, "words": "a large and rusty water trough lies in the middle of the stable"},
    "shutters": {"is": "", "ours": "there are no windows"},
    "not_shown": [{"words": "there are stalls in the stable", "why": "the stalls are props of the room"}]
+  },
+  "104543": {
+   "key": "mume:12087566",
+   "kind": {"is": "cottage", "words": "the walls of this cottage"},
+   "size": {"is": "small", "elsewhere": {"room": "104542", "words": "stands a small cottage"}},
+   "state": {"is": "old", "elsewhere": {"room": "104542", "words": "appears to have been abandoned some time ago"}},
+   "wall_material": {"is": "stone", "words": "rough stones forming the walls"},
+   "wall_colour": {"is": "596050", "ours": "the grey of rough stone under thick moss: the words cover the walls with it"},
+   "wall_pattern": {"is": "", "ours": "rough stone without a frame"},
+   "lining_material": {"is": "stone", "words": "rough stones forming the walls"},
+   "lining_colour": {"is": "686b5e", "ours": "the same stones and moss out of the weather"},
+   "tall": {"is": 3.55, "ours": "room for the doorway under the eave, the architect's design, 1 January 2027"},
+   "roof_form": {"is": "gable", "ours": "the architect's design, 1 January 2027"},
+   "roof_cover": {"is": "slate", "ours": "the architect's design, 1 January 2027: stone on a house the words make completely of rough stone"},
+   "roof_pitch": {"is": 38, "ours": "the architect's design, 1 January 2027"},
+   "roof_overhang": {"is": 0.3, "ours": "the road begins 0.30 m before the front wall: a slate eave of its usual depth would hang over it, the architect's design, 1 January 2027"},
+   "roof_verge": {"is": 0.25, "ours": "the plot is 7 m wide: with the kit's own verge the roof would reach past it"},
+   "roof_ends": {"is": "gable", "ours": "the architect's design, 1 January 2027"},
+   "ridge": {"is": "along the door", "ours": "the architect's design, 1 January 2027"},
+   "windows": {"is": {"east": {"count": 1, "shape": "narrow"}}, "ours": "one narrow light beside the door, the architect's design, 1 January 2027"},
+   "door": {"is": "house", "elsewhere": {"room": "104542", "words": "the primitive wooden door which barely sticks out through the thick overgrowth"}},
+   "chimney": {"is": "west", "elsewhere": {"room": "104542", "words": "jutting up from the roof, a small chimney points to the sky"}, "ours": "a cold stack against the back wall, clear of the way"},
+   "shutters": {"is": "", "ours": "an abandoned house"},
+   "not_shown": [{"words": "covered with thick layers of moss", "why": "the stone is tinted with it; no moss of its own grows on the walls"}, {"words": "remains of furniture and household items are scattered on the floor", "why": "the rubble and the bones are props of the room"}]
   }
  },
  "shared": [

@@ -416,6 +416,14 @@
    "key": "mume:11453381",
    "frame": "space:a-shabby-stone-well",
    "design": "21419"
+  },
+  {
+   "rooms": [
+    "104543"
+   ],
+   "key": "mume:12087566",
+   "frame": "space:inside-a-cottage",
+   "design": "104543"
   }
  ],
  "under": [
@@ -484,6 +492,7 @@
   "space:house-973": "973",
   "space:house-99026": "99026",
   "space:humble-home": "9547",
+  "space:inside-a-cottage": "104543",
   "space:shepherd-s-home": "110528"
  }
 }

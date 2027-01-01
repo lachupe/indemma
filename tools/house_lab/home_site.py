@@ -168,11 +168,11 @@ def looks(kind: str, seed: str, text: str, sides: tuple[str, ...] = ("back", "le
 
 
 def chosen(site: Site, kind: str, text: str, world: World, *, depth: float | None = None, body: tuple[float, float] | None = None,
-           drip: float | None = None) -> homes.Look:
+           drip: float | None = None, verge: float | None = None) -> homes.Look:
     if body:
         look = replace(homes.look_of(kind, site.space, text, facing=site.side), length=body[0], depth=body[1], shift=0.0, front="long")
         eave = float(parts.COVERINGS["shingle"].eave_default)
-        roof = (drip if drip is not None else eave, eave, float(parts.COUNTRY_HOUSE.roof.verge))
+        roof = (drip if drip is not None else eave, eave, verge if verge is not None else float(parts.COUNTRY_HOUSE.roof.verge))
         if issue := problem(site, look, world, roof=roof):
             raise ValueError(f"{site.space}: {kind} cannot stand on its measured footprint: {issue}")
         return replace(look, open_sides=open_sides(site, look, world))

@@ -8,7 +8,24 @@ from itertools import pairwise
 from pathlib import Path
 from typing import NamedTuple
 
-from tools.house_lab import bree_crowns, broken_roof, door_iron, door_view, homes, open_roof, pasture, pasture_dress, pasture_roof, plan, roof_flashing, split_boards, water_trough, whole_openings, whole_record, whole_sign
+from tools.house_lab import (
+    bree_crowns,
+    broken_roof,
+    door_iron,
+    door_view,
+    homes,
+    open_roof,
+    pasture,
+    pasture_dress,
+    pasture_roof,
+    plan,
+    roof_flashing,
+    split_boards,
+    water_trough,
+    whole_openings,
+    whole_record,
+    whole_sign,
+)
 from tools.house_lab import parts as P
 from tools.house_lab.whole_openings import SIDES, WALL, box, on_side
 from tools.house_lab.whole_record import NoPlan
@@ -231,8 +248,14 @@ def ridge_of(form: dict, front: str) -> str:
     return FRONTS[word](front) if word in FRONTS else word
 
 
+def stated_eave(form: dict) -> float | None:
+    """The eave a record states. The pasture front has none here: its roof is cut anew to its own."""
+    return None if choice(form, "wall_pattern") in ("patched", "squared") else choice(form, "roof_overhang")
+
+
 def reach_of(form: dict) -> float:
-    return float(P.COVERINGS[whole_record.cover_asked(form)[0]].eave_default)
+    """How far the eaves hang out."""
+    return stated_eave(form) or float(P.COVERINGS[whole_record.cover_asked(form)[0]].eave_default)
 
 
 def trimmable(form: dict) -> float:
@@ -257,7 +280,7 @@ def fixture_of(name: str, form: dict, body: Body, front: str, ways: list[Way], k
     material = board_of(wall["material"])
     return plan.Fixture(name, f"whole {choice(form, 'kind')}", rooms=(plan.room("h", 0, 0, exact(wide), exact(deep)),), openings=tuple(openings), size=(exact(wide), exact(deep)),
                         roof=axis, roof_form=roof["form"], roof_high=roof.get("high", ""), roof_ends=roof["ends"], roof_bands=(exact(4 * (wide + deep)),),
-                        chimney=chimney, look=plan.Look(pitch=roof["pitch"], covering=cover, eave=exact(reach_of(form) - cut) if cut else None,
+                        chimney=chimney, look=plan.Look(pitch=roof["pitch"], covering=cover, eave=exact(reach_of(form) - cut) if cut or stated_eave(form) else None,
                                                    verge=exact(form["roof_verge"]["is"]) if "roof_verge" in form and window == OUTSIDE_WINDOW else None), broken=roof.get("broken", ""), mended=mended,
                         dormers=choice(form, "dormers", 0), old=choice(form, "state") != "kept", family=P.COUNTRY_FAMILY, furnished=False, tall=exact(tall), entered=entered, gable_glass=False, hole_scale=exact(min(1.0, min(wide, deep) / CELL)),
                         touch=tuple((side, P.q(0), exact(deep if side in ("east", "west") else wide)) for side in touch),
