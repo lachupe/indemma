@@ -4108,6 +4108,10 @@
 			"materials": {"evidence": "5593 Damp Tunnel, the same hewn granite as the passage east of it (the user, 2026-12-10: \"Please, finish all open points\"; direct hand edit, branch mapedit/east-temple-1210). Undo: drop this field", "floor": "rock", "how": {"floor": "stated", "walls": "stated"}, "tone": "dark", "walls": "hewn_rock"},
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.1642; the size its position's evidence gives (tools/place_by_hand.py, hand-mapedit.1642-last-bridge)", "in": "local", "origin": "hand"}
 		},
+		"mume:12699848": {
+			"local": {"at": [257.625, -86.5, 0.0], "evidence": "MAPEDIT.1851 (Weathertop reconstruction, 2027-01-01), 116348. Run the thin wet scar beneath all five ledges from the southern wall to the north bend. Leave the west bank under the dripping edge and drain east to 116347. Undo: drop this line with the other two Deep edits. (Weathertop reconstruction, 2027-01-01) (tools/place_by_hand.py, weathertop-deep-1851)", "origin": "hand", "space": "space:weathertop-2", "was": [257.0, -85.0, 0.0]},
+			"size": {"cells": [1.75, 4.0], "evidence": "MAPEDIT.1851 (Weathertop reconstruction, 2027-01-01), 116348. Run the thin wet scar beneath all five ledges from the southern wall to the north bend. Leave the west bank under the dripping edge and drain east to 116347. Undo; the size its position's evidence gives (tools/place_by_hand.py, weathertop-deep-1851)", "in": "local", "origin": "hand"}
+		},
 		"mume:12701170": {
 			"local": {"at": [383.0, -135.0, 0.0], "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept (the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\") (tools/place_by_hand.py, abr-troll-caverns)", "origin": "hand", "space": "space:the-troll-caves", "was": [382.0, -135.0, 0.0]}
 		},
@@ -9873,6 +9877,10 @@
 			],
 			"vegetation": 0.0
 		},
+		"mume:3162265": {
+			"local": {"at": [258.0, -87.75, 1.0], "evidence": "MAPEDIT.1851 (Weathertop reconstruction, 2027-01-01), 116351. Extend the dry tip north over the sole return climb from 116348. Keep its south wall, west step and gap to 5135. Undo: drop this line with the other two Deep edits. (Weathertop reconstruction, 2027-01-01) (tools/place_by_hand.py, weathertop-deep-1851)", "origin": "hand", "space": "space:weathertop-2", "was": [258.0, -88.0, 1.0]},
+			"size": {"cells": [1.0, 1.5], "evidence": "MAPEDIT.1851 (Weathertop reconstruction, 2027-01-01), 116351. Extend the dry tip north over the sole return climb from 116348. Keep its south wall, west step and gap to 5135. Undo; the size its position's evidence gives (tools/place_by_hand.py, weathertop-deep-1851)", "in": "local", "origin": "hand"}
+		},
 		"mume:3163045": {
 			"local": {"at": [294.0, -193.0, 1.0], "evidence": "MAPEDIT.537/538 (the user at 13304: \"13326 also needs to be placed U and W of this room 13304\"; \"the rest follows geometry\"): the plaza moved +5,0 as one piece, north of 13326 (the user, 2026-11-09; plan storage-notes B2, coordinator 2026-11-10) (tools/place_by_hand.py, hand-20261110-b2-ost-in-edhil)", "origin": "hand", "space": "space:ost-in-edhil", "was": [289.0, -193.0, 1.0]}
 		},
@@ -11565,6 +11573,10 @@
 		},
 		"mume:4811774": {
 			"position": {"at": [394.0, -56.0, 0.0], "evidence": "Barren Plain (7556) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\") (the user, 2026-10-08) (tools/place_by_hand.py, bruinen-shift)", "origin": "hand", "was": [395.0, -56.0, 0.0]}
+		},
+		"mume:4822682": {
+			"local": {"at": [259.0, -85.0, 0.0], "evidence": "MAPEDIT.1851 (Weathertop reconstruction, 2027-01-01), 116347. Keep the unreachable west spout against the east end of the water slide and the stair to 4981 in the same portal space. Undo: drop this line with the other two Deep edits. (Weathertop reconstruction, 2027-01-01) (tools/place_by_hand.py, weathertop-deep-1851)", "origin": "hand", "space": "space:weathertop-2", "was": [258.0, -85.0, 0.0]},
+			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.1851 (Weathertop reconstruction, 2027-01-01), 116347. Keep the unreachable west spout against the east end of the water slide and the stair to 4981 in the same portal space. Undo; the size its position's evidence gives (tools/place_by_hand.py, weathertop-deep-1851)", "in": "local", "origin": "hand"}
 		},
 		"mume:482358": {
 			"elevation": -2.999,
