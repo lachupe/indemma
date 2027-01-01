@@ -362,6 +362,7 @@ class Place:
     doors: dict = field(default_factory=dict)     # "room:side" -> {leaf, other, clear}: a door of the cave's own rock
     top: float = 2.6                              # how high the rock's top stands over the floor in the map view
     plain_walls: bool = False
+    uncarved: frozenset = frozenset()             # rooms whose rock is not carved though their words name none of its bounds (worn.share())
     voids: list = field(default_factory=list)     # the deathtraps nobody draws (a fall into a shaft): their cells stay open below them
     closings: list = field(default_factory=list)  # (built room, side, (x0, y0, x1, y1), (dx, dy)): rock the shell closes behind a ruined kit (closing_sides())
     outside: dict = field(default_factory=dict)
@@ -1221,7 +1222,8 @@ def load_from(inputs) -> Place:
             room.floor_read = laid_floors.read_floor(room)
     for k, rock in tone.rocks_of_frame(rooms, mine).items():
         rooms[k].rock = rock
-    place = Place(frame, rooms, top=float(pilot.get("top", 2.6)), plain_walls=frame in pilot.get("plain_walls", {}))
+    place = Place(frame, rooms, top=float(pilot.get("top", 2.6)), plain_walls=frame in pilot.get("plain_walls", {}),
+                  uncarved=frozenset(pilot.get("uncarved", {})) & frozenset(rooms))
     place.open_land = frozenset(inputs["open_land"])
     place.voids = place_voids(frame, rooms, names, inputs["shown"])
     place.closings = closing_sides(rooms, rows, mine, place.open_over if place.voids else None)

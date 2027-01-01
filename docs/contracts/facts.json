@@ -13732,6 +13732,25 @@
    "state": "open"
   },
   {
+   "id": "shell.worn",
+   "sees": "which rooms' natural rock is carved into bays, hollows, cracks and broken slabs, and how much: every natural room of bare rock, water-worn rock by 0.7; none where the words call the walls round or smooth and nowhere rough, in basalt's columns, earth, ice, wood or web, or in a room `uncarved` of data/cave_shell_pilot.json names; none by an opening, a way's end or the floor, and no rock comes into the hollow lower than 2.3 over the ground",
+   "stage": "3 bake Python",
+   "owner": "bake/cave_shell/worn.py:share",
+   "record": "cave_shell.bin: the points of the parts walls, walls_high, ceiling, dark, rim and cap; the formations hang from the same roof (mesh.roof_field())",
+   "readers": [
+    "bake/cave_shell/worn_mesh.py",
+    "bake/cave_shell/mesh.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_cave_worn.py"
+   ],
+   "drawn_check": "tests/test_cave_worn.py test_the_carved_rock_stays_closed_and_out_of_a_figures_way and test_what_hangs_stands_at_the_carved_roof",
+   "ticket": "FEAT.920",
+   "state": "open"
+  },
+  {
    "id": "shell.worked",
    "sees": "which cave shell rooms are of worked stone: their hollow is their whole rectangle less half a unit a side, with straight upright walls, true corners and a level floor, whatever the rooms beside them are; an opening with a frame or a leaf in it is as wide and as high as its window through the whole wall, which stands 0.3 deeper into the room from the jamb to 0.6 past it; a way with nothing in it keeps its width; such a room lends its height, finish and colour to the storey round it no farther than 16 units past the distance of the room nearest to a point; none unless the pilot's finish names the room worked",
    "stage": "3 bake Python",

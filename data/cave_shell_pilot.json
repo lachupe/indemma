@@ -846,6 +846,21 @@
   },
   "dark": {"60": 36.0, "61": 36.0, "62": 36.0, "63": 36.0, "64": 36.0, "66": 36.0, "67": 36.0, "68": 36.0, "73": 36.0},
   "plain_walls": {"space:moria": "FEAT.920, 2026-12-31: Moria's look is decided by its own track; the user: 'other dwarven places outside BM, not Moria tho.' Its avenues, halls and faced walls stay plain in any case, so a later change goes by room, not by dropping this row."},
+  "uncarved": {
+    "5610": "built or cut by hands: \"it used to be a natural hollow in the rock which was made into a crypt where the priests of the temple have buried\"",
+    "10333": "dug in earth: \"The walls are packed dirt and the earthen floor is covered with debris\"",
+    "12497": "built or cut by hands: \"The walls are made of huge blocks of stone.\"",
+    "13502": "built or cut by hands: \"In what was previously a prison cell in the basement of a manor, the ceiling has collapsed bringing down with it much earth and timber\"",
+    "17169": "dug in earth: \"Walls made of a tangle of tree-roots and the dirt spanning the small gaps between them form this underground room\"",
+    "17830": "dug in earth: \"This smelly lair has been coarsely dug in the earthy ground.\"",
+    "37550": "built or cut by hands: \"The walls to the east and west have cracked, revealing the natural rock lying behind the old masonry.\"",
+    "98615": "dug in earth: \"The tunnel leading through the roots seems narrower near the base of the tree\"",
+    "101156": "built or cut by hands: \"The grey stone flagging on the floor is chill under your feet and is covered by bone fragments.\"",
+    "101644": "dug in earth: \"This moist cavity in the ground, which is about five feet deep, is filled by the odour of decaying, large roots that are still stuck into the earth\"",
+    "108225": "dug in earth: \"The ceiling is partly supported by withered old tree trunks stacked upon one another, and partly by black soil packed hard.\"",
+    "111839": "built or cut by hands: \"Iron chains extend from rings embedded in the walls, leading to shackles meant to restrain the slaves that excavated this mine.\"",
+    "120946": "dug in earth: \"The walls are hard earth, except for the eastern wall, where some ancient masonry still stands.\""
+  },
   "hewn_kept": {"space:moria": "FEAT.932, 2027-01-01: Moria goes over to worked stone last, storey by storey, after the user has looked at a storey side by side; until then a cave of Moria whose words tell of worked walls keeps the hewn stone it shows toward a built room. Undo: drop this row, and each such side is drawn by the cave's own rock as everywhere else."},
   "tone": {"8147": "soot", "8148": "soot", "8149": "soot", "8150": "soot", "119254": ""}
 }

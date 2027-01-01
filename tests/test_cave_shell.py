@@ -663,10 +663,10 @@ class Rules(unittest.TestCase):
         import dataclasses
         from bake.cave_shell import field as Fd
         collapsed = Fd.FINISHES["collapsed"]
-        broken_roof = mesh.roof_field(f, X, Y, F, base, mesh.SEED)
+        broken_roof = mesh.plain_roof(f, X, Y, F, base, mesh.SEED)
         try:
             Fd.FINISHES["collapsed"] = dataclasses.replace(collapsed, slab=0.0)
-            whole_roof = mesh.roof_field(StoreyField(place([fallen]), 0), X, Y, F, base, mesh.SEED)
+            whole_roof = mesh.plain_roof(StoreyField(place([fallen]), 0), X, Y, F, base, mesh.SEED)
         finally:
             Fd.FINISHES["collapsed"] = collapsed
         out = broken_roof - whole_roof
@@ -1334,6 +1334,7 @@ class Rules(unittest.TestCase):
 
     def test_a_hidden_way_out_opens_onto_its_outside_cell_when_shown(self):
         from bake.side_pieces import shell_rock
+        from bake.cave_shell import step
         from bake.cave_shell.field import MOUTH_REACH
         from bake.tools import cave_shell_census as C
 
@@ -1349,7 +1350,7 @@ class Rules(unittest.TestCase):
                 R.stand_outside(p, rows, edges)
 
                 main = StoreyField(p, 0)
-                tiles = C.from_parts(mesh.build(main))
+                tiles = C.from_parts(step.built_parts(main, p, 0))
                 [(key, row, raw)] = secrets.patches(p, 0, main=main)
                 self.assertEqual(key, f"{cave.id}:{side}")
                 rect = row["rect"]
@@ -1635,6 +1636,7 @@ class Rules(unittest.TestCase):
         # stood off the tiles' round its cut (seams the void showed through) and its cap ran flat at full height to its far end, past where
         # the tiles' rock rolls down (saw-toothed flaps, a gap onto the ground outside). The patch is the tiles' field with the way cut: its
         # walls meet theirs, and at its far end its rock stands no higher than theirs. Any finish, anywhere, a way out or into a shell room.
+        from bake.cave_shell import step
         from bake.tools import cave_shell_census as C
         for owner in ("natural", "rough", "finished"):
             for x, y in ((10, 10), (23, 7), (41, 30)):
@@ -1646,7 +1648,7 @@ class Rules(unittest.TestCase):
                     p.secrets = [("1", R.STEP["south"], "south", other)]
                     if other == "4":
                         p.secrets.append(("4", R.STEP["north"], "north", "1"))
-                    built = mesh.build(StoreyField(p, 0))
+                    built = step.built_parts(StoreyField(p, 0), p, 0)
                     tiles = C.from_parts(built)
                     patches = []
                     for key, row, raw in secrets.patches(p, 0):

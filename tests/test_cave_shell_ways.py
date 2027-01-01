@@ -20,6 +20,7 @@ sys.path.insert(0, os.path.join(ROOT, "tools"))
 from bake.cave_shell import field as fields, mesh, packing, rooms as R, secrets, step, ways  # noqa: E402
 from bake.cave_shell.field import StoreyField  # noqa: E402
 from bake.shared import surface_rank, way_shape  # noqa: E402
+from bake.tiles import pack  # noqa: E402
 from bake.tools import cave_shell_census as census  # noqa: E402
 from bake.ways import room_slots, way_columns, way_lean, way_records  # noqa: E402
 
@@ -692,6 +693,8 @@ class Cut(unittest.TestCase):
                     if name not in parts or name == "lid":
                         continue
                     v, _n, tri = parts[name]
+                    _at, first, same = np.unique(np.rint(v * pack.QUANTUM), axis=0, return_index=True, return_inverse=True)
+                    v, tri = v[first], same.reshape(-1)[tri]
                     e = np.sort(np.concatenate([tri[:, [0, 1]], tri[:, [1, 2]], tri[:, [2, 0]]]), axis=1)
                     u, count = np.unique(e, axis=0, return_counts=True)
                     b = u[count == 1]

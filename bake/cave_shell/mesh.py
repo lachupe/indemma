@@ -2579,6 +2579,12 @@ def plan_of(f):
 
 
 def build(f, seed=SEED):
+    """The storey's finished mesh as built() gives it, its natural rock not yet carved: its roof is the plain one (worn.plain()), which
+    worn_mesh.carve() lifts once."""
+    return worn.plain(f, lambda: built(f, seed))
+
+
+def built(f, seed):
     """{part: (points, normals, triangles)} of a storey. From above: floor, walls, rim, cap. From inside also: walls_high, ceiling, dark, and beside an open room
     the hill over them. Under the rock: bed.
     A chasm's black bed lies with the ends of the walls (`end`), black from above and from inside alike.
