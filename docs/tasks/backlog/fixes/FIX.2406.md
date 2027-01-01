@@ -95,3 +95,7 @@ Handed to Bake for 2026-12-30 22:00: fix/one-roof-keys-1230 @ 9e13f78e63 (contai
 ## Note 2026-12-30
 
 Final for the bake of 2026-12-30: fix/one-roof-keys-1230 @ cf4b677aa3 (contains the whole queue and 33 door rows for FEAT.851 and the hobbit burrow). tools/found_refresh.sh refuses once after this fix, because found.json's placements stamp is made from the bound hand data and the one_roof keys now bind; the package's found phase (run, accept, bake-input) is not affected.
+
+## Note 2027-01-01
+
+Closing review 1 Jan on main b23d4ebf76: not provable on main alone: the joined roofs also need FIX.2502, which is not landed. Missing: one outside picture of a joined roof after it lands.
