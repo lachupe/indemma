@@ -1973,8 +1973,8 @@
 			"note": "MAPEDIT.1855: Match the 4.0 m crossing ceiling of 13166-13170 and place two dwarven wall torches on the solid east and west walls.",
 			"suppress": ["torch"],
 			"hand": [
-				{"prop": "torch", "pieces": ["bmh_dwarven_torch_bracket"], "anchor": "wall", "side": "east", "along": 0.5, "off": 0.3, "up": 2.6, "facing": 0.0, "height": 0.9, "tint": "none", "evidence": "MAPEDIT.1855: 13165, \"This dark only sparsely lit by a few torches\". One dwarven torch bracket on the solid east wall, clear of every way. Undo: drop this line."},
-				{"prop": "torch", "pieces": ["bmh_dwarven_torch_bracket"], "anchor": "wall", "side": "west", "along": 0.5, "off": 0.3, "up": 2.6, "facing": 0.0, "height": 0.9, "tint": "none", "evidence": "MAPEDIT.1855: 13165, \"This dark only sparsely lit by a few torches\". One dwarven torch bracket on the solid west wall, clear of every way. Undo: drop this line."}
+				{"prop": "torch", "pieces": ["bmh_dwarven_torch_bracket"], "anchor": "wall", "side": "east", "along": 0.15, "off": 0.3, "up": 2.6, "facing": 0.0, "height": 0.9, "tint": "none", "evidence": "MAPEDIT.1855: 13165, \"This dark only sparsely lit by a few torches\". One dwarven torch bracket near the north end of the solid east wall, off the east fresco and clear of every way. Undo: drop this line."},
+				{"prop": "torch", "pieces": ["bmh_dwarven_torch_bracket"], "anchor": "wall", "side": "west", "along": 0.85, "off": 0.3, "up": 2.6, "facing": 0.0, "height": 0.9, "tint": "none", "evidence": "MAPEDIT.1855: 13165, \"This dark only sparsely lit by a few torches\". One dwarven torch bracket near the south end of the solid west wall, off the west relief band and clear of every way. Undo: drop this line."}
 			]
 		},
 		"mm:13166": {
