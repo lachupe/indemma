@@ -33,9 +33,7 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+`wave4_dialogs_smoke` (371/371 checks: refreshed War tab left before reply, second empty tab queued until first reply finishes, and typed `view <topic>` after refused/expired request).
 
 ## Decisions and evidence
 
