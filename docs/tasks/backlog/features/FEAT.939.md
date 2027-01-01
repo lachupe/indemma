@@ -65,3 +65,7 @@ User, 1 January 2027, Moria session. Go on, let Claude and High Worker finish th
 ## Note 2027-01-01
 
 Joined tip with depth: feat/939-chimney-join-0101 @ 411714200d. After the user's 'The rock on the sides of chimney chasm appears as if it has obvious storey. Layered cake' the shelves and the level wall under the rim are gone: broken blocks and clefts from the floor's edge to the black at 160 m. Two reviews of 8137707171 (code: go for the run; shape: one must-fix, the level rim wall, removed in 411714200d). 8 of 9 smokes pass; architecture_smoke red for two lines of others. The rock takes 15 ms to build. Open: the real stair's rows joined in, the walk smokes with them, the five views and the split arch for the user.
+
+## Note 2027-01-01
+
+Durin’s Chimney WIP feat/moria-chimney-fit-939 @e446503caf pushed. Seven High camera views including twenty posed figures: keep/moria/2026-12-30/m2/study/next/programme/m4/walk14/game/index.html. In-memory model rows on old map. 160 m visual shaft, solid capped pier, hewn stair and split arch, 8-cell drift. Pier 236 checks passed on tip; stone 7, see-through 119 and compiler passed at fb573b858c. Earlier 5248961abf landing gate FAILED (1365s), no landing request. Shared base, store and mirror issues, found refresh, fresh gate required. After bake verify chimney_shaft and model_top_walk, east darkness, cliff facets, both arch joins and crowd on actual deck. No running package change.
