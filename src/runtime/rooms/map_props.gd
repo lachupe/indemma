@@ -216,6 +216,25 @@ static func arrange(group: Node3D, room: MapRoomView, catalogue: MapCatalogue, o
 		plan["count"] = told_count
 		plan["plural"] = bool(plan["plural"]) or told_count > 1
 		plan["named"] = true
+	var filling: bool = not set_of.is_empty() and PropFilling.said(told, spec, plan)
+	var set_out: StandingSet = PropFilling.new() if filling else StandingSet.new()
+	set_out.first = before
+	set_out.room = room
+	set_out.catalogue = catalogue
+	set_out.overlay = overlay
+	set_out.group = group
+	set_out.kind = kind
+	set_out.name = name
+	set_out.text = text
+	set_out.item = item
+	set_out.index = index
+	set_out.spec = spec
+	set_out.plan = plan
+	set_out.taken = taken
+	set_out.firm = firm
+	set_out.records = records
+	if filling and (set_out as PropFilling).lay_out(int(set_of.get("most", 6))):
+		return set_out
 	if not set_of.is_empty():
 		return StandingSet.settled(arrange_along(group, room, catalogue, overlay, kind, spec, set_of, plan, name, item, index, taken, firm, records), before)
 	var piled: bool = (spec.get("appearances", {}) as Dictionary).has("pier") and room.terrain in Vocab.terrain("water_and_under") \
@@ -262,26 +281,11 @@ static func arrange(group: Node3D, room: MapRoomView, catalogue: MapCatalogue, o
 			standing = more
 			radius = narrow
 			held_as = slender
-	var set_out: StandingSet = StandingSet.settled(0, before)
-	set_out.room = room
-	set_out.catalogue = catalogue
-	set_out.overlay = overlay
-	set_out.group = group
-	set_out.kind = kind
-	set_out.name = name
-	set_out.text = text
-	set_out.item = item
-	set_out.index = index
-	set_out.spec = spec
 	set_out.held_as = held_as
 	set_out.appearance = appearance
 	set_out.radius = radius
 	set_out.piled = piled
-	set_out.plan = plan
 	set_out.seats = standing
-	set_out.taken = taken
-	set_out.firm = firm
-	set_out.records = records
 	return set_out
 
 static func standing_at(room: MapRoomView, spots: Array, spec: Dictionary, radius: float, taken: Array[Vector3], stretch: Vector2,
