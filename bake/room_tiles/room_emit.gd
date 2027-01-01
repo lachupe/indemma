@@ -6,13 +6,13 @@ const GROUND: String = "ground"
 const TREES: String = "trees."
 const PROPS: String = "props"
 
-static func entry(catalogue: MapCatalogue, overlay: MapOverlay, id: String, knowledge: RecordingKnowledge, stored: Dictionary, floors: Dictionary) -> Dictionary:
+static func entry(catalogue: MapCatalogue, overlay: MapOverlay, id: String, knowledge: RecordingKnowledge, stored: Dictionary, floors: Dictionary, courses: Dictionary = {}) -> Dictionary:
 	knowledge.take()
 	var own: PackedByteArray = RoomTileKeys.overlay_digest(catalogue, overlay, id)
 	var ground: RoomFloor = RoomFloor.of(catalogue, overlay, id, knowledge)
 	var ground_asks: Array = knowledge.peek()
 	var families: Dictionary = {}
-	var payload: PackedByteArray = prop_payload(catalogue, overlay, id, ground)
+	var payload: PackedByteArray = prop_payload(catalogue, overlay, id, ground, courses)
 	if not payload.is_empty():
 		var hash_props := HashingContext.new()
 		hash_props.start(HashingContext.HASH_SHA256)
@@ -43,6 +43,8 @@ static func entry(catalogue: MapCatalogue, overlay: MapOverlay, id: String, know
 			knowledge.vertical_way_hidden(catalogue, id, direction)
 	var made: Dictionary = {"id": id, "frame": String(layout.frame_of(id)), "storey": layout.storey_of(id), "cell": [cell.x, cell.y],
 		"asks": knowledge.take(), "overlay": own, "families": families}
+	if families.has(PROPS) and not courses.is_empty():
+		made["tiles"] = PropPlan.course_tiles(layout, id, courses["size"])
 	var held: Dictionary = floor_numbers(catalogue, overlay, id, ground, ground_asks, str(floors.get(id, "")))
 	if not held.is_empty():
 		made["numbers"] = held
@@ -121,14 +123,14 @@ static func dressing_family(site: DressingSite, own: PackedByteArray, stored_sta
 	return {"stamp": stamp,
 		"emit": var_to_bytes({"record": record, "rows": dumped["rows"], "appearance": appearance})}
 
-static func prop_payload(catalogue: MapCatalogue, overlay: MapOverlay, id: String, ground: RoomFloor) -> PackedByteArray:
+static func prop_payload(catalogue: MapCatalogue, overlay: MapOverlay, id: String, ground: RoomFloor, courses: Dictionary = {}) -> PackedByteArray:
 	if overlay == null:
 		return PackedByteArray()
 	var items: Array[Dictionary] = overlay.room_items(catalogue, id, false)
 	var portal: bool = not catalogue.layout.portals_from(id).is_empty()
 	if items.is_empty() and not portal:
 		return PackedByteArray()
-	var plan: Dictionary = _poses_of(catalogue, overlay, id, items, ground)
+	var plan: Dictionary = _poses_of(catalogue, overlay, id, items, ground, courses)
 	var demand: PackedStringArray = RoomTileKeys.prop_demand(items)
 	var by_room: bool = portal
 	for name: String in demand:
@@ -141,7 +143,7 @@ static func prop_payload(catalogue: MapCatalogue, overlay: MapOverlay, id: Strin
 static func prop_plan(catalogue: MapCatalogue, overlay: MapOverlay, id: String, ground: RoomFloor = null) -> Dictionary:
 	return _poses_of(catalogue, overlay, id, overlay.room_items(catalogue, id, false), ground) if overlay != null else {}
 
-static func _poses_of(catalogue: MapCatalogue, overlay: MapOverlay, id: String, items: Array[Dictionary], ground: RoomFloor) -> Dictionary:
+static func _poses_of(catalogue: MapCatalogue, overlay: MapOverlay, id: String, items: Array[Dictionary], ground: RoomFloor, courses: Dictionary = {}) -> Dictionary:
 	if items.is_empty():
 		return {}
 	var plan: Dictionary = {}
@@ -168,6 +170,7 @@ static func _poses_of(catalogue: MapCatalogue, overlay: MapOverlay, id: String, 
 	if ground.bridge:
 		return plan
 	var area: ActiveArea = null
+	var near: Dictionary = {}
 	var sides: Array[Dictionary] = []
 	var key: String = OverlayKeys.stable_key(catalogue, id)
 	var read: Callable = TreeWords.reader(catalogue, id)
@@ -195,10 +198,16 @@ static func _poses_of(catalogue: MapCatalogue, overlay: MapOverlay, id: String, 
 			var anchors: Dictionary = RoomAnchors.resolve(catalogue, overlay, id, vertical)
 			area = ActiveArea.of_room(PlayZone.of(catalogue, id), anchors, ground.facts.road_lines, BakedRooms.all_side_facts(catalogue, id),
 				ground.indoor and ground.terrain == "INDOORS", catalogue, id).laid()
+		var course: Array[Vector3] = []
+		if not courses.is_empty() and place not in NamedTrees.PLACES and PropNames.kind_of(name) != "tree":
+			var made: bool = PropPlan.made(item)
+			if not near.has(made):
+				near[made] = PropPlan.course_circles(courses, catalogue.layout, id, made)
+			course = near[made]
 		var rng := RandomNumberGenerator.new()
 		rng.seed = PropPlan.slot_seed(key, item)
 		var start: int = rng.state
-		var pose: Dictionary = PropPlan.placement(spec, sides, area, taken, rng, PropPlan.wall_faces(catalogue.layout, id))
+		var pose: Dictionary = PropPlan.placement(spec, sides, area, taken, rng, PropPlan.wall_faces(catalogue.layout, id), course)
 		if not pose.is_empty():
 			plan[start] = pose
 			taken.append_array(PropPlan.footprints(spec, pose["slot"]))

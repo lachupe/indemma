@@ -562,6 +562,23 @@ class Bank(unittest.TestCase):
         whole[j0:j1, i0:i1] = new
         self.assertEqual(mouth_faults([m], {"100": PLATE}, whole, BOX, seats_of(row), frames=frames), (1, []))
 
+    def test_a_bank_whose_pocket_does_not_hold_lays_nothing(self):
+        """11152 S (bake0101b): its back wall stood on kept ground, lower than an opening: a body 4.6 high was left on the flat bank
+        with no seat in it."""
+        m = {"key": "1:e|2:x", "room": "100", "side": "e", "value": ml.BANK}
+        win = ml.window_of(PLATE, "e", BOX, ml.BANK_IN / ml.CELL)
+        j0, j1, i0, i1 = win
+        ex, ny = grid()
+        h = self.shore("e")(ex, ny).astype(np.float32)[j0:j1, i0:i1]
+        wet = h < 15.0 - 0.05
+        out, along, _run = ml.frame(PLATE, "e", ex[j0:j1, i0:i1], ny[j0:j1, i0:i1])
+        _h, _new, seated, _footprint, _wet, _out, _along = self.lay_bank("e")
+        behind = ml.regions(out, along, seated["seat"])[2] | ml.regions(out, along, seated["seat"])[3]
+        new, bits, row, footprint = ml.lay_bank(m, PLATE, h, win, BOX, wet | behind, [], wet)
+        self.assertEqual(row.get("unlaid"), ml.UNLAID["loose"], row)
+        self.assertTrue(new is None and bits is None and footprint is None)
+        self.assertFalse({"seat", "unseated"} & set(row), row)
+
     def test_no_water_before_it_no_seat(self):
         win = ml.window_of(PLATE, "e", BOX, ml.BANK_IN / ml.CELL)
         j0, j1, i0, i1 = win

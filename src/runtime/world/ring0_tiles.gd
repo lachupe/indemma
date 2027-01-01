@@ -226,6 +226,21 @@ func use_ground(cuts_from: GroundHeight, shift: Vector2 = Vector2.ZERO) -> void:
 		shown[tile].mesh = lattice_mesh
 	_want()
 
+func touch(cuts_from: GroundHeight, points: Array[Vector2i]) -> void:
+	if ground != cuts_from or ground == null:
+		return
+	_land = ground.land
+	_cuts = _land.cuts
+	_jobs.bump(BUILD)
+	_pending.clear()
+	_ready.clear()
+	var far: Vector2 = Vector2.ONE * SPACING * 2.0
+	for point: Vector2i in points:
+		var at: Vector2 = ground.texel_xz(point.x, point.y) - to_ground
+		for corner: Vector2 in [at - far, at + far, at + Vector2(far.x, -far.y), at + Vector2(-far.x, far.y)]:
+			meshes.erase(tile_of(corner))
+	_want()
+
 func show_square(tile: Vector2i) -> void:
 	if tile == centre_tile:
 		return

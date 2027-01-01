@@ -112,7 +112,8 @@ from bake.land.read_stage import read_stage, settle_of
 from bake.land.fit_stage import fit_stage
 from bake.land import heights_pieces
 from bake.land.room_land import room_land
-from bake.shared.world_io import derived_coarse  # noqa: E402,F401
+from bake.shared.world_io import as_folder, derived_coarse  # noqa: E402,F401
+from bake.planes import mouth_land, mouth_patch
 from bake import cave_shell
 from bake.side_pieces import side_compose
 from bake.side_pieces import side_land
@@ -482,7 +483,9 @@ def write_stage(ctx):
     door_list = gem_fronts.marked(fine_extra.get("doors") or [], args.map)
     held_tops = hold_summits(fine, box, read_hand_summits(), FINE)
     log("  hand summits: %d points of their tops held at their heights; hand horns laid (the planes' join lays them again and holds them): %s" % (held_tops, horns.lay_flat(fine, *fine.shape, box, FINE, horns.read_hand_horns(), fine_rooms, horns.rooms_of(rooms, left_out), horns.places_of(rooms, left_out))))
-    door_report = doors_hold(fine, box, door_list, fine_rooms)
+    edge_file = os.path.join(args.out, "edges.json.gz")
+    door_report = doors_hold(fine, box, mouth_land.shown_doors(door_list, as_folder(args.out).parsed("edges.json.gz").get("edges", []))
+                             if os.path.exists(edge_file) else door_list, fine_rooms)
     log("  doors: %d portal doors, %d thresholds let down to their floors (%d points, the most %.2f)" % (
         door_report["doors"], door_report["held"], door_report["points_moved"], door_report["most"]))
     codec, fine_sha, fine_size = write_fine(os.path.join(args.out, "height_fine.bin"), fine, 3 if args.planes_faces != "off" else 19)
@@ -713,6 +716,11 @@ def hand_over(ctx):
         clock.lap("surface inputs put")
         hand_receipts.put_book(store, book, stage)
         world_io.put_files(store, files, stage)
+        seats = {}
+        if os.path.exists(os.path.join(out, mouth_land.SEATS)):
+            with open(os.path.join(out, mouth_land.SEATS), encoding="utf-8") as handle:
+                seats = json.load(handle)
+        hidden = mouth_patch.put_pieces(store, seats)
         with open(os.path.join(out, room_floors.FILE), encoding="utf-8") as handle:
             named = room_floors.put(store, json.load(handle))
     finally:
@@ -721,8 +729,8 @@ def hand_over(ctx):
         os.remove(os.path.join(out, name))
     clock.lap("receipts, files, room floors put")
     log(clock.line("of the hand-over"))
-    log("  handed over: the surface's inputs (%d MB, %s), the receipt book (%d receipts), the side plan's ground (%d rooms, %d coarse marks; %d pieces changed), the floors the rooms' words name (%d pieces changed)" % (
-        moved["bytes"] >> 20, "changed" if moved["changed"] else "the same", len(book), len(ctx.side_ground), len(ctx.coarse_marks), ctx.ground_changed, named["changed"]))
+    log("  handed over: the surface's inputs (%d MB, %s), the receipt book (%d receipts), the side plan's ground (%d rooms, %d coarse marks; %d pieces changed), the floors the rooms' words name (%d pieces changed), %d hidden mouths' land" % (
+        moved["bytes"] >> 20, "changed" if moved["changed"] else "the same", len(book), len(ctx.side_ground), len(ctx.coarse_marks), ctx.ground_changed, named["changed"], hidden))
     return 0
 
 

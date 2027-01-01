@@ -3,6 +3,7 @@ extends Node3D
 
 
 const Filler = preload("res://src/runtime/world/map_filler.gd")
+const WaterReachesScript = preload("res://src/runtime/world/water_reaches.gd")
 const GROVE_MODELS: Dictionary[String, String] = {"pine": "trees_1119_pine", "oak": "trees_1119_broad_oak", "beech": "trees_1119_beech"}
 const RoomCeiling = preload("res://src/runtime/rooms/room_ceiling.gd")
 
@@ -1128,7 +1129,8 @@ static func keep(made: Dictionary, cache: String) -> Dictionary:
 		"vertices": made["vertices"], "rock_points": made["rock"], "ground_points": made["ground"], "make_ms": made["ms"],
 		"tiles": made["tiles"], "sea": made["meshes"]["sea"], "sea_y": made.get("sea_y", NAN),
 		"field": made.get("field", null), "land": made["meshes"]["land"], "land_key": made["land_key"],
-		"way_land": made["meshes"]["way_land"], "way_water": made["meshes"]["way_water"]}
+		"way_land": made["meshes"]["way_land"], "way_water": made["meshes"]["way_water"],
+		"way_trees": made["way_trees"]}
 	_made[cache] = kept
 	_made_order.erase(cache)
 	_made_order.append(cache)
@@ -1181,18 +1183,16 @@ func take(made: Dictionary, job: Dictionary) -> void:
 		var beyond := MeshInstance3D.new()
 		beyond.name = "WayLand"
 		beyond.mesh = kept["way_land"]
-		beyond.material_override = frame_material(looks["ground"])
+		beyond.material_override = frame_material(looks["ground"], true)
 		DrawReach.none(beyond)
 		beyond.layers = RenderLayers.OUTSIDE_LAYER
 		body.add_child(beyond)
+	plant_groves(TypedRead.dict(kept, "way_trees"))
 	if kept["way_water"] != null:
 		var sheet := MeshInstance3D.new()
 		sheet.name = "WayWater"
 		sheet.mesh = kept["way_water"]
-		var water: ShaderMaterial = WaterShaders.reach_of(sheet)
-		water.set_shader_parameter("sea_color", GroundKinds.SEA_COLOUR)
-		water.set_shader_parameter("deep_sea_color", GroundKinds.DEEP_SEA_COLOUR)
-		sheet.material_override = water
+		sheet.material_override = WaterReachesScript.dressed(sheet, MaterialLibrary.fresh())
 		DrawReach.none(sheet)
 		sheet.layers = RenderLayers.OUTSIDE_LAYER
 		body.add_child(sheet)
@@ -1237,7 +1237,7 @@ func plant_groves(trees: Dictionary) -> void:
 			DrawReach.tree(layer)
 			body.add_child(layer)
 
-func frame_material(fallback: ShaderMaterial) -> ShaderMaterial:
+func frame_material(fallback: ShaderMaterial, rocky: bool = false) -> ShaderMaterial:
 	if _catalogue == null or RenderPath.method() == "gl_compatibility":
 		return fallback
 	var maps := TypedRead.dict_of(_catalogue.derived_get(RoomAttach.FLOOR_MAPS, GroundProducer.LAND))
@@ -1269,7 +1269,7 @@ func frame_material(fallback: ShaderMaterial) -> ShaderMaterial:
 		"grass_sample": RoomAttach.floor_sample(CoverCodecs.LAYER_GRASS_SHORT),
 		"soil_sample": RoomAttach.floor_sample(CoverCodecs.LAYER_WORN_GROUND),
 		"soil_origin": Vector2(origin.x, -origin.y) * Grid.SIZE,
-		"way_roads": road_texture(roads), "way_road_count": roads.size(),
+		"way_roads": road_texture(roads), "way_road_count": roads.size(), "rock_by_alpha": rocky,
 	})
 
 static func way_roads(catalogue: MapCatalogue, file: FrameLandFile, space: StringName, origin: Vector3i) -> Array[PackedColorArray]:

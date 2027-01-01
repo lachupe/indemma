@@ -54,6 +54,7 @@ from __future__ import annotations
 
 import argparse
 import collections
+import functools
 import json
 import os
 import re
@@ -286,6 +287,16 @@ def tag_points(fine, bits):
     return j, i, axis
 
 
+def tag_window(fine, bits, window):
+    """tag_points() of the points of the window (j0, j1, i0, i1) alone."""
+    j0, j1, i0, i1 = window
+    top, left = max(j0 - 1, 0), max(i0 - 1, 0)
+    j, i, axis = tag_points(fine[top:j1 + 1, left:i1 + 1], bits[top:j1 + 1, left:i1 + 1])
+    j, i = j + top, i + left
+    inside = (j >= j0) & (j < j1) & (i >= i0) & (i < i1)
+    return j[inside], i[inside], axis[inside]
+
+
 TAGGED = 0x80
 
 
@@ -365,19 +376,21 @@ def rim_points(rows, shape, box, rooms):
 
 
 def point_kinds(fine, bits, rooms, cells, say=print, box=None, water=None, sea=None, summits=None, abrupt=None, mouths=None, ranges=None,
-                rims=None):
+                rims=None, window=None):
     """Each fine point's face (land `fine`, cut `bits`): TAGGED | variant << VARIANT_SHIFT | its family on a cut or steep land beside a
     room, 0 elsewhere; the faces of the rooms' sides ({room id: {letter: [family, variant, drop, reason]}}); and the census. `box`: (west,
     north) of the world's box in cells; `water`, `sea`: point_waters()'; `summits`: summit_cells()' (a cell with no room there is SUMMIT);
     `abrupt`: {frozenset({a, b}): owner} of the abrupt faces (bake/planes/abrupt_face.py), their points marked ABRUPT_POINT. `mouths`: the
     laid cave mouths' sides {(room id, letter)} (mouth_seats.json `laid`): their faces take mouth_family(). `rims`: rim_points()' (mask,
-    family) of the gem beds' rim cliffs (FIX.688): their steep points are an owned abrupt face of that stone, room or not."""
+    family) of the gem beds' rim cliffs (FIX.688): their steep points are an owned abrupt face of that stone, room or not. `window`
+    (j0, j1, i0, i1): only the points in it are tagged and the faces returned are that window's alone, each edge's number (and so its
+    variant) as over the whole grid."""
     summits = summits or set()
     ranges = ranges or set()
     abrupt = abrupt or {}
     t = time.time()
     deep_c, wide_c = fine.shape[0] // PER, fine.shape[1] // PER
-    j, i, axis = tag_points(fine, bits)
+    j, i, axis = tag_points(fine, bits) if window is None else tag_window(fine, bits, window)
     west, north = box if box is not None else (0, 0)
     we, wn = face_line.warp((west - 0.5) * 16.0 + (i + 0.5) * 2.0, (north + 0.5) * 16.0 - (j + 0.5) * 2.0)
     pi_ = np.clip(np.floor(i + 0.5 + we / 2.0), 0, fine.shape[1] - 1).astype(np.int64)
@@ -457,8 +470,10 @@ def point_kinds(fine, bits, rooms, cells, say=print, box=None, water=None, sea=N
         keep |= on_rim
     rim_n = int(on_rim.sum())
     j, i, point_kind, point_variant, on_cut, point_abrupt = j[keep], i[keep], point_kind[keep], point_variant[keep], on_cut[keep], point_abrupt[keep]
-    faces = np.zeros(bits.shape, np.uint8)
-    faces[j, i] = TAGGED | np.where(point_abrupt, ABRUPT_POINT, 0).astype(np.uint8) | (point_variant << VARIANT_SHIFT) | point_kind
+    j0, j1, i0, i1 = (0, bits.shape[0], 0, bits.shape[1]) if window is None else window
+    seen = bits[j0:j1, i0:i1]
+    faces = np.zeros(seen.shape, np.uint8)
+    faces[j - j0, i - i0] = TAGGED | np.where(point_abrupt, ABRUPT_POINT, 0).astype(np.uint8) | (point_variant << VARIANT_SHIFT) | point_kind
     edges_cut = ((bits[j, i] & 1) != 0).astype(np.int64) + ((bits[j, i] & 2) != 0).astype(np.int64)
     names = KINDS
     every = range(len(KINDS))
@@ -472,7 +487,7 @@ def point_kinds(fine, bits, rooms, cells, say=print, box=None, water=None, sea=N
         "variants": {names[k]: [int(np.count_nonzero((kinds == k) & ~open_land & (variants == v))) for v in range(VARIANTS)]
                      for k in every if k != ROCK},
         "room_sides": {names[k]: sum(1 for by in room_faces.values() for e in by.values() if e[0] == names[k]) for k in every},
-        "untagged_cuts": int(np.count_nonzero(((bits & 3) != 0) & ((faces & TAGGED) == 0))),
+        "untagged_cuts": int(np.count_nonzero(((seen & 3) != 0) & ((faces & TAGGED) == 0))),
         "abrupt_edges": dict(sorted(abrupt_by.items())),
         "abrupt_points": int(point_abrupt.sum()),
         "rim_points": rim_n,
@@ -589,10 +604,10 @@ def run(world, map_path, say=print, write=True, rooms_out=None, abrupt=None):
         from bake.side_plan import side_hand
         abrupt = abrupt_face.hill_faces(landform_field.load(world.folder), side_hand.slopes(side_hand.hand_sides(hand_layer_files.OVERLAYS)))
     sockets = ((world.load("surface.json").get("sockets") or {}).get("list") or []) if world.exists("surface.json") else []
+    ranges = range_cells(read_hand_summits(), read_ranges(), (box["west"], box["north"]))
+    rims = rim_points(sockets, fine.shape, (box["west"], box["north"]), rooms)
     faces, room_faces, census = point_kinds(fine, bits, rooms, cells, say, box=(box["west"], box["north"]), water=water, sea=sea,
-                                            summits=summits, abrupt=abrupt, mouths=mouth_sides(world),
-                                            ranges=range_cells(read_hand_summits(), read_ranges(), (box["west"], box["north"])),
-                                            rims=rim_points(sockets, fine.shape, (box["west"], box["north"]), rooms))
+                                            summits=summits, abrupt=abrupt, mouths=mouth_sides(world), ranges=ranges, rims=rims)
     census["rims"] = {}
     abrupt_face.rim_census(sockets, lambda i: getattr(rooms.get(i), "rock", None), census["rims"])
     texels = faces_map(faces)
@@ -612,6 +627,10 @@ def run(world, map_path, say=print, write=True, rooms_out=None, abrupt=None):
             if rid in room_faces:
                 row["faces"] = faces_word(room_faces[rid])
         world.dump("heights.json", hdoc)
+        from bake.planes import mouth_faces
+        census["hidden_mouths"] = mouth_faces.write(world, fine, bits, texels, room_faces, mouth_sides(world), functools.partial(
+            point_kinds, rooms=rooms, cells=cells, say=lambda _line: None, box=(box["west"], box["north"]), water=water, sea=sea,
+            summits=summits, abrupt=abrupt, ranges=ranges, rims=rims), cells)
     census["written"] = bool(write)
     if rooms_out is not None:
         rooms_out.update(room_faces)

@@ -60,7 +60,7 @@ The land under the fronts selected by front_rules (the game draws what it is giv
 
 Written into the land stage's own file (mouth_land.SEATS, mouth_seats.json): `buildings` {"room:side": {along, width, depth, piece,
 slid?, with?, steps?, rise?, inside?, back?, outside?, model?, tall?, laid, why?, no_ground?}} and each laid footprint in `laid` (held from then on, as a mouth's: mouth_land.Held; the side bake holds that
-side). The game: BuildingFront (src/runtime/world/building_front.gd) stands the model there; ModelFooting raises no foot under it."""
+side). The game: BuildingFront (src/runtime/world/building_front.gd) stands the model there; ModelFooting raises no foot of rock under it (a kit house gets a stone footing where the land falls away)."""
 from __future__ import annotations
 
 import functools

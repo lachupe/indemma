@@ -1,7 +1,7 @@
 """tools/store_check.py (tools/store.sh) on made-up stores: a file a record names that is missing, one that differs (size,
 and same size with other bytes), one only here, and the exit status; the sentence a tool prints for a missing file;
 and, on a temp "GitHub" (a bare repository) with two machines' checkouts, push, pull, a conflict, a differing old
-copy, the size limit; the world branch (one commit, overwritten by each release), the keeper of what a pull replaces and
+copy, the size limit; the baked worlds (a release file each, none replaced), the keeper of what a pull replaces and
 its restore, a push that records only the packs it sent, and a pull taking away the files a pack's new version
 dropped (FIX.769).
 """
@@ -23,6 +23,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(os.path.dirname(HERE), 'tools'))
 sys.path.insert(0, os.path.dirname(HERE))
 import store_check  # noqa: E402
+import store_world_files  # noqa: E402
 from bake.shared import paths as store_paths  # noqa: E402
 from tests.git_store_support import disable_git_store_maintenance  # noqa: E402
 
@@ -184,7 +185,7 @@ class StoreRepo(StoreProject, unittest.TestCase):
         self.assertEqual(sorted(files), ['arda/arda-dem/dem.jpg', 'arda/me-gis/Coast.shp',
                                          f'maps/adra-{store_check.file_date(os.path.join(self.a.beside, "adra.xml"))}-{sha(self.map)[:8]}.xml',
                                          'maps/current.txt'], 'the sources of keep/ are not in the store')
-        self.assertEqual(self.record(self.a)['packs']['world']['branch'], 'world', 'the grid goes in the world pack, on its branch')
+        self.assertIn('commit', self.record(self.a)['packs']['world'], 'the grid goes in the world pack, in a commit of its own')
         with self.a.here():
             rep = store_check.report(self.a.root)
             self.assertTrue(rep['ok'], store_check.show(rep))
@@ -299,17 +300,17 @@ class StoreRepo(StoreProject, unittest.TestCase):
             return real(repo, *args, check=check, text=text, **kw)
         return mock.patch.object(store_check, 'git', fake)
 
-    def test_a_world_push_that_never_reached_github_stops_before_the_record(self):
-        before = self.a.read('indemma/data/store.json') if os.path.exists(os.path.join(self.a.beside, 'indemma/data/store.json')) else None
-        with self.swallowed_push(f'refs/heads/{store_check.WORLD_BRANCH}'):
+    def test_a_world_that_never_reached_github_stops_before_the_record(self):
+        record = os.path.join(self.a.root, 'data/store.json')
+        with mock.patch.object(store_world_files.Folder, 'send'):
             code, stop, out = self.a.call(store_check.push)
         self.assertEqual(code, 'stop', out)
-        self.assertIn('did not reach GitHub whole', stop)
-        self.assertIn(f'branch {store_check.WORLD_BRANCH} on GitHub', stop)
-        after = self.a.read('indemma/data/store.json') if os.path.exists(os.path.join(self.a.beside, 'indemma/data/store.json')) else None
-        self.assertEqual(after, before, 'no record names a world commit GitHub lacks')
+        self.assertIn('did not arrive whole', stop)
+        self.assertFalse(os.path.exists(record), 'no record names a world GitHub lacks')
+        staged = store_check.git(self.a.repo, 'for-each-ref', '--format=%(objectname)', store_world_files.STAGED).stdout.split()
         code, stop, out = self.a.call(store_check.push)
-        self.assertEqual((code, stop), (0, ''), 'pushed again with git working, it goes and is recorded: ' + out)
+        self.assertEqual((code, stop), (0, ''), 'pushed again with the store working, it goes and is recorded: ' + out)
+        self.assertEqual([self.record(self.a)['packs']['world']['commit']], staged, 'the same commit, not a second one')
 
     def test_a_store_branch_push_that_never_reached_github_stops_before_the_record(self):
         with self.swallowed_push(f'HEAD:{store_check.BRANCH}'):
@@ -317,48 +318,36 @@ class StoreRepo(StoreProject, unittest.TestCase):
         self.assertEqual(code, 'stop', out)
         self.assertIn(f'branch {store_check.BRANCH} on GitHub', stop)
 
-    def test_a_release_replaces_the_world_branch(self):
+    def test_each_baked_world_is_a_file_of_its_own(self):
         self.a.call(store_check.push)
-        old_record = self.a.read('indemma/data/store.json')
-        first = self.record(self.a)['packs']['world']
-        newer = b'GRID-TWO'
-        self.a.write('indemma/data/world/height_fine.bin', newer); self.a.baked(self.map, newer)
-        code, stop, out = self.a.call(store_check.push)
-        self.assertEqual((code, stop), (0, ''), out)
-        second = self.record(self.a)['packs']['world']
-        for args in (('reflog', 'expire', '--expire=now', '--all'), ('gc', '-q', '--prune=now')):
-            run('git', '-C', self.remote, *args)
-        self.assertNotEqual(first['store'], second['store'])
-        log = subprocess.run(['git', '-C', self.remote, 'log', '--format=%H %P', 'world'], capture_output=True, text=True).stdout.split('\n')
-        self.assertEqual([l for l in log if l], [second['commit'] + ' '], 'one commit, no parent: the old land left the branch')
-        tree = subprocess.run(['git', '-C', self.remote, 'ls-tree', '-r', '--name-only', 'world'], capture_output=True, text=True).stdout.split()
-        self.assertEqual(sorted(tree), sorted([f'{second["store"]}.json'] + [f'{second["store"]}/{p}' for p in
-                                              store_check.pack_files(self.a.root, 'world')]))
-        self.assertIn(f'{second["store"]}/height_fine.bin', tree)
+        old_record, worlds = self.a.read('indemma/data/store.json'), [self.record(self.a)['packs']['world']]
+        for grid in (b'GRID-TWO', b'GRID-THREE'):
+            self.a.write('indemma/data/world/height_fine.bin', grid); self.a.baked(self.map, grid)
+            code, stop, out = self.a.call(store_check.push)
+            self.assertEqual((code, stop), (0, ''), out)
+            worlds.append(self.record(self.a)['packs']['world'])
+        names = [store_world_files.file_name(w['store'], w['commit']) for w in worlds]
+        self.assertEqual(sorted(os.listdir(self.remote + '.files')), sorted(names))
+        self.assertEqual(len(set(names)), 3)
+        heads = subprocess.run(['git', '-C', self.remote, 'for-each-ref', '--format=%(refname)'], capture_output=True, text=True).stdout.split()
+        self.assertEqual(heads, ['refs/heads/main'], 'no baked world is a branch')
         main = subprocess.run(['git', '-C', self.remote, 'ls-tree', '-r', '--name-only', 'main'], capture_output=True, text=True).stdout.split()
         self.assertFalse([p for p in main if p.startswith(('packs/world-', 'world/'))], 'the main tree holds no world')
-        prev = subprocess.run(['git', '-C', self.remote, 'rev-parse', 'world-prev'], capture_output=True, text=True).stdout.strip()
-        self.assertEqual(prev, first['commit'], 'the release it replaced is kept on world-prev one round')
+        last = worlds[-1]
+        tree = store_check.git(self.a.repo, 'ls-tree', '-r', '--name-only', last['commit']).stdout.split()
+        self.assertEqual(sorted(tree), sorted([f'{last["store"]}.json'] + [f'{last["store"]}/{p}' for p in store_check.pack_files(self.a.root, 'world')]))
+        self.assertEqual(store_check.git(self.a.repo, 'log', '-1', '--format=%P', last['commit']).stdout.strip(), '', 'no parent')
         b = Machine(self.tmp.name, 'laptop', self.remote)
         b.write('indemma/data/store.json', old_record); b.baked(self.map, self.grid)
         code, stop, out = b.call(store_check.pull)
         self.assertEqual((code, stop), (0, ''), out)
-        self.assertEqual(b.read('indemma/data/world/height_fine.bin'), self.grid)
-        third = b'GRID-THREE'
-        self.a.write('indemma/data/world/height_fine.bin', third); self.a.baked(self.map, third)
-        self.assertEqual(self.a.call(store_check.push)[0], 0)
-        self.assertEqual(subprocess.run(['git', '-C', self.remote, 'rev-parse', 'world-prev'], capture_output=True,
-                                        text=True).stdout.strip(), second['commit'])
-        for args in (('reflog', 'expire', '--expire=now', '--all'), ('gc', '-q', '--prune=now')):
-            run('git', '-C', self.remote, *args)
+        self.assertEqual(b.read('indemma/data/world/height_fine.bin'), self.grid, 'the oldest is still there')
+        os.remove(os.path.join(self.remote + '.files', names[0]))
         c = Machine(self.tmp.name, 'other', self.remote)
         c.write('indemma/data/store.json', old_record); c.baked(self.map, self.grid)
         code, stop, out = c.call(store_check.pull)
         self.assertEqual(code, 1, out)
-        self.assertIn('a later release replaced it', out)
-        c.write('indemma/data/world/height_fine.bin', b'GRID-FOUR'); c.baked(self.map, b'GRID-FOUR')
-        code, stop, _ = c.call(store_check.push)
-        self.assertEqual(code, 'stop'); self.assertIn('another release was pushed', stop)
+        self.assertIn('no release file gave it', out)
 
     def test_world_ready_holds_the_files_to_the_pack_not_the_count(self):
         """BAKE.17: worktree_setup.sh --check asks store_check world-ready: a data/world whose grid is another than the pack's
@@ -445,7 +434,7 @@ class StoreRepo(StoreProject, unittest.TestCase):
 
     def test_a_failed_push_is_published_again_or_only_recorded(self):
         """FIX.671: after a release verified, its push timed out. Before GitHub took it: world-pending says so and a push sends it.
-        After GitHub took it: a push sends nothing and records the pack the world branch holds."""
+        After GitHub took it: a push sends nothing and records the same commit."""
         self.verified(self.a, self.grid)
         self.assertEqual(self.a.call(store_check.push)[0], 0)
         self.assertEqual(self.a.call(store_check.world_pending)[0][0], 1)
@@ -463,7 +452,7 @@ class StoreRepo(StoreProject, unittest.TestCase):
         self.assertEqual(self.a.call(store_check.world_pending)[0][0], 0)
         code, stop, out = self.a.call(store_check.push, take_mine=True, only=['world'])
         self.assertEqual((code, stop), (0, ''), out)
-        self.assertIn('recorded, not sent again', out)
+        self.assertIn('there already', out)
         self.assertEqual(self.record(self.a)['packs']['world'], took)
         self.assertEqual(self.a.call(store_check.world_pending)[0][0], 1)
         self.assertNotEqual(main_record, self.a.read('indemma/data/store.json'))
@@ -484,15 +473,17 @@ class StoreRepo(StoreProject, unittest.TestCase):
         self.assertEqual(self.a.read('indemma/data/store.json'), before)
 
     def test_a_release_that_never_lands_leaves_main_its_land(self):
-        """release.sh pushes before landing: a branch's release that is dropped must not take main's land with it."""
+        """release.sh pushes before landing: a branch's release that is dropped, twice, must not take main's land with it (FIX.791,
+        FIX.853)."""
         self.a.call(store_check.push)
         main_record = self.a.read('indemma/data/store.json')
         main_world = self.record(self.a)['packs']['world']
         branch = Machine(self.tmp.name, 'branch', self.remote)
         branch.write('indemma/data/store.json', main_record)
-        branch.write('indemma/data/world/height_fine.bin', b'GRID-BRANCH'); branch.baked(self.map, b'GRID-BRANCH')
-        code, stop, out = branch.call(store_check.push)
-        self.assertEqual((code, stop), (0, ''), out)
+        for grid in (b'GRID-BRANCH', b'GRID-BRANCH-AGAIN'):
+            branch.write('indemma/data/world/height_fine.bin', grid); branch.baked(self.map, grid)
+            code, stop, out = branch.call(store_check.push)
+            self.assertEqual((code, stop), (0, ''), out)
         for args in (('reflog', 'expire', '--expire=now', '--all'), ('gc', '-q', '--prune=now')):
             run('git', '-C', self.remote, *args)
         fresh = Machine(self.tmp.name, 'fresh', self.remote)
@@ -501,63 +492,9 @@ class StoreRepo(StoreProject, unittest.TestCase):
         self.assertEqual((code, stop), (0, ''), out)
         self.assertEqual(fresh.read('indemma/data/world/height_fine.bin'), self.grid)
         fresh.write('indemma/data/world/height_fine.bin', b'GRID-MAIN-2'); fresh.baked(self.map, b'GRID-MAIN-2')
-        code, stop, _ = fresh.call(store_check.push)
-        self.assertEqual(code, 'stop'); self.assertIn('--take-mine', stop)
-        code, stop, out = fresh.call(store_check.push, take_mine=True)
+        code, stop, out = fresh.call(store_check.push)
         self.assertEqual((code, stop), (0, ''), out)
         self.assertNotEqual(self.record(fresh)['packs']['world']['store'], main_world['store'])
-
-    def test_two_dropped_releases_in_turn_leave_main_its_land(self):
-        """FIX.791 9a (2026-12-02 06:12): two packages pushed their worlds before failing their gates; the second rotated
-        main's world off world-prev. world-prev now keeps the world the pushing checkout's record names (main's)."""
-        self.a.call(store_check.push)
-        main_record = self.a.read('indemma/data/store.json')
-        main_world = self.record(self.a)['packs']['world']
-        for name, grid in (('first', b'GRID-FIRST'), ('second', b'GRID-SECOND')):
-            package = Machine(self.tmp.name, name, self.remote)
-            package.write('indemma/data/store.json', main_record)
-            package.write('indemma/data/world/height_fine.bin', grid); package.baked(self.map, grid)
-            code, stop, out = package.call(store_check.push, take_mine=True)
-            self.assertEqual((code, stop), (0, ''), out)
-            prev = subprocess.run(['git', '-C', self.remote, 'rev-parse', 'world-prev'], capture_output=True,
-                                  text=True).stdout.strip()
-            self.assertEqual(prev, main_world['commit'], f'after the {name} dropped release, world-prev is main\'s world')
-        for args in (('reflog', 'expire', '--expire=now', '--all'), ('gc', '-q', '--prune=now')):
-            run('git', '-C', self.remote, *args)
-        fresh = Machine(self.tmp.name, 'fresh', self.remote)
-        fresh.write('indemma/data/store.json', main_record); fresh.baked(self.map, self.grid)
-        code, stop, out = fresh.call(store_check.pull)
-        self.assertEqual((code, stop), (0, ''), out)
-        self.assertEqual(fresh.read('indemma/data/world/height_fine.bin'), self.grid)
-
-    def test_a_package_that_pushes_twice_leaves_main_its_land(self):
-        """FIX.853 (doors, 2026-12-03): a package published its world, failed its gate, was resumed and published again. By
-        then its own record named its first world, so world-prev took that one and main's world left the store: every
-        branch's store check refused for hours. world-prev keeps the world origin/main's record names."""
-        self.a.call(store_check.push)
-        main_record = self.a.read('indemma/data/store.json')
-        main_world = self.record(self.a)['packs']['world']
-        package = Machine(self.tmp.name, 'package', self.remote)
-        package.write('indemma/data/store.json', main_record)
-        for args in (('init', '-q'), ('add', 'data/store.json'),
-                     ('-c', 'user.email=t@e', '-c', 'user.name=t', '-c', 'commit.gpgsign=false', 'commit', '-qm', 'main')):
-            run('git', '-C', package.root, *args)
-        run('git', '-C', package.root, 'update-ref', 'refs/remotes/origin/main', 'HEAD')
-        for grid in (b'GRID-ATTEMPT-1', b'GRID-ATTEMPT-2'):
-            package.write('indemma/data/world/height_fine.bin', grid); package.baked(self.map, grid)
-            code, stop, out = package.call(store_check.push, take_mine=True, only=['world'])
-            self.assertEqual((code, stop), (0, ''), out)
-            prev = subprocess.run(['git', '-C', self.remote, 'rev-parse', 'world-prev'], capture_output=True,
-                                  text=True).stdout.strip()
-            self.assertEqual(prev, main_world['commit'], 'world-prev is main\'s world after each attempt')
-        self.assertNotEqual(self.record(package)['packs']['world']['store'], main_world['store'])
-        for args in (('reflog', 'expire', '--expire=now', '--all'), ('gc', '-q', '--prune=now')):
-            run('git', '-C', self.remote, *args)
-        fresh = Machine(self.tmp.name, 'fresh', self.remote)
-        fresh.write('indemma/data/store.json', main_record); fresh.baked(self.map, self.grid)
-        code, stop, out = fresh.call(store_check.pull)
-        self.assertEqual((code, stop), (0, ''), out)
-        self.assertEqual(fresh.read('indemma/data/world/height_fine.bin'), self.grid)
 
     def test_map_warning_names_both(self):
         with self.a.here():
@@ -922,17 +859,17 @@ class TheRepositorysRecord(unittest.TestCase):
         made, files = store_check.world_made(), record['files']
         self.assertTrue(all(not store_paths.is_machine_path(p) for p in files))
         world = (record.get('packs') or {}).get('world') or {}
-        if made['grid_sha256'] and not world.get('branch'):
+        if made['grid_sha256'] and not world.get('commit'):
             self.assertTrue(store_check.by_sha(files, 'world/', made['grid_sha256']), 'world.json\'s grid is in the store')
 
     def test_the_world_entry_and_the_grid_agree(self):
-        """data/store.json's world entry against the world branch and world.json's grid: one line naming both where they
-        differ (BAKE.18). Needs the store checkout with its world branch fetched; skipped without."""
+        """data/store.json's world entry against world.json's grid: one line naming both where they differ (BAKE.18).
+        Needs the store checkout with the entry's commit; skipped without."""
         record = store_check.load_record() or {}
         world = (record.get('packs') or {}).get('world') or {}
         repo = store_paths.store_repo()
-        if not world.get('branch') or not store_paths.has_store_repo() or store_check.world_rev(repo, world) is None:
-            self.skipTest('no world branch entry, or its commit is not in this store checkout (tools/store.sh pull)')
+        if not world.get('commit') or not store_paths.has_store_repo() or store_check.world_rev(repo, world) is None:
+            self.skipTest('no world entry, or its commit is not in this store checkout (tools/store.sh pull)')
         lines = [n for n in store_check.world_notes(store_check.ROOT, repo, world and record) if 'grid' in n]
         self.assertEqual(lines, [])
 

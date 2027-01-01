@@ -149,9 +149,11 @@ static func catalogue_look(key: String, said: String, slot: Dictionary = {}) -> 
 		fit[DeckElbow.FIT] = slot.get(DeckElbow.FIT, Vector2i.ZERO)
 		slot[BridgeModel.FIT_SLOT] = fit
 		return BridgeModel.LOOK + model
+	var room: Dictionary = bridge_room(key)
+	if said == "silver" and TypedRead.text(room, "material") == "silver-clad iron":
+		return SilverSpan.LOOK
 	if not said in PLAIN_LOOKS:
 		return said
-	var room: Dictionary = bridge_room(key)
 	var kind: String = str(room.get("kind", ""))
 	var condition: String = str(room.get("condition", ""))
 	if kind == "plank" and condition in ROTTEN and said.is_empty():

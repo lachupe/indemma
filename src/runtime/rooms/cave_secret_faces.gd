@@ -41,6 +41,16 @@ static func back_of(map: MapCatalogue, id: String, side: int) -> String:
 static func known(map: MapCatalogue, key: String) -> bool:
 	return not DiscoveryPolicy.of(map).way_unknown(map, key.get_slice(":", 0), key.get_slice(":", 1))
 
+static func opened(map: MapCatalogue, store: TileStore, way: String) -> bool:
+	if not known(map, way):
+		return false
+	var id: String = way.get_slice(":", 0)
+	if not store.frame_of.has(id):
+		return true
+	var rows: Dictionary = (store.frames[store.frame_of[id]] as Dictionary).get("secrets", {})
+	var lip: String = str((rows.get(way, {}) as Dictionary).get("lip", ""))
+	return lip.is_empty() or DiscoveryPolicy.of(map).mapped(id) or known(map, lip)
+
 static func openings(store: TileStore, catalogue: MapCatalogue, id: String, storey: int) -> Callable:
 	var held := OpenFloors.new()
 	held.file = weakref(store)
@@ -90,7 +100,7 @@ static func shown_floors(held: OpenFloors) -> Array[Array]:
 	held.discovering = policy.enabled
 	var mask: int = 0
 	for i: int in range(held.ways.size()):
-		if known(catalogue, held.ways[i]):
+		if opened(catalogue, store, held.ways[i]):
 			mask |= 1 << i
 	if mask == held.mask:
 		return held.shown

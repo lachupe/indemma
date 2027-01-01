@@ -16,8 +16,11 @@ The frame took the enclosure's colour, so a doorway in a hedge had flat green po
 """
 from __future__ import annotations
 
+import math
+
 import numpy as np
 
+from bake.side_pieces import piece_footing
 from bake.side_pieces.leaf_frame import FIELD_GATE_H, FRAME_POST_H, UNFRAMED_LEAVES
 from bake.side_pieces.yard_kinds import YARD_KINDS
 
@@ -275,12 +278,23 @@ def gate_course(pieces, uc, w, tags):
     return top_beside([p for p in pieces if stands_in_course(p)], uc, w) if "field_gate" in tags else None
 
 
+def topped(sp, ground, post, top):
+    """Gives a standing `post` its `top` and keeps its foot within the ground band (piece_footing.check_footing()): a lower post may bury less of
+    itself, so it rises to where its share of the highest ground under it still fits, or stays as tall as that share needs."""
+    feet = ground.at(post.x + post.r * piece_footing.RING_X, post.y + post.r * piece_footing.RING_Y)
+    low, high, share = float(feet.min()), float(feet.max()), min(post.bhi, sp.SINK_MOST.get(post.mesh, post.bhi))
+    fits = (high - share * top) / (1.0 - share)
+    if fits > post.z:
+        post.z = min(math.ceil(fits * 100.0) / 100.0, max(post.z, math.floor((low + piece_footing.FLOAT) * 100.0) / 100.0))
+    post.h = max(top - post.z, (high - post.z) / share)
+
+
 def stand_frame(sp, ground, pieces, course=None):
     held, _ = sp.stand(ground, pieces)
     if course is not None:
         for post in held:
             if post.role == "frame":
-                post.h = post.under + course - post.z
+                topped(sp, ground, post, post.under + course)
     beam = next((p for p in held if p.role == "lintel"), None)
     if beam is not None:
         for post in held:
