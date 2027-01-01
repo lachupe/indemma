@@ -282,7 +282,7 @@ func lay_on() -> void:
 	icon.visible = true
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_PREDELETE and lay != null:
+	if (what == NOTIFICATION_EXIT_TREE or what == NOTIFICATION_PREDELETE) and lay != null:
 		lay.cancel()
 
 func add_icon(shown: Dictionary) -> void:
