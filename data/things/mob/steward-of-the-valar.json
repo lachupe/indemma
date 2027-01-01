@@ -102,10 +102,26 @@
  "family": "mob",
  "id": "mob:steward-of-the-valar",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/meshy/Steward_Of_The_Valar_Meshy.glb"
+   },
+   "names": [
+    "old steward",
+    "old man in blue shirt",
+    "servant",
+    "steward",
+    "steward-of-the-valar"
+   ],
+   "shows": "an aged clean-shaven man with short white hair and blue eyes, blue shirt with a black belt, brown pants and soft dark boots",
+   "source": "tripo-studio/three-bodies-0101/finished/steward.glb",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "steward of the valar"

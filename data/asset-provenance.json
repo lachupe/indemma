@@ -6,12 +6,286 @@
 		"records which pack currently answers. Replacing a pack is a change in one place."
 	],
 	"packs": [
-		{"id": "dwarven-tomb", "name": "Looted wooden coffin", "author": "Project geometry from tools/house_lab/dwarven_tomb.py", "url": "", "license": "Indemma: the user's own work", "attribution_required": false, "redistribution_allowed": true, "imported": "assets/house_parts/dwarven_tomb", "imported_formats": ["glb"], "added": "2026-12-29", "notes": ["Original vertex-coloured geometry from the description of the Eregion tomb (12919). Regenerate with python3 -m tools.house_lab.dwarven_tomb."]},
-		{"id": "alkarambar", "name": "Alkarambar marble doors, columns and sanctuary carvings", "author": "Project geometry from tools/house_lab/alkarambar_parts.py", "url": "", "license": "Indemma: the user's own work", "attribution_required": false, "redistribution_allowed": true, "imported": "assets/house_parts/alkarambar", "imported_formats": ["glb"], "added": "2026-12-28", "notes": ["Original geometry from the descriptions of rooms 12343, 12344 and 12345. Regenerate with python3 -m tools.house_lab.alkarambar_parts."]},
-		{"id": "vale-stable-interiors-1226", "name": "Ingrove saddle, bucket and stable door sign models", "author": "project geometry, tools/house_lab/ingrove_interiors.py", "url": "", "license": "Indemma: the user's own work", "attribution_required": false, "redistribution_allowed": true, "imported": "assets/house_parts/vale_village", "imported_formats": ["glb"], "added": "2026-12-26", "notes": ["Original deterministic closed vertex-coloured saddle and coiled whip, hanging open-bucket-and-brush, and wooden door-sign models from the Fine Stables (9560) room description."]},
-		{"id": "vale-smith-interiors-1226", "name": "Ingrove bronze sword-bear and smithy wall hooks", "author": "project geometry, tools/house_lab/ingrove_interiors.py", "url": "", "license": "Indemma: the user's own work", "attribution_required": false, "redistribution_allowed": true, "imported": "assets/house_parts/vale_village", "imported_formats": ["glb"], "added": "2026-12-26", "notes": ["Original deterministic closed vertex-coloured geometry for Blacksmith’s Home (9552), with bronze, sword and shield plates modelled from the room description."]},
-		{"id": "bree-smial-clay-ceiling-1226", "name": "Red clay coating of the Secluded Hobbit Smial dome", "author": "project procedural material, tools/house_lab/bree_dome.py", "url": "", "license": "Indemma: the user's own work", "attribution_required": false, "redistribution_allowed": true, "imported": "assets/house_parts/bree/red-clay-ceiling.png", "imported_formats": ["png"], "added": "2026-12-26", "notes": ["Original red clay colour and fine mottling from the room description. Regenerate with python3 -m tools.house_lab.bree_dome."]},
-		{"id": "bree-tall-stable-gate-1226", "name": "Bree stable tall board doorway", "author": "project geometry adapted from assets/house_parts/bree/board-gate.glb with tools/house_lab/tall_board_gate.py", "url": "", "license": "Indemma: the user's own work", "attribution_required": false, "redistribution_allowed": true, "imported": "assets/house_parts/bree/gate-tall.glb", "imported_formats": ["glb"], "added": "2026-12-26", "notes": ["The original Bree board gate is reshaped with its own timber and texture retained for the stable’s measured 6.05m high by 2.95m wide opening. No new sourced art."]},
+		{
+			"id": "meshy-agent-three-bodies-2027-01-01",
+			"name": "Eldinor, the steward of the Valar and the old innkeeper",
+			"author": "Indemma and Meshy AI (web agent, Meshy T3, N1 paint), paid plan. Reference pictures: Tripo Studio free page.",
+			"url": "https://www.meshy.ai",
+			"license": "Meshy paid plan output.",
+			"attribution_required": false,
+			"imported_formats": [
+				"glb",
+				"jpg"
+			],
+			"added": "2027-01-01",
+			"notes": [
+				"FEAT.662. 60 agent credits and 15 Meshy credits (rig). Rigged by Meshy on Mixamo names; finger bones added with tools/blender/add_fingers.py; the irises painted again, two pinholes at the lids of the steward closed. Originals: keep/tripo-studio/three-bodies-0101 and keep/meshy/three-bodies-0101."
+			],
+			"imported": "assets/creatures/meshy",
+			"files": [
+				{
+					"path": "assets/creatures/meshy/Eldinor_Meshy.glb",
+					"bytes": 709852,
+					"sha256": "5f875ddffa6c78ed654a23cd722a624804989af9c3ad322c8fac5954eb8033bc"
+				},
+				{
+					"path": "assets/creatures/meshy/Eldinor_Meshy_Image_0.jpg",
+					"bytes": 166868,
+					"sha256": "0b70d58787adb2437faee1b9bf1a6a4d4bd8a6b6a7f575d5b3247c313a7620fc"
+				},
+				{
+					"path": "assets/creatures/meshy/Old_Innkeeper_Meshy.glb",
+					"bytes": 773824,
+					"sha256": "c63fa7546a446ede0f66cddb76a9102c526f90bd05fe12d2933f1929a369a25c"
+				},
+				{
+					"path": "assets/creatures/meshy/Old_Innkeeper_Meshy_Image_0.jpg",
+					"bytes": 226732,
+					"sha256": "2848f294a26019617f32257c362bb95af948f61c4df45cbacdc38d15b30662cc"
+				},
+				{
+					"path": "assets/creatures/meshy/Steward_Of_The_Valar_Meshy.glb",
+					"bytes": 685436,
+					"sha256": "aea7dfdb992d9338c62506c82b190be0c0630e62b53e37f87bfb763eccd030d4"
+				},
+				{
+					"path": "assets/creatures/meshy/Steward_Of_The_Valar_Meshy_Image_0.jpg",
+					"bytes": 144637,
+					"sha256": "d3f7b97be78fa25e8e8eef9fef59880fa0c8cea8e30cf73aead6228cc032da56"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/meshy/Eldinor_Meshy.glb",
+					"bytes": 898004,
+					"sha256": "c90b654e25a47cea3b9d1b6643d29afdea06a8a2a188602bb61165237277ce8e"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/meshy/Eldinor_Meshy_Image_0.jpg",
+					"bytes": 355019,
+					"sha256": "d8eb029be3733e9ad175d118938d99eef68505330f9672a6f0222ad4fc7abb77"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/meshy/Old_Innkeeper_Meshy.glb",
+					"bytes": 1014556,
+					"sha256": "588d8e55ff914d7dd01060c7a68a4a95b6dff0df7c155caa02931b70a56792c6"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/meshy/Old_Innkeeper_Meshy_Image_0.jpg",
+					"bytes": 467463,
+					"sha256": "b68df7b53bed21579a79799ae42ad1c53072b448a234f89d2b8a25a4d45a625c"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/meshy/Steward_Of_The_Valar_Meshy.glb",
+					"bytes": 802884,
+					"sha256": "5584d188bd11b5bcf04ff38bc82d25935fa62805a65e62f16757281363123016"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/meshy/Steward_Of_The_Valar_Meshy_Image_0.jpg",
+					"bytes": 262087,
+					"sha256": "aea3de441b98df6c275061b37ee40c52b0d57eba1c994b441aadb7ec5c6a9c71"
+				}
+			]
+		},
+		{
+			"id": "meshy-agent-four-bodies-2027-01-01",
+			"name": "Young troll, Thurn, Harry Goatleaf and the lamp-lighter of Bree",
+			"author": "Indemma and Meshy AI (web agent, Meshy T3, N1 paint), paid plan. Reference pictures: Tripo Studio free page.",
+			"url": "https://www.meshy.ai",
+			"license": "Meshy paid plan output.",
+			"attribution_required": false,
+			"imported_formats": [
+				"glb",
+				"jpg"
+			],
+			"added": "2027-01-01",
+			"notes": [
+				"FEAT.662. 80 agent credits and 20 Meshy credits (rig). Rigged by Meshy on Mixamo names; finger bones added with tools/blender/add_fingers.py; the irises of three painted again. Repaired in Blender on 2027-01-01: new short hair and a mended loincloth on the troll, white strands on Thurn, a thinner lip on the lamp-lighter, belt things skinned to the hips, the lantern of Thurn as one piece to hip and thigh. Originals: keep/tripo-studio/four-bodies-0101 and keep/meshy/four-bodies-0101."
+			],
+			"imported": "assets/creatures/meshy",
+			"files": [
+				{
+					"path": "assets/creatures/meshy/Harry_Goatleaf_Meshy.glb",
+					"bytes": 757804,
+					"sha256": "749157e277b9b7336efcd5de81ceae8d229a1569e43318a3bfbcd4cf75fe89e8"
+				},
+				{
+					"path": "assets/creatures/meshy/Harry_Goatleaf_Meshy_Image_0.jpg",
+					"bytes": 180911,
+					"sha256": "71bcd00e6eb17bda5b514deeb7f9aa9fdc7f5b7603f5596efa22b83b34d9ffe6"
+				},
+				{
+					"path": "assets/creatures/meshy/Lamplighter_Meshy.glb",
+					"bytes": 752272,
+					"sha256": "568f5481a7b9d6e3d4286d868c0797b70aa272ddca7f3c3cf4a4e06fb9457943"
+				},
+				{
+					"path": "assets/creatures/meshy/Lamplighter_Meshy_Image_0.jpg",
+					"bytes": 196418,
+					"sha256": "ced68df62c206ec0896a3ecdf228df65f19a6b68f02bcfb1c73e7ff6ad4a7312"
+				},
+				{
+					"path": "assets/creatures/meshy/Thurn_Meshy.glb",
+					"bytes": 818588,
+					"sha256": "6938889dbed8f96a82eeffb5eb0f8b41a0f2653359a7a3f3694c06802f8eebd6"
+				},
+				{
+					"path": "assets/creatures/meshy/Thurn_Meshy_Image_0.jpg",
+					"bytes": 211820,
+					"sha256": "b5610669baeef9ee4b51473a1937513b1c651e0f42876c288061f3bf36698161"
+				},
+				{
+					"path": "assets/creatures/meshy/Youngling_Stonehide_Meshy.glb",
+					"bytes": 983876,
+					"sha256": "046daea2c0f8e62c0c033b73e065d342a84f68ae0b2f375bfa06654a4fc2ff58"
+				},
+				{
+					"path": "assets/creatures/meshy/Youngling_Stonehide_Meshy_Image_0.jpg",
+					"bytes": 185910,
+					"sha256": "16521919ab3d3f8712c981c583d0c556ad42b368f0e795d4d9254ae646757018"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/meshy/Harry_Goatleaf_Meshy.glb",
+					"bytes": 946144,
+					"sha256": "40e1502a233e027ec23e076144143fcb436fa7fe2b98dbdcb4eed20b09e3b2de"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/meshy/Harry_Goatleaf_Meshy_Image_0.jpg",
+					"bytes": 369252,
+					"sha256": "2eccffaa2c1adf1bc3c514c650d0e5251f1e02e629673070256490a791e2afdb"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/meshy/Lamplighter_Meshy.glb",
+					"bytes": 952456,
+					"sha256": "3ac43c7d3193db85ecaaa7fd125a5dd768ff1c09c1dde5ffc367696f4ca822e1"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/meshy/Lamplighter_Meshy_Image_0.jpg",
+					"bytes": 396603,
+					"sha256": "b8bbb29f4fc1d1407b5ea7f141909ff1d0c6bf930c97a6fd1d4c6ea06f68fce2"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/meshy/Thurn_Meshy.glb",
+					"bytes": 999796,
+					"sha256": "11b7617e0a9ea244228ec6b2ee1757f3b03eb33fa39f76166d19a8ebd9699d34"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/meshy/Thurn_Meshy_Image_0.jpg",
+					"bytes": 393025,
+					"sha256": "64c0feba7e1c23c337d317fee41093654955501c465b97c40aaa40288e001813"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/meshy/Youngling_Stonehide_Meshy.glb",
+					"bytes": 1140788,
+					"sha256": "6d39a9bce3ad77360df94a86f39169d08f079c0da1af13f90cc718047acb618f"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/meshy/Youngling_Stonehide_Meshy_Image_0.jpg",
+					"bytes": 342817,
+					"sha256": "1ebd464dde6a3222b8fa358628bd5566ba0b852fdde6cf0c1e3fee275b4ceb1d"
+				}
+			]
+		},
+		{
+			"id": "dwarven-tomb",
+			"name": "Looted wooden coffin",
+			"author": "Project geometry from tools/house_lab/dwarven_tomb.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/dwarven_tomb",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-29",
+			"notes": [
+				"Original vertex-coloured geometry from the description of the Eregion tomb (12919). Regenerate with python3 -m tools.house_lab.dwarven_tomb."
+			]
+		},
+		{
+			"id": "alkarambar",
+			"name": "Alkarambar marble doors, columns and sanctuary carvings",
+			"author": "Project geometry from tools/house_lab/alkarambar_parts.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/alkarambar",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-28",
+			"notes": [
+				"Original geometry from the descriptions of rooms 12343, 12344 and 12345. Regenerate with python3 -m tools.house_lab.alkarambar_parts."
+			]
+		},
+		{
+			"id": "vale-stable-interiors-1226",
+			"name": "Ingrove saddle, bucket and stable door sign models",
+			"author": "project geometry, tools/house_lab/ingrove_interiors.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/vale_village",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-26",
+			"notes": [
+				"Original deterministic closed vertex-coloured saddle and coiled whip, hanging open-bucket-and-brush, and wooden door-sign models from the Fine Stables (9560) room description."
+			]
+		},
+		{
+			"id": "vale-smith-interiors-1226",
+			"name": "Ingrove bronze sword-bear and smithy wall hooks",
+			"author": "project geometry, tools/house_lab/ingrove_interiors.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/vale_village",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-26",
+			"notes": [
+				"Original deterministic closed vertex-coloured geometry for Blacksmith’s Home (9552), with bronze, sword and shield plates modelled from the room description."
+			]
+		},
+		{
+			"id": "bree-smial-clay-ceiling-1226",
+			"name": "Red clay coating of the Secluded Hobbit Smial dome",
+			"author": "project procedural material, tools/house_lab/bree_dome.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/bree/red-clay-ceiling.png",
+			"imported_formats": [
+				"png"
+			],
+			"added": "2026-12-26",
+			"notes": [
+				"Original red clay colour and fine mottling from the room description. Regenerate with python3 -m tools.house_lab.bree_dome."
+			]
+		},
+		{
+			"id": "bree-tall-stable-gate-1226",
+			"name": "Bree stable tall board doorway",
+			"author": "project geometry adapted from assets/house_parts/bree/board-gate.glb with tools/house_lab/tall_board_gate.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/bree/gate-tall.glb",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-26",
+			"notes": [
+				"The original Bree board gate is reshaped with its own timber and texture retained for the stable’s measured 6.05m high by 2.95m wide opening. No new sourced art."
+			]
+		},
 		{
 			"id": "felak-jewel-tree",
 			"name": "Felak Khazad stone tree with carved jewel fruit",
@@ -33665,12 +33939,109 @@
 				"trellis is the project's own work (tools/house_lab/elven_trellis.py): the same stone picture and relief, with the colours of its leaves and blossoms painted on the picture's unused part. Remake: python3 -m tools.house_lab.elven_trellis --out assets/house_parts/rivendell"
 			]
 		},
-		{"id": "house-leaves-mannish", "name": "Mannish plank and stone door leaves and iron gate leaf", "author": "project geometry, tools/house_lab/leaf_parts.py", "url": "", "license": "Indemma: the user's own work", "attribution_required": false, "redistribution_allowed": true, "imported": "assets/house_parts/mannish", "imported_formats": ["glb"], "added": "2026-12-29", "notes": ["door-leaf, door-leaf-stone and gate-leaf-iron are the project's own work (tools/house_lab/leaf_parts.py), no picture, wears data/house_kit/materials.json. Remake: python3 -m tools.house_lab.leaf_parts --out assets/house_parts"]},
-		{"id": "house-hewn-walls", "name": "Walls, gate, corner, pillar, rubble, shelf and stairs of hewn rock", "author": "project geometry, tools/house_lab/hewn_parts.py and tools/house_lab/rock_parts.py", "url": "", "license": "Indemma: the user's own work", "attribution_required": false, "redistribution_allowed": true, "imported": "assets/house_parts/hewn", "imported_formats": ["glb"], "added": "2026-12-29", "notes": ["The project's own work, no picture, wears data/house_kit/materials.json. Remake: python3 -m tools.house_lab.hewn_parts --out assets/house_parts/hewn and python3 -m tools.house_lab.rock_parts --out assets/house_parts"]},
-		{"id": "house-cave-fittings", "name": "Natural cave pillar, rubble, shelf and overhang", "author": "project geometry, tools/house_lab/rock_parts.py", "url": "", "license": "Indemma: the user's own work", "attribution_required": false, "redistribution_allowed": true, "imported": "assets/house_parts/rock", "imported_formats": ["glb"], "added": "2026-12-29", "notes": ["Remake with python3 -m tools.house_lab.rock_parts --out assets/house_parts"]},
-		{"id": "house-earth-walls", "name": "Walls and gate of packed earth", "author": "project geometry, tools/house_lab/earth_parts.py", "url": "", "license": "Indemma: the user's own work", "attribution_required": false, "redistribution_allowed": true, "imported": "assets/house_parts/earth_walls", "imported_formats": ["glb"], "added": "2026-12-29", "notes": ["The project's own work, no picture, wears data/house_kit/materials.json. Remake: python3 -m tools.house_lab.earth_parts --out assets/house_parts/earth_walls", "bank-crest is the project's own work too (tools/house_lab/turf_bank.py). Remake: python3 -m tools.house_lab.turf_bank --out assets/house_parts/earth_walls"]},
-		{"id": "house-leaves-timber", "name": "Timber gates and their leaf", "author": "project geometry, tools/house_lab/leaf_parts.py", "url": "", "license": "Indemma: the user's own work", "attribution_required": false, "redistribution_allowed": true, "imported": "assets/house_parts/timber", "imported_formats": ["glb"], "added": "2026-12-29", "notes": ["gate and gate-leaf are the project's own work (tools/house_lab/leaf_parts.py), no picture, wears data/house_kit/materials.json. Remake: python3 -m tools.house_lab.leaf_parts --out assets/house_parts"]},
-		{"id": "havens-lookouts-1226", "name": "Pale dressed stone lookout bays and pierced archer barricade", "author": "modelled by the project with tools/house_lab/havens_lookouts.py", "url": "", "license": "Indemma: the user's own work", "attribution_required": false, "redistribution_allowed": true, "imported": "assets/house_parts/havens_harbour", "imported_formats": ["glb"], "added": "2026-12-26", "notes": ["Original open apertures inspired by the words of the two Havens watch rooms and Forlond lighthouse. Remake: python3 -m tools.house_lab.havens_lookouts"]},
+		{
+			"id": "house-leaves-mannish",
+			"name": "Mannish plank and stone door leaves and iron gate leaf",
+			"author": "project geometry, tools/house_lab/leaf_parts.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/mannish",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-29",
+			"notes": [
+				"door-leaf, door-leaf-stone and gate-leaf-iron are the project's own work (tools/house_lab/leaf_parts.py), no picture, wears data/house_kit/materials.json. Remake: python3 -m tools.house_lab.leaf_parts --out assets/house_parts"
+			]
+		},
+		{
+			"id": "house-hewn-walls",
+			"name": "Walls, gate, corner, pillar, rubble, shelf and stairs of hewn rock",
+			"author": "project geometry, tools/house_lab/hewn_parts.py and tools/house_lab/rock_parts.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/hewn",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-29",
+			"notes": [
+				"The project's own work, no picture, wears data/house_kit/materials.json. Remake: python3 -m tools.house_lab.hewn_parts --out assets/house_parts/hewn and python3 -m tools.house_lab.rock_parts --out assets/house_parts"
+			]
+		},
+		{
+			"id": "house-cave-fittings",
+			"name": "Natural cave pillar, rubble, shelf and overhang",
+			"author": "project geometry, tools/house_lab/rock_parts.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/rock",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-29",
+			"notes": [
+				"Remake with python3 -m tools.house_lab.rock_parts --out assets/house_parts"
+			]
+		},
+		{
+			"id": "house-earth-walls",
+			"name": "Walls and gate of packed earth",
+			"author": "project geometry, tools/house_lab/earth_parts.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/earth_walls",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-29",
+			"notes": [
+				"The project's own work, no picture, wears data/house_kit/materials.json. Remake: python3 -m tools.house_lab.earth_parts --out assets/house_parts/earth_walls",
+				"bank-crest is the project's own work too (tools/house_lab/turf_bank.py). Remake: python3 -m tools.house_lab.turf_bank --out assets/house_parts/earth_walls"
+			]
+		},
+		{
+			"id": "house-leaves-timber",
+			"name": "Timber gates and their leaf",
+			"author": "project geometry, tools/house_lab/leaf_parts.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/timber",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-29",
+			"notes": [
+				"gate and gate-leaf are the project's own work (tools/house_lab/leaf_parts.py), no picture, wears data/house_kit/materials.json. Remake: python3 -m tools.house_lab.leaf_parts --out assets/house_parts"
+			]
+		},
+		{
+			"id": "havens-lookouts-1226",
+			"name": "Pale dressed stone lookout bays and pierced archer barricade",
+			"author": "modelled by the project with tools/house_lab/havens_lookouts.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/havens_harbour",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-26",
+			"notes": [
+				"Original open apertures inspired by the words of the two Havens watch rooms and Forlond lighthouse. Remake: python3 -m tools.house_lab.havens_lookouts"
+			]
+		},
 		{
 			"id": "havens-beacons-1226",
 			"name": "Grey Havens Harlond and Forlond lighthouse crystal beacon assemblies",
@@ -33959,7 +34330,9 @@
 			"attribution_required": false,
 			"redistribution_allowed": true,
 			"imported": "assets/house_parts/orc_camp",
-			"imported_formats": ["glb"],
+			"imported_formats": [
+				"glb"
+			],
 			"added": "2026-12-24",
 			"notes": [
 				"Geometry, coordinates and vertex shade only, no picture; the parts wear the scans of assets/house_materials in the game (data/house_kit/materials.json, pieces, orc_*). Remake: python3 -m tools.house_lab.orc_camp_parts --out assets/house_parts/orc_camp; door-leaf-narrow is the project's own work (tools/house_lab/leaf_parts.py), remade by python3 -m tools.house_lab.leaf_parts --out assets/house_parts"

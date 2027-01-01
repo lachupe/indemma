@@ -33,7 +33,9 @@ Load tests and changes up to 2026-12-07: [perf/progress.md](../perf/progress.md)
 
 FrameBudget lends time left by the preceding queue immediately. A queue asking for work with
 a priority and receiving zero can reserve a turn next frame. One frame of waiting offsets
-one priority level. The reservation follows a smoothed charge bounded to 1–3 ms, always inside
+one priority level. A queue may name the slice it needs (`take(owner, priority, whole)`): a smaller
+leftover is lent and its place in the queue kept. `queue(owner, priority)` keeps a place without asking
+for time. The reservation follows a smoothed charge bounded to 1–3 ms, always inside
 the available time. Only one reservation is active. It ends on an offer or expires after a
 frame without demand. If the same queue wins again after missing its reservation, earlier
 optional batches yield until it gets its turn. Body work keeps its ordinary allowance.
