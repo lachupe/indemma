@@ -836,7 +836,10 @@ the door on the side of the way, windows on the front and on the sides that `bak
 - The door is as large as the type says (2.1 m for a home, 2.7 by 2.6 for a barn). The way keeps its own opening, held as `way_opening`, which `portal_fits()` compares with the way's record.
 - The stone foot goes 1.4 m below the floor. It is drawn with the ground stones, so it does not lift the house.
 - A corner's alpha says how far a part is seen: 0 near only, 0.7 middle distance too, 1 at every distance.
-- `own_grain` in `materials.json` lays the scan by the part's own coordinates, in metres along the grain.
+- `own_grain` in `materials.json` lays the scan by the part's own coordinates, in metres along the grain. A box or a hull of the plan has none:
+  `level_grain` beside it lays its boards level along each face, measured from the middle of the house, so neighbours in one
+  wall run on and a turned wall is not smeared. Flat faces only. `land_plank` in `whole_forms.json` gives one house on the
+  land `laid_plank`, the plank's own scan laid so.
 
 ## Materials
 

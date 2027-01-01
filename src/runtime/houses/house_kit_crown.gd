@@ -31,6 +31,7 @@ const GROUND_PARTS: Array[String] = ["home_foot", "home_foot_corner", "home_wood
 const GROUND_STONE: String = "home_stone"
 const GOLDEN: float = 0.6180339887498949
 const LAP: float = 0.01
+const LIES_FLAT: float = 0.999
 const LAP_STEP: float = 0.016
 const ROOM_WALL_PARTS: Array[String] = ["tower_wall", "ashlar"]
 const ROOM_WALL: float = 2.0
@@ -600,6 +601,20 @@ static func course_values(kind: String) -> Dictionary:
 	return values
 
 
+static func lies_level(kind: String) -> bool:
+	return TypedRead.flag(TypedRead.dict(TypedRead.dict(HouseScans.spec_doc(), "materials"), kind), "level_grain")
+
+
+static func level_marks(points: PackedVector3Array, facing: PackedVector3Array) -> PackedVector2Array:
+	var marks := PackedVector2Array()
+	marks.resize(points.size())
+	for i: int in points.size():
+		var out := facing[i]
+		var along := Vector3.RIGHT if absf(out.y) > LIES_FLAT else out.cross(Vector3.UP).normalized()
+		marks[i] = Vector2(points[i].dot(out.cross(along)), points[i].dot(along))
+	return marks
+
+
 static func _emit_piece(tool: SurfaceTool, p: Dictionary, part: String, kind: String, sz: Vector3, xform: Transform3D,
 		stock: HouseKitParts.Stock) -> void:
 	if kind == "box" and part in ["thatch_eave", "thatch_ridge", "ridge"]:
@@ -717,10 +732,12 @@ class Sheet:
 	var lod: float = 1.0
 	var middle_error: float = 0.0
 	var far_error: float = 0.0
+	var level_grain: bool = false
 
 	func _init(pour: Pour, key: String) -> void:
+		level_grain = HouseKitCrown.lies_level(pour.kinds[key][0])
 		if pour.tools.has(key) and not (pour.parts.has(key) or pour.plain.has(key) or pour.middle.has(key) or pour.far.has(key) or pour.only_near.has(key) or pour.near_middle.has(key)):
-			arrays = pour.tools[key].commit_to_arrays()
+			arrays = drawn_of(pour.tools[key])
 		else:
 			layer(pour, key)
 
@@ -740,10 +757,18 @@ class Sheet:
 		middle_error = maxf(middle_error, errors[0])
 		far_error = maxf(far_error, errors[1])
 
+	func drawn_of(tool: SurfaceTool) -> Array:
+		var drawn := tool.commit_to_arrays()
+		if level_grain and drawn[Mesh.ARRAY_VERTEX] is PackedVector3Array:
+			var points: PackedVector3Array = drawn[Mesh.ARRAY_VERTEX]
+			var facing: PackedVector3Array = drawn[Mesh.ARRAY_NORMAL]
+			drawn[Mesh.ARRAY_TEX_UV] = HouseKitCrown.level_marks(points, facing)
+		return drawn
+
 	func boxes(held: Dictionary[String, SurfaceTool], key: String) -> PackedInt32Array:
 		var from := vertices.size()
 		if held.has(key):
-			var drawn: Array = held[key].commit_to_arrays()
+			var drawn := drawn_of(held[key])
 			if drawn[Mesh.ARRAY_VERTEX] is PackedVector3Array:
 				var points: PackedVector3Array = drawn[Mesh.ARRAY_VERTEX]
 				var facing: PackedVector3Array = drawn[Mesh.ARRAY_NORMAL]

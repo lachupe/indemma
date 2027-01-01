@@ -32,6 +32,7 @@
     "rubble": {"layer": "castle_wall_slates", "metres": 2.5, "tint": "ffffff", "rough": 0.95, "bump": 1.2, "coat": 0.3, "wear_foot": 0.85},
     "timber": {"layer": "rough_wood", "metres": 1.4, "tint": "8a6c56", "rough": 0.9, "bump": 1.0, "coat": 0.35, "wear_foot": 0.7},
     "plank": {"layer": "weathered_brown_planks", "metres": 1.8, "tint": "ac9c88", "rough": 0.9, "bump": 1.0, "coat": 0.35, "wear_foot": 0.75},
+    "laid_plank": {"layer": "weathered_brown_planks", "metres": 1.8, "tint": "ac9c88", "rough": 0.9, "bump": 1.0, "coat": 0.35, "wear_foot": 0.75, "own_grain": true, "level_grain": true},
     "boards": {"layer": "Planks037A", "metres": 2.2, "tint": "e0d0bc", "rough": 0.85, "bump": 0.8, "coat": 0.5, "wear_foot": 0.75},
     "oak": {"layer": "old_planks_02", "metres": 1.6, "tint": "94704e", "rough": 0.85, "bump": 1.0, "coat": 0.35, "wear_foot": 0.6},
     "stone": {"layer": "medieval_blocks_03", "metres": 3.0, "tint": "f4f0e8", "rough": 0.95, "bump": 1.0, "coat": 0.3, "wear_foot": 0.85},

@@ -255,6 +255,10 @@ def board_of(material: str) -> str:
     return "plank" if material == "log" else material
 
 
+def on_land(form: dict, material: str) -> str:
+    return choice(form, "land_plank", material) if material == "plank" else material
+
+
 def logged(row: dict, side: str, within: bool, small: bool) -> list[dict]:
     """The logs of a stretch of wall lie with their backs in the board, their fronts where the board's face was."""
     foot, high = row["origin"][1] - row["size"][1] / 2, row["size"][1]
@@ -468,6 +472,8 @@ def land_rows(room: str, form: dict, made: Laid, shift: float) -> list[dict]:
         row = {name: value for name, value in row.items() if name != "ground"}
         if "/fill-" in row["key"]:
             row.update(material=board_of(group(form, "wall")["material"]), colour=group(form, "wall")["colour"])
+        if "material" in row:
+            row["material"] = on_land(form, row["material"])
         rows.append({**row, "key": f"{room}/{row['key']}", "origin": [round(row["origin"][0] + shift, 4), *row["origin"][1:]]})
     return rows
 

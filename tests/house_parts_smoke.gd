@@ -26,6 +26,7 @@ func run() -> void:
 	gable_light()
 	recorded_errors()
 	detail_rows()
+	laid_planks()
 	leaf_surfaces()
 	floor_line()
 	slices()
@@ -494,6 +495,66 @@ func detail_rows() -> void:
 			counts.append((own[key] as PackedInt32Array).size() / 3)
 		node.free()
 	check_eq(counts, PackedInt32Array([36, 24, 12]), "A row of near detail is only in the near level, a middle row in near and middle, an unnamed row in all three")
+
+
+func plank_rows(material: String) -> Array:
+	var given := {"role": "exterior", "material": material, "colour": "8f7d66"}
+	var rows: Array = [
+		row("left", "plain_end", Vector3(-1.0, 1.5, 4.0), Vector3(2.0, 3.0, 0.3), given),
+		row("right", "wall_half", Vector3(1.0, 1.0, 4.0), Vector3(2.0, 2.0, 0.3), given),
+		row("sill", "window", Vector3(0.0, 2.5, -4.0), Vector3(1.2, 0.75, 0.7), given.merged({"detail": 0}, true)),
+		cube("gable", Vector3(0.0, 4.0, 0.0), given)]
+	for yaw: float in [90.0, 180.0, 270.0, 37.0]:
+		rows.append(row("turned-%d" % yaw, "plain_end", Vector3(6.0, 1.5, yaw), Vector3(1.2, 3.0, 0.3), given.merged({"yaw": yaw}, true)))
+	rows.append(row("leaning", "plain_end", Vector3(-6.0, 1.5, 0.0), Vector3(1.2, 3.0, 0.3), given.merged({"yaw": 20.0, "pitch": 25.0}, true)))
+	return rows
+
+
+func laid_planks() -> void:
+	var worn: Array[Array] = []
+	for material: String in ["plank", "laid_plank"]:
+		var nodes := poured({"placements": plank_rows(material)})
+		check_eq(nodes.size(), 1, "%s: one colour of plank is one surface" % material)
+		worn.append(GpuReadback.arrays(nodes[0].mesh, 0))
+		check_eq((nodes[0].material_override as ShaderMaterial).get_shader_parameter("own_grain") == true, material == "laid_plank", "%s: only the laid plank reads its own coordinates" % material)
+		nodes[0].free()
+	for field: int in [Mesh.ARRAY_VERTEX, Mesh.ARRAY_NORMAL, Mesh.ARRAY_COLOR, Mesh.ARRAY_TEX_UV2, Mesh.ARRAY_INDEX]:
+		check(worn[0][field] == worn[1][field], "Laying the plank moves no corner, normal, shade or face: %d" % field)
+	var plain: PackedVector2Array = worn[0][Mesh.ARRAY_TEX_UV]
+	check(Array(plain).all(func(mark: Vector2) -> bool: return mark == Vector2.ZERO), "The common plank still carries no coordinates")
+	var points: PackedVector3Array = worn[1][Mesh.ARRAY_VERTEX]
+	var facing: PackedVector3Array = worn[1][Mesh.ARRAY_NORMAL]
+	var marks: PackedVector2Array = worn[1][Mesh.ARRAY_TEX_UV]
+	var index: PackedInt32Array = worn[1][Mesh.ARRAY_INDEX]
+	var stretched := 0
+	var tilted := 0
+	var mirrored := 0
+	var seams: Dictionary[Vector3, Vector2] = {}
+	var broken := 0
+	for at: int in range(0, index.size(), 3):
+		var a := index[at]
+		var b := index[at + 1]
+		var c := index[at + 2]
+		for pair: Vector2i in [Vector2i(a, b), Vector2i(b, c), Vector2i(c, a)]:
+			if absf(marks[pair.x].distance_to(marks[pair.y]) - points[pair.x].distance_to(points[pair.y])) > 0.001:
+				stretched += 1
+			if absf(facing[a].y) < 0.001 and absf(marks[pair.y].x - marks[pair.x].x + points[pair.y].y - points[pair.x].y) > 0.001:
+				tilted += 1
+		var along := marks[b] - marks[a]
+		var over := marks[c] - marks[a]
+		if (points[b] - points[a]).cross(points[c] - points[a]).dot(facing[a]) * (along.y * over.x - along.x * over.y) <= 0.0:
+			mirrored += 1
+		for corner: int in [a, b, c]:
+			if facing[corner].z > 0.999 and is_equal_approx(points[corner].z, 4.15):
+				var spot := points[corner].snappedf(0.001)
+				if seams.has(spot) and not seams[spot].is_equal_approx(marks[corner]):
+					broken += 1
+				seams[spot] = marks[corner]
+	check(index.size() > 0 and seams.size() >= 6, "The planks are drawn and two of them meet")
+	check_eq(stretched, 0, "A metre of any face, turned or leaning, is a metre of the scan")
+	check_eq(tilted, 0, "The boards of every upright face lie level")
+	check_eq(mirrored, 0, "No face reads the scan from behind")
+	check_eq(broken, 0, "Two planks of one wall agree where they meet")
 
 
 func leaf_surfaces() -> void:

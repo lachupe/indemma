@@ -423,6 +423,7 @@
    "wall_material": {"is": "plank", "ours": "as on the home that stands there; the words name no wall"},
    "wall_colour": {"is": "8f7d66", "ours": "as on the home that stands there"},
    "wall_pattern": {"is": "boards", "ours": "as on the home that stands there"},
+   "land_plank": {"is": "laid_plank", "ours": "the same scan laid along each wall face by the house's own measure, a trial on this house alone"},
    "lining_material": {"is": "plank", "ours": "the wall seen outside is the wall inside"},
    "lining_colour": {"is": "87765f", "ours": "the colour of the wall, a little darker"},
    "tall": {"is": 3.4, "ours": "a comfortable height"},

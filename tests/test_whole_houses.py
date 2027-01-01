@@ -274,10 +274,11 @@ class WholeHouses(unittest.TestCase):
     def test_the_corners_of_a_house_on_the_land_have_the_colour_of_its_walls(self):
         for name, drawn in whole_houses.outsides().items():
             for room in {row["key"].split("/")[0] for row in drawn["placements"] if "/fill-" in row["key"]}:
-                wall = whole_plan.group(whole_plan.forms()[room], "wall")
+                form = whole_plan.forms()[room]
+                wall = whole_plan.group(form, "wall")
                 worn = {(row["material"], row.get("colour")) for row in drawn["placements"] if row["key"].startswith(f"{room}/") and "/fill-" in row["key"]}
                 with self.subTest(house=name, room=room):
-                    self.assertEqual(worn, {(whole_plan.board_of(wall["material"]), wall["colour"])})
+                    self.assertEqual(worn, {(whole_plan.on_land(form, whole_plan.board_of(wall["material"])), wall["colour"])})
 
     def test_the_stone_foot_runs_unbroken_from_corner_to_corner(self):
         for drawn in [*self.plans.values(), *whole_houses.outsides().values()]:
