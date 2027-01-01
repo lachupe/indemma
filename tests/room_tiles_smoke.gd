@@ -1215,7 +1215,7 @@ func check_course_rule() -> void:
 	check_eq(made_by, [true, true, false, false] as Array[bool], "course: only what is built or carved is made")
 	for mesh: String in ["thicket", "rock", "fence"]:
 		check(mesh in PropPlan.COURSE_MESHES, "course: what is made keeps clear of %s" % mesh)
-	check(PropPlan.FENCE_MESHES == ["fence"] as Array[String], "course: a natural prop keeps clear of a fence alone")
+	check_eq(PropPlan.FENCE_MESHES, ["fence"] as Array[String], "course: a natural prop keeps clear of a fence alone")
 	var wide: Vector3 = PropPlan.course_circle(Vector2(24.0, -4.0), 0.5, Vector2(16.0, 0.0), Vector2(2.0, 1.0))
 	check(wide.is_equal_approx(Vector3(4.0, 4.0, 0.5 / sqrt(2.0))), "course: a piece is read in the room's own stretch per axis")
 	view.free()
