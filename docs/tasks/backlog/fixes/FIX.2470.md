@@ -71,3 +71,7 @@ Blockers / unverified: the warning and the picture in the game
 ## After the review 2026-12-31
 
 Branch fix/walls-tharbad-1231 @ eac84605a5. House ends closed at 11506, 11507, 11515 and 11520 (fill); 11507 north asserted; the empty ring_houses table is gone; an edit of street_plots.json lays only the storeys it touches; tests/test_tharbad_ring_baked.py lays the real ring and checks 11499, 11523, 11527 and 11556; 11578 west becomes a house wall by its words. Correction: 11522 north changes from town wall pieces to its own house wall. Not run: gate, bake, Godot (two smoke tests were changed), test_house_drawers_ratchet.
+
+## Note 2027-01-01
+
+2027-01-01: 11578 west (Chapman's Lane) goes back to the low wall it has today (947751aaf6 in integration/shared-bake-0101). No house fits its lot, which the Humble Workshop 11580 stands over, and the old panel would be refused outside the list of old places. A real house wall there needs a new plan, for a later bake. Supersedes '11578 west becomes a house wall by its words'.
