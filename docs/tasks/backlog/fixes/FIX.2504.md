@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Note 2027-01-01
+
+Found 2027-01-01 during the survey of all cave storeys for FEAT.931: in space:the-troll-caves, storeys -3 and -1, one wall end at a brow folds over itself. It is there on main too, so not from the new ceilings. Low.
