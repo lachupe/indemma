@@ -5,7 +5,7 @@ signal edit_requested
 signal edit_requested_key(key_text: String)
 
 const UNIT: float = 36.0
-const LEAST_UNIT: float = 36.0
+const LEAST_UNIT: float = 32.0
 const GAP: float = 2.0
 const CATEGORIES: Array[StringName] = [&"move", &"combat", &"slots", &"dialogs"]
 const WORDS: Dictionary[StringName, String] = {

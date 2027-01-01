@@ -396,9 +396,10 @@ func place_wide(panel: Control) -> void:
 	var area: Rect2 = hud.settings_region()
 	var most_w: float = float(CLASSES[&"workspace"]["most"])
 	var width: float = minf(area.size.x, most_w)
-	var min_w: float = panel.get_combined_minimum_size().x
-	width = minf(maxf(width, min_w), area.size.x)
-	var target_h: float = minf(area.size.y, maxf(panel.get_combined_minimum_size().y, area.size.y * 0.90))
+	var target_h: float = minf(area.size.y, area.size.y * 0.90)
+	var fitted: Vector2 = fit_content(panel, target_h)
+	width = minf(maxf(width, fitted.x), area.size.x)
+	target_h = minf(maxf(target_h, fitted.y), area.size.y)
 	var placed: Rect2 = window_rect(area, Vector2(width, target_h).floor())
 	panel.position = placed.position
 	panel.size = placed.size
