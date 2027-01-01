@@ -259,7 +259,7 @@ static func slab_swings(catalogue: MapCatalogue, id: String) -> Array[Rect2]:
 	for pair: Variant in WayRecords.sides_of(catalogue, id):
 		var row: Dictionary = TypedRead.dict(WayRecords.sides(catalogue), str((pair as Array)[0]))
 		var seat: Dictionary = TypedRead.dict(TypedRead.dict(row, "leaf"), "seat")
-		if not seat.is_empty() and TypedRead.text(seat, "face") == str((pair as Array)[1]):
+		if not seat.is_empty() and TypedRead.text(seat, "face") == str((pair as Array)[1]) and not catalogue.side_concealed(row):
 			kept.append(slab_swing(TypedRead.dict(TypedRead.dict(row, "faces"), TypedRead.text(seat, "face")), seat))
 	return kept
 

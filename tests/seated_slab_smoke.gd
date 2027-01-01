@@ -21,6 +21,7 @@ func run() -> void:
 	a_slab_with_no_seat_hangs_as_before()
 	a_leaf_told_to_turns_one_way()
 	the_floor_it_sweeps_is_kept_clear()
+	its_sweep_is_kept_clear_once_the_way_is_known()
 	end_test(1 if failed else 0)
 
 func row_of(rim: Array = SQUARE, found_leaf: String = "") -> Dictionary:
@@ -144,6 +145,7 @@ func its_stone_turns_with_it() -> void:
 			for piece: MeshInstance3D in [slab, behind]:
 				var worn := piece.material_override as ShaderMaterial
 				check(not worn in stones, "its stone is its own")
+				check_eq(Palette.faded(worn), Palette.faded(Palette.root_of(worn)), "it fades into the wall's one faded stone")
 				var turn: Vector4 = worn.get_shader_parameter("stone_turn")
 				var pivot: Vector3 = stands * Vector3(turn.x, 0.0, turn.y)
 				for point: Vector3 in GpuReadback.arrays(piece.mesh, 0)[Mesh.ARRAY_VERTEX]:
@@ -190,3 +192,20 @@ func the_floor_it_sweeps_is_kept_clear() -> void:
 				check(kept.has_point(Vector2(at.x, at.z)), "%s: %s is swept and kept clear (%s)" % [side, at, kept])
 		check(not kept.has_point(Vector2.ZERO), "%s: the room's middle stays free" % side)
 		holder.free()
+
+func its_sweep_is_kept_clear_once_the_way_is_known() -> void:
+	for covered: bool in [false, true]:
+		var row := row_of()
+		for word: String in ["secret", "covered"]:
+			row["faces"]["a"][word] = covered
+		var map := MapCatalogue.new()
+		var records := WayRecords.new()
+		records.side_rows = {row["key"]: row}
+		map.set_meta(&"way_records", records)
+		check_eq(KeptClear.slab_swings(map, "1").size(), 1, "with every way known its sweep is kept clear")
+		check_eq(KeptClear.slab_swings(map, "2").size(), 0, "the room across keeps nothing clear")
+		var policy := DiscoveryPolicy.of(map)
+		policy.enabled = true
+		check_eq(KeptClear.slab_swings(map, "1").size(), 0 if covered else 1, "before the way is known")
+		policy.learn("1", "east")
+		check_eq(KeptClear.slab_swings(map, "1").size(), 1, "and after")

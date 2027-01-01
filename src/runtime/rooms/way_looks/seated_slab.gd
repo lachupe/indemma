@@ -40,7 +40,7 @@ static func hang(view: MapRoomView, node: Node3D, seat: Dictionary, zero: float,
 
 static func own_stone(stone: Material) -> Material:
 	var rock := stone as ShaderMaterial
-	return rock.duplicate() as ShaderMaterial if rock != null and rock.shader == RockMass.SHELL_SHADER else stone
+	return Palette.own_copy(rock) if rock != null and rock.shader == RockMass.SHELL_SHADER else stone
 
 static func piece(called: String, mesh: Mesh, material: Material) -> MeshInstance3D:
 	var made := MeshInstance3D.new()
