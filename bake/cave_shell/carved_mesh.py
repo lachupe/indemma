@@ -1,0 +1,158 @@
+"""The meshes of carved rock (carved.py): thinned, cut along a height, joined to the plain walls, and looked at from inside for holes."""
+from __future__ import annotations
+
+import ctypes
+
+import numpy as np
+
+from bake.cave_shell import mesh, worn
+from bake.cave_shell.distinct import distinct
+from bake.shared import native
+
+ERROR = 0.05              # units the thinned surface may leave the fine one
+LONGEST = 3.0             # units of its longest side
+TONE_COST = 0.04          # units of error a whole step of shade counts as
+SKIRT = 0.7               # units back into the rock of the strip along a seam's edges
+RAYS = 128
+BEHIND = 2.0              # units ahead past a triangle's back within which rock still stops the eye
+EYE = 1.7
+WAYS_SEEN = tuple((np.cross(ahead, up), np.array(up), np.array(ahead)) for ahead, up in (
+    ((1.0, 0, 0), (0, 1.0, 0)), ((-1.0, 0, 0), (0, 1.0, 0)), ((0, 0, 1.0), (0, 1.0, 0)), ((0, 0, -1.0), (0, 1.0, 0)), ((0, 1.0, 0), (1.0, 0, 0)), ((0, -1.0, 0), (1.0, 0, 0))))
+
+
+def kernel():
+    lib = native.library("carved_rock")
+    if lib is None:
+        raise RuntimeError("the carved rock needs a C compiler: %s" % native.kernel_status("carved_rock")["why"])
+    p, i64, f64 = ctypes.c_void_p, ctypes.c_int64, ctypes.c_double
+    lib.thin_mesh.argtypes = [i64, p, p, p, i64, p, f64, i64, f64, f64]
+    lib.thin_mesh.restype = i64
+    lib.carved_form.argtypes = [i64, p, p, p, p, p, p]
+    lib.carved_form.restype = None
+    lib.carved_noise.argtypes = [i64, p, i64, p]
+    lib.carved_noise.restype = None
+    lib.true_distance.argtypes = [i64, i64, i64, p]
+    lib.true_distance.restype = i64
+    lib.seen_from.argtypes = [i64, p, p, i64, f64, p, p, p]
+    lib.seen_from.restype = i64
+    return lib
+
+
+def open_rays(parts, eye):
+    """(six square views of RAYS x RAYS) of an eye at a shell point: whether a ray meets a triangle's back before any front, or nothing."""
+    names = [n for n in mesh.HOLLOW if n in parts and len(parts[n][2])]
+    at = np.cumsum([0] + [len(parts[n][0]) for n in names])
+    v = np.concatenate([parts[n][0] for n in names]) - eye
+    tri = np.ascontiguousarray(np.concatenate([np.asarray(parts[n][2]).reshape(-1, 3) + k for n, k in zip(names, at, strict=False)]), np.int64)
+    out = np.zeros((6, RAYS, RAYS), "u1")
+    front, back = (np.zeros((RAYS, RAYS), "f4") for _ in range(2))
+    for k, axes in enumerate(WAYS_SEEN):
+        p = np.ascontiguousarray(v @ np.stack(axes, axis=1), float)
+        kernel().seen_from(len(tri), native.ptr(p), native.ptr(tri), RAYS, BEHIND, native.ptr(front), native.ptr(back), native.ptr(out[k]))
+    return out
+
+
+def leaks(f, plain, parts):
+    """[(room, rays)]: how many rays from an eye in the middle of each carved room pass through the carved hollow where the plain one stopped them."""
+    found = []
+    for r in f.members:
+        x, y = (np.array([c]) for c in r.centre)
+        if worn.shares_at(f, x, y)[0] <= 0.0:
+            continue
+        eye = np.array([x[0], mesh.heights(f, x, y)[0][0] + EYE, -y[0]])
+        passed = (open_rays(parts, eye) > 0) & (open_rays(plain, eye) == 0)
+        if passed.any():
+            found.append((r.id, int(passed.sum())))
+    return found
+
+
+def thinned(v, tone, held, tri, longest=LONGEST):
+    v, tone, held, tri = np.ascontiguousarray(v, float), np.ascontiguousarray(tone, float), np.ascontiguousarray(held, np.uint8), np.ascontiguousarray(tri, np.int32).copy()
+    if kernel().thin_mesh(len(v), native.ptr(v), native.ptr(tone), native.ptr(held), len(tri), native.ptr(tri), ERROR ** 2, 0, TONE_COST, longest) < 0:
+        raise MemoryError("the carved rock could not be thinned")
+    return tri[tri[:, 0] >= 0].astype(np.int64)
+
+
+def borders(n, tri):
+    """Which of `n` points lie on an edge that is not one of just two triangles."""
+    edges, _first, _back, count = distinct(np.sort(np.concatenate([tri[:, [0, 1]], tri[:, [1, 2]], tri[:, [2, 0]]]), axis=1))
+    held = np.zeros(n, bool)
+    held[edges[count != 2]] = True
+    return held
+
+
+def pieces(n, tri):
+    """The number of the joined piece each point is of."""
+    label = np.arange(n)
+    e = np.concatenate([tri[:, [0, 1]], tri[:, [1, 2]]])
+    while True:
+        low = label.copy()
+        np.minimum.at(low, e[:, 0], label[e[:, 1]])
+        np.minimum.at(low, e[:, 1], label[e[:, 0]])
+        while True:
+            jump = low[low]
+            if (jump == low).all():
+                break
+            low = jump
+        if (low == label).all():
+            return label
+        label = low
+
+
+def split_at(v, rows, tri, d):
+    """The triangles cut where `d` goes through 0: (points, [their rows], triangles below, triangles above)."""
+    side = d[tri] > 0
+    mixed = side.any(axis=1) & ~side.all(axis=1)
+    below, above = [tri[~side.any(axis=1)]], [tri[side.all(axis=1)]]
+    cut, s = tri[mixed], side[mixed]
+    lone = np.where(s.sum(axis=1) == 1, np.argmax(s, axis=1), np.argmax(~s, axis=1))
+    up = s.sum(axis=1) == 1
+    r = np.arange(len(cut))
+    a, b, c = cut[r, lone], cut[r, (lone + 1) % 3], cut[r, (lone + 2) % 3]
+    edges = np.sort(np.concatenate([np.stack([a, b], axis=1), np.stack([a, c], axis=1)]), axis=1)
+    if len(edges):
+        uniq, back = np.unique(edges, axis=0, return_inverse=True)
+        back = back.reshape(-1)
+        t = (d[uniq[:, 0]] / (d[uniq[:, 0]] - d[uniq[:, 1]]))[:, None]
+        new = len(v) + back
+        v = np.concatenate([v, v[uniq[:, 0]] * (1 - t) + v[uniq[:, 1]] * t])
+        rows = [np.concatenate([row, row[uniq[:, 0]] * (1 - (t if row.ndim > 1 else t[:, 0])) + row[uniq[:, 1]] * (t if row.ndim > 1 else t[:, 0])]) for row in rows]
+        p, q = new[:len(cut)], new[len(cut):]
+        one = np.stack([a, p, q], axis=1)
+        two = np.concatenate([np.stack([p, b, c], axis=1), np.stack([p, c, q], axis=1)])
+        above += [one[up], two[np.tile(~up, 2)]]
+        below += [one[~up], two[np.tile(up, 2)]]
+    return v, rows, np.concatenate(below), np.concatenate(above)
+
+
+def open_edges(rows):
+    """(points, normals, the edges one triangle alone uses as (from, to) in its turn, their keys) of [(points, normals, triangles)], welded."""
+    v, n = (np.concatenate([row[k] for row in rows]) for k in (0, 1))
+    at = np.cumsum([0] + [len(row[0]) for row in rows])
+    tri = np.concatenate([row[2] + k for row, k in zip(rows, at, strict=False)])
+    weld = distinct(np.rint(v * 64).astype(np.int64))[2].reshape(-1)
+    e = np.concatenate([tri[:, [0, 1]], tri[:, [1, 2]], tri[:, [2, 0]]])
+    _key, _first, which, count = distinct(np.sort(weld[e], axis=1))
+    e = e[(count[which.reshape(-1)] == 1) & (weld[e[:, 0]] != weld[e[:, 1]])]
+    return v, n, e, np.sort(np.rint(v[e] * 64).astype(np.int64), axis=1).reshape(-1, 6)
+
+
+def skirt(rows, before=None):
+    """A strip two triangles wide seen from both sides, SKIRT back into the rock from each open edge of a surface that was none `before`:
+    where the carved rock and the plain wall it meets stand a little apart, the eye meets rock between them."""
+    rows = [(v, n, np.asarray(t).reshape(-1, 3)) for v, n, t in rows if len(t)]
+    if not rows:
+        return np.zeros((0, 3)), np.zeros((0, 3)), np.zeros((0, 3), int)
+    v, n, e, key = open_edges(rows)
+    if before is not None and len(e):
+        old = {tuple(k) for k in open_edges([row for row in before if len(row[2])])[3].tolist()}
+        e = e[[tuple(k) not in old for k in key.tolist()]]
+    used, e = np.unique(e, return_inverse=True)
+    e, k = e.reshape(-1, 2), len(used)
+    strip = np.concatenate([np.stack([e[:, 0], e[:, 1], e[:, 1] + k], axis=1), np.stack([e[:, 0], e[:, 1] + k, e[:, 0] + k], axis=1)])
+    return np.concatenate([v[used], v[used] - n[used] * SKIRT]), np.concatenate([n[used], n[used]]), np.concatenate([strip, strip[:, ::-1]])
+
+
+def joined(part, more):
+    v, n, t = part
+    return (np.concatenate([v, more[0]]), np.concatenate([n, more[1]]), np.concatenate([np.asarray(t).reshape(-1, 3), more[2] + len(v)]))

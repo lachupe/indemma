@@ -1,0 +1,412 @@
+"""The hollow of a storey as depths in a volume, moved by the form of water-worn and broken stone (bake/shared/carved_rock.c): what carved.py
+takes the rock's surface from, and what the things that hang on it or lean against it read."""
+from __future__ import annotations
+
+import numpy as np
+
+from bake.cave_shell import mesh, worn
+from bake.cave_shell.carved_mesh import kernel
+from bake.shared import native
+from bake.shared.noise import smoothstep
+
+COARSE = 0.6              # units from one depth kept to the next
+TIMES = 3                 # finer the surface is taken at
+FINE = COARSE / TIMES
+SIDE = 16                 # coarse cells a side of a block
+ROUND = 5                 # coarse cells round it
+MARGIN = 20               # coarse cells round a window as far as which a depth, a share or a scale in it is told by what lies there
+UNDER = 1.5               # units the rock goes on under the ground
+OVER = 7.0                # units of rock over the highest roof
+REACH = 6.5               # units into a hollow as far as which the form reaches
+CALM = 0.35
+WITHIN = 1.2              # units inside a hollow from which its rooms say how its rock is carved
+TIGHT = 0.1
+BROAD = 3.5               # units of a hollow's depth over 1.2 from which the rock is carved whole
+LOST_FROM = 2.5           # units under the highest roof near by over which the rock of a roof the words call unseen is lost in darkness
+FOLLOWED = 20             # coarse cells a room's share is followed through its hollow
+STOREYS_NEAR, OTHER_NEAR = 3, 6.0
+SHADES = ((0.5, 0.62), (1.2, 0.62), (2.6, 0.62))
+DRIPS = 0.064             # share of the spots 0.4 units apart where one may hang
+WAY_CLEAR, MIDDLE_CLEAR = 1.6, 2.2     # units off a walking line and a room's middle where no dripstone stands
+
+
+def shift(a, ax, n, fill):
+    out = np.full_like(a, fill)
+    to, of = [slice(None)] * a.ndim, [slice(None)] * a.ndim
+    to[ax], of[ax] = (slice(None, -n), slice(n, None)) if n > 0 else (slice(-n, None), slice(None, n))
+    out[tuple(to)] = a[tuple(of)]
+    return out
+
+
+def most(a, reach):
+    """The largest value within `reach` units, in a box."""
+    for ax in range(a.ndim):
+        wide = a
+        for n in range(1, int(round(reach / COARSE)) + 1):
+            wide = np.maximum(wide, np.maximum(shift(a, ax, n, -np.inf), shift(a, ax, -n, -np.inf)))
+        a = wide
+    return a
+
+
+def soft(a, times):
+    for _ in range(times):
+        for ax in range(a.ndim):
+            pad = [(0, 0)] * a.ndim
+            pad[ax] = (1, 1)
+            wide = np.pad(a, pad, mode="edge")
+            a = 0.5 * a + 0.25 * (np.take(wide, range(2, wide.shape[ax]), ax) + np.take(wide, range(wide.shape[ax] - 2), ax))
+    return a
+
+
+def followed(a, hollow, known):
+    """`a` where `known`, the nearest of it through the `hollow` elsewhere in it, and in the rock that of the hollow it stands round."""
+    value, known = np.where(known, a, 0.0), known.copy()
+    for where in (hollow, True):
+        for _ in range(FOLLOWED):
+            told, sums = known.astype(np.float32), np.where(known, value, 0.0).astype(np.float32)
+            for ax in range(a.ndim):
+                told, sums = (b + shift(b, ax, 1, 0.0) + shift(b, ax, -1, 0.0) for b in (told, sums))
+            new = ~known & (told > 0) & where
+            if not new.any():
+                break
+            value[new] = sums[new] / told[new]
+            known |= new
+    return soft(value, 1)
+
+
+def sampled(v, tri, apart):
+    """Points over triangles, no farther than about `apart`."""
+    a, b, c = (v[tri[:, k]] for k in range(3))
+    size = np.maximum(np.linalg.norm(b - a, axis=1), np.linalg.norm(c - a, axis=1))
+    out = []
+    steps = np.clip(np.ceil(size / apart), 1, 12).astype(int)
+    for n in np.unique(steps):
+        at = steps == n
+        for i in range(n + 1):
+            for j in range(n + 1 - i):
+                out.append(a[at] + (b - a)[at] * (i / n) + (c - a)[at] * (j / n))
+    return np.concatenate(out) if out else np.zeros((0, 3))
+
+
+class Volume:
+    """The plain hollow of a storey as depths on a coarse grid (x, y, height), and how much of the form each place takes."""
+
+    def __init__(self, f, window, rock=None, span=None):
+        """`window`: (low x, low y, high x, high y) in coarse cells. `rock`: points (x, y, height) of the plain walls and roof, which the
+        depths meet where little of the form is taken. `span`: the lowest and the highest coarse cell, else by the hollow."""
+        self.f, self.level = f, f.storey * mesh.LEVEL
+        low, high = np.array(window[:2]), np.array(window[2:])
+        self.x, self.y = (np.arange(low[k], high[k] + 1) * COARSE for k in (0, 1))
+        X, Y = np.meshgrid(self.x, self.y, indexing="ij")
+        flat = X.ravel(), Y.ravel()
+
+        def plan(a):
+            return np.nan_to_num(np.broadcast_to(np.asarray(a, float), (X.size,)).reshape(X.shape), posinf=99.0, neginf=-99.0)
+        own = plan(worn.as_tiles(f, *flat, lambda g: worn.room_share(g, *flat)))
+        self.any = bool((own > 0.0).any())
+        if not self.any:
+            return
+        F = f(*flat)
+        floor, base = mesh.heights(f, *flat)
+        limit = mesh.roof_limit(f, *flat)
+        self.F, self.floor, self.limit = plan(F), plan(floor), plan(limit)
+        self.roof = plan(np.minimum(worn.plain(f, lambda: mesh.plain_roof(f, *flat, F, base, mesh.seed_of(f))), limit))
+        hollow = self.F < 2.0
+        if span is None:
+            span = (self.floor[hollow].min() - UNDER - 1.0, self.roof[hollow].max() + OVER) if hollow.any() else (0.0, OVER)
+            span = int(np.floor(span[0] / COARSE)), int(np.ceil(span[1] / COARSE))
+        self.span = span
+        self.low = np.array([*low, span[0]])
+        self.z = np.arange(span[0], span[1] + 1) * COARSE
+        self.shape = np.array([len(self.x), len(self.y), len(self.z)])
+        Z = self.z[None, None, :]
+        up, side = Z - self.roof[:, :, None], np.broadcast_to(self.F[:, :, None], tuple(self.shape))
+        phi = np.where((up > 0) & (side > 0), np.hypot(np.maximum(up, 0), np.maximum(side, 0)), np.maximum(up, side)).astype("f4")
+        told = plan(worn.told_at(f, *flat)) > 0.5
+        known = told[:, :, None] & (phi < -WITHIN) & (self.floor[:, :, None] < Z)
+        self.share = (followed(np.broadcast_to(own[:, :, None].astype("f4"), phi.shape), phi < 0.0, known) * plan(worn.calm_at(f, *flat))[:, :, None]).astype("f4")
+        plainly = 1.0 - np.clip((self.share - CALM) / 0.3, 0.0, 1.0)
+        if rock is not None and len(rock):
+            at = np.rint(rock / COARSE).astype(int) - self.low
+            rock = rock[((at >= 0) & (at < self.shape)).all(axis=1)]
+            phi = (phi + (self.fitted(phi, rock) - phi) * plainly).astype("f4")
+        phi = distance(phi)
+        self.phi = (phi + (soft(phi, 2) - phi) * (1.0 - plainly)).astype("f4")
+        self.scale = self.scaled(np.maximum(-self.phi, 0.0)).astype("f4")
+        self.edge = plan(mesh.EDGE_OUT - mesh.rock_edge(f, *flat))
+        self.top = plan(top_at(f, *flat))
+        self.lost = most(np.where(self.F < 0.0, self.roof, -99.0), 6.0) - LOST_FROM
+        self.thick = self.solid(flat, X.shape).astype("f4")
+
+    def solid(self, flat, shape):
+        """How deep the rock round the hollow is: as far as its own far side, the sky over its edge, a built room or another storey's hollow."""
+        f, Z = self.f, self.z[None, None, :]
+        thick = np.where(self.top[:, :, None] + 1.0 > Z, np.minimum(self.phi, self.edge[:, :, None]), self.phi)
+        beside = np.nan_to_num(mesh.fields.in_blocks(f.shut, *flat), posinf=99.0).reshape(shape)
+        thick = np.minimum(np.minimum(thick, beside[:, :, None]), np.maximum(self.limit[:, :, None] - Z, 0.0))
+        for storey in f.place.storeys():
+            if storey == f.storey or abs(storey - f.storey) > STOREYS_NEAR:
+                continue
+            other = f.kept(("beside", storey), lambda storey=storey: mesh.fields.StoreyField(f.place, storey))
+            F = other(*flat)
+            if not (F < OTHER_NEAR).any():
+                continue
+            floor, roof = mesh.heights(other, *flat)
+            up = (storey - f.storey) * mesh.LEVEL
+            F, floor, roof = (np.nan_to_num(np.asarray(a, float), posinf=99.0, neginf=-99.0).reshape(shape)[:, :, None] for a in (F, floor + up, roof + up))
+            thick = np.minimum(thick, np.maximum(np.maximum(F, Z - roof - 1.0), floor - Z))
+        return most(thick.clip(0.0), 2.4)
+
+    def eased(self, theirs, share):
+        """This volume as `theirs` of the same grid where `share` (x, y) is 0, its own where it is 1."""
+        for name in ("phi", "scale", "thick", "share", "F", "floor", "roof", "lost", "top", "edge"):
+            own, other = getattr(self, name), getattr(theirs, name)
+            by = share[:, :, None] if own.ndim == 3 else share
+            setattr(self, name, (other + (own - other) * by).astype(own.dtype))
+        return self
+
+    def fitted(self, phi, rock):
+        """`phi` with the plain surface where the plain mesh stands."""
+        off = self.read(phi, rock)
+        at = np.rint(rock / COARSE).astype(int) - self.low
+        key = np.ravel_multi_index(at.T, self.shape)
+        size = int(np.prod(self.shape))
+        told = np.bincount(key, minlength=size).astype(float)
+        sums = np.bincount(key, weights=np.clip(off, -2.5, 2.5), minlength=size)
+        told, sums = told.reshape(self.shape), sums.reshape(self.shape)
+        known = told > 0
+        value = np.where(known, sums / np.maximum(told, 1), 0.0)
+        weight = known.astype(float)
+        for _ in range(8):
+            w, s = weight.copy(), value * weight
+            for ax in range(3):
+                for n in (1, -1):
+                    w += shift(weight, ax, n, 0.0)
+                    s += shift(value * weight, ax, n, 0.0)
+            new = (weight == 0) & (w > 0)
+            value = np.where(new, s / np.maximum(w, 1e-9), value)
+            weight = np.where(new, 1.0, weight)
+        return phi - soft(value * weight, 1)
+
+    def scaled(self, inside):
+        openness = most(inside, 4.0)
+        narrow = (inside > 0) & (most(inside, 2.4) < 1.75) & (self.z[None, None] > self.floor[:, :, None])
+        fade = np.clip(soft(1.0 - np.clip(most(narrow.astype(float), 3.0), 0, 1), 10), 0, 1)
+        scale = np.clip(soft(np.clip((openness - 1.2) / BROAD, 0, 1), 6), 0, 1) * fade ** 1.5
+        return np.maximum(scale, TIGHT) * np.clip((self.share - CALM) / (1.0 - CALM), 0.0, 1.0)
+
+    def read(self, field, at):
+        """`field` between the grid's points, at points (n, 3)."""
+        g = at / COARSE - self.low
+        g = np.clip(g, 0, self.shape - 1.001)
+        i = g.astype(int)
+        u = g - i
+        out = np.zeros(len(at))
+        for c in np.ndindex(2, 2, 2):
+            out += np.prod(np.where(np.array(c) == 1, u, 1 - u), axis=1) * field[i[:, 0] + c[0], i[:, 1] + c[1], i[:, 2] + c[2]]
+        return out
+
+    def read_plan(self, field, at):
+        g = np.clip(at[:, :2] / COARSE - self.low[:2], 0, self.shape[:2] - 1.001)
+        i = g.astype(int)
+        u, w = (g - i).T
+        return ((field[i[:, 0], i[:, 1]] * (1 - u) + field[i[:, 0] + 1, i[:, 1]] * u) * (1 - w)
+                + (field[i[:, 0], i[:, 1] + 1] * (1 - u) + field[i[:, 0] + 1, i[:, 1] + 1] * u) * w)
+
+    def depth(self, at):
+        """(how deep points lie in the carved rock, how wet it is) before the dripstones."""
+        return carve_depth(at + [0, 0, self.level], self.read(self.phi, at), self.read(self.scale, at), self.read(self.thick, at))
+
+
+def distance(phi):
+    """`phi`, under 0 in the hollow, as the true distance to its surface in units."""
+    phi = np.ascontiguousarray(phi, np.float32).copy()
+    if not kernel().true_distance(*phi.shape, native.ptr(phi)):
+        raise MemoryError("the depths of the carved rock do not fit")
+    return phi * np.float32(COARSE)
+
+
+def carve_depth(p, phi, scale, thick):
+    """(how deep points (x, y, height) lie in the carved rock, how wet it is)."""
+    p = np.ascontiguousarray(p, float)
+    phi, scale, thick = (np.ascontiguousarray(a, np.float32) for a in (phi, scale, thick))
+    out, wet = np.empty(len(p), np.float32), np.empty(len(p), np.float32)
+    kernel().carved_form(len(p), *(native.ptr(a) for a in (p, phi, scale, thick, out, wet)))
+    return out, wet
+
+
+def noise(p, seed):
+    p, out = np.ascontiguousarray(p, float), np.empty(len(p))
+    kernel().carved_noise(len(p), native.ptr(p), seed, native.ptr(out))
+    return out
+
+
+class Block:
+    """The carved depths of one block on the fine grid."""
+
+    def __init__(self, vol, i, j, drips):
+        lo = np.array([i * SIDE - ROUND, j * SIDE - ROUND, vol.low[2]])
+        hi = np.array([(i + 1) * SIDE + ROUND, (j + 1) * SIDE + ROUND, vol.low[2] + vol.shape[2] - 1])
+        lo, hi = np.maximum(lo, vol.low), np.minimum(hi, vol.low + vol.shape - 1)
+        self.first, self.i, self.j = lo * TIMES, i, j
+        self.size = tuple((hi - lo) * TIMES + 1)
+        cut = tuple(slice(a - b, c - b + 1) for a, b, c in zip(lo, vol.low, hi, strict=True))
+        phi, scale, thick = (finer(a[cut]) for a in (vol.phi, vol.scale, vol.thick))
+        self.scale = scale
+        at = np.nonzero((phi > -REACH) & (phi < np.minimum(5.0, 0.45 * thick) + 0.5) & (scale > 0.0))
+        self.depth, self.wet = phi, np.zeros(phi.shape, "f4")
+        for k in range(0, len(at[0]), 400000):
+            some = tuple(a[k:k + 400000] for a in at)
+            p = (np.stack(some, axis=1) + self.first) * FINE
+            self.depth[some], self.wet[some] = carve_depth(p + [0, 0, vol.level], phi[some], scale[some], thick[some])
+        for drip in drips:
+            self.hang(*drip)
+
+    def hang(self, at, long, wide, way):
+        low = np.array([at[0] - 3 * wide - 0.6, at[1] - 3 * wide - 0.6, at[2] - long - 0.5 if way < 0 else at[2] - 1.0])
+        high = np.array([at[0] + 3 * wide + 0.6, at[1] + 3 * wide + 0.6, at[2] + 1.0 if way < 0 else at[2] + long + 0.5])
+        a = np.maximum(np.ceil(low / FINE).astype(int) - self.first, 0)
+        b = np.minimum(np.floor(high / FINE).astype(int) - self.first + 1, self.size)
+        if (b <= a).any():
+            return
+        X, Y, Z = np.meshgrid(*((np.arange(a[k], b[k]) + self.first[k]) * FINE for k in range(3)), indexing="ij")
+        t = (Z - at[2]) * way / long
+        bend = 0.1 * np.sin(t * 3 + at[0])
+        rad = np.hypot(X - at[0] - bend, Y - at[1] - bend * 0.5)
+        tt = np.clip(t, 0, 1)
+        cone = (rad - wide * (1 - tt) ** (0.75 if way < 0 else 0.45) * (1 + 0.1 * np.sin(t * long * 7 + at[1]))) * 0.96
+        cone = np.maximum(cone, (t - 1) * long)
+        cone = np.where(t < 0, np.maximum(rad - wide * 1.4, 0) - t * long * 0.3 - 0.05, cone)
+        box = tuple(slice(p, q) for p, q in zip(a, b, strict=True))
+        was, g = self.depth[box], 0.3
+        m = np.clip(0.5 + 0.5 * (-cone - was) / g, 0, 1)
+        self.depth[box] = was * (1 - m) - cone * m + g * m * (1 - m)
+        self.wet[box] = np.where(cone < 0.15, 1.0, self.wet[box])
+
+    def read(self, field, at):
+        g = np.clip(at / FINE - self.first, 0, np.array(self.size) - 1.001)
+        i = g.astype(int)
+        u = g - i
+        out = np.zeros(len(at))
+        for c in np.ndindex(2, 2, 2):
+            out += np.prod(np.where(np.array(c) == 1, u, 1 - u), axis=1) * field[i[:, 0] + c[0], i[:, 1] + c[1], i[:, 2] + c[2]]
+        return out
+
+    def surface(self):
+        """(points, the cell each is of, normals, shade, scale, triangles) of the cells this block owns."""
+        F = self.depth
+        solid = F > 0
+        count = np.zeros(tuple(n - 1 for n in F.shape), "u1")
+        corner = [np.array(c) for c in np.ndindex(2, 2, 2)]
+        for c in corner:
+            count += solid[tuple(slice(c[k], F.shape[k] - 1 + c[k]) for k in range(3))]
+        cell = np.stack(np.nonzero((count > 0) & (count < 8)), axis=1)
+        number = np.full(count.shape, -1, np.int64)
+        number[tuple(cell.T)] = np.arange(len(cell))
+        total, parts = np.zeros((len(cell), 3)), np.zeros(len(cell))
+        for a in range(8):
+            for b in range(a + 1, 8):
+                if np.abs(corner[a] - corner[b]).sum() != 1:
+                    continue
+                fa, fb = (F[tuple((cell + corner[k]).T)] for k in (a, b))
+                cross = (fa > 0) != (fb > 0)
+                t = np.where(cross, fa / np.where(cross, fa - fb, 1), 0)
+                total += np.where(cross[:, None], corner[a] + (corner[b] - corner[a]) * t[:, None], 0)
+                parts += cross
+        v = (cell + total / parts[:, None] + self.first) * FINE
+        tris = []
+        unit = np.eye(3, dtype=int)
+        for ax in range(3):
+            u, w = (ax + 1) % 3, (ax + 2) % 3
+            a, b = ([slice(None, -1)] * 3 for _ in range(2))
+            b[ax] = slice(1, None)
+            sa = solid[tuple(a)]
+            e = np.stack(np.nonzero(sa != solid[tuple(b)]), axis=1)
+            own = (np.floor_divide(e[:, :2] + self.first[:2], SIDE * TIMES) == [self.i, self.j]).all(axis=1)
+            e = e[own & (e[:, u] > 0) & (e[:, w] > 0)]
+            q = np.stack([number[tuple((e - unit[u] * m - unit[w] * n).T)] for m, n in ((1, 1), (0, 1), (0, 0), (1, 0))], axis=1)
+            q = np.where(sa[tuple(e.T)][:, None], q[:, ::-1], q)
+            q = q[(q >= 0).all(axis=1)]
+            tris += [q[:, [0, 1, 2]], q[:, [0, 2, 3]]]
+        tri = np.concatenate(tris)
+        used, tri = np.unique(tri, return_inverse=True)
+        v, cell = v[used], cell[used] + self.first
+        n = np.stack([self.read(F, v - o) - self.read(F, v + o) for o in np.eye(3) * FINE], axis=1)
+        n /= np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-9)
+        shade = np.ones(len(v))
+        for r, share in SHADES:
+            shade *= np.clip(-self.read(F, v + n * r) / r, 0, 1) * share + 1 - share
+        return v, cell, n, shade, self.read(self.scale, v), tri.reshape(-1, 3)
+
+
+def finer(a):
+    for ax in range(3):
+        q = np.arange((a.shape[ax] - 1) * TIMES + 1)
+        i = np.minimum(q // TIMES, a.shape[ax] - 2)
+        t = (q / TIMES - i).astype("f4").reshape([-1 if k == ax else 1 for k in range(3)])
+        a = np.take(a, i, ax) * (1 - t) + np.take(a, i + 1, ax) * t
+    return a.astype("f4")
+
+
+def standing(f, x, y):
+    """Whether a dripstone may stand at plan points: off the walking lines and the rooms' middles."""
+    off = f.near_lines(x, y, f.lines + f.secret_lines) - WAY_CLEAR if f.lines or f.secret_lines else np.full(len(x), np.inf)
+    for r in f.members:
+        off = np.minimum(off, np.hypot(x - r.centre[0], y - r.centre[1]) - MIDDLE_CLEAR)
+    return off > 0.0
+
+
+def dripstones(vol):
+    """[(foot or root, length, width, -1 hanging or 1 standing)] of a storey, each told by its own spot alone."""
+    cell = 0.4
+    low, size = np.floor(vol.low[:2] * COARSE / cell).astype(int), np.ceil(vol.shape[:2] * COARSE / cell).astype(int)
+    I, J = (a.ravel() for a in np.meshgrid(np.arange(size[0]) + low[0], np.arange(size[1]) + low[1], indexing="ij"))
+    told = [worn.hashed(np.stack([I, J, np.full(len(I), vol.f.storey)], axis=1), s) / 16777215.0 for s in range(71, 77)]
+    x, y = (I + told[0]) * cell, (J + told[1]) * cell
+    near = told[2] < DRIPS
+    x, y, told = x[near], y[near], [t[near] for t in told]
+    share = vol.read_plan(vol.scale.max(axis=2), np.stack([x, y], axis=1))
+    some = np.flatnonzero(share > 0.6)
+    z = np.arange(vol.z[0], vol.z[-1], FINE)
+    stood = np.zeros(len(x), bool)
+    stood[some] = standing(vol.f, x[some], y[some])
+    made = []
+    for k in some:
+        at = np.stack([np.full(len(z), x[k]), np.full(len(z), y[k]), z], axis=1)
+        d = vol.depth(at)[0]
+        ground = float(vol.read_plan(vol.floor, at[:1])[0])
+        for b in np.flatnonzero((d[:-1] < 0) & (d[1:] > 0) & (z[:-1] > ground)):
+            p = at[b]
+            cl = float(noise((p + [0, 0, vol.level])[None] / [6.0, 6.0, 9.0] + 77.0, 77)[0])
+            if told[2][k] >= DRIPS * np.clip(cl * 3.2 - 0.35, 0, 1) ** 1.5 or float(vol.read(vol.scale, p[None])[0]) < 0.6:
+                continue
+            run = d[:b + 1][::-1] >= 0
+            foot = max(z[b - int(np.argmax(run))] if run.any() else -np.inf, ground)
+            gap = p[2] - foot
+            if gap < 2.5:
+                continue
+            long = min(0.5 - 0.9 * np.log(max(told[3][k] * told[4][k], 1e-6)), gap * 0.5, 6.0)
+            wide = 0.16 + 0.115 * long * (0.7 + 0.6 * told[5][k])
+            made.append((p, long, wide, -1))
+            if stood[k] and foot <= ground + 1e-6 and long > 0.7 and told[4][k] < 0.55 and float(vol.depth(np.array([[x[k], y[k], ground + 1.0]]))[0][0]) > -3.0:
+                made.append((np.array([x[k], y[k], ground - 0.25]), min(long * (0.5 + 0.6 * told[3][k]), 2.4) + 0.25, wide * 1.5, 1))
+    return made
+
+
+def volume_of(f, window, rock=None):
+    """The Volume of a storey in a window; of a hidden way's patch, that of the tiles at the patch's edges, so that its rock meets theirs."""
+    vol = Volume(f, window, rock)
+    if f.tiles is None or not vol.any:
+        return vol
+    x0, y0, x1, y1 = f.cut_box
+    X, Y = np.meshgrid(vol.x, vol.y, indexing="ij")
+
+    def within(x, y):
+        inside = [off for k, off in enumerate((x - x0, y - y0, x1 - x, y1 - y)) if k not in f.cut_far]
+        return smoothstep(*worn.PATCH_IN, np.minimum.reduce([np.full(np.shape(x), np.inf), *inside]))
+    theirs = Volume(f.tiles, window, None if rock is None else rock[within(rock[:, 0], rock[:, 1]) < 1.0], vol.span)
+    return vol.eased(theirs, within(X, Y)) if theirs.any else vol
+
+
+def top_at(f, x, y):
+    return mesh.rock_top(f, x, y, f(x, y), mesh.seed_of(f))[0]
