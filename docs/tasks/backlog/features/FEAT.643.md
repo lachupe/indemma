@@ -11,11 +11,12 @@ verification: {"test": "the contract in test_land_mask finds no raw masked write
 topic_plan: "self"
 fast_check: "PYTHONPATH=tests python3 -m unittest test_land_mask"
 deep_check: "the next land bake counts no needle added beside rooms by a step of the join"
-implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
 stage: "in-progress"
 branch: "fix/one-land-writer-0101"
 worktree: "mume3d-bf-1400"
 assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1400", "branch": "fix/one-land-writer-0101", "started": "2027-01-01T14:46:34Z"}
+implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
+review: {"reviewer": "Opus reviewer, review 421 (independent, read only)", "model": "opus", "day": "2027-01-01", "sha": "c5f68ef198", "verdict": "land", "check": ["test_land_mask.py", "test_land_stages.py", "test_abrupt_face.py", "test_canyon_walls.py"], "remaining": "the next bake's count that no stage adds a needle or a pit", "source": "storage/topics/bugfixing-1230/review-392-397.md, Review 421", "topic": {}, "recorded_by": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a"}
 ---
 
 # FEAT.643 — Move the remaining raw masked land writes onto land_mask.write() and delete the ratchet
@@ -78,3 +79,15 @@ Reviews 408 and 409 (1 Jan 2027): land the code, keep the ticket open. Two fault
 ## Note 2027-01-01
 
 Causes found (1 Jan 2027, storage o17-land-writers/source/CAUSES.md): of 430 lone points beside rooms in the shipped land 128 are wall points a tile held one by one, 113 free tile land, 66 steps and cliffs written raw (mended by the one writer, at most 54), 60 later join steps, 58 the join's first put-back of walls that a later cliff covers (mended at 1781eb1991), 5 the surface. Left: the cave mouths' skirt over the strip's edge row, the tiles' held wall points.
+
+## Independent review 2027-01-01 · c5f68ef198 · Opus reviewer, review 421 (independent, read only)
+
+- reviewer: Opus reviewer, review 421 (independent, read only)
+- model: opus
+- day: 2027-01-01
+- sha: c5f68ef198
+- verdict: land
+- check: test_land_mask.py, test_land_stages.py, test_abrupt_face.py, test_canyon_walls.py
+- remaining: the next bake's count that no stage adds a needle or a pit
+- source: storage/topics/bugfixing-1230/review-392-397.md, Review 421
+- recorded_by: 2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a
