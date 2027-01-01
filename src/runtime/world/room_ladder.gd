@@ -18,6 +18,7 @@ class Piecework:
 	var first: bool = false
 	var ahead: bool = false
 	var made: bool = false
+	var ways: StringName = &""
 
 class Tail:
 	extends Node
@@ -50,7 +51,7 @@ var _props: Array[int] = []
 var _ready_props: Dictionary[int, Array] = {}
 var props_replaced: int = 0
 var _props_step: Dictionary[int, int] = {}
-var _faces := JobQueue.new()
+var jobs := JobQueue.new()
 var ways_threaded: bool = DisplayServer.get_name() != "headless"
 var _waiting: Dictionary[int, bool] = {}
 var pieces_run: int = 0
@@ -80,7 +81,7 @@ func part_built(id: String) -> MapRoomView:
 	return _building[id].view if _building.has(id) else null
 
 func idle() -> bool:
-	return _building.is_empty() and _ahead.is_empty() and _props.is_empty() and _ready_props.is_empty() and _faces.pending() == 0
+	return _building.is_empty() and _ahead.is_empty() and _props.is_empty() and _ready_props.is_empty() and jobs.pending() == 0
 
 func window_whole() -> bool:
 	if not _building.is_empty():
@@ -159,7 +160,7 @@ func _replace_prop(nearest: MapRoomView) -> bool:
 
 func step(until: int) -> Array[String]:
 	var woken: Array[String] = []
-	_poll_faces()
+	_poll_jobs()
 	while until < 0 or Time.get_ticks_usec() < until:
 		if not _ready_props.is_empty():
 			var body: MapRoomView = window.views.get(window.current)
@@ -177,7 +178,7 @@ func step(until: int) -> Array[String]:
 	return woken
 
 func step_background(until: int) -> void:
-	_poll_faces()
+	_poll_jobs()
 	while until < 0 or Time.get_ticks_usec() < until:
 		if not _lay(until) and not _piece(true, false, until < 0):
 			return
@@ -210,14 +211,13 @@ func _next_plan() -> int:
 func settle() -> Array[String]:
 	var woken: Array[String] = []
 	for round: int in range(MapWindow.SETTLE_ROUNDS * 4):
+		_finish_jobs()
 		while _build_piece():
 			pass
 		window.plans.finish_all()
 		CaveWebSeats.finish_all(window.catalogue)
 		woken.append_array(resting_pool.wake_some(-1, true))
-		_faces.drain()
-		while _faces.pending() > 0:
-			_faces.poll()
+		_finish_jobs()
 		while _replace_prop(_next_replacement(false)) or props_step(false):
 			pass
 		if window.pending.is_empty() and _building.is_empty() and _ahead.is_empty() and window.plans.pending() == 0:
@@ -277,7 +277,7 @@ func rooms_awaiting_faces() -> int:
 	return _waiting.size()
 
 func drain_faces() -> void:
-	_faces.drain(false)
+	jobs.drain(false)
 
 func _await_faces(view: MapRoomView) -> void:
 	var key: int = view.get_instance_id()
@@ -286,7 +286,7 @@ func _await_faces(view: MapRoomView) -> void:
 	var make: Callable = CaveDrawnRock.wanted(view, window.catalogue, window.overlay)
 	if make.is_valid():
 		_waiting[key] = true
-		_faces.run(_faces_owner(key), 0, make, _take_faces.bind(key))
+		jobs.run(_faces_owner(key), 0, make, _take_faces.bind(key))
 
 func _faces_owner(key: int) -> StringName:
 	return StringName("faces:%d" % key)
@@ -297,9 +297,14 @@ func _take_faces(made: Array, key: int) -> void:
 	if view != null:
 		(view.get_meta(CaveDrawnRock.HELD) as Array).append_array(made)
 
-func _poll_faces() -> void:
-	if _faces.pending() > 0:
-		_faces.poll()
+func _poll_jobs() -> void:
+	if jobs.pending() > 0:
+		jobs.poll()
+
+func _finish_jobs() -> void:
+	jobs.drain()
+	while jobs.pending() > 0:
+		jobs.poll()
 
 func follow_wanted(wanted: Dictionary[String, bool]) -> void:
 	for id: String in _building.keys():
@@ -319,8 +324,8 @@ func _stop(id: String) -> void:
 	_building.erase(id)
 
 func cancel(job: Piecework) -> void:
+	jobs.cancel(job.ways)
 	if job.view != null and is_instance_valid(job.view):
-		_faces.cancel(_ways_owner(job.view))
 		window.plans.cancel(job.view)
 		window.retire(job.view)
 	cancelled += 1
@@ -367,15 +372,12 @@ func _next_job(ahead: bool, at_once: bool) -> Piecework:
 func ways_wait(job: Piecework) -> bool:
 	return job.view != null and is_instance_valid(job.view) and job.view.ways_wait()
 
-func _ways_owner(view: MapRoomView) -> StringName:
-	return StringName("ways:%d" % view.get_instance_id())
-
-func _send_ways(view: MapRoomView) -> void:
+func _send_ways(job: Piecework) -> void:
 	if not ways_threaded:
 		return
-	for draft: WayDraft in view.way_drafts():
+	for draft: WayDraft in job.view.way_drafts():
 		if draft.unsent():
-			_faces.run(_ways_owner(view), 0, draft.send(), draft.take)
+			jobs.run(job.ways, 0, draft.send(), func(made: Array) -> void: draft.take(made))
 
 func _piece(ahead: bool, window_only: bool, at_once: bool) -> bool:
 	if not window.stepped_now() and body_whole():
@@ -433,6 +435,8 @@ func _build_job(job: Piecework, at_once: bool) -> bool:
 	if job.view == null:
 		_make(job, true)
 	else:
+		if ways_wait(job):
+			jobs.cancel(job.ways)
 		plans.enter(job.view)
 		var more: bool = job.view.build_next_piece()
 		if not more:
@@ -441,13 +445,15 @@ func _build_job(job: Piecework, at_once: bool) -> bool:
 		else:
 			plans.leave()
 			if not at_once:
-				_send_ways(job.view)
+				_send_ways(job)
 	_note_piece(job.id, RoomRung.SHELL, started)
 	return true
 
 func _make(job: Piecework, collect: bool) -> void:
 	var view: MapRoomView = window.make_view(job.id, job.frame)
 	job.view = view
+	jobs.cancel(job.ways)
+	job.ways = StringName("ways:%d" % view.get_instance_id())
 	if collect:
 		view.soil_near = resting_pool.soil_shared()
 		window.plans.begin(view, not job.ahead, job.first)
@@ -492,7 +498,7 @@ func _props_view(window_only: bool) -> MapRoomView:
 			_props.erase(key)
 			_props_step.erase(key)
 			if _waiting.erase(key):
-				_faces.cancel(_faces_owner(key))
+				jobs.cancel(_faces_owner(key))
 			continue
 		if _waiting.has(key) or window.plans.waits_for_deck(view) or not CaveWebSeats.ready(view):
 			continue

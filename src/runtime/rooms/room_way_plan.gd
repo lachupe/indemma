@@ -42,7 +42,7 @@ func stair() -> ArrayMesh:
 
 func meshes(drafted: WayDraft) -> Array:
 	var now: Array = kit_pieces()
-	if drafted != null and now == _taken:
+	if drafted != null and not drafted.waits() and now == _taken:
 		return drafted.parts().duplicate()
 	return RoomWayPlan.shaped(self, now[0], stair())
 
