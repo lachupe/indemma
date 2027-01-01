@@ -1076,10 +1076,35 @@ class Footing(unittest.TestCase):
         halves = {"1": {"centre": (0.25, 0.5), "size": (0.5, 1.0)}, "2": {"centre": (0.75, 0.5), "size": (0.5, 1.0)}}
         large = {"1": {"centre": (0.5, 0.5), "size": (1.0, 1.0)}, "2": {"centre": (1.75, 0.5), "size": (1.5, 1.0)}}
         apart = {**halves, "2": {"centre": (1.75, 0.5), "size": (0.5, 1.0)}}
-        for views, facts, why in ((halves, {"icon": "village"}, "outside a town"), (large, {}, "more than 2 cells"), (apart, {}, "one rectangle"), (halves, {"floors": {"2": 1.0}}, "one floor"),
+        for views, facts, why in ((large, {}, "more than 2 cells"), (apart, {}, "one rectangle"), (halves, {"floors": {"2": 1.0}}, "one floor"),
                                   (halves, {"why": ""}, "its reason"), (halves, {"source": ""}, "its source"), (halves, {"rooms": ["mume:1"]}, "two rooms")):
             with self.subTest(why=why), self.assertRaisesRegex(plot_house.BadJoin, why):
                 self.joined(views, **facts)
+
+    def test_two_rooms_are_one_house_outside_a_town_too_and_three_are_shown_first(self):
+        halves = {"1": {"centre": (0.25, 0.5), "size": (0.5, 1.0)}, "2": {"centre": (0.75, 0.5), "size": (0.5, 1.0)}}
+        three = {room: {"centre": (at, 0.5), "size": (0.5, 1.0)} for room, at in (("1", 0.25), ("2", 0.75), ("3", 1.25))}
+        rooms = ["mume:1", "mume:2", "mume:3"]
+        self.assertEqual(self.joined(halves, icon="village"), ["1", "2"])
+        self.assertEqual(self.joined(halves, icon=None), ["1", "2"])
+        self.assertEqual(self.joined(three, rooms=rooms), ["1", "2", "3"])
+        with self.assertRaisesRegex(plot_house.BadJoin, "shown to the user first"):
+            self.joined(three, icon="village", rooms=rooms)
+
+    def test_two_rooms_outside_a_town_may_be_drawn_smaller_if_both_are(self):
+        def small(first, second):
+            return {"1": {"centre": (0.5, 0.325), "size": (0.65, 0.65), "scale": first}, "2": {"centre": (0.5, 0.975), "size": (0.65, 0.65), "scale": second}}
+        self.assertEqual(self.joined(small(0.65, 0.65), icon="village"), ["1", "2"])
+        for views, icon, why in ((small(0.65, 1.0), "village", "one scale"), (small(0.65, 0.65), "town", "full scale")):
+            with self.subTest(icon=icon), self.assertRaisesRegex(plot_house.BadJoin, why):
+                self.joined(views, icon=icon)
+
+    def test_rooms_of_two_places_or_of_the_open_land_are_never_joined(self):
+        row = {"rooms": ["mume:1", "mume:2"], "source": "a person", "why": "one house"}
+        for frames in (("space:one", "space:other"), (plot_house.WORLD, plot_house.WORLD)):
+            ground = {room: plot_house.Ground(room, frame, (at, 0.0, 1.0, 1.0), 1.0, 0.0) for room, frame, at in zip(("1", "2"), frames, (0.0, 1.0), strict=True)}
+            with self.subTest(frames=frames), self.assertRaisesRegex(plot_house.BadJoin, "no one place"):
+                plot_house.rooms_of_join(row, {"mume:1": "1", "mume:2": "2"}, ground.get, lambda frame: "village")
 
     def test_the_kind_comes_from_every_room_that_says_it_is_a_house(self):
         views = {"1": {"exits": {"east": ["2"], "up": ["3"]}}, "2": {}, "3": {"storey": 1}}

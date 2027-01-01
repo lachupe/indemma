@@ -17,6 +17,7 @@ OPEN = "open"
 PLOT, FITTED = "plot", "fitted"
 FULL, HALF, LEVEL = 1.0, 0.5, 0.01
 TOWN = "town"
+MOST_ROOMS_OUTSIDE = 2
 WALKED_HIP, WALKED_PLANKS = "walkhip", "walkplanks"
 WALKED_ROOFS = (WALKED_HIP, WALKED_PLANKS)
 
@@ -118,8 +119,8 @@ def ground_of(w, room):
     return Ground(room, w.layout.frame_of(room), (x - wide / 2, y - deep / 2, wide, deep), w.layout.scale_of(room), w.layout.floor(room))
 
 
-def one_footing(grounds):
-    return all(abs(ground.scale - FULL) <= LEVEL and abs(ground.floor - grounds[0].floor) <= LEVEL for ground in grounds) and fill_one_rectangle([ground.rect for ground in grounds])
+def one_footing(grounds, scale=FULL):
+    return all(abs(ground.scale - scale) <= LEVEL and abs(ground.floor - grounds[0].floor) <= LEVEL for ground in grounds) and fill_one_rectangle([ground.rect for ground in grounds])
 
 
 def fill_one_cell(w, ground):
@@ -158,12 +159,15 @@ def rooms_of_join(row, ids, ground_at, icon_of):
         raise BadJoin("a joined house names two rooms or more of the map, its source and its reason: %s" % row)
     grounds = [ground_at(ids[key]) for key in row["rooms"]]
     named, frames, most = [ground.room for ground in grounds], {ground.frame for ground in grounds}, table()["joined"]["most_cells"]
-    if len(frames) != 1 or icon_of(*frames) != TOWN:
-        raise BadJoin("the rooms %s are joined outside a town" % ", ".join(named))
+    if len(frames) != 1 or WORLD in frames:
+        raise BadJoin("the rooms %s stand in no one place" % ", ".join(named))
+    town = icon_of(*frames) == TOWN
+    if not town and len(named) > MOST_ROOMS_OUTSIDE:
+        raise BadJoin("the rooms %s are joined outside a town: a house of three rooms or more is shown to the user first" % ", ".join(named))
     if sum(ground.rect[2] * ground.rect[3] for ground in grounds) > most + LEVEL:
         raise BadJoin("the rooms %s joined cover more than %s cells" % (", ".join(named), most))
-    if not one_footing(grounds):
-        raise BadJoin("the rooms %s do not fill one rectangle at full scale on one floor" % ", ".join(named))
+    if not one_footing(grounds, FULL if town else min(FULL, grounds[0].scale)):
+        raise BadJoin("the rooms %s do not fill one rectangle at %s on one floor" % (", ".join(named), "full scale" if town else "one scale"))
     return named
 
 

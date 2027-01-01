@@ -474,7 +474,7 @@ is hidden, or stands over another house, keeps to itself. A home under another r
 where houses touch at a corner end there. The rows lie in `homes`, and `HouseKitRoofs.planned` reads them for `LegendHouse`; its lid fades like every other. The house of a home whose way in is
 known stands in the reach of whoever is beside it, as other houses do (`HouseReach.house_place`).
 
-**Rooms of one elven house.** A row of `joined` in `plot_houses.json` joins rooms of an elven town too, by the same rules (a town, two cells, one rectangle, one floor, a source and a reason; `plot_house.rooms_of_join` checks both). They stand under one roof: the
+**Rooms of one elven house.** A row of `joined` in `plot_houses.json` joins rooms of an elven place too, by the same rules (outside a town two rooms at most, two cells, one rectangle, one floor, a source and a reason; `plot_house.rooms_of_join` checks both). They stand under one roof: the
 rectangle as one range, its ridge along the longer side and, in a square, from room to room; curve, eave and height are those of a whole cell. `elven_roofs` writes each room's share of it as `joined` on its roof row, beside
 the roof it has alone, and `joined` and `runs_on` on its row of `houses`. Each room keeps its own lid, with a wall under the tiles, so entering one room opens its share alone. Where no ridge runs through all of the rooms the tool stops.
 The game asks one question for roof and walls, `HouseKitRoofs.one_house`: a hand joined the rooms, each is under a fitting roof, and no hidden
@@ -728,7 +728,8 @@ A roof the player walks is a room of its own over the house. `data/house_kit/roo
 The bake lays no wall, gate or parapet on the sides of these rooms (`side_frames.on_walked_roof`), so an edge the text lets you fall from is open.
 A roofed house under an open room that no `walked` row names still gets no plot house.
 
-Rooms of a town that are one house by their words stand under one roof only by a row of `joined`: its rooms, its source and its reason. They cover at most two cells and
+Rooms that are one house by their words stand under one roof only by a row of `joined`: its rooms, its source and its reason. Outside a town a row holds two rooms, which may be drawn
+smaller at one scale; three rooms or more are shown to the user first (ADR 0621). They cover at most two cells and
 fill one rectangle, else the step stops. The house is built as one room of that rectangle. Its design holds each room's own tiles (`1.0.1x2` covers one by two), and
 each doorway, window and ground frame belongs to the room behind it. Such a house takes its look after all others, so it changes none of them. The rooms stay
 separate buildings in the layout; the common house takes its plan whichever of them the player knows. An elven house of such a row takes no plot; its roof and walls follow "Elven roofs".

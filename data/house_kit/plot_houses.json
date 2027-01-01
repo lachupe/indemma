@@ -22,7 +22,7 @@
  },
  "joined": {
   "most_cells": 2,
-  "why": "Rooms under one roof only in a town and only by a row here (ADR 0501). The user, 2026-12-22: 'in a city this makes more sense then outside. Outside a house coverind 2-3 rooms will look too big'. Two cells are House kit's limit.",
+  "why": "Rooms under one roof only by a row here (ADR 0621). The user, 2026-12-22: 'in a city this makes more sense then outside. Outside a house coverind 2-3 rooms will look too big'; 2027-01-01: 'We fix this with scaling. Khuzur experience showed, that this is required some times when standing still. So 2 rooms gets my ok. 3 room houses should be checked', '3 map rooms that is'. Two cells are House kit's limit.",
   "houses": [
    {"rooms": ["mume:6085130", "mume:7731901"], "room": "3906, 103261", "source": "The user, 2026-12-22: 'IF it works, sure, join them. Unless the house will look too big'; chosen by House kit.", "why": "Olly's Tavern and its 'Cluttered Back Room', where 'idle customers' sit. The back room's only way is into the tavern. Together one cell."},
    {"rooms": ["mume:13131583", "mume:15795058"], "room": "3926, 102616", "source": "The user, 2026-12-22: 'IF it works, sure, join them. Unless the house will look too big'; chosen by House kit.", "why": "The Crown of Arnor and the 'Dining Hall of the Crown': 'the room extends further east, where food and drinks are being served'. Together one cell."},
