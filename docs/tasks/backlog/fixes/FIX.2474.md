@@ -1,7 +1,7 @@
 ---
 id: "FIX.2474"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -10,11 +10,11 @@ verification: {"scenario": "From 13375 and 13380 the banks lie at the rooms' own
 topic_plan: "self"
 fast_check: "bank_storey_smoke, ground_field_smoke"
 deep_check: "town_hillside_smoke, storeys_below_smoke, upper_storey_town_smoke, graded_hall_smoke"
-implementers: ["Ost-in-Edhil worker", "dc73de77-bf43-56c9-b76a-2f66ea4efb29"]
 landed: "070c193c15df 2027-01-01"
 landed_work: "d90a0ad5666c"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 From 13375 and 13380 the banks lie at the rooms' own level with no dark gap; ground_field_smoke passes on bake1231b's world"
+implementers: ["Ost-in-Edhil worker", "dc73de77-bf43-56c9-b76a-2f66ea4efb29"]
+review: {"reviewer": "Sonnet closing reviewer a8d7320708f8b9950 (independent, read only)", "model": "sonnet", "day": "2027-01-01", "sha": "b23d4ebf76", "verdict": "land", "check": ["ground_field_smoke", "bank_storey_smoke"], "source": "<storage>/topics/bugfixing-1230/REVIEW-closing-0101b.md", "landed": "070c193c15df 2027-01-01", "topic": {}, "recorded_by": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a"}
+closed: "2027-01-01"
 ---
 
 # FIX.2474 — A place with a cave shell presses open storey-0 ground to -9 m: stream bed in 13375 has a gap (ground_field_smoke)
@@ -62,3 +62,14 @@ MapWindow.surround_storey() returned the town's lowest storey (-2) for a body on
 ## Pictures 2026-12-31
 
 With the fix (storage/topics/edhil-1230/fix2474-1231 and fix2474b-1231): 13375's gap is gone, banks and river lie at the rooms' level; Valinor 1782 and the Old Castle 3997 show no holes. Left over, not of this fix's rule: dark openings along the foot of the hill over the caves, seen from above, also from 13386 whose level the rule does not change (landed picture to confirm); the rapids' foam is much too strong; square pieces of bank and foam do not join at the stream's south end.
+
+## Independent review 2027-01-01 · b23d4ebf76 · Sonnet closing reviewer a8d7320708f8b9950 (independent, read only)
+
+- reviewer: Sonnet closing reviewer a8d7320708f8b9950 (independent, read only)
+- model: sonnet
+- day: 2027-01-01
+- sha: b23d4ebf76
+- verdict: land
+- check: ground_field_smoke, bank_storey_smoke
+- source: <storage>/topics/bugfixing-1230/REVIEW-closing-0101b.md
+- recorded_by: 2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a
