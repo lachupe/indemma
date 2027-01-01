@@ -432,11 +432,11 @@ static func view_heights(view: Node) -> Callable:
 		return LandPoints.land_heights(kept_ground, Vector3i.ZERO, placed)
 	return LandPoints.each_point(view_ground(view))
 
-## Keeps on a room view the land is the ground of what view_ground() reads (LAND). Called where the view knows its layout.
 static func keep_land(view: Node, layout: MapLayout) -> void:
 	if layout == null or layout.ground == null or not layout.ground.has_land():
 		return
-	view.set_meta(LAND, {"ground": layout.ground, "placed": RectIndex.room_transform(layout, str(view.get("id")))})
+	var id: String = str(view.get("id"))
+	view.set_meta(LAND, {"ground": layout.ground, "placed": RectIndex.room_transform(layout, id), "swims": DrawnGround.swims(layout, id)})
 
 ## The ground of a room view, in the view's own frame: the land itself where the land holds the room (its `surfaced`, LAND kept), read
 ## through the room's own transform, else the room's drawn floor (DrawnGround.in_room()). DrawnGround.in_room() asked the land only
