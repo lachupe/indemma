@@ -6,8 +6,11 @@ priority: "P2"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 review: {"reviewer": "Claude subagent (Opus), fresh context", "model": "Claude Opus", "day": "2027-01-01", "sha": "2be457dc7f34", "verdict": "land", "check": ["found_land_smoke"], "measured": "making the list 1.6 ms a frame before, 0 after", "remaining": "none", "source": "storage/topics/hidden-list-0101/REVIEW.md", "topic": {}, "recorded_by": "d166a7ab-cd58-5fc9-98a4-64cf6941fdbb"}
+verification: {"measurement": "land in a settled view stays under 0.5 ms a frame"}
+topic_plan: "docs/plan/performance-track.md"
+fast_check: "found_land_smoke"
+deep_check: "the land line of a settled view in a frames log"
 ---
 
 # PERF.323 — The list of hidden ways is built anew every frame
