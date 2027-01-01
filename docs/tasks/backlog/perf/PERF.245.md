@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "perf"
 renamed_from: []
-owner: "unassigned"
+owner: "Performance tickets"
 verification: {"measurement": "Reduce scan CPU with identical sound output. Record update frequency, candidate counts, registry maintenance, memory and frame time."}
 topic_plan: "docs/plan/performance-track.md"
 fast_check: "point_sounds_smoke with moving sources, blocked doors, removal and relocation."
 deep_check: "compare active emitters and gains during periodic and immediate updates, map replacement and repeated room changes."
+implementers: ["Performance tickets", "d166a7ab-cd58-5fc9-98a4-64cf6941fdbb"]
+stage: "in-progress"
+branch: "perf/245-sound-steps-0101"
+worktree: "mume3d-far-inputs"
+assignment: {"session": "d166a7ab-cd58-5fc9-98a4-64cf6941fdbb", "name": "Performance tickets", "machine": "archalpha", "worktree": "mume3d-far-inputs", "branch": "perf/245-sound-steps-0101", "started": "2027-01-01T12:16:42Z"}
 ---
 
 # PERF.245 — Track marked sound nodes by room while preserving graph hearing
