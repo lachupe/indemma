@@ -60,6 +60,12 @@ tests.test_open_span_sides, tests.test_cave_shell_overhead, tests.test_cave_shel
   point stays. With the southern route cut, the ground a body reaches from its middle goes from 79.06 to 74.38 square units (-5.9%), the nearest
   lost point 2.88 from the middle; the channel 13386 goes from 128.25 to 225.75. The two share no point, at least 1.75 units of rock between.
 - Reviewed by a fresh reviewer and the architect (storage/topics/edhil-1230/2486-final-review.md): cleared for one landing gate.
+- Fault found after the first hand-over (022ced99e1): these checks took the ceiling at 4.5, but the client draws flat boards at 3.93 whose trim
+  ends at 4.28. The rock's lip met the side at 4.5, so 97 of 600 looks from the water passed through the slit, at each bridge. Fixed in
+  5b2239d823: the lip starts at 4.0 (MOUTH_ROOF) and ends behind the ceiling's face. With the drawn ceiling 0 of 600 looks are lost at either
+  bridge. One of 1400 looks in all directions from the water meets a 0.01 hairline at the east bank, the same in the unchanged rock.
+- The rule it rests on, in every ceiling finish: an open side is closed outward from the common edge, 3.93, up by at least 0.35.
+  ceiling_opening_smoke holds it (1805 checks).
 
 ### What the bake does (bake rules 8.2 and 8.5)
 
@@ -72,10 +78,10 @@ tests.test_open_span_sides, tests.test_cave_shell_overhead, tests.test_cave_shel
 
 ## Handoff / resume
 
-Updated: 2026-12-31
-Commit: fix/edhil-deck-sides-1231 @ 022ced99e1, on origin/main 7905a77fa8
-Implemented: the wall half and the rock half; the narrow-overlap crash the architect found is guarded and tested
-Validation: the cave shell, edge, way and room fact modules pass in Python; facts and lint pass; the landing gate passed on the tip
-(35 Python modules, it selected no Godot test). No picture or bake yet
-Next action: the coordinator takes it into the next planned bake; then the look in the game
-Blockers / unverified: how it looks in the game; both halves land together or not at all
+Updated: 2027-01-01
+Commit: fix/edhil-deck-sides-1231 @ 521554661a, on origin/main 7905a77fa8; replaces 022ced99e1
+Implemented: the wall half and the rock half; the narrow-overlap crash is guarded and tested; the lip ends behind the drawn ceiling
+Validation: the landing gate passed on the tip (40 Python modules; ceiling_opening, architecture, overlay_source and scripts_compile smokes).
+No picture or bake yet
+Next action: House Kit New joins it to integration/shared-bake-0101, which holds 022ced99e1; then the look in the baked game
+Blockers / unverified: the joined rock with FEAT.925 and FIX.2246 is not tested; how it looks in the game; both halves land together or not at all
