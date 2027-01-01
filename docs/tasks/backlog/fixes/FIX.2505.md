@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Note 2027-01-01
+
+Found 2027-01-01 by the second review of FEAT.924 (f73daefbb7): walk_through and come_out_of_way in walker.gd return facing_of(figure) when the last stretch is under 10 mm, which is the facing before the walk, and the navigator stores it for camera, input and crowd. Only when the goal lies 2 to 10 mm past a corner of an open floor. Low; not fixed in that branch.
