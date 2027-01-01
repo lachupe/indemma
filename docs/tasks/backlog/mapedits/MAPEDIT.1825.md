@@ -14,11 +14,12 @@ fast_check: "the focused tests on the branch"
 deep_check: "the request camera after the bake"
 reporter: "86c4c606"
 landed: "bfc1280a2243 2026-12-31"
-implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "Mapedit and map fixes", "Pull"]
 stage: "in-progress"
 branch: "mapedit/lorien-round-0101"
 worktree: "mume3d-me-banks"
 assignment: {"session": "2e348d3e-1bd7-53f9-a43e-a98404ee970d", "name": "Pull", "machine": "archalpha", "worktree": "mume3d-me-banks", "branch": "mapedit/lorien-round-0101", "started": "2027-01-01T04:58:48Z"}
+implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "Mapedit and map fixes", "Pull"]
+review: {"reviewer": "independent reviewer of the Lorien round", "model": "opus", "day": "2027-01-01", "sha": "4e1fd8734fb4", "verdict": "land", "check": ["test_lorien_rooms.py"], "remaining": "lands with the bake; the user's look at the crown", "source": "<storage>/topics/town-reports-1231/REVIEW-LORIEN-ROUND.md", "topic": {}, "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d"}
 ---
 
 # MAPEDIT.1825 — Are we using stupid city wall kit here as well? Why can't I see the roof, when i am in this building
@@ -162,3 +163,15 @@ Look at: room 21957, over the table and benches, eye height looking up
 Pictures:
 - <storage>/tmp/verify-0101b/tickets/MAPEDIT.1825/21957-player.png
 - <storage>/tmp/verify-0101b/tickets/MAPEDIT.1825/21957-overview.png
+
+## Independent review 2027-01-01 · 4e1fd8734fb4 · independent reviewer of the Lorien round
+
+- reviewer: independent reviewer of the Lorien round
+- model: opus
+- day: 2027-01-01
+- sha: 4e1fd8734fb4
+- verdict: land
+- check: test_lorien_rooms.py
+- remaining: lands with the bake; the user's look at the crown
+- source: <storage>/topics/town-reports-1231/REVIEW-LORIEN-ROUND.md
+- recorded_by: 2e348d3e-1bd7-53f9-a43e-a98404ee970d
