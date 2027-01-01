@@ -4,6 +4,7 @@ import itertools
 import json
 import math
 import unittest
+from collections import Counter, defaultdict
 from pathlib import Path
 
 import numpy as np
@@ -33,6 +34,29 @@ def crossings(tris: np.ndarray, axis: int, spot: tuple[float, float]) -> np.ndar
     v = ((c[:, 1] - a[:, 1]) * (spot[0] - c[:, 0]) + (a[:, 0] - c[:, 0]) * (spot[1] - c[:, 1])) / turn
     held = (u >= 0) & (v >= 0) & (u + v <= 1)
     return np.sort(u[held] * tris[held, 0, axis] + v[held] * tris[held, 1, axis] + (1 - u - v)[held] * tris[held, 2, axis])
+
+
+def nearest(tris: np.ndarray, turn: float, rise: float, step: float = 0.05) -> set[int]:
+    """The triangles one sees above the ground, looking at the house from one side."""
+    ct, st, cr, sr = math.cos(turn), math.sin(turn), math.cos(rise), math.sin(rise)
+    seen = tris @ np.array([[ct, 0.0, -st], [-st * sr, cr, -ct * sr], [st * cr, sr, ct * cr]]).T
+    low = seen[..., :2].min((0, 1))
+    wide, high = np.ceil((seen[..., :2].max((0, 1)) - low) / step).astype(int) + 2
+    depth, held = np.full((high, wide), -np.inf), np.full((high, wide), -1)
+    for index, (a, b, c) in enumerate(seen):
+        flat = (b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1])
+        if abs(flat) < 1e-9:
+            continue
+        one, two = (np.array([a, b, c])[:, :2].min(0) - low) // step, (np.array([a, b, c])[:, :2].max(0) - low) // step + 1
+        x, y = np.meshgrid(np.arange(one[0], two[0] + 1), np.arange(one[1], two[1] + 1))
+        px, py = x * step + low[0] - a[0], y * step + low[1] - a[1]
+        u, v = (px * (c[1] - a[1]) - py * (c[0] - a[0])) / flat, (py * (b[0] - a[0]) - px * (b[1] - a[1])) / flat
+        far = a[2] + u * (b[2] - a[2]) + v * (c[2] - a[2])
+        up = tris[index, 0, 1] + u * (tris[index, 1, 1] - tris[index, 0, 1]) + v * (tris[index, 2, 1] - tris[index, 0, 1])
+        x, y = x.astype(int), y.astype(int)
+        won = (u >= 0) & (v >= 0) & (u + v <= 1) & (up > 0.02) & (far > depth[y, x])
+        depth[y[won], x[won]], held[y[won], x[won]] = far[won], index
+    return set(np.unique(held).tolist()) - {-1}
 
 
 def drawn_at(at: float, reach: float) -> float:
@@ -124,6 +148,73 @@ class HillHome(unittest.TestCase):
         self.assertLess(tris[..., 1].max(), 3.7)
         under = [crossings(tris, 1, (x, z)) for x in (-3.0, 0.0, 3.0) for z in (-4.0, -7.0)]
         self.assertTrue(all(len(found) and found.min() < -0.2 for found in under))
+
+    def turf(self, level: str) -> hobbit_parts.Solid:
+        return hobbit_parts.Bank(self.table, self.spec["bank"], level).hill(level)
+
+    def test_the_hill_is_one_closed_body_at_every_level(self) -> None:
+        for level in hobbit_parts.LEVELS:
+            body = self.turf(level)
+            self.assertEqual(len(body.settled()), len(body.faces))
+            edges = Counter(frozenset(pair) for face in body.faces for pair in zip(face, (*face[1:], face[0]), strict=True))
+            self.assertEqual(set(edges.values()), {2}, level)
+            reached, queue, beside = {0}, [0], defaultdict(set)
+            for one, two in edges:
+                beside[one].add(two)
+                beside[two].add(one)
+            while queue:
+                fresh = beside[queue.pop()] - reached
+                reached |= fresh
+                queue += fresh
+            self.assertEqual(len(reached), len(body.points), level)
+
+    def test_the_turf_runs_from_the_brow_to_the_crest_without_a_cleft(self) -> None:
+        tris = self.mesh("roof", "middle")
+        for x in np.arange(-2.0, 2.01, 0.5):
+            high = np.array([crossings(tris, 1, (x, z)).max() for z in np.arange(-0.1, -3.3, -0.1)])
+            dip = np.minimum(np.maximum.accumulate(high), np.maximum.accumulate(high[::-1])[::-1]) - high
+            self.assertLess(dip.max(), 0.15, x)
+
+    def test_no_turf_an_eye_sees_from_above_is_steeper_than_a_bank(self) -> None:
+        body = self.turf("near")
+        tris = np.array(body.points)[body.settled()]
+        flat = np.cross(tris[:, 1] - tris[:, 0], tris[:, 2] - tris[:, 0])
+        size, middle = np.linalg.norm(flat, axis=1), tris.mean(1)
+        skin = (flat[:, 1] > 0.02 * size) & (middle[:, 1] > 0.0) & (middle[:, 2] < -1.5)
+        self.assertLess(np.degrees(np.arccos(flat[skin][:, 1] / size[skin])).max(), 60.0)
+
+    def test_one_sees_neither_the_hollow_nor_the_end_or_back_of_the_wall(self) -> None:
+        bank = hobbit_parts.Bank(self.table, self.spec["bank"], "near")
+        turf, wall = bank.hill("near"), bank.build()
+        places = np.array([bank.line(x)[0] for x in np.linspace(-4.0, 4.0, 400)])
+        behind = {k for k, p in enumerate(wall.points) if np.linalg.norm(places - (p[0], p[2]), axis=1).min() > 0.5}
+        lining = {k for ring in turf.over for k in ring}
+        tris, hidden = [], []
+        for body, secret, pick in ((turf, lining, all), (wall, behind, any)):
+            for face in body.settled():
+                tris.append(np.array(body.points)[face])
+                hidden.append(pick(k in secret for k in face.tolist()))
+        half, high = (self.table["openings"]["door-round"][name] for name in ("half", "high"))
+        left, right, low, top = self.door - half - FREE, self.door + half + FREE, self.sill - FREE, self.sill + high + FREE
+        corners = [(left, low), (right, low), (right, top), (left, top)]
+        leaf = np.array([(x, y, 0.01) for x, y in corners])
+        tris += [leaf[[0, 1, 2]], leaf[[0, 2, 3]]]
+        hidden += [False, False]
+        for turn in np.linspace(0.0, math.tau, 16, endpoint=False):
+            for rise in np.radians((3.0, 25.0, 55.0)):
+                shown = nearest(np.array(tris), turn, rise)
+                self.assertEqual([tris[k].round(2).tolist() for k in shown if hidden[k]], [], (round(math.degrees(turn)), round(math.degrees(rise))))
+
+    def test_the_panelling_meets_the_door_ring_down_to_the_floor(self) -> None:
+        turns = np.radians((215, 225, 235, 305, 315, 325))
+        spots = np.array([(1.53 * math.cos(t), 1.0 + 1.53 * math.sin(t)) for t in turns])
+        spots = np.vstack([spots, [(x, y) for x in (-1.45, 1.45) for y in (0.05, 0.5)]])
+        spots = spots[spots[:, 1] > 0.03]
+        held = np.zeros(len(spots), bool)
+        for row in self.side("east"):
+            if row["material"] == "oak" and row["part"] == "smial_panel":
+                held |= rooms.covers(rooms.outline_at(rooms.seen_from_inside(row, "east"), self.measure.face - 0.02), spots)
+        self.assertTrue(held[np.abs(spots[:, 0]) < 1.5].all())
 
     def test_one_window_is_the_only_light_inside_and_out(self) -> None:
         self.assertEqual(sum(row["part"] == "window_pane" for row in self.front["placements"]), 1)

@@ -166,7 +166,8 @@ def round_doorway(wall: Wall, way: tuple[float, float, float]) -> None:
         raise ValueError(f"a round door needs an opening as high as it is wide, not {wide} x {tall}")
     centre, turns = (along, tall / 2), [math.tau * k / DOOR_TURNS for k in range(DOOR_TURNS + 1)]
     for k, (one, two) in enumerate(itertools.pairwise(turns)):
-        for name, part, look, radius, out in (("ring", "smial_frame", POST, REBATE, (stand, face)), ("rebate", "smial_wall", PLASTER, REBATE, (face, face + REBATE_DEEP)),
+        low = math.sin((one + two) / 2) < 0.0
+        for name, part, look, radius, out in (("ring", "smial_frame", POST, REBATE, (stand, face)), ("rebate", "smial_wall", OAK if low else PLASTER, REBATE, (face, face + REBATE_DEEP)),
                                               ("round", "smial_wall", OAK, wide / 2, (face + REBATE_DEEP, back))):
             edge = arc if name == "ring" else on_square
             line = [arc(centre, radius, one), edge(centre, ROUND_RING, one), edge(centre, ROUND_RING, two), arc(centre, radius, two)]
@@ -174,6 +175,13 @@ def round_doorway(wall: Wall, way: tuple[float, float, float]) -> None:
             line = [spot for spot, last in zip(line, [line[-1], *line], strict=False) if math.dist(spot, last) > 0.005]
             if max(y for _, y in line) > 0.005:
                 wall.hull(f"door/{name}-{k}", part, look, line, line, out)
+        if low:
+            bow, side = [arc(centre, ROUND_RING, turn) for turn in (one, two)], along + math.copysign(ROUND_RING, math.cos((one + two) / 2))
+            line = [*bow, *((side, y) for _, y in reversed(bow))]
+            line = [(x, min(max(y, 0.0), RAIL[0])) for x, y in line]
+            line = [spot for spot, last in zip(line, [line[-1], *line], strict=False) if math.dist(spot, last) > 0.005]
+            if len(line) > 2 and max(y for _, y in line) > 0.005:
+                wall.hull(f"door/panel-{k}", "smial_panel", OAK, line, line, (face - PANELLING, face))
 
 
 def side_rows(look: Look, side: str, way: tuple[float, float, float] | None) -> list[dict]:

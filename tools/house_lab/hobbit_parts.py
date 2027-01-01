@@ -818,7 +818,7 @@ class Bank:
                 flat = base + out * off
                 tufts.append(((flat[0], top + up, flat[1]), (out[0], 0.0, out[1])))
             rings.append(row)
-        return [made.loft(rings), *([self.mound(level)] if "mound" in self.spec else []), *([self.hill(level)] if "hill" in self.spec else []), *(blades("brow", tufts) if level == NEAR else [])]
+        return [self.hill(level) if "hill" in self.spec else made.loft(rings), *([self.mound(level)] if "mound" in self.spec else []), *(blades("brow", tufts) if level == NEAR else [])]
 
     def mound(self, level):
         """The hole's own hill: it starts at the wall's back and runs out into the ground on the other sides."""
@@ -845,37 +845,93 @@ class Bank:
             rings.append(row)
         return made.loft(rings)
 
-    def hill(self, level):
-        """A low hill with a long back, its crest set aside from the wall's middle, its foot running out flat into the ground, hollow behind the door."""
-        reach, hill = self.spec["half"] + self.spec["bend"], self.spec["hill"]
-        deep, wide, crown, aside = (hill[name] for name in ("deep", "wide", "crown", "aside"))
-        count, steps = {NEAR: (17, 11), MIDDLE: (9, 7), FAR: (9, 5)}[level]
-        edge = []
-        for x in np.linspace(-reach, reach, count):
+    def rim(self, level):
+        """The line the turf of a whole hill hangs or ends on, as (place, way out, height of the wall's head, share of bank): along the front,
+        past both ends of the wall until it lies in the ground, then round the back."""
+        reach, hill, past = self.spec["half"] + self.spec["bend"], self.spec["hill"], 1.25
+        front, side, back = {NEAR: (25, 5, 19), MIDDLE: (13, 2, 11), FAR: (9, 2, 9)}[level]
+        foot, low = self.spec["foot"], -0.25
+        (ex, ez), (ox, oz) = self.line(reach)
+        outer = []
+        for k in range(1, side + 1):
+            share = k / side
+            outer.append(((ex + oz * past * share, ez - ox * past * share), (ox, oz), low + (foot - low) * (1.0 - share) ** 1.4, 1.0))
+        rows = []
+        ends = [reach - gap for gap in ((0.0, 0.1, 0.2) if level == NEAR else (0.0,))]
+        for x in [*(-x for x in ends), *np.linspace(0.3 - reach, reach - 0.3, front), *reversed(ends)]:
             base, out = self.line(x)
-            flat = base - out * 0.45
-            edge.append((flat[0], self.top(x) + 0.05, flat[1]))
-        start = edge[-1][2]
-        for t in np.linspace(0.0, math.pi, count + 2)[1:-1]:
-            edge.append((wide * math.copysign(abs(math.cos(t)) ** 0.85, math.cos(t)), -0.05, start - (deep + start) * math.sin(t) ** 0.85))
-        made = Solid("body", smooth=70.0)
-        hall, dark = self.spec["hall"], np.array(HALL_TONE)
+            rows.append((tuple(base), tuple(out), self.top(x), smoothstep(reach - 0.3, reach, abs(x))))
+        (hx, hz), deep, wide = outer[-1][0], hill["deep"] - 0.15, hill["wide"] - 0.3
+        knots = np.array([outer[-2][0], (hx, hz), (wide * 0.97, -0.38 * deep), (wide * 0.9, -0.62 * deep), (wide * 0.56, -0.88 * deep), (0.3, -deep),
+                          (-wide * 0.6, -0.87 * deep), (-wide * 0.93, -0.6 * deep), (-wide * 0.96, -0.37 * deep), (-hx, hz), (-outer[-2][0][0], outer[-2][0][1])])
+        line = []
+        for k in range(1, len(knots) - 2):
+            a, b, c, d = knots[k - 1:k + 3]
+            line += [0.5 * (2 * b + (c - a) * s + (2 * a - 5 * b + 4 * c - d) * s * s + (3 * b - a - 3 * c + d) * s ** 3) for s in np.linspace(0.0, 1.0, 20, endpoint=False)]
+        line = np.array([*line, knots[-2]])
+        gone = np.concatenate([[0.0], np.cumsum(np.linalg.norm(np.diff(line, axis=0), axis=1))])
+        behind = []
+        for at in np.linspace(0.0, gone[-1], back + 2)[1:-1]:
+            spot, near = (np.array([np.interp(at + d, gone, line[:, i]) for i in (0, 1)]) for d in (0.0, 0.05))
+            way = near - spot
+            behind.append((tuple(spot), tuple(np.array((-way[1], way[0])) / np.linalg.norm(way)), low, 1.0))
+        return [*(((-x, z), (-u, v), top, share) for (x, z), (u, v), top, share in reversed(outer)), *rows, *outer, *behind]
+
+    def lie(self):
+        """The height of a whole hill's turf over a place: the smoothest sheet through its rim, a strip inside the rim and its long crest."""
+        hill, held = self.spec["hill"], []
+        for (x, z), (u, v), top, _ in self.rim(NEAR):
+            held.append((x, z, top + 0.27))
+            if top < 0.0 or top > 0.9 * self.spec["top"]:
+                held.append((x - 0.85 * u, z - 0.85 * v, top + 0.27 + (0.5 + 0.03 * x if top < 0.0 else 0.08)))
+        held += [(hill["aside"] + across, -hill["deep"] * back, hill["crown"] - down) for across, back, down in ((0.0, 0.34, 0.0), (-1.3, 0.36, 0.4), (1.3, 0.36, 0.3), (-0.1, 0.54, 0.45))]
+        spots = np.array(held)
+        ground, count = spots[:, :2], len(spots)
+
+        def pull(places):
+            far = ((places[:, None] - ground[None]) ** 2).sum(axis=2)
+            return np.hstack([far * np.log(np.maximum(far, 1e-12)), np.ones((len(places), 1)), places])
+
+        plate = np.zeros((count + 3, count + 3))
+        plate[:count] = pull(ground)
+        plate[count:, :count] = plate[:count, count:].T
+        weights = np.linalg.solve(plate, np.concatenate([spots[:, 2], np.zeros(3)]))
+        return lambda places: pull(places) @ weights
+
+    def hill(self, level):
+        """One body of turf: it hangs over the wall's head, closes round both ends of the wall, runs back over a crest set aside from the
+        wall's middle and out flat into the ground; behind the door it is hollow."""
+        hill, hall, dark = self.spec["hill"], self.spec["hall"], np.array(HALL_TONE)
+        deep, aside = hill["deep"], hill["aside"]
+        steps = {NEAR: 11, MIDDLE: 7, FAR: 5}[level]
         (door,) = [at for name, at, _ in self.spec["front"] if name.startswith("door")]
-        inner = [k < count and abs(x - door) < HALL_HALF for k, (x, _, _) in enumerate(edge)]
-        rings = [[made.at((x, low, -hall), dark) if held else made.at((x, low, z), meadow(x, z) * 0.6) for held, (x, _, z), low in zip(inner, edge, lows, strict=True)]
-                 for lows in ([-0.35] * len(edge), [HALL_TOP if held else -0.2 for held in inner])]
-        for step in range(steps):
-            share, row = step / (steps - 0.5), []
-            for x, y, z in edge:
-                back = min(1.0, max(0.0, -z / deep))
-                from_wall = min(1.0, max(0.0, y) / self.spec["top"])
-                ridge = (x * 0.12 + aside, -deep * (0.2 + 0.32 * back))
-                crest = crown - 0.5 * back
-                rise = math.sin(math.pi / 2 * share) ** (1.0 + 0.55 * (1.0 - from_wall))
-                px, pz = x + (ridge[0] - x) * share, z + (ridge[1] - z) * share
-                row.append(made.at((px, y + (crest - y) * rise, pz), meadow(px, pz)))
-            rings.append(row)
-        return made.loft(rings)
+        made, rim, lot = Solid("body", smooth=70.0), self.rim(level), random.Random("brow")
+        below, lips, heads = [[] for _ in range(3)], [[] for _ in range(4)], []
+        for (x, z), (u, v), top, bank in rim:
+            held = bank == 0.0 and abs(x - door) < HALL_HALF
+            sway = lot.uniform(-0.02, 0.02) if level == NEAR and bank == 0.0 else 0.0
+            toe = 0.36 + 0.6 * max(0.0, top + 0.1) ** 1.4
+            def at(off, y, tone, x=x, z=z, u=u, v=v):
+                return made.at((x + u * off, y, z + v * off), tone)
+            def blend(hung, laid, share=bank):
+                return [one + (two - one) * share for one, two in zip(hung, laid, strict=True)]
+            green = meadow(x, z)
+            below[0].append(made.at((x, -0.5, -hall), dark) if held else at(-0.45, -0.5, green * 0.6))
+            below[1].append(made.at((x, HALL_TOP, -hall), dark) if held else at(-0.45, -0.42, green * 0.6))
+            below[2].append(at(*blend((-0.45, top - 0.35), (-0.2, -0.4)), dark if held else green * 0.4))
+            for k, (hung, laid, shade) in enumerate((((0.0, top - 0.1), (toe - 0.1, -0.36), 0.4), ((0.24 + sway, top - 0.13), (toe, -0.16), 0.5),
+                                                    ((0.33 + sway, top - 0.03), (0.2 + (toe - 0.2) * 0.5, top * 0.52), 0.8), ((0.26 + sway, top + 0.13), (0.14, top + 0.2), 1.0))):
+                lips[k].append(at(*blend(hung, laid), green * (shade + (1.0 - shade) * bank)))
+            heads.append((x, top + 0.27, z))
+        heads = np.array(heads)
+        peak, height = np.array((aside, 0.0, -0.4 * deep)), self.lie()
+        grid = [heads]
+        for step in range(1, steps):
+            ring = heads + (peak - heads) * step / (steps - 0.5)
+            ring[:, 1] = height(ring[:, [0, 2]])
+            grid.append(ring)
+        made.over = below
+        return made.loft([*below, *lips, *([made.at(p, meadow(p[0], p[2])) for p in row] for row in grid)])
 
     def floor(self):
         """The boards of the hall one sees through the open door."""
