@@ -96,3 +96,7 @@ On main dd87acf460 lid_height_map, lamp_spacing, place_people_drawn and instance
 ## Note 2026-12-31
 
 The user, 31 Dec 2026, asked whether a stone footing shall be built that closes the gap under the four buildings (cottage 110813, Elostirion 1191, 14400, 8228): "Yes, please. Align with house kit. Use what they call the new plan". So: a stone footing under all four, agreed with House kit and made the way of their new plan.
+
+## Note 2027-01-01
+
+1 Jan 2027: two map checks (entrances_smoke, rules_build_smoke) are red on main since 30 Dec for the same cause: fronts with a door_foot stand by BuildingFront.stand() (building_front.gd:108) on the room's door face and get no foot over falling land: 110813 south 9.17, 1191 north 6.60, 8228 east 1.92, 14400 north 1.53, 5940 south 0.66; 118836 east drops its row's gap and stands on water. Details: storage/topics/bugfixing-1230/reds063/entrances-camera.md
