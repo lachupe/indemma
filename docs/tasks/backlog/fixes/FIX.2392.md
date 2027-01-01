@@ -108,3 +108,7 @@ The user, 31 Dec 2026, asked whether a stone footing shall be built that closes 
 ## Note 2027-01-01
 
 1 Jan 2027: the user was shown a house over falling land on its new stone footing and asked 'Does the stone footing in the picture I sent around 12:50 look right to you, so the no-rebake update can land?'. Answer: 'close it'. Read by the Bugfixing session as: the footing is accepted. The ticket stays open until the Guardroom by the Covered Bridge, which stands on water, is mended by the next bake (its mend is in fix/land-bake-d-0101).
+
+## Note 2027-01-01
+
+1 Jan 2027: the guardroom's mend (fix/guardroom-afloat-0101) is merged by House kit into the shared bake now being prepared. After it: rules_build_smoke green for the guardroom, and a picture.
