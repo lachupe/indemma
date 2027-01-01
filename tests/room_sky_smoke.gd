@@ -32,8 +32,20 @@ func run() -> void:
 			"room %s, a city room under no sun death with an open row's key, is under the open sky: %s" % [id, rule.sky(id)])
 	check(rule.sky("14") == SkyRule.ROOFED and rule.indoor("14") and MapBuildings.encloses(map, overlay, "14"),
 		"the same room with a key outside the table stays roofed: %s" % rule.sky("14"))
+	the_record_asks_the_whole_rule(map, overlay)
 	bodies_of_water()
 	end_test(0)
+
+func the_record_asks_the_whole_rule(map: MapCatalogue, overlay: MapOverlay) -> void:
+	for pair: Array in [["21", "SUNDEATH"], ["22", "NO_SUNDEATH"], ["23", "NO_SUNDEATH"]]:
+		map.index_room({"room_id": str(pair[0]), "server_id": "88" + str(pair[0]), "name": "A Yard", "attributes": {},
+			"map_position_enu": [int(str(pair[0])), 0, 0], "fields": {"terrain": ["INDOORS"], "sundeath": [str(pair[1])]}, "exits": {}})
+	overlay.data["rooms"]["23"] = {"waterfront": {"kind": "vessel"}}
+	var record := RecordSky.new(map, overlay)
+	check_eq(record.sky("21"), SkyRule.OPEN, "a yard the sun reaches is recorded open")
+	check_eq(record.sky("22"), SkyRule.ROOFED, "the same yard without the sun is recorded roofed")
+	check_eq(record.sky("23"), SkyRule.OPEN, "a ship's deck is recorded open")
+	check_eq(record.sky("11"), SkyRule.OPEN, "a room opened by hand is recorded open")
 
 func bodies_of_water() -> void:
 	var rows := TypedRead.dict_of(JsonFile.read("res://tests/fixtures/parity/water_bodies.json"))

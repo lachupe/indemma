@@ -445,23 +445,17 @@ func stored_space(entry: Dictionary, today: Dictionary) -> Dictionary:
 	return space
 
 func skies() -> Dictionary:
-	var reader := SpaceRules.new(catalogue, overlay)
-	reader.index_map()
-	reader.sky_rule().reads_water = true
-	reader.sky_rule().reads_tops = true
+	var rule := RecordSky.new(catalogue, overlay)
 	var result: Dictionary = {}
 	for id: String in catalogue.room_table.ids():
-		var said: String = reader.sky_name(id)
-		if not said.is_empty() and said != SkyRule.terrain_sky(catalogue.field(id, "terrain", "")):
+		var said: String = rule.sky(id)
+		if said != SkyRule.terrain_sky(catalogue.field(id, "terrain", "")):
 			result[key(id)] = said
 	return result
 
 var debug_ids: Array = []
 func masonries() -> Dictionary:
-	var reader := SpaceRules.new(catalogue, overlay)
-	reader.index_map()
-	reader.sky_rule().reads_water = true
-	reader.sky_rule().reads_tops = true
+	var rule := RecordSky.new(catalogue, overlay)
 	var result: Dictionary = {}
 	for id: String in catalogue.room_table.ids():
 		var resolved: Dictionary = overlay.resolve(catalogue, id)
@@ -474,7 +468,7 @@ func masonries() -> Dictionary:
 		for said: String in votes:
 			if int(votes[said]) > int(votes.get(family, 0)):
 				family = said
-		var sky: String = reader.sky_name(id)
+		var sky: String = rule.sky(id)
 		var up_a_tree: bool = RoomFacts.up_a_tree(catalogue, overlay, id)
 		if family.is_empty():
 			family = str(resolved.get("masonry", CaveRule.default_family(terrain, sky, up_a_tree, CaveRule.said_a_building(resolved))))

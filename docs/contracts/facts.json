@@ -449,6 +449,7 @@
     "bake/side_pieces/side_bodies.py",
     "bake/inputs/sky.py",
     "tools/found_gd/steps/found_tool.gd",
+    "tools/found_gd/steps/record_sky.gd",
     "src/runtime/rooms/cave_mouth.gd",
     "src/runtime/world/kit_warmer.gd",
     "tools/found_gd/ways/path_rules.gd",
@@ -470,6 +471,11 @@
      "file": "bake/inputs/sky.py",
      "of": "tools/found_gd/rooms/sky_rule.gd",
      "parity": "tests/test_sky_parity.py"
+    },
+    {
+     "file": "bake/room_rules/room_facts/sky.py",
+     "of": "tools/found_gd/rooms/sky_rule.gd",
+     "parity": "tests/test_sky_record.py"
     }
    ],
    "forbid": [
