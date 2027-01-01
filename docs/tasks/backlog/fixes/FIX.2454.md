@@ -6,8 +6,11 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 track: "Bugfixing"
+verification: {"test": "tests/test_readings_shipped_plain_run.py is green on the landed tree"}
+topic_plan: "self"
+fast_check: "tests/test_readings_shipped_plain_run.py"
+deep_check: "none: no drawn thing changes"
 ---
 
 # FIX.2454 — Stored door answers on exits the map gives no door flag: each decided by the room words, or refused by the check
