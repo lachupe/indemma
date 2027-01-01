@@ -180,7 +180,11 @@ def ridge_of(form: dict, front: str) -> str:
     return FRONTS[word](front) if word in FRONTS else word
 
 
-def fixture_of(name: str, form: dict, body: Body, front: str, ways: list[Way], kept: list[Way], window: Glass, tall: float, touch: tuple[str, ...], entered: bool) -> plan.Fixture:
+def reach_of(form: dict) -> float:
+    return float(P.COVERINGS[group(form, "roof")["cover"]].eave_default)
+
+
+def fixture_of(name: str, form: dict, body: Body, front: str, ways: list[Way], kept: list[Way], window: Glass, tall: float, touch: tuple[str, ...], entered: bool, cut: float = 0.0) -> plan.Fixture:
     wide, deep = body.size
     wall, roof = group(form, "wall"), group(form, "roof")
     openings = [plan.Opening("h", way.side, exact(way.at - body.reach(way.side)[0]), "door", exact(span_of(way)), f"way:{way.side}", opening=P.Opening(exact(way.width), P.q(0), exact(way.height))) for way in ways if not way.compact]
@@ -196,7 +200,7 @@ def fixture_of(name: str, form: dict, body: Body, front: str, ways: list[Way], k
     material = board_of(wall["material"])
     return plan.Fixture(name, f"whole {choice(form, 'kind')}", rooms=(plan.room("h", 0, 0, exact(wide), exact(deep)),), openings=tuple(openings), size=(exact(wide), exact(deep)),
                         roof=axis, roof_form=roof["form"], roof_high=roof.get("high", ""), roof_ends=roof["ends"], roof_bands=(exact(4 * (wide + deep)),),
-                        chimney=chimney, look=plan.Look(pitch=roof["pitch"], covering=roof["cover"]), broken=roof.get("broken", ""),
+                        chimney=chimney, look=plan.Look(pitch=roof["pitch"], covering=roof["cover"], eave=exact(reach_of(form) - cut) if cut else None), broken=roof.get("broken", ""),
                         dormers=choice(form, "dormers", 0), old=choice(form, "state") != "kept", family=P.COUNTRY_FAMILY, furnished=False, tall=exact(tall), entered=entered, gable_glass=False, hole_scale=exact(min(1.0, min(wide, deep) / CELL)),
                         touch=tuple((side, P.q(0), exact(deep if side in ("east", "west") else wide)) for side in touch),
                         face=plan.Face(pattern="boards" if wall["pattern"] in ("logs", "patched", "squared") else wall["pattern"], infill=material, paint="", windows="shuttered" if choice(form, "shutters") else "plain",
@@ -310,11 +314,11 @@ class Laid(NamedTuple):
     ground: dict[str, list[dict]]
 
 
-def laid(name: str, form: dict, body: Body, front: str, ways: list[Way], kept: list[Way], tall: float, window: Glass, touch: tuple[str, ...] = (), entered: bool = True) -> Laid:
+def laid(name: str, form: dict, body: Body, front: str, ways: list[Way], kept: list[Way], tall: float, window: Glass, touch: tuple[str, ...] = (), entered: bool = True, cut: float = 0.0) -> Laid:
     pattern = choice(form, "wall_pattern")
     if pattern in ("patched", "squared"):
         window = OUTSIDE_WINDOW._replace(span=window.span)
-    fixture = fixture_of(name, form, body, front, ways, kept, window, tall, touch, entered)
+    fixture = fixture_of(name, form, body, front, ways, kept, window, tall, touch, entered, cut)
     doc = plan.build(fixture, 0)
     if doc["diagnostics"]:
         raise NoPlan(f"{name}: {doc['diagnostics'][:4]}")
@@ -389,7 +393,7 @@ def laid(name: str, form: dict, body: Body, front: str, ways: list[Way], kept: l
             raise NoPlan("the pasture front needs one north doorway and a free-standing east-west ridge")
         braced = pattern == "squared"
         pasture.walls(ground, body, PLINTH_TOP, tall, braced)
-        roof = pasture_roof.pitched(roof, ways[0], -body.north, braced)
+        roof = pasture_roof.pitched(roof, ways[0], -body.north, braced, 1 - cut / reach_of(form))
     return Laid(doc, roof, ground)
 
 
@@ -545,7 +549,7 @@ def spans_settled(doors: list[Way], spans: list[tuple[Seen, float]], long: float
     return settled
 
 
-def on_the_land(members: list[Seen], kept: dict[str, list[str]], look: homes.Look, front: str, spans: list[tuple[Seen, float]], held: dict[str, list[Way]], deep: float, hung: list[dict], lift: float) -> tuple[list[dict], list[dict]]:
+def on_the_land(members: list[Seen], kept: dict[str, list[str]], look: homes.Look, front: str, spans: list[tuple[Seen, float]], held: dict[str, list[Way]], deep: float, hung: list[dict], cut: float, lift: float) -> tuple[list[dict], list[dict]]:
     rows, shut, left = [], [], -sum(wide for _, wide in spans) / 2
     for seen, wide in spans:
         form = forms()[seen.room]
@@ -558,13 +562,13 @@ def on_the_land(members: list[Seen], kept: dict[str, list[str]], look: homes.Loo
         touch = tuple(side for side, shared in (("west", seen != members[0]), ("east", seen != members[-1])) if shared)
         ways = [fit_door(body, way, windows_on(form, way.side, front, touch)) for way in ways]
         tall = max(look.high * float(choice(form, "tall")) / max(float(choice(forms()[other.room], "tall")) for other in members), look_high(ways) + 0.45, 2.45) + lift
-        made = laid(seen.room, form, body, front, ways, [], tall, OUTSIDE_WINDOW, touch, False)
+        made = laid(seen.room, form, body, front, ways, [], tall, OUTSIDE_WINDOW, touch, False, cut)
         opened = land_rows(seen.room, form, made, shift)
         rows += opened
         for side in kept.get(seen.room, []):
             others = [way for way in ways if way.side != side]
             if others != ways:
-                plain = laid(seen.room, form, body, front, others, [], tall, OUTSIDE_WINDOW, touch, False)
+                plain = laid(seen.room, form, body, front, others, [], tall, OUTSIDE_WINDOW, touch, False, cut)
                 shut += shut_side(seen.room, side, opened, land_rows(seen.room, form, plain, shift), hung)
     return rows + hung, shut
 
@@ -590,9 +594,8 @@ def outside(home: dict, members: list[Seen], kept: dict[str, list[str]]) -> dict
     if len(states) > 1:
         raise NoPlan("one house on the land is worn as a whole: its rooms must be of one state")
     hung = [row for row in own if "/hall/" in row["key"]] + leaves
-    rows, shut = on_the_land(members, kept, look, front, spans, held, deep, hung, 0.0)
-    if (lift := door_view.lack(rows)) > 0:
-        rows, shut = on_the_land(members, kept, look, front, spans, held, deep, hung, lift)
+    reach = min(reach_of(forms()[seen.room]) for seen in members)
+    (rows, shut), _, _ = door_view.cleared(lambda cut, lift: on_the_land(members, kept, look, front, spans, held, deep, hung, cut, lift), lambda made: door_view.lack(made[0]), reach)
     return {**{name: value for name, value in home.items() if name not in ("placements", "shut")}, "key": "whole-" + "-".join(seen.room for seen in members), "old": states.pop(), "placements": rows, **({"shut": shut} if shut else {})}
 
 

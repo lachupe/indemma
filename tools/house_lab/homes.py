@@ -9,7 +9,7 @@ from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import NamedTuple
 
-from tools.house_lab import door_iron, rough, rough_houses
+from tools.house_lab import door_iron, door_view, rough, rough_houses
 
 ROOT = Path(__file__).resolve().parents[2]
 FAMILY = "home"
@@ -28,8 +28,8 @@ WINDOW = (1.0, 1.95)
 WINDOW_AT = 1.5
 DORMER = 1.3
 CASING = {"home": 0.28, "barn": 0.32, "barn_slim": 0.32}
-EAVE = 0.49
-EAVE_ROUGH = 0.545
+EAVE_OUT, EAVE_DOWN = 0.75, 0.505
+ROUGH_SIDES = {"zp": "south", "xp": "east", "zn": "north", "xn": "west"}
 PATCH_TONES = ("958672", "74695a", "635648", "a3947d", "52463a")
 
 
@@ -265,12 +265,30 @@ def is_rough(look: Look) -> bool:
     return "roof_holes" in look.wear or look.wall == "patch" or "sag" in look.wear
 
 
-def plate_of(look: Look) -> float:
-    """The height of the wall plate: as its kind tells, or as much more as keeps the eaves above the casing of every doorway on a long side."""
+class Eaves(NamedTuple):
+    """What the eaves of a home are cut back by, and the height of its wall plate."""
+    cut: float
+    plate: float
+
+
+def eaves_of(look: Look, seed: str) -> Eaves:
+    """Where the eaves would hang before the casing of a doorway on a long side they are cut back first, a fifth of their reach at most, and the wall plate rises by what is still lacking."""
     doors = [(front_of(look), look.door), *((wall_of(look, word), look.door) for word, _ in look.doorways), *((wall_of(look, word), "home") for word in look.extra_doors)]
-    drop = (EAVE_ROUGH if is_rough(look) else EAVE) * look.depth / table()["spans"]["narrow" if look.depth <= 5.0 else "wide"]
-    least = [table()["doors"][door][1] + CASING[door] + drop for side, door in doors if side in ("zp", "zn")]
-    return max([look.high, *(math.ceil(high * 100 - 1e-6) / 100 for high in least)])
+    if is_rough(look):
+        wide, high = table()["doors"][look.door]
+        side = ROUGH_SIDES[front_of(look)]
+        middle, face = -look.shift if front_of(look) == "xp" else look.shift, halves(look)[front_of(look)] * door_view.SIDES[side][1]
+        lay = lambda cut, lift: Build(replace(look, high=look.high + lift), seed, cut=cut).made()
+        _, cut, lift = door_view.cleared(lay, lambda rows: door_view.lacking(rows, [door_view.cased(rows, side, middle, wide, high, face)]), rough_houses.EAVES["ramshackle"])
+        return Eaves(cut, round(look.high + lift, 2))
+    scale = look.depth / table()["spans"]["narrow" if look.depth <= 5.0 else "wide"]
+    half, rise, down = look.depth / 2, look.depth / 2 * PITCH, EAVE_DOWN * scale
+    lacking = max((table()["doors"][door][1] + CASING[door] + down - look.high for side, door in doors if side in ("zp", "zn")), default=0.0)
+    if lacking <= 0:
+        return Eaves(0.0, look.high)
+    gain = (rise + down) / (half + EAVE_OUT * scale)
+    cut = min(door_view.most_cut(EAVE_OUT * scale), math.ceil(lacking / gain * 100 - 1e-6) / 100)
+    return Eaves(cut, round(look.high + max(0.0, math.ceil((lacking - cut * gain) * 100 - 1e-6) / 100), 2))
 
 
 def doorway_at(look: Look, word: str, along: float, out: float) -> float:
@@ -294,6 +312,7 @@ class Build:
     rows: list[dict] = field(default_factory=list)
     opened: bool = False
     rough: tuple | None = None
+    cut: float = 0.0
 
     def __post_init__(self) -> None:
         self.half = halves(self.look)
@@ -301,6 +320,7 @@ class Build:
         self.span = "narrow" if self.look.depth <= 5.0 else "wide"
         self.scale = self.look.depth / table()["spans"][self.span]
         self.rise = self.look.depth / 2 * PITCH
+        self.kept = 1 - self.cut / (self.look.depth / 2 + EAVE_OUT * self.scale)
         self.front = front_of(self.look)
         self.fallen = fallen_of(self.look)
         if self.fallen and (self.fallen[0] != "z" or self.span != "wide"):
@@ -660,7 +680,7 @@ class Build:
                 self.beam(f"brace{hand}", side, (hand * (look.length / 2 - 0.1), 1.2), (hand * (look.length / 2 - step + 0.2), look.high - 0.15), 0.15, 0.13)
 
     def leaf_crest(self, lo: float, hi: float) -> None:
-        seat = self.look.high + self.rise + 0.45 * self.scale
+        seat = self.look.high + self.rise + 0.45 * self.scale * self.kept
         runs = [(lo, hi)]
         if self.look.chimney == "ridge":
             stack = self.stack_position()
@@ -679,17 +699,18 @@ class Build:
 
     def roof(self) -> None:
         look, span = self.look, self.span
-        tall, deep = 8.0 * self.scale, 8.0 * self.scale
+        tall, deep = 8.0 * self.scale * self.kept, 8.0 * self.scale * self.kept
+        seat = look.high + (1 - self.kept) * self.rise
         lo, hi = -look.length / 2 + INNER, look.length / 2 - INNER
         count = max(1, round((hi - lo) / 2.3))
         step = (hi - lo) / count
         sign = {"zp": 1, "zn": -1}.get(self.fallen, 0)
         for i in range(count):
             turn = (0.0 if sign > 0 else 180.0) if sign else pick([0.0, 180.0], self.seed, "run", i)
-            self.lay(f"roof/run{i}", f"home_thatch_run_{span}{'_torn' if sign else ''}", (lo + (i + 0.5) * step, look.high, 0.0), turn, (step, tall, deep), "home_thatch", look.straw)
+            self.lay(f"roof/run{i}", f"home_thatch_run_{span}{'_torn' if sign else ''}", (lo + (i + 0.5) * step, seat, 0.0), turn, (step, tall, deep), "home_thatch", look.straw)
         for hand, end in ((-1, look.ends[0]), (1, look.ends[1])):
             torn = "" if not sign else "_torn" if sign * hand > 0 else "_torn_far"
-            self.lay(f"roof/end{hand}", f"home_thatch_{end}_{span}{torn}", (hand * look.length / 2, look.high, 0.0), 0.0 if hand > 0 else 180.0, (0.0, tall, deep), "home_thatch", look.straw)
+            self.lay(f"roof/end{hand}", f"home_thatch_{end}_{span}{torn}", (hand * look.length / 2, seat, 0.0), 0.0 if hand > 0 else 180.0, (0.0, tall, deep), "home_thatch", look.straw)
         if look.elven:
             self.leaf_crest(lo, hi)
         if "roof_patch" in look.wear:
@@ -736,8 +757,7 @@ class Build:
 
     def rough_windows(self, body: rough_houses.Body, wide: float) -> dict[str, list[rough_houses.Hole]]:
         look = self.look
-        rough_sides = {"zp": "south", "xp": "east", "zn": "north", "xn": "west"}
-        sides = {word: rough_sides[side] for side, word in sides_of(look).items()}
+        sides = {word: ROUGH_SIDES[side] for side, word in sides_of(look).items()}
         door_t = -look.shift if self.front == "xp" else look.shift
         upper: dict[str, list[rough_houses.Hole]] = {side: [] for side in rough_houses.SIDES}
         for group in look.window_groups:
@@ -768,9 +788,8 @@ class Build:
     def _ramshackle(self) -> list[dict]:
         look = self.look
         front = self.front
-        rough_sides = {"zp": "south", "xp": "east", "zn": "north", "xn": "west"}
-        word_to_side = {word: rough_sides[s] for s, word in sides_of(look).items()}
-        front_side = rough_sides[front]
+        word_to_side = {word: ROUGH_SIDES[s] for s, word in sides_of(look).items()}
+        front_side = ROUGH_SIDES[front]
         door_t = -look.shift if front == "xp" else look.shift
         wide, high = table()["doors"][look.door]
         holes: dict[str, list[rough_houses.Hole]] = {s: [] for s in rough_houses.SIDES}
@@ -810,7 +829,7 @@ class Build:
             for c in (-1, 1):
                 foot = body.put(a * (body.along + 0.02), -0.3, c * (body.across + 0.02))
                 site.pole("corner", foot, (foot[0] + site.rng.uniform(-0.1, 0.1), build.high + site.rng.uniform(0.0, 0.2), foot[2] + site.rng.uniform(-0.1, 0.1)), 0.17, 0.13)
-        roof = rough_houses.Roof(build, 38.0, 0.68 if "sag" in look.wear else 0.55)
+        roof = rough_houses.Roof(build, 38.0, 0.68 if "sag" in look.wear else 0.55, eave=rough_houses.EAVES["ramshackle"] - self.cut)
         roof.rafters(stick=0.05)
         if "burned" in look.wear:
             deck_a = [body.put(-body.along, build.high - 0.12, -body.across), body.put(body.along, build.high - 0.12, -body.across),
@@ -938,7 +957,8 @@ def shut_front(build: Build, way: list[str], rows: list[dict]) -> list[dict]:
 
 def laid(look: Look, seed: str, side: str, way: list[str] | None = None) -> dict:
     name = seed.rpartition(":")[2]
-    build = Build(replace(look, high=plate_of(look)), name)
+    eaves = eaves_of(look, name)
+    build = Build(replace(look, high=eaves.plate), name, cut=eaves.cut)
     rows = build.made()
     shut = shut_front(build, way, rows) if way else []
     yaw = FACING[side] - SIDES[build.front]

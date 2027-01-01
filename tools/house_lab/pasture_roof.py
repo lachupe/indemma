@@ -64,7 +64,7 @@ def hood(source: dict, door, wall: float, base: tuple, thick: float, low: float,
     return rows
 
 
-def north_slope(row: dict, door, wall: float, braced: bool) -> list:
+def north_slope(row: dict, door, wall: float, braced: bool, out: float = 1.0) -> list:
     points = [[a + b for a, b in zip(row["origin"], p, strict=True)] for p in row["points"]]
     low, high = min(p[0] for p in points), max(p[0] for p in points)
     drip, back = min(p[2] for p in points), max(p[2] for p in points)
@@ -75,10 +75,10 @@ def north_slope(row: dict, door, wall: float, braced: bool) -> list:
     thick = max(eave) - min(eave)
     if braced:
         return hood(row, door, wall, base, thick, low, high, drip, back)
-    return [slope(row, "short", hull.rect(low, high, wall - DRIP, back), base, thick)]
+    return [slope(row, "short", hull.rect(low, high, wall - DRIP * out, back), base, thick)]
 
 
-def pitched(rows: list, door, wall: float, braced: bool) -> list:
+def pitched(rows: list, door, wall: float, braced: bool, out: float = 1.0) -> list:
     planes = [row for row in rows if row["part"] == "roof_plane"]
     if len(planes) != 2 or door.side != "north":
         raise ValueError("the pasture entrance needs a two-plane roof facing north")
@@ -90,7 +90,7 @@ def pitched(rows: list, door, wall: float, braced: bool) -> list:
         if row["part"] in ("roof_plane", "ridge"):
             row = dict(row, colour="a06b49" if braced else "768388")
         if row["key"] == front["key"]:
-            made.extend(north_slope(row, door, wall, braced))
+            made.extend(north_slope(row, door, wall, braced, out))
         else:
             if row["part"] in ("chimney", "chimney_cap", "chimney_pot"):
                 row = dict(row, colour="615b50" if row["part"] == "chimney" else "403932")

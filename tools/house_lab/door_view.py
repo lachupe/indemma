@@ -2,7 +2,8 @@
 from __future__ import annotations
 
 import math
-from typing import NamedTuple
+from collections.abc import Callable
+from typing import NamedTuple, TypeVar
 
 import numpy as np
 
@@ -11,6 +12,11 @@ from tools.house_lab.whole_openings import SIDES
 BOX = [[0, 1, 3, 2], [4, 6, 7, 5], [0, 4, 5, 1], [2, 3, 7, 6], [0, 2, 6, 4], [1, 5, 7, 3]]
 TRIM = ("gable_beam", "gable_post")
 FRAME_OVER = 0.02
+CUT_SHARE = 0.2
+LIFTS = 4
+FRAME_NEAR = 0.6
+THROUGH = 0.05
+Laid = TypeVar("Laid")
 
 
 class Doorway(NamedTuple):
@@ -71,6 +77,26 @@ def doorways(rows: list[dict]) -> list[Doorway]:
     return found
 
 
+def is_casing(row: dict, side: str) -> bool:
+    if row["shape"] == "anchor":
+        return False
+    last = row["key"].rpartition("/")[2]
+    return (row["part"] in ("door", "gate") and last.startswith(("lintel", "jamb-"))) or any(f"/door/{side}/{word}/" in f"/{row['key']}" for word in ("post", "lintel"))
+
+
+def cased(rows: list[dict], side: str, middle: float, wide: float, high: float, face: float) -> Doorway:
+    """The doorway of a house whose frame is laid as posts and a beam or as jambs and a lintel; one without a frame is its bare opening."""
+    along = 0 if SIDES[side][0] == "z" else 2
+    low, far, head = middle - wide / 2, middle + wide / 2, high
+    for row in rows:
+        if not is_casing(row, side):
+            continue
+        points = np.concatenate(faces_of(row))
+        if abs(points[:, 2 - along].mean() - face) <= FRAME_NEAR and points[:, along].max() >= middle - wide / 2 - FRAME_NEAR and points[:, along].min() <= middle + wide / 2 + FRAME_NEAR:
+            low, far, head = min(low, float(points[:, along].min())), max(far, float(points[:, along].max())), max(head, float(points[:, 1].max()))
+    return Doorway(side, side, low, far, high, round(head, 4), face - SIDES[side][1] * THROUGH)
+
+
 def eave(rows: list[dict], door: Doorway) -> float:
     """The lowest edge of the roof out before the casing, or the sky."""
     along, sign = (0 if SIDES[door.side][0] == "z" else 2), SIDES[door.side][1]
@@ -86,7 +112,44 @@ def eave(rows: list[dict], door: Doorway) -> float:
     return round(lowest, 4)
 
 
-def lack(rows: list[dict]) -> float:
-    """By how much the whole wall plate has to rise before every casing stands clear below the eaves, in centimetres rounded up."""
-    wanted = [door.head - eave(rows, door) for door in doorways(rows)]
+def lacking(rows: list[dict], doors: list[Doorway]) -> float:
+    """By how much the eaves have to stand higher before every casing is clear below them, in centimetres rounded up."""
+    wanted = [door.head - eave(rows, door) for door in doors]
     return max(0.0, math.ceil((max(wanted, default=0.0) - 0.0005) * 100) / 100)
+
+
+def lack(rows: list[dict]) -> float:
+    return lacking(rows, doorways(rows))
+
+
+def most_cut(reach: float) -> float:
+    """How far an eave that stands out by `reach` may be cut back, in whole centimetres."""
+    return math.floor(reach * CUT_SHARE * 100 + 1e-6) / 100
+
+
+def cleared(lay: Callable[[float, float], Laid], lack_of: Callable[[Laid], float], reach: float) -> tuple[Laid, float, float]:
+    """The house laid so that no eave hangs before a doorway or its casing: `lay` takes what the eaves are cut back by and what the wall plate rises by. The eaves give way first, all round and no further than it needs; the plate rises by what is still lacking."""
+    made = lay(0.0, 0.0)
+    lacked = lack_of(made)
+    if lacked <= 0:
+        return made, 0.0, 0.0
+    cut, most = 0.0, most_cut(reach)
+    trimmed = lay(most, 0.0) if most > 0 else made
+    if lack_of(trimmed) < lacked:
+        made, cut = trimmed, most
+        low, high = 0, round(most * 100)
+        while lack_of(made) <= 0 and high - low > 1:
+            middle = (low + high) // 2
+            tried = lay(middle / 100, 0.0)
+            if lack_of(tried) <= 0:
+                made, cut, high = tried, middle / 100, middle
+            else:
+                low = middle
+    lift = 0.0
+    for _ in range(LIFTS):
+        if lack_of(made) > 0:
+            lift = math.ceil((lift + lack_of(made)) * 100 - 1e-6) / 100
+            made = lay(cut, lift)
+    if lack_of(made) > 0:
+        raise ValueError(f"an eave still hangs {lack_of(made):.2f} m into a doorway with the wall plate {lift:.2f} m higher")
+    return made, cut, lift
