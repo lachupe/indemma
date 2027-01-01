@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Note 2027-01-01
+
+Reported by House kit, 1 Jan 2027, on the shared bake branch and without its changes: m1121_rock_angular has 8 faces whose normals point inward, limit 0 (rule of FIX.1205, closed 25 Dec); the model's file is unchanged since 19 December. The gate of main for 0.6.3 did not have this check red, so first compare the imported mesh of that worktree with main's: an older or different import is the likeliest cause, not proved. Cure the model or the import; do not raise the limit.
