@@ -35,3 +35,7 @@ Not changed with the shared city bake, on purpose: the coordinator, 2026-12-31.
 ## Handoff / resume
 
 Next action: the test first, red, then the list.
+
+## Validation
+
+Test only: the new Python test that holds both name lists equal.
