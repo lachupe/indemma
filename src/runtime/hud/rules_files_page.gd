@@ -7,7 +7,10 @@ signal rules_changed(character: String, words: String)
 signal bindings_reset_asked
 
 var engine: CommandEngine = null
-var scripts: ClientScripts = null
+var scripts_allowed: Callable
+var set_scripts_allowed: Callable
+var running_script_count: Callable
+var stop_all_scripts: Callable
 var character_label: String = ""
 var user_root: String = ""
 var class_id: String = ""
@@ -37,7 +40,6 @@ var _syncing_scripts: bool = false
 
 func _init() -> void:
 	name = "RulesFilesPage"
-	add_to_group(SettingsWindow.ROWS_PAGE)
 	add_theme_constant_override("separation", HudStyle.GAP_GROUP)
 
 	var files_card := _make_card("Active Rule Files & Includes",
@@ -163,10 +165,13 @@ func _make_card(heading: String, subtitle: String) -> Array:
 	col.add_child(sub)
 	return [card, col]
 
-func bind(with_engine: CommandEngine, with_scripts: ClientScripts, root_path: String, label: String,
-		cls: String, race: String, labels: Dictionary) -> void:
+func bind(with_engine: CommandEngine, with_allowed: Callable, with_switch: Callable, with_running: Callable, with_stop: Callable,
+		root_path: String, label: String, cls: String, race: String, labels: Dictionary) -> void:
 	engine = with_engine
-	scripts = with_scripts
+	scripts_allowed = with_allowed
+	set_scripts_allowed = with_switch
+	running_script_count = with_running
+	stop_all_scripts = with_stop
 	user_root = root_path
 	character_label = label
 	class_id = cls
@@ -290,23 +295,23 @@ func reset_done(words: String) -> void:
 	refresh()
 
 func _on_scripts_toggled(on: bool) -> void:
-	if _syncing_scripts or scripts == null:
+	if _syncing_scripts or not set_scripts_allowed.is_valid():
 		return
-	scripts.switch(on)
+	set_scripts_allowed.call(on)
 	_fill_scripts()
 
 func _fill_scripts() -> void:
 	for child: Node in scripts_list.get_children():
 		scripts_list.remove_child(child)
 		child.queue_free()
-	if scripts == null:
+	if not scripts_allowed.is_valid():
 		scripts_toggle.disabled = true
 		return
 	scripts_toggle.disabled = false
 	_syncing_scripts = true
-	scripts_toggle.set_pressed_no_signal(scripts.allowed)
+	scripts_toggle.set_pressed_no_signal(bool(scripts_allowed.call()))
 	_syncing_scripts = false
-	var running_count: int = scripts.runs.size()
+	var running_count: int = int(running_script_count.call()) if running_script_count.is_valid() else 0
 	if running_count == 0:
 		scripts_list.add_child(HudStyle.text("No scripts running.", HudStyle.TINY_SIZE, &"text_dim"))
 		return
@@ -316,6 +321,7 @@ func _fill_scripts() -> void:
 	lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(lbl)
 	row.add_child(HudStyle.window_button(null, "Stop all", &"danger", func() -> void:
-		scripts.stop_all("stopped from Settings")
+		if stop_all_scripts.is_valid():
+			stop_all_scripts.call()
 		_fill_scripts()))
 	scripts_list.add_child(row)

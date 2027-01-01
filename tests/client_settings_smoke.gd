@@ -110,7 +110,7 @@ func run() -> void:
 	aliases_page.shell.filter.text = "cast shield"
 	aliases_page.refresh()
 	var found: int = row_named(aliases_page.shown, "prep")
-	check(found >= 0 and KeysDialog.summary(str(aliases_page.shown[found][2]), "cast shield") == "3 lines · cast 'shield'",
+	check(found >= 0 and RuleRows.summary(str(aliases_page.shown[found][2]), "cast shield") == "3 lines · cast 'shield'",
 		"the filter finds words of the alias's own lines, and shows the line it found")
 	aliases_page.shell.filter.text = ""
 	aliases_page.refresh()

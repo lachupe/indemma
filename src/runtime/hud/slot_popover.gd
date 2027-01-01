@@ -451,7 +451,7 @@ func _fill_aliases() -> void:
 	for key: Variant in names:
 		var alias_name: String = str(key)
 		var info: Array = TypedRead.arr(aliases, key)
-		var body: String = KeysDialog.summary(str(info[0]) if not info.is_empty() else "")
+		var body: String = RuleRows.summary(str(info[0]) if not info.is_empty() else "")
 		if not needle.is_empty() and not alias_name.to_lower().contains(needle) and not body.to_lower().contains(needle):
 			continue
 		if _first_alias.is_empty():
@@ -638,7 +638,7 @@ func _input(event: InputEvent) -> void:
 		capturing = false
 		return
 	if capturing:
-		if KeysDialog.is_capture_left(event):
+		if KeyCaptureControl.is_capture_left(event):
 			if event is InputEventKey:
 				get_viewport().set_input_as_handled()
 			end_capture()
@@ -646,9 +646,9 @@ func _input(event: InputEvent) -> void:
 		var key := event as InputEventKey
 		if key != null and key.is_pressed() and not key.is_echo():
 			get_viewport().set_input_as_handled()
-			if KeysDialog.is_modifier_key(key):
+			if KeyCaptureControl.is_modifier_key(key):
 				return
-			var written: String = KeysDialog.key_input(key)
+			var written: String = KeyCaptureControl.key_input(key)
 			if written.is_empty():
 				_set_note("That key cannot be bound; press another.", &"warning")
 				return

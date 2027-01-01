@@ -38,6 +38,12 @@ class MousePad extends Button:
 		add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
 		HudStyle.keep_keys_away(self)
 
+	func capture_event(click: InputEventMouseButton) -> void:
+		if not armed or not click.pressed:
+			return
+		set_armed(false)
+		mouse_recorded.emit(click)
+
 	func _gui_input(event: InputEvent) -> void:
 		var click := event as InputEventMouseButton
 		if click == null or not click.pressed:
@@ -369,8 +375,12 @@ func _input(event: InputEvent) -> void:
 				get_viewport().set_input_as_handled()
 				mouse_pad.set_armed(false)
 				return
-		var outside := event as InputEventMouseButton
-		if outside != null and outside.pressed and not mouse_pad.get_global_rect().has_point(outside.position):
+		var mb := event as InputEventMouseButton
+		if mb != null and mb.pressed:
+			if mouse_pad.get_global_rect().has_point(mb.position):
+				get_viewport().set_input_as_handled()
+				mouse_pad.capture_event(mb)
+				return
 			mouse_pad.set_armed(false)
 			return
 	if not capturing or not is_visible_in_tree():

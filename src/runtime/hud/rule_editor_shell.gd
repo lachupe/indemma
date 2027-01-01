@@ -18,7 +18,7 @@ signal delete_asked
 signal reset_asked
 
 const CUSTOM_SCOPE: String = "custom"
-const SIDE_BY_SIDE: float = 640.0
+const SIDE_BY_SIDE: float = 760.0
 const LAST_SECTION: String = "Last section"
 const SORT_WORDS: PackedStringArray = ["By name", "By file", "In file order"]
 const MENU_SORT_BASE: int = 10
@@ -61,6 +61,7 @@ var dirty_label := HudStyle.text("Unsaved changes", HudStyle.SMALL_SIZE, &"parti
 var dirty_save := Button.new()
 var dirty_discard := Button.new()
 var dirty_stay := Button.new()
+var detail_scroll := ScrollContainer.new()
 var detail_body := VBoxContainer.new()
 var status_label := HudStyle.text("", HudStyle.TINY_SIZE, &"text_dim")
 var foot := HBoxContainer.new()
@@ -128,7 +129,7 @@ func _init() -> void:
 	list.name = "Rules"
 	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	list.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	list.custom_minimum_size = Vector2(220.0, HudStyle.LIST_ROW * 5)
+	list.custom_minimum_size = Vector2(180.0, HudStyle.LIST_ROW * 4)
 	list.item_selected.connect(_on_item_selected)
 	list.item_edited.connect(_on_item_edited)
 	list.resized.connect(fit_columns)
@@ -174,11 +175,17 @@ func _init() -> void:
 	dirty_bar.add_child(dirty_stay)
 	detail.add_child(dirty_bar)
 
+	detail_scroll.name = "DetailScroll"
+	detail_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	detail_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	detail_scroll.custom_minimum_size = Vector2(0.0, 120.0)
+	detail_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	detail_body.name = "DetailBody"
 	detail_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	detail_body.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	detail_body.add_theme_constant_override("separation", HudStyle.GAP_ROW)
-	detail.add_child(detail_body)
+	detail_scroll.add_child(detail_body)
+	detail.add_child(detail_scroll)
 
 	status_label.name = "Status"
 	status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

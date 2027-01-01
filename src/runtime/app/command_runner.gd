@@ -2009,7 +2009,13 @@ func ensure_files_page() -> RulesFilesPage:
 				if files_page != null:
 					files_page.reset_done(words)))
 	var played: Dictionary = main_menu.key_profile() if main_menu != null else {}
-	files_page.bind(engine, scripts, root, character_display_name, str(played.get("class", "")), str(played.get("race", "")), character_labels())
+	var has_scripts: bool = scripts != null
+	files_page.bind(engine,
+		(func() -> bool: return scripts.allowed) if has_scripts else Callable(),
+		(func(on: bool) -> void: scripts.switch(on)) if has_scripts else Callable(),
+		(func() -> int: return scripts.runs.size()) if has_scripts else Callable(),
+		(func() -> void: scripts.stop_all("stopped from Settings")) if has_scripts else Callable(),
+		root, character_display_name, str(played.get("class", "")), str(played.get("race", "")), character_labels())
 	return files_page
 
 func ensure_slot_popover() -> SlotPopover:

@@ -9024,7 +9024,8 @@
     "src/runtime/hud/input_profile.gd",
     "src/runtime/app/command_runner.gd",
     "src/runtime/hud/profile_screen.gd",
-    "src/runtime/hud/keys_dialog.gd",
+    "src/runtime/hud/bindings_page.gd",
+    "src/runtime/hud/rules_files_page.gd",
     "src/runtime/hud/alias_buttons.gd",
     "src/runtime/hud/rule_rows.gd",
     "src/runtime/hud/rules_choice.gd",
@@ -9162,7 +9163,8 @@
     "src/runtime/hud/input_bindings.gd",
     "src/runtime/app/input_controller.gd",
     "src/runtime/app/command_runner.gd",
-    "src/runtime/hud/keys_dialog.gd",
+    "src/runtime/hud/bindings_page.gd",
+    "src/runtime/hud/key_capture_control.gd",
     "src/runtime/hud/target_bar.gd"
    ],
    "mirrors": [],
@@ -9174,7 +9176,7 @@
       "src/runtime/hud/key_presses.gd",
       "src/runtime/hud/held_keys.gd",
       "src/runtime/app/input_controller.gd",
-      "src/runtime/hud/keys_dialog.gd",
+      "src/runtime/hud/key_capture_control.gd",
       "src/runtime/features/console_panel.gd"
      ],
      "known": [

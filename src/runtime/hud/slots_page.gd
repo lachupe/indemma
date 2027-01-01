@@ -769,7 +769,7 @@ func add_switches(needle: String = "", pin_name: String = "") -> void:
 		var switch: Array[String] = CommandEngine.switch_of(command)
 		var action: Dictionary = switches[command]
 		var named: String = switch[1] if switch[0] == "action" else "%s (%s)" % [switch[1], switch[0]]
-		holds.add_item("%s%s · %s" % [SWITCH_PREFIX, named, KeysDialog.source_words(str(action.get("layer", "")))])
+		holds.add_item("%s%s · %s" % [SWITCH_PREFIX, named, RuleRows.source_words(str(action.get("layer", "")))])
 		holds.set_item_tooltip(holds.item_count - 1, "%s\n%s" % [action.get("pattern", ""), action.get("commands", "")])
 		hold_names.append(SWITCH_PREFIX + command)
 
@@ -895,7 +895,7 @@ static func bind_slot_key(eng: CommandEngine, bindings_in: InputBindings, number
 			"conflict": true,
 			"move_key": key,
 			"note": "%s runs %s (%s): nothing changed. %s and press %s again to move it here." % [
-				InputBindings.shown_key(key), was, KeysDialog.source_words(str(bound[1])), KEY_WORDS, InputBindings.shown_key(key)],
+				InputBindings.shown_key(key), was, RuleRows.source_words(str(bound[1])), KEY_WORDS, InputBindings.shown_key(key)],
 		}
 	var old: String = replaced_key_for(eng, bindings_in, number, key, command)
 	var layer: String = "" if forced_layer == "core" else (forced_layer if not forced_layer.is_empty() else ("-char " if eng.character.bindings.has(key) else ""))
@@ -1128,7 +1128,7 @@ func _input(event: InputEvent) -> void:
 	if not _capturing or not is_visible_in_tree():
 		_capturing = _capturing and is_visible_in_tree()
 		return
-	if KeysDialog.is_capture_left(event):
+	if KeyCaptureControl.is_capture_left(event):
 		if event is InputEventKey:
 			get_viewport().set_input_as_handled()
 		end_capture()
@@ -1364,7 +1364,7 @@ func fill_places() -> void:
 		cmd_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		cmd_lbl.clip_text = true
 		line.add_child(cmd_lbl)
-		line.add_child(HudStyle.text(KeysDialog.source_words(origin), HudStyle.TINY_SIZE, &"text_dim"))
+		line.add_child(HudStyle.text(RuleRows.source_words(origin), HudStyle.TINY_SIZE, &"text_dim"))
 		var ed := HudStyle.window_button(null, "Edit", &"", _edit_place_quick.bind(ql, origin))
 		ed.name = "EditPlace_" + InputProfile.slug(ql.label)
 		line.add_child(ed)
