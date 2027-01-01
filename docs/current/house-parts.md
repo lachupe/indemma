@@ -938,10 +938,19 @@ closed there as the town closes a side with nobody across, in Rivendell with its
 `judge(room, side, walls)` compares that with the walls laid: `owned`, `too_long`, `two_owners`, `no_owner`, or one of two
 classes apart (FIX.2468). `built_open` is a wall nobody claims that a room under the open sky raises by being a building itself, by
 its look or by a style a hand gave a garden or terrace; it is never right by rule and counts as a side without an owner in the ratchet.
-`town_ground` is a side that rests on the town ground alone. Two more owners are named: `ring`, the outer wall of a town that has one
+`town_ground` is a side that rests on the town ground alone. Three more owners are named: `ring`, the outer wall of a town that has one
 (a city street's closed side with no room and no longer run of the ring beyond it, on the main storey or where the room's words name
 the city wall, and never a wall the room raises by being a building itself), and `street_plot`, a house planned in `data/house_kit/street_plots.json`, which owns the width
-`RoomTown.street_plot()` draws it with on the side it stands on: the lot less `inset_m` at each end, 85 percent of that unless the plot says `fill`. `python3 -m bake.tools.house_walls_census --list too_long` lists the sides of a
+`RoomTown.street_plot()` draws it with on the side it stands on: the lot less `inset_m` at each end, 85 percent of that unless the plot says `fill`,
+and `street_row`, a planned row of houses (`data/house_kit/street_rows.json`, MAPEDIT.1847). A row states one footprint in metres of its
+town and the sides it closes: only what the ways leave of a street's side, so a street with a way through that side may stand beside one,
+which `street_plot` never allows. Each side is owned as far as a house of the row stands on its line (`bake/side_pieces/street_rows.py`).
+`StreetRow` (`src/runtime/houses/street_row.gd`) draws the houses of `data/house_kit/street_row_houses.json` once, in place of the baked
+walls of all its sides, whichever of them is laid first; a lot that is taken, wet, uneven or no longer filled by its sides leaves the baked
+walls as they are, with a warning. The houses are written by `python3 -m tools.house_lab.street_rows`, and the town's miniature reads the
+same footprint and houses. The front defaults to south. East and west fronts run along the north axis, with spans measured
+south to north from the lot centre. A house belongs to the tile containing its midpoint. Split a row at tile lines so that each
+tile has a face to draw its houses from, as at Well Passage. `python3 -m bake.tools.house_walls_census --list too_long` lists the sides of a
 baked world; the census also counts the built sides under the open sky outside every place, as a report and not in the ratchet. `tests/house_walls_ratchet.json` names the sides that stood wrong when it was written; a side may leave it and none
 may join; its `kept` lists the walls without an owner in the data that stay, and `kept_past_house` those that stay past their house; neither excuses a wall that steps along its house, only `kept_stepped` does; each side with its own
 reason (the room texts, or a decision of a town check). A side without an owner is a finding, never opened by rule. Fences, rails, garden walls and earth banks do not count.
