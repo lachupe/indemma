@@ -42,3 +42,7 @@ Next action: the count
 ## Note 2026-12-31
 
 31 Dec, twelve pictures (storage/topics/bugfixing-1230/w10-sheet.jpg) contradict the count. Of the seven rooms said to be wholly behind the wall, six show their things plainly on the wall (9316, 9318, 9317, 9241, 9242, 7881): these are cave rooms, where prop_anchor already seats a thing on the drawn rock, which the Python model left out. The five floats pictured are things that stand on the floor and look right. Only 66717 west shows nothing where soot scrawls should be: a built wall, or soot too dark to see; not decided. So no general rule and no change of the 567 rows. Next, when it fits: count again without cave rooms, look at the built walls that remain, 66717 first.
+
+## Note 2027-01-01
+
+Decided 1 Jan 2027 by Bugfixing, not by the user: hand-hung things stay as they were placed. A rule that seats them on the drawn face would move 207 of the 322 rows that could be measured by more than 3 cm, and the twelve pictures show them right as they hang. A single one that is seen floating or sunk is mended in its own row. Reopen with a picture.
