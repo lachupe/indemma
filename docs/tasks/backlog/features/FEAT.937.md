@@ -63,8 +63,9 @@ silver_span_smoke, silver_chains_smoke, deck_one_walk_smoke, test_warm_declared,
 ## Handoff / resume
 
 Updated: 2027-01-01
-Commit: feat/edhil-silver-span-0101 @ 425a256a45, on origin/main 7905a77fa8
+Commit: feat/edhil-silver-span-0101 @ 6fe1f2c4e2, which is 425a256a45 with origin/main d03b89468c merged in
 Implemented: the whole design without the simpler shape at a distance
-Validation: Python modules, lints and the three smokes pass
-Next action: the landing gate (job gate-edhil-silver), then the hand-over
+Validation: the landing gate passed on 425a256a45 (8 smokes, 12 Python modules). On the merge only the facts, uid, warm, tiers and names modules ran;
+main changed none of the scripts this branch touches
+Next action: the coordinator says whether the package's own gate covers the merge; the first look
 Blockers / unverified: the look and the frame cost; no picture has been taken
