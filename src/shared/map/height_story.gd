@@ -6,6 +6,7 @@ var data: Dictionary = {}
 ## Where it was read from.
 var path: String = ""
 var loaded: bool = false
+var found_faces: Dictionary = {}
 
 ## Reads the file at `from` (a test's), else the bake folder's heights.json unless the story is off (any thread). Never null;
 ## `loaded` says whether there was a file.
@@ -64,7 +65,7 @@ static func side_in(entry: Dictionary, side: int) -> Dictionary:
 
 ## Side `side` (0..3) of room `id` as the bake wrote it (side_in() of baked(id)).
 func side(id: String, side: int) -> Dictionary:
-	return HeightStory.side_in(baked(id), side)
+	return HeightStory.side_in(faced(id), side)
 
 ## What the bake baked for a room: {"floor", "sides", "core", "inset"} for a room on the grid, {"floor", "storey", "reason", "origin",
 ## "was"} for a room off storey 0; {} where the file has nothing for it.
@@ -73,6 +74,27 @@ func baked(id: String) -> Dictionary:
 	if rooms is Dictionary and (rooms as Dictionary).get(id) is Dictionary:
 		return rooms[id]
 	return {}
+
+func faced(id: String) -> Dictionary:
+	var entry: Dictionary = baked(id)
+	var found: Dictionary = found_faces.get(id, {})
+	if found.is_empty():
+		return entry
+	var word: String = str(entry.get("faces", ""))
+	var sides: Dictionary = {}
+	var at: int = 0
+	while at + 3 <= word.length():
+		sides[word[at]] = word.substr(at + 1, 2)
+		at += 3
+	sides.merge(found, true)
+	var merged: String = ""
+	for letter: String in BAKE_ORDER:
+		var chunk: String = sides.get(letter, "--")
+		if chunk != "--":
+			merged += letter + chunk
+	var out: Dictionary = entry.duplicate()
+	out["faces"] = merged
+	return out
 
 ## The four sides' kinds in words, "north slope, east flat, south cliff, west steep", from a room's baked letters (n, e, s, w).
 static func sides_words(letters: String) -> String:
