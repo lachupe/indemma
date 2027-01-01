@@ -126,6 +126,8 @@ static func draft_of(plan: RoomWayPlan) -> WayDraft:
 static func hang(view: MapRoomView, parent: Node3D, plan: RoomWayPlan, drafted: WayDraft) -> void:
 	var anchor: Dictionary = plan.anchor
 	var meshes: Array = ModelMeshes.keep(kept_shapes, plan.key, plan.meshes.bind(drafted))
+	if anchor.has(FLIGHT_END) and meshes[4] != null and not plan.of_kit and str(meshes[3]).is_empty() and view.stair_frames.has("up"):
+		view.stair_frames["up"].set_meta(FLIGHT_END, TypedRead.num(anchor, FLIGHT_END))
 	if meshes[2] != null:
 		var rock := MeshInstance3D.new()
 		rock.name = "Rock"
