@@ -69,7 +69,8 @@ func run() -> void:
 	check(overlaps.is_empty(), "overlapping rooms on one instance storey must be a raised bridge and its through waterway: %s" % [overlaps.slice(0, 8)])
 	end_test(0)
 
-static func through(layout: MapLayout, id: String, axis: int) -> bool:
+static func through(map: MapCatalogue, id: String, axis: int) -> bool:
+	var layout: MapLayout = map.layout
 	for side: int in [axis, axis + 2]:
 		var connected: bool = false
 		var back: int = (side + 2) % 4
@@ -92,7 +93,7 @@ static func clear_crossing(map: MapCatalogue, a: String, b: String) -> bool:
 	var high: float = layout.ground.room_floor(deck)
 	if not layout.has_ground_record(deck) or high <= low or RectIndex.same_band(low, high):
 		return false
-	return (through(layout, deck, 0) and through(layout, water, 1)) or (through(layout, deck, 1) and through(layout, water, 0))
+	return (through(map, deck, 0) and through(map, water, 1)) or (through(map, deck, 1) and through(map, water, 0))
 
 func check_crossings() -> void:
 	var map: MapCatalogue = made_up_catalogue({
