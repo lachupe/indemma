@@ -161,11 +161,22 @@ def checked(room: str, form: dict, text_of: Callable[[str], str] | None = None) 
 
 
 def words_checked(room: str, form: dict, text_of: Callable[[str], str]) -> None:
+    """Every quote of a form stands where it says: its own `words` in the room itself, those under `elsewhere` in the room named there."""
     for field, row in form.items():
         for said in row if field == "not_shown" else [row] if isinstance(row, dict) else []:
-            where = said.get("elsewhere", {"room": room, "words": said.get("words")})
-            if (where["words"] is not None or "words" in said) and not (where["words"] and quoted(where["words"], text_of(where["room"]))):
-                raise refused(room, field, where["words"], f"these are not the exact words of room {where['room']}")
+            quotes = [(room, said["words"])] if "words" in said else []
+            if "elsewhere" in said:
+                where = said["elsewhere"]
+                if not isinstance(where, dict) or set(where) != {"room", "words"} or not text(where["room"]):
+                    raise refused(room, f"{field}.elsewhere", where, "it names one room and the words quoted from it")
+                quotes.append((where["room"], where["words"]))
+            for source, words in quotes:
+                try:
+                    told = text_of(source)
+                except KeyError:
+                    raise refused(room, f"{field}.elsewhere", source, "no room has this number") from None
+                if not words or not quoted(words, told):
+                    raise refused(room, field, words, f"these are not the exact words of room {source}")
 
 
 def cover_asked(form: dict) -> tuple[str, tuple[str, ...]]:

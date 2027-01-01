@@ -113,6 +113,18 @@ class Fields(unittest.TestCase):
         self.refused(form(kind={"is": "hut", "words": "A Small Hut", "ours": "made up"}), "kind", text=text_of)
         self.refused(form(kind={"is": "hut", "words": "", "ours": "made up"}), "kind", text=text_of)
         self.refused(form(kind={"is": "hut", "elsewhere": {"room": "next", "words": "small hut"}}), "kind", "next", text=text_of)
+        shed = {"room": "next", "words": "shed of boards"}
+        whole_record.checked(ROOM, form(kind={"is": "hut", "words": "small hut", "elsewhere": shed}), text_of)
+        self.refused(form(kind={"is": "hut", "words": "a stone tower", "elsewhere": shed}), "kind", "a stone tower", text=text_of)
+        self.refused(form(kind={"is": "hut", "words": "small hut", "elsewhere": {"room": "next", "words": "a stone tower"}}), "kind", "a stone tower", "next", text=text_of)
+
+    def test_a_quote_from_elsewhere_names_a_room_and_its_words(self):
+        def text_of(room):
+            return {ROOM: TEXT}[room]
+        for bad in ({"room": ROOM}, {"words": "small hut"}, ROOM, {"room": ROOM, "words": "small hut", "why": "made up"}, {"room": 7, "words": "small hut"}):
+            with self.subTest(elsewhere=bad):
+                self.refused(form(kind={"is": "hut", "elsewhere": bad}), "kind.elsewhere", repr(bad), text=text_of)
+        self.refused(form(kind={"is": "hut", "elsewhere": {"room": "nowhere", "words": "small hut"}}), "kind.elsewhere", "nowhere", text=text_of)
         self.refused(form(not_shown=[]) | {"not_shown": [{"words": "a cellar", "why": "made up"}]}, "not_shown", "a cellar", text=text_of)
 
     def test_the_command_refuses_a_form_before_it_builds_from_it(self):

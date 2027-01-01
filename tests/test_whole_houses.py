@@ -185,14 +185,23 @@ class WholeHouses(unittest.TestCase):
             if "windows" not in form:
                 continue
             with self.subTest(room=room):
-                words = form["windows"].get("words")
+                where = form["windows"].get("elsewhere", {"room": room, "words": form["windows"].get("words")})
+                words = where["words"]
                 if words is None:
                     self.assertTrue(form["windows"].get("ours"))
                     continue
-                self.assertTrue(self.quoted(room, words))
+                self.assertTrue(self.quoted(where["room"], words))
                 said = WINDOWS_COUNTED.search(words)
                 self.assertIsNotNone(said, words)
                 self.assertEqual(sum(asked.count for asked in whole_record.windows_asked(form).values()), COUNT_OF[said[1]])
+
+    def test_the_hunters_cabin_has_the_two_windows_its_trail_tells_of(self):
+        self.assertTrue(self.quoted("125", "two small windows and a sturdy oakdoor"))
+        drawn = next(plan for plan in whole_houses.outsides().values() if plan["rooms"] == ["126"])
+        land = [row["key"] for row in drawn["placements"] if row["part"] == "blind_glass"]
+        room = [row["key"] for row in self.plans["126"]["placements"] + self.plans["126"]["miniature_ground"] if row["part"] == "blind_glass"]
+        self.assertEqual([len(land), len(room)], [2, 2])
+        self.assertTrue(all(key.startswith("126/east/") for key in land) and all(key.startswith("east/") for key in room))
 
     def test_the_tiny_shack_at_its_old_floor_is_refused(self):
         site, room = self.site, "14358"
@@ -430,7 +439,7 @@ class WholeHouses(unittest.TestCase):
                 eaves = SIDES[side][0] == (0 if plan_ridge(form, room, self.sides) == "x" else 1)
                 usual = asked["under the eaves" if eaves else "gable end"] if form["kind"]["is"] in asked["kinds"] else 0
                 usual = min(usual, form.get("window_limits", {}).get("is", {}).get(side, usual))
-                count = 0 if side in held | shared else whole_plan.windows_on(form, side, "", ()) if "windows" in form else usual
+                count = 0 if side in held | shared else whole_record.windows_asked(form).get(side, whole_record.Asked(0, "")).count if "windows" in form else usual
                 with self.subTest(room=room, side=side):
                     self.assertEqual(len(windows_of(rows, side)), count)
                     if not any(way.side == side for way in shown) and count:
