@@ -43,7 +43,7 @@ static func entry(catalogue: MapCatalogue, overlay: MapOverlay, id: String, know
 			knowledge.vertical_way_hidden(catalogue, id, direction)
 	var made: Dictionary = {"id": id, "frame": String(layout.frame_of(id)), "storey": layout.storey_of(id), "cell": [cell.x, cell.y],
 		"asks": knowledge.take(), "overlay": own, "families": families}
-	if not courses.is_empty():
+	if families.has(PROPS) and not courses.is_empty():
 		made["tiles"] = PropPlan.course_tiles(layout, id, courses["size"])
 	var held: Dictionary = floor_numbers(catalogue, overlay, id, ground, ground_asks, str(floors.get(id, "")))
 	if not held.is_empty():
