@@ -34,7 +34,7 @@ static func this_machine() -> Dictionary:
 	var memory: Dictionary = OS.get_memory_info()
 	var report: Dictionary = machine(RenderingServer.get_video_adapter_name(), str(KINDS.get(RenderingServer.get_video_adapter_type(), "")),
 		maxi(int(TypedRead.num(memory, "physical") / (1024.0 * 1024.0)), 0), OS.get_name(), 0, OS.get_processor_count())
-	var available: int = TypedRead.int_of(memory, "available", -1)
+	var available: int = TypedRead.int_of(MachineMemory.available_bytes(), "bytes", -1)
 	report["available_mb"] = available >> 20 if available >= 0 else -1
 	return report
 

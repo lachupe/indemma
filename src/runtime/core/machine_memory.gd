@@ -13,8 +13,18 @@ static func field_bytes(meminfo: String, field: String) -> int:
 	var parts: PackedStringArray = meminfo.substr(meminfo.find(":", at) + 1).get_slice("\n", 0).split(" ", false)
 	return parts[0].to_int() << 10 if parts.size() >= 1 and parts[0].is_valid_int() else -1
 
-static func megabytes(meminfo: String) -> Dictionary:
-	var available: int = field_bytes(meminfo, "MemAvailable")
+static func available_in(meminfo: String, engine: Dictionary) -> Dictionary:
+	var told: int = field_bytes(meminfo, "MemAvailable")
+	if told >= 0:
+		return {"bytes": told, "source": "MemAvailable"}
+	var free: int = TypedRead.int_of(engine, "free", -1)
+	return {"bytes": free, "source": "OS.get_memory_info"} if free >= 0 else {"bytes": -1, "source": "unknown"}
+
+static func available_bytes() -> Dictionary:
+	return available_in(text(), OS.get_memory_info())
+
+static func megabytes(meminfo: String, engine: Dictionary = {}) -> Dictionary:
+	var available: int = TypedRead.int_of(available_in(meminfo, engine), "bytes", -1)
 	var total: int = field_bytes(meminfo, "SwapTotal")
 	var free: int = field_bytes(meminfo, "SwapFree")
 	return {"machine_available_mb": available >> 20 if available >= 0 else -1,

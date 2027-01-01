@@ -106,15 +106,8 @@ static func entries_for(rooms: int) -> int:
 	@warning_ignore("integer_division")
 	return maxi(rooms / ROOMS_PER_ENTRY, ENTRIES_LEAST)
 
-static func meminfo_available(text: String) -> int:
-	return MachineMemory.field_bytes(text, "MemAvailable")
-
 static func available_bytes() -> Dictionary:
-	var from_proc: int = meminfo_available(MachineMemory.text())
-	if from_proc >= 0:
-		return {"bytes": from_proc, "source": "MemAvailable"}
-	var engine: int = int(OS.get_memory_info().get("available", -1))
-	return {"bytes": engine, "source": "OS.get_memory_info"} if engine >= 0 else {"bytes": -1, "source": "unknown"}
+	return MachineMemory.available_bytes()
 
 static func amount_set() -> Variant:
 	for argument: String in OS.get_cmdline_user_args():

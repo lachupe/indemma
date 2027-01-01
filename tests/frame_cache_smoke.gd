@@ -457,7 +457,7 @@ func check_budget_by_machine() -> void:
 	var marked: Dictionary = MemoryBudget.plan(8 * gb, 0, "", -1, 3 * gb)
 	check(int(marked["bytes"]) == 0 and bool(marked["low"]) and marked["limit"] == MemoryBudget.BY_LOW_WATER and "low water" in MemoryBudget.words(marked),
 		"zero available means immediate pressure, even with rooms held")
-	check(MemoryBudget.meminfo_available("MemAvailable: 0 kB") == 0, "a zero reading differs from an absent reading")
+	check(MachineMemory.field_bytes("MemAvailable: 0 kB", "MemAvailable") == 0, "a zero reading differs from an absent reading")
 	var mark_30: int = MemoryBudget.low_water(30 * gb)
 	check(bool(MemoryBudget.plan(30 * gb, mark_30 + (gb >> 1), "", -1, 0, 6 * gb)["low"])
 		and not bool(MemoryBudget.plan(30 * gb, mark_30 + (gb >> 1), "", -1, 0, gb)["low"]),
@@ -470,8 +470,14 @@ func check_budget_by_machine() -> void:
 	check(said.contains("rooms cache") and said.contains("every model kept"), "the start line names the rooms cache and that every model is kept: " + said)
 	check(MemoryBudget.entries_for(0) == 12 and MemoryBudget.entries_for(700) == 12 and MemoryBudget.entries_for(2048) == 35
 		and MemoryBudget.entries_for(16384) == 282, "the number of frame entries follows large room budgets too")
-	check(MemoryBudget.meminfo_available("MemTotal:       31977132 kB\nMemFree:         7757524 kB\nMemAvailable:   15189840 kB\n")
-		== 15189840 * 1024 and MemoryBudget.meminfo_available("MemTotal: 1 kB\n") == -1, "MemAvailable read from /proc/meminfo's text")
+	check(MachineMemory.field_bytes("MemTotal:       31977132 kB\nMemFree:         7757524 kB\nMemAvailable:   15189840 kB\n", "MemAvailable")
+		== 15189840 * 1024 and MachineMemory.field_bytes("MemTotal: 1 kB\n", "MemAvailable") == -1, "MemAvailable read from /proc/meminfo's text")
+	var windows: Dictionary = {"physical": 64 * gb, "free": 2 * gb, "available": 73 * gb}
+	var free_there: Dictionary = MachineMemory.available_in("", windows)
+	check(int(free_there["bytes"]) == 2 * gb and bool(MemoryBudget.plan(64 * gb, int(free_there["bytes"]))["low"]),
+		"without /proc/meminfo the RAM left counts, not RAM and swap together (FIX.2518): a full 64 GB Windows PC is under the low-water mark")
+	check(int(MachineMemory.available_in("MemAvailable: 1 kB\n", windows)["bytes"]) == 1024 and int(MachineMemory.available_in("", {"available": 73 * gb})["bytes"]) == -1,
+		"MemAvailable goes first, and a reading without the RAM left is unknown")
 	check(not MemoryBudget.shares_memory(discrete) and MemoryBudget.shares_memory(integrated)
 		and MemoryBudget.shares_memory(RenderingDevice.DEVICE_TYPE_CPU), "only a discrete card has memory of its own")
 	var line: String = MemoryBudget.words(MemoryBudget.plan(32 * gb, 10 * gb).merged({"physical": 32 * gb}))
