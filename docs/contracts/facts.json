@@ -1913,12 +1913,14 @@
   },
   {
    "id": "side.variant",
-   "sees": "which model of its mesh's family (data/props/side_families.json) a side piece draws: a fence by its rooms' desolation, then their people, then its course kind. Closed forest edges use one profile per edge key. Thorn styles select the thorn profile for closed forest and bramble courses. A hand line's model wins (ADR 0331)",
+   "sees": "which model of its mesh's family (data/props/side_families.json) a side piece draws: a fence by its rooms' desolation, then their people, then its course kind. Closed forest edges use one profile per edge key. Thorn styles select the thorn profile for closed forest and bramble courses. A hand line's model wins (ADR 0331). A fence model far longer than a piece is wide is shown by its stand-in (data/render/fence_stand_ins.json) on the sides in or beside the places its near_found_icons names: the index stays the bake's",
    "stage": "3 bake Python",
    "owner": "bake/side_pieces/side_variants.py:choose",
    "record": "data/world/side_pieces.bin#variant",
    "readers": [
     "src/runtime/world/side_draw.gd:drawn_of",
+    "src/runtime/world/side_draw.gd:model_of",
+    "src/runtime/world/side_draw.gd:stand_in_of",
     "tools/variant_census.py",
     "tools/asset_list.py:side_uses"
    ],
@@ -5798,10 +5800,10 @@
     {
      "pattern": "(FIGURE_HEIGHT|DEFAULT_HEIGHT)\\s*(:\\s*\\w+)?\\s*=\\s*1\\.[78]",
      "allow": [
-      "src/runtime/bodies/entity_view.gd"
+      "src/runtime/ground/settlement_houses.gd"
      ],
      "known": [],
-     "removed_by": "FIX.805 (EntityView.HEIGHT the one person height; picking reads the drawn height, FigurePick.drawn_height)"
+     "removed_by": "FIX.805 (SettlementHouses.FIGURE_HEIGHT the one person height, which EntityView.HEIGHT reads; picking reads the drawn height, FigurePick.drawn_height)"
     }
    ],
    "guards": [
@@ -6302,7 +6304,9 @@
       "src/*"
      ],
      "allow": [
+      "src/runtime/rooms/miniature_meshes.gd",
       "src/runtime/rooms/nature_meshes.gd",
+      "src/runtime/rooms/outside_draft.gd",
       "src/runtime/rooms/town_kit.gd",
       "src/runtime/rooms/cave_kit.gd",
       "src/runtime/rooms/wall_pieces.gd",
@@ -11950,7 +11954,7 @@
   },
   {
    "id": "window.storeys",
-   "sees": "which storeys of an instance the window draws with the body in a room, and which storey it is kept under: its own, down to its town's under a wall walk (FIX.71), and up to the banks' storey from a room of open water a storey under them (the river under Tharbad's bridges: the town over both banks drawn, the distant map and the lids the banks' level, the frame's land not cut under the banks; FIX.908 R6); single rooms of another storey are cave.sights",
+   "sees": "which storeys of an instance the window draws with the body in a room, and which storey it is kept under: its own, down to its town's under a wall walk (FIX.71), and up to the banks' storey from a room of open water a storey under them (the river under Tharbad's bridges: the town over both banks drawn, the distant map and the lids the banks' level, the frame's land not cut under the banks; FIX.908 R6), the frame's land never cut under the highest open ground at or below the body (FIX.2474); single rooms of another storey are cave.sights",
    "stage": "game runtime",
    "owner": "tools/found_gd/layout/storeys.gd:bank_rooms",
    "record": "",
@@ -11961,6 +11965,7 @@
     "src/runtime/world/map_window.gd:floor_storey",
     "src/runtime/world/map_window.gd:window_rooms",
     "src/runtime/world/map_window.gd:surround_storey",
+    "src/runtime/world/map_window.gd:ground_storey",
     "src/runtime/world/map_horizon.gd:build_level",
     "src/runtime/world/window_roofs.gd:roof_level",
     "src/shared/map/frame_land_file.gd:cut_level"

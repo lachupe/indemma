@@ -274,8 +274,8 @@ func khuzur_portal_rule() -> void:
 	var built: bool = HouseKitCrown.build_portal(khuzur.icon, "space:house-15120")
 	check(built, "HouseKitCrown.build_portal builds space:house-15120")
 	check(khuzur.icon.pieces.size() >= 3, "Khuzur portal has batched wall/timber/roof pieces")
-	var panes := khuzur.icon.get_node_or_null("HouseKitWindowPanes") as MultiMeshInstance3D
-	check(panes != null and panes.multimesh != null and panes.multimesh.instance_count >= 4, "Khuzur portal has batched HouseKitWindowPanes")
+	var panes := khuzur.icon.get_node_or_null("HouseKitWindowPanes") as MeshInstance3D
+	check(panes != null and panes in khuzur.icon.pieces, "Khuzur portal's window glass stands among its pieces")
 	var plinth := khuzur.icon.get_node_or_null(Placement.FOOT) as MeshInstance3D
 	check(plinth != null and Placement.is_foot(plinth), "Khuzur portal has a deep plinth labelled Foot")
 	var box: AABB = ModelFooting.bounds(khuzur.icon)
@@ -1291,6 +1291,11 @@ func roof_ownership_rule() -> void:
 	check_eq(shared["rooms"], ["a", "b"], "A verified footprint can span independent roof records")
 	check_eq(shared["roof"]["ways"], [[cells[1], 3, "lane", true, "b"]], "Only a street door becomes the front")
 	check_eq(single["y"]["roof"]["ways"].size(), 2, "Joining leaves the original roof records untouched")
+	single["y"]["rooms"] = ["b", "b"]
+	single["y"]["cells"] = [cells[1], cells[1] + Vector3i(1, 0, 0)]
+	check_eq(TypedRead.arr(BuildingIndex.join_planned_rooms(["a", "b"], keys, single), "rooms"), ["a", "b", "b"], "A room widened over two cells stays in its house")
+	single["y"]["rooms"] = ["b"]
+	single["y"]["cells"] = [cells[1]]
 	single["y"]["capped"] = [true]
 	check_eq(BuildingIndex.join_planned_rooms(["a", "b"], keys, single)["capped"], [false, true], "A room of another building over a joined house covers it as before")
 	single["y"]["rooms"] = ["b", "loft"]
