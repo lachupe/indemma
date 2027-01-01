@@ -23,7 +23,7 @@ def stack(profiles):
         at = ("watch", 0, 0, level)
         rooms[at] = towers.Room(str(level + 1), "Battlements of a Tower" if deck else "Guard Tower", cell=at[1:], frame=at[0], stable=stable,
                                 key="" if deck else "1", roofed=not deck, ways=frozenset({"south"} if not level else ()), flights=frozenset({"up", "down"}))
-    with patch.object(watch_rooms, "PROFILES", profiles):
+    with patch.object(watch_rooms, "profiles", return_value=profiles):
         return towers.plans(rooms)[0]
 
 
