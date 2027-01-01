@@ -77,6 +77,21 @@ class Sources(unittest.TestCase):
             with self.subTest(key=key), self.assertRaisesRegex(hand_layers.HandLayerError, "PZ.t.*unknown key '%s'" % key):
                 play_zones.hand_records([row])
 
+    def test_a_list_nothing_reads_at_the_top_of_the_file_stops_the_bake(self):
+        with tempfile.TemporaryDirectory() as folder:
+            for name in ("play_zones_hand.json", "trial.json"):
+                path = os.path.join(folder, name)
+                held = {"schema": 1, "_comment": "why", "play_zones": [], "open_floors": []}
+                with open(path, "w", encoding="utf-8") as handle:
+                    json.dump(held, handle)
+                self.assertEqual([play_zones.hand_rows(field, path) for field in ("play_zones", "open_floors")], [[], []])
+                with open(path, "w", encoding="utf-8") as handle:
+                    json.dump(held | {"open_floor": []}, handle)
+                for read in (lambda path=path: play_zones.hand_rows("play_zones", path), lambda path=path: play_zones.hand_rows("open_floors", path),
+                             lambda path=path: play_zones.write(folder, hand=path)):
+                    with self.subTest(name=name), self.assertRaisesRegex(hand_layers.HandLayerError, "%s.*unknown key 'open_floor'" % name):
+                        read()
+
     def test_the_hand_wins_over_the_cave_and_a_bad_cave_row_is_listed_not_fatal(self):
         with tempfile.TemporaryDirectory() as out:
             with open(os.path.join(out, play_zones.CAVE_FILE), "w") as handle:
@@ -92,7 +107,7 @@ class Sources(unittest.TestCase):
         self.assertEqual(doc["shadowed"], [{"room": "1", "source": "cave", "by": "hand"}])
 
     def test_the_shipped_rows_all_compile(self):
-        rows = hand_layers.read("play_zones").get("play_zones") or []
+        rows = play_zones.hand_rows("play_zones")
         for room, rec in play_zones.hand_records(rows).items():
             self.assertEqual(play_zones.fault(rec), "", room)
             self.assertTrue(keys.is_room_key(room), room)

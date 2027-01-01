@@ -645,7 +645,7 @@ Which step writes a world file: `recipe.world_file()` (step 5, or the step `TAIL
   radius in map units it was drawn for, at least 0.6, the largest the game stands there. The step stops, with each row, room and
   reason, when such a room has a play zone or a bridge deck, when its stand point (the hand's player spot, else the middle; a row
   names none) is off the floor, or when the openings of two open floors joined by an exit do not meet in map units. What a row says alone
-  (unknown keys, an outline that crosses itself, has no area or leaves the room) is refused before the bake too (`tools/input_guards.py`).
+  (a list or a key nothing reads, an outline that crosses itself, has no area or leaves the room) is refused before the bake too (`tools/input_guards.py`).
 - **When**: after 8, which decides where each room is drawn and how large; the land's heights are final since 5. It reads
   pieces alone, so it can run again without the land.
 

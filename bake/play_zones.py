@@ -53,6 +53,7 @@ DISC_SIDES = 24
 FIGURE_ROOM = 0.35              # the floor one figure keeps round its feet at full size
 SOURCES = ("hand", "cave")
 DRESSINGS = ("scaled", "none")  # the first the default
+FILE_KEYS = ("schema", "_comment", "play_zones", "open_floors")
 ROW_KEYS = ("id", "place", "scale", "zone", "dressing", "rooms", "reason", "author", "made")
 ROOM_KEYS = ("zone", "scale", "dressing", "stand", "note")
 ZONE_KEYS = {"disc": ("at", "radius"), "rect": ("at", "size", "turn")}
@@ -63,6 +64,13 @@ def refuse_unknown(where, given, known):
     unknown = sorted(set(given) - set(known))
     if unknown:
         raise hand_layers.HandLayerError("%s: unknown key %s (known: %s)" % (where, ", ".join(map(repr, unknown)), ", ".join(known)))
+
+
+def hand_rows(name, hand=None):
+    """The rows of the list `name` in the hand's file (`hand`, else the shipped one); a key at its top that is none of FILE_KEYS stops the bake."""
+    held = hand_layers.read(hand or "play_zones")
+    refuse_unknown("hand layer %s" % os.path.basename(hand_layers.path_of("play_zones") if hand in (None, "play_zones") else hand), held, FILE_KEYS)
+    return list(held.get(name) or ())
 
 
 def _known_zone(where, zone):
@@ -317,7 +325,7 @@ def build(hand_rows, out_dir=None, *, resolve):
 
 def write(out, say=print, hand=None, map_path=None):
     """OUT/play_zones.json from the hand layer (`hand`, a file, else the shipped one) and OUT's cave file."""
-    rows = list(hand_layers.read(hand or "play_zones").get("play_zones") or [])
+    rows = hand_rows("play_zones", hand)
     own = bool(hand and hand != "play_zones" and os.path.realpath(hand) != os.path.realpath(hand_layers.path_of("play_zones")))
     document = build(rows, out, resolve=keys.map_resolver(map_path, own=own))
     with open(os.path.join(out, FILE), "w", encoding="utf-8") as handle:

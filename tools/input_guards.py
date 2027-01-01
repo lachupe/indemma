@@ -61,18 +61,16 @@ def _hand_layers(map_path, root):
 
 def _play_zones(map_path, root):
     from bake import play_zones
-    from bake.inputs import hand_layers
     from bake.shared import hand_layer_files
     path = os.path.join(root, os.path.relpath(hand_layer_files.path_of("play_zones"), PROJECT))
-    play_zones.hand_records(hand_layers.read(path).get("play_zones") or [])
+    play_zones.hand_records(play_zones.hand_rows("play_zones", path))
 
 
 def _open_floors(map_path, root):
-    from bake import open_floors
-    from bake.inputs import hand_layers
+    from bake import open_floors, play_zones
     from bake.shared import hand_layer_files
     path = os.path.join(root, os.path.relpath(hand_layer_files.path_of("play_zones"), PROJECT))
-    open_floors.hand_records(hand_layers.read(path).get("open_floors") or [])
+    open_floors.hand_records(play_zones.hand_rows("open_floors", path))
 
 
 def _space_lists(map_path, root):

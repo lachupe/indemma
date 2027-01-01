@@ -36,7 +36,7 @@ import zlib
 import numpy as np
 
 from bake import open_floors, play_zones
-from bake.inputs import hand_layers, hand_receipts, input_view
+from bake.inputs import hand_receipts, input_view
 from bake.layout import baked_layout
 from bake.layout.drawn_rooms import LAYOUT_FIELDS, Laid
 from bake.play_zones import FIGURE_ROOM, HALF, area2, edge_distance, hand_records, inside, mask_outline, simple
@@ -272,7 +272,7 @@ def land_rooms(reader):
     blocks = closed_sides.blocks_of(heights, box)
     survey = reader.all("room.pm")
     laid = Laid(baked_layout.read(reader, LAYOUT_FIELDS))
-    zoned = hand_records(hand_layers.read("play_zones").get("play_zones") or ())
+    zoned = hand_records(play_zones.hand_rows("play_zones"))
     water = vocab.terrain("water_and_under")
     for key, facts in reader.all("room_fact").items():
         rid = str(facts["id"])
@@ -323,7 +323,7 @@ def records(reader, limits=LIMITS):
 
 def open_records(reader, out, say):
     """{room id: {"zone", "open"}} of the hand's `open_floors`, checked against the rooms of `reader`'s store and OUT's play zones."""
-    named = open_floors.hand_records(hand_layers.read("play_zones").get("open_floors") or ())
+    named = open_floors.hand_records(play_zones.hand_rows("open_floors"))
     if not named:
         return {}
     held = hand_receipts.rooms_of(reader, named)

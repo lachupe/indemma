@@ -403,6 +403,7 @@ FIX.832.
 *Held by* review. *From* 0526.
 
 **6.4 A hand row says only what something reads.** A key nothing reads stops the bake, with the row, the room and the key; it is not left out.
+The same holds for a list at the top of the file whose name nothing reads.
 *Held in part by* `tests/test_play_zones.py` and `tests/test_open_floors.py`, for the rows of `play_zones_hand.json`; other hand files by review.
 *From* FEAT.924.
 
