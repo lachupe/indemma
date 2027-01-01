@@ -26,6 +26,7 @@ COURSE = 1.0
 STRAW = 3.4
 SIDES = ("front", "east", "back", "west")
 SIDE_TURN = dict(zip(SIDES, (0.0, math.pi / 2, math.pi, -math.pi / 2), strict=True))
+HALL_TONE, HALL_HALF, HALL_TOP = (0.1, 0.085, 0.07), 1.3, 1.6
 MOSSY = np.array((0.7, 0.74, 0.58))
 
 
@@ -305,6 +306,18 @@ class Walls:
         made.stitch(turned(front), turned(list(dict.fromkeys(left + right))), None)
         made.loft([front, deep], caps=False)
         made.fan(deep)
+
+    def passage(self, near, far, name, sill, at, depth):
+        """A doorway that runs through a straight wall: no back of a niche stands behind its leaf."""
+        spec, made = self.openings[name], self.made
+        centre = sill + spec["high"] / 2
+        points, _ = outline(spec, 12 if self.arc == 6 else 6)
+        def turned(ids):
+            return [(math.atan2(made.points[v][1] - centre, made.points[v][0] - at), v) for v in ids]
+        rings = [[made.at((at + x, centre + y, -deep), np.ones(3) * (1.0 - 0.75 * deep / depth)) for x, y in points] for deep in (0.0, REVEAL, depth)]
+        made.stitch(turned(rings[0]), turned(list(dict.fromkeys(near))), None)
+        made.loft(rings, caps=False)
+        made.stitch(turned(rings[-1]), turned(list(dict.fromkeys(far))), None)
 
 
 def brow(block, openings, x, z, inset):
@@ -763,16 +776,20 @@ class Bank:
             for rows, depth in ((front, 0.0), (back, 0.75)):
                 rows.append([self.spot(base, out, y * share, depth, top) for y in marks] + [self.spot(base, out, top, depth, top)])
         for k in range(len(posts) - 1):
-            bay, low, high = posts[k][1], -1, -1
+            bay, low, high, through = posts[k][1], -1, -1, False
             if bay:
                 name, sill, at = bay
                 low = min(range(len(marks)), key=lambda i: abs(marks[i] - (sill - MARGIN)))
                 high = min(range(len(marks)), key=lambda i: abs(marks[i] - (sill + walls.openings[name]["high"] + MARGIN)))
-                walls.niche(front[k][low:high + 1], front[k + 1][low:high + 1], name, sill, at, np.zeros(2), np.array((1.0, 0.0)), np.array((0.0, 1.0)))
+                if through := "hall" in self.spec and name.startswith("door"):
+                    walls.passage(front[k][low:high + 1] + front[k + 1][low:high + 1], back[k][low:high + 1] + back[k + 1][low:high + 1], name, sill, at, 0.75)
+                else:
+                    walls.niche(front[k][low:high + 1], front[k + 1][low:high + 1], name, sill, at, np.zeros(2), np.array((1.0, 0.0)), np.array((0.0, 1.0)))
             for i in range(len(marks)):
                 if not low <= i < high:
                     made.face(front[k][i], front[k + 1][i], front[k + 1][i + 1], front[k][i + 1])
-                made.face(back[k][i], back[k + 1][i], back[k + 1][i + 1], back[k][i + 1])
+                if not (through and low <= i < high):
+                    made.face(back[k][i], back[k + 1][i], back[k + 1][i + 1], back[k][i + 1])
             for i in (0, len(marks)):
                 made.face(front[k][i], front[k + 1][i], back[k + 1][i], back[k][i])
         for k in (0, len(posts) - 1):
@@ -800,7 +817,7 @@ class Bank:
                 flat = base + out * off
                 tufts.append(((flat[0], top + up, flat[1]), (out[0], 0.0, out[1])))
             rings.append(row)
-        return [made.loft(rings), *([self.mound(level)] if "mound" in self.spec else []), *(blades("brow", tufts) if level == NEAR else [])]
+        return [made.loft(rings), *([self.mound(level)] if "mound" in self.spec else []), *([self.hill(level)] if "hill" in self.spec else []), *(blades("brow", tufts) if level == NEAR else [])]
 
     def mound(self, level):
         """The hole's own hill: it starts at the wall's back and runs out into the ground on the other sides."""
@@ -827,6 +844,45 @@ class Bank:
             rings.append(row)
         return made.loft(rings)
 
+    def hill(self, level):
+        """A low hill with a long back, its crest set aside from the wall's middle, its foot running out flat into the ground, hollow behind the door."""
+        reach, hill = self.spec["half"] + self.spec["bend"], self.spec["hill"]
+        deep, wide, crown, aside = (hill[name] for name in ("deep", "wide", "crown", "aside"))
+        count, steps = {NEAR: (17, 11), MIDDLE: (9, 7), FAR: (9, 5)}[level]
+        edge = []
+        for x in np.linspace(-reach, reach, count):
+            base, out = self.line(x)
+            flat = base - out * 0.45
+            edge.append((flat[0], self.top(x) + 0.05, flat[1]))
+        start = edge[-1][2]
+        for t in np.linspace(0.0, math.pi, count + 2)[1:-1]:
+            edge.append((wide * math.copysign(abs(math.cos(t)) ** 0.85, math.cos(t)), -0.05, start - (deep + start) * math.sin(t) ** 0.85))
+        made = Solid("body", smooth=70.0)
+        hall, dark = self.spec["hall"], np.array(HALL_TONE)
+        (door,) = [at for name, at, _ in self.spec["front"] if name.startswith("door")]
+        inner = [k < count and abs(x - door) < HALL_HALF for k, (x, _, _) in enumerate(edge)]
+        rings = [[made.at((x, low, -hall), dark) if held else made.at((x, low, z), meadow(x, z) * 0.6) for held, (x, _, z), low in zip(inner, edge, lows, strict=True)]
+                 for lows in ([-0.35] * len(edge), [HALL_TOP if held else -0.2 for held in inner])]
+        for step in range(steps):
+            share, row = step / (steps - 0.5), []
+            for x, y, z in edge:
+                back = min(1.0, max(0.0, -z / deep))
+                from_wall = min(1.0, max(0.0, y) / self.spec["top"])
+                ridge = (x * 0.12 + aside, -deep * (0.2 + 0.32 * back))
+                crest = crown - 0.5 * back
+                rise = math.sin(math.pi / 2 * share) ** (1.0 + 0.55 * (1.0 - from_wall))
+                px, pz = x + (ridge[0] - x) * share, z + (ridge[1] - z) * share
+                row.append(made.at((px, y + (crest - y) * rise, pz), meadow(px, pz)))
+            rings.append(row)
+        return made.loft(rings)
+
+    def floor(self):
+        """The boards of the hall one sees through the open door."""
+        ((name, at, sill),) = [bay for bay in self.spec["front"] if bay[0].startswith("door")]
+        half = self.walls.openings[name]["half"] - 0.05
+        return slab([(at - half, -self.spec["hall"]), (at + half, -self.spec["hall"]), (at + half, -REVEAL), (at - half, -REVEAL)],
+                    ((0.0, sill - 0.2, 0.5), (0.0, sill, 1.0)), "accent", np.array(HALL_TONE) * 3.0, lambda x, z, y: (x, y, z))
+
 
 def grown(solid, block):
     """Grass on a turf roof: tufts along its eave and a few strewn over it."""
@@ -849,6 +905,8 @@ def walls_of(table, house, level):
     spec, openings, made = table["houses"][house], table["openings"], []
     if "bank" in spec:
         made.append(Bank(table, spec["bank"] if level != FAR else {**spec["bank"], "front": []}, level).build())
+        if "hall" in spec["bank"] and level != FAR:
+            made.append(Bank(table, spec["bank"], level).floor())
     for block in spec.get("blocks", []):
         body = Walls(table, block, level == FAR, {NEAR: 6, MIDDLE: 3, FAR: 3}[level]).build()
         made += moved([body, *(feet(block, level) if level != FAR else [])], block["at"])
@@ -868,7 +926,7 @@ def roof_of(table, house, level):
     spec, made = table["houses"][house], []
     turf = table["looks"][spec["look"]]["roof"][0] == "turf"
     if "bank" in spec:
-        made += Bank(table, {**spec["bank"], "front": []}, level).brow(level)
+        made += Bank(table, {**spec["bank"], "front": [bay for bay in spec["bank"]["front"] if "hall" in spec["bank"] and bay[0].startswith("door")]}, level).brow(level)
     bodies = [(block, loaf(block, table["openings"], turf, level)) for block in spec.get("blocks", [])]
     highest = max((point[1] for _, body in bodies for point in body.points), default=0.0) if level == FAR else math.inf
     for block, body in bodies:

@@ -203,6 +203,23 @@
       },
       "steps": 1,
       "chimneys": [[2.0, -4.6, 6.0]]
+    },
+    "modest-hole": {
+      "look": "stone",
+      "stands_forward": 4.4,
+      "stands_aside": 1.0,
+      "paint": [0.045, 0.12, 0.04],
+      "bank": {
+        "half": 2.35,
+        "bend": 1.6,
+        "top": 2.75,
+        "foot": 0.55,
+        "front": [["door-round", -1.0, 0.14], ["window-round", 1.45, 0.85]],
+        "hill": {"deep": 9.2, "wide": 4.9, "crown": 3.35, "aside": 0.5},
+        "hall": 2.0
+      },
+      "steps": 1,
+      "chimneys": []
     }
   }
 }

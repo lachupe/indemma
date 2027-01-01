@@ -144,12 +144,12 @@ def whole_rooms(root, world):
     with open(os.path.join(kit, "whole_houses.json"), encoding="utf-8") as handle:
         held = json.load(handle)
     stands, bare = set(), set()
-    for name, sky in (("houses", "roofed"), ("under", "underground")):
+    for name in ("houses", "under"):
         for house in held[name]:
             with open(os.path.join(kit, "whole", house["design"] + ".json"), encoding="utf-8") as handle:
                 plan = json.load(handle)
             rooms = [str(room) for room in house["rooms"]]
-            (stands if fits(world, rooms, plan, sky) else bare).update(rooms)
+            (stands if fits(world, rooms, plan, "underground" if plan.get("under") else "roofed") else bare).update(rooms)
     return stands, bare
 
 
