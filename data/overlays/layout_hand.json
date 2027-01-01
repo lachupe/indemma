@@ -1285,6 +1285,9 @@
 			"position": {"at": [198.5, -83.0, 0.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21): \"the room up is literally 1S of this room. Try to re-layout\" (at 1940 Old East Road, 2026-12-16) \"YES, its not easy, but it DOES fit. it's more about the forest rooms, random rooms that do not quite fit. The main land should be possible to place. May be the forest rooms that are not tightly connected should be shifted a bit.\" (2026-12-21, asked whether to move the whole block by +23,+27) A loosely connected Old Forest room that makes way for the bank and the hills of the block, or keeps its neighbour in reach. Every pair of rooms whose exit met on the map still meets. Undo: drop this line (spec mapedit-20261221-barrow-downs-1451-downs-north-west) (the user, 2026-12-21) (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand", "was": [199.0, -81.0, 0.0]},
 			"size": {"cells": [2.0, 1.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21); the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand"}
 		},
+		"mume:10102226": {
+			"local": {"at": [344.0, -140.0, -4.0], "evidence": "Keep the beach directly east of the submerged cave and put its rising wet path under the hovel. Undo: drop this line. (Codex, 2027-01-01, Ancient Broken Road layout study for MAPEDIT.1849) (tools/place_by_hand.py, abr-lake)", "origin": "hand", "space": "space:the-ancient-broken-road-2", "was": [342.0, -146.0, -4.0]}
+		},
 		"mume:1010612": {
 			"position": {"at": [383.25, -73.0, 0.0], "evidence": "MAPEDIT.153 (\"The two eastern rooms (1e and 1s 1e) should be squeezed in\"): Gravelly River Bank 6974 squeezed to half a cell between the river 6762 and the cliff 6975 (\"a cliff that slopes very steeply up to the east\"). Undo: drop this line (tools/place_by_hand/mapedit150_158.json) (the user, 2026-10-26) (tools/place_by_hand.py, mapedit150-158)", "origin": "hand", "was": [383.0, -73.0, 0.0]},
 			"size": {"cells": [0.5, 1.0], "evidence": "MAPEDIT.153 (\"The two eastern rooms (1e and 1s 1e) should be squeezed in\"); the size its position's evidence gives (tools/place_by_hand.py, mapedit150-158)", "origin": "hand"}
@@ -1486,6 +1489,9 @@
 			"scale": 1.0,
 			"size": {"cells": [0.625, 1.0], "evidence": "MAPEDIT.1637 (the user, 2026-12-29, “reshape Minas Brethil properly”); the size its position's evidence gives (tools/place_by_hand.py, fornost-hand-20261114)", "in": "local", "origin": "hand"},
 			"wall_kit": "old_stone_blind"
+		},
+		"mume:10282948": {
+			"local": {"at": [343.0, -140.0, -4.0], "evidence": "Align the flooded chamber with the hidden floor of 118674 one storey above. The only way out is east to the beach. Undo: drop this line. (Codex, 2027-01-01, Ancient Broken Road layout study for MAPEDIT.1849) (tools/place_by_hand.py, abr-lake)", "origin": "hand", "space": "space:the-ancient-broken-road-2", "was": [341.0, -146.0, -4.0]}
 		},
 		"mume:10287829": {
 			"local": {"at": [42.5, -87.0, 0.0], "evidence": "MAPEDIT.1579, the user, 2026-12-28, “Finish layout and streets narrowness.” Bend Central Street west between the tailor and armourer. Keep the two shops opposite each other with eight metres of shared edge at each end of the bend. Undo: drop this line. (House Kit Grey Havens, MAPEDIT.1579, 2026-12-28) (tools/place_by_hand.py, havens-streets)", "origin": "hand", "space": "space:the-grey-havens", "was": [43.0, -87.0, 0.0]}
@@ -7628,6 +7634,10 @@
 		"mume:15953850": {
 			"local": {"at": [315.0, -246.0, 0.0], "evidence": "FIX.67b (the user, 2026-10-04: \"Literal move, fix the two exits\"; streets are the skeleton) Dunland's tent quarter one cell south so Winding Track (14425) meets Trail before the Gates (14429): Below the Watchtower, moved with the quarter (+0, -1) (the user, 2026-10-04) (tools/place_by_hand.py, dunland-tents)", "origin": "hand", "space": "space:between-the-gates", "was": [315.0, -245.0, 0.0]}
 		},
+		"mume:1596495": {
+			"local": {"at": [344.0, -139.75, -3.0], "evidence": "Keep the low east-west cave in the north half, with 8 m of shared edge at each end for its 5.2 m way. Solid rock separates it from the hovel. Undo: drop this line. (Codex, 2027-01-01, Ancient Broken Road layout study for MAPEDIT.1849) (tools/place_by_hand.py, abr-lake)", "origin": "hand", "space": "space:the-ancient-broken-road-2", "was": [344.0, -140.0, -3.0]},
+			"size": {"cells": [1.0, 0.5], "evidence": "Keep the low east-west cave in the north half, with 8 m of shared edge at each end for its 5.2 m way. Solid rock separates it from the hovel. Undo; the size its position's evidence gives (tools/place_by_hand.py, abr-lake)", "in": "local", "origin": "hand"}
+		},
 		"mume:15974731": {
 			"local": {"at": [35.0, -38.5, -3.0], "evidence": "the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285: Felak Mazarbul 26 from storey -2 to -3: the great cavern one storey under the homes street, as its words have it (from 63: \"fifty feet or so above you there is a large opening in the south wall\"; street 97310/97311: \"no wall to the north, only an opening into an enormous cavern\"); the grand hall and west quarter on the cavern floor, the lower city and Felak-Azan one storey further down under it (readings/blue-mountains-halls-2026-11-15/levels-and-room-size-2026-11-24.md); then Gabil Felak at its size (the user, 2026-11-28: \"we should always try to solve size with well size. Scale is last resort\", ADR 0089): the cavern's 4 x 3 rooms at 2 x 2 cells each, the space round it stretched evenly (west 2, east 2, north 3 cells; rooms across the stretch widen), on the cavern storey and every storey under it, the mountains' upper floors and the spiral's base with their rooms; every way still meets (the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285) (tools/place_by_hand.py, bm-halls-levels)", "origin": "hand", "space": "space:the-dwarven-halls-of-the-blue-mountains", "was": [33.0, -40.0, -2.0]},
 			"size": {"cells": [1.0, 2.0], "evidence": "the user, 2026-11-24 (via the Coordinator); the size its position's evidence gives (tools/place_by_hand.py, bm-halls-levels)", "in": "local", "origin": "hand"}
@@ -8165,6 +8175,10 @@
 		},
 		"mume:16492168": {
 			"elevation": 0.0
+		},
+		"mume:16497690": {
+			"local": {"at": [344.0, -140.25, -3.0], "evidence": "Set the hovel over the southern half of the shore so its one-way special south exit meets 118688 on the same storey. Keep the north wall for the scratched stone. Undo: drop this line. (Codex, 2027-01-01, Ancient Broken Road layout study for MAPEDIT.1849) (tools/place_by_hand.py, abr-lake)", "origin": "hand", "space": "space:the-ancient-broken-road-2", "was": [343.0, -143.0, -3.0]},
+			"size": {"cells": [1.0, 0.5], "evidence": "Set the hovel over the southern half of the shore so its one-way special south exit meets 118688 on the same storey. Keep the north wall for the scratched stone. Undo; the size its position's evidence gives (tools/place_by_hand.py, abr-lake)", "in": "local", "origin": "hand"}
 		},
 		"mume:16503319": {
 			"position": {"at": [222.5, -39.0, 0.0], "evidence": "MAPEDIT.621 (the user, 2026-11-13: \"move this room like 0.5 rooms west and the western entrance together with it.\"): Edge of the Brush 117114 half a cell west, (222.5,-39) the middle (222.0 to 223.0), so its way south to Dense Bushes 117113 (222,-40) meets across the side and its way north to the top of the Roaring Waterfall 118611 (223,-38) still does; the Wolves' Den's mouth west of it moves with it (see the space's portal). Undo: drop this line (spec hand-20261114-fornost-road) (the user, 2026-11-13 (mapedit requests of the walk; batch 2 of 2026-11-14, the Road to Fornost)) (tools/place_by_hand.py, hand-20261114-fornost-road)", "origin": "hand", "was": [223.0, -39.0, 0.0]},

@@ -1,6 +1,7 @@
 {
 	"name": "abr-lake",
 	"who": "Codex, 2027-01-01, Ancient Broken Road layout study for MAPEDIT.1849",
+	"watch": [118674, 118707, 118688],
 	"rooms": [
 		{
 			"room": "map:118708",
