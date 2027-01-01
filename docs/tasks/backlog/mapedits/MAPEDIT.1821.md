@@ -13,12 +13,12 @@ topic_plan: "self"
 fast_check: "the focused tests on the branch"
 deep_check: "the request camera after the bake"
 reporter: "86c4c606"
-implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "Mapedit and map fixes"]
 landed: "864de26ea55d 2026-12-31"
 landed_work: "e4ae573414b2"
-review: {"reviewer": "independent reviewer of the Lorien branches", "model": "opus", "day": "2026-12-31", "sha": "25ef9db198ff", "verdict": "land", "check": ["test_bridge_hand_models.py", "test_layout_ground_edges.py"], "remaining": "the look at the baked world", "source": "<storage>/topics/lorien-1230/REVIEW-3.md", "topic": {}, "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d", "landed": "864de26ea55d 2026-12-31"}
+implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "Mapedit and map fixes"]
+review: {"reviewer": "a4eacf8ef167927ff", "model": "opus", "day": "2027-01-01", "sha": "7905a77fa829", "verdict": "land", "check": ["test_bridge_hand_models.py"], "source": "<storage>/topics/town-reports-1231/REVIEW-landed.md", "landed": "864de26ea55d 2026-12-31", "topic": {}, "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d"}
 stage: "shots"
-stage_note: "landed 2026-12-31; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: the rest of the work: the look at the baked world; a review of what landed (1 commit(s) with changes after the judged 25ef9db198ff); the picture check (the request stores a camera)"
+stage_note: "Missing to close: the picture check (the request stores a camera)"
 ---
 
 # MAPEDIT.1821 — the bridge also lacks the textures, and some real surface
@@ -160,3 +160,14 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Picture of the baked world, 2026-12-31
 
 21966 on 731735053e: white carved bridge with its own surface. Right. (storage/topics/town-reports-1231/pics-main/lorien-bridge.png)
+
+## Independent review 2027-01-01 · 7905a77fa829 · a4eacf8ef167927ff
+
+- reviewer: a4eacf8ef167927ff
+- model: opus
+- day: 2027-01-01
+- sha: 7905a77fa829
+- verdict: land
+- check: test_bridge_hand_models.py
+- source: <storage>/topics/town-reports-1231/REVIEW-landed.md
+- recorded_by: 2e348d3e-1bd7-53f9-a43e-a98404ee970d
