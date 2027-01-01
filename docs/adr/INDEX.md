@@ -339,6 +339,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - [0609 — Effects whose start was seen also stand as timed rows in the lower right column](0609-effects-with-a-known-start-also-stand-as-timed-rows-in-the-lower-right.md) · accepted · hud, ui
 - [0612 — Attacks are never held back for whom they hit](0612-attacks-are-never-held-back-for-whom-they-hit.md) · accepted · hud, input, combat
 - [0613 — The search in sent lines is one component any field can take, on Ctrl+R](0613-the-search-in-sent-lines-is-one-component-any-field-can-take-on-ctrl-r.md) · accepted · ui, input, hud
+- [0619 — Durin's Chimney has the stair's own pillar on the two storeys the stair joins](0619-durin-s-chimney-has-the-stair-s-own-pillar-on-the-two-storeys-the-stai.md) · proposed · caves, art
 
 ## Proposals
 
@@ -359,7 +360,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **animation**: 0208
 - **animations**: 0528
 - **architecture**: 0002, 0010, 0017, 0019, 0041, 0060, 0173, 0175, 0183, 0212, 0213, 0255, 0265, 0266, 0272, 0300, 0458, 0459, 0460, 0461, 0462, 0463, 0464, 0468, 0470, 0472, 0473, 0474, 0481, 0526
-- **art**: 0003, 0012, 0074, 0075, 0076, 0106, 0107, 0114, 0373, 0374, 0375, 0376, 0377, 0385, 0449, 0484, 0498, 0538, 0563, 0585, 0589, 0590
+- **art**: 0003, 0012, 0074, 0075, 0076, 0106, 0107, 0114, 0373, 0374, 0375, 0376, 0377, 0385, 0449, 0484, 0498, 0538, 0563, 0585, 0589, 0590, 0619
 - **assets**: 0208, 0254, 0274, 0457, 0485, 0489, 0540
 - **audio**: 0213, 0272, 0274, 0276, 0380
 - **bake**: 0017, 0033, 0041, 0050, 0051, 0136, 0150, 0151, 0168, 0180, 0212, 0216, 0231, 0265, 0266, 0289, 0291, 0300, 0312, 0330, 0331, 0337, 0350, 0360, 0395, 0396, 0414, 0415, 0425, 0428, 0432, 0440, 0450, 0451, 0458, 0459, 0460, 0461, 0462, 0464, 0466, 0467, 0472, 0493, 0494, 0495, 0497, 0505, 0506, 0515, 0517, 0518, 0522, 0523, 0524, 0525, 0526, 0529, 0531, 0543, 0550, 0551, 0553, 0555, 0568, 0596, 0610, 0614, 0617, 0618
@@ -369,7 +370,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **caches**: 0289, 0291
 - **camera**: 0069, 0092, 0113, 0114, 0311, 0373, 0376, 0377, 0381, 0594, 0602
 - **canyons**: 0168, 0451, 0499
-- **caves**: 0083, 0091, 0095, 0106, 0136, 0150, 0456, 0479, 0490, 0492, 0494, 0506, 0558, 0559, 0583, 0585, 0589, 0590, 0610, 0617, 0618
+- **caves**: 0083, 0091, 0095, 0106, 0136, 0150, 0456, 0479, 0490, 0492, 0494, 0506, 0558, 0559, 0583, 0585, 0589, 0590, 0610, 0617, 0618, 0619
 - **ceilings**: 0186, 0190
 - **channel**: 0201
 - **cities**: 0128, 0135, 0154, 0167, 0171, 0174, 0375, 0382, 0384, 0385, 0386, 0502, 0505, 0530, 0548
