@@ -65,3 +65,7 @@ ticket's evidence, undo and visual status distinct; headless green alone is not 
 ## Note 2027-01-01
 
 Cause: installing its whole house (FEAT.930) took the room's hand wall kit away. The layout then read it as a house and no longer as a cave, so its way in turned from an inside of its own into a small house standing in place. A whole house needs a frame of its own, so the game refuses it; no wall or roof is drawn and loose rocks ring the floor. Mend: a hand row for the place that says it is an instance, as 3079 has, then a found refresh and the layout, which wakes most of the bake. Red until then, for this room only: old_kit_smoke, whole_house_smoke, entrance_models_smoke, test_old_kit_list, test_whole_houses.
+
+## Note 2027-01-01
+
+Also red for this room until the mend: gate_unknown_beyond_smoke (101788 south | 101801 north, the leaf is 0.9 off its hinge's place).
