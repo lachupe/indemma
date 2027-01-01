@@ -2,7 +2,7 @@
 extends "res://tests/test_support.gd"
 
 const STEEPEST: float = 50.0
-const LONGEST: float = 2.0
+const LONGEST: float = 2.0 * ModelTop.ON_CLIMB
 const RISE: float = 0.6
 
 func _initialize() -> void:
@@ -11,7 +11,7 @@ func _initialize() -> void:
 func check_steps(key: String, top: ModelTop) -> void:
 	for i: int in range(1, top.climb.size()):
 		var on := top.climb[i] - top.climb[i - 1]
-		check(on.length() <= LONGEST and rad_to_deg(atan2(absf(on.y), Vector2(on.x, on.z).length())) <= STEEPEST, "%s climbs in steps a figure can take, at %d" % [key, i])
+		check(on.length() < LONGEST and rad_to_deg(atan2(absf(on.y), Vector2(on.x, on.z).length())) <= STEEPEST, "%s climbs in steps a figure can take, at %d" % [key, i])
 
 func check_record(key: String, top: ModelTop) -> void:
 	check(not top.foot.is_empty() and not top.gem.is_empty() and top.climb.size() >= 2, key + " names its model, the room below and a climb")

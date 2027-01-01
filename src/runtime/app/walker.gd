@@ -372,8 +372,7 @@ func path_of_strides(strides: PackedStringArray, at: int, start: Vector3, goal: 
 	var path := PackedVector3Array()
 	var room: int = at
 	if at % 2 == 1:
-		var begun := climb_between(strides[at - 1], strides[at + 1])
-		path.append_array(begun.slice(on_way_up_or_down(begun, start)))
+		path.append_array(ModelTop.rest_of(climb_between(strides[at - 1], strides[at + 1]), start))
 		start = path[-1]
 		room = at + 1
 	while room < strides.size():
@@ -429,12 +428,11 @@ func climb_along(figure: EntityView, path: PackedVector3Array, towards: Vector3,
 	figure.move_path(path, seconds)
 	return headings[-1].normalized() if turning else towards
 
-var _turn_steps: Dictionary[int, int] = {}
+const TURN_STEP: StringName = &"turn_step"
 
 func turn_along(figure: EntityView, headings: Array[Vector3], reached: Array[float], seconds: float, goal: Vector3) -> void:
-	var key: int = figure.get_instance_id()
-	var step: int = TypedRead.int_of(_turn_steps, key) + 1
-	_turn_steps[key] = step
+	var step: int = int(figure.get_meta(TURN_STEP, 0)) + 1
+	figure.set_meta(TURN_STEP, step)
 	var first: int = 0
 	while first < headings.size() - 1 and headings[first].length() < 0.01:
 		first += 1
@@ -444,7 +442,7 @@ func turn_along(figure: EntityView, headings: Array[Vector3], reached: Array[flo
 		if heading.length() < 0.01:
 			continue
 		Later.after(figure, seconds * reached[k - 1] / maxf(reached[-1], 0.001), func() -> void:
-			if figure.target_position == goal and _turn_steps[key] == step:
+			if figure.target_position == goal and int(figure.get_meta(TURN_STEP, 0)) == step:
 				figure.face_towards(heading))
 
 func walk_into(figure: EntityView, from: String, to: String, duration: float, walked: String = "") -> Vector3:

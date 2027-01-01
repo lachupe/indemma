@@ -140,6 +140,12 @@ static func on_climb(points: PackedVector3Array, at: Vector3) -> int:
 			away = points[k].distance_to(at)
 	return nearest
 
+static func rest_of(points: PackedVector3Array, at: Vector3) -> PackedVector3Array:
+	var next: int = maxi(on_climb(points, at), 0)
+	if next < points.size() - 1 and (points[next + 1] - points[next]).dot(at - points[next]) > 0.0:
+		next += 1
+	return points.slice(next)
+
 func route(from: String, to: String) -> PackedVector3Array:
 	var points := PackedVector3Array()
 	if [from, to] != [foot, room] and [from, to] != [room, foot]:

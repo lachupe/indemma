@@ -502,7 +502,17 @@ func halfway(climb: PackedVector3Array, label: String) -> void:
 	check(app.actor.moving(), "%s: the next step is given half way" % label)
 
 func joined(climb: PackedVector3Array) -> PackedVector3Array:
-	return climb.slice(maxi(ModelTop.on_climb(climb, app.actor.position), 0))
+	var nearest: int = 0
+	for k: int in range(climb.size() - 1):
+		if StairWalk.away(climb, k, app.actor.position) < StairWalk.away(climb, nearest, app.actor.position):
+			nearest = k
+	return climb.slice(nearest + 1)
+
+func check_goes_on(walker: Walker, up: PackedVector3Array, goal: Vector3) -> void:
+	for past: float in [0.1, 0.4, 0.6, 0.9]:
+		var at: Vector3 = up[STEPS_UP / 2].lerp(up[STEPS_UP / 2 + 1], past)
+		var path: PackedVector3Array = walker.path_of_strides(PackedStringArray([MIDDLE, Walker.CLIMBED, HIGH]), 1, at, goal)
+		check(path[0].is_equal_approx(up[STEPS_UP / 2 + 1]), "%.1f past a step the figure goes on, never back first: %s" % [past, path[0]])
 
 func walk_way(walker: Walker, step: PackedStringArray, parts: Array[PackedVector3Array], stair: Vector2i, label: String, seconds: float = STAIR_SECONDS) -> float:
 	var way: PackedVector3Array = way_from_here(parts)
@@ -537,13 +547,13 @@ func up_two_models() -> void:
 	var ground: Vector3 = walker.player_spot(LANDING, "")
 	var middle: Vector3 = walker.player_spot(MIDDLE, "")
 	var high: Vector3 = walker.player_spot(HIGH, "")
-	var low_up: PackedVector3Array = tops[0].route(LANDING, MIDDLE)
 	var low_down: PackedVector3Array = tops[0].route(MIDDLE, LANDING)
 	var up: PackedVector3Array = tops[1].route(MIDDLE, HIGH)
 	var down: PackedVector3Array = tops[1].route(HIGH, MIDDLE)
 	var off_top: PackedVector3Array = walker.path_in_one_room(HIGH, up[-1], high)
 	var to_top: PackedVector3Array = walker.path_in_one_room(HIGH, high, down[0])
 	var at_middle := PackedVector3Array([middle])
+	check_goes_on(walker, up, high)
 	var going_up := PackedStringArray([MIDDLE, HIGH])
 	var going_down := PackedStringArray([HIGH, MIDDLE])
 	app.actor.snap(middle)
