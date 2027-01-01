@@ -198,7 +198,7 @@ func run() -> void:
 		"the row says it covers a built-in: '%s' / '%s'" % [covering.get_text(2), covering.get_tooltip_text(2)])
 	var shipped: int = row_of(page, "T")
 	page.pick(shipped)
-	check(item_at(page, shipped).get_text(2) == "Built-in", "a built-in row is marked: '%s'" % item_at(page, shipped).get_text(2))
+	check(item_at(page, shipped).get_text(2) == "built-in", "a built-in row is marked: '%s'" % item_at(page, shipped).get_text(2))
 	check(page.shell.origin_badge.text == "Built-in", "the editor calls it Built-in: %s" % page.shell.origin_badge.text)
 	page.shell.filter.text = "built-in"
 	page.refresh()

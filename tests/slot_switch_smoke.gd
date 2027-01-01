@@ -299,7 +299,7 @@ func page() -> void:
 	typed("#action >nap ^You yawn.=sleep")
 	app.commands.open_dialog("slots")
 	await settle()
-	var slots: SlotsPage = app.commands.slots_page_of()
+	var slots: SlotsPage = app.commands.ensure_slots_page()
 	slots.refresh()
 	slots.pick(1)
 	var at: int = slots.hold_names.find(SlotsPage.SWITCH_PREFIX + "#action !nap")

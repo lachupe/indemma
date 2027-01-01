@@ -146,7 +146,11 @@ func _update_completion() -> void:
 		for v: String in BUILTIN_VARS:
 			vars[v] = true
 		if engine != null:
-			for v: String in engine.effective_vars():
+			for v: String in engine.vars:
+				vars[v] = true
+			for v: String in engine.core.vars:
+				vars[v] = true
+			for v: String in engine.character.vars:
 				vars[v] = true
 		var sorted_vars: Array = vars.keys()
 		sorted_vars.sort()

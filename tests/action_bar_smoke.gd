@@ -74,7 +74,7 @@ func empty_at(row: ActionButtons, place: int) -> Button:
 	return null
 
 func slots() -> SlotsPage:
-	return app.commands.slots_page_of()
+	return app.commands.ensure_slots_page()
 
 func hold(what: String) -> void:
 	var page: SlotsPage = slots()

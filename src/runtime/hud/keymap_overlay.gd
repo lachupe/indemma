@@ -357,7 +357,9 @@ func selected_key_query() -> String:
 	if pinned_row >= 0 and pinned_row < rows.size():
 		return str(rows[pinned_row]["input"])
 	if not pinned_cap.is_empty():
-		return pinned_cap.trim_prefix("Mouse ") if pinned_cap.begins_with("Mouse Wheel") else pinned_cap
+		if pinned_cap in ["Mouse Left", "Mouse Middle", "Mouse Right"] or pinned_cap.begins_with("Mouse Wheel"):
+			return pinned_cap.trim_prefix("Mouse ")
+		return pinned_cap
 	return ""
 
 func _on_cap_double_picked(cap: Cap) -> void:

@@ -213,7 +213,7 @@ func picked_row() -> Array:
 	return shown[int(item.get_metadata(0))]
 
 func new_entry() -> void:
-	shell.list.deselect_all()
+	shell.clear_selection()
 	_syncing = true
 	picked_from = ""
 	picked_key = ""
@@ -307,11 +307,19 @@ func save_entry() -> void:
 		var where_flag: String = "-char " if shell.layer_picker.selected == 1 else "-core "
 		var into: InputProfile = _target_layer()
 		var full_key: String = "var|" + vname
-		if not picked_key.is_empty() and picked_from == into.name and full_key != picked_key and not into.has_line(full_key) and into.has_line(picked_key):
-			var move: Dictionary = {"from": picked_key, "key": full_key, "line": "#var %s=%s" % [vname, InputProfile.written_body(val)]}
+		var move: Dictionary = {}
+		var renamed: bool = not picked_key.is_empty() and picked_from == into.name and full_key != picked_key and not into.has_line(full_key) and into.has_line(picked_key)
+		var old_val: Variant = into.held(picked_key).get(RuleRows.id_of(picked_key)) if renamed else null
+		if renamed:
+			move = {"from": picked_key, "key": full_key, "line": "#var %s=%s" % [vname, InputProfile.written_body(val)]}
 			into.moves.append(move)
 			into.held(picked_key).erase(RuleRows.id_of(picked_key))
 		engine.run("#var %s%s={%s}" % [where_flag, vname, val])
+		if engine.stopped() and not move.is_empty():
+			into.moves.erase(move)
+			if renamed:
+				into.held(picked_key)[RuleRows.id_of(picked_key)] = old_val
+			return
 	if engine.stopped():
 		return
 	shell.set_dirty(false)

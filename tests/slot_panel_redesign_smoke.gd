@@ -193,7 +193,7 @@ func run() -> void:
 	await settle()
 	pop.manage_button.pressed.emit()
 	await settle()
-	var page: SlotsPage = app.commands.slots_page_of()
+	var page: SlotsPage = app.commands.ensure_slots_page()
 	check(not pop.visible and app.main_menu.settings.visible and app.main_menu.settings.current() == SettingsWindow.SLOTS and page.slot == 3,
 		"Manage all jumps from SlotPopover to SlotsPage on slot 3")
 	check(not page.hold_names.has("slashing weapons"), "SlotsPage excludes passive skills")

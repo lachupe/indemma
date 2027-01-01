@@ -289,7 +289,7 @@ func picked_row() -> Array:
 	return shown[int(item.get_metadata(0))]
 
 func new_entry() -> void:
-	shell.list.deselect_all()
+	shell.clear_selection()
 	_syncing = true
 	picked_from = ""
 	picked_key = ""

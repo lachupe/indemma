@@ -457,7 +457,7 @@ func picked_row() -> Array:
 	return shown[int(item.get_metadata(0))]
 
 func new_entry() -> void:
-	shell.list.deselect_all()
+	shell.clear_selection()
 	_syncing = true
 	picked_from = ""
 	picked_key = ""
@@ -746,12 +746,19 @@ func save_entry() -> void:
 	var layer_flag: String = "-char " if shell.layer_picker.selected == 1 else ""
 	var verb: String = raw_line.get_slice(" ", 0).trim_prefix("#")
 	var args: String = raw_line.substr(raw_line.find(" ") + 1)
-	if not picked_key.is_empty() and picked_from == into.name and full_key != picked_key and into.has_line(picked_key):
-		var move: Dictionary = {"from": picked_key, "key": full_key, "line": trial.line_of(full_key)}
+	var move: Dictionary = {}
+	var renamed: bool = not picked_key.is_empty() and picked_from == into.name and full_key != picked_key and not into.has_line(full_key) and into.has_line(picked_key)
+	var old_val: Variant = into.held(picked_key).get(RuleRows.id_of(picked_key)) if renamed else null
+	if renamed:
+		move = {"from": picked_key, "key": full_key, "line": trial.line_of(full_key)}
 		into.moves.append(move)
 		into.held(picked_key).erase(RuleRows.id_of(picked_key))
 	engine.run("#%s %s%s" % [verb, layer_flag, args])
 	if engine.stopped():
+		if not move.is_empty():
+			into.moves.erase(move)
+			if renamed:
+				into.held(picked_key)[RuleRows.id_of(picked_key)] = old_val
 		return
 	shell.set_dirty(false)
 	var saved_to: String = into.name
@@ -775,8 +782,9 @@ func remove_entry() -> void:
 	shell.set_status("Removed rule.", &"text_dim")
 
 func reset_entry() -> void:
+	var has_shipped: bool = not _shipped_reaction_text(reaction_kind_field.text.strip_edges()).is_empty()
 	remove_entry()
-	shell.set_status("Restored built-in reaction.", &"good")
+	shell.set_status("Restored built-in reaction." if has_shipped else "Removed reaction.", &"good" if has_shipped else &"text_dim")
 
 func open_file() -> void:
 	if engine == null:

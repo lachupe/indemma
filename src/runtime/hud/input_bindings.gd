@@ -272,8 +272,10 @@ func on_release_keys() -> Array[Dictionary]:
 static func may_be_global_mouse(spec: Spec) -> bool:
 	if spec == null or not spec.mouse or not spec.on.is_empty():
 		return false
-	if spec.ctrl or spec.alt or spec.shift or spec.meta or spec.double:
-		return true
+	if spec.button in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]:
+		return false
+	if spec.button in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+		return spec.ctrl or spec.alt or spec.shift or spec.meta
 	return spec.button in [MOUSE_BUTTON_MIDDLE, MOUSE_BUTTON_XBUTTON1, MOUSE_BUTTON_XBUTTON2, MOUSE_BUTTON_WHEEL_LEFT, MOUSE_BUTTON_WHEEL_RIGHT]
 
 func refusal(key: String, command: String) -> String:

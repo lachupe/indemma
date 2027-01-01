@@ -380,6 +380,8 @@ func _input(event: InputEvent) -> void:
 	if click != null and click.pressed:
 		if bind_esc_button.visible and bind_esc_button.get_global_rect().has_point(click.position):
 			return
+		if record_button.get_global_rect().has_point(click.position):
+			get_viewport().set_input_as_handled()
 		end_capture()
 		return
 	var key := event as InputEventKey

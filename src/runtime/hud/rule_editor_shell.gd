@@ -36,6 +36,8 @@ var _ratios: Array[int] = [2, 4, 1, 0]
 var _on_col: int = -1
 var _pending_pick: int = -1
 var _pending_new: bool = false
+var _selected_index: int = -1
+var _suppress_select: bool = false
 
 var top_bar := HBoxContainer.new()
 var extra_bar := HBoxContainer.new()
@@ -317,14 +319,23 @@ func set_show_overridden(on: bool) -> void:
 	overridden_changed.emit(on)
 
 func select_index(index: int) -> void:
+	_selected_index = index
 	var item: TreeItem = list.get_root()
 	while item != null:
 		if item.get_metadata(0) != null and int(item.get_metadata(0)) == index:
 			if not item.is_selected(0):
+				_suppress_select = true
 				item.select(0)
+				_suppress_select = false
 			list.scroll_to_item(item, true)
 			return
 		item = item.get_next_in_tree()
+
+func clear_selection() -> void:
+	_selected_index = -1
+	_suppress_select = true
+	list.deselect_all()
+	_suppress_select = false
 
 func head_item(top: TreeItem, words: String) -> TreeItem:
 	var head: TreeItem = list.create_item(top)
@@ -436,15 +447,22 @@ func _on_new_pressed() -> void:
 	new_asked.emit()
 
 func _on_item_selected() -> void:
+	if _suppress_select:
+		return
 	var item: TreeItem = list.get_selected()
 	if item == null or item.get_metadata(0) == null:
 		return
 	var idx: int = int(item.get_metadata(0))
-	if dirty:
+	if dirty and idx != _selected_index:
 		_pending_pick = idx
 		_pending_new = false
 		dirty_bar.visible = true
+		if _selected_index >= 0:
+			select_index(_selected_index)
+		else:
+			clear_selection()
 		return
+	_selected_index = idx
 	row_picked.emit(idx)
 
 func _on_item_edited() -> void:

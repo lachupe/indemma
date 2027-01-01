@@ -53,6 +53,7 @@ func run() -> void:
 	app.main_menu.load_key_layers()
 	var hero: Dictionary = app.profiles.create({"name": "Aran", "side": "free", "race": "elf", "class": "mage"})
 	app.profiles_controller.apply_profile(hero)
+	link.feed([["MMapper.Session.State", {"role": "driving", "upstream": "connected", "game": "playing", "echo": true}]])
 	await settle(2)
 
 	await check_engine_mouse_upgrades()
@@ -81,6 +82,7 @@ func check_engine_mouse_upgrades() -> void:
 	check(InputBindings.parse("Wheel Left") != null and InputBindings.parse("Wheel Right") != null, "Wheel Left/Right parse")
 	check(not b.refusal(InputBindings.key_of("global:Left"), "look").is_empty(), "plain global:Left is refused")
 	check(not b.refusal(InputBindings.key_of("global:Right"), "look").is_empty(), "plain global:Right is refused")
+	check(not b.refusal(InputBindings.key_of("global:Shift+Left"), "look").is_empty(), "global:Shift+Left is refused to protect GUI selection")
 	check(b.refusal(InputBindings.key_of("global:Mouse 4"), "look").is_empty(), "global:Mouse 4 is allowed")
 	check(b.refusal(InputBindings.key_of("global:Shift+Wheel Up"), "look").is_empty(), "global:Shift+Wheel Up is allowed")
 	check(b.refusal(InputBindings.key_of("hold:Mouse 4"), "look").is_empty(), "hold:Mouse 4 is allowed")
@@ -88,19 +90,36 @@ func check_engine_mouse_upgrades() -> void:
 
 	app.commands.run("#bind global:Mouse 4=say gmouse4")
 	app.commands.run("#bind release:Mouse 5=say relmouse5")
-	app.commands.run("#bind hold:Mouse 5=say holdmouse5")
+	app.commands.run("#bind hold:Mouse 5=#aim flee")
+	var cover := PanelContainer.new()
+	cover.mouse_filter = Control.MOUSE_FILTER_STOP
+	cover.position = Vector2.ZERO
+	cover.size = Vector2(120.0, 120.0)
+	app.hud.add_child(cover)
+	await settle(1)
+	var motion := InputEventMouseMotion.new()
+	motion.position = Vector2(20.0, 20.0)
+	motion.global_position = Vector2(20.0, 20.0)
+	Input.parse_input_event(motion)
+	await settle(1)
 	link.sent.clear()
-	var g4_down := make_mouse(MOUSE_BUTTON_XBUTTON1, true, Vector2(10.0, 10.0))
-	check(app.commands.mouse(g4_down, true), "global:Mouse 4 fires even when HUD covers pointer")
+	var g4_down := make_mouse(MOUSE_BUTTON_XBUTTON1, true, Vector2(20.0, 20.0))
+	check(app.commands.mouse(g4_down), "global:Mouse 4 fires even when HUD covers pointer")
 	check(link.sent.has("say gmouse4"), "global:Mouse 4 ran its command: %s" % [link.sent])
+	cover.queue_free()
+	await settle(1)
+	motion.position = Vector2(600.0, 350.0)
+	motion.global_position = Vector2(600.0, 350.0)
+	Input.parse_input_event(motion)
+	await settle(1)
 	link.sent.clear()
-	var m5_down := make_mouse(MOUSE_BUTTON_XBUTTON2, true, Vector2(10.0, 10.0))
-	var m5_up := make_mouse(MOUSE_BUTTON_XBUTTON2, false, Vector2(10.0, 10.0))
-	check(app.commands.mouse(m5_down, false), "hold:Mouse 5 taken on press")
-	check(link.sent == ["say holdmouse5"], "hold:Mouse 5 ran on press: %s" % [link.sent])
-	link.sent.clear()
-	check(app.commands.mouse(m5_up, false), "release:Mouse 5 taken on release")
-	check(link.sent == ["say relmouse5"], "release:Mouse 5 ran on release: %s" % [link.sent])
+	var m5_down := make_mouse(MOUSE_BUTTON_XBUTTON2, true, Vector2(600.0, 350.0))
+	var m5_up := make_mouse(MOUSE_BUTTON_XBUTTON2, false, Vector2(600.0, 350.0))
+	check(app.commands.mouse(m5_down), "hold:Mouse 5 taken on press")
+	check(app.commands.has_mouse_holds(), "hold:Mouse 5 tracks an active mouse hold")
+	check(app.commands.mouse(m5_up), "release:Mouse 5 taken on release")
+	check(not app.commands.has_mouse_holds() and link.sent.has("say relmouse5"),
+		"release:Mouse 5 ends hold and runs release command: %s" % [link.sent])
 	app.commands.run("#unbind global:Mouse 4")
 	app.commands.run("#unbind hold:Mouse 5")
 	app.commands.run("#unbind release:Mouse 5")
@@ -110,7 +129,7 @@ func check_promoted_rail_and_log() -> void:
 	app.main_menu.open_settings(SettingsWindow.LOG)
 	await settle(2)
 	var settings: SettingsWindow = app.main_menu.settings
-	var log_page: LogSettingsDialog = app.main_menu.log_settings_page
+	var log_page: LogSettingsDialog = app.main_menu.log_page
 	check(settings.visible and settings.current() == SettingsWindow.LOG and log_page != null and log_page.is_visible_in_tree(),
 		"Settings › Log & Transcript embeds LogSettingsDialog visibly")
 	var jump_btn: Button = log_page.find_child("ManageLineRules", true, false) as Button
@@ -120,6 +139,9 @@ func check_promoted_rail_and_log() -> void:
 		await settle(2)
 		check(settings.current() == SettingsWindow.LINE_RULES and app.commands.line_rules_page.is_visible_in_tree(),
 			"Manage all line rules jumps straight to Gags, Marks & Reactions")
+		settings.open(SettingsWindow.LOG)
+		await settle(2)
+		check(log_page.is_visible_in_tree(), "returning to Settings › Log & Transcript stays visible and non-blank")
 
 func check_safe_capture_and_combos() -> void:
 	var settings: SettingsWindow = app.main_menu.settings
@@ -192,7 +214,7 @@ func check_mouse_capture_and_conflicts() -> void:
 	page.capture.target_picker.item_selected.emit(1)
 	await settle(1)
 	check(page.capture.current_text() == "Double Left on mob", "structured mouse controls compose Double Left on mob: '%s'" % page.capture.current_text())
-	check(page.code_box.find_child("Chip_$mob", true, false) != null, "mouse on mob surfaces $mob variable chip")
+	check(page.code_box.find_child("Chip_mob", true, false) != null, "mouse on mob surfaces $mob variable chip")
 
 	app.commands.run("#bind -core Space=say spacepress")
 	await settle()
@@ -254,7 +276,7 @@ func check_aliases_actions_line_rules() -> void:
 	actions.event_field.text_changed.emit(EventNames.ROOM)
 	actions.code_box.edit.text = "#status $event.name"
 	actions.code_box.edit.text_changed.emit()
-	check(actions.code_box.find_child("Chip_$event.name", true, false) != null, "room event surfaces $event.name chip")
+	check(actions.code_box.find_child("Chip_event_name", true, false) != null, "room event surfaces $event.name chip")
 	actions.save_entry()
 	await settle()
 	check(app.commands.engine.character.actions.values().any(func(a: Dictionary) -> bool: return str(a.get("label", "")) == "onroom"),
@@ -296,14 +318,14 @@ func check_variables_files_dirty_guard() -> void:
 	check(idx >= 0, "Variables lists session variable temp_mob")
 	if idx >= 0:
 		vars_page.pick(idx)
-		check(vars_page.promote_button.visible, "Session variable offers Save as default")
-		vars_page.promote_button.pressed.emit()
+		check(vars_page.persist_button.visible, "Session variable offers Save as default")
+		vars_page.persist_button.pressed.emit()
 		await settle()
 		check(app.commands.engine.character.vars.get("temp_mob", "") == "uruk",
 			"Save as default persists temp_mob to character rules: '%s'" % app.commands.engine.character.vars.get("temp_mob", ""))
-	check(not vars_page.builtin_list.visible, "Built-in variables reference starts collapsed")
-	vars_page.builtin_toggle.pressed.emit()
-	check(vars_page.builtin_list.visible, "Built-in variables reference expands on click")
+	check(not vars_page.ref_well.visible, "Built-in variables reference starts collapsed")
+	vars_page.ref_toggle.pressed.emit()
+	check(vars_page.ref_well.visible, "Built-in variables reference expands on click")
 
 	settings.open(SettingsWindow.ALIASES)
 	await settle(1)
@@ -344,6 +366,13 @@ func check_keymap_overlay_upgrades() -> void:
 	overlay.pick_cap(f4_cap)
 	overlay.edit_button.pressed.emit()
 	check(jumped == ["F4"], "Edit bindings with pinned cap emits edit_requested_key('F4'): %s" % [jumped])
+	jumped.clear()
+	overlay.open()
+	await settle(1)
+	var mid_cap: KeymapOverlay.Cap = overlay.cap_by_id["Mouse Middle"][0]
+	overlay.pick_cap(mid_cap)
+	overlay.edit_button.pressed.emit()
+	check(jumped == ["Middle"], "Edit bindings with Mouse Middle cap emits canonical 'Middle': %s" % [jumped])
 	overlay.queue_free()
 	app.commands.run("#unbind -core F4")
 	app.main_menu.close_settings()

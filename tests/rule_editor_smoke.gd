@@ -68,7 +68,11 @@ func run() -> void:
 	engine.character = engine.tree.read_character("idwar")
 	engine.shipped = engine.tree.system()
 	engine.restack()
-	engine.changed.connect(func(_kind: String, layer: InputProfile) -> void: engine.tree.save(layer))
+	var bindings := InputBindings.new()
+	bindings.lay([engine.core, engine.character])
+	engine.changed.connect(func(_kind: String, layer: InputProfile) -> void:
+		engine.tree.save(layer)
+		bindings.lay([engine.core, engine.character]))
 	aliases_page = AliasesPage.new()
 	bindings_page = BindingsPage.new()
 	line_rules_page = LineRulesPage.new()
@@ -76,7 +80,7 @@ func run() -> void:
 	root.add_child(bindings_page)
 	root.add_child(line_rules_page)
 	aliases_page.bind(engine, "")
-	bindings_page.bind(engine, engine.bindings, "")
+	bindings_page.bind(engine, bindings, "")
 	line_rules_page.bind(engine, "")
 	aliases_page.open()
 	bindings_page.open()
@@ -126,7 +130,7 @@ func listed() -> void:
 		ranks.append(int(row[RuleRows.INFO]["rank"]))
 	var in_rank: Array[int] = ranks.duplicate()
 	in_rank.sort()
-	check(ranks == in_rank and heads_of(aliases_page.shell.list).has("Core"),
+	check(ranks == in_rank and heads_of(aliases_page.shell.list).has("core"),
 		"by file each file stands together: %s" % [heads_of(aliases_page.shell.list)])
 	check(aliases_page.shown.all(func(row: Array) -> bool: return not str(row[3]).is_empty()), "every row says where it is from")
 	aliases_page.shell.current_sort = RuleRows.BY_NAME

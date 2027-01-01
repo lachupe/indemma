@@ -188,7 +188,7 @@ func run() -> void:
 	for gone: String in ["RulesFolder", "RulesImport", "RulesReset"]:
 		check(files.find_child(gone, true, false) == null, "no %s button" % gone)
 	check(files.find_child("AiSetup", true, false) != null, "Files & Setup surfaces AI Setup & Convert…")
-	check(files.find_child("ResetKeys", true, false) != null, "Files & Setup surfaces Reset bindings…")
+	check(files.find_child("ResetShippedKeys", true, false) != null, "Files & Setup surfaces Reset bindings…")
 	check(files.find_child("RulesReload", true, false) != null, "Files & Setup surfaces Reload files from disk")
 	files.queue_free()
 	dialog.queue_free()

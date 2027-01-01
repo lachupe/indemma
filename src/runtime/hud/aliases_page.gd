@@ -166,7 +166,7 @@ func picked_row() -> Array:
 	return shown[int(item.get_metadata(0))]
 
 func new_entry() -> void:
-	shell.list.deselect_all()
+	shell.clear_selection()
 	_syncing = true
 	picked_from = ""
 	picked_key = ""
@@ -247,7 +247,7 @@ func _update_preview() -> void:
 			line = line.replace("$%d" % at, val)
 		if engine != null:
 			for vname: String in ["target", "door", "tell", "me"]:
-				var live_val: String = str(engine.effective_vars().get(vname, ""))
+				var live_val: String = str(engine.vars.get(vname, ""))
 				if not live_val.is_empty():
 					line = line.replace("$" + vname, live_val)
 		rendered.append("→ " + line.strip_edges())

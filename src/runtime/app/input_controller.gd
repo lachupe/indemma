@@ -190,7 +190,7 @@ func cancel_holds() -> void:
 
 ## Once a frame while a key is held: a dialog or a text field that took the keyboard since ends every hold.
 func watch_holds() -> void:
-	if presses.held.is_empty() or ports.ui.hud == null:
+	if (presses.held.is_empty() and (commands == null or not commands.has_mouse_holds())) or ports.ui.hud == null:
 		return
 	if keyboard_owner() != presses.owner:
 		cancel_holds()

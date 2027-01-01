@@ -35,6 +35,8 @@ var column: VBoxContainer
 var controls: Dictionary[String, Control] = {}
 var said: String = ""
 var _filling: bool = false
+var _embedded: bool = false
+var _embedded_close: Callable
 
 func _init() -> void:
 	name = "LogSettingsDialog"
@@ -98,6 +100,10 @@ func open() -> void:
 	place()
 
 func close() -> void:
+	if _embedded:
+		if _embedded_close.is_valid():
+			_embedded_close.call()
+		return
 	visible = false
 
 func place() -> void:
@@ -185,8 +191,10 @@ func fill_line_rules() -> void:
 		buttons.add_child(button("reload", "Reload rules", reload))
 		if line_rules_requested.get_connections().size() > 0:
 			var manage: Button = button("manage_line_rules", "Manage all line rules…", func() -> void:
-				close()
+				if not _embedded:
+					close()
 				line_rules_requested.emit())
+			manage.name = "ManageLineRules"
 			buttons.add_child(manage)
 		column.add_child(buttons)
 
@@ -266,6 +274,8 @@ func check(quick: bool, key: String, words: String, on: bool, toggled: Callable,
 	return box
 
 func embed(closing: Callable) -> void:
+	_embedded = true
+	_embedded_close = closing
 	visible = true
 	add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 	add_to_group(SettingsWindow.ROWS_PAGE)
@@ -274,8 +284,6 @@ func embed(closing: Callable) -> void:
 	var frame := get_child(0) as VBoxContainer
 	if frame != null and frame.get_child_count() > 0 and frame.get_child(0) is Control:
 		(frame.get_child(0) as Control).visible = false
-	if closing.is_valid():
-		close_button.pressed.connect(closing)
 
 func button(key: String, words: String, pressed: Callable) -> Button:
 	var made: Button = HudStyle.window_button(null, words, &"", pressed)

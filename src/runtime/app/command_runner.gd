@@ -1047,7 +1047,32 @@ func cancel_mouse_holds() -> void:
 	for hold: HeldKeys.Hold in held:
 		hold.finish(true)
 
+func has_mouse_holds() -> bool:
+	return not _mouse_holds.is_empty()
+
+func _run_mouse_command(command: String, context: Dictionary, hold: HeldKeys.Hold = null) -> void:
+	if hold == null:
+		run(command, context)
+		return
+	var prev: HeldKeys.Hold = holding
+	holding = hold
+	run(command, context)
+	holding = prev
+
+func _track_mouse_hold(button_index: int, context_name: String) -> HeldKeys.Hold:
+	if _mouse_holds.has(button_index):
+		_mouse_holds[button_index].finish(true)
+	var mhold := HeldKeys.Hold.new()
+	mhold.context = context_name
+	mhold.since = Time.get_ticks_msec()
+	if input_controller != null and input_controller.presses_of().held.is_empty() and _mouse_holds.is_empty():
+		input_controller.presses_of().owner = input_controller.keyboard_owner()
+	_mouse_holds[button_index] = mhold
+	return mhold
+
 func mouse(button: InputEventMouseButton) -> bool:
+	if bindings_page != null and bindings_page.is_visible_in_tree() and (bindings_page.capture.capturing or bindings_page.capture.mouse_pad.armed):
+		return false
 	if not button.pressed:
 		var handled: bool = false
 		if _mouse_holds.has(button.button_index):
@@ -1085,13 +1110,8 @@ func mouse(button: InputEventMouseButton) -> bool:
 			var global_cmd: String = str(global_bound[1])
 			if not global_cmd.is_empty() and not (global_cmd in InputBindings.CAMERA_BUTTONS):
 				var global_ctx: Dictionary = {"point": button.position}
-				if str(global_bound[2]) == "hold":
-					var mhold := HeldKeys.Hold.new()
-					mhold.context = InputBindings.GLOBAL
-					mhold.since = Time.get_ticks_msec()
-					_mouse_holds[button.button_index] = mhold
-					global_ctx["hold"] = mhold
-				run(global_cmd, global_ctx)
+				var mhold: HeldKeys.Hold = _track_mouse_hold(button.button_index, InputBindings.GLOBAL) if str(global_bound[2]) == "hold" else null
+				_run_mouse_command(global_cmd, global_ctx, mhold)
 			return true
 	if first.is_empty() and WorldPointer.covered(ports.ui.viewport()):
 		return false
@@ -1134,14 +1154,9 @@ func mouse(button: InputEventMouseButton) -> bool:
 			break
 	if not found or command.is_empty():
 		return found
-	if when == "hold":
-		var hold := HeldKeys.Hold.new()
-		hold.context = InputBindings.PLAY
-		hold.since = Time.get_ticks_msec()
-		_mouse_holds[button.button_index] = hold
-		context["hold"] = hold
+	var hold: HeldKeys.Hold = _track_mouse_hold(button.button_index, InputBindings.PLAY) if when == "hold" else null
 	ports.ui.viewport().gui_release_focus()
-	run(command, context)
+	_run_mouse_command(command, context, hold)
 	return true
 
 ## The figure of the room `args` names (`2.orc`, as `examine` counts), else the clicked one when `args` is empty or
@@ -1788,9 +1803,15 @@ func export_file(args: String) -> void:
 	DirAccess.make_dir_recursive_absolute(path.get_base_dir())
 	var written: Error = AtomicFile.write_text(path, engine.core.all_text() + ("\n" + engine.character.all_text() if not engine.character.character.is_empty() else ""))
 	if written != OK:
-		engine.said.emit("#export: %s cannot be written (%s)." % [ProjectSettings.globalize_path(path), error_string(written)], true)
+		var err_msg: String = "#export: %s cannot be written (%s)." % [ProjectSettings.globalize_path(path), error_string(written)]
+		engine.said.emit(err_msg, true)
+		if files_page != null:
+			files_page.reload_status.text = err_msg
 		return
-	engine.said.emit("Rules written to %s." % ProjectSettings.globalize_path(path), false)
+	var ok_msg: String = "Rules written to %s." % ProjectSettings.globalize_path(path)
+	engine.said.emit(ok_msg, false)
+	if files_page != null:
+		files_page.reload_status.text = ok_msg
 
 func load_map(path: String) -> void:
 	var map_picker: FileDialog = ports.ui.map_picker
@@ -1827,6 +1848,9 @@ func open_standing(there: bool, path: String) -> void:
 	engine.said.emit(told, false)
 	if files_page != null:
 		files_page.reload_status.text = told
+	for page: Node in [bindings_page, aliases_page, actions_page, line_rules_page, variables_page]:
+		if page != null and (page as Control).is_visible_in_tree():
+			page.get("shell").set_status(told, &"good")
 
 func window(args: String, _values: Dictionary) -> void:
 	var windows: WindowRegistry = ports.ui.hud.menu.windows
@@ -1873,7 +1897,18 @@ func comms_settings() -> String:
 		drawer.settings_bar.visible = not drawer.settings_bar.visible
 	return ""
 
-func open_dialog() -> void:
+func open_dialog(tab: String = "") -> void:
+	if not tab.is_empty() and open_settings_tab.is_valid():
+		var target: String = SettingsWindow.BINDINGS
+		match tab:
+			"slots": target = SettingsWindow.SLOTS
+			"aliases": target = SettingsWindow.ALIASES
+			"actions": target = SettingsWindow.ACTIONS
+			"gags": target = SettingsWindow.LINE_RULES
+			"vars": target = SettingsWindow.VARIABLES
+			"files": target = SettingsWindow.FILES
+		open_settings_tab.call(target)
+		return
 	if open_keys.is_valid():
 		open_keys.call()
 		return

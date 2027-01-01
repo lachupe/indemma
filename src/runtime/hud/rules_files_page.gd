@@ -129,9 +129,7 @@ func _init() -> void:
 	ai_button.name = "AiSetup"
 	HudStyle.window_button(setup_button, "Setup wizard…", &"", func() -> void: asked.emit("setup"))
 	setup_button.name = "Setup"
-	HudStyle.window_button(export_button, "Export rules to file", &"", func() -> void:
-		asked.emit("export")
-		reload_status.text = "Exported rules to config/export.txt.")
+	HudStyle.window_button(export_button, "Export rules to file", &"", func() -> void: asked.emit("export"))
 	export_button.name = "ExportRules"
 	import_row.add_child(ai_button)
 	import_row.add_child(setup_button)

@@ -374,7 +374,7 @@ func _forget_pick() -> void:
 	shell.fill_sections(_target_layer(), true)
 
 func new_entry() -> void:
-	shell.list.deselect_all()
+	shell.clear_selection()
 	capture.end_capture()
 	_syncing = true
 	_forget_pick()
@@ -591,7 +591,7 @@ func _update_conflict_and_combo_banners(key: String, base_spec: InputBindings.Sp
 			conflict_banner.text = "%s is built-in (%s) — saving overrides it (Reset restores it anytime)." % [shown_input, owner_cmd]
 			HudStyle.tint(conflict_banner, &"partial")
 			conflict_banner.visible = true
-		elif owner_src != "system" and not owner_cmd.is_empty() and not same_slot and owner_cmd != wanted_cmd and owner_cmd != picked_original_command:
+		elif owner_src != "system" and not owner_cmd.is_empty() and not same_slot:
 			conflict_banner.text = "%s is already bound to \"%s\" (%s)." % [shown_input, owner_cmd, RuleRows.shown_source(engine, owner_src, played)]
 			HudStyle.tint(conflict_banner, &"warning")
 			conflict_banner.visible = true
@@ -678,7 +678,7 @@ func save_entry() -> void:
 	var commands: String = code_box.joined_commands()
 	var owner: Dictionary = bindings.slot_owner(key) if bindings != null else {}
 	var same_slot: bool = not picked_key.is_empty() and InputBindings.slot_of(RuleRows.id_of(picked_key)) == InputBindings.slot_of(key)
-	var user_taken: bool = not owner.is_empty() and str(owner["source"]) != "system" and not str(owner["command"]).is_empty() and not same_slot and str(owner["command"]) != commands
+	var user_taken: bool = not owner.is_empty() and str(owner["source"]) != "system" and not str(owner["command"]).is_empty() and not same_slot
 	var over_char: bool = _hides_character_key(key)
 	if (user_taken or over_char) and move_onto != full_key:
 		move_onto = full_key
