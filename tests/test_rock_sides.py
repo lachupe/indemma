@@ -36,7 +36,7 @@ KEYS = {"a": "c:east|h:west", "b": "h:east|c:west"}
 
 def cave_face():
     return {"cause": "cave", "family": "natural", "kit": "cut_rock", "face_kit": "cut_rock", "hewn": True, "plain": False, "built": True, "roofed": True,
-            "look": "", "palette": "afab98", "saturation": 0.2, "tint": [1.0, 1.0, 1.0], "pack": "cavekit"}
+            "look": "", "palette": "afab98", "saturation": 0.2, "tint": [1.0, 1.0, 1.0], "pack": wall_kits.packs()["natural"]}
 
 
 def built_face(kit="dwarven_hall"):
