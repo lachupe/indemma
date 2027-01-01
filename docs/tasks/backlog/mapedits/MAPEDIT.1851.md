@@ -41,3 +41,7 @@ Use place_by_hand drift, dry run and check, with offline spec replay and landing
 ## Edit and acceptance
 
 The hand placement writer is tools/place_by_hand.py for the Weathertop rooms. Undo through the scoped branch diff. Found refresh belongs to the coordinator. Keep outside the active release.
+
+## Architecture and placement check
+
+Branch mapedit/weathertop-1851 @ 299140772d, 23 rooms. Authoritative frame from the release store already includes the long tunnel and processional corrections and finished research walls. Preserve them. Move Athoin north one cell because its former footprint intersected 79976 and 79977 at a high crown. The two-room shell sample now peaks at 36 m over a 32 m span. Join the service bypass around the cache, size both study rooms at 12 m while retaining 10 m of contact at both doors, and keep the laboratory over the chute. Use one ceiling group on the existing 48 m court. All 203 internal directions and 5 boundary pairs checked, no lost contact. The Deep still has five non-overlapping vertical records at 116348 involving 5126, 5131, 5135 and 116351. Sources, offline proof and pre-application review under storage/readings/necro-dk. Engine application queued. No package or bake started. Refresh found only at the next integration. Whole-room appearance and further furnishings remain unverified.
