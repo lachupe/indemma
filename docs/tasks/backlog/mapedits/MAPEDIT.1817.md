@@ -13,12 +13,12 @@ topic_plan: "self"
 fast_check: "the focused tests on the branch"
 deep_check: "the request camera after the bake"
 reporter: "86c4c606"
-implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "Mapedit and map fixes"]
 landed: "22de55953097 2026-12-31"
 landed_work: "59f97f25d20f"
-review: {"reviewer": "independent reviewer of the Lorien branches", "model": "opus", "day": "2026-12-31", "sha": "59f97f25d20f", "verdict": "land", "check": ["elven_roof_smoke", "test_model_water.py", "model_water_smoke"], "remaining": "the look at the baked world", "source": "<storage>/topics/lorien-1230/REVIEW-3.md", "topic": {}, "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d", "landed": "22de55953097 2026-12-31"}
+implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "Mapedit and map fixes"]
+review: {"reviewer": "a4eacf8ef167927ff", "model": "opus", "day": "2027-01-01", "sha": "7905a77fa829", "verdict": "land", "check": ["test_model_water.py"], "source": "<storage>/topics/town-reports-1231/REVIEW-landed.md", "landed": "22de55953097 2026-12-31", "topic": {}, "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d"}
 stage: "shots"
-stage_note: "landed 2026-12-31; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: the rest of the work: the look at the baked world; the picture check (the request stores a camera)"
+stage_note: "Missing to close: the picture check (the request stores a camera)"
 ---
 
 # MAPEDIT.1817 — no watre in the fountain
@@ -167,3 +167,14 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Picture of the baked world, 2026-12-31
 
 22010 on 731735053e: the fountain holds water in all three basins and it runs down. Right. (storage/topics/town-reports-1231/pics-main/fountain.png)
+
+## Independent review 2027-01-01 · 7905a77fa829 · a4eacf8ef167927ff
+
+- reviewer: a4eacf8ef167927ff
+- model: opus
+- day: 2027-01-01
+- sha: 7905a77fa829
+- verdict: land
+- check: test_model_water.py
+- source: <storage>/topics/town-reports-1231/REVIEW-landed.md
+- recorded_by: 2e348d3e-1bd7-53f9-a43e-a98404ee970d
