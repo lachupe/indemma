@@ -69,3 +69,7 @@ Cause: installing its whole house (FEAT.930) took the room's hand wall kit away.
 ## Note 2027-01-01
 
 Also red for this room until the mend: gate_unknown_beyond_smoke (101788 south | 101801 north, the leaf is 0.9 off its hinge's place).
+
+## Note 2027-01-02
+
+The user, 2027-01-02, asked whether to land over this room's red or repair it first: "Repair the hut". The repair is written: fix/farmer-hut-instance-0101 @ 509860e72b, one hand row (instance, front 101788 south), already part of integration/house-kit-next-0101. Open: the found refresh and the layout in the next bake, then the reds named here and a look at the room.
