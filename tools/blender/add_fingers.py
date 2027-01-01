@@ -24,7 +24,8 @@ import write_guard  # noqa: E402
 PREFIX = "mixamorig:"
 FINGERS = ("Index", "Middle", "Ring", "Pinky")
 SLICES = 10
-KNUCKLE_BACK = 0.45
+KNUCKLE_OF_HAND = 0.52
+OPEN_FINGER = 0.72
 JOINTS = (0.0, 0.46, 0.74, 1.0)
 THUMB_JOINTS = (0.0, 0.52, 1.0)
 BLEND = 0.18
@@ -129,17 +130,23 @@ def along(line, share):
         goal -= step
 
 
-def chain_of(line, wrist, thumb):
-    size = numpy.linalg.norm(numpy.diff(line, axis=0), axis=1).sum()
-    inward = line[0] - line[min(4, len(line) - 1)]
-    inward /= numpy.linalg.norm(inward)
-    if thumb:
-        base = line[0]
-        first = wrist + (base - wrist) * 0.35
-        return [first] + [along(line, share) for share in THUMB_JOINTS]
-    knuckle = line[0] + inward * size * KNUCKLE_BACK
-    whole = numpy.vstack([knuckle, line])
-    return [along(whole, share) for share in JOINTS]
+def thumb_chain(line, wrist):
+    return [wrist + (line[0] - wrist) * 0.35] + [along(line, share) for share in THUMB_JOINTS]
+
+
+def finger_chain(part, tip, wrist, places):
+    end = places[tip]
+    size = KNUCKLE_OF_HAND * float(numpy.linalg.norm(end - wrist))
+    nodes = numpy.array([places[node] for node in sorted(part)])
+    away = numpy.linalg.norm(nodes - end, axis=1)
+    outer = nodes[away < size / 2]
+    inward = numpy.linalg.svd(outer - outer.mean(axis=0))[2][0]
+    if numpy.dot(outer.mean(axis=0) - end, inward) < 0:
+        inward = -inward
+    middle = (outer.min(axis=0) + outer.max(axis=0)) / 2
+    points = [middle + inward * (numpy.dot(end - middle, inward) + size * (1 - share)) for share in JOINTS[:-1]]
+    open_part = {node for node in part if numpy.dot(places[node] - end, inward) < OPEN_FINGER * size}
+    return points + [end], open_part
 
 
 def smooth_step(value):
@@ -192,7 +199,9 @@ def hand(side, armature, mesh_object, node_of, places, near):
         across = -across
     row.sort(key=lambda tip: numpy.dot(places[tip], across))
     names = dict(zip([thumb] + row, ("Thumb",) + FINGERS, strict=True))
-    chains = {names[tip]: chain_of(line, wrist, tip == thumb) for tip, line in lines.items()}
+    chains = {"Thumb": thumb_chain(lines[thumb], wrist)}
+    for tip in row:
+        chains[names[tip]], found[tip] = finger_chain(found[tip], tip, wrist, places)
     weights = {}
     for tip, part in found.items():
         chain = chains[names[tip]]

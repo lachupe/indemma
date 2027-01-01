@@ -1060,14 +1060,11 @@
 			"role": "shopkeeper",
 			"title": "Eldinor",
 			"archetype": "elf",
-			"models": [
-				"res://assets/creatures/meshy/Elf_Noble_Male_Meshy.glb"
-			],
 			"clips": {
 				"idle": "Idle_Talking"
 			},
 			"verified": true,
-			"evidence": "Map contents: 'Eldinor the owner and bartender of the Seagull Inn is serving drinks here.' in 1672 Seagull Inn, Grey Havens (FOOD_SHOP). Its body Elf_Noble_Male_Meshy.glb since 2026-10-09 (TODO A.18), the Standout 7 one after it."
+			"evidence": "Map contents: 'Eldinor the owner and bartender of the Seagull Inn is serving drinks here.' in 1672 Seagull Inn, Grey Havens (FOOD_SHOP). Its own body Eldinor_Meshy.glb since 2027-01-01 (FEAT.662), bound in made_for.json."
 		},
 		"ham": {
 			"names": [
@@ -1135,14 +1132,11 @@
 			"role": "innkeeper",
 			"title": "Steward",
 			"archetype": "man",
-			"models": [
-				"res://assets/creatures/meshy/Man_Noble_Male_Meshy.glb"
-			],
 			"clips": {
 				"idle": "Idle_FoldArms"
 			},
 			"verified": true,
-			"evidence": "Map contents: 'A steward of the Valar stands here, ready to assist you into a room.' in 18052 Halls of Awaiting (RENT). Its body Man_Noble_Male_Meshy.glb since 2026-10-09 (TODO A.18), the Standout 7 one after it."
+			"evidence": "Map contents: 'A steward of the Valar stands here, ready to assist you into a room.' in 18052 Halls of Awaiting (RENT). Its own body Steward_Of_The_Valar_Meshy.glb since 2027-01-01 (FEAT.662), bound in made_for.json."
 		},
 		"malindon": {
 			"names": [
