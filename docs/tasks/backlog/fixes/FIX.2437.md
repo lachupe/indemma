@@ -87,3 +87,7 @@ The user, 1 Jan 2027, shown the open double door of an arched wall whose leaves 
 ## Note 2027-01-01
 
 Built: fix/leaves-flat-0101 @ 3eceebf18b, game code only, no bake step. Review 415 (c4a1403ae1): LAND once door_leaf_fit_smoke is green; also door_leaf_kits and doors smokes. Owed: those runs, pictures before and after of 111188 north, 110128 north, 102569 west. Not in scope: about 1530 doors whose two faces share a frame still open 80 degrees, away from the character. Next land bake: active_area.gd keeps the folded leaf's strip free of props.
+
+## Note 2027-01-01
+
+The user, 1 Jan 2027, shown before and after pictures of 111188 north, 110128 north and 102569 west with the question whether the fold-flat doors may go into the next update: "Yes, the doors as in after are good".
