@@ -884,12 +884,12 @@ static func seat(root: LocalSpaceRoot, origin: Vector3i, look: Dictionary) -> Di
 		else:
 			lay.now()
 	var foot: float = float(placed["foot"])
-	# A front the bake stood raises no foot of rock (a kit house gets a stone footing where the land falls away, FrontFooting): the bake owns the land under it (a hole is the bake's to fill, not a grey crag of the game's).
+	# A front the bake stood raises no foot of rock (a house gets a stone footing where the land falls away, FrontFooting): the bake owns the land under it (a hole is the bake's to fill, not a grey crag of the game's).
 	# A way-in model, seated or not, raises none either (`entrance`: its base is already at the lowest land, Placement no_foot).
 	if foot > 0.0 and not marker and not stood and not entrance and not settled and not cut and not grounded:
 		lay_foot(icon, box, foot + FOOT_SINK, look)
 		done["foot"] = foot
-	if stood and icon.has_meta(HouseKitCrown.DOOR_FOOT_META):
+	if stood and FrontFooting.wanted(icon):
 		FrontFooting.lay(icon, where.ground)
 	done["drop"] = was - icon.position.y
 	done["footing"] = int(footing)

@@ -4,6 +4,16 @@ extends RefCounted
 const META: StringName = &"front_footing"
 const LOWEST_SHARE: float = 0.08
 const AIR_LEAST: float = 0.08
+## The looks of whole models that stand on no wall, so no stone goes under them.
+const WALL_LESS: Array[String] = ["tent", "tree", "smial", "shelter"]
+
+
+## Whether a front gets a footing: a house built from the kit, or a house or hut drawn as one whole model with walls.
+static func wanted(icon: PortalIcon) -> bool:
+	if icon.has_meta(HouseKitCrown.DOOR_FOOT_META):
+		return true
+	return icon.has_meta(PortalIcon.ENTRANCE_META) and icon.kind in ["house", "hut"] and not icon.earthen \
+		and EntranceModels.look_of_piece(str(icon.get_meta(PortalIcon.ENTRANCE_META))) not in WALL_LESS
 
 
 static func lay(icon: PortalIcon, ground: Callable) -> float:

@@ -251,6 +251,18 @@ func _plan_foot() -> void:
 func _front_footing() -> void:
 	var level := func(_at: Vector3) -> float: return 0.0
 	var falling := func(at: Vector3) -> float: return minf(0.0, at.z * 2.0) - 2.0
+	var ruin := PortalIcon.new()
+	ruin.kind = "house"
+	check(not FrontFooting.wanted(ruin), "a front with no model of its own gets no footing")
+	ruin.set_meta(PortalIcon.ENTRANCE_META, "houses_village_timber")
+	check(FrontFooting.wanted(ruin), "a house drawn as one whole model gets a footing like a kit house")
+	for bare: String in ["houses_large_tent", "houses_treehouse", "houses_hobbit_long_burrow", "mapedit_models_shelter_leaning_logs_woodsman"]:
+		ruin.set_meta(PortalIcon.ENTRANCE_META, bare)
+		check(not FrontFooting.wanted(ruin), "%s stands on no wall and gets no stone footing" % bare)
+	ruin.set_meta(PortalIcon.ENTRANCE_META, "houses_village_timber")
+	ruin.earthen = true
+	check(not FrontFooting.wanted(ruin), "a house in the earth gets no stone footing")
+	ruin.free()
 	var level_icon: PortalIcon = _fortress()
 	check_eq(FrontFooting.lay(level_icon, level), 0.0, "a house on level land gets no footing")
 	var afloat: PortalIcon = _fortress()
@@ -265,7 +277,17 @@ func _front_footing() -> void:
 	var lowest: float = ModelFooting.sample_site(box, Transform3D.IDENTITY, func(at: Vector2) -> float: return float(falling.call(Vector3(at.x, 0.0, at.y)))).x
 	check(box.position.y <= lowest + 0.3, "the footing reaches the lowest land: %.2f, land %.2f, base %.2f" % [box.position.y, lowest, was])
 	check_eq(FrontFooting.lay(icon, falling), 0.0, "a second seat lays no second footing")
-	for made: PortalIcon in [level_icon, afloat, icon]:
+	var way := Entering.new()
+	var inn := PortalIcon.new()
+	way.add_child(inn)
+	inn.kind = "house"
+	if inn.build_entrance("houses_village_timber", {}, 8.0, 7.0, 1):
+		began = Time.get_ticks_usec()
+		check(FrontFooting.lay(inn, falling) > 1.0, "a whole house model over falling land gets a footing")
+		print("front footing: a whole model's laid in %.2f ms" % ((Time.get_ticks_usec() - began) / 1000.0))
+	else:
+		skip("no whole house model in this install")
+	for made: PortalIcon in [level_icon, afloat, icon, inn]:
 		made.get_parent().free()
 
 

@@ -852,6 +852,13 @@ static func abuts(layout: MapLayout, id: String, side: int, across: String) -> b
 
 const OPENING_SLACK: float = 0.1
 
+static func dug_stair(catalogue: MapCatalogue, lower: String, upper: String) -> bool:
+	var up: Array[String] = ["up"]
+	var end: Dictionary = TypedRead.dict(WayRecords.ends(catalogue, lower, up), "up")
+	var shell: TileStore = TileStore.of(catalogue)
+	var passage: bool = TypedRead.text(end, "branch") == StairRun.PASSAGE
+	return passage and shell != null and shell.owns(lower) and shell.owns(upper)
+
 static func openings_of(catalogue: MapCatalogue, id: String, side: int, owner: String, blind: Array[Vector3] = [], passage: Array[Vector3] = []) -> Array[Vector3]:
 	var found: Array[Vector3] = []
 	var layout: MapLayout = catalogue.layout
@@ -882,7 +889,8 @@ static func openings_of(catalogue: MapCatalogue, id: String, side: int, owner: S
 		var high: float = float(window.get("height", 0.0))
 		var opening := Vector3(centre, float(window["width"]) * 0.5, drop + high)
 		found.append(opening)
-		if stair == "up" and StairRun.seen(catalogue, owner, far):
+		var barred: bool = WayRecords.shuts(row) or TypedRead.flag(face, "secret")
+		if stair == "up" and (StairRun.seen(catalogue, owner, far) or not barred and dug_stair(catalogue, owner, far)):
 			continue
 		if (owner == id or drop < -ElevationRead.SAME) and dark_behind(catalogue, owner, facing, far, high, not stair.is_empty()):
 			blind.append(opening)

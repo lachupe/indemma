@@ -75,6 +75,54 @@ class SharedSplit(unittest.TestCase):
         out = run("Godot Engine v4.7.2\n@@shared begin a\nwaiting\n", ["a", "b"], 124)
         self.assertEqual((out / "results.txt").read_text(), "a 124 0s TIMEOUT\n")
 
+    def ends(self, name, code=0):
+        return f"@@shared begin {name}\n@@shared end {name} {code} 1.0 5 0 0 9500\n"
+
+    def assert_closing(self, out, last, code, mark, left):
+        self.assertEqual((out / "results.txt").read_text().splitlines()[-1], f"{last} {code} 1s {mark}")
+        said = (out / f"{last}.log").read_text()
+        self.assertIn(f"FAILED: shared_split: the runner's process ended while closing, after {last} had ended", said)
+        self.assertEqual((out / "list.txt").read_text(), "".join(n + "\n" for n in left))
+
+    def test_a_crash_after_a_restart_is_asked_is_the_last_tests_and_the_rest_start_again(self):
+        text = "Godot Engine v4.7.2\n" + self.ends("a") + "@@shared restart rss over 9000 MB after a\ndumped core\n"
+        out = run(text, ["a", "b", "c"], 134)
+        self.assert_closing(out, "a", 134, "CRASH-AT-CLOSE", ["b", "c"])
+        self.assertFalse((out / "b.log").exists())
+
+    def test_a_crash_between_two_tests_fails_no_test_that_never_began(self):
+        text = "Godot Engine v4.7.2\n" + self.ends("a") + self.ends("b")
+        out = run(text, ["a", "b", "c"], 139)
+        self.assert_closing(out, "b", 139, "CRASH-AT-CLOSE", ["c"])
+        self.assertEqual((out / "results.txt").read_text().splitlines()[0], "a 0 1s")
+
+    def test_a_crash_after_the_last_test_is_red(self):
+        out = run("Godot Engine v4.7.2\n" + self.ends("a") + self.ends("b"), ["a", "b"], 134)
+        self.assert_closing(out, "b", 134, "CRASH-AT-CLOSE", [])
+
+    def test_a_crash_after_a_failed_last_test_keeps_its_code(self):
+        out = run("Godot Engine v4.7.2\n" + self.ends("a", 1), ["a"], 134)
+        self.assert_closing(out, "a", 1, "CRASH-AT-CLOSE", [])
+
+    def test_an_exit_of_1_with_no_failed_test_is_red(self):
+        out = run("Godot Engine v4.7.2\n" + self.ends("a"), ["a"], 1)
+        self.assert_closing(out, "a", 1, "CRASH-AT-CLOSE", [])
+
+    def test_the_exit_of_a_run_with_a_failed_test_is_no_crash(self):
+        out = run("Godot Engine v4.7.2\n" + self.ends("a", 1) + self.ends("b"), ["a", "b"], 1)
+        self.assertEqual((out / "results.txt").read_text(), "a 1 1s\nb 0 1s\n")
+
+    def test_an_end_from_outside_between_tests_is_not_called_a_crash(self):
+        for code, mark in ((124, "TIMEOUT"), (143, "KILLED-AT-CLOSE"), (141, "RUNAWAY")):
+            with self.subTest(code=code):
+                out = run("Godot Engine v4.7.2\n" + self.ends("a"), ["a", "b"], code)
+                self.assert_closing(out, "a", code, mark, ["b"])
+
+    def test_a_process_that_dies_before_its_first_test_fails_that_test(self):
+        out = run("Godot Engine v4.7.2\ndumped core\n", ["a", "b"], 134)
+        self.assertEqual((out / "results.txt").read_text(), "a 134 0s\n")
+        self.assertEqual((out / "list.txt").read_text(), "b\n")
+
 
 if __name__ == "__main__":
     unittest.main()

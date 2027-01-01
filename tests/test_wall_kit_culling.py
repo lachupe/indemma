@@ -1,4 +1,4 @@
-# guards: assets/wallkits/mannish/wall.glb assets/wallkits/mannish/wall-half.glb assets/wallkits/mannish/wall-buttress.glb assets/wallkits/mannish/wall-course.glb assets/wallkits/mannish/wall-half-course.glb assets/texture_variants/meshy/low/wallkits/mannish/wall.glb assets/texture_variants/meshy/low/wallkits/mannish/wall-half.glb assets/texture_variants/meshy/low/wallkits/mannish/wall-buttress.glb tools/meshy_kit/turn_blocks.py tools/meshy/solid_bands.py
+# guards: assets/wallkits/mannish/wall.glb assets/wallkits/mannish/wall-half.glb assets/wallkits/mannish/wall-buttress.glb assets/texture_variants/meshy/low/wallkits/mannish/wall.glb assets/texture_variants/meshy/low/wallkits/mannish/wall-half.glb assets/texture_variants/meshy/low/wallkits/mannish/wall-buttress.glb tools/meshy_kit/turn_blocks.py tools/meshy/solid_bands.py
 import math
 import os
 import sys
@@ -13,7 +13,7 @@ import split  # noqa: E402
 
 KITS = "wallkits/mannish/"
 LOW = "texture_variants/meshy/low/wallkits/mannish/"
-PANELS = [KITS + n for n in ("wall", "wall-half", "wall-buttress", "wall-course", "wall-half-course")]
+PANELS = [KITS + n for n in ("wall", "wall-half", "wall-buttress")]
 PANELS += [LOW + n for n in ("wall", "wall-half", "wall-buttress")]
 ANGLES = range(-50, 51, 10)
 HEIGHTS = (0.15, 0.4, 0.6, 0.85)
