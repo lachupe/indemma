@@ -10,13 +10,12 @@ verification: {"scenario": "A pull into an empty checkout gives the baked world 
 topic_plan: "self"
 fast_check: "python3 -m unittest tests.test_store_check tests.test_store_upload tests.test_release_app_data"
 deep_check: "An already baked world packed, pushed to a local stand-in and pulled into an empty checkout, sha256 compared"
-review: {"reviewer": "indemma-reviewer (fresh context)", "day": "2026-12-30", "sha": "6cabc236424b", "verdict": "land", "check": ["test_store_world_files.py"], "remaining": "the store branches go with the switch to the new repository; two small things in the hand-off", "source": "<storage>/fix2397/review915/findings.md", "topic": {}, "recorded_by": "afbcd126-1744-5fc6-b9a8-1d68f64c9df8"}
 implementers: ["Repository size review", "Repository sizes", "afbcd126-1744-5fc6-b9a8-1d68f64c9df8"]
-stage: "handed-over"
-branch: "feat/915-world-files@0ffd0abcf5"
-worktree: "mume3d-feat-915"
-stage_note: "Part A, with or after fix/2397-store-duplicates; the ticket stays open for the land.sh part and the switch"
-assignment: {"session": "afbcd126-1744-5fc6-b9a8-1d68f64c9df8", "name": "Repository size review", "machine": "archalpha", "worktree": "mume3d-feat-915", "branch": "feat/915-world-files@0ffd0abcf5", "started": "2026-12-30T17:02:28Z"}
+stage: "in-progress"
+branch: "feat/915-store-switch"
+worktree: "mume3d-store-switch"
+stage_note: "Last stage and the code for the switch: release files only, the address in the record, hooks, the switch tool"
+assignment: {"session": "afbcd126-1744-5fc6-b9a8-1d68f64c9df8", "name": "Repository size review", "machine": "archalpha", "worktree": "mume3d-store-switch", "branch": "feat/915-store-switch", "started": "2027-01-01T11:57:18Z"}
 ---
 
 # FEAT.915 — Keep every released baked world as a GitHub release file, not on the store branches world and world-prev
