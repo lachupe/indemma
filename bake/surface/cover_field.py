@@ -63,8 +63,8 @@ class Window:
 
     @classmethod
     def from_cover(cls, texels, box, plots=()):
-        return cls(texels[:, 0::cc.TEXELS_PER_CELL], texels[:, 1::cc.TEXELS_PER_CELL],
-                   texels[:, cc.REGION_TEXEL::cc.TEXELS_PER_CELL], box["west"], -box["north"], plots)
+        pictures = (np.ascontiguousarray(texels[:, at::cc.TEXELS_PER_CELL]) for at in (0, 1, cc.REGION_TEXEL))
+        return cls(*pictures, box["west"], -box["north"], plots)
 
     def read(self, texels, x, s):
         rows, cols = texels.shape[:2]

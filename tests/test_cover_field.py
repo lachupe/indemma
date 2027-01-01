@@ -10,6 +10,7 @@ sys.path.insert(0, ROOT)
 import numpy as np  # noqa: E402
 from bake.surface import cover_field as cf, cover_stage as cs, land_table
 from bake.shared import cover_codecs as cc  # noqa: E402
+from bake.shared.tile_pieces import digest_of  # noqa: E402
 
 NEAR = land_table.NEAR_FADE
 
@@ -228,6 +229,24 @@ class WhereAPointLooks(unittest.TestCase):
         self.assertEqual(float(qe[0, 0] - pe[0, -1]), 1.0)
         self.assertEqual(float(pe[0, 0] - qs[-1, 0]), 1.0)
         self.assertEqual(float(pe[0, 0]), 0.5 - cf.CELL / 2)
+
+
+class TheWholeMapsPictures(unittest.TestCase):
+    def test_contiguous_pictures_give_the_cuts_bytes_and_digests_of_the_cover_files_own_rows(self):
+        drawn = made_up(5, 30, 20)
+        texels = np.stack([drawn.base, drawn.accent, drawn.region], axis=2).reshape(20, 30 * cc.TEXELS_PER_CELL, 4)
+        plots = [{"cell": [-5, -3], "bounds": [2.0, 1.0, 9.0, 16.0]}]
+        held = cf.Window.from_cover(texels, {"west": -7, "north": 4}, plots)
+        plain = cf.Window(texels[:, 0::cc.TEXELS_PER_CELL], texels[:, 1::cc.TEXELS_PER_CELL], texels[:, 2::cc.TEXELS_PER_CELL], -7, -4, plots)
+        self.assertEqual((held.left, held.top, held.plots), (plain.left, plain.top, plain.plots))
+        for name in ("base", "accent", "region"):
+            got, want = getattr(held, name), getattr(plain, name)
+            self.assertTrue(got.flags.c_contiguous and not want.flags.c_contiguous, name)
+            self.assertEqual((got.dtype, got.shape, got.tobytes()), (want.dtype, want.shape, want.tobytes()), name)
+        for rect in ((-7, -4, 30, 20), (-3, 0, 9, 7), (-10, -6, 8, 8), (19, 12, 9, 9), (60, 60, 4, 4)):
+            got, want = held.cut(*rect), plain.cut(*rect)
+            self.assertEqual(digest_of(cf.digest_inputs(got)), digest_of(cf.digest_inputs(want)), rect)
+            self.assertEqual((got.left, got.top, got.plots), (want.left, want.top, want.plots), rect)
 
 
 class Sides(unittest.TestCase):
