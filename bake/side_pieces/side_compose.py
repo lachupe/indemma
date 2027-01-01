@@ -286,7 +286,7 @@ def pick(weights, *parts):
     return items[-1][0]
 
 
-ENCLOSING = re.compile(r"\b(enclos\w*|surround\w*|encircl\w*|ringed|walled in|fenced in|hedged in)\b")
+ENCLOSING = re.compile(r"\b(enclos\w*|surround\w*|encircl\w*|ringed|walled in|fenced in|hedged in|(?:within|amidst?)\s+(?:[a-z-]+,?\s+){0,3}?hedge(?:row)?s)\b")
 
 
 BUILT_PLACE = re.compile(r"\b(?:in|inside|within|into)\s+(?:a|an|the|this)\s+(?:[a-z'-]+\s+){0,3}(?:court|courtyard|yard|farmyard|barnyard|stableyard|garden|"

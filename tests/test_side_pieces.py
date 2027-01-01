@@ -1662,7 +1662,11 @@ class SecondLook(unittest.TestCase):
                 self.assertEqual(len({round(p.yaw % math.pi, 6) for p in row}), 1, key)
                 line = sorted(p.x for p in row)
                 self.assertLess(max(b - a for a, b in pairwise(line)), 2.2, key)
-        for other in (laid("mannish"), laid(None), laid("elven", "A hedge runs along the north."), laid("elven", town=True)):
+        hidden = "A small valley lies hidden here within dense hedges, yet open to the skies above. Mosses lead down to the basin."
+        self.assertEqual({p.kind for row in laid("elven", hidden).values() for p in row}, {sb.GARDEN_HEDGE})
+        for text in ("The fields lie open here, and dense hedges grow far away.", "A path is hidden here within hedges of thorny bushes."):
+            self.assertNotIn(sb.GARDEN_HEDGE, {p.kind for row in laid("elven", text).values() for p in row}, text)
+        for other in (laid("mannish"), laid(None), laid("mannish", hidden), laid("elven", "A hedge runs along the north."), laid("elven", town=True)):
             self.assertEqual({p.kind for row in other.values() for p in row}, {"hedgerow"})
 
     def test_a_hedge_between_two_rooms_of_a_settlement_is_laid_as_the_lands(self):
