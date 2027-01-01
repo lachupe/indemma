@@ -9,6 +9,7 @@ const ROOF_GONE: String = "gone"
 const WHOLE_PLAN: String = "whole"
 const SMALL: String = "small"
 const UNDER: String = "under"
+const OPENINGS: Array[String] = ["blind_glass", "bay_light"]
 
 var catalogue: MapCatalogue
 var kept_from := Callable()
@@ -301,8 +302,6 @@ func fits(anchor: String, rooms: Array, offsets: Array, plot: Vector2, spans: Ar
 static func reach_of(body: Array, normal: Vector3) -> float:
 	var at := 0 if normal.x < -0.5 else (1 if normal.x > 0.5 else (2 if normal.z < -0.5 else 3))
 	return TypedRead.num_of(body[at])
-
-const OPENINGS: Array[String] = ["blind_glass", "bay_light"]
 
 static func ground_windows(plan: Dictionary, offset: Array, span := Vector2.ONE) -> Dictionary:
 	var windows: Dictionary[int, Array] = {}
