@@ -138,3 +138,7 @@ o107778, w107778: the north rock door stands; the west side has rocks on its nor
 ## Picture check 2026-12-31
 
 Pictures of main 2081f0838b, 2026-12-31 (<storage>/rented/results/main-1231-095617-814095/pics/) m1063w, m1063n: rock door in the north, rocks along the west side.
+
+## Picture check 2027-01-01, main 7905a77fa8
+
+Fail. The north door reads as a loose standing stone with open ground beside it; the west is a loose row of boulders, not the rock wall of the text. In work on mapedit/cave-door-0101. This corrects the milder picture check of 2026-12-31.
