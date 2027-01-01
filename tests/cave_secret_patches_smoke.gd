@@ -40,6 +40,7 @@ func run() -> void:
 	built.append("1:east+1:up+1:down")
 	check(CaveSecretDraw.standing_for(ROWS, "1:east+1:up+1:down", ready) == ["1:east+1:up+1:down"], "The joint patch takes their place once it is built")
 	late_materials()
+	lip_waits()
 	print("cave_secret_patches_smoke: %s" % ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
 
@@ -70,3 +71,25 @@ func late_materials() -> void:
 	check(early.map(count_of) == [0, 0, 0, 0, 0] and late.map(count_of) == [0, 0, 0, 0, 0], "Cleared cuts clear")
 	check(rocks(shell, "606060").map(count_of) == [0, 0, 0, 0, 0], "and a material made after they cleared has none")
 	shell.free()
+
+func lip_waits() -> void:
+	var map: MapCatalogue = made_up_catalogue({"1": {"exits": {"down": "2"}}, "2": {"cell": Vector3i(0, 0, -1), "exits": {"up": "1"}}})
+	var hidden: Dictionary = {"secret": true, "seamless": false, "delayed": false, "label": ""}
+	BakedFixture.edge_rows(map, {"exit_doors": {"2:up": hidden}})
+	var file := TileStore.new()
+	file.frames["space:a"] = {"secrets": {"1:down": {"storey": 1, "other": "2", "lip": "2:up"}}}
+	file.frame_of["1"] = "space:a"
+	file.frame_of["2"] = "space:a"
+	var policy: DiscoveryPolicy = DiscoveryPolicy.of(map)
+	policy.configure(map, {}, true)
+	check(CaveSecretFaces.known(map, "1:down") and not CaveSecretFaces.known(map, "2:up"), "The way is plain from above and unfound from below")
+	policy.visit("2")
+	check(not CaveSecretFaces.opened(map, file, "1:down"), "Nothing opens for a character who has only been below")
+	policy.visit("1")
+	check(CaveSecretFaces.opened(map, file, "1:down"), "It opens once the character has been above")
+	policy.configure(map, {}, true)
+	policy.visit("2")
+	policy.learn("2", "up")
+	check(CaveSecretFaces.opened(map, file, "1:down"), "It opens once the way is found from below")
+	policy.configure(map, {}, false)
+	check(CaveSecretFaces.opened(map, file, "1:down"), "With Discovery off it is open")

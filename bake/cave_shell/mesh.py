@@ -2485,6 +2485,34 @@ def plan_of(f):
     return f.kept("plan", make)
 
 
+def without_past(part, axis, at, sign, lo, hi):
+    v, tri = part
+    v, kept, past, _value = open_mouths.split(v, tri, (at - (-v[:, 2] if axis else v[:, 0])) * sign)
+    v, past, below, _value = open_mouths.split(v, past, (v[:, 0] if axis else -v[:, 2]) - lo)
+    v, _inside, above, _value = open_mouths.split(v, past, hi - (v[:, 0] if axis else -v[:, 2]))
+    used, local = np.unique(np.concatenate([kept, below, above]), return_inverse=True)
+    return v[used], local.reshape(-1, 3)
+
+
+def mouth_across(parts, axis, at, sign, lo, hi):
+    v = np.concatenate([parts[name][0][np.unique(parts[name][1])] for name in ("walls", "walls_high")])
+    along, across = ((-v[:, 2] if axis else v[:, 0]) - at) * sign, v[:, 0] if axis else -v[:, 2]
+    found = across[(along > 0.0) & (across >= lo) & (across <= hi)]
+    return (found.min(), found.max()) if len(found) else None
+
+
+def cut_at_lips(f, parts):
+    for axis, at, sign, lo, hi in getattr(f, "lips", ()):
+        mouth = mouth_across(parts, axis, at, sign, lo, hi)
+        if mouth is None:
+            continue
+        for names, across in ((HOLLOW, (lo, hi)), (("rim", "cap", "bed"), mouth)):
+            for name in names:
+                if name in parts and len(parts[name][1]):
+                    parts[name] = without_past(parts[name], axis, at, sign, *across)
+    return parts
+
+
 def build(f, seed=SEED):
     """{part: (points, normals, triangles)} of a storey. From above: floor, walls, rim, cap. From inside also: walls_high, ceiling, dark, and beside an open room
     the hill over them. Under the rock: bed.
@@ -2538,7 +2566,7 @@ def build(f, seed=SEED):
     bed = bed_mesh(f, CX, CY, CF, M, top, water_bed(f, CX, CY, floor), built, rim)
     parts = {"floor": ground, "walls": wall, "walls_high": high, "rim": rim, "ceiling": ceiling, "dark": sheet, "cap": cap, "bed": bed,
              "end": end, "end_high": end_high}
-    parts = under_built_above(f, parts)
+    parts = under_built_above(f, cut_at_lips(f, parts))
     for o, gone in taken:
         parts["floor"] = openings.stitch(parts["floor"], gone)
         for name, (v, tri) in zip(("floor", "walls"), openings.lined(o, level, gone), strict=True):
@@ -2854,6 +2882,7 @@ def declared(f, px, py):
     lines = list(getattr(f, "openings", []))
     lines += [side for _step, side, _built, _ways in fields.closing_rows(f.place, f.storey)]
     lines += open_mouths.lines(f)
+    lines += [(at, lo, at, hi) if axis == 0 else (lo, at, hi, at) for axis, at, _sign, lo, hi in getattr(f, "lips", ())]
     if lines:
         out |= f.near_lines(px, py, lines) < DECLARED_NEAR
     from bake.cave_shell import ways

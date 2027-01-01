@@ -182,7 +182,7 @@ def side_index(edges_path, ways=None):
 
 def spot_ways(place, doc, hidden, index=None):
     """Set way_spots, passages, hidden_passages, hidden_landings, stepped, windows, plain and framed from the way records."""
-    place.hidden_landings, place.stepped = [], []
+    place.hidden_landings, place.stepped, place.lips = [], [], []
     if doc is None:
         place.way_spots, place.passages, place.hidden_passages, place.windows, place.plain, place.framed = {}, [], {}, [], [], []
         return
@@ -219,6 +219,7 @@ def spot_ways(place, doc, hidden, index=None):
         if (k, "down") in hidden:
             place.hidden_passages[k, "down"] = passage
             place.hidden_landings.append(passage)
+            place.lips.append(passage)
         else:
             place.passages.append(passage)
     flights = hidden_flights(place, doc, hidden, records.flight_run)
@@ -273,6 +274,7 @@ class Room:
     small: bool = False
     wide: str = ""
     roofed: bool = False
+    fall: bool = False
     folk: str = ""                 # who it was dug for, by the area's or its own name (folk_of(), folk_size()): "troll" or ""
     ground: tuple = ("", "")       # (walls, floor) its words dig through earth or mud (tone.ground_of_text(), FEAT.453 B)
     rock: str = ""
@@ -382,6 +384,7 @@ class Place:
     under_open: list = field(default_factory=list)
     stepped: list = field(default_factory=list)
     walled: frozenset = frozenset()
+    lips: list = field(default_factory=list)       # the rows of passages that end open at the top of a face
     banks: tuple = ()
     caves: dict = field(default_factory=dict)   # the banks that are cave rooms of their own storey, as they are there (seen_from())
 
@@ -925,7 +928,7 @@ def frame_rooms(table, rows, names, pilot, forms=None, chambers=None, mine=None)
     for k, room in rooms.items():    # a fall's bottom room is undrawn (the user, 2026-11-25): no hollow; rock, or the open shaft where the place shows it (voids)
         said = names.get(k) or {}
         if "DEATHTRAP" in str(said.get("loadflags", "")) and is_fall(said.get("name", ""), said.get("desc", "")):
-            room.owner = "built"
+            room.owner, room.fall = "built", True
     return rooms
 
 
@@ -988,7 +991,8 @@ def closing_sides(rooms, rows, edges, open_over=None) -> list:
     face of its rock there, facing the built room (mesh.jambs(), the face it stands beside a way into a built room: one face a side, never a
     second). Never on a side that carries a way (ways_by_side(): a sloped way, a stair, a hidden or a far exit keep their own openings), never
     over an open shaft (`open_over`: Place.open_over(), the chasm the place shows), never beside a built room (its kit closes it) or where the
-    surround keeps its rock, and only on a storey the shell draws."""
+    surround keeps its rock, and only on a storey the shell draws. A deathtrap
+    fall's room, which nothing draws, closes on every such side beside a shell room, never by the surround's giving way."""
     ruined = frozenset(RUINED_KITS.values())
     drawn = {r.storey for r in rooms.values() if r.shell}
     shell = {k for k, r in rooms.items() if r.shell}
@@ -996,7 +1000,7 @@ def closing_sides(rooms, rows, edges, open_over=None) -> list:
     ways = ways_by_side(edges, rows)
     out = []
     for k, room in sorted(rooms.items()):
-        if room.shell or room.kit not in ruined or room.storey not in drawn or not room.covered:
+        if room.shell or not (room.fall or room.kit in ruined) or room.storey not in drawn or not room.covered:
             continue
         letters = rows[k][7] if len(rows[k]) > 7 else ""
         shafts = open_over(room.storey) if open_over else []
@@ -1004,7 +1008,7 @@ def closing_sides(rooms, rows, edges, open_over=None) -> list:
             gives_ways[room.storey] = surround_gives_way(rows, shell, room.storey)
         gives_way = gives_ways[room.storey]
         for i, side in enumerate(SIDES):
-            if i >= len(letters) or letters[i] != KIT_LETTER or side in ways.get(k, ()):
+            if not (room.fall or (i < len(letters) and letters[i] == KIT_LETTER)) or side in ways.get(k, ()):
                 continue
             dx, dy = STEP[side]
             along = room.height if side in ("west", "east") else room.width
@@ -1020,7 +1024,7 @@ def closing_sides(rooms, rows, edges, open_over=None) -> list:
                     at = (x0 + ux * s, y0 + uy * s)
                     across = room_across(rooms, room, side, at)
                     past = ((at[0] + dx * ACROSS) * CELL, (at[1] + dy * ACROSS) * CELL)
-                    closed = (across == "shell" or across is None and gives_way((at[0] + dx * SURROUND_FACE / 2, at[1] + dy * SURROUND_FACE / 2))) \
+                    closed = (across == "shell" or (across is None and not room.fall and gives_way((at[0] + dx * SURROUND_FACE / 2, at[1] + dy * SURROUND_FACE / 2)))) \
                         and not any(a <= past[0] <= c and b <= past[1] <= d for a, b, c, d in shafts)
                 if closed and run is None:
                     run = j

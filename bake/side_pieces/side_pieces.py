@@ -2292,7 +2292,8 @@ NOT_TAKEN, TAKEN_SHELL, TAKEN_ROCK_WALL = 0, 1, 2
 def shell_take(shell_rooms, told):
     """Fact side.shell_take, the one decider: what the cave shell takes of the edge `key` (`kit`: kit pieces stand on it; `entrance`: it has one):
     NOT_TAKEN where the shell draws none of its rooms, TAKEN_ROCK_WALL where a built room of the same frame keeps its kit wall in the rock (not on
-    water, not an entrance under the open sky), TAKEN_SHELL else. `told`: {room: {"frame", "watery", "sky"}}. Baked into the side index (`shell`)."""
+    water, not an entrance under the open sky, never an undrawn room, which keeps no wall), TAKEN_SHELL else. `told`: {room: {"frame", "watery",
+    "sky", "undrawn"}}. Baked into the side index (`shell`)."""
     def take(key, kit, entrance):
         ids = side_key.rooms_of(key)
         own = [rid in shell_rooms for rid in ids]
@@ -2300,16 +2301,16 @@ def shell_take(shell_rooms, told):
             return NOT_TAKEN
         if len(ids) == 2 and kit and own[0] != own[1]:
             built = told[ids[1] if own[0] else ids[0]]
-            if told[ids[0]]["frame"] == told[ids[1]]["frame"] and not built["watery"] and not (entrance and built["sky"] == "open"):
+            if told[ids[0]]["frame"] == told[ids[1]]["frame"] and not built["undrawn"] and not built["watery"] and not (entrance and built["sky"] == "open"):
                 return TAKEN_ROCK_WALL
         return TAKEN_SHELL
     return take
 
 
 def told_of(table, facts):
-    """{room: {"frame", "watery", "sky", "worked"}} shell_take() and rock_sides.settle() read, of the baked `facts` {room: record}."""
+    """{room: {"frame", "watery", "sky", "undrawn", "worked"}} shell_take() and rock_sides.settle() read, of the baked `facts` {room: record}."""
     framed_in = {rid: fid for fid, f in (table.get("frames") or {}).items() for rid in f["rooms"]}
-    return {rid: {"frame": framed_in.get(rid, ""), "watery": r["watery"], "sky": r["sky"], "worked": rock_sides.worked(r)} for rid, r in (facts or {}).items()}
+    return {rid: {"frame": framed_in.get(rid, ""), "watery": r["watery"], "sky": r["sky"], "undrawn": r["undrawn"], "worked": rock_sides.worked(r)} for rid, r in (facts or {}).items()}
 
 
 def room_mark(fact):
