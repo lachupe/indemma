@@ -6,7 +6,10 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "The home is drawn by its two plans alone, one round leaf turns on each face, and every other stored house is byte-identical"}
+topic_plan: "self"
+fast_check: "tests/test_hill_home.py, tests/test_hobbit_plans.py, tests/test_smial_rooms.py"
+deep_check: "tests/whole_house_smoke.gd and tests/test_doorway_kits_baked.py on the baked world"
 ---
 
 # FEAT.943 — Pintsize's home 114933 as the first hobbit hill home, outside and inside
