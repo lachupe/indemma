@@ -22319,7 +22319,7 @@
   },
   {
    "id": "cave.brow",
-   "sees": "the rock over a bare mouth between two cave rooms: where it hangs and how low it comes",
+   "sees": "the rock over a bare mouth between two cave rooms: where it hangs and how low it comes; the passage's roof, as far as its crossing, is never over the roof of the room whose brow stands over it (mesh.under_brows())",
    "stage": "cave shell",
    "owner": "bake/cave_shell/brows.py:cuts",
    "record": "the cave shell's meshes",

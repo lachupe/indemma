@@ -181,13 +181,32 @@ def heights(f, px, py, way=None):
     """(floor, ceiling) at plan points: the rooms' own, blended so no step stands at a seam, no steeper than the walk between two linked
     rooms (graded()), ramped over the side passages (ramped()). At a mouth with a brow (brow_cuts()) the ceiling steps from the room's to
     the passage's: `way`, the cut in whose passage each point lies (-1: none; brows.before(): on its brow), else read off the plan
-    (brows.passage_at())."""
+    (brows.passage_at()). The passage's roof is never over the room's at its brow (under_brows())."""
     if way is None:
         way = brows.passage_at(brow_cuts(f), px, py)
+    fl, ce = roofed(f, px, py, way)
+    return fl, under_brows(f, px, py, way, ce)
+
+
+def roofed(f, px, py, way):
+    """heights() with each point under its own roof, no passage held under the room it is cut into."""
     fl, ce = blended(f, px, py, way)
     fl, ce = graded(f, px, py, fl, ce)
     fl, ce = ramped(f, px, py, fl, ce)
     return fl, rounded(f, px, py, fl, crowned(f, px, py, fl, lofted(f, px, py, vaulted(f, px, py, ce)), way), way)
+
+
+def under_brows(f, px, py, way, ce):
+    """The ceiling with each passage's roof, as far as its crossing, brought under the roof of the room whose brow stands over it: a brow
+    goes up from its passage's roof, and one taller there, climbing from a framed opening to the high room across, turned its wall over."""
+    found = [] if way is None else brow_cuts(f)
+    for k, cut in enumerate(found):
+        mine = (way == k) & ((cut.other < 0) | (cut.seen(px, py)[0] >= 0.0))
+        if mine.any():
+            ce = np.array(ce, float)
+            front = np.full(int(mine.sum()), brows.before(k))
+            ce[mine] = np.minimum(ce[mine], roofed(f, px[mine], py[mine], front)[1])
+    return ce
 
 
 def vaulted(f, px, py, ce):
