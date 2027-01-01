@@ -12,10 +12,10 @@ fast_check: "unknown_house_smoke"
 deep_check: "none: fixture of one smoke only"
 implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "Pull"]
 stage: "handed-over"
-branch: "mapedit/1620-dome-0101@da2e05ddf6"
+branch: "integration/mapedit-nonbake-0101@6c8b0bbb1eb8a2d41d0a3f6e5e0f2dda27f960fe"
 worktree: "mume3d-me-fornost1231"
-stage_note: "gate 6 of 6, goes into integration/mapedit-nonbake-0101"
-assignment: {"session": "2e348d3e-1bd7-53f9-a43e-a98404ee970d", "name": "Pull", "machine": "archalpha", "worktree": "mume3d-me-fornost1231", "branch": "mapedit/1620-dome-0101@da2e05ddf6", "started": "2027-01-01T11:56:03Z"}
+stage_note: "ready for coordinator"
+assignment: {"session": "2e348d3e-1bd7-53f9-a43e-a98404ee970d", "name": "Pull", "machine": "archalpha", "worktree": "mume3d-me-fornost1231", "branch": "integration/mapedit-nonbake-0101@6c8b0bbb1eb8a2d41d0a3f6e5e0f2dda27f960fe", "started": "2027-01-01T16:21:22Z"}
 ---
 
 # FIX.2511 — unknown_house_smoke reads told[NOBODY] and its fixture does not hold it
