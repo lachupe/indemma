@@ -1070,3 +1070,4 @@ stair_trunks_smoke map
 cave_cap_ways_smoke fast
 prop_filling_words_smoke fast
 prop_filling_smoke map
+ceiling_shaft_smoke map
