@@ -1,7 +1,7 @@
 ---
 id: "FIX.2508"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P3"
 area: "fix"
 renamed_from: []
@@ -9,9 +9,8 @@ owner: "unassigned"
 verification: {}
 landed: "c257659947be 2027-01-01"
 implementers: ["Bugfixing"]
-review: {"reviewer": "independent reviewer of review 386", "model": "Fable", "day": "2027-01-01", "sha": "333e2b5642", "verdict": "land", "check": ["overlay_stated_smoke"], "source": "<storage>/topics/bugfixing-1230/review-386.md", "landed": "c257659947be 2027-01-01", "topic": {}, "recorded_by": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a"}
-stage: "live"
-stage_note: "Missing to close: a review of what landed (9 commit(s) with changes after the judged 333e2b5642)"
+review: {"reviewer": "independent reviewer of review 416", "model": "Claude Opus 5.6", "day": "2027-01-01", "sha": "0821cb0411", "verdict": "land", "check": ["overlay_stated_smoke"], "source": "<storage>/topics/bugfixing-1230/review-392-397.md", "landed": "c257659947be 2027-01-01", "topic": {}, "recorded_by": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a"}
+closed: "2027-01-01"
 ---
 
 # FIX.2508 — The long ceiling test can crash: several threads write the same memory of the sky rule
@@ -64,4 +63,15 @@ Cause: SkyRule.on() kept one OnLayout per map for all threads; two lanes wrote i
 - verdict: land
 - check: overlay_stated_smoke
 - source: <storage>/topics/bugfixing-1230/review-386.md
+- recorded_by: 2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a
+
+## Independent review 2027-01-01 · 0821cb0411 · independent reviewer of review 416
+
+- reviewer: independent reviewer of review 416
+- model: Claude Opus 5.6
+- day: 2027-01-01
+- sha: 0821cb0411
+- verdict: land
+- check: overlay_stated_smoke
+- source: <storage>/topics/bugfixing-1230/review-392-397.md
 - recorded_by: 2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a
