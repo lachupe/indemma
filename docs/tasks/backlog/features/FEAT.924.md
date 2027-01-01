@@ -39,3 +39,7 @@ Check the existing crowd, deck, fight and movement contracts and a focused regre
 ## Progress
 
 Proposed after the Mahal’s Wells catwalk study. Reconcile FIX.2448. No production edit or bake yet.
+
+## Note 2027-01-01
+
+1 Jan 2027: floor routes near open edges fixed on feat/moria-play-boundary-0101 @ f73daefbb7 (2 commits over 42687a86ae: floor_route.gd, open_floor_smoke.gd). Two reviews, the second LAND. One Godot run passed: compile, open_floor_walk, open_floor, crowd, room_steps, play_zone; with the 13 mm guard about 11 mm to spare. The landing gate is red; every failure names files of the shared bake it stands on, none of these two. Lands only with or after the shared bake. Open: facing (FIX.2505), straight fallback where no way is found (3 in 54 million), 4.5 to 5 mm error beyond 16,384 units.
