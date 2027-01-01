@@ -193,7 +193,7 @@ static func tone_share(way: Dictionary, there: Vector2, index: int) -> float:
 		weight += pull
 	return sum / weight if weight > 0.0 else 0.0
 
-static func rock_at(way: Dictionary, ground: GroundHeight, at: Vector2, slope: float) -> float:
+static func rock_at(way: Dictionary, at: Vector2, slope: float) -> float:
 	return maxf(tone_share(way, world_point(way, at), 2), smoothstep(STEEP, STEEP * 2.0, slope))
 
 static func wood_at(way: Dictionary, ground: GroundHeight, at: Vector2) -> float:
@@ -240,7 +240,7 @@ static func groves(ways: Array, ground: GroundHeight, field: SurroundField, seed
 
 static func tint_at(way: Dictionary, ground: GroundHeight, at: Vector2, slope: float, grain: float) -> Color:
 	var tint: Color = colour_at(way, ground, at, slope) * grain
-	tint.a = 1.0 - ROCK_ALPHA * rock_at(way, ground, at, slope)
+	tint.a = 1.0 - ROCK_ALPHA * rock_at(way, at, slope)
 	return tint
 
 static func water_look(way: Dictionary, ground: GroundHeight, at: Vector2) -> Array:
