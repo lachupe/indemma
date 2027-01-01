@@ -8,6 +8,17 @@
  ],
  "bindings": [
   {
+   "model": "res://assets/creatures/meshy/Eldinor_Meshy.glb",
+   "on": "2027-01-01",
+   "pack": "meshy-agent-three-bodies-2027-01-01",
+   "notables": [
+    "eldinor"
+   ],
+   "request": "mob:eldinor",
+   "said": "Ping tripo, i did click. Send new requests, mount and wire new bodies",
+   "said_on": "2027-01-01"
+  },
+  {
    "model": "res://assets/creatures/meshy/Harry_Goatleaf_Meshy.glb",
    "on": "2027-01-01",
    "pack": "meshy-agent-four-bodies-2027-01-01",
@@ -32,6 +43,18 @@
    "said_on": "2027-01-01"
   },
   {
+   "model": "res://assets/creatures/meshy/Old_Innkeeper_Meshy.glb",
+   "on": "2027-01-01",
+   "pack": "meshy-agent-three-bodies-2027-01-01",
+   "mobs": [
+    "bartender and cook",
+    "innkeeper"
+   ],
+   "request": "mob:innkeeper",
+   "said": "Ping tripo, i did click. Send new requests, mount and wire new bodies",
+   "said_on": "2027-01-01"
+  },
+  {
    "model": "res://assets/creatures/meshy/Ranger_Meshy.glb",
    "mobs": [
     "young man in ranger's attire",
@@ -39,6 +62,20 @@
    ],
    "on": "2026-10-05",
    "pack": "meshy-ranger-2026-10-05"
+  },
+  {
+   "model": "res://assets/creatures/meshy/Steward_Of_The_Valar_Meshy.glb",
+   "on": "2027-01-01",
+   "pack": "meshy-agent-three-bodies-2027-01-01",
+   "mobs": [
+    "steward"
+   ],
+   "notables": [
+    "steward-of-the-valar"
+   ],
+   "request": "mob:steward-of-the-valar",
+   "said": "Ping tripo, i did click. Send new requests, mount and wire new bodies",
+   "said_on": "2027-01-01"
   },
   {
    "model": "res://assets/creatures/meshy/Thurn_Meshy.glb",
@@ -2238,10 +2275,8 @@
    "mobs": [
     "barman",
     "barman watches you calmly",
-    "bartender and cook",
     "beggar",
     "crooked man",
-    "innkeeper",
     "man passes by",
     "merchant",
     "old man",
