@@ -8,7 +8,6 @@ const TOP_LIGHT: float = 0.5
 const COOL_BY: float = 55.0
 const ROCK := Color(0.42, 0.39, 0.35)
 const COLD := Color(0.27, 0.32, 0.39)
-const RIM: float = 2.0
 const BEGIN: float = 1.0
 const ALONG: float = 3.0
 const DOWN: float = 2.2
@@ -76,24 +75,24 @@ static func stone(depth: float, part: float = 1.0) -> Color:
 	return Color(tone.r * shade, tone.g * shade, tone.b * shade)
 
 static func build(catalogue: MapCatalogue, level: Dictionary, origin: Vector3i) -> MeshInstance3D:
-	var lines: Array[PackedVector2Array] = []
-	for rim: ChimneyShaft.Rim in ChimneyShaft.rims(catalogue, level):
-		lines.append(rim.points)
+	var rims: Array[ChimneyShaft.Rim] = ChimneyShaft.rims(catalogue, level)
+	if rims.is_empty():
+		return null
 	var node := MeshInstance3D.new()
 	node.name = "Chasm"
-	node.mesh = mesh(lines, level, origin)
+	node.mesh = mesh(rims, level, origin)
 	node.material_override = ChimneyShaft.walls_material()
 	DrawReach.none(node)
 	return node
 
-static func mesh(lines: Array[PackedVector2Array], level: Dictionary, origin: Vector3i) -> Mesh:
+static func mesh(rims: Array[ChimneyShaft.Rim], level: Dictionary, origin: Vector3i) -> Mesh:
 	var tool := SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 	tool.set_smooth_group(FLAT)
 	var floor_y: float = TypedRead.num(level, "floor")
-	for line: PackedVector2Array in lines:
-		add_cliff(tool, spaced(line), floor_y, origin)
-		add_bottom(tool, line, floor_y - DEPTH, origin)
+	for rim: ChimneyShaft.Rim in rims:
+		add_cliff(tool, spaced(rim), floor_y, origin)
+		add_bottom(tool, rim.points, floor_y - DEPTH, origin)
 	add_pier(tool, TypedRead.dict(level, "core"), floor_y, origin)
 	tool.generate_normals()
 	return GpuReadback.made(tool)
@@ -104,18 +103,26 @@ static func depths() -> PackedFloat32Array:
 		found.append(found[-1] + DOWN + found[-1] * DOWN_GROWTH)
 	return found
 
-static func add_cliff(tool: SurfaceTool, line: PackedVector2Array, floor_y: float, origin: Vector3i) -> void:
+static func add_cliff(tool: SurfaceTool, rim: ChimneyShaft.Rim, floor_y: float, origin: Vector3i) -> void:
+	var line: PackedVector2Array = rim.points
 	var rock := Rock.new()
 	var outs := PackedVector2Array()
 	for i: int in range(line.size()):
 		outs.append(outward(line, i))
-	var upper: Row = null
-	var turn: int = 0
+	var upper := Row.new()
+	var back := Row.new()
+	for i: int in range(line.size()):
+		var height: float = floor_y + rim.rises[i]
+		upper.points.append(ChimneyShaft.in_window(line[i], height, origin))
+		upper.tones.append(stone(0.0, rock.face(line[i] * Grid.SIZE, 0.0).y))
+		back.points.append(ChimneyShaft.in_window(line[i] + outs[i] * ChimneyShaft.LIP_BACK / Grid.SIZE, height, origin))
+		back.tones.append(stone(0.0))
+	add_rock(tool, back, upper, 0)
+	var turn: int = 1
 	for depth: float in depths():
 		var lower: Row = row(rock, line, outs, floor_y, depth, origin)
-		if upper != null:
-			add_rock(tool, upper, lower, turn)
-			turn += 1
+		add_rock(tool, upper, lower, turn)
+		turn += 1
 		upper = lower
 	var last: Array[Vector3] = []
 	for point: Vector3 in upper.points:
@@ -151,18 +158,21 @@ static func outward(line: PackedVector2Array, i: int) -> Vector2:
 		sum += ChimneyShaft.outward(line, (i + k + count) % count)
 	return sum.normalized()
 
-static func spaced(line: PackedVector2Array) -> PackedVector2Array:
+static func spaced(rim: ChimneyShaft.Rim) -> ChimneyShaft.Rim:
+	var line: PackedVector2Array = rim.points
 	var length: float = 0.0
 	for i: int in range(line.size()):
 		length += line[i].distance_to(line[(i + 1) % line.size()])
 	var step: float = length / maxi(3, ceili(length * Grid.SIZE / ALONG))
-	var found := PackedVector2Array()
+	var found := ChimneyShaft.Rim.new()
 	var left: float = 0.0
 	for i: int in range(line.size()):
-		var next: Vector2 = line[(i + 1) % line.size()]
+		var j: int = (i + 1) % line.size()
+		var next: Vector2 = line[j]
 		var long: float = line[i].distance_to(next)
 		while left < long - step * 0.001:
-			found.append(line[i].lerp(next, left / long))
+			found.points.append(line[i].lerp(next, left / long))
+			found.rises.append(lerpf(rim.rises[i], rim.rises[j], left / long))
 			left += step
 		left -= long
 	return found

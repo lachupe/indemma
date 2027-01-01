@@ -119,9 +119,15 @@ func check_chasm(floor_y: float, scale: float) -> void:
 	for y: int in range(-2, 3):
 		for x: int in range(-2, 3):
 			cells.append(Vector2i(x, y))
-	var loops: Array[PackedVector2Array] = ChimneyShaft.outline_loops(cells)
+	var rims: Array[ChimneyShaft.Rim] = []
+	for loop: PackedVector2Array in ChimneyShaft.outline_loops(cells):
+		var rim := ChimneyShaft.Rim.new()
+		rim.points = loop
+		rim.rises.resize(loop.size())
+		rim.rises.fill(-ChimneyShaft.WALL_TOP)
+		rims.append(rim)
 	var begun: int = Time.get_ticks_usec()
-	var made: Mesh = ChimneyChasm.mesh(loops, level, Vector3i.ZERO)
+	var made: Mesh = ChimneyChasm.mesh(rims, level, Vector3i.ZERO)
 	var took: float = (Time.get_ticks_usec() - begun) / 1000.0
 	var arrays: Array = made.surface_get_arrays(0)
 	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
@@ -155,7 +161,7 @@ func check_chasm(floor_y: float, scale: float) -> void:
 		tints[part] = Vector2(minf(span.x, shade), maxf(span.y, shade))
 	var what: String = "from a floor at %.1f, scaled %s," % [floor_y, scale]
 	check(absf(floor_y - bottom - ChimneyChasm.DEPTH) < CLOSE, "%s the chasm ends at the black: %.1f" % [what, bottom])
-	check(top > floor_y - ChimneyChasm.RIM and top < floor_y, "%s it begins behind the rim, under the floor: %.1f" % [what, top])
+	check(absf(top - floor_y + ChimneyShaft.WALL_TOP) < CLOSE, "%s it begins at the rim: %.1f" % [what, top])
 	check(absf(pier_top - ChimneyPier.lowest(core, floor_y)) < CLOSE, "%s the pillar goes on where its courses end: %.2f" % [what, pier_top])
 	var pier: Node3D = ChimneyPier.build(core, floor_y, Vector3i.ZERO)
 	var ends: float = INF
@@ -169,7 +175,7 @@ func check_chasm(floor_y: float, scale: float) -> void:
 		var near: Vector2 = tints.get(part, Vector2.ZERO)
 		var far: Vector2 = tints.get(part + 1, Vector2.ONE)
 		check(far.y < near.y * 0.9, "%s it darkens from %d units down: %.3f then %.3f" % [what, part * 20, near.y, far.y])
-	check_broken(ChimneyChasm.spaced(loops[0]), what)
+	check_broken(ChimneyChasm.spaced(rims[0]).points, what)
 	var high: Color = ChimneyChasm.stone(5.0)
 	var low: Color = ChimneyChasm.stone(60.0)
 	check(high.r > high.b and low.b > low.r, "the stone cools with depth: %s %s" % [high, low])
@@ -179,7 +185,7 @@ func check_broken(line: PackedVector2Array, what: String) -> void:
 	var before: float = NAN
 	var shelves: Array[int] = []
 	var flat: Array[int] = []
-	for depth: int in range(25, int(ChimneyChasm.SEEN_DEPTH), 2):
+	for depth: int in range(10, int(ChimneyChasm.SEEN_DEPTH), 2):
 		var sum: float = 0.0
 		var least: float = INF
 		var most: float = -INF
