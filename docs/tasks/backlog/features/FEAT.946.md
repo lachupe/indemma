@@ -10,12 +10,13 @@ verification: {"test": "client_settings_redesign_smoke, client_settings_smoke, k
 topic_plan: "self"
 fast_check: "client_settings_redesign_smoke, client_settings_smoke, keys_capture_smoke, settings_window_smoke"
 deep_check: "quick_gate --landing"
-implementers: ["Client settings redesign"]
 stage: "in-progress"
 branch: "feat/client-settings-redesign"
 worktree: "mume3d-client-settings"
 stage_note: "Implementing approved client settings redesign."
 assignment: {"session": "Client settings redesign", "name": "Client settings redesign", "machine": "archalpha", "worktree": "mume3d-client-settings", "branch": "feat/client-settings-redesign", "started": "2027-01-01T19:25:42Z"}
+implementers: ["Client settings redesign"]
+review: {"reviewer": "indemma-reviewer-large", "model": "pro", "day": "2027-01-02", "sha": "fda7609f2ed6", "verdict": "land", "check": ["test_hud_window_rules.py"], "source": "<storage>/reviews/feat-946-land-review.md", "topic": {}, "recorded_by": "unregistered"}
 ---
 
 # FEAT.946 — Client settings redesign: unified Settings rail, safe key/combo/mouse capture, structured rule editors, and Files & Setup
@@ -68,3 +69,14 @@ Implemented: pending
 Validation: pending
 Next action: implement engine mouse upgrades, shared capture/code-box controls, redesigned Settings rail and Client editors, and smoke tests
 Blockers / unverified: none
+
+## Independent review 2027-01-02 · fda7609f2ed6 · indemma-reviewer-large
+
+- reviewer: indemma-reviewer-large
+- model: pro
+- day: 2027-01-02
+- sha: fda7609f2ed6
+- verdict: land
+- check: test_hud_window_rules.py
+- source: <storage>/reviews/feat-946-land-review.md
+- recorded_by: unregistered
