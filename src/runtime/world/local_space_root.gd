@@ -82,6 +82,13 @@ static func portal_source(map: MapCatalogue, id: StringName) -> Dictionary:
 		return {}
 	return HouseKitCrown.portal_source(map, str(id), map.layout.front_way(id), str(record.get("icon", "house")) != PortalIcon.WAYMARK)
 
+static func front_draft(map: MapCatalogue, overlay: MapOverlay, id: StringName) -> HouseDraft:
+	var record: Dictionary = map.layout.space(id)
+	if SpaceSchema.legend_house(record):
+		return LegendHouse.draft_of(map, overlay, record)
+	var src: Dictionary = portal_source(map, id)
+	return HouseDraft.of_portal(str(id), src) if not src.is_empty() else null
+
 static func model_files(map: MapCatalogue, id: StringName) -> PackedStringArray:
 	var files := PackedStringArray()
 	var record: Dictionary = map.layout.space(id)
@@ -175,7 +182,7 @@ func configure(map: MapCatalogue, visuals: MapOverlay, id: StringName, index: Bu
 	else:
 		transform = to_parent * RectIndex.footprint_transform(map.layout, id)
 		if SpaceSchema.legend_house(record):
-			var home := LegendHouse.build(self, map, visuals, record)
+			var home := LegendHouse.build(self, map, visuals, record, window.take_portal_draft(id) if window != null else null)
 			var lid := TypedRead.meta(home, &"lid") as MapRoof
 			if lid != null:
 				roofs[lid.anchor_id] = lid

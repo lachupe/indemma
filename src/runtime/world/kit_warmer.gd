@@ -340,8 +340,7 @@ func shell_step(space: StringName, until: int) -> bool:
 
 func portal_step(space: StringName, until: int) -> bool:
 	if not portal_drafts.has(space):
-		var src: Dictionary = LocalSpaceRoot.portal_source(_catalogue, space)
-		portal_drafts[space] = HouseDraft.of_portal(str(space), src) if not src.is_empty() else null
+		portal_drafts[space] = LocalSpaceRoot.front_draft(_catalogue, _overlay, space)
 	var draft: HouseDraft = portal_drafts[space]
 	return draft == null or draft.step(until)
 

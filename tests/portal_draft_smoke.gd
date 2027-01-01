@@ -24,6 +24,7 @@ func run() -> void:
 		"the gem drafts, which the warmer begins with any map, are whole")
 	await handed_on(map, spaces)
 	await handed_to_shell(spaces, map.gem_drafts)
+	await handed_to_legend(spaces, map.gem_drafts)
 	kept_while_awaited(map, spaces)
 	let_go_running(map, spaces[0])
 	print("the longest main-thread step of a house front laid ahead: %.1f ms" % (longest / 1000.0))
@@ -182,8 +183,11 @@ func hangs_ahead(window: MapWindow, draft: HouseDraft, icon: PortalIcon, told: S
 	if icon == null or draft == null:
 		return
 	check(window.warmer.portal_drafts.is_empty() and icon.portal_ahead == null, told + " takes the front and nothing keeps its draft")
+	hung_from(draft, icon.pieces, told)
+
+func hung_from(draft: HouseDraft, pieces: Array[MeshInstance3D], told: String) -> void:
 	var laid: Array = draft.pour.kinds.keys().map(func(key: String) -> Mesh: return draft.pour.mesh_of(key))
-	var hung: Array = icon.pieces.map(func(piece: MeshInstance3D) -> Mesh: return piece.mesh).filter(func(mesh: Mesh) -> bool: return laid.has(mesh))
+	var hung: Array = pieces.map(func(piece: MeshInstance3D) -> Mesh: return piece.mesh).filter(func(mesh: Mesh) -> bool: return laid.has(mesh))
 	check(not hung.is_empty(), "and the front of %s is the one laid ahead: %d of %d shapes" % [told, hung.size(), laid.size()])
 
 func handed_to_shell(spaces: Array[String], gems: Dictionary) -> void:
@@ -208,6 +212,41 @@ func handed_to_shell(spaces: Array[String], gems: Dictionary) -> void:
 	made.build_shell()
 	hangs_ahead(window, draft, made.shell, "the shell over its rooms")
 	made.free()
+	window.free()
+
+func legend_lid(map: MapCatalogue, window: MapWindow, space: StringName) -> MapRoof:
+	var made := LocalSpaceRoot.new()
+	made.window = window
+	made.configure(map, window.overlay, space, null, Vector3i.ZERO)
+	root.add_child(made)
+	var lid: MapRoof = made.roofs.get("1")
+	check(lid != null, "a legend's house stands")
+	return lid
+
+func handed_to_legend(spaces: Array[String], gems: Dictionary) -> void:
+	var map: MapCatalogue = front_map(spaces)
+	map.gem_drafts = gems
+	var space := StringName(spaces[0])
+	map.layout.frames.spaces[space] = {"id": spaces[0], "display": SpaceSchema.LEGEND_HOME, "legend_house": true,
+		"front": {"room": "1", "dir": "north", "to": "1"}, "members": ["1"]}
+	var window: MapWindow = warmed(map, MapOverlay.new())
+	for turn: int in TURNS_MOST:
+		KitLoad.poll()
+		await process_frame
+		if window.warmer.shell_ready(space):
+			break
+	var draft: HouseDraft = window.warmer.portal_drafts.get(space)
+	check(draft != null and draft.ready(), "the warmer lays a legend's house")
+	if draft == null:
+		window.free()
+		return
+	var ahead: MapRoof = legend_lid(map, window, space)
+	check(window.warmer.portal_drafts.is_empty() and ahead.draft == null, "a legend's house takes its draft and nothing keeps it")
+	hung_from(draft, ahead.pieces, "a legend's house")
+	var direct: MapRoof = legend_lid(map, window, space)
+	same_nodes(ahead, direct, "a legend's house")
+	ahead.get_parent().free()
+	direct.get_parent().free()
 	window.free()
 
 func kept_while_awaited(map: MapCatalogue, spaces: Array[String]) -> void:

@@ -25,7 +25,7 @@ has left built and hidden, and builds ahead what the body can reach. The distant
 | `src/runtime/session/move_queue.gd` | `MoveQueue`: moves sent to MUME and not yet answered, the line the reach raises |
 | `src/runtime/rooms/room_plans.gd` | `RoomPlans`: a room built in steps, its floor arrays made on a worker |
 | `src/runtime/rooms/room_phases.gd`, `src/shared/core/build_clock.gd` | timing marks inside a room's build, for the probes |
-| `src/runtime/world/kit_warmer.gd` | `KitWarmer`: the kits' model files read in the background before the rooms that stand them; it also steps the drafts of shells and kit house fronts (`HouseDraft`) and small outsides (`OutsideDraft`) a waiting space needs |
+| `src/runtime/world/kit_warmer.gd` | `KitWarmer`: the kits' model files read in the background before the rooms that stand them; it also steps the drafts of shells, kit house fronts and legends' houses (`HouseDraft`, `LocalSpaceRoot.front_draft()`) and small outsides (`OutsideDraft`) a waiting space needs |
 | `src/runtime/world/zone_preload.gd`, `src/runtime/session/zone_models.gd` | the models of the zones in reach made ready before their figures come |
 | `src/runtime/world/instance_surround.gd` | `InstanceSurround`: ground, rock or sea round an instance's rooms; its mesh made on a worker and kept (at once under the headless display, whose renderer has no lock for meshes made on workers) |
 | `src/runtime/world/map_horizon.gd` | `MapHorizon`: the distant map, one MultiMesh of every room of the level; level 0 made from a table on a worker |
