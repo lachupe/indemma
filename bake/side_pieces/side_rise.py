@@ -13,7 +13,7 @@ On open land (every room of the side OPEN_LAND, no drop, not a roof over a room)
   DIP_MOST      a foot that lies deeper under the floor is not raised by more; the rest is the land's (or a drop's)
 
 A great hedge (side_bodies.great_hedge()) is the exception on open land: it tops out great_hedge (data/course_heights.json) over the higher of its
-foot and the floor (towering()), a piece broadening with its height, away from the higher land, so that none is slenderer than SLENDER; where two
+foot and the floor (towering()), a piece broadening with its height, away from the higher land, so that none is slenderer than piece_footing.SLENDER; where two
 such sides follow one another with their lines at different depths, hedge is laid across the step (corners()).
 
 On every land a fence (FENCES), named or not, stands at the one height data/course_heights.json holds, over its own foot (MAPEDIT.901)."""
@@ -28,6 +28,9 @@ from bake.side_pieces import gap_rule, piece_footing, way_clear
 
 FALL = 1.5
 OPEN_LAND = ("FIELD", "ROAD", "BRUSH")
+STREETS = ("CITY", "BUILDING", "INDOORS")
+FARMED = ("FIELD", "ROAD")
+UNDER_ROCK = ("TUNNEL", "CAVERN")
 OPEN_MOST = 2.6
 UNNAMED_MOST = 1.5
 NAMED_MOST = 2.0
@@ -37,7 +40,6 @@ LOW_WALLS = ("drystone_wall",)
 FENCES = ("fence", "field_fence")
 NAMED_BY = ("words", "place", "hand")
 SWAY = 0.25
-SLENDER = 2.2
 SCREEN = "bramble"
 SCREEN_OFF = 0.45
 SCREEN_DEEP = 0.8
@@ -74,7 +76,19 @@ def look_of(world, e, rec, g, ground, terrains, k=1.0):
     aloft = all(bl.roof_room(world, e[f]) for f in ("a", "b") if (e or {}).get(f)) and bool(e)
     return {"open": not aloft and bool(terrains) and all(t in OPEN_LAND for t in terrains) and not (floor is not None and falls(g, ground, floor, k)),
             "shut": "entrance" not in rec and (e or {}).get("kind") in ("closed", "void"),
-            "named": [course] if course and by in NAMED_BY else []}
+            "named": [course] if course and by in NAMED_BY else [], "place": place_of(world, e, terrains)}
+
+
+def place_of(world, e, terrains):
+    """What a side's gaps are filled with where its own kind closes none (side_pieces.show_side()): "moria", "town", "field" or "wild"."""
+    rooms = [(world.get("rooms") or {}).get(str((e or {}).get(k))) or {} for k in ("a", "b")]
+    if any(room.get("region") == "moria" for room in rooms):
+        return "moria"
+    if any(t in UNDER_ROCK for t in terrains):
+        return "wild"
+    if any(t in STREETS for t in terrains) or any(room.get("built") for room in rooms):
+        return "town"
+    return "field" if any(t in FARMED for t in terrains) else "wild"
 
 
 def on_rim(look, kind):
@@ -201,7 +215,7 @@ def towering(sp, g, ps, ground, floor, height):
         top = max(floor, float(foot)) + height + random.Random("%s:%.2f:%.2f" % (g.key, p.u, p.v)).uniform(-SWAY, SWAY)
         top = max(top, p.z + p.h)
         for _ in range(8):
-            wr = (top - p.z) / (2.0 * SLENDER)
+            wr = (top - p.z) / (2.0 * piece_footing.SLENDER)
             if wr <= p.wr:
                 break
             p.v += away * (wr - p.wr)
@@ -234,7 +248,7 @@ def corners(sp, keys, geos, pieces, ground, width):
                 p = sp.make(g, rng, "hedgerow", "core", float(u), width, float(v))
                 top = (1.0 - t) * (a.z + a.h) + t * (b.z + b.h)
                 p.z = under(ground, p)
-                wr = (top - p.z) / (2.0 * SLENDER)
+                wr = (top - p.z) / (2.0 * piece_footing.SLENDER)
                 if wr > p.wr:
                     broaden(p, wr)
                     p.z = under(ground, p)

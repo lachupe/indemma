@@ -198,7 +198,7 @@ FOOT_ROCK = {"ridge": ("crag", "rockfall"), "escarpment": ("rockfall", "boulder_
 FOOT_SCREE_EVERY = 1.6
 FOOT_ROCK_W = (1.2, 2.2)
 FOOT_SCREE_W = (0.5, 0.9)
-FOOT_IN = (-0.9, 0.3)
+FOOT_IN = (-0.9, 0.0)
 
 
 def lay_foot(sp, g, rng, body, ground):

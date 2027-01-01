@@ -590,6 +590,42 @@ class Footing(unittest.TestCase):
         self.assertFalse(ok[0])
         self.assertTrue(ok[1])
 
+    def loose_on(self, ground, mesh="rock", kind="boulder_field"):
+        g = side_geo(16.0)
+        ps = [sp.Piece(g, mesh, kind, 2.0 + 1.5 * i, -1.0 + 0.3 * i, 0.5 * wr, 0.5 * wr, h, 0.0, 0x857f74, 0.2, 0.5, "x", wr=wr)
+              for i, (wr, h) in enumerate(((0.4, 0.6), (0.7, 1.0), (1.0, 1.3), (1.4, 2.0), (1.1, 0.8), (0.8, 2.2), (0.5, 0.5)))]
+        return ps, sp.stand(ground, ps)[0]
+
+    def test_a_loose_rock_on_steep_ground_sits_in_it_with_all_it_shows_or_is_not_there(self):
+        a = 2 * math.pi * np.arange(48) / 48
+        for slope in (0.3, 0.8, 1.5, 3.0):
+            ground = land(lambda X, Y, slope=slope: 10.0 + slope * X)
+            for mesh in sp.LOOSE_MESHES:
+                with self.subTest(slope=slope, mesh=mesh):
+                    for p in self.loose_on(ground, mesh)[1]:
+                        under = ground.at(p.x + p.wr * np.cos(a), p.y + p.wr * np.sin(a))
+                        self.assertLessEqual(p.z - float(under.min()), piece_footing.FLOAT + 0.1 * slope * p.wr)
+                        self.assertLessEqual(p.h, max(2.0 * piece_footing.SLENDER * p.wr, 2.2) + 1e-6)
+
+    def test_a_loose_rock_laid_at_the_edge_of_a_drop_does_not_reach_out_over_it(self):
+        ground = land(lambda X, Y: np.where(X > 20.0, 40.0, 10.0))
+        x, one = np.array([20.9 + 16.0 / 8]), np.ones(1)
+        z, r, h, ok = piece_footing.footing(ground, x, 0 * one, 2.0 * one, 2.0 * one, 0.2 * one, 0.5 * one, 0 * one, 3.0 * one, SEEN=2.0 * one)
+        self.assertTrue(ok[0], "a smaller rock fits on the edge: it is laid, not dropped")
+        self.assertEqual(len(piece_footing.loose_hanging(ground, x, 0 * one, z, 2.0 * r)), 0)
+
+    def test_a_loose_rock_on_flat_ground_stands_as_it_was_laid(self):
+        laid, _ = self.loose_on(flat_ground())
+        was = [(p.r, p.h) for p in laid]
+        _, stood = self.loose_on(flat_ground())
+        self.assertEqual([(p.r, p.h) for p in stood], was)
+
+    def test_the_check_counts_a_loose_rock_hanging_past_its_footing_disc(self):
+        ground, one = land(lambda X, Y: 10.0 + 2.0 * X), np.ones(1)
+        at = float(ground.at(np.zeros(1), np.zeros(1))[0])
+        self.assertEqual(list(piece_footing.loose_hanging(ground, 0 * one, 0 * one, (at - 1.0) * one, 1.0 * one)), [0])
+        self.assertEqual(list(piece_footing.loose_hanging(ground, 0 * one, 0 * one, (at - 2.1) * one, 1.0 * one)), [])
+
     def test_t1_the_check_catches_a_floating_piece(self):
         g = flat_ground()
         off, hero, hang = piece_footing.check_footing(g, np.array([0.0]), np.array([0.0]), np.array([11.0]), np.array([1.0]), np.array([1.0]), np.array([0.5]),
@@ -1859,6 +1895,17 @@ class CoarseBodies(unittest.TestCase):
             head = json.loads(raw[8:8 + struct.unpack("<I", raw[4:8])[0]])
             self.assertNotIn("faceless", head)
             self.assertLessEqual(set(keys), set(head["edges"]))                # the bake's: no old builder there
+
+    def test_the_rocks_at_a_slopes_foot_lie_before_it_and_not_up_it(self):
+        from bake.side_pieces import side_bodies as sb
+        g, ground = side_geo(16.0), land(lambda X, Y: 10.0 + 2.0 * np.clip(Y, 0.0, None))
+        us, feet = sb.foot_line(sp, g, ground)
+        for body in ("ridge", "escarpment"):
+            for seed in range(8):
+                laid = sb.lay_foot(sp, g, random.Random(seed), body, ground)
+                self.assertGreater(len(laid), 5)
+                for p in laid:
+                    self.assertLessEqual(p.v, float(np.interp(p.u, us, feet)) + 1e-6, (body, seed))
 
     def test_fix496_a_ridge_side_the_land_closes_in_part_is_closed_along_the_rest(self):
         """FIX.496 (the user, 2026-11-13: "north is fully open, though there is no exit at all", MAPEDIT.624 and twelve more): a ridge or escarpment
