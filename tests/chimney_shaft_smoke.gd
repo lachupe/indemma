@@ -57,6 +57,7 @@ func run() -> void:
 	check_readings()
 	await check_drawn("37771")
 	await check_drawn("37216")
+	await check_core()
 	await check_drawn("37958")
 	check_asks("37959")
 	await check_stair()
@@ -137,7 +138,7 @@ func check_levels() -> void:
 		check(pocket.size() >= 3 and taken.is_empty(), "%s: a pocket of %d free cells round the middle: taken %s" % [level["name"], pocket.size(), taken])
 	var points: Dictionary = {}
 	for level: Dictionary in levels:
-		if bool(level["tower"]):
+		if bool(level["tower"]) and not level.has("core"):
 			points[level["middle"]] = true
 	check(points.size() == 1, "The tower stands at one point on every level, one column through them all: %s" % [points.keys()])
 	for storey: int in towers.keys():
@@ -153,6 +154,45 @@ func check_levels() -> void:
 	check(ChimneyLevels.holes_for(app.catalogue, layout.frame_of("37771"), 3, Vector3i.ZERO).is_empty()
 		and ChimneyLevels.holes_for(app.catalogue, MapLayout.WORLD, 8, Vector3i.ZERO).is_empty(),
 		"No holes on a storey of no level, nor in the world")
+
+func check_core() -> void:
+	var middles: Dictionary[Vector2, bool] = {}
+	for level: Dictionary in ChimneyLevels.levels(app.catalogue):
+		if level.has("core"):
+			var middle: Vector2 = level["middle"]
+			middles[middle] = true
+	if not pillar_ordered():
+		check(middles.is_empty(), "No model with a pillar is ordered, so every level keeps the one tower: %s" % [middles.keys()])
+		return
+	check(middles.size() == 1, "The stair's pillar is one column on its levels: %s" % [middles.keys()])
+	for id: String in ["37521", "37813"]:
+		app.navigator.confirm_room(id, true)
+		await settle_scene()
+		var shaft := app.window.chimney_shaft as ChimneyShaft
+		check(shaft.visible and shaft.level.has("core") and shaft.tower != null, "%s: the stair's own pillar is the shaft's tower" % id)
+		if shaft.tower == null:
+			continue
+		var spans: Array[Vector2] = []
+		for child: Node in shaft.tower.get_children():
+			var part := child as MeshInstance3D
+			var box: AABB = part.transform * part.mesh.get_aabb()
+			spans.append(Vector2(box.position.y, box.end.y))
+		spans.sort()
+		var gaps: Array[float] = []
+		for k: int in range(1, spans.size()):
+			if absf(spans[k].x - spans[k - 1].y) > 0.001:
+				gaps.append(spans[k].x)
+		var floor_y: float = shaft.level["floor"]
+		check(gaps.is_empty(), "%s: no gap in the pillar: %s" % [id, gaps])
+		check(spans[0].x <= floor_y - ChimneyShaft.TOWER_UNDER and spans[-1].y >= floor_y + ChimneyShaft.TOWER_OVER, "%s: from the dark to the dark: %s %s" % [id, spans[0], spans[-1]])
+
+func pillar_ordered() -> bool:
+	var layer: Variant = JSON.parse_string(FileAccess.get_file_as_string(GemSchema.GEMS_LAYER))
+	for row: Variant in TypedRead.arr(TypedRead.dict_of(layer), "gems"):
+		var piece: String = TypedRead.text(TypedRead.dict_of(row), "piece")
+		if not TypedRead.dict(TypedRead.dict(NatureKit.entry_of(piece), "gem"), "pillar").is_empty():
+			return true
+	return false
 
 func check_asks(neighbour: String) -> void:
 	var window: MapWindow = app.window

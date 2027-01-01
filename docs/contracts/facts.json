@@ -2588,6 +2588,29 @@
    "state": "settled"
   },
   {
+   "id": "chimney.column",
+   "sees": "where the column of Durin's Chimney stands on each of its levels and which column it is: the one tower at one point of Moria's frame, or, on the two storeys a model with a pillar of its own joins, that pillar at the model's place, turn and size, carried down and up into the dark",
+   "stage": "game runtime",
+   "owner": "src/runtime/map/chimney_levels.gd:levels",
+   "record": "the levels' rooms and the tower's point in src/runtime/map/chimney_levels.gd; the pillar from the piece's `gem` block (`pillar`, data/props/imported_pieces.json) and the model's floor row in surface.json `sockets.floor`",
+   "readers": [
+    "src/runtime/world/chimney_shaft.gd",
+    "src/runtime/world/chimney_pier.gd",
+    "src/runtime/world/chimney_depths.gd",
+    "src/runtime/world/instance_surround.gd",
+    "src/runtime/render/outdoor_ways.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/chimney_pier_smoke.gd",
+    "tests/chimney_shaft_smoke.gd"
+   ],
+   "drawn_check": "tests/chimney_pier_smoke.gd (the pier against the model's own place at five turns and two sizes, no gap, outward faces) and tests/chimney_shaft_smoke.gd (the shipped map: one column a level)",
+   "ticket": "FEAT.939",
+   "state": "settled"
+  },
+  {
    "id": "gem.floor_ground",
    "sees": "the ground under a model standing on a room's own floor (a `socket: floor` gem): in a room the cave shell draws, the shell's ground lies level at the room's floor over the model's footprint (its bed box, socket_bed.bed_half()) and WAY_APRON round it, as under a way up or down, so the model (its bottom at the room's floor, GemStand.stand_floor()) never sinks under the rough floor (MAPEDIT.1434/1436: the grave panels of the crypt 5610, 0.15 thick, under ground 0.67 over their base)",
    "stage": "cave shell",

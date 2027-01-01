@@ -1,50 +1,22 @@
 class_name ChimneyLevels
 extends RefCounted
 
-# Durin's Chimney's levels round its one open shaft (MAPEDIT.22; docs/current/map-layout.md, "Named places"): which storeys of
-# Moria's frame are the Chimney's, where on each the shaft's middle and its tower stand, and which cells of the storey
-# are its open pocket. Data and questions of the layout only: ChimneyShaft (src/runtime/world/chimney_shaft.gd) draws it, the
-# instance's surround cuts the pocket out of its rock (InstanceSurround.gather_end(); holes_for() cuts an open shaft's cells with
-# it, StoreyRead.shaft_cells()), and the light is the void's over
-# it (MapLighting.enter()). Each storey has its own middle (the rooms stand where Pandora's map stands them, and no one
-# column of the frame is free on every level; the window draws one storey at a time), a function of the storey alone.
 
-## The Chimney's levels: the room whose cell the level's point is measured from (its MUME server id), and the shaft's
-## middle from that room's cell, in cells east and north, where the tower stands unless `tower` says false (the stub,
-## which names none and shares its storey with the east road's). The storey is the room's own.
 const LEVELS: Array[Dictionary] = [
-	# The east road (37958-37960): north of the platform, west of the road along the east wall.
 	{"name": "east road", "room": "14295948", "middle": Vector2(-0.5, 1.4)},
-	# Hwain's Way (37894-37896, 94997): south of the bridge, the ledges north of it.
 	{"name": "Hwain's Way", "room": "7810462", "middle": Vector2(0.5, -1.3)},
-	# The stub (37835): out in the void west of it, where the span "leads only to oblivion".
 	{"name": "the stub", "room": "8281575", "middle": Vector2(-2.4, 0.0), "tower": false},
-	# Durin's Way (34314-34316): south of the orcs' span.
 	{"name": "Durin's Way", "room": "11013865", "middle": Vector2(0.5, -1.3)},
-	# Mahal's Way (37452, 37453): beside the bridge's east end, "possible to proceed past the central tower".
 	{"name": "Mahal's Way", "room": "4251580", "middle": Vector2(0.5, 0.8)},
-	# The planks (37520, 37521): where the planks from each edge meet the column.
-	{"name": "the planks", "room": "6868746", "middle": Vector2(0.5, 0.0)},
-	# Remnant of Central Stair (37813): the stair round the column, between the planks and the arch.
-	{"name": "the remnant", "room": "9631024", "middle": Vector2(0.5, 0.0)},
-	# The arch (37770, 37771): the column splits the bridge at its middle.
+	{"name": "the planks", "room": "6868746", "middle": Vector2(0.5, 0.0), "core": "6868746"},
+	{"name": "the remnant", "room": "9631024", "middle": Vector2(0.5, 0.0), "core": "6868746"},
 	{"name": "the arch", "room": "4419893", "middle": Vector2(0.5, 0.0)},
-	# Azaghal's Way (37216, 37217): south of the one narrow bridge, out of reach.
 	{"name": "Azaghal's Way", "room": "12293280", "middle": Vector2(0.5, -1.6)},
 ]
-## The Chimney's spans (their MUME server ids): rooms the shaft's outline takes in with the pocket, so that its walls
-## fall from the bridges' ends and not under their decks. The ledges, the road and the platforms stay out: the walls
-## fall from their lips.
 const SPANS: Array[String] = ["7810462", "4206837", "4251580", "5670298", "8649321", "4419893", "9886591", "6868746",
 	"12293280", "7983605", "11013865", "8281575"]
-## The tower's one point, the same on every level (MAPEDIT.17/22, the user 2026-10-25: Durin's Chimney "is present like 5
-## times"; each level had its own point, so the column stood somewhere else on every storey and through other levels'
-## rooms): measured from the Endless Stair's first flight (38922, its MUME server id), whose shaft flanks the Chimney's,
-## in cells east and north. The cell (118, -209) of Moria's frame: the one point near the levels' own that stands half a
-## cell clear of every room of every level (probed 2026-10-25 on the shipped layers).
 const AXIS_ROOM: String = "16154360"
 const AXIS_FROM := Vector2(0.0, -3.0)
-## How far from the tower's point a free cell's middle may lie and be of the pocket, in cells.
 const REACH: float = 2.4
 
 static func drop_shown(catalogue: MapCatalogue, id: String) -> bool:
@@ -52,7 +24,6 @@ static func drop_shown(catalogue: MapCatalogue, id: String) -> bool:
 	return frame != MapLayout.WORLD and (StoreyRead.below_shown(catalogue.layout, frame)
 		or not on_storey(catalogue, frame, catalogue.layout.storey_of(id)).is_empty())
 
-## The Chimney's levels on `storey` of `frame` (levels()); none for any other storey, nor in the world.
 static func on_storey(catalogue: MapCatalogue, frame: StringName, storey: int) -> Array[Dictionary]:
 	var found: Array[Dictionary] = []
 	if frame == MapLayout.WORLD:
@@ -76,12 +47,47 @@ static func levels(catalogue: MapCatalogue) -> Array[Dictionary]:
 		var tower: bool = TypedRead.flag(entry, "tower", true)
 		var offset: Vector2 = entry["middle"]
 		var middle: Vector2 = Vector2(cell.x, cell.y) + offset
-		if tower and axis != null and layout.frame_of(id) == layout.frame_of(catalogue.room_table.by_server(AXIS_ROOM)):
+		var core: Dictionary = core_of(catalogue, TypedRead.text(entry, "core"), layout.frame_of(id))
+		if not core.is_empty():
+			middle = core["middle"]
+		elif tower and axis != null and layout.frame_of(id) == layout.frame_of(catalogue.room_table.by_server(AXIS_ROOM)):
 			middle = axis
-		found.append({"name": entry["name"], "storey": cell.z, "frame": layout.frame_of(id), "room": id,
+		var level: Dictionary = {"name": entry["name"], "storey": cell.z, "frame": layout.frame_of(id), "room": id,
 			"middle": middle, "tower": tower,
-			"floor": layout.ground.stand_height(id)})
+			"floor": layout.ground.stand_height(id)}
+		if not core.is_empty():
+			level["core"] = core
+		found.append(level)
 	return found
+
+static func core_of(catalogue: MapCatalogue, server: String, frame: StringName) -> Dictionary:
+	var layout: MapLayout = catalogue.layout
+	var id: String = "" if server.is_empty() else catalogue.room_table.by_server(server)
+	if id.is_empty() or not catalogue.room_table.has(id) or layout.frame_of(id) != frame or layout.ground == null or layout.ground.land.surface == null:
+		return {}
+	for row: Dictionary in layout.ground.land.surface.floor_gems_of(id):
+		var pillar: Dictionary = TypedRead.dict(TypedRead.dict(NatureKit.entry_of(TypedRead.text(row, "piece")), "gem"), "pillar")
+		if pillar.is_empty():
+			continue
+		var cell: Vector3i = layout.cell_of(id)
+		var scale: float = TypedRead.num(row, "scale", 1.0)
+		var east_north: Vector2 = pillar_from_cell(row, pillar)
+		return {"pillar": pillar, "storey": cell.z, "turn": TypedRead.num(row, "turn"), "scale": scale,
+			"base": layout.ground.stand_height(id) - TypedRead.num(row, "sink") * scale, "middle": Vector2(cell.x, cell.y) + east_north / Grid.SIZE}
+	return {}
+
+static func pillar_from_cell(row: Dictionary, pillar: Dictionary) -> Vector2:
+	var at: Array = row["at"]
+	var inside: Array = pillar["at"]
+	var from_model := Vector2(-TypedRead.num_of(inside[0]), TypedRead.num_of(inside[1])) * TypedRead.num(row, "scale", 1.0)
+	return Vector2(TypedRead.num_of(at[0]), TypedRead.num_of(at[1])) + from_model.rotated(deg_to_rad(TypedRead.num(row, "turn")))
+
+static func storeys_of(found: Dictionary) -> Array[int]:
+	var storeys: Array[int] = [TypedRead.int_of(found, "storey")]
+	var core: int = TypedRead.int_of(TypedRead.dict(found, "core"), "storey", storeys[0])
+	if core != storeys[0]:
+		storeys.append(core)
+	return storeys
 
 static func axis_of(catalogue: MapCatalogue) -> Variant:
 	var id: String = catalogue.room_table.by_server(AXIS_ROOM)
@@ -90,8 +96,6 @@ static func axis_of(catalogue: MapCatalogue) -> Variant:
 	var cell: Vector3i = catalogue.layout.cell_of(id)
 	return Vector2(cell.x, cell.y) + AXIS_FROM
 
-## The cells of the pocket of a level (levels()): the cells of its storey whose middle is within REACH of the shaft's
-## middle and on which no room stands and no space's footprint lies.
 static func pocket(catalogue: MapCatalogue, found: Dictionary) -> Array[Vector2i]:
 	var cells: Array[Vector2i] = []
 	if found.is_empty():
@@ -117,6 +121,10 @@ static func outline_cells(catalogue: MapCatalogue, found: Dictionary) -> Array[V
 	var layout: MapLayout = catalogue.layout
 	var storey: int = TypedRead.int_of(found, "storey")
 	var middle: Vector2 = found.get("middle", Vector2.ZERO)
+	if found.has("core"):
+		for cell: Vector3i in layout.cells_under(TypedRead.text(found, "room")):
+			if not Vector2i(cell.x, cell.y) in cells:
+				cells.append(Vector2i(cell.x, cell.y))
 	for server: String in SPANS:
 		var id: String = catalogue.room_table.by_server(server)
 		if id.is_empty() or not catalogue.room_table.has(id) or layout.frame_of(id) != found["frame"] \
