@@ -22,6 +22,7 @@ const SHEET_LEAVES: Array[String] = ["cloth", "curtain"]
 const PREPARED_LEAVES: Array[String] = GATE_LEAVES + SHEET_LEAVES
 const SOFT_LEAVES: Array[String] = ["cloth", "curtain", "growth", "thicket"]
 const GROWTH_LEAVES: Array[String] = ["thicket", "branches", "burrow"]
+const OPEN_BEHIND: Array[String] = [NOTHING, "course:fence", "course:hedgerow", "course:drystone_wall", "course:palisade", "course:ruined_wall", "course:broken_wall"]
 const TIMBER: Color = Color(0.36, 0.24, 0.14)
 const SUPPORT_THICKNESS: float = 0.30
 const SUPPORT_CLEARANCE: float = 0.005
@@ -921,9 +922,13 @@ func turns_away() -> bool:
 	var sides := TypedRead.dict(row, "faces")
 	var here := TypedRead.dict(sides, seat)
 	var frame := TypedRead.text(here, "frame")
-	if CaveMouth.knob_of(self, own_face()) != null or not sides.keys().any(func(other: String) -> bool: return other != seat and TypedRead.text(TypedRead.dict(sides, other), "frame") == frame):
+	var backed := sides.keys().any(func(other: String) -> bool: return other != seat and TypedRead.text(TypedRead.dict(sides, other), "frame") == frame)
+	if CaveMouth.knob_of(self, own_face()) != null or not (backed or swings_into_open(here, hung_kind())):
 		return false
 	return TypedRead.text(here, "room") == held_from or open_from(here)
+
+static func swings_into_open(side: Dictionary, kind: String) -> bool:
+	return TypedRead.text(side, "wall") in OPEN_BEHIND and not kind in DoorwayOpenings.ROLLED and not kind in DoorwayOpenings.PARTED
 
 func open_from(side: Dictionary) -> bool:
 	if _doors == null or not _doors.has_method(&"is_open") or not _doors.has_method(&"key_of"):
