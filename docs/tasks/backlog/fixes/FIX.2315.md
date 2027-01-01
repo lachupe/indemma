@@ -5,12 +5,17 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 verification: {"test": "test_way_records_contract.py, way_records_smoke, way_object_smoke"}
 topic_plan: "self"
 fast_check: "test_way_records_contract.py"
 deep_check: "landing gate"
 track: "Bugfixing"
+implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
+stage: "in-progress"
+branch: "fix/land-bake-d-0101"
+worktree: "mume3d-bf-2490"
+assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2490", "branch": "fix/land-bake-d-0101", "started": "2027-01-01T09:28:19Z"}
 ---
 
 # FIX.2315 — Small faults of ways and doors found by reading, none seen in play today
