@@ -6,8 +6,11 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 requests: ["64b8839d1b69d4e1476394d78fae40b8"]
+verification: {"visual": "Door leaves stay clear of eligible openings without creating a false usable door"}
+topic_plan: "self"
+fast_check: "open_leaves_smoke"
+deep_check: "Street and reverse views, other cultures, real and hidden door regressions"
 ---
 
 # FEAT.929 — House openings without a door in the map get a door leaf standing wide open, in all cities
