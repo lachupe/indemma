@@ -5,6 +5,7 @@
 import os
 import sys
 import unittest
+from unittest import mock
 
 import numpy as np
 
@@ -1843,6 +1844,39 @@ class OpenAtTheTop(unittest.TestCase):
         self.assertEqual([len(edges) for edges in mesh.loose_edges(f, parts)], [0, 0])
         for h in (0.2, 1.5):
             self.assertIsNone(first_hit(parts, (20.0, h, -16.0), (40.0, h, -16.0)))
+
+    def test_the_cut_rim_meets_the_cut_wall(self):
+        f, parts = self.built([self.PASSAGE])
+
+        def on_the_lip(name):
+            v, _n, tri = parts[name]
+            points = v[np.unique(tri)]
+            return points[np.abs(points[:, 0] - 24.0) < 1e-6]
+
+        f.lips = []
+        holes, folds = mesh.loose_edges(f, parts)
+        self.assertEqual(len(folds), 0)
+        np.testing.assert_allclose(holes[:, 0], 24.0)
+        walls, rim, high = (on_the_lip(name) for name in ("walls", "rim", "walls_high"))
+        for side in (walls[-walls[:, 2] < 16.0], walls[-walls[:, 2] > 16.0]):
+            head = side[np.argmax(side[:, 1])]
+            for other in (rim, high):
+                self.assertLess(float(np.linalg.norm(other - head, axis=1).min()), 1.0 / pack.QUANTUM)
+
+    def test_only_a_hidden_way_ends_open(self):
+        from bake.ways import way_records as records
+        doc = {"ends": {"1": {"down": {"branch": "ground", "far": "9"}}}}
+        way = {"face": [0], "profile": [(8.0, 0.0, -0.0)]}
+        for hidden, lips in ((set(), 0), ({("1", "down")}, 1)):
+            p = place([room(1, 1, 1)])
+            p.open_land = frozenset({"9"})
+            with mock.patch.multiple(records, shell_spots=mock.DEFAULT, framed_windows=mock.DEFAULT, framed_faces=mock.DEFAULT,
+                                     plain_windows=mock.DEFAULT, shell_passages=mock.DEFAULT, ground_way=mock.DEFAULT) as read:
+                for name in read:
+                    read[name].return_value = []
+                read["ground_way"].return_value = way
+                R.spot_ways(p, doc, hidden)
+            self.assertEqual(len(p.lips), lips)
 
     def test_rock_that_holds_no_hollow_there_is_the_same(self):
         for case in ({"hidden": True}, {"storey": 1}):

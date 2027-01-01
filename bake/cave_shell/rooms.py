@@ -216,10 +216,10 @@ def spot_ways(place, doc, hidden, index=None):
         room = place.rooms[k]
         lip = max((ground["profile"][i] for i in ground["face"]), key=lambda p: p[1])
         passage = (k, end["far"], (*room.centre, room.floor), (lip[0], -lip[2], room.floor))
-        place.lips.append(passage)
         if (k, "down") in hidden:
             place.hidden_passages[k, "down"] = passage
             place.hidden_landings.append(passage)
+            place.lips.append(passage)
         else:
             place.passages.append(passage)
     flights = hidden_flights(place, doc, hidden, records.flight_run)
