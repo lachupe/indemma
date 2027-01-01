@@ -12,7 +12,7 @@ topic_plan: "self"
 fast_check: "picture of 11781 west"
 deep_check: "quick_gate --landing"
 implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
-stage: "handed-over"
+stage: "in-progress"
 branch: "fix/cave-mouth-land-0101"
 worktree: "mume3d-bf-2143"
 assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2143", "branch": "fix/cave-mouth-land-0101", "started": "2026-12-31T19:47:51Z"}
