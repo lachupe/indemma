@@ -1,5 +1,5 @@
 {
-  "about": "The places the cave shell (FEAT.212, poc/cave-shell-v2) is built for and their hand-read values. finish: how straight a room's walls run (unlisted: natural if plain, rough if cut rock, else it keeps its kit); built holds a room to its kit whatever is found, for a room of a waved frame that no one has taken into the shell. ceiling: units over the floor, or \"unseen\" (lost in darkness); ceiling_why: what rows of ceiling stand for -> their evidence. tunnels: cave rooms run as one round tube: width and height in units, bowl how far the floor rises from the middle of the tube to its walls. work: the cut stone a room of the form worked is told to have: bays, decorated (piers and ribs) or brick (joints cut into its walls). top: how high the rock's top stands in the map view, whatever the ceiling. Reach past a room (a vast place you see but cannot walk) comes from data/overlays/places_envelopes.json, and `reach` here overrides it by hand (units per side letter). domes: a hall of several rooms under one vault: height, units over its floor to the vault's top; hole, how wide the smoke hole in it is (0: none). passages: a room whose ways and hollow run as one passage of a hand width (units) and height: width, height, why. pits: a pit in a room's floor: at, units east and north of the room's middle; radius, one number for a round pit or the two half-axes of an oval, the first along east; turn, degrees the oval is turned from east to north (left out: 0); depth under the floor. chasms: a drop beside rooms: sides, room -> the sides of it that fall away; wide, how many cells out from each; depth under the floor. Map-wide, the reading data supplies these. plain_walls: a frame whose tool-cut walls keep their plain form, without the squarish faces of blocks.cut(), and why. finish_why: room -> the evidence (who, when, why, Undo) for a room put in finish by hand.",
+  "about": "The places the cave shell (FEAT.212, poc/cave-shell-v2) is built for and their hand-read values. finish: how straight a room's walls run (unlisted: natural if plain, rough if cut rock, else it keeps its kit); built holds a room to its kit whatever is found, for a room of a waved frame that no one has taken into the shell. ceiling: units over the floor, or \"unseen\" (lost in darkness); ceiling_why: what rows of ceiling stand for -> their evidence. tunnels: cave rooms run as one round tube: width and height in units, bowl how far the floor rises from the middle of the tube to its walls. work: the cut stone a room of the form worked is told to have: bays, decorated (piers and ribs) or brick (joints cut into its walls). open_ends: the sides of rooms of the form worked that are open across their whole width where the room runs out over a void, and no wall stands. top: how high the rock's top stands in the map view, whatever the ceiling. Reach past a room (a vast place you see but cannot walk) comes from data/overlays/places_envelopes.json, and `reach` here overrides it by hand (units per side letter). domes: a hall of several rooms under one vault: height, units over its floor to the vault's top; hole, how wide the smoke hole in it is (0: none). passages: a room whose ways and hollow run as one passage of a hand width (units) and height: width, height, why. pits: a pit in a room's floor: at, units east and north of the room's middle; radius, one number for a round pit or the two half-axes of an oval, the first along east; turn, degrees the oval is turned from east to north (left out: 0); depth under the floor. chasms: a drop beside rooms: sides, room -> the sides of it that fall away; wide, how many cells out from each; depth under the floor. Map-wide, the reading data supplies these. plain_walls: a frame whose tool-cut walls keep their plain form, without the squarish faces of blocks.cut(), and why. finish_why: room -> the evidence (who, when, why, Undo) for a room put in finish by hand.",
   "frames": [
     "space:the-old-orc-caves",
     "space:sloping-corridor"
@@ -184,10 +184,18 @@
       "97403",
       "119452",
       "97404",
-      "119451"
+      "119451",
+      "37519",
+      "37522",
+      "37768",
+      "111034"
     ]
   },
   "finish_why": {
+    "37519": "FEAT.939 (the user, 2027-01-01, on the picture of the old side walls here: \"this IS THE CITY KIT. Don't use this sides, use what dwarf kit uses for blue mountains, use cave system.\"); the words: \"This grand hallway continues east-west here\", \"The walls here are made of the same black stone found in the surrounding areas, and the carvings present are still as detailed as when first made\". Undo: drop 37519 from finish.worked and from open_ends, and this line.",
+    "37522": "FEAT.939 (the user, 2027-01-01, on the picture of the old side walls here: \"this IS THE CITY KIT. Don't use this sides, use what dwarf kit uses for blue mountains, use cave system.\"); the words: \"This grand hallway obviously served an important function at one time\", \"the darkened recesses of the vaulted ceiling\". Undo: drop 37522 from finish.worked and from open_ends, and this line.",
+    "37768": "FEAT.939 (the user, 2027-01-01, on the picture of the old side walls here: \"this IS THE CITY KIT. Don't use this sides, use what dwarf kit uses for blue mountains, use cave system.\"); the words: \"The majestic columns and mosaic patterns characteristic of this portion of Khazad-dum have here been totally destroyed\": plain walls, no piers. Undo: drop 37768 from finish.worked and this line.",
+    "111034": "FEAT.939 (the user, 2027-01-01, on the picture of the old side walls here: \"this IS THE CITY KIT. Don't use this sides, use what dwarf kit uses for blue mountains, use cave system.\"); the words: \"The statues lining the wall are completely encased in skins of mould and lichen\": a wall to line, no piers named. Undo: drop 111034 from finish.worked and from open_ends, and this line.",
     "11641": "MAPEDIT.1836: a flooded burial hall cut under the city, \"tall pillars rise up out of the water ... carved with letters that have been worn away\": worked stone, so its walls run straight. The same shell as the Tube. Undo: drop 11641 to 11652 from finish.finished and this line.",
     "36": "FEAT.912. \"hewn into the solid rock\": cut by tools in a mine, neither natural nor finely finished like the halls. Undo: drop 36 from finish.rough and this line.",
     "60": "FEAT.912 (the user, 2026-12-30: \"Why not use cave code for this?\"); FIX.537, the user's choice for the great cavern's walls: \"Rough natural rock\". Undo: drop the nine from finish.natural, this line, and the frame's rows of only, isles, dark, reach, pits and waves.",
@@ -656,6 +664,26 @@
       "height": 5.0,
       "bowl": 0.9,
       "why": "MAPEDIT.1837 (the user, 2026-12-31: \"Ow, seems like all f this needs fixing\", on the review that found the Tube a 16 wide hall): a round pipe, by the words: \"a large, cylindrical tube... almost perfectly smooth and made of some metal\" (11679), \"about six feet in diameter\" (11698); wider than six feet so two can fight in it and the camera has room, the floor curved like the pipe. Undo: drop this row and the six from finish.finished."
+    }
+  },
+  "open_ends": {
+    "37519": {
+      "sides": [
+        "west"
+      ],
+      "why": "FEAT.939: the road runs out here onto the bridge over the open chasm, so the hall ends open, with no wall across it but the rock over its roof. Undo: drop this row; the end is then a wall with an opening as wide as a way."
+    },
+    "37522": {
+      "sides": [
+        "east"
+      ],
+      "why": "FEAT.939: the road runs out here onto the bridge over the open chasm, so the hall ends open, with no wall across it but the rock over its roof. Undo: drop this row; the end is then a wall with an opening as wide as a way."
+    },
+    "111034": {
+      "sides": [
+        "west"
+      ],
+      "why": "FEAT.939: the road runs out here onto the bridge over the open chasm, so the hall ends open, with no wall across it but the rock over its roof. Undo: drop this row; the end is then a wall with an opening as wide as a way."
     }
   },
   "passages": {

@@ -22462,6 +22462,24 @@
    "state": "open"
   },
   {
+   "id": "cave.open_end",
+   "sees": "which end of a hall of worked stone has no wall: the hollow is open across the whole side there, so the hall runs out onto a bridge over a void",
+   "stage": "cave shell",
+   "owner": "data/cave_shell_pilot.json",
+   "record": "rooms.Place.open_ends, set by bake/cave_shell/rooms.py load_from()",
+   "readers": [
+    "bake/cave_shell/field.py:level_ways"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_cave_open_ends.py"
+   ],
+   "drawn_check": "tests/test_cave_open_ends.py (the field over the side's rock is measured: open from wall to wall at an open end, as wide as the way at any other)",
+   "ticket": "FEAT.939",
+   "state": "open"
+  },
+  {
    "id": "cave.passage_width",
    "sees": "how wide and high one hand-told cave passage is: its ways, its openings and its hollow",
    "stage": "cave shell",

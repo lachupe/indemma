@@ -377,6 +377,7 @@ class Place:
     drawn: set = field(default_factory=set)
     hidden_landings: list = field(default_factory=list)
     open_faces: list = field(default_factory=list)
+    open_ends: frozenset = frozenset()
     under_open: list = field(default_factory=list)
     stepped: list = field(default_factory=list)
     walled: frozenset = frozenset()
@@ -1252,6 +1253,7 @@ def load_from(inputs) -> Place:
     hill = hillside_spec.Hillside(inputs["hill"]) if inputs.get("hill") else None
     place.isles = isles.isles_of(rooms, names, place.links, pilot.get("isles", {}), hill)
     place.open_faces = isles.opened(rooms, pilot)
+    place.open_ends = frozenset((k, STEP[side]) for k, row in pilot.get("open_ends", {}).items() if k in rooms for side in row["sides"])
     place.under_open = isles.under_open(rooms, pilot)
     isles.stand_in(place)
     spot_ways(place, records, hidden, index)

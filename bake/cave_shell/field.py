@@ -650,7 +650,7 @@ def link_radius(ra, rb):
 def level_ways(place, storey, secrets=None):
     """[(shell room id, step, the room across or None, half the width of the shell's own hollow there, where it crosses the side)] of the
     level ways of `storey`'s shell rooms as the shell plans them: its links between shell rooms that share a side (both ends), its ways
-    out and its hidden ways (Place.secrets), or `secrets` in their place."""
+    out and its hidden ways (Place.secrets), or `secrets` in their place. A way out over an open end (Place.open_ends) takes the room's whole side."""
     out = []
     for a, b, _kind, _path in place.links:
         ra, rb = place.rooms[a], place.rooms[b]
@@ -664,7 +664,8 @@ def level_ways(place, storey, secrets=None):
         r = place.rooms[k]
         if r.storey == storey:
             step = (int(step[0]), int(step[1]))
-            out.append((k, step, place.rooms.get(str(other)), r.way, R.side_point(r, step)))
+            half = max(r.half) * 2.0 if (k, step) in place.open_ends and worked.keeps_size(r) else r.way
+            out.append((k, step, place.rooms.get(str(other)), half, R.side_point(r, step)))
     return out
 
 
