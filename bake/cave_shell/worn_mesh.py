@@ -13,6 +13,9 @@ ROCK = ("walls", "walls_high", "ceiling", "dark")
 MOVED = (*ROCK, "rim", "cap")      # what goes along where the rock's edge moves
 SIDE = 0.42                # units a side of the carved mesh is split over
 HIGH = (4.0, 5.0)          # units over the storey's ground where its sides begin to grow longer, and over which they are twice as long
+ALWAYS = 4.0               # times its side over which an edge is split however even the rock runs along it
+BEND = 0.28                # units the rock must bend along a shorter one
+COARSER = (1.0, 1.3, 1.7, 2.3, 3.2)   # times SIDE where a tile holds more points than its file takes
 CUTS = 5
 MEET_TURNS = 9
 PLAIN = 3.0                # units of the form blocks.split() weighs as a face's whole depth
@@ -53,14 +56,25 @@ class Slabs(blocks.Blocks):
         return face, -out / PLAIN
 
 
-def finer(at, tri, wanted, still, level):
-    """The mesh with each side longer than SIDE, or high over `level` than more, of a triangle `wanted` halved, but those `still`: (points, triangles, the triangle each was
+def bends(at, edges):
+    """Units the form at the middle of each edge stands off the straight line between its ends."""
+    if not len(edges):
+        return np.zeros(0)
+    ends, which = np.unique(edges, return_inverse=True)
+    stands = sum(worn.form(at[ends]))[which.reshape(-1, 2)]
+    return np.abs(sum(worn.form(at[edges].mean(axis=1))) - stands.mean(axis=1))
+
+
+def finer(at, tri, wanted, still, level, side):
+    """The mesh with each side longer than `side`, or high over `level` than more, of a triangle `wanted` halved, but those `still`: (points, triangles, the triangle each was
     cut from)."""
     of = np.arange(len(tri))
     for _ in range(CUTS):
         edges, back, cut = blocks.edges_of(tri, wanted[of], still)
-        cut &= np.linalg.norm(at[edges[:, 0]] - at[edges[:, 1]], axis=1) > 1.3 * SIDE * (
-            1.0 + np.clip((at[edges].mean(axis=1)[:, 2] - level - HIGH[0]) / HIGH[1], 0.0, 1.5))
+        size = np.linalg.norm(at[edges[:, 0]] - at[edges[:, 1]], axis=1)
+        cut &= size > 1.3 * side * (1.0 + np.clip((at[edges].mean(axis=1)[:, 2] - level - HIGH[0]) / HIGH[1], 0.0, 1.5))
+        bent = np.flatnonzero(cut & (size < ALWAYS * side))
+        cut[bent] = bends(at, edges[bent]) > BEND * side / SIDE
         if not cut.any():
             break
         number = np.full(len(edges), -1, np.int64)
@@ -75,7 +89,15 @@ def finer(at, tri, wanted, still, level):
 
 
 def carve(f, parts):
-    """`parts`, the finished mesh of a storey {name: (points, normals, triangles)}, its bare rock carved."""
+    """`parts`, the finished mesh of a storey {name: (points, normals, triangles)}, its bare rock carved, in as small triangles as its tiles hold."""
+    for coarser in COARSER:
+        out = carved(f, parts, SIDE * coarser)
+        if out is parts or blocks.fits(out):
+            return out
+    raise ValueError("the carved rock of %s, storey %d, holds more points than a tile takes" % (f.place.frame, f.storey))
+
+
+def carved(f, parts, side):
     held = [name for name in parts if len(parts[name][2])]
     if not worn.on(f) or not any(name in ROCK for name in held):
         return parts
@@ -101,7 +123,7 @@ def carve(f, parts):
     ground = np.unique(whole[~np.isin(part, [k for k, name in enumerate(held) if name in MOVED])])
     edges = distinct(np.sort(np.concatenate([whole[:, [0, 1]], whole[:, [1, 2]], whole[:, [2, 0]]]), axis=1))[0]
     still = np.concatenate([still, edges[np.isin(edges, ground).all(axis=1)], edges[~near[edges].any(axis=1)]])
-    at, tri, of = finer(at, whole, wanted, still, level)
+    at, tri, of = finer(at, whole, wanted, still, level, side)
     rows, tri, more = blocks.split(Slabs(), at, tri, wanted[of], still)
     at, of = rows, of[more]
     fixed = np.zeros(len(at), bool)
