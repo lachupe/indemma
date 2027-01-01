@@ -56,23 +56,24 @@ static func shapes(surfaces: Array[Array], placed: Transform3D, elbow: Vector2i,
 	var leg: ArrayMesh = MeshCarve.carve_surfaces(surfaces, placed, [beyond(elbow)], knots)
 	var lift: Callable = func(x: float, _z: float) -> float:
 		return crown - DrawnGround.road_lift(profile, x / ObjectBridges.DECK_LENGTH + 0.5) if x * elbow.x < 0.0 else 0.0
-	leg = unfolded(BridgeArch.bent_mesh(leg, placed, lift, BridgeArch.steep_of(lift)))
+	leg = own_facing(BridgeArch.bent_mesh(leg, placed, lift, BridgeArch.steep_of(lift)))
 	return [leg, ModelMeshes.mirrored(leg), pier(crown - BridgeModel.SINK, surfaces[0][2], elbow)]
 
-static func unfolded(mesh: ArrayMesh) -> ArrayMesh:
+static func own_facing(mesh: ArrayMesh) -> ArrayMesh:
 	var result := ArrayMesh.new()
 	for surface: int in range(mesh.get_surface_count()):
-		var arrays: Array = GpuReadback.arrays(mesh, surface)
+		var tool := SurfaceTool.new()
+		tool.create_from_arrays(GpuReadback.arrays(mesh, surface))
+		tool.deindex()
+		var arrays: Array = tool.commit_to_arrays()
 		var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 		var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
-		var index: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
-		var kept := PackedInt32Array()
-		for i: int in range(0, index.size(), 3):
-			var corners: PackedInt32Array = index.slice(i, i + 3)
-			var facing: Vector3 = (points[corners[2]] - points[corners[0]]).cross(points[corners[1]] - points[corners[0]])
-			if facing.dot(normals[corners[0]]) >= 0.0 or facing.dot(normals[corners[1]]) >= 0.0 or facing.dot(normals[corners[2]]) >= 0.0:
-				kept.append_array(corners)
-		arrays[Mesh.ARRAY_INDEX] = kept
+		for i: int in range(0, points.size(), 3):
+			var facing: Vector3 = (points[i + 2] - points[i]).cross(points[i + 1] - points[i]).normalized()
+			if facing.dot(normals[i]) < 0.0 and facing.dot(normals[i + 1]) < 0.0 and facing.dot(normals[i + 2]) < 0.0:
+				for corner: int in range(i, i + 3):
+					normals[corner] = facing
+		arrays[Mesh.ARRAY_NORMAL] = normals
 		GpuReadback.add_held(result, Mesh.PRIMITIVE_TRIANGLES, arrays)
 		result.surface_set_material(result.get_surface_count() - 1, mesh.surface_get_material(surface))
 	return result
