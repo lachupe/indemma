@@ -5550,7 +5550,7 @@
 		},
 		"mume:14052541": {
 			"elevation": 2.3,
-			"local": {"space": "space:moria", "at": [127.25, -210.5, 4.0], "origin": "hand", "evidence": "FEAT.939 study layout11 (2027-01-01) | before (origin reading): from ways reading U049 (readings_ways.json, retired 2026-10-24): readings:moria-ways: U049 (mume:14052541 up mume:8638864): A widened natural chimney with a piton stair is vertical, but both maps set Natural Chimney 1.5 cells north of Narrow Access, one storey up; a small offset. Fix: Put Narrow Access under Natural Chimney: Pandora (326,-84,-89) to (326,-82.5,-89); its west way to Odious Chamber stretches by 1.5 cells; the chimney stays under Steep Tunnel's east end. [from (123.25, -212) at +20.7 to (123.75, -210.5) at +20.7, units over the main floor; Pandora's line: pandora:mume2015:16407]", "was": [123.25, -212.0, 4.0]},
+			"local": {"space": "space:moria", "at": [127.25, -210.5, 4.0], "origin": "hand", "evidence": "FEAT.939 study layout11 (2027-01-01) | before (origin reading): from ways reading U049 (readings_ways.json, retired 2026-10-24): readings:moria-ways: U049 (mume:14052541 up mume:8638864): A widened natural chimney with a piton stair is vertical, but both maps set Natural Chimney 1.5 cells north of Narrow Access, one storey up; a small offset. Fix: Put Narrow Access under Natural Chimney: Pandora (326,-84,-89) to (326,-82.5,-89); its west way to Odious Chamber stretches by 1.5 cells; the chimney stays under Steep Tunnel's east end. [from (123.25, -212) at +20.7 to (123.75, -210.5) at +20.7, units over the main floor; Pandora's line: pandora:mume2015:16407]", "was": [131, -178, 0]},
 			"note": "from ways reading U049 (readings_ways.json, retired 2026-10-24): elevation"
 		},
 		"mume:14061679": {
@@ -6052,7 +6052,7 @@
 		},
 		"mume:14526049": {
 			"elevation": null,
-			"local": {"space": "space:moria", "at": [125.0, -210.0, 2.0], "origin": "hand", "evidence": "FEAT.939 study fit11 (2027-01-01) | before (origin reading): from ways reading U045 (readings_ways.json, retired 2026-10-24): readings:moria-ways: U045 (mume:9253225 up mume:968610): The text is plain: the ramp to Bottom of Ramp starts at a hole in Lore Stairs' southern wall and slopes gently, so Bottom of Ramp lies south of Lore Stairs and below, not stacked in its cell 2 storeys under as Pandora and the game have it (the fault: the way down from Lore Stairs does not come out under it). Fix: Move Bottom of Ramp from Pandora (327,-79,-94) to about (327,-82,-94), three cells south of Lore Stairs and still 2 storeys under it, so the ramp runs south and gently; its west way to Accessway comes along. [from (123, -207) at +9.2 to (123, -210) at +9.2, units over the main floor; Pandora's line: pandora:mume2015:16312]", "was": [123.0, -207.0, 2.0]},
+			"local": {"space": "space:moria", "at": [125.0, -210.0, 2.0], "origin": "hand", "evidence": "FEAT.939 study fit11 (2027-01-01) | before (origin reading): from ways reading U045 (readings_ways.json, retired 2026-10-24): readings:moria-ways: U045 (mume:9253225 up mume:968610): The text is plain: the ramp to Bottom of Ramp starts at a hole in Lore Stairs' southern wall and slopes gently, so Bottom of Ramp lies south of Lore Stairs and below, not stacked in its cell 2 storeys under as Pandora and the game have it (the fault: the way down from Lore Stairs does not come out under it). Fix: Move Bottom of Ramp from Pandora (327,-79,-94) to about (327,-82,-94), three cells south of Lore Stairs and still 2 storeys under it, so the ramp runs south and gently; its west way to Accessway comes along. [from (123, -207) at +9.2 to (123, -210) at +9.2, units over the main floor; Pandora's line: pandora:mume2015:16312]", "was": [124, -181, -1]},
 			"note": "from ways reading U045 (readings_ways.json, retired 2026-10-24): elevation",
 			"size": {"cells": [5.0, 1.0], "in": "local", "origin": "hand", "evidence": "FEAT.939 study fit11 (2027-01-01)"}
 		},
@@ -6729,7 +6729,7 @@
 		"mume:15094774": {
 			"place": {"exit:down": {"at": [-3.6, 6.8], "facing": 90.0}},
 			"elevation": 2.3,
-			"local": {"space": "space:moria", "at": [127.75, -202.0, 14.0], "origin": "hand", "evidence": "FEAT.939 study fit11/close (2027-01-01) | before (origin reading): from ways reading U061 (readings_ways.json, retired 2026-10-24): readings:moria-ways: U061 (mume:2979603 up mume:15094774): The text is plain: the Old Dome's staircase is recessed into its west wall, yet Pandora and the game put Avenue of Balin 2 cells south of the dome (2 storeys up), where the dome's south way to Nain's Way runs. Fix: Move Avenue of Balin from Pandora (330,-76,-69) to (329,-74,-69), a cell west of The Old Dome and still 2 storeys up; its east door to the Chamber of Mazarbul and south way to Hall of Lore stretch by about two cells, so check them against the Mazarbul rooms. [from (127, -204) at +66.7 to (126, -202) at +66.7, units over the main floor; Pandora's line: pandora:mume2015:4254]", "was": [127.0, -204.0, 14.0]},
+			"local": {"space": "space:moria", "at": [127.75, -202.0, 14.0], "origin": "hand", "evidence": "FEAT.939 study fit11/close (2027-01-01) | before (origin reading): from ways reading U061 (readings_ways.json, retired 2026-10-24): readings:moria-ways: U061 (mume:2979603 up mume:15094774): The text is plain: the Old Dome's staircase is recessed into its west wall, yet Pandora and the game put Avenue of Balin 2 cells south of the dome (2 storeys up), where the dome's south way to Nain's Way runs. Fix: Move Avenue of Balin from Pandora (330,-76,-69) to (329,-74,-69), a cell west of The Old Dome and still 2 storeys up; its east door to the Chamber of Mazarbul and south way to Hall of Lore stretch by about two cells, so check them against the Mazarbul rooms. [from (127, -204) at +66.7 to (126, -202) at +66.7, units over the main floor; Pandora's line: pandora:mume2015:4254]", "was": [125, -154, 0]},
 			"note": "from ways reading U061 (readings_ways.json, retired 2026-10-24): elevation | FEAT.939 data14 (2027-01-01): the stair between 37255 and 37292 in one column again, after the rooms moved. Undo: drop `place` and this sentence.",
 			"size": {"cells": [4.5, 1.0], "in": "local", "origin": "hand", "evidence": "FEAT.939 study fit11/close (2027-01-01)"}
 		},
@@ -7530,7 +7530,7 @@
 		},
 		"mume:15762813": {
 			"elevation": 2.3,
-			"local": {"space": "space:moria", "at": [125.5, -206.0, 9.0], "origin": "hand", "evidence": "FEAT.939 study layout11 (2027-01-01) | before (origin reading): from ways reading U071 (readings_ways.json, retired 2026-10-24): readings:moria-ways: U071 (mume:8421647 up mume:15762813): The text is plain: the narrow flight of black steps is cut into Watcher's Hall's northern wall and leads up to a chamber, but the game stacks Upper Barracks in the hall's own cell half a storey up (Pandora has no position for it). Fix: Put Upper Barracks a cell north of Watcher's Hall and a storey up: Pandora (325,-79,-81) for the hall gives (325,-78,-79) for the barracks (game 122,-206, height 19); the barracks has no other way, so nothing else moves. [from (122, -207) at +41.4 to (122, -206) at +43.7, units over the main floor; Pandora's line: pandora:mume2015:~22204:up; no Pandora room; a cell over of mume:8421647]", "was": [122.0, -207.0, 9.0]},
+			"local": {"space": "space:moria", "at": [125.5, -206.0, 9.0], "origin": "hand", "evidence": "FEAT.939 study layout11 (2027-01-01) | before (origin reading): from ways reading U071 (readings_ways.json, retired 2026-10-24): readings:moria-ways: U071 (mume:8421647 up mume:15762813): The text is plain: the narrow flight of black steps is cut into Watcher's Hall's northern wall and leads up to a chamber, but the game stacks Upper Barracks in the hall's own cell half a storey up (Pandora has no position for it). Fix: Put Upper Barracks a cell north of Watcher's Hall and a storey up: Pandora (325,-79,-81) for the hall gives (325,-78,-79) for the barracks (game 122,-206, height 19); the barracks has no other way, so nothing else moves. [from (122, -207) at +41.4 to (122, -206) at +43.7, units over the main floor; Pandora's line: pandora:mume2015:~22204:up; no Pandora room; a cell over of mume:8421647]", "was": [119, -166, 0]},
 			"note": "from ways reading U071 (readings_ways.json, retired 2026-10-24): elevation"
 		},
 		"mume:15767668": {
@@ -9121,7 +9121,7 @@
 		},
 		"mume:2207348": {
 			"elevation": 0.299,
-			"local": {"space": "space:moria", "at": [126.5, -210.5, 8.0], "origin": "hand", "evidence": "FEAT.939 study layout11 (2027-01-01) | before (origin reading): from ways reading R068 (readings_ways.json, retired 2026-10-24): readings:moria-ways: slope R068 (flat today): \"at a steep angle down to the east,\" (implied: up steep, mume:2207348 west mume:5673850) [from (123, -210.5) at +39.1 to (123, -210.5) at +37.1, units over the main floor; Pandora's line: pandora:mume2015:16405]", "was": [123.0, -210.5, 8.0]},
+			"local": {"space": "space:moria", "at": [126.5, -210.5, 8.0], "origin": "hand", "evidence": "FEAT.939 study layout11 (2027-01-01) | before (origin reading): from ways reading R068 (readings_ways.json, retired 2026-10-24): readings:moria-ways: slope R068 (flat today): \"at a steep angle down to the east,\" (implied: up steep, mume:2207348 west mume:5673850) [from (123, -210.5) at +39.1 to (123, -210.5) at +37.1, units over the main floor; Pandora's line: pandora:mume2015:16405]", "was": [120, -169, -1]},
 			"note": "from ways reading R068 (readings_ways.json, retired 2026-10-24): elevation"
 		},
 		"mume:2208399": {
@@ -9216,7 +9216,7 @@
 		},
 		"mume:2305560": {
 			"elevation": -5.299,
-			"local": {"space": "space:moria", "at": [134.0, -208.0, 0.0], "origin": "hand", "evidence": "FEAT.939 study pass11/shift (2027-01-01) | before (origin reading): from ways reading R070 (readings_ways.json, retired 2026-10-24): readings:moria-ways: slope R070 (flat today): \"The upper end of an old stone stair\" (implied: down stair, mume:11760109 west mume:2305560) [from (130.5, -208) at -2.3 to (130.5, -208) at -5.3, units over the main floor; Pandora's line: pandora:mume2015:16350; moved (+0, +0) cells and +1 storeys with its piece of 9 rooms, as the area says, behind its door: south of mume:4124987]", "was": [130.5, -208.0, 0.0]},
+			"local": {"space": "space:moria", "at": [134.0, -208.0, 0.0], "origin": "hand", "evidence": "FEAT.939 study pass11/shift (2027-01-01) | before (origin reading): from ways reading R070 (readings_ways.json, retired 2026-10-24): readings:moria-ways: slope R070 (flat today): \"The upper end of an old stone stair\" (implied: down stair, mume:11760109 west mume:2305560) [from (130.5, -208) at -2.3 to (130.5, -208) at -5.3, units over the main floor; Pandora's line: pandora:mume2015:16350; moved (+0, +0) cells and +1 storeys with its piece of 9 rooms, as the area says, behind its door: south of mume:4124987]", "was": [117, -243, 0]},
 			"note": "from ways reading R070 (readings_ways.json, retired 2026-10-24): elevation"
 		},
 		"mume:2325168": {
@@ -9603,7 +9603,7 @@
 		},
 		"mume:2770333": {
 			"elevation": null,
-			"local": {"space": "space:moria", "at": [120.625, -208.5, 9.0], "origin": "hand", "evidence": "FEAT.939 study fit11/close (2027-01-01) | before (origin reading): from ways reading U070 (readings_ways.json, retired 2026-10-24): readings:moria-ways: U070 (mume:6274966 up mume:2770333): The text is plain: from Narrow Passageway the drop to the rubble in At a Nexus is about a metre, yet both maps put the passageway a whole storey above the Nexus (1.8 cells aside); the crack then climbs steeply west to Peak in the Passage. Fix: Lower Narrow Passageway from Pandora (321,-80.5,-79) to z -80, half a storey over At a Nexus (-81), keeping its place beside it; its west way up to Peak in the Passage climbs half a storey more. [from (118, -208.5) at +43.7 to (118, -208.5) at +41.4, units over the main floor; Pandora's line: pandora:mume2015:16408]", "was": [118.0, -208.5, 9.0]},
+			"local": {"space": "space:moria", "at": [120.625, -208.5, 9.0], "origin": "hand", "evidence": "FEAT.939 study fit11/close (2027-01-01) | before (origin reading): from ways reading U070 (readings_ways.json, retired 2026-10-24): readings:moria-ways: U070 (mume:6274966 up mume:2770333): The text is plain: from Narrow Passageway the drop to the rubble in At a Nexus is about a metre, yet both maps put the passageway a whole storey above the Nexus (1.8 cells aside); the crack then climbs steeply west to Peak in the Passage. Fix: Lower Narrow Passageway from Pandora (321,-80.5,-79) to z -80, half a storey over At a Nexus (-81), keeping its place beside it; its west way up to Peak in the Passage climbs half a storey more. [from (118, -208.5) at +43.7 to (118, -208.5) at +41.4, units over the main floor; Pandora's line: pandora:mume2015:16408]", "was": [114, -168, 0]},
 			"note": "from ways reading U070 (readings_ways.json, retired 2026-10-24): elevation | FEAT.939 gap14 (2027-01-01): the drop between 37810 and 37768 in one column. Undo: take 3-gap.diff back whole.",
 			"size": {"cells": [2.75, 1.0], "in": "local", "origin": "hand", "evidence": "FEAT.939 study fit11/close (2027-01-01)"},
 			"place": {"exit:down": {"at": [7.2727, 6.5], "facing": 0.0}}
@@ -9645,7 +9645,7 @@
 		},
 		"mume:2834884": {
 			"elevation": 4.549,
-			"local": {"space": "space:moria", "at": [125.5, -204.0, 8.0], "origin": "hand", "evidence": "FEAT.939 study layout11 (2027-01-01) | before (origin reading): from ways reading S52 (readings_ways.json, retired 2026-10-24): readings:moria-ways: slope S52 (flat today): \"going up some fairly broad and low stairs.\" (stated: up stair, mume:15919618 west mume:2834884) | the run scaled to 75% of the text's climb, so that its free end steps a storey at the most off the room it joins [from (122, -204) at +39.1 to (122, -204) at +41.3, units over the main floor; Pandora's line: pandora:mume2015:16412]", "was": [122.0, -204.0, 8.0]},
+			"local": {"space": "space:moria", "at": [125.5, -204.0, 8.0], "origin": "hand", "evidence": "FEAT.939 study layout11 (2027-01-01) | before (origin reading): from ways reading S52 (readings_ways.json, retired 2026-10-24): readings:moria-ways: slope S52 (flat today): \"going up some fairly broad and low stairs.\" (stated: up stair, mume:15919618 west mume:2834884) | the run scaled to 75% of the text's climb, so that its free end steps a storey at the most off the room it joins [from (122, -204) at +39.1 to (122, -204) at +41.3, units over the main floor; Pandora's line: pandora:mume2015:16412]", "was": [119, -163, -1]},
 			"note": "from ways reading S52 (readings_ways.json, retired 2026-10-24): elevation"
 		},
 		"mume:2836341": {
@@ -12546,7 +12546,7 @@
 		},
 		"mume:5588507": {
 			"elevation": 2.999,
-			"local": {"space": "space:moria", "at": [135.0, -207.0, 4.0], "origin": "hand", "evidence": "FEAT.939 study layout11 (2027-01-01) | before (origin reading): from ways reading R064 (readings_ways.json, retired 2026-10-24): readings:moria-ways: slope R064 (flat today): \"low steps lead up to an even larger\" (stated: up stair, mume:13404572 east mume:5588507) [from (127, -207) at +18.4 to (127, -207) at +21.4, units over the main floor; Pandora's line: pandora:mume2015:3989]", "was": [127.0, -207.0, 4.0]},
+			"local": {"space": "space:moria", "at": [135.0, -207.0, 4.0], "origin": "hand", "evidence": "FEAT.939 study layout11 (2027-01-01) | before (origin reading): from ways reading R064 (readings_ways.json, retired 2026-10-24): readings:moria-ways: slope R064 (flat today): \"low steps lead up to an even larger\" (stated: up stair, mume:13404572 east mume:5588507) [from (127, -207) at +18.4 to (127, -207) at +21.4, units over the main floor; Pandora's line: pandora:mume2015:3989]", "was": [134, -175, 0]},
 			"note": "from ways reading R064 (readings_ways.json, retired 2026-10-24): elevation"
 		},
 		"mume:5595512": {
@@ -13935,7 +13935,7 @@
 		},
 		"mume:6947394": {
 			"elevation": 6.801,
-			"local": {"space": "space:moria", "at": [124.5, -204.0, 8.0], "origin": "hand", "evidence": "FEAT.939 study layout11 (2027-01-01) | before (origin reading): from ways reading S52 (readings_ways.json, retired 2026-10-24): readings:moria-ways: slope S52 (flat today): \"going up some fairly broad and low stairs.\" (stated: up stair, mume:15919618 west mume:2834884) | the run scaled to 75% of the text's climb, so that its free end steps a storey at the most off the room it joins [from (121, -204) at +39.1 to (121, -204) at +43.6, units over the main floor; Pandora's line: pandora:mume2015:16411]", "was": [121.0, -204.0, 8.0]},
+			"local": {"space": "space:moria", "at": [124.5, -204.0, 8.0], "origin": "hand", "evidence": "FEAT.939 study layout11 (2027-01-01) | before (origin reading): from ways reading S52 (readings_ways.json, retired 2026-10-24): readings:moria-ways: slope S52 (flat today): \"going up some fairly broad and low stairs.\" (stated: up stair, mume:15919618 west mume:2834884) | the run scaled to 75% of the text's climb, so that its free end steps a storey at the most off the room it joins [from (121, -204) at +39.1 to (121, -204) at +43.6, units over the main floor; Pandora's line: pandora:mume2015:16411]", "was": [118, -163, -1]},
 			"note": "from ways reading S52 (readings_ways.json, retired 2026-10-24): elevation"
 		},
 		"mume:6950043": {
@@ -15738,7 +15738,7 @@
 		},
 		"mume:8664165": {
 			"elevation": 6.9,
-			"local": {"space": "space:moria", "at": [122.5, -210.0, 9.0], "origin": "hand", "evidence": "FEAT.939 study layout11 (2027-01-01) | before (origin reading): from ways reading U060 (readings_ways.json, retired 2026-10-24): readings:moria-ways: U060 (mume:8664165 up mume:3009214): The Golden Road says plainly that a small set of stairs heads down from it, yet Pandora puts Ore Stairs 5 cells west and 3 storeys below; the long climb belongs to Ore Stairs' own way down to the fifth level (At the Base of a Staircase), whose fault says it does not come out under it anyway. Fix: Move Ore Stairs from Pandora (322,-82,-79) to about (326,-82,-75), a cell west of the Golden Road's end and one storey under it; the rest of the height then lies in Ore Stairs' way down to At the Base of a Staircase, which the room says links the two levels. [from (119, -210) at +43.7 to (119, -210) at +48.3, units over the main floor; Pandora's line: pandora:mume2015:21449]", "was": [119.0, -210.0, 9.0]},
+			"local": {"space": "space:moria", "at": [122.5, -210.0, 9.0], "origin": "hand", "evidence": "FEAT.939 study layout11 (2027-01-01) | before (origin reading): from ways reading U060 (readings_ways.json, retired 2026-10-24): readings:moria-ways: U060 (mume:8664165 up mume:3009214): The Golden Road says plainly that a small set of stairs heads down from it, yet Pandora puts Ore Stairs 5 cells west and 3 storeys below; the long climb belongs to Ore Stairs' own way down to the fifth level (At the Base of a Staircase), whose fault says it does not come out under it anyway. Fix: Move Ore Stairs from Pandora (322,-82,-79) to about (326,-82,-75), a cell west of the Golden Road's end and one storey under it; the rest of the height then lies in Ore Stairs' way down to At the Base of a Staircase, which the room says links the two levels. [from (119, -210) at +43.7 to (119, -210) at +48.3, units over the main floor; Pandora's line: pandora:mume2015:21449]", "was": [131, -163, 0]},
 			"note": "from ways reading U060 (readings_ways.json, retired 2026-10-24): elevation"
 		},
 		"mume:8674386": {
@@ -16387,7 +16387,7 @@
 		},
 		"mume:9253225": {
 			"elevation": null,
-			"local": {"space": "space:moria", "at": [128.0, -208.8125, 2.0], "origin": "hand", "evidence": "FEAT.939 gap14 (2027-01-01): the ramp room runs north to south, so that its head lies under the south wall of Lore Stairs (37461) | before (origin reading): from ways reading U045 (readings_ways.json, retired 2026-10-24): readings:moria-ways: U045 (mume:9253225 up mume:968610): The text is plain: the ramp to Bottom of Ramp starts at a hole in Lore Stairs' southern wall and slopes gently, so Bottom of Ramp lies south of Lore Stairs and below, not stacked in its cell 2 storeys under as Pandora and the game have it (the fault: the way down from Lore Stairs does not come out under it). Fix: Move Bottom of Ramp from Pandora (327,-79,-94) to about (327,-82,-94), three cells south of Lore Stairs and still 2 storeys under it, so the ramp runs south and gently; its west way to Accessway comes along. [from (124, -207) at +9.2 to (124, -210) at +9.2, units over the main floor; Pandora's line: pandora:mume2015:16313]", "was": [124.0, -207.0, 2.0]},
+			"local": {"space": "space:moria", "at": [128.0, -208.8125, 2.0], "origin": "hand", "evidence": "FEAT.939 gap14 (2027-01-01): the ramp room runs north to south, so that its head lies under the south wall of Lore Stairs (37461) | before (origin reading): from ways reading U045 (readings_ways.json, retired 2026-10-24): readings:moria-ways: U045 (mume:9253225 up mume:968610): The text is plain: the ramp to Bottom of Ramp starts at a hole in Lore Stairs' southern wall and slopes gently, so Bottom of Ramp lies south of Lore Stairs and below, not stacked in its cell 2 storeys under as Pandora and the game have it (the fault: the way down from Lore Stairs does not come out under it). Fix: Move Bottom of Ramp from Pandora (327,-79,-94) to about (327,-82,-94), three cells south of Lore Stairs and still 2 storeys under it, so the ramp runs south and gently; its west way to Accessway comes along. [from (124, -207) at +9.2 to (124, -210) at +9.2, units over the main floor; Pandora's line: pandora:mume2015:16313]", "was": [125, -181, -1]},
 			"note": "from ways reading U045 (readings_ways.json, retired 2026-10-24): elevation | FEAT.939 gap14 (2027-01-01): the ramp between 37532 and 37461 in one column. Undo: take 3-gap.diff back whole.",
 			"size": {"cells": [1.0, 3.375], "in": "local", "origin": "hand", "evidence": "FEAT.939 gap14 (2027-01-01): the ramp room runs north to south, so that its head lies under the south wall of Lore Stairs (37461)"},
 			"place": {"exit:up": {"at": [0.0, 7.0519], "facing": 180.0}}
@@ -17247,40 +17247,40 @@
 			"local": {"space": "space:moria", "at": [133.5, -200.625, 0.0], "origin": "hand", "evidence": "FEAT.939 study layout11 (2027-01-01)", "was": [130, -202, 0]}
 		},
 		"mume:7677495": {
-			"local": {"space": "space:moria", "at": [133.5, -200.5, 2.0], "origin": "hand", "evidence": "FEAT.939 study layout11 (2027-01-01)", "was": [130, -201, 0]}
+			"local": {"space": "space:moria", "at": [133.5, -200.5, 2.0], "origin": "hand", "evidence": "FEAT.939 study layout11 (2027-01-01)", "was": [130, -202, 1]}
 		},
 		"mume:1292312": {
-			"local": {"space": "space:moria", "at": [133.5, -200.5, 3.0], "origin": "hand", "evidence": "FEAT.939 study layout11 (2027-01-01)", "was": [130, -200, 0]}
+			"local": {"space": "space:moria", "at": [133.5, -200.5, 3.0], "origin": "hand", "evidence": "FEAT.939 study layout11 (2027-01-01)", "was": [130, -202, 2]}
 		},
 		"mume:5978346": {
-			"local": {"space": "space:moria", "at": [133.5, -200.5, 4.0], "origin": "hand", "evidence": "FEAT.939 study layout11 (2027-01-01)", "was": [130, -199, 0]}
+			"local": {"space": "space:moria", "at": [133.5, -200.5, 4.0], "origin": "hand", "evidence": "FEAT.939 study layout11 (2027-01-01)", "was": [130, -202, 3]}
 		},
 		"mume:8019878": {
-			"local": {"space": "space:moria", "at": [132.5, -200.5, 4.0], "origin": "hand", "evidence": "FEAT.939 study layout11 (2027-01-01)", "was": [129, -199, 0]}
+			"local": {"space": "space:moria", "at": [132.5, -200.5, 4.0], "origin": "hand", "evidence": "FEAT.939 study layout11 (2027-01-01)", "was": [129, -202, 3]}
 		},
 		"mume:6816529": {
-			"local": {"space": "space:moria", "at": [132.5, -200.5, 5.0], "origin": "hand", "evidence": "FEAT.939 study layout11 (2027-01-01)", "was": [129, -198, 0]}
+			"local": {"space": "space:moria", "at": [132.5, -200.5, 5.0], "origin": "hand", "evidence": "FEAT.939 study layout11 (2027-01-01)", "was": [129, -202, 4]}
 		},
 		"mume:1870271": {
-			"local": {"space": "space:moria", "at": [132.5, -200.5, 6.0], "origin": "hand", "evidence": "FEAT.939 study layout11 (2027-01-01)", "was": [129, -197, 0]}
+			"local": {"space": "space:moria", "at": [132.5, -200.5, 6.0], "origin": "hand", "evidence": "FEAT.939 study layout11 (2027-01-01)", "was": [129, -197, -4]}
 		},
 		"mume:16179559": {
-			"local": {"space": "space:moria", "at": [132.5, -200.5, 7.0], "origin": "hand", "evidence": "FEAT.939 study layout11 (2027-01-01)", "was": [129, -196, 0]}
+			"local": {"space": "space:moria", "at": [132.5, -200.5, 7.0], "origin": "hand", "evidence": "FEAT.939 study layout11 (2027-01-01)", "was": [128, -195, -3]}
 		},
 		"mume:15443940": {
-			"local": {"space": "space:moria", "at": [132.5, -199.5, 7.0], "origin": "hand", "evidence": "FEAT.939 study layout11 (2027-01-01)", "was": [129, -195, 0]}
+			"local": {"space": "space:moria", "at": [132.5, -199.5, 7.0], "origin": "hand", "evidence": "FEAT.939 study layout11 (2027-01-01)", "was": [128, -194, -3]}
 		},
 		"mume:5905052": {
-			"local": {"space": "space:moria", "at": [133.5, -199.5, 7.0], "origin": "hand", "evidence": "FEAT.939 study layout11 (2027-01-01)", "was": [130, -195, 0]}
+			"local": {"space": "space:moria", "at": [133.5, -199.5, 7.0], "origin": "hand", "evidence": "FEAT.939 study layout11 (2027-01-01)", "was": [129, -194, -3]}
 		},
 		"mume:538437": {
-			"local": {"space": "space:moria", "at": [134.5, -199.5, 7.0], "origin": "hand", "evidence": "FEAT.939 study layout11 (2027-01-01)", "was": [131, -195, 0]}
+			"local": {"space": "space:moria", "at": [134.5, -199.5, 7.0], "origin": "hand", "evidence": "FEAT.939 study layout11 (2027-01-01)", "was": [130, -194, -3]}
 		},
 		"mume:373239": {
-			"local": {"space": "space:moria", "at": [134.5, -198.5, 7.0], "origin": "hand", "evidence": "FEAT.939 study layout11 (2027-01-01)", "was": [131, -194, 0]}
+			"local": {"space": "space:moria", "at": [134.5, -198.5, 7.0], "origin": "hand", "evidence": "FEAT.939 study layout11 (2027-01-01)", "was": [130, -193, -3]}
 		},
 		"mume:3016598": {
-			"local": {"space": "space:moria", "at": [134.5, -197.5, 7.0], "origin": "hand", "evidence": "FEAT.939 study layout11 (2027-01-01)", "was": [131, -193, 0]}
+			"local": {"space": "space:moria", "at": [134.5, -197.5, 7.0], "origin": "hand", "evidence": "FEAT.939 study layout11 (2027-01-01)", "was": [130, -192, -3]}
 		},
 		"mume:12699405": {
 			"local": {"space": "space:moria", "at": [127.5, -209.0, 12.0], "origin": "hand", "evidence": "FEAT.939 study layout11 (2027-01-01)", "was": [131, -161, 0]}
@@ -17329,66 +17329,66 @@
 			"local": {"space": "space:moria", "at": [131.0, -206.0, 4.0], "origin": "hand", "evidence": "FEAT.939 study layout11 (2027-01-01)", "was": [130, -174, 0]}
 		},
 		"mume:8424396": {
-			"local": {"space": "space:moria", "at": [132.0, -207.0, 6.0], "origin": "hand", "evidence": "FEAT.939 study layout11 (2027-01-01)", "was": [138, -166, 0]},
+			"local": {"space": "space:moria", "at": [132.0, -207.0, 6.0], "origin": "hand", "evidence": "FEAT.939 study layout11 (2027-01-01)", "was": [138, -166, 1]},
 			"place": {"exit:down": {"at": [-3.0, 5.2], "facing": 270.0}},
 			"note": "FEAT.939 gap14 (2027-01-01): the staircase between 37461 and 37500 in one column. Undo: take 3-gap.diff back whole."
 		},
 		"mume:14275492": {
-			"local": {"space": "space:moria", "at": [131.0, -207.0, 6.0], "origin": "hand", "evidence": "FEAT.939 study layout11 (2027-01-01)", "was": [137, -166, 0]}
+			"local": {"space": "space:moria", "at": [131.0, -207.0, 6.0], "origin": "hand", "evidence": "FEAT.939 study layout11 (2027-01-01)", "was": [137, -166, 1]}
 		},
 		"mume:152796": {
-			"local": {"space": "space:moria", "at": [130.0, -207.0, 6.0], "origin": "hand", "evidence": "FEAT.939 study layout11 (2027-01-01)", "was": [136, -166, 0]}
+			"local": {"space": "space:moria", "at": [130.0, -207.0, 6.0], "origin": "hand", "evidence": "FEAT.939 study layout11 (2027-01-01)", "was": [136, -166, 1]}
 		},
 		"mume:509412": {
-			"local": {"space": "space:moria", "at": [129.0, -207.0, 6.0], "origin": "hand", "evidence": "FEAT.939 study layout11 (2027-01-01)", "was": [135, -166, 0]}
+			"local": {"space": "space:moria", "at": [129.0, -207.0, 6.0], "origin": "hand", "evidence": "FEAT.939 study layout11 (2027-01-01)", "was": [135, -166, 1]}
 		},
 		"mume:7448828": {
-			"local": {"space": "space:moria", "at": [129.0, -206.0, 6.0], "origin": "hand", "evidence": "FEAT.939 study layout11 (2027-01-01)", "was": [135, -165, 0]}
+			"local": {"space": "space:moria", "at": [129.0, -206.0, 6.0], "origin": "hand", "evidence": "FEAT.939 study layout11 (2027-01-01)", "was": [135, -165, 1]}
 		},
 		"mume:4210795": {
-			"local": {"space": "space:moria", "at": [129.0, -205.0, 6.0], "origin": "hand", "evidence": "FEAT.939 study layout11 (2027-01-01)", "was": [135, -164, 0]}
+			"local": {"space": "space:moria", "at": [129.0, -205.0, 6.0], "origin": "hand", "evidence": "FEAT.939 study layout11 (2027-01-01)", "was": [135, -164, 1]}
 		},
 		"mume:7335977": {
-			"local": {"space": "space:moria", "at": [129.0, -204.0, 6.0], "origin": "hand", "evidence": "FEAT.939 study layout11 (2027-01-01)", "was": [135, -163, 0]}
+			"local": {"space": "space:moria", "at": [129.0, -204.0, 6.0], "origin": "hand", "evidence": "FEAT.939 study layout11 (2027-01-01)", "was": [135, -163, 1]}
 		},
 		"mume:2671434": {
-			"local": {"space": "space:moria", "at": [129.0, -203.0, 6.0], "origin": "hand", "evidence": "FEAT.939 study layout11 (2027-01-01)", "was": [135, -162, 0]}
+			"local": {"space": "space:moria", "at": [129.0, -203.0, 6.0], "origin": "hand", "evidence": "FEAT.939 study layout11 (2027-01-01)", "was": [135, -162, 1]}
 		},
 		"mume:4545042": {
-			"local": {"space": "space:moria", "at": [130.0, -203.0, 6.0], "origin": "hand", "evidence": "FEAT.939 study layout11 (2027-01-01)", "was": [136, -162, 0]}
+			"local": {"space": "space:moria", "at": [130.0, -203.0, 6.0], "origin": "hand", "evidence": "FEAT.939 study layout11 (2027-01-01)", "was": [136, -162, 1]}
 		},
 		"mume:7911330": {
-			"local": {"space": "space:moria", "at": [131.0, -203.0, 6.0], "origin": "hand", "evidence": "FEAT.939 study layout11 (2027-01-01)", "was": [137, -162, 0]}
+			"local": {"space": "space:moria", "at": [131.0, -203.0, 6.0], "origin": "hand", "evidence": "FEAT.939 study layout11 (2027-01-01)", "was": [137, -162, 1]}
 		},
 		"mume:7045970": {
-			"local": {"space": "space:moria", "at": [129.875, -205.0, 6.0], "origin": "hand", "evidence": "FEAT.939 study layout11 (2027-01-01)", "was": [136, -164, 0]}
+			"local": {"space": "space:moria", "at": [129.875, -205.0, 6.0], "origin": "hand", "evidence": "FEAT.939 study layout11 (2027-01-01)", "was": [136, -164, 1]}
 		},
 		"mume:4322079": {
-			"local": {"space": "space:moria", "at": [129.0, -208.0, 6.0], "origin": "hand", "evidence": "FEAT.939 study layout11 (2027-01-01)", "was": [135, -167, 0]}
+			"local": {"space": "space:moria", "at": [129.0, -208.0, 6.0], "origin": "hand", "evidence": "FEAT.939 study layout11 (2027-01-01)", "was": [135, -167, 1]}
 		},
 		"mume:16008045": {
-			"local": {"space": "space:moria", "at": [129.0, -209.0, 6.0], "origin": "hand", "evidence": "FEAT.939 study layout11 (2027-01-01)", "was": [135, -168, 0]}
+			"local": {"space": "space:moria", "at": [129.0, -209.0, 6.0], "origin": "hand", "evidence": "FEAT.939 study layout11 (2027-01-01)", "was": [135, -168, 1]}
 		},
 		"mume:8875938": {
-			"local": {"space": "space:moria", "at": [129.0, -210.0, 6.0], "origin": "hand", "evidence": "FEAT.939 study layout11 (2027-01-01)", "was": [135, -169, 0]}
+			"local": {"space": "space:moria", "at": [129.0, -210.0, 6.0], "origin": "hand", "evidence": "FEAT.939 study layout11 (2027-01-01)", "was": [135, -169, 1]}
 		},
 		"mume:2241799": {
-			"local": {"space": "space:moria", "at": [129.0, -211.0, 6.0], "origin": "hand", "evidence": "FEAT.939 study layout11 (2027-01-01)", "was": [135, -170, 0]}
+			"local": {"space": "space:moria", "at": [129.0, -211.0, 6.0], "origin": "hand", "evidence": "FEAT.939 study layout11 (2027-01-01)", "was": [135, -170, 1]}
 		},
 		"mume:16703802": {
-			"local": {"space": "space:moria", "at": [130.0, -211.0, 6.0], "origin": "hand", "evidence": "FEAT.939 study layout11 (2027-01-01)", "was": [136, -170, 0]}
+			"local": {"space": "space:moria", "at": [130.0, -211.0, 6.0], "origin": "hand", "evidence": "FEAT.939 study layout11 (2027-01-01)", "was": [136, -170, 1]}
 		},
 		"mume:16513628": {
-			"local": {"space": "space:moria", "at": [131.0, -211.0, 6.0], "origin": "hand", "evidence": "FEAT.939 study layout11 (2027-01-01)", "was": [137, -170, 0]}
+			"local": {"space": "space:moria", "at": [131.0, -211.0, 6.0], "origin": "hand", "evidence": "FEAT.939 study layout11 (2027-01-01)", "was": [137, -170, 1]}
 		},
 		"mume:12500821": {
-			"local": {"space": "space:moria", "at": [128.0, -207.0, 6.0], "origin": "hand", "evidence": "FEAT.939 study layout11 (2027-01-01)", "was": [134, -166, 0]}
+			"local": {"space": "space:moria", "at": [128.0, -207.0, 6.0], "origin": "hand", "evidence": "FEAT.939 study layout11 (2027-01-01)", "was": [134, -166, 1]}
 		},
 		"mume:14463058": {
-			"local": {"space": "space:moria", "at": [127.0, -207.0, 6.0], "origin": "hand", "evidence": "FEAT.939 study layout11 (2027-01-01)", "was": [133, -166, 0]}
+			"local": {"space": "space:moria", "at": [127.0, -207.0, 6.0], "origin": "hand", "evidence": "FEAT.939 study layout11 (2027-01-01)", "was": [133, -166, 1]}
 		},
 		"mume:11413864": {
-			"local": {"space": "space:moria", "at": [124.5, -207.0, 6.0], "origin": "hand", "evidence": "FEAT.939 study layout11 (2027-01-01)", "was": [132, -166, 0]},
+			"local": {"space": "space:moria", "at": [124.5, -207.0, 6.0], "origin": "hand", "evidence": "FEAT.939 study layout11 (2027-01-01)", "was": [132, -166, 1]},
 			"size": {"cells": [4.0, 1.0], "in": "local", "origin": "hand", "evidence": "FEAT.939 study layout11 (2027-01-01)"}
 		},
 		"mume:9886591": {
@@ -17402,32 +17402,32 @@
 			"size": {"cells": [2.5, 1.0], "evidence": "FEAT.939 study layout11 (2027-01-01)", "in": "local", "origin": "hand"}
 		},
 		"mume:11390178": {
-			"local": {"space": "space:moria", "at": [116.5, -207.0, 6.0], "origin": "hand", "evidence": "FEAT.939 study layout11 (2027-01-01)", "was": [129, -166, 0]},
+			"local": {"space": "space:moria", "at": [116.5, -207.0, 6.0], "origin": "hand", "evidence": "FEAT.939 study layout11 (2027-01-01)", "was": [129, -166, 1]},
 			"size": {"cells": [4.0, 1.0], "in": "local", "origin": "hand", "evidence": "FEAT.939 study layout11 (2027-01-01)"}
 		},
 		"mume:9358418": {
-			"local": {"space": "space:moria", "at": [130.625, -205.0, 6.0], "origin": "hand", "evidence": "FEAT.939 study layout11 (2027-01-01)", "was": [137, -164, 0]}
+			"local": {"space": "space:moria", "at": [130.625, -205.0, 6.0], "origin": "hand", "evidence": "FEAT.939 study layout11 (2027-01-01)", "was": [137, -164, 1]}
 		},
 		"mume:14876218": {
-			"local": {"space": "space:moria", "at": [130.0, -209.0, 6.0], "origin": "hand", "evidence": "FEAT.939 study layout11 (2027-01-01)", "was": [136, -168, 0]}
+			"local": {"space": "space:moria", "at": [130.0, -209.0, 6.0], "origin": "hand", "evidence": "FEAT.939 study layout11 (2027-01-01)", "was": [136, -168, 1]}
 		},
 		"mume:1335104": {
-			"local": {"space": "space:moria", "at": [131.0, -209.0, 6.0], "origin": "hand", "evidence": "FEAT.939 study layout11 (2027-01-01)", "was": [137, -168, 0]}
+			"local": {"space": "space:moria", "at": [131.0, -209.0, 6.0], "origin": "hand", "evidence": "FEAT.939 study layout11 (2027-01-01)", "was": [137, -168, 1]}
 		},
 		"mume:11487179": {
 			"local": {"space": "space:moria", "at": [129.5, -209.0, 12.0], "origin": "hand", "evidence": "FEAT.939 study layout11 (2027-01-01)", "was": [133, -161, 0]}
 		},
 		"mume:10058250": {
-			"local": {"space": "space:moria", "at": [126.5, -207.0, 8.0], "origin": "hand", "evidence": "FEAT.939 study layout11 (2027-01-01)", "was": [120, -166, 0]}
+			"local": {"space": "space:moria", "at": [126.5, -207.0, 8.0], "origin": "hand", "evidence": "FEAT.939 study layout11 (2027-01-01)", "was": [120, -166, -1]}
 		},
 		"mume:8421647": {
-			"local": {"space": "space:moria", "at": [125.5, -207.0, 8.0], "origin": "hand", "evidence": "FEAT.939 study layout11 (2027-01-01)", "was": [119, -166, 0]}
+			"local": {"space": "space:moria", "at": [125.5, -207.0, 8.0], "origin": "hand", "evidence": "FEAT.939 study layout11 (2027-01-01)", "was": [119, -166, -1]}
 		},
 		"mume:8168348": {
-			"local": {"space": "space:moria", "at": [124.5, -207.0, 8.0], "origin": "hand", "evidence": "FEAT.939 study layout11 (2027-01-01)", "was": [118, -166, 0]}
+			"local": {"space": "space:moria", "at": [124.5, -207.0, 8.0], "origin": "hand", "evidence": "FEAT.939 study layout11 (2027-01-01)", "was": [118, -166, -1]}
 		},
 		"mume:6274966": {
-			"local": {"space": "space:moria", "at": [122.375, -207.34375, 8.0], "origin": "hand", "evidence": "FEAT.939 gap14 (2027-01-01): 4 m west and 11 m south, so that the fallen roof lies under the opening of 37810", "was": [116, -166, 0]},
+			"local": {"space": "space:moria", "at": [122.375, -207.34375, 8.0], "origin": "hand", "evidence": "FEAT.939 gap14 (2027-01-01): 4 m west and 11 m south, so that the fallen roof lies under the opening of 37810", "was": [116, -166, -1]},
 			"place": {"exit:down": {"at": [5.76, 7.1111], "facing": 270.0}, "exit:up": {"at": [-6.4, -7.1111], "facing": 0.0}},
 			"note": "FEAT.939 assemble12/clear (2027-01-01): the slope between 37805 and 37768 in one column, in the corner over 37805. Undo: drop `place` and this note. | FEAT.939 gap14 (2027-01-01): the drop between 37810 and 37768 in one column; the slope to 37805 stays where it was on the map. Undo: take 3-gap.diff back whole.",
 			"size": {"cells": [1.25, 1.6875], "in": "local", "origin": "hand", "evidence": "FEAT.939 gap14 (2027-01-01): 4 m west and 11 m south, so that the fallen roof lies under the opening of 37810"}
@@ -17444,55 +17444,55 @@
 			"size": {"cells": [1.25, 1.5], "evidence": "FEAT.939 study upper12/split (2027-01-01): 24 m north to south, for the two arms of the arch round the pillar", "in": "local", "origin": "hand"}
 		},
 		"mume:14288786": {
-			"local": {"space": "space:moria", "at": [123.5, -210.0, 8.0], "origin": "hand", "evidence": "FEAT.939 study layout11 (2027-01-01)", "was": [117, -169, 0]}
+			"local": {"space": "space:moria", "at": [123.5, -210.0, 8.0], "origin": "hand", "evidence": "FEAT.939 study layout11 (2027-01-01)", "was": [117, -169, -1]}
 		},
 		"mume:12874288": {
-			"local": {"space": "space:moria", "at": [124.5, -210.0, 8.0], "origin": "hand", "evidence": "FEAT.939 study layout11 (2027-01-01)", "was": [118, -169, 0]}
+			"local": {"space": "space:moria", "at": [124.5, -210.0, 8.0], "origin": "hand", "evidence": "FEAT.939 study layout11 (2027-01-01)", "was": [118, -169, -1]}
 		},
 		"mume:5673850": {
-			"local": {"space": "space:moria", "at": [125.5, -210.0, 8.0], "origin": "hand", "evidence": "FEAT.939 study layout11 (2027-01-01)", "was": [119, -169, 0]}
+			"local": {"space": "space:moria", "at": [125.5, -210.0, 8.0], "origin": "hand", "evidence": "FEAT.939 study layout11 (2027-01-01)", "was": [119, -169, -1]}
 		},
 		"mume:8638864": {
-			"local": {"space": "space:moria", "at": [126.46875, -210.5, 5.0], "origin": "hand", "evidence": "FEAT.939 assemble12/final, 2027-01-01: 1 m west, so that the middle leaves the half cell and the way rules do not stack it on 37475", "was": [120, -170, 0]},
+			"local": {"space": "space:moria", "at": [126.46875, -210.5, 5.0], "origin": "hand", "evidence": "FEAT.939 assemble12/final, 2027-01-01: 1 m west, so that the middle leaves the half cell and the way rules do not stack it on 37475", "was": [120, -170, 1]},
 			"size": {"cells": [1.0625, 1.0], "in": "local", "origin": "hand", "evidence": "FEAT.939 assemble12/final, 2027-01-01: 1 m west, so that the middle leaves the half cell and the way rules do not stack it on 37475"}
 		},
 		"mume:9455534": {
-			"local": {"space": "space:moria", "at": [122.5, -209.125, 8.0], "origin": "hand", "evidence": "FEAT.939 gap14 (2027-01-01): takes up what 37788 gave, so that the passage ends where it did", "was": [116, -168, 0]},
+			"local": {"space": "space:moria", "at": [122.5, -209.125, 8.0], "origin": "hand", "evidence": "FEAT.939 gap14 (2027-01-01): takes up what 37788 gave, so that the passage ends where it did", "was": [116, -168, -1]},
 			"size": {"cells": [1.0, 0.75], "in": "local", "origin": "hand", "evidence": "FEAT.939 gap14 (2027-01-01): takes up what 37788 gave, so that the passage ends where it did"}
 		},
 		"mume:1734959": {
-			"local": {"space": "space:moria", "at": [122.5, -208.46875, 8.0], "origin": "hand", "evidence": "FEAT.939 gap14 (2027-01-01): shorter at its north end, which 37768 takes", "was": [116, -167, 0]},
+			"local": {"space": "space:moria", "at": [122.5, -208.46875, 8.0], "origin": "hand", "evidence": "FEAT.939 gap14 (2027-01-01): shorter at its north end, which 37768 takes", "was": [116, -167, -1]},
 			"size": {"cells": [1.0, 0.5625], "in": "local", "origin": "hand", "evidence": "FEAT.939 gap14 (2027-01-01): shorter at its north end, which 37768 takes"}
 		},
 		"mume:10922572": {
-			"local": {"space": "space:moria", "at": [122.5, -206.0, 8.0], "origin": "hand", "evidence": "FEAT.939 study layout11 (2027-01-01)", "was": [116, -165, 0]}
+			"local": {"space": "space:moria", "at": [122.5, -206.0, 8.0], "origin": "hand", "evidence": "FEAT.939 study layout11 (2027-01-01)", "was": [116, -165, -1]}
 		},
 		"mume:12613534": {
-			"local": {"space": "space:moria", "at": [122.5, -205.0, 8.0], "origin": "hand", "evidence": "FEAT.939 study layout11 (2027-01-01)", "was": [116, -164, 0]}
+			"local": {"space": "space:moria", "at": [122.5, -205.0, 8.0], "origin": "hand", "evidence": "FEAT.939 study layout11 (2027-01-01)", "was": [116, -164, -1]}
 		},
 		"mume:13534445": {
-			"local": {"space": "space:moria", "at": [122.5, -204.0, 8.0], "origin": "hand", "evidence": "FEAT.939 study layout11 (2027-01-01)", "was": [116, -163, 0]}
+			"local": {"space": "space:moria", "at": [122.5, -204.0, 8.0], "origin": "hand", "evidence": "FEAT.939 study layout11 (2027-01-01)", "was": [116, -163, -1]}
 		},
 		"mume:4538023": {
-			"local": {"space": "space:moria", "at": [123.5, -204.0, 8.0], "origin": "hand", "evidence": "FEAT.939 study layout11 (2027-01-01)", "was": [117, -163, 0]}
+			"local": {"space": "space:moria", "at": [123.5, -204.0, 8.0], "origin": "hand", "evidence": "FEAT.939 study layout11 (2027-01-01)", "was": [117, -163, -1]}
 		},
 		"mume:15919618": {
-			"local": {"space": "space:moria", "at": [126.5, -204.0, 8.0], "origin": "hand", "evidence": "FEAT.939 study layout11 (2027-01-01)", "was": [120, -163, 0]}
+			"local": {"space": "space:moria", "at": [126.5, -204.0, 8.0], "origin": "hand", "evidence": "FEAT.939 study layout11 (2027-01-01)", "was": [120, -163, -1]}
 		},
 		"mume:14920536": {
-			"local": {"space": "space:moria", "at": [126.5, -205.0, 8.0], "origin": "hand", "evidence": "FEAT.939 study layout11 (2027-01-01)", "was": [120, -164, 0]}
+			"local": {"space": "space:moria", "at": [126.5, -205.0, 8.0], "origin": "hand", "evidence": "FEAT.939 study layout11 (2027-01-01)", "was": [120, -164, -1]}
 		},
 		"mume:10710484": {
-			"local": {"space": "space:moria", "at": [126.5, -206.0, 8.0], "origin": "hand", "evidence": "FEAT.939 study layout11 (2027-01-01)", "was": [120, -165, 0]}
+			"local": {"space": "space:moria", "at": [126.5, -206.0, 8.0], "origin": "hand", "evidence": "FEAT.939 study layout11 (2027-01-01)", "was": [120, -165, -1]}
 		},
 		"mume:13239173": {
-			"local": {"space": "space:moria", "at": [122.9375, -205.5, 5.0], "origin": "hand", "evidence": "FEAT.939 assemble12/clear (2027-01-01): out from under the crossing of Durin's Chimney, round the shaft's north side", "was": [114, -164, 0]},
+			"local": {"space": "space:moria", "at": [122.9375, -205.5, 5.0], "origin": "hand", "evidence": "FEAT.939 assemble12/clear (2027-01-01): out from under the crossing of Durin's Chimney, round the shaft's north side", "was": [114, -164, -2]},
 			"size": {"cells": [0.625, 4.0], "in": "local", "origin": "hand", "evidence": "FEAT.939 assemble12/clear (2027-01-01): out from under the crossing of Durin's Chimney, round the shaft's north side"},
 			"place": {"exit:up": {"at": [-2.88, -4.375], "facing": 270.0}},
 			"note": "FEAT.939 assemble12/clear (2027-01-01): the slope between 37805 and 37768 in one column, in the corner over 37805. Undo: drop `place` and this note."
 		},
 		"mume:4674623": {
-			"local": {"space": "space:moria", "at": [123.5, -204.0, 9.0], "origin": "hand", "evidence": "FEAT.939 study layout11 (2027-01-01)", "was": [117, -164, 0]}
+			"local": {"space": "space:moria", "at": [123.5, -204.0, 9.0], "origin": "hand", "evidence": "FEAT.939 study layout11 (2027-01-01)", "was": [117, -163, 0]}
 		},
 		"mume:9631024": {
 			"boundaries": {"east": "none", "north": "none", "south": "none", "west": "none"},
@@ -17510,14 +17510,14 @@
 			"size": {"cells": [2.75, 1.0], "in": "local", "origin": "hand", "evidence": "FEAT.939 study fit11/close (2027-01-01)"}
 		},
 		"mume:981980": {
-			"local": {"space": "space:moria", "at": [122.5, -210.0, 8.0], "origin": "hand", "evidence": "FEAT.939 study layout11 (2027-01-01)", "was": [116, -169, 0]}
+			"local": {"space": "space:moria", "at": [122.5, -210.0, 8.0], "origin": "hand", "evidence": "FEAT.939 study layout11 (2027-01-01)", "was": [116, -169, -1]}
 		},
 		"mume:2486650": {
-			"local": {"space": "space:moria", "at": [121.375, -207.0, 8.0], "origin": "hand", "evidence": "FEAT.939 gap14 (2027-01-01): 4 m shorter at its east end, which 37768 takes", "was": [115, -166, 0]},
+			"local": {"space": "space:moria", "at": [121.375, -207.0, 8.0], "origin": "hand", "evidence": "FEAT.939 gap14 (2027-01-01): 4 m shorter at its east end, which 37768 takes", "was": [115, -166, -1]},
 			"size": {"cells": [0.75, 1.0], "in": "local", "origin": "hand", "evidence": "FEAT.939 gap14 (2027-01-01): 4 m shorter at its east end, which 37768 takes"}
 		},
 		"mume:6140796": {
-			"local": {"space": "space:moria", "at": [123.5, -207.0, 8.0], "origin": "hand", "evidence": "FEAT.939 study layout11 (2027-01-01)", "was": [117, -166, 0]}
+			"local": {"space": "space:moria", "at": [123.5, -207.0, 8.0], "origin": "hand", "evidence": "FEAT.939 study layout11 (2027-01-01)", "was": [117, -166, -1]}
 		},
 		"mume:16615730": {
 			"local": {"space": "space:moria", "at": [126.5, -207.0, 4.0], "origin": "hand", "evidence": "FEAT.939 study fit11/close (2027-01-01)", "was": [130, -175, 0]},
@@ -17528,10 +17528,10 @@
 			"size": {"cells": [5.0, 1.0], "in": "local", "origin": "hand", "evidence": "FEAT.939 study fit11 (2027-01-01)"}
 		},
 		"mume:3537325": {
-			"local": {"space": "space:moria", "at": [128.0, -208.0, 6.0], "origin": "hand", "evidence": "FEAT.939 study fit11 (2027-01-01)", "was": [134, -167, 0]}
+			"local": {"space": "space:moria", "at": [128.0, -208.0, 6.0], "origin": "hand", "evidence": "FEAT.939 study fit11 (2027-01-01)", "was": [134, -167, 1]}
 		},
 		"mume:10066931": {
-			"local": {"space": "space:moria", "at": [128.0, -206.0, 6.0], "origin": "hand", "evidence": "FEAT.939 study fit11 (2027-01-01)", "was": [134, -165, 0]}
+			"local": {"space": "space:moria", "at": [128.0, -206.0, 6.0], "origin": "hand", "evidence": "FEAT.939 study fit11 (2027-01-01)", "was": [134, -165, 1]}
 		},
 		"mume:7359367": {
 			"local": {"space": "space:moria", "at": [128.875, -207.0, 0.0], "origin": "hand", "evidence": "FEAT.939 study fit11/close (2027-01-01)", "was": [128, -207, 0]},
@@ -17549,15 +17549,15 @@
 			"local": {"space": "space:moria", "at": [132.5, -200.5, 0.0], "origin": "hand", "evidence": "FEAT.939 study fit11/close (2027-01-01)", "was": [129, -202, 0]}
 		},
 		"mume:6124745": {
-			"local": {"space": "space:moria", "at": [120.0625, -204.0, 5.0], "origin": "hand", "evidence": "FEAT.939 assemble12/clear (2027-01-01): out from under the crossing of Durin's Chimney, round the shaft's north side", "was": [113, -164, 0]},
+			"local": {"space": "space:moria", "at": [120.0625, -204.0, 5.0], "origin": "hand", "evidence": "FEAT.939 assemble12/clear (2027-01-01): out from under the crossing of Durin's Chimney, round the shaft's north side", "was": [113, -164, -2]},
 			"size": {"cells": [5.125, 1.0], "in": "local", "origin": "hand", "evidence": "FEAT.939 assemble12/clear (2027-01-01): out from under the crossing of Durin's Chimney, round the shaft's north side"}
 		},
 		"mume:15608127": {
-			"local": {"space": "space:moria", "at": [117.875, -204.0, 8.0], "origin": "hand", "evidence": "FEAT.939 study fit11/close (2027-01-01)", "was": [114, -163, 0]},
+			"local": {"space": "space:moria", "at": [117.875, -204.0, 8.0], "origin": "hand", "evidence": "FEAT.939 study fit11/close (2027-01-01)", "was": [114, -163, -1]},
 			"size": {"cells": [2.75, 1.0], "in": "local", "origin": "hand", "evidence": "FEAT.939 study fit11/close (2027-01-01)"}
 		},
 		"mume:16416061": {
-			"local": {"space": "space:moria", "at": [120.625, -204.0, 8.0], "origin": "hand", "evidence": "FEAT.939 study fit11/close (2027-01-01)", "was": [115, -163, 0]},
+			"local": {"space": "space:moria", "at": [120.625, -204.0, 8.0], "origin": "hand", "evidence": "FEAT.939 study fit11/close (2027-01-01)", "was": [115, -163, -1]},
 			"size": {"cells": [2.75, 1.0], "in": "local", "origin": "hand", "evidence": "FEAT.939 study fit11/close (2027-01-01)"}
 		},
 		"mume:716422": {
@@ -17590,7 +17590,7 @@
 			"local": {"space": "space:moria", "at": [129.5, -208.0, 4.0], "origin": "hand", "evidence": "FEAT.939 study fit11/close (2027-01-01)", "was": [133, -176, 0]}
 		},
 		"mume:9819077": {
-			"local": {"space": "space:moria", "at": [116.75, -207.0, 8.0], "origin": "hand", "evidence": "FEAT.939 study fit11/close (2027-01-01)", "was": [112, -166, 0]},
+			"local": {"space": "space:moria", "at": [116.75, -207.0, 8.0], "origin": "hand", "evidence": "FEAT.939 study fit11/close (2027-01-01)", "was": [112, -166, -1]},
 			"size": {"cells": [4.5, 1.0], "in": "local", "origin": "hand", "evidence": "FEAT.939 study fit11/close (2027-01-01)"}
 		},
 		"mume:11205108": {
@@ -17598,43 +17598,43 @@
 			"size": {"cells": [3.75, 1.0], "in": "local", "origin": "hand", "evidence": "FEAT.939 study fit11/close (2027-01-01)"}
 		},
 		"mume:3887027": {
-			"local": {"space": "space:moria", "at": [117.875, -210.0, 8.0], "origin": "hand", "evidence": "FEAT.939 study fit11/close (2027-01-01)", "was": [114, -169, 0]},
+			"local": {"space": "space:moria", "at": [117.875, -210.0, 8.0], "origin": "hand", "evidence": "FEAT.939 study fit11/close (2027-01-01)", "was": [114, -169, -1]},
 			"size": {"cells": [2.75, 1.0], "in": "local", "origin": "hand", "evidence": "FEAT.939 study fit11/close (2027-01-01)"}
 		},
 		"mume:15020032": {
-			"local": {"space": "space:moria", "at": [120.625, -210.0, 8.0], "origin": "hand", "evidence": "FEAT.939 study fit11/close (2027-01-01)", "was": [115, -169, 0]},
+			"local": {"space": "space:moria", "at": [120.625, -210.0, 8.0], "origin": "hand", "evidence": "FEAT.939 study fit11/close (2027-01-01)", "was": [115, -169, -1]},
 			"size": {"cells": [2.75, 1.0], "in": "local", "origin": "hand", "evidence": "FEAT.939 study fit11/close (2027-01-01)"}
 		},
 		"mume:13081618": {
-			"local": {"space": "space:moria", "at": [133.25, -209.0, -1.0], "origin": "hand", "evidence": "FEAT.939 study vertical11/fold (2027-01-01)", "was": [117, -242, 0]},
+			"local": {"space": "space:moria", "at": [133.25, -209.0, -1.0], "origin": "hand", "evidence": "FEAT.939 study vertical11/fold (2027-01-01)", "was": [117, -243, -1]},
 			"size": {"cells": [1.5, 1.0], "in": "local", "origin": "hand", "evidence": "FEAT.939 study vertical11/fold (2027-01-01)"}
 		},
 		"mume:11167215": {
 			"place": {"exit:down": {"at": [-4.0, 6.8], "facing": 270.0}},
-			"local": {"space": "space:moria", "at": [132.5625, -209.0, -2.0], "origin": "hand", "evidence": "FEAT.939 study vertical11/fold (2027-01-01)", "was": [117, -241, 0]},
+			"local": {"space": "space:moria", "at": [132.5625, -209.0, -2.0], "origin": "hand", "evidence": "FEAT.939 study vertical11/fold (2027-01-01)", "was": [117, -243, -2]},
 			"size": {"cells": [1.375, 1.0], "in": "local", "origin": "hand", "evidence": "FEAT.939 study vertical11/fold (2027-01-01)"},
 			"note": "FEAT.939 data14 (2027-01-01): the stair between 38014 and 38015 in one column again, after the rooms moved. Undo: drop `place` and this sentence."
 		},
 		"mume:5653266": {
 			"place": {"exit:up": {"at": [3.111, 6.8], "facing": 270.0}},
-			"local": {"space": "space:moria", "at": [132.0, -209.0, -3.0], "origin": "hand", "evidence": "FEAT.939 study vertical11/fold (2027-01-01)", "was": [117, -240, 0]},
+			"local": {"space": "space:moria", "at": [132.0, -209.0, -3.0], "origin": "hand", "evidence": "FEAT.939 study vertical11/fold (2027-01-01)", "was": [117, -240, 3]},
 			"size": {"cells": [1.125, 1.0], "in": "local", "origin": "hand", "evidence": "FEAT.939 study vertical11/fold (2027-01-01)"},
 			"note": "FEAT.939 data14 (2027-01-01): the stair between 38014 and 38015 in one column again, after the rooms moved. Undo: drop `place` and this sentence."
 		},
 		"mume:12516727": {
 			"place": {"exit:down": {"at": [-1.2, -6.8], "facing": 270.0}},
-			"local": {"space": "space:moria", "at": [133.0625, -209.0, -3.0], "origin": "hand", "evidence": "FEAT.939 study pass11/shift (2027-01-01)", "was": [118, -240, 0]},
+			"local": {"space": "space:moria", "at": [133.0625, -209.0, -3.0], "origin": "hand", "evidence": "FEAT.939 study pass11/shift (2027-01-01)", "was": [118, -240, 3]},
 			"note": "FEAT.939 data14 (2027-01-01): the stair between 38012 and 38013 in one column again, after the rooms moved. Undo: drop `place` and this sentence."
 		},
 		"mume:12967042": {
 			"place": {"exit:up": {"at": [4.457, -6.8], "facing": 270.0}},
-			"local": {"space": "space:moria", "at": [132.5, -209.0, -4.0], "origin": "hand", "evidence": "FEAT.939 study vertical11/fold (2027-01-01)", "was": [118, -239, 0]},
+			"local": {"space": "space:moria", "at": [132.5, -209.0, -4.0], "origin": "hand", "evidence": "FEAT.939 study vertical11/fold (2027-01-01)", "was": [118, -237, 2]},
 			"size": {"cells": [1.75, 1.0], "in": "local", "origin": "hand", "evidence": "FEAT.939 study vertical11/fold (2027-01-01)"},
 			"note": "FEAT.939 data14 (2027-01-01): the stair between 38012 and 38013 in one column again, after the rooms moved. Undo: drop `place` and this sentence."
 		},
 		"mume:5068046": {
 			"place": {"exit:down": {"at": [6.8, -4.0], "facing": 180.0}},
-			"local": {"space": "space:moria", "at": [131.6875, -209.0, -5.0], "origin": "hand", "evidence": "FEAT.939 study pass11/shift (2027-01-01)", "was": [118, -238, 0]},
+			"local": {"space": "space:moria", "at": [131.6875, -209.0, -5.0], "origin": "hand", "evidence": "FEAT.939 study pass11/shift (2027-01-01)", "was": [118, -237, 1]},
 			"note": "FEAT.939 data14 (2027-01-01): the stair between 38010 and 38011 in one column again, after the rooms moved. Undo: drop `place` and this sentence."
 		},
 		"mume:16161483": {
