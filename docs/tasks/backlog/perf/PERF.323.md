@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Note 2027-01-01
+
+The list costs 1.53 to 1.68 ms each time it is made, and it was made in every frame. Kept now until the map or its land is another one: branch perf/323-hidden-list-0101 @ 1da78e3d20. Land in a settled view: 1.98 to 2.57 ms a frame before (the start room), 0.11 to 0.14 ms after (1607), headless on arch. found_land_smoke 57 checks green with the new check; no bake step wakes. Logs: storage/topics/arrival-minute-0101/now-1.log and now-3.log. Left: review, landing gate, hand over together with PERF.245.
