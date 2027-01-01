@@ -5,12 +5,17 @@ status: "open"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "House Kit Grey Havens"
 requests: ["64b8839d1b69d4e1476394d78fae40b8"]
 verification: {"visual": "Door leaves stay clear of eligible openings without creating a false usable door"}
 topic_plan: "self"
 fast_check: "open_leaves_smoke"
 deep_check: "Street and reverse views, other cultures, real and hidden door regressions"
+implementers: ["01a2ba48-15a0-7892-b09f-ea0ded9eaa7f", "House Kit Grey Havens"]
+stage: "in-progress"
+branch: "feat/929-open-leaves-0101"
+worktree: "mume3d-havens-four-0101"
+assignment: {"session": "01a2ba48-15a0-7892-b09f-ea0ded9eaa7f", "name": "House Kit Grey Havens", "machine": "archalpha", "worktree": "mume3d-havens-four-0101", "branch": "feat/929-open-leaves-0101", "started": "2027-01-01T00:38:23Z"}
 ---
 
 # FEAT.929 — House openings without a door in the map get a door leaf standing wide open, in all cities
