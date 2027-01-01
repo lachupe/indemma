@@ -18,34 +18,26 @@ Outcome: each finding is cured or answered here with its reason; code nobody cal
 Depends on: none
 Constraints: known_ways.gd, way_records.gd and doorway_openings.gd are shared with the bake: goes with a bake.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
-
 ## Acceptance
 
 - Each of the six findings has a line here: cured with a test, or why not.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Test: test_way_records_contract.py, way_records_smoke and way_object_smoke. Independent review 383 on 2027-01-01 (storage/topics/bugfixing-1230/review-392-397.md); a picture of a field gate swung open after the bake.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+All six hold on today's code and are cured on fix/way-faults-0101 @ 38692b693a (in fix/land-bake-d-0101, waits for the next bake):
+
+- P3J-3, code nobody calls: hang_way_door, hang_way_leaf, arch_leaf_of_lid and what only they used are gone; test_way_records_contract.py keeps them out.
+- P3J-4, an iron gate without its model: way_object.gd asks WayLid.bars_mesh() first; way_object_smoke stages the missing bars.
+- P3L-2, KnownWays.roads dropped a room's own arm behind a borrowed one: the order no longer matters; way_records_smoke. Three rooms had the order, none looked different.
+- P3L-3, WayRecords.encode() left out in_passage and the arrival offset of an arrow down: written now; only tests call it, no baked record changes.
+- P3L-4, side_hangs_own_gate() asked a face by its direction only: it asks as side_row() does; way_records_smoke. No face of the map was wrong.
+- P3L-5, a swung field or palisade gate reserved its floor like a slab: its reach follows the swing now; way_object_smoke. 328 gates, 320 reserved too little.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
-
-## Note 2026-12-31
-
-From FIX.2036, closed on the user's word of 31 Dec: the hidden gate 114027:north|114113:south is still to be looked at (about 1.41 high on face a).
+Updated: 2027-01-01 (CET)
+Next action: the next bake, then close

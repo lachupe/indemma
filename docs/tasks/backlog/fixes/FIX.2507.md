@@ -12,39 +12,25 @@ verification: {}
 # FIX.2507 — side_rock_faces_smoke red in one worktree: 8 faces of the angular rock have normals pointing inward
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: reported by House kit on 2027-01-01 (see the note below).
+Outcome: every face of the angular rock is lit from its outside.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- side_rock_faces_smoke finds no inward normal on any angular rock.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Test: side_rock_faces_smoke. Independent review 394 on 2027-01-01 (storage/topics/bugfixing-1230/review-392-397.md).
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Mended: src/runtime/rooms/rock_detail.gd settles the normals (fix/facing-and-rock-0101 @ 50a45cc661, in fix/client-bundle-b-0101).
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2027-01-01 (CET)
+Next action: land, then close
 
 ## Note 2027-01-01
 

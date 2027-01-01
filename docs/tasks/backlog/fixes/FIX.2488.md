@@ -12,36 +12,23 @@ verification: {}
 # FIX.2488 — Rest of the slit over a cave's lip: 120948 loses 30 looks, the ceiling's edge stands off the hall's sides at 63 corners
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: the rest left by FIX.2443, measured 2026-12-31.
+Outcome: from a cave beside a built hall nobody looks into nothing above the side of the hall.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Over every jamb corner of the map, the looks that end in nothing are counted before and after; what is left is named with its cause.
+- The shell grows by no more than one percent in triangles.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Test: test_cave_shell_overhead.py. Independent review 382b on 2027-01-01 (storage/topics/bugfixing-1230/review-392-397.md). After the bake a look up from a cave at a hall side.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Mended: face and lip over the whole hollow beside a built side (bake/cave_shell/mesh.py headed(), rock_lid(); in fix/land-bake-d-0101). Looks into nothing 70854 of 131403 before, 1123 of 138537 after; corners with one 787 before, 217 after: not at zero, the rest stays open here. Waits for the next bake.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2027-01-01 (CET)
+Next action: land, then close

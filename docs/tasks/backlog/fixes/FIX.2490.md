@@ -26,7 +26,7 @@ Constraints: `settlements.gd` decides which rooms count as buildings when `found
 
 ## Validation
 
-The new test, then `tools/found_refresh.sh` and a comparison of `data/overlays/found.json`.
+Test: test_roofless_names.py, then `tools/found_refresh.sh` and a comparison of `data/overlays/found.json`.
 
 ## Decisions and evidence
 
@@ -35,7 +35,3 @@ Not changed with the shared city bake, on purpose: the coordinator, 2026-12-31.
 ## Handoff / resume
 
 Next action: the test first, red, then the list.
-
-## Validation
-
-Test only: the new Python test that holds both name lists equal.
