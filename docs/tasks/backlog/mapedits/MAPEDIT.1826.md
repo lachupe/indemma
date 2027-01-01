@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1826"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -13,12 +13,11 @@ topic_plan: "self"
 fast_check: "the focused tests on the branch"
 deep_check: "the request camera after the bake"
 reporter: "86c4c606"
-implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "Mapedit and map fixes"]
 landed: "bfc1280a2243 2026-12-31"
-review: {"reviewer": "independent reviewer of the Lorien branches", "model": "opus", "day": "2026-12-31", "sha": "25ef9db198ff", "verdict": "land", "check": ["test_lorien_rooms.py"], "remaining": "the look at the baked world", "source": "<storage>/topics/lorien-1230/REVIEW-3.md", "topic": {}, "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d", "landed": "bfc1280a2243 2026-12-31"}
 visual_proof: {"landed": "bfc1280a2243 2026-12-31", "scope": "1ebf3f9f656b89b28cfb08d67ed442a8a35e58ccd4480190013c22b0c0b3ccf9", "cameras": ["21957|6352:1.55:1777.7:89.6:-1.1"], "pictures": ["<keep>/finds/after-pictures/MAPEDIT.1826/de88014e4ac5087c951ffae451a62b88bbb5fbe462cff60a03ec155d1cd7dcfc-2027-01-01-21957-player.png", "<keep>/finds/after-pictures/MAPEDIT.1826/83eb2bd324b2c9c843596a0208923151cc40cf87d438556c6fe20d89ceeece2f-2027-01-01-21957-overview.png"], "condition": "Check every requested change in the reported room and inspect the whole room", "head": "7905a77fa82959a10b1dc2a5e556a89c298800b7", "reason": "yes: the window that was not elven is gone, no window stands on any side seen (MAPEDIT.1826/21957-player, MAPEDIT.1827/21957-player)"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: the look at the baked world; a review of what landed (25 commit(s) with changes after the judged 25ef9db198ff)"
+implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "Mapedit and map fixes"]
+review: {"reviewer": "a97c951517ec37e07", "model": "opus", "day": "2027-01-01", "sha": "f4a78ddde9e5", "verdict": "land", "check": ["test_lorien_rooms.py", "test_side_compose.py"], "source": "<storage>/topics/town-reports-1231/REVIEW-landed2.md", "landed": "bfc1280a2243 2026-12-31", "topic": {}, "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d"}
+closed: "2027-01-01"
 ---
 
 # MAPEDIT.1826 — Is this elven window???
@@ -157,3 +156,14 @@ Outcome / batch / undo / visual acceptance: pending.
 The pictures the verifier passed it on (kept, FIX.791):
 - <keep>/finds/after-pictures/MAPEDIT.1826/de88014e4ac5087c951ffae451a62b88bbb5fbe462cff60a03ec155d1cd7dcfc-2027-01-01-21957-player.png
 - <keep>/finds/after-pictures/MAPEDIT.1826/83eb2bd324b2c9c843596a0208923151cc40cf87d438556c6fe20d89ceeece2f-2027-01-01-21957-overview.png
+
+## Independent review 2027-01-01 · f4a78ddde9e5 · a97c951517ec37e07
+
+- reviewer: a97c951517ec37e07
+- model: opus
+- day: 2027-01-01
+- sha: f4a78ddde9e5
+- verdict: land
+- check: test_lorien_rooms.py, test_side_compose.py
+- source: <storage>/topics/town-reports-1231/REVIEW-landed2.md
+- recorded_by: 2e348d3e-1bd7-53f9-a43e-a98404ee970d
