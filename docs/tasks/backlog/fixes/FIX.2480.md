@@ -6,9 +6,12 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 requests: ["e53702553b8244253a13d4f31ac1dbec"]
 review: {"reviewer": "tower reviewer (fresh)", "model": "opus", "day": "2026-12-31", "sha": "93308c05d483", "verdict": "land", "check": ["lane_bend_smoke"], "remaining": "run lane_bend_smoke; look at the hatch of 17856 while moving", "source": "<storage>/topics/town-reports-1231/REVIEW-tower.md", "topic": {}, "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d"}
+verification: {"scenario": "On 17856 the floor round the hatch keeps still while the camera moves"}
+topic_plan: "self"
+fast_check: "lane_bend_smoke"
+deep_check: "landing gate"
 ---
 
 # FIX.2480 — Tower at the Gate 17856: the floor round the hatch flickers
