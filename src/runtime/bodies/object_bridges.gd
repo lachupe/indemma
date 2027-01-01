@@ -53,6 +53,8 @@ static func build_bridge(view: RoomObjectView, variant: String) -> void:
 	match variant:
 		"silver", "gilded":
 			build_bridge_silver(view)
+		SilverSpan.LOOK:
+			SilverSpan.build(view)
 		"iron":
 			var metal: Material = deck_iron()
 			view.box(Vector3(0, -0.15, 0), Vector3(DECK_LENGTH, 0.3, WayShape.deck_width()), deck_iron(true))
@@ -140,7 +142,7 @@ static func deck_rect(view: Node3D) -> Rect2:
 ## The look an arm of an L is built in: a stand-in whose piers, columns, arches or legs would stand at the turn, in the middle
 ## of the room ("its 'feet' on the outside parts of the room", the user, 2026-10-27), takes its plain deck there.
 const TURN_LOOKS: Dictionary = {"viaduct": "stone", "viaduct_ruined": "stone", "stone_arch": "stone", "stone_piers": "stone",
-	"stone_ruined": "stone", "elven": "marble", "trunk": "fallen",
+	"stone_ruined": "stone", "elven": "marble", "trunk": "fallen", SilverSpan.LOOK: "silver",
 	"log": LOG_ARM}
 
 ## A deck that turns a corner (RoomObjectView.turn; FEAT.124, MAPEDIT.146 "we need L formed bridges", Bridge over a Pool of

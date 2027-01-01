@@ -1537,6 +1537,24 @@
    "state": "open"
   },
   {
+   "id": "bridge.hangers",
+   "sees": "where the chains of a hung bridge stand and how high they rise: a silver bridge whose catalogue material is silver-clad iron (data/props/bridges.json) is built as SilverSpan.LOOK, a hanger at each of its stations where the deck's side is closed; the deck keeps the hanger up to the collar of its rail, and the rest, with the socket, hangs under the room's ceiling node up to the height RoomCeiling gives over that very point, so it goes and comes with the ceiling; a deck that turns a corner has none",
+   "stage": "game runtime",
+   "owner": "src/runtime/bodies/silver_span.gd:stations",
+   "record": "",
+   "readers": [
+    "src/runtime/rooms/silver_chains.gd:build"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/silver_span_smoke.gd"
+   ],
+   "drawn_check": "tests/silver_chains_smoke.gd (every socket meets the ceiling drawn over it)",
+   "ticket": "FEAT.937",
+   "state": "open"
+  },
+  {
    "id": "bridge.pier_face",
    "sees": "how far in from its bank the solid end of a bridge stands at the water of the room under it, so that a way out of that room drawn in the bridge's end (the bake's abutment_opening) stands on that face and is never buried in the pier: measured on the meshes of the deck as drawn, BridgeAbutment.DEPTH at the least (FIX.1533)",
    "stage": "game runtime",

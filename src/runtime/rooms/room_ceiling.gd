@@ -136,6 +136,8 @@ static func build(view: MapRoomView, catalogue: MapCatalogue = null, overlay: Ma
 	if TypedRead.flag(plan, "dwarven"):
 		const DwarvenGalleries = preload("res://src/runtime/rooms/dwarven_galleries.gd")
 		DwarvenGalleries.build(node, view, catalogue, plan)
+	const SilverChains = preload("res://src/runtime/rooms/silver_chains.gd")
+	SilverChains.build(node, view, catalogue, overlay, plan)
 	DwarvenFront.close(node, view, catalogue, overlay, plan)
 	return node
 
