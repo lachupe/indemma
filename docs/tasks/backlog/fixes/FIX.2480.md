@@ -1,7 +1,7 @@
 ---
 id: "FIX.2480"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ deep_check: "landing gate"
 implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "Pull"]
 landed: "80dae7b0c2eb 2027-01-01"
 review: {"reviewer": "tower reviewer (fresh)", "model": "opus", "day": "2026-12-31", "sha": "93308c05d483", "verdict": "land", "check": ["lane_bend_smoke"], "remaining": "run lane_bend_smoke; look at the hatch of 17856 while moving", "source": "<storage>/topics/town-reports-1231/REVIEW-tower.md", "topic": {}, "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d", "landed": "80dae7b0c2eb 2027-01-01"}
-stage: "shots"
-stage_note: "landed 2027-01-01; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: the rest of the work: run lane_bend_smoke; look at the hatch of 17856 while moving; the picture check (the request stores a camera) \u00b7 planned: scenario \u00b7 On 17856 the floor round the hatch keeps still while the camera moves"
+user_word: {"quote": "Close all tickets in the verify category.", "day": "2027-01-01", "source": "chat 2027-01-01", "recorded_by": "unregistered"}
+closed: "2027-01-01"
 ---
 
 # FIX.2480 — Tower at the Gate 17856: the floor round the hatch flickers
@@ -69,3 +69,9 @@ Blockers / unverified: the look at the landed build
 ## Pictures, 2027-01-01
 
 On 731735053e (the fix, before any landing): 17856 tower top with a clean hatch, 113516 balcony with boards, 104123 courtyard still paved. Right. (storage/topics/town-reports-1231/pics-main/tower-hatch.png, balcony-113516.png, floor-104123.png)
+
+## Closed by the user, 2027-01-01
+
+> Close all tickets in the verify category.
+
+Source: chat 2027-01-01. Recorded by unregistered.

@@ -1,7 +1,7 @@
 ---
 id: "FIX.1292"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ requests: ["a249447102492a7185a51ae917251fe1"]
 track: "House kit track"
 implementers: ["01a290a3-bbc2-75e1-8f13-df40e1108778", "House Kit", "House Kit New", "b5bb35e7-977c-51c0-8307-92df59a21192"]
 landed: "0a754e9ea098 2027-01-01"
-stage: "shots"
-stage_note: "landed 2027-01-01; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: an independent review; camera unclear: the text of FIX.1292 names FIX.1291, MAPEDIT.1482; say whose request it is with task_index.py set FIX.1292 --request=ID, or --drop-request=ID --note=WHY where it is only quoted; the picture check (the request stores a camera)"
+user_word: {"quote": "Close all tickets in the verify category.", "day": "2027-01-01", "source": "chat 2027-01-01", "recorded_by": "unregistered"}
+closed: "2027-01-01"
 ---
 
 # FIX.1292 — Resolve house footprints, openings and roofs from one plan including partial plots
@@ -102,3 +102,9 @@ Follow-up, small: 649's stone foot on the side it shares with 650 (0.46 m open a
 ## Note 2027-01-01
 
 2027-01-01. User “Review current work, review grey havens and in general houses without doors.” Opposite case to concealed framing. At cb0ed92228 and 15326f9d2e six exterior plans force a blind front for a door assigned to the model. Check 12198 south, 13150 south, 11288 west, 649 north, 16852 east, 3131 south in Discovery off, on before and after finding, reopen and reload. Expect a concealed wall or appropriate painted door per ADR 0504 before discovery and a working model leaf after. Check secondary 12198 west and 11288 east independently. No standard replacement leaf on the ruined inn, Elostirion or thicket until separately checked. Evidence storage/topics/buildings-study-1231/door-review/{model.log,havens-blind.log,blind.log}. Grey Havens 1637 west is an open route to Small Library 1697, preserve it. No game change.
+
+## Closed by the user, 2027-01-01
+
+> Close all tickets in the verify category.
+
+Source: chat 2027-01-01. Recorded by unregistered.

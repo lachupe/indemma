@@ -1,7 +1,7 @@
 ---
 id: "FIX.2459"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -13,8 +13,8 @@ deep_check: "landing gate and a picture from the stored camera"
 implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
 landed: "811a72f02abc 2027-01-01"
 review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "0e0d4848b0", "verdict": "land", "check": ["test_frame_land.py"], "source": "<storage>/topics/bugfixing-1230/review-342.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780", "landed": "811a72f02abc 2027-01-01"}
-stage: "live"
-stage_note: "Missing to close: camera unclear: the text of FIX.2459 names FIX.2430; say whose request it is with task_index.py set FIX.2459 --request=ID, or --drop-request=ID --note=WHY where it is only quoted \u00b7 planned: scenario \u00b7 From 103155 the ground beside the guard room has the field's look, without bare patches or holes"
+user_word: {"quote": "Close all tickets in the verify category.", "day": "2027-01-01", "source": "chat 2027-01-01", "recorded_by": "unregistered"}
+closed: "2027-01-01"
 ---
 
 
@@ -63,3 +63,9 @@ Next action: find what draws the bare patch
 - check: test_frame_land.py
 - source: <storage>/topics/bugfixing-1230/review-342.md
 - recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
+
+## Closed by the user, 2027-01-01
+
+> Close all tickets in the verify category.
+
+Source: chat 2027-01-01. Recorded by unregistered.

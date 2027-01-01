@@ -1,7 +1,7 @@
 ---
 id: "FIX.2486"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -12,8 +12,8 @@ fast_check: "tests.test_open_span_sides"
 deep_check: "tests.test_cave_shell_corners, open_rock_sights_smoke"
 implementers: ["Ost-in-Edhil worker", "dc73de77-bf43-56c9-b76a-2f66ea4efb29"]
 landed: "494983432e16 2027-01-01"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
+user_word: {"quote": "Close all tickets in the verify category.", "day": "2027-01-01", "source": "chat 2027-01-01", "recorded_by": "unregistered"}
+closed: "2027-01-01"
 ---
 
 # FIX.2486 — A bridge over a cave's open water stands between full walls: its long sides hide the water (13361, 13367)
@@ -87,3 +87,9 @@ Validation: the landing gate passed on the tip (40 Python modules; ceiling_openi
 No picture or bake yet
 Next action: House Kit New joins it to integration/shared-bake-0101, which holds 022ced99e1; then the look in the baked game
 Blockers / unverified: the joined rock with FEAT.925 and FIX.2246 is not tested; how it looks in the game; both halves land together or not at all
+
+## Closed by the user, 2027-01-01
+
+> Close all tickets in the verify category.
+
+Source: chat 2027-01-01. Recorded by unregistered.

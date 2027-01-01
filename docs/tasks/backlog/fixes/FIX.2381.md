@@ -1,7 +1,7 @@
 ---
 id: "FIX.2381"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ track: "Bugfixing"
 landed: "4aa79e65d4bb 2027-01-01"
 implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing", "mume-7c"]
 review: {"reviewer": "independent reviewer of reviews 392-407", "model": "Fable 5.2", "day": "2027-01-01", "sha": "377092dba1", "verdict": "land", "check": ["test_cave_shell.py"], "remaining": "Review 398b: cave_secret_patches_smoke and four views (been above, only below, found from below, Discovery off) are owed.", "source": "<storage>/topics/bugfixing-1230/review-392-397.md", "landed": "4aa79e65d4bb 2027-01-01", "topic": {}, "recorded_by": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: Review 398b: cave_secret_patches_smoke and four views (been above, only below, found from below, Discovery off) are owed. \u00b7 planned: scenario \u00b7 In 4020 the floor is open over the way down with nothing found; 3852 alone shows nothing"
+user_word: {"quote": "Close all tickets in the verify category.", "day": "2027-01-01", "source": "chat 2027-01-01", "recorded_by": "unregistered"}
+closed: "2027-01-01"
 ---
 
 # FIX.2381 — A cave floor stays whole over a way down that is open to see from above
@@ -86,3 +86,9 @@ Plan only, not built (branch fix/ways-next-0101). The level side passage to the 
 - remaining: Review 398b: cave_secret_patches_smoke and four views (been above, only below, found from below, Discovery off) are owed.
 - source: <storage>/topics/bugfixing-1230/review-392-397.md
 - recorded_by: 2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a
+
+## Closed by the user, 2027-01-01
+
+> Close all tickets in the verify category.
+
+Source: chat 2027-01-01. Recorded by unregistered.

@@ -1,7 +1,7 @@
 ---
 id: "FIX.2482"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -13,8 +13,8 @@ fast_check: "python3 -m unittest tests.test_post_foot tests.test_side_kits"
 deep_check: "bake and pictures of the named rooms"
 implementers: ["House Kit New", "b5bb35e7-977c-51c0-8307-92df59a21192"]
 landed: "e9941d6aa59b 2027-01-01"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
+user_word: {"quote": "Close all tickets in the verify category.", "day": "2027-01-01", "source": "chat 2027-01-01", "recorded_by": "unregistered"}
+closed: "2027-01-01"
 ---
 
 # FIX.2482 — A wall post at a floor's corner hangs in the air
@@ -49,3 +49,9 @@ fifth is 99002 east, see the acceptance.
 Implemented: `bake/side_pieces/piece_footing.py` reach_ground(), called by side_pieces.run().
 Next action: review, gate, then the shared bake.
 Blockers / unverified: not baked, not seen in the game. Storeys of no frame are left out by the rule and were not laid.
+
+## Closed by the user, 2027-01-01
+
+> Close all tickets in the verify category.
+
+Source: chat 2027-01-01. Recorded by unregistered.

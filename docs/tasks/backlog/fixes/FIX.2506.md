@@ -1,7 +1,7 @@
 ---
 id: "FIX.2506"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -10,8 +10,8 @@ verification: {}
 landed: "c257659947be 2027-01-01"
 implementers: ["Bugfixing"]
 review: {"reviewer": "independent reviewer of review 387", "model": "Fable", "day": "2027-01-01", "sha": "4a366ed1dc", "verdict": "land", "check": ["test_shared_split.py", "test_quick_gate_cache.py"], "remaining": "Review 387 passes the Python part only and held the engine part at 436ce5d1da until it ran; the windowed quit with memory perturbed was not tried.", "source": "<storage>/topics/bugfixing-1230/review-387.md", "landed": "c257659947be 2027-01-01", "topic": {}, "recorded_by": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: Review 387 passes the Python part only and held the engine part at 436ce5d1da until it ran; the windowed quit with memory perturbed was not tried.; a review of what landed (7 commit(s) with changes after the judged 4a366ed1dc)"
+user_word: {"quote": "Close all tickets in the verify category.", "day": "2027-01-01", "source": "chat 2027-01-01", "recorded_by": "unregistered"}
+closed: "2027-01-01"
 ---
 
 # FIX.2506 — A headless engine crashes while it closes after passed checks, and the shared test runner blames the next check in the list
@@ -70,3 +70,9 @@ Found 1 Jan 2027 while sorting the map reds of 0.6.3 (FIX.2502). In the map run 
 - remaining: Review 387 passes the Python part only and held the engine part at 436ce5d1da until it ran; the windowed quit with memory perturbed was not tried.
 - source: <storage>/topics/bugfixing-1230/review-387.md
 - recorded_by: 2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a
+
+## Closed by the user, 2027-01-01
+
+> Close all tickets in the verify category.
+
+Source: chat 2027-01-01. Recorded by unregistered.

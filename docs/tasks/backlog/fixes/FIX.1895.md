@@ -1,7 +1,7 @@
 ---
 id: "FIX.1895"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -15,8 +15,8 @@ landed: "38acdce06fd4 2027-01-01"
 landed_work: "dbb70b0db303"
 implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing", "Bugfixing laptop", "a56baaac-bcaf-4ac6-850e-4e4f6c8c03c0", "session fix-1895-1890"]
 review: {"reviewer": "Reviews (Antigravity)", "model": "Gemini Neon", "day": "2026-12-31", "sha": "dbb70b0db3", "verdict": "land", "check": ["test_river_valley.py"], "remaining": "After-bake counts (dry rooms raised, unmet story pairs, steep walks) are not yet taken.", "source": "<storage>/topics/bugfixing-1230/reviews/review-370.md", "landed": "38acdce06fd4 2027-01-01", "topic": {}, "recorded_by": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: After-bake counts (dry rooms raised, unmet story pairs, steep walks) are not yet taken. \u00b7 planned: scenario \u00b7 no stretch of water rises along its course in the whole-map count; the stream at 118797 falls all the way after the bake"
+user_word: {"quote": "Close all tickets in the verify category.", "day": "2027-01-01", "source": "chat 2027-01-01", "recorded_by": "unregistered"}
+closed: "2027-01-01"
 ---
 
 # FIX.1895 — Water runs uphill where no flow fact says which way it goes, the stream at 118794 by 5.9
@@ -132,3 +132,9 @@ W13 31 Dec (measured on main's final levels, nothing built): planes step_rivers(
 - remaining: After-bake counts (dry rooms raised, unmet story pairs, steep walks) are not yet taken.
 - source: <storage>/topics/bugfixing-1230/reviews/review-370.md
 - recorded_by: 2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a
+
+## Closed by the user, 2027-01-01
+
+> Close all tickets in the verify category.
+
+Source: chat 2027-01-01. Recorded by unregistered.

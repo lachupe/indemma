@@ -1,7 +1,7 @@
 ---
 id: "FIX.2495"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ landed: "b1682cfe8bf4 2027-01-01"
 landed_work: "1549c3363ae9"
 implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
 review: {"reviewer": "independent reviewer of reviews 392-407", "model": "Fable 5.2", "day": "2027-01-01", "sha": "fcbacb9ae8", "verdict": "land", "check": ["test_cave_shell.py"], "remaining": "Review 399b: baked formation tiles and views from the water and a bridge are owed; too little clearance is not reported by the code.", "source": "<storage>/topics/bugfixing-1230/review-392-397.md", "landed": "b1682cfe8bf4 2027-01-01", "topic": {}, "recorded_by": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: Review 399b: baked formation tiles and views from the water and a bridge are owed; too little clearance is not reported by the code.; a review of what landed (4 commit(s) with changes after the judged fcbacb9ae8)"
+user_word: {"quote": "Close all tickets in the verify category.", "day": "2027-01-01", "source": "chat 2027-01-01", "recorded_by": "unregistered"}
+closed: "2027-01-01"
 ---
 
 # FIX.2495 — Cave roofs over water omit named stalactites, including the pair at Dol Guldur
@@ -63,3 +63,9 @@ Capture rooms: 115884 115877 115873 115893
 - remaining: Review 399b: baked formation tiles and views from the water and a bridge are owed; too little clearance is not reported by the code.
 - source: <storage>/topics/bugfixing-1230/review-392-397.md
 - recorded_by: 2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a
+
+## Closed by the user, 2027-01-01
+
+> Close all tickets in the verify category.
+
+Source: chat 2027-01-01. Recorded by unregistered.

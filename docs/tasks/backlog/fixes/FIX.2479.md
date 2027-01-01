@@ -1,7 +1,7 @@
 ---
 id: "FIX.2479"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ deep_check: "landing gate"
 implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "Pull"]
 landed: "e8c21bfe23c6 2027-01-01"
 review: {"reviewer": "cove reviewer (fresh)", "model": "opus", "day": "2026-12-31", "sha": "93308c05d483", "verdict": "land", "check": ["room_steps_smoke"], "remaining": "run room_steps_smoke; walk 17856 and the corners of 11586 in the game", "source": "<storage>/topics/town-reports-1231/REVIEW-tower.md", "topic": {}, "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d", "landed": "e8c21bfe23c6 2027-01-01"}
-stage: "shots"
-stage_note: "landed 2027-01-01; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: the rest of the work: run room_steps_smoke; walk 17856 and the corners of 11586 in the game; the picture check (the request stores a camera) \u00b7 planned: scenario \u00b7 On 17856 and 11586 the player walks to the parapet on every side and never past it"
+user_word: {"quote": "Close all tickets in the verify category.", "day": "2027-01-01", "source": "chat 2027-01-01", "recorded_by": "unregistered"}
+closed: "2027-01-01"
 ---
 
 # FIX.2479 — Tower at the Gate 17856: walking stops short of the parapet, at a radius round the middle
@@ -65,3 +65,9 @@ Blockers / unverified: the look at the landed build
 - remaining: run room_steps_smoke; walk 17856 and the corners of 11586 in the game
 - source: <storage>/topics/town-reports-1231/REVIEW-tower.md
 - recorded_by: 2e348d3e-1bd7-53f9-a43e-a98404ee970d
+
+## Closed by the user, 2027-01-01
+
+> Close all tickets in the verify category.
+
+Source: chat 2027-01-01. Recorded by unregistered.

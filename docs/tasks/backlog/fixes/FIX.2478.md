@@ -1,7 +1,7 @@
 ---
 id: "FIX.2478"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -10,9 +10,9 @@ verification: {}
 requests: ["6a1281a524c1567bb1f23b9cced423ab"]
 landed: "43a86d074255 2027-01-01"
 review: {"reviewer": "aed84b773c8389efd", "model": "opus", "day": "2026-12-31", "sha": "ec892500406c", "verdict": "land", "check": ["test_edges_doors.py", "test_edges_door_look.py", "covered_side_leaf_smoke"], "remaining": "stand-in rows for both leaves before landing; run covered_side_leaf_smoke; bake edges; then find and look at 13337 west, 9220 east, 11555 east", "source": "<storage>/topics/town-reports-1231/REVIEW-doors.md", "topic": {}, "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d", "landed": "43a86d074255 2027-01-01"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: stand-in rows for both leaves before landing; run covered_side_leaf_smoke; bake edges; then find and look at 13337 west, 9220 east, 11555 east; the builder's name, to know the review is independent (ticket_review.py attribute FIX.2478 --session=NAME); the picture check (the request stores a camera)"
 implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d"]
+user_word: {"quote": "Close all tickets in the verify category.", "day": "2027-01-01", "source": "chat 2027-01-01", "recorded_by": "unregistered"}
+closed: "2027-01-01"
 ---
 
 # FIX.2478 — Exercise Yard 3856: the door is a small dark leaf standing loose in a wide opening
@@ -71,3 +71,9 @@ Blockers / unverified: <explicit, or none>
 ## Stand-in rows in
 
 Both leaves' rows are on integration/town-bake-1231 @ 0f26462076e90a62c9f84feaf513248907f6929a, which joins the Fornost objects, the found doors and Small Cove for the next planned bake. 467 Python tests pass there; the smokes have not run.
+
+## Closed by the user, 2027-01-01
+
+> Close all tickets in the verify category.
+
+Source: chat 2027-01-01. Recorded by unregistered.

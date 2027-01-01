@@ -1,7 +1,7 @@
 ---
 id: "FIX.2407"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P3"
 area: "fix"
 renamed_from: []
@@ -15,8 +15,8 @@ landed: "74926223b4f9 2027-01-01"
 landed_work: "376476b8b487"
 implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
 review: {"reviewer": "independent reviewer of review 416", "model": "Claude Opus 5.6", "day": "2027-01-01", "sha": "0821cb0411", "verdict": "land", "check": ["test_cave_shell_overhead.py"], "remaining": "The hole check still forgives edges at a built room of a storey above that stands beside the cave, which the second acceptance line rules out: count them over all frames and show rock behind each, or change the line with the reason.", "source": "<storage>/topics/bugfixing-1230/review-392-397.md", "landed": "74926223b4f9 2027-01-01", "topic": {}, "recorded_by": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: The hole check still forgives edges at a built room of a storey above that stands beside the cave, which the second acceptance line rules out: count them over all frames and show rock behind each, or change the line with the reason. \u00b7 planned: scenario \u00b7 The hole check looks under every built room and Moria's way down in 34322 is closed"
+user_word: {"quote": "Close all tickets in the verify category.", "day": "2027-01-01", "source": "chat 2027-01-01", "recorded_by": "unregistered"}
+closed: "2027-01-01"
 ---
 
 # FIX.2407 — The cave shell's hole check does not look under a built room: a way down in Moria 34322 has a gap beside room 34323
@@ -83,3 +83,9 @@ Blockers / unverified: none.
 - remaining: The hole check still forgives edges at a built room of a storey above that stands beside the cave, which the second acceptance line rules out: count them over all frames and show rock behind each, or change the line with the reason.
 - source: <storage>/topics/bugfixing-1230/review-392-397.md
 - recorded_by: 2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a
+
+## Closed by the user, 2027-01-01
+
+> Close all tickets in the verify category.
+
+Source: chat 2027-01-01. Recorded by unregistered.

@@ -1,7 +1,7 @@
 ---
 id: "FIX.2428"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -16,8 +16,8 @@ implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing", "mume-bc"]
 landed: "d74301ed43a6 2027-01-01"
 landed_work: "bc61227e00b9"
 review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "bc61227e00", "verdict": "land", "check": ["test_ground_ways.py"], "source": "<storage>/topics/bugfixing-1230/review-346.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780", "landed": "d74301ed43a6 2027-01-01"}
-stage: "shots"
-stage_note: "landed 2027-01-01; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: the picture check (the request stores a camera) \u00b7 planned: scenario \u00b7 The ladder down from 5549 touches the bridge"
+user_word: {"quote": "Close all tickets in the verify category.", "day": "2027-01-01", "source": "chat 2027-01-01", "recorded_by": "unregistered"}
+closed: "2027-01-01"
 ---
 
 # FIX.2428 — The Last Bridge: the ladder down hangs free, away from the bridge
@@ -63,3 +63,9 @@ Next action: Bugfixing
 - check: test_ground_ways.py
 - source: <storage>/topics/bugfixing-1230/review-346.md
 - recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
+
+## Closed by the user, 2027-01-01
+
+> Close all tickets in the verify category.
+
+Source: chat 2027-01-01. Recorded by unregistered.

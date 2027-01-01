@@ -1,7 +1,7 @@
 ---
 id: "FIX.1953"
 kind: "fix"
-status: "parked"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ landed: "e98516c1f13c 2026-12-28"
 landed_work: "d67747a9cbe6"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "6bd69ee95379", "verdict": "land", "check": ["frame_land_made_up_smoke"], "remaining": "the picture of Fornost's cliff by day", "source": "storage/topics/bugfixing-1224b/review-independent-102.md", "landed": "e98516c1f13c 2026-12-28", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: the picture of Fornost's cliff by day \u00b7 planned: scenario \u00b7 Fornost's cliff reads as rock by day with an even slope edge, by picture"
+user_word: {"quote": "Close all tickets in the verify category.", "day": "2027-01-01", "source": "chat 2027-01-01", "recorded_by": "unregistered"}
+closed: "2027-01-01"
 ---
 
 # FIX.1953 — Fornost's high cliff is nearly black and its slope has a saw-toothed edge
@@ -106,3 +106,9 @@ Nearly black is only shade: the face is rock with the right ground average; the 
 ## Decisions and evidence
 
 28 Dec: the client trial fix/1953-cliff-face-1228 @ c64b5ad1d1 (rock beds and clefts by shader on near-vertical land) is DROPPED by the bug fixing session after the before and after pictures: noisy bands and glaring white upright streaks, still black between them. Never merge it. Causes: near black is shade (the east face gets no direct sun after noon) on dark rock, no material or normals fault; ribs come from course_cliffs() in bake/side_pieces/frame_land.py (inferred from the code), the saw-toothed foot from the ramp flanks (FACE_HOLD, FACE_BACK); the height belongs there (hand row in layout_hand.json, room 3851: 'sheer... about a hundred yards straight up'). 11 of 619 frames have drops over 10 units, 2 over 30 (Fornost, Dunland). Next: cure ribs and foot in the bake step, with the next planned bake; then judge the shade again.
+
+## Closed by the user, 2027-01-01
+
+> Close all tickets in the verify category.
+
+Source: chat 2027-01-01. Recorded by unregistered.

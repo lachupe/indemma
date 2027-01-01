@@ -1,7 +1,7 @@
 ---
 id: "FIX.2446"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P3"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ deep_check: "store check after the import"
 landed: "1e1121977053 2027-01-01"
 implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
 review: {"reviewer": "independent reviewer of review 391", "day": "2027-01-01", "sha": "1e11219770", "verdict": "land", "check": ["murals_smoke"], "remaining": "Review 391 did not run the check; the rooms show the pictures only after the next bake.", "source": "<storage>/topics/bugfixing-1230/review-391.md", "landed": "1e1121977053 2027-01-01", "topic": {}, "recorded_by": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: Review 391 did not run the check; the rooms show the pictures only after the next bake. \u00b7 planned: scenario \u00b7 After a headless import in a fresh worktree the two mural import files are unchanged"
+user_word: {"quote": "Close all tickets in the verify category.", "day": "2027-01-01", "source": "chat 2027-01-01", "recorded_by": "unregistered"}
+closed: "2027-01-01"
 ---
 
 # FIX.2446 — Every Godot run rewrites the settings files of two mural pictures, and the store check then refuses the hand-over
@@ -70,3 +70,9 @@ Blockers / unverified: none
 - remaining: Review 391 did not run the check; the rooms show the pictures only after the next bake.
 - source: <storage>/topics/bugfixing-1230/review-391.md
 - recorded_by: 2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a
+
+## Closed by the user, 2027-01-01
+
+> Close all tickets in the verify category.
+
+Source: chat 2027-01-01. Recorded by unregistered.

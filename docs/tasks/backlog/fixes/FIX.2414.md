@@ -1,7 +1,7 @@
 ---
 id: "FIX.2414"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -12,8 +12,8 @@ fast_check: "tests/test_house_drawers_ratchet.py"
 deep_check: "elven_roofs.py planned again on the baked world gives the same list"
 track: "House kit track"
 landed: "c2f53aeb9073 2027-01-01"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 name the builder with ticket_review.py attribute FIX.2414 --session=ID"
+user_word: {"quote": "Close all tickets in the verify category.", "day": "2027-01-01", "source": "chat 2027-01-01", "recorded_by": "unregistered"}
+closed: "2027-01-01"
 ---
 
 # FIX.2414 — Regenerate the elven roofs for the joined elven houses, and the Havens miniatures with them
@@ -68,3 +68,9 @@ test_house_drawers_ratchet is red on main 2081f0838b because of this: test_the_e
 ## Note 2026-12-31
 
 2026-12-31: the user: "And fix the test" (test_the_elven_roofs_are_planned_on_this_map). The fresh list was made on the world of bake1231b (key b9cf47c4): 17 roofs change, the roof of 1361 goes, homes and houses stay. The bake reads the list, so it goes with the shared city bake.
+
+## Closed by the user, 2027-01-01
+
+> Close all tickets in the verify category.
+
+Source: chat 2027-01-01. Recorded by unregistered.

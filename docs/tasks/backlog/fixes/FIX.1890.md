@@ -1,7 +1,7 @@
 ---
 id: "FIX.1890"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -15,8 +15,8 @@ landed: "7297b85f804a 2027-01-01"
 landed_work: "dbb70b0db303"
 implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing", "Bugfixing laptop", "a56baaac-bcaf-4ac6-850e-4e4f6c8c03c0", "session fix-1895-1890"]
 review: {"reviewer": "Reviews (Antigravity)", "model": "Gemini Neon", "day": "2026-12-31", "sha": "dbb70b0db3", "verdict": "land", "check": ["test_low_banks.py"], "remaining": "Review 370 says to keep this ticket open at landing despite the commit footer.", "source": "<storage>/topics/bugfixing-1230/reviews/review-370.md", "landed": "7297b85f804a 2027-01-01", "topic": {}, "recorded_by": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: Review 370 says to keep this ticket open at landing despite the commit footer. \u00b7 planned: scenario \u00b7 each closed water side over an empty cell has its ground at or over the water, or a reason from the words"
+user_word: {"quote": "Close all tickets in the verify category.", "day": "2027-01-01", "source": "chat 2027-01-01", "recorded_by": "unregistered"}
+closed: "2027-01-01"
 ---
 
 # FIX.1890 — Empty land beside a river stands under the water (closed sides over empty cells)
@@ -123,3 +123,9 @@ The user, 31 Dec 2026, asked whether the walked land should come down together w
 - remaining: Review 370 says to keep this ticket open at landing despite the commit footer.
 - source: <storage>/topics/bugfixing-1230/reviews/review-370.md
 - recorded_by: 2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a
+
+## Closed by the user, 2027-01-01
+
+> Close all tickets in the verify category.
+
+Source: chat 2027-01-01. Recorded by unregistered.

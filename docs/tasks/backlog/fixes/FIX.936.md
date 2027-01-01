@@ -1,7 +1,7 @@
 ---
 id: "FIX.936"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -11,8 +11,8 @@ implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "98eadd96-ad25-5797-8023-
 landed: "ac0fd947d9b6 2027-01-01"
 landed_work: "e86bed2c3f62"
 review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "3f5e7b1a462e", "verdict": "land", "check": ["test_stored_input_stamps.py"], "source": "<storage>/topics/bugfixing-1230/review-356.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780", "landed": "ac0fd947d9b6 2027-01-01"}
-stage: "live"
-stage_note: "Missing to close: a review of what landed (1 commit(s) with changes after the judged 3f5e7b1a462e)"
+user_word: {"quote": "Close all tickets in the verify category.", "day": "2027-01-01", "source": "chat 2027-01-01", "recorded_by": "unregistered"}
+closed: "2027-01-01"
 ---
 
 # FIX.936 — No input stamps on stored results: place readings' bundle_hash, the readings layers' input sums, people.json inputs, props digest (a pure key rename made each look stale)
@@ -108,3 +108,9 @@ By reading on integration/bake-1231: bundle_hash is gone (f70f471a02). Open: fou
 - check: test_stored_input_stamps.py
 - source: <storage>/topics/bugfixing-1230/review-356.md
 - recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
+
+## Closed by the user, 2027-01-01
+
+> Close all tickets in the verify category.
+
+Source: chat 2027-01-01. Recorded by unregistered.

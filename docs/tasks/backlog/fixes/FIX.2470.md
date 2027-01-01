@@ -1,7 +1,7 @@
 ---
 id: "FIX.2470"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -13,8 +13,8 @@ fast_check: "python3 -m unittest tests.test_street_plots tests.test_side_houses_
 deep_check: "bake of the side pieces step, then a look at 11520, 11517 and 11507"
 implementers: ["House Kit New", "b5bb35e7-977c-51c0-8307-92df59a21192"]
 landed: "349d308a1a9a 2027-01-01"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 a planned house on a taken lot gives the warning with room, side and reason"
+user_word: {"quote": "Close all tickets in the verify category.", "day": "2027-01-01", "source": "chat 2027-01-01", "recorded_by": "unregistered"}
+closed: "2027-01-01"
 ---
 
 # FIX.2470 — Tharbad: field walls stand before planned houses, and a planned house can vanish without a word
@@ -73,3 +73,9 @@ Branch fix/walls-tharbad-1231 @ eac84605a5. House ends closed at 11506, 11507, 1
 ## Note 2027-01-01
 
 2027-01-01: 11578 west (Chapman's Lane) goes back to the low wall it has today (947751aaf6 in integration/shared-bake-0101). No house fits its lot, which the Humble Workshop 11580 stands over, and the old panel would be refused outside the list of old places. A real house wall there needs a new plan, for a later bake. Supersedes '11578 west becomes a house wall by its words'.
+
+## Closed by the user, 2027-01-01
+
+> Close all tickets in the verify category.
+
+Source: chat 2027-01-01. Recorded by unregistered.

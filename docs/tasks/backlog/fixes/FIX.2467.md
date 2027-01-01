@@ -1,7 +1,7 @@
 ---
 id: "FIX.2467"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P3"
 area: "fix"
 renamed_from: []
@@ -13,8 +13,8 @@ fast_check: "smoke of the outside land"
 deep_check: "quick_gate --landing"
 implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
 landed: "6f71b04ec56c 2027-01-01"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 Rock texture outside a mountain mouth, no black underside under a water exit"
+user_word: {"quote": "Close all tickets in the verify category.", "day": "2027-01-01", "source": "chat 2027-01-01", "recorded_by": "unregistered"}
+closed: "2027-01-01"
 ---
 
 # FIX.2467 — The land outside a cave's way out has no rock texture and no trees, and black rock shows under the sill at water exits
@@ -58,3 +58,9 @@ Blockers / unverified: <explicit, or none>
 ## Note 2026-12-31
 
 Second step of FIX.2308 (the user, 2026-12-31: "Yeah this is already much better, land it"). Seen in storage/topics/bugfixing-1230/way-land-2.jpg: mountain exit has the right colours but no rock texture; no trees outside the forest cave; water pale; at water exits the cave shell's black underside with ragged holes shows under the sill. The last was there before the new land, more of it is exposed now.
+
+## Closed by the user, 2027-01-01
+
+> Close all tickets in the verify category.
+
+Source: chat 2027-01-01. Recorded by unregistered.

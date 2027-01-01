@@ -1,7 +1,7 @@
 ---
 id: "FIX.1845"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -15,8 +15,8 @@ landed: "5ed23b78cad7 2027-01-01"
 landed_work: "dbb70b0db303"
 implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing", "Bugfixing laptop", "a7ee910a-777f-44de-a4ca-93f747924e99"]
 review: {"reviewer": "Reviews (Antigravity)", "model": "Gemini Neon", "day": "2026-12-31", "sha": "dbb70b0db3", "verdict": "land", "check": ["test_river_valley.py"], "remaining": "Walks over 4.6 and the low-rooms list are to be counted after the bake (review 370).", "source": "<storage>/topics/bugfixing-1230/reviews/review-370.md", "landed": "5ed23b78cad7 2027-01-01", "topic": {}, "recorded_by": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: Walks over 4.6 and the low-rooms list are to be counted after the bake (review 370)."
+user_word: {"quote": "Close all tickets in the verify category.", "day": "2027-01-01", "source": "chat 2027-01-01", "recorded_by": "unregistered"}
+closed: "2027-01-01"
 ---
 
 # FIX.1845 — Plain 118814 lies 8 under the stream 118771 that shares its side
@@ -111,3 +111,9 @@ The user, 31 Dec 2026, asked whether the walked land should come down together w
 - remaining: Walks over 4.6 and the low-rooms list are to be counted after the bake (review 370).
 - source: <storage>/topics/bugfixing-1230/reviews/review-370.md
 - recorded_by: 2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a
+
+## Closed by the user, 2027-01-01
+
+> Close all tickets in the verify category.
+
+Source: chat 2027-01-01. Recorded by unregistered.

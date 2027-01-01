@@ -1,7 +1,7 @@
 ---
 id: "FIX.2458"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -13,8 +13,8 @@ deep_check: "Street level 1757 west after scheduled bake"
 implementers: ["01a2ba48-15a0-7892-b09f-ea0ded9eaa7f", "House Kit Grey Havens"]
 landed: "494983432e16 2027-01-01"
 review: {"reviewer": "freshplots", "model": "Codex", "day": "2027-01-01", "sha": "ac3acf8531", "verdict": "land", "check": ["test_forlond_details.py"], "remaining": "Scheduled bake, staged miniature and wall checks, then street-level views in storage/readings/havens-replace/review-1231/after-bake.txt", "source": "storage/readings/havens-replace/review-1231/second4.md and storage/jobs/havens-four-0101-runtime.log", "topic": {}, "recorded_by": "01a2ba48-15a0-7892-b09f-ea0ded9eaa7f", "landed": "494983432e16 2027-01-01"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: Scheduled bake, staged miniature and wall checks, then street-level views in storage/readings/havens-replace/review-1231/after-bake.txt; a review of what landed (50 commit(s) with changes after the judged ac3acf8531)"
+user_word: {"quote": "Close all tickets in the verify category.", "day": "2027-01-01", "source": "chat 2027-01-01", "recorded_by": "unregistered"}
+closed: "2027-01-01"
 ---
 
 # FIX.2458 — Grey Havens: a rough wooden prop stands in and over the low wall west of Outdoor Meeting Grounds (1757)
@@ -81,3 +81,9 @@ Delivery feat/havens-plots-clean-0101 @ cb0ed92228. The automatic council notice
 ## Note 2027-01-01
 
 Verified merge 254144e30b into integration/shared-bake-no-caverns-0101 on 1 January. This includes ac3acf8531. Main still 7905a77fa8. Before closing, check the matching staged miniature land and wall census, and compare the street-level captures in storage/readings/havens-replace/review-1231/after-bake.txt with storage/topics/havens-1810/landed-7905a77fa8/pics/.
+
+## Closed by the user, 2027-01-01
+
+> Close all tickets in the verify category.
+
+Source: chat 2027-01-01. Recorded by unregistered.

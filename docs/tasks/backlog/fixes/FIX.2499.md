@@ -1,7 +1,7 @@
 ---
 id: "FIX.2499"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "Mapedit and map fixes"]
 landed: "f034ef6628dc 2027-01-01"
 landed_work: "b7085bd09d8f"
 review: {"reviewer": "independent reviewer of the chasm floor", "model": "opus", "day": "2027-01-01", "sha": "b7085bd09d8f", "verdict": "land", "check": ["land_holes_smoke"], "remaining": "lands only with the bake; one picture of 5110 on the baked world", "source": "<storage>/topics/town-reports-1231/REVIEW-2499.md", "topic": {}, "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d", "landed": "f034ef6628dc 2027-01-01"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: lands only with the bake; one picture of 5110 on the baked world"
+user_word: {"quote": "Close all tickets in the verify category.", "day": "2027-01-01", "source": "chat 2027-01-01", "recorded_by": "unregistered"}
+closed: "2027-01-01"
 ---
 
 # FIX.2499 — A flat land floor lies under the Fissure bridge 5110 where the room has a chasm
@@ -75,3 +75,9 @@ Capture rooms: 5110
 - remaining: lands only with the bake; one picture of 5110 on the baked world
 - source: <storage>/topics/town-reports-1231/REVIEW-2499.md
 - recorded_by: 2e348d3e-1bd7-53f9-a43e-a98404ee970d
+
+## Closed by the user, 2027-01-01
+
+> Close all tickets in the verify category.
+
+Source: chat 2027-01-01. Recorded by unregistered.

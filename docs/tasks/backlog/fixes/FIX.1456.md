@@ -1,7 +1,7 @@
 ---
 id: "FIX.1456"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P3"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ track: "Bugfixing"
 implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets", "Bugfixing"]
 landed: "cd99a093ac2f 2027-01-01"
 landed_work: "e50f09d85b82"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 no prop stands in a side's course on the whole map"
+user_word: {"quote": "Close all tickets in the verify category.", "day": "2027-01-01", "source": "chat 2027-01-01", "recorded_by": "unregistered"}
+closed: "2027-01-01"
 ---
 
 # FIX.1456 — Props are set where a side's hedge, fence or rocks now stand (29 places, deepest 120839 east 1.8)
@@ -75,3 +75,9 @@ Counted on main 2081f0838b over all 30057 rooms (tests/side_course_probe.gd on f
 ## Note 2026-12-31
 
 31 Dec: the old branch works on today's main (one trivial conflict) and does not fight FIX.2071, but step 8t would then read 29 files of other steps and the limit is 28 (bake rule 2.6, only falls). Not raised without the user's word. Ways that keep the limit: closing rows inside frame_land.bin, which 8t reads already (about 80 lines), or first find one of the 28 that 8t no longer reads. Left for a later bake. Detail: storage/topics/bugfixing-1230/w-old/findings.md
+
+## Closed by the user, 2027-01-01
+
+> Close all tickets in the verify category.
+
+Source: chat 2027-01-01. Recorded by unregistered.

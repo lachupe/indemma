@@ -1,7 +1,7 @@
 ---
 id: "FIX.1455"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P3"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ track: "Bugfixing"
 implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "98eadd96-ad25-5797-8023-ee0843e66119", "Bugfixing", "Rim level 1455", "Tickets Verification"]
 landed: "ffb5d83bffc7 2027-01-01"
 review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "8d263500d1", "verdict": "land", "check": ["test_rim_level.py"], "source": "<storage>/topics/bugfixing-1230/review-350.md", "held_by": ["Reviews (Antigravity)"], "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780", "landed": "ffb5d83bffc7 2027-01-01"}
-stage: "live"
-stage_note: "Missing to close: the answer to its open question \u00b7 planned: scenario \u00b7 At 11781 west and 2162 east the room's floor holds its level up to the side's line"
+user_word: {"quote": "Close all tickets in the verify category.", "day": "2027-01-01", "source": "chat 2027-01-01", "recorded_by": "unregistered"}
+closed: "2027-01-01"
 ---
 
 # FIX.1455 — The land falls away inside the room before the side's line at 11781 west and 2162 east
@@ -116,3 +116,9 @@ On main dd87acf460: at 2162 east the wall stands on its line; at 11781 west the 
 - source: <storage>/topics/bugfixing-1230/review-350.md
 - held_by: Reviews (Antigravity)
 - recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
+
+## Closed by the user, 2027-01-01
+
+> Close all tickets in the verify category.
+
+Source: chat 2027-01-01. Recorded by unregistered.

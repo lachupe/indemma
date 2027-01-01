@@ -1,7 +1,7 @@
 ---
 id: "FIX.2315"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P3"
 area: "fix"
 renamed_from: []
@@ -15,8 +15,8 @@ landed: "aedc293f0bd9 2027-01-01"
 landed_work: "1549c3363ae9"
 implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
 review: {"reviewer": "independent reviewer of reviews 392-407", "model": "Fable 5.2", "day": "2027-01-01", "sha": "081c87a187", "verdict": "land", "check": ["test_edges_door_look.py", "test_way_records_contract.py"], "remaining": "Review 383: a view of one field gate swung open with the floor kept free, and a line on the ticket for each of the six findings, are owed; its smokes were owed on the joined branch.", "source": "<storage>/topics/bugfixing-1230/review-392-397.md", "landed": "aedc293f0bd9 2027-01-01", "topic": {}, "recorded_by": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: Review 383: a view of one field gate swung open with the floor kept free, and a line on the ticket for each of the six findings, are owed; its smokes were owed on the joined branch.; a review of what landed (3 commit(s) with changes after the judged 081c87a187)"
+user_word: {"quote": "Close all tickets in the verify category.", "day": "2027-01-01", "source": "chat 2027-01-01", "recorded_by": "unregistered"}
+closed: "2027-01-01"
 ---
 
 # FIX.2315 — Small faults of ways and doors found by reading, none seen in play today
@@ -62,3 +62,9 @@ Next action: the next bake, then close
 - remaining: Review 383: a view of one field gate swung open with the floor kept free, and a line on the ticket for each of the six findings, are owed; its smokes were owed on the joined branch.
 - source: <storage>/topics/bugfixing-1230/review-392-397.md
 - recorded_by: 2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a
+
+## Closed by the user, 2027-01-01
+
+> Close all tickets in the verify category.
+
+Source: chat 2027-01-01. Recorded by unregistered.

@@ -1,7 +1,7 @@
 ---
 id: "FIX.1400"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ track: "Bugfixing"
 landed: "14648a3ce522 2027-01-01"
 implementers: ["509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "Big Stabilization"]
 review: {"reviewer": "independent reviewer of review 416", "model": "Claude Opus 5.6", "day": "2027-01-01", "sha": "0821cb0411", "verdict": "land", "check": ["test_canyon_body.py"], "remaining": "After the first bake three crossings are still the deepest room of a canyon with other members; one room whose words call it the lowest point now stands over its neighbour; the baked floors are not listed against the words; the hand lines are not settled; the pictures and the user's word on the dip are owed.", "source": "<storage>/topics/bugfixing-1230/review-392-397.md", "landed": "14648a3ce522 2027-01-01", "topic": {}, "recorded_by": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: After the first bake three crossings are still the deepest room of a canyon with other members; one room whose words call it the lowest point now stands over its neighbour; the baked floors are not listed against the words; the hand lines are not settled; the pictures and the user's word on the dip are owed. \u00b7 planned: scenario \u00b7 A walked path across a canyon dips a little and is never the canyon's deepest room"
+user_word: {"quote": "Close all tickets in the verify category.", "day": "2027-01-01", "source": "chat 2027-01-01", "recorded_by": "unregistered"}
+closed: "2027-01-01"
 ---
 
 # FIX.1400 — A walked path that crosses a canyon drops by the canyon's whole depth
@@ -212,3 +212,9 @@ Blockers / unverified: the heights in a real solve, the banks' look from inside 
 - remaining: After the first bake three crossings are still the deepest room of a canyon with other members; one room whose words call it the lowest point now stands over its neighbour; the baked floors are not listed against the words; the hand lines are not settled; the pictures and the user's word on the dip are owed.
 - source: <storage>/topics/bugfixing-1230/review-392-397.md
 - recorded_by: 2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a
+
+## Closed by the user, 2027-01-01
+
+> Close all tickets in the verify category.
+
+Source: chat 2027-01-01. Recorded by unregistered.

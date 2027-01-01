@@ -1,7 +1,7 @@
 ---
 id: "FIX.2500"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ implementers: ["01a2cdfa-5f28-7241-b456-a11daeb1c7a7", "ABR caves"]
 landed: "54c3a14ec9c8 2027-01-01"
 landed_work: "54c3a14ec9c8"
 review: {"reviewer": "swim_review", "model": "GPT-6.3-Codex", "day": "2027-01-01", "sha": "54c3a14ec9c8", "verdict": "land", "check": ["test_ground_ways.py", "test_cave_shell_ways.py"], "remaining": "Check lighting and movement in the next shared bake.", "source": "storage/readings/abr-design/swim-review.md", "topic": {}, "recorded_by": "01a2cdfa-5f28-7241-b456-a11daeb1c7a7", "landed": "54c3a14ec9c8 2027-01-01"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: Check lighting and movement in the next shared bake."
+user_word: {"quote": "Close all tickets in the verify category.", "day": "2027-01-01", "source": "chat 2027-01-01", "recorded_by": "unregistered"}
+closed: "2027-01-01"
 ---
 
 # FIX.2500 — Keep submerged cave passages free of stair geometry while retaining their openings
@@ -57,3 +57,9 @@ Saved-map replay retains all four swim profiles, passages and routes, plus both 
 - remaining: Check lighting and movement in the next shared bake.
 - source: storage/readings/abr-design/swim-review.md
 - recorded_by: 01a2cdfa-5f28-7241-b456-a11daeb1c7a7
+
+## Closed by the user, 2027-01-01
+
+> Close all tickets in the verify category.
+
+Source: chat 2027-01-01. Recorded by unregistered.

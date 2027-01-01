@@ -1,7 +1,7 @@
 ---
 id: "FIX.2469"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P3"
 area: "fix"
 renamed_from: []
@@ -15,8 +15,8 @@ landed: "556811efb120 2027-01-01"
 landed_work: "0147944b0aa4"
 implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
 review: {"reviewer": "Reviews (Antigravity)", "model": "Gemini Neon", "day": "2026-12-31", "sha": "0147944b0a", "verdict": "land", "check": ["test_cave_shell_ways.py", "test_ground_ways.py"], "remaining": "Not seen in the engine at review; it needs a bake to show.", "source": "<storage>/topics/bugfixing-1230/reviews/review-369.md", "landed": "556811efb120 2027-01-01", "topic": {}, "recorded_by": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: Not seen in the engine at review; it needs a bake to show. \u00b7 planned: scenario \u00b7 The doored stair is planned as steps, not as a ladder"
+user_word: {"quote": "Close all tickets in the verify category.", "day": "2027-01-01", "source": "chat 2027-01-01", "recorded_by": "unregistered"}
+closed: "2027-01-01"
 ---
 
 # FIX.2469 — A stair behind a door between two rock rooms on one storey becomes a ladder
@@ -80,3 +80,9 @@ Gate still owed: tools/quick_gate.sh --landing on 556811efb1 waited over an hour
 - remaining: Not seen in the engine at review; it needs a bake to show.
 - source: <storage>/topics/bugfixing-1230/reviews/review-369.md
 - recorded_by: 2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a
+
+## Closed by the user, 2027-01-01
+
+> Close all tickets in the verify category.
+
+Source: chat 2027-01-01. Recorded by unregistered.

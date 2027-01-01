@@ -1,7 +1,7 @@
 ---
 id: "FIX.2465"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P3"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ deep_check: "quick_gate --landing"
 landed: "c257659947be 2027-01-01"
 implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
 review: {"reviewer": "independent reviewer of review 416", "model": "Claude Opus 5.6", "day": "2027-01-01", "sha": "0821cb0411", "verdict": "land", "check": ["way_stands_smoke", "tower_found_doors_smoke"], "remaining": "A view of the fourth counted place with nothing found, and the count over the whole map before and after that shows no other unfound way changes, are not on record.", "source": "<storage>/topics/bugfixing-1230/review-392-397.md", "landed": "c257659947be 2027-01-01", "topic": {}, "recorded_by": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: A view of the fourth counted place with nothing found, and the count over the whole map before and after that shows no other unfound way changes, are not on record. \u00b7 planned: scenario \u00b7 The four described tower doors show shut with nothing found, no other way changes"
+user_word: {"quote": "Close all tickets in the verify category.", "day": "2027-01-01", "source": "chat 2027-01-01", "recorded_by": "unregistered"}
+closed: "2027-01-01"
 ---
 
 # FIX.2465 — A door that a room's own words describe stays behind the tower's body until it is found (4 places)
@@ -67,3 +67,9 @@ Blockers / unverified: <explicit, or none>
 - remaining: A view of the fourth counted place with nothing found, and the count over the whole map before and after that shows no other unfound way changes, are not on record.
 - source: <storage>/topics/bugfixing-1230/review-392-397.md
 - recorded_by: 2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a
+
+## Closed by the user, 2027-01-01
+
+> Close all tickets in the verify category.
+
+Source: chat 2027-01-01. Recorded by unregistered.

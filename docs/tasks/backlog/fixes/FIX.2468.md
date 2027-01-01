@@ -1,7 +1,7 @@
 ---
 id: "FIX.2468"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -11,8 +11,8 @@ topic_plan: "self"
 fast_check: "tests/test_wall_owners.py"
 deep_check: "bake.tools.house_walls_census before and after on one world"
 landed: "4b39e5256a80 2027-01-01"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 name the builder with ticket_review.py attribute FIX.2468 --session=ID"
+user_word: {"quote": "Close all tickets in the verify category.", "day": "2027-01-01", "source": "chat 2027-01-01", "recorded_by": "unregistered"}
+closed: "2027-01-01"
 ---
 
 # FIX.2468 — Wall owners know town walls, open-air buildings, planned houses and rooms outside town frames
@@ -75,3 +75,9 @@ Not started at that time; the state is above. Handover in <storage>/topics/raise
 ## Note 2026-12-31
 
 The 13 sides left by the joined branch are listed in tests/house_walls_ratchet.json with a reason each; new list kept_past_house excuses only a wall longer than its house (4b39e5256a on integration/cities-0101).
+
+## Closed by the user, 2027-01-01
+
+> Close all tickets in the verify category.
+
+Source: chat 2027-01-01. Recorded by unregistered.

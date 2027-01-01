@@ -1,7 +1,7 @@
 ---
 id: "FIX.2463"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ deep_check: "python3 -m bake.tools.house_walls_census on the baked world"
 implementers: ["6f05406a-8f1e-50de-9ca7-a08a71901553"]
 landed: "f0d799a23bcf 2027-01-01"
 review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "f0d799a23bcf", "verdict": "land", "source": "<storage>/reviews-1230/review-2463-garden-path.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780", "landed": "f0d799a23bcf 2027-01-01"}
-stage: "live"
-stage_note: "Missing to close: a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 In room 105227 and along Rivendell's garden path after the bake, house fronts are level and as long as their houses; tests/test_wall_owners.py passes on that world"
+user_word: {"quote": "Close all tickets in the verify category.", "day": "2027-01-01", "source": "chat 2027-01-01", "recorded_by": "unregistered"}
+closed: "2027-01-01"
 ---
 
 # FIX.2463 — House walls stepping down Rivendell's garden path belong to no house
@@ -122,3 +122,9 @@ Branch at 905fdcffb1. The front at 8045 south carries the house wall of balcony 
 ## Handover 2026-12-31
 
 fix/2463-garden-path-1231 @ f0d799a23b replaces 06155d8c08. Review: land. In a trial on the bake of 13:34 the branch brings no new faulty side and mends 21; only Rivendell and the path over the Bruinen change. Open: after bake1231b has landed merge main, repeat the trial, cut the first wall record once on that world and list the sides that were faulty before, gate, landing in the next bake. Handover in <storage>/topics/raised-decks-2457/HANDOVER-1231.md.
+
+## Closed by the user, 2027-01-01
+
+> Close all tickets in the verify category.
+
+Source: chat 2027-01-01. Recorded by unregistered.

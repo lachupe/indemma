@@ -1,7 +1,7 @@
 ---
 id: "FIX.2494"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -13,8 +13,8 @@ deep_check: "quick_gate --landing"
 implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
 landed: "75bf28ed1607 2027-01-01"
 landed_work: "75bf28ed1607"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 test_vertical_ways_census green with ceiling 0"
+user_word: {"quote": "Close all tickets in the verify category.", "day": "2027-01-01", "source": "chat 2027-01-01", "recorded_by": "unregistered"}
+closed: "2027-01-01"
 ---
 
 # FIX.2494 — 95 arrows of ways up in caves stand inside the rock, by the census (test_vertical_ways_census is red on main)
@@ -58,3 +58,9 @@ Blockers / unverified: <explicit, or none>
 ## Note 2026-12-31
 
 Found 31 Dec 2026 while testing the next bake's branch; red on plain main 7905a77fa8 too, no gate picks the module. arrow_buried 95, the ceiling in tests/way_plate_ratchet.json is 0 and stays. 93 are ways up (hole 53, slope 11, climb 9, tree 8, trapdoor 6, ladder 4, stairs 2), each in another small cave; all lie 1.9 to 3.0 under a rock top at about 3.3 over the floor, the height of a cave wall's cap: one cause, not 95. First question: do the arrows really stand in the wall in the game (one picture of 98621 up and 122639 up), or does the census read the cap where the shell now cuts an opening for the way? Then when it began: which bake raised it from 0. Rows: storage/topics/bugfixing-1230/arrows-main.json (python3 -m bake.tools.vertical_ways_census --json).
+
+## Closed by the user, 2027-01-01
+
+> Close all tickets in the verify category.
+
+Source: chat 2027-01-01. Recorded by unregistered.

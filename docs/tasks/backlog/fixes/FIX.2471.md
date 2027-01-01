@@ -1,7 +1,7 @@
 ---
 id: "FIX.2471"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -12,8 +12,8 @@ fast_check: "tests/test_havens_open_walls.py"
 deep_check: "bake in memory of the changed sides, then a walk through 1677, 1635, 1690, 1770 and 1679 on the baked world"
 implementers: ["House Kit New", "b5bb35e7-977c-51c0-8307-92df59a21192"]
 landed: "fe91b333df57 2027-01-01"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
+user_word: {"quote": "Close all tickets in the verify category.", "day": "2027-01-01", "source": "chat 2027-01-01", "recorded_by": "unregistered"}
+closed: "2027-01-01"
 ---
 
 # FIX.2471 — Grey Havens: loose house walls around gardens, yards and streets that belong to no house
@@ -63,3 +63,9 @@ Blockers / unverified: not baked, no picture, landing gate not run; the review t
 ## Note 2026-12-31
 
 The hedge list became fences and low railings on 2026-12-31 (the user: a fence, palisade or city wall; bushes may stand in front, never alone): 1624 S, 1635 N, 1640 N, 1666 S, 1683 W, 1694 S, 1716 E, 1717 N and 119419 N/S/W a low fence; 1677 W, 1760 N and 1775 W the low white railing.
+
+## Closed by the user, 2027-01-01
+
+> Close all tickets in the verify category.
+
+Source: chat 2027-01-01. Recorded by unregistered.

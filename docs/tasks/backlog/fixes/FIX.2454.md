@@ -1,7 +1,7 @@
 ---
 id: "FIX.2454"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P3"
 area: "fix"
 renamed_from: []
@@ -15,8 +15,8 @@ landed: "ee8fcdb25d9a 2027-01-01"
 landed_work: "1549c3363ae9"
 implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
 review: {"reviewer": "independent reviewer of reviews 392-407", "model": "Fable 5.2", "day": "2027-01-01", "sha": "081c87a187", "verdict": "land", "check": ["test_edges_door_look.py", "test_way_records_contract.py"], "remaining": "Review 383: a view after the change and the smokes on the joined branch were owed.", "source": "<storage>/topics/bugfixing-1230/review-392-397.md", "landed": "ee8fcdb25d9a 2027-01-01", "topic": {}, "recorded_by": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: Review 383: a view after the change and the smokes on the joined branch were owed.; a review of what landed (3 commit(s) with changes after the judged 081c87a187)"
+user_word: {"quote": "Close all tickets in the verify category.", "day": "2027-01-01", "source": "chat 2027-01-01", "recorded_by": "unregistered"}
+closed: "2027-01-01"
 ---
 
 # FIX.2454 — Stored door answers on exits the map gives no door flag: each decided by the room words, or refused by the check
@@ -74,3 +74,9 @@ Request: left over from FIX.1664. Counted 31 Dec 2026 on main 96c9af9449: 46 row
 - remaining: Review 383: a view after the change and the smokes on the joined branch were owed.
 - source: <storage>/topics/bugfixing-1230/review-392-397.md
 - recorded_by: 2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a
+
+## Closed by the user, 2027-01-01
+
+> Close all tickets in the verify category.
+
+Source: chat 2027-01-01. Recorded by unregistered.

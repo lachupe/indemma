@@ -1,7 +1,7 @@
 ---
 id: "FIX.2069"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -13,8 +13,8 @@ deep_check: "landing gate"
 implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 landed: "10a9fcecd04f 2027-01-01"
 review: {"reviewer": "fresh reviewer, 1 January evening", "model": "Claude Opus", "day": "2027-01-01", "sha": "c456c6d43645", "verdict": "land", "check": ["found_land_smoke", "gate_unknown_beyond_smoke"], "measured": "land frame 135 s before, a few ms after", "remaining": "Only the standstill when many ways change at once; the rest of the ticket is not judged", "source": "<storage>/topics/found-land-0101/REVIEW.md", "topic": {}, "recorded_by": "d166a7ab-cd58-5fc9-98a4-64cf6941fdbb", "landed": "10a9fcecd04f 2027-01-01"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: Only the standstill when many ways change at once; the rest of the ticket is not judged \u00b7 planned: scenario \u00b7 the acceptance lines hold in pictures of the named rooms"
+user_word: {"quote": "Close all tickets in the verify category.", "day": "2027-01-01", "source": "chat 2027-01-01", "recorded_by": "unregistered"}
+closed: "2027-01-01"
 ---
 
 # FIX.2069 — Hidden ways into a hillside: the land shows a level notch and a slot before the unfound mouth (111814 east, 2718 west; 140 of 303 mouths are hidden)
@@ -79,3 +79,9 @@ Still so on main dd87acf460: the level notch before 2718 west and the banks besi
 - remaining: Only the standstill when many ways change at once; the rest of the ticket is not judged
 - source: <storage>/topics/found-land-0101/REVIEW.md
 - recorded_by: d166a7ab-cd58-5fc9-98a4-64cf6941fdbb
+
+## Closed by the user, 2027-01-01
+
+> Close all tickets in the verify category.
+
+Source: chat 2027-01-01. Recorded by unregistered.

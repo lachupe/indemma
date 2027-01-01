@@ -1,7 +1,7 @@
 ---
 id: "FIX.2179"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P3"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ deep_check: "count over the baked world's straight covers before and after"
 implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
 landed: "ffb5d83bffc7 2027-01-01"
 review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "82f81553d2", "verdict": "land", "check": ["test_face_cover.py"], "source": "<storage>/topics/bugfixing-1230/review-347.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780", "landed": "ffb5d83bffc7 2027-01-01"}
-stage: "live"
-stage_note: "Missing to close: a review of what landed (3 commit(s) with changes after the judged 82f81553d2) \u00b7 planned: scenario \u00b7 a straight course's cover has the sink and top of the lower wall piece beside it"
+user_word: {"quote": "Close all tickets in the verify category.", "day": "2027-01-01", "source": "chat 2027-01-01", "recorded_by": "unregistered"}
+closed: "2027-01-01"
 ---
 
 # FIX.2179 — The cover of a hidden way in a low wall stands prouder or lower than the wall beside it (9191 south, 13964 west)
@@ -66,3 +66,9 @@ Not built: needs a bake of side pieces (7s). Three causes: course_stones() passe
 - check: test_face_cover.py
 - source: <storage>/topics/bugfixing-1230/review-347.md
 - recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
+
+## Closed by the user, 2027-01-01
+
+> Close all tickets in the verify category.
+
+Source: chat 2027-01-01. Recorded by unregistered.

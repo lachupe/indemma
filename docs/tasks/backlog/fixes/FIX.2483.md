@@ -1,7 +1,7 @@
 ---
 id: "FIX.2483"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -13,8 +13,8 @@ fast_check: "python3 -m unittest tests.test_post_foot tests.test_side_kits"
 deep_check: "bake and pictures of the named rooms"
 implementers: ["House Kit New", "b5bb35e7-977c-51c0-8307-92df59a21192"]
 landed: "894adcad8492 2027-01-01"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
+user_word: {"quote": "Close all tickets in the verify category.", "day": "2027-01-01", "source": "chat 2027-01-01", "recorded_by": "unregistered"}
+closed: "2027-01-01"
 ---
 
 # FIX.2483 — A wall copied from the room across is laid twice on one line
@@ -47,3 +47,9 @@ All 1774 frame passes (23572 sides) laid in memory before and after, on the land
 Implemented: `bake/side_pieces/side_kits.py` lone_face() and wall_across().
 Next action: review, gate together with MAPEDIT.1834, then the shared bake.
 Blockers / unverified: not baked, not seen in the game. The pavilion's floor is lower, so about 2 of the canvas's 4.15 stand over the track.
+
+## Closed by the user, 2027-01-01
+
+> Close all tickets in the verify category.
+
+Source: chat 2027-01-01. Recorded by unregistered.

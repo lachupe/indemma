@@ -1,7 +1,7 @@
 ---
 id: "FIX.1842"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -15,8 +15,8 @@ landed: "5ed23b78cad7 2027-01-01"
 landed_work: "dbb70b0db303"
 implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing", "Bugfixing laptop", "FIX.1845/1842 session", "a7ee910a-777f-44de-a4ca-93f747924e99"]
 review: {"reviewer": "Reviews (Antigravity)", "model": "Gemini Neon", "day": "2026-12-31", "sha": "dbb70b0db3", "verdict": "land", "check": ["test_river_valley.py"], "remaining": "The review counts low dry rooms by water cut from 77 to 17, so 17 remain; low-bank and walk counts after the bake are not yet taken.", "source": "<storage>/topics/bugfixing-1230/reviews/review-370.md", "landed": "5ed23b78cad7 2027-01-01", "topic": {}, "recorded_by": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: The review counts low dry rooms by water cut from 77 to 17, so 17 remain; low-bank and walk counts after the bake are not yet taken."
+user_word: {"quote": "Close all tickets in the verify category.", "day": "2027-01-01", "source": "chat 2027-01-01", "recorded_by": "unregistered"}
+closed: "2027-01-01"
 ---
 
 # FIX.1842 — A dry room near the water but diagonal or offset to it gets a floor under the water level
@@ -118,3 +118,9 @@ The user, 31 Dec 2026, asked whether the walked land should come down together w
 - remaining: The review counts low dry rooms by water cut from 77 to 17, so 17 remain; low-bank and walk counts after the bake are not yet taken.
 - source: <storage>/topics/bugfixing-1230/reviews/review-370.md
 - recorded_by: 2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a
+
+## Closed by the user, 2027-01-01
+
+> Close all tickets in the verify category.
+
+Source: chat 2027-01-01. Recorded by unregistered.

@@ -1,7 +1,7 @@
 ---
 id: "FIX.2488"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P3"
 area: "fix"
 renamed_from: []
@@ -15,8 +15,8 @@ landed: "85a7f3d93955 2027-01-01"
 landed_work: "1549c3363ae9"
 implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
 review: {"reviewer": "independent reviewer of reviews 392-407", "model": "Fable 5.2", "day": "2027-01-01", "sha": "85a7f3d939", "verdict": "land", "check": ["test_cave_shell_overhead.py"], "remaining": "Review 382b: the worker's measure still leaves 1123 looks with one, so the ticket is not at zero; step time and views after the bake are owed.", "source": "<storage>/topics/bugfixing-1230/review-392-397.md", "landed": "85a7f3d93955 2027-01-01", "topic": {}, "recorded_by": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: Review 382b: the worker's measure still leaves 1123 looks with one, so the ticket is not at zero; step time and views after the bake are owed.; a review of what landed (3 commit(s) with changes after the judged 85a7f3d939)"
+user_word: {"quote": "Close all tickets in the verify category.", "day": "2027-01-01", "source": "chat 2027-01-01", "recorded_by": "unregistered"}
+closed: "2027-01-01"
 ---
 
 # FIX.2488 — Rest of the slit over a cave's lip: 120948 loses 30 looks, the ceiling's edge stands off the hall's sides at 63 corners
@@ -54,3 +54,9 @@ Next action: land, then close
 - remaining: Review 382b: the worker's measure still leaves 1123 looks with one, so the ticket is not at zero; step time and views after the bake are owed.
 - source: <storage>/topics/bugfixing-1230/review-392-397.md
 - recorded_by: 2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a
+
+## Closed by the user, 2027-01-01
+
+> Close all tickets in the verify category.
+
+Source: chat 2027-01-01. Recorded by unregistered.

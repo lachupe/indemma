@@ -1,7 +1,7 @@
 ---
 id: "FIX.2398"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ deep_check: "2016 picture"
 landed: "2bcee51c84a9 2027-01-01"
 implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
 review: {"reviewer": "Reviews (Antigravity)", "model": "Gemini Neon", "day": "2027-01-01", "sha": "2bcee51c84", "verdict": "land", "check": ["test_land_shader.py"], "remaining": "The picture from the FIX.2258 camera is still owed.", "source": "<storage>/topics/bugfixing-1230/reviews/review-376.md", "landed": "2bcee51c84a9 2027-01-01", "topic": {}, "recorded_by": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: The picture from the FIX.2258 camera is still owed. \u00b7 planned: scenario \u00b7 no black face seen from 2016 at the FIX.2258 camera"
+user_word: {"quote": "Close all tickets in the verify category.", "day": "2027-01-01", "source": "chat 2027-01-01", "recorded_by": "unregistered"}
+closed: "2027-01-01"
 ---
 
 # FIX.2398 — Black pit at the south-west corner of the dug-in hut of 2005, seen from 2016
@@ -52,3 +52,9 @@ Capture rooms: 2016 2005 2004
 - remaining: The picture from the FIX.2258 camera is still owed.
 - source: <storage>/topics/bugfixing-1230/reviews/review-376.md
 - recorded_by: 2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a
+
+## Closed by the user, 2027-01-01
+
+> Close all tickets in the verify category.
+
+Source: chat 2027-01-01. Recorded by unregistered.

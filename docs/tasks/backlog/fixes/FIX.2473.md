@@ -1,7 +1,7 @@
 ---
 id: "FIX.2473"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -12,8 +12,8 @@ implementers: ["House Kit New", "b5bb35e7-977c-51c0-8307-92df59a21192"]
 verification: {"visual": "After the bake the ten named Fornost sides show one wall and one door, and the three gardens show their fence or hedge to the street"}
 topic_plan: "self"
 landed: "e393b5647dac 2027-01-01"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
+user_word: {"quote": "Close all tickets in the verify category.", "day": "2027-01-01", "source": "chat 2027-01-01", "recorded_by": "unregistered"}
+closed: "2027-01-01"
 ---
 
 # FIX.2473 — Fornost: a home on the street line stands behind a second stone wall, and gardens show house walls to the street
@@ -58,3 +58,9 @@ Blockers / unverified: all of the GDScript is unrun; the inside of the home's we
 ## Note 2026-12-31
 
 Not ready to land yet: review first, then the shared city bake with MAPEDIT.1832/1833.
+
+## Closed by the user, 2027-01-01
+
+> Close all tickets in the verify category.
+
+Source: chat 2027-01-01. Recorded by unregistered.

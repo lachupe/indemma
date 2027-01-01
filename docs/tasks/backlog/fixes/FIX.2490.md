@@ -1,7 +1,7 @@
 ---
 id: "FIX.2490"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P3"
 area: "fix"
 renamed_from: []
@@ -16,8 +16,8 @@ landed: "108a2492d856 2027-01-01"
 landed_work: "1549c3363ae9"
 implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
 review: {"reviewer": "independent reviewer of reviews 392-407", "model": "Fable 5.2", "day": "2027-01-01", "sha": "108a2492d8", "verdict": "land", "check": ["test_roofless_names.py"], "remaining": "Review 395: the found layout made again (tools/found_refresh.sh) differing in nothing else is not shown.", "source": "<storage>/topics/bugfixing-1230/review-392-397.md", "landed": "108a2492d856 2027-01-01", "topic": {}, "recorded_by": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: Review 395: the found layout made again (tools/found_refresh.sh) differing in nothing else is not shown.; a review of what landed (4 commit(s) with changes after the judged 108a2492d8)"
+user_word: {"quote": "Close all tickets in the verify category.", "day": "2027-01-01", "source": "chat 2027-01-01", "recorded_by": "unregistered"}
+closed: "2027-01-01"
 ---
 
 # FIX.2490 — found.gd does not know "path to", "trail to" and "lane to" as open places
@@ -57,3 +57,9 @@ Next action: the test first, red, then the list.
 - remaining: Review 395: the found layout made again (tools/found_refresh.sh) differing in nothing else is not shown.
 - source: <storage>/topics/bugfixing-1230/review-392-397.md
 - recorded_by: 2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a
+
+## Closed by the user, 2027-01-01
+
+> Close all tickets in the verify category.
+
+Source: chat 2027-01-01. Recorded by unregistered.

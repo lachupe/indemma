@@ -1,7 +1,7 @@
 ---
 id: "FIX.2461"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -10,8 +10,8 @@ verification: {}
 track: "Bugfixing"
 landed: "71ce84d0715a 2027-01-01"
 review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "3d030a695d", "verdict": "land", "check": ["test_cave_shell_overhead.py"], "source": "<storage>/topics/bugfixing-1230/review-348.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780", "landed": "71ce84d0715a 2027-01-01"}
-stage: "live"
-stage_note: "Missing to close: the builder's name, to know the review is independent (ticket_review.py attribute FIX.2461 --session=NAME)"
+user_word: {"quote": "Close all tickets in the verify category.", "day": "2027-01-01", "source": "chat 2027-01-01", "recorded_by": "unregistered"}
+closed: "2027-01-01"
 ---
 
 # FIX.2461 — 9387: a round rock slab stands before the cave wall between two doors, with black strips in the wall behind it
@@ -69,3 +69,9 @@ Blockers / unverified: <explicit, or none>
 - check: test_cave_shell_overhead.py
 - source: <storage>/topics/bugfixing-1230/review-348.md
 - recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
+
+## Closed by the user, 2027-01-01
+
+> Close all tickets in the verify category.
+
+Source: chat 2027-01-01. Recorded by unregistered.
