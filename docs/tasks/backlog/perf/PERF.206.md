@@ -201,3 +201,7 @@ Settling after arrival, branch perf/206-ground-index-1230 @ a8a058d22d handed ov
 ## Note 2027-01-01
 
 Measured on main 0821cb0411 with PERF.323, headless on arch, online pace, whole map known, 60 s at each stop: 8778, 6321 and 1607 give 259 to 300 frames in each 5 s (cap 300) through the whole minute after arriving, where December had 27.7 ms a frame at 8778. The most costly steady work is fill.ladder at 0.9 to 2.3 ms a frame, in the first 25 s only. So rooms built ahead no longer slow the play online (ADR 0601). What the acceptance still misses: building ahead is not over after 60 s at 8778 (302 rooms left) nor at 6321 (427 left); 1607 is settled after 22 s. A processor measurement only: no window, no graphics card. Offline a standing player still gives up to 12 ms a frame to it. One hitch on the way: the jump from 6321 to 1607 took 959 ms in one frame, 844 ms of it step.surround. Log: storage/topics/arrival-minute-0101/now-3.log. Left: one real frames log from the laptop, then decide on closing; the old branch perf/206-forest-standing is not needed for it.
+
+## Note 2027-01-01
+
+Correction to the note above: the 844 ms step.surround on the jump to 1607 is the headless run's own. With a window InstanceSurround makes a town's surroundings on a worker (see PERF.315), so that hitch is no finding.
