@@ -7,6 +7,85 @@
 	],
 	"packs": [
 		{
+			"id": "meshy-agent-three-bodies-2027-01-01",
+			"name": "Eldinor, the steward of the Valar and the old innkeeper",
+			"author": "Indemma and Meshy AI (web agent, Meshy T3, N1 paint), paid plan. Reference pictures: Tripo Studio free page.",
+			"url": "https://www.meshy.ai",
+			"license": "Meshy paid plan output.",
+			"attribution_required": false,
+			"imported_formats": [
+				"glb",
+				"jpg"
+			],
+			"added": "2027-01-01",
+			"notes": [
+				"FEAT.662. 60 agent credits and 15 Meshy credits (rig). Rigged by Meshy on Mixamo names; finger bones added with tools/blender/add_fingers.py; the irises painted again, two pinholes at the lids of the steward closed. Originals: keep/tripo-studio/three-bodies-0101 and keep/meshy/three-bodies-0101."
+			],
+			"imported": "assets/creatures/meshy",
+			"files": [
+				{
+					"path": "assets/creatures/meshy/Eldinor_Meshy.glb",
+					"bytes": 679932,
+					"sha256": "663dc30c3f30aeebb9cd7c9df99906dbc2eec1b823a660a4a7b829689386c391"
+				},
+				{
+					"path": "assets/creatures/meshy/Eldinor_Meshy_Image_0.jpg",
+					"bytes": 164520,
+					"sha256": "e3d089288c6881fd58b2f6425f5dcde633aff98d7fb3e0efa2084ca1775466ea"
+				},
+				{
+					"path": "assets/creatures/meshy/Old_Innkeeper_Meshy.glb",
+					"bytes": 773592,
+					"sha256": "e5dd53ae6902c4ed844310f6adc210bd9b8e596886c005fd2fea990f404a8232"
+				},
+				{
+					"path": "assets/creatures/meshy/Old_Innkeeper_Meshy_Image_0.jpg",
+					"bytes": 226324,
+					"sha256": "c003b4817db168f447d696f09bb09a9866e7416697b851c7341f06275720257b"
+				},
+				{
+					"path": "assets/creatures/meshy/Steward_Of_The_Valar_Meshy.glb",
+					"bytes": 685880,
+					"sha256": "943a0d38554a82ff0e60d356c87f096aef28eaff5f4c8695d033d276535076f6"
+				},
+				{
+					"path": "assets/creatures/meshy/Steward_Of_The_Valar_Meshy_Image_0.jpg",
+					"bytes": 144637,
+					"sha256": "d3f7b97be78fa25e8e8eef9fef59880fa0c8cea8e30cf73aead6228cc032da56"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/meshy/Eldinor_Meshy.glb",
+					"bytes": 865076,
+					"sha256": "4ac019c15df722e45aa14789c43bad82c603d61cd41b355b0ab9b8e25e6205e3"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/meshy/Eldinor_Meshy_Image_0.jpg",
+					"bytes": 349663,
+					"sha256": "0c90d4e40ec7f44823df0886c498cb13dc637053523875f64e38368a8ad6e340"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/meshy/Old_Innkeeper_Meshy.glb",
+					"bytes": 1014272,
+					"sha256": "b752ac6082e736496ac7ab5ea91e288856fe8b485ae42d7d48f54e659ba34d0b"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/meshy/Old_Innkeeper_Meshy_Image_0.jpg",
+					"bytes": 467003,
+					"sha256": "14ffb6e29c65b81cdd4d871078ffbc729ac582f754c1fc871c779d1a5d6f1da8"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/meshy/Steward_Of_The_Valar_Meshy.glb",
+					"bytes": 803328,
+					"sha256": "bcf5c0ba54bc04c11b16517f3f8109830e6fa7147efd2f60a6eab347bcd2df18"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/meshy/Steward_Of_The_Valar_Meshy_Image_0.jpg",
+					"bytes": 262087,
+					"sha256": "aea3de441b98df6c275061b37ee40c52b0d57eba1c994b441aadb7ec5c6a9c71"
+				}
+			]
+		},
+		{
 			"id": "meshy-agent-four-bodies-2027-01-01",
 			"name": "Young troll, Thurn, Harry Goatleaf and the lamp-lighter of Bree",
 			"author": "Indemma and Meshy AI (web agent, Meshy T3, N1 paint), paid plan. Reference pictures: Tripo Studio free page.",

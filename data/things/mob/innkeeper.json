@@ -75,10 +75,27 @@
  "family": "mob",
  "id": "mob:innkeeper",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/meshy/Old_Innkeeper_Meshy.glb"
+   },
+   "names": [
+    "old innkeeper",
+    "barkeeper",
+    "cook",
+    "man in apron",
+    "innkeeper",
+    "bartender and cook"
+   ],
+   "shows": "a stout old balding man with a grey beard, chequered shirt with rolled sleeves, stained half apron, leather belt and pale cotton pants",
+   "source": "tripo-studio/three-bodies-0101/finished/innkeeper.glb",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "innkeeper"

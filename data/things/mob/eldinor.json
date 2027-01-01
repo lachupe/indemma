@@ -1,0 +1,32 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:eldinor",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/meshy/Eldinor_Meshy.glb"
+   },
+   "names": [
+    "elf innkeeper",
+    "elf bartender",
+    "elf in purple shirt",
+    "eldinor"
+   ],
+   "shows": "a tall elf with long smooth brown hair and grey-blue eyes, purple shirt with a grey-brown belt, grey pants and sandals",
+   "source": "tripo-studio/three-bodies-0101/finished/eldinor.glb",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "eldinor"
+ }
+}
