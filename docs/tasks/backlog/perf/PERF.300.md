@@ -16,7 +16,7 @@ worktree: "mume3d-far-inputs"
 stage_note: "Both parts on one branch; no bake; the ticket stays open"
 assignment: {"session": "d166a7ab-cd58-5fc9-98a4-64cf6941fdbb", "name": "Performance tickets", "machine": "archalpha", "worktree": "mume3d-far-inputs", "branch": "perf/300-houses-ahead-0101@771c82f416", "started": "2027-01-01T12:16:14Z"}
 implementers: ["Performance tickets", "d166a7ab-cd58-5fc9-98a4-64cf6941fdbb"]
-review: {"reviewer": "third fresh reviewer, 1 January", "model": "Claude Opus", "day": "2027-01-01", "sha": "40f39dec55", "verdict": "land", "check": ["drawn_height_smoke", "portal_draft_smoke", "room_ladder_smoke"], "measured": "last piece, headless: 18854 15.5-26.7 to 4.2-5.5 ms, 9548 17.6-18.6 to 2.7-5.5, 102574 16.1-23.8 to 3.1-6.0, 3909 16.4-23.2 to 5.5-10.7, 2746 14.5-22.1 to 7.5-7.7 once 16.2; quiet houses 20-33 to 1.2-3.8", "remaining": "H1 drape job at an unplanned quit, H2 test's own readbacks; houses renewed by a find 18-38 ms in place; first loads; a play check with a window", "source": "<storage>/topics/room-pieces-0101/REVIEW-3.md", "topic": {}, "recorded_by": "d166a7ab-cd58-5fc9-98a4-64cf6941fdbb"}
+review: {"reviewer": "Reviewer a277b66a (third part)", "model": "Claude Opus", "day": "2027-01-01", "sha": "a5a67b9cac", "verdict": "land", "check": ["settled_drape_smoke", "portal_draft_smoke"], "measured": "last piece of a room, ms, before and after: 18854 15.5-26.7 to 4.2-5.5; quiet village houses 20-33 to 1.2-3.8", "remaining": "houses renewed by a find, first loads, room 2746's once 16 ms, a play check with a window", "source": "storage/topics/room-pieces-0101/REVIEW-3.md, Look at H1 and H2", "topic": {}, "recorded_by": "d166a7ab-cd58-5fc9-98a4-64cf6941fdbb"}
 ---
 
 # PERF.300 — Room 728 takes about 70 ms to build in one go and has no baked floor row
@@ -126,3 +126,16 @@ Branch perf/300-room-pieces-0101: kit table asked once per mesh, trunk heights i
 ## Note 2027-01-01
 
 Two of bake0101b's preflight reds came from this ticket and stood on main since 14:44 on 2027-01-01: test_frame_scopes (the lay's scope opened in lay_on, not in _process) and test_broken_steps (looked for the stair drawing in room_ways_builder.gd, moved to room_way_plan.gd). Repaired on fix/main-python-reds-0101 @ 18526b3b8fd13855d8bc2935ae1839d40c704d36, gate PASSED 227 s, review LAND (storage/topics/room-pieces-0101/REVIEW-REDS.md); the branch also repairs two reds of FEAT.764. The landing gate never ran them: its list holds at most 40 Python tests.
+
+## Independent review 2027-01-01 · a5a67b9cac · Reviewer a277b66a (third part)
+
+- reviewer: Reviewer a277b66a (third part)
+- model: Claude Opus
+- day: 2027-01-01
+- sha: a5a67b9cac
+- verdict: land
+- check: settled_drape_smoke, portal_draft_smoke
+- measured: last piece of a room, ms, before and after: 18854 15.5-26.7 to 4.2-5.5; quiet village houses 20-33 to 1.2-3.8
+- remaining: houses renewed by a find, first loads, room 2746's once 16 ms, a play check with a window
+- source: storage/topics/room-pieces-0101/REVIEW-3.md, Look at H1 and H2
+- recorded_by: d166a7ab-cd58-5fc9-98a4-64cf6941fdbb
