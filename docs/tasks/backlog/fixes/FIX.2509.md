@@ -70,3 +70,7 @@ Blockers / unverified: the look in the game until a bake has run; side closure w
 - remaining: look at 8345 and 16351 after the bake; T1_loose_hangs in a real bake; time on a quiet machine
 - source: <storage>/topics/town-reports-1231/REVIEW-rocks-round3.md
 - recorded_by: 2e348d3e-1bd7-53f9-a43e-a98404ee970d
+
+## Scope, 2027-01-01
+
+Review round 3 asked whether 'never bushes alone' covers every settled side (1,018 settled closed sides are growth only, main 1,047). No: the user's words of 2026-12-31 were about the paths beside houses, FIX.2463 carries them; this ticket is not widened. To look at after the bake: 16351 north (gap to the eye 1.01 to 4.61 at a drop), 8345, 111468 west, 97472 south, 110193 west.
