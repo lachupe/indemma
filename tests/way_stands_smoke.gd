@@ -8,6 +8,7 @@ const HOLLOW: String = "res://assets/props/meshy-mapedits-b/Tree_Trunk_Giant_Cha
 
 func run() -> void:
 	stands_by_the_word()
+	stands_when_described_openly()
 	opening_until_found()
 	print("way_stands_smoke: %s" % ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
@@ -36,6 +37,24 @@ func stands_by_the_word() -> void:
 			policy.visit(BEFORE)
 			check_eq(policy.space_drawn(map, space), bool(asked[1]), said + ": whether it stands before the way is found")
 			check(not map.drawn(HOUSE_SPACE_ROOM), said + ": its room stays unknown")
+			policy.learn(BEFORE, SIDE)
+			check(policy.space_drawn(map, space), said + ": found, it stands")
+
+func stands_when_described_openly() -> void:
+	for covered: bool in [false, true]:
+		for described: bool in [false, true]:
+			var said := "a door %s by the room's words, its face %s" % ["described" if described else "not described", "covered" if covered else "bare"]
+			var map := worded("", false)
+			for held: Dictionary in TypedRead.dict(WayRecords.side_row(map, BEFORE, SIDE), "faces").values():
+				held["covered"] = covered
+			BakedEdges.of(map).doors = EdgeDoors.of_table({EdgeDoors.SECTION: {BEFORE + ":" + SIDE: {"described": described}}})
+			var space := map.layout.space_of(HOUSE_SPACE_ROOM)
+			var policy := DiscoveryPolicy.of(map)
+			policy.configure(map, {}, true)
+			check(not policy.space_drawn(map, space), said + ": nothing stands before its room is known")
+			policy.visit(BEFORE)
+			check_eq(policy.space_drawn(map, space), described and not covered, said + ": whether it stands before the way is found")
+			check(policy.way_unknown(map, BEFORE, SIDE) and not map.drawn(HOUSE_SPACE_ROOM), said + ": the way and the room stay unknown")
 			policy.learn(BEFORE, SIDE)
 			check(policy.space_drawn(map, space), said + ": found, it stands")
 

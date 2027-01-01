@@ -296,5 +296,3 @@ Figures standing over an open stair stand on its steps, and the view is ready so
 ## 2026-12-30 — A shut door seen only from its far side now has the same size, height and place as from its own side.
 
 ## 2026-12-30 — A door hung from the far side of a doorway keeps its shape in rooms drawn stretched or small.
-
-## 2026-12-30 — The first visit to a room with a large landmark prepares its models in small steps instead of all at once.

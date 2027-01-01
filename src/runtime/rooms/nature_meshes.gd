@@ -6,6 +6,7 @@ const TreeFoliage = preload("res://src/runtime/rooms/tree_foliage.gd")
 const RockDetail = preload("res://src/runtime/rooms/rock_detail.gd")
 const ShrubDetail = preload("res://src/runtime/rooms/shrub_detail.gd")
 const ThornMeshes = preload("res://src/runtime/rooms/thorn_meshes.gd")
+const OUTSIDE_PIECES: String = "res://data/render/outside_pieces.json"
 
 static func cached(piece: String) -> bool:
 	if ModelMeshes.has(MESH_KEY + piece):
@@ -294,7 +295,13 @@ static func drawn_depth_of(piece: String) -> float:
 static func drawn_radius_of(piece: String) -> float:
 	return drawn_width_of(piece) * 0.5
 
+static func outside_entry(piece: String) -> Dictionary:
+	return TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(OUTSIDE_PIECES)), piece)
+
 static func model_path(piece: String) -> String:
+	var own: Dictionary = outside_entry(piece)
+	if not own.is_empty():
+		return TypedRead.text(own, "path")
 	return path_of(piece, false) if light_from_own_levels(piece) else path_of(drawn_piece(piece))
 
 static func making_entry(piece: String, reduced: bool = false) -> Dictionary:
@@ -303,6 +310,9 @@ static func making_entry(piece: String, reduced: bool = false) -> Dictionary:
 		shorter.erase(TreeFoliage.PATH)
 		shorter["reduced"] = true
 		return shorter
+	var outside: Dictionary = outside_entry(piece)
+	if not outside.is_empty():
+		return outside.duplicate()
 	if light_from_own_levels(piece):
 		var own: Dictionary = entry_of(piece, false).duplicate()
 		own["light"] = true
