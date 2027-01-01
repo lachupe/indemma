@@ -5651,9 +5651,9 @@
 		},
 		"way_rubble_climb": {
 			"path": "res://assets/props/own-rock/Way_Rubble_Climb.glb",
-			"width": 8.606,
-			"depth": 8.562,
-			"height": 4.801,
+			"width": 8.632,
+			"depth": 8.38,
+			"height": 4.902,
 			"kit": "own-rock",
 			"item": 1,
 			"what": "a broad heap of broken rock lying against a cave wall, climbed on hands and feet; wears the room's own rock",
@@ -5664,8 +5664,8 @@
 				],
 				"run": 2.0,
 				"across": 2.0,
-				"course": [[0.0, 4.6, 0.2], [0.0, 0.0, 3.9]],
-				"ground": [-3.9, -4.0, 7.8, 7.8],
+				"course": [[0.0, 4.6, 0.2], [0.0, 0.0, 4.5]],
+				"ground": [-4.2, -4.2, 8.4, 8.2],
 				"back": [[0.0, -4.0], [-2.0, -4.0], [2.0, -4.0]]
 			}
 		},
@@ -5691,9 +5691,9 @@
 		},
 		"rock_tor_flat_top": {
 			"path": "res://assets/props/own-rock/Rock_Tor_Flat_Top.glb",
-			"width": 9.539,
-			"depth": 9.706,
-			"height": 11.915,
+			"width": 9.371,
+			"depth": 9.608,
+			"height": 11.919,
 			"kit": "own-rock",
 			"item": 3,
 			"what": "a rock sheer on three sides with a walkable top and a stepped descent in its west, its root reaching below the foot floor; wears the land's rock",

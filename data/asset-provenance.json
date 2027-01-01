@@ -8631,23 +8631,23 @@
 			"files": [
 				{
 					"path": "assets/props/own-rock/Rock_Tor_Flat_Top.glb",
-					"bytes": 526716,
-					"sha256": "c32db222b6f6ba780ba527472b2e6b0c05ba6231a1ca7b8e27d64a6075425a74"
+					"bytes": 503612,
+					"sha256": "9cdfa68826350300f7783e35614a8b47021591bb615d12e8d69d309ac6d123ac"
 				},
 				{
 					"path": "assets/props/own-rock/Way_Rock_Face_Holds.glb",
 					"bytes": 196828,
-					"sha256": "15b005fb5e492f70f808af9330925823461bd2e15633ad91e371575292565e40"
+					"sha256": "3cd514791cf1fc3c0e803cc11c9e63d39649fd62f435958cace1c7142e27cebb"
 				},
 				{
 					"path": "assets/props/own-rock/Way_Rock_Shaft.glb",
 					"bytes": 104784,
-					"sha256": "0f3a9cf5df6b43f615020e36a513431634f1d330bc6a75ab6b4a5f0633503c55"
+					"sha256": "f8af4c604a481418168dbb783054cf87ca24a5bd2469285cf50cbf20db254cd5"
 				},
 				{
 					"path": "assets/props/own-rock/Way_Rubble_Climb.glb",
-					"bytes": 380684,
-					"sha256": "eb1746f54ee431a7fe0fc3a711aec1a3609d05c04679adff77be3af587d6b93f"
+					"bytes": 593300,
+					"sha256": "8831b4832aa4789b908ca6fa0c7544322069923301b6a5899434dc56f5c3a41a"
 				}
 			]
 		},
