@@ -5593,9 +5593,8 @@
 		},
 		"mume:4419893": {
 			"ceiling_unseen": true,
-			"add": ["bridge:stone@east"],
 			"curated": true,
-			"note": "read from the room's words: a stone bridge, west-east, over a chasm. Mid-span of a wide arched bridge that splits around a central pillar; a surviving spiral stair descends from here. | ceiling_unseen by hand, 2026-10-09 (the user: \"The darkness of the ceiling near durins chimney is very cool, when you know about it. May be we should render some shadows up there, to make it certain - this is planned this way.\"): Durin's Chimney (37771) is a room of the shaft, which the cloud's reading of ceilings did not list; evidence, its text: \"A wide stone bridge crosses this chasm in a majestic arch\"; so the dark is over it as over the shaft's nine rooms the reading found out of sight (readings_ceilings.json). | 2026-10-15 (MAPEDIT.22, batch chimney-stair; the user: the tower \"drawn ONCE in the shaft's middle, seen from every level\"): this room's hand chimney_tower is gone; the tower stands once in the shaft (src/world/chimney_shaft.gd)."
+			"note": "read from the room's words: a stone bridge, west-east, over a chasm. Mid-span of a wide arched bridge that splits around a central pillar; a surviving spiral stair descends from here. | ceiling_unseen by hand, 2026-10-09 (the user: \"The darkness of the ceiling near durins chimney is very cool, when you know about it. May be we should render some shadows up there, to make it certain - this is planned this way.\"): Durin's Chimney (37771) is a room of the shaft, which the cloud's reading of ceilings did not list; evidence, its text: \"A wide stone bridge crosses this chasm in a majestic arch\"; so the dark is over it as over the shaft's nine rooms the reading found out of sight (readings_ceilings.json). | 2026-10-15 (MAPEDIT.22, batch chimney-stair; the user: the tower \"drawn ONCE in the shaft's middle, seen from every level\"): this room's hand chimney_tower is gone; the tower stands once in the shaft (src/world/chimney_shaft.gd). | FEAT.939, 2027-01-01: no deck of its own any more; the road is gem.durins-chimney-arch and the walked floor OF.durins-chimney-arch. Undo: put \"add\": [\"bridge:stone@east\"] back."
 		},
 		"mume:442926": {
 			"add": ["bridge@north"],
@@ -5827,9 +5826,8 @@
 		},
 		"mume:6868746": {
 			"ceiling_unseen": true,
-			"add": ["bridge@east"],
 			"curated": true,
-			"note": "read from the room's words: a wooden bridge, west-east, over a chasm. Makeshift plank span replacing a fallen stone bridge, running from the western edge to a central pillar and on east; stone bridge stump remains at the west edge. | ceiling_unseen by hand, 2026-10-09 (the user: \"The darkness of the ceiling near durins chimney is very cool, when you know about it. May be we should render some shadows up there, to make it certain - this is planned this way.\"): Durin's Chimney (37521) is a room of the shaft, which the cloud's reading of ceilings did not list; evidence, its text: \"this mighty cleft in the heart of the mountains is reputed to stretch from the deepest delvings of the dwarves to the highest peak of Zirakzigil\"; so the dark is over it as over the shaft's nine rooms the reading found out of sight (readings_ceilings.json). | 2026-10-15 (MAPEDIT.22, batch chimney-stair; the user: the tower \"drawn ONCE in the shaft's middle, seen from every level\"): this room's hand chimney_tower is gone; the tower stands once in the shaft (src/world/chimney_shaft.gd)."
+			"note": "read from the room's words: a wooden bridge, west-east, over a chasm. Makeshift plank span replacing a fallen stone bridge, running from the western edge to a central pillar and on east; stone bridge stump remains at the west edge. | ceiling_unseen by hand, 2026-10-09 (the user: \"The darkness of the ceiling near durins chimney is very cool, when you know about it. May be we should render some shadows up there, to make it certain - this is planned this way.\"): Durin's Chimney (37521) is a room of the shaft, which the cloud's reading of ceilings did not list; evidence, its text: \"this mighty cleft in the heart of the mountains is reputed to stretch from the deepest delvings of the dwarves to the highest peak of Zirakzigil\"; so the dark is over it as over the shaft's nine rooms the reading found out of sight (readings_ceilings.json). | 2026-10-15 (MAPEDIT.22, batch chimney-stair; the user: the tower \"drawn ONCE in the shaft's middle, seen from every level\"): this room's hand chimney_tower is gone; the tower stands once in the shaft (src/world/chimney_shaft.gd). | FEAT.939, 2027-01-01: no deck of its own any more; the planks are gem.durins-chimney-crossing and the walked floor OF.durins-chimney. Undo: put \"add\": [\"bridge@east\"] back."
 		},
 		"mume:6903423": {
 			"curated": true,
@@ -6047,9 +6045,8 @@
 		},
 		"mume:8649321": {
 			"ceiling_unseen": true,
-			"add": ["bridge:stone@east"],
 			"curated": true,
-			"note": "read from the room's words: a stone bridge, west-east, over a chasm. Stone arch bridge; the Chimney's central column intersects it at midpoint with a surviving stair fragment. | ceiling_unseen by hand, 2026-10-09 (the user: \"The darkness of the ceiling near durins chimney is very cool, when you know about it. May be we should render some shadows up there, to make it certain - this is planned this way.\"): Durin's Chimney (37770) is a room of the shaft, which the cloud's reading of ceilings did not list; evidence, its text: \"The wide road leaps in a majestic arch over the chasm of Durin's Chimney\"; so the dark is over it as over the shaft's nine rooms the reading found out of sight (readings_ceilings.json)."
+			"note": "read from the room's words: a stone bridge, west-east, over a chasm. Stone arch bridge; the Chimney's central column intersects it at midpoint with a surviving stair fragment. | ceiling_unseen by hand, 2026-10-09 (the user: \"The darkness of the ceiling near durins chimney is very cool, when you know about it. May be we should render some shadows up there, to make it certain - this is planned this way.\"): Durin's Chimney (37770) is a room of the shaft, which the cloud's reading of ceilings did not list; evidence, its text: \"The wide road leaps in a majestic arch over the chasm of Durin's Chimney\"; so the dark is over it as over the shaft's nine rooms the reading found out of sight (readings_ceilings.json). | FEAT.939, 2027-01-01: no deck of its own any more; the road is gem.durins-chimney-arch and the walked floor OF.durins-chimney-arch. Undo: put \"add\": [\"bridge:stone@east\"] back."
 		},
 		"mume:8682859": {
 			"environment": "interior",
@@ -6204,9 +6201,8 @@
 		},
 		"mume:9886591": {
 			"ceiling_unseen": true,
-			"add": ["bridge@east"],
 			"curated": true,
-			"note": "read from the room's words: a wooden bridge, west-east, over a chasm. Room joins the central column (west) to the east side of the chasm, so it is the makeshift plank span itself; remains of an older stone bridge are visible. | ceiling_unseen by hand, 2026-10-09 (the user: \"The darkness of the ceiling near durins chimney is very cool, when you know about it. May be we should render some shadows up there, to make it certain - this is planned this way.\"): Durin's Chimney (37520) is a room of the shaft, which the cloud's reading of ceilings did not list; evidence, its text: \"The slender column in the centre of Durin's Chimney\"; so the dark is over it as over the shaft's nine rooms the reading found out of sight (readings_ceilings.json)."
+			"note": "read from the room's words: a wooden bridge, west-east, over a chasm. Room joins the central column (west) to the east side of the chasm, so it is the makeshift plank span itself; remains of an older stone bridge are visible. | ceiling_unseen by hand, 2026-10-09 (the user: \"The darkness of the ceiling near durins chimney is very cool, when you know about it. May be we should render some shadows up there, to make it certain - this is planned this way.\"): Durin's Chimney (37520) is a room of the shaft, which the cloud's reading of ceilings did not list; evidence, its text: \"The slender column in the centre of Durin's Chimney\"; so the dark is over it as over the shaft's nine rooms the reading found out of sight (readings_ceilings.json). | FEAT.939, 2027-01-01: no deck of its own any more; the planks are gem.durins-chimney-crossing and the walked floor OF.durins-chimney. Undo: put \"add\": [\"bridge@east\"] back."
 		},
 		"mume:9889646": {
 			"add": ["bridge:stone"],

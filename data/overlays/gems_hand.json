@@ -1432,6 +1432,131 @@
 			"author": "House kit, 2026-12-28",
 			"made": "2026-12-28",
 			"request": "city-icons-1225"
+		},
+		{
+			"id": "gem.durins-chimney-stair",
+			"is_way": "up",
+			"socket": "floor",
+			"gem": "object_model",
+			"piece": "moria_chimney_stair",
+			"rooms": {
+				"mume:6868746": "on"
+			},
+			"over": [
+				"mume:9886591",
+				"mume:11390178"
+			],
+			"cells": [
+				1,
+				1
+			],
+			"at": [
+				3.257,
+				-1.2
+			],
+			"turn": 0,
+			"scale": 1.0,
+			"reason": "The stair that is left round the slender pillar of Durin's Chimney: 37521 \"it appears that the spiralling stair that once encircled it has been completely destroyed below this level, although it some of it does seem to have survived above\"; 37813 \"The narrow stairway continues spiralling about the narrow pillar, desperately clinging to the masonry\". It is the way up from 37521 to 37813. `at` holds for 37521 centred at [119.75, -207] of Moria's own layout, the pillar at [120.5, -207].",
+			"author": "Claude (Moria session)",
+			"made": "2027-01-01",
+			"request": "FEAT.939",
+			"floor_of": [
+				"mume:9631024"
+			]
+		},
+		{
+			"id": "gem.durins-chimney-crossing",
+			"socket": "floor",
+			"gem": "object_model",
+			"piece": "moria_chimney_crossing",
+			"rooms": {
+				"mume:6868746": "on"
+			},
+			"over": [
+				"mume:9886197",
+				"mume:11390178",
+				"mume:9886591",
+				"mume:11413864",
+				"mume:14463058"
+			],
+			"cells": [
+				1,
+				1
+			],
+			"at": [
+				8.0,
+				1.693
+			],
+			"turn": 0,
+			"scale": 1.0,
+			"reason": "The crossing of Durin's Chimney at the height of the two roads, from 37522 to 37519: broken stone stubs, the planks laid since, and what is left of the stone ring round the pillar, which meets the foot of gem.durins-chimney-stair. Only for the shifted layout: `at` holds for 37521 centred at [119.75, -207] of Moria's own layout, the pillar at [120.5, -207]. `over` names the rooms of the map's own cells, which the fit check reads, not the stretched ones.",
+			"author": "Claude (Moria session)",
+			"made": "2027-01-01",
+			"request": "FEAT.939",
+			"floor_of": [
+				"mume:6868746",
+				"mume:9886591"
+			]
+		},
+		{
+			"id": "gem.durins-chimney-upper",
+			"is_way": "up",
+			"socket": "floor",
+			"gem": "object_model",
+			"piece": "moria_chimney_upper",
+			"rooms": {
+				"mume:6868746": "on"
+			},
+			"over": [
+				"mume:9886591"
+			],
+			"cells": [
+				1,
+				1
+			],
+			"at": [
+				8.026,
+				0.0
+			],
+			"turn": 0,
+			"scale": 1.0,
+			"reason": "The way on from the landing of 37813 up to the arch of 37771. 37813: \"The narrow stairway continues spiralling about the narrow pillar, desperately clinging to the masonry\". `at` holds for the pillar at [120.5, -207] of Moria's own layout.",
+			"author": "Claude (Moria session)",
+			"made": "2027-01-01",
+			"request": "FEAT.939"
+		},
+		{
+			"id": "gem.durins-chimney-arch",
+			"socket": "floor",
+			"gem": "object_model",
+			"piece": "moria_chimney_arch",
+			"rooms": {
+				"mume:4419893": "on"
+			},
+			"over": [
+				"mume:8649321",
+				"mume:9819077",
+				"mume:2486650"
+			],
+			"past": [[-1, -1], [-1, 1], [0, -1], [0, 1], [1, -1], [1, 1]],
+			"floor_of": [
+				"mume:4419893",
+				"mume:8649321"
+			],
+			"cells": [
+				1,
+				1
+			],
+			"at": [
+				0.0,
+				0.0
+			],
+			"turn": 0,
+			"scale": 1.0,
+			"reason": "The arch of the wide road over Durin's Chimney. 37771: \"the narrow central column built by the dwarves is actually incorporated into the design of the bridge - splitting it as a large boulder might divide a stream\"; 37770: \"a portion of the long stair that wound about the column at one time has survived here\". `at` holds for the pillar at [120.5, -207] of Moria's own layout.",
+			"author": "Claude (Moria session)",
+			"made": "2027-01-01",
+			"request": "FEAT.939"
 		}
 	]
 }
