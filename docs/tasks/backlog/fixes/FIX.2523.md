@@ -27,9 +27,7 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Test-only proof: `test_hand_conflicts.py`, `test_hand_merge.py`, `test_place_by_hand.py`, `test_hand_layers.py`, `hand_conflict_cases_smoke`, `geo_tool_smoke`, `clashes_smoke`, `hand_edits_hold_smoke`.
 
 ## Decisions and evidence
 
