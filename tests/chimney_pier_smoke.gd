@@ -1,6 +1,7 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
+const WorldSurfaceScript = preload("res://src/shared/map/world_surface.gd")
 const PILLAR: Dictionary = {"at": [-4.5, 1.25], "radius": 5.0, "sides": 16, "recess": 0.1, "foot": -3.0, "top": 6.0, "course": 0.6,
 	"colours": ["6f6c66", "67645f", "75716a"]}
 const LOW: String = "1"
@@ -10,7 +11,13 @@ const AXIS: String = "4"
 const PLAIN: String = "5"
 const CLOSE: float = 0.01
 
+const STAIR: String = "made_stair"
+
 var failed: bool = false
+var held: Array[Dictionary] = [{STAIR: {"gem": {"pillar": PILLAR}}}, {STAIR: {"gem": {"pillar": PILLAR}}}]
+
+func held_entries() -> Array[Dictionary]:
+	return held
 
 func _initialize() -> void:
 	run.call_deferred()
@@ -26,6 +33,7 @@ func run() -> void:
 	check_levels()
 	check_strips()
 	check_road()
+	check_arch()
 	print("Chimney pier smoke: " + ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
 
@@ -190,5 +198,22 @@ func check_road() -> void:
 	var apart: Array[Rect2] = ChimneyLevels.beside_road(road_map([LOW, LANDING], true), level)
 	check(absf(area_of(apart) - 2.25) < CLOSE, "the cell another room stands in stays closed: %.3f" % area_of(apart))
 	check(ChimneyLevels.beside_road(road_map([], false), level).is_empty(), "without the model nothing beside the road opens")
-	for found: Dictionary in ChimneyLevels.levels(road_map([], false)):
-		check(not found.has("core") and not found.has("splits"), "without the model the arch keeps the tower")
+
+func check_arch() -> void:
+	for split: bool in [false, true]:
+		var map := made_up_catalogue({LOW: {}, LANDING: {"cell": Vector3i(0, 0, 2)}, AXIS: {"cell": Vector3i(30, 3, 0)}})
+		map.room_table.set_server(LOW, "6868746")
+		map.room_table.set_server(LANDING, "4419893")
+		map.room_table.set_server(AXIS, ChimneyLevels.AXIS_ROOM)
+		map.layout.take_grounds({LOW: {"f": 0.0}, LANDING: {"f": 0.0, "mf": split}, AXIS: {"f": 0.0}})
+		var surface := WorldSurfaceScript.new()
+		surface.read_sockets({"list": [], "floor": [{"id": "gem.made", "piece": STAIR, "drawn": true, "rooms": {LOW: "on"}, "at": [3.25, -1.5], "turn": 0.0, "scale": 1.0}]})
+		map.layout.ground.land.surface = surface
+		var levels: Array[Dictionary] = ChimneyLevels.levels(map)
+		check_eq(levels.size(), 2, "the made-up stair and arch are levels")
+		for level: Dictionary in levels:
+			var arch: bool = level["name"] == "the arch"
+			check_eq(level.has("core"), split or not arch, "%s has the stair's pillar (the arch's road splits: %s)" % [level["name"], split])
+			check_eq(TypedRead.flag(level, "splits"), arch and split, "%s opens beside its road (the arch's road splits: %s)" % [level["name"], split])
+			var tower: bool = level["middle"] == Vector2(30.0, 0.0)
+			check_eq(tower, arch and not split, "%s stands round its own column: %s" % [level["name"], level["middle"]])
