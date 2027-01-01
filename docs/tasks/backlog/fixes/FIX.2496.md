@@ -43,3 +43,7 @@ Updated 2026-12-31 CET. Design study only. The game has no fix for this ticket y
 ## Note 2026-12-31
 
 Arch House Kit New accepted for following bake after joining pasture and both house fixes. Continuous plate trial 30/30 above 2.15 m with unchanged measured opening anchors, leaves, glass, plinth and roof footprint. Private knowledge study/instance-review-1231 @ 65f6f8a, studies/house-kit-2026-12-31/architecture-review/next/README.md. Secondary exits, shut sides and actual ground must be checked before applying.
+
+## Decision 2027-01-01, the look comes before a fixed headroom
+
+The user, 2027-01-01, passed on by House Kit Rivendell: “I guess ratio is more important. Let the whole miniature look good, door very recognisable, but not necessarilly full person size”. This replaces the 2.15 m minimum and the word clearance target above. No plate is raised only to reach a height. Each front is measured against its own visible opening, jambs, top casing and door panel, with the sill fixed and the roof fringe counted. A roof that covers them is mended by the smallest amount, as one change of wall, lining and roof, without a local hood. The width of the walked doorway in the game stays as it is. Where the walking figure or the camera meets a roof is reported apart.
