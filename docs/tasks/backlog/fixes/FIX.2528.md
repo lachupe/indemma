@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Found 2027-01-02
+
+Pictures of the baked world: 4975 north (silver) is the brightest thing in a dim room and reads as white planks; 13337 west (bronze) is pale peach; 9220 east (iron) cream; 7809 north (iron, 'rusty, sunk into the kiln like an oven door') a clean light grey. The model is right, its tones are too light: METAL_TONES in src/runtime/rooms/way_looks/way_looks.gd. Runtime only, no bake. Pass: in these four rooms the door is darker than or as dark as the wall round it and reads as its metal. Pictures: storage/tmp/after-bake-0101/more2/door2-*.png
