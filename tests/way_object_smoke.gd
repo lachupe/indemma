@@ -174,19 +174,19 @@ func check_gate_swing_reach() -> void:
 	way.free()
 
 func check_gate_without_bars() -> void:
-	var at: String = "look/leaf/%s" % WayLid.bars_leaf().path.get_file()
-	var held: Variant = CaveKit._cache.get(at)
-	CaveKit._cache[at] = null
+	var leaves: Dictionary = WallKits.table()["leaves"]
+	var held: Dictionary = leaves["iron_gate"]
+	var gone: Dictionary = held.duplicate()
+	gone["file"] = "no_such_leaf"
+	leaves["iron_gate"] = gone
+	check(WayLid.bars_leaf() == null, "a kit table naming a missing file leaves no bars to load")
 	var row: Dictionary = WayFixture.row_between("45", 1, "46", {"kind": "iron_gate", "material": "iron", "hinge": "b"}, false, 2.7, 3.4, 0.6)
 	var way: WayObject = WayObject.make(row, "b")
 	root.add_child(way)
 	way.draw_state(false, true)
 	check(way.shown == WayObject.LEAF, "a gate whose bars cannot be loaded still draws its state (%s)" % way.shown)
 	way.free()
-	if held == null:
-		CaveKit._cache.erase(at)
-	else:
-		CaveKit._cache[at] = held
+	leaves["iron_gate"] = held
 
 func check_behind_falls(rows: Dictionary) -> void:
 	for key: String in rows:
