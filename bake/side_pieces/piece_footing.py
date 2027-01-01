@@ -232,7 +232,7 @@ def levels_near(post, half, rows, storey):
         levels.append(floor if row[4] == storey else top)
         if row[SKY] == "roofed" and floor < post.z - HANGS <= top:
             on_line = (abs(x - x0), abs(y - y1), abs(x - x1), abs(y - y0))
-            carried = carried or any(letter == KIT_WALL and gap < reach for letter, gap in zip(row[7], on_line))
+            carried = carried or any(letter == KIT_WALL and gap < reach for letter, gap in zip(row[7], on_line, strict=False))
     return levels, carried
 
 

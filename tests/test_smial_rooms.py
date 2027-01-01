@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import itertools
 import json
 import math
 import tempfile
@@ -268,7 +269,7 @@ class SmialRooms(unittest.TestCase):
     def test_one_walks_from_the_door_to_the_stair_and_from_its_foot(self) -> None:
         for room in self.ways:
             line = self.walk(room)
-            for (ax, az), (bx, bz) in zip(line, line[1:], strict=False):
+            for (ax, az), (bx, bz) in itertools.pairwise(line):
                 for part in np.linspace(0.0, 1.0, 40):
                     x, z = ax + (bx - ax) * part, az + (bz - az) * part
                     for name, low, high in self.things[room]:
@@ -430,7 +431,7 @@ class SmialRooms(unittest.TestCase):
         tread = np.array((x, z)) + (np.array(doorstep(direction, anchor)) - (x, z)) * 0.5
         ends = np.array([tread, doorstep(direction, anchor), doorstep(direction, anchor, away=1.0)])
         points = self.guard().reshape(-1, 3)[:, (0, 2)]
-        for one, two in zip(ends, ends[1:], strict=False):
+        for one, two in itertools.pairwise(ends):
             for part in np.linspace(0.0, 1.0, 20):
                 self.assertGreater(np.hypot(*(points - (one + (two - one) * part)).T).min(), BODY)
 
