@@ -5,7 +5,7 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "Pull"
 request_id: "a1b11b0ac9b42ae0ed2ec6d1a35628af"
 requested_at: "2026-12-30T21:52:55Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
@@ -13,8 +13,12 @@ topic_plan: "self"
 fast_check: "the focused tests on the branch"
 deep_check: "the request camera after the bake"
 reporter: "86c4c606"
-implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "Mapedit and map fixes"]
 landed: "bfc1280a2243 2026-12-31"
+implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "Mapedit and map fixes", "Pull"]
+stage: "in-progress"
+branch: "mapedit/lorien-round-0101"
+worktree: "mume3d-me-banks"
+assignment: {"session": "2e348d3e-1bd7-53f9-a43e-a98404ee970d", "name": "Pull", "machine": "archalpha", "worktree": "mume3d-me-banks", "branch": "mapedit/lorien-round-0101", "started": "2027-01-01T04:58:48Z"}
 ---
 
 # MAPEDIT.1825 — Are we using stupid city wall kit here as well? Why can't I see the roof, when i am in this building

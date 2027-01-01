@@ -5,7 +5,7 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "Pull"
 request_id: "229ac1af996002120cbdef124fc43f81"
 requested_at: "2026-12-30T21:50:46Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
@@ -14,7 +14,11 @@ fast_check: "the focused tests on the branch"
 deep_check: "the request camera after the bake"
 reporter: "86c4c606"
 landed: "864de26ea55d 2026-12-31"
-implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "Mapedit and map fixes"]
+implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "Mapedit and map fixes", "Pull"]
+stage: "in-progress"
+branch: "mapedit/lorien-round-0101"
+worktree: "mume3d-me-banks"
+assignment: {"session": "2e348d3e-1bd7-53f9-a43e-a98404ee970d", "name": "Pull", "machine": "archalpha", "worktree": "mume3d-me-banks", "branch": "mapedit/lorien-round-0101", "started": "2027-01-01T04:58:48Z"}
 ---
 
 # MAPEDIT.1821 — the bridge also lacks the textures, and some real surface
