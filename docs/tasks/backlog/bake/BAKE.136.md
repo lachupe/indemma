@@ -1,11 +1,13 @@
 ---
 id: "BAKE.136"
 kind: "bake"
-status: "open"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: ["FEAT.618"]
 owner: "unassigned"
+user_word: {"quote": "fine", "day": "2027-01-01", "source": "Performance tickets session: the user's answer to 'May I close BAKE.136 (type checker for the bake code) with the decision not wanted?'", "recorded_by": "d166a7ab-cd58-5fc9-98a4-64cf6941fdbb"}
+closed: "2027-01-01"
 ---
 
 # BAKE.136 — Static checks for constructors, methods and calls on objects in bake calls (type checker per ADR 0220?)
@@ -43,3 +45,9 @@ Implemented: nothing yet
 Validation: none
 Next action: none, decided
 Blockers / unverified: evidence lines read on main 2b7852a4e1; callers not opened one by one may add more
+
+## Closed by the user, 2027-01-01
+
+> fine
+
+Source: Performance tickets session: the user's answer to 'May I close BAKE.136 (type checker for the bake code) with the decision not wanted?'. Recorded by d166a7ab-cd58-5fc9-98a4-64cf6941fdbb.
