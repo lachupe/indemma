@@ -218,6 +218,10 @@
    "files": ["fort/ruined-watchtower"], "made": [9.939, 9.284, 9.665], "hold": [0.0, 0.0, 0.0], "size": [[9.939, 9.284, 9.665], [9.939, 9.284, 9.665]], "takes": ["fort_ruined_watchtower"],
    "surfaces": {"body": {"material": "ashlar", "colour": "bdb8aa"}, "trim": {"material": "oak", "colour": "8a7358"}, "accent": {"material": "ashlar", "colour": "4d6134"}}
   },
+  "fort_badland_tower": {
+   "files": ["fort/badland-tower"], "made": [4.932, 9.559, 4.986], "hold": [0.0, 0.0, 0.0], "size": [[4.932, 9.559, 4.986], [4.932, 9.559, 4.986]], "takes": ["fort_badland_tower"],
+   "surfaces": {"body": {"material": "cut_stone", "colour": "434958"}, "trim": {"material": "cut_stone", "colour": "696d79"}, "accent": {"material": "paint", "colour": "ceca92"}}
+  },
   "fort_dark_tower": {
    "files": ["fort/dark-tower"], "made": [10.727, 14.782, 10.932], "hold": [0.0, 0.0, 0.0], "size": [[10.727, 14.782, 10.932], [10.727, 14.782, 10.932]], "takes": ["fort_dark_tower"],
    "surfaces": {"body": {"material": "cut_stone", "colour": "747a80"}, "trim": {"material": "cut_stone", "colour": "868b90"}, "accent": {"material": "wrought_iron", "colour": "3f3b34"}}
