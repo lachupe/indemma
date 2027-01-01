@@ -130,6 +130,25 @@ class Rim(unittest.TestCase):
             result = self.closed(Side(hand="cliff_face", way=way), drop)
             self.assertEqual({p.kind for p in result["pieces"]["up:north|low:south"]}, {kind})
 
+    def standing(self, result, over, pale=False):
+        tall = [p for p in result["pieces"]["up:north|low:south"] if p.z + p.h >= FLOOR + over and (min(p.tint >> 16, p.tint >> 8 & 255, p.tint & 255) > 180) == pale]
+        return tall, gap_rule.widest(gap_rule.gaps(gap_rule.merge([(p.u - p.ar, p.u + p.ar) for p in tall]), 0.0, 16.0))
+
+    def test_a_cliff_meant_to_rise_over_a_drop_is_one_wall_far_over_eye_height(self):
+        for ground in (drop, slope):
+            with self.subTest(ground=ground.__name__):
+                up = self.closed(Side(hand="cliff_face", way="up"), ground)
+                self.assertEqual(self.standing(up, 2.0 * gap_rule.CLOSE_H)[1], 0.0)
+                self.assertFalse(self.standing(up, 0.0, pale=True)[0])
+                down = self.closed(Side(hand="cliff_face", way="down"), ground)
+                self.assertGreater(self.standing(down, 2.0 * gap_rule.CLOSE_H)[1], 0.0)
+
+    def test_white_streaks_the_words_tell_of_stand_on_the_risen_wall_alone(self):
+        text = "The rock to the north is covered in white streaks."
+        for way, streaked in (("up", True), ("down", False)):
+            result = self.closed(Side(text, hand="cliff_face", way=way), drop)
+            self.assertEqual(bool(self.standing(result, gap_rule.CLOSE_H, pale=True)[0]), streaked)
+
     def test_every_other_drop_stays_as_it_was(self):
         self.assertEqual(Side(CLIFF).rims(drop), {})
         self.assertEqual(Side().rims(drop), {})

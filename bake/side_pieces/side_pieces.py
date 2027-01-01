@@ -1264,6 +1264,7 @@ def candidates(c, key, given=()):
         ps = sm.off_spans(ps, list(trimmed.get(key, ())) + list(taken.get(key, ())) + yielded)
         segs = walls_near(c.walls, g) if ("blocker" in rec and label == rec["blocker"]) else []
         ps = rim.grown(sys.modules[__name__], g, sw.nudge_dry(g, ps, ground, counts), support)
+        ps += rim.wall_of(sys.modules[__name__], g, rng, support, edge) if edge else []
         ps, cleared = clear_ways(ps, near, ground, by)
         counts["cleared_for_ways"] += cleared
         ps, dropped = stand_across(g, support, ps, counts)

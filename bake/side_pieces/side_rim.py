@@ -33,6 +33,9 @@ OPEN_BY = "drop"
 WET = frozenset(vocab.table("terrain_kinds")["water_and_under"])
 CLIFF_STANDS = {"up": "crag", "down": "boulder_field"}
 MOVED = "a cliff's rim"
+WALL = {"top": 4.5, "sway": 1.0, "step": 1.5, "wide": 3.4, "out": BAND}
+STREAK = {"top": 3.4, "sway": 1.2, "step": 2.4, "wide": 0.7, "out": -0.45, "tint": 0xd9d6cc}
+STREAKED = re.compile(r"\bwhite\b[^.;]*\bstreak|\bstreak\w*[^.;]*\bwhite")
 WOOD = r"(?!\s+(?:woods?|woodlands?|trees?|forests?|oaks?|gorges?))"
 STANDING = {
     "hedgerow": r"hedges?|hedgerows?",
@@ -89,6 +92,10 @@ def kind_of(world, rec, room, side):
     if rec.get("by") != "words" or not says(rec.get("blocker"), world["rooms"][room].get("text"), side):
         return None
     return rec["blocker"]
+
+
+def meant_to_rise(world, rec, room, side):
+    return rec.get("by") == sc.HAND_BY and (world.get("hand_faces") or {}).get((room, side)) == "up"
 
 
 def climbs(world, edges):
@@ -274,7 +281,8 @@ def wanted(P, world, e, rec, g, ground, lines):
     floor = float(rooms[room]["floor"])
     if kind is None or not falls(g, ground, sign, floor) or crossed(g, lines):
         return None
-    rim = {"room": room, "side": side, "sign": sign, "floor": floor, "kind": kind, "middle": _middle(rooms[room])}
+    rim = {"room": room, "side": side, "sign": sign, "floor": floor, "kind": kind, "middle": _middle(rooms[room]),
+           "wall": meant_to_rise(world, rec, room, side), "streaked": bool(STREAKED.search((rooms[room].get("text") or "").lower()))}
     return rim if reached(P, g, ground, rim) else None
 
 
@@ -372,11 +380,31 @@ def grown(P, g, ps, ground):
                 widen(p, (top - here) * STOUT / 2.0)
         if p.mesh == "log":
             p.yaw = g.dir + LIE * math.remainder(p.yaw - g.dir, 2.0 * math.pi)
-        room = float(np.hypot(p.x - g.middle[0], p.y - g.middle[1])) - AREA - AREA_KEEP
+        room = room_by(g, p)
         if round_ and p.wr > room > 0.0:
             p.h = max(need, p.h * room / p.wr)
             widen(p, room, least=False)
     return ps
+
+
+def wall_of(P, g, rng, ground, rim):
+    out = []
+    for row, role in ((WALL, "core"), (STREAK, "cover"))[:rim["wall"] * (1 + rim["streaked"])]:
+        n = math.ceil(g.L / row["step"])
+        for i in range(n):
+            p = P.make(g, rng, rim["kind"], role, g.L * (i + 0.5) / n, row["wide"] * rng.uniform(0.9, 1.1), rim["sign"] * row["out"])
+            room = room_by(g, p)
+            if room < row["wide"] / 4.0:
+                continue
+            widen(p, room, least=False)
+            p.h = max(p.h, (rim["floor"] + row["top"] + rng.uniform(0.0, row["sway"]) - under(P, ground, p)[0]) / (1.0 - p.blo))
+            p.tint = P.tint(row["tint"], rng) if "tint" in row else p.tint
+            out.append(p)
+    return out
+
+
+def room_by(g, p):
+    return float(np.hypot(p.x - g.middle[0], p.y - g.middle[1])) - AREA - AREA_KEEP
 
 
 def under(P, ground, p):
