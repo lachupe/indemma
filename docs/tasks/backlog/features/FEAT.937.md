@@ -56,11 +56,15 @@ silver_span_smoke, silver_chains_smoke, deck_one_walk_smoke, test_warm_declared,
   under the slat gaps, and the hanger shoe shared a plane with the girder's side; both numbers came from the prototype. Mended in 425a256a45: both
   shoes are 0.093 high with their top at -0.143, and the hanger shoe is 0.392 long. The walk rule, copied outside the game, finds 0 of 905 points.
 
+- First runs in Godot, 2027-01-01, on 425a256a45, all passed: silver_span_smoke (17,710 checks), deck_one_walk_smoke (75 decks), silver_chains_smoke
+  (2 hung bridges, 1 plain: every socket meets the drawn ceiling). Build time headless: about 6 ms for a room's chains once, then cached; about
+  20 ms for the deck, normally made while loading. Logs: storage/topics/edhil-1230/silver-smokes.
+
 ## Handoff / resume
 
 Updated: 2027-01-01
 Commit: feat/edhil-silver-span-0101 @ 425a256a45, on origin/main 7905a77fa8
 Implemented: the whole design without the simpler shape at a distance
-Validation: Python modules and lints pass; the three smokes are written and have NOT run in Godot
-Next action: the three smokes (job edhil-silver-smokes), then the landing gate
-Blockers / unverified: nothing has run in the game: compile, look and frame cost
+Validation: Python modules, lints and the three smokes pass
+Next action: the landing gate (job gate-edhil-silver), then the hand-over
+Blockers / unverified: the look and the frame cost; no picture has been taken
