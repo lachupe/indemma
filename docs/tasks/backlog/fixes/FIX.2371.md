@@ -82,3 +82,7 @@ Per test, from logs (no run of my own). Green in fix-bake-reds-1231-1231-063741 
 ## Note 2027-01-01
 
 1 Jan 2027, closing review on main b23d4ebf76 (independent, read only): not yet. test_side_small, test_place_walls and test_door_fit pass; warm_kinds_smoke passes. Owed: warm_held_smoke, props_smoke and hand_edits_hold_smoke green on the landed main; they run with the next joined gate. test_fornost_small's road is MAPEDIT.1829's. Two checks look at less than before, both for a reason: a battlement's own stakes do not count as a ring, and a gate tower's parts are no doorway.
+
+## Note 2027-01-01
+
+2027-01-01 on main 0821cb0411: all 4 Python tests passed (test_door_fit, test_fornost_small, test_place_walls, test_side_small — 248/248 OK with FIX.2357's suite).
