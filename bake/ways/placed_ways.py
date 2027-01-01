@@ -15,9 +15,11 @@ room whose passage it is, and the bake refuses it (way_refusals.py)."""
 from __future__ import annotations
 
 import math
+import re
 from types import SimpleNamespace
 
 from bake.room_rules.room_facts import presentation, reads
+from bake.room_rules.room_facts.world import kind_of
 from bake.shared import exit_rule, grid, ground_reach, way_shape as ws
 from bake.shared.way_shape import F, fposmod, snapped
 from bake.ways import (deck_ends, ground_passage, inside_stand as stand, kinds, plate_fit, room_clear, room_finish, room_slots as rs, shell_ways,
@@ -30,6 +32,40 @@ ALOFT = "%s; climbed, the room up a tree (WayRules.aloft_climb(), ADR 0228)"
 KEEP = grid.CELL_UNITS * 0.5 - stand.STAND_EDGE
 SHELL = "shell_room:"
 FRONT = "front_stair"
+
+
+def _open_way(catalogue, rid, direction, other):
+    entry = catalogue.exits_of(rid).get(direction, {})
+    public = not entry.get("door_flags") and set(entry.get("flags", ())) == {"EXIT"}
+    return public and catalogue.targets(rid, direction) == [other]
+
+
+def _named_ladder(description, place, item):
+    from bake.room_rules.room_facts import words
+    said = words.normalize(description)
+    mentions = [(line, match) for line in words.way_sentences(said)
+                for match in re.finditer(r"\bladders?\b", line)]
+    if len(mentions) != 1:
+        return False
+    sentence, match = mentions[0]
+    quote = words.normalize(item.get("evidence", "")).split('"')
+    if match[0] != "ladder" or len(quote) != 3:
+        return False
+    start = sentence.find(quote[1])
+    if start < 0 or not (start <= match.start() and match.end() <= start + len(quote[1])):
+        return False
+    if sentence not in words.normalize(place.get("way_evidence", "")):
+        return False
+    if re.search(r"\b(?:spare|another|second|extra|loose|stored|unused|portable|broken|rope|two|several)\b",
+                 sentence + " " + item["evidence"], re.I):
+        return False
+    corner = kinds.corner_near(sentence, match)
+    if not corner:
+        return False
+    east, north = place["at"][:2]
+    ns = "north" if north > 0 else "south"
+    ew = "east" if east > 0 else "west"
+    return bool(north and east) and corner == ns[0] + ew[0] and item["prop"] == "ladder@" + ns + ew
 
 
 def opposite(direction):
@@ -442,6 +478,32 @@ class Ways:
         reads.touch(reads.Checked.token(FRONT, rid))
         return reads.unread(lambda: self.front[rid] if rid in self.front else {})
 
+    def owned_ladder(self, rid, up, anchor):
+        if up.get("hand") or up.get("arrow") or anchor.get("way_origin") != "words" or anchor.get("way_door") or anchor.get("ground_way"):
+            return ""
+        far = up["far"]
+        if not _open_way(self.w.catalogue, rid, "up", far) or not _open_way(self.w.catalogue, far, "down", rid):
+            return ""
+        patch = self.w.resolve(rid)
+        if "props" in patch or patch.get("place") or patch.get("hand") or patch.get("add"):
+            return ""
+        items = [item for item in patch.get("baked_props", ()) if kind_of(item["prop"]) == "ladder"]
+        if len(items) != 1:
+            return ""
+        item = items[0]
+        if item.get("origin") != "reading" or item.get("source") != "prop" or item.get("n") != 1 or "at" in item:
+            return ""
+        if not _named_ladder(self.w.catalogue.field(rid, "description"), anchor, item):
+            return ""
+        if "down" in self.front_of(far) or self.far(far, "down") != rid:
+            return ""
+        down = self.placed_ways(far).get("down", {})
+        if down.get("column") != rid or down.get("way") != "ladder" or down.get("placed_by") != "linked":
+            return ""
+        if down.get("by_hand") or not ws.arrow_only(down) or not ws.has_down_opening(down):
+            return ""
+        return item["prop"]
+
     def records(self, rid):
         laid = self.laid
         front = self.front_of(rid)
@@ -467,6 +529,10 @@ class Ways:
             row["far"] = far
             if shell_ways.into_hand_space(laid, rid, far):
                 row["keep_spot"] = True
+            if direction == "up" and len(anchors) == 1 and row.get("way") == "ladder" and row.get("branch") == "described":
+                owned = self.owned_ladder(rid, row, anchor)
+                if owned:
+                    row["owns_prop"] = owned
             own[direction] = row
         return own
 

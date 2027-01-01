@@ -242,6 +242,17 @@ func place_draws_doorway(catalogue: MapCatalogue, id: String, name: String) -> b
 			return true
 	return false
 
+func way_draws_ladder(catalogue: MapCatalogue, id: String, patch: Dictionary, item: Dictionary) -> bool:
+	if item.get("origin") != "reading" or item.get("source") != "prop" or item.has("at") or item.get("n") != 1:
+		return false
+	if not (patch.get("place", {}) as Dictionary).is_empty() or patch.has("hand") or patch.has("add"):
+		return false
+	if not WayRecords.held(catalogue):
+		return false
+	var ends: Dictionary = WayRecords.of(catalogue).rooms.get(id, {})
+	var up: Dictionary = ends.get("up", {})
+	return up.get("owns_prop") == item["prop"]
+
 func baked_items(catalogue: MapCatalogue, id: String, patch: Dictionary) -> Array[Dictionary]:
 	var items: Array[Dictionary] = []
 	var counted: Dictionary[String, int] = {}
@@ -249,7 +260,8 @@ func baked_items(catalogue: MapCatalogue, id: String, patch: Dictionary) -> Arra
 		var item: Dictionary = (value as Dictionary).duplicate(true)
 		item["id"] = numbered("baked", str(item["prop"]), counted)
 		item["authored"] = false
-		if place_draws_doorway(catalogue, id, str(item["prop"])):
+		var prop: String = str(item["prop"])
+		if place_draws_doorway(catalogue, id, prop) or (PropNames.kind_of(prop) == "ladder" and way_draws_ladder(catalogue, id, patch, item)):
 			item["by_place"] = true
 		items.append(item)
 	return items

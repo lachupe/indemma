@@ -24,6 +24,12 @@ class WayPairs(unittest.TestCase):
     def pair(self):
         return way_pairs.pair_report(self.edge, self.rooms, self.records)
 
+    def test_only_the_drawing_end_reports_the_owned_prop(self):
+        self.lo["owns_prop"] = "ladder@northwest"
+        ends = self.pair()["ends"]
+        self.assertEqual(ends["up"]["owns_prop"], "ladder@northwest")
+        self.assertNotIn("owns_prop", ends["down"])
+
     def test_equal_plan_anchors_different_room_coordinates(self):
         self.lo["arrow_off"] = [-1.0, 2.0]
         self.lo["arrive_off"] = [-2.0, -0.5]

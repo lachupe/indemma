@@ -79,7 +79,7 @@ def end_report(rooms, records, room, direction, far):
         mouth=way_records.arrow_spot(end, frame) if way_records.arrow_of(end) else None,
         arrival=tuple(spot[i] + frame.shape(arrival[i]) for i in (0, 1)) if arrival else None,
     )
-    for key in ("branch", "placed_by", "column", "column_apart", "reach", "reach_by", "floor_rise", "arrow", "ground", "shell_cut", "hand", "plate_fit"):
+    for key in ("branch", "placed_by", "owns_prop", "column", "column_apart", "reach", "reach_by", "floor_rise", "arrow", "ground", "shell_cut", "hand", "plate_fit"):
         if key in end:
             result[key] = end[key]
     return result
