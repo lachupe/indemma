@@ -63,3 +63,7 @@ Example: the Carrock. Walking 8930 to 8931 crosses the rock for 11.9 of 16.9 uni
 ## Note 2026-12-30
 
 Handed over: fix/2409-walk-round-models-1230 @ d06181c0b8, gate passed. Recorded walks near the Carrock: 575, crossing the rock 12 before and 0 after; same start, end and time. 8914 to 8930 never crossed. Not covered: other players, creatures and followers walk straight; a next room not yet built (fast running) gives a straight walk; Weathertop's crown (57 walks) and other models without a stored footprint are unchanged. After landing: a look at 8930 to 8931 in the game.
+
+## Note 2027-01-01
+
+Closing review 1 Jan on main b23d4ebf76: 0 crossings by test (walk_round_smoke) against 12 before. Missing: the walk 8930 to 8931 seen in the game, and an independent code review.
