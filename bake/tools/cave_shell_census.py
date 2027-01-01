@@ -80,7 +80,7 @@ import numpy as np
 from bake.shared.paths import ROOT
 from bake.cave_shell import checks, mesh, packing, rooms as R, secrets, space
 from bake.tiles import pack
-from bake.cave_shell.field import MOUTH_REACH, STUB_PAST, StoreyField, inward, opening_rows, openings, way_end
+from bake.cave_shell.field import MOUTH_REACH, StoreyField, blind_past, inward, opening_rows, openings, way_end
 from bake.cave_shell.shaft_edge import BITE, ShaftEdge
 
 CLASSES = ("no_hollow", "open_edge", "in_built", "way_uncut", "cut_end_gap", "rim_step", "stray_shard", "lid_hole", "exit_uncut",
@@ -408,10 +408,10 @@ def in_built(place, storey, view):
     return out
 
 
-def beside(r, o, step):
-    """Whether room `o` lies across room `r`'s side `step` (dx, dy) on its storey."""
+def beside(place, r, o, step):
+    """Whether room `o` lies across room `r`'s side `step` (dx, dy) on its storey, the way there not shut (rooms.Place.shut)."""
     side = R.shared_side(r, o) if o is not None and o.storey == r.storey else None
-    return side is not None and R.step_to(r, side) == (int(step[0]), int(step[1]))
+    return side is not None and R.step_to(r, side) == (int(step[0]), int(step[1])) and (r.id, (int(step[0]), int(step[1]))) not in place.shut
 
 
 def reaching(points, past):
@@ -431,12 +431,12 @@ def ways(place, storey):
         if r.storey != storey:
             continue
         o = place.rooms.get(other)
-        if beside(r, o, step):
+        if beside(place, r, o, step):
             into = "shell" if o.shell else "built"
             past = -0.1 if not o.shell else 1.0
         else:
             into = "out"
-            past = STUB_PAST - 0.4
+            past = blind_past(place, r, other, step) - 0.4
         out.append((k, str(other), kind, reaching(R.way_leg(r, step), past), kind == "secret", into))
     for a, b, kind, path in place.links:
         if place.rooms[a].storey != storey:
@@ -744,7 +744,8 @@ def exits_uncut(place, storey, view, exits):
             o = place.rooms.get(str(other))
             shared = R.shared_side(r, o) if o is not None and o.storey == r.storey else None
             on_side = shared is not None and R.step_to(r, shared) == step
-            line = reaching(R.way_leg(r, step, R.crossing_of(r, shared) if on_side else None), EXIT_PAST)
+            past = min(EXIT_PAST, blind_past(place, r, other, step) - 0.4)
+            line = reaching(R.way_leg(r, step, R.crossing_of(r, shared) if on_side else None), past)
             rock_door = "%s:%s" % (r.id, side) in place.doors
             apart = o is not None and o.storey == r.storey and o.shell and shared is None
             why = "unplanned" if side not in planned.get(r.id, ()) else \
@@ -1060,9 +1061,9 @@ def way_ends(place, storey):
     out = []
     for k, step, _kind, other in list(place.stubs) + [(k, s, "secret", o) for k, s, _d, o in place.secrets]:
         r, o = place.rooms[k], place.rooms.get(other)
-        if r.storey != storey or beside(r, o, step):
+        if r.storey != storey or beside(place, r, o, step):
             continue
-        x0, y0, x1, y1 = way_end(r, step)
+        x0, y0, x1, y1 = way_end(r, step, blind_past(place, r, other, step))
         out.append((min(x0, x1) - END_KEEP, -max(y0, y1) - END_KEEP, max(x0, x1) + END_KEEP, -min(y0, y1) + END_KEEP))
     return out
 

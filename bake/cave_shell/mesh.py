@@ -54,7 +54,7 @@ SHAFT_LIP = 3.0
 SHAFT_LIPS = ("floor", "walls", "walls_high", "rim", "ceiling", "bed")
 VOID_NEAR = 3.0      # units from an open shaft over which a wall comes upright and its rim narrows to nothing
 OPEN_NEAR = 0.5      # units off a side into a built room a point of the outline counts as on it (fields.openings()): no wall there
-CAP_SHORT, CAP_WANDER, CAP_ASIDE = 0.1, 2.0, 1.0
+CAP_SHORT, CAP_ROUND, CAP_WANDER, CAP_ASIDE = 0.1, 0.6, 2.0, 1.0
 END_NEAR = 1.0       # units off a way out's flat end, or off a side into a built room, over which its wall comes upright
 OPEN_LEVEL = 2.0     # units off a side into a built room over which the cave's ground comes level with the room's floor
 JAMB_STEP = fields.JAMB_STEP
@@ -1021,11 +1021,15 @@ def in_open(f, px, py, mouths=None):
     return out
 
 
-def at_way_ends(f, px, py):
+def at_way_ends(f, px, py, lines=None):
     """1 on a way out's flat end (fields.way_end()), falling to 0 at END_NEAR from it: the wall there stands upright and bears no rim,
-    the way walks on out under it."""
-    lines = getattr(f, "way_ends", [])
+    the way walks on out under it. An end short of the side, rock behind it, bears its rim (bare_ends())."""
+    lines = getattr(f, "way_ends", []) if lines is None else lines
     return np.clip(1.0 - f.near_lines(px, py, lines) / END_NEAR, 0.0, 1.0) if lines else np.zeros(np.shape(px))
+
+
+def bare_ends(f):
+    return [line for line, end in zip(getattr(f, "way_ends", []), getattr(f, "blind_ends", []), strict=True) if end[3] > 0.0]
 
 
 ARCH_PAST = 1.0
@@ -1901,19 +1905,20 @@ def without_open(tri, first, n, gap):
     return tri[~gap[(tri - first) % n].all(axis=1)]
 
 
-def hollow_beyond(f, side, step):
-    past = np.arange(fields.STUB_PAST - CAP_SHORT, fields.STUB_PAST + CAP_WANDER, GRID / 2)
+def hollow_beyond(f, side, step, end=fields.STUB_PAST):
+    past = np.arange(end - CAP_SHORT, end + CAP_WANDER, GRID / 2)
     return bool((f(side[0] + step[0] * past, side[1] + step[1] * past) < 0).all())
 
 
 def past_blind_end(f, px, py):
     on = np.zeros(np.shape(px), bool)
-    for (bx, by), (dx, dy), wide in getattr(f, "blind_ends", []):
-        if hollow_beyond(f, (bx, by), (dx, dy)):
+    for (bx, by), (dx, dy), wide, end in getattr(f, "blind_ends", []):
+        if hollow_beyond(f, (bx, by), (dx, dy), end):
             continue
-        past = (px - bx) * dx + (py - by) * dy - fields.STUB_PAST
+        past = (px - bx) * dx + (py - by) * dy - end
         aside = np.abs((px - bx) * dy - (py - by) * dx)
-        on |= (past > -CAP_SHORT) & (past < CAP_WANDER) & (aside < wide + CAP_ASIDE)
+        short, far = (CAP_SHORT, CAP_WANDER) if end > 0.0 else (CAP_ROUND, -end)
+        on |= (past > -short) & (past < far) & (aside < wide + CAP_ASIDE)
     return on
 
 
@@ -2332,7 +2337,7 @@ def walls(f, loops, own, seed, mouths, cuts=None):
             top[c] = min(top[c], roof)
         fl = water_bed(f, px, py, fl)     # by a room of water the wall goes down to its bed, so the water's face meets its rough middle, not its foot
         top = np.maximum(top, fl - SINK + 0.05)
-        rim_kept = (1.0 - by_void(f, px, py)) * (1.0 - at_way_ends(f, px, py))
+        rim_kept = (1.0 - by_void(f, px, py)) * (1.0 - at_way_ends(f, px, py, bare_ends(f)))
         gap = open_at(f, px, py)
         if mouths.laid:
             nx, ny = faces.normal[ids].T

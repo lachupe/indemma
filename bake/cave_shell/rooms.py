@@ -19,7 +19,7 @@ from bake.room_rules.room_facts import death_kind
 from bake.shared import vocab
 from bake.shared.cave_way_size import way_radius
 from bake.cave_shell.frame_rule import WET_TERRAINS
-from bake.cave_shell import chasms, isles, laid_floors, pits, space, tight_ways, tone, trunk_hollow, ways, worked, worked_slabs
+from bake.cave_shell import chasms, isles, laid_floors, openings, pits, space, tight_ways, tone, trunk_hollow, ways, worked, worked_slabs
 from bake.side_pieces import shell_rock
 from bake.inputs import hillside_spec, room_materials
 from bake.edges.edge_index import edges_by_room, edges_of_rows
@@ -375,6 +375,7 @@ class Place:
     isles: list = field(default_factory=list)
     pits: list = field(default_factory=list)
     drawn: set = field(default_factory=set)
+    shut: set = field(default_factory=set)
     hidden_landings: list = field(default_factory=list)
     open_faces: list = field(default_factory=list)
     open_ends: frozenset = frozenset()
@@ -753,6 +754,23 @@ def way_leg(room, step, at=None):
 def held_in(value, lo, hi):
     keep = min(CROSS_IN, (hi - lo) / 2)
     return min(max(value, lo + keep), hi - keep)
+
+
+def led_across(rooms, said, room, side):
+    """The id of the built room or the cave room that `room`'s own exit `side` (`said`: its entry of the map) leads to, where it lies right across
+    that side: a way only one of the two rooms has is an edge of one face, which names no room across. None for any other."""
+    leads = {str(far) for way, far_rooms, *_rest in said.get("exits") or () if way == side for far in far_rooms}
+    at = side_point(room, STEP[side])
+    for k in sorted(leads & set(rooms)):
+        line = shared_side(room, rooms[k]) if rooms[k].storey == room.storey else None
+        if line and step_to(room, line) == STEP[side] and line[0] <= at[0] <= line[2] and line[1] <= at[1] <= line[3]:
+            return k
+    return None
+
+
+def leads_elsewhere(said, side, room):
+    """Whether a room (`said`: its entry of the map) has an exit `side` of its own that leads to another room than `room`, or to one the map does not know."""
+    return any(way == side and {str(far) for far in far_rooms} != {room.id} for way, far_rooms, *_rest in said.get("exits") or ())
 
 
 def set_crossings(rooms, doc, index=None):
@@ -1244,7 +1262,16 @@ def load_from(inputs) -> Place:
         for s, d in (("a", e.get("dir_a")), ("b", e.get("dir_b"))):
             k = e.get(s)
             if k in rooms and rooms[k].shell and d in STEP:
-                other = b if s == "a" else a
+                other = (b if s == "a" else a)
+                if other is None:
+                    other = led_across(rooms, names.get(k) or {}, rooms[k], d)
+                    if other is not None and rooms[other].shell:
+                        if not leads_elsewhere(names.get(other) or {}, openings.FACING[d], rooms[k]):
+                            if not any({k, other} == {p, q} for p, q, *_rest in place.links):
+                                place.links.append((k, other, way, walking_path(rooms[k], rooms[other])))
+                            joined.add(frozenset((k, other)))
+                            continue
+                        place.shut.add((k, STEP[d]))
                 place.stubs.append((k, STEP[d], way, other))
                 if e.get("kind") == "drawn":
                     place.drawn.add((k, STEP[d]))

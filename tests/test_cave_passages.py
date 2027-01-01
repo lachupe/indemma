@@ -64,13 +64,32 @@ class Passages(unittest.TestCase):
         p.rooms["1"].passage = 0.0
         self.assertEqual(rooms.supports_of(p), {"9:north|1:south": ("b", "1")})
 
-    def test_the_pilot_tells_only_the_rocky_passage(self):
+    def test_every_told_passage_has_a_reason_and_a_size_a_cave_room_holds(self):
         with open(PILOT) as handle:
-            told = json.load(handle)["passages"]
-        self.assertEqual(sorted(told), ["100528"])
-        self.assertGreaterEqual(told["100528"]["width"], 7.0)
-        self.assertLessEqual(told["100528"]["width"], 12.0)
-        self.assertTrue(told["100528"]["why"])
+            pilot = json.load(handle)
+        for rid, told in pilot["passages"].items():
+            with self.subTest(room=rid):
+                self.assertTrue(told["why"])
+                self.assertGreater(told["width"], 2 * WAY_NARROW)
+                self.assertGreater(told["height"], 2.0)
+                self.assertNotIn(rid, pilot["finish"]["built"])
+
+
+class OneWayOut(unittest.TestCase):
+    def led(self, side="east", owner="built", far=(11, 10), leads="2"):
+        rooms_ = {"1": room(1, 10, 10), "2": room(2, *far, owner=owner), "3": room(3, 10, 12, owner="built")}
+        return rooms.led_across(rooms_, {"exits": [[side, [leads], {}]]}, rooms_["1"], side)
+
+    def test_it_runs_into_the_built_room_that_lies_right_across(self):
+        self.assertEqual(self.led(), "2")
+
+    def test_it_names_the_cave_that_lies_right_across(self):
+        self.assertEqual(self.led(owner="natural"), "2")
+
+    def test_it_ends_blind_where_its_room_does_not_lie_right_across(self):
+        self.assertIsNone(self.led(side="north"))
+        self.assertIsNone(self.led(far=(12, 10)))
+        self.assertIsNone(self.led(leads="9"))
 
 
 if __name__ == "__main__":
