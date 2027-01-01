@@ -5,12 +5,17 @@ status: "open"
 priority: "P1"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "House Kit Rivendell"
 verification: {"scenario": "Approach 7642 from the west, inspect south door at 7874 and all four lookout directions at 7875"}
 topic_plan: "self"
 fast_check: "Run tower geometry checks and generated plan comparisons"
 deep_check: "Inspect landed approach, sentry room and lookout in game"
 track: "House kit"
+implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "House Kit Rivendell"]
+stage: "in-progress"
+branch: "feat/grey-tower-0101"
+worktree: "mume3d-grey-tower-0101"
+assignment: {"session": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "name": "House Kit Rivendell", "machine": "archalpha", "worktree": "mume3d-grey-tower-0101", "branch": "feat/grey-tower-0101", "started": "2027-01-01T00:36:20Z"}
 ---
 
 # FEAT.934 — Grey Mountains dark tower, slate entrance, sentry murals and lookout
