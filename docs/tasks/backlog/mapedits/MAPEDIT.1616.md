@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1616"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -16,8 +16,8 @@ deep_check: "landing gate and pictures after the bake"
 implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "7c9c9544-631c-59f0-8b4a-404938212f80", "Pull", "Ten map edits 1227"]
 landed: "8e9e2bf21e34 2027-01-01"
 review: {"reviewer": "independent reviewer of the cave and door", "model": "opus", "day": "2027-01-01", "sha": "2a62c2003b6e", "verdict": "land", "check": ["instance_surround_smoke"], "remaining": "a picture from the player's place with the ceiling", "source": "<storage>/topics/town-reports-1231/REVIEW-CAVE-DOOR.md", "topic": {}, "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d", "landed": "8e9e2bf21e34 2027-01-01"}
-stage: "shots"
-stage_note: "landed 2027-01-01; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: the rest of the work: a picture from the player's place with the ceiling; a review of what landed (it judged 2a62c2003b6e, the work is 8e9e2bf21e34); the picture check (the request stores a camera)"
+user_word: {"quote": "Screenshots look great. Close the tickets", "day": "2027-01-02", "source": "the user in the map edit session", "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d"}
+closed: "2027-01-02"
 ---
 
 # MAPEDIT.1616 — the cave completely broke down
@@ -163,3 +163,9 @@ Fail. Floor and walls are back; three flat orange triangles float at the south e
 - remaining: a picture from the player's place with the ceiling
 - source: <storage>/topics/town-reports-1231/REVIEW-CAVE-DOOR.md
 - recorded_by: 2e348d3e-1bd7-53f9-a43e-a98404ee970d
+
+## Closed by the user, 2027-01-02
+
+> Screenshots look great. Close the tickets
+
+Source: the user in the map edit session. Recorded by 2e348d3e-1bd7-53f9-a43e-a98404ee970d.

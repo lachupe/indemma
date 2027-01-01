@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1620"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -17,8 +17,8 @@ implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "7c9c9544-631c-59f0-8b4a-
 landed: "6c8b0bbb1eb8 2027-01-01"
 landed_work: "6c8b0bbb1eb8"
 review: {"reviewer": "independent reviewer of the roof distance", "model": "opus", "day": "2027-01-01", "sha": "6e5689927c5e", "verdict": "land", "check": ["far_ring_smoke", "frame_budget_smoke"], "remaining": "a picture from the request's camera after landing", "source": "<storage>/topics/town-reports-1231/REVIEW-1620.md", "topic": {}, "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d", "landed": "6c8b0bbb1eb8 2027-01-01"}
-stage: "shots"
-stage_note: "landed 2027-01-01; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: the rest of the work: a picture from the request's camera after landing; a review of what landed (2 commit(s) with changes after the judged 6e5689927c5e); the picture check (the request stores a camera)"
+user_word: {"quote": "Screenshots look great. Close the tickets", "day": "2027-01-02", "source": "the user in the map edit session", "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d"}
+closed: "2027-01-02"
 ---
 
 # MAPEDIT.1620 — the dome was drawn like once and disappeared. it is real hard to get it to render.
@@ -173,3 +173,9 @@ Main 7905a77fa8, request's own camera: no dome is drawn. Earlier pictures from o
 - remaining: a picture from the request's camera after landing
 - source: <storage>/topics/town-reports-1231/REVIEW-1620.md
 - recorded_by: 2e348d3e-1bd7-53f9-a43e-a98404ee970d
+
+## Closed by the user, 2027-01-02
+
+> Screenshots look great. Close the tickets
+
+Source: the user in the map edit session. Recorded by 2e348d3e-1bd7-53f9-a43e-a98404ee970d.

@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1842"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -11,6 +11,8 @@ requested_at: "2026-12-31T15:34:42Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
 review: {"reviewer": "floors reviewer (fresh)", "model": "opus", "day": "2026-12-31", "sha": "875a7cf1d057", "verdict": "land", "check": ["test_fornost_hand_turns.py"], "remaining": "picture of the passage, not a real opening: ticket stays open; view 17857", "source": "<storage>/topics/town-reports-1231/REVIEW-floors.md", "topic": {}, "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d"}
+user_word: {"quote": "Screenshots look great. Close the tickets", "day": "2027-01-02", "source": "the user in the map edit session", "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d"}
+closed: "2027-01-02"
 ---
 
 # MAPEDIT.1842 — the gate gott be better and could be even real, showin the room below (a bit)
@@ -141,3 +143,9 @@ Outcome / batch / undo / visual acceptance: pending.
 - remaining: picture of the passage, not a real opening: ticket stays open; view 17857
 - source: <storage>/topics/town-reports-1231/REVIEW-floors.md
 - recorded_by: 2e348d3e-1bd7-53f9-a43e-a98404ee970d
+
+## Closed by the user, 2027-01-02
+
+> Screenshots look great. Close the tickets
+
+Source: the user in the map edit session. Recorded by 2e348d3e-1bd7-53f9-a43e-a98404ee970d.

@@ -1,7 +1,7 @@
 ---
 id: "FIX.2476"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -9,6 +9,8 @@ owner: "unassigned"
 verification: {}
 requests: ["d4ee85b015b17c52aabe920d231dc164", "064407232fcf6315af70c910860961d6", "04e6db3a5536b7587b4df9065b17f6f2", "01d13ec6e83814be80bd03564ac3c128", "87e4ffdcb8a382b7341576e94d5b5983"]
 review: {"reviewer": "floors reviewer (fresh)", "model": "opus", "day": "2026-12-31", "sha": "875a7cf1d057", "verdict": "land", "check": ["test_fornost_hand_turns.py"], "remaining": "bake, then views 3923 17857 3915 3914 and the seven arms", "source": "<storage>/topics/town-reports-1231/REVIEW-floors.md", "topic": {}, "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d"}
+user_word: {"quote": "Screenshots look great. Close the tickets", "day": "2027-01-02", "source": "the user in the map edit session", "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d"}
+closed: "2027-01-02"
 ---
 
 # FIX.2476 — Fornost: floor mosaics, the bath's pool, the winch and the washing are flat coloured stand-ins
@@ -67,3 +69,9 @@ Blockers / unverified: <explicit, or none>
 ## active_area_smoke
 
 Passed on integration/town-bake-1231 @ 97ae9c75ce (with scripts_compile_smoke), 2027-01-01.
+
+## Closed by the user, 2027-01-02
+
+> Screenshots look great. Close the tickets
+
+Source: the user in the map edit session. Recorded by 2e348d3e-1bd7-53f9-a43e-a98404ee970d.

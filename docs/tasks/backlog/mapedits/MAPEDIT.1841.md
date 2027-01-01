@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1841"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -11,6 +11,8 @@ requested_at: "2026-12-31T15:27:50Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
 review: {"reviewer": "cove reviewer (fresh)", "model": "opus", "day": "2026-12-31", "sha": "bde11ecdcfdb", "verdict": "land", "check": ["test_frame_land.py", "crowd_smoke"], "remaining": "bake; then look at 1714 (sign post, boat seller, arrivals, dropped items), 60181 north, 5406", "source": "<storage>/topics/town-reports-1231/REVIEW-cove.md", "topic": {}, "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d"}
+user_word: {"quote": "Screenshots look great. Close the tickets", "day": "2027-01-02", "source": "the user in the map edit session", "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d"}
+closed: "2027-01-02"
 ---
 
 # MAPEDIT.1841 — this rooms here are too square
@@ -148,3 +150,9 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Owed before landing
 
 On the joint branch with cc845ef7f7 (a compile fault in drawn_ground.gd is cured there): crowd_smoke (wet_beach), room_steps_smoke, frame_land_made_up_smoke, instance_floors_smoke.
+
+## Closed by the user, 2027-01-02
+
+> Screenshots look great. Close the tickets
+
+Source: the user in the map edit session. Recorded by 2e348d3e-1bd7-53f9-a43e-a98404ee970d.

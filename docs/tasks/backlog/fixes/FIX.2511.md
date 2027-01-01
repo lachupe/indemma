@@ -1,7 +1,7 @@
 ---
 id: "FIX.2511"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -13,8 +13,8 @@ deep_check: "none: fixture of one smoke only"
 implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "Pull"]
 landed: "562f938e87ca 2027-01-01"
 landed_work: "6c8b0bbb1eb8"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
+user_word: {"quote": "Screenshots look great. Close the tickets", "day": "2027-01-02", "source": "the user in the map edit session", "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d"}
+closed: "2027-01-02"
 ---
 
 # FIX.2511 — unknown_house_smoke reads told[NOBODY] and its fixture does not hold it
@@ -51,3 +51,9 @@ Blockers / unverified: <explicit, or none>
 ## Note 2027-01-01
 
 d96c5da5c2 made the shell read told[ShellFacts.NOBODY]; told_side() and sides_in_their_places() in tests/unknown_house_smoke.gd gave sides without that key, so nine checks were red on main. Fixture given the key (false); the smoke passes (350 checks).
+
+## Closed by the user, 2027-01-02
+
+> Screenshots look great. Close the tickets
+
+Source: the user in the map edit session. Recorded by 2e348d3e-1bd7-53f9-a43e-a98404ee970d.

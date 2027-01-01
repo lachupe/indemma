@@ -1,11 +1,11 @@
 ---
 id: "MAPEDIT.1610"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "Mapedit and map fixes"
+owner: "unassigned"
 request_id: "c7f9aa8436bdca9ed721e36c6d8d4e42"
 requested_at: "2026-12-29T00:10:32Z"
 reporter: "86c4c606"
@@ -13,13 +13,10 @@ verification: {"visual": "The building north of 5705 shows an open doorway to 57
 topic_plan: "self"
 fast_check: "tests of the changed module"
 deep_check: "landing gate and pictures after the bake"
-stage: "in-progress"
-branch: "mapedit/1610-temple-1231"
-worktree: "mume3d-me-heap"
-stage_note: "not fixed before; picture of main 2081f0838b 2026-12-31 shows the same model with no south door"
-assignment: {"session": "2e348d3e-1bd7-53f9-a43e-a98404ee970d", "name": "Mapedit and map fixes", "machine": "archalpha", "worktree": "mume3d-me-heap", "branch": "mapedit/1610-temple-1231", "started": "2026-12-31T09:25:09Z"}
 implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "7c9c9544-631c-59f0-8b4a-404938212f80", "Mapedit and map fixes", "Ten map edits 1227"]
 review: {"reviewer": "independent reviewer a20f685b0c844f722", "model": "opus", "day": "2026-12-31", "sha": "a824a8da8750", "verdict": "land", "check": ["test_ruined_temple.py"], "remaining": "five Godot smokes and pictures of the final model; lands with the next planned bake", "source": "<storage>/topics/mapedits-1231/REVIEW-1610.md", "topic": {}, "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d"}
+user_word: {"quote": "Screenshots look great. Close the tickets", "day": "2027-01-02", "source": "the user in the map edit session", "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d"}
+closed: "2027-01-02"
 ---
 
 # MAPEDIT.1610 — The model needs a complete reshape :( smeared. And there is no exit north from this room
@@ -170,3 +167,9 @@ Reviewed LAND at a824a8da87 (storage/topics/mapedits-1231/REVIEW-1610.md). Condi
 ## In the bake branch 2027-01-01
 
 Merged into integration/town-bake-1231 at aacdb21616. Its Python tests pass there. Left: entrance_models, doorway_openings, door_leaf_fit, door_both_sides and stand_ins smokes, pictures after the bake.
+
+## Closed by the user, 2027-01-02
+
+> Screenshots look great. Close the tickets
+
+Source: the user in the map edit session. Recorded by 2e348d3e-1bd7-53f9-a43e-a98404ee970d.
