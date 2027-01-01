@@ -10,11 +10,12 @@ verification: {"scenario": "728 builds in steps under 15 ms"}
 topic_plan: "self"
 fast_check: "the room build timing of FIX.2147"
 deep_check: "the same timing over all rooms with props and no floor record"
-implementers: ["Performance tickets", "d166a7ab-cd58-5fc9-98a4-64cf6941fdbb"]
 stage: "in-progress"
 branch: "perf/300-room-pieces-0101"
 worktree: "mume3d-far-inputs"
 assignment: {"session": "d166a7ab-cd58-5fc9-98a4-64cf6941fdbb", "name": "Performance tickets", "machine": "archalpha", "worktree": "mume3d-far-inputs", "branch": "perf/300-room-pieces-0101", "started": "2027-01-01T04:49:10Z"}
+implementers: ["Performance tickets", "d166a7ab-cd58-5fc9-98a4-64cf6941fdbb"]
+review: {"reviewer": "fresh reviewer, 1 January", "model": "Claude Opus", "day": "2027-01-01", "sha": "9c2313492707", "verdict": "hold", "check": ["wall_stuff_smoke", "trunk_middles_smoke", "way_drafts_smoke", "portal_draft_smoke", "room_ladder_smoke"], "measured": "pieces over 15 ms on the same 49 places: ways 162 to 27, make 87 to 10, ground 85 to 48", "remaining": "F1 and F2 before landing, F3 to F7 on the same branch; room 728 still has pieces of 176 to 209 ms", "source": "<storage>/topics/room-pieces-0101/REVIEW.md", "holders": ["fresh reviewer, 1 January"], "topic": {}, "recorded_by": "d166a7ab-cd58-5fc9-98a4-64cf6941fdbb"}
 ---
 
 # PERF.300 — Room 728 takes about 70 ms to build in one go and has no baked floor row
@@ -45,3 +46,17 @@ Blockers / unverified: none
 ## Note 2026-12-31
 
 In play room 728 is never built in one go: the ladder makes it in pieces (ground, four sides, tail, ways, six furniture stages); the 68 to 71 ms were the synchronous rebuild (rebuild_rooms), which finds no longer use after PERF.317. Its own pieces in a warm game are not measured: on the probe's first visit the start's loading is in them, and its second visit came from the cache. Over 8,334 rooms at 49 places (probe/room-pieces-1231 @ 39c1b08bf5, headless, storage/topics/discovery-rebuild-1231/pieces-1.log) the pieces over 15 ms are: furniture (room.props) 349, tail 103, ground 67, make 17, all other stages 13; and 71 of 528 spaces. The furniture is PERF.102's.
+
+## Independent review 2027-01-01 · 9c2313492707 · fresh reviewer, 1 January
+
+- reviewer: fresh reviewer, 1 January
+- model: Claude Opus
+- day: 2027-01-01
+- sha: 9c2313492707
+- verdict: hold
+- check: wall_stuff_smoke, trunk_middles_smoke, way_drafts_smoke, portal_draft_smoke, room_ladder_smoke
+- measured: pieces over 15 ms on the same 49 places: ways 162 to 27, make 87 to 10, ground 85 to 48
+- remaining: F1 and F2 before landing, F3 to F7 on the same branch; room 728 still has pieces of 176 to 209 ms
+- source: <storage>/topics/room-pieces-0101/REVIEW.md
+- holders: fresh reviewer, 1 January
+- recorded_by: d166a7ab-cd58-5fc9-98a4-64cf6941fdbb
