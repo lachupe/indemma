@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Note 2027-01-01
+
+Cause: SkyRule.on() kept one OnLayout per map for all threads; two lanes wrote its memos (_sun, _water, _sealed) at once: signal 11 in ceilings_smoke on 1 Jan 2027. Only tests and the found pass resolve looks by rule; the game reads baked looks. Cure: one object per thread, commit ca5827cfb0 (client bundle) and dd9ed59b7f (release reds). Owed: overlay_stated_smoke, ceilings_smoke.
