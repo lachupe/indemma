@@ -355,7 +355,7 @@ def laid(name: str, form: dict, body: Body, front: str, ways: list[Way], kept: l
         low, high = body.reach(bay)
         face = body.line(bay)
         span = high - low - 2 * POST_WIDE
-        half = min(0.82, span * 0.18)
+        half = min(0.74, span * 0.18)
         if half < 0.4 or tall < 2.4:
             raise NoPlan("the bay needs room for a through-wall stove and a hanging hide")
         middle = (low + high) / 2
@@ -365,6 +365,9 @@ def laid(name: str, form: dict, body: Body, front: str, ways: list[Way], kept: l
             row = box(bay, "bay/lining" if within else "bay/wall", "wall", middle - half - long / 2, tall / 2, at,
                       (long, tall, thick), board_of(skin["material"]), skin["colour"], role="interior" if within else "exterior")
             rows.extend(logged(row, bay, within, True) if skin["material"] == "log" else [row])
+        over = box(bay, "bay/over-stove", "wall", middle, (whole_openings.HOB + tall) / 2, face - (WALL + SKIN) / 2, (2 * half, tall - whole_openings.HOB, WALL - SKIN),
+                   board_of(lining["material"]), lining["colour"], role="interior")
+        rows.extend(logged(over, bay, True, True) if lining["material"] == "log" else [over])
         ground[bay] = rows + whole_openings.workshop(bay, face, middle, tall, half, long, outside=window == OUTSIDE_WINDOW)
     roof = [row for row in outer if not row.get("ground")]
     for row in roof:
