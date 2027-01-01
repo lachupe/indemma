@@ -144,3 +144,7 @@ Review round 2: complaint cured by the reviewer's own calculation (hedge tops at
 - check: test_side_pieces.py
 - source: <storage>/topics/mapfix-1230/review-679-round2.md
 - recorded_by: 2e348d3e-1bd7-53f9-a43e-a98404ee970d
+
+## Picture of the baked world, 2027-01-01
+
+104163 and 104198 looking north on 731735053e: one unbroken hedge from edge to edge, above eye level, no gap at the foot. Right. Left: 104164, 104199 (the corner) and 4628. (storage/topics/town-reports-1231/pics-main/hedge-104163.png, hedge-104198.png)
