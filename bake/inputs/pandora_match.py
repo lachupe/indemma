@@ -813,7 +813,7 @@ def selftest():
     keys = overlay_keys(mm)
     match = Matcher(M, P).run()
     areas = Areas(mm, M, keys)
-    data = build(match, areas, config, keys, {'schema': 1, 'source': 'selftest', 'sha1': '', 'map': {'file': 'selftest', 'sha1': ''}})
+    data = build(match, areas, config, keys, {'schema': 1, 'source': 'selftest', 'sha1': '', 'map': {'file': 'selftest'}})
     failures = []
 
     def check(ok, what):
@@ -914,7 +914,7 @@ def main(argv=None):
     match = Matcher(M, P).run()
     areas = Areas(mm, M, keys)
     head = {'schema': 1, 'source': 'pandoramapper210_530/mume.xml', 'sha1': file_hash(a.pandora, 'sha1'),
-            'map': {'file': map_seed.file_name(a.map), 'sha1': file_hash(a.map, 'sha1')}}
+            'map': {'file': map_seed.file_name(a.map)}}
     previous = None
     if a.area and a.out and os.path.exists(a.out):
         with open(a.out, encoding='utf-8') as handle:

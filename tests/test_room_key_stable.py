@@ -160,7 +160,6 @@ KNOWN_MAP_HASH_CODE = {
     "src/runtime/session/sync_map.gd",
     "src/shared/map/map_catalogue.gd",
     "tools/found_gd/layout/space_rules_load.gd",
-    "tools/pandora_place.py",
     "bake/world_bake.py",
 }
 KNOWN_MAP_HASH_DATA = {
