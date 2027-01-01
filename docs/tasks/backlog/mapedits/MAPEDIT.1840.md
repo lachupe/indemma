@@ -14,6 +14,7 @@ landed: "198b09a75d64 2027-01-01"
 review: {"reviewer": "acf89d0e8d8dd7374", "model": "opus", "day": "2026-12-31", "sha": "a0c2933dfddd", "verdict": "land", "check": ["test_town_returns.py"], "remaining": "bake with the edges step, then pictures of 104478, 1757 and 1644", "source": "<storage>/topics/town-reports-1231/REVIEW-walls.md", "topic": {}, "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d", "landed": "198b09a75d64 2027-01-01"}
 stage: "live"
 stage_note: "Missing to close: the rest of the work: bake with the edges step, then pictures of 104478, 1757 and 1644; the builder's name, to know the review is independent (ticket_review.py attribute MAPEDIT.1840 --session=NAME); the picture check (the request stores a camera)"
+implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d"]
 ---
 
 # MAPEDIT.1840 — This wall is swrong here
