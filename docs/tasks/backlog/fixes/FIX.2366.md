@@ -68,3 +68,7 @@ Capture rooms: 5400, 109557
 ## Note 2026-12-30
 
 Handed over: fix/2366-grass-in-cut-1230 @ 3ecc142274, gate passed, review LAND. No pictures of 8143, 8154, 111535, 60839, 17671. The steps at 5400 are mostly hidden by the floor's lip in the picture; a lower view is still to be taken.
+
+## Note 2027-01-01
+
+Closing review 1 Jan on main b23d4ebf76: missing: the room seen low towards the stair in both states, after the cave mouths land (FIX.2308's followers touch the same land).
