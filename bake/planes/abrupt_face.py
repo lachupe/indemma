@@ -293,12 +293,13 @@ def heights_at(fine, held_faces):
 def laid_over(held_faces, before, fine):
     """(the rows of `held_faces` as the join holds them, how many points changed): a wall or lip point that the massifs, the up/down steps or
     the word cliffs laid other land on since the tiles (`before`, heights_at()) is held at that land, which is meant there; put back at the
-    tile's height it stood through the new cliff point by point (FEAT.643). A canyon's bed and the hand's ground stay held as laid."""
+    tile's height it stood through the new cliff point by point (FEAT.643). A crest's top strip (`crest`) goes
+    with its flanks; a canyon's bed and the hand's ground stay held as laid."""
     out, changed = [], 0
     for held, was in zip(held_faces, before, strict=True):
         now = np.array(fine[held["rows"], held["columns"]], np.float32)
         part = np.asarray(held["parts"])
-        over = (np.abs(now - was) > LAID_OVER) & ((part == WALL) | (part == LIP))
+        over = (np.abs(now - was) > LAID_OVER) & ((part == WALL) | (part == LIP) | np.asarray(held["crest"], bool))
         changed += int(over.sum())
         out.append(dict(held, values=np.where(over, now, held["values"]).astype(np.float32)))
     return out, changed
