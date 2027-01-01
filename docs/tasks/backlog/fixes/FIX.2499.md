@@ -10,11 +10,12 @@ verification: {"visual": "Standing on the bridge in 5110 the fissure under it is
 topic_plan: "self"
 fast_check: "tests of the changed module"
 deep_check: "landing gate and pictures of 5110"
-implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "Mapedit and map fixes"]
 stage: "in-progress"
 branch: "fix/fissure-floor-0101"
 worktree: "mume3d-me-greathedge"
 assignment: {"session": "2e348d3e-1bd7-53f9-a43e-a98404ee970d", "name": "Mapedit and map fixes", "machine": "archalpha", "worktree": "mume3d-me-greathedge", "branch": "fix/fissure-floor-0101", "started": "2026-12-31T23:16:46Z"}
+implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "Mapedit and map fixes"]
+review: {"reviewer": "independent reviewer of the chasm floor", "model": "opus", "day": "2027-01-01", "sha": "b7085bd09d8f", "verdict": "land", "check": ["land_holes_smoke"], "remaining": "lands only with the bake; one picture of 5110 on the baked world", "source": "<storage>/topics/town-reports-1231/REVIEW-2499.md", "topic": {}, "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d"}
 ---
 
 # FIX.2499 — A flat land floor lies under the Fissure bridge 5110 where the room has a chasm
@@ -62,3 +63,15 @@ The land round the frame (data/world/frame_land.bin) is drawn by the client acro
 ## Views
 
 Capture rooms: 5110
+
+## Independent review 2027-01-01 · b7085bd09d8f · independent reviewer of the chasm floor
+
+- reviewer: independent reviewer of the chasm floor
+- model: opus
+- day: 2027-01-01
+- sha: b7085bd09d8f
+- verdict: land
+- check: land_holes_smoke
+- remaining: lands only with the bake; one picture of 5110 on the baked world
+- source: <storage>/topics/town-reports-1231/REVIEW-2499.md
+- recorded_by: 2e348d3e-1bd7-53f9-a43e-a98404ee970d
