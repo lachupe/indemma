@@ -273,6 +273,23 @@ class HillHolds(unittest.TestCase):
         guard.hold(fine, 'join')
         np.testing.assert_array_equal(fine, [[4., 9., 0.]])
 
+    def test_a_wall_a_later_cliff_covered_is_held_as_the_cliff_stands(self):
+        rows, columns = np.array([2, 2, 2, 2, 2, 3]), np.array([1, 2, 3, 4, 5, 3])
+        held = {"rows": rows, "columns": columns, "values": np.array([10.0, 11.0, 4.0, 12.0, 13.0, 50.0], np.float32),
+                "parts": np.array([af.WALL, af.LIP, af.BED, af.LAID, af.WALL, af.BED], np.int8), "crest": np.arange(6) == 5}
+        fine = np.full((6, 8), 5.0, np.float32)
+        fine[rows, columns] = held["values"]
+        fine[2, 5] = 12.5
+        before = af.heights_at(fine, [held])
+        fine[1:5, 1:5] = 30.0
+        (now,), changed = af.laid_over([held], before, fine)
+        self.assertEqual(changed, 3, "the wall, the lip and the crest's top strip")
+        self.assertEqual(now["values"].tolist(), [30.0, 30.0, 4.0, 12.0, 13.0, 30.0])
+        self.assertEqual(held["values"].tolist(), [10.0, 11.0, 4.0, 12.0, 13.0, 50.0], "the tile's own record is left as it was")
+        guard = af.Guard(fine.shape, np.ravel_multi_index((rows, columns), fine.shape), now["values"], now["parts"])
+        guard.hold(fine, "the first step")
+        self.assertEqual(fine[2, 1:6].tolist(), [30.0, 30.0, 4.0, 12.0, 13.0])
+
     def test_only_live_closed_band_wins(self):
         from types import SimpleNamespace
         flags = "fixed canyon_deck is_bridge walk_tube road_mask door_any side_wet vacated ledge_mask".split()

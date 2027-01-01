@@ -28,7 +28,7 @@ import os
 import numpy as np
 
 from bake.shared.land_samples import load_fine  # noqa: E402
-from bake.shared import exit_rule  # noqa: E402
+from bake.shared import exit_rule, land_mask  # noqa: E402
 from bake.shared.noise import smoothstep  # noqa: E402  (3.0 - 2.0 t there, 3 - 2 t here: the same floats)
 from bake.edges import doorways
 from bake.land import face_line
@@ -821,11 +821,12 @@ def apply_steps(steps, fine, cuts, rock, heights, say=print):
             rep["off the grid"] += 1
             continue
         new, bits, r = lay_step(st, fine[j0:j1, i0:i1])
-        fine[j0:j1, i0:i1] = new
         if r["edges"]:
             sub = cuts[j0:j1, i0:i1]
             sub[bits > 0] = 0
             sub |= bits
+        land_mask.write(fine, new, win=st.win, keep=st.keep | (st.owner != ""), cuts=cuts, own_only=True)
+        if r["edges"]:
             rock_texels(fine, rock, st.win)
             heights_all.append(r["height_mean"])
         rep["edges"] += r["edges"]
@@ -894,11 +895,11 @@ def apply(states, world, say=print, steps=(), steps_report=None):
         j0, j1, i0, i1 = st.win
         h = fine[j0:j1, i0:i1]
         new, bits, label, rep = lay(st, h)
-        fine[j0:j1, i0:i1] = new
         sub = cuts[j0:j1, i0:i1]
         cleared = int(np.count_nonzero(sub[bits > 0] & 3))
         sub[bits > 0] = 0
         sub |= bits
+        land_mask.write(fine, new, win=st.win, keep=st.keep | (st.owner != ""), cuts=cuts, own_only=True)
         rock_texels(fine, rock, st.win)
         letters = side_letters(st, label, bits)
         for rid, ls in letters.items():

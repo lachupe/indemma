@@ -50,7 +50,7 @@ from bake.land import aloft_deck
 from bake.planes import blade_census, massifs as ms
 from bake.planes.walked_surface import surface_of, water_surface  # noqa: E402
 from bake.shared.land_samples import load_fine  # noqa: E402
-from bake.shared import exit_rule  # noqa: E402
+from bake.shared import exit_rule, land_mask  # noqa: E402
 from bake.shared.grid import FINE, UNIT, east_cells, north_cells  # noqa: E402,F401
 from bake.shared.common import env  # noqa: E402
 from bake.side_plan import side_facts as words_facts, side_record
@@ -542,17 +542,17 @@ def apply(sides, world, say=print):
         j0, j1, i0, i1 = st.win
         new, bits, row, touched = laid
         if touched is not None:
-            fine[j0:j1, i0:i1] = touched
+            land_mask.lay_window(fine, st.win, touched)
         rows.append(row)
         if new is None or "skipped" in row:
             counts["skipped"] += 1
             return
         counts["across"] += int(bool(row.get("across")))
         counts["turned"] += int(bool(row.get("turned")))
-        fine[j0:j1, i0:i1] = new
         sub = cuts[j0:j1, i0:i1]
         sub[bits > 0] = 0
         sub |= bits
+        land_mask.write(fine, new, win=st.win, keep=st.keep | (st.owner != ""), cuts=cuts, own_only=True)
         ms.rock_texels(fine, rock, st.win)
         counts["cut"] += 1
         counts["edges"] += row["cut_edges"]

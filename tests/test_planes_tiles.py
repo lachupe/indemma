@@ -417,6 +417,7 @@ class TileReport(unittest.TestCase):
                   mock.patch.object(face_kinds, "run", counted("face_kinds", face_kinds.run))):
                 first, again, other, back = stage(12.0), stage(12.0), stage(14.0), stage(12.0)
         self.assertEqual([made[2] for made in (first, again, other, back)], [["face_kinds", "join"], [], ["face_kinds", "join"], ["face_kinds", "join"]])
+        self.assertTrue({"doors.hold", "side_land.apply", "mouth_land", "wade.walked_beds", "mouth_land.finish"} <= set(json.loads(first[0])["joined"]["spikes_added"]))
         self.assertEqual(again[:2], first[:2])
         self.assertEqual(back[:2], first[:2])
         self.assertNotEqual(other[1]["height_fine.bin"], first[1]["height_fine.bin"])

@@ -825,6 +825,7 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
         by_pass[name] = {k_: m_[k_] for k_ in ("measured", "met_on_tile", "met_final", "lost", "gained", "word_sides", "word_sides_held")}
         return m_
     measure("tiles")
+    walls_before = abrupt_face.heights_at(load_fine(folder), held_faces)
     report["massifs"] = massifs.apply(massif_states, folder, say, step_states, steps_prep)
     measure("massifs")
     lap("massifs laid")
@@ -836,6 +837,8 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
     probes.extend(p_ for p_ in report["word_cliffs"].pop("probes", []) if (str(p_["room"]), p_["side"]) not in have)
     folder.dump("side_probes.json", {"tool": "bake/planes/planes_faces.py, bake/planes/word_cliffs.py", "facts": probes}, separators=(",", ":"))
     measure("word_cliffs")
+    held_faces, covered = abrupt_face.laid_over(held_faces, walls_before, load_fine(folder))
+    say("planes and faces: %d held wall points keep the land the massifs, steps and word cliffs laid on them" % covered)
     lap("word cliffs laid")
     # (the cave mouths' land, FEAT.224 bake/planes/mouth_land.py, is laid in the join, on the floors the rooms ship at: planes_join.join_tiles())
     snapshots.probe_world("planes.word_cliffs", folder, "the word cliffs laid, before the join")

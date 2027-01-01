@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import numpy as np
 
+from bake.shared import land_mask
 from bake.shared.common import f16_down, f16_up, is_deck
 from bake.shared.grid import FINE, UNIT, east_units, north_units
 
@@ -91,7 +92,7 @@ def wander(land, wet, box, j0, j1, i0, i1, top, keep, land_sides, bank=None):
     rows, columns = land.shape
     reach = reach_points()
     level = f16_down(np.float32(top))
-    moved = 0
+    lower = {}
     for axis, reverse in land_sides(wet, j0, j1, i0, i1):
         letter = {(1, False): "w", (1, True): "e", (0, False): "n", (0, True): "s"}[(axis, reverse)]
         for k in range(reach):
@@ -113,6 +114,7 @@ def wander(land, wet, box, j0, j1, i0, i1, top, keep, land_sides, bank=None):
                 target = np.where(np.isfinite(floor), f16_up(np.where(np.isfinite(floor), floor, 0.0)), target)
                 target = np.maximum(target, level)
             hit = ((k + 0.5) * UNIT < grow) & ~wet[js, cs] & ~keep[js, cs] & (land[js, cs] > target)
-            land[js[hit], cs[hit]] = target[hit]
-            moved += int(hit.sum())
-    return moved
+            lower.update(zip(zip(js[hit].tolist(), cs[hit].tolist(), strict=True), target[hit].tolist(), strict=True))
+    if lower:
+        land_mask.write_points(land, *np.transpose(list(lower)), list(lower.values()), floor=list(lower.values()))
+    return len(lower)
