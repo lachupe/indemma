@@ -440,6 +440,12 @@ class FloorSocket(unittest.TestCase):
         self.assertEqual(self.lay(self.row(at=[7.5, 0.0], over=["mume:8"]), rooms=rooms)["over"], ["8"])
         self.assertNotIn("over", self.lay(self.row()))
 
+    def test_the_rooms_whose_floor_it_is_reach_the_game(self):
+        rooms = self.placed(("8", 1, 0))
+        self.assertEqual(self.lay(self.row(floor_of=["mume:8", "mume:7"]), rooms=rooms)["floor_of"], ["7", "8"])
+        self.assertNotIn("floor_of", self.lay(self.row()))
+        self.assertFalse(self.lay(self.row(floor_of=["mume:9"]), rooms=rooms)["drawn"])
+
     def test_a_cell_the_row_does_not_name_is_refused(self):
         rooms = self.placed(("8", 1, 0))
         self.assertEqual(self.rules(self.lay(self.row(at=[7.5, 7.8], over=["mume:8"]), rooms=rooms)), ["R2", "R2"])

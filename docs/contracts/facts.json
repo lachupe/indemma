@@ -2564,6 +2564,29 @@
    "state": "settled"
   },
   {
+   "id": "gem.model_floor",
+   "sees": "a room whose whole floor is a model (the stone of a stair's landing, a crossing over a shaft): the game lays no floor of its own there and strews nothing on it; only props the hand stands remain, and no furniture of its own accord. A row names the rooms (`floor_of`); a model that fails its fit check is not drawn, and the room keeps its own floor. A model that only stands on or over a floor says nothing, and the floor stays",
+   "stage": "6 game",
+   "owner": "src/shared/rooms/room_floor.gd:model_floor",
+   "record": "data/world/surface.var `sockets.floor[].floor_of`, from data/overlays/gems_hand.json `floor_of` (bake/sockets/socket_bed.py floor_row())",
+   "readers": [
+    "src/shared/rooms/room_floor.gd",
+    "src/runtime/rooms/prop_laying.gd",
+    "src/runtime/houses/house_furniture.gd",
+    "bake/cave_shell/rooms.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/model_floor_smoke.gd",
+    "tests/test_socket_fit.py",
+    "tests/test_cave_shell.py"
+   ],
+   "drawn_check": "tests/model_floor_smoke.gd (the floor as RoomFloor gives it to every drawer)",
+   "ticket": "FEAT.939",
+   "state": "settled"
+  },
+  {
    "id": "gem.floor_ground",
    "sees": "the ground under a model standing on a room's own floor (a `socket: floor` gem): in a room the cave shell draws, the shell's ground lies level at the room's floor over the model's footprint (its bed box, socket_bed.bed_half()) and WAY_APRON round it, as under a way up or down, so the model (its bottom at the room's floor, GemStand.stand_floor()) never sinks under the rough floor (MAPEDIT.1434/1436: the grave panels of the crypt 5610, 0.15 thick, under ground 0.67 over their base)",
    "stage": "cave shell",

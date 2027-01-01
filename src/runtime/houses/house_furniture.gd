@@ -23,6 +23,8 @@ static func purpose(room: MapRoomView, catalogue: MapCatalogue) -> String:
 		return ""
 	if catalogue == null or catalogue.layout == null or not catalogue.room_table.has(room.id):
 		return ""
+	if RoomFloor.model_floor(catalogue, room.id):
+		return ""
 	var dims := catalogue.layout.dims_of(room.id)
 	if dims.x <= 0 or dims.y <= 0:
 		return ""

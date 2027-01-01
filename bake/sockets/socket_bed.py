@@ -525,6 +525,9 @@ def floor_row(row, id_of, pieces, map_rooms):
             out["rooms"][id_of[key]] = place
     if len(places) != 1 or any(p != "on" for p in places.values()):
         fails.append(socket_fit.fault("R7", next(iter(out["rooms"]), None), "a floor socket names exactly one room, `on`: it stands on that room's floor"))
+    if row.get("floor_of"):
+        out["floor_of"] = sorted({id_of[key] for key in row["floor_of"] if key in id_of and id_of[key] in map_rooms})
+        fails.extend(socket_fit.fault("R7", key, "`floor_of` names no room of the map") for key in row["floor_of"] if key not in id_of or id_of[key] not in map_rooms)
     gem = pieces.get(row.get("piece")) if row.get("piece") else None
     if row.get("piece") and gem is None:
         fails.append(socket_fit.fault("R7", None, "piece %s has no gem block (tools/meshy_kit/install.py)" % row["piece"]))

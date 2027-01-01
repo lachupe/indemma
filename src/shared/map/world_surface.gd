@@ -113,6 +113,7 @@ var _failed_rooms: Dictionary[String, Dictionary] = {}
 ## Room id -> the models on its own floor (`sockets.floor`, floor_gems_of()).
 var _floor_rooms: Dictionary = {}
 var _floor_solid_rooms: Dictionary = {}
+var _model_floors: Dictionary[String, bool] = {}
 var side_banks: WorldRows = null
 ## The cliffs of the solved surface (world.json `surface.cuts`, cuts.bin): R8, one byte a fine point, bit 0 a cut to the east, bit 1
 ## to the south; null where the bake wrote none or it does not fit the fine grid. GroundHeight splits the quads they cross.
@@ -280,6 +281,7 @@ func read_sockets(document: Variant) -> void:
 	_failed_rooms.clear()
 	_floor_rooms.clear()
 	_floor_solid_rooms.clear()
+	_model_floors.clear()
 	if not document is Dictionary or not (document as Dictionary).get("list") is Array:
 		return
 	for row: Variant in (document as Dictionary)["list"]:
@@ -299,6 +301,8 @@ func read_sockets(document: Variant) -> void:
 				if not _floor_rooms.has(str(id)):
 					_floor_rooms[str(id)] = []
 				(_floor_rooms[str(id)] as Array).append(row)
+			for id: Variant in TypedRead.arr(TypedRead.dict_of(row), "floor_of"):
+				_model_floors[str(id)] = true
 			if (row as Dictionary).has("over"):
 				for id: Variant in ((row as Dictionary).get("rooms", {}) as Dictionary).keys() + ((row as Dictionary)["over"] as Array):
 					if not _floor_solid_rooms.has(str(id)):
@@ -319,6 +323,9 @@ func floor_gems_of(id: String) -> Array:
 
 func floor_solids_of(id: String) -> Array:
 	return _floor_solid_rooms.get(id, [])
+
+func floor_is_model(id: String) -> bool:
+	return _model_floors.has(id)
 
 ## The drawn gem room `id` has a place on ({} for none).
 func socket_of(id: String) -> Dictionary:

@@ -1041,6 +1041,9 @@ def floor_models(rooms, names, rows=None):
     out = []
     for row in floor_rows(names) if rows is None else rows:
         k = floor_room(row)
+        twice = [rid for rid in row.get("floor_of", ()) if row.get("drawn") and rid in rooms and rooms[rid].shell]
+        if twice:
+            raise ValueError("gems_hand.json %s: floor_of names %s, whose floor the cave's rock draws: the floor would stand there twice" % (row["id"], ", ".join(twice)))
         if not row.get("drawn") or k not in rooms or not rooms[k].shell:
             continue
         grown = float(row["scale"])
@@ -1098,7 +1101,7 @@ def frame_inputs(frame: str, edges_path, map_path=None, pilot_path="data/cave_sh
            "tight": {k: run["tight"][k] for k in keys if k in run["tight"]}, "spans": {k: run["spans"][k] for k in keys if k in run["spans"]},
            "shown": frame in run["shafts"], "hill": run["hills"].get(frame), "ceilings": Strict("ceilings", run["ceilings"], servers),
            "envelopes": Strict("envelopes", run["envelopes"], servers), "halls": {s: run["halls"][s] for s in servers if s in run["halls"]},
-           "floor_rows": [row for row in run["floor_rows"] if floor_room(row) in rows], "records": None, "index": None,
+           "floor_rows": [row for row in run["floor_rows"] if floor_room(row) in rows or not rows.keys().isdisjoint(row.get("floor_of", ()))], "records": None, "index": None,
            "files": run["files"], "laid": {k: run["laid"][s] for k, s in zip(keys, servers, strict=True) if s in run["laid"]}}
     out["open_land"] = open_land(out["mine"], names, run["looks"])
     out["bridges"] = sorted(k for k in keys if k in run["bridges"])

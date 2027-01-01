@@ -176,6 +176,9 @@ def gem_fault(row):
     over = row.get("over", [])
     if "over" in row and (row["socket"] != "floor" or not isinstance(over, list) or not over or any(not isinstance(v, str) or not v for v in over)):
         return "over is not a list of rooms a floor model may stand over"
+    floors = row.get("floor_of", [])
+    if "floor_of" in row and (row["socket"] != "floor" or not isinstance(floors, list) or not floors or any(not isinstance(v, str) or ":" not in v for v in floors)):
+        return "floor_of is not a list of rooms whose whole floor a floor model is"
     size = row.get("size")
     if size is not None and size != "auto" and (not isinstance(size, list) or len(size) != 2 or not all(_number(v) and v > 0 for v in size)):
         return "size is neither auto nor [width, depth] in units"

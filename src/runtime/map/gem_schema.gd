@@ -37,6 +37,9 @@ static func gem_fault(value: Variant) -> String:
 	if row.has("over") and (row["socket"] != "floor" or not row["over"] is Array or TypedRead.arr_of(row["over"]).is_empty()
 			or TypedRead.arr_of(row["over"]).any(func(v: Variant) -> bool: return not v is String or str(v).is_empty())):
 		return "over is not a list of rooms a floor model may stand over"
+	if row.has("floor_of") and (row["socket"] != "floor" or not row["floor_of"] is Array or TypedRead.arr_of(row["floor_of"]).is_empty()
+			or TypedRead.arr_of(row["floor_of"]).any(func(v: Variant) -> bool: return not v is String or not ":" in str(v))):
+		return "floor_of is not a list of rooms whose whole floor a floor model is"
 	if row.has("size") and not (row["size"] is String and row["size"] == "auto"):
 		var size: Variant = row["size"]
 		if not size is Array or TypedRead.arr_of(size).size() != 2:

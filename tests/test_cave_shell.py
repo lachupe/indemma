@@ -188,6 +188,14 @@ class Rules(unittest.TestCase):
         self.assertAlmostEqual((y0 + y1) / 2.0, cy + 2.0)
         self.assertGreater(y1 - y0, x1 - x0)
 
+    def test_a_model_is_no_second_floor_where_the_rock_draws_one(self):
+        rooms = {"1": room(1, 10, 10), "2": room(2, 11, 10, owner="built")}
+        row = {"id": "gem.test", "drawn": True, "rooms": {"2": "on"}, "floor_of": ["2"]}
+        self.assertEqual(R.floor_models(rooms, {}, [row]), [])
+        with self.assertRaisesRegex(ValueError, "gem.test: floor_of names 1"):
+            R.floor_models(rooms, {}, [dict(row, floor_of=["1", "2"])])
+        self.assertEqual(R.floor_models(rooms, {}, [dict(row, floor_of=["1"], drawn=False)]), [])
+
     def test_a_vast_place_has_its_heart_in_the_hollow_past_its_rooms(self):
         p = place([room(1, 10, 10, hall="h", reach={"e": 80.0, "s": 80.0})])
         f = StoreyField(p, 0)
