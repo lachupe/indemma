@@ -14,12 +14,12 @@ track: "Bugfixing"
 topic_plan: "self"
 fast_check: "offline measure of the model against the ground and the opening, and the gem tests"
 deep_check: "the request camera and 8345 facing west after the bake"
-implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "Mapedit and map fixes", "Mapedit and small map fixes"]
 landed: "a0891bc70182 2026-12-31"
 landed_work: "e4ae573414b2"
-review: {"reviewer": "a9e353125b4e8cc32", "model": "opus", "day": "2026-12-30", "sha": "cd9a44e47621", "verdict": "land", "check": ["test_land_rock_surfaces.py"], "source": "<storage>/topics/mapfix-1230/review-1814.md", "topic": {}, "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d", "landed": "a0891bc70182 2026-12-31"}
+implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "Mapedit and map fixes", "Mapedit and small map fixes"]
+review: {"reviewer": "a4eacf8ef167927ff", "model": "opus", "day": "2027-01-01", "sha": "7905a77fa829", "verdict": "land", "check": ["test_land_rock_surfaces.py"], "source": "<storage>/topics/town-reports-1231/REVIEW-landed.md", "landed": "a0891bc70182 2026-12-31", "topic": {}, "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d"}
 stage: "shots"
-stage_note: "landed 2026-12-31; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: a review of what landed (5 commit(s) with changes after the judged cd9a44e47621); the picture check (the request stores a camera)"
+stage_note: "Missing to close: the picture check (the request stores a camera)"
 ---
 
 # MAPEDIT.1814 — wolfgate needs to be a bit smaller, i would even say, inverted over Y axis, so that it is not that p
@@ -203,3 +203,14 @@ Pictures: the request camera, 8345 facing west, and from the south (an old open 
 ## Picture of the baked world, 2026-12-31
 
 8345 on 731735053e: the gate is smaller, flat-topped and in the rock of the mountain, as the user approved ("Land new wolf gate"). Sent to the user. (storage/topics/town-reports-1231/pics-main/wolfgate-west.png)
+
+## Independent review 2027-01-01 · 7905a77fa829 · a4eacf8ef167927ff
+
+- reviewer: a4eacf8ef167927ff
+- model: opus
+- day: 2027-01-01
+- sha: 7905a77fa829
+- verdict: land
+- check: test_land_rock_surfaces.py
+- source: <storage>/topics/town-reports-1231/REVIEW-landed.md
+- recorded_by: 2e348d3e-1bd7-53f9-a43e-a98404ee970d
