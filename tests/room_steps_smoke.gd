@@ -79,7 +79,8 @@ static func world_text() -> String:
 func stays_in(steps: RoomSteps) -> void:
 	await stand(LANE)
 	var from: Vector3 = app.actor.position
-	await hold(KEY_W, 8)
+	await hold(KEY_W, 1)
+	await walked_from(from)
 	check(steps.about and app.actor.strolling, "Shift and W step about")
 	check(RoomOccupants.flat_distance(app.actor.position, from) > 0.2, "the figure moves: %s from %s" % [app.actor.position, from])
 	await let_go(KEY_W)
@@ -342,7 +343,8 @@ func whatever_the_letters_are_bound_to(steps: RoomSteps) -> void:
 	check(bindings.command_for(InputBindings.PLAY, key) == "say hail", "the player's own binding is laid: %s" % bindings.command_for(InputBindings.PLAY, key))
 	await stand(LANE)
 	var from: Vector3 = app.actor.position
-	await hold(KEY_W, 8)
+	await hold(KEY_W, 1)
+	await walked_from(from)
 	check(steps.about and RoomOccupants.flat_distance(app.actor.position, from) > 0.2, "Shift and W walk whatever they are bound to")
 	await let_go(KEY_W)
 	steps.set_on(false)
@@ -393,6 +395,9 @@ func hold(code: Key, frames: int) -> void:
 	press(KEY_SHIFT, true, false)
 	press(code, true, true)
 	await settle(frames)
+
+func walked_from(from: Vector3) -> void:
+	await await_until(func() -> bool: return RoomOccupants.flat_distance(app.actor.position, from) > 0.2, 3.0, "the figure walks off")
 
 func let_go(code: Key) -> void:
 	press(KEY_SHIFT, false, false)
