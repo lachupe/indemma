@@ -69,3 +69,7 @@ Joined tip with depth: feat/939-chimney-join-0101 @ 411714200d. After the user's
 ## Note 2027-01-01
 
 Durin’s Chimney WIP feat/moria-chimney-fit-939 @e446503caf pushed. Seven High camera views including twenty posed figures: keep/moria/2026-12-30/m2/study/next/programme/m4/walk14/game/index.html. In-memory model rows on old map. 160 m visual shaft, solid capped pier, hewn stair and split arch, 8-cell drift. Pier 236 checks passed on tip; stone 7, see-through 119 and compiler passed at fb573b858c. Earlier 5248961abf landing gate FAILED (1365s), no landing request. Shared base, store and mirror issues, found refresh, fresh gate required. After bake verify chimney_shaft and model_top_walk, east darkness, cliff facets, both arch joins and crowd on actual deck. No running package change.
+
+## Note 2027-01-01
+
+The user, 2027-01-01, on a picture of Durins Chimney (arch from the east, old map): "On the screenshot - this IS THE CITY KIT. Dont use this sides, use what dwarf kit uses for blue mountains, use cave system. Aligh with other sessions." So the Chimney's rooms lose their old wall panels WITH the Chimney's bake, not later: 37519 37520 37521 37522 37768 37770 37771 (census of FEAT.932: 51 panels on 13 sides, 2 old arches in 37768).
