@@ -13,7 +13,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from land_place_fixture import PAIR, TILES, Land, mini, other_ground, painted  # noqa: E402
 
-from bake.far import far_rasters, land_drawn, land_place, land_place_check  # noqa: E402
+from bake.far import far_rasters, land_drawn, land_found, land_place, land_place_check  # noqa: E402
 from bake.far import land_place_file as lpf  # noqa: E402
 from bake.paint import paint_tiles, secret_walks  # noqa: E402
 from bake.shared.store import Store  # noqa: E402
@@ -79,6 +79,18 @@ class Step(unittest.TestCase):
                 data += handle.read()
         return data, "\n".join(said)
 
+    def test_a_piece_drawn_without_its_sheer_ground_is_refused_by_name(self):
+        pieces = ((land_place.DRAWN, land_place.tile_name(WEST_TILE), Land().tile(WEST_TILE), "land_drawn"),
+                  (land_drawn.MINI, "space:a", mini("space:a", self.MINI, Land()).drawn, "land_drawn.mini"))
+        for n, (kind, name, drawn, owner) in enumerate(pieces):
+            with self.subTest(name):
+                store = self.store("sheerless%d.sqlite" % n)
+                drawn.sheer = None
+                with store.tx() as tx:
+                    tx.put_bytes(kind, name, land_drawn.pack(drawn), owner)
+                with self.assertRaisesRegex(ValueError, "%s is drawn without its sheer ground" % name):
+                    self.made(store)
+
     def test_an_edit_gives_the_file_of_a_cold_run_and_a_second_run_makes_nothing(self):
         store = self.store("edited.sqlite")
         first, _said = self.made(store)
@@ -106,6 +118,20 @@ class Step(unittest.TestCase):
         lpf.write(self.tmp.name, [spoiled, *(held for key, held in doc.tiles.items() if key != WEST_TILE)], doc.words, doc.codec)
         found = land_place_check.faults(self.tmp.name, store)[1]
         self.assertTrue(found["ways"] and found["pairs"] and found["lines"], found)
+
+    def test_the_found_lands_lines_are_judged_on_the_ground_that_is_sheer_once_found(self):
+        store = self.store("found.sqlite")
+        unfound, found = Land().tile(WEST_TILE), Land().tile(WEST_TILE)
+        unfound.sheer, found.sheer = np.full_like(unfound.sheer, 200), np.zeros_like(found.sheer)
+        with store.tx() as tx:
+            for name, drawn in ((land_place.tile_name(WEST_TILE), unfound), (land_found.name_of(WEST_TILE), found)):
+                tx.put_bytes(land_place.DRAWN, name, land_drawn.pack(drawn), "land_drawn")
+        self.made(store)
+        with mock.patch.object(land_place_check, "line_of", wraps=land_place_check.line_of) as asked:
+            self.assertEqual(land_place_check.faults(self.tmp.name, store)[1]["store"], [])
+        self.assertEqual(next(iter(lpf.read(self.tmp.name).tiles)), WEST_TILE)
+        bare, laid, unlit = (call.args[4].any() for call in asked.call_args_list[:12:4])
+        self.assertEqual((bare, laid, unlit), (True, False, True))
 
 
 if __name__ == "__main__":

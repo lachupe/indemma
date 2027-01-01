@@ -62,11 +62,11 @@ class BankKept(unittest.TestCase):
         self.assertLessEqual(floor["2"] - floor["4"], 4.65, floor)
         self.assertEqual([y[0] for y in report["bank_yields"]], ["2"], report)
 
-    def test_an_order_with_a_river_is_judged_on_the_stepped_water(self):
+    def test_an_order_with_a_river_is_judged_on_the_water_as_decided(self):
         rooms = self.pulled() + [room("4", 7, 6, 35.0)]
         floor = solve(rooms, {"1": 38.0}, hold={"3", "4"}, bounds=[["kept_step", "1", "2", 1.0]])
-        self.assertLess(floor["1"], 35.0, floor)
-        self.assertLessEqual(floor["2"] - floor["1"], 1.05, floor)
+        self.assertAlmostEqual(floor["1"], 38.0, msg=str(floor))
+        self.assertLessEqual(floor["1"] - floor["2"], 1.05, floor)
 
     def over_a_low_spot(self, flags=()):
         rooms = self.pulled()

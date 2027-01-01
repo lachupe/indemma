@@ -13,9 +13,10 @@ from typing import NamedTuple
 import numpy as np
 from PIL import features
 
-from bake.far import land_drawn, land_shown
+from bake.far import land_drawn, land_found, land_shown
 from bake.far import land_place_file as lpf
 from bake.paint import secret_walks
+from bake.planes import mouth_patch
 from bake.shared import code_ran, cover_codecs, piece_runner, pool_size, tile_pieces
 from bake.shared.common import PROJECT
 from bake.shared.grid import CELL_UNITS
@@ -26,7 +27,6 @@ STEP = "land_place"
 DRAWN = "%s.tile" % land_drawn.STEP
 CELL = int(CELL_UNITS)
 TILE_POINTS = lpf.TILE_UNITS // 2
-APRON_POINTS = lpf.APRON // 2
 BAND = 8
 PATH_KIND = 0.65
 LOOKS = "data/render/land_tiles.json"
@@ -50,8 +50,22 @@ def key_of(name):
     return int(x), int(s)
 
 
-def corner_of(key):
-    return TILE_POINTS * key[0] - APRON_POINTS, TILE_POINTS * key[1] - APRON_POINTS
+corner_of = lpf.corner_of
+
+
+def drawn_pieces(reader):
+    plain, found = {}, {}
+    for name, data in reader.all_bytes(DRAWN).items():
+        hidden = name.startswith(land_found.PREFIX)
+        (found if hidden else plain)[key_of(name.removeprefix(land_found.PREFIX))] = data
+    return plain, found
+
+
+def drawn_piece(name, data):
+    drawn = land_drawn.unpack(data)
+    if drawn.sheer is None:
+        raise ValueError("land place: %s is drawn without its sheer ground" % name)
+    return drawn
 
 
 def meeting(key, corner, size):
@@ -245,8 +259,10 @@ def pictures_of(key, drawn, minis, what):
     return out
 
 
-def summary(key, drawn, minis=(), what=GROUNDS):
+def summary(key, drawn, minis=(), what=GROUNDS, found=None):
     pictures = pictures_of(key, drawn, minis, what)
+    if found is not None:
+        pictures.append(fields_of(found, what))
     weights = {}
     for ids, shares in pictures:
         for layer, weight in weights_of(ids, shares).items():
@@ -427,12 +443,10 @@ def grown(wanted, reach):
 
 
 def cliff_near(sheer):
-    return np.ones(sheer.shape, bool) if sheer is None else grown(sheer > 0, CLIFF_SPREAD)
+    return grown(sheer > 0, CLIFF_SPREAD)
 
 
 def flat_cliff(cliff, sheer):
-    if sheer is None:
-        return cliff
     out = cliff.copy()
     out[~cliff_near(sheer)] = CLIFF_FLAT
     return out
@@ -564,13 +578,30 @@ def mini_patches(key, minis, base, palette, shown, share_at, look=accent_look):
     return out
 
 
-def built(key, drawn, around, paint, ways, home, blank, pairs, minis, share_at, look=accent_look, codec=lpf.TONE_CODEC):
+def mouth_patches(key, found, base, palette, shown, way_a, way_b, mouths, look=accent_look):
+    met = [(name, shape) for name, shape in mouths if land_found.meets(key, shape)]
+    if not met:
+        return []
+    if found is None:
+        raise RuntimeError("land place: no drawing of the tile %s with its hidden mouths found: step 8f runs first" % tile_name(key))
+    picture = tile_layers(found, palette, shown, way_a, way_b, look)
+    out = []
+    for name, mine in land_found.shares(key, changed_points(picture, base), met):
+        at = cropped(mine)
+        if at is not None:
+            rank = mine[at].astype(np.uint8)
+            out.append(lpf.patch_of(lpf.MOUTH, name, span_of_points(at), *mini_planes(picture, at, rank)))
+    return out
+
+
+def built(key, drawn, around, paint, ways, home, blank, pairs, minis, share_at, look=accent_look, codec=lpf.TONE_CODEC, found=None, mouths=()):
     palette = (around[0][key], around[1][key])
     shown = (shown_layers(key, around[0], lpf.SIDE), shown_layers(key, around[1], lpf.POINTS))
     way_a, way_b, taken = way_quadrants(paint, ways, drawn.stony, home, blank)
     base = tile_layers(drawn, palette, shown, way_a, way_b, look)
     rooms = room_patch(key, drawn, codec)
     patches = ([rooms] if rooms else []) + pair_patches(key, pairs, drawn.stony, taken, blank) + mini_patches(key, minis, base, palette, shown, share_at, look)
+    patches += mouth_patches(key, found, base, palette, shown, way_a, way_b, mouths, look)
     return lpf.tile_of(key[0], key[1], palette[0], palette[1], base, patches, codec, drawn.near)
 
 
@@ -670,24 +701,30 @@ def minis_of(reader, layout):
     for held in sorted(land_shown.footprints(layout), key=lambda held: held.space):
         if held.space in drawn:
             out.append(Mini(held.space, tuple(float(v) for v in held.rect), held.terrain, tuple(int(v) for v in boxes[held.space]["corner"]),
-                            land_drawn.unpack(drawn[held.space])))
+                            drawn_piece(held.space, drawn[held.space])))
     return out
 
 
 def words_of(tiles, exits, minis):
     laid = {patch.subject for tile in tiles for patch in tile.patches}
     pairs = sorted((subject for subject in laid if isinstance(subject, tuple)), key=lambda pair: (int(pair[0]), int(pair[1])))
-    return {"pairs": [{"a": a, "b": b, "exits": [list(row) for row in exits[(a, b)]]} for a, b in pairs],
-            "miniatures": [{"space": mini.space, "rect": [round(v * 64) / 64 for v in mini.rect], "terrain": mini.terrain} for mini in minis if mini.space in laid]}
+    words = {"pairs": [{"a": a, "b": b, "exits": [list(row) for row in exits[(a, b)]]} for a, b in pairs],
+             "miniatures": [{"space": mini.space, "rect": [round(v * 64) / 64 for v in mini.rect], "terrain": mini.terrain} for mini in minis if mini.space in laid]}
+    mouths = sorted({patch.subject for tile in tiles for patch in tile.patches if patch.kind == lpf.MOUTH})
+    if mouths:
+        words["mouths"] = [{"key": name} for name in mouths]
+    return words
 
 
-def tile_inputs(key, digests, around, points, homes, pairs, minis):
+def tile_inputs(key, digests, around, points, homes, pairs, minis, founds, mouths):
     paint, ways = points.cut(key)
     home, blank = homes.at(key), homes.blank(key)
     met = [(pair, digests[pair], corner) for pair, corner, _, rank in pairs if meeting(key, corner, rank.shape[::-1])]
     laid = [(mini.space, digests[mini.space], mini.corner, mini.rect) for mini in minis if meeting(key, mini.corner, mini_size(mini))]
     return {"drawn": digests[key], "materials": digest_of([{tile_name(k): v for k, v in part.items()} for part in around]), "paint": digest_of((paint, ways)),
-            "home": digest_of((*home, blank)) if home.cells.any() or blank.any() else "", "pairs": digest_of(met), "miniatures": digest_of(laid)}
+            "home": digest_of((*home, blank)) if home.cells.any() or blank.any() else "", "pairs": digest_of(met), "miniatures": digest_of(laid),
+            "found": hashlib.sha256(founds[key]).hexdigest() if key in founds else "",
+            "mouths": digest_of([(name, *shape) for name, shape in mouths if land_found.meets(key, shape)])}
 
 
 def neighbours(held, key):
@@ -704,9 +741,21 @@ class Inputs(NamedTuple):
     digests: dict
     summaries: list
     held: tuple
+    founds: dict
+    mouths: list
 
 
-def inputs_of(store, layout, pieces, say=print, secret=True):
+def found_of(key, founds):
+    return land_drawn.unpack(founds[key]) if key in founds else None
+
+
+def mouths_of(reader, homes):
+    box = {"west": homes.west, "north": homes.north}
+    return [(name, land_found.geometry(patch, box)) for name, patch in sorted(reader.all(mouth_patch.PIECES).items())]
+
+
+def inputs_of(store, layout, pieces, say=print, secret=True, founds=None):
+    founds = founds or {}
     reader = store.reader()
     keys = sorted(pieces, key=lambda key: (key[1], key[0]))
     homes = homes_of(store)
@@ -718,36 +767,36 @@ def inputs_of(store, layout, pieces, say=print, secret=True):
     digests = {key: hashlib.sha256(data).hexdigest() for key, data in pieces.items()}
     digests.update({pair: digest_of((patch.points, patch.rank)) for pair, (patch, _said) in walks.items()})
     digests.update({mini.space: hashlib.sha256(reader.get_bytes(land_drawn.MINI, mini.space)).hexdigest() for mini in minis})
-    summaries = [piece_runner.compute(STEP, keys, lambda key, what=what: summary(key, land_drawn.unpack(pieces[key]), minis, what)) for what in (GROUNDS, SPOTS)]
+    summaries = [piece_runner.compute(STEP, keys, lambda key, what=what: summary(key, drawn_piece(tile_name(key), pieces[key]), minis, what, found_of(key, founds))) for what in (GROUNDS, SPOTS)]
     held = tuple(palettes(part) for part in summaries)
     say("  land place: %d tiles, %d secret pairs, %d miniatures; the weight left out of the materials %s, of the spot kinds %s; %d crop fields of a tile without rows" % (
         len(keys), len(pairs), len(minis), said_left(summaries[0], land_drawn.CROP_IDS), said_left(summaries[1]), fields_without_rows(summaries[0], held[0])))
-    return Inputs(keys, homes, points, minis, exits, pairs, digests, summaries, held)
+    return Inputs(keys, homes, points, minis, exits, pairs, digests, summaries, held, founds, mouths_of(reader, homes))
 
 
-def trial_file(store, layout, pieces, say=print, secret=True):
-    made = inputs_of(store, layout, pieces, say, secret)
-    tiles = [built(key, land_drawn.unpack(pieces[key]), neighbours(made.held, key), *made.points.cut(key), made.homes.at(key), made.homes.blank(key), made.pairs, made.minis,
-                   land_shown.miniature_share, codec=lpf.TONE_CODEC) for key in made.keys]
+def trial_file(store, layout, pieces, say=print, secret=True, founds=None):
+    made = inputs_of(store, layout, pieces, say, secret, founds)
+    tiles = [built(key, drawn_piece(tile_name(key), pieces[key]), neighbours(made.held, key), *made.points.cut(key), made.homes.at(key), made.homes.blank(key), made.pairs, made.minis,
+                   land_shown.miniature_share, codec=lpf.TONE_CODEC, found=found_of(key, made.founds), mouths=made.mouths) for key in made.keys]
     return lpf.split(tiles, words_of(tiles, made.exits, made.minis), lpf.TONE_CODEC)
 
 
 def step(store, layout, say=print):
     started = time.monotonic()
     reader = store.reader()
-    pieces = {key_of(name): data for name, data in reader.all_bytes(DRAWN).items()}
+    pieces, founds = drawn_pieces(reader)
     if not pieces:
         raise RuntimeError("land place: no %s piece in the store: step 8f runs first" % DRAWN)
-    keys, homes, points, minis, exits, pairs, digests, summaries, held = inputs_of(store, layout, pieces, say)
+    keys, homes, points, minis, exits, pairs, digests, summaries, held, founds, mouths = inputs_of(store, layout, pieces, say, founds=founds)
     record = tile_pieces.TileRecords(STEP, store=store)
     try:
         names = {key: tile_name(key) for key in keys}
-        tile_in = piece_runner.compute(STEP, keys, lambda key: tile_inputs(key, digests, neighbours(held, key), points, homes, pairs, minis))
-        dirty = record.plan([names[key] for key in keys], ctx={"format": lpf.VERSION, "codec": lpf.TONE_CODEC, "quality": [lpf.TONE_QUALITY, lpf.PACKING], "looks": digest_of(ground_looks()), "webp": features.version("webp")}, tile_in={names[key]: tile_in[key] for key in keys})
+        tile_in = piece_runner.compute(STEP, keys, lambda key: tile_inputs(key, digests, neighbours(held, key), points, homes, pairs, minis, founds, mouths))
+        dirty = record.plan([names[key] for key in keys], ctx={"format": lpf.VERSION, "codec": lpf.TONE_CODEC, "quality": [lpf.NEAR_QUALITY, lpf.FAR_QUALITY, lpf.PACKING], "looks": digest_of(ground_looks()), "webp": features.version("webp")}, tile_in={names[key]: tile_in[key] for key in keys})
         todo = [key for key in keys if names[key] in dirty]
 
         def solve(key):
-            tile = built(key, land_drawn.unpack(pieces[key]), neighbours(held, key), *points.cut(key), homes.at(key), homes.blank(key), pairs, minis, land_shown.miniature_share, codec=lpf.TONE_CODEC)
+            tile = built(key, drawn_piece(tile_name(key), pieces[key]), neighbours(held, key), *points.cut(key), homes.at(key), homes.blank(key), pairs, minis, land_shown.miniature_share, codec=lpf.TONE_CODEC, found=found_of(key, founds), mouths=mouths)
             return pack_tile(lpf.TONE_CODEC, tile)
 
         def take(key, data):

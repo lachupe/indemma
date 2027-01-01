@@ -8,7 +8,9 @@ recomputes no spot):
                       of the plate holds it (the way stands at the plate's middle);
   arrow_buried        a way's arrow (its mouth's plan point, the record's `arrow_off`, 0.35 over the floor) under the ground of the cave shell: the highest top
                       of the shell's floor or rock cap over its plan point is above the arrow (clearance < 0: MAPEDIT.1260 118893, MAPEDIT.1262
-                      118904, arrows in the stone). Shell rooms only (cave_shell.bin); a land room's arrow needs the land mesh, not read here;
+                      118904, arrows in the stone). Read in the shell as the game shows it where the arrow is drawn (arrow_states()): the tiles hold a
+                      hidden way's place as rock, and its arrow is drawn only once it is found, with its patch laid in the tiles' cut. Shell rooms
+                      only (cave_shell.bin); a land room's arrow needs the land mesh, not read here;
   piece_into_neighbour the way piece's box (its record's `footprint`, RoomLayout.stairwell_rect()) crosses the rectangle of another room of the
                       same frame and storey by more than PIECE_CROSS units on both axes, a room that holds this room's whole rectangle aside, and so the room the way leads into where it stands over or
                       under this one a level up or down (column_of(), WayRules.stacked()) (a ladder of the room north sticking through this room:
@@ -112,6 +114,25 @@ def tops_over(view, x, z, floor):
     return best
 
 
+def arrow_states(way, hidden):
+    """The knowledge states a way's arrow is drawn in, each a `known`("room:direction") of ShellFile.secrets(): a hidden way's with it alone
+    found and with every way found; a shown way's with none found and with every way found (a neighbour's patch may lie over it)."""
+    every = lambda _other: True
+    return (lambda other: other == way, every) if hidden else (lambda _other: False, every)
+
+
+def shown_view(tiles, patches, x, z):
+    """`tiles` ({batch: (points, triangles)}) about plan point (x, z) as the game shows them with `patches` ([(key, rect, view)]) laid in: cut
+    out under each patch's rect (clip_out()), the patch's triangles in their place."""
+    from bake.tools import cave_shell_census as C
+    near = {b: (v, C.near_box(v, t, x, z, x, z, pad=0.5)) for b, (v, t) in tiles.items()}
+    rows = {b: [part] for b, part in C.clip_out(near, [rect for _key, rect, _view in patches]).items()}
+    for _key, _rect, patch in patches:
+        for b, part in patch.items():
+            rows.setdefault(b, []).append(part)
+    return C.join(rows)
+
+
 def column_of(w, k, direction, far):
     """The room a way leads into when it stands over or under this one in plan, a level up or down on one storey (WayRules.stacked()):
     the way rises or drops through it, so it is no neighbour of the way's piece (piece_into_neighbour; WayRules.crossed_rooms())."""
@@ -145,12 +166,13 @@ def census(world_dir, rooms=None, say=None):
     shell = C.ShellFile(os.path.join(world_dir, "cave_shell.bin"))
     pilot = os.path.join(ROOT, "data", "cave_shell_pilot.json")
     edges = os.path.join(world_dir, "edges.json.gz")
-    shell_rooms = {}
+    shell_rooms, hidden = {}, {}
     for frame in sorted(shell.frames):
         place = R.load(frame, edges, None, pilot)
         for k, r in place.rooms.items():
             if r.shell:
                 shell_rooms[k] = (frame, r)
+        hidden.update({way: bool(anchor.get("hidden")) for way, anchor in place.way_spots.items()})
         if say:
             say(frame)
     ends = way_records.ends(doc)
@@ -176,7 +198,11 @@ def census(world_dir, rooms=None, say=None):
                 C._boxes.clear()
             ex, ny = way_records.arrow_spot(anchor, r.way_frame)
             x, z = ex, -ny
-            top = tops_over(views[key], x, z, r.floor)
+            tops = []
+            for known in arrow_states("%s:%s" % (k, direction), hidden.get((k, direction), False)):
+                patches = shell.secrets(sframe, r.storey, known)
+                tops.append(tops_over(shown_view(views[key], patches, x, z) if patches else views[key], x, z, r.floor))
+            top = max((t for t in tops if t is not None), default=None)
             if top is not None:
                 clearance = (r.floor + ARROW_UP) - top
                 if clearance < 0.0:

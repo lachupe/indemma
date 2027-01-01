@@ -60,6 +60,34 @@ class ShellTops(unittest.TestCase):
         self.assertIsNone(V.tops_over(self.view(0.9), 9.0, 0.0, 0.0))
 
 
+class HiddenWays(unittest.TestCase):
+    """The tiles hold a hidden way's place as rock; its arrow is drawn only once it is found, over its patch."""
+
+    def slab(self, top, batch):
+        v = np.array([(-5, top, -5), (5, top, -5), (5, top, 5), (-5, top, 5)], float)
+        return {batch: (v, np.array([[0, 2, 1], [0, 3, 2]]))}
+
+    def top(self, tiles, kept, way, hidden):
+        C._boxes.clear()
+        tops = []
+        for known in V.arrow_states(way, hidden):
+            patches = [(key, (-2.0, -2.0, 2.0, 2.0), view) for key, view in kept.items() if known(key)]
+            tops.append(V.tops_over(V.shown_view(tiles, patches, 0.0, 0.0), 0.0, 0.0, 0.0))
+        return max(t for t in tops if t is not None)
+
+    def test_a_found_way_is_read_on_its_patch(self):
+        rock = self.slab(3.0, C.RIM_CAP)
+        self.assertAlmostEqual(self.top(rock, {"1:up": self.slab(0.0, C.FLOOR)}, "1:up", True), 0.0)
+
+    def test_an_arrow_truly_in_the_rock_is_still_found(self):
+        rock, open_floor = self.slab(3.0, C.RIM_CAP), self.slab(0.0, C.FLOOR)
+        self.assertAlmostEqual(self.top(rock, {"1:up": self.slab(2.5, C.RIM_CAP)}, "1:up", True), 2.5, msg="the patch keeps rock over it")
+        self.assertAlmostEqual(self.top(rock, {}, "1:up", True), 3.0, msg="no patch opens the tiles' rock")
+        self.assertAlmostEqual(self.top(rock, {"2:up": open_floor}, "1:up", True), 3.0, msg="another way's patch leaves it in the rock while it alone is found")
+        self.assertAlmostEqual(self.top(rock, {"1:up": open_floor}, "1:up", False), 3.0, msg="a shown way's arrow is drawn over the bare tiles")
+        self.assertAlmostEqual(self.top(open_floor, {"2:up": self.slab(3.0, C.RIM_CAP)}, "1:up", False), 3.0, msg="a neighbour's patch buries it")
+
+
 class Gate(unittest.TestCase):
     """The ceilings are rules (a count above one fails, a key the ratchet lacks allows none); the baked world is held to them below."""
     OUT = {"counts": {"opening_off_plate": 5, "arrow_buried": 2, "piece_into_neighbour": 0}, "holds_nowhere": 3}

@@ -4,6 +4,7 @@ import hashlib
 import itertools
 import json
 import os
+import struct
 import sys
 import tempfile
 import unittest
@@ -18,6 +19,7 @@ from bake.room_tiles import export, kinds, packed, produce  # noqa: E402
 from bake.rooms import room_floors  # noqa: E402
 from bake.shared import code_ran, game_file, keyed_table, paths  # noqa: E402
 from bake.shared.store import Store, Tx  # noqa: E402
+from bake.side_pieces import tile_pieces  # noqa: E402
 from bake.tiles import pack  # noqa: E402
 
 STEP = 0.5 / pack.QUANTUM + 1e-6
@@ -468,6 +470,36 @@ class RoomTilesStore(unittest.TestCase):
         self.assertIn(room_floors.KIND, produce.INPUTS)
         self.assertIn(("store", room_floors.KIND), recipe.ROOM_TILES_READS)
         self.assertIn(room_floors.KIND, recipe.HANDED_KINDS)
+
+    def test_a_changed_side_tile_wakes_the_rooms_that_looked_at_it(self):
+        with self.store.tx() as tx:
+            tx.put_bytes(produce.SIDE_TILE, "|0|0|0", b"old", "side_pieces")
+            tx.put(kinds.IN, "11|props", {"reads": produce.sources(tx, {"key": "a", "id": "11", "reads": [], "tiles": ["|0|0|0"]})["reads"]}, produce.STEP)
+            tx.put(kinds.IN, "12|props", {"reads": produce.sources(tx, {"key": "b", "id": "12", "reads": [], "tiles": ["|0|1|0"]})["reads"]}, produce.STEP)
+        with self.store.tx() as tx:
+            produce.finish(tx, produce.STEP, "key:rooms", tx.seq_now(), True)
+        with self.store.tx() as tx:
+            tx.put_bytes(produce.SIDE_TILE, "|0|0|0", b"new", "side_pieces")
+        with self.store.tx() as tx:
+            self.assertEqual(produce.select(tx, produce.STEP, "key:rooms")[0], {"11"})
+
+    def test_the_side_tiles_are_a_declared_store_read(self):
+        self.assertIn(("store", produce.SIDE_TILE), recipe.ROOM_TILES_READS)
+
+    def test_only_the_pieces_that_close_a_side_are_handed_to_the_placement(self):
+        rec = np.zeros(3, tile_pieces.RECORD)
+        rec["mesh"], rec["role"] = [0, 1, 0], [tile_pieces.CLOSES_BIT, 0, tile_pieces.CLOSES_BIT]
+        rec["x"], rec["y"], rec["w"] = [0, 100, 65535], [65535, 100, 0], [200, 300, 400]
+        head = json.dumps({"tile": 64.0, "x": 1, "y": -1, "count": 3, "kits": 0, "meshes": ["rock", "grass"], "land": None}).encode()
+        data = tile_pieces.MAGIC + struct.pack("<I", len(head)) + head + rec.tobytes()
+        with self.store.tx() as tx:
+            self.assertEqual(produce.courses(tx), {})
+            tx.put_bytes(produce.SIDE_TILE, "|0|1|-1", data, "side_pieces")
+        with self.store.tx() as tx:
+            held = produce.courses(tx)
+        self.assertEqual((held["size"], list(held["tiles"]["|0|1|-1"])), (64.0, ["rock"]))
+        circles = np.frombuffer(held["tiles"]["|0|1|-1"]["rock"], "<f4").reshape(-1, 3)
+        self.assertEqual(circles.tolist(), [[64.0, 0.0, 1.0], [128.0, -64.0, 2.0]])
 
     def test_encoded_room_without_a_queued_fact_requires_rebuild(self):
         with self.store.tx() as tx:

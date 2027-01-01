@@ -48,6 +48,15 @@ func check_file(folder: String) -> void:
 	var laid: Array[Image] = file.composed(home, Made.all_laid(file, home), Made.lit_all(true))
 	check(laid[LandPlaceTile.WAYS].get_data() != base[LandPlaceTile.WAYS].get_data(), "laid patches change the ways and marks")
 	check(laid[0].get_data() != base[0].get_data(), "a laid miniature changes the shares")
+	var mouth := PackedInt32Array()
+	var rows: Array[LandPlaceFile.Patch] = file.patches_of(home)
+	for n: int in range(rows.size()):
+		if rows[n].kind == LandPlaceFile.KIND_MOUTH:
+			mouth.append(n)
+	check_eq(mouth.size(), 1, "the home tile holds a hidden mouth's patch")
+	check_eq(file.mouths.size(), 1, "the file names its one hidden mouth")
+	var hill: Array[Image] = file.composed(home, mouth, Made.lit_all(true))
+	check(hill[0].get_data() != base[0].get_data(), "a laid mouth changes the shares")
 	var again: Array[Image] = file.composed(home, PackedInt32Array(), Made.lit_all(true))
 	check(again[LandPlaceTile.WAYS].get_data() == base[LandPlaceTile.WAYS].get_data(), "nothing laid leaves the base the same each time")
 	started = Time.get_ticks_usec()

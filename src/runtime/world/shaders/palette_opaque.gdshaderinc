@@ -15,6 +15,7 @@ global uniform bool ground_fine;
 #ifdef FRAME_SOIL
 uniform sampler2DArray gs_albedo_map : filter_linear_mipmap_anisotropic, repeat_enable, hint_default_white;
 uniform sampler2D frame_cover : filter_nearest, repeat_disable;
+uniform bool rock_by_alpha = false;
 uniform vec2 cover_corner;
 uniform float cover_scale;
 uniform vec4 gravel_sample;
@@ -105,6 +106,9 @@ vec3 frame_surface(vec3 colour, vec3 world, vec3 face, float away, vec2 masonry)
 	vec3 pigment = mix(vec3(1.10, 0.96, 0.82), vec3(0.76, 0.94, 0.65), grass);
 	grain = mix(grain, soil_grain(at / 3.6, gravel_sample), cover.y * (0.36 + 0.46 * patches));
 	float stone = max(cover.z, 1.0 - smoothstep(0.35, 0.88, face.y));
+	if (rock_by_alpha) {
+		stone = max(stone, clamp((1.0 - instance_tint.a) / 0.09, 0.0, 1.0) * mix(0.65, 1.0, patches));
+	}
 	vec2 cliff = vec2(abs(face.x) > abs(face.z) ? at.y : at.x, world.y);
 	grain = mix(grain, soil_grain(mix(cliff, at, step(0.58, face.y)) / 5.5, rock_sample), stone);
 	pigment = mix(pigment, vec3(1.0), max(stone, masonry.x > 0.5 ? 0.0 : masonry.y));

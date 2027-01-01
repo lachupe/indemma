@@ -53,6 +53,7 @@ func run() -> void:
 	_beorn_portals()
 	_beorn_granary()
 	_plan_foot()
+	_front_footing()
 	await _gem_warm()
 	_floor_model(surface)
 	_old_drawing(row)
@@ -245,6 +246,75 @@ func _plan_foot() -> void:
 		var reach: float = (node.transform * node.mesh.get_aabb()).position.y if node != null and node.mesh != null else 0.0
 		check(reach <= box.position.y - air - ModelFooting.FOOT_SINK + 0.01, "the foot reaches the lowest land: %.2f, the air under the base %.2f" % [reach, air])
 	way.free()
+
+
+func _front_footing() -> void:
+	var level := func(_at: Vector3) -> float: return 0.0
+	var falling := func(at: Vector3) -> float: return minf(0.0, at.z * 2.0) - 2.0
+	var ruin := PortalIcon.new()
+	ruin.kind = "house"
+	check(not FrontFooting.wanted(ruin), "a front with no model of its own gets no footing")
+	ruin.set_meta(PortalIcon.ENTRANCE_META, "houses_village_timber")
+	check(FrontFooting.wanted(ruin), "a house drawn as one whole model gets a footing like a kit house")
+	for bare: String in ["houses_large_tent", "houses_treehouse", "houses_hobbit_long_burrow", "mapedit_models_shelter_leaning_logs_woodsman"]:
+		ruin.set_meta(PortalIcon.ENTRANCE_META, bare)
+		check(not FrontFooting.wanted(ruin), "%s stands on no wall and gets no stone footing" % bare)
+	ruin.set_meta(PortalIcon.ENTRANCE_META, "houses_village_timber")
+	ruin.earthen = true
+	check(not FrontFooting.wanted(ruin), "a house in the earth gets no stone footing")
+	ruin.free()
+	var level_icon: PortalIcon = _fortress()
+	check_eq(FrontFooting.lay(level_icon, level), 0.0, "a house on level land gets no footing")
+	var afloat: PortalIcon = _fortress()
+	afloat.set_meta(BuildingFront.ON_WATER, true)
+	check_eq(FrontFooting.lay(afloat, falling), 0.0, "a house on the water gets no footing")
+	var icon: PortalIcon = _fortress()
+	var was: float = FrontFooting.box_of(FrontFooting.feet_of(icon)).position.y
+	var began: int = Time.get_ticks_usec()
+	check(FrontFooting.lay(icon, falling) > 1.0, "a house over falling land gets a footing")
+	print("front footing: laid in %.2f ms" % ((Time.get_ticks_usec() - began) / 1000.0))
+	var box: AABB = FrontFooting.box_of(FrontFooting.feet_of(icon))
+	var lowest: float = ModelFooting.sample_site(box, Transform3D.IDENTITY, func(at: Vector2) -> float: return float(falling.call(Vector3(at.x, 0.0, at.y)))).x
+	check(box.position.y <= lowest + 0.3, "the footing reaches the lowest land: %.2f, land %.2f, base %.2f" % [box.position.y, lowest, was])
+	check_eq(FrontFooting.lay(icon, falling), 0.0, "a second seat lays no second footing")
+	var way := Entering.new()
+	var inn := PortalIcon.new()
+	way.add_child(inn)
+	inn.kind = "house"
+	if inn.build_entrance("houses_village_timber", {}, 8.0, 7.0, 1):
+		began = Time.get_ticks_usec()
+		check(FrontFooting.lay(inn, falling) > 1.0, "a whole house model over falling land gets a footing")
+		print("front footing: a whole model's laid in %.2f ms" % ((Time.get_ticks_usec() - began) / 1000.0))
+	else:
+		skip("no whole house model in this install")
+	var cabin: PortalIcon = _house("space:house-878")
+	var laid: int = cabin.pieces.size()
+	check(FrontFooting.lay(cabin, falling) > 1.0, "a cabin whose only stone is its doorstep gets a footing")
+	var stone: Array[MeshInstance3D] = []
+	stone.assign(cabin.pieces.slice(laid))
+	var walls: AABB = FrontFooting.box_of(FrontFooting.body_of(cabin).slice(0, laid))
+	var base: AABB = FrontFooting.box_of(stone)
+	check(base.size.x * base.size.z >= walls.size.x * walls.size.z * 0.5, "the footing stands under the whole cabin, not under its step: %s, walls %s" % [base, walls])
+	var grained := MeshInstance3D.new()
+	grained.material_override = HouseKitCrown.crown_material("home_stone", "")
+	check(FrontFooting.stone_of(grained) != grained.material_override, "a finish laid along a part's own grain is not stretched over a footing")
+	grained.material_override = HouseKitCrown.crown_material("rubble", "")
+	check(FrontFooting.stone_of(grained) == grained.material_override, "a footing under masonry is of the same masonry")
+	grained.free()
+	for made: PortalIcon in [level_icon, afloat, icon, inn, cabin]:
+		made.get_parent().free()
+
+
+func _fortress() -> PortalIcon:
+	return _house("space:the-last-bridge-fortress")
+
+
+func _house(space: String) -> PortalIcon:
+	var way: Entering = Entering.new()
+	var icon := PortalIcon.new()
+	way.add_child(icon)
+	HouseKitCrown.build_portal(icon, space)
+	return icon
 
 
 ## FIX.603: run pieces keep their own length (within RUN_STRETCH), cover their span, and stay out of the gates' openings.

@@ -113,7 +113,7 @@ the found layer's bake-input bytes needs none (2026-10-22: a refreeze nobody use
 ## Pushing the world pack
 
 ```
-tools/store.sh push --only=world -m "Release bake 2026-10-24: FIX.266"   # the world pack; rewrites data/store.json
+tools/store.sh push --only=world -m "Release bake 2026-10-24: FIX.266"   # the world pack as a release file; rewrites data/store.json
 git add data/store.json                                                   # commit it with the bake's files above
 ```
 

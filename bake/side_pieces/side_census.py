@@ -250,6 +250,23 @@ def crossing_widest(sp, g, ps, k, land, exempt, shadow=None, kind=None, ways=(),
     return max(gap_rule.GAP_MOST, gap_rule.widest(gap_rule.gaps(line_spans(g, cols, course_curve(g, kind in sp.STRAIGHT_KINDS)), 0.0, g.L, land, exempt)))
 
 
+def land_spans(g, ground, scale):
+    """The spans (u0, u1) of side `g` that the land itself closes (gap_rule.land_closed()), at its room's `scale`."""
+    us, vs = np.arange(0.25, g.L, 0.5), np.arange(g.lo, g.hi + 0.01, 0.5)
+    return gap_rule.land_closed(ground, g.xy, us, vs, gap_rule.CLOSE_H * scale) if len(vs) > 1 else []
+
+
+def left_open(sp, world, by_key, geos, ground, found):
+    """`found` (side_stretches.unclosed()'s rows) less the stretches that the land of the ceding side closes: an owner lays nothing there."""
+    out = []
+    for key, span in found:
+        g, e = geos.get(key), by_key[key]
+        land = sp.stretches.to_line(g, world["rooms"], e, land_spans(g, ground, sp.sm.scale_of(world, e))) if g is not None else []
+        if any(b - a > sp.stretches.LEAST for a, b in sp.stretches.minus([span], land)):
+            out.append((key, span))
+    return out
+
+
 def open_gaps(sp, world, by_key, sides, geos, pieces, ground, index, extra, held, small=None):
     """FIX.496: {key: widest walkable gap} of every side with no way through it (a closed or void edge, no entrance) the land pass laid, measured
     on what stands at the end: its pieces of CLOSE_H or more as one barrier end to end (crossing_widest()) and the land's own unwalkable spans
@@ -263,8 +280,7 @@ def open_gaps(sp, world, by_key, sides, geos, pieces, ground, index, extra, held
             out[key] = math.floor(small[key] * 100.0) / 100.0
             continue
         k = sp.sm.scale_of(world, e)
-        us, vs = np.arange(0.25, g.L, 0.5), np.arange(g.lo, g.hi + 0.01, 0.5)
-        land = gap_rule.land_closed(ground, g.xy, us, vs, gap_rule.CLOSE_H * k) if len(vs) > 1 else []
+        land = land_spans(g, ground, k)
         near = sp.corridors_near(index, *sp.box_of(g))
         ex = exempt_spans(g, near) + list(extra.get(key) or ())
         shadow = gap_rule.widest(gap_rule.gaps(sp.blocking_spans(pieces.get(key) or [], k), 0.0, g.L, land, ex))
