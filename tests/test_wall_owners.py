@@ -337,6 +337,35 @@ class Owners(unittest.TestCase):
         made = wall_owners.WallOwners(table())
         self.assertEqual(made.judge("2", "north", [(0.0, 16.0)])["verdict"], OWNED)
 
+    def test_a_roofless_building_owns_its_four_sides_and_an_open_street_beside_it_owns_none(self):
+        edges = [
+            dict(self.closed(key=f"1:{side}|", dir_a=side, kit_a={"cause": "building", "built": True}, closure_a={"by": "1"}))
+            for side in pw.SIDES
+        ] + [
+            self.closed(key="3:south|", a="3", dir_a="south", kit_a={"cause": "building", "built": True}, closure_a={"by": "3"}),
+        ]
+        made = {
+            "frames": {
+                LANE: {
+                    "rooms": {
+                        "1": [*row(10.0, 10.0, 1.0, 1.0), wall_owners.INDOORS],
+                        "3": [*row(12.0, 10.0, 1.0, 1.0), wall_owners.CITY],
+                    }
+                }
+            },
+            "edges": edges,
+        }
+        owners = wall_owners.WallOwners(made)
+        for side in pw.SIDES:
+            found = owners.judge("1", side, [(0.0, 16.0)])
+            self.assertEqual((found["verdict"], found["claims"]), (OWNED, [wall_owners.Claim(wall_owners.OWN, "1", 0.0, 16.0)]), side)
+        street = owners.judge("3", "south", [(0.0, 16.0)])
+        self.assertEqual((street["verdict"], street["claims"]), (BUILT_OPEN, []))
+
+    def test_earth_walls_of_a_fort_count_as_no_house_wall(self):
+        self.assertIsNotNone(house_walls_census.EXEMPT.search("kit:look/earth/wall"))
+        self.assertIsNotNone(house_walls_census.EXEMPT.search("kit:look/earth/wall_detail"))
+
 
 class Level(unittest.TestCase):
     HOUSE = (wall_owners.Claim(HOUSE, "2", 0.0, 16.0),)

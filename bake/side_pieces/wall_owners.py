@@ -11,7 +11,7 @@ from bake.side_pieces import street_rows
 from bake.ways import way_records
 
 STOREY, FLOOR, SKY, TERRAIN = 4, 5, 8, 9
-ROOFED, OPEN, CITY = "roofed", "open", "CITY"
+ROOFED, OPEN, CITY, INDOORS = "roofed", "open", "CITY", "INDOORS"
 OWN, HOUSE, PLANNED, LOT, ROW = "own", "house", "planned", "street_plot", "street_row"
 RING, WORDS, GROUND, COVERED = "ring", "words", "town_ground", "covered"
 HOUSES = (OWN, HOUSE, PLANNED, LOT, ROW)
@@ -165,6 +165,8 @@ class WallOwners:
             for owner, told in ((GROUND, said.get("town_side")), (WORDS, said.get("named"))):
                 if told:
                     out.append(Claim(owner, str(said.get("by") or rid), 0.0, self.length(rid, side)))
+        if not out and INDOORS in row[TERRAIN:TERRAIN + 1] and self.built_by_itself(rid, side):
+            out.append(Claim(OWN, rid, 0.0, self.length(rid, side)))
         if not out and self.town_wall(rid, side):
             out.append(Claim(RING, rid, 0.0, self.length(rid, side)))
         return sorted(set(out), key=lambda c: (c.low, c.high, c.owner, c.room))
