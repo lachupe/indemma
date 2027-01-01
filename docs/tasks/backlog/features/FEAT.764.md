@@ -1,7 +1,7 @@
 ---
 id: "FEAT.764"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
@@ -13,8 +13,8 @@ deep_check: "portal_icons_smoke and pictures from shots.sh"
 implementers: ["House Kit New", "b5bb35e7-977c-51c0-8307-92df59a21192", "bc410bdf-7d74-5f6b-bc84-caa0fd7f992c"]
 landed: "a4af6eb68011 2027-01-01"
 landed_work: "7484279feefc"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 Each of the eight places' ways shows its own small outside, no toy hut ring or stone town"
+user_word: {"quote": "CLose all tickets in verify state", "day": "2027-01-01", "source": "chat 2027-01-01", "recorded_by": "unregistered"}
+closed: "2027-01-01"
 ---
 
 # FEAT.764 — Village icon: replace the procedural village symbol with something better (seen at 12112, the hidden village)
@@ -74,3 +74,9 @@ Branch feat/764-village-symbol-1231 pushed at c0ae1245872d. Not gated: no Godot 
 ## Decision 2026-12-31
 
 Asked whether the new villages can go into the game once their full check passes, with Dwaling's castle walls staying until the shared bake, the user answered: "Yes".
+
+## Closed by the user, 2027-01-01
+
+> CLose all tickets in verify state
+
+Source: chat 2027-01-01. Recorded by unregistered.

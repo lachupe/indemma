@@ -1,12 +1,14 @@
 ---
 id: "BAKE.147"
 kind: "bake"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: ["FIX.1348"]
 owner: "unassigned"
 verification: {}
+user_word: {"quote": "CLose all tickets in verify state", "day": "2027-01-01", "source": "chat 2027-01-01", "recorded_by": "unregistered"}
+closed: "2027-01-01"
 ---
 
 # BAKE.147 — A room's hand floor and hand state are lost: three bake readers skip the hand layer
@@ -80,3 +82,9 @@ data/world/room_floors.json has `broken` at 5622 and 5704, `earth` at 109563 and
 ## Audit 2026-12-30
 
 Done by 4757ba121b (FIX.1569): all overlay layers are resolved in bake/inputs/room_materials.py. Room 13419 is a separate suspicion, not checked by picture. <storage>/bake-improve-1230/audit/C.md
+
+## Closed by the user, 2027-01-01
+
+> CLose all tickets in verify state
+
+Source: chat 2027-01-01. Recorded by unregistered.

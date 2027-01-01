@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1838"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -12,8 +12,8 @@ fast_check: "Compare room-specific bounds, opening clearance, ways and dressing 
 deep_check: "Check both cameras from each approach on matching shared world after review."
 implementers: ["House Kit New", "b5bb35e7-977c-51c0-8307-92df59a21192"]
 landed: "2770d5881c37 2027-01-01"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
+user_word: {"quote": "CLose all tickets in verify state", "day": "2027-01-01", "source": "chat 2027-01-01", "recorded_by": "unregistered"}
+closed: "2027-01-01"
 ---
 
 # MAPEDIT.1838 — Tharbad sewers — water chute and collapsed tunnel ends
@@ -38,3 +38,9 @@ House Kit New owns only these cells. Recheck the study against landed main a293b
 
 Compare every listed cell and adjoining approach before and after. Keep collapse props within 3 m of blocked ends and fixtures outside movement lanes. Check clearance with a group, both cameras, discovery states, overhead and lower floors. No marks indicating concealed ways. Return precise owned rows, inverse, measurements, tests and commit for architect review. Record any unmet target explicitly. No standalone bake. Verify on the next matching shared bake.
 Capture rooms: 11695, 11720, 11721
+
+## Closed by the user, 2027-01-01
+
+> CLose all tickets in verify state
+
+Source: chat 2027-01-01. Recorded by unregistered.

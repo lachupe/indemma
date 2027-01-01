@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1835"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -13,8 +13,8 @@ deep_check: "game run and pictures of 11514, 11524 and from above"
 track: "House kit"
 implementers: ["House Kit New", "b5bb35e7-977c-51c0-8307-92df59a21192"]
 landed: "349d308a1a9a 2027-01-01"
-stage: "live"
-stage_note: "Missing to close: an independent review; camera unclear: the text of MAPEDIT.1835 names MAPEDIT.1510; say whose request it is with task_index.py set MAPEDIT.1835 --request=ID, or --drop-request=ID --note=WHY where it is only quoted; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
+user_word: {"quote": "CLose all tickets in verify state", "day": "2027-01-01", "source": "chat 2027-01-01", "recorded_by": "unregistered"}
+closed: "2027-01-01"
 ---
 
 # MAPEDIT.1835 — Tharbad 11514 north and 11524 south: painted front, burned-out back
@@ -54,3 +54,9 @@ Visual acceptance: not inspected.
 Known: from further west on Main Street (11522, 11523) the painted side and the burned back can be seen together from the side.
 Branch / SHA: feat/tharbad-burned-back-1231 @ a2bc90810e
 Next action: pictures, review, gate.
+
+## Closed by the user, 2027-01-01
+
+> CLose all tickets in verify state
+
+Source: chat 2027-01-01. Recorded by unregistered.

@@ -1,7 +1,7 @@
 ---
 id: "FEAT.907"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "feature"
 renamed_from: []
@@ -12,8 +12,8 @@ fast_check: "unified_windows_smoke.gd across all 8 migrated windows"
 deep_check: "landing gate (16/16 Godot smokes, 12/12 Python) + visual check of People/Whois and News"
 implementers: ["92f36bc5-a2f5-4678-a4f7-544817fe9a28", "UX & UI track"]
 landed: "9312b34ae716 2026-12-30"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 all 8 utility and reader windows share WindowShell anatomy with neutral header Refresh beside Close, zero body Refresh, and DialogQueries freshness"
+user_word: {"quote": "CLose all tickets in verify state", "day": "2027-01-01", "source": "chat 2027-01-01", "recorded_by": "unregistered"}
+closed: "2027-01-01"
 ---
 
 # FEAT.907 — Align sibling reader and utility windows to unified WindowShell
@@ -47,3 +47,9 @@ Implemented: Migrated `GlobalReaderWindow`, `RoomReaderWindow`, `TrophiesWindow`
 Validation: Landing gate PASSED (16/16 Godot smokes, 12/12 Python, gate record on arch).
 Next action: Coordinator lands `feat/unified-reader-and-utility-windows-1229` @ `921f30d98c748296b8067c8696fd675d5f95da0c` (no-bake; includes `FEAT.905` + `FEAT.906`).
 Blockers / unverified: none
+
+## Closed by the user, 2027-01-01
+
+> CLose all tickets in verify state
+
+Source: chat 2027-01-01. Recorded by unregistered.

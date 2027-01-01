@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1811"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -13,8 +13,8 @@ deep_check: "Check the descent and return with the trapdoor hidden, known and op
 track: "House kit"
 implementers: ["House Kit New", "b5bb35e7-977c-51c0-8307-92df59a21192"]
 landed: "1c45ccaf3d59 2027-01-01"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
+user_word: {"quote": "CLose all tickets in verify state", "day": "2027-01-01", "source": "chat 2027-01-01", "recorded_by": "unregistered"}
+closed: "2027-01-01"
 ---
 
 # MAPEDIT.1811 — Tharbad sewers — align the hidden inn cellar trapdoor over the sewer entrance
@@ -64,3 +64,9 @@ Architecture preflight at c633952e16. See storage/topics/tharbad-30/sewer-entry/
 ## Handover 2026-12-31
 
 Not started; waits until Tharbad's upper city (c633952e16) is on main. Handover in <storage>/topics/raised-decks-2457/HANDOVER-1231.md.
+
+## Closed by the user, 2027-01-01
+
+> CLose all tickets in verify state
+
+Source: chat 2027-01-01. Recorded by unregistered.

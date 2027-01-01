@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1851"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -14,8 +14,8 @@ implementers: ["01a2ce69-2e48-7ee0-9cab-971303472c6a", "Weathertop Deep 1851", "
 landed: "58c80ec64b08 2027-01-01"
 landed_work: "e4efd1c5e9b1"
 review: {"reviewer": "Deep layout independent review", "model": "Codex", "day": "2027-01-01", "sha": "b9e01569f80a", "verdict": "land", "check": ["hand_edits_hold_smoke"], "remaining": "Whole-room look at 5132, 5133, 80001 and 80003 after the next scheduled package", "source": "storage/readings/necro-dk/deep-review.md and pre-review.md", "topic": {}, "recorded_by": "01a2ce69-2e48-7ee0-9cab-971303472c6a", "landed": "58c80ec64b08 2027-01-01"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: Whole-room look at 5132, 5133, 80001 and 80003 after the next scheduled package"
+user_word: {"quote": "CLose all tickets in verify state", "day": "2027-01-01", "source": "chat 2027-01-01", "recorded_by": "unregistered"}
+closed: "2027-01-01"
 ---
 
 # MAPEDIT.1851 — Weathertop — reconstruct the Necromancer’s works, Celepharn’s court and the star galleries
@@ -70,3 +70,9 @@ Branch mapedit/weathertop-1851 @ 299140772d, 23 rooms. Authoritative frame from 
 - remaining: Whole-room look at 5132, 5133, 80001 and 80003 after the next scheduled package
 - source: storage/readings/necro-dk/deep-review.md and pre-review.md
 - recorded_by: 01a2ce69-2e48-7ee0-9cab-971303472c6a
+
+## Closed by the user, 2027-01-01
+
+> CLose all tickets in verify state
+
+Source: chat 2027-01-01. Recorded by unregistered.

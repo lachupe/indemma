@@ -1,7 +1,7 @@
 ---
 id: "FEAT.925"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
@@ -14,8 +14,8 @@ deep_check: "every changed cave built in memory before and after, hidden patches
 implementers: ["54e154a7-3081-5c03-b42b-fff125ad7225", "Cave systems study", "mume-08"]
 landed: "9b473ee2e6ca 2027-01-01"
 landed_work: "4442876b7463"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 No changed cave gains a census fault; neighbours, doors, stairs and hidden ways keep their place"
+user_word: {"quote": "CLose all tickets in verify state", "day": "2027-01-01", "source": "chat 2027-01-01", "recorded_by": "unregistered"}
+closed: "2027-01-01"
 ---
 
 # FEAT.925 — Caverns at the size their words give: higher roofs, wider halls, every connection sound
@@ -54,3 +54,9 @@ Branch feat/cavern-sizes-1231 @ 532b47bd51. 48 roofs, 69 halls filling their cel
 ## Gap over the ways repaired 2027-01-01
 
 Repaired and measured (2027-01-01): over a way from a high cave into a built room the gap beside the face above the built ceiling (4.5) is closed in mesh.jambs(). Ships with the next bake that takes this branch. 88 ways in all caves had it, 3 into halls of this ticket (119191, 5825, 116211), over half in Moria. Of 19 ways measured in built meshes before and after, 18 show no line through from 2 to 7 units off; 34323 keeps 17 of 21680 right under its roof. No way newly blocked. Four ways block a straight walk before and after alike, not looked into: 101339, 119143, 34438, 37333. Test: test_no_gap_shows_over_a_way_from_a_high_hall_into_a_built_room. Wishes for a later round, not in this bake: Warrens wants the Arena 6867 32 wide (6867 at (351.5,-45.5) 2x2, Crusher 6868 at (352,-44), stair 109443 at (352,-44.5,-1) 1x2; study in indemma-knowledge proposals/warrens/study/README.md); Ancient Broken Road wants 118889 40 wide across the fissure, which needs more cells with all four neighbours kept.
+
+## Closed by the user, 2027-01-01
+
+> CLose all tickets in verify state
+
+Source: chat 2027-01-01. Recorded by unregistered.

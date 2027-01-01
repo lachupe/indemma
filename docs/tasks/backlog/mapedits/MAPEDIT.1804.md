@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1804"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -14,8 +14,8 @@ implementers: ["01a2bf6d-8c74-79d2-83a6-f602c358202f", "6f05406a", "Tharbad resh
 landed: "c633952e16a9 2026-12-31"
 landed_work: "c633952e16a9"
 review: {"reviewer": "city_review", "model": "Codex", "day": "2026-12-30", "sha": "c633952e16a9", "verdict": "land", "check": ["test_tharbad_details.py", "test_tharbad_small.py", "test_tharbad_small_baked.py"], "measured": "Three straight 16 m connections, 10 dry infill sites and 26 houses at distance.", "remaining": "Shared package bake, first looks and traversal per storage/topics/tharbad-30/postbake.md.", "source": "storage/topics/tharbad-30/review1.md, Opus High review2.md and Codex high fixture-delta.md", "topic": {}, "recorded_by": "01a2bf6d-8c74-79d2-83a6-f602c358202f", "landed": "c633952e16a9 2026-12-31"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: Shared package bake, first looks and traversal per storage/topics/tharbad-30/postbake.md."
+user_word: {"quote": "CLose all tickets in verify state", "day": "2027-01-01", "source": "chat 2027-01-01", "recorded_by": "unregistered"}
+closed: "2027-01-01"
 ---
 
 # MAPEDIT.1804 — Tharbad aligned Shadows junction and inner building plots
@@ -75,3 +75,9 @@ User 30 December “Keep pushing, Also use opus high worker on arch HIgh worker�
 - remaining: Shared package bake, first looks and traversal per storage/topics/tharbad-30/postbake.md.
 - source: storage/topics/tharbad-30/review1.md, Opus High review2.md and Codex high fixture-delta.md
 - recorded_by: 01a2bf6d-8c74-79d2-83a6-f602c358202f
+
+## Closed by the user, 2027-01-01
+
+> CLose all tickets in verify state
+
+Source: chat 2027-01-01. Recorded by unregistered.

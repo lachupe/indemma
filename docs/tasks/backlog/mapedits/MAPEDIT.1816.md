@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1816"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -17,8 +17,8 @@ implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "Mapedit and map fixes"]
 landed: "2eb2a7a50e58 2026-12-31"
 landed_work: "f87690a67edf"
 review: {"reviewer": "independent reviewer of the Lorien branches", "model": "opus", "day": "2026-12-31", "sha": "f87690a67edf", "verdict": "land", "check": ["test_house_parts_winding.py", "test_lorien_rooms.py", "texture_stream_smoke"], "remaining": "the look at the baked world", "source": "<storage>/topics/lorien-1230/REVIEW-3.md", "topic": {}, "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d", "landed": "2eb2a7a50e58 2026-12-31"}
-stage: "shots"
-stage_note: "landed 2026-12-31; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: the rest of the work: the look at the baked world; the picture check (the request stores a camera)"
+user_word: {"quote": "CLose all tickets in verify state", "day": "2027-01-01", "source": "chat 2027-01-01", "recorded_by": "unregistered"}
+closed: "2027-01-01"
 ---
 
 # MAPEDIT.1816 — not the best model, what is also strange, it changes from plasticy look to a bit refined and then ba
@@ -161,3 +161,9 @@ Outcome / batch / undo / visual acceptance: pending.
 - remaining: the look at the baked world
 - source: <storage>/topics/lorien-1230/REVIEW-3.md
 - recorded_by: 2e348d3e-1bd7-53f9-a43e-a98404ee970d
+
+## Closed by the user, 2027-01-01
+
+> CLose all tickets in verify state
+
+Source: chat 2027-01-01. Recorded by unregistered.

@@ -1,7 +1,7 @@
 ---
 id: "FEAT.921"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
@@ -13,8 +13,8 @@ deep_check: "node --test in services/requests-worker, tests/test_finds_pull.py"
 implementers: ["Performance tickets", "d166a7ab-cd58-5fc9-98a4-64cf6941fdbb"]
 landed: "cca53becf0be 2026-12-31"
 landed_work: "4dbae61f06c4"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 A performance report sent from Settings arrives with its frame records"
+user_word: {"quote": "CLose all tickets in verify state", "day": "2027-01-01", "source": "chat 2027-01-01", "recorded_by": "unregistered"}
+closed: "2027-01-01"
 ---
 
 # FEAT.921 — The performance report carries the frame records
@@ -62,3 +62,9 @@ Blockers / unverified: a real upload to the deployed server
 ## Note 2026-12-30
 
 The user asked on 2026-12-30 that the coordinator (Orga) reminds them of the server deploy before the next release; asked on the board.
+
+## Closed by the user, 2027-01-01
+
+> CLose all tickets in verify state
+
+Source: chat 2027-01-01. Recorded by unregistered.

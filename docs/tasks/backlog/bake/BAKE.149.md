@@ -1,7 +1,7 @@
 ---
 id: "BAKE.149"
 kind: "bake"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: ["FIX.1404"]
@@ -9,6 +9,8 @@ owner: "unassigned"
 verification: {}
 implementers: ["worker of Bake session"]
 review: {"reviewer": "fresh reviewer of BAKE.149", "model": "Opus", "day": "2026-12-23", "sha": "d15757eaa2", "verdict": "land", "check": ["test_room_tiles.py"], "measured": "all tiles remade on a code or table change before; 1734 random runs, 0 stale and 0 needless after; no bake measured", "remaining": "8t's second real run at 0 tiles; per table row after BAKE.184", "source": "<storage>/bake-review-1221/checks/morning/REVIEW-149.md", "topic": {}, "recorded_by": "d869c508-761f-535d-9205-e0d6efccbc04"}
+user_word: {"quote": "CLose all tickets in verify state", "day": "2027-01-01", "source": "chat 2027-01-01", "recorded_by": "unregistered"}
+closed: "2027-01-01"
 ---
 
 # BAKE.149 — Room tiles made again for nothing: after a bake that keeps them the next one redoes all 70,847 families
@@ -82,3 +84,9 @@ Blockers / unverified: see the evidence
 ## Audit 2026-12-30
 
 Done: 4e8d14e3f1, 41b4a144bc, 58790170c5, d15757eaa2 on main, tests in test_room_tiles.py. The bake-rules row 4.2 filed under this ticket belongs to BAKE.190. <storage>/bake-improve-1230/audit/E.md
+
+## Closed by the user, 2027-01-01
+
+> CLose all tickets in verify state
+
+Source: chat 2027-01-01. Recorded by unregistered.

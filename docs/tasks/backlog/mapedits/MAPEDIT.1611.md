@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1611"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -17,8 +17,8 @@ landed: "2d52a76ea1d7 2026-12-30"
 visual_proof: {"landed": "2d52a76ea1d7 2026-12-30", "scope": "e60ebac2e668ae94670255c255fcaf132b377d746dda0301587ad9c0f1d654e7", "cameras": ["5944|5130.47:20.91:705.54:203.9:25.5"], "pictures": ["<keep>/finds/after-pictures/MAPEDIT.1611/3936ae225355507cede53a7a509fad9891ce0cdbef96f5aab80f98d11d8be517-2026-12-30-5944-player.png", "<keep>/finds/after-pictures/MAPEDIT.1611/306b26e3166b65185f6b1b56fcf164c510f349e8d2b2ceb3a27ea4bd99b4844d-2026-12-30-5944-up.png", "<keep>/finds/after-pictures/MAPEDIT.1611/0166bae3ade334f59ae091c7810e327db0ea667ce9a217f331a59d1d9b4b0979-2026-12-30-5944-overview.png"], "condition": "No blue square of ground north of 5944; the house stands where the request says.", "head": "595e56391ad38c7927d240093df0c8828e7e6869", "reason": "5944-player, 5944-overview: the blue square is gone, grass runs through; the house stands two west and two south of 5944, on 6164. A plank door left alone in the grass is filed on its own."}
 implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "7c9c9544-631c-59f0-8b4a-404938212f80", "85466093-9a85-4a40-b4b0-d794dca78c4d", "Hardening", "House kit partner", "Ten map edits 1227", "hardening-swarm"]
 review: {"reviewer": "fresh indemma-reviewer aff4eb5032755f767", "model": "opus", "day": "2026-12-30", "sha": "67464d597f4b", "verdict": "land", "check": ["foot_ground_owned_smoke", "named_house_lid_smoke"], "source": "storage/topics/mapfix-1230/review-1611-1768.md", "landed": "2d52a76ea1d7 2026-12-30", "topic": {}, "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d"}
-stage: "live"
-stage_note: "Missing to close: finished work (status open)"
+user_word: {"quote": "CLose all tickets in verify state", "day": "2027-01-01", "source": "chat 2027-01-01", "recorded_by": "unregistered"}
+closed: "2027-01-01"
 ---
 
 # MAPEDIT.1611 — the ground is still fucked up, the house is not sitting where it should, like W W S S
@@ -185,3 +185,9 @@ The pictures the verifier passed it on (kept, FIX.791):
 ## Note 2026-12-30
 
 2026-12-30: the two remarks that kept this open have their own tickets: the loose door is FIX.2396 (fixed on fix/2389-found-doors-1230, not landed), the missing shadow is FIX.2399. The request itself, ground and place of the house, passed its pictures and a review of everything landed.
+
+## Closed by the user, 2027-01-01
+
+> CLose all tickets in verify state
+
+Source: chat 2027-01-01. Recorded by unregistered.

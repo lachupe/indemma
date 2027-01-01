@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1802"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -14,8 +14,8 @@ implementers: ["01a2bf6d-8c74-79d2-83a6-f602c358202f", "6f05406a", "Tharbad resh
 landed: "c633952e16a9 2026-12-31"
 landed_work: "c633952e16a9"
 review: {"reviewer": "city_review", "model": "Codex", "day": "2026-12-30", "sha": "c633952e16a9", "verdict": "land", "check": ["test_way_window_clear.py", "test_tharbad_small_baked.py"], "measured": "Golden Knife door 8 m south of the square centre, 11597 centred 4 m off deck.", "remaining": "Shared package bake, first looks and traversal per storage/topics/tharbad-30/postbake.md.", "source": "storage/topics/tharbad-30/review1.md, Opus High review2.md and Codex high fixture-delta.md", "topic": {}, "recorded_by": "01a2bf6d-8c74-79d2-83a6-f602c358202f", "landed": "c633952e16a9 2026-12-31"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: Shared package bake, first looks and traversal per storage/topics/tharbad-30/postbake.md."
+user_word: {"quote": "CLose all tickets in verify state", "day": "2027-01-01", "source": "chat 2027-01-01", "recorded_by": "unregistered"}
+closed: "2027-01-01"
 ---
 
 # MAPEDIT.1802 — Tharbad Snake Alley, Golden Knife and the eastward dock
@@ -73,3 +73,9 @@ The west side of the revised pier was dry at all 16 samples. Keep the outside ga
 - remaining: Shared package bake, first looks and traversal per storage/topics/tharbad-30/postbake.md.
 - source: storage/topics/tharbad-30/review1.md, Opus High review2.md and Codex high fixture-delta.md
 - recorded_by: 01a2bf6d-8c74-79d2-83a6-f602c358202f
+
+## Closed by the user, 2027-01-01
+
+> CLose all tickets in verify state
+
+Source: chat 2027-01-01. Recorded by unregistered.

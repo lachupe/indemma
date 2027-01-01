@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1822"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -17,8 +17,8 @@ landed: "7a2dbbc04934 2026-12-31"
 landed_work: "f87690a67edf"
 implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "Mapedit and map fixes"]
 review: {"reviewer": "ae609be3bc94e8ec1", "model": "opus", "day": "2027-01-01", "sha": "89fa1e415312", "verdict": "land", "check": ["test_side_compose.py"], "remaining": "scripts_compile, instance_surround and shader_compile at the landing commit; bake; pictures of 21967 and 112684 north", "source": "<storage>/topics/town-reports-1231/REVIEW-banks.md", "landed": "7a2dbbc04934 2026-12-31", "topic": {}, "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d"}
-stage: "shots"
-stage_note: "Missing to close: the rest of the work: scripts_compile, instance_surround and shader_compile at the landing commit; bake; pictures of 21967 and 112684 north; a review of what landed (it judged 89fa1e415312, the work is f87690a67edf); the picture check (the request stores a camera)"
+user_word: {"quote": "CLose all tickets in verify state", "day": "2027-01-01", "source": "chat 2027-01-01", "recorded_by": "unregistered"}
+closed: "2027-01-01"
 ---
 
 # MAPEDIT.1822 — this is THE mirror of galadriel. Could be more serious!
@@ -190,3 +190,9 @@ Outcome / batch / undo / visual acceptance: pending.
 - remaining: scripts_compile, instance_surround and shader_compile at the landing commit; bake; pictures of 21967 and 112684 north
 - source: <storage>/topics/town-reports-1231/REVIEW-banks.md
 - recorded_by: 2e348d3e-1bd7-53f9-a43e-a98404ee970d
+
+## Closed by the user, 2027-01-01
+
+> CLose all tickets in verify state
+
+Source: chat 2027-01-01. Recorded by unregistered.

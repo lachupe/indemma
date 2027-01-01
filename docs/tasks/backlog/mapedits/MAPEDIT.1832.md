@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1832"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -14,8 +14,8 @@ fast_check: "python3 -m unittest tests.test_specs_apply tests.test_side_kinds"
 deep_check: "bake and pictures of the six rooms"
 implementers: ["House Kit New", "b5bb35e7-977c-51c0-8307-92df59a21192"]
 landed: "9326a357d938 2027-01-01"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
+user_word: {"quote": "CLose all tickets in verify state", "day": "2027-01-01", "source": "chat 2027-01-01", "recorded_by": "unregistered"}
+closed: "2027-01-01"
 ---
 
 # MAPEDIT.1832 — Fornost: garden fences and railings where house walls belong to no building
@@ -52,3 +52,9 @@ Dependencies / unresolved choices: the branch needs a bake; shares no row with M
 Geometry acceptance: shown in memory with the bake's own functions over all 8,824 faces of Fornost, the Blue Mountains, the Lhun Valley and the Road to Fornost: 17 faces change, no way opens or closes.
 Not checked: the Godot placement guard, the gate, any picture, the pieces after a real bake, ivy and silver on the terrace rail (a stand-in).
 Visual acceptance: not inspected.
+
+## Closed by the user, 2027-01-01
+
+> CLose all tickets in verify state
+
+Source: chat 2027-01-01. Recorded by unregistered.

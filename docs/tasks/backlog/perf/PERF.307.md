@@ -1,7 +1,7 @@
 ---
 id: "PERF.307"
 kind: "perf"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "perf"
 renamed_from: []
@@ -13,8 +13,8 @@ deep_check: "one live walk with all-log and frame recorder, read with the kept s
 landed: "a668eabe4544 2026-12-31"
 implementers: ["8378c501-9248-5fc2-ba5e-bacd848d9b91", "8806b3b9-8c9b-5e86-9527-f2e0cc4c6d2b", "Fast link", "Optimize"]
 review: {"reviewer": "indemma-reviewer (fresh agent, three looks)", "model": "opus", "day": "2026-12-31", "sha": "d38341e38d", "verdict": "land", "check": ["frame_budget_smoke", "kit_warmer_smoke", "lighting_smoke", "test_frame_scopes.py"], "measured": "main-thread instructions a frame: standing 34.0 -> 32.0 M, walking 55.3 -> 47.2 M", "remaining": "the laptop walk after landing: median under 33 ms, 95 % under 66 ms", "source": "storage/perf/hud-first-1230/review-idle.md", "landed": "a668eabe4544 2026-12-31", "topic": {}, "recorded_by": "8378c501-9248-5fc2-ba5e-bacd848d9b91"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: the laptop walk after landing: median under 33 ms, 95 % under 66 ms; a review of what landed (it judged d38341e38d, the work is a668eabe4544) \u00b7 planned: live \u00b7 Recorded online walk: arrival to drawn text median under 33 ms, 95th under 66 ms"
+user_word: {"quote": "CLose all tickets in verify state", "day": "2027-01-01", "source": "chat 2027-01-01", "recorded_by": "unregistered"}
+closed: "2027-01-01"
 ---
 
 # PERF.307 — Text, room and avatar first: a key leaves at once and MUME's answer is drawn before the world reacts
@@ -223,3 +223,9 @@ Branch perf/307-idle-frame-1231 @ d38341e38d, contains perf/307-full-log-1230. N
 ## The laptop's extra 3 ms after the main step: where it starts and stops, and what it is not
 
 Read from the laptop recording of 2026-12-27 (build of that day), then tried on the test machine with the user's window layout and graphics settings. - It is not constant. The time between the last node and the drawing was 0.8-2.1 ms until 12:54:23 local time, then 4-5 ms for minutes, about 3-4 ms later, and mostly 1.1-1.7 ms from 13:27:24 to the end. The rise came in one frame with eight packages, one second after the player typed 'news'; the fall began at 13:27:11 with a rewrite of the text log, two seconds after a group tell about a dialog. - It is processor work, not waiting: the main thread ran 34 of the 35 ms. Fast and slow cores give the same times (nodes 20.5 and 21.5 ms), but the core is read once a second only. The processor's clock is not in the recording. - It is not the pointer or the hover card: in the 27 frames where the card's work switches on or off, the time stays the same. - With today's code (idle-frame branch) it does not appear: 0.04-0.07 ms at rest, with a group, tells in the log, look, exits, news with its window, inventory, equipment and three creatures in the room. A count of every redraw shows only the two counters in the top strip, about once a second each. Layout passes and size changes: none. - Suspected and not confirmed: the Communications window laying itself out again each frame before f2a9287e42 (2026-12-29). With that fix taken out, 0.06-0.1 ms with the window open and 40 tells. Not tried: the window scrolled up to older messages, and the build of 27 December itself. - Part of the recording is older than later fixes: the event recorder's 2 ms a frame (session.inspector) was measured before 48a95a5de (PERF.268, 2026-12-27) and da80f3dcfd (2026-12-30). Next: a new recording on the laptop after the landing. If the time after the main step is still above 1 ms there, count redraws and layouts on the laptop itself; otherwise this part is closed.
+
+## Closed by the user, 2027-01-01
+
+> CLose all tickets in verify state
+
+Source: chat 2027-01-01. Recorded by unregistered.

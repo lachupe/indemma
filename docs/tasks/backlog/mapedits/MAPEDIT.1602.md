@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1602"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -16,8 +16,8 @@ deep_check: "landing gate and pictures after the bake"
 implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "7c9c9544-631c-59f0-8b4a-404938212f80", "Mapedit and map fixes", "Pull", "Ten map edits 1227"]
 landed: "3e72f95a1e8f 2027-01-01"
 review: {"reviewer": "independent reviewer of the bridge trim", "model": "opus", "day": "2027-01-01", "sha": "45910246ab12", "verdict": "land", "check": ["bridge_arch_smoke"], "source": "<storage>/topics/town-reports-1231/REVIEW-2499.md", "topic": {}, "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d", "landed": "3e72f95a1e8f 2027-01-01"}
-stage: "shots"
-stage_note: "landed 2027-01-01; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: the picture check (the request stores a camera)"
+user_word: {"quote": "CLose all tickets in verify state", "day": "2027-01-01", "source": "chat 2027-01-01", "recorded_by": "unregistered"}
+closed: "2027-01-01"
 ---
 
 # MAPEDIT.1602 — there is no exit s
@@ -202,3 +202,9 @@ On the pictures of the bridge ending on a rock ledge at the closed south wall, t
 - check: bridge_arch_smoke
 - source: <storage>/topics/town-reports-1231/REVIEW-2499.md
 - recorded_by: 2e348d3e-1bd7-53f9-a43e-a98404ee970d
+
+## Closed by the user, 2027-01-01
+
+> CLose all tickets in verify state
+
+Source: chat 2027-01-01. Recorded by unregistered.

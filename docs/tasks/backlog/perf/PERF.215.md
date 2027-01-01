@@ -1,7 +1,7 @@
 ---
 id: "PERF.215"
 kind: "perf"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "perf"
 renamed_from: []
@@ -12,8 +12,8 @@ fast_check: "timing scopes inside refresh_discovery_now and before.other name ev
 deep_check: "the arrival probe before and after on one machine; the laptop's next login"
 implementers: ["d166a7ab-cd58-5fc9-98a4-64cf6941fdbb", "mume-04"]
 landed: "aa58bf14e632 2026-12-31"
-stage: "live"
-stage_note: "Missing to close: an independent review; the measured number \u00b7 planned: measurement \u00b7 Login with a Discovery profile on the laptop holds no frame over 250 ms"
+user_word: {"quote": "CLose all tickets in verify state", "day": "2027-01-01", "source": "chat 2027-01-01", "recorded_by": "unregistered"}
+closed: "2027-01-01"
 ---
 
 # PERF.215 — Taking a Discovery profile at login holds one frame for 4 to 8 s (discovery refresh and before.other)
@@ -57,3 +57,9 @@ Next action: name the parts of the refresh with the arrival probe
 ## Note 2026-12-30
 
 Branch perf/215-discovery-refresh-1230 @ 058f9af7c1, handed over 2026-12-30. Cause: every Discovery refresh worked out all house plans again, though they do not depend on what is discovered, and built every house round the body in one frame. Now the plans stand while the map, layout, land, sides and edges do; houses wait for the window's frames; thrown-away tables are cleared on a worker. Headless on the loaded rented machine, one run each: the refresh 1749 to 230 ms, the login frame 2890 to 1475 ms, a repeated refresh 810 to 182 ms. 15797 lines of what is drawn: none differ (minimap: the first 6000 squares). Not met: no frame over 250 ms. Left in the login frame: side_draw.under_body 666 ms (PERF.205, first arrival), step.bounds 327, step.surround 111, entrances 51 and the refresh's own 47. Not done: timing scopes for every part over 50 ms. No drawn login on the laptop yet. Possible follow-up from the review: LocalSpaces.resync_spaces() still builds every waiting house at once when a way is learned meanwhile (as main does).
+
+## Closed by the user, 2027-01-01
+
+> CLose all tickets in verify state
+
+Source: chat 2027-01-01. Recorded by unregistered.

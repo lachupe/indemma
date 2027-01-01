@@ -1,7 +1,7 @@
 ---
 id: "FEAT.843"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "feature"
 renamed_from: []
@@ -13,8 +13,8 @@ deep_check: "Regenerate roofs and check miniature inputs and street views"
 implementers: ["01a2ba48-15a0-7892-b09f-ea0ded9eaa7f", "House Kit Grey Havens"]
 landed: "1975294f312c 2026-12-30"
 review: {"reviewer": "closing-reviewer-1229", "day": "2026-12-29", "sha": "dd54b1daab87", "verdict": "land", "check": ["test_elven_dress.py", "test_havens_small_landmarks.py"], "source": "storage/topics/house-kit-tickets-1229/closing-review.md", "topic": {}, "recorded_by": "bc410bdf-7d74-5f6b-bc84-caa0fd7f992c", "landed": "1975294f312c 2026-12-30"}
-stage: "live"
-stage_note: "Missing to close: a review of what landed (1141 commit(s) with changes after the judged dd54b1daab87)"
+user_word: {"quote": "CLose all tickets in verify state", "day": "2027-01-01", "source": "chat 2027-01-01", "recorded_by": "unregistered"}
+closed: "2027-01-01"
 ---
 
 # FEAT.843 — Grey Havens houses wear a coastal version of Rivendell's elven ornament
@@ -87,3 +87,9 @@ Pushed dd54b1daab. Both reviews passed before verification. Slim eaves bring pea
 - check: test_elven_dress.py, test_havens_small_landmarks.py
 - source: storage/topics/house-kit-tickets-1229/closing-review.md
 - recorded_by: bc410bdf-7d74-5f6b-bc84-caa0fd7f992c
+
+## Closed by the user, 2027-01-01
+
+> CLose all tickets in verify state
+
+Source: chat 2027-01-01. Recorded by unregistered.

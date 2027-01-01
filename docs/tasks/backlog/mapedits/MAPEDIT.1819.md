@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1819"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -17,8 +17,8 @@ landed: "a481c43ca9a8 2026-12-31"
 landed_work: "e4ae573414b2"
 implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "Mapedit and map fixes"]
 review: {"reviewer": "a4eacf8ef167927ff", "model": "opus", "day": "2027-01-01", "sha": "7905a77fa829", "verdict": "land", "check": ["test_bridges_under.py"], "source": "<storage>/topics/town-reports-1231/REVIEW-landed.md", "landed": "a481c43ca9a8 2026-12-31", "topic": {}, "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d"}
-stage: "shots"
-stage_note: "Missing to close: the picture check (the request stores a camera)"
+user_word: {"quote": "CLose all tickets in verify state", "day": "2027-01-01", "source": "chat 2027-01-01", "recorded_by": "unregistered"}
+closed: "2027-01-01"
 ---
 
 # MAPEDIT.1819 — terrain under the bridge does not show water. General issue with the bridges, it feel like i have to
@@ -181,3 +181,9 @@ Water under 2434, 3184, 21792, 96230 and 21959/21966; none wrongly under 21954 a
 ## Picture check 2027-01-01, last view
 
 7131 seen side-on from both banks: water runs under its bridge (storage/tmp/cave-door/7131/side90-eye, side270-eye). With the views above every bridge asked for has been seen; passes.
+
+## Closed by the user, 2027-01-01
+
+> CLose all tickets in verify state
+
+Source: chat 2027-01-01. Recorded by unregistered.

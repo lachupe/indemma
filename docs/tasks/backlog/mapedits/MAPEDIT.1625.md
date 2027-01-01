@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1625"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -15,8 +15,8 @@ fast_check: "dwarven_hall_smoke and overlay validation"
 deep_check: "ceilings_smoke and ceiling_halls_smoke with two-way route and prop clearance after bake"
 implementers: ["01a2ba4d-b192-75e2-bff2-b749acf4a276"]
 landed: "99aed6e7596a 2026-12-30"
-stage: "shots"
-stage_note: "landed 2026-12-30; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: an independent review; the picture check (the request stores a camera)"
+user_word: {"quote": "CLose all tickets in verify state", "day": "2027-01-01", "source": "chat 2027-01-01", "recorded_by": "unregistered"}
+closed: "2027-01-01"
 ---
 
 # MAPEDIT.1625 — this does NOT work. is this city kit or ours already. See the gaps? Is this PRE bake?
@@ -130,3 +130,9 @@ Checked by Hardening 2026-12-29 21:25: every commit of feat/dwarf-bm-reports-122
 ## Note 2026-12-30
 
 Implementation given to House kit by the architect (board 9715141e3c11). First round is measurement and plan: storage/topics/dum-khazdul-ramp-1230/.
+
+## Closed by the user, 2027-01-01
+
+> CLose all tickets in verify state
+
+Source: chat 2027-01-01. Recorded by unregistered.

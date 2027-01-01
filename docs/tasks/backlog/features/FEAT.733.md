@@ -1,7 +1,7 @@
 ---
 id: "FEAT.733"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "feature"
 renamed_from: []
@@ -12,8 +12,8 @@ fast_check: "tests/test_laid_ground.py"
 deep_check: "tests/test_rivendell_river.py on the baked land"
 implementers: ["e4b69b55-4dc7-5f60-b18e-8d2b4be949ba", "mume-4e"]
 landed: "3177f088787f 2026-12-31"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
+user_word: {"quote": "CLose all tickets in verify state", "day": "2027-01-01", "source": "chat 2027-01-01", "recorded_by": "unregistered"}
+closed: "2027-01-01"
 ---
 
 # FEAT.733 — Rivendell's valley: the miniature stands in an open green valley, not in a slot between two cliffs (first and most critical part of Rivendell)
@@ -95,3 +95,9 @@ One fresh review (review/REVIEW.md there, on a186acdf30). Its must-fix, a docume
 The four pictures of this exact shape went to the user on 2026-12-30; no answer yet. "Looks much better, keep working!" was said of the version before.
 After the bake: run tests/test_laid_ground.py and tests/test_rivendell_river.py on the baked land (skipped until then), take the four views again, look at the patch's north-west corner.
 Known and left: gravel round the house (the moor behind rises 9), angular rock by the falls, the paved path ends at 7487 ("there is no way to climb down it"). Asked of the user: order finer materials for the house from the Graphics session.
+
+## Closed by the user, 2027-01-01
+
+> CLose all tickets in verify state
+
+Source: chat 2027-01-01. Recorded by unregistered.

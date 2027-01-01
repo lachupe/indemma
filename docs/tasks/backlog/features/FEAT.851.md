@@ -1,7 +1,7 @@
 ---
 id: "FEAT.851"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "feature"
 renamed_from: []
@@ -14,8 +14,8 @@ implementers: ["01a2ba48-15a0-7892-b09f-ea0ded9eaa7f"]
 landed: "0e7a4eaacb52 2026-12-30"
 landed_work: "0e7a4eaacb52"
 review: {"reviewer": "Codex propsreview and propssecond", "model": "Codex", "day": "2026-12-28", "sha": "597971b91d9a", "verdict": "land", "check": ["test_harlond_landmarks.py"], "remaining": "Check new furnishings and stairs in rooms after shared bake.", "source": "storage/readings/havensprops/review.md and second.md, independent static reviews", "topic": {}, "recorded_by": "01a2ba48-15a0-7892-b09f-ea0ded9eaa7f", "landed": "0e7a4eaacb52 2026-12-30"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: Check new furnishings and stairs in rooms after shared bake.; a review of what landed (it judged 597971b91d9a, the work is 0e7a4eaacb52)"
+user_word: {"quote": "CLose all tickets in verify state", "day": "2027-01-01", "source": "chat 2027-01-01", "recorded_by": "unregistered"}
+closed: "2027-01-01"
 ---
 
 # FEAT.851 — Furnish special buildings and trades in Harlond and Forlond
@@ -115,3 +115,9 @@ Rented release for 1a076b3638 verified 23494 files, bad 0. Added regression chec
 ## Note 2026-12-30
 
 User 30 Dec “Use the house kit worker sessions for all implementations. Give it full and strict execution plans, review its work. You are the architect!” House Kit partner 85466093 implemented test and material fixes 9e65b824da and 4f206aac0a under written plans, reviewed and merged. Final remote 0e7a4eaacb52d1fd60f9f047ee84d0cee9ed0879 passed landing gate 132s, all 3 Godot and 42 Python modules. Hand-over check passed, sent to Bake 5de9d59cdc29. After shared bake run storage/readings/havens-replace/check-bake.py and shoot.sh from synced worktree, inspect rig, webs, streets and both harbours. Earlier arch30 views verify architecture only.
+
+## Closed by the user, 2027-01-01
+
+> CLose all tickets in verify state
+
+Source: chat 2027-01-01. Recorded by unregistered.

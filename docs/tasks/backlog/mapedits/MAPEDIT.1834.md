@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1834"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -12,8 +12,8 @@ fast_check: "python3 -m unittest tests.test_rivendell_wall_sides tests.test_spec
 deep_check: "bake and pictures of the named rooms"
 implementers: ["House Kit New", "b5bb35e7-977c-51c0-8307-92df59a21192"]
 landed: "9326a357d938 2027-01-01"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
+user_word: {"quote": "CLose all tickets in verify state", "day": "2027-01-01", "source": "chat 2027-01-01", "recorded_by": "unregistered"}
+closed: "2027-01-01"
 ---
 
 # MAPEDIT.1834 — Rivendell: railings, fences, a field wall and timber fronts where house walls belong to no building
@@ -62,3 +62,9 @@ Lands together with fix/bedroom-post-103763-1231 (FIX.2483): there the canvas at
 ## Note 2026-12-31
 
 Mangkubumi's Garden 114374 north is a low balustrade that runs on from its west side, no longer a hedge alone (2026-12-31). Its east side has a fence beside its way.
+
+## Closed by the user, 2027-01-01
+
+> CLose all tickets in verify state
+
+Source: chat 2027-01-01. Recorded by unregistered.

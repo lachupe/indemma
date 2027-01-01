@@ -1,7 +1,7 @@
 ---
 id: "FEAT.906"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "feature"
 renamed_from: []
@@ -12,8 +12,8 @@ fast_check: "window_shell_smoke.gd and people_lookup_smoke.gd"
 deep_check: "landing gate (12/12 Godot smokes, 12/12 Python) + live check of People/Whois/Journal/Field"
 implementers: ["92f36bc5-a2f5-4678-a4f7-544817fe9a28", "UX & UI track"]
 landed: "9312b34ae716 2026-12-30"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 People opens large with focused filter box, live-filters players, displays master-detail Whois card; Journal and Field share WindowShell with header-only Refresh"
+user_word: {"quote": "CLose all tickets in verify state", "day": "2027-01-01", "source": "chat 2027-01-01", "recorded_by": "unregistered"}
+closed: "2027-01-01"
 ---
 
 # FEAT.906 — Unified WindowShell anatomy and flagship People/Whois, Journal, Field redesign
@@ -47,3 +47,9 @@ Implemented: `WindowShell`, `WindowPlace` sizing/right-anchored growth, unified 
 Validation: Landing gate PASSED (12/12 Godot smokes, 12/12 Python, gate record on arch).
 Next action: Coordinator lands `feat/window-shell-people-1229` @ `d44e2fd37aa25fccd26d00fc506a8e445cfdbe4c` (no-bake; includes `FEAT.905` `3b49fdf309`).
 Blockers / unverified: none
+
+## Closed by the user, 2027-01-01
+
+> CLose all tickets in verify state
+
+Source: chat 2027-01-01. Recorded by unregistered.

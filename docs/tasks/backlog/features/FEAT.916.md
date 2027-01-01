@@ -1,7 +1,7 @@
 ---
 id: "FEAT.916"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
@@ -13,8 +13,8 @@ deep_check: "tests/crowd_smoke.gd"
 implementers: ["46d34696-f2b1-5ba7-8bc7-c8618efef713", "UX & UI", "mume-70"]
 landed: "a668eabe4544 2026-12-31"
 review: {"reviewer": "independent reviewer agent", "day": "2026-12-30", "sha": "c70c210ce2a8", "verdict": "land", "check": ["first_press_smoke"], "source": "<storage>/topics/no-friend-guard-1230/review.md, Fourth look 2026-12-30", "topic": {}, "recorded_by": "46d34696-f2b1-5ba7-8bc7-c8618efef713", "landed": "a668eabe4544 2026-12-31"}
-stage: "live"
-stage_note: "Missing to close: a review of what landed (4 commit(s) with changes after the judged c70c210ce2a8) \u00b7 planned: scenario \u00b7 Hit, key, skill, spell and follower order at a group member, keeper, guard and neutral player are sent at the first press; sides still lay the battle line"
+user_word: {"quote": "CLose all tickets in verify state", "day": "2027-01-01", "source": "chat 2027-01-01", "recorded_by": "unregistered"}
+closed: "2027-01-01"
 ---
 
 # FEAT.916 — Remove the friend and do-not-anger system: no verdicts, no held attacks, no warnings
@@ -77,3 +77,9 @@ Blockers / unverified: none
 - check: first_press_smoke
 - source: <storage>/topics/no-friend-guard-1230/review.md, Fourth look 2026-12-30
 - recorded_by: 46d34696-f2b1-5ba7-8bc7-c8618efef713
+
+## Closed by the user, 2027-01-01
+
+> CLose all tickets in verify state
+
+Source: chat 2027-01-01. Recorded by unregistered.

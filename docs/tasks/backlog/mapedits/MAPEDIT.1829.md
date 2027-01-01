@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1829"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -14,8 +14,8 @@ implementers: ["MAPEDIT.1829 session's worker", "e4b69b55-4dc7-5f60-b18e-8d2b4be
 landed: "3177f088787f 2026-12-31"
 landed_work: "3177f088787f"
 review: {"reviewer": "fresh reviewer (subagent)", "model": "opus", "day": "2026-12-31", "sha": "22fbeba30d3b", "verdict": "land", "check": ["test_laid_ground.py", "test_side_takers.py", "test_fornost_small.py"], "source": "storage/topics/fornost-balance-1230/REVIEW-bake.md", "topic": {}, "recorded_by": "e4b69b55-4dc7-5f60-b18e-8d2b4be949ba", "landed": "3177f088787f 2026-12-31"}
-stage: "live"
-stage_note: "Missing to close: a review of what landed (1 commit(s) with changes after the judged 22fbeba30d3b)"
+user_word: {"quote": "CLose all tickets in verify state", "day": "2027-01-01", "source": "chat 2027-01-01", "recorded_by": "unregistered"}
+closed: "2027-01-01"
 ---
 
 # MAPEDIT.1829 — Fornost from outside: hill, tower and town rebalanced into one picture
@@ -97,3 +97,9 @@ After the bake: test_fornost_small and test_laid_ground must run, not skip; the 
 - check: test_laid_ground.py, test_side_takers.py, test_fornost_small.py
 - source: storage/topics/fornost-balance-1230/REVIEW-bake.md
 - recorded_by: e4b69b55-4dc7-5f60-b18e-8d2b4be949ba
+
+## Closed by the user, 2027-01-01
+
+> CLose all tickets in verify state
+
+Source: chat 2027-01-01. Recorded by unregistered.

@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1839"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -12,8 +12,8 @@ fast_check: "Compare room-specific bounds, opening clearance, ways and dressing 
 deep_check: "Check both cameras from each approach on matching shared world after review."
 implementers: ["House Kit New", "b5bb35e7-977c-51c0-8307-92df59a21192"]
 landed: "2a5b69324f03 2027-01-01"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
+user_word: {"quote": "CLose all tickets in verify state", "day": "2027-01-01", "source": "chat 2027-01-01", "recorded_by": "unregistered"}
+closed: "2027-01-01"
 ---
 
 # MAPEDIT.1839 — Tharbad sewers — round chamber, vaulted nook and corridor stonework
@@ -43,3 +43,9 @@ Capture rooms: 95746, 102444, 93648, 93833
 ## Note 2026-12-31
 
 Waits on model: prop:tharbad-empty-torch-socket Meshy replacement for the procedural socket in 93648. Use existing textured occupied sconce in 93833 if it fits. Check finish and alignment in both cameras. Follow-up only, do not reopen shared bake.
+
+## Closed by the user, 2027-01-01
+
+> CLose all tickets in verify state
+
+Source: chat 2027-01-01. Recorded by unregistered.

@@ -1,12 +1,14 @@
 ---
 id: "BAKE.237"
 kind: "bake"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "bake"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+user_word: {"quote": "CLose all tickets in verify state", "day": "2027-01-01", "source": "chat 2027-01-01", "recorded_by": "unregistered"}
+closed: "2027-01-01"
 ---
 
 # BAKE.237 — Convert the 133 dwarf-site hand lines to the exact form and lower the legacy ceiling back to 402
@@ -48,3 +50,9 @@ The higher halls are deliberate (ff8b31f568); the columns were then fitted to th
 ## Audit 2026-12-30
 
 Done: 8ab4906676, the ceiling is 402. 14 generated boulders in room mume:12295510 lie differently, not explained. <storage>/bake-improve-1230/audit/E.md
+
+## Closed by the user, 2027-01-01
+
+> CLose all tickets in verify state
+
+Source: chat 2027-01-01. Recorded by unregistered.

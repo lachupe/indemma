@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1806"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -16,8 +16,8 @@ deep_check: "landing gate"
 implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "Mapedit and small map fixes", "mume-7c"]
 landed: "6431d0538d21 2026-12-31"
 review: {"reviewer": "fresh indemma-reviewer a41081914c9fd7c5b", "model": "opus", "day": "2026-12-30", "sha": "c9f425faf5a3", "verdict": "land", "check": ["quick_strip_smoke"], "source": "storage/topics/mapfix-1230/review-1806-1807.md", "topic": {}, "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d", "landed": "6431d0538d21 2026-12-31"}
-stage: "shots"
-stage_note: "landed 2026-12-31; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: the picture check (the request stores a camera)"
+user_word: {"quote": "CLose all tickets in verify state", "day": "2027-01-01", "source": "chat 2027-01-01", "recorded_by": "unregistered"}
+closed: "2027-01-01"
 ---
 
 # MAPEDIT.1806 — would be nice quick action here to pour water into water container
@@ -149,3 +149,9 @@ Outcome / batch / undo / visual acceptance: pending.
 - check: quick_strip_smoke
 - source: storage/topics/mapfix-1230/review-1806-1807.md
 - recorded_by: 2e348d3e-1bd7-53f9-a43e-a98404ee970d
+
+## Closed by the user, 2027-01-01
+
+> CLose all tickets in verify state
+
+Source: chat 2027-01-01. Recorded by unregistered.

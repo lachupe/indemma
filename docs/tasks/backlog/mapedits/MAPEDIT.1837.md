@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1837"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -13,8 +13,8 @@ deep_check: "the edge rule over the whole map, read-only, old records against ne
 implementers: ["4b239d31-938c-5f4c-97ec-74f75b0fed03", "High Worker"]
 landed: "2c84a5194b3e 2027-01-01"
 landed_work: "8431566d1fc6"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
+user_word: {"quote": "CLose all tickets in verify state", "day": "2027-01-01", "source": "chat 2027-01-01", "recorded_by": "unregistered"}
+closed: "2027-01-01"
 ---
 
 # MAPEDIT.1837 — The Tube under Tharbad is a round rusted pipe
@@ -46,3 +46,9 @@ Fact and owner: cave.tunnel_width, `data/cave_shell_pilot.json` `tunnels` "the T
 pictures (`assets/mountain/README.md`).
 Follow-up once the look is accepted: the wall kit `finish_rust_tube` has no room left.
 Batch: with MAPEDIT.1836.
+
+## Closed by the user, 2027-01-01
+
+> CLose all tickets in verify state
+
+Source: chat 2027-01-01. Recorded by unregistered.

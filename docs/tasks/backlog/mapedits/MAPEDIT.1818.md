@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1818"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -17,8 +17,8 @@ landed: "a481c43ca9a8 2026-12-31"
 landed_work: "e4ae573414b2"
 implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "Mapedit and map fixes"]
 review: {"reviewer": "ae609be3bc94e8ec1", "model": "opus", "day": "2027-01-01", "sha": "89fa1e415312", "verdict": "land", "check": ["frame_shore_smoke", "test_frame_course.py"], "remaining": "scripts_compile, instance_surround and shader_compile at the landing commit; bake; pictures of 22009, 21966, 21959", "source": "<storage>/topics/town-reports-1231/REVIEW-banks.md", "landed": "a481c43ca9a8 2026-12-31", "topic": {}, "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d"}
-stage: "shots"
-stage_note: "Missing to close: the rest of the work: scripts_compile, instance_surround and shader_compile at the landing commit; bake; pictures of 22009, 21966, 21959; a review of what landed (it judged 89fa1e415312, the work is e4ae573414b2); the picture check (the request stores a camera)"
+user_word: {"quote": "CLose all tickets in verify state", "day": "2027-01-01", "source": "chat 2027-01-01", "recorded_by": "unregistered"}
+closed: "2027-01-01"
 ---
 
 # MAPEDIT.1818 — two water rooms are full square, and then there is one real silly terrain water
@@ -168,3 +168,9 @@ Outcome / batch / undo / visual acceptance: pending.
 - remaining: scripts_compile, instance_surround and shader_compile at the landing commit; bake; pictures of 22009, 21966, 21959
 - source: <storage>/topics/town-reports-1231/REVIEW-banks.md
 - recorded_by: 2e348d3e-1bd7-53f9-a43e-a98404ee970d
+
+## Closed by the user, 2027-01-01
+
+> CLose all tickets in verify state
+
+Source: chat 2027-01-01. Recorded by unregistered.

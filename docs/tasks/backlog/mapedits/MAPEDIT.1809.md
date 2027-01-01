@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1809"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -14,8 +14,8 @@ track: "Bugfixing"
 implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
 landed: "fb5cb5e606da 2026-12-31"
 landed_work: "a964e8441a74"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
+user_word: {"quote": "CLose all tickets in verify state", "day": "2027-01-01", "source": "chat 2027-01-01", "recorded_by": "unregistered"}
+closed: "2027-01-01"
 ---
 
 # MAPEDIT.1809 — Grey Havens: crude town stone and a timber fence between the white walls
@@ -78,3 +78,9 @@ Capture rooms: 1642, 1669, 1685, 1758, 1707
 ## Note 2026-12-31
 
 Already built: fix/havens-rest-walls-1230 @ fb5cb5e606, merged in mapedit/1810-decks-and-village-1230 @ a964e8441a; lands with that branch. Not rebuilt. Table: <storage>/topics/bugfixing-1230/w6-havens.md
+
+## Closed by the user, 2027-01-01
+
+> CLose all tickets in verify state
+
+Source: chat 2027-01-01. Recorded by unregistered.

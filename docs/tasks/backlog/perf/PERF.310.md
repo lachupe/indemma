@@ -1,7 +1,7 @@
 ---
 id: "PERF.310"
 kind: "perf"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "perf"
 renamed_from: []
@@ -13,8 +13,8 @@ deep_check: "tools/quick_gate.sh --landing"
 implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening", "hardening-swarm"]
 landed: "f6ad1a0caca9 2026-12-31"
 review: {"reviewer": "indemma-reviewer", "day": "2026-12-30", "sha": "9438b8589138", "verdict": "land", "check": ["gate_unknown_beyond_smoke"], "measured": "leaves rebuilt per switch 4 before, 0 after; away 12.2 ms before, 4.0 ms after; back 10.2 ms before, 5.3 ms after", "remaining": "none", "source": "storage/tmp/hardening/review-1230-c.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "landed": "f6ad1a0caca9 2026-12-31"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: none; a review of what landed (64 commit(s) with changes after the judged 9438b8589138) \u00b7 planned: scenario \u00b7 Switch the whole-map view off and on in Bree with an open gate: no door leaf is built again and the switch takes less time than before"
+user_word: {"quote": "CLose all tickets in verify state", "day": "2027-01-01", "source": "chat 2027-01-01", "recorded_by": "unregistered"}
+closed: "2027-01-01"
 ---
 
 # PERF.310 — Turning the whole-map view on or off in a dense town rebuilds the shut gates' leaves for ways that are not shown
@@ -73,3 +73,9 @@ Bree, whole-map view switched off and on 9 times at gate 115251:north|115477:sou
 - remaining: none
 - source: storage/tmp/hardening/review-1230-c.md
 - recorded_by: 46f91bd7-5e26-53a3-a65b-c0a9a926bf40
+
+## Closed by the user, 2027-01-01
+
+> CLose all tickets in verify state
+
+Source: chat 2027-01-01. Recorded by unregistered.

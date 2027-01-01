@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1846"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -12,9 +12,9 @@ verification: {"visual": "Check every requested change in the reported room and 
 reporter: "86c4c606"
 landed: "198b09a75d64 2027-01-01"
 review: {"reviewer": "acf89d0e8d8dd7374", "model": "opus", "day": "2026-12-31", "sha": "a0c2933dfddd", "verdict": "land", "check": ["test_side_compose.py", "test_side_pieces.py"], "remaining": "bake, then pictures of 104228 and 108502", "source": "<storage>/topics/town-reports-1231/REVIEW-walls.md", "topic": {}, "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d", "landed": "198b09a75d64 2027-01-01"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: bake, then pictures of 104228 and 108502; the builder's name, to know the review is independent (ticket_review.py attribute MAPEDIT.1846 --session=NAME); the picture check (the request stores a camera)"
 implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d"]
+user_word: {"quote": "CLose all tickets in verify state", "day": "2027-01-01", "source": "chat 2027-01-01", "recorded_by": "unregistered"}
+closed: "2027-01-01"
 ---
 
 # MAPEDIT.1846 — again, old city wall?
@@ -149,3 +149,9 @@ Outcome / batch / undo / visual acceptance: pending.
 - remaining: bake, then pictures of 104228 and 108502
 - source: <storage>/topics/town-reports-1231/REVIEW-walls.md
 - recorded_by: 2e348d3e-1bd7-53f9-a43e-a98404ee970d
+
+## Closed by the user, 2027-01-01
+
+> CLose all tickets in verify state
+
+Source: chat 2027-01-01. Recorded by unregistered.

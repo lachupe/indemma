@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1601"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -17,8 +17,8 @@ implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "7c9c9544-631c-59f0-8b4a-
 landed: "e1cae20e2b10 2026-12-31"
 landed_work: "e25c8aff4f35"
 review: {"reviewer": "independent reviewer a00b6b6eda2bc6284", "model": "opus", "day": "2026-12-31", "sha": "e1cae20e2b10", "verdict": "land", "check": ["cave_cap_ways_smoke"], "remaining": "none in code; two more smokes once the bake branch is on main", "source": "<storage>/topics/mapedits-1231/REVIEW-1601.md", "topic": {}, "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d", "landed": "e1cae20e2b10 2026-12-31"}
-stage: "shots"
-stage_note: "landed 2026-12-31; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: the rest of the work: none in code; two more smokes once the bake branch is on main; the picture check (the request stores a camera)"
+user_word: {"quote": "CLose all tickets in verify state", "day": "2027-01-01", "source": "chat 2027-01-01", "recorded_by": "unregistered"}
+closed: "2027-01-01"
 ---
 
 # MAPEDIT.1601 — E N has no entrance from this distance
@@ -159,3 +159,9 @@ Pictures of main 2081f0838b, 2026-12-31 (<storage>/rented/results/main-1231-0956
 - remaining: none in code; two more smokes once the bake branch is on main
 - source: <storage>/topics/mapedits-1231/REVIEW-1601.md
 - recorded_by: 2e348d3e-1bd7-53f9-a43e-a98404ee970d
+
+## Closed by the user, 2027-01-01
+
+> CLose all tickets in verify state
+
+Source: chat 2027-01-01. Recorded by unregistered.

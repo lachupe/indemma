@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1836"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -13,8 +13,8 @@ deep_check: "the edge rule over the whole map, read-only, old records against ne
 implementers: ["4b239d31-938c-5f4c-97ec-74f75b0fed03", "High Worker"]
 landed: "2c84a5194b3e 2027-01-01"
 landed_work: "8431566d1fc6"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
+user_word: {"quote": "CLose all tickets in verify state", "day": "2027-01-01", "source": "chat 2027-01-01", "recorded_by": "unregistered"}
+closed: "2027-01-01"
 ---
 
 # MAPEDIT.1836 — Sewers of Tharbad: a roof and walls for the Catacombs, the mould tunnel, the bridge's chasm, one wall lining
@@ -51,3 +51,9 @@ in the Catacombs.
 ## Note 2027-01-01
 
 2027-01-01: the Catacombs 11641 to 11652 take the cave shell's straight dressed stone (data/cave_shell_pilot.json finish.finished), as the Tube of the same work, instead of the stated grey wall kit, which would be refused outside the list of old places; 11646 south is an open mouth. In integration/shared-bake-0101 (947751aaf6, 1a7e4c7fd0). After the bake look at the stone, the water, the pillars and the mouth.
+
+## Closed by the user, 2027-01-01
+
+> CLose all tickets in verify state
+
+Source: chat 2027-01-01. Recorded by unregistered.

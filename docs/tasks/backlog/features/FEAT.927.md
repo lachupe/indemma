@@ -1,7 +1,7 @@
 ---
 id: "FEAT.927"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
@@ -13,8 +13,8 @@ deep_check: "tests/whole_house_smoke.gd on the shipped world, and views of the a
 track: "House kit"
 implementers: ["House Kit New", "b5bb35e7-977c-51c0-8307-92df59a21192"]
 landed: "f551fccc22aa 2027-01-01"
-stage: "live"
-stage_note: "Missing to close: an independent review; camera unclear: the text of FEAT.927 names FIX.1292; say whose request it is with task_index.py set FEAT.927 --request=ID, or --drop-request=ID --note=WHY where it is only quoted; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
+user_word: {"quote": "CLose all tickets in verify state", "day": "2027-01-01", "source": "chat 2027-01-01", "recorded_by": "unregistered"}
+closed: "2027-01-01"
 ---
 
 # FEAT.927 — First homes of the building study: a small hut, a humble home, a cosy smial
@@ -48,3 +48,9 @@ Capture rooms: 972, 973, 9546, 9547, 117736, 118124, 118125
 Fast check: tests/test_whole_houses.py, tests/test_whole_size.py, tests/test_old_kit_list.py.
 
 Deep check: tests/whole_house_smoke.gd on the shipped world, and views of the approach, the arrival, the way back and the house from above; for the smial both landings of the stair.
+
+## Closed by the user, 2027-01-01
+
+> CLose all tickets in verify state
+
+Source: chat 2027-01-01. Recorded by unregistered.

@@ -1,7 +1,7 @@
 ---
 id: "PERF.311"
 kind: "perf"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "perf"
 renamed_from: []
@@ -15,8 +15,8 @@ implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
 landed: "59f4e269280e 2026-12-31"
 landed_work: "35283c000818"
 review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-30", "sha": "35283c000818", "verdict": "land", "check": ["frame_budget_smoke"], "source": "<storage>/topics/bugfixing-1230/review-319.md", "held_by": ["Reviews (Antigravity)"], "answers": "Round 1 hold met: RoomChars.await_list()/forget() wired into SessionReaders.forget() (LEFT_GAME, IN_VOID, LINK_DOWN), on_link_state, and vitals.character_switched; frame_budget_smoke covers vitals-before-Set and same-room ROOM_INFO across all three paths.", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780", "landed": "59f4e269280e 2026-12-31"}
-stage: "live"
-stage_note: "Missing to close: the measured number \u00b7 planned: scenario \u00b7 Online, standing still in an empty room before any fight, the pacing is clear and the waiting scene fills"
+user_word: {"quote": "CLose all tickets in verify state", "day": "2027-01-01", "source": "chat 2027-01-01", "recorded_by": "unregistered"}
+closed: "2027-01-01"
 ---
 
 # PERF.311 — Quiet play counts as unknown, so the 30 fps fill and the claimed turns almost never switch on
@@ -95,3 +95,9 @@ Blockers / unverified:
 - held_by: Reviews (Antigravity)
 - answers: Round 1 hold met: RoomChars.await_list()/forget() wired into SessionReaders.forget() (LEFT_GAME, IN_VOID, LINK_DOWN), on_link_state, and vitals.character_switched; frame_budget_smoke covers vitals-before-Set and same-room ROOM_INFO across all three paths.
 - recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
+
+## Closed by the user, 2027-01-01
+
+> CLose all tickets in verify state
+
+Source: chat 2027-01-01. Recorded by unregistered.

@@ -1,7 +1,7 @@
 ---
 id: "FEAT.937"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
@@ -13,8 +13,8 @@ deep_check: "silver_chains_smoke, deck_one_walk_smoke"
 implementers: ["Ost-in-Edhil worker", "dc73de77-bf43-56c9-b76a-2f66ea4efb29"]
 landed: "1a88b88fbe1a 2027-01-01"
 landed_work: "1a88b88fbe1a"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
+user_word: {"quote": "CLose all tickets in verify state", "day": "2027-01-01", "source": "chat 2027-01-01", "recorded_by": "unregistered"}
+closed: "2027-01-01"
 ---
 
 # FEAT.937 — The two Gilded Suspension Bridges hang from silver chains woven round iron rods (13361, 13367)
@@ -75,3 +75,9 @@ Validation: landed on main with package bake0101b (0821cb0411, 2027-01-01). Look
 the dashes along the slat lips are the same, the thin orange lines at the lower edge are gone.
 Next action: none for the code; the architect closes it
 Blockers / unverified: the cost on a weak GPU. The architect said LAND as shown at 21b8ab4c0c and accepts the fine dashes from above (board 50e6e02e0e65)
+
+## Closed by the user, 2027-01-01
+
+> CLose all tickets in verify state
+
+Source: chat 2027-01-01. Recorded by unregistered.

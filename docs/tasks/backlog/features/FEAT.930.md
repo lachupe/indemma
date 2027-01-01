@@ -1,7 +1,7 @@
 ---
 id: "FEAT.930"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
@@ -17,8 +17,8 @@ dropped_requests: ["FEAT.927"]
 landed: "010b9a303b43 2027-01-01"
 landed_work: "a2a76138891d"
 review: {"reviewer": "housekit_review", "model": "Codex", "day": "2026-12-31", "sha": "a2a76138891d", "verdict": "land", "check": ["test_whole_openings.py"], "remaining": "Shared integration only. Old kit recount, shader warm list, found refresh, game checks and after-bake views pending. Distinct captain artwork still required, keep ticket open.", "source": "storage/topics/buildings-study-1231/install20/independent.md", "topic": {}, "recorded_by": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "landed": "010b9a303b43 2027-01-01"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: Shared integration only. Old kit recount, shader warm list, found refresh, game checks and after-bake views pending. Distinct captain artwork still required, keep ticket open."
+user_word: {"quote": "CLose all tickets in verify state", "day": "2027-01-01", "source": "chat 2027-01-01", "recorded_by": "unregistered"}
+closed: "2027-01-01"
 ---
 
 # FEAT.930 — Install the four existing homes from the twenty-home trial and survey sixteen outdoor conversions
@@ -73,3 +73,9 @@ The earlier homes are implementation precedent only. This request is for the fou
 ## Note 2026-12-31
 
 Four trial homes implemented, pushed and independently reviewed for integration at feat/hk-four-0101 @ a2a7613889 on 6de107af38. House Kit New accepted for its shared branch. See storage/topics/buildings-study-1231/install20/INSTALLATION.md and AFTER-BAKE.md. All 16 staged outdoor sites measured, no live conversions. First candidates 110528 and 104817. The shared build owns old kit recount (exactly these four), view_country warm list, found refresh and combined game tests. No separate bake. Keep open for paired captain art (Tripo request 418028654fec), final checks and requested pictures.
+
+## Closed by the user, 2027-01-01
+
+> CLose all tickets in verify state
+
+Source: chat 2027-01-01. Recorded by unregistered.
