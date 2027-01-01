@@ -45,3 +45,7 @@ Updated: 2026-12-30. Being built on fix/seen-after-bake2-1230.
 ## Note 2026-12-30
 
 Capture rooms: 3144 3145. Kennel word rule and the storey line built on fix/seen-after-bake2-1230 (House kit); in review, goes with the next bake.
+
+## Note 2027-01-01
+
+Closing review 1 Jan on main b23d4ebf76: the kennel is right (test_edges_houses.py). Missing: 3144 seen low to the north and 3145 from above.
