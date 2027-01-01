@@ -17,6 +17,7 @@ static func refine(source: String, mesh: Mesh, width_depth_ratio: float = 0.0) -
 		var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 		if vertices.is_empty():
 			return mesh
+		var model: PackedVector3Array = vertices.duplicate()
 		var bounds: AABB = mesh.get_aabb()
 		var extent: Vector3 = bounds.size
 		var min_detail: float = maxf(minf(extent.x, extent.z), extent.y * 0.6)
@@ -84,7 +85,9 @@ static func refine(source: String, mesh: Mesh, width_depth_ratio: float = 0.0) -
 			colour = colour.lerp(Color(0.39, 0.42, 0.30, base.a), damp_patch)
 			colour = colour.lerp(Color(0.68, 0.66, 0.57, base.a), lichen_patch)
 			colors[index] = colour
-		normals = _rebuild_normals(arrays, vertices, normals)
+		var corners: PackedInt32Array = _corners(arrays, vertices.size())
+		vertices = _unfolded(corners, model, vertices)
+		normals = _rebuild_normals(corners, vertices, normals)
 		arrays[Mesh.ARRAY_VERTEX] = vertices
 		arrays[Mesh.ARRAY_NORMAL] = normals
 		if arrays[Mesh.ARRAY_TANGENT] is PackedFloat32Array:
@@ -151,24 +154,42 @@ static func _bounded_unit_offset(value: float, offset: float) -> float:
 	var magnitude: float = room * (1.0 - exp(-absf(offset) / room))
 	return magnitude if offset > 0.0 else -magnitude
 
-static func _rebuild_normals(arrays: Array, vertices: PackedVector3Array, source: PackedVector3Array) -> PackedVector3Array:
+static func _corners(arrays: Array, count: int) -> PackedInt32Array:
+	var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX] if arrays[Mesh.ARRAY_INDEX] is PackedInt32Array else PackedInt32Array()
+	if indices.is_empty():
+		indices = PackedInt32Array(range(count))
+	return indices
+
+static func _face(vertices: PackedVector3Array, corners: PackedInt32Array, offset: int) -> Vector3:
+	var a: Vector3 = vertices[corners[offset]]
+	return (vertices[corners[offset + 2]] - a).cross(vertices[corners[offset + 1]] - a)
+
+static func _unfolded(corners: PackedInt32Array, model: PackedVector3Array, sculpted: PackedVector3Array) -> PackedVector3Array:
+	var shares: Dictionary[Vector3, float] = {}
+	var result: PackedVector3Array = sculpted.duplicate()
+	while true:
+		var folded: Dictionary[Vector3, bool] = {}
+		for offset: int in range(0, corners.size() - 2, 3):
+			if _face(result, corners, offset).dot(_face(model, corners, offset)) < 0.0:
+				for k: int in range(3):
+					folded[model[corners[offset + k]]] = true
+		if folded.is_empty():
+			break
+		for point: Vector3 in folded:
+			shares[point] = TypedRead.num_of(shares.get(point, 1.0)) * 0.5
+		for index: int in range(model.size()):
+			result[index] = model[index].lerp(sculpted[index], TypedRead.num_of(shares.get(model[index], 1.0)))
+	return result
+
+static func _rebuild_normals(corners: PackedInt32Array, vertices: PackedVector3Array, source: PackedVector3Array) -> PackedVector3Array:
 	var accumulated := PackedVector3Array()
 	accumulated.resize(vertices.size())
-	var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX] if arrays[Mesh.ARRAY_INDEX] is PackedInt32Array else PackedInt32Array()
-	var triangle_count: int = indices.size() if not indices.is_empty() else vertices.size()
-	for offset: int in range(0, triangle_count - 2, 3):
-		var a_index: int = indices[offset] if not indices.is_empty() else offset
-		var b_index: int = indices[offset + 1] if not indices.is_empty() else offset + 1
-		var c_index: int = indices[offset + 2] if not indices.is_empty() else offset + 2
-		var face: Vector3 = (vertices[b_index] - vertices[a_index]).cross(vertices[c_index] - vertices[a_index])
+	for offset: int in range(0, corners.size() - 2, 3):
+		var face: Vector3 = _face(vertices, corners, offset)
 		if face.length_squared() <= 0.00000001:
 			continue
-		for vertex_index: int in [a_index, b_index, c_index]:
-			var aligned_face: Vector3 = face
-			if vertex_index < source.size() and source[vertex_index].length_squared() > 0.000001 \
-				and aligned_face.dot(source[vertex_index]) < 0.0:
-				aligned_face = -aligned_face
-			accumulated[vertex_index] += aligned_face
+		for k: int in range(3):
+			accumulated[corners[offset + k]] += face
 	var output := PackedVector3Array()
 	output.resize(vertices.size())
 	for vertex_index: int in range(vertices.size()):
