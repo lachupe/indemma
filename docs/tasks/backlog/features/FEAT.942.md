@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "Targeting & spellcasting redesign"
 verification: {"test": "targeting_selection_spellcasting_smoke, slot_panel_redesign_smoke, action_bar_smoke, client_settings_smoke, slot_bindings_smoke, slot_switch_smoke, test_hud_style_contract, test_fact_owners"}
 topic_plan: "self"
 fast_check: "targeting_selection_spellcasting_smoke, slot_panel_redesign_smoke, action_bar_smoke"
 deep_check: "quick_gate --landing"
+implementers: ["Targeting & spellcasting redesign"]
+stage: "in-progress"
+branch: "feat/targeting-selection-spellcasting"
+worktree: "mume3d-targeting-redesign"
+assignment: {"session": "Targeting & spellcasting redesign", "name": "Targeting & spellcasting redesign", "machine": "archalpha", "worktree": "mume3d-targeting-redesign", "branch": "feat/targeting-selection-spellcasting", "started": "2027-01-01T16:20:38Z"}
 ---
 
 # FEAT.942 — Targeting, unified selection, highlighting, and per-spell casting speed
