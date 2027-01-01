@@ -15,8 +15,8 @@ from bake.shared import count_bands as cb  # noqa: E402
 from bake.verification import checks  # noqa: E402
 
 VERIFY = [os.path.join(ROOT, "bake", "verification", name) for name in ("checks.py", "place_checks.py")]
-USERS = ("tools/land_package.sh", "bake/props/decide.py", "tests/test_props_registry.py", "bake/tools/cave_shell_census.py", "bake/tools/vertical_ways_census.py",
-    "bake/tools/place_walls_census.py", "tools/side_closers_census.py", "bake/tools/materials_census.py", "bake/tools/two_surfaces_census.py")
+USERS = ("tools/land_package.sh", "bake/props/decide.py", "tests/test_props_registry.py", "bake/tools/cave_shell_census.py",
+    "bake/tools/place_walls_census.py", "tools/side_closers_census.py", "bake/tools/materials_census.py")
 
 
 def verify_checks(source):

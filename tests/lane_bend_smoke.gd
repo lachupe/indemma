@@ -110,9 +110,8 @@ func havens_fronts() -> void:
 	check(ordinary != honed and ordinary == kit.material_of(panel, "window", [], 0, window), "Shared stone caches separate honed and ordinary finishes")
 	window["cut"] = 0.5
 	check(HavensCarving.profile(window, layout, rooms).is_empty(), "An altered opening cannot inherit full-width relief")
-	var pick := HavensCarving.variant("house", "lane", false)
-	check(pick == HavensCarving.variant("house", "quay", false), "A house keeps its ornament round the corner")
-	check(pick != HavensCarving.variant("house", "lane", true), "Mirrored bays vary the carving")
+	var pick := HavensCarving.variant("lane", false)
+	check(pick != HavensCarving.variant("lane", true), "Mirrored bays vary the carving")
 	ribs_shaded_softly(HavensCarving.new().well_window())
 	for choice: int in range(HavensCarving.PATINA.size()):
 		var gate := kit.carving_of("gate", choice, 1.0)

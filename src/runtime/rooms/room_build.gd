@@ -172,6 +172,14 @@ func read_sides(id: String) -> Array[Dictionary]:
 				var spans := TypedRead.arr(TypedRead.dict(courses, more), "spans") if courses.has(more) else pieces.wall_spans(pieces.wall_layout(more))
 				run = run + pieces.room_spans(layout, more, id, side, spans)
 			found.back()["stretches"] = run
+		var finish := TypedRead.dict(BuildingIndex.resolved(catalogue, "finishes"), id)
+		if WholeHouse.is_whole(TypedRead.dict(finish, "plan")):
+			found.back()["glass"] = HouseWays.windows_ever(finish, id, side)
+			found.back()["dims"] = layout.dims_of(id)
+			found.back()["half"] = (layout.rect_of(id).size.y if side % 2 == 0 else layout.rect_of(id).size.x) * Grid.SIZE * 0.5
+			if TypedRead.flag(TypedRead.dict(finish, "plan"), BuildingIndex.SMALL):
+				found.back()["half"] = BuildingIndex.reach_of(TypedRead.arr(TypedRead.dict(finish, "plan"), WholeHouse.INSIDE), RectIndex.side_normal(side))
+				found.back()[WholeHouse.SMALL_PLAN] = TypedRead.dict(finish, "plan")
 		if socket.y > 0.0 and found.back()["walled"] and not found.back()["outside_model"]:
 			found.back()["storey_top"] = socket.y
 	return found

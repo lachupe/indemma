@@ -121,7 +121,7 @@ func visit(room: String, only_room: bool) -> void:
 
 func judge_settled(made: LocalSpaceRoot, label: String) -> void:
 	var icon: PortalIcon = made.icon
-	if not icon.kind in ModelFooting.SETTLED or not ModelFooting.may_drop(made) or not icon.has_meta(Placement.META):
+	if not icon.kind in ModelFooting.SETTLED or not ModelFooting.may_settle(made, app.window.origin) or not icon.has_meta(Placement.META):
 		return
 	if int((icon.get_meta(Placement.META) as Dictionary).get("footing", -1)) != Placement.Footing.SINK:
 		return

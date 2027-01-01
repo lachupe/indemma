@@ -8,7 +8,10 @@ step to), fall cells by their cells. At o units off the axis (bake/planes/abrupt
     least its depth under the lip it is stepped into from);
   - on a walled side (the body's `walls` letter "wall") the wall from the bed up to the rim at the owner's angle (WALL: a canyon's 84,
     abrupt_face.angle("canyon"); a brook's earth bank in the fields 50, owner "bank", the user's CU2), the rim the plane of the room
-    across where one stands there, else the bed plus the member's depth (the land before the sink);
+    across where one stands there, else the bed plus the member's depth (the land before the sink); beside a crossing (the row's
+    `crossing`: a walked path that only dips, ADR 0451) at least a storey over the bed, never over the member's depth, whatever lower
+    land lies across: a bank inside the member's own cell, its stand and core narrowed to the bed like any walled side
+    (canyon_rim.canyon_rim());
   - the rim lip from the wall's top to the member's cell edge (LIP, at least abrupt_face.RIM_HOLD), at the rim: the land of the room
     across as it stands at its edge (_edge_floor(): never its plane carried past it), so the wall is cut down from the land and nothing
     stands beside it.
@@ -33,6 +36,7 @@ import numpy as np
 from bake.planes import abrupt_face
 from bake.inputs import rect_points
 from bake.inputs import core_claims
+from bake.side_plan import canyon_rim
 from bake.shared.grid import east_cells, north_cells
 
 STEP = {"n": (0, 1), "e": (1, 0), "s": (0, -1), "w": (-1, 0)}
@@ -230,8 +234,8 @@ def canyon_step(ctx):
                 if kind != "wall" or not m.any():
                     continue
                 j = rect_points.beside(ctx, i, lt, (x, y), across)
-                if j is not None:
-                    rim[m] = _edge_floor(ctx, j, px[m], py[m])
+                land_across = None if j is None else _edge_floor(ctx, j, px[m], py[m])
+                rim[m] = canyon_rim.canyon_rim(land_across, bed[m], depth[m], bool(row.get("crossing")))
                 walled[m] = True
         walled &= rim > bed + WALL_LEAST
         v, p = abrupt_face.sweep(o, bed, rim, half, ang)
@@ -394,10 +398,10 @@ def result(ctx):
         ctx.report["cores_narrowed"] = narrowed
     if held is None:
         return None, ctx.canyon_report
-    m = (held | ctx.hill_held) & ctx.region
+    m = (held | ctx.hill_held | ctx.rim_held) & ctx.region
     jj, ii = np.nonzero(m)
     parts = ctx.canyon_part[jj, ii].astype(np.int8)
-    hills = ctx.hill_held[jj, ii]
+    hills = (ctx.hill_held | ctx.rim_held)[jj, ii]
     parts[hills] = abrupt_face.WALL
     crest_part = getattr(ctx, "crest_part", None)
     if crest_part is None:

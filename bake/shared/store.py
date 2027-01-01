@@ -105,9 +105,10 @@ class Encoded:
 
 
 def canon(value):
-    """A piece's canonical bytes: JSON, keys sorted, no spaces (the same value is the same bytes); a set as its sorted members."""
+    """A piece's canonical bytes: JSON, keys sorted, no spaces (the same value is the same bytes); a set as its sorted members. Infinity and
+    NaN are refused."""
     _string_keys(value)
-    return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False, default=_plain).encode("utf-8")
+    return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False, default=_plain, allow_nan=False).encode("utf-8")
 
 
 MARKS = ('"__set__"', '"__tuple__"')

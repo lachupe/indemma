@@ -10,8 +10,11 @@ goal: the plan and the placement are generated, the visible parts are authored m
 ## Who draws a house
 
 `python3 tools/house_drawers.py` reads the baked world and counts every drawer by places and rooms.
-`tests/test_house_drawers_ratchet.py` holds the old ones to `tests/house_drawers_ratchet.json`, the rooms on an old drawer when it
-was written: a room may leave that set and never join it, unless it is new to the map. "Everywhere" is reached when the set is empty. A building with a model outside and rooms inside is two places, one for each view.
+The old building systems are the exception (ADR 0616): walls hung side by side by the side kit, the older lids, hobbit hills and houses built in
+code. They draw only the rooms in `data/house_kit/old_kit_exceptions.json`, which `python3 tools/old_kit.py --write` makes from the baked world;
+it takes rooms off and never adds one. `tests/test_old_kit_list.py` fails on a room drawn old that is not listed and on a listed room that
+is no longer drawn old. In the game `src/runtime/houses/old_kit.gd` refuses a room that is not listed: an error, and nothing old is drawn.
+**Whoever adds a building gives it a plan or a whole model**; the list takes no new building. A building with a model outside and rooms inside is two places, one for each view.
 
 | Drawer | Code | Draws | Replaced by |
 |---|---|---|---|
@@ -21,7 +24,7 @@ was written: a room may leave that set and never join it, unless it is new to th
 | `roof_older` | `map_roof.gd` lids over wall-kit rooms | the roof of any other building | a plan and the parts below |
 | `hobbit_hill`, `icon_hobbit` | `smial.gd`, `smial_model.gd` | a hobbit home in place, or at its way in | the generated hill with an authored `arch_front` |
 | `icon_code` | `portal_icon.gd` build_house, build_hut, build_cabin, `town_model.gd` | a place seen from outside that has no model | the place's own plan, or a sealed design |
-| `legend_home` | `legend_house.gd` | a named player's home by its street; a home with a row of its own in the outer files draws that plan first (`outer/rock_homes.json`: stone step, jambs and lintel on the rock wall of a hall, around the door leaf the way draws, no roof; a row flagged `legend` is drawn only for a record with `legend_house`, so a home that stays a door gets the plain door; counted as `kit_portal`); else in a town with a `towns` look its solo stored plot house, its hidden door open once known; a legend garden there (fact `house.legend_garden`, one record in the layout's space read by bake and game) takes no plot and stands as walls and gate under the open sky inside and out with no lid, its walls on the closed-side line; in Rivendell and the Grey Havens its kit house under the planned elven roof (counted as `kit_portal`); elsewhere its roofed kit house | a sealed design |
+| `legend_home` | `legend_house.gd` | a named player's home by its street; a home with a row of its own in the outer files draws that plan first (`outer/rock_homes.json`: stone step, jambs and lintel on the rock wall of a hall, around the door leaf the way draws, no roof; a row flagged `legend` is drawn only for a record with `legend_house`, so a home that stays a door gets the plain door; counted as `kit_portal`); else in a town with a `towns` look its solo stored plot house, its hidden door open once known; a legend garden there (fact `house.legend_garden`, one record in the layout's space read by bake and game) takes no plot and stands as walls under the open sky inside and out with no lid, its walls on the closed-side line, its street side left to the side's own fence or hedge; in Rivendell and the Grey Havens its kit house under the planned elven roof (counted as `kit_portal`); elsewhere its roofed kit house | a sealed design |
 | `rooms_small` | the rooms themselves, small | a building's rooms in place, without a roof | a plan at the frame's scale |
 | `roof_model`, `icon_model`, `row_model` | whole named models | a house, a way in, a row beside the way | nothing until the parts beat the model side by side |
 | `roof_stays`, `icon_stays` | as above | orcish and troll places, forts, crypts, tree homes, tents, hives | nothing: not houses |
@@ -267,10 +270,10 @@ A bay's end tucks in behind its front edge (`TUCK`): neighbours overlap by 2 %, 
 | `finish_red_plaster` | the red rooms under Tharbad 11702, 11703, 11704, 11705, 11707. The rooms of a space with no walls of their own words wear the kit of its lowest room with a hand line, so 11614 states the sewers' own `numenorean`. A wall between two rooms is one piece: 11701 sees its north wall red too. The leaf is red plaster and so is the frame of the doorway, flush with the wall, for the hidden door of 11704 |
 | `finish_gapped_board`, `finish_silver_stone` | Fornost's animal market 3859, Arvedui's Memoir Chamber 119654 |
 | `finish_oak_panel` | the Waiting Room 11568 in Tharbad: panels in frames from floor to ceiling, its `outside` the street wall of the town |
-| `finish_rust_tube` | the Tube under Tharbad, 11677 to 11680, 11698 and 11699: rusted plates that curve in at foot and head, with riveted hoops; the south end of 11699 is `finish_old_brick` (`wall_kits_by_side`) |
-| `finish_mould` | the Long, Low-Roofed Tunnel 11617 and 11618: the same curve, grey-green with mould |
+| `finish_rust_tube` | no room now: the Tube under Tharbad, 11677 to 11680, 11698 and 11699, is a round bore of the cave shell in its rust surface (`data/cave_shell_pilot.json` `tunnels`, MAPEDIT.1837) |
+| `finish_mould` | the Long, Low-Roofed Tunnel 11617, 11618 and 11621: walls that curve in at foot and head, grey-green with mould; keeps to its room |
 | `finish_old_brick`, `finish_mossy_brick` | the Dead-end Tunnel 11619 and the Intersection 11684, whose green and black doors the kit names too; the shaft 11620 |
-| `finish_smooth_rock`, `finish_black_rock` | natural rock cut smooth, no courses or joints, edges rounded at corners and doors, each with a pair of plain slabs of the same rock as its door leaves: the oddly smooth chamber 119134; the smooth, well-proportioned passage 8135; the black Dunland corridor 60224 to 60227 and 60229 to 60233, and its closet 60832. Each needs a hand `wall_kit`; these two kits keep to their room (`keeps_to_room` in `wall_kits.json`): a neighbour in the same space never takes them from the group |
+| `finish_smooth_rock`, `finish_black_rock` | natural rock cut smooth, no courses or joints, edges rounded at corners and doors, each with a pair of plain slabs of the same rock as its door leaves: the oddly smooth chamber 119134; the smooth, well-proportioned passage 8135; the black Dunland corridor 60224 to 60227 and 60229 to 60233, and its closet 60832. Each needs a hand `wall_kit`; these kits and `finish_mould` keep to their room (`keeps_to_room` in `wall_kits.json`): a neighbour in the same space never takes them from the group |
 | `finish_black_stone` | the courses of `old_stone_parts` recoloured to a near-black of no brown, in the `black_stone` finish (no soil, no foot grime), the joints near black too (`DRESSED` in `town_finish_parts.py`: wall, half, gate, corner and pillar; one arched plank leaf, `mannish/door-leaf`, fills the arch), for black stone or marble the words call laid, built, constructed, crafted or in blocks; hewn and natural black rock keeps `finish_black_rock`. A rule of `retired.rules` chooses it, no hand line |
 | `finish_black_stone_white_mortar` | the same kit with white joints in the wall, half and gate (`MORTARED`), for black stone whose room's words also say white mortar |
 
@@ -300,6 +303,14 @@ What a kit cannot say, because it dresses all walls alike and shares its corner 
 | `town_withered_tapestry` | four in the Narrow Corridor 11589 |
 | `town_back_door` | three padlocked back doors in Chapman's Lane 11578. They are pictures of doors: no way leads through them |
 | `town_sewage_*` | still sewage in the sewers of Tharbad (FEAT.800): a whole floor (11697; deeper 11687, 11688; sloping 11689), a dry shore on one side (11672, 11690, 11692; deeper 11698), round the platform of 11673 and the landing of 11671, a stream (11678, 11709), a pool (11699), a pool with a dry bank in the south-west (11670). A look only, 7 or 15 cm over the floor: nobody swims or wades, the terrain stays INDOORS |
+| `town_chute_water`, `town_chute_lip`, `town_snagged_rocks` | the Watery Chute 11695: water curling down the inside of the way down with running strands that wind over it (`water.swirls` of its row, laid by `model_water.gd`), a broken lip round it, and pointed rocks with torn cloth away from the middle. The way itself and its steps stay as they are |
+| `town_packed_fall`, `town_blood_pool` | the End of the Corridor 11720: packed earth, stones and broken beams close the east end up to its hewn roof, the blood lies at the foot |
+| `town_blocked_end` | the West Corridor 11721: large fractured blocks with dark joints close the west end up to its vault |
+| `town_round_wall`, `town_round_wall_arched`, `town_chamber_ceiling`, `town_rough_boards` | the round chamber 95746: four quarters of one smooth wall, two of them open at an arch, a flat ceiling at 7.6 m with the square opening, and planks over a part of the south arch. Each quarter fades with the wall behind it |
+| `town_low_dome` | the vaulted room 102444: a ceiling 3.2 m high in the middle that curves down to 0.4 m on all sides, drawn from below only |
+| `town_empty_bracket` | the corridors 93648 and 93833: a wrought iron torch bracket with nothing in it. It gives no light |
+| `town_ceiling_beads`, `town_ceiling_beads_few` | the ceiling of the corridor 93648: drops of water that hang and do not fall |
+| `town_mica_band`, `town_mica_ceiling`, `town_mica_floor` | the end of the corridor 93833: smooth grey slabs with small flecks of mica high on every wall, on the ceiling and on the floor |
 | `town_sewer_landing` | the plank landing of 11671, from the middle of the pool to the dry south |
 
 Three door leaves of the sewers are painted by `door_leaves` of the room, a phrase that a `named_leaves` row of the kit `numenorean` answers: `burnished black metal` (93833 south), `green wood` (11684 west), `black wood` (11684 south). A hidden door never takes a named leaf, so the red door north of 11684 and the iron ones of 11675 and 11676 keep the kit's own.
@@ -531,6 +542,43 @@ A building seen from open ground takes one of two footings (`plot_house.py`):
   and `HouseKitCrown.wall_plans()` stands it on its rooms like a house of Bree. A design nobody built stops the step with that command.
   A made model that has a doorway on every way out stands before it; where none has, the plot is asked before a kit house is fitted into the room.
 - **Fitted**: squeezed rooms, ruins, and houses on the open land. One whole house at one scale inside the room (`data/house_kit/plain/`).
+- **Whole house**: a house of the open land whose room has a frame of its own. `data/house_kit/whole_forms.json` holds one form per room, one row per
+  value (wall material, colour, pattern, height, roof form, cover, pitch, ends, door, hearth, shelves, a smaller `body` with its `yard`, kind, state), each
+  with its own reason: the room's words (`words`), our choice (`ours`) or a drawn prop (`drawn`). `not_shown` lists what the words say and the plan leaves
+  out, and why. `rules` holds what no form decides for itself: the windows, two under the eaves and one in a gable end of a dwelling, none by the hearth, the
+  shelves or a neighbour. Where a surveyed site cannot take the usual count, `window_limits` caps the unnamed lights by compass side on both faces.
+  An explicit count from the room text still takes precedence. Check that the corner posts stay on the measured plot.
+  `window_shape` set to `round` fits an annular casing through the wall. A `country` view shows cultivated fields by day or night, or grassland
+  when `plains` is set. Only the interior has a view. The outer house keeps its normal window lights.
+  A `work_bay` belongs on the outside wall with the stove. A hanging hide frames the opening beside the firebox. It never creates a way.
+  A yard gate that already owns its door keeps it. The house has a recessed passage on that side. Check both approaches with the gate open and shut.
+  A small house is sized by what stands in its room. Count every copy of a numbered furnishing on its stated side. A fixed prop with an explicit
+  position only takes one place. Use the baked props with the `add`, `hand` and `suppress` lines of `readings.json`
+  and `layout_hand.json` on top, so a plan made before the bake that carries them still holds after it. `python3 -m tools.house_lab.whole_houses [--world DIR]` lays each form twice with the same builder (`whole_plan.py`): inside, on
+  the room and its baked ways (`whole/ROOM.json`), and outside, at the size of the home's site (`whole_outside/ROOMS.json`, one file per home, read when that
+  home is drawn; it takes the place of the home's own placements, its way and leaf stay). To add a house, write its form and run the command: a new house never comes to the older drawers. It refuses
+  what it cannot express and says why: a neighbour without a form, a way up or down, two ways on one wall, a leaf in a doorway the words call empty, a
+  window that would stand where a way is kept back, and an outside that differs from the inside in windows, holes, wear, chimney, dormers, cover or gables.
+  The accepted plan is the one source in the game (`src/runtime/houses/whole_house.gd`): it pours each side of the ground storey once per state with the
+  crown's own pour, so no wall panel, corner post or foundation of the side kit stands in such a house; which state a wall has follows the window of the
+  way as it is read for the viewer; and its `inside` rectangle bounds the floor, the entry, the crowd's places and the props. Nothing is put before a window.
+  Round a house smaller than its room the room's floor ends in the walls (`HouseInside.floor_within()`); the frame's own land, which the bake lays
+  under the whole room, is the one ground up to them, and nothing is laid over it.
+  The leaf in a doorway is the way's own. A way more than 1 cm off the plan is an error. `--check` says in about 5 s whether the files still fit a world;
+  it reads only `edges.json.gz` and the way records, so it can judge a bake as soon as these two are written.
+  `tests/test_whole_houses.py` holds the plans, `tests/whole_house_smoke.gd` what the game builds in every state of a way. `python3 -m tools.house_lab.whole_cost [--sides]` counts the vertices of the walls; the smoke prints the time to pour them. The width of a doorway and its
+  leaf stay the bake's: a narrower leaf or a doorway lower than the baked one needs a bake.
+  After furnishing, `WholeHouse.settle` moves any thing that crosses the inner face, a doorway or a stair well to the nearest free place, keeping it by its
+  wall, and clears the lanes from the ways to the middle only when the walk would be shut. Nothing is shrunk. Crops are not drawn in a whole house unless
+  placed by hand.
+- **Things of a mine's head**: `tools/house_lab/mine_things.py` makes the fence round a shaft, the platform with its windlass and the stacked ore buckets, for hand lines
+  (`shaft_fence`, `hoist_platform`, `ore_buckets`); fence and platform share one middle, the shaft's, and leave the walk to its ladder free. `tests/test_mine_entrance.py` holds them.
+- **Whole room under a hill**: a room the map calls underground whose words make it a home. `tools/house_lab/smial_rooms.py` holds its walls; the same
+  command writes its plan and lists it under `under` in `whole_houses.json`. It has walls only: its floor, ceiling and stair are the room's own, its outside
+  stays the model on the land, and the game lays neither roof nor land for it. No land lies behind its wall, so a round window of such a room names the drawn
+  view it has (`view`, for example `archet`): the shader `view_` and that name (`src/runtime/houses/shaders/view_archet.gdshader`), listed in `WindowLight.VIEWS`, day and night. A name
+  without a shader stops the command. Its stair goes where the ways' rules put it, unless the two rooms' hand lines say (`place`, `exit:down` and `exit:up`, one
+  over the other); the guard round the opening is a hand prop (`stair_rail`). `tests/test_smial_rooms.py` holds it.
 
 A miniature whose shape its rooms' square walls cannot make is a **shell plan** (`data/house_kit/shells/`, named by the space's `model`): the house from
 outside as one body at its own size (`PortalIcon.place_shell()`), off while the player is in one of its rooms. The plans are Bree's East Gate tower and Tharbad's Old Tower (`tools/house_lab/old_tower.py`: stone body, brick drum, corbel and brick cone of the tower from the street to the roof 11586, whose walk (`RoofWalk`) draws only the plank disc). At town scale, `tharbad_small` uses three levels of detail and leaves the bridge arches open for the river. Bree's East Gate tower:
@@ -761,7 +809,7 @@ units. Its `parts` do the same for wall meshes that hold their chimney, the hobb
 the like, or its name a crypt, a shed, a barn or a cellar. A smithy, by its service (weapon shop, armour shop, but no tailor) or its name (forge, smithy),
 smokes thicker and darker, always has a chimney where its roof can carry one, and else smokes from the ridge. The plume is one shared mesh of soft puffs
 moved by its shader, one draw call and no script work per house. It goes with the roof when the roof is opened, and ends at 150 units from the camera.
-The small model of a whole village (`TownModel`) does not smoke.
+The small outside of a whole village or camp (`CampOutside`) does not smoke.
 
 ## Homes of Men in the open land
 
@@ -879,3 +927,41 @@ wall's crest 1.2 m high, stone faces under a turfed top. Neither comes from `ass
 
 Every house part's triangles agree with their own normals (`tests/test_house_parts_winding.py` lists what remains), and the way through every gate
 `wall_kits.json` names is closed to both sides and above (`tests/test_gate_reveals.py`).
+
+## The house's wall on an open side
+
+A door in an open room's side, into a house of another space, stands in that house's own wall and no further
+(`bake/side_pieces/wall_owners.py`, FIX.2463). The wall is as long as the house's outer width: the width a hand states for the
+front, else the house's inside, never more than one room, as an inside may be larger than what stands on the street. It is laid
+only where the side already had a wall, holds its door, and stands level at the floor of the lane at that door, its foot down
+to the ground at both ends. Where the storey above has a house wall on the same line, standing on the front, the
+house's plain wall runs on beside the front as far as that wall does (`front_under()`, the rest's `bears`): nothing upstairs stands on
+air, and the doorway stays in the middle of its front, at its door. The rest of the side
+is closed by something people built (the user, 2026-12-31: "either fence, palisade or city wall - some humaine side"): what the
+room's words or `data/overlays/sides_hand.json` name, else a fence, never growth alone (`beside_front`, side_compose.py). Water, a
+drop that closes the side and rock or a bank the words name stay the barrier (`closed_already()`), a side stated open stays open, and
+no low town wall stands beside that fence;
+in a town that walls its open sides the wall that stands there stays as it is, windows too.
+A town's street beside a place with no roof (an arch beside a pavilion) wears no house wall past the line they share: the side is
+closed there as the town closes a side with nobody across, in Rivendell with its low garden wall (`past_an_open_neighbour()`, side_frames.py).
+
+`WallOwners.claims(room, side)` answers who owns a wall on any side in a place, with the stretch each owner explains;
+`judge(room, side, walls)` compares that with the walls laid: `owned`, `too_long`, `two_owners`, `no_owner`, or one of two
+classes apart (FIX.2468). `built_open` is a wall nobody claims that a room under the open sky raises by being a building itself, by
+its look or by a style a hand gave a garden or terrace; it is never right by rule and counts as a side without an owner in the ratchet.
+`town_ground` is a side that rests on the town ground alone. Three more owners are named: `ring`, the outer wall of a town that has one
+(a city street's closed side with no room and no longer run of the ring beyond it, on the main storey or where the room's words name
+the city wall, and never a wall the room raises by being a building itself), and `street_plot`, a house planned in `data/house_kit/street_plots.json`, which owns the width
+`RoomTown.street_plot()` draws it with on the side it stands on: the lot less `inset_m` at each end, 85 percent of that unless the plot says `fill`,
+and `street_row`, a planned row of houses (`data/house_kit/street_rows.json`, MAPEDIT.1847). A row states one footprint in metres of its
+town and the sides it closes: only what the ways leave of a street's side, so a street with a way through that side may stand beside one,
+which `street_plot` never allows. Each side is owned as far as a house of the row stands on its line (`bake/side_pieces/street_rows.py`).
+`StreetRow` (`src/runtime/houses/street_row.gd`) draws the houses of `data/house_kit/street_row_houses.json` once, in place of the baked
+walls of all its sides, whichever of them is laid first; a lot that is taken, wet, uneven or no longer filled by its sides leaves the baked
+walls as they are, with a warning. The houses are written by `python3 -m tools.house_lab.street_rows`, and the town's miniature reads the
+same footprint and houses. The front defaults to south. East and west fronts run along the north axis, with spans measured
+south to north from the lot centre. A house belongs to the tile containing its midpoint. Split a row at tile lines so that each
+tile has a face to draw its houses from, as at Well Passage. `python3 -m bake.tools.house_walls_census --list too_long` lists the sides of a
+baked world; the census also counts the built sides under the open sky outside every place, as a report and not in the ratchet. `tests/house_walls_ratchet.json` names the sides that stood wrong when it was written; a side may leave it and none
+may join; its `kept` lists the walls without an owner in the data that stay, and `kept_past_house` those that stay past their house; neither excuses a wall that steps along its house, only `kept_stepped` does; each side with its own
+reason (the room texts, or a decision of a town check). A side without an owner is a finding, never opened by rule. Fences, rails, garden walls and earth banks do not count.

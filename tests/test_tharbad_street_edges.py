@@ -69,6 +69,11 @@ class TharbadStreetEdgesAsBaked(unittest.TestCase):
             else:
                 self.assertNotIn(edge.get("side_kit"), towns, edge["key"])
 
+    def test_the_back_doors_of_chapmans_lane_stand_in_house_walls(self):
+        faces = {edge["key"]: edge["kit_a"] for edge in self.edges if edge["key"] in ("11577:west|", "11578:west|")}
+        self.assertEqual({key: (face["built"], face["cause"], face["kit"]) for key, face in faces.items()},
+                         dict.fromkeys(("11577:west|", "11578:west|"), (True, "building", "tharbad_town")))
+
 
 if __name__ == "__main__":
     unittest.main()

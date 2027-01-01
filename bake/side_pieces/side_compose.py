@@ -137,6 +137,13 @@ HOLLOW_GROUND = (
     r"|\s+(?:of|in|on|to|at|for|from|by|with|within|between|amongst|among|under|underneath|beneath|near|behind|below|here|there|as|where|which"
     r"|that|while|and|or|but|a|is|are|was|has|have|itself|far|completely|make|contains|gives|seems?|lie|lies|lying|sits|offers|provides|suggests"
     r"|continues|stretches|covered|surrounded|hidden|close|affording|tangling|trickling|northwards|stands|opens|the|north|south|east|west)\b)")
+NATURAL_GROUND = r"(?:rock(?:s|y)?|cliffs?(?:[- ]walls?)?|bluffs?|banks?|ledges?|limestone|sandstone|granite|shale|bedrock|earth|soil|dirt|ground|hills?|scarp)"
+BUILT_THING = (r"(?:walls?|stonework|masonry|battlements?|buildings?|house|dwellings?|towers?|castles?|stairs?|stairway|staircase|steps|arch(?:es|way)?"
+               r"|bridges?|ruins?|remains|remnants|columns?|pillars?|gates?|fences?|bricks?)")
+CRUMBLING_GROUND = re.compile(r"\bcrumbl\w+(?=,?\s+(?:(?:dark|black|grey|gray|red-brown|brown|white|dry|steep|sheer|bare|exposed|solid|formerly|old|the|and)[\s,-]+){0,3}"
+                              r"(?:%s|stone)\b(?![\s-]+%s\b))" % (NATURAL_GROUND, BUILT_THING))
+GROUND_CRUMBLING = re.compile(r"\b(%s(?:\s+(?:edges?|faces?|sides?))?,?\s+(?:(?:is|are|was|were|has|have|been|seems?|appears?|looks?|mostly|partly|partially|to|be|also|now|which"
+                              r"|broken|cracked|loose|dry|tan|and)\s+){0,4})crumbl\w+(?![\s,]+%s\b)" % (NATURAL_GROUND, BUILT_THING))
 WORD_KINDS = [
     ("crevice", r"crevices?|chasms?|ravines?|fissures?|gorges?|canyons?|crevasses?"),
     ("cliff_face", r"cliffs?|precipices?|escarpments?|sheer"),
@@ -302,6 +309,10 @@ def built_enclosing(text):
     return False
 
 
+def built_said(text):
+    return GROUND_CRUMBLING.sub(r"\1", CRUMBLING_GROUND.sub("", text))
+
+
 def is_place(room):
     text = side_words.without_clauses(room.get("text"), words.ELSEWHERE)
     return bool(BUILT_PLACE.search(text) or (built_enclosing(text) and built_enclosing((room.get("text") or "").lower())))
@@ -324,7 +335,7 @@ def place_courses(rooms):
             r = rooms[rid]
             todo.extend(at[c] for c in ((r["x"] + dx, r["y"] + dy, r.get("z", 0)) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))) if c in at)
         text = " ".join(side_words.without_clauses(rooms[r].get("text"), words.ELSEWHERE) for r in sorted(group))
-        named = next((k for k, rx in WORD_RES if k in BUILT and rx.search(text)), "")
+        named = next((k for k, rx in WORD_RES if k in BUILT and rx.search(built_said(text))), "")
         course = (named, "words") if named else (pick(PLACE_KINDS, min(group), "place"), "place")
         out.update({rid: course for rid in group})
     return out
@@ -334,7 +345,7 @@ def sentences_for(room, side, without=None):
     """The room's words about `side`, lower case (cb.side_sentences(): of a sentence naming it, only the clauses that do), and the sentences that
     say what encloses the whole place ("A six feet high stone wall completes the enclosure", 110450's court): they name every side (a farm court
     is one walled place, not a side of each kind). `without` leaves out the clauses it matches."""
-    return side_words.side_sentences(room.get("text"), side, ENCLOSING, without)
+    return built_said(side_words.side_sentences(room.get("text"), side, ENCLOSING, without))
 
 
 def opposite(side):
@@ -648,6 +659,12 @@ def candidates(world, e, touch=(), drop=None):
     if plate:
         w = defaultdict(float, {k: v for k, v in w.items() if k in ("building_back", "cliff_face", "boulder_field", "crag", "ruined_wall") or why.get(k) == "words"})
     return sm.adjust(world, faces_of(world, e), w, why, ROCK_WORDS), why
+
+
+def closed_already(terrains, why, weights, named, drop):
+    stated = named | {k for k, v in why.items() if v == "closure" and weights.get(k, 0) >= 5}
+    land = any(CATALOGUE[k][0] in LAND_FAMILIES for k in stated)
+    return bool(land or named & set(BUILT)) or drop >= pw.DROP_CLOSES or any(t in WATER for t in terrains)
 
 
 def fits(kind, avail, drop, plate):
@@ -1069,7 +1086,7 @@ def compose(world, edges):
             if aloft:
                 kind, back, by, plate = cn.CANOPY, False, "aloft", False
             elif hand_kind:
-                plate = plate and e["key"] not in enclosures
+                plate = plate and e["key"] not in enclosures and e["key"] not in town
                 tries = [hand_kind] + [k for k in stand_ins(hand_kind) if k != hand_kind]
                 kind = next((k for k in tries if fits(k, avail, drop, plate)), None)
                 if kind is None:
@@ -1081,6 +1098,8 @@ def compose(world, edges):
                 kind, back, by, plate = town.get(e["key"]) or rock, False, "town_edge" if e["key"] in town else "words", False
             elif plate_course(world, e):
                 kind, back, by, plate = plate_course(world, e), False, "plate_course", False
+            elif e.get("beside_front") and not closed_already(terrain_pair(world, e), why, weights, named, drop):
+                kind, back, by = "fence", False, "beside_front"
             elif rock == "field" and fits(FIELD_WALL, avail, drop, plate):
                 kind, back, by = FIELD_WALL, False, "stone_side"
             elif place and not (named - set(BUILT)) and fits(place[0], avail, drop, plate):
@@ -1105,7 +1124,7 @@ def compose(world, edges):
             for st in stretches:
                 a0, a1 = max(st["from"], lo), min(st["to"], hi)
                 if a1 - a0 > 1e-6 and st["kind"] != kind and st["kind"] in CATALOGUE and fits(st["kind"], avail, drop, plate) and not plate \
-                        and by != "hand" and not (st["kind"] in MOUND_KINDS + COURSES and st["kind"] not in weights) and not (by in ("words", "place", "stone_side", "town_edge", "plate_course") and kind in BUILT) and by != "aloft" and not sm.skips(st["kind"], weights, world, faces_of(world, e)):
+                        and by != "hand" and not (st["kind"] in MOUND_KINDS + COURSES and st["kind"] not in weights) and not (by in ("words", "place", "stone_side", "town_edge", "plate_course", "beside_front") and kind in BUILT) and by != "aloft" and not sm.skips(st["kind"], weights, world, faces_of(world, e)):
                     pair = (a0 - lo, a1 - lo) if forward else (hi - a1, hi - a0)
                     sec.append({"kind": st["kind"], "from": round(pair[0], 2), "to": round(pair[1], 2)})
             sec.sort(key=lambda d: d["from"])

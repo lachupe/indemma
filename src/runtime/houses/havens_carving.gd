@@ -47,9 +47,8 @@ static func profile(facts: Dictionary, layout: MapLayout, rooms: PackedStringArr
 		return path.get_file().get_basename()
 	return ""
 
-static func variant(house: String, edge: String, reverse: bool) -> int:
-	var key := edge if house.is_empty() else house
-	return (key.hash() + int(reverse)) % PATINA.size()
+static func variant(edge: String, reverse: bool) -> int:
+	return (edge.hash() + int(reverse)) % PATINA.size()
 
 func _rib(start: Vector2, control: Vector2, finish: Vector2, width: float) -> void:
 	var previous := PackedVector3Array()

@@ -327,14 +327,14 @@ func ground_placement(id: String) -> Transform3D:
 
 func spot(id: String, name: String) -> Vector3:
 	var anchor: Dictionary = places(id).get("spot:" + name, {})
-	return in_room(id, WayShape.point(anchor) if not anchor.is_empty() else Vector3.ZERO)
+	return in_room(id, WholeHouse.kept_inside(catalogue, id, WayShape.point(anchor) if not anchor.is_empty() else Vector3.ZERO))
 
 func role_spots(id: String) -> Dictionary:
 	var result: Dictionary = {}
 	var anchors: Dictionary = places(id)
 	for role: String in RoomSpots.ROLES:
 		if anchors.has("spot:" + role):
-			result[role] = in_room(id, WayShape.point(anchors["spot:" + role]))
+			result[role] = in_room(id, WholeHouse.kept_inside(catalogue, id, WayShape.point(anchors["spot:" + role])))
 	return result
 
 func refresh(id: String) -> void:

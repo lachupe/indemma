@@ -398,7 +398,7 @@ func open_marble_span() -> void:
 
 func side_ways() -> void:
 	const PIECE: String = "br1219_stone_arch"
-	var half: float = TypedRead.num(BridgeModel.walk_of(PIECE), "width") / 2.0
+	var half: float = TypedRead.num(BridgeCatalogue.walk_of(PIECE), "width") / 2.0
 	var edge: float = ObjectBridges.DECK_LENGTH / 2.0
 	for middles: PackedVector2Array in [PackedVector2Array([Vector2(0.0, 1.0)]),
 			PackedVector2Array([Vector2(0.0, 1.0), Vector2(0.0, -1.0)]), PackedVector2Array([Vector2(3.5, -1.0)])] as Array[PackedVector2Array]:
@@ -509,7 +509,7 @@ func carved_once(piece: String, openings: Array[Vector3], first: Node3D, name: S
 	check(new_meshes(built[0], known) == 0, "%s: a second build draws the first one's meshes (%d new)" % [name, new_meshes(built[0], known)])
 	var kept: Variant = source.get_meta(DeckJob.KEPT)
 	source.remove_meta(DeckJob.KEPT)
-	var job := DeckJob.of(source, BridgeModel.walk_of(piece), 1.0, 0.0, true, openings)
+	var job := DeckJob.of(source, BridgeCatalogue.walk_of(piece), 1.0, 0.0, true, openings)
 	job.prepare({})
 	job.compute(true)
 	check(job.usable() and job.made[0] not in known, "%s: the worker's job carves the deck" % name)

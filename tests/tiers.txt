@@ -886,6 +886,8 @@ room_table_smoke map
 crowd_wells_smoke fast
 fight_wells_smoke fast
 log_house_inside_smoke map timeout=900
+whole_house_smoke map timeout=900
+old_kit_smoke map timeout=900
 plot_house_smoke fast
 village_lids_smoke fast
 lids_ahead_smoke fast
@@ -1068,3 +1070,4 @@ hidden_flight_smoke map
 stairs_in_sight_smoke map
 stair_trunks_smoke map
 cave_cap_ways_smoke fast
+street_row_smoke fast

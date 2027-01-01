@@ -210,18 +210,59 @@ def table_over(table):
                         "shells": table.get("shells") or {}}, table.get("edges") or ())
 
 
+DOOR_AT_WAY = 0.05
+
+
+def plot_faces(edges, table):
+    """`edges` (split into faces), each street face a plot home is the wall of marked `home.house` "plot" (legend_house_face()): the home's
+    entrance is a room of the edge table's `plots`, whose design LegendHouse.build() stands across that face with its own walls and door.
+    Only where the home closes the face whole and its door stands at the way: the face lies within the wall of the home's cell
+    (plots.legend_cell()), on the same floor, and the design's open door is at the face's middle. Any other face, and a covered way, keeps
+    what it lays."""
+    from bake.edges import plots
+    frames = table.get("frames") or {}
+    homes = {str(room): (plots.Plot.read(made["design"]), at) for made in table.get("plots") or () for at, room in enumerate(made["rooms"])}
+    return [{**e, "home": {**e["home"], "house": "plot"}} if _plot_front(e, homes, frames) else e for e in edges]
+
+
+def _plot_front(e, homes, frames):
+    from bake.edges import plots
+    from bake.inputs import open_air
+    from bake.shared.grid import CELL_UNITS
+    from bake.side_pieces import side_portals
+    own, side = _home_across(e), e.get("dir_a")
+    if own not in homes or side not in plots.OPPOSITE or side_portals.covered_on(e, "a"):
+        return False
+    home = plots.home_frame_of(frames, [own])
+    front = (frames.get(home) or {}).get("front") or {}
+    parent, cell = plots.legend_cell(frames, home, own)
+    if not cell or (str(front.get("room")), front.get("dir")) != (str(e["a"]), side):
+        return False
+    street = frames[parent]["rooms"][str(e["a"])]
+    reach = (cell[2 if side in ("north", "south") else 3] - street[2 if side in ("north", "south") else 3]) / 2.0 * CELL_UNITS
+    offset = plots.front_offset(street, cell, side)
+    plot, at = homes[own]
+    door = list(plot.cells.values())[at].get(plots.OPPOSITE[side])
+    return (door is not None and abs(open_air.floor_of(street) - open_air.floor_of(cell)) < 1e-6
+            and abs(offset) <= reach + 1e-6 and abs(door.at - offset) < DOOR_AT_WAY)
+
+
+def _home_across(e):
+    """The home's own room where side `e` is the street's face of its way, split into its faces; None for every other side."""
+    home = e.get("home") or {}
+    if e.get("b") or not e.get("a") or not e.get("edge") or home.get("face") not in ("a", "b"):
+        return None
+    own = str(e["edge"]).split("|")[0 if home["face"] == "a" else 1].split(":")[0]
+    return own if e["a"] != own else None
+
+
 def legend_house_face(e):
-    """Whether side `e` is the street's face before a legend home's house that is a hobbit's hill or a model (the edge bake's `home.house`
-    "model": LayoutPlacement.legend_house() and EdgeWays.house_stands()): the house is its own front with its own door, so that face lays no
-    wall and no doorway (held "model"). Only the face of the room the home is entered from, a way split into its faces (side_portals.one_face():
+    """Whether side `e` is the street's face before a legend home's house that is its own wall: a plot home (`home.house` "plot", plot_faces()),
+    a hobbit's hill or a model (the edge bake's `home.house` "model": LayoutPlacement.legend_house() and EdgeWays.house_stands()): the house
+    is its own front with its own door, so that face lays no wall and no doorway (held "model"). Only the face of the room the home is entered from, a way split into its faces (side_portals.one_face():
     `edge` the pair's key); the home's own face inside its frame keeps its wall. MAPEDIT.907 (decided by Fable, 2026-11-26): the Courtyard of the
     Waterside Inn 17235's south, a kit wall and doorway before Rael's Alcove's hobbit hill, "south still has city wall blocking model entrance"."""
-    home = e.get("home") or {}
-    if home.get("house") != "model" or e.get("b") or not e.get("edge") or home.get("face") not in ("a", "b"):
-        return False
-    faces = str(e["edge"]).split("|")
-    own = faces[0 if home["face"] == "a" else 1].split(":")[0]
-    return bool(e.get("a")) and e["a"] != own
+    return (e.get("home") or {}).get("house") in ("model", "plot") and _home_across(e) is not None
 
 
 def _shell_inside(e, rec, rooms, over, reach, open_world=False):
@@ -246,7 +287,7 @@ def under_model(e, rec, over, inside=None, key=None, reach=None, unreached=None,
       `inside_only`; the user, 2026-11-17, MAPEDIT.971-975: "no walls in this room" inside a Dunland hut, the model taken off);
     - a side of a room a way-in model stands over: every side but the way the model frames (the room across keeps its course either side
       of the model, FIX.381), and a kit wall whose built face is that room (its outer face is plain: the model shows it);
-    - the street's face before a legend home's hill or model house (legend_house_face()).
+    - the street's face before a legend home's hill, model or plot house (legend_house_face()).
     `reach` ({(room, side): covered}, side_pieces.run() from model_spans() and hold_proofs.holds_cover()): a building model's room's side that
     is no kit wall is the model's only where the model's drawn footprint covers its line; elsewhere it is laid from its words, nothing over the
     model's spans (decision 9, batch D4b, decided by Fable 2026-11-26: the Private Corral 13235's north, a cell from the
