@@ -10,11 +10,12 @@ verification: {"visual": "Forlond 1757 board clear of parapet, five benches, bot
 topic_plan: "self"
 fast_check: "python -m unittest tests.test_forlond_details"
 deep_check: "Street level 1757 west after scheduled bake"
-implementers: ["01a2ba48-15a0-7892-b09f-ea0ded9eaa7f", "House Kit Grey Havens"]
 stage: "in-progress"
 branch: "feat/havens-four-plots-0101"
 worktree: "mume3d-havens-four-0101"
 assignment: {"session": "01a2ba48-15a0-7892-b09f-ea0ded9eaa7f", "name": "House Kit Grey Havens", "machine": "archalpha", "worktree": "mume3d-havens-four-0101", "branch": "feat/havens-four-plots-0101", "started": "2026-12-31T22:42:05Z"}
+implementers: ["01a2ba48-15a0-7892-b09f-ea0ded9eaa7f", "House Kit Grey Havens"]
+review: {"reviewer": "freshplots", "model": "Codex", "day": "2027-01-01", "sha": "ac3acf8531", "verdict": "land", "check": ["test_forlond_details.py"], "remaining": "Scheduled bake, staged miniature and wall checks, then street-level views in storage/readings/havens-replace/review-1231/after-bake.txt", "source": "storage/readings/havens-replace/review-1231/second4.md and storage/jobs/havens-four-0101-runtime.log", "topic": {}, "recorded_by": "01a2ba48-15a0-7892-b09f-ea0ded9eaa7f"}
 ---
 
 # FIX.2458 — Grey Havens: a rough wooden prop stands in and over the low wall west of Outdoor Meeting Grounds (1757)
@@ -65,3 +66,15 @@ Capture rooms: 1757 Room-specific freestanding meeting board on west paving, 6 m
 ## Note 2026-12-31
 
 Delivery feat/havens-plots-clean-0101 @ cb0ed92228. The automatic council notice of 1757 stood on the west wall. An explicit east-facing board now stands clear of it. One local placement and one suppression, no generic change to any other town. All 7 tests in test_forlond_details pass. Fresh independent review in storage/readings/havens-replace/review-1231/second4.md. Verify after scheduled bake from 1757 west.
+
+## Independent review 2027-01-01 · ac3acf8531 · freshplots
+
+- reviewer: freshplots
+- model: Codex
+- day: 2027-01-01
+- sha: ac3acf8531
+- verdict: land
+- check: test_forlond_details.py
+- remaining: Scheduled bake, staged miniature and wall checks, then street-level views in storage/readings/havens-replace/review-1231/after-bake.txt
+- source: storage/readings/havens-replace/review-1231/second4.md and storage/jobs/havens-four-0101-runtime.log
+- recorded_by: 01a2ba48-15a0-7892-b09f-ea0ded9eaa7f
