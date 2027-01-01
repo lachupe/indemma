@@ -31,6 +31,19 @@ class Doored extends Walker:
 	func doorways(from: String, to: String, way: String, start: Vector3, goal: Vector3) -> PackedVector3Array:
 		return PackedVector3Array([door]) if from == "13" and to == "14" else super(from, to, way, start, goal)
 
+class Topped extends Walker:
+	var top: ModelTop
+
+	func _init(explorer_ports: Contexts, model: ModelTop) -> void:
+		super(explorer_ports)
+		top = model
+
+	func top_of(id: String) -> ModelTop:
+		return top if id == top.room else null
+
+	func climb_of(id: String) -> ModelTop:
+		return top if id == top.room or id == top.foot else null
+
 func made_up_map() -> MapCatalogue:
 	var map := MapCatalogue.new()
 	add_room(map, "1", Vector3i(0, 0, 0), {"east": "10"}, "The Road", {"terrain": ["ROAD"]})
@@ -93,6 +106,7 @@ func run() -> void:
 	await other_heights()
 	await out_of_a_way()
 	await off_a_model()
+	await over_a_models_climb()
 	print("open floor walk smoke %s" % ("FAILED" if failed else "OK"))
 	end_test(1 if failed else 0)
 
@@ -331,7 +345,7 @@ func off_a_model() -> void:
 		climb.append(app.window.in_room("10", point))
 	app.actor.snap(climb[0])
 	var goal: Vector3 = app.walker.player_spot("10", "")
-	app.walker.climb_model(app.actor, climb, "13", "10", SLOWLY)
+	app.walker.climb_model(app.actor, climb, PackedStringArray(), "13", "10", SLOWLY)
 	check(app.actor.target_position.is_equal_approx(goal), "down a model it ends where the player stands")
 	await follow(["10"], "down a model and over its foot's floor")
 	var start: Vector3 = app.window.in_room("10", Vector3(0.0, 0.0, -7.0))
@@ -346,7 +360,7 @@ func off_a_model() -> void:
 	for place: Vector3 in [Vector3(0.0, 0.0, -7.0), Vector3(0.0, 0.0, 6.0)]:
 		app.actor.stop_moving()
 		app.actor.snap(app.window.in_room("10", place))
-		app.walker.climb_model(app.actor, climb, "13", "10", SLOWLY)
+		app.walker.climb_model(app.actor, climb, PackedStringArray(), "13", "10", SLOWLY)
 		check(app.actor.target_position.is_equal_approx(goal), "turned back before the climb it ends where the player stands")
 		var highest: float = app.actor.position.y
 		while app.actor.moving():
@@ -355,3 +369,42 @@ func off_a_model() -> void:
 			await process_frame
 		check(highest < climb[1].y, "turned back before the climb nobody goes up it: %.2f" % highest)
 	check(app.walker.path_in_one_room("13", start, climb[-1]) == app.walker.ground_path(start, climb[-1]), "on an ordinary floor the way is today's")
+
+func model_round_the_corner() -> ModelTop:
+	var top := ModelTop.new()
+	top.room = "13"
+	top.foot = "11"
+	top.place = app.window.placement("11")
+	top.corner = Vector2(3.5, -3.0)
+	top.heights = [[2.0, 2.0], [2.0, 2.0]]
+	top.stand = Vector2(4.0, -2.5)
+	top.climb = PackedVector3Array([Vector3(4.0, 0.0, -7.0), Vector3(4.0, 1.0, -5.0), Vector3(4.0, 2.0, -3.0)])
+	return top
+
+func over_a_models_climb() -> void:
+	var top: ModelTop = model_round_the_corner()
+	var walker := Topped.new(app.contexts, top)
+	var climb: PackedVector3Array = top.route("11", "13")
+	var spot: Vector3 = walker.player_spot("11", "")
+	check(FloorRoute.between(floor_drawn("11"), local_of("11", spot), local_of("11", climb[0])).size() == 1,
+		"a corner of the floor lies between the place and the climb's foot")
+	app.actor.stop_moving()
+	app.actor.snap(spot)
+	walker.walk_into(app.actor, "11", "13", SLOWLY, "up")
+	check(app.actor.target_position.is_equal_approx(top.spot()), "up the climb it ends on the model")
+	await follow(["11"], "over the foot's floor to the climb and up")
+	walker.walk_into(app.actor, "13", "11", SLOWLY, "down")
+	check(app.actor.target_position.is_equal_approx(spot), "down the climb it ends where the player stands")
+	await follow(["11"], "down the climb and round the corner")
+	app.actor.snap(walker.player_spot("10", "north"))
+	walker.walk_into(app.actor, "10", "11", SLOWLY, "east")
+	await process_frame
+	check(walker.in_square("10", app.actor.position), "the climb is asked for in the room before still")
+	walker.walk_into(app.actor, "11", "13", SLOWLY, "up")
+	check(app.actor.target_position.is_equal_approx(top.spot()), "two quick steps end on the model")
+	await follow(["10", "11"], "two quick steps, the second up a climb")
+	app.actor.snap(climb[1])
+	walker.walk_into(app.actor, "11", "10", SLOWLY, "west")
+	check(app.actor.position.is_equal_approx(climb[0]), "another way taken half way up starts at the climb's foot: %s" % app.actor.position)
+	await follow(["11", "10"], "from the climb's foot to the next room")
+	app.actor.stop_moving()

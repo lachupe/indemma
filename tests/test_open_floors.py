@@ -11,6 +11,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
 from bake import open_floors, people_floor, play_zones
+from bake.cave_shell import step
 from bake.inputs import hand_layers
 from bake.layout import baked_layout
 from bake.shared import grid
@@ -179,7 +180,11 @@ class StepTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             store_file = os.path.join(folder, "pieces.sqlite")
             self.TINY("tiny_world").tiny_world(store_file, neighbours=neighbours)
-            play_zones.put(store_file, {"rooms": {str(rid): {"source": "cave"} for rid in play}})
+            with open(os.path.join(folder, play_zones.CAVE_FILE), "w", encoding="utf-8") as handle:
+                json.dump({"rooms": {str(rid): {"scale": 1.0, "zone": {"disc": {"at": [0.0, 0.0]}}, "why": "test"} for rid in play}}, handle)
+            with mock.patch.object(hand_layers, "read", return_value={"play_zones": []}), mock.patch.object(step, "verify", return_value=""):
+                step.zoned(folder, store_file, said.append)
+            said.clear()
             store = Store(store_file)
             try:
                 with store.tx() as tx:
@@ -242,7 +247,7 @@ class StepTest(unittest.TestCase):
                 else:
                     self.assertTrue(self.rooms(rows, pieces=pieces, neighbours=neighbours)[two]["open"])
 
-    def test_a_room_that_lost_its_play_zone_takes_an_open_floor(self):
+    def test_a_room_that_lost_its_play_zone_loses_its_piece(self):
         with tempfile.TemporaryDirectory() as folder:
             store_file = os.path.join(folder, "pieces.sqlite")
             for rooms in ({"1": {"source": "hand"}, "2": {"source": "cave"}}, {"2": {"source": "cave"}}):
