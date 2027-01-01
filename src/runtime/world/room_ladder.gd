@@ -51,6 +51,7 @@ var _ready_props: Dictionary[int, Array] = {}
 var props_replaced: int = 0
 var _props_step: Dictionary[int, int] = {}
 var _faces := JobQueue.new()
+var ways_threaded: bool = DisplayServer.get_name() != "headless"
 var _waiting: Dictionary[int, bool] = {}
 var pieces_run: int = 0
 var pieces_over: int = 0
@@ -370,6 +371,8 @@ func _ways_owner(view: MapRoomView) -> StringName:
 	return StringName("ways:%d" % view.get_instance_id())
 
 func _send_ways(view: MapRoomView) -> void:
+	if not ways_threaded:
+		return
 	for draft: WayDraft in view.way_drafts():
 		if draft.unsent():
 			_faces.run(_ways_owner(view), 0, draft.send(), draft.take)
