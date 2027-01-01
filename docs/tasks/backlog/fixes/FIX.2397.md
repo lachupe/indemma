@@ -36,7 +36,7 @@ runs anyway, after the report with the switch plan below. Read as: land step 1, 
 nothing of it was named: the new repository's name, and the moment to create it, pause the pushes and archive the old one.
 
 Constraints: ADR 0457 (the library keeps every asset, no tool removes one, the user curates), ADR 0474 (release packs).
-The baked world stays on the branches `world` and `world-prev` until FEAT.915 (release files, agreed by the user 2026-12-30) is built.
+The baked world is a release file (FEAT.915, agreed by the user 2026-12-30); the branches `world` and `world-prev` stop with its last stage.
 
 ## Measured 2026-12-30
 
@@ -106,30 +106,28 @@ store; nothing went to GitHub.
 - The independent review found eight faults in three rounds (`<storage>/fix2397/review/findings.md`), all repaired with tests. The worst: a library
   checkout that lacked a left-out picture could push and drop it from the library without `--prune`.
 
-## Switch to the new repository (plan of 2026-12-30, agreed in general by the user; name and moment still to ask)
+## Switch to the new repository (agreed in general by the user 2026-12-30; the hour still to ask)
 
-1. Step 1 lands first, on the old repository. It costs nothing there (the pictures are in its history) and stops new duplicates.
-2. Open branches merge main, so that they have the new tool. An older tool finds a left-out picture only where the old history is on disk (the archive ref),
-   not in a new clone, and an old
-   tool in a library checkout whose pull failed can drop pictures by a push.
-3. The user says when: no package, no bake, no model push. Store pushes pause for about an hour.
-4. Take the duplicates out of the newest content, make two commits (the pack versions main names, then the newest), push in parts under 2 GB with
-   `world` and `world-prev`. Measure, and pull into an empty checkout from it before anyone switches.
-5. Names: the new repository is `indemma-release-kit`, private (the user, 2026-12-30: "Repo.. call it indemma-release-kit?"; free on GitHub that day); the old one keeps `indemma-store` and is archived where it is (read-only, private). A forgotten clone can
-   then still pull and its push is refused by GitHub. Not the other way round: if the new one took the old name, a push from a forgotten clone would
-   rebase its 264 commits onto the new history (`send()`; read in the code, not tried). To change: `REPO_URL`, docs, `tools/rename_repos.py`. The local
-   folder keeps its name, so no path changes.
-6. Each clone (arch, laptop, rented machine) is switched by hand: keep the old main as `refs/archive/main` where the old history is already on disk
-   (arch, laptop), a plain new clone elsewhere. A pre-commit hook in each store clone refuses a picture that an index already names, whatever the tool's age.
-7. `data/store.json` is recorded again (`commit`, the world's `commit`) and lands.
-Way back: until step 7 lands, un-archive the old repository and point the clones at it again.
+Built and rehearsed with FEAT.915 on `feat/915-store-switch` (2027-01-01). It replaces the plan of 2026-12-30; commands and their order:
+`docs/manual/store-and-machine.md`, "A new store repository".
 
-Size after it: 4.0 GB, about 4.4 GB after two more bakes. What keeps it under 5 GB, by effect:
-- The bakes as release files of the private repository instead of branches: agreed by the user, 2026-12-30, FEAT.915. About 0.7 GB less at the start,
-  1.1 GB after two more bakes.
-- Step 4, bodies built on pull: about 0.3 GB, not 0.56.
-- Fewer pushes of unfinished models: 826 MB of the last 2610 MB were replaced within days.
-- Without any of these the new repository passes 5 GB in one to three weeks. 10 GB is GitHub's recommended maximum, not a block.
+1. Before it: step 1 (landed), FEAT.915 (bakes as release files; landed, its last stage is that branch), and every branch that pushes or pulls merges main.
+   Until then an older tool can push a picture again; the guard in each store clone refuses that.
+2. The user names the hour, and the repository is created then: `indemma-release-kit`, private (the user, 2026-12-30: "Repo.. call it
+   indemma-release-kit?"). No package, bake, landing or store push from the build until the new record is on main.
+3. `tools/store_switch.py build`, `push`, `files`, `clone`, `record`; the record (`data/store.json`) lands. Then `clone` on each other machine after it fetched main.
+   The bakes' release files are copied too, because they belong to the repository.
+4. The old repository keeps the name `indemma-store`, gets a README line that says where the store went, and is archived (read-only, private), never deleted.
+   This is done last, when a pull from the new one into an empty checkout was compared.
+
+Way back: until the record lands, the old repository has everything; nothing in it was changed.
+
+What the new one holds: the newest content, under it the pack versions named by main and by each release that still has its baked world (v0.3.1, v0.5.0,
+v0.6.0, v0.6.1, v0.6.2). Versions named only by older releases or branches stay in the old repository; `tools/store.sh check` names the command that fetches them.
+Keeping those of every release would add about 1164 MB before packing.
+
+Size, measured 2027-01-01 in the rehearsal: 3708 MB instead of 6396 MB, and no bake adds to it any more. What keeps it under 5 GB after that: step 4 (bodies
+built on pull, about 0.3 GB) and fewer pushes of unfinished models (826 MB of 2610 MB were replaced within days). 10 GB is GitHub's recommended maximum, not a block.
 
 ## Plan (proposals, not decisions)
 
@@ -183,7 +181,7 @@ a trial against a local bare repository made from the real store, before anythin
 
 ## Handoff / resume
 
-Updated: 2026-12-30
+Updated: 2027-01-01
 Commit: fix/2397-store-duplicates @ d6f5ca18fb (step 1 only; the ticket stays open for steps 2 to 4)
 Validation: independent review "land" for that commit; `tools/quick_gate.sh --landing` PASSED on it, 18 Python modules, no Godot test selected
 (`<storage>/fix2397/logs/gate.log`); handover_check ok. Not sent to the coordinator yet.
@@ -192,8 +190,8 @@ Nothing the bake writes changes. Never start a bake for it: it rides with the ne
 Step 1 is on main since 2026-12-30 (package bake1230e, 738ef9d5ac). First real push under it: props, store commit 182003aa (MAPEDIT.1814, another session):
 5616 files in the manifest, 4073 stored, 1543 (641 MB) only inside their .glb; each of them cut out and its sha256 right, none missing, none lost from
 the manifest (`<storage>/fix2397/check_push.py`).
-Next action: FEAT.915 (bakes as release files) lands with the next bake that runs anyway; then ask the user for the hour of the switch and tell the landing
-session: no package, bake or landing may run in it.
+Next action: the last stage of FEAT.915 lands with a bake that runs anyway; then ask the user for the hour of the switch and tell the landing session.
+After the switch: step 3 (size guard) and step 4.
 Blockers / unverified: the hour of the switch; the bundle of 2026-10-29 counts as lost. The user, 2026-12-30: "Either gone or in the
 WD backup". Looked for by name on the WD drive (the project's backup folder: `keep/`, its archive, the cleanup, removed-checkout and release folders, the
 packed home data; the drive's top folders two or three levels deep) and in the store clone: not found, and the clone has no commit older than the cut. Not every
