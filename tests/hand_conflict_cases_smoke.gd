@@ -32,6 +32,7 @@ func made_up_rooms(given: Dictionary) -> Dictionary:
 
 func laid(rooms: Dictionary, given: Dictionary) -> Dictionary:
 	var map: MapCatalogue = made_up_catalogue(rooms)
+	BakedFixture.bake_input(map)
 	var edited: String = "user://hand-conflicts-%d-%d.json" % [OS.get_process_id(), scratch.size()]
 	scratch.append(edited)
 	AtomicFile.write_text(edited, JSON.stringify({"schema": 4, "world": "mume", "rooms": given.get("rooms", {}), "spaces": given.get("spaces", {})}))
@@ -78,10 +79,14 @@ func geo_refuses_an_end_with_a_conflict(rooms: Dictionary) -> void:
 	var tool := GeoTool.new()
 	tool.journal.dir = "user://hand-conflicts-journal-%d" % OS.get_process_id()
 	tool.use_world(world["map"], world["overlay"], edited)
-	var planned: Dictionary = tool.plan_script("space space:tunnel\nsreject\n")
+	var dissolved: Dictionary = tool.plan_script("space space:tunnel\nsreject\n")
+	check(bool(dissolved["ok"]) and ((dissolved["after"] as Dictionary).get("conflicts", []) as Array).is_empty(),
+		"a dissolved tunnel the rules find again keeps a frame of its own, clear of the world's rooms: %s" % [dissolved["after"]])
+	var back_to_the_world: String = "space space:tunnel\nsreject\nspace space:room-10\nsreject\n"
+	var planned: Dictionary = tool.plan_script(back_to_the_world)
 	var conflicts: Array = (planned["after"] as Dictionary).get("conflicts", [])
 	check(bool(planned["ok"]) and conflicts.size() == 1, "a plan that puts the tunnel back on the world's cells says what it ends in: %s" % [planned])
-	var refused: Dictionary = tool.apply_script("space space:tunnel\nsreject\n")
+	var refused: Dictionary = tool.apply_script(back_to_the_world)
 	var why: String = str(refused.get("error", ""))
 	check(not bool(refused["ok"]) and not bool(refused["written"]) and "(11)" in why and "(31)" in why and "the spec west" in why,
 		"an apply that ends with a room on another is refused, both rooms and who placed them named: %s" % why)
