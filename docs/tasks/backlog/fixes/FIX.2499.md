@@ -32,7 +32,7 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 - At eye level on the bridge in 5110 no floor is seen below the deck.
 - Every other room looks as before, the Moria bridges included.
-- No bake step wakes.
+- Needs the bake: steps 5 and 8t and the world input wake.
 
 ## Validation
 
