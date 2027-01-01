@@ -75,3 +75,7 @@ Capture rooms: 115795 115827 115714 115929
 - remaining: First 17 placements only. Six offsets and two additional skipped storeys need inspection. Check the pit, sinkhole, stair and one-way drops in game after the next shared bake.
 - source: storage/readings/dg-layout/review.md and review-generated.log
 - recorded_by: 01a2cdfb-eb5a-7ec1-8c90-e88590316e74
+
+## First placement pass and verification
+
+Pushed mapedit/dg-crossings at 4da5703949. The source layout probe (storage/readings/dg-layout/probe.json, job dg1852-roomcheck) gives exactly 17 moved centres of 277, all 607 destinations preserved, no clashes, lost, stale or dead lines. Seven moved-room end warnings in check.log are inherited, all seven got closer. Across the frame 53/61 descents satisfy the stack rule, up from 48. Six offsets and two other skipped levels remain. 77 tests passed. The full room fingerprint with the extra fixture timed out at baseline. Reused the other proofs and checked all 277 using --rooms, 0 differences against the previously baked world, unchanged arrows and entrances. Only the source probe reflects this edit before refresh. Independent review in storage/readings/dg-layout/review.md. Interactive comparison in knowledge proposals/dol-guldur-2026-12-31/crossings.html. Job dg1852-gate is queued. After the gate check handover, then coordinate a found refresh and the next planned landing bake. Visual acceptance remains open.
