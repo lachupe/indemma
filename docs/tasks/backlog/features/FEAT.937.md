@@ -72,5 +72,5 @@ Updated: 2027-01-01
 Commit: feat/edhil-silver-span-0101 @ 21b8ab4c0c
 Implemented: the whole design without the simpler shape at a distance, and the mend after the first look
 Validation: the landing gate passed on 425a256a45; after it a merge of main and the mend, covered by the package's own gate (the coordinator, 5de8e16728d1)
-Next action: the architect's verdict on the second batch (board 8d00d467a9fe), then hand over
-Blockers / unverified: the architect's verdict; the cost on a weak GPU
+Next action: the coordinator lands it; in the FIX.2486 looks after the shared bake compare the dashes along the slat lips and the thin lines at the lower edge of the view from above
+Blockers / unverified: the cost on a weak GPU. The architect said LAND as shown at 21b8ab4c0c and accepts the fine dashes from above (board 50e6e02e0e65)
