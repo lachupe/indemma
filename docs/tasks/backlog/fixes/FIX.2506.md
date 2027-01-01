@@ -8,8 +8,10 @@ renamed_from: []
 owner: "unassigned"
 verification: {}
 landed: "c257659947be 2027-01-01"
+implementers: ["Bugfixing"]
+review: {"reviewer": "independent reviewer of review 387", "model": "Fable", "day": "2027-01-01", "sha": "4a366ed1dc", "verdict": "land", "check": ["test_shared_split.py", "test_quick_gate_cache.py"], "remaining": "Review 387 passes the Python part only and held the engine part at 436ce5d1da until it ran; the windowed quit with memory perturbed was not tried.", "source": "<storage>/topics/bugfixing-1230/review-387.md", "landed": "c257659947be 2027-01-01", "topic": {}, "recorded_by": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a"}
 stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 name the builder with ticket_review.py attribute FIX.2506 --session=ID"
+stage_note: "Missing to close: the rest of the work: Review 387 passes the Python part only and held the engine part at 436ce5d1da until it ran; the windowed quit with memory perturbed was not tried.; a review of what landed (7 commit(s) with changes after the judged 4a366ed1dc)"
 ---
 
 # FIX.2506 — A headless engine crashes while it closes after passed checks, and the shared test runner blames the next check in the list
@@ -56,3 +58,15 @@ Found 1 Jan 2027 while sorting the map reds of 0.6.3 (FIX.2502). In the map run 
 ## Note 2027-01-01
 
 1 Jan 2027, three more: 10:41 (mume3d-bf-2368) and 11:15:12, 11:15:53 (feat/939-model-is-floor-0101 @ 5fd6824485, shared lists ending with gems_schema_smoke and room_tiles_smoke). All checks passed first, then SIGABRT after a fault in pthread_mutex_lock at close, the same top frames in all three (coredumpctl 2485090, 3364261, 3367363).
+
+## Independent review 2027-01-01 · 4a366ed1dc · independent reviewer of review 387
+
+- reviewer: independent reviewer of review 387
+- model: Fable
+- day: 2027-01-01
+- sha: 4a366ed1dc
+- verdict: land
+- check: test_shared_split.py, test_quick_gate_cache.py
+- remaining: Review 387 passes the Python part only and held the engine part at 436ce5d1da until it ran; the windowed quit with memory perturbed was not tried.
+- source: <storage>/topics/bugfixing-1230/review-387.md
+- recorded_by: 2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a
