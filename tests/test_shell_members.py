@@ -117,6 +117,24 @@ class OpenFaces(unittest.TestCase):
         self.assertNotIn("open", shell_members.record(ROOMS, FRAMES))
 
 
+class KeptHewnStone(unittest.TestCase):
+    def test_the_frames_told_to_keep_their_hewn_stone_are_read_back(self):
+        with tempfile.TemporaryDirectory() as folder:
+            pilot, path = os.path.join(folder, "pilot.json"), os.path.join(folder, "pieces.sqlite")
+            with open(pilot, "w", encoding="utf-8") as handle:
+                json.dump({"hewn_kept": {"space:deep": "its own stage", "space:elsewhere": "its own stage"}}, handle)
+            with mock.patch("bake.cave_shell.step.PILOT", pilot):
+                kept = shell_members.hewn_kept(FRAMES)
+            store = Store(path)
+            with store.tx() as tx:
+                shell_members.put(tx, ROOMS, FRAMES, None, None, kept)
+            store.close()
+            read = shell_members.read(path)
+        self.assertEqual(read["hewn_kept"], ["space:deep"])
+        self.assertEqual(read, shell_members.record(ROOMS, FRAMES, None, None, kept))
+        self.assertNotIn("hewn_kept", shell_members.record(ROOMS, FRAMES))
+
+
 class Readers(unittest.TestCase):
     def test_a_kept_world_and_the_release_use_the_same_edge_table(self):
         table = {"frames": {"space:deep": {"rooms": {"7": []}}}, "edges": []}

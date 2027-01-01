@@ -754,6 +754,18 @@ def held_in(value, lo, hi):
     return min(max(value, lo + keep), hi - keep)
 
 
+def led_across(rooms, said, room, side):
+    """The id of the built room that `room`'s own exit `side` (`said`: its entry of the map) leads to, where it lies right across that side: a way
+    only one of the two rooms has is an edge of one face, which names no room across. None for any other."""
+    leads = {str(far) for way, far_rooms, *_rest in said.get("exits") or () if way == side for far in far_rooms}
+    at = side_point(room, STEP[side])
+    for k in sorted(leads & set(rooms)):
+        line = shared_side(room, rooms[k]) if rooms[k].owner == "built" and rooms[k].storey == room.storey else None
+        if line and step_to(room, line) == STEP[side] and line[0] <= at[0] <= line[2] and line[1] <= at[1] <= line[3]:
+            return k
+    return None
+
+
 def set_crossings(rooms, doc, index=None):
     """Every room's `crossings` ({step: plan point}) from the way records' side rows (bake/ways/way_records.py side_rows()): ONE point a way,
     on the side it crosses, the same for the rooms either side of it, for every way that touches a shell room. A way out of the frame or to a room not beside it crosses at its own
@@ -1240,7 +1252,7 @@ def load_from(inputs) -> Place:
         for s, d in (("a", e.get("dir_a")), ("b", e.get("dir_b"))):
             k = e.get(s)
             if k in rooms and rooms[k].shell and d in STEP:
-                other = b if s == "a" else a
+                other = (b if s == "a" else a) or led_across(rooms, names.get(k) or {}, rooms[k], d)
                 place.stubs.append((k, STEP[d], way, other))
                 if e.get("kind") == "drawn":
                     place.drawn.add((k, STEP[d]))

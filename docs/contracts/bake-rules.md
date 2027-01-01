@@ -266,10 +266,10 @@ the partner on the room's own face; between two roofed rooms each face shows its
 the wall's own module in each bay with the owner's face and index, a blind or bare face closing both, and treats a kit and its inside partner as one wall only as that pair's own pieces.
 Between a room the cave shell draws and a built room of the same frame no kit of hewn stone stands on the cave's face (fact side.rock_side): step `7` names that face in the edge table, the cave's rock draws it and closes round the way's arch,
 and the built room keeps its own wall, gate and corner posts. At a door the built gate stands only where its kit's own leaf fits it.
-A cave room whose words tell of worked walls keeps the hewn stone it shows: they make the walls smooth, or, where they do not call them rough, dwarves built the room and its words state what the walls are of or put ornament on them.
+So does a cave room whose words tell of worked walls. Only in a frame that `hewn_kept` of `data/cave_shell_pilot.json` names does such a room keep the hewn stone it shows: its words make the walls smooth, or, where they do not call them rough, dwarves built the room and its words state what the walls are of or put ornament on them.
 *Held by* `tests/test_wall_inside_partner.py`, `tests/test_edges_kits.py`, `tests/test_side_kits.py`, `tests/test_one_wall_a_side.py`,
 `tests/test_wall_kits.py`, `tests/test_rock_sides.py`.
-*From* 0174, FIX.2246.
+*From* 0174, FIX.2246, FEAT.932.
 
 **5.13 A roofed house wears as much of its roof as its own words leave.** The state is one of whole, holed, half and gone (fact house.roof_state; data/vocab/room_words.json kit_house.ROOF_HOLED, ROOF_HALF, ROOF_GONE), read from the room's own description: never a smoke hole, a roof that could
 collapse, a negation, or another building seen from the room. A hand row `roof_state` stands first; the hand word `unknown` says the roof cannot be read from the words (a skylight, a hole in the ceiling, an open side): the room's baked roof is then empty and no drawn house changes. A house takes the worst state of its rooms. Holed and half are cut into the roof of its plot house or its town's crown. A house whose roof is gone is a named ruin (fact house.ruin):

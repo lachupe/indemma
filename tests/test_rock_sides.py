@@ -203,14 +203,14 @@ NOT_MADE = {"rough words of a dwarven wall": fact("a tunnel . the walls are only
 
 
 class TheWorkedRooms(unittest.TestCase):
-    """A cave room whose words tell of worked walls keeps the stone it shows."""
+    """A cave room whose words tell of worked walls keeps the stone it shows in a frame that is told to, and nowhere else."""
 
     def facts(self, cave):
         return {"c": cave, "h": fact("a hall .")}
 
-    def settled_by(self, cave, kind="open", face="a", times=1):
+    def settled_by(self, cave, kind="open", face="a", times=1, kept=("f",)):
         table = table_of(edge(face, kind))
-        told = side_pieces.told_of(table, self.facts(cave))
+        told = side_pieces.told_of(table, self.facts(cave), kept)
         return [rock_sides.settle(table, {"c"}, told) for _ in range(times)], table["edges"][0]
 
     def test_a_worked_room_is_left_as_it_is_and_every_other_changes(self):
@@ -222,9 +222,17 @@ class TheWorkedRooms(unittest.TestCase):
                     counts, e = self.settled_by(said, kind, face)
                     self.assertEqual((counts, e[rock_sides.FIELD]), ([1], face), (why, face, kind))
 
+    def test_worked_walls_are_the_rocks_too_where_no_frame_keeps_them(self):
+        for face in KEYS:
+            for kind in ("closed", "open"):
+                for why, said in {**MADE, **NOT_MADE}.items():
+                    for kept in ((), ("another",)):
+                        counts, e = self.settled_by(said, kind, face, kept=kept)
+                        self.assertEqual((counts, e[rock_sides.FIELD], e["owned_by"]), ([1], face, {"room": "h", "by": "rock"}), (why, face, kind, kept))
+
     def test_the_words_of_the_built_room_do_not_count(self):
         table = table_of(edge("a"))
-        self.assertEqual(rock_sides.settle(table, {"c"}, side_pieces.told_of(table, {"c": NOT_MADE["no reading"], "h": MADE["smooth words, no maker"]})), 1)
+        self.assertEqual(rock_sides.settle(table, {"c"}, side_pieces.told_of(table, {"c": NOT_MADE["no reading"], "h": MADE["smooth words, no maker"]}, ("f",))), 1)
 
     def test_settled_twice_is_settled_once(self):
         for said in (*MADE.values(), *NOT_MADE.values()):
@@ -237,7 +245,7 @@ class TheWorkedRooms(unittest.TestCase):
         for face in KEYS:
             for why, said in {**MADE, **NOT_MADE}.items():
                 asked = []
-                rock = {"rooms": ["c"], "watery": [], "worked": sorted(rock_sides.worked_of(self.facts(said)))}
+                rock = {"rooms": ["c"], "watery": [], "worked": ["c"] if said in MADE.values() else []}
 
                 def mark(e, rooms, watery, made, asked=asked, face=face, to=rock_sides.marked):
                     asked.append(to(edge(face), rooms, watery, made).get(rock_sides.FIELD))
