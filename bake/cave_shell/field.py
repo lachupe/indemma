@@ -348,13 +348,25 @@ class Hollows:
 
 def blind_past(place, room, other, step):
     """How far beyond `room`'s side its way across `step` to `other` runs where it ends blind: STUB_PAST, or as
-    much short of the side where another cave room lies right across it, for the way does not lead there."""
-    o = place.rooms.get(str(other))
-    if o is not None and o.shell and o.storey == room.storey and lies_across(room, o, step):
+    much short of the side where a cave room lies right across it that the way does not lead to, or that has an exit of its own on that side
+    to another room (Place.shut)."""
+    if opens_across(place, room, other, step):
         return STUB_PAST
     at, wide = R.side_point(room, step), end_half(room)
     near = [r for r in place.on(room.storey) if r.id != room.id and lies_across(room, r, step)]
     return -STUB_PAST if any(meets_way(R.shared_side(room, r), at, wide) for r in near) else STUB_PAST
+
+
+def way_past(place, room, other, step):
+    """How far beyond `room`'s side its way across `step` to `other` runs (blind_past() where it ends blind)."""
+    return blind_past(place, room, other, step) if R.end_of(place, room.id, other, step) == R.OUT_END else STUB_PAST
+
+
+def opens_across(place, room, other, step):
+    """Whether `room`'s way across `step` leads into the cave room `other` right across that side and is not shut (Place.shut)."""
+    o = place.rooms.get(str(other))
+    return o is not None and o.shell and o.storey == room.storey and lies_across(room, o, step) \
+        and (room.id, (int(step[0]), int(step[1]))) not in place.shut
 
 
 def lies_across(room, other, step):
@@ -1307,11 +1319,10 @@ class StoreyField:
         return R.end_of(self.place, r.id, other, direction)
 
     def past(self, r, other, direction):
-        return blind_past(self.place, r, other, direction) if self.end(r, other, direction) == R.OUT_END else STUB_PAST
+        return way_past(self.place, r, other, direction)
 
     def beside_shell(self, r, other, direction):
-        o = self.place.rooms.get(other)
-        return o is not None and o.shell and o.storey == r.storey and lies_across(r, o, direction)
+        return opens_across(self.place, r, other, direction)
 
     def kept(self, name, make):
         """What `make`() gives, made once a field: the field alone holds it, never its place or its rooms, whose pickle names a kept task."""

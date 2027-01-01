@@ -267,8 +267,9 @@ the wall's own module in each bay with the owner's face and index, a blind or ba
 Between a room the cave shell draws and a built room of the same frame no kit of hewn stone stands on the cave's face (fact side.rock_side): step `7` names that face in the edge table, the cave's rock draws it and closes round the way's arch,
 and the built room keeps its own wall, gate and corner posts. At a door the built gate stands only where its kit's own leaf fits it.
 The cave's rock also draws the face of a cave room whose words tell of worked walls; only in a frame that `hewn_kept` of `data/cave_shell_pilot.json` names does such a room keep its hewn stone. Words tell of worked walls where they make the walls smooth, or where, not calling them rough, dwarves built the room and its words state what the walls are of or put ornament on them.
+A way only one cave room has, into the cave room right across that side, opens into it, unless that cave has an exit of its own on the same side to another room or to one the map does not know; then it stays shut. A shut way, a hidden way only one of the two caves has, and a way that leads elsewhere while another cave lies right across its side end in the dark 1.2 units before the side, rock standing between the two caves (fact shell.side_end).
 *Held by* `tests/test_wall_inside_partner.py`, `tests/test_edges_kits.py`, `tests/test_side_kits.py`, `tests/test_one_wall_a_side.py`,
-`tests/test_wall_kits.py`, `tests/test_rock_sides.py`.
+`tests/test_wall_kits.py`, `tests/test_rock_sides.py`, `tests/test_cave_shell_ways.py`, `tests/test_cave_shell.py`.
 *From* 0174, FIX.2246, FEAT.932.
 
 **5.13 A roofed house wears as much of its roof as its own words leave.** The state is one of whole, holed, half and gone (fact house.roof_state; data/vocab/room_words.json kit_house.ROOF_HOLED, ROOF_HALF, ROOF_GONE), read from the room's own description: never a smoke hole, a roof that could

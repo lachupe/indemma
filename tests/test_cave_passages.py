@@ -83,8 +83,10 @@ class OneWayOut(unittest.TestCase):
     def test_it_runs_into_the_built_room_that_lies_right_across(self):
         self.assertEqual(self.led(), "2")
 
-    def test_it_ends_blind_where_no_built_room_lies_right_across(self):
-        self.assertIsNone(self.led(owner="natural"))
+    def test_it_names_the_cave_that_lies_right_across(self):
+        self.assertEqual(self.led(owner="natural"), "2")
+
+    def test_it_ends_blind_where_its_room_does_not_lie_right_across(self):
         self.assertIsNone(self.led(side="north"))
         self.assertIsNone(self.led(far=(12, 10)))
         self.assertIsNone(self.led(leads="9"))

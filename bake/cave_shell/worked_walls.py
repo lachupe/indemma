@@ -275,7 +275,7 @@ def standing_bays(f, room):
         return bays
     before = {row[:2] + (getattr(row[2], "id", None),) for row in f.open_ways(False)}
     cut = [row for row in f.open_ways() if row[0] == room.id and row[:2] + (getattr(row[2], "id", None),) not in before]
-    lines = [line for r, d, _w, _o in f.cuts if r.id == room.id for line in fields.stub_lines(r, d)]
+    lines = [line for r, d, _w, o in f.cuts if r.id == room.id for line in fields.stub_lines(r, d, f.past(r, o, d))]
     collars = [box for box in f.collars if box not in f.before.collars]
     collars += [passage_box(room, row) for row in f.place.passages if row[0] == room.id and row not in f.before.place.passages]
     return bays._replace(stations=tuple(at for at in bays.stations if not in_the_way(room, bays, at, None, lines, collars)

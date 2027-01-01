@@ -408,10 +408,10 @@ def in_built(place, storey, view):
     return out
 
 
-def beside(r, o, step):
-    """Whether room `o` lies across room `r`'s side `step` (dx, dy) on its storey."""
+def beside(place, r, o, step):
+    """Whether room `o` lies across room `r`'s side `step` (dx, dy) on its storey, the way there not shut (rooms.Place.shut)."""
     side = R.shared_side(r, o) if o is not None and o.storey == r.storey else None
-    return side is not None and R.step_to(r, side) == (int(step[0]), int(step[1]))
+    return side is not None and R.step_to(r, side) == (int(step[0]), int(step[1])) and (r.id, (int(step[0]), int(step[1]))) not in place.shut
 
 
 def reaching(points, past):
@@ -431,7 +431,7 @@ def ways(place, storey):
         if r.storey != storey:
             continue
         o = place.rooms.get(other)
-        if beside(r, o, step):
+        if beside(place, r, o, step):
             into = "shell" if o.shell else "built"
             past = -0.1 if not o.shell else 1.0
         else:
@@ -1061,7 +1061,7 @@ def way_ends(place, storey):
     out = []
     for k, step, _kind, other in list(place.stubs) + [(k, s, "secret", o) for k, s, _d, o in place.secrets]:
         r, o = place.rooms[k], place.rooms.get(other)
-        if r.storey != storey or beside(r, o, step):
+        if r.storey != storey or beside(place, r, o, step):
             continue
         x0, y0, x1, y1 = way_end(r, step, blind_past(place, r, other, step))
         out.append((min(x0, x1) - END_KEEP, -max(y0, y1) - END_KEEP, max(x0, x1) + END_KEEP, -min(y0, y1) + END_KEEP))

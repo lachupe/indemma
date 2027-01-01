@@ -13,7 +13,7 @@ from itertools import combinations
 import numpy as np
 
 from bake.cave_shell import blocks, laid_floors, mesh, packing, rooms as R, surface, tone, ways, worked_walls
-from bake.cave_shell.field import COLLAR, CUT_BLEND, PASSAGE_PAST, STUB_PAST, StoreyField, holds_its_ways, level_ways, stub_lines, walk_to
+from bake.cave_shell.field import COLLAR, CUT_BLEND, PASSAGE_PAST, StoreyField, holds_its_ways, level_ways, stub_lines, walk_to, way_past
 
 INWARD = 6.5      # units the patch reaches into the room from its side, at least
 LEAN_CLEAR = 3.5  # units past where the tiles' hollow begins along the way that it reaches, at least: the rock closing the way leans out
@@ -21,7 +21,7 @@ LEAN_CLEAR = 3.5  # units past where the tiles' hollow begins along the way that
                   # top behind as a shard hanging over the room (FIX.655: 110035, whose hollow ends just short of the room's middle)
 ACROSS = 6.5      # units either side of the way
 LAP = 0.4         # how far the patch runs under the rock it replaces, but for its far end
-END_PAST = STUB_PAST + 0.6   # past the side, for a way that leaves the shell
+END_PAST = 0.6   # past the end of a way that leaves the shell (field.way_past())
 WINDOW = 6.0      # units round the patch over which its field is meshed (mesh.build() closes the outline at the window's border)
 PASSAGE_ROUND = PASSAGE_PAST + 1.0   # units round a side passage's hollow, its melt into the rooms'
 CLEAR_IN = 1.5    # units in from its edges at which a patch is all but its own field (field.CUT_BLEND)
@@ -138,7 +138,7 @@ def level_box(place, row, main=None):
     r, o = place.rooms[room], place.rooms.get(other)
     side = R.shared_side(r, o) if o is not None and o.shell and o.storey == r.storey else None
     meets = side is not None and R.step_to(r, side) == (int(direction[0]), int(direction[1]))
-    past = R.CELL if R.end_of(place, room, other, direction) == R.OPEN_END else END_PAST
+    past = R.CELL if R.end_of(place, room, other, direction) == R.OPEN_END else way_past(place, r, other, direction) + END_PAST
     box, far = bounds(r, direction, 0.0 if meets else past, reach(main, r, direction))
     return around(box, bays_of(place, (room, row[2]), main)), far, meets
 
@@ -163,7 +163,7 @@ def bays_of(place, way, main):
     step = tuple(row[1])
     return [strip for own in level_ways(place, room.storey, [row])
             if own[0] == room.id and own[1] == step and (own[2] is None or own[2].id == str(row[3]))
-            for strip in worked_walls.taken_by(main, room, worked_walls.level_opening(main, own), stub_lines(room, row[1]))]
+            for strip in worked_walls.taken_by(main, room, worked_walls.level_opening(main, own), stub_lines(room, row[1], way_past(place, room, row[3], row[1])))]
 
 
 def around(box, strips):
