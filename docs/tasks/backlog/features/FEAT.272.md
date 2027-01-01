@@ -233,3 +233,7 @@ User: “Most oftne players see the room fro man angle, likely south to north. S
 ## 2027-01-01 · Connector atlas and paired opening trials
 
 Private knowledge findings/vertical-0101 @ 64545f31, studies/vertical-2027-01-01. See atlas.html (16 proposals), catalogue.html, outdoors.md and paired.md. Tested paired.py on 386 ordinary pairs. Pilot 17716–17717 ladder text NW vs east support and 118092–118093 stairs separate expanded boxes by 0.369 plan units. Paper trials only. Check both landings, apertures and closed skins before new assets, layout changes or global fitting picks. No game change, Godot run or bake.
+
+## 2027-01-01 · Pilot implementation
+
+User “Sounds good, go ahead with the paired placement and opening catalogue. Start with the barn and logging shed and show me the before and after in Godot.” Pilot before kiln, existing assets, same views of both rooms per pair, isolate from release bake. Codex workers implement, lead reviews and architects.
