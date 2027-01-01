@@ -10,6 +10,7 @@ verification: {"visual": "The doorway seen from the room is clear of its own roo
 topic_plan: "docs/plan/house-kit-track.md"
 fast_check: "tests/test_whole_houses.py measures the eave of the inside plans"
 deep_check: "A walk through each example with the camera watched on the matching build"
+track: "House kit"
 ---
 
 # FIX.2515 — Inside a country house the eave of its own roof hangs before the doorway
