@@ -610,8 +610,8 @@ class Footing(unittest.TestCase):
         ground = land(lambda X, Y: np.where(X > 20.0, 40.0, 10.0))
         x, one = np.array([20.9 + 16.0 / 8]), np.ones(1)
         z, r, h, ok = piece_footing.footing(ground, x, 0 * one, 2.0 * one, 2.0 * one, 0.2 * one, 0.5 * one, 0 * one, 3.0 * one, SEEN=2.0 * one)
-        if ok[0]:
-            self.assertEqual(len(piece_footing.loose_hanging(ground, x, 0 * one, z, 2.0 * r)), 0)
+        self.assertTrue(ok[0], "a smaller rock fits on the edge: it is laid, not dropped")
+        self.assertEqual(len(piece_footing.loose_hanging(ground, x, 0 * one, z, 2.0 * r)), 0)
 
     def test_a_loose_rock_on_flat_ground_stands_as_it_was_laid(self):
         laid, _ = self.loose_on(flat_ground())
@@ -1769,6 +1769,17 @@ class CoarseBodies(unittest.TestCase):
             head = json.loads(raw[8:8 + struct.unpack("<I", raw[4:8])[0]])
             self.assertNotIn("faceless", head)
             self.assertLessEqual(set(keys), set(head["edges"]))                # the bake's: no old builder there
+
+    def test_the_rocks_at_a_slopes_foot_lie_before_it_and_not_up_it(self):
+        from bake.side_pieces import side_bodies as sb
+        g, ground = side_geo(16.0), land(lambda X, Y: 10.0 + 2.0 * np.clip(Y, 0.0, None))
+        us, feet = sb.foot_line(sp, g, ground)
+        for body in ("ridge", "escarpment"):
+            for seed in range(8):
+                laid = sb.lay_foot(sp, g, random.Random(seed), body, ground)
+                self.assertGreater(len(laid), 5)
+                for p in laid:
+                    self.assertLessEqual(p.v, float(np.interp(p.u, us, feet)) + 1e-6, (body, seed))
 
     def test_fix496_a_ridge_side_the_land_closes_in_part_is_closed_along_the_rest(self):
         """FIX.496 (the user, 2026-11-13: "north is fully open, though there is no exit at all", MAPEDIT.624 and twelve more): a ridge or escarpment

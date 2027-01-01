@@ -226,6 +226,8 @@ class Ground:
         x0, x1, y0, y1 = np.clip(ix, 0, w), np.clip(ix + 1, 0, w), np.clip(iy, 0, d), np.clip(iy + 1, 0, d)
         c = self.cuts
         split = ((c[y0, x0] & 3) != 0) | ((c[y0, x1] & 2) != 0) | ((c[y1, x0] & 1) != 0)
+        if not split.any():
+            return np.full(X.shape, np.nan), np.full(X.shape, np.nan)
         corners = [self.fine[y, x].astype(float) for y in (y0, y1) for x in (x0, x1)]
         return np.where(split, np.minimum.reduce(corners), np.nan), np.where(split, np.maximum.reduce(corners), np.nan)
 
@@ -879,6 +881,74 @@ def wall_slot(kind, ps, a, b, attempt):
     return kind == "drystone_wall" and attempt < 2 and b - a >= gap_rule.WALL_SLOT_MIN and any(wall_beside(ps, a, b))
 
 
+SHOW_MOST, SHOW_ROUNDS, SHOW_PLACES, SHOW_TALL, SHOW_H = 1.2, 3, 4, 3.5, 7.0
+BROAD_LAST = {"drystone_wall"}
+
+
+def over_seen(p, ground, floor):
+    """How far piece `p` tops out over the higher of the ground at its foot and the room's `floor`."""
+    here = float(ground.at(p.x, p.y))
+    return p.z + p.h - (here if floor is None else max(here, floor))
+
+
+def sunk_closer(p, g, ground, floor):
+    return p.mesh in LOOSE_MESHES and p.lift <= 0 and closes(p, floor=g.floor) and over_seen(p, ground, floor) < SHOW_MOST
+
+
+def places_across(g, kind, ground, u, ps, band):
+    """The places v across side `g`'s band at `u`: on the line of its course, then there and where pieces stand, the highest land first."""
+    vs = np.array([*np.arange(g.lo + 0.4, g.hi - 0.39, 0.4), *(p.v for p in ps if abs(p.u - u) <= max(1.0, p.ar))])
+    X, Y = g.xy(np.full(len(vs), u), vs)
+    high = vs[np.argsort(-np.round(np.asarray(ground.at(X, Y), float), 2), kind="stable")] if len(vs) else vs
+    return [float(v) for v in (line(band, kind, u), *high[:SHOW_PLACES])]
+
+
+def shown_filler(g, rng, kind, u, v, w, ground, support, ways, clear, floor, over, gap):
+    """One filler at (u, v) that closes side `g` and shows, else None: a thicket is laid as tall as that takes, and as broad as such a height wants."""
+    p = off_ways(g, ground, clear, inside_gap(g, make(g, rng, kind, "filler", u, w, v), *gap))
+    p = rubble_of(g, rng, p) if kind in WALL_BOX_KINDS else p
+    p.h = max(p.h, FILL_H)
+    ps, _ = clear_ways(rim.grown(sys.modules[__name__], g, [p], support), ways, ground)
+    ps, _ = stand(support, sw.over_water(ps, ground), steep=True, side=g)
+    ps = rise.raised(sys.modules[__name__], g, ps, support, over)
+    for _ in range(SHOW_ROUNDS):
+        low = [p for p in ps if p.mesh not in LOOSE_MESHES and p.lift <= 0 and over_seen(p, support, floor) < SHOW_MOST]
+        for p in low:
+            p.h += FILL_H - over_seen(p, support, floor)
+            if p.h > SHOW_TALL * p.wr:
+                rise.broaden(p, p.h / SHOW_TALL)
+        if not low:
+            break
+        ps, _ = stand(support, ps, steep=True, side=g)
+    ps, _ = clear_ways(ps, ways, ground)
+    ps, _ = sw.out_of_water(ps, ground)
+    return next((p for p in ps if closes(p, floor=g.floor) and over_seen(p, support, floor) >= SHOW_MOST and p.h <= SHOW_H), None)
+
+
+def show_side(g, rng, kind, ps, ground, ways, counts, extra, support, over, clear, band):
+    """FIX.2509: where loose fillers fell, or sit so deep that they top out under SHOW_MOST and close nothing one sees: fillers that show go into the
+    gaps, on the highest land across the band, `kind`'s own rock or rubble first, then DEFAULT_KIND (no loose piece fits a steep enough slope)."""
+    floor = over if over is not None else g.floor
+    for attempt in range(SHOW_ROUNDS):
+        seen = [p for p in ps if closes(p, floor=g.floor) and (p.lift > 0 or over_seen(p, support, floor) >= SHOW_MOST)]
+        wide = [(a, b) for a, b in census.gaps_of(sys.modules[__name__], g, seen, ground, ways, extra, kind, band=band)[0] if b - a >= gap_rule.GAP_MOST]
+        fk = kind if attempt == 0 and (kind in WALL_BOX_KINDS or SPEC[kind][0] in LOOSE_MESHES) else DEFAULT_KIND
+        for a, b in wide:
+            n = max(1, int(math.ceil((b - a) / 1.2)))
+            step = (b - a) / n
+            for i in range(n):
+                u = a + step * (i + 0.5)
+                for v in places_across(g, kind, support, u, ps, band)[:SHOW_PLACES + 1 if fk == DEFAULT_KIND else 2]:
+                    p = shown_filler(g, rng, fk, u, v, step + 0.4, ground, support, ways, clear, floor, over, (a, b))
+                    if p is not None:
+                        counts["filler_shown"] += 1
+                        ps = ps + [p]
+                        break
+        if not wide:
+            break
+    return ps
+
+
 def close_side(g, rng, kind, ps, ground, ways, counts, extra=(), whole=False, support=None, over=None, beside=()):
     """T0 on one side: fillers into every gap of 0.9 or more (and every slot of gap_rule.WALL_SLOT_MIN or more beside wall pieces in an unscreened
     drystone_wall during the wall-module rounds), up to FILL_ROUNDS times, stood on `support` (else `ground`), eye high over the room's floor `over`
@@ -889,10 +959,10 @@ def close_side(g, rng, kind, ps, ground, ways, counts, extra=(), whole=False, su
     kind = sparse.closer_of(kind) if band is g else rise.SCREEN
     for attempt in range(FILL_ROUNDS):
         free, bridge, left = census.gaps_of(sys.modules[__name__], g, ps, ground, ways, extra, kind, attempt >= 2, whole, band)
-        small = 0.6 ** attempt
+        small = 0.6 ** (1 if attempt == 3 and kind in BROAD_LAST else attempt)
         wide = [(a, b) for a, b in free if wall_slot(kind, ps, a, b, attempt)]
         if not wide and not bridge:
-            return ps, left
+            break
         counts["filler_clusters"] += len(wide) + bool(bridge)
         fk = kind if attempt < 2 or SPEC[kind][5] is False or kind == "drystone_wall" or (kind == "ruined_wall" and attempt < FILL_ROUNDS - 2) else DEFAULT_KIND
         add = [off_ways(g, ground, clear, make(g, rng, fk if fk not in WALL_BOX_KINDS else DEFAULT_KIND, "filler", u, max(0.5, small), sw.dry_v(g, ground, u, v))) for u, v in bridge]
@@ -919,7 +989,13 @@ def close_side(g, rng, kind, ps, ground, ways, counts, extra=(), whole=False, su
         add = add if g.floor is None else [p for p in add if closes(p, floor=g.floor)]
         counts["filler_pieces"] += len(add)
         ps = ps + add
-    return ps, census.gaps_of(sys.modules[__name__], g, ps, ground, ways, extra, kind, band=band)[2]
+    else:
+        left = census.gaps_of(sys.modules[__name__], g, ps, ground, ways, extra, kind, band=band)[2]
+    floor, support = over if over is not None else g.floor, ground if support is None else support
+    if left < gap_rule.GAP_MOST and not any(sunk_closer(p, g, support, floor) for p in ps):
+        return ps, left
+    ps = show_side(g, rng, kind, ps, ground, ways, counts, extra, support, over, clear, band)
+    return ps, left if left < gap_rule.GAP_MOST else census.gaps_of(sys.modules[__name__], g, ps, ground, ways, extra, kind, band=band)[2]
 
 
 LETTER_OF = {name: letter for letter, name in sr.vocab.names(4).items()}

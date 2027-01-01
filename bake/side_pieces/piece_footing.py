@@ -33,26 +33,40 @@ def footing(ground, X, Y, R, H, BLO, BHI, LIFT, GROW=None, MOST=None, rounds=5, 
     z = np.zeros(n)
     ok = np.zeros(n, bool)
     R, H = np.array(R, float), np.array(H, float)
+    own = H.copy()
     todo = np.arange(n)
     for _ in range(rounds):
         if not len(todo):
             break
-        px = X[todo, None] + R[todo, None] * RING_X[None, :]
-        py = Y[todo, None] + R[todo, None] * RING_Y[None, :]
+        loose = np.zeros(len(todo), bool) if SEEN is None else (SEEN[todo] > 1.0) & (LIFT[todo] <= 0)
+        wide = R[todo] * np.where(loose, SEEN[todo], 1.0) if loose.any() else R[todo]
+        px, py = ring(X[todo], Y[todo], R[todo])
         if ALONG is not None:
             line = ALONG[todo]
             t = R[todo, None] * RING_X[None, :]
             px[line] = X[todo][line, None] + t[line] * np.cos(YAW[todo][line])[:, None]
             py[line] = Y[todo][line, None] + t[line] * np.sin(YAW[todo][line])[:, None]
+        if loose.any():
+            px, py = (np.concatenate(both, axis=1) for both in zip((px, py), ring(X[todo], Y[todo], wide), strict=True))
         G = ground.at(px, py)
         low, high = ground.cut_span(px, py) if hasattr(ground, "cut_span") else (G, G)
-        gc, gmin, gmax = G[:, 0], np.fmin(G, low).min(axis=1), np.fmax(G, high).max(axis=1)
-        loose = np.zeros(len(todo), bool) if SEEN is None else (SEEN[todo] > 1.0) & (LIFT[todo] <= 0)
-        wide = R[todo] * np.where(loose, SEEN[todo], 1.0) if loose.any() else R[todo]
+        disc = len(RING_X)
+        under, over = np.fmin(G, low), np.fmax(G, high)[:, :disc]
+        gc, gmin, gmax = G[:, 0], under[:, :disc].min(axis=1), over.max(axis=1)
+        laid, shown = gmin, gmin
         if loose.any():
-            gmin = np.where(loose, np.fmin(gmin, seen_low(ground, X[todo], Y[todo], wide)), gmin)
+            drawn, lowest = G[:, disc:].min(axis=1), under[:, disc:].min(axis=1)
+            gmin, shown = np.where(loose, np.fmin(gmin, lowest), gmin), np.where(loose, drawn, gmin)
         if MOST is not None:
             H[todo] = lowered(H[todo], BLO[todo], MOST[todo], gc - gmin - 0.03)
+        slim = np.maximum(own[todo], 2.0 * SLENDER * wide + shown - gmin)
+        H[todo] = np.where(loose, np.minimum(H[todo], slim), H[todo])
+        if GROW is not None and loose.any():
+            sunk = np.minimum(gc - BLO[todo] * H[todo], laid + 0.03) - np.minimum(gc - BLO[todo] * H[todo], gmin + 0.03)
+            slim = np.minimum(H[todo] * GROW[todo], slim)
+            H[todo] = np.where(loose, np.maximum(H[todo], np.minimum(H[todo] + sunk, slim)), H[todo])
+            if MOST is not None:
+                H[todo] = lowered(H[todo], BLO[todo], MOST[todo], gc - gmin - 0.03)
         h = H[todo]
         zz = np.minimum(gc - BLO[todo] * h, gmin + 0.03)
         zz = np.where(LIFT[todo] > 0, gmax + LIFT[todo], zz)
@@ -66,8 +80,7 @@ def footing(ground, X, Y, R, H, BLO, BHI, LIFT, GROW=None, MOST=None, rounds=5, 
                 h2 = np.minimum(H[t] * GROW[t], (gmax[need] - (gmin[need] + 0.03)) / BHI[t] + 0.02)
                 if steep:
                     h2 = np.minimum(H[t] * GROW[t], np.maximum(h2 + ROUNDED / BHI[t], (gmax[need] - gc[need] + 0.01 + ROUNDED) / np.maximum(BHI[t] - BLO[t], 0.01)))
-                slim = np.minimum(H[t] * GROW[t], np.maximum(H[t], 2.0 * SLENDER * wide[need]))
-                h2 = np.where(loose[need], np.minimum(h2 + ROUNDED / BHI[t], slim), h2)
+                h2 = np.where(loose[need], np.minimum(h2 + ROUNDED / BHI[t], slim[need]), h2)
                 if MOST is not None:
                     h2 = lowered(h2, BLO[t], MOST[t], gc[need] - gmin[need] - 0.03)
                 z2 = np.round(np.minimum(gc[need] - BLO[t] * h2, gmin[need] + 0.03), 2)
@@ -80,23 +93,18 @@ def footing(ground, X, Y, R, H, BLO, BHI, LIFT, GROW=None, MOST=None, rounds=5, 
         todo = todo[~good]
         R[todo] *= 0.8
         H[todo] *= 0.9
+        own[todo] *= 0.9
     return z, R, H, ok
 
 
-def seen_low(ground, X, Y, WIDE):
-    """The lowest ground under discs of radius WIDE, a quad a cut splits read at its lowest corner."""
-    px = X[:, None] + WIDE[:, None] * RING_X[None, :]
-    py = Y[:, None] + WIDE[:, None] * RING_Y[None, :]
-    G = np.asarray(ground.at(px, py), float)
-    low = ground.cut_span(px, py)[0] if hasattr(ground, "cut_span") else G
-    return np.fmin(G, low).min(axis=1)
+def ring(X, Y, R):
+    """The points a disc of radius R round (X, Y) is read at."""
+    return X[:, None] + R[:, None] * RING_X[None, :], Y[:, None] + R[:, None] * RING_Y[None, :]
 
 
 def loose_hanging(ground, X, Y, Z, WIDE):
     """The loose pieces, drawn WIDE in radius, whose base stands over the ground under some part of what they show."""
-    px = X[:, None] + WIDE[:, None] * RING_X[None, :]
-    py = Y[:, None] + WIDE[:, None] * RING_Y[None, :]
-    return np.nonzero((Z[:, None] - np.asarray(ground.at(px, py), float) > FLOAT + 1e-6).any(axis=1))[0]
+    return np.nonzero((Z[:, None] - np.asarray(ground.at(*ring(X, Y, WIDE)), float) > FLOAT + 1e-6).any(axis=1))[0]
 
 
 def lowered(h, blo, most, sunk):

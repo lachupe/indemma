@@ -3,7 +3,10 @@ import random
 import unittest
 from collections import Counter
 
-from bake.side_pieces import gap_rule, side_rim, side_rise
+import numpy as np
+
+from bake.side_pieces import gap_rule, piece_footing, side_rim, side_rise
+from bake.side_pieces import side_census as census
 from bake.side_pieces import side_frame as sf
 from bake.side_pieces import side_pieces as sp
 from tests.test_side_pieces import land, side_geo
@@ -24,6 +27,40 @@ def closed_side(kind, shape, rise, seed):
     g, rng, ground = side_geo(LENGTH), random.Random(seed), ground_of(shape, rise)
     ps, _ = sp.stand_across(g, ground, side_rim.grown(sp, g, sp.lay_course(g, rng, kind, 0.0, LENGTH), ground))
     return sp.close_side(g, rng, kind, side_rise.raised(sp, g, ps, ground), ground, [], Counter())
+
+
+class CutAcross:
+    """Land `ground` with a cut across the side between x = `a` and `b`, its corners `low` under and `high` over the land: no wall a player
+    cannot step over, but more than a heap laid as wide as it is deep can bridge."""
+
+    def __init__(self, ground, a, b, low, high):
+        self.ground, self.a, self.b, self.low, self.high = ground, a, b, low, high
+
+    def __getattr__(self, name):
+        return getattr(self.__dict__["ground"], name)
+
+    def cut_span(self, x, y):
+        x = np.asarray(x, float)
+        on = (x > self.a) & (x < self.b)
+        land_there = self.ground.at(np.full(x.shape, 0.5 * (self.a + self.b)), 0.0 * x)
+        return np.where(on, land_there - self.low, np.nan), np.where(on, land_there + self.high, np.nan)
+
+
+class RocksInADip(unittest.TestCase):
+    FLOOR = 10.0
+
+    def test_a_side_whose_rocks_sink_under_the_rooms_floor_is_closed_by_what_one_sees(self):
+        for deep, wide in ((2.0, 4.0), (2.0, 6.0), (3.0, 4.0)):
+            ground = land(lambda X, Y, d=deep, w=wide: self.FLOOR - d * np.exp(-(((np.asarray(X, float) - 8.0) / w) ** 2)))
+            for seed in range(6):
+                with self.subTest(deep=deep, wide=wide, seed=seed):
+                    g, rng = side_geo(LENGTH), random.Random(seed)
+                    ps, _ = sp.stand_across(g, ground, side_rim.grown(sp, g, sp.lay_course(g, rng, "cliff_face", 0.0, LENGTH), ground))
+                    ps = side_rise.raised(sp, g, ps, ground, self.FLOOR)
+                    ps, _ = sp.close_side(g, rng, "cliff_face", ps, ground, [], Counter(), support=ground, over=self.FLOOR)
+                    seen = [p for p in ps if p.z + p.h - max(self.FLOOR, float(ground.at(p.x, p.y))) >= 1.2]
+                    gaps = census.gaps_of(sp, g, seen, ground, [], (), "cliff_face")[0]
+                    self.assertLess(max((b - a for a, b in gaps), default=0.0), gap_rule.GAP_MOST)
 
 
 SCREENED = {"open": True, "shut": True, "named": ()}
@@ -56,6 +93,19 @@ class DryStoneOnASlope(unittest.TestCase):
                     ps, _ = closed_side("drystone_wall", "slope", rise, seed)
                     laid = sum(2.0 * p.ar for p in ps if p.mesh in WALL_MESHES)
                     self.assertLess(laid, 1.25 * LENGTH)
+
+    def test_it_is_closed_where_a_cut_in_the_slope_carries_no_loose_heap_of_its_width(self):
+        for rise, b, low, high in ((0.3, 9.0, 1.0, 0.6), (0.5, 9.0, 0.8, 0.65), (0.5, 10.0, 1.0, 0.6), (0.8, 10.0, 0.8, 0.65)):
+            ground = CutAcross(ground_of("slope", rise), 16.0 - b, b, low, high)
+            for seed in range(4):
+                with self.subTest(slope=rise, cut=low + high, seed=seed):
+                    g, rng = side_geo(LENGTH), random.Random(seed)
+                    ps, _ = sp.stand_across(g, ground, side_rim.grown(sp, g, sp.lay_course(g, rng, "drystone_wall", 0.0, LENGTH), ground))
+                    ps, left = sp.close_side(g, rng, "drystone_wall", side_rise.raised(sp, g, ps, ground), ground, [], Counter())
+                    self.assertLess(left, gap_rule.GAP_MOST)
+                    loose = [p for p in ps if p.mesh in sp.LOOSE_MESHES]
+                    x, y, z, r = (np.array([getattr(p, k) for p in loose]) for k in ("x", "y", "z", "wr"))
+                    self.assertEqual(list(piece_footing.loose_hanging(ground, x, y, z, r)) if loose else [], [])
 
     def test_it_is_never_thicket_and_the_side_is_closed(self):
         for rise in SLOPES:
