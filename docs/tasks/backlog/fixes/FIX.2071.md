@@ -1,23 +1,22 @@
 ---
 id: "FIX.2071"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 track: "Bugfixing"
 verification: {"scenario": "loose things of cave rooms stand out of the rock"}
 topic_plan: "self"
 fast_check: "prop_amounts_smoke"
 deep_check: "landing gate"
-review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "c2d438d0c5", "verdict": "land", "check": ["prop_amounts_smoke"], "source": "<storage>/topics/bugfixing-1230/review-344.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
 implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
-stage: "handed-over"
-branch: "fix/client-bundle-1231@e86bed2c3f"
-worktree: "mume3d-bf-2377"
-stage_note: "Gate green 31 Dec 20:57, handed over"
-assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2377", "branch": "fix/client-bundle-1231@e86bed2c3f", "started": "2026-12-31T19:57:42Z"}
+landed: "ac0fd947d9b6 2027-01-01"
+landed_work: "e86bed2c3f62"
+review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "c2d438d0c5", "verdict": "land", "check": ["prop_amounts_smoke"], "source": "<storage>/topics/bugfixing-1230/review-344.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780", "landed": "ac0fd947d9b6 2027-01-01"}
+stage: "live"
+stage_note: "Missing to close: a review of what landed (1 commit(s) with changes after the judged c2d438d0c5) \u00b7 planned: scenario \u00b7 loose things of cave rooms stand out of the rock"
 ---
 
 # FIX.2071 — Loose cave furniture (pots, crates, stones, stumps) stands inside the solid rock, unseen

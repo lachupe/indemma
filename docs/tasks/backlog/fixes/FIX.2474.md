@@ -1,21 +1,20 @@
 ---
 id: "FIX.2474"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Ost-in-Edhil worker"
+owner: "unassigned"
 verification: {"scenario": "From 13375 and 13380 the banks lie at the rooms' own level with no dark gap; ground_field_smoke passes on bake1231b's world"}
 topic_plan: "self"
 fast_check: "bank_storey_smoke, ground_field_smoke"
 deep_check: "town_hillside_smoke, storeys_below_smoke, upper_storey_town_smoke, graded_hall_smoke"
 implementers: ["Ost-in-Edhil worker", "dc73de77-bf43-56c9-b76a-2f66ea4efb29"]
-stage: "handed-over"
-branch: "fix/edhil-ground-storey-1231@d90a0ad566"
-worktree: "mume3d-edhil-ground"
-stage_note: "Full landing gate with the five ground tests passed on the tip, no bake needed, handover_check ok. The review's HOLD asked for proof only; not reviewed again since. Looked at in pictures of the fix before the merge."
-assignment: {"session": "dc73de77-bf43-56c9-b76a-2f66ea4efb29", "name": "Ost-in-Edhil worker", "machine": "archalpha", "worktree": "mume3d-edhil-ground", "branch": "fix/edhil-ground-storey-1231@d90a0ad566", "started": "2026-12-31T18:23:11Z"}
+landed: "070c193c15df 2027-01-01"
+landed_work: "d90a0ad5666c"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 From 13375 and 13380 the banks lie at the rooms' own level with no dark gap; ground_field_smoke passes on bake1231b's world"
 ---
 
 # FIX.2474 — A place with a cave shell presses open storey-0 ground to -9 m: stream bed in 13375 has a gap (ground_field_smoke)

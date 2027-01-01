@@ -1,20 +1,20 @@
 ---
 id: "FEAT.764"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "House Kit New"
+owner: "unassigned"
 verification: {"scenario": "Each of the eight places' ways shows its own small outside, no toy hut ring or stone town"}
 topic_plan: "self"
 fast_check: "tests/test_camp_outsides.py"
 deep_check: "portal_icons_smoke and pictures from shots.sh"
 implementers: ["House Kit New", "b5bb35e7-977c-51c0-8307-92df59a21192", "bc410bdf-7d74-5f6b-bc84-caa0fd7f992c"]
-stage: "in-progress"
-branch: "feat/764-village-symbol-1231"
-worktree: "mume3d-hk-village"
-assignment: {"session": "b5bb35e7-977c-51c0-8307-92df59a21192", "name": "House Kit New", "machine": "archalpha", "worktree": "mume3d-hk-village", "branch": "feat/764-village-symbol-1231", "started": "2026-12-31T10:10:24Z"}
+landed: "a4af6eb68011 2027-01-01"
+landed_work: "7484279feefc"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 Each of the eight places' ways shows its own small outside, no toy hut ring or stone town"
 ---
 
 # FEAT.764 — Village icon: replace the procedural village symbol with something better (seen at 12112, the hidden village)

@@ -1,19 +1,18 @@
 ---
 id: "FIX.1137"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 track: "Bugfixing"
-review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "2b9dd581a1", "verdict": "land", "check": ["geo_tool_smoke"], "source": "<storage>/topics/bugfixing-1230/review-338.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
 implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
-stage: "handed-over"
-branch: "fix/client-bundle-1231@e86bed2c3f"
-worktree: "mume3d-bf-2143"
-stage_note: "Gate green 31 Dec 20:57, handed over"
-assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2143", "branch": "fix/client-bundle-1231@e86bed2c3f", "started": "2026-12-31T19:57:47Z"}
+landed: "ac0fd947d9b6 2027-01-01"
+landed_work: "e86bed2c3f62"
+review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-31", "sha": "2b9dd581a1", "verdict": "land", "check": ["geo_tool_smoke"], "source": "<storage>/topics/bugfixing-1230/review-338.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780", "landed": "ac0fd947d9b6 2027-01-01"}
+stage: "live"
+stage_note: "Missing to close: a review of what landed (1 commit(s) with changes after the judged 2b9dd581a1)"
 ---
 
 # FIX.1137 — geo_tool's live layout (laid_live) goes with the GD layout stack (bake split batch 4/5)
