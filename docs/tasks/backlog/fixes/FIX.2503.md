@@ -1,7 +1,7 @@
 ---
 id: "FIX.2503"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P3"
 area: "fix"
 renamed_from: []
@@ -10,10 +10,10 @@ verification: {"test": "test_land_place.py: cliff_near and laid_mini without she
 topic_plan: "self"
 fast_check: "test_land_place.py"
 deep_check: "next normal bake"
-implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
 landed: "756f706accaa 2027-01-01"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
+implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
+review: {"reviewer": "independent reviewer of reviews 392-407", "model": "Fable 5.2", "day": "2027-01-01", "sha": "756f706acc", "verdict": "land", "check": ["test_land_place_step.py"], "source": "<storage>/topics/bugfixing-1230/review-392-397.md", "landed": "756f706accaa 2027-01-01", "topic": {}, "recorded_by": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a"}
+closed: "2027-01-01"
 ---
 
 # FIX.2503 — Far view: a miniature drawn without its sheer ground stops the bake (cliff_near reads None)
@@ -49,3 +49,14 @@ Implemented: nothing yet
 Validation: none
 Next action: fix with the next far view change
 Blockers / unverified: whether a piece without sheer ground can still occur
+
+## Independent review 2027-01-01 · 756f706acc · independent reviewer of reviews 392-407
+
+- reviewer: independent reviewer of reviews 392-407
+- model: Fable 5.2
+- day: 2027-01-01
+- sha: 756f706acc
+- verdict: land
+- check: test_land_place_step.py
+- source: <storage>/topics/bugfixing-1230/review-392-397.md
+- recorded_by: 2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a
