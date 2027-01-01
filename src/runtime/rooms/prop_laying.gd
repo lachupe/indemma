@@ -239,6 +239,10 @@ func _order() -> void:
 	MapProps.each_hold_first(items, order)
 	after_the_furniture = spares + furthers
 	order.append_array(furthers)
+	for index: int in order.duplicate():
+		if MapProps.buried_accent(room, sides, items[index], ground):
+			order.erase(index)
+			order.append(index)
 	var before_art := taken.size()
 	covered = PropWallArt.place_wall_art(group, room, sides, items, taken, records, murals, unplaced, catalogue, overlay)
 	if taken.size() > before_art and DwarvenHall.fitted(room, catalogue):

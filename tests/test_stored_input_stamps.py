@@ -29,9 +29,9 @@ CHECKSUM = re.compile(r'[0-9a-f]{12,128}', re.I)
 CEILINGS = {
     'groups_sha256': 1,
     'layout_inputs': 1,
-    'map.sha1': 18,
+    'map.sha1': 16,
     'map.sha256': 1,
-    'map_sha256': 4,
+    'map_sha256': 3,
     'rule_inputs': 1,
     ('inputs', 'data/audio/room_sounds.json.gz'): 1,
     ('inputs', 'data/world/manifest.json'): 1,

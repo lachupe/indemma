@@ -75,6 +75,25 @@ func made_up_map() -> MapCatalogue:
 		"display": "instance", "name": "town"}}), null, positions)
 	return map
 
+func land_of(layout: MapLayout, frame: StringName, storey: int, standing: String = "") -> FrameLandFile:
+	var box := Rect2(layout.rect_of("t-N1"))
+	for id: String in SpaceRead.members_of(layout, frame):
+		box = box.merge(layout.rect_of(id))
+	box = box.grow(2.0)
+	var wide: int = ceili(box.size.x)
+	var deep: int = ceili(box.size.y)
+	var land := FrameLandFile.new()
+	land.loaded = true
+	land.header = {"per": 1, "frames": {str(frame): {"west": floorf(box.position.x), "north": floorf(box.end.y), "wide": wide, "deep": deep,
+		"offset": 0, "count": wide * deep}}}
+	land.body.resize(6 * wide * deep)
+	for k: int in wide * deep:
+		land.body.encode_s8(5 * wide * deep + k, storey)
+	if not standing.is_empty():
+		var at: int = land.index_of(frame, layout.rect_of(standing).get_center() + Vector2(0.5, 0.5))
+		land.body.encode_s8(5 * wide * deep + at, layout.storey_of(standing))
+	return land
+
 func settle_scene() -> void:
 	await await_frames_until(func() -> bool: return app.window.drawn_whole())
 	for frame: int in range(4):
@@ -200,6 +219,17 @@ func run() -> void:
 	var original_river := TypedRead.dict(storeys, str(river))
 	storeys[str(river)] = {"b": river, "k": []}
 	check(window.surround_storey("t-N1") == river, "Without a bank or hillside the town uses its lower cut")
+	map.set_meta(FrameLandFile.HELD, land_of(layout, town, street))
+	check(window.surround_storey("t-N1") == street, "A town's street that is open ground of its own keeps the ground at its level with no bank or hillside")
+	check(window.surround_storey("t-C") == river, "The cellar keeps its cut under that ground")
+	check_eq(window.ground_storey(town, river - 1, river), river - 1, "Open ground above the body is not counted")
+	map.set_meta(FrameLandFile.HELD, land_of(layout, town, street, "t-P"))
+	check_eq(window.ground_storey(town, river - 1, river), river, "The open pond on land of its own is ground")
+	map.set_meta(FrameLandFile.HELD, land_of(layout, town, street, "t-C"))
+	check_eq(window.ground_storey(town, river - 1, river), river - 1, "The cellar on land of its own is no open ground")
+	map.set_meta(FrameLandFile.HELD, land_of(layout, town, river))
+	check(window.surround_storey("t-N1") == river, "A street over ground of a lower storey, as a wall walk is, leaves that ground cut")
+	map.set_meta(FrameLandFile.HELD, land)
 	var entry := TypedRead.dict(layout.space(town), "entry")
 	entry["hillside"] = {"storey": street, "rooms": ["t-S1"]}
 	check(window.surround_storey("t-N1") == street and window.surround_storey("t-S1") == street,
