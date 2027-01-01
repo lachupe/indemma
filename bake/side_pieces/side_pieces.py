@@ -90,7 +90,7 @@ MESHES = ["rock", "stone", "log", "wall", "fence", "post", "mound", "reed", "sno
           "rubble", "scree", "thicket", "lip_crag", "crown", "limb", "field_wall",
           "wall_broken", "fence_fallen", "ruin_run", "ruin_breach", "ruin_run_numenorean", "field_wall_short"]
 ROUND_MESHES = ("rock", "mound", "scree", "thicket", "lip_crag")
-LOOSE_MESHES = ("rock", "stone", "rubble", "scree", "mound")
+ROCK_MESHES = ("rock", "stone", "rubble", "scree", "mound")
 ROLES = ["core", "hero", "cover", "small", "enclosure", "join", "filler", "frame", "lintel", "ford", "mouth", "kit_wall", "kit_seam", "kit_post", "kit_door", "kit_mouth",
          "kit_plain", "kit_lining"]
 CLOSES_BIT = 0x80
@@ -613,7 +613,7 @@ def columns(ps):
             "blo": np.array([p.blo for p in ps]), "bhi": np.array([min(p.bhi, SINK_MOST.get(p.mesh, p.bhi)) for p in ps]), "lift": np.array([p.lift for p in ps]),
             "grow": np.array([GROW.get(p.mesh, 3.0) for p in ps]), "most": np.array([p.most for p in ps]),
             "yaw": np.array([p.yaw for p in ps]), "along": np.array([p.mesh in ALONG_MESHES for p in ps], bool),
-            "seen": np.array([p.wr / p.r if p.mesh in LOOSE_MESHES and p.r > 0 else 1.0 for p in ps])}
+            "seen": np.array([p.wr / p.r if p.mesh in ROCK_MESHES and p.r > 0 else 1.0 for p in ps])}
 
 
 def stand(ground, ps, on_cut=False, fell=None, steep=False, side=None):
@@ -928,7 +928,7 @@ def shown_filler(g, rng, kind, u, v, w, ground, support, ways, clear, floor, ove
     if floor is not None and p.mesh in LONG_MESHES and p.mesh not in ss.LONG_MODULES and floor + SHOW_MOST - float(support.at(p.x, p.y)) - 0.04 > SHOW_GROWN:
         return None
     p.h, ps = max(p.h, FILL_H), []
-    for _ in range(SHOW_ROUNDS if p.mesh in LOOSE_MESHES else 1):
+    for _ in range(SHOW_ROUNDS if p.mesh in ROCK_MESHES else 1):
         ps, way = clear_ways(rim.grown(sys.modules[__name__], g, [p], support), ways, ground)
         ps, _ = stand(support, sw.over_water(ps, ground), steep=True, side=g)
         if ps or way:
@@ -941,8 +941,8 @@ def shown_filler(g, rng, kind, u, v, w, ground, support, ways, clear, floor, ove
         low = [p for p in ps if p.lift <= 0 and over_seen(p, support, floor) < SHOW_MOST]
         for p in low:
             p.h += FILL_H - over_seen(p, support, floor)
-            slim = 2.0 * piece_footing.SLENDER if p.mesh in LOOSE_MESHES else SHOW_TALL
-            if p.h > slim * p.wr and (p.mesh in LOOSE_MESHES or kind not in STRAIGHT_KINDS):
+            slim = 2.0 * piece_footing.SLENDER if p.mesh in ROCK_MESHES else SHOW_TALL
+            if p.h > slim * p.wr and (p.mesh in ROCK_MESHES or kind not in STRAIGHT_KINDS):
                 rise.broaden(p, p.h / slim)
         moved = [p for p in ps if within_band(g, p)]
         if not low and not moved:
@@ -951,7 +951,7 @@ def shown_filler(g, rng, kind, u, v, w, ground, support, ways, clear, floor, ove
     ps, _ = clear_ways(ps, ways, ground)
     ps, _ = sw.out_of_water(ps, ground)
     return next((p for p in ps if closes(p, floor=g.floor) and over_seen(p, support, floor) >= SHOW_MOST and not out_of_band(g, p)
-                 and p.h <= (SHOW_H if p.mesh in LOOSE_MESHES else SHOW_GROWN)), None)
+                 and p.h <= (SHOW_H if p.mesh in ROCK_MESHES else SHOW_GROWN)), None)
 
 
 def show_kinds(g, kind, left, staked=False):
@@ -1801,7 +1801,7 @@ def verify(result, world, edges, doc, ground, support=None, beside=()):
         for stands in {id(g): g for g in grounds}.values():
             idx = np.nonzero(np.array([grounds[e] is stands for e in c["edge"]], bool))[0]
             bad = piece_footing.check_footing(stands, *(c[k][idx] for k in ("x", "y", "z", "r", "h", "bhi", "hero", "lift", "yaw")), along[idx], tiled[idx])
-            loose = idx[[ps[i].mesh in LOOSE_MESHES and ps[i].lift <= 0 for i in idx]]
+            loose = idx[[ps[i].mesh in ROCK_MESHES and ps[i].lift <= 0 for i in idx]]
             hangs = len(piece_footing.loose_hanging(stands, *(c[k][loose] for k in ("x", "y", "z", "wr")))) if len(loose) else 0
             if hangs:
                 warn["T1_loose_hangs"] += hangs

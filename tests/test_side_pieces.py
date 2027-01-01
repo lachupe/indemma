@@ -600,7 +600,7 @@ class Footing(unittest.TestCase):
         a = 2 * math.pi * np.arange(48) / 48
         for slope in (0.3, 0.8, 1.5, 3.0):
             ground = land(lambda X, Y, slope=slope: 10.0 + slope * X)
-            for mesh in sp.LOOSE_MESHES:
+            for mesh in sp.ROCK_MESHES:
                 with self.subTest(slope=slope, mesh=mesh):
                     for p in self.loose_on(ground, mesh)[1]:
                         under = ground.at(p.x + p.wr * np.cos(a), p.y + p.wr * np.sin(a))

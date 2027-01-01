@@ -173,7 +173,7 @@ class DryStoneOnASlope(unittest.TestCase):
                     ps, left = sp.close_side(g, rng, "drystone_wall", side_rise.raised(sp, g, ps, ground), ground, [], Counter())
                     self.assertLess(left, gap_rule.GAP_MOST)
                     self.assertEqual([p.kind for p in ps if p.mesh == "thicket"], [])
-                    loose = [p for p in ps if p.mesh in sp.LOOSE_MESHES]
+                    loose = [p for p in ps if p.mesh in sp.ROCK_MESHES]
                     x, y, z, r = (np.array([getattr(p, k) for p in loose]) for k in ("x", "y", "z", "wr"))
                     self.assertEqual(list(piece_footing.loose_hanging(ground, x, y, z, r)) if loose else [], [])
 
