@@ -49,3 +49,7 @@ Blockers / unverified: <explicit, or none>
 ## Note 2027-01-01
 
 Gate of bake0101b, tests/entrances_smoke.gd: at the front of space:camp-in-the-rolling-hills the ground stands 11.96 over a base of 8.48, 3.5 too deep (limit 1.5). The walk in front fell with its room (floor 9.11 to 7.40, land on the walk about 12.8 to 8.9), the slope beside it only about 1.9, so the model's east edge is in the hill. Mend: the land's rule for a front's own ground beside a lowered walk, or the model seated clear of the slope; next land bake. Related: FIX.2049, FIX.1615. Acceptance: entrances_smoke names no door under the land.
+
+## Note 2027-01-01
+
+The user, 1 Jan 2027, asked by Bugfixing "May this version land with the camp's front partly in the hill and the three boulders in the air, both to be mended in the next bake?": "Land". Postponed for bake0101b: entrances_smoke.
