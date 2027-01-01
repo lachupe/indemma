@@ -1,27 +1,14 @@
 class_name ActionBar
 extends Node
 
-# The action bar's housekeeping across its three rows (FEAT.60, the user, 2026-10-17): the skills' six, the spells' six
-# and the commands row (ActionButtons), one bar for any command. The cells and their filling are the rows' own; what
-# belongs to the three together is here: moving the player's buttons from buttons.txt into the bar.
-#
-# The alias row of FEAT.46 no longer stands (the user's decision 3). Its data stays what the Keys and aliases window's
-# Buttons tab and `#button` make, per character with the Core as fallback (CommandEngine.effective_buttons()); this
-# moves each of those into a free cell, once, the labels done kept in the character's record of the profile
-# ("migrated"). So a button typed later with `#button` arrives in the bar too, and one taken off the bar stays off.
-# Free cells are taken in slot order: the skills' row, the spells' row, then the commands row (13-24); a section
-# (`#button |rings`) has no cell and is skipped, and what no cell is left for waits (it is tried again when one frees).
-# It moves nothing before the rows have been filled once from `prac` (their choices exist), so that a character's
-# first table is not pre-empted by a button.
-#
-# tests/action_bar_smoke.gd
+signal lock_changed(on: bool)
 
-## How often the buttons are looked at, seconds.
 const POLL_S: float = 0.5
 
-## The rows, in slot order.
 var rows: Array[ActionButtons] = []
 var engine: CommandEngine = null
+var locked: bool = false
+var _locked_for: String = ""
 var _since: float = 0.0
 
 func _init() -> void:
@@ -29,8 +16,11 @@ func _init() -> void:
 
 func bind(first: ActionButtons, second: ActionButtons, third: ActionButtons) -> void:
 	rows = [first, second, third]
+	for row: ActionButtons in rows:
+		row.drag_allowed = can_drag
+		if not row.slot_dropped.is_connected(swap_slots):
+			row.slot_dropped.connect(swap_slots)
 
-## Its frame's work, named in the long-frame log (FrameBudget.begin()).
 func _process(delta: float) -> void:
 	FrameBudget.begin(&"hud.action_bar")
 	process_frame_work(delta)
@@ -41,6 +31,201 @@ func process_frame_work(delta: float) -> void:
 	if _since >= POLL_S:
 		_since = 0.0
 		migrate()
+
+func is_locked() -> bool:
+	if not rows.is_empty():
+		var who: String = "%s|%s" % [rows[0].character(), TypedRead.text(rows[0].profile, "slug")]
+		if who != _locked_for:
+			_locked_for = who
+			var saved: Variant = rows[0].extra("locked", false)
+			var next: bool = saved is bool and bool(saved)
+			if locked != next:
+				locked = next
+				lock_changed.emit(locked)
+	return locked
+
+func set_locked(on: bool) -> void:
+	if not rows.is_empty():
+		var char_name: String = rows[0].character()
+		_locked_for = "%s|%s" % [char_name, TypedRead.text(rows[0].profile, "slug")]
+		if not char_name.is_empty():
+			rows[0].set_extra("locked", on)
+	if locked == on:
+		return
+	locked = on
+	lock_changed.emit(on)
+
+func can_drag() -> bool:
+	if is_locked():
+		return false
+	for row: ActionButtons in rows:
+		if row.gate != null and row.gate.in_fight_self():
+			return false
+	return true
+
+func row_of(number: int) -> ActionButtons:
+	for row: ActionButtons in rows:
+		if number >= row.first_slot and number < row.first_slot + row.places:
+			return row
+	return null
+
+func cell_rect_of(number: int) -> Rect2:
+	var row: ActionButtons = row_of(number)
+	return row.cell_rect(number - row.first_slot) if row != null else Rect2()
+
+func swap_slots(first_slot: int, second_slot: int) -> bool:
+	if first_slot == second_slot:
+		return false
+	var row_a: ActionButtons = row_of(first_slot)
+	var row_b: ActionButtons = row_of(second_slot)
+	if row_a == null or row_b == null:
+		return false
+	var place_a: int = first_slot - row_a.first_slot
+	var place_b: int = second_slot - row_b.first_slot
+	var entry_a: Dictionary = row_a.entry_at(place_a)
+	var entry_b: Dictionary = row_b.entry_at(place_b)
+	var item_a: Variant = "" if entry_a.is_empty() else ActionButtons.saved_of(entry_a)
+	var item_b: Variant = "" if entry_b.is_empty() else ActionButtons.saved_of(entry_b)
+	var ex_a: bool = row_a.is_exchanged(place_a)
+	var ex_b: bool = row_b.is_exchanged(place_b)
+	var skill_a: String = str(item_a) if item_a is String else ""
+	var skill_b: String = str(item_b) if item_b is String else ""
+	var items_a: Array = row_a.saved_items()
+	var items_b: Array = items_a if row_a == row_b else row_b.saved_items()
+	while items_a.size() <= place_a:
+		items_a.append("")
+	while items_b.size() <= place_b:
+		items_b.append("")
+	if ex_a and not skill_a.is_empty():
+		_clear_skill_from(items_a, skill_a)
+		if row_b != row_a:
+			_clear_skill_from(items_b, skill_a)
+	if ex_b and not skill_b.is_empty():
+		_clear_skill_from(items_a, skill_b)
+		if row_b != row_a:
+			_clear_skill_from(items_b, skill_b)
+	items_a[place_a] = item_b
+	items_b[place_b] = item_a
+	row_a.forget_exchange(place_a, skill_a)
+	row_b.forget_exchange(place_b, skill_b)
+	if not skill_a.is_empty():
+		row_b.forget_exchange(-1, skill_a)
+	if not skill_b.is_empty():
+		row_a.forget_exchange(-1, skill_b)
+	if row_a == row_b:
+		row_a.set_choice(items_a)
+	else:
+		row_a.set_choice(items_a)
+		row_b.set_choice(items_b)
+	_prune_matching_exchanges(row_a)
+	if row_b != row_a:
+		_prune_matching_exchanges(row_b)
+	return true
+
+static func _clear_skill_from(items: Array, skill_name: String) -> void:
+	for idx: int in range(items.size()):
+		if items[idx] is String and str(items[idx]) == skill_name:
+			items[idx] = ""
+
+static func _prune_matching_exchanges(row: ActionButtons) -> void:
+	var mine: Dictionary = row.exchanged.get(row.character(), {})
+	if mine.is_empty():
+		return
+	var saved: Array = row.saved_items()
+	var pruned: bool = false
+	for at: Variant in mine.keys():
+		var idx: int = int(at)
+		if idx >= 0 and idx < saved.size() and JSON.stringify(mine[at]) == JSON.stringify(saved[idx]):
+			mine.erase(at)
+			pruned = true
+	if pruned:
+		row.rebuild()
+
+func duplicate_slot(from_slot: int, to_slot: int) -> bool:
+	if from_slot == to_slot:
+		return false
+	var row_a: ActionButtons = row_of(from_slot)
+	var row_b: ActionButtons = row_of(to_slot)
+	if row_a == null or row_b == null:
+		return false
+	var place_a: int = from_slot - row_a.first_slot
+	var place_b: int = to_slot - row_b.first_slot
+	var entry: Dictionary = row_a.entry_at(place_a)
+	if entry.is_empty() or not ActionButtons.is_command(entry):
+		return false
+	return row_b.put_command(place_b, TypedRead.text(entry, "name"), TypedRead.text(entry, "command"),
+		TypedRead.text(entry, "icon"), TypedRead.text(entry, "ask"))
+
+func put_skill_unique(number: int, skill_name: String) -> bool:
+	var target_row: ActionButtons = row_of(number)
+	if target_row == null:
+		return false
+	if not skill_name.is_empty():
+		for row: ActionButtons in rows:
+			if row == target_row:
+				continue
+			var items: Array = row.saved_items()
+			var at: int = items.find(skill_name)
+			if at >= 0:
+				row.forget_exchange(at, skill_name)
+				items[at] = ""
+				row.set_choice(items)
+			elif row.forget_exchange(-1, skill_name):
+				row.rebuild()
+	target_row.put(number - target_row.first_slot, skill_name)
+	return true
+
+func clear_slot(number: int) -> bool:
+	var row: ActionButtons = row_of(number)
+	if row == null:
+		return false
+	row.put(number - row.first_slot, "")
+	return true
+
+func restore_saved(number: int) -> bool:
+	var row: ActionButtons = row_of(number)
+	if row == null:
+		return false
+	var place: int = number - row.first_slot
+	if not row.is_exchanged(place):
+		return false
+	row.forget_exchange(place)
+	row.rebuild()
+	return true
+
+func keep_exchanged(number: int) -> bool:
+	var row: ActionButtons = row_of(number)
+	if row == null:
+		return false
+	var place: int = number - row.first_slot
+	if not row.is_exchanged(place):
+		return false
+	var entry: Dictionary = row.entry_at(place)
+	if entry.is_empty():
+		row.put(place, "")
+		return true
+	if ActionButtons.is_command(entry):
+		var saved_cmd: bool = row.put_command(place, str(entry["name"]), str(entry["command"]),
+			str(entry.get("icon", "")), str(entry.get("ask", "")))
+		_prune_matching_exchanges(row)
+		return saved_cmd
+	var saved_skill: bool = put_skill_unique(number, str(entry["name"]))
+	_prune_matching_exchanges(row)
+	return saved_skill
+
+func reset_defaults() -> bool:
+	if rows.size() < 3:
+		return false
+	for row: ActionButtons in rows:
+		var who: String = row.character()
+		row.exchanged.erase(who)
+		if row.kind == ActionButtons.EXTRAS:
+			row.set_choice([])
+		elif row.known != null and row.known.known and row.filled_by_table():
+			row.set_choice(row.default_names())
+		else:
+			row.set_choice(row.starter_names())
+	return true
 
 func migrate() -> int:
 	if engine == null or rows.size() < 3 or rows[0].character().is_empty():

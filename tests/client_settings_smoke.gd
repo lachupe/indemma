@@ -141,9 +141,13 @@ func run() -> void:
 	await settle()
 	skills.open_slot(2)
 	await settle()
+	check(app.commands.slot_popover != null and app.commands.slot_popover.visible and app.commands.slot_popover.slot == skills.first_slot + 2,
+		"a click on an empty cell opens SlotPopover on its slot")
+	app.commands.slot_popover.manage_button.pressed.emit()
+	await settle()
 	var page: SlotsPage = dialog.slots_page
 	check(dialog.tab == "slots" and page.is_visible_in_tree() and page.slot == skills.first_slot + 2,
-		"a click on an empty cell opens Slots & Quick on its slot: %d" % page.slot)
+		"Manage all opens Slots & Quick on its slot: %d" % page.slot)
 	check(page.cell_buttons.size() == page.slots().size() and page.cell_buttons.has(1) and page.cell_buttons.has(13),
 		"every cell of the bar stands there, the commands row too: %d" % page.cell_buttons.size())
 	page.holds.select(page.hold_names.find(SlotsPage.ALIAS_PREFIX + "prep"))
@@ -259,12 +263,14 @@ func run() -> void:
 func check_slot_editing(dialog: KeysDialog, page: SlotsPage, skills: ActionButtons) -> void:
 	page.holds.select(page.hold_names.find("bash"))
 	page.holds.item_selected.emit(page.holds.selected)
-	check(page.command_field.editable and page.command_field.text == "bash" and page.icon_picker.disabled,
-		"a skill shows the line it runs, open to editing: '%s'" % page.command_field.text)
+	check(not page.command_field.editable and page.command_field.text == "bash" and page.icon_picker.disabled
+		and page.type_picker.selected == SlotsPage.TYPE_SKILL and page.customize_button.visible,
+		"a skill shows the line it runs read-only without silent degradation: '%s'" % page.command_field.text)
+	page.customize_button.pressed.emit()
+	check(page.holds.selected == SlotsPage.HOLD_COMMAND and page.type_picker.selected == SlotsPage.TYPE_COMMAND
+		and page.command_field.editable and not page.icon_picker.disabled and page.command_field.text == "bash",
+		"Customize as command explicitly switches the cell to a command: %d '%s'" % [page.holds.selected, page.command_field.text])
 	page.command_field.text = "bash $target"
-	page.command_field.text_changed.emit(page.command_field.text)
-	check(page.holds.selected == SlotsPage.HOLD_COMMAND and not page.icon_picker.disabled and page.command_field.text == "bash $target",
-		"typing in it makes the cell a command: %d '%s'" % [page.holds.selected, page.command_field.text])
 	page.icon_picker.select(page.icon_names.find("rescue"))
 	page.set_slot()
 	await settle()

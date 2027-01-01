@@ -32,7 +32,7 @@ WINDOW_CALL = re.compile(r"WindowPlace\.popup\(|add_popup\(|(?<!\bTreeDeck)(?<!\
 ## Every file that stands a window up, with how many calls it makes (FIX.2088). A new call makes the test fail until
 ## tests/window_escape_smoke.gd opens that window (Escape, head drag, place kept) or lists it in LEFT_OUT with a reason.
 WINDOW_CALLS = {
-    "src/runtime/app/command_runner.gd": 9,
+    "src/runtime/app/command_runner.gd": 10,
     "src/runtime/app/log_off_controller.gd": 1,
     "src/runtime/app/main_menu.gd": 1,
     "src/runtime/app/map_explorer.gd": 1,

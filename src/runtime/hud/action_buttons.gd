@@ -3,6 +3,7 @@ extends Container
 
 signal used(place: int)
 signal entries_changed
+signal slot_dropped(from_slot: int, to_slot: int)
 
 const DUMMY_PATH: String = "res://data/ui/dummy_skills.json"
 const TABLE_PATH: String = "res://data/ui/skills.json"
@@ -83,6 +84,57 @@ class Face extends Control:
 			draw_string_outline(letters, top, mark, HORIZONTAL_ALIGNMENT_LEFT, -1, HINT_SIZE, 3, Color(HudStyle.SHADOW, 0.6))
 			draw_string(letters, top, mark, HORIZONTAL_ALIGNMENT_LEFT, -1, HINT_SIZE, HudStyle.ink(null, &"text" if mark == "on" else &"text_dim"))
 
+class CellButton extends Button:
+	var owner_row: ActionButtons = null
+	var cell_place: int = -1
+	var cell_empty: bool = false
+	var _drop_lit: bool = false
+
+	func _get_drag_data(_at_position: Vector2) -> Variant:
+		if owner_row == null or cell_empty or not owner_row.can_drag_cell():
+			return null
+		if is_inside_tree() and get_viewport().gui_is_dragging():
+			var preview := Button.new()
+			preview.custom_minimum_size = Vector2(38.0, 38.0)
+			preview.size = Vector2(38.0, 38.0)
+			preview.icon = icon
+			preview.expand_icon = true
+			preview.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			preview.text = text
+			preview.clip_text = true
+			preview.add_theme_font_size_override("font_size", HudStyle.TINY_SIZE)
+			owner_row.cell_style(preview, false)
+			preview.modulate = HudStyle.fade(0.85)
+			set_drag_preview(preview)
+		return {"kind": "indemma_slot", "slot": owner_row.first_slot + cell_place}
+
+	func _can_drop_data(_at_position: Vector2, data: Variant) -> bool:
+		if owner_row == null or not data is Dictionary:
+			return false
+		var payload: Dictionary = data
+		if TypedRead.text(payload, "kind") != "indemma_slot":
+			return false
+		var from_slot: int = TypedRead.int_of(payload, "slot")
+		return from_slot > 0 and from_slot != owner_row.first_slot + cell_place and owner_row.can_drag_cell()
+
+	func _drop_data(_at_position: Vector2, data: Variant) -> void:
+		if not _can_drop_data(Vector2.ZERO, data):
+			return
+		var payload: Dictionary = data
+		owner_row.slot_dropped.emit(TypedRead.int_of(payload, "slot"), owner_row.first_slot + cell_place)
+
+	func _notification(what: int) -> void:
+		if what == NOTIFICATION_DRAG_BEGIN:
+			_drop_lit = is_inside_tree() and _can_drop_data(Vector2.ZERO, get_viewport().gui_get_drag_data())
+			queue_redraw()
+		elif what == NOTIFICATION_DRAG_END:
+			_drop_lit = false
+			queue_redraw()
+
+	func _draw() -> void:
+		if _drop_lit:
+			draw_rect(Rect2(Vector2.ZERO, size), HudStyle.ink(self, &"focus"), false, 2.0)
+
 var kind: String = "skills"
 var entries: Array = []
 var targets: TargetState
@@ -100,6 +152,7 @@ var buttons: Dictionary[int, Button] = {}
 var faces: Dictionary[int, Face] = {}
 var run: Callable = Callable()
 var run_cell: Callable = Callable()
+var drag_allowed: Callable = Callable()
 var bindings: InputBindings:
 	set(value):
 		bindings = value
@@ -301,7 +354,7 @@ func make_cell(button: Button, entry: Dictionary) -> void:
 	if is_command(entry):
 		picture = picture_of(str(entry.get("icon", "")) if not str(entry.get("icon", "")).is_empty() else ART_PREFIX + skill_run(entry))
 	elif icons != null:
-		picture = icons.texture(str(entry.get("name", "")), "spell" if kind == "spells" else "skill")
+		picture = icons.texture(TypedRead.text(entry, "name"), "spell" if is_spell(entry) else "skill")
 	button.text = "" if picture != null else short_of(entry) + ("…" if not str(entry.get("ask", "")).is_empty() else "")
 	button.icon = picture
 	button.expand_icon = true
@@ -336,7 +389,10 @@ func place_empties() -> void:
 	for index: int in range(until):
 		if occupied(index):
 			continue
-		var empty := Button.new()
+		var empty := CellButton.new()
+		empty.owner_row = self
+		empty.cell_place = index
+		empty.cell_empty = true
 		empty.name = "Empty%d" % (index + 1)
 		empty.set_meta(&"place", index)
 		HudStyle.keep_keys_away(empty)
@@ -496,7 +552,13 @@ func load_entries(list: Array) -> void:
 			continue
 		var entry: Dictionary = item
 		entries.append(entry)
-		var button := Button.new()
+		var place: int = place_of(entry)
+		var button: Button = CellButton.new() if cells else Button.new()
+		if button is CellButton:
+			var cell_btn := button as CellButton
+			cell_btn.owner_row = self
+			cell_btn.cell_place = place
+			cell_btn.cell_empty = false
 		HudStyle.soft_button(button, short_of(entry))
 		button.name = str(entry["name"]).capitalize().replace(" ", "")
 		button.custom_minimum_size = Vector2(0.0, PILL_HEIGHT)
@@ -504,7 +566,6 @@ func load_entries(list: Array) -> void:
 			make_cell(button, entry)
 		button.size_flags_vertical = Control.SIZE_SHRINK_END
 		button.pressed.connect(func() -> void: use(entry))
-		var place: int = place_of(entry)
 		button.gui_input.connect(func(event: InputEvent) -> void: on_button_input(event, place))
 		var face := Face.new()
 		button.add_child(face)
@@ -650,7 +711,7 @@ func about(entry: Dictionary) -> Dictionary:
 	facts["action"] = "cast" if is_spell(entry) else str(entry["name"])
 	if lacking(entry):
 		facts["known"] = false
-	if kind == "spells" and known != null and entry.get("mana") is float:
+	if is_spell(entry) and known != null and entry.get("mana") is float:
 		facts["mana_cost"] = entry["mana"]
 	return facts
 
@@ -1304,6 +1365,37 @@ func choose(id: int) -> void:
 
 var edit_slot: Callable = Callable()
 var first_slot: int = 1
+
+func can_drag_cell() -> bool:
+	if not cells:
+		return false
+	if not drag_allowed.is_valid():
+		return true
+	var allowed: Variant = drag_allowed.call()
+	return allowed is bool and bool(allowed)
+
+func cell_rect(place: int) -> Rect2:
+	if buttons.has(place) and is_instance_valid(buttons[place]):
+		return buttons[place].get_global_rect()
+	for empty: Button in empties:
+		if is_instance_valid(empty):
+			var at_place: Variant = empty.get_meta(&"place", -1)
+			if at_place is int and int(at_place) == place:
+				return empty.get_global_rect()
+	return Rect2()
+
+func usable_skill(skill: String) -> bool:
+	return TypedRead.flag(TypedRead.dict(table, skill), "usable", true)
+
+func usable_table_names() -> PackedStringArray:
+	var out: PackedStringArray = []
+	var names_all: Array = table.keys()
+	names_all.sort()
+	for skill: Variant in names_all:
+		var named: String = str(skill)
+		if usable_skill(named):
+			out.append(named)
+	return out
 
 func open_slot(place: int) -> void:
 	if not cells:

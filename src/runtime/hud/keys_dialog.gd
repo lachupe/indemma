@@ -1190,7 +1190,7 @@ func _input(event: InputEvent) -> void:
 	if event is InputEventKey and event.is_pressed() and not event.is_echo():
 		get_viewport().set_input_as_handled()
 		var key: InputEventKey = event
-		if key.keycode in [KEY_SHIFT, KEY_CTRL, KEY_ALT, KEY_META] or key.physical_keycode in [KEY_SHIFT, KEY_CTRL, KEY_ALT, KEY_META]:
+		if is_modifier_key(key):
 			return
 		var written: String = KeysDialog.key_input(key)
 		if written.is_empty():
@@ -1206,6 +1206,9 @@ func _input(event: InputEvent) -> void:
 			return
 		end_capture()
 		captured(written)
+
+static func is_modifier_key(key: InputEventKey) -> bool:
+	return key.keycode in [KEY_SHIFT, KEY_CTRL, KEY_ALT, KEY_META] or key.physical_keycode in [KEY_SHIFT, KEY_CTRL, KEY_ALT, KEY_META]
 
 static func is_capture_left(event: InputEvent) -> bool:
 	var click := event as InputEventMouseButton

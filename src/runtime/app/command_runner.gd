@@ -41,6 +41,7 @@ var tell_candidates := LastTeller.Candidates.new()
 ## HeldKeys.Hold.on_end()); null for anything else (a typed line, a click, a menu entry).
 var holding: HeldKeys.Hold = null
 var dialog: KeysDialog = null
+var slot_popover: SlotPopover = null
 var copy_reset: CharCopyResetDialog = null
 var docs_dialog: ClientDocsDialog = null
 var setup_dialog: SetupDialog = null
@@ -477,7 +478,7 @@ func put_slot(args: String, context: Dictionary) -> void:
 				engine.said.emit("#slot %d: -ask is for a command cell (NAME=COMMAND)." % number, true)
 				return
 			var skill: String = rest.to_lower()
-			row.put(place, skill)
+			ports.ui.hud.action_bar.put_skill_unique(number, skill)
 			engine.said.emit("Slot %d: %s." % [number, skill if not skill.is_empty() else "empty"], false)
 			return
 	engine.said.emit("#slot wants a slot number, 1 to %d, while the skill cells stand." % FightKeys.last_slot(cell_rows()), true)
@@ -626,6 +627,15 @@ func release() -> void:
 	examine_popup = null
 	inspector = null
 	# A cell's question still open holds a lambda of this runner (run_cell()).
+	if slot_popover != null and is_instance_valid(slot_popover):
+		if slot_popover.is_inside_tree():
+			slot_popover.close()
+		else:
+			slot_popover.end_capture()
+		if slot_popover.manage_requested.is_connected(open_slot_workbench):
+			slot_popover.manage_requested.disconnect(open_slot_workbench)
+		slot_popover.bind(null, [], null, null)
+	slot_popover = null
 	prompt.handler = Callable()
 	if _poll.timeout.is_connected(poll_rules):
 		_poll.timeout.disconnect(poll_rules)
@@ -1824,10 +1834,22 @@ func keys_page() -> KeysDialog:
 		dialog.file_asked.connect(open_rules_file)
 	dialog.engine = engine
 	dialog.character_label = character_display_name
-	dialog.slots_page.bind(cell_rows(), engine, ports.ui.hud.bindings, ports.ui.hud.quick)
+	dialog.slots_page.bind(cell_rows(), engine, ports.ui.hud.bindings, ports.ui.hud.quick, ports.ui.hud.action_bar)
 	return dialog
 
+func ensure_slot_popover() -> SlotPopover:
+	if slot_popover == null:
+		slot_popover = SlotPopover.new()
+		slot_popover.manage_requested.connect(open_slot_workbench)
+		ports.ui.hud.mount(slot_popover, Hud.Mount.OVERLAY, slot_popover.close)
+	slot_popover.bind(ports.ui.hud.action_bar, cell_rows(), engine, ports.ui.hud.bindings)
+	return slot_popover
+
 func open_slot(number: int) -> void:
+	var popover: SlotPopover = ensure_slot_popover()
+	popover.open_for(number, ports.ui.hud.action_bar.cell_rect_of(number))
+
+func open_slot_workbench(number: int) -> void:
 	var page: KeysDialog = keys_page()
 	open_dialog()
 	page.show_slot(number)
