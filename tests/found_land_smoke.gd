@@ -185,6 +185,7 @@ func run() -> void:
 	check("1" in FoundLand.rooms_under(map, {ONE: Rect2(at - Vector2.ONE, Vector2.ONE * 2.0)}), "found: its room is drawn again")
 	var apart: Array[String] = FoundLand.rooms_under(map, {ONE: square_at(Vector2i.ZERO), "4:south": square_at(Vector2i.ONE)})
 	check("1" in apart and "4" in apart and not "2" in apart, "two ways at once: the rooms between them are not drawn again: %s" % [apart])
+	check("1" in FoundLand.rooms_under(map, {"4:south": Rect2(Vector2(0.5 * Grid.SIZE, 0.0), Vector2.ONE)}), "a change on a room's very edge draws the room on both sides again")
 
 	know([])
 	check(bytes() == plain, "forgotten: plain again to the byte")

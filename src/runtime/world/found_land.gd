@@ -237,6 +237,7 @@ static func rooms_under(catalogue: MapCatalogue, areas: Dictionary[String, Rect2
 		rooms[room] = true
 		if not area.has_area():
 			continue
+		area = area.grow(Grid.SIZE / float(WorldSurfaceScript.FINE_PER_CELL))
 		var level: int = layout.cell_of(room).z
 		for x: int in range(roundi(area.position.x / Grid.SIZE), roundi(area.end.x / Grid.SIZE) + 1):
 			for y: int in range(roundi(-area.end.y / Grid.SIZE), roundi(-area.position.y / Grid.SIZE) + 1):
