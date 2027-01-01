@@ -46,16 +46,20 @@ tests.test_cave_shell_overhead (Mouths), tests.test_cave_shell_corners, tests.te
 - The new test fails without the rule and passes with it.
 - Not cured: the small dark patch of the rock's top at the very corner (x 7.5 to 8), ordinary bank rock in its dark tone.
 
+- Independent review, 2027-01-01, of 5921236edc (storage/topics/edhil-1230/2522-review.md): LAND. Left as known, none on the map today: a mouth over
+  solid rock, or a dry room that ends short of the side, still leaves pits; the test covers one side and one dry room.
+
 ### What the bake does (bake rules 8.2 and 8.5)
 
 - Wakes the cave shell, 7k (python3 -m bake.needs), and what reads its result. It asks for no bake of its own.
-- Must stay equal: every other cave, all sides, ways, links and sights. Changes: the ground over the dry half of 13361's north side.
+- Must stay equal: every other cave, all sides, ways, links and sights. Changes: the ground over the dry half of 13361's north side; the upper walls along
+  that whole loop (z -40 to 28) are laid anew, moved by 0.28 at most, as their row count follows the tallest column. Expect both in a compare.
 
 ## Handoff / resume
 
 Updated: 2027-01-01
-Commit: feat/edhil-dry-bank-0101
+Commit: feat/edhil-dry-bank-0101 @ 5921236edc
 Implemented: the rule, its test, the fact row
 Validation: the Python tests above and test_cave_shell_identity pass; not baked, not seen in the game
-Next action: independent review, then hand over for the next planned bake
+Next action: the landing gate, then hand over for the next planned bake
 Blockers / unverified: the look after that bake
