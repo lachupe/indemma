@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Note 2027-01-01
+
+1 Jan 2027: .git/swept-worktrees.log line 384 names branch fix/client-bundle-c-0101 @ 0d1589fb25, removed some time after its last commit (14:29 that day). That commit is no ancestor of origin/main 0821cb0411, and a merge of it changes 34 files and conflicts in two places, so adds_nothing() in tools/worktree_sweep.py says today that it must stay. Not known: which call removed it, and against which --base (a sweep with another base than main, or a line written by hand, would explain it). The folder also held three git-ignored models (assets/props/own-rock) that existed nowhere in git; user_files() looks only at the folders in USER_FILES and would not have named them. Nothing was lost: copies lie in storage and in keep/own-rock-FIX.1983. Wanted: a worktree with an unlanded branch is never removed whatever the base, and ignored asset files that no store pack holds keep it.
