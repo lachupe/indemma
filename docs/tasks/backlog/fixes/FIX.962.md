@@ -145,3 +145,7 @@ Checked at f2ebdd82b3: fixed in code and baked data, nothing seen in the game ye
 ## Closing review 2026-12-25
 
 Held. Missing: the named check test_roofed_room_has_lid.py does not exist on main, and the failed check of 2026-12-19 (brown mound and orange and black patched floor north of 117089) is unanswered. The new 117089 pictures are close and show only the three-storey front. Cheapest proof: the 117089 play-north far view as in the 12-19 check, and a 117672 orbit at the hobbit yard south of 117696; then name a check that exists on main.
+
+## Note 2027-01-01
+
+Closing review 1 Jan on main b23d4ebf76: the brown mound is gone and both houses have roofs. Still open: a flat orange-brown and grey blotched floor with hard green strips on the vacated cell beside 117692. The test the record names (test_roofed_room_has_lid.py) was never written.
