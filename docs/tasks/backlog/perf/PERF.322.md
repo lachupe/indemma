@@ -6,7 +6,10 @@ priority: "P3"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "The first visit to an area and the return to one left long ago cost no music work over 1 ms on the main thread"}
+topic_plan: "self"
+fast_check: "music_player_smoke"
+deep_check: "the step timing probe of PERF.245"
 ---
 
 # PERF.322 — Music: the first visit to an area copies its mp3, and a return to one left long ago still seeks
