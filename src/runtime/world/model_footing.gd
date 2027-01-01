@@ -889,6 +889,8 @@ static func seat(root: LocalSpaceRoot, origin: Vector3i, look: Dictionary) -> Di
 	if foot > 0.0 and not marker and not stood and not entrance and not settled and not cut and not grounded:
 		lay_foot(icon, box, foot + FOOT_SINK, look)
 		done["foot"] = foot
+	if stood and icon.has_meta(HouseKitCrown.DOOR_FOOT_META):
+		FrontFooting.lay(icon, where.ground)
 	done["drop"] = was - icon.position.y
 	done["footing"] = int(footing)
 	icon.set_meta("footing", done)
@@ -941,7 +943,7 @@ static func add_foot(icon: PortalIcon, box: AABB, depth: float, look: Dictionary
 	var block := ShapeLibrary.make_box(Vector3(high.x - low.x, depth, high.y - low.y))
 	icon.add_piece(block, Transform3D(Basis(), Vector3((low.x + high.x) * 0.5, top - depth * 0.5, (low.y + high.y) * 0.5)), rock, Placement.FOOT)
 
-static func house_skirt(outline: PackedVector2Array, top: float, soil: Callable, scale: float) -> ArrayMesh:
+static func house_skirt(outline: PackedVector2Array, top: float, soil: Callable, scale: float, capped: bool = false) -> ArrayMesh:
 	if outline.size() < 4 or scale <= 0.0:
 		return null
 	var rim := PackedVector2Array()
@@ -972,6 +974,12 @@ static func house_skirt(outline: PackedVector2Array, top: float, soil: Callable,
 		var b := Vector3(rim[j].x, top, rim[j].y)
 		var out := (a + b) * 0.5 - Vector3(centre.x, top, centre.y)
 		MapRoof.facing_quad(tool, a, b, Vector3(b.x, bottom[j], b.z), Vector3(a.x, bottom[i], a.z), out)
+	if capped:
+		var corners := outline.slice(0, outline.size() - 1)
+		var order := Geometry2D.triangulate_polygon(corners)
+		for i: int in range(0, order.size(), 3):
+			MapRoof.facing_triangle(tool, Vector3(corners[order[i]].x, top, corners[order[i]].y), Vector3(corners[order[i + 1]].x, top, corners[order[i + 1]].y),
+				Vector3(corners[order[i + 2]].x, top, corners[order[i + 2]].y), Vector3.UP)
 	return GpuReadback.made(tool)
 
 

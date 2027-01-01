@@ -1701,6 +1701,9 @@ func house_skirt_rule() -> void:
 		var box := skirt.get_aabb()
 		check(is_zero_approx(box.end.y) and box.position.y < -4.0, "support reaches below soil but never above threshold")
 		check(box.size.x <= 4.001 and box.size.z <= 4.001, "support stays inside the wall outline")
+	var closed := ModelFooting.house_skirt(rim, 0.0, slope, 0.25, true)
+	check(closed != null and not GpuReadback.triangles(closed).intersect_segment(Vector3(0.5, 1, 0.3), Vector3(0.5, -0.5, 0.3)).is_empty(),
+		"a closed footing has a top between its walls")
 
 	var path := PackedVector2Array([Vector2(4, 0), Vector2(1, 0), Vector2(1, 4)])
 	var support := ModelFooting.waterway_support(rim, 0, func(_point: Vector2) -> float: return -2.0, 1, {"path": path, "half": 0.5})
