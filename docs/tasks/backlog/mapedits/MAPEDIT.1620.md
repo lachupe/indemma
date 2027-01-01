@@ -15,10 +15,9 @@ fast_check: "tests of the changed module"
 deep_check: "landing gate and pictures after the bake"
 implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "7c9c9544-631c-59f0-8b4a-404938212f80", "Pull", "Ten map edits 1227"]
 stage: "handed-over"
-branch: "mapedit/1620-dome-0101@da2e05ddf6"
+branch: "mapedit/1620-dome-0101"
 worktree: "mume3d-me-fornost1231"
-stage_note: "gate 6 of 6, goes into integration/mapedit-nonbake-0101"
-assignment: {"session": "2e348d3e-1bd7-53f9-a43e-a98404ee970d", "name": "Pull", "machine": "archalpha", "worktree": "mume3d-me-fornost1231", "branch": "mapedit/1620-dome-0101@da2e05ddf6", "started": "2027-01-01T11:55:59Z"}
+assignment: {"session": "2e348d3e-1bd7-53f9-a43e-a98404ee970d", "name": "Pull", "machine": "archalpha", "worktree": "mume3d-me-fornost1231", "branch": "mapedit/1620-dome-0101", "started": "2027-01-01T13:12:17Z"}
 ---
 
 # MAPEDIT.1620 — the dome was drawn like once and disappeared. it is real hard to get it to render.
