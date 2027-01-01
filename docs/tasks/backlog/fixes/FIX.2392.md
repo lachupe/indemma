@@ -100,3 +100,7 @@ The user, 31 Dec 2026, asked whether a stone footing shall be built that closes 
 ## Note 2027-01-01
 
 1 Jan 2027: two map checks (entrances_smoke, rules_build_smoke) are red on main since 30 Dec for the same cause: fronts with a door_foot stand by BuildingFront.stand() (building_front.gd:108) on the room's door face and get no foot over falling land: 110813 south 9.17, 1191 north 6.60, 8228 east 1.92, 14400 north 1.53, 5940 south 0.66; 118836 east drops its row's gap and stands on water. Details: storage/topics/bugfixing-1230/reds063/entrances-camera.md
+
+## Note 2027-01-01
+
+1 Jan: split in two. House fronts over falling ground get a stone footing down to the land, drawn by the game (branch fix/client-bundle-b-0101, no bake; waits for its gate and for pictures of the cabin 8228 and the deep entry 110813). The guardroom on water (118836 east) is mended by the next bake (fix/land-bake-d-0101 and the shared bake part); its check in rules_build_smoke stays red until then.
