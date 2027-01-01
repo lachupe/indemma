@@ -234,7 +234,9 @@ stands at the nearest place on it. The walk keeps to it too (`FloorRoute`, `src/
 and crosses to the next room where both floors reach the side, and the room's people walk in, out and about the same way. A side the outline
 does not reach is left from the outline's nearest point. Every stop lies on the floor of its own room; where two floors meet at different
 heights the figure steps from one to the other at the side. Quick steps keep the whole unfinished way, and a step between two ordinary rooms in it
-keeps its road or doorway. Shift from a place off the outline goes only nearer to it. Rooms without the mark stand and walk as before. No bake step writes the mark yet.
+keeps its road or doorway. A Shift step is taken only when its whole line lies on the floor, so it cannot cut an inner corner; from a place off
+the outline the line counts from the nearest place on it, and a step that does not reach the floor goes only nearer to it. Rooms without the
+mark stand and walk as before. Step 8p writes the mark for the rooms of `open_floors` in `data/overlays/play_zones_hand.json`.
 
 The heap comes to be known after the people: MUME's position of a room comes first, its `MMapper.Room.Contents` later.
 The first listing since the room was entered lays the heap under the crowd as if it had lain there all along, so whoever
