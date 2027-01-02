@@ -6,7 +6,10 @@ priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "The low hall's slab covers the whole hall, whatever room stands over it", "visual": "No part of the pool lies open from outside"}
+topic_plan: "self"
+fast_check: "tests/test_fornost_baths.py"
+deep_check: "tests/fornost_crowns_smoke.gd"
 ---
 
 # MAPEDIT.1861 — Fornost bath 3915: the roof covers only the west half of the pool
