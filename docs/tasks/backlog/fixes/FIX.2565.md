@@ -12,17 +12,17 @@ verification: {}
 # FIX.2565 — Dying and incapacitated animals stand on their feet: their lying pose borrows a standing clip
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: "Bug: dying and probably incapacitated mobs still stand on their feed on the screen." (the user, 2027-01-02, after a play session on arch)
+Outcome: An animal MUME calls incapacitated, mortally wounded or stunned lies on the ground. A body without a lying clip no longer borrows a standing one for it; it falls by its own death clip and lies on its last frame, and a body without any death clip tips over as before.
+Depends on: none
+Constraints: MUME's position word decides who is down; a fighting animal in bad health keeps standing.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: none new
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- A wolf, boar or cow set to incapacitated goes down and lies still; standing again, it gets up.
+- A body with a real lying clip looks as before; a silhouette without clips still tips over.
 
 ## Validation
 
@@ -32,8 +32,7 @@ For test-only proof list exact Python test filenames or smoke names here. Keep u
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+The pose "down" fell back through sleep and rest to "sit", which these models answer with a standing clip (Idle_2_HeadLow, Idle_Headlow), so BodyFade.can_lie() said yes and the figure never fell. Session log of 2027-01-02: a boar at 11:18:26, wolves at 11:16:53, 11:22:12 and 11:22:46. In the reported picture the bull was "Awful" but MUME still had it fighting.
 
 ## Handoff / resume
 

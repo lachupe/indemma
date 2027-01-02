@@ -12,17 +12,17 @@ verification: {}
 # FIX.2566 — A bashed cow, boar or wolf tips over stiffly: no fall is played although the body has one
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: "Cows lack proper bashed animation, they just flat drop to the ground." (the user, 2027-01-02)
+Outcome: A bashed animal without a knockdown or lying clip falls by its own death clip, stays down on its last frame, and gets up by the clip played backwards.
+Depends on: none
+Constraints: No new animation is made; a body that can lie by a clip of its own keeps its fall.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: none new
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- A bashed cow, boar or wolf plays a fall rather than turning stiffly onto its side.
+- When the bash wears off it gets up.
 
 ## Validation
 
@@ -32,8 +32,7 @@ For test-only proof list exact Python test filenames or smoke names here. Keep u
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+With no clip for "bashed", BodyFade.topple() rolled the whole model over in 0.45 s, though these models carry a Death clip.
 
 ## Handoff / resume
 

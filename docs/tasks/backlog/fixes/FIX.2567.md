@@ -12,17 +12,17 @@ verification: {}
 # FIX.2567 — The label under the pointer says Tree over open ground: it tests the box of the whole crown
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: "On a screen - there is no tree" (the user, 2027-01-02, with a picture of the label "Tree" over open ground)
+Outcome: The label names a tree when the pointer is on its trunk, not anywhere inside the box of its crown. Seen from above, where crowns open, only the lowest 3 m count. Things that are not drawn are not named.
+Depends on: none
+Constraints: Labels of everything else keep their box.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: none new
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Open ground beside a trunk gives no "Tree" label; the trunk does.
+- A hidden prop gives no label.
 
 ## Validation
 
@@ -32,8 +32,7 @@ For test-only proof list exact Python test filenames or smoke names here. Keep u
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+PropTooltip.pick() tested the screen rectangle of the whole extent, crown included, and never whether the prop is drawn. Room: Narrow Track, server id 12275429, whose words have old willows leaning over it.
 
 ## Handoff / resume
 
