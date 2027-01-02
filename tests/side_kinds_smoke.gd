@@ -122,6 +122,7 @@ func sea_corner_checks() -> void:
 		var first: int = Grid.SIDES.find(corner[1])
 		var second: int = Grid.SIDES.find(corner[2])
 		if not BakedRooms.on_side(app.catalogue, id, "sea_cliff", first) or not BakedRooms.on_side(app.catalogue, id, "sea_cliff", second):
+			print("  NOT LOOKED AT: %s %s and %s are no sea cliffs in this bake" % [id, corner[1], corner[2]])
 			continue
 		app.navigator.confirm_room(id, true)
 		await FiguresProbe.settle(self, app)
