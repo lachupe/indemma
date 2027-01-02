@@ -850,20 +850,25 @@ func set_grid(value: bool, soft: bool = false) -> void:
 	material.set_shader_parameter("grid_enabled", value)
 	material.set_shader_parameter("grid_soft", soft)
 
+var _put: Dictionary[StringName, Variant] = {}
+
+func put(parameter: StringName, value: Variant) -> void:
+	if _put.has(parameter) and _put[parameter] == value:
+		return
+	_put[parameter] = value
+	material.set_shader_parameter(parameter, value)
+
 func set_darkness(value: float, focus: Vector3, reach: float) -> void:
-	material.set_shader_parameter("darkness", value)
-	material.set_shader_parameter("focus", Vector2(focus.x, focus.z))
-	material.set_shader_parameter("reach", maxf(reach, 1.0))
+	put(&"darkness", value)
+	put(&"focus", Vector2(focus.x, focus.z))
+	put(&"reach", maxf(reach, 1.0))
 
 func set_tint(value: Color) -> void:
-	material.set_shader_parameter("sky_tint", Vector3(value.r, value.g, value.b))
+	put(&"sky_tint", Vector3(value.r, value.g, value.b))
 
 func set_light(light: Dictionary, share: float) -> void:
-	apply_light(material, light, share)
-
-static func apply_light(target: ShaderMaterial, light: Dictionary, share: float) -> void:
-	target.set_shader_parameter("lit_ambient", light["ambient"])
-	target.set_shader_parameter("lit_sun", light["sun"])
-	target.set_shader_parameter("lit_sun_way", light["way"])
-	target.set_shader_parameter("lit_split", light["split"])
-	target.set_shader_parameter("lit_share", share)
+	put(&"lit_ambient", light["ambient"])
+	put(&"lit_sun", light["sun"])
+	put(&"lit_sun_way", light["way"])
+	put(&"lit_split", light["split"])
+	put(&"lit_share", share)

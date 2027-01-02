@@ -1045,35 +1045,49 @@ func push() -> void:
 		each.set_shader_parameter("world_ramp_near", 0.0 if overview or absolute else RAMP_NEAR)
 		each.set_shader_parameter("world_ramp_far", 0.0 if overview or absolute else RAMP_FAR)
 
-func look(at: Vector3, camera: Camera3D, on: bool, strength: float = 1.0, low: bool = false) -> void:
-	var orthographic: float = 1.0 if camera != null and camera.projection == Camera3D.PROJECTION_ORTHOGONAL else 0.0
+var _put: Dictionary[StringName, Variant] = {}
+var _cut_low: int = -1
+
+func put(parameter: StringName, value: Variant) -> void:
+	if _put.has(parameter) and _put[parameter] == value:
+		return
+	_put[parameter] = value
 	for each: ShaderMaterial in materials:
-		each.set_shader_parameter("look_at", at)
-		SightCone.Land.cut(each, low)
-		each.set_shader_parameter("cutaway", clampf(strength, 0.0, 1.0) if on else 0.0)
-		each.set_shader_parameter("orthographic", orthographic)
+		each.set_shader_parameter(parameter, value)
+
+func look(at: Vector3, camera: Camera3D, on: bool, strength: float = 1.0, low: bool = false) -> void:
+	put(&"look_at", at)
+	if int(low) != _cut_low:
+		_cut_low = int(low)
+		for each: ShaderMaterial in materials:
+			SightCone.Land.cut(each, low)
+	put(&"cutaway", clampf(strength, 0.0, 1.0) if on else 0.0)
+	put(&"orthographic", 1.0 if camera != null and camera.projection == Camera3D.PROJECTION_ORTHOGONAL else 0.0)
 
 func set_darkness(value: float, point: Vector3, reach: float) -> void:
-	for each: ShaderMaterial in materials:
-		each.set_shader_parameter("darkness", value)
-		each.set_shader_parameter("focus", Vector2(point.x, point.z))
-		each.set_shader_parameter("reach", maxf(reach, 1.0))
+	put(&"darkness", value)
+	put(&"focus", Vector2(point.x, point.z))
+	put(&"reach", maxf(reach, 1.0))
 
 func set_tint(value: Color) -> void:
-	for each: ShaderMaterial in materials:
-		each.set_shader_parameter("sky_tint", Vector3(value.r, value.g, value.b))
+	put(&"sky_tint", Vector3(value.r, value.g, value.b))
 
 func set_light(light: Dictionary) -> void:
 	set_land_lit(bool(light.get("natural", false)))
-	for each: ShaderMaterial in materials:
-		MapHorizon.apply_light(each, light, 1.0)
-		if _land_lit:
-			each.set_shader_parameter("relief_share", float(light.get("relief", 0.0)))
+	put(&"lit_ambient", light["ambient"])
+	put(&"lit_sun", light["sun"])
+	put(&"lit_sun_way", light["way"])
+	put(&"lit_split", light["split"])
+	put(&"lit_share", 1.0)
+	if _land_lit:
+		put(&"relief_share", float(light.get("relief", 0.0)))
 
 func set_land_lit(on: bool) -> void:
 	if on == _land_lit:
 		return
 	_land_lit = on
+	_put.clear()
+	_cut_low = -1
 	var placer: Shader = LandShaders.variant(on)
 	for each: ShaderMaterial in materials:
 		each.shader = placer
