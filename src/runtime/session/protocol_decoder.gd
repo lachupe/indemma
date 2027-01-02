@@ -186,6 +186,7 @@ const SHAPES: Dictionary = {
 
 const VOCAB_FILE: String = "res://data/protocol/protocol_vocab.json"
 const NOT_NAMES: PackedStringArray = ["SUBSCRIBE_", "COMBAT_KIND_", "XML_TAG_", "ROOM_EVENT_"]
+const MOST_BYTES_A_CHARACTER: int = 4
 
 ## A multi-byte UTF-8 sequence as RFC 3629 allows it (no overlong form, no surrogate, nothing past U+10FFFF), over a
 ## frame's bytes read as one character each (frame_text()).
@@ -210,6 +211,7 @@ var unknown_names: Dictionary[String, int] = {}
 ## Kind -> when its last line was written (msec), and how many came since.
 var _said_at: Dictionary[String, int] = {}
 var _since: Dictionary[String, int] = {}
+var _reader := JSON.new()
 
 ## Whether `package` is a name the client knows (Protocol's, or MMapper's table).
 func knows(package: String) -> bool:
@@ -267,29 +269,26 @@ func frame_text(packet: PackedByteArray) -> bool:
 	text = packet.get_string_from_utf8()
 	return true
 
-## Whether the package `package` with the JSON text `body` may go to the readers; its body is then `payload`.
 func decode(package: String, body: String) -> bool:
 	payload = null
 	if package.length() > LinkLimits.MAX_NAME_LENGTH or not knows(package):
 		drop(DROP_UNKNOWN, package.left(LinkLimits.MAX_NAME_LENGTH))
 		return false
-	var byte_count: int = body.to_utf8_buffer().size()
-	if byte_count > LinkLimits.MAX_MESSAGE_BYTES:
-		drop(DROP_TOO_BIG, "%s, %d bytes" % [package, byte_count])
-		return false
+	if body.length() * MOST_BYTES_A_CHARACTER > LinkLimits.MAX_MESSAGE_BYTES:
+		var byte_count: int = body.to_utf8_buffer().size()
+		if byte_count > LinkLimits.MAX_MESSAGE_BYTES:
+			drop(DROP_TOO_BIG, "%s, %d bytes" % [package, byte_count])
+			return false
 	body = body.strip_edges()
 	if body.is_empty():
 		if SHAPES.has(package):
 			drop(DROP_BAD_SHAPE, "%s, missing body" % package)
 			return false
 		return true
-	# JSON.parse rather than JSON.parse_string: a malformed body is counted here, not printed through the engine's
-	# error channel on every package.
-	var reader := JSON.new()
-	if reader.parse(body) != OK:
-		drop(DROP_BAD_JSON, "%s: %s" % [package, reader.get_error_message()])
+	if _reader.parse(body) != OK:
+		drop(DROP_BAD_JSON, "%s: %s" % [package, _reader.get_error_message()])
 		return false
-	var value: Variant = reader.data
+	var value: Variant = _reader.data
 	if body.count("[") + body.count("{") > LinkLimits.MAX_DEPTH and depth(value, 0) > LinkLimits.MAX_DEPTH:
 		drop(DROP_TOO_DEEP, package)
 		return false
@@ -335,14 +334,13 @@ static func depth(value: Variant, above: int) -> int:
 				return deepest
 	return deepest
 
-## "" where `value` has `package`'s shape (SHAPES), else what is wrong. A named field that is null is taken out, unless
-## its type has CLEARED (MUME's way to clear it): that null reaches the reader.
 static func shape_problem(package: String, value: Variant) -> String:
 	if not SHAPES.has(package):
 		return ""
-	return problem(SHAPES[package], value, "the body")
+	var wrong: String = problem(SHAPES[package], value)
+	return "" if wrong.is_empty() else "the body" + wrong
 
-static func problem(shape: Variant, value: Variant, at: String) -> String:
+static func problem(shape: Variant, value: Variant) -> String:
 	var types: int = OBJECT
 	var fields: Dictionary = {}
 	var entries: Variant = 0
@@ -358,7 +356,7 @@ static func problem(shape: Variant, value: Variant, at: String) -> String:
 		entries = row[2]
 		most = row[3] if int(row[3]) > 0 else most
 	if (type_of(value) & types) == 0:
-		return "%s is %s" % [at, described(value)]
+		return " is " + described(value)
 	if value is Dictionary and not fields.is_empty():
 		var nulls: Array = []
 		for field: Variant in fields:
@@ -369,21 +367,21 @@ static func problem(shape: Variant, value: Variant, at: String) -> String:
 				if not (fields[field] is int and (int(fields[field]) & CLEARED) != 0):
 					nulls.append(field)
 				continue
-			var wrong: String = problem(fields[field], found, "%s.%s" % [at, field])
+			var wrong: String = problem(fields[field], found)
 			if not wrong.is_empty():
-				return wrong
+				return ".%s%s" % [field, wrong]
 			if found is String and fields[field] is int and (int(fields[field]) & COLOURLESS) != 0:
 				(value as Dictionary)[field] = AnsiText.plain(str(found))
 		for field: Variant in nulls:
 			(value as Dictionary).erase(field)
 	elif value is Array:
 		if (value as Array).size() > most:
-			return "%s has %d entries (at most %d)" % [at, (value as Array).size(), most]
+			return " has %d entries (at most %d)" % [(value as Array).size(), most]
 		if not (entries is int and int(entries) == 0):
 			for entry: Variant in value:
-				var wrong: String = problem(entries, entry, at + "[]")
+				var wrong: String = problem(entries, entry)
 				if not wrong.is_empty():
-					return wrong
+					return "[]" + wrong
 	return ""
 
 ## A value's type in a drop's line: "a text of N characters" for a long text.

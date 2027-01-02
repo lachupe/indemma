@@ -1726,15 +1726,13 @@ func forget_partial() -> void:
 	_partial = ""
 	_partial_places.clear()
 
-## Terminal output of MUME's as it arrives (a chunk; `go_ahead` where it ends at a prompt): each whole line heard
-## (hear()). What follows the last newline waits for the next chunk; at a go-ahead it is the prompt, which no action
-## hears (powwow's #prompt is not here).
 func hear_output(text: String, go_ahead: bool = false, places: Array = []) -> void:
 	var whole: String = _partial + text
 	var held: Array[Dictionary] = _partial_places
 	if not places.is_empty():
-		var before: int = LineFates.width_of(AnsiText.strip(whole)) - LineFates.width_of(AnsiText.strip(text))
-		held = held + LineFates.places_within(places, -before, before + LineFates.width_of(AnsiText.strip(text)))
+		var text_width: int = LineFates.width_of(AnsiText.strip(text))
+		var before: int = LineFates.width_of(AnsiText.strip(whole)) - text_width
+		held = held + LineFates.places_within(places, -before, before + text_width)
 	var lines: PackedStringArray = whole.split("\n")
 	_partial = "" if go_ahead else lines[-1]
 	lines.remove_at(lines.size() - 1)
@@ -1752,18 +1750,18 @@ func hear_output(text: String, go_ahead: bool = false, places: Array = []) -> vo
 			line_heard.emit(fates.clean(plain))
 		hear(plain, one[1])
 
-## One line of MUME's: every action that is on and matches runs its commands, each run bounded as a typed line is.
-## Not while a command runs (the line is what it produced), and not a Gag
-## (those act on the Log: fate_of_entry()). Returns how many actions fired.
 func hear(raw: String, places: Array = []) -> int:
 	var line: String = fates.clean(raw)
 	if line.is_empty() or _running > 0 or not listening.call():
 		return 0
 	_actions_built()
 	var fate: Dictionary = fates.evaluate_line(raw, "", false, {}, PackedStringArray(), false, true, places)
+	var matched: Array = fate.get("actions", [])
+	if matched.is_empty():
+		return 0
 	var fired: int = 0
 	var known: Dictionary = _by_key.duplicate()
-	for heard: Dictionary in fate.get("actions", []):
+	for heard: Dictionary in matched:
 		var action: Dictionary = known.get(str(heard["id"]), {})
 		if action.is_empty() or not _still_on(action) or not _may_fire(action):
 			continue
@@ -1886,7 +1884,7 @@ func rule_fates() -> LineFates:
 func fate_of_entry(entry: Dictionary) -> Dictionary:
 	_actions_built()
 	var own: bool = bool(entry.get("local", false)) or "echo" in entry.get("tags", [])
-	var plain: String = str(entry.get("plain", AnsiText.strip(str(entry.get("text", "")))))
+	var plain: String = str(entry["plain"]) if entry.has("plain") else AnsiText.strip(str(entry.get("text", "")))
 	var given: Dictionary = {"level": int(entry.get("priority", 2)), "route": str(entry.get("route", "log")), "rule": TypedRead.text(entry, "rule")}
 	var fate: Dictionary = fates.evaluate_line(plain, str(entry.get("text", "")), own, given, PackedStringArray(), true, false)
 	if not fate.is_empty():

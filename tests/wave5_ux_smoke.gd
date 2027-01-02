@@ -283,6 +283,22 @@ func room_info_and_log_checks(app: MapExplorer, link: OfflineLink) -> void:
 	check(console.edited_of("log"),
 		"collapsed Log repeat updates incrementally via render_new")
 
+	var usual_scrollback: int = console.scrollback_lines
+	var short_scrollback: int = 8
+	var last_seq: int = 100 + short_scrollback + ConsoleLines.SPARE + 5
+	console.scrollback_lines = short_scrollback
+	for seq: int in range(100, last_seq + 1):
+		var words: String = "Line %d of a long log." % seq
+		console.write_log(words, {"seq": seq, "plain": words, "text": words, "source": "mud", "priority": 2, "route": "log"})
+	var capped: PackedStringArray = console.lines_of("log")
+	var entries: int = console.log_entries.size()
+	check(capped.size() == short_scrollback and ("Line %d of" % last_seq) in capped[capped.size() - 1]
+		and entries >= short_scrollback and entries <= short_scrollback + ConsoleLines.SPARE
+		and int(console.log_entries[entries - 1]["seq"]) == last_seq,
+		"at the scrollback's cap the last entry is the last line's and the spare entries stay bounded: %d lines, %d entries" % [capped.size(), entries])
+	console.scrollback_lines = usual_scrollback
+	await settle(2)
+
 	console.use_log(false)
 	console.write("Galadriel arrives from the west.\n")
 	await settle(2)

@@ -862,7 +862,7 @@ func write_log(line: String, entry: Dictionary) -> void:
 	append_to("log", linked, time, src)
 	log_entries.append(entry)
 	var kept: int = _store["log"].size()
-	if log_entries.size() > kept:
+	if log_entries.size() > kept + ConsoleLines.SPARE:
 		log_entries = log_entries.slice(log_entries.size() - kept)
 
 func refilter_log() -> void:
