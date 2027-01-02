@@ -41,3 +41,7 @@ The user pasted the warning for characters/high/creatures/tripo/players/Man_Cler
 ## Request and cause 2027-01-02
 
 The user pasted the warning for characters/high/creatures/tripo/players/Man_Cleric_Male_Tripo.glb ('Small fix'). Cause: BodyStage draws the High copy, ModelPreload.listed() leaves texture tiers out. Fix: the Loading step also keeps the High copy of each saved character's body (ProfilesController.keep_figures). Not all 74 High copies: about 0.8 GB of video memory. Still read on demand, with the warning: a body first picked in the profile editor or examined on another player. Validation: kit_load_smoke, profiles_smoke, architecture_smoke.
+
+## State 2027-01-02
+
+Branch fix/doll-body-preload-0102 @ 3b9e9daa82, pushed. kit_load_smoke, profiles_smoke, architecture_smoke passed (partial gate). Fresh review: land; findings in <storage>/doll-preload-0102/review.md. The smoke calls keep_figures() itself, so it does not guard the call in StartupWatch. Left, waiting for the run freeze to end: quick_gate --landing on the tip, one real start opening the doll, then PLEASE LAND. No bake needed.
