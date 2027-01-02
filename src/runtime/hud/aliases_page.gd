@@ -309,9 +309,10 @@ func move_layer_entry() -> void:
 	shell.layer_picker.select(to_index)
 	picked_from = ""
 	picked_key = ""
-	save_entry()
-	if engine.stopped() or shell.dirty:
+	if not save_entry():
 		shell.layer_picker.select(prev_idx)
+		picked_from = from_name
+		picked_key = old_key
 		return
 	if from_layer.has_line(old_key):
 		engine.drop(from_layer, old_key)
@@ -330,27 +331,20 @@ func _update_preview() -> void:
 		HudStyle.tint(test_output, &"text_dim")
 		return
 	var sample: String = test_args.text.strip_edges()
-	var words: PackedStringArray = sample.split(" ", false)
+	var words: PackedStringArray = CommandEngine.arguments(sample)
+	var context: Dictionary = {"0": sample}
+	for at: int in range(words.size()):
+		context[str(at + 1)] = words[at]
 	var rendered: PackedStringArray = []
 	for step: String in steps:
-		var line: String = step
-		line = line.replace("$0", sample)
-		for at: int in range(1, 10):
-			var val: String = words[at - 1] if at - 1 < words.size() else ""
-			line = line.replace("$%d" % at, val)
-		if engine != null:
-			for vname: String in ["target", "selected", "selected_kind", "door", "effort", "cast_effort", "tell", "me"]:
-				var raw_val: Variant = engine.value_of(vname, {})
-				var live_val: String = str(raw_val) if raw_val != null else ""
-				if not live_val.is_empty():
-					line = line.replace("$" + vname, live_val)
+		var line: String = engine.substitute(step, context, false) if engine != null else step
 		rendered.append("→ " + line.strip_edges())
 	test_output.text = "\n".join(rendered)
 	HudStyle.tint(test_output, &"accent")
 
-func save_entry() -> void:
+func save_entry() -> bool:
 	if engine == null or shell.save_button.disabled:
-		return
+		return false
 	var alias_name: String = name_field.text.strip_edges()
 	var commands: String = code_box.joined_commands()
 	var into: InputProfile = _target_layer()
@@ -358,7 +352,7 @@ func save_entry() -> void:
 	var line_text: String = "#alias %s=%s" % [alias_name, InputProfile.written_body(commands)]
 	if not (picked_from == into.name and full_key == picked_key) and into.has_line(full_key) and into.line_of(full_key) != line_text:
 		shell.set_status("Not saved: %s already has %s." % [RuleRows.shown_source(engine, into.name, RuleRows.played_name(engine, character_label)), alias_name], &"warning")
-		return
+		return false
 	var move: Dictionary = {}
 	var renamed: bool = not picked_key.is_empty() and picked_from == into.name and full_key != picked_key and not into.has_line(full_key) and into.has_line(picked_key)
 	var old_val: Variant = into.held(picked_key).get(RuleRows.id_of(picked_key)) if renamed else null
@@ -376,7 +370,7 @@ func save_entry() -> void:
 			into.moves.erase(move)
 			if renamed:
 				into.held(picked_key)[RuleRows.id_of(picked_key)] = old_val
-		return
+		return false
 	shell.set_dirty(false)
 	var saved_to: String = into.name
 	refresh()
@@ -385,6 +379,7 @@ func save_entry() -> void:
 	if found >= 0:
 		pick(found)
 	shell.set_status("Saved alias %s." % alias_name, &"good")
+	return true
 
 func remove_entry() -> void:
 	if engine == null or picked_key.is_empty() or not RuleRows.own(picked_from):

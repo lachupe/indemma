@@ -683,15 +683,14 @@ func _hides_character_key(key: String) -> bool:
 		return false
 	return not str(engine.character.bindings.get(key, "")).is_empty() and engine.character.bindings[key] != code_box.joined_commands()
 
-func save_entry() -> void:
+func save_entry() -> bool:
 	if engine == null or shell.save_button.disabled:
-		return
+		return false
 	if kind_picker.selected == KIND_LIST:
-		_save_list()
-		return
+		return _save_list()
 	var key: String = _binding_key()
 	if key.is_empty():
-		return
+		return false
 	var into: InputProfile = _target_layer()
 	var full_key: String = "bind|" + key
 	var commands: String = code_box.joined_commands()
@@ -703,7 +702,7 @@ func save_entry() -> void:
 		move_onto = full_key
 		shell.save_button.text = MOVE_WORDS if not _moved_from().is_empty() else REPLACE_WORDS
 		shell.set_status("Click \"%s\" again to confirm replacing %s." % [shell.save_button.text, InputBindings.shown_key(key)], &"warning")
-		return
+		return false
 	var moving: String = _moved_from()
 	if over_char:
 		engine.run("#unbind -char %s" % InputBindings.shown_key(key))
@@ -723,12 +722,13 @@ func save_entry() -> void:
 	if not move.is_empty():
 		into.moves.append(move)
 	engine.run("#bind %s%s={%s}" % [layer_flag, input_word, commands])
-	if engine.stopped() and not move.is_empty():
-		into.moves.erase(move)
-		if renamed:
-			into.held(picked_key)[RuleRows.id_of(picked_key)] = old_val
-		return
-	if not moving.is_empty() and not engine.stopped():
+	if engine.stopped():
+		if not move.is_empty():
+			into.moves.erase(move)
+			if renamed:
+				into.held(picked_key)[RuleRows.id_of(picked_key)] = old_val
+		return false
+	if not moving.is_empty():
 		engine.run("#unbind %s%s" % [layer_flag, moving])
 	move_onto = ""
 	shell.save_button.text = "Save"
@@ -746,21 +746,27 @@ func save_entry() -> void:
 		if not _built_in_under("bind|" + old_key).is_empty():
 			receipt += " · %s now does nothing (Reset to built-in restores it)." % InputBindings.shown_key(old_key)
 	shell.set_status(receipt, &"good")
+	return true
 
-func _save_list() -> void:
+func _save_list() -> bool:
 	var lname: String = list_name_field.text.strip_edges().to_lower()
 	var opts: String = list_options_field.text.strip_edges()
+	var into: InputProfile = _target_layer()
+	var full_key: String = "list|" + lname
+	if not (picked_from == into.name and full_key == picked_key) and into.has_line(full_key):
+		shell.set_status("Not saved: %s already has cycle list %s." % [RuleRows.shown_source(engine, into.name, RuleRows.played_name(engine, character_label)), lname], &"warning")
+		return false
 	var layer_flag: String = "-char " if shell.layer_picker.selected == 1 else ""
 	engine.run("#list %s%s=%s" % [layer_flag, lname, opts])
 	if engine.stopped():
-		return
+		return false
 	shell.set_dirty(false)
-	var full_key: String = "list|" + lname
 	refresh()
-	var found: int = shown.find_custom(func(row: Array) -> bool: return str(row[RuleRows.INFO]["key"]) == full_key)
+	var found: int = shown.find_custom(func(row: Array) -> bool: return str(row[RuleRows.INFO]["key"]) == full_key and str(row[3]) == into.name)
 	if found >= 0:
 		pick(found)
 	shell.set_status("Saved cycle list %s." % lname, &"good")
+	return true
 
 func remove_entry() -> void:
 	if engine == null:
@@ -819,6 +825,15 @@ func duplicate_entry() -> void:
 	_validate_and_update()
 	shell.set_status("Change the key or list name, then click Save to add a copy.", &"partial")
 
+func _layer_has_slot(layer: InputProfile, bind_id: String) -> bool:
+	var wanted_slot: String = InputBindings.slot_of(bind_id)
+	if wanted_slot.is_empty():
+		return false
+	for existing: String in layer.bindings:
+		if InputBindings.slot_of(existing) == wanted_slot:
+			return true
+	return false
+
 func move_layer_entry() -> void:
 	if engine == null or not RuleRows.own(picked_from) or picked_key.is_empty() or shell.dirty:
 		return
@@ -829,19 +844,30 @@ func move_layer_entry() -> void:
 	var from_layer: InputProfile = engine.core if from_name == "core" else engine.character
 	var to_index: int = 1 if from_name == "core" else 0
 	var to_layer: InputProfile = engine.core if to_index == 0 else engine.character
-	if to_layer.has_line(old_key):
+	var slot_clash: bool = kind_picker.selected == KIND_BIND and _layer_has_slot(to_layer, RuleRows.id_of(old_key))
+	if to_layer.has_line(old_key) or slot_clash:
 		var target_name: String = "Core" if to_index == 0 else shell.layer_picker.get_item_text(1)
-		shell.set_status("Not moved: %s already has this binding." % target_name, &"warning")
+		shell.set_status("Not moved: %s already has a binding on this key slot." % target_name if kind_picker.selected == KIND_BIND else "Not moved: %s already has this cycle list." % target_name, &"warning")
 		return
 	var prev_idx: int = shell.layer_picker.selected
+	var prev_verb: String = picked_verb
+	var prev_orig_input: String = picked_original_input
+	var prev_orig_ctx: String = picked_original_context
+	var prev_orig_cmd: String = picked_original_command
 	shell.layer_picker.select(to_index)
 	_forget_pick()
 	if kind_picker.selected == KIND_BIND:
 		var target_key: String = _binding_key()
 		move_onto = "bind|" + target_key if not target_key.is_empty() else old_key
-	save_entry()
-	if engine.stopped() or shell.dirty:
+	if not save_entry():
 		shell.layer_picker.select(prev_idx)
+		picked_from = from_name
+		picked_key = old_key
+		picked_verb = prev_verb
+		picked_original_input = prev_orig_input
+		picked_original_context = prev_orig_ctx
+		picked_original_command = prev_orig_cmd
+		move_onto = ""
 		return
 	var saved_key: String = picked_key if not picked_key.is_empty() else old_key
 	if from_layer.has_line(old_key):

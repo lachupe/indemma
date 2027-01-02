@@ -365,45 +365,62 @@ func check_variables_files_dirty_guard() -> void:
 
 	settings.open(SettingsWindow.VARIABLES)
 	await settle(2)
-	var vars_page: VariablesPage = app.commands.variables_page
+	vars_page = app.commands.variables_page
 	vars_page.ref_toggle.pressed.emit()
 	await settle(1)
 	check(vars_page.ref_well.visible and vars_page.ref_values.has("selected") and vars_page.ref_values.has("effort")
 		and "selected" in CommandCodeBox.BUILTIN_VARS and "effort" in CommandCodeBox.BUILTIN_VARS,
 		"Variables reference and CommandCodeBox expose FEAT.942 selected and effort variables")
+	app.commands.run("#var -core myvar=flask")
+	await settle(1)
+	vars_page.refresh()
+	var mv_idx: int = vars_page.shown.find_custom(func(row: Array) -> bool: return str(row[0]) == "myvar" and str(row[3]) == "core")
+	check(mv_idx >= 0 and not vars_page.shell.layer_picker.is_item_disabled(1), "core variable myvar appears and character layer is active")
+	vars_page.pick(mv_idx)
+	vars_page.shell.move_layer_button.pressed.emit()
+	await settle(1)
+	check(app.commands.engine.character.vars.get("myvar", "") == "flask" and not app.commands.engine.core.vars.has("myvar"),
+		"Move layer moves variable cleanly from Core to Character")
+	app.commands.run("#unvar -char myvar")
 
 	settings.open(SettingsWindow.ALIASES)
 	await settle(2)
 	aliases = app.commands.aliases_page
-	app.commands.run("#alias -core myheal=cast 'heal' $target")
+	app.commands.run("#alias -core myheal=say $selected $selected_kind")
 	app.commands.run("#bind -core F6=myheal")
 	await settle(1)
 	aliases.refresh()
 	var mh_idx: int = aliases.shown.find_custom(func(row: Array) -> bool: return str(row[0]) == "myheal")
 	check(mh_idx >= 0, "new core alias myheal appears in AliasesPage")
-	if mh_idx >= 0:
-		aliases.pick(mh_idx)
-		check(aliases.usage_label.text.contains("F6"), "AliasesPage shows Used-by back-link for F6: %s" % aliases.usage_label.text)
-		aliases.shell.duplicate_button.pressed.emit()
-		check(aliases.shell.dirty and aliases.picked_key.is_empty() and aliases.name_field.text == "myheal",
-			"Duplicate prepares a dirty copy of the picked alias")
-		aliases.shell.set_dirty(false)
-		aliases.pick(mh_idx)
-		if not aliases.shell.layer_picker.is_item_disabled(1):
-			aliases.shell.move_layer_button.pressed.emit()
-			await settle(1)
-			check(app.commands.engine.character.aliases.has("myheal") and not app.commands.engine.core.aliases.has("myheal"),
-				"Move layer moves alias cleanly from Core to Character")
-			aliases.shell.move_layer_button.pressed.emit()
-			await settle(1)
-			check(app.commands.engine.core.aliases.has("myheal") and not app.commands.engine.character.aliases.has("myheal"),
-				"Move layer moves alias back cleanly from Character to Core")
-		aliases.bind_key_button.pressed.emit()
-		await settle(1)
-		check(settings.current() == SettingsWindow.BINDINGS and app.commands.bindings_page.code_box.joined_commands() == "myheal",
-			"Bind Key… jumps to BindingsPage pre-filled with the alias name")
+	aliases.pick(mh_idx)
+	check(aliases.usage_label.text.contains("F6"), "AliasesPage shows Used-by back-link for F6: %s" % aliases.usage_label.text)
+	check(not aliases.test_output.text.contains("_kind"),
+		"AliasesPage preview does not corrupt $selected_kind via $selected prefix: %s" % aliases.test_output.text)
+	aliases.shell.duplicate_button.pressed.emit()
+	check(aliases.shell.dirty and aliases.picked_key.is_empty() and aliases.name_field.text == "myheal",
+		"Duplicate prepares a dirty copy of the picked alias")
+	aliases.shell.set_dirty(false)
+	aliases.pick(mh_idx)
+	aliases.shell.move_layer_button.pressed.emit()
+	await settle(1)
+	check(app.commands.engine.character.aliases.has("myheal") and not app.commands.engine.core.aliases.has("myheal"),
+		"Move layer moves alias cleanly from Core to Character")
+	aliases.shell.move_layer_button.pressed.emit()
+	await settle(1)
+	check(app.commands.engine.core.aliases.has("myheal") and not app.commands.engine.character.aliases.has("myheal"),
+		"Move layer moves alias back cleanly from Character to Core")
+	aliases.assign_slot_button.pressed.emit()
+	await settle(1)
+	check(settings.current() == SettingsWindow.SLOTS, "Assign to Slot… jumps to Slots & Quick")
+	settings.open(SettingsWindow.ALIASES)
+	await settle(1)
+	aliases.pick(aliases.shown.find_custom(func(row: Array) -> bool: return str(row[0]) == "myheal"))
+	aliases.bind_key_button.pressed.emit()
+	await settle(1)
+	check(settings.current() == SettingsWindow.BINDINGS and app.commands.bindings_page.code_box.joined_commands() == "myheal",
+		"Bind Key… jumps to BindingsPage pre-filled with the alias name")
 	app.commands.run("#unalias -core myheal")
-	app.commands.run("#unbind -core F6")
+	app.commands.engine.reset_binding("play|F6")
 
 	settings.open(SettingsWindow.ACTIONS)
 	await settle(2)
@@ -413,7 +430,7 @@ func check_variables_files_dirty_guard() -> void:
 	actions.pattern_field.text = "^You are hungry"
 	actions.code_box.set_text_silent("eat bread")
 	actions.label_field.text_changed.emit("autoeat")
-	check(actions.switch_row.visible and actions.put_switch_button.is_visible_in_tree(),
+	check(actions.switch_bar.visible and actions.put_switch_button.is_visible_in_tree(),
 		"ActionsPage shows Put switch on Slot… button when action has a label")
 	actions.put_switch_button.pressed.emit()
 	await settle(1)
@@ -431,19 +448,34 @@ func check_variables_files_dirty_guard() -> void:
 	await settle(1)
 	bpage.refresh()
 	var f7_idx: int = bpage.shown.find_custom(func(row: Array) -> bool: return str(row[0]) == "F7" and str(row[3]) == "core")
-	if f7_idx >= 0 and not bpage.shell.layer_picker.is_item_disabled(1):
-		bpage.pick(f7_idx)
-		bpage.shell.move_layer_button.pressed.emit()
-		await settle(1)
-		check(app.commands.engine.character.bindings.get("play|F7", "") == "say movebind"
-			and not app.commands.engine.core.bindings.has("play|F7"),
-			"Move layer moves F7 binding cleanly from Core to Character")
-		bpage.shell.move_layer_button.pressed.emit()
-		await settle(1)
-		check(app.commands.engine.core.bindings.get("play|F7", "") == "say movebind"
-			and not app.commands.engine.character.bindings.has("play|F7"),
-			"Move layer moves F7 binding cleanly back from Character to Core without leaving silence override")
-	app.commands.run("#unbind -core F7")
+	check(f7_idx >= 0, "F7 core binding appears in BindingsPage")
+	bpage.pick(f7_idx)
+	bpage.shell.move_layer_button.pressed.emit()
+	await settle(1)
+	check(app.commands.engine.character.bindings.get("play|F7", "") == "say movebind"
+		and not app.commands.engine.core.bindings.has("play|F7"),
+		"Move layer moves F7 binding cleanly from Core to Character")
+	app.commands.run("#bind -core press:F7=say slotclash")
+	await settle(1)
+	bpage.refresh()
+	var f7_char_idx: int = bpage.shown.find_custom(func(row: Array) -> bool: return str(row[0]) == "F7" and str(row[3]).begins_with("character:"))
+	check(f7_char_idx >= 0, "F7 character binding appears in BindingsPage")
+	bpage.pick(f7_char_idx)
+	bpage.shell.move_layer_button.pressed.emit()
+	await settle(1)
+	check(app.commands.engine.core.bindings.get("play|press:F7", "") == "say slotclash"
+		and app.commands.engine.character.bindings.get("play|F7", "") == "say movebind",
+		"Move layer refuses to displace a same-slot press:F7 binding in Core")
+	app.commands.engine.reset_binding("play|press:F7")
+	await settle(1)
+	bpage.refresh()
+	f7_char_idx = bpage.shown.find_custom(func(row: Array) -> bool: return str(row[0]) == "F7" and str(row[3]).begins_with("character:"))
+	bpage.pick(f7_char_idx)
+	bpage.shell.move_layer_button.pressed.emit()
+	await settle(1)
+	check(app.commands.engine.core.bindings.get("play|F7", "") == "say movebind"
+		and not app.commands.engine.character.bindings.has("play|F7"),
+		"Move layer moves F7 binding cleanly back from Character to Core without leaving silence override")
 	app.commands.engine.reset_binding("play|F7")
 
 func check_keymap_overlay_upgrades() -> void:

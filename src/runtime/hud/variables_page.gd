@@ -10,7 +10,7 @@ const BUILTIN_REF: Array[Array] = [
 	["selected_kind", "Kind of blue selection (self, figure, room_item, inventory, door)"],
 	["door", "Current door word (set by door clicks or Shift+keypad)"],
 	["effort", "Client-local spellcasting speed (quick, fast, normal, careful, thorough)"],
-	["cast_effort", "Inline spellcasting speed word (empty when normal)"],
+	["cast_effort", "Current spellcasting speed alias (same value as $effort)"],
 	["me", "Your character's name"],
 	["tell", "Player who sent you the last private tell"],
 	["tellers", "Comma-separated list of recent tellers"],
@@ -333,9 +333,10 @@ func move_layer_entry() -> void:
 	shell.layer_picker.select(to_index)
 	picked_from = ""
 	picked_key = ""
-	save_entry()
-	if engine.stopped() or shell.dirty:
+	if not save_entry():
 		shell.layer_picker.select(prev_idx)
+		picked_from = from_name
+		picked_key = old_key
 		return
 	if from_layer.has_line(old_key):
 		engine.drop(from_layer, old_key)
@@ -377,9 +378,9 @@ func _validate_and_update() -> void:
 		var where: String = "Core" if shell.layer_picker.selected == 0 else shell.layer_picker.get_item_text(1)
 		shell.set_status("Ready · saves to %s" % where, &"good" if shell.dirty else &"text_dim")
 
-func save_entry() -> void:
+func save_entry() -> bool:
 	if engine == null or shell.save_button.disabled:
-		return
+		return false
 	var vname: String = name_field.text.strip_edges()
 	var val: String = value_field.text.strip_edges()
 	if session_only_box.button_pressed:
@@ -388,10 +389,13 @@ func save_entry() -> void:
 		var where_flag: String = "-char " if shell.layer_picker.selected == 1 else "-core "
 		var into: InputProfile = _target_layer()
 		var full_key: String = "var|" + vname
+		var line_text: String = "#var %s=%s" % [vname, InputProfile.written_body(val)]
+		if not (picked_from == into.name and full_key == picked_key) and into.has_line(full_key) and into.line_of(full_key) != line_text:
+			shell.set_status("Not saved: %s already defines $%s." % [RuleRows.shown_source(engine, into.name, RuleRows.played_name(engine, character_label)), vname], &"warning")
+			return false
 		var move: Dictionary = {}
 		var renamed: bool = not picked_key.is_empty() and picked_from == into.name and full_key != picked_key and not into.has_line(full_key) and into.has_line(picked_key)
 		var old_val: Variant = into.held(picked_key).get(RuleRows.id_of(picked_key)) if renamed else null
-		var line_text: String = "#var %s=%s" % [vname, InputProfile.written_body(val)]
 		if renamed:
 			move = {"from": picked_key, "key": full_key, "line": line_text}
 			into.held(picked_key).erase(RuleRows.id_of(picked_key))
@@ -404,15 +408,16 @@ func save_entry() -> void:
 			into.moves.erase(move)
 			if renamed:
 				into.held(picked_key)[RuleRows.id_of(picked_key)] = old_val
-			return
+			return false
 	if engine.stopped():
-		return
+		return false
 	shell.set_dirty(false)
 	refresh()
 	var found: int = shown.find_custom(func(row: Array) -> bool: return str(row[0]) == vname)
 	if found >= 0:
 		pick(found)
 	shell.set_status("Saved $%s." % vname, &"good")
+	return true
 
 func remove_entry() -> void:
 	if engine == null:

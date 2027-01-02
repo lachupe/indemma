@@ -609,7 +609,9 @@ func settings_checks(menu: EdgeMenu, registry: MenuRegistry) -> void:
 	check(shown.position.is_equal_approx(area.position) and shown.size.x <= area.size.x + 0.5 and shown.size.y <= area.size.y + 0.5,
 		"the window stands in the free region, from its top: %s" % shown)
 	var dialog_area: Rect2 = app.hud.full_dialog_region()
-	var bars_top: float = app.hud.bars.position.y if app.hud.bars.is_visible_in_tree() else app.hud.screen.y
+	var bars_top: float = app.hud.screen.y - maxf(Hud.MARGIN, WindowPlace.bottom_band())
+	if app.hud.bars.is_visible_in_tree():
+		bars_top = minf(bars_top, app.hud.bars.position.y)
 	if app.hud.strip.is_visible_in_tree():
 		bars_top = minf(bars_top, app.hud.strip.position.y)
 	check(dialog_area.end.y <= app.hud.window_floor() and area.end.y <= bars_top and area.position.x <= dialog_area.position.x,

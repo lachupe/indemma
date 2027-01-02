@@ -2173,14 +2173,15 @@ func _alias_usages(alias_name: String) -> PackedStringArray:
 			var cmd: String = str(entry.get("command", "")).strip_edges()
 			if _command_calls_alias(cmd, needle):
 				out.append("Slot %d" % (row.first_slot + row.place_of(entry)))
-	var all_binds: Dictionary = engine.effective_bindings()
-	var keys: Array = all_binds.keys()
-	keys.sort()
-	for k: Variant in keys:
-		var key_str: String = str(k)
-		var bound: Array = all_binds[k]
-		if _command_calls_alias(str(bound[0]).strip_edges(), needle):
-			out.append(InputBindings.shown_key(key_str))
+	if engine != null:
+		var all_binds: Dictionary = engine.effective_bindings()
+		var keys: Array = all_binds.keys()
+		keys.sort()
+		for k: Variant in keys:
+			var key_str: String = str(k)
+			var bound: Array = all_binds[k]
+			if _command_calls_alias(str(bound[0]).strip_edges(), needle):
+				out.append(InputBindings.shown_key(key_str))
 	return out
 
 static func _command_calls_alias(command: String, needle: String) -> bool:
@@ -2201,6 +2202,10 @@ func assign_alias_to_slot(alias_name: String) -> void:
 	if idx >= 0:
 		page.holds.select(idx)
 		page.holds.item_selected.emit(idx)
+	else:
+		page.customize_as_command()
+		page.label_field.text = clean
+		page.command_field.text = clean
 
 func bind_alias_to_key(alias_name: String) -> void:
 	var clean: String = alias_name.strip_edges()
@@ -2243,16 +2248,19 @@ func copy_character_slots(from_character: String, to_character: String) -> void:
 			to_slug = slug
 	if from_slug.is_empty() or to_slug.is_empty() or from_slug == to_slug:
 		return
-	var dst: Dictionary = store.load_profile(to_slug)
+	var live: Dictionary = ports.session.profile() if ports.session != null else {}
+	var dst: Dictionary = live if not live.is_empty() and TypedRead.text(live, "slug") == to_slug else store.load_profile(to_slug)
 	if dst.is_empty():
 		return
-	if store.copy_groups(dst, from_slug, PackedStringArray([ProfileStore.GROUP_ACTION_BAR]), false) == OK:
-		var reloaded: Dictionary = store.load_profile(to_slug)
-		for row: ActionButtons in cell_rows():
-			if row != null and TypedRead.text(row.profile, "slug") == to_slug:
-				row.open_profile(store, reloaded)
-		if slots_page != null:
-			slots_page.refresh()
+	var err: Error = store.copy_groups(dst, from_slug, PackedStringArray([ProfileStore.GROUP_ACTION_BAR]), false)
+	if err != OK:
+		engine.said.emit("Could not copy action bar slots (%s)." % error_string(err), true)
+		return
+	for row: ActionButtons in cell_rows():
+		if row != null and TypedRead.text(row.profile, "slug") == to_slug:
+			row.open_profile(store, dst)
+	if slots_page != null:
+		slots_page.refresh()
 
 func on_dialog_asked(what: String) -> void:
 	match what:

@@ -36,7 +36,7 @@ var event_picker := OptionButton.new()
 var event_field := LineEdit.new()
 var event_desc := HudStyle.text("", HudStyle.TINY_SIZE, &"text_dim")
 var code_box := CommandCodeBox.new()
-var switch_row := HBoxContainer.new()
+var switch_bar := HBoxContainer.new()
 var switch_tip := HudStyle.text("", HudStyle.TINY_SIZE, &"text_dim")
 var put_switch_button := Button.new()
 
@@ -150,20 +150,20 @@ func _init() -> void:
 	code_box.changed.connect(_on_edited)
 	code_box.guide_asked.connect(func() -> void: guide_asked.emit())
 	shell.detail_body.add_child(code_box)
-	switch_row.name = "SwitchRow"
-	switch_row.visible = false
-	switch_row.add_theme_constant_override("separation", HudStyle.GAP_ROW)
+	switch_bar.name = "SwitchRow"
+	switch_bar.visible = false
+	switch_bar.add_theme_constant_override("separation", HudStyle.GAP_ROW)
 	switch_tip.name = "SwitchTip"
 	switch_tip.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	switch_tip.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	switch_row.add_child(switch_tip)
+	switch_bar.add_child(switch_tip)
 	HudStyle.window_button(put_switch_button, "Put switch on Slot…", &"", func() -> void:
 		var lbl_now: String = label_field.text.strip_edges()
 		if not lbl_now.is_empty():
 			assign_switch_asked.emit(lbl_now))
 	put_switch_button.name = "PutSwitchOnSlot"
-	switch_row.add_child(put_switch_button)
-	shell.detail_body.add_child(switch_row)
+	switch_bar.add_child(put_switch_button)
+	shell.detail_body.add_child(switch_bar)
 
 	shell.filter_changed.connect(func(_t: String) -> void: refresh())
 	shell.scope_changed.connect(func(_s: String) -> void: refresh())
@@ -172,7 +172,7 @@ func _init() -> void:
 	shell.copy_path_asked.connect(open_file)
 	shell.new_asked.connect(new_entry)
 	shell.row_picked.connect(pick)
-	shell.row_toggled.connect(switch_row_toggled)
+	shell.row_toggled.connect(switch_row)
 	shell.layer_changed.connect(func(_i: int) -> void:
 		shell.fill_sections(_target_layer(), picked_key.is_empty())
 		_validate_and_update())
@@ -367,7 +367,7 @@ func revert_entry() -> void:
 	else:
 		new_entry()
 
-func switch_row_toggled(index: int, on: bool) -> void:
+func switch_row(index: int, on: bool) -> void:
 	if engine == null or index < 0 or index >= shown.size():
 		return
 	var action: Dictionary = shown[index][4] if shown[index][4] is Dictionary else {}
@@ -462,8 +462,8 @@ func _validate_and_update() -> void:
 				problems.append(why)
 		_update_pattern_test()
 	problems.append_array(code_box.syntax_problems())
-	switch_row.visible = not lbl.is_empty() and not is_ev
-	if switch_row.visible:
+	switch_bar.visible = not lbl.is_empty() and not is_ev
+	if switch_bar.visible:
 		switch_tip.text = "Toggleable on any Action Bar slot as Switch: %s" % lbl
 	var trigger_empty: bool = event_field.text.strip_edges().is_empty() if is_ev else pattern_field.text.strip_edges().is_empty()
 	shell.delete_button.disabled = picked_key.is_empty() or not RuleRows.own(picked_from)
@@ -501,9 +501,9 @@ func _update_pattern_test() -> void:
 		test_result.text = "✗ Does not match sample line"
 		HudStyle.tint(test_result, &"warning")
 
-func save_entry() -> void:
+func save_entry() -> bool:
 	if engine == null or shell.save_button.disabled:
-		return
+		return false
 	var is_ev: bool = type_picker.selected == TYPE_EVENT
 	var head: String = _compose_head()
 	var commands: String = code_box.joined_commands()
@@ -514,9 +514,12 @@ func save_entry() -> void:
 	var err: String = trial.read_line(raw_line)
 	if not err.is_empty():
 		shell.set_status(err, &"warning")
-		return
+		return false
 	var full_key: String = trial.taken_key
 	var line_text: String = trial.line_of(full_key)
+	if not (picked_from == into.name and full_key == picked_key) and into.has_line(full_key) and into.line_of(full_key) != line_text:
+		shell.set_status("Not saved: %s already has this trigger." % RuleRows.shown_source(engine, into.name, RuleRows.played_name(engine, character_label)), &"warning")
+		return false
 	var move: Dictionary = {}
 	var renamed: bool = not picked_key.is_empty() and picked_from == into.name and full_key != picked_key and not into.has_line(full_key) and into.has_line(picked_key)
 	var old_val: Variant = into.held(picked_key).get(RuleRows.id_of(picked_key)) if renamed else null
@@ -535,7 +538,7 @@ func save_entry() -> void:
 			into.moves.erase(move)
 			if renamed:
 				into.held(picked_key)[RuleRows.id_of(picked_key)] = old_val
-		return
+		return false
 	shell.set_dirty(false)
 	var saved_to: String = into.name
 	refresh()
@@ -544,6 +547,7 @@ func save_entry() -> void:
 	if found >= 0:
 		pick(found)
 	shell.set_status("Saved %s." % ("game event" if is_ev else "line action"), &"good")
+	return true
 
 func remove_entry() -> void:
 	if engine == null or picked_key.is_empty() or not RuleRows.own(picked_from):
@@ -591,9 +595,10 @@ func move_layer_entry() -> void:
 	shell.layer_picker.select(to_index)
 	picked_from = ""
 	picked_key = ""
-	save_entry()
-	if engine.stopped() or shell.dirty:
+	if not save_entry():
 		shell.layer_picker.select(prev_idx)
+		picked_from = from_name
+		picked_key = old_key
 		return
 	var saved_key: String = picked_key if not picked_key.is_empty() else old_key
 	if from_layer.has_line(old_key):

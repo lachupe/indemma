@@ -53,7 +53,7 @@ func run() -> void:
 	page.use_button.pressed.emit()
 	await settle()
 	check(made.size() == 1 and ConfigTree.text_at(ConfigTree.core_path(rules)) == ConfigTree.text_at(ConfigTree.TEMPLATES.path_join("core.txt")),
-		"Use Azazello's writes the core")
+		"Use starter setup writes the core")
 	check(ConfigTree.text_at(ConfigTree.character_path(rules, "Idwar")) == "#include core\n" + ConfigTree.text_at(ConfigTree.template_path("warrior")),
 		"and the character's starter")
 	ask_for(screen, "Woland", "mage")

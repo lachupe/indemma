@@ -16,7 +16,7 @@ const VAR_HELP: Dictionary[String, String] = {
 	"door": "nearest or named door in this room",
 	"dir": "direction of the clicked or named door",
 	"effort": "client-local spellcasting speed (quick, fast, normal, careful, thorough)",
-	"cast_effort": "inline spellcasting speed word (empty when normal)",
+	"cast_effort": "current spellcasting speed alias (same value as $effort)",
 	"tell": "last player who sent you a tell",
 	"tellers": "recent players who sent tells",
 	"me": "your character name",

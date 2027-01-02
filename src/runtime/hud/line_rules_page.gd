@@ -737,17 +737,21 @@ func _update_test() -> void:
 		test_result.text = "✗ Does not match sample line"
 		HudStyle.tint(test_result, &"warning")
 
-func save_entry() -> void:
+func save_entry() -> bool:
 	if engine == null or shell.save_button.disabled:
-		return
+		return false
 	var raw_line: String = _build_rule_line()
 	var trial := InputProfile.new()
 	var err: String = trial.read_line(raw_line)
 	if not err.is_empty():
 		shell.set_status(err, &"warning")
-		return
+		return false
 	var full_key: String = trial.taken_key
 	var into: InputProfile = _target_layer()
+	var line_text: String = trial.line_of(full_key)
+	if not (picked_from == into.name and full_key == picked_key) and into.has_line(full_key) and into.line_of(full_key) != line_text:
+		shell.set_status("Not saved: %s already has this line rule." % RuleRows.shown_source(engine, into.name, RuleRows.played_name(engine, character_label)), &"warning")
+		return false
 	var layer_flag: String = "-char " if shell.layer_picker.selected == 1 else ""
 	var verb: String = raw_line.get_slice(" ", 0).trim_prefix("#")
 	var args: String = raw_line.substr(raw_line.find(" ") + 1)
@@ -755,10 +759,10 @@ func save_entry() -> void:
 	var renamed: bool = not picked_key.is_empty() and picked_from == into.name and full_key != picked_key and not into.has_line(full_key) and into.has_line(picked_key)
 	var old_val: Variant = into.held(picked_key).get(RuleRows.id_of(picked_key)) if renamed else null
 	if renamed:
-		move = {"from": picked_key, "key": full_key, "line": trial.line_of(full_key)}
+		move = {"from": picked_key, "key": full_key, "line": line_text}
 		into.held(picked_key).erase(RuleRows.id_of(picked_key))
 	elif picked_key.is_empty() and shell.section_picker.selected > 0 and not into.has_line(full_key):
-		move = {"heading": shell.section_picker.get_item_text(shell.section_picker.selected), "key": full_key, "line": trial.line_of(full_key)}
+		move = {"heading": shell.section_picker.get_item_text(shell.section_picker.selected), "key": full_key, "line": line_text}
 	if not move.is_empty():
 		into.moves.append(move)
 	engine.run("#%s %s%s" % [verb, layer_flag, args])
@@ -767,7 +771,7 @@ func save_entry() -> void:
 			into.moves.erase(move)
 			if renamed:
 				into.held(picked_key)[RuleRows.id_of(picked_key)] = old_val
-		return
+		return false
 	shell.set_dirty(false)
 	var saved_to: String = into.name
 	refresh()
@@ -776,6 +780,7 @@ func save_entry() -> void:
 	if found >= 0:
 		pick(found)
 	shell.set_status("Saved rule.", &"good")
+	return true
 
 func remove_entry() -> void:
 	if engine == null or picked_key.is_empty() or not RuleRows.own(picked_from):
@@ -826,9 +831,10 @@ func move_layer_entry() -> void:
 	shell.layer_picker.select(to_index)
 	picked_from = ""
 	picked_key = ""
-	save_entry()
-	if engine.stopped() or shell.dirty:
+	if not save_entry():
 		shell.layer_picker.select(prev_idx)
+		picked_from = from_name
+		picked_key = old_key
 		return
 	var saved_key: String = picked_key if not picked_key.is_empty() else old_key
 	if from_layer.has_line(old_key):
