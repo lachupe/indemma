@@ -5,12 +5,18 @@ status: "open"
 priority: "P1"
 area: "perf"
 renamed_from: []
-owner: "unassigned"
+owner: "Shader review"
 verification: {"measurement": "Cut test reads at most about 10 textures a pixel in a full town bucket with the same points cut"}
 topic_plan: "docs/plan/shader-track.md"
 fast_check: "Cut grid mirror test and tools/land_shader_size.py --gate"
 deep_check: "Three renderer compile draws and a difference picture of Bree from above"
 track: "Shaders"
+implementers: ["Shader review", "c0168a33-56c9-5e61-bb84-9c5f7681ab7a"]
+stage: "in-progress"
+branch: "perf/land-cuts-0102"
+worktree: "land-cuts"
+stage_note: "One read a record, buckets of 32 units"
+assignment: {"session": "c0168a33-56c9-5e61-bb84-9c5f7681ab7a", "name": "Shader review", "machine": "archalpha", "worktree": "land-cuts", "branch": "perf/land-cuts-0102", "started": "2027-01-02T15:41:26Z"}
 ---
 
 # PERF.333 — The land's cut test reads up to 252 textures a pixel in towns: one read a record and smaller buckets
