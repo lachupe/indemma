@@ -614,6 +614,17 @@ def part_reaches(described, bodies, line, index, surface, course):
     line.node = [made.get((nodes.get(node), round(float(level), 3)), node) for node, level in zip(line.node, surface, strict=True)]
 
 
+def floors_away(fixed):
+    away = np.full(fixed.shape, math.inf)
+    reach = int(math.ceil(BANK_RUN / UNIT)) + 1
+    for down in range(-reach, reach + 1):
+        for right in range(-reach, reach + 1):
+            far = (math.hypot(down, right) - 1.0) * UNIT
+            if far >= 0.0:
+                away = np.where(grid.shift(fixed, down, right), np.minimum(away, far), away)
+    return away
+
+
 def short_of(points):
     past = np.hypot(*(points - points[-1]).T) * CELL
     return points[past >= TIP] if (past >= TIP).any() else points[:1]
@@ -683,5 +694,6 @@ def carve(field, bodies, line, index, levels):
     field.kind[deck & (field.water == 0)] = field.open_kind
     field.kind[wet] = field.water_kind
     bank = (own | deck | free) & ~wet & (field.water == 0) & (signed < BANK_RUN) & (field.height > level)
-    share = np.clip((signed + UNIT / 2.0) / (BANK_RUN + UNIT / 2.0), 0.0, 1.0)
+    run = np.minimum(BANK_RUN, signed + floors_away(~(own | deck | free) & (field.water == 0) & (field.height > level)))
+    share = np.clip((signed + UNIT / 2.0) / (run + UNIT / 2.0), 0.0, 1.0)
     field.height[bank] = (level + (field.height - level) * share)[bank]
