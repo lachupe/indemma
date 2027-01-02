@@ -6,7 +6,10 @@ priority: "P3"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "Below 11691 the ground falls into the same dark drop as at the Fissure 5110"}
+topic_plan: "self"
+fast_check: "bridge_smoke"
+deep_check: "picture of room 11691 from both sides"
 ---
 
 # MAPEDIT.1860 — Tharbad 11691: the 'dark chasm' of its words gets the same dark drop as the Fissure 5110
