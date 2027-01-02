@@ -10,11 +10,11 @@ verification: {"test": "targeting_selection_spellcasting_smoke, slot_panel_redes
 topic_plan: "self"
 fast_check: "targeting_selection_spellcasting_smoke, slot_panel_redesign_smoke, action_bar_smoke"
 deep_check: "quick_gate --landing"
-implementers: ["Targeting & spellcasting redesign"]
 landed: "f6f29be3299c 2027-01-02"
-review: {"reviewer": "indemma-reviewer-large (pro, pass 2 + delta)", "day": "2027-01-01", "sha": "b1576e44a97d", "verdict": "land", "check": ["targeting_selection_spellcasting_smoke", "thing_card_smoke", "loot_dialog_smoke", "unit_frame_smoke", "inventory_smoke", "badges_smoke", "bottom_bars_smoke", "client_bindings_smoke", "follower_frames_smoke", "first_press_smoke", "key_hints_smoke", "status_line_smoke", "action_bar_smoke", "client_settings_smoke", "slot_panel_redesign_smoke", "architecture_smoke", "test_fact_owners.py", "test_hud_style_contract.py"], "source": "<storage>/reviews/feat942-final-b1576e44a9.md", "topic": {}, "recorded_by": "unregistered", "landed": "f6f29be3299c 2027-01-02"}
+implementers: ["Targeting & spellcasting redesign"]
+review: {"reviewer": "indemma-reviewer-large (review round 0102, fresh read-only agent)", "model": "opus", "day": "2027-01-02", "sha": "f6f29be329", "verdict": "land", "check": ["slot_bindings_smoke", "slot_keys_smoke", "input_layer_smoke", "targeting_selection_spellcasting_smoke"], "remaining": "live play: not proven that bare bandage treats yourself", "source": "<storage>/topics/reviews-0102/review-live-six.md", "landed": "f6f29be3299c 2027-01-02", "topic": {}, "recorded_by": "152358c2-323a-54a0-9d6f-df15eb9a95ad"}
 stage: "live"
-stage_note: "Missing to close: a review of what landed (1 commit(s) with changes after the judged b1576e44a97d)"
+stage_note: "Missing to close: the rest of the work: live play: not proven that bare bandage treats yourself"
 ---
 
 # FEAT.942 — Targeting, unified selection, highlighting, and per-spell casting speed
@@ -75,3 +75,15 @@ Blockers / unverified: live visual look and live MUME responses
 - check: targeting_selection_spellcasting_smoke, thing_card_smoke, loot_dialog_smoke, unit_frame_smoke, inventory_smoke, badges_smoke, bottom_bars_smoke, client_bindings_smoke, follower_frames_smoke, first_press_smoke, key_hints_smoke, status_line_smoke, action_bar_smoke, client_settings_smoke, slot_panel_redesign_smoke, architecture_smoke, test_fact_owners.py, test_hud_style_contract.py
 - source: <storage>/reviews/feat942-final-b1576e44a9.md
 - recorded_by: unregistered
+
+## Independent review 2027-01-02 · f6f29be329 · indemma-reviewer-large (review round 0102, fresh read-only agent)
+
+- reviewer: indemma-reviewer-large (review round 0102, fresh read-only agent)
+- model: opus
+- day: 2027-01-02
+- sha: f6f29be329
+- verdict: land
+- check: slot_bindings_smoke, slot_keys_smoke, input_layer_smoke, targeting_selection_spellcasting_smoke
+- remaining: live play: not proven that bare bandage treats yourself
+- source: <storage>/topics/reviews-0102/review-live-six.md
+- recorded_by: 152358c2-323a-54a0-9d6f-df15eb9a95ad
