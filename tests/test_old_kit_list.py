@@ -35,6 +35,14 @@ class OldPlacesOfThisWorld(unittest.TestCase):
 
 
 class OldPlacesList(unittest.TestCase):
+    def test_a_whole_house_stands_at_the_scale_of_its_plan(self):
+        row = [10.0, 20.0, 0.45, 0.4, 0, 0.0, 0.65]
+        world = types.SimpleNamespace(rooms={"1": {"sky": "roofed"}}, plain_frames={"space:elf": {"rooms": {"1": row}}})
+        plan = {"size": [0.45, 0.4], "offsets": [[0, 0]], "scale": 0.65}
+        self.assertTrue(old_kit.fits(world, ["1"], plan, "roofed"))
+        self.assertFalse(old_kit.fits(world, ["1"], {**plan, "scale": 0.8}, "roofed"))
+        self.assertFalse(old_kit.fits(world, ["1"], {"size": plan["size"], "offsets": plan["offsets"]}, "roofed"))
+
     def test_a_place_leaves_the_list_and_never_joins_it(self):
         row = {"group": "houses", "draws": ["house_walls", "roof_older"]}
         listed = {"1": row, "2": {"group": "forts", "draws": ["roof_stays"]}}

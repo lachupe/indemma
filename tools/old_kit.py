@@ -191,7 +191,7 @@ def fits(world, rooms, plan, sky):
     spans = plan.get("spans") or [[1, 1]] * len(rooms)
     for room, offset, span in zip(rooms, plan["offsets"], spans, strict=True):
         row = frame.get(room)
-        if not row or world.rooms[room]["sky"] != sky or row[4:6] != anchor[4:6] or abs(row[6] - 1) > NEAR:
+        if not row or world.rooms[room]["sky"] != sky or row[4:6] != anchor[4:6] or abs(row[6] - plan.get("scale", 1.0)) > NEAR:
             return False
         size = [plan["size"][i] * span[i] for i in (0, 1)]
         there = [middle(anchor)[i] + offset[i] * plan["size"][i] for i in (0, 1)]
