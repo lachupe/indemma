@@ -218,8 +218,8 @@ static func trees(said: Dictionary, out: Array[RefCounted]) -> void:
 		var row := TypedRead.dict_of(value)
 		var spot := MallornFrames.pair(row["at"])
 		var winding := TypedRead.flag(row, "stair")
-		var forms: Array = [["mallorn-bole", "", 0.0, near], ["mallorn-crown", "mass", 0.0, near], ["mallorn-sprays", "sprays", 0.0, near], ["mallorn-crown-mid", "mass", near, far],
-			["mallorn-crown-far", "mass", far, 0.0], ["bole-far-stair" if winding else "bole-far", "", near, 0.0], ["mallorn-wood-trunk", "", near, far, TypedRead.num(said, "grown")]]
+		var forms: Array = [["mallorn-bole", "", 0.0, far], ["mallorn-crown", "mass", 0.0, near], ["mallorn-sprays", "sprays", 0.0, near], ["mallorn-crown-mid", "mass", near, far],
+			["mallorn-crown-far", "mass", far, 0.0], ["bole-far-stair" if winding else "bole-far", "", far, 0.0]]
 		for form: Array in forms:
 			var one := Batch.new()
 			one.file = "house_parts/lorien/" + str(form[0])
@@ -228,7 +228,7 @@ static func trees(said: Dictionary, out: Array[RefCounted]) -> void:
 			one.until = form[3]
 			one.middle = Vector3(spot.x, -0.1, spot.y)
 			var turned: float = 0.0 if str(form[0]).begins_with("bole-far") else TypedRead.num(row, "turn")
-			var pose := standing(Vector3.ZERO, turned, TypedRead.num(row, "size") * (TypedRead.num_of(form[4]) if form.size() > 4 else 1.0))
+			var pose := standing(Vector3.ZERO, turned, TypedRead.num(row, "size"))
 			one.add(pose)
 			if row.has("clear") and str(form[0]) in LEAVES_CLEARED:
 				one.stood = Transform3D(pose.basis, one.middle)
@@ -237,7 +237,7 @@ static func trees(said: Dictionary, out: Array[RefCounted]) -> void:
 		if winding:
 			var steps := Batch.new()
 			steps.file = "house_parts/lorien/flet-step"
-			steps.until = near
+			steps.until = far
 			steps.middle = Vector3(spot.x, TypedRead.num(stair, "high") * 0.5, spot.y)
 			for i: int in TypedRead.int_val(stair["steps"]):
 				steps.add(standing(Vector3.UP * (TypedRead.num(stair, "high") * 0.5 - (i + 1) * TypedRead.num(stair, "rise")), -(i + 0.5) * TypedRead.num(stair, "turn")))

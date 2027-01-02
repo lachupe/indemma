@@ -1,6 +1,10 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
+const TRUNK: String = "mallorn-bole"
+const TRUNK_FAR: String = "bole-far"
+const TRUNK_FAR_STAIR: String = "bole-far-stair"
+const STAIR_STEP: String = "flet-step"
 const HOLE := Rect2(1.0, -2.0, 2.4, 3.6)
 
 
@@ -11,6 +15,7 @@ func run() -> void:
 	check_walked_decks()
 	check_table()
 	check_city()
+	check_trunks()
 	check_gate()
 	end_test(0)
 
@@ -198,6 +203,28 @@ func inside_rooms(points: PackedVector3Array, order: PackedInt32Array, batch: Ci
 		if batch.clear.any(func(room: AABB) -> bool: return room.intersects(box.grow(-0.001)) or room.has_point(box.get_center())):
 			found += 1
 	return found
+
+
+func check_trunks() -> void:
+	var said := TypedRead.dict_of(JsonFile.read(TypedRead.text(MallornFrames.row_of(&"space:lorien"), MallornFrames.CITY)))
+	var made: Array[CityBatches.Batch] = []
+	for part: RefCounted in CityBatches.make(TypedRead.text(MallornFrames.row_of(&"space:lorien"), MallornFrames.CITY)):
+		var batch := part as CityBatches.Batch
+		if batch != null and batch.file.get_file() in [TRUNK, TRUNK_FAR, TRUNK_FAR_STAIR, STAIR_STEP]:
+			made.append(batch)
+	var mid := TypedRead.num(said, "mid_to")
+	for value: Variant in TypedRead.arr(said, "trees"):
+		var row := TypedRead.dict_of(value)
+		var spot := MallornFrames.pair(row["at"])
+		for far_off: float in [1.0, TypedRead.num(said, "near_to") + 1.0, mid - 1.0, mid + 1.0, mid * 4.0]:
+			var drawn := PackedStringArray()
+			for batch: CityBatches.Batch in made:
+				if Vector2(batch.middle.x, batch.middle.z).is_equal_approx(spot) and far_off >= batch.from and (batch.until == 0.0 or far_off < batch.until):
+					drawn.append(batch.file.get_file())
+			var wanted := PackedStringArray([TRUNK] if far_off < mid else [TRUNK_FAR])
+			if TypedRead.flag(row, "stair"):
+				wanted = PackedStringArray([TRUNK, STAIR_STEP] if far_off < mid else [TRUNK_FAR_STAIR])
+			check(drawn == wanted, "the great tree at %s seen from %.0f m has the trunk and the stair of that distance once: %s" % [spot, far_off, ", ".join(drawn)])
 
 
 func check_city() -> void:
