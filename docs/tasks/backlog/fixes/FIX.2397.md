@@ -117,7 +117,7 @@ Built and rehearsed with FEAT.915 on `feat/915-store-switch` (2027-01-01). It re
    indemma-release-kit?"). No package, bake, landing or store push from the build until the new record is on main.
 3. `tools/store_switch.py build`, `push`, `files`, `clone`, `record`; the record (`data/store.json`) lands. Then `clone` on each other machine after it fetched main.
    The bakes' release files are copied too, because they belong to the repository.
-4. The old repository keeps the name `indemma-store`, gets a README line that says where the store went, and is archived (read-only, private), never deleted.
+4. The old repository keeps the name `indemma-store`, says in its GitHub description where the store went (no commit: see the traps in the hand-off), and is archived (read-only, private), never deleted.
    This is done last, when a pull from the new one into an empty checkout was compared.
 
 Way back: until the record lands, the old repository has everything; nothing in it was changed.
@@ -181,6 +181,55 @@ a trial against a local bare repository made from the real store, before anythin
 
 ## Handoff / resume
 
+### TAKE OVER HERE (2027-01-02, written in case the session "Repository size review" runs out of tokens)
+
+**State.** All code for the move is on main (0821cb0411). Nothing of the move itself is done: `indemma-release-kit` does not exist, the store is still `indemma-store`.
+Waiting for release 0.6.3.
+
+**What the user said.**
+- 2026-12-30: private repository, name `indemma-release-kit`; the general plan is agreed.
+- 2027-01-01: "Land the code, finish the move?", after a list of the steps left (repository made, filled, arch changed over, record landed, old one archived). Taken as the go for them.
+- 2027-01-02: asked whether to go before 0.6.3, with landings and model pushes paused: "Ok, wait." So the move starts after 0.6.3 is published, not before.
+- Standing: no bake for this work, never delete the old repository or anything in `keep/`, no whole-disk searches, only the landing session lands.
+
+**When to start.** The landing session (927ad807-151c-5fc8-8bcf-b5815dc2ebac) promised a board message when 0.6.3 is out (4c3b19c0d665, 2e0ac049ac2d). Or look: `git ls-remote --tags
+origin v0.6.3` and its post. v0.6.1 and v0.6.2 had no GitHub release of their own, only the update feed, so `gh release view v0.6.3` may never answer.
+A scheduled check of the old session runs 2027-01-02 07:40; a successor claims FIX.2397 first and tells that session, so that not both start.
+
+**Steps** (arch; worktree `mume3d-store-switch`, clean, at main 5e33110f7b; `S=~/mume/storage/fix2397`, `NEW=https://github.com/lachupe/indemma-release-kit.git`)
+1. Ask the landing session to start no landing, package or bake and to stop model pushes until you report. Wait for its yes.
+2. `git fetch origin main --tags && git merge --ff-only origin/main`. Look: `~/mume/mume3d-store` clean, on `main`, nothing unpushed; 15 GB of disk free.
+3. `gh repo create lachupe/indemma-release-kit --private` (empty: no README, no licence).
+4. `python3 tools/store_switch.py build $S/built` (about 2 min, about 5 GB).
+5. `python3 tools/store_switch.py push $S/built $NEW` (3.7 GB, time to GitHub not measured). Broken off: run it again.
+6. `python3 tools/store_switch.py files $NEW` (one bundle for each kept bake, 8 on 2027-01-02, each about 20 s down and 70 to 120 s up).
+7. Check before anything depends on it: `git clone --bare $NEW $S/check.git`, add v0.6.3 to the list in `$S/check_new.py`, then `python3 $S/check_new.py $S/check.git .`. Wanted: 0 bad, 0 twice,
+   no NOT FOUND (rehearsal: 163719 files). `gh repo view` says PRIVATE, its release `baked-worlds` is a draft and has as many files as the old one.
+8. `python3 tools/store_switch.py clone $NEW`: arch's shared clone changes over. From here pushes and landings with a bake refuse until step 10.
+9. New branch from origin/main, `python3 tools/store_switch.py record`. Only `store`, `commit` and perhaps entries under `files` may change in `data/store.json`; the packs must not. On the same branch the address in
+   `docs/setup.md` (lines 20 and 106), `docs/manual/store-and-machine.md` (line 20), `Installing.md` (line 204). Commit with `Root: FIX.2397`, `tools/quick_gate.sh --landing`, `tools/handover_check.sh`, push.
+10. PLEASE LAND to the landing session, to be landed at once. No bake: `landing_kind.py` says "runtime code only" for a changed store.json (tried 2027-01-02).
+11. On main: `tools/store.sh pull` in a worktree with `MUME_STORE_REPO` set to a fresh clone without worlds, so that the bake comes from the release file on GitHub (the last unverified point of
+    FEAT.915); every sha256 right. Then tell the landing session the store is open again, and ask that open branches merge main.
+12. `gh repo edit lachupe/indemma-store --description "Moved to indemma-release-kit"`, then `gh repo archive lachupe/indemma-store`. Never delete it.
+13. Remove `$S/built` and `$S/check.git`. Tell the user old and new size. Update this ticket, FEAT.915 and ADR 0614.
+14. Laptop, when online: first look for the old bakes (list in FEAT.915; before any git cleanup there), then fetch main and `store_switch.py clone $NEW`.
+
+**Traps**
+- No commit to the old repository after step 4, not even a README line: `clone` compares its tip with the one the new history was built from and refuses, on the laptop too.
+- Someone pushed a model after step 4: `clone` refuses and nothing is lost. The new repository must then be emptied before another `push` (delete and create it again; only
+  `indemma-release-kit`, and only before step 8), and a new folder built.
+- The store clone's folder keeps its name (`mume3d-store`, or `indemma-store` on a new machine): `git clone $NEW indemma-store` in docs/setup.md.
+- Do not touch the old name in `tools/store_check.py` and `bake/shared/paths.py` on the record branch: both count as bake code and would make it need a bake. `FORMER` in `tools/store_clone.py` stays.
+- `clone` stopped halfway: run it again. Do not push or commit by hand in that clone.
+
+**Way back** before step 10 has landed: in the store clone `git remote set-url origin https://github.com/lachupe/indemma-store.git`, `git fetch origin main`, `git reset --hard refs/archive/main`,
+`git update-ref -d refs/archive/main` (read from the code, not tried). The old repository was not changed.
+
+**After the move**: a size warning in `store.sh push` (step 3 of "Plan" above), the Medium and High bodies built on pull (step 4, about 0.3 GB), three small leftovers listed in FEAT.915.
+
+### Earlier notes
+
 Updated: 2027-01-01
 Commit: fix/2397-store-duplicates @ d6f5ca18fb (step 1 only; the ticket stays open for steps 2 to 4)
 Validation: independent review "land" for that commit; `tools/quick_gate.sh --landing` PASSED on it, 18 Python modules, no Godot test selected
@@ -194,9 +243,8 @@ The user, 2027-01-01 evening: "Land the code, finish the move?", right after a l
 landed, the old one archived). Read as the go for them, directly after the code lands.
 The code is on main since 2027-01-01 20:41 (0821cb0411). The landing session asks to wait for its no-bake landings and release 0.6.3, which use the store
 (board 4c3b19c0d665).
-Next action: the switch, as soon as 0.6.3 is published; nothing else may land or push to the store in that hour.
-After the switch: step 3 (size guard) and step 4.
-Blockers / unverified: the hour of the switch; the bundle of 2026-10-29 counts as lost. The user, 2026-12-30: "Either gone or in the
+Next action: "TAKE OVER HERE" above.
+Blockers / unverified: release 0.6.3; the bundle of 2026-10-29 counts as lost. The user, 2026-12-30: "Either gone or in the
 WD backup". Looked for by name on the WD drive (the project's backup folder: `keep/`, its archive, the cleanup, removed-checkout and release folders, the
 packed home data; the drive's top folders two or three levels deep) and in the store clone: not found, and the clone has no commit older than the cut. Not every
 folder of the drive was searched. So store history before 2026-10-29 is gone as far as known; the old GitHub repository holds everything since: archive it,
