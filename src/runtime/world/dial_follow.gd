@@ -1,22 +1,10 @@
 class_name DialFollow
 extends RefCounted
 
-const FOCUS_META: StringName = &"dial_focus"
-const ZOOM_META: StringName = &"dial_zoom"
-const LEVELS_META: StringName = &"dial_levels"
-const COUNT_META: StringName = &"dial_count"
-const DIAL: int = 0
-const FOCUS: int = 1
-const ZOOM: int = 2
-const LEVELS: int = 3
 var levels_wanted: bool = true
 var _numbers: Dictionary = {}
 var _focus_sent := Vector3(INF, INF, INF)
 var _zoom_sent: float = -1.0
-var _window: int = 0
-var _band: int = -1
-var _levels: bool = false
-var _focus_counted := Vector3(INF, INF, INF)
 var _square_sent := Rect2()
 var _framed: Array = []
 var _held: Array = []
@@ -42,11 +30,10 @@ func follow(window: MapWindow, focus: Vector3, size: float, first_person: bool, 
 		_numbers = dial
 		RenderingServer.global_shader_parameter_set("dial_reach", DistanceDial.reach(dial))
 		RenderingServer.global_shader_parameter_set("dial_grow", DistanceDial.grow(dial))
-		_band = -1
 		_framed = []
 	if not focus.is_equal_approx(_focus_sent):
 		_focus_sent = focus
-		window.set_meta(FOCUS_META, focus)
+		window.dial_table.focus = focus
 		RenderingServer.global_shader_parameter_set("focus_point", focus)
 	var zoom: float = DistanceDial.zoom_of(dial, size, first_person)
 	var holding: bool = not first_person and holds_here(window)
@@ -67,7 +54,7 @@ func follow(window: MapWindow, focus: Vector3, size: float, first_person: bool, 
 			BuildingFront.hold_structures(window.space_roots_drawn().values(), dial, focus, zoom)
 	if absf(zoom - _zoom_sent) > 0.0005:
 		_zoom_sent = zoom
-		window.set_meta(ZOOM_META, zoom)
+		window.dial_table.zoom = zoom
 		RenderingServer.global_shader_parameter_set("dial_zoom", zoom)
 	var square: Rect2 = window_square(window)
 	if square != _square_sent:
@@ -75,32 +62,12 @@ func follow(window: MapWindow, focus: Vector3, size: float, first_person: bool, 
 		RenderingServer.global_shader_parameter_set("dial_window", Vector4(square.position.x, square.position.y, square.end.x, square.end.y))
 	if window != null and window.is_inside_tree():
 		DrawReach.follow_window(window.get_tree(), square)
-	if window == null:
-		return
-	var levels: bool = levels_wanted and levels_on(dial, first_person)
-	if levels != bool(window.get_meta(LEVELS_META, false)):
-		window.set_meta(LEVELS_META, levels)
-	var band: int = DialLevels.band_of(zoom)
-	if window.get_instance_id() == _window and band == _band and levels == _levels \
-			and Vector2(focus.x - _focus_counted.x, focus.z - _focus_counted.z).length() < DialLevels.SLACK * 0.5:
-		return
-	_window = window.get_instance_id()
-	_band = band
-	_levels = levels
-	_focus_counted = focus
-	window.set_meta(COUNT_META, [dial, focus, float(band) / DialLevels.BANDS, levels])
-	for view: Variant in window.views.values():
-		if is_instance_valid(view) and view is Node3D:
-			recount(window, view)
+		window.dial_table.follow(dial, focus, DialLevels.band_of(zoom), levels_wanted and levels_on(dial, first_person), window.global_transform)
 
-static func arrive(window: MapWindow, room: Node3D) -> void:
+static func arrive(window: MapWindow, room: MapRoomView) -> void:
 	LabelKinds.held_changed()
-	recount(window, room)
-
-static func recount(window: MapWindow, room: Node3D) -> void:
-	var last: Array = window.get_meta(COUNT_META, [])
-	if not last.is_empty() and room.is_inside_tree():
-		count(last[DIAL], room, last[FOCUS], last[ZOOM], last[LEVELS])
+	if room.dial != null:
+		window.dial_table.add(room.dial)
 
 static func levels_on(dial: Dictionary, first_person: bool) -> bool:
 	return not first_person and DistanceDial.on(dial) and DistanceDial.saving(dial)
@@ -136,23 +103,6 @@ static func holds_here(window: MapWindow) -> bool:
 		return false
 	var room := window.views.get(window.current) as MapRoomView
 	return room != null and DialRanks.on_dial(room, window.catalogue)
-
-static func count(dial: Dictionary, room: Node3D, focus: Vector3, zoom: float, levels: bool = true) -> void:
-	if room.has_meta(DialRanks.BATCHES):
-		count_ranks(dial, room, focus, zoom)
-	DialLevels.size_room(dial, room, focus, DialLevels.least_zoom(zoom), levels)
-
-static func count_ranks(dial: Dictionary, room: Node3D, focus: Vector3, zoom: float) -> void:
-	var saving: bool = DistanceDial.saving(dial)
-	var live: Array = []
-	for held: Variant in room.get_meta(DialRanks.BATCHES, []):
-		var batch := (held as WeakRef).get_ref() as MultiMeshInstance3D
-		if batch == null or batch.multimesh == null:
-			continue
-		live.append(held)
-		if batch.is_inside_tree():
-			batch.multimesh.visible_instance_count = shown(dial, batch, focus, zoom) if saving else -1
-	room.set_meta(DialRanks.BATCHES, live)
 
 static func shown(dial: Dictionary, batch: MultiMeshInstance3D, focus: Vector3, zoom: float) -> int:
 	var box: AABB = batch.global_transform * (batch.get_meta(DialRanks.FEET, AABB()) as AABB)

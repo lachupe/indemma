@@ -646,10 +646,10 @@ func count_shown(window: MapWindow) -> void:
 	if not is_inside_tree():
 		return
 	var saving: bool = DistanceDial.saving(dial)
-	var focus: Vector3 = window.get_meta(DialFollow.FOCUS_META, Vector3(INF, INF, INF))
+	var focus: Vector3 = window.dial_table.focus
 	if not focus.is_finite():
 		return
-	var zoom: float = window.get_meta(DialFollow.ZOOM_META, 0.0)
+	var zoom: float = window.dial_table.zoom
 	for node: Node3D in chunks.values():
 		for child: Node in node.get_children():
 			var batch := child as MultiMeshInstance3D

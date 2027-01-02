@@ -5,7 +5,6 @@ const BASE: StringName = &"dial_base"
 const STARTS: StringName = &"dial_starts"
 const CUSTOM: StringName = &"dial_custom"
 const FEET: StringName = &"dial_feet"
-const BATCHES: StringName = &"dial_batches"
 const FIXED: StringName = &"dial_fixed"
 const COUNTED: StringName = &"dial_counted"
 
@@ -66,20 +65,14 @@ static func floor_share(room: Node3D, kind: String, point: Vector3) -> float:
 static func on_dial(room: MapRoomView, catalogue: MapCatalogue) -> bool:
 	return DressingSite.dialled(catalogue, room.id, DistanceDial.numbers(catalogue), room.miniature, room.terrain)
 
-static func keep(room: Node3D, batch: MultiMeshInstance3D, custom: PackedColorArray, ranks: PackedFloat32Array, feet: AABB) -> void:
+static func keep(room: MapRoomView, batch: MultiMeshInstance3D, custom: PackedColorArray, ranks: PackedFloat32Array, feet: AABB) -> void:
 	batch.set_meta(CUSTOM, custom)
-	var sized: bool = DialLevels.keep(batch, DialLevels.far_of(custom))
-	if ranks.is_empty() and not sized:
+	var far: float = DialLevels.far_of(custom)
+	if ranks.is_empty() and far >= 1.0:
 		return
-	batch.set_meta(FEET, feet)
-	if sized:
-		DialLevels.enlist(room, batch)
-	if ranks.is_empty():
-		return
-	batch.set_meta(STARTS, ranks)
-	var kept: Array = room.get_meta(BATCHES, [])
-	kept.append(weakref(batch))
-	room.set_meta(BATCHES, kept)
+	if room.dial == null:
+		room.dial = DialRoom.new(room)
+	room.dial.keep(batch, far, feet, ranks, int(batch.get_meta(BASE, 0)))
 
 static func feet_of(batch: MultiMeshInstance3D, poses: Array) -> AABB:
 	var custom: PackedColorArray = batch.get_meta(CUSTOM, PackedColorArray())

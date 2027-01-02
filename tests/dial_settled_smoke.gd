@@ -164,16 +164,13 @@ func settle_view() -> void:
 func watch(frames: int) -> Dictionary:
 	counting.asked = 0
 	var rule: Callable = LabelKinds.live.held_at
-	var counted: Variant = window.get_meta(DialFollow.COUNT_META, [])
-	window.remove_meta(DialFollow.COUNT_META)
+	var passes: int = window.dial_table.passes
 	var stood: Array = sizes()
 	tamper()
 	for frame: int in range(frames):
 		await step()
 	var seen: Dictionary = {"words": counting.asked, "held": sized_again(), "rule": LabelKinds.live.held_at != rule,
-		"ranks": window.has_meta(DialFollow.COUNT_META)}
-	if not window.has_meta(DialFollow.COUNT_META):
-		window.set_meta(DialFollow.COUNT_META, counted)
+		"ranks": window.dial_table.passes != passes}
 	put_back(stood)
 	return seen
 

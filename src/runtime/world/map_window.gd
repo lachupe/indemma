@@ -46,6 +46,7 @@ var limit: int = 289
 const BESIDE_CELLS: float = 1.5
 const WHOLE_STOREY_MOST: int = 320
 var revision: int = 0
+var dial_table := DialTable.new()
 var current: String = ""
 var _space_cost: int = 4000
 var masses: Dictionary[Vector3i, Node3D] = {}
@@ -1028,6 +1029,9 @@ func show_view(id: String, view: MapRoomView) -> void:
 	view_shown.emit(view)
 
 func erase_view(id: String) -> void:
+	var leaving: MapRoomView = views.get(id)
+	if leaving != null:
+		dial_table.remove(leaving.dial)
 	views.erase(id)
 	if far_galleries.has(id):
 		far_galleries[id].visible = details_shown
@@ -1250,6 +1254,7 @@ func take_down() -> void:
 		guides.forget(id)
 		retire(views[id])
 	views.clear()
+	dial_table.clear()
 	views_changed()
 	for roof: MapRoof in roofing.roofs.values():
 		remove_child(roof)
@@ -1428,6 +1433,7 @@ func stash(state: FrameState) -> void:
 
 func restore(state: FrameState) -> void:
 	views = state.views
+	dial_table.clear()
 	views_changed()
 	masses = state.masses
 	_stale = state.stale

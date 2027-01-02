@@ -71,9 +71,8 @@ static func lay(view: MapRoomView) -> void:
 			pose = in_place(pose, s, ground) if at_face(faces, pose.origin) else drawn(pose, s, stand, ground)
 			moved[i] = batch.transform.affine_inverse() * pose
 		BatchPoses.move(batch, moved)
-		if batch.has_meta(DialRanks.FEET):
-			batch.set_meta(DialRanks.FEET, DialRanks.feet_of(batch, poses))
-			DialLevels.forget(view)
+		if view.dial != null:
+			view.dial.stand(batch, DialRanks.feet_of(batch, poses))
 		batch.set_meta(META, s)
 	# The landmark is drawn by the dial at a share of its size as built (DialRanks.size_landmark()): as built is now the zone's.
 	var mark: Array = view.get_meta(DialRanks.LANDMARK, [])

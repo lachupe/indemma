@@ -2,8 +2,9 @@ class_name ChunkLevels
 extends RefCounted
 
 const CELL: float = 32.0
-const PLAN: int = 2
-const GROUPS: int = 3
+const LEVEL: int = 0
+const PLAN: int = 1
+const GROUPS: int = 2
 const FAR: int = 0
 const SHARE: int = 1
 const BATCHES: int = 2
@@ -32,7 +33,7 @@ func take(chunk: Node3D) -> void:
 		var key := Vector2i(floori(middle.x), floori(middle.y))
 		whole = plan if by_cell.is_empty() else whole.merge(plan)
 		if not by_cell.has(key):
-			by_cell[key] = DialLevels.fresh() + [plan, {}]
+			by_cell[key] = [DialLevel.new(), plan, {}]
 		var cell: Array = by_cell[key]
 		cell[PLAN] = (cell[PLAN] as Rect2).merge(plan)
 		var groups: Dictionary = cell[GROUPS]
@@ -54,11 +55,11 @@ func drop(chunk: Node3D) -> void:
 	_fresh.erase(id)
 
 func follow(window: MapWindow, dial: Dictionary) -> void:
-	var focus: Vector3 = window.get_meta(DialFollow.FOCUS_META, Vector3(INF, INF, INF))
+	var focus: Vector3 = window.dial_table.focus
 	if not focus.is_finite():
 		return
-	var on: bool = window.get_meta(DialFollow.LEVELS_META, false)
-	var zoom: float = DialLevels.least_zoom(float(window.get_meta(DialFollow.ZOOM_META, 0.0)))
+	var on: bool = window.dial_table.levels
+	var zoom: float = DialLevels.least_zoom(window.dial_table.zoom)
 	var origin: Vector3i = window.origin
 	var stood: Vector3 = window.global_position
 	if on != _on or zoom != _zoom or origin != _origin or stood != _stood or not is_same(dial, _dial) \
@@ -90,15 +91,17 @@ func size_chunk(dial: Dictionary, id: int) -> void:
 	if flat >= 0.0 and _flat[id] == flat:
 		return
 	_flat[id] = flat
+	var border: float = DialLevels.border(dial)
 	for cell: Array in _cells[id]:
+		var level: DialLevel = cell[LEVEL]
 		var t: float = flat
 		if t < 0.0:
 			var part: Rect2 = cell[PLAN]
 			t = DialLevels.least_t(dial, DialLevels.nearest(Rect2(part.position + at, part.size), _focus), _zoom)
-		if not DialLevels.moves(dial, cell, t):
+		if not level.moves(t, border):
 			continue
 		for group: Array in (cell[GROUPS] as Dictionary).values():
-			var share: float = DialLevels.largest(group[FAR], cell[DialLevels.NOW])
+			var share: float = DialLevels.largest(group[FAR], level.now)
 			if share == float(group[SHARE]):
 				continue
 			group[SHARE] = share

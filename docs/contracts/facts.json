@@ -6911,6 +6911,7 @@
    "record": "",
    "readers": [
     "src/runtime/rooms/dial_levels.gd",
+    "src/runtime/rooms/dial_table.gd",
     "src/runtime/world/chunk_levels.gd",
     "src/runtime/world/dial_follow.gd",
     "src/runtime/world/map_filler.gd",

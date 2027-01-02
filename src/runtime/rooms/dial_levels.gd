@@ -2,14 +2,9 @@ class_name DialLevels
 extends RefCounted
 
 const FAR: StringName = &"dial_far"
-const ROOM: StringName = &"dial_room_levels"
-const SIZED: StringName = &"dial_sized"
 const SLACK: float = 6.0
 const BANDS: float = 20.0
 const STEP: float = 0.1
-const NOW: int = 0
-const LOW: int = 1
-const BOX: int = 2
 
 static func far_of(custom: PackedColorArray) -> float:
 	var far: float = 0.0
@@ -51,57 +46,3 @@ static func largest(far: float, t: float) -> float:
 static func border(dial: Dictionary) -> float:
 	var ends: Vector2 = DistanceDial.reach(dial)
 	return maxf(1.0 / BANDS, SLACK / maxf(ends.y - ends.x, 0.001)) + 0.0001
-
-static func fresh() -> Array:
-	return [-1.0, -INF]
-
-static func moves(dial: Dictionary, held: Array, t: float) -> bool:
-	if t < float(held[NOW]):
-		held[NOW] = floorf(t / STEP) * STEP
-	elif t > float(held[LOW]) + border(dial):
-		held[NOW] = t
-	else:
-		held[LOW] = minf(float(held[LOW]), t)
-		return false
-	held[LOW] = t
-	return true
-
-static func enlist(room: Node3D, batch: MultiMeshInstance3D) -> void:
-	var sized: Array = room.get_meta(SIZED, [])
-	sized.append(weakref(batch))
-	room.set_meta(SIZED, sized)
-	forget(room)
-
-static func forget(room: Node3D) -> void:
-	room.remove_meta(ROOM)
-
-static func size_room(dial: Dictionary, room: Node3D, focus: Vector3, zoom: float, on: bool) -> void:
-	if not room.has_meta(SIZED):
-		return
-	var held: Array = room.get_meta(ROOM, [])
-	if held.is_empty():
-		held = fresh() + [room_box(live(room))]
-		room.set_meta(ROOM, held)
-	var t: float = least_t(dial, nearest(plan_of(room.global_transform * (held[BOX] as AABB)), focus), zoom) if on else 0.0
-	if not moves(dial, held, t):
-		return
-	for batch: MultiMeshInstance3D in live(room):
-		DrawReach.set_share(batch, DrawReach.META_DIAL_SHARE, largest(float(batch.get_meta(FAR)), float(held[NOW])))
-
-static func live(room: Node3D) -> Array[MultiMeshInstance3D]:
-	var batches: Array[MultiMeshInstance3D] = []
-	var kept: Array = []
-	for held: Variant in room.get_meta(SIZED, []):
-		var batch := (held as WeakRef).get_ref() as MultiMeshInstance3D
-		if batch != null:
-			batches.append(batch)
-			kept.append(held)
-	room.set_meta(SIZED, kept)
-	return batches
-
-static func room_box(batches: Array[MultiMeshInstance3D]) -> AABB:
-	var whole := AABB()
-	for i: int in range(batches.size()):
-		var box: AABB = batches[i].transform * (batches[i].get_meta(DialRanks.FEET, AABB()) as AABB)
-		whole = box if i == 0 else whole.merge(box)
-	return whole

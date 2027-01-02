@@ -174,6 +174,7 @@ var plans: RoomPlans
 var laying: PropLaying
 var soil_near: Variant = null
 var plan_pending: bool = false
+var dial: DialRoom = null
 var rung: int = RoomRung.NONE
 var _patch: Dictionary = {}
 var _tint: Color = Color.WHITE
