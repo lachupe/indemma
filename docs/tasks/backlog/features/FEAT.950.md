@@ -106,3 +106,7 @@ Implemented: the release tools (patch.py, delta.py, publish.py's checks through 
 Validation: tests.test_release_patch, _delta, _publish, _packer; the two-build measurement above
 Next action: part 2, the launcher's rebuild, from releasing.md's format section
 Blockers / unverified: no Godot run yet; that today's launcher ignores `patch` is read from ReleaseManifest and LauncherPlan
+
+## Note 2027-01-02
+
+2027-01-02 19:40: branch feat/delta-files-950 @ 4d8311e962 pushed. launcher_chunks_smoke 633 checks passed; install and run smokes passed before the last log-wording commit, not rerun. Waits: quick_gate --landing on the tip (held by the coordinator's Godot freeze for release 0.6.3), then PLEASE LAND; drop commit 98f97b325e at the rebase if fix/launcher-export-2579 landed. Before any publication: a private trial from a 0.6.2 install. Unproved: the disk-full path, release_check.sh on a Mac.
