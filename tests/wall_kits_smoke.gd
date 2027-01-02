@@ -29,6 +29,7 @@ extends "res://tests/test_support.gd"
 #   ./run.sh --headless --script tests/wall_kits_smoke.gd
 
 const LayoutOrder = preload("res://tests/layout_order_smoke.gd")
+const RoomCeiling = preload("res://src/runtime/rooms/room_ceiling.gd")
 
 const CURTAIN_MODULES: Dictionary[String, Vector3] = {
 	"grey-castle": Vector3(5.4, 6.0, 3.1),
@@ -387,6 +388,7 @@ func worded_room(words: String, catalogue: MapCatalogue) -> MapRoomView:
 func check_worded_columns() -> void:
 	var spec: Dictionary = PropNames.kind_row("column")
 	var overlay := MapOverlay.new()
+	overlay.looks = func(_id: String) -> Variant: return {}
 	for row: Array in [["To the southeast is a black basalt column of stout girth.", "basalt"], ["A pair of sable columns flank the ramp.", "basalt"],
 			["A stone column holds the roof over a black floor.", ""], ["Columns of black marble hold the roof.", ""]]:
 		var said := MapCatalogue.new()
