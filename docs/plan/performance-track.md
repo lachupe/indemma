@@ -1,11 +1,13 @@
 ---
 status: current
-checked: 2026-12-31
+checked: 2027-01-02
 ---
 # Performance track plan (2026-12-19)
 
 Plan for Goal 4 (Performance track), building on [loading-track.md](loading-track.md),
 [room-build-track.md](room-build-track.md), and [shader-track.md](shader-track.md).
+
+The newest handover, with what is open: [2 January 2027](performance-handover-0102.md).
 
 ## Resumed, 30 Dec 2026: the order of work
 
@@ -51,7 +53,7 @@ Runtime code only, no bake. The tickets stay open. On main since 92e33e9391: all
 | `perf/321-furniture-seats-1231` (on main since 31 December) | PERF.321 | the last long furniture steps: torches 91 to 151 ms, now under 8; twenty pillars 95 ms, now under 5 (headless, warm); same furniture in 1,116 rooms |
 | `perf/320-quit-window-1231` (on main since 31 December) | PERF.320 | the window closes at once at quit (0.04 to 0.08 s in the real game on Xvfb), the saving finishes behind it; a new start waits for it |
 | `perf/300-houses-ahead-0101` (on main since 1 January) | PERF.300 | rooms and spaces built ahead, pieces over 15 ms over 49 places: ways 162 to 27, first step 87 to 10, ground 85 to 48; room 776 408 to 0.3 ms; town houses 18-52 to 4-15 ms, Legend houses 32-198 to 3-18 ms (headless; about 15 % of the first three is the machine) |
-| `perf/245-sound-steps-0101` (waits) | PERF.245, PERF.300 | going back to a loop already played: an area's music 38 to 72 ms to under 0.1, a room's bed 1.9 to 0.2; slow ground rooms (18854, 2746, 9548, 102574) 15 to 27 ms to 3 to 8, once 16; a village's quiet house 20 to 33 to 1 to 4 (headless) |
+| `perf/245-sound-steps-0101` (on main since 2 January, with `perf/323-hidden-list-0101`, PERF.323) | PERF.245, PERF.300 | going back to a loop already played: an area's music 38 to 72 ms to under 0.1, a room's bed 1.9 to 0.2; slow ground rooms (18854, 2746, 9548, 102574) 15 to 27 ms to 3 to 8, once 16; a village's quiet house 20 to 33 to 1 to 4 (headless) |
 
 Next: the rest of PERF.300 (ground read point by point: 18854, 2746; outside houses; houses renewed by a find), what is left of the building ahead (PERF.206), PERF.245. Later: a frame's land made in blocks, so that a find makes only what it touches (PERF.319).
 Owed by all in the table: a play check on the laptop.
