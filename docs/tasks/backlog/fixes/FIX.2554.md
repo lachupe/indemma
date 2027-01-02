@@ -5,12 +5,17 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "bugs-water"
 verification: {"visual": "the planks at 110637 lie over the water"}
 worker_size: "small"
 topic_plan: "self"
 fast_check: "tests/waterfront_smoke.gd"
 deep_check: "one view of 110637"
+implementers: ["bugs-water"]
+stage: "in-progress"
+branch: "fix/water-nobake-0102"
+worktree: "mume3d-bugs-water-0102"
+assignment: {"session": "bugs-water", "name": "bugs-water", "machine": "archalpha", "worktree": "mume3d-bugs-water-0102", "branch": "fix/water-nobake-0102", "started": "2027-01-02T09:47:10Z"}
 ---
 
 # FIX.2554 — The Broad Pier's planks lie under the water
