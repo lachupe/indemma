@@ -63,3 +63,7 @@ Fable, 2027-01-02: optimize() gains nothing per line: Qt 6 JIT-compiles each pat
 ## Note 2027-01-02
 
 The user, 2027-01-02, on patterns compiling at first use: "First use might happens much later, right? I prefer to be ready". So the patterns are compiled at the core's start (this replaces Fable's note of today that dropped the item): the gain is no compile pause at a pattern's first line in play, not speed per line. The patterns are file-level constants in about 36 files of mumetext and mumeproto; the start pass must reach those tried only in some states (shop, inventory) too.
+
+## Note 2027-01-02
+
+2027-01-02 Fable: patterns ready at core start is written in the libraries, branch perf/regex-ready @ d66fdbb (pushed, not landed). 1181 patterns prepared in 32-54 ms on the link thread before the dialer; first combat line 14-19 ms -> 0.2-1.1 ms. Independent review (Opus) of 24899bf: land, two concerns, both closed in d66fdbb (TestMumeCore fails if prepareAll is not called; no pattern built after start except from data). Open before hand-over: build the game's native extension from the branch and run the game's session tests; MMapper not built and does not call prepareAll yet. TestQuestion fails on origin/main too.
