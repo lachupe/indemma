@@ -648,10 +648,10 @@ func words_raise_the_road() -> void:
 	check(raised > 0, "Bridges whose words say they arch are in the catalogue")
 
 func side_ways() -> void:
-	for piece: String in ["br1219_stone_arch", "br1219_narrow_weathered_stone"] as Array[String]:
-		side_ways_of(piece)
+	side_ways_of("br1219_stone_arch", 1.0)
+	side_ways_of("br1219_narrow_weathered_stone", 0.3)
 
-func side_ways_of(piece: String) -> void:
+func side_ways_of(piece: String, least_rise: float) -> void:
 	var half: float = TypedRead.num(BridgeCatalogue.walk_of(piece), "width") / 2.0
 	var share: float = half / (TypedRead.num(BridgeCatalogue.walk_of("br1219_stone_arch"), "width") / 2.0)
 	var edge: float = ObjectBridges.DECK_LENGTH / 2.0
@@ -684,7 +684,7 @@ func side_ways_of(piece: String) -> void:
 		river.scale = Vector3(1.25, 1.0, 0.8)
 		BridgeArch.link(room, river)
 		var profile: PackedFloat32Array = deck.get_meta(BridgeModel.PROFILE, PackedFloat32Array())
-		check(deck.get_child_count() == 1 + middles.size() and profile.size() == BridgeModel.INTERVALS + 1 and profile[16] > 0.3,
+		check(deck.get_child_count() == 1 + middles.size() and profile.size() == BridgeModel.INTERVALS + 1 and profile[16] > least_rise,
 			"%s: has its arms and its arched road" % name)
 		if profile.is_empty():
 			room.free()

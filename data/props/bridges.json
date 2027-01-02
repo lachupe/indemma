@@ -1227,7 +1227,7 @@
    "role": "span",
    "material": "wood",
    "rails": "none",
-   "arch": "low",
+   "arch": "flat",
    "condition": "worn",
    "width": "narrow",
    "features": [
@@ -1236,7 +1236,7 @@
    ],
    "said": "This bridge is neither solid, neither broad.",
    "today": "bridge@east",
-   "note": "neither solid nor broad",
+   "note": "neither solid nor broad; arch was low, but no word of the room tells of an arch (MAPEDIT.1858)",
    "model": "br1219_plank_rotten",
    "model_origin": "MAPEDIT.1532, the user, 2026-12-25: \"didn't we say we will get rid of all the procedural bridges?\"; the room's words: neither solid, neither broad. One rule 1532: a straight span takes the installed piece its words describe (words of decay: ramshackle, rickety, not solid, rotten: the rickety plank span)"
   },
@@ -2200,7 +2200,7 @@
    "role": "span",
    "material": "wood",
    "rails": "unstated",
-   "arch": "high",
+   "arch": "flat",
    "condition": "rotten",
    "width": "",
    "features": [
@@ -2210,7 +2210,7 @@
    ],
    "said": "Half-rotten rickety planks hammered haphazardly together are standing on the tall black beams, rising high over the foetid water.",
    "today": "bridge@east",
-   "note": "Black Stream Crossing: rotten planks on a high trestle",
+   "note": "Black Stream Crossing: rotten planks on a high trestle; arch was high, but no word of the room tells of an arch (MAPEDIT.1858)",
    "model": "br1219_plank_rotten",
    "model_origin": "the room's words: a rotten, rickety or makeshift plank bridge (FEAT.124; bridge batch 2026-12-19)"
   },
