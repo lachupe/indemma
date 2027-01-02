@@ -11,10 +11,11 @@ verification: {"scenario": "warm_held_smoke finds every shader kind in the list"
 topic_plan: "self"
 fast_check: "warm_held_smoke"
 deep_check: "landing gate and pictures"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 landed: "579cbd374d52 2027-01-02"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "indemma-reviewer-large (review round 0102, fresh read-only agent)", "model": "opus", "day": "2027-01-02", "sha": "f1a7ea0554", "verdict": "land", "check": ["warm_held_smoke", "warm_kinds_smoke"], "remaining": "none", "source": "<storage>/topics/reviews-0102/review-live-six.md", "landed": "579cbd374d52 2027-01-02", "topic": {}, "recorded_by": "152358c2-323a-54a0-9d6f-df15eb9a95ad"}
 stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 warm_held_smoke finds every shader kind in the list"
+stage_note: "Missing to close: the rest of the work: none \u00b7 planned: scenario \u00b7 warm_held_smoke finds every shader kind in the list"
 ---
 
 # FIX.2207 — The rock of a cave gate is missing from the list of shaders prepared at the start (one short hitch)
@@ -55,3 +56,15 @@ Blockers / unverified: <explicit, or none>
 ## Decisions and evidence
 
 29 Dec: the fades session tried the missing row and withdrew it: the census never produces rock_mass f=536870935 (Side_kit_cavekit_gate-rock), so an owner in tools/warm_kinds_census.gd has to declare it. Tonight's bake removes the cavekit gates: look again after it, the ticket may fall away.
+
+## Independent review 2027-01-02 · f1a7ea0554 · indemma-reviewer-large (review round 0102, fresh read-only agent)
+
+- reviewer: indemma-reviewer-large (review round 0102, fresh read-only agent)
+- model: opus
+- day: 2027-01-02
+- sha: f1a7ea0554
+- verdict: land
+- check: warm_held_smoke, warm_kinds_smoke
+- remaining: none
+- source: <storage>/topics/reviews-0102/review-live-six.md
+- recorded_by: 152358c2-323a-54a0-9d6f-df15eb9a95ad
