@@ -488,6 +488,14 @@
    "key": "mume:5546695",
    "frame": "space:the-inn-at-the-last-bridge",
    "design": "5772"
+  },
+  {
+   "rooms": [
+    "120949"
+   ],
+   "key": "mume:12150025",
+   "frame": "space:cosy-farmhouse",
+   "design": "120949"
   }
  ],
  "under": [

@@ -1386,6 +1386,30 @@
    "door": {"is": "stable", "ours": "a beam over the doorway; the way is an open passage"},
    "shutters": {"is": "", "ours": "there are no windows"},
    "not_shown": []
+  },
+  "120949": {
+   "key": "mume:12150025",
+   "kind": {"is": "barn", "words": "the ground of the barn"},
+   "state": {"is": "old", "words": "the floor is dusty"},
+   "wall_material": {"is": "plank", "words": "the planks were sloppily secured to the walls"},
+   "wall_colour": {"is": "86745c", "ours": "dry boards"},
+   "wall_pattern": {"is": "boards", "words": "the planks were sloppily secured to the walls"},
+   "wall_corners": {"is": "wall", "ours": "one covering to the corners"},
+   "splits": {"is": "wide", "words": "large cracks between each one, allowing for a view beyond them"},
+   "lining_material": {"is": "plank", "words": "the planks were sloppily secured to the walls"},
+   "lining_colour": {"is": "75654f", "ours": "the same boards out of the light"},
+   "tall": {"is": 4.4, "ours": "a barn that takes a large wagon"},
+   "roof_form": {"is": "gable", "ours": "a plain barn roof"},
+   "roof_cover": {"is": "shingle", "ours": "the words name no cover"},
+   "roof_pitch": {"is": 45, "ours": "room for hay"},
+   "roof_ends": {"is": "gable", "ours": "boards to the top of both ends"},
+   "ceiling": {"is": "open", "ours": "one sees the rafters, as in a barn"},
+   "beams": {"is": 3, "ours": "timber ties from wall to wall"},
+   "ridge": {"is": "through the door", "ours": "the gable stands over the gate"},
+   "windows": {"is": {}, "ours": "a barn without glass: the light falls through the cracks"},
+   "door": {"is": "barn", "ours": "a heavy beam over the doorway; the gate is the way's own"},
+   "shutters": {"is": "", "ours": "a barn has none"},
+   "not_shown": [{"words": "a large, wooden wagon rests on four giant wheels", "why": "the wagon is a prop of the room"}, {"words": "there are trails cut into the ground of the barn beneath them", "why": "the plan has no ruts; they would have to lie under the wagon, whose place the room's furnishing chooses"}]
   }
  },
  "shared": [
@@ -1404,6 +1428,8 @@
   {"rooms": ["mume:4209506"], "frame": "space:the-inn-at-the-last-bridge", "replaces": "plot", "sides": {},
    "source": "the site's design, 2 January 2027", "why": "one room with one way, touched by no other roofed room"},
   {"rooms": ["mume:5546695"], "frame": "space:the-inn-at-the-last-bridge", "replaces": "plot", "sides": {},
+   "source": "the site's design, 2 January 2027", "why": "one room with one way, touched by no other roofed room"},
+  {"rooms": ["mume:12150025"], "frame": "space:cosy-farmhouse", "replaces": "plot", "sides": {},
    "source": "the site's design, 2 January 2027", "why": "one room with one way, touched by no other roofed room"}
  ]
 }
