@@ -51,3 +51,7 @@ Updated: 2027-01-01
 Implemented: nothing; the wall stands as plain cliff rock.
 Next action: make the streaked material and look at it on one cliff piece before the word rule is added.
 Blockers / unverified: needs the side pieces baked again once the rule is in.
+
+## Views
+
+Capture rooms: 107778
