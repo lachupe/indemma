@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixes"
 verification: {"test": "The first wall cuts on workers do not crash"}
 topic_plan: "self"
 fast_check: "kit_box_piece_smoke"
 deep_check: "side_draw_smoke, wall_kits_smoke, way_object_rows_smoke"
+implementers: ["Bugfixes", "ff9fa78b-5f42-53b0-a09d-bdf550cc413f"]
+stage: "in-progress"
+branch: "fix/wall-cut-crash-0102"
+worktree: "mume3d-bf-crash-0102"
+assignment: {"session": "ff9fa78b-5f42-53b0-a09d-bdf550cc413f", "name": "Bugfixes", "machine": "archalpha", "worktree": "mume3d-bf-crash-0102", "branch": "fix/wall-cut-crash-0102", "started": "2027-01-02T16:40:10Z"}
 ---
 
 # FIX.2576 — The game can crash (signal 11) when a wall piece is cut on a background thread as a room loads
