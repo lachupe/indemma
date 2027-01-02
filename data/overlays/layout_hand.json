@@ -5868,7 +5868,7 @@
 			"position": {"at": [511.0, -153.0, 0.0], "evidence": "MAPEDIT.995 (the user, 2026-11-18): \"this \"plane\" may go back into the world. Needs proper baking, hills on the southern side, etc. With that place i mean all rooms south, south west, east up to exits down.\": Rocky Hills 115147 of the Barren Hillocks back in the world, the twelve rooms as they lie to each other, Barren Hillocks 115146 south of its hidden way at 115237 (510,-152). Undo: drop this line (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand", "was": [509.0, -158.0, 0.0]}
 		},
 		"mume:14378775": {
-			"doorway_kits": {"east": "hobbit_round_door"},
+			"doorway_kits": {"east": "hobbit_round_door_grey"},
 			"note": "FEAT.943: a hobbit home's door is round on both faces. The bake takes the opening of its way from this doorway (2.0 x 2.0, arched) instead of the square 2.0 x 2.7 of the board gate, and the kit's own round leaf fills it. Undo: drop this line"
 		},
 		"mume:14382118": {
@@ -6734,7 +6734,7 @@
 			"local": {"at": [357.0, -32.0, -2.0], "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone. (the user, 2026-11-25) (tools/place_by_hand.py, mapedit-20261221-trolls)", "origin": "hand", "space": "space:the-troll-warrens", "was": [365.0, -21.0, -2.0]}
 		},
 		"mume:15223154": {
-			"doorway_kits": {"west": "hobbit_round_door"},
+			"doorway_kits": {"west": "hobbit_round_door_green"},
 			"note": "FEAT.943: a hobbit home's door is round on both faces. The bake takes the opening of its way from this doorway (2.0 x 2.0, arched) instead of the square 2.0 x 2.7 of the board gate, and the kit's own round leaf fills it. Undo: drop this line"
 		},
 		"mume:2979603": {
@@ -10774,7 +10774,7 @@
 			"wall_kit": "tharbad_town"
 		},
 		"mume:3814744": {
-			"doorway_kits": {"north": "hobbit_round_door"},
+			"doorway_kits": {"north": "hobbit_round_door_blue"},
 			"note": "FEAT.943: a hobbit home's door is round on both faces. The bake takes the opening of its way from this doorway (2.0 x 2.0, arched) instead of the square 2.0 x 2.7 of the board gate, and the kit's own round leaf fills it. Undo: drop this line"
 		},
 		"mume:3819258": {
@@ -11622,7 +11622,7 @@
 			"size": {"cells": [1.5, 1.5], "evidence": "FEAT.776 dirty-cave layout (A Dark Cavern, 21417); the size its position's evidence gives (tools/place_by_hand.py, dirty-cave-scale)", "in": "local", "origin": "hand"}
 		},
 		"mume:4657997": {
-			"doorway_kits": {"south": "hobbit_round_door"},
+			"doorway_kits": {"south": "hobbit_round_door_sky"},
 			"note": "FEAT.943: its hill has a round front: the bake takes the opening of its way from this doorway (2.0 x 2.0, arched); the way has no door, so no leaf hangs in it. Undo: drop this line"
 		},
 		"mume:4659826": {
@@ -13090,7 +13090,7 @@
 			"culture": "orcish"
 		},
 		"mume:6081244": {
-			"doorway_kits": {"south": "hobbit_round_door"},
+			"doorway_kits": {"south": "hobbit_round_door_red"},
 			"note": "FEAT.943: \"the round doorways\" and the round front of its hill: the bake takes the opening of its way from this doorway (2.0 x 2.0, arched); the way has no door, so no leaf hangs in it. Undo: drop this line"
 		},
 		"mume:6083965": {
@@ -16786,7 +16786,7 @@
 			"size": {"cells": [0.5, 1.0], "evidence": "FIX.834 (Fix.834 worker, 2026-12-03; Fable call A 2026-12-03); the size its position's evidence gives (tools/place_by_hand.py, fix834-layout-1)", "in": "local", "origin": "hand"}
 		},
 		"mume:9558621": {
-			"doorway_kits": {"south": "hobbit_round_door"},
+			"doorway_kits": {"south": "hobbit_round_door_brown"},
 			"note": "FEAT.943: its hill has a round front: the bake takes the opening of its way from this doorway (2.0 x 2.0, arched); the way has no door, so no leaf hangs in it. Undo: drop this line"
 		},
 		"mume:9566749": {

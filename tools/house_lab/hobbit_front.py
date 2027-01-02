@@ -409,7 +409,7 @@ class Front:
             made.append(slab(square(0.33, 0.3), ((0.0, low, 0.8), (0.04, high, 0.85)), "trim", put=put))
         else:
             made.append(slab(square(0.27, 0.24), ((0.0, low, 0.3), (0.0, high - 0.02, 0.3)), "trim", put=put))
-            count = 5 if near else 3
+            count = max(5, round((high - low) / 0.32)) if near else max(3, round((high - low) / 0.43))
             marks = np.linspace(low, high, count + 1)
             marks[1:-1] += [lot.uniform(-0.05, 0.05) for _ in marks[1:-1]]
             for row, (foot, head) in enumerate(pairwise(marks)):
@@ -538,6 +538,26 @@ def leaf(spec, seed=""):
             irons.append(slab([(x + 0.02 * math.cos(t), y + 0.02 * math.sin(t)) for t in np.linspace(0.0, math.tau, 6, endpoint=False)], ((0.0, 0.08, 0.8), (0.0, 0.095, 0.95), (0.009, 0.104, 1.0)), "trim"))
     hobbit_parts.painted(irons, hobbit_parts.IRON)
     return [*made, *irons, hobbit_parts.knob(0.067)]
+
+
+def two_faced_leaf(spec, seed=""):
+    """The same leaf with its boards, irons and knob on both faces, the second knob flatter, one flat body between them; both pairs of irons start at the one hinge."""
+    made = []
+    for side in (1.0, -1.0):
+        solids = leaf(spec, seed + str(side))
+        flat = next(k for k, solid in enumerate(solids) if solid.surface == "body" and not isinstance(solid, Hewn))
+        middle = solids.pop(flat)
+        if side < 0.0:
+            solids[-1].points = [(x, y, 0.067 + (z - 0.067) * 0.4) for x, y, z in solids[-1].points]
+        for solid in solids:
+            floor = 0.0 if isinstance(solid, Hewn) else -math.inf
+            solid.points = [(x, y, side * max(z, floor)) for x, y, z in solid.points]
+            solid.faces = [face[::int(side)] for face in solid.faces]
+            if isinstance(solid, Hewn):
+                solid.grain = {v: (*held[:3], *((across, up, side * out) for across, up, out in held[3:])) for v, held in solid.grain.items()}
+        made += solids
+    middle.points = [(x, y, math.copysign(0.035, z)) for x, y, z in middle.points]
+    return [*made, middle]
 
 
 def strap(line, back, edge, front):

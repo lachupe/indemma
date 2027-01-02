@@ -66,7 +66,7 @@ ROOMS = {
     "118125": Look("mume:13642783", {}, {side: (-6.0, -2.0, 2.0, 6.0) for side in SIDES}, True),
     "114933": Look("mume:574955", {"east": (2.73,)}, {"north": (-2.2, 2.2), "south": (-2.2, 2.2), "west": (-2.2, 2.2)}, False, "country", Measure(4.5, 4.6, 5.6, 3.1), True, True),
     "2461": Look("mume:6081244", {"south": (2.3, 4.0)}, {"north": (-3.4, 0.0, 3.4), "east": (-3.2, 0.0, 3.2), "west": (-3.2, 0.0, 3.2)}, False, "country", Measure(6.0, 6.1, 7.1, 3.4), True, True),
-    "2431": Look("mume:4657997", {"south": (-2.6, 2.6), "east": (-2.0,), "west": (2.0,)}, {"north": (-2.4, 2.4), "east": (-3.6, 0.6, 3.4), "west": (-3.4, -0.6, 3.6)}, False, "country", Measure(5.6, 5.7, 6.7, 3.1), True, True),
+    "2431": Look("mume:4657997", {"south": (-3.85, -2.35, 2.35, 3.85)}, {"north": (-2.4, 2.4), "east": (-3.4, 0.0, 3.4), "west": (-3.4, 0.0, 3.4)}, False, "country", Measure(5.6, 5.7, 6.7, 3.1), True, True),
     "2444": Look("mume:9558621", {"south": (2.6,)}, {"north": (-2.6, 2.6), "east": (-2.6, 2.6), "west": (-2.6, 2.6)}, False, "country", Measure(5.2, 5.3, 6.3, 3.1), True, True),
     "123205": Look("mume:3814744", {"north": (2.7,)}, {"south": (-2.4, 2.4), "east": (-2.4, 2.4), "west": (-2.4, 2.4)}, False, "country", Measure(4.8, 4.9, 5.9, 3.1), True, True),
     "19452": Look("mume:14378775", {"east": (2.7,)}, {"north": (-2.4, 2.4), "south": (-2.4, 2.4), "west": (-2.4, 2.4)}, False, "country", Measure(4.8, 4.9, 5.9, 3.1), True, True),

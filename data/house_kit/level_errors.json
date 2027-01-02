@@ -66,19 +66,19 @@
    0.086
   ],
   "hobbit/comfortable-smial-walls": [
-   0.046,
-   0.32
+   0.049,
+   0.295
   ],
   "hobbit/comfortable-smial-roof": [
-   0.089,
-   0.11
+   0.107,
+   0.152
   ],
   "hobbit/large-smial-walls": [
    0.049,
    0.225
   ],
   "hobbit/large-smial-roof": [
-   0.073,
+   0.072,
    0.117
   ],
   "hobbit/demure-home-walls": [
@@ -118,8 +118,8 @@
    0.225
   ],
   "hobbit/comfortable-smial-leaf": [
-   0.046,
-   0.32
+   0.049,
+   0.295
   ],
   "hobbit/twofoot-house-leaf": [
    0.045,

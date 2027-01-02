@@ -18,6 +18,7 @@ if not __package__:
 
 FOLDER = ROOT / "assets" / "house_parts" / "hobbit"
 WAYS = ROOT / "assets" / "house_parts" / "hobbit_way"
+WAY_LEAVES = ("", "-blue", "-brown", "-green", "-grey", "-red", "-sky")
 TABLE = ROOT / "data" / "house_kit" / "hobbit_houses.json"
 SURFACES = ("body", "trim", "accent")
 NEAR, MIDDLE, FAR = LEVELS = ("near", "middle", "far")
@@ -1049,17 +1050,16 @@ def parts(table):
 
 
 def round_way():
-    """The doorway a hand line gives a hobbit home's side, whose opening the bake takes for the way, and the round leaf of both faces that fills it."""
+    """The doorway a hand line gives a hobbit home's side, whose opening the bake takes for the way, and the round leaf of both faces that fills it, once in each finish of the homes' fronts."""
+    from tools.house_lab import hobbit_front
     half, high, wide, tall, deep = 1.0, 2.0, 2.1, 4.15, 0.64
     panel = Solid(smooth=20.0)
     bows = [(half * math.cos(t), high - half + half * math.sin(t)) for t in np.linspace(math.pi, 0.0, 33)]
     low = [(-wide, 0.0), (-half, 0.0), *bows, (half, 0.0), (wide, 0.0)]
     panel.loft([[panel.at(spot) for spot in ((x, y, deep), (x, y, -deep), (x, tall, -deep), (x, tall, deep))] for x, y in low])
-    spec = {"kind": "round", "half": half + 0.03, "high": high + 0.045}
-    front, back = (leaf(spec, "round-way", np.array((0.045, 0.12, 0.04))) for _ in range(2))
-    flat = back.pop()
-    flat.points = [(x, y, 0.065 + (z - 0.065) * 0.4) for x, y, z in flat.points]
-    return {"gate": ([panel], "bree_timber"), "door-leaf": ([*front, *stood([*back, flat], (0.0, 0.0, 0.0), math.pi)], "hobbit_leaf")}
+    spec = {"kind": "round", "half": half + 0.027, "high": high + 0.04}
+    body = hobbit_front.two_faced_leaf(spec, "round way")
+    return {"gate": ([panel], "bree_timber"), **{f"door-leaf{name}": (body, f"hobbit_leaf{name.replace('-', '_')}") for name in WAY_LEAVES}}
 
 
 def main():

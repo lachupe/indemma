@@ -157,6 +157,42 @@
    "shape": "arch",
    "width": 1.98
   },
+  "house_parts/hobbit_way/door-leaf-blue": {
+   "depth": 0.37,
+   "height": 1.99,
+   "shape": "arch",
+   "width": 1.98
+  },
+  "house_parts/hobbit_way/door-leaf-brown": {
+   "depth": 0.37,
+   "height": 1.99,
+   "shape": "arch",
+   "width": 1.98
+  },
+  "house_parts/hobbit_way/door-leaf-green": {
+   "depth": 0.37,
+   "height": 1.99,
+   "shape": "arch",
+   "width": 1.98
+  },
+  "house_parts/hobbit_way/door-leaf-grey": {
+   "depth": 0.37,
+   "height": 1.99,
+   "shape": "arch",
+   "width": 1.98
+  },
+  "house_parts/hobbit_way/door-leaf-red": {
+   "depth": 0.37,
+   "height": 1.99,
+   "shape": "arch",
+   "width": 1.98
+  },
+  "house_parts/hobbit_way/door-leaf-sky": {
+   "depth": 0.37,
+   "height": 1.99,
+   "shape": "arch",
+   "width": 1.98
+  },
   "house_parts/lorien/door-leaf": {
    "depth": 0.16,
    "height": 3.41,

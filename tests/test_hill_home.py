@@ -199,6 +199,14 @@ class HillHome:
             dip = np.minimum(np.maximum.accumulate(high), np.maximum.accumulate(high[::-1])[::-1]) - high
             self.assertLess(dip.max(), 0.15, x)
 
+    def test_every_chimney_stands_in_the_turf_with_its_whole_foot(self) -> None:
+        for level in hobbit_parts.LEVELS:
+            body = self.turf(level)
+            tris = np.array(body.points)[body.settled()]
+            for x, z, low, _high in self.spec["flue"]:
+                corners = [(x + a, z + b) for a in (-0.37, 0.37) for b in (-0.34, 0.34)]
+                self.assertLess(low, min(crossings(tris, 1, spot).max() for spot in corners), level)
+
     def test_no_turf_an_eye_sees_from_above_is_steeper_than_a_bank(self) -> None:
         body = self.turf("near")
         tris = np.array(body.points)[body.settled()]
@@ -300,11 +308,25 @@ class HillHome:
                 elif depth > self.measure.face + smial_rooms.REBATE_DEEP:
                     self.assertTrue(shut.all(), depth)
 
+    def inner_leaf(self) -> Path:
+        return (ROOT / "assets" / "wallkits" / f"{wall_kits.row(self.kit)['own_leaf']['file']}.glb").resolve()
+
+    def test_the_leaf_wears_one_colour_on_both_sides_of_the_way(self) -> None:
+        pieces = load("data/house_kit/materials.json")["pieces"]
+        (worn,) = [pieces[name] for name in self.surfaces(self.inner_leaf()) if name in pieces]
+        self.assertEqual([worn["base"]["material"], worn["base"]["colour"]], self.spec["leaf"])
+        leaf = self.leaf()
+        outside = leaf if self.HUNG else leaf["surfaces"]["body"]
+        self.assertEqual([outside["material"], outside["colour"]], self.spec["leaf"])
+
+    def surfaces(self, file: Path) -> list[str]:
+        return [each["surface"] for each in part_mesh.read(file)]
+
     def test_the_inside_leaf_fills_its_hole_and_turns_free_of_the_wall(self) -> None:
         if not self.HUNG:
             return
         kit = wall_kits.row(self.kit)
-        points = np.concatenate([each["vertices"] for each in part_mesh.read(hobbit_parts.WAYS / "door-leaf.glb")])
+        points = np.concatenate([each["vertices"] for each in part_mesh.read(self.inner_leaf())])
         points = points - (points.min(0) + points.max(0)) / 2
         points *= np.array([2.0, 2.0, kit["own_leaf"]["size"][2]]) / np.ptp(points, axis=0)
         points += np.array([-1.0, 1.0, kit["own_leaf"]["size"][2] / 2])
@@ -393,6 +415,10 @@ class ComfortableSmial(HillHome, unittest.TestCase):
 
     def test_many_small_windows_light_the_room(self) -> None:
         self.assertGreaterEqual(sum(row["part"] == "blind_glass" for row in self.plan["miniature_ground"]), 4)
+
+    def test_every_window_of_the_room_is_a_window_of_the_front(self) -> None:
+        inside = sum(row["part"] == "blind_glass" for row in self.plan["miniature_ground"])
+        self.assertEqual(inside, sum(row["part"] == "window_pane" for row in self.front["placements"]))
 
 
 class TwofootsHouse(HillHome, unittest.TestCase):
