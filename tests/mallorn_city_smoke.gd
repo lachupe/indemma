@@ -216,6 +216,11 @@ func check_trunks() -> void:
 	for value: Variant in TypedRead.arr(said, "trees"):
 		var row := TypedRead.dict_of(value)
 		var spot := MallornFrames.pair(row["at"])
+		var hearts: Dictionary[Vector3, bool] = {}
+		for batch: CityBatches.Batch in made:
+			if Vector2(batch.middle.x, batch.middle.z).is_equal_approx(spot):
+				hearts[(batch.middle + batch.box.get_center()).snappedf(0.01)] = true
+		check(hearts.size() == 1, "every form of the great tree at %s measures its distance from one point: %s" % [spot, hearts.keys()])
 		for far_off: float in [1.0, TypedRead.num(said, "near_to") + 1.0, mid - 1.0, mid + 1.0, mid * 4.0]:
 			var drawn := PackedStringArray()
 			for batch: CityBatches.Batch in made:

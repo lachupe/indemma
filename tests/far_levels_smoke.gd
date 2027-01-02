@@ -431,7 +431,7 @@ func check_deck_cover() -> void:
 				continue
 			levelled += 1
 			var open: int = open_spots(points, levels[key] as PackedInt32Array)
-			check(open <= DECK_SPOTS * DECK_SPOTS * DECK_OPEN_MOST, "a flet's boards close its deck at every level seen from within a kilometre (%d of %d spots open at key %.3f)" % [open, DECK_SPOTS * DECK_SPOTS, key])
+			check(open <= DECK_SPOTS * DECK_SPOTS * DECK_OPEN_MOST, "a flet's boards close its deck at every level seen from within some 700 m (%d of %d spots open at key %.3f)" % [open, DECK_SPOTS * DECK_SPOTS, key])
 	check(levelled > 0, "the flet's deck has far levels to look at")
 
 func open_spots(points: PackedVector3Array, index: PackedInt32Array) -> int:

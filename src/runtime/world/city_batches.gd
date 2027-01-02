@@ -11,6 +11,7 @@ const INNER: int = 2
 const GATE_KIND: String = "a"
 const LEAVES_CLEARED: Array[String] = ["mallorn-crown", "mallorn-sprays"]
 const GATE_FORMS: Array[Array] = [["gate-frame", false], ["gate-landing", false], ["gate-far", true]]
+const TREE_BOX := AABB(Vector3(-22.0, -1.0, -22.0), Vector3(44.0, 52.0, 44.0))
 const GATE_BOX := AABB(Vector3(-34.0, -8.0, -34.0), Vector3(68.0, 15.0, 68.0))
 
 class Batch:
@@ -227,6 +228,7 @@ static func trees(said: Dictionary, out: Array[RefCounted]) -> void:
 			one.from = form[2]
 			one.until = form[3]
 			one.middle = Vector3(spot.x, -0.1, spot.y)
+			one.box = TREE_BOX
 			var turned: float = 0.0 if str(form[0]).begins_with("bole-far") else TypedRead.num(row, "turn")
 			var pose := standing(Vector3.ZERO, turned, TypedRead.num(row, "size"))
 			one.add(pose)
@@ -239,6 +241,7 @@ static func trees(said: Dictionary, out: Array[RefCounted]) -> void:
 			steps.file = "house_parts/lorien/flet-step"
 			steps.until = far
 			steps.middle = Vector3(spot.x, TypedRead.num(stair, "high") * 0.5, spot.y)
+			steps.box = AABB(TREE_BOX.position - Vector3.UP * (steps.middle.y + 0.1), TREE_BOX.size)
 			for i: int in TypedRead.int_val(stair["steps"]):
 				steps.add(standing(Vector3.UP * (TypedRead.num(stair, "high") * 0.5 - (i + 1) * TypedRead.num(stair, "rise")), -(i + 0.5) * TypedRead.num(stair, "turn")))
 			out.append(steps)
