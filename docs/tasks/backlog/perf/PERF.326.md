@@ -16,36 +16,41 @@ deep_check: "Timed replay of a recorded multi-thousand-line MUME combat and shop
 # PERF.326 — Speed up mumetext and mumecore line parsing: PCRE2 JIT, literal hash table, single plainOf pass, and no duplicate VirtualSocket telnet pass
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2027-01-02: "Do a complete review of our CPU time in runtime. Currently just by reading code, mostly godot script, but also C++ / Seek ineffcencies, bad data structures use, constant cpu hogs, waits, wasted potential and bad smell".
+Outcome: cut per-line C++ CPU cost in `indemma-libs` (`mumetext`, `mumecore`, `mumesync`, `mumeproto` `LogRules`) by enabling PCRE2 JIT (`.optimize()`), replacing >150 static literal regexes with $O(1)$ hash lookups + fast punctuation/prefix guards, passing pre-cleaned plain text once instead of 9–11 redundant ANSI/twiddler regex passes, bulk-decoding UTF-8 spans in `MumeXmlParser::parse`, bypassing the duplicate `UserTelnet` -> `VirtualSocket` -> `FrontendSession` no-op telnet pass, and making `FrontendSync::observationOf` lazy on `Confirmed` `serverId` moves.
+Depends on: none.
+Constraints: runtime C++ libraries (`indemma-libs` + `tools/build_native.sh --only=mumecore_godot` — zero rebake). Must preserve 100% of `indemma-libs` unit tests (`TestCombatLines`, `TestLineReaders`, `TestLogLines`, `TestTradeLines`, `TestItemLines`, `TestRoomDoors`, `TestCharLines`, `TestXmlElements`, `mumesync` tests) and `mumecore_godot_smoke` / `link_transports_smoke`. Read `indemma-libs` instructions before editing it.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: shared C++ parser and protocol contract (`docs/specs/mmapper_frontend_protocol_spec.md`, ADR 0470).
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Compiled `QRegularExpression` patterns in `mumetext` and `mumeproto` (`LogRules.cpp`) enable PCRE2 JIT (`.optimize()`), and exact literal patterns in `CombatLines.cpp` (`g_affectLines`, `g_refusals`, `g_skillLines`) and `CharRefused.cpp` dispatch through $O(1)$ hash/string tables rather than linear regex scans.
+- `MumeXmlParser::parse` bulk-decodes UTF-8 spans between XML delimiters instead of allocating a `Utf16StringBuilder` per codepoint, and passes pre-cleaned plain text once so downstream `mumetext` trackers do not re-run `plainOf()` and `removeTwiddlers` regexes 9–11 times per line.
+- Terminal output in `MumeCore` / `FrontendSession` no longer UTF-8 encodes, `IAC`-doubles, writes to `VirtualSocket`, and re-parses every MUD chunk through a second `AbstractTelnet` state machine only to discard it in `FrontendSession::virt_sendToMapper()`.
+- `FrontendSync::observationOf` skips UTF-16 -> UTF-8 name/description string allocations when `serverId` immediately confirms the room in `Sync::onRoom`, and `Sync::fit()` / `TextMatch::editDistance()` pre-normalize `seen` once and band Levenshtein rows to `O(n * limit)` without per-call heap vector churn.
+- Timed replay of a recorded multi-thousand-line combat + shop MUD log through `MumeCore` runs at least 3× faster with byte-identical emitted packages.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+- `indemma-libs` `ctest` suite (all `mumetext`, `mumeproto`, `mumesync`, `mumecore` tests)
+- `tests/mumecore_godot_smoke.gd`
+- `tests/link_transports_smoke.gd`
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- Static runtime CPU review of 2027-01-02 (`docs/plan/runtime-cpu-track.md`):
+  - `mumetext/src/mumetext/CombatLines.cpp` (~372 `QRegularExpression`s), `CharRefused.cpp` (60), `RoomDoors.cpp` (22), `CharFollowers.cpp` (22), `RoomEvents.cpp` (19), `TradeLines.cpp` (~18), `CharLines.cpp` (~15), `ContainerLines.cpp` (12), `ItemLines.cpp` (6–26), `AccountLines.cpp` (5, called even while `isInGame()`), `mumeproto/src/mumeproto/LogRules.cpp` (108): zero `.optimize()` calls anywhere; ~700 PCRE2 bytecode evaluations per unmatched line; >150 exact literal strings compiled as regexes; 9–11× redundant `line_text::plainOf()` + `removeTwiddlers` regex runs on `chunk.plain`.
+  - `mumecore/src/parser/mumexmlparser.cpp:58-68, 357-395`: per-codepoint `Utf16StringBuilder` (`std::u16string`) construction in `appendCodepoint`.
+  - `mumecore/src/proxy/proxy.cpp:462` & `mumecore/src/frontend/FrontendSession.cpp:74-95`: every MUD chunk runs through `UserTelnet::onSendToUser` -> `VirtualSocket` -> `FrontendSession::onReadyRead` (`AbstractTelnet`) -> empty `virt_sendToMapper` (`// Discarded on purpose`).
+  - `mumecore/src/frontend/FrontendSync.cpp:54-83`, `mumesync/src/mumesync/Sync.cpp:99-162, 316-322`, `TextMatch.cpp:31-58, 102-128`.
+- Note on closure (ADR 0521): if landed solely in `indemma-libs` + rebuilt `libmumecore_godot.so`, follow `docs/agents/issue-tracker.md` (`indemma-libs:TestName` / `tools/land_stages.py libs` or paired branch here).
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2027-01-02 CET
+Commit: none
+Implemented: nothing yet
+Validation: not run
+Next action: Fable confirms whether to split `indemma-libs` regex/telnet cleanup and `mumesync` cleanup or land together as one `indemma-libs` PR + `mumecore_godot` rebuild.
+Blockers / unverified: none

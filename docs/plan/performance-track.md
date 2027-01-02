@@ -7,7 +7,7 @@ checked: 2027-01-02
 Plan for Goal 4 (Performance track), building on [loading-track.md](loading-track.md),
 [room-build-track.md](room-build-track.md), and [shader-track.md](shader-track.md).
 
-The newest handover, with what is open: [2 January 2027](performance-handover-0102.md).
+The newest handover, with what is open: [2 January 2027](performance-handover-0102.md), plus the static [Runtime CPU review and Fable handover (2 January 2027)](runtime-cpu-track.md) (`FIX.2560`, `PERF.324`, `PERF.325`, `PERF.326`, `PERF.327`, `PERF.328`, `PERF.329`, and audit updates to `PERF.92` and `PERF.244`).
 
 ## Resumed, 30 Dec 2026: the order of work
 
