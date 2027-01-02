@@ -17,6 +17,7 @@ EVEN = re.compile(r"\b(?:round(?:ed)?(?! (?:opening|hole|boulder|rock)s?\b)|circ
 UNEVEN = re.compile(r"\b(?:rough(?:ly)?|uneven(?:ly)?|jagged|craggy|ragged|sharp|protruding)\b")
 ROOM_OVER = 4.0            # units past the middle between a carved room and one that keeps its form over which the form comes in
 CALM_OVER = 2.5
+TOLD_PAST = 1.0            # units past ROOM_OVER from which a carved room's own rock tells its share
 TOLD_OFF = 3.0             # units into a room that keeps its form from the side to one that is carved
 VAST_OFF = 3.5             # units off a room that keeps its form from which a vast place's own hollow is carved
 VAST_SEEN = 30.0           # units past the rooms as far as which it is
@@ -81,9 +82,12 @@ def told_at(f, x, y):
 
     def read(px, py):
         apart = f.apart(px, py)
-        off = apart[told == 0.0].min(axis=0) - apart[told > 0.0].min(axis=0)
-        return ((off >= ROOM_OVER) | (off <= -TOLD_OFF)).astype(float)
-    return (mesh.fields.in_blocks(read, x, y) > 0.5) | (vast_share(f, x, y, told) > 0.0)
+        plain = apart[told == 0.0].min(axis=0)
+        off = plain - apart[told > 0.0].min(axis=0)
+        vast = plain >= VAST_OFF + CALM_OVER + TOLD_PAST
+        return np.stack([(off >= ROOM_OVER + TOLD_PAST) | (off <= -TOLD_OFF), vast]).astype(float)
+    known, vast = (mesh.fields.in_blocks(lambda px, py, k=k: read(px, py)[k], x, y) > 0.5 for k in range(2))
+    return known | vast & (vast_share(f, x, y, told) > 0.0)
 
 
 def calm_at(f, x, y):

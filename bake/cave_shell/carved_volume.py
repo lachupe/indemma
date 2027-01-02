@@ -25,6 +25,7 @@ BROAD = 3.5               # units of a hollow's depth over 1.2 from which the ro
 LOST_FROM = 2.5           # units under the highest roof near by over which the rock of a roof the words call unseen is lost in darkness
 FOLLOWED = 20             # coarse cells a room's share is followed through its hollow
 THICKEST, CLIMBS = 8.0, 0.5     # units of rock counted at most, and how fast its depth grows up to its middle at least, a unit of way
+THINS, THINS_SOFT = 2.4, 8     # units round thin rock from which deep rock counts as thinner toward it, and the rounds that is evened in
 FITTED = 1.5              # units off the hollow's edge within which plain rock is its wall, no face that stands behind it
 STOREYS_NEAR, OTHER_NEAR = 3, 6.0
 SHADES = ((0.5, 0.62), (1.2, 0.62), (2.6, 0.62))
@@ -185,7 +186,8 @@ class Volume:
             up = (storey - f.storey) * mesh.LEVEL
             F, floor, roof = (np.nan_to_num(np.asarray(a, float), posinf=99.0, neginf=-99.0).reshape(shape)[:, :, None] for a in (F, floor + up, roof + up))
             thick = np.minimum(thick, np.maximum(np.maximum(F, Z - roof - 1.0), floor - Z))
-        return deep(np.minimum(thick, THICKEST)).clip(0.0)
+        thick = deep(np.minimum(thick, THICKEST)).clip(0.0)
+        return np.minimum(thick, soft(-most(-thick, THINS), THINS_SOFT))
 
     def eased(self, theirs, share):
         """This volume as `theirs` of the same grid where `share` (x, y) is 0, its own where it is 1."""

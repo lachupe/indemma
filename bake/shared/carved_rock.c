@@ -207,6 +207,9 @@ static double cells(double x, double y, double z, uint32_t seed, int soft) {
 
 static double clip01(double v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
 
+/* Units the form bites into deep rock where it bites most; rock too thin for that stands forward by what it lacks, so that it keeps its form. */
+static const double BITES = 2.0;
+
 /* n points (x, y, height) whose depth in the plain rock is phi (under 0: in the hollow), in places of `scale` 0 to 1 behind rock `thick` units deep:
    the carved depth and how wet the rock is. */
 void carved_form(int64_t n, const double *p, const float *phi, const float *scale, const float *thick, float *out, float *wet_out) {
@@ -231,8 +234,12 @@ void carved_form(int64_t n, const double *p, const float *phi, const float *scal
             double slab = cells(rx / 4.2, ry / 3.4, rz / 2.0, 52, 0) - 0.5, chip = cells(rx / 1.5, ry / 1.3, rz / 0.8, 53, 0) - 0.5;
             fine = fine * (1 - 0.8 * where) + where * (slab * 3.6 + chip * 0.9);
         }
-        double move = a * (big + mid * (1 - 0.5 * wet) + small * (1 - wet) - 0.7) + fmin(a * 3, 1) * (fine - flute + 0.10 * wet);
-        out[i] = (float)(phi[i] + (move > 0 ? lim * tanh(move / lim) : -back * tanh(-move / back)));
+        double body = a * (big - 0.7), face = a * (mid * (1 - 0.5 * wet) + small * (1 - wet)) + fmin(a * 3, 1) * (fine - flute + 0.10 * wet);
+        double least = a * (BITES - back);
+        body = body > 0 ? lim * tanh(body / lim) : -back * tanh(-body / back);
+        if (least > 0) { double over = body - least, ease = 0.5 * a; body = least + 0.5 * (over + sqrt(over * over + ease * ease)); }
+        double move = body + face;
+        out[i] = (float)(phi[i] + (move > 0 ? move : -back * tanh(-move / back)));
         wet_out[i] = (float)wet;
     }
 }
