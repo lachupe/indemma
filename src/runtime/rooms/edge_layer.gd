@@ -22,8 +22,17 @@ const EDGE_GROUP: StringName = &"barrier_edge"
 ## What own_node() keys a room's own pieces of an edge by, after the edge's key and before the room's id.
 const OWN: String = ":own:"
 
-## key -> {"node": Node3D, "builder": MapRoomView, "side": int, "claims": Array of [view, side]}
-var _edges: Dictionary = {}
+class Edge:
+	var node: Node3D
+	var builder: int = 0
+	var side: int = 0
+	var views: PackedInt64Array = PackedInt64Array()
+	var sides: PackedInt32Array = PackedInt32Array()
+
+var _edges: Dictionary[String, Edge] = {}
+var _of_view: Dictionary[int, PackedStringArray] = {}
+var _watched: Dictionary[int, Callable] = {}
+var _stale: Dictionary[String, bool] = {}
 
 ## The layer of the window `view` stands in, or null (a view built outside a window: a test's, a tool's).
 static func of(view: Node) -> EdgeLayer:
@@ -36,18 +45,14 @@ static func of(view: Node) -> EdgeLayer:
 		return null
 	return window.get("edges") as EdgeLayer
 
-## Whether `key` is built by another room that keeps it: one that comes before `view` (prefers()). A room that comes after `view` hands
-## it over (hand_over()): which of two rooms builds an edge does not hang on which the window built first, so a frame built again
-## draws the same (contracts 4 and 7 of docs/current/world-streaming.md).
 func taken(key: String, view: MapRoomView, side: int) -> bool:
-	if not _edges.has(key):
+	var edge: Edge = _edges.get(key)
+	if edge == null:
 		return false
-	var entry: Dictionary = _edges[key]
-	if entry["builder"] == view and int(entry["side"]) == side:
+	if edge.builder == view.get_instance_id() and edge.side == side:
 		return false
-	# (a second view of the same room, built ahead or woken, keeps to the one that built it: no churn between the two)
-	return not is_instance_valid(entry["builder"]) or (entry["builder"] as MapRoomView).id == view.id \
-		or prefers(entry["builder"], view, int(entry["side"]))
+	var builder: MapRoomView = instance_from_id(edge.builder) as MapRoomView
+	return builder == null or builder.id == view.id or prefers(builder, view, edge.side)
 
 ## Whether room `a` builds an edge it shares with `b`: the lower id (MapWindow.shows_over()'s rule between rooms of one scale). With
 ## `a_side`, a's side on the edge, a room of water closed there against a room of land open there by a way of its own into it builds it
@@ -130,49 +135,65 @@ static func walled_against_deck(w: EdgeContext, land: MapRoomView, side: int) ->
 	return not bool(land.open_sides[side]) and str(land.boundary_styles[side]) != "none" \
 		and BakedRooms.built(w.catalogue, land.id)
 
-## `key`'s builder gives it up to the room now building it (taken() said so): its node goes, the claims stay for the new one.
-func hand_over(key: String) -> Array:
-	if not _edges.has(key):
-		return []
-	var entry: Dictionary = _edges[key]
-	(entry["node"] as Node3D).free()
-	_edges.erase(key)
-	return (entry["claims"] as Array).filter(func(c: Array) -> bool: return is_instance_valid(c[0]))
-
-## `view`'s side `side` claims `key`, built by another room: the edge shows while it shows, and fades with that side.
 func claim(key: String, view: MapRoomView, side: int) -> void:
-	var entry: Dictionary = _edges[key]
-	for claim_: Array in entry["claims"]:
-		if claim_[0] == view and int(claim_[1]) == side:
+	var edge: Edge = _edges[key]
+	var me: int = view.get_instance_id()
+	for at: int in edge.views.size():
+		if edge.views[at] == me and edge.sides[at] == side:
 			return
-	(entry["claims"] as Array).append([view, side])
-	view.edge_layer = self
-	for child: Node in (entry["node"] as Node3D).get_children():
+	edge.views.append(me)
+	edge.sides.append(side)
+	_index(key, view)
+	for child: Node in edge.node.get_children():
 		for piece: GeometryInstance3D in pieces_of(child):
 			view.fade_with_side(side, piece)
 
-## The node `view`'s side `side` builds `key`'s barrier into, made at `holder`'s frame (the border holder in the room) and claimed.
 func node_for(key: String, view: MapRoomView, side: int, holder: Node3D) -> Node3D:
-	if _edges.has(key) and _edges[key]["builder"] == view:
-		return _edges[key]["node"]
-	var others: Array = hand_over(key).filter(func(c: Array) -> bool: return not (c[0] == view and int(c[1]) == side))
-	var node := Node3D.new()
-	node.name = "Edge_" + key.replace(":", "_")
-	node.transform = view.transform * RoomBorders.frame_to_view(view, holder)
-	node.add_to_group(EDGE_GROUP)
-	node.add_to_group(RoomBorders.BARRIER)
-	add_child(node)
-	_edges[key] = {"node": node, "builder": view, "side": side, "claims": [[view, side]] + others}
-	view.edge_layer = self
-	return node
+	var me: int = view.get_instance_id()
+	var held: Edge = _edges.get(key)
+	if held != null and held.builder == me:
+		return held.node
+	var edge := Edge.new()
+	edge.builder = me
+	edge.side = side
+	edge.views.append(me)
+	edge.sides.append(side)
+	if held != null:
+		held.node.free()
+		for at: int in held.views.size():
+			if is_instance_id_valid(held.views[at]) and not (held.views[at] == me and held.sides[at] == side):
+				edge.views.append(held.views[at])
+				edge.sides.append(held.sides[at])
+	edge.node = Node3D.new()
+	edge.node.name = "Edge_" + key.replace(":", "_")
+	edge.node.transform = view.transform * RoomBorders.frame_to_view(view, holder)
+	edge.node.add_to_group(EDGE_GROUP)
+	edge.node.add_to_group(RoomBorders.BARRIER)
+	add_child(edge.node)
+	_edges[key] = edge
+	_index(key, view)
+	return edge.node
 
-## Pieces `view`'s side `side` laid under `from` (the side's frame: a band's batches, a run's pieces) that are the edge `key`'s, moved
-## into the layer's node for it at `from`'s frame, as node_for()'s (FEAT.132). A piece of an edge stood in the copy of the side the
-## room built, and the window shows one copy of a shared side: where only one of the two rooms laid it (a town's fence in the village's
-## room, none in the river's across) and the window showed the other's copy, nobody saw it. In the layer it shows while its room shows,
-## whichever copy of the side does. Where a room that comes before `view` holds the edge (taken()) they are freed and the side claims
-## that room's: one copy of the edge, whichever room was built first (contracts 4 and 7 of docs/current/world-streaming.md). A side
-## that laid nothing claims nothing.
+func _index(key: String, view: MapRoomView) -> void:
+	var me: int = view.get_instance_id()
+	var keys: PackedStringArray = _of_view.get(me, PackedStringArray())
+	if not keys.has(key):
+		keys.append(key)
+		_of_view[me] = keys
+	if not _watched.has(me):
+		var touch: Callable = _touch.bind(me)
+		_watched[me] = touch
+		view.visibility_changed.connect(touch)
+		view.tree_entered.connect(touch)
+		view.tree_exited.connect(touch)
+	_stale[key] = true
+	view.edge_layer = self
+
+func _touch(view: int) -> void:
+	var keys: PackedStringArray = _of_view.get(view, PackedStringArray())
+	for key: String in keys:
+		_stale[key] = true
+
 func adopt(key: String, view: MapRoomView, side: int, from: Node3D, nodes: Array[Node]) -> void:
 	if nodes.is_empty():
 		return
@@ -182,12 +203,12 @@ func adopt(key: String, view: MapRoomView, side: int, from: Node3D, nodes: Array
 			node.free()
 		claim(key, view, side)
 		return
-	var edge: Node3D = node_for(key, view, side, from)
+	var into: Node3D = node_for(key, view, side, from)
 	for node: Node in nodes:
 		from.remove_child(node)
-		edge.add_child(node)
-	laid(edge, nodes)
-	MaterialLibrary.keep_under(edge)
+		into.add_child(node)
+	laid(_edges[key], nodes)
+	MaterialLibrary.keep_under(into)
 
 ## The key `view`'s side `side` lays what is its own along the edge under: what each of the two rooms lays for itself and both show
 ## (its rim stones, its half of a soft face's dressing: RoomBorders.build_land_border(), FaceDressing), kept out of the side's copy,
@@ -195,19 +216,14 @@ func adopt(key: String, view: MapRoomView, side: int, from: Node3D, nodes: Array
 static func own_key(view: MapRoomView, side: int) -> String:
 	return view.edge_key(side) + OWN + view.id
 
-## The batches laid into `node` fade with every claiming room's side (called once they stand: BarrierBatch.commit()).
-func laid(node: Node3D, batches: Array[Node]) -> void:
-	for key: Variant in _edges:
-		var entry: Dictionary = _edges[key]
-		if entry["node"] != node:
+func laid(edge: Edge, batches: Array[Node]) -> void:
+	for at: int in edge.views.size():
+		var view: MapRoomView = instance_from_id(edge.views[at]) as MapRoomView
+		if view == null:
 			continue
-		for claim_: Array in entry["claims"]:
-			var view: MapRoomView = claim_[0]
-			if is_instance_valid(view):
-				for batch: Node in batches:
-					for piece: GeometryInstance3D in pieces_of(batch):
-						view.fade_with_side(int(claim_[1]), piece)
-		return
+		for batch: Node in batches:
+			for piece: GeometryInstance3D in pieces_of(batch):
+				view.fade_with_side(edge.sides[at], piece)
 
 ## The geometry of a laid piece: itself and what stands under it (a run's piece may carry its foot).
 static func pieces_of(node: Node) -> Array[GeometryInstance3D]:
@@ -218,52 +234,82 @@ static func pieces_of(node: Node) -> Array[GeometryInstance3D]:
 		out.append(child as GeometryInstance3D)
 	return out
 
-## `view` is gone: its claims go. An edge another room still claims stays, held by that room as it was built (the room that built it
-## takes it back when built again: taken()); one no room claims any more goes.
 func release(view: Object) -> void:
-	for key: Variant in _edges.keys():
-		var entry: Dictionary = _edges[key]
-		var left: Array = (entry["claims"] as Array).filter(func(c: Array) -> bool: return c[0] != view and is_instance_valid(c[0]))
-		entry["claims"] = left
-		if left.is_empty():
-			(entry["node"] as Node3D).free()
+	var gone: int = view.get_instance_id()
+	var keys: PackedStringArray = _of_view.get(gone, PackedStringArray())
+	for key: String in keys:
+		var edge: Edge = _edges.get(key)
+		if edge == null:
+			continue
+		var views := PackedInt64Array()
+		var sides := PackedInt32Array()
+		for at: int in edge.views.size():
+			if edge.views[at] != gone and is_instance_id_valid(edge.views[at]):
+				views.append(edge.views[at])
+				sides.append(edge.sides[at])
+		edge.views = views
+		edge.sides = sides
+		if views.is_empty():
+			edge.node.free()
 			_edges.erase(key)
-		elif entry["builder"] == view:
-			entry["builder"] = left[0][0]
-			entry["side"] = left[0][1]
+			_stale.erase(key)
+			continue
+		if edge.builder == gone:
+			edge.builder = views[0]
+			edge.side = sides[0]
+		_stale[key] = true
+	_of_view.erase(gone)
+	var room: MapRoomView = view as MapRoomView
+	if room != null and _watched.has(gone):
+		var touch: Callable = _watched[gone]
+		room.visibility_changed.disconnect(touch)
+		room.tree_entered.disconnect(touch)
+		room.tree_exited.disconnect(touch)
+	_watched.erase(gone)
 
-## Each edge shows while a room that claimed it shows (discovery, resting).
 func sync() -> void:
-	for key: Variant in _edges:
-		var entry: Dictionary = _edges[key]
-		var shown: bool = false
-		for claim_: Array in entry["claims"]:
-			var view: Node3D = claim_[0]
-			if is_instance_valid(view) and view.is_inside_tree() and view.is_visible_in_tree():
-				shown = true
-				break
-		(entry["node"] as Node3D).visible = shown
+	if _stale.is_empty():
+		return
+	for key: String in _stale:
+		var edge: Edge = _edges.get(key)
+		if edge != null:
+			edge.node.visible = shown(edge)
+	_stale.clear()
 
-## The edge nodes `view` claimed, with the side it claimed each by, whether it built it and its key: [[node, side, built, key]].
+static func shown(edge: Edge) -> bool:
+	for id: int in edge.views:
+		var view: Node3D = instance_from_id(id) as Node3D
+		if view != null and view.is_inside_tree() and view.is_visible_in_tree():
+			return true
+	return false
+
 func claimed_by(view: Node) -> Array:
 	var out: Array = []
-	for key: Variant in _edges:
-		var entry: Dictionary = _edges[key]
-		for claim_: Array in entry["claims"]:
-			if claim_[0] == view:
-				out.append([entry["node"], int(claim_[1]), entry["builder"] == view, str(key)])
+	var me: int = view.get_instance_id()
+	var keys: PackedStringArray = _of_view.get(me, PackedStringArray())
+	for key: String in keys:
+		var edge: Edge = _edges.get(key)
+		if edge == null:
+			continue
+		for at: int in edge.views.size():
+			if edge.views[at] == me:
+				out.append([edge.node, edge.sides[at], edge.builder == me, key])
 	return out
 
-## How many edges, how many claims beyond the first (copies not built), and the edge nodes: of all, or of those a room of `views`
-## claimed (a window's rooms, not its resting ones).
 func counters(views: Dictionary = {}) -> Dictionary:
 	var shared: int = 0
 	var nodes: Array[Node3D] = []
-	for key: Variant in _edges:
-		var claims: Array = _edges[key]["claims"]
-		if not views.is_empty() and not claims.any(func(c: Array) -> bool: return is_instance_valid(c[0]) and views.has((c[0] as MapRoomView).id) \
-				and views[(c[0] as MapRoomView).id] == c[0]):
+	for key: String in _edges:
+		var edge: Edge = _edges[key]
+		if not views.is_empty() and not claimed_among(edge, views):
 			continue
-		shared += maxi(claims.size() - 1, 0)
-		nodes.append(_edges[key]["node"])
+		shared += maxi(edge.views.size() - 1, 0)
+		nodes.append(edge.node)
 	return {"edges": nodes.size(), "shared": shared, "nodes": nodes}
+
+static func claimed_among(edge: Edge, views: Dictionary) -> bool:
+	for id: int in edge.views:
+		var view: MapRoomView = instance_from_id(id) as MapRoomView
+		if view != null and views.get(view.id) == view:
+			return true
+	return false
