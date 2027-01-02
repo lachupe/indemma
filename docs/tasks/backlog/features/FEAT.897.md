@@ -62,3 +62,7 @@ The user, 29 December 2026: "Ask dwarven kit codex session if you take over some
 ## Note 2026-12-29
 
 Capture rooms: 119483 119484 14701 103343 103344 103345 12918 12919 12920
+
+## Note 2027-01-02
+
+The dark opening over a stair (4ea791f8d0, 15c5398433) is replaced for 3863 by the user's words of 2027-01-02 recorded on FIX.2545.
