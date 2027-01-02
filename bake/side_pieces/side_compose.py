@@ -349,11 +349,29 @@ def place_courses(rooms):
     return out
 
 
+BENT = re.compile(r"\b(?:hedges?|hedgerows?|fences?|palisades?|walls?)\b(?:,?\s+[a-z-]+){0,2}?,?\s+(?:bends?|bending|turns?|turning|curves?|curving|corners?)\b"
+                  r"[^.;]{0,40}?\bfrom\s+(?:the\s+)?(north|south|east|west)\b[^.;]{0,12}?\bto(?:wards?)?\s+(?:the\s+)?(north|south|east|west)\b")
+
+
+def round_the_corner(text, side, without=None):
+    said = []
+    for sentence in re.split(r"(?<=[.!?])\s+", " ".join((text or "").lower().split())):
+        bend = BENT.search(sentence)
+        if bend and side in opposite_corner(*bend.groups()) and not word_lists.denied(sentence, bend.start(), bend.end()) and not (without is not None and without.search(sentence)):
+            said.append(sentence[:bend.end()] + ".")
+    return " ".join(said)
+
+
+def opposite_corner(start, end):
+    return () if end in (start, opposite(start)) else (opposite(start), opposite(end))
+
+
 def sentences_for(room, side, without=None, whole=ENCLOSING):
     """The room's words about `side`, lower case (cb.side_sentences(): of a sentence naming it, only the clauses that do), and the sentences that
     say what encloses the whole place ("A six feet high stone wall completes the enclosure", 110450's court): they name every side (a farm court
     is one walled place, not a side of each kind). `without` leaves out the clauses it matches, `whole` None the sentences about the whole place."""
-    return built_said(side_words.side_sentences(room.get("text"), side, whole, without))
+    said = (side_words.side_sentences(room.get("text"), side, whole, without), round_the_corner(room.get("text"), side, without))
+    return built_said(" ".join(s for s in said if s))
 
 
 def opposite(side):

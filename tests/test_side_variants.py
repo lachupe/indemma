@@ -78,6 +78,19 @@ class FenceRule(unittest.TestCase):
         self.assertEqual(len(fence_models("7:east|8:west", places())), 1)
 
 
+class StreakedRock(unittest.TestCase):
+    def test_only_the_named_side_wears_the_streaked_variant_of_the_same_model(self):
+        row = sv.families()["lip_crag"]
+        rooms = {"1": {"text": "The rock wall to the west is covered in white streaks."}, "2": {"text": "A rock wall rises to the east."}}
+        place = sv.with_streaks(places(), rooms)
+        self.assertEqual(len(set(row["models"])), 1)
+        for x in range(9):
+            self.assertEqual(sv.choose("lip_crag", "lip_crag", "1:west|9:east", x, 1.0, True, place), (row["streaked"], "streaked"))
+            for key in ("1:north|8:south", "2:east|7:west", "9:west|"):
+                self.assertNotEqual(sv.choose("lip_crag", "lip_crag", key, x, 1.0, True, place)[0], row["streaked"])
+            self.assertEqual(sv.choose("rock", "boulder_field", "1:west|9:east", x, 1.0, True, place), sv.choose("rock", "boulder_field", "1:west|9:east", x, 1.0, True, places()))
+
+
 class ClosedWoodland(unittest.TestCase):
     def setUp(self):
         self.row = sv.families()["thicket"]

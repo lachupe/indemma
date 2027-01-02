@@ -52,9 +52,28 @@ func faces_of(mesh: Mesh) -> Dictionary:
 			open += 1
 	return {"open": open, "outward": -volume, "inward": inward, "triangles": triangles}
 
+func streaks_of(key: String) -> Array:
+	var mesh: Mesh = SideDraw.piece_mesh(key)
+	return range(mesh.get_surface_count()).map(func(surface: int) -> float:
+		var look := mesh.surface_get_material(surface) as ShaderMaterial
+		return TypedRead.num_of(look.get_shader_parameter("streaks") if look != null else null, 0.0))
+
+func check_streaks(families: Dictionary) -> void:
+	for family: String in families:
+		var streaked: int = TypedRead.int_of(TypedRead.dict(families, family), "streaked", -1)
+		if streaked < 0:
+			continue
+		for variant: int in range(SideDraw.models_of(family).size()):
+			var worn: Array = streaks_of(SideDraw.drawn_of(family, variant))
+			check(not worn.is_empty() and worn.all(func(much: float) -> bool: return (much > 0.0) == (variant == streaked)),
+				"%s variant %d wears streaks only where it is the streaked one: %s" % [family, variant, worn])
+	var cut: ShaderMaterial = Palette.cut(Palette.streaked(Palette.shade(null, Color.GRAY)), 1.0)
+	check(TypedRead.num_of(cut.get_shader_parameter("streaks"), 0.0) > 0.0, "a streaked rock cut for the camera keeps its streaks")
+
 func run() -> void:
 	var families: Dictionary = read_json("res://data/props/side_families.json").get("families", {})
 	var ratchet: Dictionary = read_json(RATCHET)
+	check_streaks(families)
 	var known: Dictionary = ratchet.get("inward_faces", {})
 	var holes: Dictionary = ratchet.get("open_edges", {})
 	var models: Array[String] = []

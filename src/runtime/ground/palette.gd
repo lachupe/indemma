@@ -103,6 +103,7 @@ const DETAIL_RUIN_ASHLAR: int = 10
 ## take the rock grain. Everything else -- bark, leaves, timber, cloth -- takes none.
 const ROCK_MATERIALS: Array[String] = ["dirt", "dirtDark", "stone", "stoneDark"]
 const ROCK_PACKS: Array[String] = ["/cavekit/", "/dungeonkit/"]
+const STREAKS: float = 0.85
 
 static var _materials: Dictionary[String, ShaderMaterial] = {}
 ## What a twin (faded(), canopy(), both()) takes over from the palette material it copies.
@@ -213,6 +214,14 @@ static func with_relief(material: ShaderMaterial) -> ShaderMaterial:
 			return material
 	material.set_shader_parameter("relief", WALL_RELIEF)
 	return material
+
+static func streaked(material: ShaderMaterial) -> ShaderMaterial:
+	var key: String = "streaks|%d" % material.get_instance_id()
+	if not _materials.has(key):
+		var copy := material.duplicate() as ShaderMaterial
+		copy.set_shader_parameter("streaks", STREAKS)
+		_materials[key] = copy
+	return _materials[key]
 
 static func coursed_over(material: ShaderMaterial, tile: Vector4, depth: Vector3) -> ShaderMaterial:
 	var key: String = "course|%d|%s|%s" % [material.get_instance_id(), tile, depth]
@@ -586,6 +595,7 @@ static func cut(material: ShaderMaterial, cut_y: float) -> ShaderMaterial:
 		copy.shader = SCAN_CUT_SHADER
 	if material.shader == SHADER:
 		copy.set_shader_parameter("relief", material.get_shader_parameter("relief"))
+		copy.set_shader_parameter("streaks", material.get_shader_parameter("streaks"))
 	copy.set_shader_parameter("cut_y", cut_y)
 	_faded[key] = copy
 	return copy

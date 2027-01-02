@@ -14,7 +14,7 @@ import zlib
 import numpy as np
 
 from bake.shared import code_ran, keyed_table, side_key
-from bake.side_pieces import side_fallen
+from bake.side_pieces import side_fallen, side_rim
 
 PATH = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "data", "props", "side_families.json")
 NOWHERE = {"desolation": {}, "people": {}, "hand": {}, "housed": {}}
@@ -128,6 +128,10 @@ def with_edge_styles(places, edges):
     return dict(places, hedge_styles=styles)
 
 
+def with_streaks(places, rooms):
+    return dict(places, streaked=frozenset((str(rid), side) for rid, room in rooms.items() for side in side_rim.streaked_sides(room.get("text"))))
+
+
 def choose(mesh, kind, key, x, y, closes, places=None):
     """(variant, reason): the index in `mesh`'s family of the model the piece draws."""
     return choose_of(families().get(mesh), kind, key, x, y, closes, places)
@@ -144,6 +148,8 @@ def choose_of(row, kind, key, x, y, closes, places=None):
     paired = paired_model(key, row, places)
     if paired is not None:
         return models.index(paired), "hand"
+    if "streaked" in row and places.get("streaked") and any(face in places["streaked"] for face in side_key.sides_of(key)):
+        return row["streaked"], "streaked"
     if row["rule"] != "place":
         chosen, why = fence_set(kind, key, places, row["rule"])
         return models.index(_pick(chosen, str(key))), why
