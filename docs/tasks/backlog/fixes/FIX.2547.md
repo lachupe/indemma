@@ -30,3 +30,7 @@ Not settled: whether the coast of Valinor should have land south of the meadow (
 ## Validation
 
 One view of 1831 from above after the bake.
+
+## Decision of the user, 2027-01-02
+
+Asked: "What should replace the bare pale wall in the sea at 1831?" The user's answer, relayed by the lead session: "Natural sea cliff. Dress the drop as natural rock; the meadow's shape stays as it is".
