@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "Both flanks and the plaque turn their worked side to the passage"}
+topic_plan: "self"
+fast_check: "tests/test_fornost_round2.py"
+deep_check: "The rule reads the worked side from the model; nothing else uses it"
 ---
 
 # FIX.2540 — Fornost 3855 Under the Wall: both side walls and the bronze plaque turn their back to the passage
