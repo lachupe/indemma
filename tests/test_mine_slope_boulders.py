@@ -1,3 +1,4 @@
+# reads: world
 import itertools
 import json
 import math
