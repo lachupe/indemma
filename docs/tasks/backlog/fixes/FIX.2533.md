@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Found 2027-01-02
+
+About 25 places with room and picture, worst first: storage/topics/mapedit-handover-0102/FAULTS.md. Split it into tickets per cause when taken up.
