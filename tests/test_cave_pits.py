@@ -11,6 +11,7 @@ from bake.cave_shell import formations, mesh, pits, rooms, space, step, zones  #
 from bake.cave_shell.field import StoreyField  # noqa: E402
 from bake.shared.cave_way_size import WAY_NARROW  # noqa: E402
 from bake.shared.grid import LEVEL_HEIGHT  # noqa: E402
+from tests.cave_whole import WHOLE, broken  # noqa: E402
 from tests.test_cave_shell import heights_over, place, room  # noqa: E402
 
 AT, RADIUS, DEPTH = (0.0, -3.9), 2.4, 3.0
@@ -172,7 +173,7 @@ class Pits(unittest.TestCase):
                          for j, row in enumerate(rows) for i, cell in enumerate(row) if cell == "1"]
                 self.assertGreaterEqual(min(float(pit.off(x, y)) for x, y in [*cells, (r.centre[0] + stand[0], r.centre[1] - stand[1])]), zones.CLEAR)
                 parts = step.storey_parts(f, p, 0)
-                self.assertEqual([len(edges) for edges in mesh.loose_edges(f, parts)], [0, 0])
+                self.assertEqual(broken(f, p), WHOLE)
                 self.assertLess(float(parts["floor"][0][:, 1].min()), pit.rough - DEPTH)
                 self.assertEqual(bed_over_the_floor(parts), [])
                 self.assertEqual(holes_under_the_rock(f, parts), [])
@@ -214,7 +215,7 @@ class Pits(unittest.TestCase):
         p = dug()
         f, pit = StoreyField(p, 0), p.pits[0]
         parts = step.storey_parts(f, p, 0)
-        self.assertEqual([len(edges) for edges in mesh.loose_edges(f, parts)], [0, 0])
+        self.assertEqual(broken(f, p), WHOLE)
         v, _n, _tri = parts["floor"]
         self.assertLess(float(v[:, 1].min()), pit.rough - DEPTH)
         self.assertEqual(bed_over_the_floor(parts), [])

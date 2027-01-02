@@ -8,6 +8,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from bake.cave_shell import mesh, space, step  # noqa: E402
 from bake.cave_shell.field import StoreyField  # noqa: E402
 from bake.tools import cave_shell_census as C  # noqa: E402
+from tests.cave_whole import WHOLE, broken  # noqa: E402
 from tests.test_cave_shell import place, room  # noqa: E402
 
 SIDE = 4
@@ -48,12 +49,11 @@ class Domes(unittest.TestCase):
         x, y = (dome.box[0] + dome.box[2]) / 2, (dome.box[1] + dome.box[3]) / 2
 
         def hit(px, py):
-            v, _n, tri = parts["ceiling"]
-            return bool(C.segment_hits((px, 5.0, -py), (px, HEIGHT + 4.0, -py), v, tri).any())
+            return any(C.segment_hits((px, 5.0, -py), (px, HEIGHT + 4.0, -py), parts[name][0], parts[name][2]).any() for name in ("ceiling", "walls", "walls_high"))
         self.assertFalse(hit(x, y))
         self.assertTrue(hit(x + HOLE * 1.5, y))
         self.assertTrue(hit(x, y - HOLE * 1.5))
-        self.assertEqual([len(edges) for edges in mesh.loose_edges(f, parts)], [0, 0])
+        self.assertEqual(broken(f, p), WHOLE)
 
     def test_a_vault_stands_only_over_one_whole_hall(self):
         p, told = hall()

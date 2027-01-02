@@ -7,6 +7,7 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from bake.cave_shell import chasms, mesh, packing, pits, rooms, space, step, surface, zones  # noqa: E402
 from bake.cave_shell.field import StoreyField  # noqa: E402
+from tests.cave_whole import WHOLE, broken  # noqa: E402
 from tests.test_cave_pits import bed_over_the_floor, holes_under_the_rock, lowest_open_edge, open_edges, turned_faces  # noqa: E402
 from tests.test_cave_shell import heights_over, place, room  # noqa: E402
 
@@ -69,7 +70,7 @@ class Chasms(unittest.TestCase):
             np.testing.assert_allclose(ground(self.field, x, y), ground(before, x, y), atol=0.1)
 
     def test_the_rock_stays_whole_and_the_bed_is_black(self):
-        self.assertEqual([len(edges) for edges in mesh.loose_edges(self.field, self.parts)], [0, 0])
+        self.assertEqual(broken(self.field, self.place), WHOLE)
         deepest = {name: float(v[np.unique(tri)][:, 1].min()) for name, (v, _n, tri) in self.parts.items() if len(tri)}
         self.assertLess(deepest["end"], self.chasm.rough - DEPTH)
         v, _n, tri = self.parts["floor"]
@@ -89,9 +90,10 @@ class Chasms(unittest.TestCase):
         self.assertGreater(black, 0.4 * looks)
 
     def test_the_sides_run_into_the_black_with_no_gap_and_no_edge(self):
-        black = self.parts["end"]
+        parts = step.plain_parts(self.field, self.place, 0)          # the carved rock and the ground under it share no points with them
+        black = parts["end"]
         rim = black[0][np.unique(open_edges(black))]
-        held = {tuple(p) for name in ("floor", "walls") for p in np.round(self.parts[name][0][np.unique(self.parts[name][-1])], 3)}
+        held = {tuple(p) for name in ("floor", "walls") for p in np.round(parts[name][0][np.unique(parts[name][-1])], 3)}
         self.assertEqual([tuple(p) for p in np.round(rim, 3) if tuple(p) not in held], [])
         self.assertEqual(float(surface.at(self.field, rim).max()), 0.0)
         x = np.linspace(self.place.rooms["1"].centre[0] - 3.0, self.place.rooms["2"].centre[0] + 3.0, 60)

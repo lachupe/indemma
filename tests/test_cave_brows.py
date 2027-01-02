@@ -8,9 +8,10 @@ from unittest import mock
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from bake.cave_shell import brows, mesh, outline, rooms, secrets, step, ways  # noqa: E402
+from bake.cave_shell import brows, mesh, outline, rooms, secrets, ways  # noqa: E402
 from bake.cave_shell.field import StoreyField  # noqa: E402
 from bake.tools import cave_shell_census as C  # noqa: E402
+from tests.cave_whole import WHOLE, broken  # noqa: E402
 from tests.test_cave_shell import place, room  # noqa: E402
 from tests.test_cave_shell_blocks import way_end  # noqa: E402
 from tests.test_cave_throats import OWNERS, ROCK, SPOTS, WINDOW, overhead, wide  # noqa: E402
@@ -405,7 +406,7 @@ class Brows(unittest.TestCase):
                 for brow in laid:
                     x, y = pts[brow.chain].T
                     self.assertFalse(((x > x0) & (x < x1) & (y > y0) & (y < y1)).any(), (owner, off))
-                self.assertEqual([len(edges) for edges in mesh.loose_edges(f, step.built_parts(f, p, 0))], [0, 0], (owner, off))
+                self.assertEqual(broken(f, p, seated=True), WHOLE, (owner, off))
 
     def test_a_hidden_way_up_beside_the_mouth_has_one_roof_in_the_tiles_and_in_its_patch(self):
         found = 0
@@ -422,7 +423,7 @@ class Brows(unittest.TestCase):
                 f = secrets.field_with(p, (("1", "up"),), main)[0]
                 key = lambda cut: (cut.step, *(round(float(v), 3) for v in (cut.x, cut.y, cut.deep, cut.lo, cut.hi)))
                 self.assertEqual({key(cut) for cut in mesh.brow_cuts(f)}, {key(cut) for cut in mesh.brow_cuts(main) if brows.on_grid(f, cut)}, (owner, off))
-                self.assertEqual([len(edges) for edges in mesh.loose_edges(f, step.built_parts(f, f.place, 0))], [0, 0], (owner, off))
+                self.assertEqual(broken(f, f.place, seated=True), WHOLE, (owner, off))
                 found += len(mesh.brow_cuts(main))
         self.assertGreater(found, 0, "no way stands clear of the brow")
 

@@ -12,7 +12,7 @@ from itertools import combinations
 
 import numpy as np
 
-from bake.cave_shell import blocks, carved, laid_floors, mesh, packing, rooms as R, surface, tone, ways, worked_walls
+from bake.cave_shell import blocks, carved, carved_mesh, laid_floors, mesh, packing, rooms as R, surface, tone, ways, worked_walls, worn
 from bake.cave_shell.field import COLLAR, CUT_BLEND, PASSAGE_PAST, StoreyField, holds_its_ways, level_ways, stub_lines, walk_to, way_past
 
 INWARD = 6.5      # units the patch reaches into the room from its side, at least
@@ -421,10 +421,11 @@ def far_of(place, way):
     return place.hidden_passages[way][1] if way in place.hidden_passages else place.way_spots[way].get("far", "")
 
 
-def patches(place, storey, grown=(), main=None, which=None):
+def patches(place, storey, grown=(), main=None, which=None, blocked=None):
     """[(key, its header row, its raw block)] of a storey's hidden ways: "room:direction" for one way, the ways' keys joined by "+" for a joint
     patch, which its row's `ways` lists. `main`: the storey's own field, whose floor the patch's meets. `which`: only these of wanted() (the cave
-    shell's pool bakes each apart, step.py)."""
+    shell's pool bakes each apart, step.py). `blocked`: a list that takes the places in their boxes where carved rock stands across a way
+    (carved_mesh.blocked())."""
     out = []
     others = {(room, word): other for room, _direction, word, other in place.secrets}
     for some in wanted(place, storey, main) if which is None else which:
@@ -433,7 +434,11 @@ def patches(place, storey, grown=(), main=None, which=None):
         whole = mesh.open_voids(mesh.build(f), f)
         if main is not None and "floor" in whole:
             whole["floor"] = meet_floor(whole["floor"], f, main, box, far)
-        parts = crop(carved.carve(f, blocks.cut(f, ways.opened(whole, f.place, storey))), box, sharp)
+        plain = blocks.cut(f, ways.opened(whole, f.place, storey))
+        whole = carved.carve(f, plain)
+        if blocked is not None and worn.on(f):
+            blocked += [at for at in carved_mesh.blocked(f, plain, whole) if box[0] < at[0] < box[2] and box[1] < -at[2] < box[3]]
+        parts = crop(whole, box, sharp)
         if not parts:
             continue
         keys = ["%s:%s" % way for way in some]

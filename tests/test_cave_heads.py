@@ -10,8 +10,9 @@ from unittest import mock
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from bake.cave_shell import mesh, step, ways  # noqa: E402
+from bake.cave_shell import mesh, ways  # noqa: E402
 from bake.cave_shell.field import StoreyField  # noqa: E402
+from tests.cave_whole import WHOLE, broken  # noqa: E402
 from tests.test_cave_shell import place, room  # noqa: E402
 from tests.test_cave_shell_ways import cave  # noqa: E402
 
@@ -110,7 +111,7 @@ class SmallHoles(unittest.TestCase):
             spot = p.way_spots[("1", "down")]
             spot.update(size=[2.0 * half] * 2, footprint_off=[-half] * 2 + [half] * 2, opening_off=[-half] * 2 + [half] * 2)
             f = StoreyField(p, 0)
-            self.assertEqual([len(edges) for edges in mesh.loose_edges(f, step.storey_parts(f, p, 0))], [0, 0], at)
+            self.assertEqual(broken(f, p), WHOLE, at)
 
     def test_two_triangles_back_to_back_bound_nothing_and_go(self):
         v = np.array([(0.0, 3.0, 0.0), (2.0, 3.0, 0.0), (0.0, 3.0, 2.0), (2.001, 3.001, 0.0), (5.0, 3.0, 5.0)])

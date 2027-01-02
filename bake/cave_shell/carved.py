@@ -12,7 +12,7 @@ import time
 import numpy as np
 
 from bake.cave_shell import field as fields
-from bake.cave_shell import mesh, surface, ways, worn
+from bake.cave_shell import mesh, pits, surface, ways, worn
 from bake.cave_shell.carved_mesh import borders, joined, pieces, skirt, split_at, thinned
 from bake.cave_shell.carved_volume import COARSE, MARGIN, OVER, SIDE, UNDER, Block, dripstones, most, sampled, top_at, volume_of
 from bake.cave_shell.distinct import distinct
@@ -31,6 +31,7 @@ FOOT_UP, COLUMN, OVERHANG = 0.8, 5, 0.5     # how the rock under a top is looked
 TOP_LONGEST, TOP_PARTED = 1.6, 0.4     # units a side of a triangle of the top, and of one across the edge of the carved one
 STANDS = 0.2                # units before the carved rock over which a plain wall near a seam gives way to it
 INTO_ROCK, SUNK = 0.7, 0.3  # units into the rock a seam's strip goes, where it finds as much there
+BED_UNDER, BED_LOOKS, BED_TURNS = 0.5, 6, 3     # units the bed lies under that ground at least, at how many points along a side it is looked at, and how often
 OPEN_ROUND = 0.9            # units round an opening in the floor to where the plain floor is whole
 LAID = 0.3                  # units within which of a grid's point the plain floor covers it
 
@@ -150,15 +151,20 @@ def carved(f, parts):
         was.append((pv, pn, pt))
         rest.append((pv, pn, pt[~sheet.gone[name][pt].all(axis=1)]))
         out[name] = kept(*rest[-1])
-    for name, new in (("walls", low), ("walls_high", high)):
+    black = pits.in_black(f, shell, low)
+    for name, new in (("walls", low[~black]), ("end", low[black]), ("walls_high", high)):
         add(out, name, shell, normal, new)
     for pv, pn, pt in (skirt([(shell, normal, np.concatenate([low, high]))]), skirt(rest, was, [sheet.sunk[name] for name in have])):
         over = pv[pt, 1].mean(axis=1) > top_at(f, pv[pt, 0].mean(axis=1), -pv[pt, 2].mean(axis=1))
         add(out, "walls", pv, pn, pt[~over])
         add(out, "walls_high", pv, pn, pt[over])
     f.carved_shade = Shade(shell, shade)
-    for more in sheet.floors:
-        add(out, "floor", *more)
+    for fv, fn, ft in sheet.floors:
+        black = pits.in_black(f, fv, ft)
+        add(out, "floor", fv, fn, ft[~black])
+        add(out, "end", fv, fn, ft[black])
+    if "bed" in parts and len(parts["bed"][2]):
+        out["bed"] = bed_under([row[0] for row in sheet.floors], *parts["bed"])
     for name in ("rim", "cap"):
         if name in parts and len(parts[name][2]):
             out[name] = sheet.untopped(*parts[name][:2], np.asarray(parts[name][2]).reshape(-1, 3))
@@ -229,6 +235,36 @@ def more_floor(ground, vol, core):
     tri = np.asarray(tri).reshape(-1, 3)
     used, tri = np.unique(tri, return_inverse=True)
     v, tri = v[used], tri.reshape(-1, 3)
+    return v, mesh.normals(v, tri), tri
+
+
+def bed_under(floors, v, n, tri):
+    """The bed under the rock, drawn down where it would stand over the ground that runs on under it (points of more_floor()'s grids)."""
+    tri, floor = np.asarray(tri).reshape(-1, 3), np.concatenate(floors)
+    if not len(floor):
+        return v, n, tri
+    at, back = np.unique(np.rint(floor[:, [0, 2]] / COARSE).astype(np.int64), axis=0, return_inverse=True)
+    low = np.full(len(at), np.inf)
+    np.minimum.at(low, back.reshape(-1), floor[:, 1])
+    corner = at.min(axis=0) - 1
+    grid = np.full(tuple(at.max(axis=0) - corner + 2), np.inf)
+    grid[tuple((at - corner).T)] = low
+    down = v[:, 1].copy()
+    for _ in range(BED_TURNS):
+        p = v.copy()
+        p[:, 1] = down
+        steps = range(BED_LOOKS + 1)
+        weights = np.array([(i, j, BED_LOOKS - i - j) for i in steps for j in steps if i + j <= BED_LOOKS]) / BED_LOOKS
+        spots = np.einsum("sc,tcd->tsd", weights, p[tri])
+        k = np.rint(spots[:, :, [0, 2]] / COARSE).astype(np.int64) - corner
+        inside = ((k >= 0) & (k < grid.shape)).all(axis=2)
+        ground = np.where(inside, grid[tuple(np.moveaxis(np.clip(k, 0, np.array(grid.shape) - 1), 2, 0))], np.inf)
+        over = (spots[:, :, 1] - ground).max(axis=1) + BED_UNDER
+        bad = over > 0.0
+        if not bad.any():
+            break
+        np.minimum.at(down, tri[bad].reshape(-1), (p[tri[bad], 1] - over[bad, None]).reshape(-1))
+    v = np.stack([v[:, 0], down, v[:, 2]], axis=1)
     return v, mesh.normals(v, tri), tri
 
 

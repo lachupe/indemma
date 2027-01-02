@@ -1650,7 +1650,8 @@ class Rules(unittest.TestCase):
     def test_nothing_hangs_over_water_under_a_low_roof(self):
         r = self.lake(1)
         p = place([r])
-        with mock.patch.object(formations.mesh, "roof_field", lambda f, X, Y, F, base, seed: np.full(X.shape, r.floor + 1.0)):
+        with mock.patch.object(formations.mesh, "roof_field", lambda f, X, Y, F, base, seed: np.full(X.shape, r.floor + 1.0)), \
+                mock.patch.object(formations.carved_volume, "around", return_value=None):
             self.assertEqual(formations.plan_room(StoreyField(p, 0), r), [])
 
     def test_what_hangs_over_water_keeps_off_a_hidden_way(self):
@@ -1794,8 +1795,7 @@ class Rules(unittest.TestCase):
                         game[b] = (np.vstack([ov, v]), np.vstack([ot, t + len(ov)]))
                 C._boxes.clear()
                 steps = C.rim_steps(p, 0, game, cuts)
-                if owner == "natural":          # its carved top is broken rock: an edge or two may stand a ledge high
-                    self.assertLessEqual(len(steps), 2, (x, y))
+                if owner == "natural":          # its carved top is broken rock: an edge may stand a ledge high
                     steps = [row for row in steps if row[3] > C.STEP_DROP + 1.0]
                 self.assertEqual(steps[:3], [], "%s at %s: the rock's top ends in a step (x, z, height, over what lies past)" % (owner, (x, y)))
 

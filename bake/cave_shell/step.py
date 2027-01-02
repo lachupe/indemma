@@ -265,9 +265,10 @@ def secret_task(place_bytes, spots, storey, some, cuts, aprons):
     main = storey_field(placed(place_bytes, spots), storey, cuts, aprons)
     place = main.place
     before = {k for k, door in place.doors.items() if "clear" in door}
-    rows = [(key, patch, pack.compress(raw), len(raw)) for key, patch, raw in secrets.patches(place, storey, aprons, main, which=[some])]
+    blocked = []
+    rows = [(key, patch, pack.compress(raw), len(raw)) for key, patch, raw in secrets.patches(place, storey, aprons, main, which=[some], blocked=blocked)]
     return rows, {k: door["clear"] for k, door in place.doors.items() if "clear" in door and k not in before}, \
-        {k: door["tone"] for k, door in place.doors.items() if "tone" in door}
+        {k: door["tone"] for k, door in place.doors.items() if "tone" in door}, blocked
 
 
 def _call(task):
@@ -443,7 +444,7 @@ def _run(out, only=None, edges=None, map_path=None, jobs=None, ways_store=None, 
     crossings = {}
     supports = {}
     slabs = {}
-    loose, leaks = {}, []
+    loose, leaks, blocked = {}, [], []
     folds = 0
     unfit = []
 
@@ -461,7 +462,8 @@ def _run(out, only=None, edges=None, map_path=None, jobs=None, ways_store=None, 
         for storey, _spots in prep["spots"]:
             part, hidden = done[storey]
             row["halls"].update(part["halls"])
-            for rows, clears, tones in hidden:
+            for rows, clears, tones, stands in hidden:
+                blocked += [(frame, storey, at) for at in stands]
                 for key, patch, packed, raw_size in rows:
                     patch["block"] = put(packed, raw_size)
                     row["secrets"][key] = patch
@@ -488,6 +490,7 @@ def _run(out, only=None, edges=None, map_path=None, jobs=None, ways_store=None, 
             if part.get("loose"):
                 loose.setdefault(frame, []).extend(part["loose"])
             leaks += [(rays, frame, storey, room) for room, rays in part.get("leaks", ())]
+            blocked += [(frame, storey, at) for at in part.get("blocked", ())]
             cells = {}
             for cell, packed, raw_size in part["tiles"]:
                 cells[cell] = put(packed, raw_size)
@@ -505,6 +508,7 @@ def _run(out, only=None, edges=None, map_path=None, jobs=None, ways_store=None, 
         header["frames"][frame] = row
     hollow_closed(loose)
     unbroken(leaks)
+    unblocked(blocked)
     path = os.path.join(out, "cave_shell.bin")
     header_bytes = pack.write_store(path, header, blob)
     zones.write(out, standing)
@@ -540,6 +544,14 @@ def unbroken(leaks):
         len(found), "; ".join("%s storey %s room %s: %d of %d rays" % (frame, storey, room, rays, 6 * carved_mesh.RAYS ** 2) for rays, frame, storey, room in found[:5]))
     if not fault.tell(words):
         raise ValueError(words)
+
+
+def unblocked(rows):
+    """`rows` [(frame, storey, shell point)]: where carved rock stands across a way (carved_mesh.blocked()), held to none."""
+    if rows:
+        words = "cave_shell: carved rock stands across a way at %d places: %s" % (len(rows), "; ".join("%s storey %s at %s" % row for row in rows[:8]))
+        if not fault.tell(words):
+            raise ValueError(words)
 
 
 def left_out(rows):

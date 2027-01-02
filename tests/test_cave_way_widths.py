@@ -7,11 +7,12 @@ import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from bake.cave_shell import field as fields  # noqa: E402
-from bake.cave_shell import mesh, secrets, step, tight_ways, ways  # noqa: E402
+from bake.cave_shell import mesh, secrets, tight_ways, ways  # noqa: E402
 from bake.cave_shell import rooms as R  # noqa: E402
 from bake.cave_shell.field import StoreyField  # noqa: E402
 from bake.shared.cave_way_size import WAY_NARROW, WAY_TIGHT  # noqa: E402
 from bake.ways import way_records  # noqa: E402
+from tests.cave_whole import WHOLE, broken  # noqa: E402
 from tests.test_cave_shell import place  # noqa: E402
 from tests.test_cave_shell_ways import record  # noqa: E402
 
@@ -164,7 +165,7 @@ class Widths(unittest.TestCase):
             rooms = [sized(1, 10.0 - 1.0, 1.0, chamber=True), sized(2, 10.0, size, tight=True), sized(3, 10.0 + size, 1.0, chamber=True)]
             p = place(rooms, [("1", "2"), ("2", "3")])
             f = StoreyField(p, 0)
-            self.assertEqual([len(edges) for edges in mesh.loose_edges(f, step.storey_parts(f, p, 0))], [0, 0], size)
+            self.assertEqual(broken(f, p), WHOLE, size)
 
 
 class WideHalls(unittest.TestCase):
@@ -235,7 +236,7 @@ class WideHalls(unittest.TestCase):
                      sized(4, 12.0, 1.0, owner, chamber=True)]
             p = place(rooms, [("1", "2"), ("2", "3")])
             f = StoreyField(p, 0)
-            self.assertEqual([len(edges) for edges in mesh.loose_edges(f, step.storey_parts(f, p, 0))], [0, 0], owner)
+            self.assertEqual(broken(f, p), WHOLE, owner)
             self.assertGreater(float(f(np.array([12.0 * 16.0]), np.array([160.0]))[0]), 0.0, owner)
 
 
@@ -322,7 +323,7 @@ class WaysUpAndDown(unittest.TestCase):
             for direction in ("up", "down"):
                 p = self.cave(direction, at)
                 f = StoreyField(p, 0)
-                self.assertEqual([len(edges) for edges in mesh.loose_edges(f, step.built_parts(f, p, 0))], [0, 0], (at, direction))
+                self.assertEqual(broken(f, p, seated=True), WHOLE, (at, direction))
 
 
 class TheLandGivesWayAsWideAsThePassage(unittest.TestCase):
