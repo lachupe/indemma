@@ -32,7 +32,7 @@ SAYS = {
     "kind": {"tavern": r"tavern|\bbar\b|\binn\b"}, "wall_material": {"plank": WOOD, "log": r"\blog|\btrees\b", "stone": r"stone", "plaster": r"plaster|daub"}, "lining_material": {"plank": WOOD, "log": WOOD, "stone": r"stone", "plaster": r"plaster|daub"},
     "roof_cover": {"thatch": r"thatch|straw", "shingle": r"shingle", "slate": r"slate", "tile": r"tile"}, "roof_ends": {"gable": r"peaked|gable"}, "roof_form": {"low": r"\blow\b"},
     "wall_colour": r"white|grey|brown|paint|\bred\b", "lining_colour": r"white|grey|brown|paint", "wall_pattern": r"plank|board|log|post|beam", "tall": r"small|low|high|large|claustrophobic",
-    "state": r"kept|clean|tidy|neat|comfortabl|worn|\bold\b|sagging|crumbled|disrepair|chewed|\bdirty\b|\brot(ted)?\b|abandoned|run-down|broken down|dilapidated|\bdecay\b|\bdusty\b|\bcracks\b|\bcracked\b",
+    "state": r"kept|clean|tidy|neat|comfortabl|worn|\bold\b|sagging|crumbled|disrepair|chewed|\bdirty\b|\brot(ted)?\b|abandoned|run-down|broken down|dilapidated|\bdecay\b|\bdusty\b|\bcracks\b|\bcracked\b|all that remains|taken its toll",
     "hearth": r"fireplace|hearth|chimney", "shelves": r"shel(f|ves)|cabinet|pantry", "beams": r"\bbeams?\b|\brafters\b|\broof timbers\b",
     "body": r"\bsmall\b|\blength\b|\bnarrow\b|\btiny\b|\blittle\b", "size": r"\bsmall\b|\blength\b|\btiny\b|\blittle\b", "door": r"door", "shutters": r"shutter|simple|sparse", "roof_broken": r"roof.*damaged|\bholes?\b",
 }
@@ -507,7 +507,7 @@ class WholeHouses(unittest.TestCase):
                 self.assertEqual(len(stacks), int("hearth" in plan))
                 form = whole_plan.forms()[room]
                 if re.search(r"fireplace|hearth|chimney", text):
-                    self.assertIn("hearth", form)
+                    self.assertTrue("hearth" in form or any(re.search(r"fireplace|hearth", said["words"]) for said in form["not_shown"]))
                 if stacks:
                     self.assertTrue(form["hearth"].get("words") or form["hearth"].get("drawn"))
                     x, z = plan["hearth"]["at"]

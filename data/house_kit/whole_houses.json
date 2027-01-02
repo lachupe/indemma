@@ -472,6 +472,14 @@
    "key": "mume:8224734",
    "frame": "space:village-square-of-dwaling",
    "design": "17233"
+  },
+  {
+   "rooms": [
+    "5771"
+   ],
+   "key": "mume:4209506",
+   "frame": "space:the-inn-at-the-last-bridge",
+   "design": "5771"
   }
  ],
  "under": [

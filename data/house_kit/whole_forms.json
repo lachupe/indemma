@@ -1341,6 +1341,30 @@
    "shutters": {"is": "sage", "ours": "muted green"},
    "shelves": {"is": "west", "ours": "a wall for every conceivable item, across from the way in"},
    "not_shown": [{"words": "a sign has been placed on the counter at the front of the shop", "why": "the sign and the counter are props of the room; no sign hangs outside"}]
+  },
+  "5771": {
+   "key": "mume:4209506",
+   "kind": {"is": "tavern", "words": "this was once the last inn"},
+   "state": {"is": "broken", "words": "now all that remains are the stone walls, a roof and a pile of rubble"},
+   "wall_material": {"is": "stone", "words": "all that remains are the stone walls"},
+   "wall_colour": {"is": "8d877b", "ours": "stone long in the rain"},
+   "wall_pattern": {"is": "plain", "ours": "bare stone without a timber: nothing but the walls remains"},
+   "wall_corners": {"is": "wall", "ours": "stone to the corners"},
+   "lining_material": {"is": "stone", "words": "all that remains are the stone walls"},
+   "lining_colour": {"is": "7b756a", "ours": "the same stone within, out of the light"},
+   "tall": {"is": 4.6, "ours": "the common room of an inn, and room for its doorway, 3.4 m high"},
+   "roof_form": {"is": "gable", "ours": "a plain roof over one hall"},
+   "roof_cover": {"is": "slate", "ours": "what lasts on a house nobody mends; the words name a roof and not its cover"},
+   "roof_pitch": {"is": 40, "ours": "slate lies less steep"},
+   "roof_ends": {"is": "gable", "ours": "stone to the top of both ends"},
+   "roof_broken": {"is": "holed2", "ours": "a roof remains, and the weather comes through it: the stables of the same inn \"have withstood the elements better than the main building\""},
+   "ceiling": {"is": "open", "ours": "nothing remains but the walls and a roof, so one sees the rafters"},
+   "beams": {"is": 3, "ours": "ties hold the walls of a hall without a ceiling"},
+   "ridge": {"is": "along the door", "ours": "the slope falls to the yard: holes and slates are seen from there"},
+   "windows": {"is": {}, "ours": "the words name none, and no glass is left in a house of which only the walls and a roof remain"},
+   "door": {"is": "empty", "ours": "an open passage: the way has no leaf"},
+   "shutters": {"is": "", "ours": "there are no windows"},
+   "not_shown": [{"words": "form a crude circular fireplace", "why": "a ring of stones on the floor of the room, a prop of its own in the middle: it has no chimney, and the smoke leaves through the roof"}, {"words": "a pile of rubble", "why": "a prop of the room"}]
   }
  },
  "shared": [
@@ -1355,6 +1379,8 @@
   {"rooms": ["mume:4059881"], "frame": "space:homestead-road", "replaces": "plot", "sides": {},
    "source": "the site's design, 2 January 2027", "why": "one room with one way, touched by no other roofed room"},
   {"rooms": ["mume:8224734"], "frame": "space:village-square-of-dwaling", "replaces": "old_roof", "sides": {},
+   "source": "the site's design, 2 January 2027", "why": "one room with one way, touched by no other roofed room"},
+  {"rooms": ["mume:4209506"], "frame": "space:the-inn-at-the-last-bridge", "replaces": "plot", "sides": {},
    "source": "the site's design, 2 January 2027", "why": "one room with one way, touched by no other roofed room"}
  ]
 }
