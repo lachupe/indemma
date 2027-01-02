@@ -466,6 +466,54 @@
    "key": "mume:574955",
    "frame": "space:pintsize-s-modest-hobbit-home-home",
    "design": "114933"
+  },
+  {
+   "rooms": [
+    "2461"
+   ],
+   "key": "mume:6081244",
+   "frame": "space:a-large-smial",
+   "design": "2461"
+  },
+  {
+   "rooms": [
+    "2431"
+   ],
+   "key": "mume:4657997",
+   "frame": "space:a-comfortable-smial",
+   "design": "2431"
+  },
+  {
+   "rooms": [
+    "2444"
+   ],
+   "key": "mume:9558621",
+   "frame": "space:twofoot-s-house",
+   "design": "2444"
+  },
+  {
+   "rooms": [
+    "123205"
+   ],
+   "key": "mume:3814744",
+   "frame": "space:demure-hobbit-home",
+   "design": "123205"
+  },
+  {
+   "rooms": [
+    "19452"
+   ],
+   "key": "mume:14378775",
+   "frame": "space:a-deserted-smial",
+   "design": "19452"
+  },
+  {
+   "rooms": [
+    "104066"
+   ],
+   "key": "mume:15223154",
+   "frame": "space:home-of-baradoc",
+   "design": "104066"
   }
  ],
  "outsides": {

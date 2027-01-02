@@ -67,17 +67,47 @@
    "shape": "arch",
    "width": 0.82
   },
+  "house_parts/hobbit/baradoc-home-leaf": {
+   "depth": 0.3,
+   "height": 1.95,
+   "shape": "arch",
+   "width": 2.01
+  },
   "house_parts/hobbit/burrow-leaf": {
    "depth": 0.3,
    "height": 1.95,
    "shape": "arch",
    "width": 2.0
   },
+  "house_parts/hobbit/comfortable-smial-leaf": {
+   "depth": 0.3,
+   "height": 1.95,
+   "shape": "arch",
+   "width": 2.01
+  },
+  "house_parts/hobbit/demure-home-leaf": {
+   "depth": 0.3,
+   "height": 1.95,
+   "shape": "arch",
+   "width": 2.01
+  },
+  "house_parts/hobbit/deserted-smial-leaf": {
+   "depth": 0.3,
+   "height": 1.95,
+   "shape": "arch",
+   "width": 2.01
+  },
   "house_parts/hobbit/great-house-leaf": {
    "depth": 0.32,
    "height": 2.2,
    "shape": "arch",
    "width": 1.94
+  },
+  "house_parts/hobbit/large-smial-leaf": {
+   "depth": 0.3,
+   "height": 1.95,
+   "shape": "arch",
+   "width": 2.01
   },
   "house_parts/hobbit/modest-hole-leaf": {
    "depth": 0.3,
@@ -102,6 +132,12 @@
    "height": 1.95,
    "shape": "arch",
    "width": 2.0
+  },
+  "house_parts/hobbit/twofoot-house-leaf": {
+   "depth": 0.3,
+   "height": 1.95,
+   "shape": "arch",
+   "width": 2.01
   },
   "house_parts/hobbit/white-cottage-leaf": {
    "depth": 0.3,

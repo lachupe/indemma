@@ -28,6 +28,20 @@
       "roof": ["turf", ""],
       "comb": ["turf", ""],
       "timber": ["home_timber", ""]
+    },
+    "fieldstone-cream": {
+      "wall": ["plaster", "ece2cc"],
+      "frame": ["cut_stone", ""],
+      "roof": ["turf", ""],
+      "comb": ["turf", ""],
+      "timber": ["home_timber", ""]
+    },
+    "fieldstone-worn": {
+      "wall": ["plaster", "b3a88f"],
+      "frame": ["cut_stone", ""],
+      "roof": ["turf", ""],
+      "comb": ["turf", ""],
+      "timber": ["home_timber", "c4beb0"]
     }
   },
   "openings": {
@@ -60,6 +74,11 @@
       "kind": "circle",
       "half": 0.36,
       "high": 0.72
+    },
+    "window-wide": {
+      "kind": "circle",
+      "half": 0.58,
+      "high": 1.16
     }
   },
   "houses": {
@@ -231,6 +250,13 @@
     "modest-hole-timber": {
       "look": "fieldstone",
       "front": "timber",
+      "hewn": {
+        "posts": [[-2.5, 0.0], [2.42, 0.0]],
+        "beam": [0.27, 0.235],
+        "braces": [[[-2.4, 1.72], [-1.98, 2.3]], [[2.32, 1.5], [1.86, 2.28]]],
+        "heads": [[-2.5, 0.24], [0.0, 0.3], [2.42, 0.24]],
+        "stones": {"cheek": 2.1, "foot": 0.62, "rise": [1.45, 0.9], "heaps": [[0.22, 0.8, 0.55]], "far_cheeks": [-2.1, 2.05], "far_feet": [[0.24, 2.05, 0.6]]}
+      },
       "stands_forward": 4.4,
       "stands_aside": 1.0,
       "paint": [1.0, 1.0, 1.0],
@@ -247,6 +273,198 @@
         "hall": 2.0
       },
       "flue": [[1.4, -2.6, 2.9, 4.2]],
+      "steps": 1,
+      "chimneys": []
+    },
+    "comfortable-smial": {
+      "look": "fieldstone-cream",
+      "front": "timber",
+      "hewn": {
+        "seed": "smial",
+        "posts": [[-2.75, 0.0], [2.75, 0.0]],
+        "beam": [0.25, 0.235],
+        "braces": [],
+        "heads": [[-2.75, 0.24], [-1.05, 0.28], [1.05, 0.28], [2.75, 0.24]],
+        "stones": {"cheek": 2.55, "foot": 0.34, "rise": [2.1, 0.7], "far_cheeks": [-2.55, 2.55], "far_feet": [[-2.55, -1.2, 0.4], [1.2, 2.55, 0.4]]}
+      },
+      "stands_forward": 1.55,
+      "stands_aside": 0.0,
+      "paint": [1.0, 1.0, 1.0],
+      "leaf": ["patina_wood", "9cc4dc"],
+      "bank": {
+        "half": 2.6,
+        "bend": 1.5,
+        "top": 2.72,
+        "foot": 0.5,
+        "level_to": 1.85,
+        "front": [["door-round", 0.0, 0.14], ["window-small", -1.96, 0.98], ["window-small", 1.96, 0.98]],
+        "hill": {"deep": 4.83, "wide": 4.9, "crown": 2.43, "aside": -0.11, "swell": 0.04, "ragged": [1.35, 0.04],
+          "crest": [[-0.01, 0.45, 0], [-1.7, 0.44, 0.22], [1.7, 0.44, 0.22], [-2.62, 0.42, 0.85], [3.06, 0.37, 0.88], [0.17, 0.58, 0.38]],
+          "shoulder": [[0.21, -1.87, 2.78, 0.9]]},
+        "hall": 2.0
+      },
+      "flue": [[0.1, -2.2, 2.75, 4.05]],
+      "steps": 1,
+      "chimneys": []
+    },
+    "large-smial": {
+      "look": "fieldstone-cream",
+      "front": "timber",
+      "hewn": {
+        "seed": "large",
+        "posts": [[-3.2, 0.0], [3.2, 0.0]],
+        "beam": [0.3, 0.25],
+        "carved": [-2.6, -2.1, -1.0, -0.5, 0.5, 1.0, 2.1, 2.6],
+        "braces": [[[3.1, 1.6], [2.72, 2.38]]],
+        "heads": [[-3.2, 0.26], [-1.55, 0.3], [0.0, 0.3], [1.55, 0.3], [3.2, 0.26]],
+        "pads": 1.25,
+        "stones": {"cheek": 2.95, "foot": 0.34, "rise": [2.5, 0.9], "heaps": [[-0.3, -0.05, 0.5]], "far_cheeks": [-2.95, 2.95], "far_feet": [[-0.3, 2.95, 0.42]]}
+      },
+      "stands_forward": 4.0,
+      "stands_aside": 1.55,
+      "paint": [1.0, 1.0, 1.0],
+      "leaf": ["patina_wood", "a8352c"],
+      "bank": {
+        "half": 3.15,
+        "bend": 1.6,
+        "top": 3.0,
+        "foot": 0.6,
+        "level_to": 2.16,
+        "front": [["door-round", -1.55, 0.14], ["window-wide", 0.62, 0.86], ["window-wide", 2.25, 0.86]],
+        "hill": {"deep": 9.4, "wide": 5.6, "crown": 3.16, "aside": 0.39, "swell": 0.05, "ragged": [1.45, 0.05],
+          "crest": [[0.0, 0.36, 0], [-1.9, 0.33, 0.25], [-3.51, 0.3, 0.95], [1.9, 0.33, 0.2], [2.97, 0.3, 0.96], [0.0, 0.58, 0.4]],
+          "shoulder": [[1.5, -2.77, 3.29, 1.0], [-1.89, -2.84, 3.33, 1.0]]},
+        "hall": 2.0
+      },
+      "flue": [[1.7, -2.8, 3.2, 4.5], [-2.0, -3.2, 3.1, 4.25]],
+      "steps": 1,
+      "chimneys": []
+    },
+    "demure-home": {
+      "look": "fieldstone",
+      "front": "timber",
+      "hewn": {
+        "seed": "demure",
+        "posts": [[-2.5, 0.0], [2.5, 0.0]],
+        "beam": [0.27, 0.235],
+        "braces": [[[-2.4, 1.66], [-1.98, 2.28]], [[2.4, 1.56], [1.98, 2.3]]],
+        "heads": [[-2.5, 0.24], [0.45, 0.3], [2.5, 0.24]],
+        "stones": {"cheek": 2.1, "foot": 0.52, "rise": [1.5, 0.8], "heaps": [[0.2, 0.62, 0.9]], "far_cheeks": [-2.1, 2.1], "far_feet": [[0.24, 2.1, 0.52]]}
+      },
+      "stands_forward": 4.4,
+      "stands_aside": 1.0,
+      "paint": [1.0, 1.0, 1.0],
+      "leaf": ["patina_wood", "4a78b8"],
+      "bank": {
+        "half": 2.35,
+        "bend": 1.6,
+        "top": 2.78,
+        "foot": 0.55,
+        "level_to": 2.05,
+        "front": [["door-round", -1.0, 0.14], ["window-round", 1.5, 0.9]],
+        "hill": {"deep": 9.2, "wide": 4.9, "crown": 2.81, "aside": -0.36, "swell": 0.07, "ragged": [1.4, 0.06],
+          "crest": [[0.0, 0.34, 0.0], [-1.6, 0.36, 0.31], [-2.05, 0.3, 0.8], [2.53, 0.32, 0.25], [3.08, 0.32, 0.95], [0.5, 0.58, 0.5]],
+          "shoulder": [[1.47, -2.1, 3.12, 1.0]]},
+        "hall": 2.0
+      },
+      "flue": [[1.9, -2.9, 2.85, 4.1]],
+      "steps": 1,
+      "chimneys": []
+    },
+    "twofoot-house": {
+      "look": "fieldstone-cream",
+      "front": "timber",
+      "hewn": {
+        "seed": "twofoot",
+        "posts": [[-2.5, 0.0], [2.42, 0.0]],
+        "beam": [0.24, 0.22],
+        "braces": [[[2.32, 1.5], [1.86, 2.28]]],
+        "heads": [[-2.5, 0.24], [2.42, 0.24]],
+        "stones": {"cheek": 2.1, "foot": 0.42, "rise": [1.6, 0.7], "far_cheeks": [-2.1, 2.05], "far_feet": [[0.24, 2.05, 0.42]]},
+        "beds": [[0.55, 2.95, 1.35, 2.35], [-4.05, -2.5, 0.75, 1.75]]
+      },
+      "stands_forward": 3.3,
+      "stands_aside": 1.0,
+      "paint": [1.0, 1.0, 1.0],
+      "leaf": ["patina_wood", "b07a4a"],
+      "bank": {
+        "half": 2.35,
+        "bend": 1.6,
+        "top": 2.75,
+        "foot": 0.55,
+        "level_to": 2.0,
+        "front": [["door-round", -1.0, 0.14], ["window-round", 1.45, 0.85]],
+        "hill": {"deep": 8.8, "wide": 4.9, "crown": 3.0, "aside": 0.2, "swell": 0.0, "ragged": [1.3, 0.02],
+          "crest": [[0.0, 0.36, 0.0], [-1.6, 0.36, 0.15], [1.6, 0.36, 0.15], [-2.53, 0.34, 0.8], [2.36, 0.34, 0.8], [0.0, 0.58, 0.3]],
+          "shoulder": [[1.01, -2.38, 2.8, 1.0]]},
+        "hall": 2.0
+      },
+      "flue": [[1.3, -2.7, 2.8, 3.98]],
+      "steps": 1,
+      "chimneys": []
+    },
+    "deserted-smial": {
+      "look": "fieldstone-worn",
+      "front": "timber",
+      "hewn": {
+        "seed": "deserted",
+        "posts": [[-2.5, 0.0], [2.46, -0.2]],
+        "beam": [0.27, 0.235],
+        "braces": [[[-2.4, 1.72], [-1.98, 2.3]]],
+        "heads": [[-2.5, 0.24], [2.3, 0.27]],
+        "pot": false,
+        "shutters": [[0, -1, 9.0]],
+        "weeds": [[-3.3, 0.3], [-3.05, 0.34], [-2.15, 0.3], [0.42, 0.28], [0.66, 0.34], [0.95, 0.26], [1.3, 0.32], [1.75, 0.3], [2.05, 0.36], [2.85, 0.34], [3.2, 0.3], [-0.15, 1.15], [-1.95, 0.9]],
+        "stones": {"cheek": 1.95, "foot": 0.78, "rise": [1.3, 1.1], "heaps": [[0.22, 0.7, 0.5]], "bare": [[0.55, 2.05, 0.42], [-2.0, 1.7, 0.5]], "far_cheeks": [-1.95, 1.95], "far_feet": [[0.24, 1.95, 0.78]]}
+      },
+      "stands_forward": 4.4,
+      "stands_aside": 1.0,
+      "paint": [1.0, 1.0, 1.0],
+      "leaf": ["home_timber", "b9b6ad"],
+      "bank": {
+        "half": 2.35,
+        "bend": 1.6,
+        "top": 2.75,
+        "foot": 0.5,
+        "level_to": 2.0,
+        "front": [["door-round", -1.0, 0.14], ["window-round", 1.52, 0.85]],
+        "hill": {"deep": 9.2, "wide": 4.9, "crown": 3.06, "aside": 0.79, "swell": 0.13, "ragged": [1.6, 0.14],
+          "crest": [[0.0, 0.32, 0], [-1.4, 0.36, 0.62], [-2.9, 0.3, 0.95], [1.56, 0.37, 0.55], [0.1, 0.58, 0.75]],
+          "shoulder": [[1.38, -2.16, 3.06, 1.0]]},
+        "hall": 2.0
+      },
+      "flue": [[1.5, -2.6, 2.8, 3.95]],
+      "steps": 1,
+      "chimneys": []
+    },
+    "baradoc-home": {
+      "look": "fieldstone",
+      "front": "timber",
+      "hewn": {
+        "seed": "baradoc",
+        "posts": [[-2.42, 0.0], [2.5, 0.0]],
+        "beam": [0.27, 0.235],
+        "braces": [[[-2.32, 1.5], [-1.86, 2.28]], [[2.4, 1.7], [1.98, 2.3]]],
+        "heads": [[-2.42, 0.24], [-0.1, 0.3], [2.5, 0.24]],
+        "stones": {"cheek": 2.1, "foot": 0.58, "rise": [1.45, 0.9], "heaps": [[-0.8, -0.25, 0.5]], "far_cheeks": [-2.05, 2.1], "far_feet": [[-2.05, -0.24, 0.58]]}
+      },
+      "stands_forward": 4.4,
+      "stands_aside": -1.0,
+      "paint": [1.0, 1.0, 1.0],
+      "leaf": ["patina_wood", "6fbf4a"],
+      "bank": {
+        "half": 2.35,
+        "bend": 1.6,
+        "top": 2.78,
+        "foot": 0.55,
+        "level_to": 2.03,
+        "front": [["door-round", 1.0, 0.14], ["window-round", -1.45, 0.88]],
+        "hill": {"deep": 9.2, "wide": 4.9, "crown": 3.12, "aside": -0.9, "swell": 0.05, "ragged": [1.45, 0.05],
+          "crest": [[0.0, 0.34, 0], [1.49, 0.33, 0.5], [2.58, 0.36, 0.42], [3.56, 0.32, 1.0], [-1.0, 0.36, 0.38], [-0.09, 0.58, 0.45]],
+          "shoulder": [[-1.26, -1.93, 2.73, 1.0]]},
+        "hall": 2.0
+      },
+      "flue": [[-1.5, -2.7, 2.9, 4.2]],
       "steps": 1,
       "chimneys": []
     }

@@ -775,9 +775,10 @@ class Bank:
         for x, _ in posts:
             base, out = self.line(x)
             top = self.top(x)
-            share = min(1.0, top / (marks[-1] + 0.2))
+            held = self.spec.get("level_to", 0.0) if top > self.spec.get("level_to", 0.0) + 0.1 else 0.0
+            share = min(1.0, (top - held) / (marks[-1] + 0.2 - held))
             for rows, depth in ((front, 0.0), (back, 0.75)):
-                rows.append([self.spot(base, out, y * share, depth, top) for y in marks] + [self.spot(base, out, top, depth, top)])
+                rows.append([self.spot(base, out, y if 0.0 < held >= y else held + (y - held) * share, depth, top) for y in marks] + [self.spot(base, out, top, depth, top)])
         for k in range(len(posts) - 1):
             bay, low, high, through = posts[k][1], -1, -1, False
             if bay:
@@ -1010,6 +1011,9 @@ def roof_of(table, house, level):
     turf = table["looks"][spec["look"]]["roof"][0] == "turf"
     if "bank" in spec:
         made += Bank(table, {**spec["bank"], "front": [bay for bay in spec["bank"]["front"] if "hall" in spec["bank"] and bay[0].startswith("door")]}, level).brow(level)
+    if spec.get("front") == "timber":
+        from tools.house_lab import hobbit_front
+        made += hobbit_front.weeds(table, spec, level) + hobbit_front.soil(table, spec, level)
     bodies = [(block, loaf(block, table["openings"], turf, level)) for block in spec.get("blocks", [])]
     highest = max((point[1] for _, body in bodies for point in body.points), default=0.0) if level == FAR else math.inf
     for block, body in bodies:
@@ -1040,7 +1044,7 @@ def parts(table):
         made[house + "-glass"] = glass_of(table, house)
         door = next(name for name, _, _ in openings_of(spec) if name.startswith("door"))
         paint = np.array(spec["paint"])
-        made[house + "-leaf"] = hobbit_front.leaf(table["openings"][door]) if spec.get("front") == "timber" else carved_leaf(table["openings"][door], paint) if door == "door-carved" else leaf(table["openings"][door], house, paint)
+        made[house + "-leaf"] = hobbit_front.leaf(table["openings"][door], spec["hewn"].get("seed", "")) if spec.get("front") == "timber" else carved_leaf(table["openings"][door], paint) if door == "door-carved" else leaf(table["openings"][door], house, paint)
     return made
 
 
