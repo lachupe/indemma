@@ -6,7 +6,10 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "one modelled trunk up to mid_to"}
+topic_plan: "self"
+fast_check: "mallorn_city_smoke"
+deep_check: "the picture at 22531 facing east"
 ---
 
 # FIX.2536 — The great mallorn's trunk in Caras Galadhon is a smooth grey block from forty metres
