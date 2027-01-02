@@ -46,3 +46,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Cause, 2027-01-02
+
+Assigned by House Kit New (board d585a83afb4c). 80001's words and baked props hold no column; the pillar seen there belongs to a neighbour. A set of columns is stacked from the kit's foot, shaft and head (StandingSet); a single one goes through MapProps.fit_standing(), which takes own_pillar() only in a fitted dwarven hall (since 56a0915e99), so elsewhere reach_ceiling() stretches one 3.6 m model to the vault. No rule gives basalt a look. Proposed: a basalt look from the stock town_finish black-stone pillar parts, used by both paths. Waiting for House Kit New's answer on touching map_props.gd, standing_set.gd and prop_looks.gd (question 22d8331a9ce7). Open and not in scope: the hall's words mean four black pillars, each room draws its own.
