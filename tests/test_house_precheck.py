@@ -1,5 +1,6 @@
 import contextlib
 import io
+import os
 import sys
 import unittest
 from unittest import mock
@@ -92,7 +93,20 @@ class Command(unittest.TestCase):
     def test_it_writes_only_when_asked_and_fails_on_a_finding(self):
         self.assertEqual(self.run_with(), (None, False, False))
         self.assertEqual(self.run_with("--write"), (None, True, True))
+        self.assertEqual(self.run_with("--world", os.path.relpath(precheck.laid_town.WORLD)), (None, False, False))
         self.assertEqual(self.run_with(drift=[precheck.Finding("floors", "1", "x")])[0], "1 findings")
+
+    def test_another_world_is_refused_with_the_tests_which_read_their_own(self):
+        with mock.patch.object(sys, "argv", ["precheck", "--world", "elsewhere"]), contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as ended:
+            precheck.main()
+        self.assertEqual(ended.exception.code, 2)
+
+    def test_a_skipped_test_is_named_and_a_suite_that_does_not_start_is_found(self):
+        for code, said, found in ((0, "test_a (x) ... skipped 'NEEDS BAKE'\nOK (skipped=1)", 0), (1, "ImportError", 1)):
+            shown = io.StringIO()
+            with self.subTest(code=code), mock.patch.object(precheck.subprocess, "run", return_value=mock.Mock(returncode=code, stderr=said)), contextlib.redirect_stdout(shown):
+                self.assertEqual(len(precheck.suite_apart("x")), found)
+                self.assertEqual("NEEDS BAKE" in shown.getvalue(), code == 0)
 
 
 if __name__ == "__main__":

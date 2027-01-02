@@ -141,7 +141,7 @@ def main() -> None:
     ask.add_argument("--write", action="store_true", help="build the plans and the floors first")
     ask.add_argument("--no-tests", action="store_true")
     given = ask.parse_args()
-    if given.world != laid_town.WORLD and not given.no_tests:
+    if given.world.resolve() != laid_town.WORLD.resolve() and not given.no_tests:
         ask.error("the tests look at data/world only: give --no-tests with another --world")
     laid_town.WORLD = given.world
     with ThreadPoolExecutor(len(SUITES)) as pool:
