@@ -1499,7 +1499,7 @@ static func stand_house(holder: Node3D, design: String, centre: Vector3, edge: S
 				piece["material"] = finish
 				piece.erase("colour")
 	holder.add_child(house)
-	MapRoof.stand_apart(house)
+	house.add_to_group(MapRoof.STANDING_HOUSE)
 	house.draft = ahead
 	draw_plans(house, edge, [{"crown": plan, "shift": Vector3.ZERO}])
 	house.draft = null

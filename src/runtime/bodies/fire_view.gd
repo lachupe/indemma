@@ -41,8 +41,6 @@ const EMITTER_MARGIN: float = 32.0
 const EYE_STEP: float = 4.0
 const FOLLOW_MSEC: int = 500
 
-static var _followed_at := Vector3.INF
-static var _followed_msec: int = 0
 static var _flames: Dictionary[String, ShaderMaterial] = {}
 static var _quad: QuadMesh
 static var _dots: Dictionary[String, QuadMesh] = {}
@@ -70,26 +68,30 @@ static func warm_drawn() -> Array[Dictionary]:
 		drawn.append({"piece": make(fire_kind, 1.0, 1.0)})
 	return drawn
 
-static func follow(eye: Camera3D) -> void:
-	if eye == null:
-		return
-	var at: Vector3 = eye.global_position
-	var now: int = Time.get_ticks_msec()
-	if now - _followed_msec < FOLLOW_MSEC and at.distance_squared_to(_followed_at) < EYE_STEP * EYE_STEP:
-		return
-	_followed_at = at
-	_followed_msec = now
-	var seen: Viewport = eye.get_viewport()
-	for node: Node in eye.get_tree().get_nodes_in_group(EMITTERS):
-		var emitter := node as CPUParticles3D
-		if emitter.get_viewport() != seen:
-			continue
-		var near: bool = emitter.global_position.distance_to(at) <= emitter.visibility_range_end + EMITTER_MARGIN
-		if near == emitter.visible:
-			continue
-		emitter.visible = near
-		if near:
-			emitter.restart()
+class Follow extends RefCounted:
+	var _followed_at := Vector3.INF
+	var _followed_msec: int = 0
+
+	func follow(eye: Camera3D) -> void:
+		if eye == null:
+			return
+		var at: Vector3 = eye.global_position
+		var now: int = Time.get_ticks_msec()
+		if now - _followed_msec < FOLLOW_MSEC and at.distance_squared_to(_followed_at) < EYE_STEP * EYE_STEP:
+			return
+		_followed_at = at
+		_followed_msec = now
+		var seen: Viewport = eye.get_viewport()
+		for node: Node in eye.get_tree().get_nodes_in_group(EMITTERS):
+			var emitter := node as CPUParticles3D
+			if emitter.get_viewport() != seen:
+				continue
+			var near: bool = emitter.global_position.distance_to(at) <= emitter.visibility_range_end + EMITTER_MARGIN
+			if near == emitter.visible:
+				continue
+			emitter.visible = near
+			if near:
+				emitter.restart()
 
 func build(fire_kind: String, width: float, height: float) -> void:
 	kind = fire_kind if KINDS.has(fire_kind) else "torch"
