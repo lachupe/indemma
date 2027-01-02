@@ -5,11 +5,16 @@ status: "open"
 priority: "P3"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "bugs-water"
 verification: {"visual": "7131 has no tree in the river and 105228 no bush in the air, after the bake"}
 topic_plan: "self"
 fast_check: "the growth-at-water test named at review"
 deep_check: "pictures of 7131 and 105228 after the bake"
+implementers: ["bugs-water", "e093e5f8-8aca-458c-b34c-d25e6a3335c5"]
+stage: "in-progress"
+branch: "mapedit/water-bake-0102"
+worktree: "bugs-water-0102-857786"
+assignment: {"session": "e093e5f8-8aca-458c-b34c-d25e6a3335c5", "name": "bugs-water", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "bugs-water-0102-857786", "branch": "mapedit/water-bake-0102", "started": "2027-01-02T08:05:39Z"}
 ---
 
 # MAPEDIT.1859 — Small faults at water: a tree stands in the river at 7131, bushes hang at 105228

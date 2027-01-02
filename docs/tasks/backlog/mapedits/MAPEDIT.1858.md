@@ -5,11 +5,16 @@ status: "open"
 priority: "P3"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "bugs-water"
 verification: {"visual": "21792 west way and 3184 show arches and 2434 shows its railing, after the bake"}
 topic_plan: "self"
 fast_check: "the bridge model test named at review"
 deep_check: "pictures of 21792 west, 3184 and 2434 after the bake"
+implementers: ["bugs-water", "e093e5f8-8aca-458c-b34c-d25e6a3335c5"]
+stage: "in-progress"
+branch: "mapedit/water-bake-0102"
+worktree: "bugs-water-0102-857786"
+assignment: {"session": "e093e5f8-8aca-458c-b34c-d25e6a3335c5", "name": "bugs-water", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "bugs-water-0102-857786", "branch": "mapedit/water-bake-0102", "started": "2027-01-02T08:05:39Z"}
 ---
 
 # MAPEDIT.1858 — Bridges 21792 (west way) and 3184 are flat grey slabs where the words tell of arches
