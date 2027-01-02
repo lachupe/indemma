@@ -1128,6 +1128,12 @@ def deck_sides(bridges, edges):
     return out
 
 
+def bridge_open_sides(edges):
+    return {e["key"] for e in edges if e.get("kind") in ("closed", "void")
+            and any((e.get(c) or {}).get("open_by") == "bridge" for c in ("closure_a", "closure_b"))
+            and all((e.get(c) or {}).get("kind", "none") == "none" for c in ("closure_a", "closure_b"))}
+
+
 def deck_spans(bridges, e, g):
     """FIX.799 E4: the spans (u0, u1) along side `e`'s line (Geo `g`) a bridge's deck runs, whose parapet its prop draws (deck_sides(): the
     bridge's held sides): of each bridges_of() deck (not an approach) of the side's rooms that runs along the line, its length either side of
