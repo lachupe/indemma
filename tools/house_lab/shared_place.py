@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import NamedTuple
 
 from bake.room_rules.side_records import plot_house
+from bake.shared import side_key
 from bake.shared.grid import LEVEL_HEIGHT
 from bake.shared.keys import room_key
 from tools.house_lab import checks, elven_front, kept_storeys, whole_plan
@@ -221,6 +222,25 @@ def buildings(rows: list[dict], forms: dict, frames: dict, records: dict, plots:
                 raise NoRow(f"room {made.room} has two shared rows")
             found[made.room] = made
     return found
+
+
+def beside_models(buildings: dict[str, Building], covered: dict[str, list], sides: Iterable[dict]) -> None:
+    """A wall a building model covers has one owner, the room under that model. A whole house on the other side stands clear of it, and no way leads through: the kept wall has no doorway and the house closes its own."""
+    passed = {(str(face["room"]), face["dir"]) for row in sides for face in row["faces"].values() if face.get("exit") or face.get("window")}
+    for edge, listed in covered.items():
+        faces, under = side_key.sides_of(edge), set(map(str, listed))
+        for room, side in faces:
+            if room not in buildings:
+                continue
+            if room in under:
+                raise NoRow(f"room {room} lies under a building model: {edge} is the model's wall")
+            owners = [other for other, _ in faces if other in under]
+            if len(owners) != 1:
+                raise NoRow(f"room {room}: the model's wall {edge} has {len(owners)} owners, not one")
+            if buildings[room].sides.get(side) != CLEAR:
+                raise NoRow(f"room {room} has to stand clear on the {side}: the wall there is the model's over room {owners[0]}")
+            if (room, side) in passed or any((other, facing) in passed for other, facing in faces if other in owners):
+                raise NoRow(f"room {room} has a way through the {side}, where the wall is the model's over room {owners[0]}")
 
 
 def within_plot(building: Building, plan: dict) -> None:

@@ -191,6 +191,7 @@ func run() -> void:
 	a_rooms_own_leaf()
 	homes_on_the_land()
 	shared_side()
+	corner_posts_of_a_neighbour()
 	print("hidden_house_side_smoke: %s" % ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
 
@@ -404,6 +405,29 @@ func shared_side() -> void:
 		var found := own_wall(map, "lane")
 		check(framed(found), "%s, found: the neighbour's wall has a frame" % said)
 		check(found != own_wall(closed, "lane"), "%s, found: the opening follows what the player knows" % said)
+
+func corner_posts_of_a_neighbour() -> void:
+	var map := shared_side_town({})
+	var courses := BuildingIndex.resolved(map, "courses")
+	var course := TypedRead.dict(courses, PLAIN_EDGE).duplicate()
+	courses[PLAIN_EDGE] = course
+	course[SharedSides.BESIDE] = {"lane": {SharedSides.JOINTS: [Vector3.ZERO], SharedSides.VIEWERS: PackedStringArray(["lane"])}}
+	check_eq(SharedSides.hosts_of(map, ["lane"]), ["home"] as Array[String], "the side that carries a neighbour's posts is looked at again with the neighbour")
+	check_eq(SharedSides.hosts_of(map, ["yard"]), [] as Array[String], "a room at the side itself asks for no other")
+	var draw := SideDraw.new()
+	draw.catalogue = map
+	draw.pieces = PlotSides.new()
+	var posed := {"edges": PackedInt32Array([1])}
+	var lent := SharedSides.bit_of(map, PLAIN_EDGE, "lane")
+	for told: String in ["", "lane", "home"]:
+		if not told.is_empty():
+			DiscoveryPolicy.of(map).visit(told)
+		draw.pieces.forget_lit()
+		var mask: int = draw.mask_of(HOME_TILE, posed)[0]
+		var said := "nothing visited" if told.is_empty() else told + " visited"
+		check_eq(mask & lent != 0, SharedSides.known(map, "lane"), "%s: the neighbour's posts follow the neighbour" % said)
+		check_eq(SideDraw.side_shown(mask), SharedSides.known(map, "home") or SharedSides.known(map, "yard"), "%s: the house's own wall follows the house" % said)
+	draw.free()
 
 func outside_callers_after_a_visit_inside() -> void:
 	var map := town(way_row("", "covered"))

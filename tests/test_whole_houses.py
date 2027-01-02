@@ -12,11 +12,11 @@ from unittest import mock
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "tools")]
 
-from bake.shared import manifest, outer_crowns  # noqa: E402
+from bake.shared import manifest, outer_crowns, side_key  # noqa: E402
 from bake.tools import place_walls_census  # noqa: E402
 from bake.ways import way_records  # noqa: E402
 from tools import house_drawers  # noqa: E402
-from tools.house_lab import checks, door_view, floor_water, homes, kept_storeys, laid_town, split_boards, whole_houses, whole_plan, whole_record, whole_size  # noqa: E402
+from tools.house_lab import checks, door_view, floor_water, homes, kept_storeys, laid_town, shared_place, split_boards, whole_houses, whole_plan, whole_record, whole_size  # noqa: E402
 
 STEP, JOINT = 0.1, 0.02
 SIDES = {"north": (0, -1), "south": (0, 1), "east": (1, 1), "west": (1, -1)}
@@ -60,12 +60,6 @@ def holes(plan: dict, ground: list[dict], side: str) -> set[tuple[int, int]]:
     low, high = whole_plan.Body(*plan["body"]).reach(side)
     return {(along, up) for along in range(round(low / STEP) + 1, round(high / STEP)) for up in range(2, int((plan["wall_top"] - 0.05) / STEP))
             if not any(a - JOINT <= along * STEP <= b + JOINT and foot - 1e-3 <= up * STEP <= head + 1e-3 for a, b, foot, head in spans)}
-
-
-def faces_of(edge: str) -> list[tuple[str, str]]:
-    """The (room, side) of each face of an edge; the free rest of a side is named rest:SIDE/ROOM#N."""
-    faces = [face for face in edge.removeprefix("rest:").split("|") if face]
-    return [(face.split("/")[1].split("#")[0], face.split("/")[0]) if "/" in face else tuple(face.split(":")) for face in faces]
 
 
 def split_open(room: str, plan: dict, side: str) -> set[tuple[int, int]]:
@@ -257,6 +251,23 @@ class BesideAModelsWall(unittest.TestCase):
         self.assertNotIn(self.REST, self.head["inside_only"])
         self.assertNotIn(self.WEST, self.head["inside_only"])
 
+    def beside(self, stands: str = shared_place.CLEAR, covered: dict | None = None, sides: list | None = None) -> None:
+        barn = shared_place.Building(self.BARN, "space:large-farmhouse", "plot", {"south": stands})
+        records = way_records.read_sides(way_records.path_in(laid_town.WORLD)).values() if sides is None else sides
+        shared_place.beside_models({self.BARN: barn}, self.head["inside_only"] if covered is None else covered, records)
+
+    def test_the_model_s_wall_has_one_owner_and_no_way_and_the_barn_stands_clear(self):
+        self.beside()
+        with self.assertRaisesRegex(shared_place.NoRow, "has to stand clear on the south"):
+            self.beside(stands=shared_place.FLUSH)
+        for listed, said in (([self.BARN, self.FARMHOUSE], "lies under a building model"), (["1"], "has 0 owners")):
+            with self.assertRaisesRegex(shared_place.NoRow, said):
+                self.beside(covered={self.SHARED: listed})
+        for room, side in ((self.BARN, "south"), (self.FARMHOUSE, "north")):
+            for face in ({"exit": True}, {"exit": False, "window": {"at": [0, 0]}}):
+                with self.assertRaisesRegex(shared_place.NoRow, "has a way through the south"):
+                    self.beside(sides=[{"faces": {"a": {"room": room, "dir": side} | face}}])
+
     def test_the_farmhouse_s_own_face_closes_its_whole_stretch(self):
         west, _east, _south = self.line()
         own = [piece for piece in self.pieces if piece["edge"] == self.SHARED and piece["role"] in ("kit_wall", "kit_lining") and piece["ahead"] < 0]
@@ -411,7 +422,7 @@ class WholeHouses(unittest.TestCase):
         baked = {room for plot in laid_town.baked("edges.json.gz")["plots"] for room in plot["rooms"]} - set(self.shared)
         head, _ = place_walls_census.read_pieces(str(laid_town.WORLD / "side_pieces.bin"))
         under_model = {room for listed in head["inside_only"].values() for room in listed}
-        beside_model = {face for edge in head["inside_only"] for face in faces_of(str(edge))}
+        beside_model = {face for edge in head["inside_only"] for face in side_key.sides_of(str(edge))}
         for row in self.rows:
             room = row["rooms"][0]
             with self.subTest(room=room):

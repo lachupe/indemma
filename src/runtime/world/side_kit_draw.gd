@@ -1360,13 +1360,13 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 			holder.set_meta(SideDraw.FRAME_EDGE_META, str(pieces.frame_ways[edge]))
 			holder.set_meta(InsideOnly.STANDING, true)
 		var edge_rooms := PackedStringArray(SidePieces.sides_of(edge).map(func(face: Array) -> String: return str(face[0])))
-		holder.set_meta("rooms", edge_rooms)
+		var wall_rooms := PackedStringArray([neighbour]) if shared else edge_rooms
+		holder.set_meta("rooms", wall_rooms)
 		var split := shared or not SharedSides.besides(catalogue, edge).is_empty()
 		var kit_rooms := SharedSides.viewers(catalogue, edge, neighbour) if split else pieces.inside_rooms(catalogue, edge)
 		if not kit_rooms.is_empty():
 			holder.set_meta(InsideOnly.META, kit_rooms)
-			if not shared or neighbour in edge_rooms:
-				mark_wall(holder, edge_rooms)
+			mark_wall(holder, wall_rooms)
 			holder.visible = inside_shows(holder, here, "", undrawn)
 		if lines.has(edge):
 			var line: Array = lines[edge]
