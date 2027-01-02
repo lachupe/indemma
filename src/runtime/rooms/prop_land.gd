@@ -10,6 +10,7 @@ class DryPlaces:
 	var catalogue: MapCatalogue
 	var _grid: FloatingGrid
 	var _places: Dictionary = {}
+	var _stems: Dictionary = {}
 
 	func _init(view: MapRoomView, map: MapCatalogue) -> void:
 		room = view
@@ -31,14 +32,31 @@ class DryPlaces:
 		var places: Array[Dictionary] = _places[radius]
 		return places
 
-static func off_water(room: MapRoomView, catalogue: MapCatalogue, sides: Array[Dictionary], spec: Dictionary,
-		taken: Array[Vector3], item: Dictionary, slot: Dictionary, seeded_with: int, dry_places: DryPlaces) -> Dictionary:
+	func for_stem(spec: Dictionary) -> Array[Dictionary]:
+		var radius: float = float(spec.get("footprint", 0.5))
+		if not _stems.has(radius):
+			var found: Array[Dictionary] = []
+			for candidate: Dictionary in PropSlots.gap_slots(radius):
+				if stem_dry(candidate):
+					found.append(candidate)
+			_stems[radius] = found
+		var places: Array[Dictionary] = _stems[radius]
+		return places
+
+	func stem_dry(slot: Dictionary) -> bool:
+		var at: Vector3 = slot["position"]
+		return not grid().wet_at(at)
+
+static func off_water(room: MapRoomView, catalogue: MapCatalogue, spec: Dictionary, taken: Array[Vector3], item: Dictionary,
+		slot: Dictionary, dry_places: DryPlaces) -> Dictionary:
 	if slot.is_empty() or bool(item.get("by_hand", false)):
 		return slot
+	if not banked(room, catalogue):
+		return slot
 	if bool(spec.get("on_land", false)):
-		return land_slot(room, catalogue, sides, spec, taken, seeded_with) if on_water(room, catalogue, slot) else slot
-	if named_ashore(item) and banked(room, catalogue):
-		return drawn_ashore(dry_places, spec, taken, item, slot)
+		return slot if dry_places.stem_dry(slot) else nearest_dry(room, dry_places.for_stem(spec), spec, taken, item, slot, false, {})
+	if named_ashore(item):
+		return nearest_dry(room, dry_places.of(spec), spec, taken, item, slot, dry(dry_places.grid(), spec, slot), slot)
 	return slot
 
 static func named_ashore(item: Dictionary) -> bool:
@@ -49,23 +67,23 @@ static func named_ashore(item: Dictionary) -> bool:
 	var said: String = "%s %s" % [item.get("where", ""), item.get("evidence", "")]
 	return WordLists.compiled(str(rules["ashore"])).search(said) != null and WordLists.compiled(str(rules["afloat"])).search(said) == null
 
-static func drawn_ashore(dry_places: DryPlaces, spec: Dictionary, taken: Array[Vector3], item: Dictionary, slot: Dictionary) -> Dictionary:
+static func nearest_dry(room: MapRoomView, places: Array[Dictionary], spec: Dictionary, taken: Array[Vector3], item: Dictionary,
+		slot: Dictionary, was_dry: bool, otherwise: Dictionary) -> Dictionary:
 	var toward: String = PropNames.side_of(str(item["prop"]))
-	var was_dry: bool = dry(dry_places.grid(), spec, slot)
 	if was_dry and PropSlots.on_named_side(slot, toward):
 		return slot
 	var aim: Vector3 = PropSlots.toward_direction(toward) * (Grid.SIZE / 2)
 	var from: Vector3 = slot["position"]
-	var best: Dictionary = slot
+	var best: Dictionary = otherwise
 	var best_named: bool = false
 	var best_off: float = from.distance_squared_to(aim) if was_dry else INF
-	for candidate: Dictionary in dry_places.of(spec):
+	for candidate: Dictionary in places:
 		var named: bool = PropSlots.on_named_side(candidate, toward)
 		if best_named and not named:
 			continue
 		var at: Vector3 = candidate["position"]
 		var off: float = at.distance_squared_to(from if named else aim)
-		if (named == best_named and off >= best_off) or not PropSlots.usable(dry_places.room, candidate, spec, taken):
+		if (named == best_named and off >= best_off) or not PropSlots.usable(room, candidate, spec, taken):
 			continue
 		best = candidate.duplicate()
 		best_named = named
@@ -98,13 +116,3 @@ static func on_water(room: MapRoomView, catalogue: MapCatalogue, slot: Dictionar
 		if kinds[side] == 0.0 and towards[side] > half - PropSlots.BANK:
 			return false
 	return true
-
-static func land_slot(room: MapRoomView, catalogue: MapCatalogue, sides: Array[Dictionary], spec: Dictionary,
-		taken: Array[Vector3], seeded_with: int) -> Dictionary:
-	var rng := RandomNumberGenerator.new()
-	rng.seed = seeded_with + 1
-	for draw: int in range(6):
-		var slot: Dictionary = PropSlots.find_slot(room, sides, spec, taken, rng)
-		if not slot.is_empty() and not on_water(room, catalogue, slot):
-			return slot
-	return {}

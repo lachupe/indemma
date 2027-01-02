@@ -2290,8 +2290,24 @@ class Slope extends GroundHeight:
 	func at(x: float, z: float, _frame: StringName = MapLayout.WORLD, _storey: int = 0) -> float:
 		return 1.0 + slope * minf(x, z) if slope > 0.0 else 0.0
 
+func laid_ashore(kind: String, view: MapRoomView, map: MapCatalogue, item: Dictionary, slot: Dictionary, taken: Array[Vector3] = []) -> Dictionary:
+	return PropLand.off_water(view, map, PropNames.kind_row(kind), taken, item, slot, PropLand.DryPlaces.new(view, map))
+
 func log_laid(view: MapRoomView, map: MapCatalogue, item: Dictionary, slot: Dictionary) -> Dictionary:
-	return PropLand.off_water(view, map, [], PropNames.kind_row("log"), [], item, slot, 1, PropLand.DryPlaces.new(view, map))
+	return laid_ashore("log", view, map, item, slot)
+
+func check_growth_ashore(view: MapRoomView, map: MapCatalogue, sheet: Sheet) -> void:
+	var covered: Dictionary = {"position": Vector3(0.0, 0.0, -6.0), "yaw": 0.0, "side": -1}
+	for kind: String in ["tree", "bush", "flowers"]:
+		var item: Dictionary = {"prop": kind, "where": "walls"}
+		sheet.wet = func(_i: int, j: int) -> bool: return j <= 4
+		var grid := FloatingGrid.new(view, map)
+		check(grid.wet_at(Vector3(0.0, 0.0, -6.0)) and not PropLand.on_water(view, map, covered), "The drawn water covers what the painted bank calls dry")
+		var grown: Dictionary = laid_ashore(kind, view, map, item, covered)
+		check(not grown.is_empty() and not grid.wet_at(grown.get("position", Vector3(0.0, 0.0, -6.0)) as Vector3), "A %s grows out of dry ground, not out of the drawn water: %s" % [kind, str(grown)])
+		check(laid_ashore(kind, view, map, item, grown) == grown, "A %s on dry ground keeps its place" % kind)
+		sheet.wet = func(_i: int, _j: int) -> bool: return true
+		check(laid_ashore(kind, view, map, item, covered).is_empty(), "A %s does not grow where water covers the whole room" % kind)
 
 func check_log_ashore() -> void:
 	var map := MapCatalogue.new()
@@ -2333,6 +2349,7 @@ func check_log_ashore() -> void:
 		check(log_laid(view, map, {"prop": "log", "where": said}, covered) == covered, "A log in the water stays there: %s" % said)
 	sheet.wet = func(_i: int, _j: int) -> bool: return true
 	check(log_laid(view, map, item, covered) == covered, "A log in a room with no dry ground keeps its place")
+	check_growth_ashore(view, map, sheet)
 	sheet.wet = func(i: int, j: int) -> bool: return i < 4 or j < 4
 	ground.slope = 0.2
 	item["prop"] = "log"
