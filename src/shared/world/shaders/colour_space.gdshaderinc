@@ -22,8 +22,5 @@ vec3 srgb_in(vec3 c) {
 vec3 to_output(vec3 c) {
 	return COLOUR_SPACE_LINEAR ? lit_linear(c) : c;
 }
-vec3 light_out(vec3 light) {
-	return COLOUR_SPACE_LINEAR ? light : lit_encoded(light);
-}
 
 #endif

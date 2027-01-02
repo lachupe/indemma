@@ -9,6 +9,7 @@ import unittest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SKIP = {".git", ".godot", "storage", "keep", "node_modules"}
 OWNER = "src/shared/world/shaders/colour_space.gdshaderinc"
+LIGHT_OWNER = "src/runtime/world/shaders/light_out.gdshaderinc"
 FORBIDDEN = re.compile(
     r"pow\s*\([^;\n]*vec3\s*\(\s*(2\.2|2\.4|1\.0\s*/\s*2\.4|0\.4545\d*)\s*\)"
     r"|\b(0\.04045|0\.0031308|12\.92|1\.055)\b"
@@ -100,7 +101,7 @@ class ShadersUseColourSpaceOwner(unittest.TestCase):
         self.assertEqual(found, [], "a share of encoded light is darker than that share of the light; scale first, then light_out()")
 
     def test_light_reaches_the_output_through_the_owner(self):
-        found = ["%s:%d %s" % (rel, number, line) for rel, code in shaders() for number, line in chosen_by_hand(code)]
+        found = ["%s:%d %s" % (rel, number, line) for rel, code in shaders() if rel != LIGHT_OWNER for number, line in chosen_by_hand(code)]
         self.assertEqual(found, [], "write light_out() on the finished light: a helper that returns encoded light gets scaled by its caller")
 
 
