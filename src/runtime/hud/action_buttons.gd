@@ -3,6 +3,7 @@ extends Container
 
 signal used(place: int)
 signal entries_changed
+signal slot_dropped(from_slot: int, to_slot: int)
 
 const DUMMY_PATH: String = "res://data/ui/dummy_skills.json"
 const TABLE_PATH: String = "res://data/ui/skills.json"
@@ -83,6 +84,69 @@ class Face extends Control:
 			draw_string_outline(letters, top, mark, HORIZONTAL_ALIGNMENT_LEFT, -1, HINT_SIZE, 3, Color(HudStyle.SHADOW, 0.6))
 			draw_string(letters, top, mark, HORIZONTAL_ALIGNMENT_LEFT, -1, HINT_SIZE, HudStyle.ink(null, &"text" if mark == "on" else &"text_dim"))
 
+class CellButton extends Button:
+	var owner_row: ActionButtons = null
+	var cell_place: int = -1
+	var cell_empty: bool = false
+	var _drop_lit: bool = false
+
+	func drag_payload() -> Variant:
+		if owner_row == null or cell_empty or not owner_row.can_drag_cell():
+			return null
+		return {"kind": "indemma_slot", "slot": owner_row.first_slot + cell_place}
+
+	func accepts_drop(data: Variant) -> bool:
+		if owner_row == null or not data is Dictionary:
+			return false
+		var payload: Dictionary = data
+		if TypedRead.text(payload, "kind") != "indemma_slot":
+			return false
+		var from_slot: int = TypedRead.int_of(payload, "slot")
+		return from_slot > 0 and from_slot != owner_row.first_slot + cell_place and owner_row.can_drag_cell()
+
+	func receive_drop(data: Variant) -> void:
+		if not accepts_drop(data):
+			return
+		var payload: Dictionary = data
+		owner_row.slot_dropped.emit(TypedRead.int_of(payload, "slot"), owner_row.first_slot + cell_place)
+
+	func _get_drag_data(_at_position: Vector2) -> Variant:
+		var payload: Variant = drag_payload()
+		if payload == null:
+			return null
+		if is_inside_tree() and get_viewport().gui_is_dragging():
+			var preview := Button.new()
+			preview.custom_minimum_size = Vector2(38.0, 38.0)
+			preview.size = Vector2(38.0, 38.0)
+			preview.icon = icon
+			preview.expand_icon = true
+			preview.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			preview.text = text
+			preview.clip_text = true
+			preview.add_theme_font_size_override("font_size", HudStyle.TINY_SIZE)
+			owner_row.cell_style(preview, false)
+			preview.modulate = HudStyle.fade(0.85)
+			set_drag_preview(preview)
+		return payload
+
+	func _can_drop_data(_at_position: Vector2, data: Variant) -> bool:
+		return accepts_drop(data)
+
+	func _drop_data(_at_position: Vector2, data: Variant) -> void:
+		receive_drop(data)
+
+	func _notification(what: int) -> void:
+		if what == NOTIFICATION_DRAG_BEGIN:
+			_drop_lit = is_inside_tree() and _can_drop_data(Vector2.ZERO, get_viewport().gui_get_drag_data())
+			queue_redraw()
+		elif what == NOTIFICATION_DRAG_END:
+			_drop_lit = false
+			queue_redraw()
+
+	func _draw() -> void:
+		if _drop_lit:
+			draw_rect(Rect2(Vector2.ZERO, size), HudStyle.ink(self, &"focus"), false, 2.0)
+
 var kind: String = "skills"
 var entries: Array = []
 var targets: TargetState
@@ -100,6 +164,10 @@ var buttons: Dictionary[int, Button] = {}
 var faces: Dictionary[int, Face] = {}
 var run: Callable = Callable()
 var run_cell: Callable = Callable()
+var effort_source: Callable = Callable()
+var effort_mode_of: Callable = Callable()
+var door_source: Callable = Callable()
+var drag_allowed: Callable = Callable()
 var bindings: InputBindings:
 	set(value):
 		bindings = value
@@ -301,7 +369,7 @@ func make_cell(button: Button, entry: Dictionary) -> void:
 	if is_command(entry):
 		picture = picture_of(str(entry.get("icon", "")) if not str(entry.get("icon", "")).is_empty() else ART_PREFIX + skill_run(entry))
 	elif icons != null:
-		picture = icons.texture(str(entry.get("name", "")), "spell" if kind == "spells" else "skill")
+		picture = icons.texture(TypedRead.text(entry, "name"), "spell" if is_spell(entry) else "skill")
 	button.text = "" if picture != null else short_of(entry) + ("…" if not str(entry.get("ask", "")).is_empty() else "")
 	button.icon = picture
 	button.expand_icon = true
@@ -336,7 +404,10 @@ func place_empties() -> void:
 	for index: int in range(until):
 		if occupied(index):
 			continue
-		var empty := Button.new()
+		var empty := CellButton.new()
+		empty.owner_row = self
+		empty.cell_place = index
+		empty.cell_empty = true
 		empty.name = "Empty%d" % (index + 1)
 		empty.set_meta(&"place", index)
 		HudStyle.keep_keys_away(empty)
@@ -496,7 +567,13 @@ func load_entries(list: Array) -> void:
 			continue
 		var entry: Dictionary = item
 		entries.append(entry)
-		var button := Button.new()
+		var place: int = place_of(entry)
+		var button: Button = CellButton.new() if cells else Button.new()
+		if button is CellButton:
+			var cell_btn := button as CellButton
+			cell_btn.owner_row = self
+			cell_btn.cell_place = place
+			cell_btn.cell_empty = false
 		HudStyle.soft_button(button, short_of(entry))
 		button.name = str(entry["name"]).capitalize().replace(" ", "")
 		button.custom_minimum_size = Vector2(0.0, PILL_HEIGHT)
@@ -504,7 +581,6 @@ func load_entries(list: Array) -> void:
 			make_cell(button, entry)
 		button.size_flags_vertical = Control.SIZE_SHRINK_END
 		button.pressed.connect(func() -> void: use(entry))
-		var place: int = place_of(entry)
 		button.gui_input.connect(func(event: InputEvent) -> void: on_button_input(event, place))
 		var face := Face.new()
 		button.add_child(face)
@@ -645,12 +721,25 @@ func opponent() -> int:
 func about(entry: Dictionary) -> Dictionary:
 	var facts: Dictionary = {"kind": "none"}
 	if targets != null and bool(entry.get("target", false)):
+		var resolved: Dictionary = resolve_aim(entry)
 		var against: int = opponent()
-		facts = ActionFacts.about(targets.chars, targets.group, targets.target_id(), against)
+		var mode: String = str(entry.get("aim", "none"))
+		if bool(resolved.get("from_red_figure", false)):
+			facts = ActionFacts.about(targets.chars, targets.group, targets.target_id(), against)
+		elif mode in ["ally", "ally_or_self", "ally_only", "ally_or_object"] and targets.selection_is_ally():
+			facts = ActionFacts.about(targets.chars, targets.group, targets.shown_id(), against)
+		elif mode in ["ally", "ally_or_self", "ally_only", "ally_or_object"] and targets.selection_kind() == TargetState.KIND_NONE and ally_picked():
+			facts = ActionFacts.about(targets.chars, targets.group, targets.target_id(), against)
+		elif not str(resolved.get("word", "")).is_empty():
+			var is_door: bool = mode == "door" or targets.target_is_door() or targets.selection_is_door() \
+				or (mode == "door_or_object" and not targets.selection_is_object() and not targets.target_is_object())
+			facts = {"kind": "door" if is_door else "object"}
+		elif mode in ["foe", "foe_or_obstacle", "foe_or_object"]:
+			facts = ActionFacts.about(targets.chars, targets.group, targets.target_id(), against)
 	facts["action"] = "cast" if is_spell(entry) else str(entry["name"])
 	if lacking(entry):
 		facts["known"] = false
-	if kind == "spells" and known != null and entry.get("mana") is float:
+	if is_spell(entry) and known != null and entry.get("mana") is float:
 		facts["mana_cost"] = entry["mana"]
 	return facts
 
@@ -665,7 +754,9 @@ func ask() -> void:
 		if not answers.is_empty():
 			answers = {}
 		return
-	var asked: String = "%d|%d|%d" % [model.revision, targets.target_id() if targets != null else -1, opponent()]
+	var sel_part: String = "%s:%s:%s" % [targets.selection_kind(), targets.selection_word(), str(targets.selection_at())] if targets != null else ""
+	var tgt_part: String = "%s:%s:%s" % [targets.target_kind, targets.target_word(), str(targets.target_at)] if targets != null else ""
+	var asked: String = "%d|%d|%d|%s|%s|%s" % [model.revision, targets.target_id() if targets != null else -1, opponent(), sel_part, tgt_part, _door_word()]
 	if asked == _asked:
 		return
 	_asked = asked
@@ -834,22 +925,169 @@ func describe(entry: Dictionary) -> String:
 		parts.append(CHANGE_NOTE)
 	return " · ".join(parts)
 
+func _door_word() -> String:
+	if not door_source.is_valid():
+		return ""
+	var raw: String = str(door_source.call()).strip_edges()
+	return "" if raw.is_empty() or raw == "exit" or raw == "—" else raw
+
+func _selected_object_res() -> Dictionary:
+	var bag: String = targets.selection_container()
+	if not bag.is_empty():
+		return {"word": "", "error": "Take it out of %s first." % bag, "prompt": "", "from_red_figure": false}
+	var word: String = targets.selection_word()
+	if word.is_empty():
+		return {"word": "", "error": "Cannot target that item unambiguously.", "prompt": "", "from_red_figure": false}
+	return {"word": word, "error": "", "prompt": "", "from_red_figure": false}
+
+func resolve_aim(entry: Dictionary) -> Dictionary:
+	var empty_res: Dictionary = {"word": "", "error": "", "prompt": "", "from_red_figure": false}
+	if targets == null:
+		return empty_res
+	var spell_name: String = str(entry.get("name", ""))
+	var mode: String = str(entry.get("aim", ""))
+	if mode.is_empty():
+		if table.has(spell_name):
+			mode = str(TypedRead.dict(table, spell_name).get("aim", ""))
+		if mode.is_empty():
+			mode = "foe" if bool(entry.get("target", false)) else "none"
+	if mode in ["none", "self", "area"]:
+		return empty_res
+	match mode:
+		"foe":
+			if targets.target_is_object() or targets.target_is_door():
+				return {"word": "", "error": "Target a creature for %s." % spell_name, "prompt": "", "from_red_figure": false}
+			return {"word": targets.target_word(), "error": "", "prompt": "", "from_red_figure": targets.target_id() >= 0}
+		"foe_or_obstacle":
+			var red_word: String = "" if targets.target_kind in [TargetState.KIND_INVENTORY, TargetState.KIND_EQUIPMENT] else targets.target_word()
+			if not red_word.is_empty():
+				return {"word": red_word, "error": "", "prompt": "", "from_red_figure": targets.target_id() >= 0}
+			if spell_name == "bash" and (gate == null or not gate.in_fight_self()):
+				if targets.selection_is_door():
+					return {"word": targets.selection_word(), "error": "", "prompt": "", "from_red_figure": false}
+				var door_w: String = _door_word()
+				if not door_w.is_empty():
+					return {"word": door_w, "error": "", "prompt": "", "from_red_figure": false}
+			return empty_res
+		"foe_or_object":
+			var in_fight: bool = gate != null and gate.in_fight_self()
+			var red_word: String = "" if targets.target_is_door() else targets.target_word()
+			var sel_obj: bool = targets.selection_is_object()
+			if in_fight and not red_word.is_empty():
+				return {"word": red_word, "error": "", "prompt": "", "from_red_figure": targets.target_id() >= 0}
+			if sel_obj and (red_word.is_empty() or targets.selection_at() >= targets.target_at):
+				return _selected_object_res()
+			if not red_word.is_empty():
+				return {"word": red_word, "error": "", "prompt": "", "from_red_figure": targets.target_id() >= 0}
+			return {"word": "", "error": "Target a foe or select an object first.", "prompt": "", "from_red_figure": false}
+		"ally", "ally_or_self":
+			if targets.selection_kind() == TargetState.KIND_SELF:
+				return empty_res
+			if targets.selection_is_ally():
+				return {"word": targets.selection_word(), "error": "", "prompt": "", "from_red_figure": false}
+			if targets.selection_kind() == TargetState.KIND_NONE and ally_picked():
+				return {"word": targets.target_word(), "error": "", "prompt": "", "from_red_figure": false}
+			return empty_res
+		"ally_only":
+			if targets.selection_is_ally():
+				return {"word": targets.selection_word(), "error": "", "prompt": "", "from_red_figure": false}
+			if targets.selection_kind() == TargetState.KIND_NONE and ally_picked():
+				return {"word": targets.target_word(), "error": "", "prompt": "", "from_red_figure": false}
+			if spell_name == "rescue":
+				return empty_res
+			return {"word": "", "error": "Select an ally first.", "prompt": "", "from_red_figure": false}
+		"ally_or_object":
+			if targets.selection_is_object():
+				return _selected_object_res()
+			if targets.selection_kind() == TargetState.KIND_SELF:
+				return empty_res
+			if targets.selection_is_ally():
+				return {"word": targets.selection_word(), "error": "", "prompt": "", "from_red_figure": false}
+			if targets.selection_kind() == TargetState.KIND_NONE and ally_picked():
+				return {"word": targets.target_word(), "error": "", "prompt": "", "from_red_figure": false}
+			return empty_res
+		"object":
+			if targets.selection_is_object():
+				return _selected_object_res()
+			if targets.target_is_object():
+				return {"word": targets.target_word(), "error": "", "prompt": "", "from_red_figure": false}
+			var wanted: String = str(entry.get("prefer_tag", "object"))
+			return {"word": "", "error": "Select a %s first." % wanted, "prompt": "", "from_red_figure": false}
+		"figure":
+			if targets.selection_kind() == TargetState.KIND_FIGURE:
+				return {"word": targets.selection_word(), "error": "", "prompt": "", "from_red_figure": false}
+			if targets.target_id() >= 0:
+				return {"word": targets.target_word(), "error": "", "prompt": "", "from_red_figure": false}
+			return {"word": "", "error": "Select a figure first.", "prompt": "", "from_red_figure": false}
+		"object_or_figure":
+			if targets.selection_is_object():
+				return _selected_object_res()
+			if targets.selection_kind() == TargetState.KIND_FIGURE:
+				return {"word": targets.selection_word(), "error": "", "prompt": "", "from_red_figure": false}
+			if not targets.target_word().is_empty():
+				return {"word": targets.target_word(), "error": "", "prompt": "", "from_red_figure": false}
+			return {"word": "", "error": "Select an item or figure first.", "prompt": "", "from_red_figure": false}
+		"door":
+			if targets.target_is_door():
+				return {"word": targets.target_word(), "error": "", "prompt": "", "from_red_figure": false}
+			if targets.selection_is_door():
+				return {"word": targets.selection_word(), "error": "", "prompt": "", "from_red_figure": false}
+			var door_w: String = _door_word()
+			if not door_w.is_empty():
+				return {"word": door_w, "error": "", "prompt": "", "from_red_figure": false}
+			return {"word": "", "error": "Select a door first.", "prompt": "", "from_red_figure": false}
+		"door_or_object":
+			if targets.selection_is_door():
+				return {"word": targets.selection_word(), "error": "", "prompt": "", "from_red_figure": false}
+			if targets.selection_is_object():
+				return _selected_object_res()
+			if targets.target_is_door() or targets.target_is_object():
+				return {"word": targets.target_word(), "error": "", "prompt": "", "from_red_figure": false}
+			var door_w: String = _door_word()
+			if not door_w.is_empty():
+				return {"word": door_w, "error": "", "prompt": "", "from_red_figure": false}
+			return {"word": "", "error": "Select a door or object first.", "prompt": "", "from_red_figure": false}
+		"effort_or_dir":
+			if spell_name == "search" and (targets.selection_is_door() or targets.selection_kind() == TargetState.KIND_ROOM_ITEM):
+				return {"word": targets.selection_word(), "error": "", "prompt": "", "from_red_figure": false}
+			return empty_res
+		"prompted":
+			if bool(entry.get("bare_ok", false)):
+				return empty_res
+			if spell_name in ["track", "locate life", "summon"] and targets.selection_kind() == TargetState.KIND_FIGURE:
+				return {"word": targets.selection_word(), "error": "", "prompt": "", "from_red_figure": false}
+			return {"word": "", "error": "", "prompt": str(entry.get("prompt", spell_name + ":")), "from_red_figure": false}
+		_:
+			return {"word": targets.target_word(), "error": "", "prompt": "", "from_red_figure": targets.target_id() >= 0}
+
 func aim_of(entry: Dictionary) -> String:
-	if targets == null or not bool(entry.get("target", false)):
-		return ""
-	if str(entry.get("aim", "")) == "ally" and not ally_picked():
-		return ""
-	return targets.target_word()
+	return str(resolve_aim(entry).get("word", ""))
 
 func ally_picked() -> bool:
 	var id: int = targets.target_id()
 	return ActionFacts.about(targets.chars, targets.group, id, opponent())["kind"] in ["ally", "follower", "self"] \
 		or (targets.sides != null and targets.sides.with_us(targets.chars, targets.group, id, opponent()))
 
+func effective_effort(entry: Dictionary) -> String:
+	if not is_spell(entry):
+		return ""
+	var skill_name: String = str(entry.get("name", ""))
+	var mode: String = str(effort_mode_of.call(skill_name)) if effort_mode_of.is_valid() else str(entry.get("effort_default", "none"))
+	if mode == "none" or mode.is_empty():
+		return ""
+	if mode == "hud":
+		var hud_eff: String = str(effort_source.call()) if effort_source.is_valid() else ""
+		return hud_eff if hud_eff in CharModes.SPELL_EFFORTS else ""
+	return mode if mode in CharModes.SPELL_EFFORTS else ""
+
 func command_for(entry: Dictionary, aim: String) -> String:
-	var verb: String = "cast '%s'" % str(entry["name"]) if is_spell(entry) else str(entry["name"])
-	if not str(entry.get("command", "")).is_empty():
-		verb = str(entry["command"])
+	var verb: String = str(entry.get("command", ""))
+	if verb.is_empty():
+		if is_spell(entry):
+			var eff: String = effective_effort(entry)
+			verb = "cast %s '%s'" % [eff, str(entry["name"])] if not eff.is_empty() else "cast '%s'" % str(entry["name"])
+		else:
+			verb = str(entry["name"])
 	return verb if aim.is_empty() else "%s %s" % [verb, aim]
 
 func is_spell(entry: Dictionary) -> bool:
@@ -871,11 +1109,34 @@ func use(entry: Dictionary) -> void:
 		if buttons.has(place_of(entry)):
 			ActionNotice.flash(buttons[place_of(entry)])
 		return
-	if targets != null and bool(entry.get("target", false)) and targets.aim_held():
+	var resolved: Dictionary = resolve_aim(entry)
+	var err: String = str(resolved.get("error", ""))
+	if not err.is_empty():
+		var hud: Hud = hud_of()
+		if hud != null:
+			hud.notice().say(err)
+		if buttons.has(place_of(entry)):
+			ActionNotice.flash(buttons[place_of(entry)])
+		return
+	var ask_label: String = str(resolved.get("prompt", ""))
+	if not ask_label.is_empty():
+		if not run_cell.is_valid():
+			var hud: Hud = hud_of()
+			if hud != null:
+				hud.notice().say("Enter %s in the command line." % ask_label)
+			if buttons.has(place_of(entry)):
+				ActionNotice.flash(buttons[place_of(entry)])
+			return
+		send_from(entry, func() -> void: run_cell.call(command_for(entry, "") + " $0", ask_label, {}))
+		light(place_of(entry))
+		used.emit(place_of(entry))
+		refresh()
+		return
+	if targets != null and bool(resolved.get("from_red_figure", false)) and targets.aim_held():
 		return
 	if model != null and not model.press(action_of(entry), about(entry)):
 		return
-	if send_from(entry, send.bind(command_for(entry, aim_of(entry)))):
+	if send_from(entry, send.bind(command_for(entry, str(resolved.get("word", ""))))):
 		if known != null:
 			known.note_used(str(entry["name"]))
 		light(place_of(entry))
@@ -1032,11 +1293,13 @@ func default_names() -> Array:
 
 func entry_of(skill: String) -> Dictionary:
 	var info: Dictionary = table.get(skill, {})
-	var aim: String = str(info.get("target", "none"))
-	var entry: Dictionary = {"name": skill, "target": aim != "none", "aim": aim}
-	for field: String in ["short", "command"]:
+	var aim: String = str(info.get("aim", info.get("target", "none")))
+	var entry: Dictionary = {"name": skill, "target": aim not in ["none", "self", "area"], "aim": aim}
+	for field: String in ["short", "command", "prompt", "prefer_tag", "effort_default"]:
 		if not str(info.get(field, "")).is_empty():
 			entry[field] = str(info[field])
+	if bool(info.get("bare_ok", false)):
+		entry["bare_ok"] = true
 	if known != null and known.rows.has(skill):
 		if not known.knowledge(skill).is_empty():
 			entry["knowledge"] = known.knowledge(skill) + (IMPROVED_NOTE if known.improved_since(skill) else "")
@@ -1304,6 +1567,37 @@ func choose(id: int) -> void:
 
 var edit_slot: Callable = Callable()
 var first_slot: int = 1
+
+func can_drag_cell() -> bool:
+	if not cells:
+		return false
+	if not drag_allowed.is_valid():
+		return true
+	var allowed: Variant = drag_allowed.call()
+	return allowed is bool and bool(allowed)
+
+func cell_rect(place: int) -> Rect2:
+	if buttons.has(place) and is_instance_valid(buttons[place]):
+		return buttons[place].get_global_rect()
+	for empty: Button in empties:
+		if is_instance_valid(empty):
+			var at_place: Variant = empty.get_meta(&"place", -1)
+			if at_place is int and int(at_place) == place:
+				return empty.get_global_rect()
+	return Rect2()
+
+func usable_skill(skill: String) -> bool:
+	return TypedRead.flag(TypedRead.dict(table, skill), "usable", true)
+
+func usable_table_names() -> PackedStringArray:
+	var out: PackedStringArray = []
+	var names_all: Array = table.keys()
+	names_all.sort()
+	for skill: Variant in names_all:
+		var named: String = str(skill)
+		if usable_skill(named):
+			out.append(named)
+	return out
 
 func open_slot(place: int) -> void:
 	if not cells:

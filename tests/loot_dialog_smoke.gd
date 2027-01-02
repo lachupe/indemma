@@ -506,14 +506,15 @@ func in_the_game() -> void:
 		thing(4, "Some athelas grows here.", "some athelas")])
 	await settle(4)
 	check(DialogStack.close_top(app.get_tree()) and not loot.dialog.visible, "Escape (Close dialog) closes it")
-	# Right click: examine that very thing, as typed (FEAT.125).
 	link.sent.clear()
 	await click_at(long_at, MOUSE_BUTTON_RIGHT)
-	check(link.sent == ["examine 2.sword"], "a right click on the long sword's picture sends `examine 2.sword` (play:Right on item): %s" % [link.sent])
+	check(link.sent.is_empty() and app.combat.targets.target_word() == "room.2.sword",
+		"a right click on the long sword's picture sets Red Target to room.2.sword (play:Right on item): %s / %s" % [link.sent, app.combat.targets.target_word()])
 	link.sent.clear()
 	var torch_at: Vector2 = icon_point("A torch lies here")
 	await click_at(torch_at, MOUSE_BUTTON_RIGHT)
-	check(link.sent.is_empty(), "no sure word: no examine sent: %s" % [link.sent])
+	check(link.sent.is_empty() and app.combat.targets.target_word() == "room.2.sword",
+		"no sure word: nothing sent and red target unchanged: %s / %s" % [link.sent, app.combat.targets.target_word()])
 	app.room_context.hide()
 	# Double left click: get that very thing (play:Double Left on item, #take).
 	link.sent.clear()

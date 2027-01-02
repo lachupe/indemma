@@ -212,6 +212,8 @@ var world_press: Callable = Callable()
 
 func bind_contexts(contexts: Contexts) -> void:
 	ctx = contexts
+	if ctx != null and ctx.ui != null and ctx.ui.combat != null:
+		window.bind_targets(ctx.ui.combat.targets)
 
 func use_classifier(shared: ItemClassifier) -> void: # the session's one table in place of the bare window's own
 	classifier = shared

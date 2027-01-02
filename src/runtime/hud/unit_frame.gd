@@ -104,6 +104,7 @@ var portrait_side: float = 0.0
 var with_xp: bool = true
 ## The player's own frame as HUD v1 draws it (Hud sets it): see HERO_TALL.
 var hero: bool = false
+var chosen: bool = false
 ## Where the watched effects' row stands in a hero frame (effects_rect()).
 var _effects_rect := Rect2()
 ## The good effects' row the hero frame holds and lays out (hold_effects()); null in a group member's frame.
@@ -346,6 +347,8 @@ func level_fits() -> bool:
 func _draw() -> void:
 	if hero:
 		draw_hero()
+		if chosen:
+			draw_rect(Rect2(Vector2.ZERO, size).grow(-1.0), HudStyle.ink(self, &"focus"), false, 2.0)
 		return
 	var who: String = shown_name()
 	if who.is_empty() and level < 0:

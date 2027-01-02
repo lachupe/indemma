@@ -404,6 +404,8 @@ quiet_looks_smoke fast
 skills_window_smoke fast
 slot_bindings_smoke fast
 slot_switch_smoke fast
+slot_panel_redesign_smoke fast
+targeting_selection_spellcasting_smoke fast
 water_sheet_smoke fast
 sea_beyond_smoke fast
 place_floor_smoke fast

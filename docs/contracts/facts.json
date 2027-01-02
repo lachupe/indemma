@@ -17254,6 +17254,71 @@
    "state": "settled"
   },
   {
+   "id": "hud.action_slots",
+   "sees": "what each of the 24 action-bar slots holds (skills 1-6, spells 7-12, extra commands 13-24), how cells swap, move, duplicate, lock against combat drags, restore or keep session exchanges, and reset to defaults; clicking an empty cell or right-clicking a filled cell opens the anchored SlotPopover, and Manage all opens Settings > Client Settings > Slots & Quick",
+   "stage": "game runtime",
+   "owner": "src/runtime/hud/action_bar.gd:swap_slots",
+   "record": "",
+   "readers": [
+    "src/runtime/hud/action_buttons.gd",
+    "src/runtime/hud/slot_popover.gd",
+    "src/runtime/hud/slot_icon_picker.gd",
+    "src/runtime/hud/slots_page.gd",
+    "src/runtime/hud/slot_menu.gd",
+    "src/runtime/app/command_runner.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/slot_panel_redesign_smoke.gd",
+    "tests/action_bar_smoke.gd",
+    "tests/client_settings_smoke.gd",
+    "tests/slot_bindings_smoke.gd",
+    "tests/slot_switch_smoke.gd"
+   ],
+   "drawn_check": "tests/slot_panel_redesign_smoke.gd run() (anchored SlotPopover on cell click, HUD drag-and-drop swap across rows, WYSIWYG SlotsPage grid and Quick manager, SlotMenu 1-24)",
+   "ticket": "FEAT.940",
+   "state": "settled"
+  },
+  {
+   "id": "hud.selection",
+   "sees": "the player's blue Selection ($selected: self, figure, room object/corpse/web, inventory item, worn equipment, container item, or door) and red Target ($target: figure, room object, inventory/worn item, or door), driving 3D/Room/Group/Inventory highlighting, VariablesLine sel: pill, MUME-help spell/skill aiming, and client-local $effort per-spell casting speed",
+   "stage": "game runtime",
+   "owner": "src/runtime/world/target_state.gd:select_thing",
+   "record": "",
+   "readers": [
+    "src/runtime/hud/action_buttons.gd",
+    "src/runtime/hud/action_bar.gd",
+    "src/runtime/hud/variables_line.gd",
+    "src/runtime/hud/stats_bar.gd",
+    "src/runtime/hud/info_bar.gd",
+    "src/runtime/hud/group_frames.gd",
+    "src/runtime/hud/inventory_window.gd",
+    "src/runtime/hud/inventory.gd",
+    "src/runtime/hud/item_slot.gd",
+    "src/runtime/hud/target_bar.gd",
+    "src/runtime/hud/door_row.gd",
+    "src/runtime/hud/unit_frame.gd",
+    "src/runtime/hud/slot_popover.gd",
+    "src/runtime/hud/slots_page.gd",
+    "src/runtime/app/thing_outlines.gd",
+    "src/runtime/app/command_runner.gd",
+    "src/runtime/app/map_explorer.gd",
+    "src/runtime/world/combat_director.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/targeting_selection_spellcasting_smoke.gd",
+    "tests/slot_panel_redesign_smoke.gd",
+    "tests/action_bar_smoke.gd",
+    "tests/first_press_smoke.gd"
+   ],
+   "drawn_check": "tests/targeting_selection_spellcasting_smoke.gd run() (blue selection across figures/self/room/inventory/doors, red target on figures/objects/doors, VariablesLine sel: pill, MUME spell aiming, client-local $effort and per-spell casting speed)",
+   "ticket": "FEAT.942",
+   "state": "settled"
+  },
+  {
    "id": "hud.repaint",
    "sees": "when a HUD piece redoes its words, looks and layout: only when an input it reads changed (a source's signal, or one of the few O(1) facts without one), at most once a frame, and while a timed part runs (a cast's ring, a lit press, a wait, a fold); never on a frame where nothing changed (FIX.993; the user, 2026-12-10: \"Shall we build sort of dirty flags?\")",
    "stage": "game runtime",

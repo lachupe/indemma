@@ -17,6 +17,8 @@ const LEFT_OUT: Dictionary[String, String] = {
 	"UnreadBanner": "a strip of the log, not a window",
 	"DiscoveryNotice": "the same strip as UnreadBanner, no head to drag: Escape proved in discovery_notice_smoke",
 	"PromptField": "the command line's own prompt, not a window",
+	"ReverseSearch": "the command line's own reverse search strip: Escape proved in reverse_search_smoke",
+	"SlotPopover": "an anchored popover over one action-bar cell: Escape proved by slot_panel_redesign_smoke",
 	"DoorActions": "a menu tied to a door in the room",
 	"StartupDetails": "the start screen's own details, closed with it",
 	"LoginDialog": "needs a server to reach; the first window of a run",

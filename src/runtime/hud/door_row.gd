@@ -164,6 +164,14 @@ func selection_text() -> String:
 	var named: String = word_of(one)
 	return "%s · %s" % [_direction_letters.get(direction, direction), named] if not direction.is_empty() else named
 
+func command_word() -> String:
+	var one: Dictionary = door()
+	if one.is_empty():
+		return ""
+	var direction: String = str(one["dir"])
+	var named: String = word_of(one)
+	return ("%s %s" % [named, direction]).strip_edges()
+
 func next_door() -> bool:
 	door()
 	var all: Array[Dictionary] = doors()

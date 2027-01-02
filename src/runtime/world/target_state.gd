@@ -9,13 +9,27 @@ const NO_TARGET_WORDS: String = "No target: Tab or right click"
 const CHANGED_WORDS: String = "The room just changed · press again"
 const TARGET_LABELS: PackedStringArray = ["a", "b", "c"]
 const LABEL_WORDS_PATH: String = "res://data/ui/label_words.json"
+const KIND_NONE: StringName = &""
+const KIND_SELF: StringName = &"self"
+const KIND_FIGURE: StringName = &"figure"
+const KIND_ROOM_ITEM: StringName = &"room_item"
+const KIND_INVENTORY: StringName = &"inventory"
+const KIND_EQUIPMENT: StringName = &"equipment"
+const KIND_CONTAINER_ITEM: StringName = &"container_item"
+const KIND_DOOR: StringName = &"door"
 
 signal aim_refused(words: String)
 signal picked(old: int, id: int)
 signal shown_changed(old: int, id: int)
+signal selection_changed(info: Dictionary)
+signal target_changed
 
 var shown: int = -1
 var selected: int = -1
+var selection: Dictionary = {}
+var target_kind: StringName = KIND_NONE
+var target_object: Dictionary = {}
+var target_at: float = -INF
 var own_pick: bool = false
 var lost: bool = false
 var aimed: Dictionary = {}
@@ -69,23 +83,191 @@ func select(id: int, by_user: bool = true) -> void:
 func _pick(id: int, own: bool, now_lost: bool) -> void:
 	lost = now_lost
 	own_pick = own
+	var had_object: bool = target_kind != KIND_NONE and target_kind != KIND_FIGURE
+	target_kind = KIND_FIGURE if id >= 0 else KIND_NONE
+	target_object = {}
+	target_at = pick_now() if id >= 0 else -INF
 	if id == selected:
+		if had_object:
+			target_changed.emit()
 		return
 	var old: int = selected
 	selected = id
 	aimed = {}
 	picked.emit(old, id)
+	target_changed.emit()
 	track_aim()
 
+func target_thing(kind: StringName, info: Dictionary) -> void:
+	if kind == KIND_NONE:
+		select(-1)
+		return
+	if kind == KIND_FIGURE:
+		select(TypedRead.int_of(info, "id", -1))
+		return
+	var old: int = selected
+	selected = -1
+	own_pick = true
+	lost = false
+	aimed = {}
+	target_kind = kind
+	target_object = info.duplicate(true)
+	target_object["kind"] = kind
+	target_at = pick_now()
+	if old != -1:
+		picked.emit(old, -1)
+	target_changed.emit()
+
 func show(id: int) -> void:
-	if id == shown:
+	var old: int = shown
+	var prev_kind: StringName = StringName(str(selection.get("kind", "")))
+	shown = id
+	if id >= 0:
+		selection = {
+			"kind": KIND_FIGURE,
+			"id": id,
+			"title": title_of(id),
+			"word": chars.exact_for(id) if chars != null else "",
+			"at": pick_now(),
+		}
+	elif prev_kind == KIND_FIGURE:
+		selection = {}
+	if id != old:
+		shown_changed.emit(old, id)
+	if id != old or prev_kind != StringName(str(selection.get("kind", ""))):
+		selection_changed.emit(selection)
+
+func select_self() -> void:
+	var old: int = shown
+	shown = -1
+	selection = {"kind": KIND_SELF, "id": -1, "title": "self", "word": "", "at": pick_now()}
+	if old != -1:
+		shown_changed.emit(old, -1)
+	selection_changed.emit(selection)
+
+func select_thing(kind: StringName, info: Dictionary) -> void:
+	if kind == KIND_NONE:
+		clear_selection()
+		return
+	if kind == KIND_SELF:
+		select_self()
+		return
+	if kind == KIND_FIGURE:
+		show(TypedRead.int_of(info, "id", -1))
 		return
 	var old: int = shown
-	shown = id
-	shown_changed.emit(old, id)
+	shown = -1
+	selection = info.duplicate(true)
+	selection["kind"] = kind
+	selection["at"] = pick_now()
+	if old != -1:
+		shown_changed.emit(old, -1)
+	selection_changed.emit(selection)
+
+func clear_selection() -> void:
+	var old: int = shown
+	var had: bool = not selection.is_empty()
+	shown = -1
+	selection = {}
+	if old != -1:
+		shown_changed.emit(old, -1)
+	if had or old != -1:
+		selection_changed.emit(selection)
+
+func on_room_changed() -> void:
+	var raw_sel_kind: StringName = StringName(str(selection.get("kind", "")))
+	if raw_sel_kind in [KIND_FIGURE, KIND_ROOM_ITEM, KIND_DOOR] or shown >= 0:
+		clear_selection()
+	if target_kind in [KIND_ROOM_ITEM, KIND_DOOR]:
+		target_kind = KIND_NONE
+		target_object = {}
+		target_at = -INF
+		target_changed.emit()
 
 func shown_id() -> int:
 	return shown if shown >= 0 and chars != null and chars.occupants.has(shown) else -1
+
+func selection_kind() -> StringName:
+	if selection.is_empty():
+		return KIND_NONE
+	var kind: StringName = StringName(str(selection.get("kind", "")))
+	if kind == KIND_FIGURE and shown_id() < 0:
+		return KIND_NONE
+	return kind
+
+func selection_word() -> String:
+	var kind: StringName = selection_kind()
+	if kind == KIND_NONE or kind == KIND_SELF:
+		return ""
+	if kind == KIND_FIGURE:
+		var id: int = shown_id()
+		return chars.exact_for(id) if chars != null and id >= 0 else ""
+	return TypedRead.text(selection, "word")
+
+func selection_title() -> String:
+	var kind: StringName = selection_kind()
+	if kind == KIND_NONE:
+		return ""
+	if kind == KIND_SELF:
+		return "self"
+	if kind == KIND_FIGURE:
+		return title_of(shown_id())
+	var title: String = TypedRead.text(selection, "title")
+	return title if not title.is_empty() else TypedRead.text(selection, "word")
+
+func selection_is_object() -> bool:
+	return selection_kind() in [KIND_ROOM_ITEM, KIND_INVENTORY, KIND_EQUIPMENT, KIND_CONTAINER_ITEM]
+
+func selection_is_door() -> bool:
+	return selection_kind() == KIND_DOOR
+
+func selection_container() -> String:
+	return TypedRead.text(selection, "container") if selection_kind() == KIND_CONTAINER_ITEM else ""
+
+func selection_thing_index() -> int:
+	return TypedRead.int_of(selection, "thing", -1) if selection_kind() == KIND_ROOM_ITEM else -1
+
+func selection_dir() -> String:
+	return TypedRead.text(selection, "dir") if selection_kind() == KIND_DOOR else ""
+
+func selection_at() -> float:
+	return float(selection.get("at", -INF))
+
+func is_ally_id(id: int) -> bool:
+	if id < 0 or chars == null or not chars.occupants.has(id):
+		return false
+	var opp: int = opponent_id()
+	return ActionFacts.about(chars, group, id, opp)["kind"] in ["ally", "follower", "self"] \
+		or (sides != null and sides.with_us(chars, group, id, opp))
+
+func selection_is_ally() -> bool:
+	return selection_kind() == KIND_FIGURE and is_ally_id(shown_id())
+
+func target_is_object() -> bool:
+	return target_kind in [KIND_ROOM_ITEM, KIND_INVENTORY, KIND_EQUIPMENT]
+
+func target_is_door() -> bool:
+	return target_kind == KIND_DOOR
+
+func target_thing_index() -> int:
+	return TypedRead.int_of(target_object, "thing", -1) if target_kind == KIND_ROOM_ITEM else -1
+
+func target_dir() -> String:
+	return TypedRead.text(target_object, "dir") if target_kind == KIND_DOOR else ""
+
+static func qualify_word(kind: StringName, raw: String) -> String:
+	var clean: String = raw.strip_edges()
+	if clean.is_empty():
+		return ""
+	if clean.begins_with("inventory.") or clean.begins_with("equipment.") or clean.begins_with("room.") or " " in clean:
+		return clean
+	if kind == KIND_ROOM_ITEM:
+		return "room." + clean
+	if kind == KIND_INVENTORY:
+		return "inventory." + clean
+	if kind == KIND_EQUIPMENT:
+		return "equipment." + clean
+	return clean
 
 func drop_pick() -> void:
 	_pick(-1, false, own_pick)
@@ -169,6 +351,8 @@ func select_label(label: String) -> bool:
 	return true
 
 func target_id() -> int:
+	if target_kind != KIND_NONE and target_kind != KIND_FIGURE:
+		return -1
 	if selected >= 0 and chars != null and chars.occupants.has(selected):
 		return selected
 	return -1 if lost else opponent_id()
@@ -179,12 +363,17 @@ func title_of(id: int) -> String:
 	return ""
 
 func target_title() -> String:
+	if target_kind != KIND_NONE and target_kind != KIND_FIGURE:
+		var obj_title: String = TypedRead.text(target_object, "title")
+		return obj_title if not obj_title.is_empty() else TypedRead.text(target_object, "word")
 	var title: String = title_of(target_id())
 	if title.is_empty() and not lost and vitals != null:
 		return RoomChars.title({"name": vitals.opponent()}) if not vitals.opponent().is_empty() else ""
 	return title
 
 func target_word() -> String:
+	if target_kind != KIND_NONE and target_kind != KIND_FIGURE:
+		return TypedRead.text(target_object, "word")
 	var id: int = target_id()
 	return chars.exact_for(id) if chars != null and id >= 0 else ""
 
@@ -211,6 +400,8 @@ func aim_unsure(id: int = TARGET) -> bool:
 	return not chars.order_certain(RoomChars.keyword(chars.occupants[at]))
 
 func aim_held(id: int = TARGET) -> bool:
+	if id == TARGET and target_kind != KIND_NONE and target_kind != KIND_FIGURE:
+		return false
 	var at: int = target_id() if id == TARGET else id
 	if at < 0:
 		if lost:

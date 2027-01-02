@@ -308,7 +308,9 @@ func run() -> void:
 	link.sent.clear()
 	app.commands.run_typed("#change mood swap")
 	app.commands.run_typed("#change cast swap")
-	check(link.sent == ["change mood aggressive", "change spellcasting normal"], "swap goes to the other of the two: %s" % [link.sent])
+	check(link.sent == ["change mood aggressive"] and app.hud.stats.effort_now() == "normal"
+		and str(app.commands.game_var("effort")) == "normal",
+		"mood swap sends to MUME; cast swap is client-local and updates $effort: %s / %s" % [link.sent, app.hud.stats.effort_now()])
 
 	app.queue_free()
 	await settle(2)
