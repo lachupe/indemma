@@ -58,3 +58,7 @@ Blockers / unverified: <explicit, or none>
 ## Found by the map edit session, 2027-01-02
 
 Seen from above: storage/tmp/after-bake-0101/more2/tower-11586.png shows dark open corners between the round roof and the square wall.
+
+## Cause 2027-01-02
+
+Two writers for one tower: space:the-old-tower has the round shell tharbad-ruined-tower.json, and tower_bodies.py also made square bodies for 11491, 116238 and 11586 round it. The dark corners are the gap between the two. tower_bodies.py now counts every room inside a shell's height as already bodied. The slits north of 112397 are in a rock face in Emyn-nu-Fuin, not in Tharbad: see FIX.2254 (rock, not changed here).
