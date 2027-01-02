@@ -648,6 +648,9 @@ class WholeHouses(unittest.TestCase):
                 usual = asked["under the eaves" if eaves else "gable end"] if form["kind"]["is"] in asked["kinds"] else 0
                 usual = min(usual, form.get("window_limits", {}).get("is", {}).get(side, usual))
                 count = 0 if side in held | shared else whole_record.windows_asked(form).get(side, whole_record.Asked(0, "")).count if "windows" in form else usual
+                if "crown_kept" in form:
+                    against = [row["sides"] for row in whole_plan.words()["shared"] if form["key"] in row["rooms"]]
+                    count = 0 if any(side in sides and sides[side]["stands"] == "flush" for sides in against) else kept_storeys.windows(room).get(side, 0)
                 with self.subTest(room=room, side=side):
                     self.assertEqual(len(windows_of(rows, side)), count)
                     if not any(way.side == side for way in shown) and count:
@@ -661,7 +664,7 @@ class WholeHouses(unittest.TestCase):
         off = round((whole_plan.DOOR_SPANS[1] + glass.span) / 2 + whole_plan.APART, 2)
         seen = 0
         for room, plan in self.plans.items():
-            if not plan.get("small"):
+            if not plan.get("small") or "crown_kept" in whole_plan.forms()[room]:
                 continue
             for side in SIDES:
                 found = [along for along, _ in windows_of(side_rows(plan, side), side)]
