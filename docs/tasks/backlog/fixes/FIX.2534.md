@@ -82,3 +82,7 @@ Smokes on arch: dwarven_hall_smoke green (806 checks); wall_kits_smoke has every
 - remaining: capture of the hall and the landing gate after bake0102; d43a043b2d (two test lines) came after the review
 - source: hand-back report of a fresh Opus agent the implementer started for this review, read-only, 2027-01-02: land once wall_kits_smoke is green; entered by the implementer
 - recorded_by: eb7dd2b7-7266-4e57-be98-6f3921c7e01c
+
+## Note 2027-01-02
+
+The nine test_outer_crowns failures seen on this branch fail the same way on its base 4089ea1ed2, so they are not from the columns. Branch fix/weathertop-columns-0102 merged with main c625f2ff3c (bake0102 landed) at de7dc62d26; the landing gate and the two smokes run on arch on the new world. Then one picture of the hall and the hand-over.
