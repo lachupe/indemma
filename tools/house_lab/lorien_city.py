@@ -248,8 +248,13 @@ class Ground:
         return foot & (here > parts.EDGE_IN + 2.5) & (here < parts.EDGE_OUT - 2.5)
 
 
+def on_ground(key, row, hill):
+    """Whether a baked room stands on the town's own ground: at height 0, or at any height on the hillside the town states."""
+    return row[4] == 0 and (row[5] == 0 or (hill is not None and hill.holds(key)))
+
+
 def rooms_of(space, whole=False):
-    """The rooms of the frame: those on its ground by cell, a room of the town's stated hillside at any height among them, or all of them in rows."""
+    """The rooms of the frame: those on its ground by cell, or all of them in rows."""
     with gzip.open("data/world/edges.json.gz") as handle:
         held = json.load(handle)["frames"][space]["rooms"]
     names = {}
@@ -263,7 +268,7 @@ def rooms_of(space, whole=False):
         return [((row[0] + 0.5, round(2 * row[1]) / 2 + 0.5), {"id": names.get(key, key), "floor": row[4] * grid.LEVEL_HEIGHT + row[5]}) for key, row in held.items()]
     hill = hillside_spec.on_map("data/map").get(space)
     return {(row[0] + 0.5, round(2 * row[1]) / 2 + 0.5): {"id": names.get(key, key), "terrain": row[9]} for key, row in held.items()
-            if row[4] == 0 and (row[5] == 0 or (hill is not None and hill.holds(names.get(key, key))))}
+            if on_ground(names.get(key, key), row, hill)}
 
 
 def kept_cells(ground, rooms):

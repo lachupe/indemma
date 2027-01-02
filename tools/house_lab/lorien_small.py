@@ -17,7 +17,9 @@ import numpy as np
 if not __package__:
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
+from bake.inputs import hillside_spec
 from bake.shared import grid, map_seed
+from tools.house_lab import lorien_city
 from tools.house_lab import lorien_guard_parts as guards
 from tools.house_lab import small_ground, small_ways
 from tools.house_lab import small_mallorns as mallorns
@@ -297,9 +299,11 @@ def load_lorien_data(world_dir: Path) -> dict:
     frames = {name: edges["frames"][name]["rooms"] for name in city["centres"]}
     middle_of = lambda name, r: ((float(r[0]) + 0.5 * float(r[2]) - city["centres"][name][0]) * CELL, -(float(r[1]) + 0.5 * float(r[3]) - city["centres"][name][1]) * CELL)
     seen = path_rooms()
+    hill = hillside_spec.on_map(str(ROOT / "data/map")).get("space:lorien")
+    ground = {rid for rid, r in rows.items() if lorien_city.on_ground(rid, r, hill)}
     ground_rooms = {rid: {"spot": plan.place(*middle_of("space:lorien", r)), "lamp": seen[rid]["lamp"],
-                          "roads": [to for to in seen[rid]["roads"] if to in rows and rows[to][4] == 0 and rows[to][5] == 0]}
-                    for rid, r in rows.items() if r[4] == 0 and r[5] == 0}
+                          "roads": [to for to in seen[rid]["roads"] if to in ground]}
+                    for rid, r in rows.items() if rid in ground}
     flets = []
     for rid, row in sorted(city["flets"].items()):
         r = frames[row["frame"]][rid]
