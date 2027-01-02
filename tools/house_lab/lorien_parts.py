@@ -31,7 +31,7 @@ TREE_SCALE = 1.6
 TREE_AXIS = (0.6, -0.6)
 BOLE_HIGH, BOLE_WIDE = (0.0, 1.6, 3.4, 6.0, 12.0, 22.0, 34.0), (3.9, 3.3, 2.95, 2.8, 2.65, 2.5, 0.0)
 HIGH, STAIR_STEPS, BRIDGE_RISE = 18.0, 100, 0.9
-DECK_HALF, DECK_CUT, BOARD, BORDER = 7.9, 3.0, 0.3, 0.26
+DECK_HALF, DECK_CUT, BOARD, BORDER = 7.84, 3.0, 0.3, 0.26
 CELL = grid.CELL_UNITS
 STEP_RISE, STEP_TURN, STEP_IN, STEP_OUT = 0.18, math.radians(4.5), 2.5, 4.5
 RAIL_LONG = 2.0
@@ -81,19 +81,25 @@ class Fine(Part):
         path = [np.asarray(p, float) for p in path]
         self.round([(p, r, [1.0] * sides) for p, r in zip(path, radii, strict=True)], tone, slot, seed, sides, east=(0.31, 0.12, 0.94))
 
-    def board(self, corners, tone, seed, groove=0.012):
-        flat = np.array(corners, float)
+    def board(self, near, far, tone, seed, groove=0.012):
+        flat = np.array([*near, *far], float)
         heart = flat.mean(0)
-        inner = []
-        for i, p in enumerate(flat):
-            a, b = unit(flat[i - 1] - p), unit(flat[(i + 1) % len(flat)] - p)
-            inner.append(p + (a + b) * groove)
+        inward = []
+        for p, q in zip(flat, np.roll(flat, -1, axis=0), strict=True):
+            way = unit(q - p)
+            side = np.array((-way[1], way[0]))
+            inward.append(side * np.sign(np.dot(side, heart - p)))
+        inner = [p + (inward[i - 1] + inward[i]) / (1.0 + np.dot(inward[i - 1], inward[i])) * groove for i, p in enumerate(flat)]
         top = [self.vertex((x, 0.0, z), (0.0, 1.0, 0.0), tone, TURNED, seed) for x, z in inner]
-        self.turned(top, np.array((0.0, 1.0, 0.0)))
+        i, k = 0, len(flat) - 1
+        while i < len(near) - 1 or k > len(near):
+            ahead = k == len(near) or (i < len(near) - 1 and inner[i + 1][0] <= inner[k - 1][0])
+            self.turned([top[i], top[i + 1] if ahead else top[k - 1], top[k]], np.array((0.0, 1.0, 0.0)))
+            i, k = (i + 1, k) if ahead else (i, k - 1)
         for i in range(len(flat)):
             k = (i + 1) % len(flat)
-            out = unit(np.append(flat[i] + flat[k] - 2 * heart, 0.0))
-            normal = np.array((out[0], 1.4, out[1]))
+            out = np.array((-inward[i][0], 0.0, -inward[i][1]))
+            normal = np.array((out[0], 1.4, out[2]))
             dark = [c * 0.62 for c in tone]
             ids = [self.vertex((flat[j][0], -0.016, flat[j][1]), normal, dark, TURNED, seed) for j in (i, k)] + [self.vertex((inner[j][0], 0.0, inner[j][1]), normal, tone, TURNED, seed) for j in (k, i)]
             self.turned(ids, normal)
@@ -102,25 +108,34 @@ class Fine(Part):
         self.turned([self.vertex((x, low, z), (0.0, -1.0, 0.0), tone, TURNED, seed) for x, z in corners], np.array((0.0, -1.0, 0.0)))
 
 
-BED_LOW, BED_TONE = -0.03, (0.56, 0.55, 0.52)
+BED_LOW, BED_TONE, JOINT_APART = -0.03, (0.56, 0.55, 0.52), 0.25
 
 
-def boards(made, z0, z1, ends, seed_from=0):
-    rng = made.rng
-    for (left0, right0), (left1, right1) in ends:
-        if min(right0 - left0, right1 - left1) < 0.05:
-            continue
-        cuts, at = [0.0], rng.uniform(1.4, 3.4)
-        long = max(right0 - left0, right1 - left1)
-        while at < long - 1.0:
+def joints(rng, long, beside):
+    cuts, at = [0.0], rng.uniform(1.4, 3.4)
+    while at < long - 1.0:
+        if all(abs(at / long - t) * long > JOINT_APART for t in beside):
             cuts.append(at / long)
             at += rng.uniform(2.2, 3.8)
-        cuts.append(1.0)
-        for a, b in pairwise(cuts):
-            low = [(left0 + (right0 - left0) * t, z0) for t in (a, b)]
-            high = [(left1 + (right1 - left1) * t, z1) for t in (b, a)]
-            made.board(low + high, pale(rng), rng.uniform(0, 9))
-        strip = [(left0, z0), (right0, z0), (right1, z1), (left1, z1)]
+        else:
+            at += JOINT_APART
+    return [*cuts, 1.0]
+
+
+def boards(made, lines, reach):
+    """Rows of boards between `lines` of z, `reach` of each line wide to either side; a board's edge has a corner at every joint of the row beside it."""
+    rng = made.rng
+    cuts = []
+    for near, far in pairwise(reach):
+        cuts.append(joints(rng, 2 * max(near, far), cuts[-1] if cuts else []))
+    for i, own in enumerate(cuts):
+        def edge(line, beside, a, b):
+            return [(reach[line] * (2 * t - 1), lines[line]) for t in sorted({a, b, *(t for t in beside if a < t < b)})]
+
+        for a, b in pairwise(own):
+            near, far = edge(i, cuts[max(i - 1, 0)], a, b), edge(i + 1, cuts[min(i + 1, len(cuts) - 1)], a, b)
+            made.board(near, far[::-1], pale(rng), rng.uniform(0, 9))
+        strip = [(-reach[i], lines[i]), (reach[i], lines[i]), (reach[i + 1], lines[i + 1]), (-reach[i + 1], lines[i + 1])]
         made.turned([made.vertex((x, BED_LOW, z), (0.0, 1.0, 0.0), BED_TONE, TURNED, 1.0) for x, z in strip], np.array((0.0, 1.0, 0.0)))
         made.under(strip, -0.055, pale(rng, 0.8), rng.uniform(0, 9))
 
@@ -160,10 +175,8 @@ def deck(name):
     rng = made.rng
     inner = DECK_HALF - BORDER * 0.5
     rows = round(2 * inner / BOARD)
-    for i in range(rows):
-        z0, z1 = -inner + 2 * inner * i / rows, -inner + 2 * inner * (i + 1) / rows
-        r0, r1 = deck_reach(z0), deck_reach(z1)
-        boards(made, z0, z1, [((-r0, r0), (-r1, r1))])
+    lines = [-inner + 2 * inner * i / rows for i in range(rows + 1)]
+    boards(made, lines, [deck_reach(z) for z in lines])
     ring = deck_outline()
     for i, p in enumerate(ring):
         fascia(made, p, ring[(i + 1) % len(ring)])
