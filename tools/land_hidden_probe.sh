@@ -6,7 +6,7 @@ cd "$root"
 usage() {
   cat <<'TEXT'
 tools/land_hidden_probe.sh --method=forward_plus|mobile [--label=NAME] [--size=1920x1080]
-    [--open=ROOM:CAMERA] [--open-far=ROOM:CAMERA] [--bree=ROOM:CAMERA] [--cave-mouth=ROOM:CAMERA] [--cut-away=ROOM:CAMERA] [--only=views] [--timeout=SECONDS]
+    [--open=ROOM:CAMERA] [--open-far=ROOM:CAMERA] [--bree=ROOM:CAMERA] [--cave-mouth=ROOM:CAMERA] [--cut-away=ROOM:CAMERA] [--cave=ROOM:CAMERA] [--only=views] [--timeout=SECONDS]
 
 Counts, per view, the screen pixels where the near-land shader runs and the pixel is not shown. One Godot, off screen.
 CAMERA is the words of #cam joined by commas, several joined by +, for example third+orbit,90,0.27,36.
@@ -14,10 +14,12 @@ CAMERA is the words of #cam joined by commas, several joined by +, for example t
 Default views:
   --open        15970:high                    Ruins of a Barn, Ancient Broken Road: fields and trails
   --open-far    15970:third+orbit,90,0.27,36  the same place seen low to the horizon: the seams between the land's rings
-  --bree        117635:high                   South Mason Road, Bree: a street among houses
+  --bree        117635:high                   South Mason Road, Bree: a street among houses (a town that is its own place
+                                              draws no world land: the count says so)
   --cave-mouth  8604:third+orbit,90,0.27,36   High Ledge: a cave mouth to the east (tools/land_mask_probe.gd's room)
-  --cut-away    105888:high                   Hidden Cave above the Cavern: under the land, so the cut-away should open
-The output says whether the cut-away was active in each view. "+cut,on" in a CAMERA forces it and is reported as forced.
+  --cut-away    8604:third+orbit,90,0.27,36+cut,on   the same with the cut-away forced open, reported as forced
+  --cave        105888:high                   Hidden Cave above the Cavern: a cave's own shell with its near side cut away
+The output says whether the land's cut-away was active in each view.
 
 Each view also gets the GPU time of a frame (median of 120) and how full the land's cut grid is. --only=views takes the
 pictures and those numbers and skips the counting.
@@ -34,7 +36,7 @@ for arg in "$@"; do
     --label=*) label="${arg#*=}" ;;
     --size=*) size="${arg#*=}" ;;
     --timeout=*) limit="${arg#*=}" ;;
-    --only=views|--open=*|--open-far=*|--bree=*|--cave-mouth=*|--cut-away=*) views+=("$arg") ;;
+    --only=views|--open=*|--open-far=*|--bree=*|--cave-mouth=*|--cut-away=*|--cave=*) views+=("$arg") ;;
     -h|--help) usage; exit 0 ;;
     *) echo "land_hidden_probe: unknown $arg" >&2; usage >&2; exit 2 ;;
   esac
