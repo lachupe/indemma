@@ -20,6 +20,7 @@ func _initialize() -> void: call_deferred("run")
 
 func run() -> void:
 	arch_checks()
+	folded_rails()
 	imported_profile()
 	white_bridge()
 	garden_span()
@@ -129,6 +130,31 @@ func natural_checks() -> void:
 	check(on_line * 5 < middle, "The legs stand off the cell's line: %d of %d points within 0.3 of it" % [on_line, middle])
 	check(foot.y - foot.x > 0.5 and foot.x > 0.3, "Their foot wanders over the floor, off the line: %.2f to %.2f in" % [foot.x, foot.y])
 	check(high.y > foot.y, "and they lean in as they rise, under the haunch: %.2f in at the top, %.2f at the foot" % [high.y, foot.y])
+
+func folded_rails() -> void:
+	const RISE: float = 2.0
+	for look: String in ["", "stone", "rope", "covered"]:
+		var deck := RoomObjectView.new()
+		root.add_child(deck)
+		deck.build("bridge", look)
+		PropPrefabs.new().fold(deck)
+		BridgeArch.bend(deck, RISE)
+		var longest: float = 0.0
+		var merged: int = 0
+		for found: Node in deck.find_children("*", "MeshInstance3D", true, false):
+			var piece := found as MeshInstance3D
+			merged += 1 if piece.mesh is ArrayMesh else 0
+			var frame: Transform3D = BridgeArch.within(piece, deck)
+			for surface: int in range(piece.mesh.get_surface_count()):
+				var arrays: Array = piece.mesh.surface_get_arrays(surface)
+				var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+				var order: PackedInt32Array = arrays[Mesh.ARRAY_INDEX] if arrays[Mesh.ARRAY_INDEX] != null else PackedInt32Array(range(points.size()))
+				for k: int in range(order.size()):
+					var other: int = k + 1 if k % 3 < 2 else k - 2
+					longest = maxf(longest, absf((frame * points[order[k]]).x - (frame * points[order[other]]).x))
+		check(merged > 0 and longest <= BridgeArch.SEGMENT + 0.001,
+			"A folded '%s' bridge of %d merged pieces bends all along: its longest straight is %.2f" % [look, merged, longest])
+		deck.free()
 
 func turfed_checks() -> void:
 	var deck := RoomObjectView.new()
