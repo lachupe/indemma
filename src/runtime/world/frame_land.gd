@@ -31,6 +31,7 @@ const FAMILY_COLOURS: Dictionary[String, Color] = {
 const FAMILY_DEFAULT: String = "clay"
 const DRY_RETAINING: int = -1
 const SLIVER: float = 0.01
+const SLOPE_MOST: float = 2.0
 const BEHIND_SIDE: float = 0.3
 const WALL_FACE: float = 0.15
 ## Points a ground quad spans at most along a row (half a cell), so that the land's colour changes over it (soil_at()) unstreaked.
@@ -366,9 +367,12 @@ static func join_corner(corners: PackedFloat32Array, gradients: PackedVector3Arr
 		spacing: float, hillside: bool = false) -> void:
 	var across := maxf(absf(a - b), absf(c - d))
 	var along := maxf(absf(a - c), absf(b - d))
-	if hillside or maxf(across, along) <= minf(spacing, 2.0):
+	if hillside or maxf(across, along) <= slope_most(spacing):
 		corners[at] = (a + b + c + d) * 0.25
 		gradients[at] = gradient_of(a, b, c, d, spacing)
+
+static func slope_most(spacing: float) -> float:
+	return minf(spacing, SLOPE_MOST)
 
 static func gradient_of(a: float, b: float, c: float, d: float, spacing: float) -> Vector3:
 	return Vector3(a + c - b - d, 2.0 * spacing, a + b - c - d).normalized()
@@ -395,7 +399,7 @@ static func join_cliffs(corners: PackedFloat32Array, beside: PackedFloat32Array,
 			if not is_nan(corners[at]) or not is_nan(beside[at]) or in_doorway(doorways, Vector2i(i, j), start + Vector2(i, j) * spacing, spacing):
 				continue
 			var own := PackedFloat32Array([nw, ne, sw, se])
-			var reached := reached_by_grade(own, minf(spacing, 2.0))
+			var reached := reached_by_grade(own, slope_most(spacing))
 			if reached.count(reached[0]) == 4:
 				corners[at] = (own[0] + own[1] + own[2] + own[3]) * 0.25
 				beside[at] = corners[at]
@@ -432,7 +436,7 @@ static func join_shores(splits: Dictionary[int, PackedFloat32Array], corners: Pa
 			for point: int in points:
 				own.append(heights[point])
 				bank.append(kinds[point] == OPEN and waters[point] == 0)
-			var reached := reached_by_grade(own, minf(spacing, 2.0), bank)
+			var reached := reached_by_grade(own, slope_most(spacing), bank)
 			var shared := own.duplicate()
 			for m: int in 4:
 				var sum := 0.0
@@ -585,7 +589,7 @@ static func join_slope(corners: PackedFloat32Array, heights: PackedFloat32Array,
 			var y: float = seam_at(plot, beside, start + Vector2(i, j) * spacing)
 			var meets: bool = true
 			for k: int in [(j - 1) * wide + i - 1, (j - 1) * wide + i, j * wide + i - 1, j * wide + i]:
-				meets = meets and kinds[k] != ROCK and waters[k] == 0 and absf(heights[k] - y) <= minf(spacing, 2.0)
+				meets = meets and kinds[k] != ROCK and waters[k] == 0 and absf(heights[k] - y) <= slope_most(spacing)
 			if meets:
 				met[Vector2i(i, j)] = y
 	var sunk: Dictionary[Vector2i, float] = {}
