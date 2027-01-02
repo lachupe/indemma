@@ -12,9 +12,9 @@ fast_check: "tests/test_shader_colour_space.py"
 deep_check: "tests/shader_compile_smoke.gd, and one view of 21967 from above on each renderer"
 implementers: ["bugs-water", "e093e5f8-8aca-458c-b34c-d25e6a3335c5"]
 stage: "in-progress"
-branch: "fix/water-nobake-0102"
-worktree: "bugs-water-nobake-0102"
-assignment: {"session": "e093e5f8-8aca-458c-b34c-d25e6a3335c5", "name": "bugs-water", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "bugs-water-nobake-0102", "branch": "fix/water-nobake-0102", "started": "2027-01-02T08:05:33Z"}
+branch: "fix/water-nobake2-0102"
+worktree: "mume3d-bugs-water-0102"
+assignment: {"session": "bugs-water", "name": "bugs-water", "machine": "archalpha", "worktree": "mume3d-bugs-water-0102", "branch": "fix/water-nobake2-0102", "started": "2027-01-02T12:13:23Z"}
 ---
 
 # FIX.2532 — The mirror's water at 21967 reflects too dark from above on web and mobile
