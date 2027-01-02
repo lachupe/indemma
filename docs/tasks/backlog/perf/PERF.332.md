@@ -6,7 +6,10 @@ priority: "P2"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"measurement": "Cost of discard in the model shader on Mobile and OpenGL against the added pipelines"}
+topic_plan: "docs/plan/shader-track.md"
+fast_check: "Pipeline count a plain variant would add, from the warm-up catalogue"
+deep_check: "GPU time of opaque and shadow passes in Bree and a forest with and without discard on the laptop"
 ---
 
 # PERF.332 — Every model shader carries discard for the sight cone: measure what it costs on Mobile and OpenGL before deciding on a plain variant
