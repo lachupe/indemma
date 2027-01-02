@@ -377,7 +377,8 @@
    "door": {"is": "barn", "ours": "a heavy beam over the doorway"},
    "shutters": {"is": "", "ours": "none: a building for beasts or stores has none"},
    "not_shown": [
-    {"words": "with a huge loft looming overhead", "why": "a plan has one floor"}
+    {"words": "with a huge loft looming overhead", "why": "a plan has one floor"},
+    {"words": "along the edge of the loft up above", "why": "a plan has one floor; the hay stands in the room"}
    ]
   },
   "113070": {
@@ -816,7 +817,8 @@
    "door": {"is": "barn", "ours": "a heavy beam over the doorway"},
    "shutters": {"is": "", "ours": "none: a building for beasts or stores has none"},
    "not_shown": [
-    {"words": "approximately twenty-five yards wide, fifty yards long, and ten yards high", "why": "the room is the bake's size, and the wall stops at 6 m"}
+    {"words": "approximately twenty-five yards wide, fifty yards long, and ten yards high", "why": "the room is the bake's size, and the wall stops at 6 m"},
+    {"words": "all around you are cow stalls and troughs", "why": "the troughs stand as the room's own things; no stall is built between them"}
    ]
   },
   "438": {

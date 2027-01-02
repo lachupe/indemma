@@ -20,25 +20,35 @@ def house(side, way, opening, size=(1.0, 1.0), **more):
 
 
 class Doorways(unittest.TestCase):
+    def said(self, plan):
+        return " ".join(one.said for one in precheck.doorways_apart({"1": plan}))
+
+    def test_a_doorway_found_later_is_measured_too(self):
+        for opening, right in (((-1.0, 1.0), True), ((1.0, 3.0), False)):
+            later = house("north", [0.0, 8.0, 2.0, 2.7], opening)
+            part = {"side": "north", "ground": later["miniature_ground"], "frames": {whole_plan.ROOM: later["frames"][whole_plan.ROOM]["north"]}}
+            with self.subTest(opening=opening):
+                self.assertEqual(self.said({**house("west", [], (0.0, 0.0)), "doors": [part]}) == "", right)
+
     def test_an_opening_where_the_way_stands_is_right(self):
         for side, way, opening in (("north", [3.0, 8.0, 2.0, 2.7], (2.0, 4.0)), ("west", [-8.0, -3.0, 2.0, 2.7], (2.0, 4.0))):
             with self.subTest(side=side):
-                self.assertEqual(precheck.doorway_apart(house(side, way, opening), side), "")
+                self.assertEqual(self.said(house(side, way, opening)), "")
 
     def test_in_a_larger_room_the_way_is_measured_over_its_cells(self):
         """The barn 110385: its record says 2.667 in a room of 1.5 cells, which is 4 m along the wall."""
         way, size = [-8.0, -2.667, 2.0, 2.7], (1.0, 1.5)
-        self.assertEqual(precheck.doorway_apart(house("west", way, (3.0, 5.0), size), "west"), "")
-        self.assertIn("4.00 m along", precheck.doorway_apart(house("west", way, (1.667, 3.667), size), "west"))
+        self.assertEqual(self.said(house("west", way, (3.0, 5.0), size)), "")
+        self.assertIn("4.00 m along", self.said(house("west", way, (1.667, 3.667), size)))
 
     def test_a_house_drawn_smaller_has_a_doorway_as_much_smaller(self):
         way = [0.0, 8.0, 2.0, 2.7]
-        self.assertEqual(precheck.doorway_apart(house("north", way, (-0.65, 0.65), scale=0.65), "north"), "")
-        self.assertIn("1.30 m open of 2.00 m", precheck.doorway_apart(house("north", way, (-0.65, 0.65)), "north"))
+        self.assertEqual(self.said(house("north", way, (-0.65, 0.65), scale=0.65)), "")
+        self.assertIn("1.30 m open of 2.00 m", self.said(house("north", way, (-0.65, 0.65))))
 
     def test_an_opening_beside_the_way_or_past_the_wall_is_found(self):
-        self.assertIn("the opening 0.50 m", precheck.doorway_apart(house("north", [0.0, 8.0, 2.0, 2.7], (-1.0, 2.0)), "north"))
-        self.assertIn("past its end", precheck.doorway_apart(house("north", [9.5, 8.0, 2.0, 2.7], (-1.0, 1.0)), "north"))
+        self.assertIn("the opening 0.50 m", self.said(house("north", [0.0, 8.0, 2.0, 2.7], (-1.0, 2.0))))
+        self.assertIn("past its end", self.said(house("north", [9.5, 8.0, 2.0, 2.7], (-1.0, 1.0))))
 
 
 class Details(unittest.TestCase):
@@ -50,6 +60,7 @@ class Details(unittest.TestCase):
         self.assertEqual(len(self.found({})), 3)
         self.assertEqual(len(self.found({"hearth": {"is": True, "ours": "by the wall"}})), 2)
         self.assertEqual(len(self.found({}, [{"prop": "ladder"}])), 2)
+        self.assertEqual(len(self.found({}, [{"prop": "hay", "evidence": "a ladder by the loft"}])), 3)
         self.assertEqual(len(self.found({"not_shown": [{"words": "A ladder leads up to the loft", "why": "the roof is low"}]})), 1)
 
 
@@ -57,6 +68,14 @@ class Lists(unittest.TestCase):
     def test_a_floor_missing_changed_or_left_over_is_found(self):
         found = precheck.floors_apart({"1": "planks", "2": "earth", "3": "planks"}, {"1": "planks", "2": "planks", "4": "earth"})
         self.assertEqual([one.room for one in found], ["2", "3", "4"])
+
+
+    def test_a_room_asked_for_keeps_its_own_findings_and_the_list_of_houses(self):
+        site = mock.Mock(records={})
+        found = [precheck.Finding("plans", room, "x") for room in ("1-2", "3", whole_houses.OUT.stem)]
+        with (mock.patch.object(precheck, "plans_apart", return_value=found), mock.patch.object(precheck, "floors_apart", return_value=[]), mock.patch.object(precheck.whole_floors, "compute"),
+              mock.patch.object(whole_houses, "stored", return_value=[]), mock.patch.object(whole_plan, "forms", return_value={})):
+            self.assertEqual([one.room for one in precheck.looked_at(site, {}, ["2"])], ["1-2", whole_houses.OUT.stem])
 
 
 class Command(unittest.TestCase):
