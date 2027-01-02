@@ -1331,11 +1331,11 @@ class UserRemarks(unittest.TestCase):
             result = laid(framed)
             for e in open_sides:
                 self.assertFalse(result["pieces"].get(e["key"]), (framed, e["key"]))
-                self.assertEqual(result["held"].get(e["key"]), "bridge")
+                self.assertEqual(result["held"].get(e["key"]), sc.UNSTATED, "open on purpose, not closed by a parapet")
             self.assertTrue(any(result["pieces"].get(e["key"]) for e in banks), "the banks keep their growth")
         with mock.patch.object(sk, "lay", return_value=[]):
             railed = laid(True, {"blocker": sk.KIT})
-        self.assertFalse({railed["held"].get(e["key"]) for e in open_sides} & {"bridge"}, "a kit's railing is the bridge's own and stays")
+        self.assertFalse({railed["held"].get(e["key"]) for e in open_sides} & {"bridge", sc.UNSTATED}, "a kit's railing is the bridge's own and stays")
         walled = dict(closed("g1", "north"), b="h", dir_b="south", closure_a=stated, closure_b={"kind": "wall"})
         self.assertEqual(sm.bridge_open_sides([walled, *banks, *ways]), set(), "a neighbour's own wall and an unstated side stay")
 

@@ -1176,7 +1176,7 @@ def prepare(world, edges, doc, ground, flat=(), bridges=(), support=None, beside
             held[key] = "bridge"; counts["bridge_deck_sides"] += 1; continue
         if key in bridge_open and not rec.get("same_as") and ("blocker" in rec or "entrance" in rec or sb.body_of(rec)) \
                 and rec.get("blocker") != sk.KIT and rec.get("reason") != "kit_client":
-            held[key] = "bridge"; counts["bridge_open_sides"] += 1; continue
+            held[key] = sc.UNSTATED; counts["bridge_open_sides"] += 1; continue
         if key in seated and e and key not in city and not side_miniature.kept(rec):
             held[key] = side_miniature.HELD; counts["miniature_land_sides"] += 1; continue
         if key in crowned and e and key not in city and not rec.get("same_as"):
