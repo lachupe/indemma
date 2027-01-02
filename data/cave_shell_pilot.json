@@ -28,7 +28,8 @@
       "68",
       "73",
       "12822",
-      "116452"
+      "116452",
+      "7900"
     ],
     "rough": [
       "36",
@@ -302,6 +303,7 @@
     "119764": "FIX.2246 (the user, 2026-12-30: no hewn wall panels); the words: \"rough hewn stone\". Undo: drop 119764 from finish.rough and this line.",
     "12822": "FIX.2246 (the user, 2026-12-30: no hewn wall panels); Underground Stream, the words (of 116452): \"hewn out by centuries of the water\". Undo: drop 12822 from finish.natural and this line.",
     "116452": "FIX.2246 (the user, 2026-12-30: no hewn wall panels); Underground Stream, the words: \"hewn out by centuries of the water\". Undo: drop 116452 from finish.natural and this line.",
+    "7900": "FIX.2514 opened its sky, so it lost its masonry claim and left the cave shell, between 7899 and 7901 which the shell draws; Along a Stone Wall, the words: \"natural corridor\". Undo: drop 7900 from finish.natural and this line.",
     "12816": "FIX.2246 (the user, 2026-12-30: no hewn wall panels); the words: \"bare stone can be seen forming the walls and roof\"; finished, since a rough wall over its earth floor leaves a slit beside the way north (measured 0.85). Undo: move 12816 back to finish.rough and restore this line.",
     "12817": "FIX.2246 (the user, 2026-12-30: no hewn wall panels); Store Room, the words (of 12816): \"bare stone can be seen forming the walls and roof\". Undo: drop 12817 from finish.rough and this line.",
     "12819": "FIX.2246 (the user, 2026-12-30: no hewn wall panels); The Armoury, the words: \"This room is apparently an armoury\". Undo: drop 12819 from finish.rough and this line.",

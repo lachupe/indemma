@@ -61,6 +61,7 @@ from bake.side_pieces import tree_heights
 from bake.side_pieces import side_census as census
 from bake.side_pieces.side_census import exempt_spans
 from bake.side_pieces import city_fillers
+from bake.side_pieces import home_clear
 from bake.side_pieces import side_bodies as sb
 from bake.side_pieces import side_city as sc_city, city_ring
 from bake.side_pieces import side_compose as sc
@@ -1283,11 +1284,12 @@ def prepare(world, edges, doc, ground, flat=(), bridges=(), support=None, beside
     for key, edge in rims.items():
         geos[key].seen(rise.on_rim(geos[key].look, edge["kind"]))
     openings = mouth_opening.near(mouth_opening.boxes(world, edges, world.get("mouth_openings") or {}), by_key, geos)
+    homes = home_clear.near(home_clear.boxes(world, edges), by_key, geos)
     return types.SimpleNamespace(
         bodies=bodies, bridge_sides=bridge_sides, bridges=bridges, buildings=buildings, by_key=by_key, by_kind=by_kind, by_role=by_role,
         city=city, closed_lines=closed_lines, counts=counts, deck=deck, doc=doc, edges=edges, entered=entered, failures=failures,
         flat=flat, framed_lines=framed_lines, gate_yield=gate_yield, village_ways=city_ring.village_ways(world, edges, sides), gem_lines=gem_lines, gems=gems, geos=geos, ground=ground, support=ground if support is None else support,
-        handed=handed, held=held, index=index, inside=inside, interface=interface, joined=joined, knobs=knobs, laid_inside=laid_inside,
+        handed=handed, held=held, homes=homes, index=index, inside=inside, interface=interface, joined=joined, knobs=knobs, laid_inside=laid_inside,
         landed=landed, lone=lone, made_fine=made_fine, materials=materials, model_boxes=model_boxes, mouth_laid=mouth_laid, openings=openings, over=over,
         over_wall=over_wall, pieces=pieces, plot_spans=plot_spans, plots=plots, rims=rims, runs=runs, seated=seated, sides=sides, taken=taken,
         takers=takers, to_outside=to_outside, touch=touch, tower_gate=tower_gate, towered=towered, trimmed=trimmed, unproven=unproven,
@@ -1475,6 +1477,8 @@ def candidates(c, key, given=()):
         out["wall_extra"] = sw.wet_spans(g, ground) + yielded
         counts["village_way_sides"] += 1; counts["cleared_for_ways"] += cleared
         by_kind["enclosure:" + way_kind] += len(out["stones"]); by_role.update(p.role for p in out["stones"])
+    if c.homes.get(key) and out["stones"]:
+        out["stones"] = home_clear.clear(sys.modules[__name__], out["g"], out["stones"], c.homes[key], support, corridors_near(index, *box_of(out["g"])))
     if c.openings.get(key) and out["stones"]:
         out["stones"], spans = mouth_opening.clear(sys.modules[__name__], out["g"], out["stones"], c.openings[key], c.support)
         out["wall_extra"] = list(out["wall_extra"]) + spans
@@ -2784,6 +2788,7 @@ def stage(map_path, out_dir, overlays_dir, shell, frames_to=None, book=None, mem
         doc["sides"][e["key"]] = rec
     world["landforms"] = {rid: r["landform"] for rid, r in heights["rooms"].items() if r.get("landform")}; world["canyon_walls"] = {rid: r["canyon_walls"] for rid, r in heights["rooms"].items() if r.get("canyon_walls")}
     world["mouth_laid"], world["building_laid"] = mouth_opening.footprints_of(out_dir), sm.building_laid_of(out_dir)
+    world["home_fronts"] = home_clear.fronts_of(out_dir)
     free_laid_rock(doc, table["edges"], world["building_laid"])
     world["takers"] = st.boxes_of(folder, world["rooms"])
     world["course_faces"], world["mouth_knobs"] = sm.course_faces_of(out_dir), sm.mouth_knobs_of(out_dir)
