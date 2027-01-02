@@ -62,3 +62,7 @@ ticket's evidence, undo and visual status distinct; headless green alone is not 
 ## Found by the map edit session, 2027-01-02
 
 Seen in pictures of 2027-01-01 while MAPEDIT.1819 (water under bridges) was checked.
+
+## Request 2027-01-02
+
+Capture rooms: 7131, 105228 Request: the map edit session's own find in pictures. A tree stands in the river at 7131, bushes hang in the air at 105228. Solve it for growth at water as a class.
