@@ -120,9 +120,34 @@ class Size(unittest.TestCase):
             self.skipTest("no compiler or graphics libraries for the stub device")
         found, mesa = size.sizes()
         print("land shader size, Mesa %s: %s" % (mesa, {k: v for k, v in found.items() if "sends" not in k}))
-        if mesa != size.GATE_MESA:
-            self.skipTest("the gate of %d counts with Mesa %s, this is Mesa %s" % (size.GATE, size.GATE_MESA, mesa))
+        self.assertEqual(mesa, size.GATE_MESA, "the pinned compiler in %s did not answer; remove the folder to fetch it again" % size.pinned_folder())
         self.assertLessEqual(found["land, Mobile"], size.GATE)
+
+    def test_the_land_reads_no_more_textures_at_most_than_the_gate(self):
+        for name, (total, by_call) in size.read_counts().items():
+            self.assertLessEqual(total, size.READS_GATE, "%s: %s" % (name, by_call))
+
+
+class Reads(unittest.TestCase):
+    def count(self, body, more=""):
+        return size.reads("const int MOST = 3;\n%s\nvoid fragment() {\n%s\n}\n" % (more, body))[0]
+
+    def test_a_loop_multiplies_what_it_holds_and_a_call_is_followed(self):
+        helper = "float two(vec2 p) {\n\treturn texture(a, p).r + textureLod(a, p, 0.0).r;\n}"
+        self.assertEqual(self.count("for (int k = 0; k < MOST + int(min(cover_strength, 0.0)); k++) {\n\tx += two(p);\n}\nx += texelFetch(a, ivec2(0), 0).r;", helper), 7)
+
+    def test_both_sides_of_a_branch_count(self):
+        self.assertEqual(self.count("if (x > 0.0) {\n\ty = texture(a, p).r;\n} else {\n\ty = textureGrad(a, p, d, d).r;\n}"), 2)
+
+    def test_an_inclusive_bound_and_nested_loops(self):
+        self.assertEqual(self.count("for (int j = -1; j <= 1; j++) {\n\tfor (int i = -1; i <= 1; i++) {\n\t\ty += texture(a, p).r;\n\t}\n}"), 9)
+
+    def test_a_loop_without_a_known_end_is_refused(self):
+        with self.assertRaises(ValueError):
+            self.count("for (int k = 0; k < some_count; k++) {\n\ty += texture(a, p).r;\n}")
+
+    def test_textureSize_is_no_read(self):
+        self.assertEqual(self.count("ivec2 s = textureSize(a, 0);"), 0)
 
 
 if __name__ == "__main__":
