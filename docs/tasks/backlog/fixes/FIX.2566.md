@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "A bashed animal falls by an animation and gets up again"}
+topic_plan: "self"
+fast_check: "combat_smoke"
+deep_check: "occupant_bodies_smoke, riding_smoke"
 ---
 
 # FIX.2566 — A bashed cow, boar or wolf tips over stiffly: no fall is played although the body has one
