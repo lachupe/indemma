@@ -162,10 +162,10 @@ class Blocks(unittest.TestCase):
             self.assertEqual(row.tobytes(), field.segment(x, y, *line).tobytes())
         for row, box in zip(field.rect_rows(field.rects(boxes), x, y), boxes, strict=True):
             self.assertEqual(row.tobytes(), field.rounded_rect(x, y, *box).tobytes())
-        bend, end = [(160.0, 160.0), (176.0, 160.0), (180.0, 171.0)], (176.0, 160.0, 1, 0)
+        bend, end = [(160.0, 160.0), (176.0, 160.0), (180.0, 171.0)], (176.0, 160.0, 1, 0, 1.2)
         tube, square, none = field.Hollows([(bend, 2.6, False, end), (bend, 3.0, True, None), (bend[:1], 2.6, False, None)])(x, y)
         first, second = (field.segment(x, y, *a, *b) for a, b in itertools.pairwise(bend))
-        self.assertEqual(tube.tobytes(), np.maximum(np.minimum(first - 2.6, second - 2.6), (x - 176.0) * 1 + (y - 160.0) * 0 - field.STUB_PAST).tobytes())
+        self.assertEqual(tube.tobytes(), np.maximum(np.minimum(first - 2.6, second - 2.6), (x - 176.0) * 1 + (y - 160.0) * 0 - 1.2).tobytes())
         self.assertEqual(square.tobytes(), np.minimum(field.rounded_rect(x, y, 168.0, 160.0, 11.0, 3.0, 3.0 * 0.3), second - 3.0).tobytes())
         self.assertTrue((none == field.FAR).all())
 

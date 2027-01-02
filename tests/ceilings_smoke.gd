@@ -348,7 +348,15 @@ func run() -> void:
 	check(again.mesh == tunnel.mesh, "A ceiling is built once and shared")
 	again.free()
 
+	var unroofed := "a house without a roof"
+	window.roofing.lidless[unroofed] = true
+	var changes: int = window.roofing.roof_changes
 	window.roofing.set_ceilings(false)
+	check_eq(window.roofing.roof_changes, changes + 1, "The ceilings going away is one change of the roofs")
+	check(window.roofing.lidless.has(unroofed), "and no house without a roof is forgotten")
+	window.roofing.set_ceilings(false)
+	check_eq(window.roofing.roof_changes, changes + 1, "Ceilings already gone change nothing")
+	window.roofing.lidless.erase(unroofed)
 	for id: String in expected:
 		check(not views[id].ceiling.visible, "Room %s's ceiling is hidden again outside first person" % id)
 	window.queue_free()
@@ -637,10 +645,9 @@ func run() -> void:
 			for id: String in ["42130", "42129"]:
 				var hall_member: Dictionary = RoomCeiling.outline_of(as_laid.catalogue, as_laid.overlay, id)
 				check(not RectIndex.above(as_laid.catalogue.layout, id).is_empty(), "A room stands over %s of the Blackened Hall" % id)
-				check(str(hall_member["hall_id"]) == str(hall_south["hall_id"]) and not str(hall_member["hall_id"]).is_empty()
-					and is_equal_approx(float(hall_member["edge"]), float(hall_south["edge"])) and is_equal_approx(float(hall_member["rise"]), float(hall_south["rise"]))
-					and float(hall_member["lift"]) > 2.0,
-					"%s of the Blackened Hall stands as high as the hall, whatever stands over it: %s against %s" % [id, hall_member, hall_south])
+				check(str(hall_member["hall_id"]).is_empty() and RoomCeiling.lid_of(hall_member) <= RoomCeiling.cap_under(1) + 0.001,
+					"%s of the Blackened Hall stays under the floor built over it: %s" % [id, hall_member])
+			check(float(hall_south["lift"]) > 2.0 and not str(hall_south["hall_id"]).is_empty(), "The Blackened Hall itself stands high: %s" % hall_south)
 			var hall_heights: Dictionary = {}
 			var hall_uneven: Array[String] = []
 			for key: Variant in as_laid.overlay.data["rooms"]:

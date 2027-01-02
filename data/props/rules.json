@@ -3286,6 +3286,16 @@
 						}
 					]
 				},
+				"vented": {
+					"_comment": "By hand (FEAT.932): the dwarven forge whose smoke pipe goes on up into the roof (MapProps.raise_flue).",
+					"pieces": [
+						{
+							"piece": "m3_dwarven_forge",
+							"height": 2.05
+						}
+					],
+					"flue": {"at": [0.25, -0.7], "from": 2.0, "wide": 0.14}
+				},
 				"orcish": {
 					"_comment": "By hand (FEAT.776, data/props/meshy_kits/orcish-generated.json): in a room orcs built or hold, one forge of boulders with its bellows in place of the anvil and barrel; a cold or ruined one is the anvil on its stump, the forge's embers being painted on.",
 					"pieces": [

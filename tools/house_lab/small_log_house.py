@@ -221,9 +221,9 @@ class SmallLogHouse:
         for row in self.rows:
             if row["part"] != "gable":
                 continue
-            side = row["key"].rpartition("-")[2]
-            axis, way, _yaw = SIDES[side]
             points = np.asarray(row["points"], float) + row["origin"]
+            side = self.gable_sides[int(points[:, SIDES[self.gable_sides[0]][0]].mean() > 0)]
+            axis, way, _yaw = SIDES[side]
             face = points[way * points[:, axis] > (way * points[:, axis]).mean()]
             face[:, axis] = way * (self.wall[side] + (0.14 if plain else -0.02))
             self.add("log" if plain else "core", face, self.outward(side), self.tones["log"] * (0.93 if plain else GROOVE * 0.85))

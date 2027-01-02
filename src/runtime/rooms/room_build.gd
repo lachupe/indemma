@@ -137,7 +137,6 @@ func read_sides(id: String) -> Array[Dictionary]:
 	var ways: BakedEdges = BakedEdges.of(catalogue)
 	var pieces: SidePieces = SidePieces.of(ways) if ways != null and ways.loaded() else null
 	var socket: Vector2 = BuildingIndex.resolved(catalogue, "sockets").get(id, Vector2.ZERO)
-	var courses := BuildingIndex.resolved(catalogue, "courses")
 	var kinds := TypedRead.dict(overlay.resolve(catalogue, id), "side_kinds") if overlay != null else {}
 	var floor: float = NAN
 	var found: Array[Dictionary] = []
@@ -160,7 +159,7 @@ func read_sides(id: String) -> Array[Dictionary]:
 			found.back()["way"] = way
 			found.back()["room"] = id
 			found.back()["shut_runs"] = pieces.own_wall_runs(layout, id, key, floor, true)
-		var course := TypedRead.dict(courses, key)
+		var course := HouseDoor.course_of(catalogue, key, id)
 		if not course.is_empty():
 			found.back()["walled"] = true
 			found.back()["stretches"] = pieces.room_spans(layout, key, id, side, TypedRead.arr(course, "spans"))
@@ -169,7 +168,7 @@ func read_sides(id: String) -> Array[Dictionary]:
 		if found.back()["walled"]:
 			var run: Array = found.back()["stretches"]
 			for more: String in pieces.keys_along(ways, layout, id, side).slice(1):
-				var spans := TypedRead.arr(TypedRead.dict(courses, more), "spans") if courses.has(more) else pieces.wall_spans(pieces.wall_layout(more))
+				var spans := HouseDoor.laid_spans(catalogue, pieces, more, id)
 				run = run + pieces.room_spans(layout, more, id, side, spans)
 			found.back()["stretches"] = run
 		var finish := TypedRead.dict(BuildingIndex.resolved(catalogue, "finishes"), id)

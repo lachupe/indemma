@@ -17,6 +17,20 @@ var _step: int = 0
 var _parts: Array[PackedByteArray] = []
 
 
+static func packed(payload: PackedByteArray) -> PackedByteArray:
+	var count: int = floori(float(payload.size()) / SHARE) + 1
+	var out: PackedByteArray = MAGIC.to_ascii_buffer()
+	out.resize(HEAD + count * WORD)
+	out.encode_u32(WORD, FileAccess.COMPRESSION_DEFLATE)
+	out.encode_u32(WORD * 2, SHARE)
+	out.encode_u32(WORD * 3, payload.size())
+	for at: int in count:
+		var block: PackedByteArray = payload.slice(at * SHARE, mini((at + 1) * SHARE, payload.size())).compress(FileAccess.COMPRESSION_DEFLATE)
+		out.encode_u32(HEAD + at * WORD, block.size())
+		out.append_array(block)
+	return out
+
+
 static func read(path: String, fingerprint: bool = false) -> CompressedFile:
 	var made := CompressedFile.new()
 	made.take_file(path, fingerprint)

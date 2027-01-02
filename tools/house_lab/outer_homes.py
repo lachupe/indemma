@@ -14,7 +14,7 @@ if not __package__:
 
 from bake.room_rules.side_records import kit_house
 from bake.ways import way_records
-from tools.house_lab import home_site, homes
+from tools.house_lab import home_site, homes, whole_plan
 
 OUT_PATH = ROOT / "data" / "house_kit" / "outer" / "homes.json"
 
@@ -57,6 +57,11 @@ OPEN_HOMES: tuple[tuple[str, str, dict], ...] = (
 )
 
 OPERABLE_HOMES: tuple[tuple[str, str, dict], ...] = (
+    ("space:shepherd-s-home", "hut", {"body": (5.8, 4.4), "drip": whole_plan.forms()["110528"]["roof_overhang"]["is"], "wall": "board", "shutter": "637057", "chimney": "left", "window_sides": ("right",), "note": "The west light faces away from the stove. The door retains muted green paint."}),
+    ("space:herder-s-lodge", "cabin", {"body": (5.8, 4.6), "wall": "log", "chimney": "", "window_sides": ("back",), "note": "A single shuttered opening looks south over the crevice."}),
+    ("space:inside-a-cottage", "cottage", {"body": (6.4, 5.0), "drip": whole_plan.forms()["104543"]["roof_overhang"]["is"], "verge": whole_plan.forms()["104543"]["roof_verge"]["is"], "wall": "stone", "chimney": "", "window_sides": (), "note": "Rough stone under slate; the cold chimney stands on the back wall of its whole house. The slate hangs 0.30 m out, clear of the road."}),
+    ("space:lumberjack-s-hut-2", "hut", {"body": (6.0, 5.0), "drip": whole_plan.forms()["118007"]["roof_overhang"]["is"], "verge": whole_plan.forms()["118007"]["roof_verge"]["is"], "wall": "board", "chimney": "back", "window_sides": ("left",), "note": "Sawn boards under shingles; the picture window looks west, the fire stands on the north wall."}),
+    ("space:an-abandoned-hut-2", "hut", {"body": (5.8, 5.0), "drip": whole_plan.forms()["105513"]["roof_verge"]["is"], "verge": whole_plan.forms()["105513"]["roof_overhang"]["is"], "wall": "board", "boards": whole_plan.forms()["105513"]["wall_colour"]["is"], "chimney": "", "window_sides": ("front",), "note": "Old grey boards with cracks between them; its gable stands over the door and keeps clear of the trail, the eaves hang over the two sides."}),
     ("space:house-99026", "cabin", {"porch": False, "chimney": "", "note": "a small house used to rest from field work, with ways to the south and east yards"}),
     ("space:a-farmer-s-hut", "hut", {}),
     ("space:house-13125", "cabin", {}),
@@ -163,7 +168,7 @@ def operable_home_plan(look: homes.Look, seed: str, old: bool, members: list[str
     for end in row["faces"].values():
         if [end["window"]["width"], end["window"]["height"]] != size:
             raise ValueError(f"{seed}: {key} has incompatible door openings")
-    laid = homes.laid(homes.fitted(look, size), seed, face["dir"], [face["room"], face["dir"]])
+    laid = homes.laid(homes.fitted(look, size, row["leaf"]["kind"]), seed, face["dir"], [face["room"], face["dir"]])
     return laid | {"old": old, "rooms": members, "way": key, "way_opening": size, "leaf_kind": row["leaf"]["kind"]}
 
 
@@ -186,7 +191,9 @@ def overridden(look: homes.Look, overrides: dict, space: str, door_side: str) ->
     elif overrides.get("wall") == "log":
         look = replace(look, wall="log", paint="")
     elif overrides.get("wall") == "board":
-        look = replace(look, wall="board", paint=homes.pick(homes.table()["paints"]["board"], space, "paint"))
+        look = replace(look, wall="board", paint=overrides.get("boards") or homes.pick(homes.table()["paints"]["board"], space, "paint"))
+    if "body" in overrides:
+        look = replace(look, ends=("gable", "gable"), porch=False, extra="", shutter=overrides.get("shutter", look.shutter))
     if overrides.get("privy"):
         look = replace(look, window_sides=(), shutters=False, chimney="", extra="", porch=False)
     if "open_sides" in overrides:
@@ -212,6 +219,15 @@ def overridden(look: homes.Look, overrides: dict, space: str, door_side: str) ->
     return look
 
 
+def stamp_floor(outside: dict, fronts: dict, heights: dict) -> float:
+    room = outside["room"]
+    key = f"{room}:{outside['dir']}"
+    seat = fronts.get(key)
+    if not seat or "rise" not in seat:
+        raise ValueError(f"{key}: the stamped house needs its front seat")
+    return heights[room]["floor"] + seat["rise"]
+
+
 def build_outer_homes(world_root: Path | None = None, only: frozenset[str] = frozenset()) -> dict:
     unknown = only - {space for space, _, _ in OPEN_HOMES + OPERABLE_HOMES}
     if unknown:
@@ -224,6 +240,7 @@ def build_outer_homes(world_root: Path | None = None, only: frozenset[str] = fro
     rows = way_records.read_sides(way_records.path_in(base / "data" / "world"))
     ground = home_site.read(base / "data" / "world", world.spaces)
     spaces = {}
+    heights = None
     for operable, group in ((False, OPEN_HOMES), (True, OPERABLE_HOMES)):
         for space, kind, overrides in group:
             if only and space not in only:
@@ -237,7 +254,13 @@ def build_outer_homes(world_root: Path | None = None, only: frozenset[str] = fro
             door = tuple(at * home_site.CELL_UNITS + toward + along for at, toward, along in zip(fit["at"], fit["toward"], outside["window"]["at"], strict=True))
             middle = tuple(at - off for at, off in zip(door, face["window"]["at"], strict=True))
             ways = tuple((homes.compass_to_local(held["dir"], face["dir"]), *middle, *(at + off for at, off in zip(middle, held["window"]["at"], strict=True))) for held in further)
-            site = home_site.Site(space, door, face["dir"], record["land"], ways)
+            if "body" in overrides:
+                if heights is None:
+                    heights = world.read(str(base / "data" / "world" / "heights.json"))["rooms"]
+                land = stamp_floor(outside, world.fronts, heights)
+            else:
+                land = record["land"]
+            site = home_site.Site(space, door, face["dir"], land, ways)
             texts = {room: world.rooms[room]["text"].partition(" . ") for room in members}
             indoor = [room for room in members if world.rooms[room].get("indoor")] or members
             read = {room: (world.rooms[room]["look"].get("materials") or {}) for room in indoor}
@@ -246,7 +269,7 @@ def build_outer_homes(world_root: Path | None = None, only: frozenset[str] = fro
                                           {room: kit_house.falling_named(texts[room][0], texts[room][2]) for room in indoor})
             text = " ".join(part for _, _, part in texts.values()) + " " + world.rooms[face["far"]]["text"]
             near = replace(ground, homes={k: r for k, r in ground.homes.items() if k != space})
-            look = home_site.chosen(site, kind, text, near, depth=overrides.get("depth"))
+            look = home_site.chosen(site, kind, text, near, depth=overrides.get("depth"), body=overrides.get("body"), drip=overrides.get("drip"), verge=overrides.get("verge"))
             look = rough_room_windows(look, face["room"], {room: world.rooms[room] for room in members}, face["dir"])
             other_dirs = sorted({
                 f["dir"] for rk, r in rows.items() if rk != key

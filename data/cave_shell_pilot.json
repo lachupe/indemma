@@ -1,11 +1,17 @@
 {
-  "about": "The places the cave shell (FEAT.212, poc/cave-shell-v2) is built for and their hand-read values. finish: how straight a room's walls run (unlisted: natural if plain, rough if cut rock, else it keeps its kit); built holds a room to its kit whatever is found, for a room of a waved frame that no one has taken into the shell. ceiling: units over the floor, or \"unseen\" (lost in darkness); ceiling_why: what rows of ceiling stand for -> their evidence. tunnels: cave rooms run as one round tube: width and height in units, bowl how far the floor rises from the middle of the tube to its walls. top: how high the rock's top stands in the map view, whatever the ceiling. Reach past a room (a vast place you see but cannot walk) comes from data/overlays/places_envelopes.json, and `reach` here overrides it by hand (units per side letter). domes: a hall of several rooms under one vault: height, units over its floor to the vault's top; hole, how wide the smoke hole in it is (0: none). passages: a room whose ways and hollow run as one passage of a hand width (units) and height: width, height, why. pits: a pit in a room's floor: at, units east and north of the room's middle; radius, one number for a round pit or the two half-axes of an oval, the first along east; turn, degrees the oval is turned from east to north (left out: 0); depth under the floor. chasms: a drop beside rooms: sides, room -> the sides of it that fall away; wide, how many cells out from each; depth under the floor. Map-wide, the reading data supplies these. finish_why: room -> the evidence (who, when, why, Undo) for a room put in finish by hand.",
+  "about": "The places the cave shell (FEAT.212, poc/cave-shell-v2) is built for and their hand-read values. finish: how straight a room's walls run (unlisted: natural if plain, rough if cut rock, else it keeps its kit); built holds a room to its kit whatever is found, for a room of a waved frame that no one has taken into the shell. ceiling: units over the floor, or \"unseen\" (lost in darkness); ceiling_why: what rows of ceiling stand for -> their evidence. tunnels: cave rooms run as one round tube: width and height in units, bowl how far the floor rises from the middle of the tube to its walls. work: the cut stone a room of the form worked is told to have: bays, decorated (piers and ribs) or brick (joints cut into its walls). open_ends: the sides of rooms of the form worked that are open across their whole width where the room runs out over a void, and no wall stands. top: how high the rock's top stands in the map view, whatever the ceiling. Reach past a room (a vast place you see but cannot walk) comes from data/overlays/places_envelopes.json, and `reach` here overrides it by hand (units per side letter). domes: a hall of several rooms under one vault: height, units over its floor to the vault's top; hole, how wide the smoke hole in it is (0: none). passages: a room whose ways and hollow run as one passage of a hand width (units) and height: width, height, why. pits: a pit in a room's floor: at, units east and north of the room's middle; radius, one number for a round pit or the two half-axes of an oval, the first along east; turn, degrees the oval is turned from east to north (left out: 0); depth under the floor. chasms: a drop beside rooms: sides, room -> the sides of it that fall away; wide, how many cells out from each; depth under the floor. Map-wide, the reading data supplies these. plain_walls: a frame whose tool-cut walls keep their plain form, without the squarish faces of blocks.cut(), and why. hewn_kept: a frame whose caves with worked walls by their words keep their old hewn stone on a side they share with a built room, and why. finish_why: room -> the evidence (who, when, why, Undo) for a room put in finish by hand.",
   "frames": [
     "space:the-old-orc-caves",
     "space:sloping-corridor"
   ],
   "finish": {
     "natural": [
+      "99010",
+      "123180",
+      "123175",
+      "123177",
+      "123178",
+      "123186",
       "15283",
       "8147",
       "8148",
@@ -22,7 +28,8 @@
       "68",
       "73",
       "12822",
-      "116452"
+      "116452",
+      "7900"
     ],
     "rough": [
       "36",
@@ -161,7 +168,6 @@
       "102848",
       "102850",
       "103014",
-      "99010",
       "95233",
       "17496",
       "110064",
@@ -179,9 +185,34 @@
       "113249",
       "113260",
       "113264"
+    ],
+    "worked": [
+      "17523",
+      "97403",
+      "119452",
+      "97404",
+      "119451",
+      "37519",
+      "37522",
+      "37768",
+      "111034",
+      "0",
+      "10",
+      "14",
+      "15",
+      "35",
+      "97369",
+      "1",
+      "97406",
+      "119143",
+      "119144"
     ]
   },
   "finish_why": {
+    "37519": "FEAT.939 (the user, 2027-01-01, on the picture of the old side walls here: \"this IS THE CITY KIT. Don't use this sides, use what dwarf kit uses for blue mountains, use cave system.\"); the words: \"This grand hallway continues east-west here\", \"The walls here are made of the same black stone found in the surrounding areas, and the carvings present are still as detailed as when first made\". Undo: drop 37519 from finish.worked and from open_ends, and this line.",
+    "37522": "FEAT.939 (the user, 2027-01-01, on the picture of the old side walls here: \"this IS THE CITY KIT. Don't use this sides, use what dwarf kit uses for blue mountains, use cave system.\"); the words: \"This grand hallway obviously served an important function at one time\", \"the darkened recesses of the vaulted ceiling\". Undo: drop 37522 from finish.worked and from open_ends, and this line.",
+    "37768": "FEAT.939 (the user, 2027-01-01, on the picture of the old side walls here: \"this IS THE CITY KIT. Don't use this sides, use what dwarf kit uses for blue mountains, use cave system.\"); the words: \"The majestic columns and mosaic patterns characteristic of this portion of Khazad-dum have here been totally destroyed\": plain walls, no piers. Undo: drop 37768 from finish.worked and this line.",
+    "111034": "FEAT.939 (the user, 2027-01-01, on the picture of the old side walls here: \"this IS THE CITY KIT. Don't use this sides, use what dwarf kit uses for blue mountains, use cave system.\"); the words: \"The statues lining the wall are completely encased in skins of mould and lichen\": a wall to line, no piers named. Undo: drop 111034 from finish.worked and from open_ends, and this line.",
     "11641": "MAPEDIT.1836: a flooded burial hall cut under the city, \"tall pillars rise up out of the water ... carved with letters that have been worn away\": worked stone, so its walls run straight. The same shell as the Tube. Undo: drop 11641 to 11652 from finish.finished and this line.",
     "36": "FEAT.912. \"hewn into the solid rock\": cut by tools in a mine, neither natural nor finely finished like the halls. Undo: drop 36 from finish.rough and this line.",
     "60": "FEAT.912 (the user, 2026-12-30: \"Why not use cave code for this?\"); FIX.537, the user's choice for the great cavern's walls: \"Rough natural rock\". Undo: drop the nine from finish.natural, this line, and the frame's rows of only, isles, dark, reach, pits and waves.",
@@ -272,6 +303,7 @@
     "119764": "FIX.2246 (the user, 2026-12-30: no hewn wall panels); the words: \"rough hewn stone\". Undo: drop 119764 from finish.rough and this line.",
     "12822": "FIX.2246 (the user, 2026-12-30: no hewn wall panels); Underground Stream, the words (of 116452): \"hewn out by centuries of the water\". Undo: drop 12822 from finish.natural and this line.",
     "116452": "FIX.2246 (the user, 2026-12-30: no hewn wall panels); Underground Stream, the words: \"hewn out by centuries of the water\". Undo: drop 116452 from finish.natural and this line.",
+    "7900": "FIX.2514 opened its sky, so it lost its masonry claim and left the cave shell, between 7899 and 7901 which the shell draws; Along a Stone Wall, the words: \"natural corridor\". Undo: drop 7900 from finish.natural and this line.",
     "12816": "FIX.2246 (the user, 2026-12-30: no hewn wall panels); the words: \"bare stone can be seen forming the walls and roof\"; finished, since a rough wall over its earth floor leaves a slit beside the way north (measured 0.85). Undo: move 12816 back to finish.rough and restore this line.",
     "12817": "FIX.2246 (the user, 2026-12-30: no hewn wall panels); Store Room, the words (of 12816): \"bare stone can be seen forming the walls and roof\". Undo: drop 12817 from finish.rough and this line.",
     "12819": "FIX.2246 (the user, 2026-12-30: no hewn wall panels); The Armoury, the words: \"This room is apparently an armoury\". Undo: drop 12819 from finish.rough and this line.",
@@ -288,7 +320,13 @@
     "102848": "FIX.2246; held to its kit: its frame is in a wave for the rock rooms beside it, the words: \"rounded barrel-roof of the passage\". Undo: drop 102848 from finish.built and this line.",
     "102850": "FIX.2246; held to its kit: its frame is in a wave for the rock rooms beside it, the words: \"barrel roofs of its two arms meet\". Undo: drop 102850 from finish.built and this line.",
     "103014": "FIX.2246; held to its kit: its frame is in a wave for the rock rooms beside it, the words: \"window to the north lights up the hallway\". Undo: drop 103014 from finish.built and this line.",
-    "99010": "FIX.2246; held to its kit: the way to the stream beside it would be a narrow tunnel (the shell built and measured). Undo: drop 99010 from finish.built and this line.",
+    "99010": "FEAT.932 (the user, 2027-01-01: \"Get rid of ALL the old hewn panels, including in worked stone rooms. Keep the surface, use the cave system.\"); a natural cave by its words: \"There is no space to stand on either side of the water, except here on the craggy beach\". Held to its kit before, for the way to the stream would have been a narrow tunnel; its row in passages makes that way wide. Undo: move 99010 from finish.natural back to finish.built, drop its row from passages and this line.",
+    "123180": "FEAT.932 (the user, 2027-01-01: \"Cave system is supposed to replace caves, caverns and similar.\"); a dug tunnel by its words, not masonry: \"The wide earth tunnel here takes a swift turn\". Undo: drop 123180 from finish.natural and this line.",
+    "123175": "FEAT.932 (the user, 2027-01-01: \"Cave system is supposed to replace caves, caverns and similar.\"); rock by its words, not masonry: \"Three twisted tunnels make a rough intersection here\". Undo: drop 123175 from finish.natural and this line.",
+    "123177": "FEAT.932 (the user, 2027-01-01: \"Cave system is supposed to replace caves, caverns and similar.\"); rock by its words, not masonry: \"long and otherwise featureless tunnel\". Undo: drop 123177 from finish.natural and this line.",
+    "123178": "FEAT.932 (the user, 2027-01-01: \"Cave system is supposed to replace caves, caverns and similar.\"); rock by its words, not masonry: \"a massive hole penetrates its roof\". Undo: drop 123178 from finish.natural and this line.",
+    "123186": "FEAT.932 (the user, 2027-01-01: \"Cave system is supposed to replace caves, caverns and similar.\"); rock by its words, not masonry: \"any vertical or horizontal rock surface is broken by numerous cracks and openings\". Undo: drop 123186 from finish.natural and this line.",
+    "17523": "FEAT.932 (the user, 2027-01-01: \"Get rid of ALL the old hewn panels, including in worked stone rooms. Keep the surface, use the cave system.\"); worked stone by its words: \"Massive stone pillars standing in rows along each wall adorns this large hall\". Undo: drop 17523 from finish.worked and this line.",
     "95233": "FIX.2246; held to its kit: its ways would be walled (the shell built and measured). Undo: drop 95233 from finish.built and this line.",
     "17496": "FIX.2246; held to its kit: the way north would be walled (the shell built and measured). Undo: drop 17496 from finish.built and this line.",
     "110064": "FIX.2246; held to its kit: the way up would be covered (the shell built and measured). Undo: drop 110064 from finish.built and this line.",
@@ -307,7 +345,21 @@
     "113261": "FIX.2246 (the user, 2026-12-30: no hewn wall panels); Trolls, the words: \"for whom this cavern was dug\". Undo: drop 113261 from finish.rough and this line.",
     "113249": "FIX.2246; held to its kit: its frame is in a wave for 113261 alone. Undo: drop 113249 from finish.built and this line.",
     "113260": "FIX.2246; held to its kit: its frame is in a wave for 113261 alone. Undo: drop 113260 from finish.built and this line.",
-    "113264": "FIX.2246; held to its kit: its frame is in a wave for 113261 alone. Undo: drop 113264 from finish.built and this line."
+    "113264": "FIX.2246; held to its kit: its frame is in a wave for 113261 alone. Undo: drop 113264 from finish.built and this line.",
+    "97403": "FEAT.932 (the user, 2027-01-01: \"Get rid of ALL the old hewn panels, including in worked stone rooms. Keep the surface, use the cave system.\"); the first two rooms, which change together for the door between them. Undo: drop 97403 and 119452 from finish.worked and from only, and these two lines.",
+    "119452": "FEAT.932 (the user, 2027-01-01: \"Get rid of ALL the old hewn panels, including in worked stone rooms. Keep the surface, use the cave system.\"); the first two rooms, which change together for the door between them. Undo: drop 97403 and 119452 from finish.worked and from only, and these two lines.",
+    "97404": "FEAT.932 (the user, 2027-01-01: \"Get rid of ALL the old hewn panels, including in worked stone rooms. Keep the surface, use the cave system.\"); the next two rooms, which change together for the door between them. \"This rocky landing has a smooth stony floor ... The rest lies bare\". Undo: drop 97404 and 119451 from finish.worked and from only, 119451 from work, and these two lines.",
+    "119451": "FEAT.932 (the user, 2027-01-01: \"Get rid of ALL the old hewn panels, including in worked stone rooms. Keep the surface, use the cave system.\"); the next two rooms, which change together for the door between them. \"The natural walls here have been carved and chiseled with an extraordinary pattern that resembles a brick wall\": work brick cuts the joints into the walls. Undo: drop 97404 and 119451 from finish.worked and from only, 119451 from work, and these two lines.",
+    "0": "FEAT.932 (the user, 2027-01-01: \"Get rid of ALL the old hewn panels, including in worked stone rooms. Keep the surface, use the cave system.\"); the last six rooms of the Blue Mountains with old hewn panels. \"the walls still scarred by the picks of Dwarven miners\". Undo: drop 0 from finish.worked and from only, and this line.",
+    "10": "FEAT.932 (the user, 2027-01-01: \"Get rid of ALL the old hewn panels, including in worked stone rooms. Keep the surface, use the cave system.\"); the last six rooms of the Blue Mountains with old hewn panels. \"it is unfinished and unadorned, the wall still scarred by the picks of Dwarven miners\". Undo: drop 10 from finish.worked and from only, and this line.",
+    "14": "FEAT.932 (the user, 2027-01-01: \"Get rid of ALL the old hewn panels, including in worked stone rooms. Keep the surface, use the cave system.\"); the last six rooms of the Blue Mountains with old hewn panels. \"This seems to be a recent excavation\". Undo: drop 14 from finish.worked and from only, and this line.",
+    "15": "FEAT.932 (the user, 2027-01-01: \"Get rid of ALL the old hewn panels, including in worked stone rooms. Keep the surface, use the cave system.\"); the last six rooms of the Blue Mountains with old hewn panels. \"From the pick marks on the walls around you, this passage was purposefully delved\". Undo: drop 15 from finish.worked and from only, and this line.",
+    "35": "FEAT.932 (the user, 2027-01-01: \"Get rid of ALL the old hewn panels, including in worked stone rooms. Keep the surface, use the cave system.\"); the last six rooms of the Blue Mountains with old hewn panels. \"The vertical shaft embarks on a steep descent ... fastened into the rocky walls\". Undo: drop 35 from finish.worked and from only, and this line.",
+    "97369": "FEAT.932 (the user, 2027-01-01: \"Get rid of ALL the old hewn panels, including in worked stone rooms. Keep the surface, use the cave system.\"); the last six rooms of the Blue Mountains with old hewn panels. \"This rocky tunnel is still being excavated\". Undo: drop 97369 from finish.worked and from only, and this line.",
+    "1": "FEAT.932 (the user, 2027-01-01: \"Get rid of ALL the old hewn panels, including in worked stone rooms. Keep the surface, use the cave system.\"); a dwarven hall off the old wall kit. \"The walls rise up straight and proud to the ceiling, well above your head, which is covered with an intricate pattern of stonework\". Undo: drop 1 from finish.worked and from only, and this line.",
+    "97406": "FEAT.932 (the user, 2027-01-01: \"Get rid of ALL the old hewn panels, including in worked stone rooms. Keep the surface, use the cave system.\"); a dwarven hall off the old wall kit. \"The large hall is filled with large tables\". Undo: drop 97406 from finish.worked, and this line.",
+    "119143": "FEAT.932 (the user, 2027-01-01: \"Get rid of ALL the old hewn panels, including in worked stone rooms. Keep the surface, use the cave system.\"); a dwarven hall off the old wall kit. \"a large, square feasting hall delved into the rock\". Undo: drop 119143 from finish.worked, and this line.",
+    "119144": "FEAT.932 (the user, 2027-01-01: \"Get rid of ALL the old hewn panels, including in worked stone rooms. Keep the surface, use the cave system.\"); a dwarven hall off the old wall kit. \"The ruined remnants of a forge line the eastern wall of this large, square chamber\". Undo: drop 119144 from finish.worked, and this line."
   },
   "shape": {
     "111213": "circle",
@@ -316,12 +368,18 @@
     "8117": "circle",
     "111732": "circle"
   },
+  "work": {
+    "brick": [
+      "119451"
+    ]
+  },
   "rock": {
     "space:a-secret-cave": "8c7650",
     "space:the-old-orc-caves": "6f4a3c",
     "space:sloping-corridor": "4f4a47"
   },
   "ceiling": {
+    "97406": 4.6,
     "8136": 8.0,
     "8137": 8.0,
     "15318": 7.0,
@@ -472,6 +530,7 @@
     "36": 7.0
   },
   "ceiling_why": {
+    "97406": "FEAT.932. \"The large hall\": ours, 4.6 m over the middle, so that whole cut stone stands over its doors, 3.05 m high. Undo: drop 97406 from ceiling and this line.",
     "36": "FEAT.912. \"A large cavern hewn into the solid rock\"; its text loses no roof in the dark, so it is seen: ours: 7 m at the walls and, by the roof of its isles row, up to 11 m over the middle. Undo: drop 36 from ceiling and this line.",
     "8136": "FEAT.897. ‘A large domed chamber stretches off to the south.’ Continue the spring of the same vault from 8137 across the northern half. Undo by removing both ceiling entries, their reasons and the Handsome Cavern dome.",
     "8137": "FEAT.897. ‘The arch of the entranceway is only half as tall as the dome above you’. Start the vault at the approximate height of the Grand Entranceway roof, with 4 m of rise above its wall. Undo with 8136.",
@@ -643,11 +702,36 @@
       "why": "MAPEDIT.1837 (the user, 2026-12-31: \"Ow, seems like all f this needs fixing\", on the review that found the Tube a 16 wide hall): a round pipe, by the words: \"a large, cylindrical tube... almost perfectly smooth and made of some metal\" (11679), \"about six feet in diameter\" (11698); wider than six feet so two can fight in it and the camera has room, the floor curved like the pipe. Undo: drop this row and the six from finish.finished."
     }
   },
+  "open_ends": {
+    "37519": {
+      "sides": [
+        "west"
+      ],
+      "why": "FEAT.939: the road runs out here onto the bridge over the open chasm, so the hall ends open, with no wall across it but the rock over its roof. Undo: drop this row; the end is then a wall with an opening as wide as a way."
+    },
+    "37522": {
+      "sides": [
+        "east"
+      ],
+      "why": "FEAT.939: the road runs out here onto the bridge over the open chasm, so the hall ends open, with no wall across it but the rock over its roof. Undo: drop this row; the end is then a wall with an opening as wide as a way."
+    },
+    "111034": {
+      "sides": [
+        "west"
+      ],
+      "why": "FEAT.939: the road runs out here onto the bridge over the open chasm, so the hall ends open, with no wall across it but the rock over its roof. Undo: drop this row; the end is then a wall with an opening as wide as a way."
+    }
+  },
   "passages": {
     "100528": {
       "width": 8.0,
       "height": 6.5,
       "why": "MAPEDIT.1565 (the user, 2026-12-28, on the picture of the room: \"the passage should be bigger it think. The whole river flows through it\"): as wide as the river under the bridge at 1384, 4 fine rows of 2 units in its water reach, and about twice as high as before. Undo: drop this row."
+    },
+    "99010": {
+      "width": 10.0,
+      "height": 4.3,
+      "why": "FEAT.932: the beach opens on its stream as wide as the water (\"There is no space to stand on either side of the water, except here on the craggy beach\"); without the row its way to the water is a narrow tunnel. Measured: at 6.0 the way stays a tunnel, at 14.0 its ends stand open. Undo: drop this row and hold 99010 in finish.built."
     }
   },
   "domes": {
@@ -742,7 +826,7 @@
     "73": {}
   },
   "only": {
-    "space:the-dwarven-halls-of-the-blue-mountains": ["60", "61", "62", "63", "64", "66", "67", "68", "73", "36"]
+    "space:the-dwarven-halls-of-the-blue-mountains": ["60", "61", "62", "63", "64", "66", "67", "68", "73", "36", "97403", "119452", "97404", "119451", "0", "10", "14", "15", "35", "97369", "1"]
   },
   "isles": {
     "Entrance to the Mines": {
@@ -773,5 +857,7 @@
     }
   },
   "dark": {"60": 36.0, "61": 36.0, "62": 36.0, "63": 36.0, "64": 36.0, "66": 36.0, "67": 36.0, "68": 36.0, "73": 36.0},
+  "plain_walls": {"space:moria": "FEAT.920, 2026-12-31: Moria's look is decided by its own track; the user: 'other dwarven places outside BM, not Moria tho.' Its avenues, halls and faced walls stay plain in any case, so a later change goes by room, not by dropping this row."},
+  "hewn_kept": {"space:moria": "FEAT.932, 2027-01-01: Moria goes over to worked stone last, storey by storey, after the user has looked at a storey side by side; until then a cave of Moria whose words tell of worked walls keeps the hewn stone it shows toward a built room. Undo: drop this row, and each such side is drawn by the cave's own rock as everywhere else."},
   "tone": {"8147": "soot", "8148": "soot", "8149": "soot", "8150": "soot", "119254": ""}
 }

@@ -40,7 +40,7 @@ def quay(hand, sides):
     for piece in inputs.layout.values():
         piece.update(family="legendhome", walls="", floor=0.0)
     step = steps.tool.step_of(inputs)
-    table = per_room.table_of(step, per_room.run(step).pieces)
+    table = per_room.table_of(step, per_room.run(step, lacking=[]).pieces)
     rooms = {rid: [room["cell"][0] - 0.5, room["cell"][1] - 0.5, 1.0, 1.0, 0, 0.0, 1.0, "----", "open", "CITY", "", ""] for rid, room in spec.items()}
     facts = {rid: {"x": room["cell"][0], "y": room["cell"][1], "z": 0, "terrain": "CITY", "region": "r", "name": "A Quay", "text": ""}
              for rid, room in spec.items()}

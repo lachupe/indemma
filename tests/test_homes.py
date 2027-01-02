@@ -76,7 +76,7 @@ class HomesTest(unittest.TestCase):
                     self.assertEqual(z, 0)
                     self.assertLessEqual(abs(x) + row["size"][0] / 2, look.length / 2)
                     self.assertGreater(abs(x - stack["origin"][0]) - row["size"][0] / 2, 0.6)
-                    top = look.high + look.depth * homes.PITCH / 2 + 0.45 * homes.Build(look, seed).scale
+                    top = homes.eaves_of(look, seed).plate + look.depth * homes.PITCH / 2 + 0.45 * homes.Build(look, seed).scale
                     self.assertLess(y - row["size"][1] / 2, top)
                     self.assertGreater(y, top)
 

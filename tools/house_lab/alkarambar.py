@@ -5,7 +5,7 @@ import math
 from itertools import pairwise
 from pathlib import Path
 
-from tools.house_lab import block_roof, elven_dress
+from tools.house_lab import block_roof, door_iron, elven_dress
 from tools.house_lab.beorn_hall import Rows
 
 SPACE = "space:house-12344"
@@ -16,6 +16,7 @@ OPENING = {"width": 2.8, "height": 3.6, "shape": "square", "depth": 0.4}
 HALF, BACK, PORCH, TOP = 4.0, -9.5, 1.52, 5.6
 IVORY, SHADE, VEIN, ICE = "f2efe6", "c7cdd0", "7c8991", "f9f8f2"
 MARBLE = "white_stone"
+PULL = (1.17, -0.36)
 
 
 def fracture(rows: Rows, name: str, bends: list[tuple[float, float]], out: float, side: int = 0) -> None:
@@ -52,6 +53,7 @@ def walls(rows: Rows) -> None:
     rows.box("hall/lintel", "wall", (-half, high, -0.4), (half, TOP, 0), MARBLE, IVORY)
     rows.add("door/marble", "door_leaf", "box", (0, high / 2, -0.10), (half * 2, high, 0.2),
              material=MARBLE, colour=IVORY, pivot=[-half, 0.0, -0.1], axis=1.0, role="leaf")
+    rows.rows[-1] = door_iron.rosettes(rows.rows[-1], *PULL)
     for hand, name in ((-1, "west"), (1, "east")):
         x = hand * HALF
         rows.add(name + "/side", "wall", "box", (x - hand * 0.2, TOP / 2, BACK / 2), (0.4, TOP, -BACK - 0.8), material=MARBLE, colour=IVORY)

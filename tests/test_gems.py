@@ -23,7 +23,7 @@ sys.path.insert(0, ROOT)
 from bake.sockets import socket_bed, waterway
 from bake.inputs import hand_layers  # noqa: E402
 from bake.edges import doors as door_rules  # noqa: E402
-from bake.shared import paths as store_paths  # noqa: E402
+from bake.shared import keys, mapxml, paths as store_paths  # noqa: E402
 
 FIXTURE = os.path.join(ROOT, "tests", "fixtures", "gems_rows.json")
 PIECES = os.path.join(ROOT, "data", "props", "imported_pieces.json")
@@ -129,6 +129,11 @@ class Shipped(unittest.TestCase):
         sockets, refused = socket_bed.resolve(self.rows, id_of, socket_bed.gem_pieces())
         self.assertEqual(refused, [])
         self.assertEqual(len(sockets), sum(1 for row in self.rows if row["socket"] != "floor"))     # a floor row has no bed: floor_rows()
+
+    def test_every_shipped_floor_model_fits_the_map(self):
+        rooms = mapxml.read_map(store_paths.map_path())
+        laid = socket_bed.floor_rows(self.rows, keys.room_index(rooms), socket_bed.gem_pieces(), rooms)
+        self.assertEqual({row["id"]: row["reason"] for row in laid if not row["drawn"]}, {})
 
 
 if __name__ == "__main__":

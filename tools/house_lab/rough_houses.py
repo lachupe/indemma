@@ -12,6 +12,7 @@ DEEP = 1.6
 WALL = 0.5
 LEAN = 0.105
 SEAM = 0.015
+EAVES = {"ramshackle": 0.55, "hall": 0.8, "shed": 0.9, "roundhouse": 0.95}
 BEYOND = 99.0
 
 
@@ -386,8 +387,8 @@ def chimney(build: Build, roof: Roof, material: str = "rubble", wall_side: str |
         site.stone("chimney/cap", body.on(side, t + s, top + 0.06, 0.35 + site.rng.uniform(-0.2, 0.2)), (0.42, 0.24, 0.4))
 
 
-def ramshackle(name: str, body: Body, wall: str, colour: str, material: str, covering: str, hearth: bool) -> list[dict]:
-    build = Build(name, body, lean_of(body), high=3.1)
+def ramshackle(name: str, body: Body, wall: str, colour: str, material: str, covering: str, hearth: bool, cut: float = 0.0, lift: float = 0.0) -> list[dict]:
+    build = Build(name, body, lean_of(body), high=3.1 + lift)
     site = build.site
     stone_line = lambda side: (lambda t: 1.55 + 0.5 * build.noise.at(t * 0.55 + 7 * SIDES.index(side), 3))
     under = lambda t: -DEEP
@@ -413,7 +414,7 @@ def ramshackle(name: str, body: Body, wall: str, colour: str, material: str, cov
         for c in (-1, 1):
             foot = body.put(a * (body.along + 0.02), -0.3, c * (body.across + 0.02))
             site.pole("corner", foot, (foot[0] + site.rng.uniform(-0.1, 0.1), build.high + site.rng.uniform(0.0, 0.2), foot[2] + site.rng.uniform(-0.1, 0.1)), 0.17, 0.13)
-    roof = Roof(build, 36.0, 0.62)
+    roof = Roof(build, 36.0, 0.62, eave=EAVES["ramshackle"] - cut)
     if covering == "sod":
         roof.rafters()
         spots = roof.sod(5)
@@ -441,8 +442,8 @@ def ramshackle(name: str, body: Body, wall: str, colour: str, material: str, cov
     return site.rows
 
 
-def hall(name: str, body: Body, wall: str, colour: str, material: str, horns: bool) -> list[dict]:
-    build = Build(name, body, high=max([3.2] + [hole.high + 0.35 for held in body.holes.values() for hole in held if hole.door]))
+def hall(name: str, body: Body, wall: str, colour: str, material: str, horns: bool, cut: float = 0.0, lift: float = 0.0) -> list[dict]:
+    build = Build(name, body, high=lift + max([3.2] + [hole.high + 0.35 for held in body.holes.values() for hole in held if hole.door]))
     site = build.site
     for side in SIDES:
         head = lambda t, s=side: build.top(s, t)
@@ -460,7 +461,7 @@ def hall(name: str, body: Body, wall: str, colour: str, material: str, horns: bo
         site.pole(f"plate/{side}", body.on(side, -length - 0.2, build.high, 0.02), body.on(side, length + 0.2, build.high + 0.04, 0.02), 0.13, 0.12, rough.LOG_PALE)
         for hole in body.holes[side]:
             build.doorway(side, hole, 0.2) if hole.door else build.shuttered(side, hole)
-    roof = Roof(build, 46.0, 0.22, eave=0.8, over=0.7, belly=0.06, swell=0.06)
+    roof = Roof(build, 46.0, 0.22, eave=EAVES["hall"] - cut, over=0.7, belly=0.06, swell=0.06)
     roof.rafters(1.3, 0.1, 0.1, 0.08)
     roof.straw(thick=0.36, step=1.5, ragged=0.035)
     roof.comb("earth", rough.MOSS, 0.4, 0.75)
@@ -480,8 +481,8 @@ def hall(name: str, body: Body, wall: str, colour: str, material: str, horns: bo
     return site.rows
 
 
-def roundhouse(name: str, body: Body, colour: str, material: str) -> list[dict]:
-    build = Build(name, body, high=max([2.85] + [hole.high + 0.25 for held in body.holes.values() for hole in held if hole.door]))
+def roundhouse(name: str, body: Body, colour: str, material: str, cut: float = 0.0, lift: float = 0.0) -> list[dict]:
+    build = Build(name, body, high=lift + max([2.85] + [hole.high + 0.25 for held in body.holes.values() for hole in held if hole.door]))
     site, noise, radius, count = build.site, build.noise, body.along, 28
     turns = [math.tau * (i + 0.5) / count for i in range(count)]
     doors = [(side, body.holes[side][0]) for side in SIDES if any(h.door for h in body.holes[side])]
@@ -514,7 +515,8 @@ def roundhouse(name: str, body: Body, colour: str, material: str) -> list[dict]:
     for i in range(0, count, 2):
         if free(turns[i], 0.5):
             site.pole("post", spot(turns[i], radius + 0.02, 0.1), spot(turns[i], radius + 0.02, build.high), 0.11, 0.09, rough.LOG_PALE)
-    rim, top, foot = radius + 0.95, build.high + (radius + 0.95) * 0.82, build.high - 0.45
+    out = EAVES["roundhouse"]
+    rim, top, foot = radius + out - cut, build.high + (radius + out) * 0.82, build.high - 0.45 + cut * 0.82
     sides = 20
     ends = [[rim * site.rng.uniform(0.96, 1.05), foot + site.rng.uniform(-0.08, 0.06)] for _ in range(sides)]
     for i in range(sides):
@@ -542,12 +544,12 @@ def roundhouse(name: str, body: Body, colour: str, material: str) -> list[dict]:
     return site.rows
 
 
-def shed(name: str, body: Body, airy: list[tuple[float, float]], pitch: float) -> list[dict]:
-    build = Build(name, body, high=max([3.4] + [hole.high + 0.45 for held in body.holes.values() for hole in held if hole.door]))
+def shed(name: str, body: Body, airy: list[tuple[float, float]], pitch: float, cut: float = 0.0, lift: float = 0.0) -> list[dict]:
+    build = Build(name, body, high=lift + max([3.4] + [hole.high + 0.45 for held in body.holes.values() for hole in held if hole.door]))
     site = build.site
     covered = lambda a: not any(low - 0.01 <= a <= high + 0.01 for low, high in airy)
     opened = {side for side in SIDES if body.wall(side)[2] and any(not hole.leaf and hole.door and not covered(hole.at) for hole in body.holes[side])}
-    roof = Roof(build, pitch, 0.0, eave=0.9, over=0.6, belly=0.0, swell=0.0)
+    roof = Roof(build, pitch, 0.0, eave=EAVES["shed"] - cut, over=0.6, belly=0.0, swell=0.0)
     for side in SIDES:
         length, hand, lengthwise = body.wall(side)
         shut = (lambda t: covered(t)) if lengthwise else (lambda t, h=hand: covered(h * body.along))

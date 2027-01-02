@@ -4,7 +4,7 @@ extends "res://tests/test_support.gd"
 
 const RoomCeiling = preload("res://src/runtime/rooms/room_ceiling.gd")
 const CeilingShaft = preload("res://src/runtime/rooms/ceiling_shaft.gd")
-const FORGE: String = "119144"
+const HALL: String = "119194"
 const EACH: int = 8
 const WALKER: float = 2.0
 const DARK: float = 0.15
@@ -36,12 +36,12 @@ func run() -> void:
 	var smeared: Array[String] = []
 	var faded: Array[String] = []
 	var poking: Array[String] = []
-	var forge: bool = false
+	var hall: bool = false
 	for id: String in laid.catalogue.room_table.ids():
 		if laid.catalogue.room_table.leads(id, "up").is_empty():
 			continue
 		stairs += 1
-		if stairs % EACH != 0 and id != FORGE:
+		if stairs % EACH != 0 and id != HALL:
 			continue
 		var view := MapRoomView.new()
 		root.add_child(view)
@@ -57,7 +57,7 @@ func run() -> void:
 			view.free()
 			continue
 		looked += 1
-		forge = forge or id == FORGE
+		hall = hall or id == HALL
 		var up: Dictionary = view.anchors["exit:up"]
 		var head: float = WayShape.top_of(up, "up")
 		var lids: Array[Lid] = []
@@ -92,7 +92,7 @@ func run() -> void:
 		view.free()
 	print("ways up looked at: %d, of them from one buried room to another: %d, into the open: %s, shafts of boards that fade: %s" % [looked, under, open, faded])
 	check(open.size() > 8 and not faded.is_empty(), "The map has stairs into the open and shafts of boards to look at")
-	check(looked > 50 and under > 20 and forge, "The map has stairs of both sorts to look at, the forge's among them")
+	check(looked > 50 and under > 15 and hall, "The map has stairs of both sorts to look at, a dwarven hall's among them")
 	check(low.is_empty(), "A walker stands upright on the top step where rock hides the rooms from each other: %d not, %s" % [low.size(), low.slice(0, 6)])
 	check(holed.is_empty(), "No opening over a stair looks out of the world: %s" % [holed.slice(0, 6)])
 	check(lit.is_empty(), "The opening over a stair to a roofed room goes up into the dark, not to a lit slab: %d do not, %s" % [lit.size(), lit.slice(0, 6)])

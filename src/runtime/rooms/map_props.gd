@@ -585,6 +585,27 @@ static func lowest_ceiling(holder: Node3D, extent: AABB, room: MapRoomView, cata
 		lowest = minf(lowest, RoomCeiling.height_of_plan(room, plan, point))
 	return lowest
 
+static func raise_flue(holder: Node3D, room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverlay, look: Dictionary) -> void:
+	var flue := TypedRead.dict(look, "flue")
+	if flue.is_empty() or room == null or room.sky == BakedRooms.OPEN or room.aloft:
+		return
+	var at := TypedRead.arr(flue, "at")
+	var radius := TypedRead.num(flue, "wide")
+	var from := TypedRead.num(flue, "from")
+	var foot := Vector3(TypedRead.num_of(at[0]), 0.0, TypedRead.num_of(at[1]))
+	var pipe := AABB(foot - Vector3(radius, 0.0, radius), Vector3(radius * 2.0, from, radius * 2.0))
+	var top := (lowest_ceiling(holder, pipe, room, catalogue, overlay) + 2.0 * CEILING_INTO - holder.position.y) / holder.scale.y
+	if top <= from or not is_finite(top):
+		return
+	var view := RoomObjectView.new()
+	view.name = "Flue"
+	var iron := view.material(FLUE_IRON, 0.7, 0, 0.3)
+	view.cylinder(foot + Vector3.UP * (from + top) * 0.5, radius, top - from, iron)
+	view.cylinder(foot + Vector3.UP * (top - 2.0 * CEILING_INTO), radius * 1.5, 0.12, iron)
+	holder.add_child(view)
+
+const FLUE_IRON := Color(0.32, 0.3, 0.28)
+
 static func lowest_drawn(field: CaveRoomField, points: Array[Vector3]) -> float:
 	var lowest: float = INF
 	var back: Transform3D = field.to_rock.affine_inverse()

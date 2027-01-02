@@ -24,7 +24,7 @@ import numpy as np
 
 from bake.shared.world_io import read_runs, runs_mask
 from bake.shared.common import is_deck
-from bake.shared import vocab
+from bake.shared import land_mask, vocab
 
 PIT_DEPTH = 2.5             # units under the spill level (or over what a room asks): a hollow
 PIT_REACH = 1.5             # cells round a point within which water would have to fill it (larger hollows are the land's own basins)
@@ -331,7 +331,8 @@ def fill(fine, box, plates, cores=(), wet=None, facts=(), per_cell=8, sheet=None
     report = {"hollows": 0, "filled": 0, "points": 0, "most": 0.0}
     h = int(round(PIT_REACH * per_cell))
     water = None if sheet is None else np.isfinite(sheet)
-    seen = fine if sheet is None else np.where(water, np.maximum(fine, sheet.astype(fine.dtype)), fine)      # the land as the water drains over it
+    drained = None if sheet is None else np.where(water, np.maximum(fine, sheet.astype(fine.dtype)), fine)
+    seen = fine if drained is None else drained
     for round_ in range(3):
         todo = [r for r in basins(judged(hollows(seen, box, cells, held, per_cell), [], plates, facts), seen, box, per_cell) if not r["justified"]]
         if round_ == 0:
@@ -350,9 +351,9 @@ def fill(fine, box, plates, cores=(), wet=None, facts=(), per_cell=8, sheet=None
                 report["filled"] += 1
                 report["points"] += int((moved > 0.01).sum())
                 report["most"] = round(max(report["most"], float(moved.max())), 2)
-                fine[a:b, c:d] = new.astype(fine.dtype)
-                if sheet is not None:
-                    seen[a:b, c:d] = np.where(water[a:b, c:d], np.maximum(fine[a:b, c:d], sheet[a:b, c:d].astype(fine.dtype)), fine[a:b, c:d])
+                land_mask.write(fine, new, win=(a, b, c, d), keep=held[a:b, c:d], own_only=True)
+                if drained is not None:
+                    drained[a:b, c:d] = np.where(water[a:b, c:d], np.maximum(fine[a:b, c:d], sheet[a:b, c:d].astype(fine.dtype)), fine[a:b, c:d])
     return report
 
 

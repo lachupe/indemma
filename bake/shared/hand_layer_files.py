@@ -19,7 +19,7 @@ LAYERS = {
     "landmarks": ("landmarks_hand.json", ("landmarks",)),
     "instances": ("instances_hand.json", ()),
     "gems": ("gems_hand.json", ("gems",)),
-    "play_zones": ("play_zones_hand.json", ("play_zones",)),
+    "play_zones": ("play_zones_hand.json", ("play_zones", "open_floors")),
 }
 FOLDERS = {"facts": WORLD}
 

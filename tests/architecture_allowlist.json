@@ -220,7 +220,6 @@
 		"json_parse_string": {
 			"res://src/shared/map/frame_land_file.gd": 1,
 			"res://src/runtime/rooms/ship_model.gd": 1,
-			"res://src/runtime/rooms/side_pieces.gd": 1,
 			"res://src/shared/core/json_file.gd": 1,
 			"res://src/runtime/core/service_addresses.gd": 1,
 			"res://src/shared/map/tile_store.gd": 1,
@@ -714,7 +713,6 @@
 		"json_parse_string": {
 			"res://src/shared/map/frame_land_file.gd": "The bake's frame-land file's JSON head, a file the bake wrote.",
 			"res://src/runtime/rooms/ship_model.gd": "A kit .gltf shipped with the game, read for its embedded atlas.",
-			"res://src/runtime/rooms/side_pieces.gd": "The bake's side-pieces file's JSON head, a file the bake wrote.",
 			"res://src/runtime/session/mob_database.gd": "Its own JSON.stringify of an entry read back to compare, never outside text.",
 			"res://src/runtime/session/zone_scout.gd": "Its own JSON-lines file in user://, one line each.",
 			"res://src/shared/core/json_file.gd": "JsonFile, the one reader of local JSON files (ARCH R1).",

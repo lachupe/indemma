@@ -58,7 +58,7 @@ DECK_SPAN = 16.0
 ARCH_SPAN_SHARE = 0.125
 DECK_UNDERSIDE = 0.7
 MODEL_CLEAR = 2.5
-MODEL_SEAT = 0.03
+MODEL_SEAT = 0.01
 FIGURE_HALF = 1.0
 MODEL_KEPT = {
     "11216": "Nen Kalthar small bridge: the room says it is built low and almost flat, so close to the water that a boat might be unable to pass",

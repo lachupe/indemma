@@ -90,6 +90,24 @@ class FacesOffTheLine(unittest.TestCase):
         self.assertEqual(sf.summary(sf.faces(fine, box, plates, owned))["failing"], [])
         self.assertTrue(np.array_equal(fine[:, 9:], bed), "a held bed is never written")
 
+    def test_the_held_faces_wander_asks_for_a_needle_only_against_the_joined_neighbours(self):
+        from bake import straight_faces as sf
+        from bake.planes import abrupt_face as af
+        from bake.shared.land_codecs import CUT_EAST
+        box = {"west": 0, "east": 1, "south": 0, "north": 0}
+        plates = {"1": {"c": [0, 0], "kind": "blob"}, "2": {"c": [1, 0], "kind": "blob"}}
+        owned = np.ones((1, 2), bool)
+        fine = self.grid()
+        fine[2, 8] = 30.0
+        parts = np.full(fine.shape, af.LIP, np.int8)
+        parts[:, 9:] = af.BED
+        faces = af.Guard(fine.shape, np.arange(fine.size), fine.ravel(), parts.ravel())
+        cuts = np.zeros(fine.shape, np.uint8)
+        cuts[:, 7] = CUT_EAST
+        self.assertEqual(sf.wander_held(fine, box, plates, owned, faces, cuts=cuts)["runs"], 1)
+        self.assertLess(float(fine[2, 7]), 14.0, "the point over the cut is no neighbour: its height is not copied unsettled")
+        self.assertEqual(faces.hold(fine, "later"), 0)
+
     def test_step_on_the_line_wanders_off(self):
         from bake import straight_faces as sf
         box = {"west": 0, "east": 1, "south": 0, "north": 0}

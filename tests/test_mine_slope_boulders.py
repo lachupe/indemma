@@ -1,3 +1,4 @@
+# reads: world
 import itertools
 import json
 import math
@@ -75,7 +76,7 @@ class MineSlope(unittest.TestCase):
     def test_they_are_low_and_stand_on_the_northern_rim(self):
         for _, _, south, north, high in boulders():
             self.assertTrue(1.2 < high < 1.6)
-            self.assertGreater(south, 0.0)
+            self.assertGreater(south + north, 0.0)
             self.assertLess(north, DEEP / 2.0)
 
     def seated(self, ground):

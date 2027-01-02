@@ -3,9 +3,11 @@ import os
 import tempfile
 import types
 import unittest
+from unittest import mock
 
 import numpy as np
 
+from bake.inputs import room_reading
 from bake.planes import rim_level
 from bake.side_pieces import side_rim
 from bake.side_plan import side_hand
@@ -105,13 +107,28 @@ class Check(unittest.TestCase):
 
 
 class RimSides(unittest.TestCase):
+    def sides(self, lines, rooms, ids):
+        with tempfile.TemporaryDirectory() as folder:
+            for name, doc in (("sides_hand.json", {"lines": lines}), ("layout_hand.json", {"rooms": rooms})):
+                with open(os.path.join(folder, name), "w", encoding="utf-8") as handle:
+                    json.dump(doc, handle)
+            with mock.patch.object(room_reading, "load", return_value=None), mock.patch.object(room_reading, "by_key", return_value=(None, ids)):
+                return side_hand.rim_sides(folder, "a map")
+
     def test_only_a_hand_line_that_stands_something_on_the_edge_or_falls_beyond_is_a_rim(self):
         lines = {"rocks": {"kind": "rock", "sides": ["1 east"]}, "down": {"kind": "cliff", "way": "down", "sides": ["2 west"]},
                  "up": {"kind": "cliff", "way": "up", "sides": ["3 west"]}, "gentle": {"kind": "slope", "sides": ["4 west"]}}
-        with tempfile.TemporaryDirectory() as folder:
-            with open(os.path.join(folder, "sides_hand.json"), "w", encoding="utf-8") as handle:
-                json.dump({"lines": lines}, handle)
-            self.assertEqual(side_hand.rim_sides(folder), {"1": "e", "2": "w"})
+        self.assertEqual(self.sides(lines, {}, {}), {"1": "e", "2": "w"})
+
+    def test_a_closing_the_hands_layout_states_is_a_rim_too(self):
+        rooms = {"mume:10": {"boundaries": {"north": "rock", "east": "hedge", "south": "none"}}, "mume:20": {"boundaries": {"west": "stone"}},
+                 "mume:30": {"boundaries": {"west": "rock"}}}
+        self.assertEqual(self.sides({}, rooms, {"mume:10": 1, "mume:20": 2}), {"1": "en", "2": "w"})
+
+    def test_a_hand_line_speaks_before_the_layouts_closing(self):
+        rooms = {"mume:10": {"boundaries": {"north": "rock", "east": "rock"}}}
+        lines = {"gentle": {"kind": "slope", "sides": ["1 north"]}}
+        self.assertEqual(self.sides(lines, rooms, {"mume:10": 1}), {"1": "e"})
 
     def test_the_rim_kinds_are_the_hand_kinds_the_course_stands(self):
         self.assertEqual(set(side_hand.RIM_KINDS), set(side_hand.HAND_KINDS.values()) & set(side_rim.STANDING))

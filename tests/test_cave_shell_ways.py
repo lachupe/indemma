@@ -20,6 +20,7 @@ sys.path.insert(0, os.path.join(ROOT, "tools"))
 from bake.cave_shell import field as fields, mesh, packing, rooms as R, secrets, step, ways  # noqa: E402
 from bake.cave_shell.field import StoreyField  # noqa: E402
 from bake.shared import surface_rank, way_shape  # noqa: E402
+from bake.tools import cave_shell_census as census  # noqa: E402
 from bake.ways import room_slots, way_columns, way_lean, way_records  # noqa: E402
 
 
@@ -1572,6 +1573,57 @@ class HiddenFlight(unittest.TestCase):
         for other in ({"piece": "ladder"}, {"storey": -1}):
             p, _foot, _head = self.pair(**other)
             self.assertEqual(p.hidden_passages, {}, other)
+
+
+class OneWayIntoACave(unittest.TestCase):
+    """A way only one of two caves side by side has, out of the first into the second."""
+
+    def place(self, back=(), side="east"):
+        facing = {"north": "south", "south": "north", "east": "west", "west": "east"}[side]
+        row = lambda west, south: [west, south, 1.0, 1.0, 0, 0.0, 1.0, "", "", "CAVERN"]
+        edge = {"key": "1:%s|" % side, "a": "1", "b": None, "far": "2", "dir_a": side, "exit_a": True, "passage": "level", "kind": "open", "way_kind": "open"}
+        both = lambda value: {"1": value, "2": value}
+        cave = {"name": "Cavern", "desc": ""}
+        exits = [[facing, [far] if far else [], []] for far in back]
+        return R.load_from({"frame": "space:test", "rows": {"1": row(0.0, 0.0), "2": row(*map(float, R.STEP[side]))}, "mine": [edge], "pilot": {}, "doors": {},
+                            "names": {"1": dict(cave, exits=[[side, ["2"], []]]), "2": dict(cave, exits=exits)}, "art": {}, "forms": both("natural"),
+                            "chambers": both(True), "trunks": {}, "tight": {}, "spans": {}, "shown": False, "ceilings": {}, "envelopes": {}, "halls": {},
+                            "floor_rows": [], "open_land": [], "bridges": [], "records": None, "index": None})
+
+    def line(self, p, side):
+        (x, y), (dx, dy), past = R.side_point(p.rooms["1"], R.STEP[side]), R.STEP[side], np.linspace(-6.0, 6.0, 97)
+        return past, StoreyField(p, 0)(x + dx * past, y + dy * past)
+
+    def test_it_opens_into_the_cave_it_leads_to(self):
+        for side in R.STEP:
+            for back in ((), ("1",)):
+                with self.subTest(side=side, back=back):
+                    p = self.place(back, side)
+                    _past, rock = self.line(p, side)
+                    self.assertLess(float(rock.max()), 0.0, "the two caves are one hollow")
+                    self.assertEqual((p.ribs, StoreyField(p, 0).way_ends), ([], []))
+
+    def test_it_stays_shut_where_that_cave_has_a_way_elsewhere_on_the_same_side(self):
+        for side in R.STEP:
+            for back in (("9",), (None,)):
+                with self.subTest(side=side, back=back):
+                    p = self.place(back, side)
+                    past, rock = self.line(p, side)
+                    self.assertEqual([other for _k, _step, _way, other in p.stubs], ["2"], "its true target is known")
+                    self.assertGreater(float(rock[np.abs(past) < 0.4].min()), 0.0, "rock stands between the two caves")
+                    self.assertLess(float(rock[past < -2.0].max()), 0.0, "the way is there")
+                    f = StoreyField(p, 0)
+                    self.assertEqual((len(f.blind_ends), census.way_ends(p, 0) != []), (1, True))
+
+    def test_a_hidden_way_into_a_strange_cave_has_its_patch_to_its_own_end(self):
+        p = self.place(("9",))
+        p.stubs, p.shut = [], set()
+        p.secrets.append(("1", (1, 0), "east", "98"))
+        edge = R.side_point(p.rooms["1"], (1, 0))[0]
+        box, _far, meets = secrets.level_box(p, p.secrets[0])
+        self.assertFalse(meets)
+        self.assertLess(box[2], edge)
+        self.assertGreater(box[2], edge - fields.STUB_PAST)
 
 
 class FloorStep(unittest.TestCase):

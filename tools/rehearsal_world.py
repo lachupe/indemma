@@ -399,4 +399,6 @@ def make(root, store):
     for rel, made in LAID_DOWN.items():
         write_json(os.path.join(root, rel), made())
     write_json(os.path.join(root, "data/world_overlay.json"), emptied(paths.read_json(os.path.join(PROJECT, "data/world_overlay.json"))))
+    plot_houses = os.path.join(root, "data/house_kit/plot_houses.json")
+    write_json(plot_houses, {**paths.read_json(plot_houses), "looks": {}})
     write_arda(os.path.join(store, "arda"))

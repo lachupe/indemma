@@ -396,24 +396,11 @@ func exits(map: MapCatalogue, id: String) -> Dictionary:
 	_exits_lock.unlock()
 	if kept != null:
 		return kept
-	var filtered: Dictionary = {}
-	for direction: String in map.room_table.exits(id):
-		if not way_unknown(map, id, direction):
-			filtered[direction] = map.room_table.exit_of(id, direction)
+	var filtered: Dictionary = shown_exits(map, id)
 	_exits_lock.lock()
 	_exits[id] = filtered
 	_exits_lock.unlock()
 	return filtered
-
-func known_outgoing(map: MapCatalogue, id: String, direction: String) -> Array[String]:
-	if way_unknown(map, id, direction):
-		return []
-	return map.room_table.outgoing(id, direction)
-
-func known_targets(map: MapCatalogue, id: String, direction: String) -> Array[String]:
-	if way_unknown(map, id, direction):
-		return []
-	return map.room_table.leads(id, direction)
 
 func look(map: MapCatalogue, body: String, fps: bool, open_door: Callable) -> bool:
 	var next: Dictionary[String, bool] = {}

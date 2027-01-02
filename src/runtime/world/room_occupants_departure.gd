@@ -287,7 +287,7 @@ static func walk_off(occ: RoomOccupants, view: EntityView, exit_point: Vector3, 
 		return
 	RoomOccupants.face(view, exit_point - view.position)
 	var seconds: float = occ.entrance_seconds(view.position, exit_point) * (RoomOccupants.RUN_SHARE if view.hurry else 1.0)
-	view.move_to(exit_point, seconds)
+	seconds = RoomOccupantsFloor.walk(occ, view, exit_point, seconds)
 	for figure: EntityView in [view, rider]:
 		if figure != null and is_instance_valid(figure):
 			figure.fader.fade_to(0.0, 0.0)

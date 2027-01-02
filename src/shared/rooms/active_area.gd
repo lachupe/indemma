@@ -14,6 +14,7 @@ var reach: float = RADIUS
 var area_rect: Rect2 = Rect2()
 var ways: Array[PackedVector3Array] = []
 var swings: Array[Rect2] = []
+var blocked: Array[Rect2] = []
 var zone: PackedVector2Array = PackedVector2Array()
 var play_scale: float = 1.0
 
@@ -72,6 +73,7 @@ static func of_room(play_zone: Dictionary, anchors: Dictionary, road_lines: Dict
 		area.swings = swings_of_room(catalogue, room, sides_known)
 	elif not kept_swings.is_empty():
 		area.swings = kept_swings.duplicate()
+	area.blocked = RoomSpots.route_kept(TypedRead.dict(anchors, RoomSpots.ROCK_KEPT))
 	return area
 
 static func leaf_on(row: Dictionary, f: String) -> Dictionary:
@@ -106,7 +108,7 @@ func reserve_swing(row: Dictionary, room: String, side: int) -> void:
 
 func clears_swing(point: Vector3, radius: float) -> bool:
 	var at := Vector2(point.x, point.z)
-	for sweep: Rect2 in swings:
+	for sweep: Rect2 in swings + blocked:
 		if sweep.has_point(at) or at.distance_squared_to(at.clamp(sweep.position, sweep.end)) < radius * radius:
 			return false
 	return true
@@ -166,7 +168,9 @@ func laid() -> ActiveArea:
 	var doors: Array[Vector3] = []
 	for way: PackedVector3Array in ways:
 		doors.append(stand + (way[1] - stand) / play_scale)
-	return zoned(out, stand, 1.0, doors)
+	var made := zoned(out, stand, 1.0, doors)
+	made.blocked = blocked
+	return made
 
 func zone_edge(point: Vector3) -> float:
 	var at := Vector2(point.x, point.z)

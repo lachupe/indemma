@@ -328,8 +328,8 @@ static func paving_of(view: MapRoomView) -> String:
 	if view.shell_facts == null:
 		return ""
 	var look := view.shell_facts.floor
-	var floor := TypedRead.text(look, RoomMaterials.FLOOR)
-	return TypedRead.text(look, RoomMaterials.STREET) if floor.is_empty() else floor
+	var floor := TypedRead.text(look, MaterialFacts.FLOOR)
+	return TypedRead.text(look, MaterialFacts.STREET) if floor.is_empty() else floor
 
 static func side_ground(view: MapRoomView, side: int) -> Material:
 	var catalogue := view.catalogue_of()
