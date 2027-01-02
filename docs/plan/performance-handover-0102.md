@@ -25,12 +25,13 @@ hands over to a new session under another subscription, because the user archive
 
 ## First things to do
 
-1. Give the new session the name "Performance tickets" (the board addresses by name), run `tools/status.py brief --topic=Performance`, then keep a waiter on the inbox.
+1. Give the new session the name "Performance tickets" (the board addresses by name), run `tools/status.py brief --topic="Performance track"`, then keep a waiter on the inbox.
 2. After the bake of 2 January, if it ran through without a break: compare its total with bake1231b (2,252 s) and tell the user. Write it into BAKE.107, 200, 248 and 249. bake0101b cannot be used, it ran in parts.
    Look at 8f first (the far view): 642 s on one worker in bake0101b, because 8t ran beside it; 263 s on twelve workers in bake1231b, for 1,088 tiles instead of 1,203. Since 1 January 8f waits for 8t (`AFTER` in `bake/step_schedule.py`, `BAKE_STEPS=2` in arch's machine.conf).
 3. Then plan and price BAKE.121, "A normal bake redoes only the changed tiles". The user agreed to cut it down and to drop its trial bakes. Tell them the price before building.
-4. When a release after 0.6.2 is out, tell the user and ask them to try quitting on the laptop and on Windows (PERF.320), and to send the `frames*` files with the Report button (FEAT.921) and the name of the Windows
-   graphics card. Then find the slowdown they saw: "ran around in noc (goto in), went out and FPS went to about 10, for a while."
+4. The slowdown the user saw on Windows: "ran around in noc (goto in), went out and FPS went to about 10, for a while." Sending the frame records with the Report button (FEAT.921) is in 0.6.2 already, but works
+   only once the report server is deployed (the user's own step; not checked on 2 January whether it is done). Without it the `frames*` files can be sent by hand. Ask also for the name of the Windows graphics card.
+5. The window that closes at once at quit (PERF.320) is not in 0.6.2. When a newer release is out, ask the user to try it on the laptop and on Windows.
 
 ## Where each ticket stands
 
