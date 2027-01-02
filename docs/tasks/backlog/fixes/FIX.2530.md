@@ -10,12 +10,13 @@ verification: {"scenario": "No room inside a shell model has a generated body"}
 topic_plan: "self"
 fast_check: "tests/test_tower_bodies.py"
 deep_check: "tests/tower_bodies_smoke.gd"
-stage: "in-progress"
-branch: "mapedit/towns-bake-0102"
-worktree: "mume3d-bugs-towns-0102"
-assignment: {"session": "bugs-towns", "name": "bugs-towns", "machine": "archalpha", "worktree": "mume3d-bugs-towns-0102", "branch": "mapedit/towns-bake-0102", "started": "2027-01-02T09:17:47Z"}
-implementers: ["bugs-towns"]
 review: {"reviewer": "indemma-reviewer (fresh agent)", "model": "Claude Opus 5.6", "day": "2027-01-02", "sha": "fc4b1e879921", "verdict": "land", "check": ["test_tower_bodies.py", "tower_bodies_smoke", "roof_walk_smoke"], "remaining": "outside pictures of the Bree guard tower, the Old Tower and 116238", "source": "review report of the tip to bugs-towns, 2027-01-02; its condition, both smokes on this tip, met 17:44", "topic": {}, "recorded_by": "unregistered"}
+implementers: ["bugs-towns", "local_bugs-towns-0102"]
+stage: "handed-over"
+branch: "mapedit/towns-bake-0102@fc4b1e8799"
+worktree: "mume3d-bugs-towns-0102"
+stage_note: "Reviewed LAND. Needs the bake. tower_bodies and roof_walk smokes pass on this tip."
+assignment: {"session": "local_bugs-towns-0102", "name": "bugs-towns", "machine": "archalpha", "worktree": "mume3d-bugs-towns-0102", "branch": "mapedit/towns-bake-0102@fc4b1e8799", "started": "2027-01-02T16:45:10Z"}
 ---
 
 # FIX.2530 — Tower room 11586 in Tharbad has gaps in the corners round the round floor; dark slits north of 112397
