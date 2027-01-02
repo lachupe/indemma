@@ -721,6 +721,11 @@ func ground_cover() -> void:
 	check(ground.estimate("200") == Vector4.ZERO, "A room under a roof has nothing on its floor")
 	for step: int in range(40): ground.advance(0.25)
 	check(cover_of(window, "100").x > 0.7, "The floor settles to it: %.2f" % cover_of(window, "100").x)
+	var surveys: int = ground.surveys
+	var lendings: int = ground.lendings
+	for step: int in range(40): ground.advance(0.25)
+	check(ground.surveys == surveys and ground.lendings == lendings,
+		"With nothing new said and no room drawn or gone, the rooms are not walked again: %d, %d" % [ground.surveys - surveys, ground.lendings - lendings])
 	var halfway: Vector4 = cover_of(window, "101")
 	check(halfway.x > 0.5, "and the next room's")
 	check(cover_of(window, "200") == Vector4.ZERO, "and the roofed one's not at all")

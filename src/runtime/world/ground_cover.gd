@@ -27,6 +27,7 @@ const HIGH_TOPS: Vector2 = Vector2(125.0, 150.0)
 const SNOW_WORDS: String = "snow"
 const WEATHER_TOP: float = 0.49
 const CLIMATE_BASE: float = 0.51
+const NO_ROOMS: Dictionary = {}
 
 var catalogue: MapCatalogue = null
 var map_match: MapMatch = MapMatch.new()
@@ -61,7 +62,36 @@ var _stale: bool = true
 var _reckoned_frame: StringName = MapLayout.WORLD
 var _reckoned_storey: int = 0
 var _moving: Dictionary[String, bool] = {}
+var _unlaid: Dictionary[String, bool] = {}
 var _seen: Dictionary[String, int] = {}
+var surveys: int = 0
+var lendings: int = 0
+var _told: bool = false
+var _look: bool = false
+var _views_reckoned: int = -1
+var _layout_reckoned: int = -1
+var _overlay_reckoned: MapOverlay = null
+var _season_reckoned: String = ""
+var _grounds_reckoned: Dictionary = {}
+var _rows_reckoned: WorldRows = null
+var _land_kept: bool = false
+var _preview_reckoned: Vector4 = Vector4(-1.0, 0.0, 0.0, 0.0)
+var _falling: float = 0.0
+var _body_room: String = ""
+var _body_known: bool = false
+var _body_cell: Vector3i = Vector3i.ZERO
+var _body_frame: StringName = MapLayout.WORLD
+var _body_area: String = ""
+var _open: Dictionary[String, Vector3i] = {}
+var _roofed: Dictionary[String, Vector3i] = {}
+var _cells: Dictionary[StringName, Dictionary] = {}
+var _cold: Dictionary[StringName, Dictionary] = {}
+var _low: Vector3i = Vector3i(1 << 30, 1 << 30, 1 << 30)
+var _high: Vector3i = Vector3i(-(1 << 30), -(1 << 30), -(1 << 30))
+var _lent: Dictionary[String, PackedFloat64Array] = {}
+var _oldest_trusted: float = -1.0
+var _lying: Dictionary[String, float] = {}
+var _damp: Dictionary[String, bool] = {}
 
 func _init(matcher: MapMatch = null) -> void:
 	if matcher != null:
@@ -82,6 +112,8 @@ func set_catalogue(map_catalogue: MapCatalogue) -> void:
 	shown.clear()
 	_seen.clear()
 	_climate.clear()
+	_lying.clear()
+	_land_kept = false
 	_stale = true
 	_map_stale = true
 
@@ -113,19 +145,19 @@ func on_ground(fields: Dictionary) -> void:
 	report["frame"] = catalogue.layout.frame_of(id)
 	report["area"] = catalogue.field(id, "area", "")
 	observed[id] = report
-	_stale = true
+	_told = true
 	changed.emit()
 
 func set_preview(cover: Vector4, choice: StringName = &"") -> void:
 	preview_choice = choice
 	preview = Vector4(maxf(cover.x, 0.0), cover.y, cover.z, cover.w)
-	_stale = true
+	_look = true
 	changed.emit()
 
 func stop_preview() -> void:
 	preview_choice = &""
 	preview = Vector4(-1.0, 0.0, 0.0, 0.0)
-	_stale = true
+	_look = true
 	changed.emit()
 
 func previewing() -> bool:
@@ -147,14 +179,14 @@ func advance(delta: float) -> void:
 		_reckoned_frame = window.active_frame
 		_reckoned_storey = window.drawn_storey
 		_refresh_left = 0.0
-	if _pending < TICK and not _stale:
+	if _pending < TICK and not _stale and not _told and not _look:
 		return
 	var step: float = _pending
 	_pending = 0.0
 	soak(step)
 	_refresh_left -= step
-	if _stale or _refresh_left <= 0.0:
-		reckon()
+	if _stale or _told or _look or _refresh_left <= 0.0:
+		follow_inputs()
 	ease_floors(step)
 
 func soak(delta: float) -> void:
@@ -164,7 +196,7 @@ func soak(delta: float) -> void:
 	elif not previewed and _weather_previewed:
 		wet = _wet_before
 		_wet_before = {}
-		_stale = true
+		_look = true
 	_weather_previewed = previewed
 	var raining: float = 0.0
 	if lighting != null and weather != null and weather.known and weather.exposed and lighting.sky == BakedRooms.OPEN:
@@ -186,21 +218,101 @@ func soak(delta: float) -> void:
 		else:
 			wet[id] = left
 
+func follow_inputs() -> void:
+	_refresh_left = REFRESH
+	_look = false
+	for id: String in _unlaid:
+		_moving[id] = true
+	_unlaid.clear()
+	if _stale or window == null or catalogue == null or land_changed():
+		reckon()
+		return
+	var falling: float = falling_snow()
+	var relend: bool = _told or (_oldest_trusted >= 0.0 and trust(_oldest_trusted) < 1.0)
+	_told = false
+	if preview != _preview_reckoned or falling != _falling or (falling > 0.0 and body_room != _body_room):
+		if relend:
+			lend()
+		believe_all()
+		return
+	if not relend and wet.is_empty() and _damp.is_empty():
+		return
+	var touched: Dictionary[String, bool] = {}
+	if relend:
+		for id: String in _lent:
+			touched[id] = true
+		lend()
+		for id: String in _lent:
+			touched[id] = true
+	for id: String in _damp:
+		touched[id] = true
+	for id: String in wet:
+		touched[id] = true
+	take_body()
+	for id: String in touched:
+		believe_again(id)
+
 func reckon() -> void:
 	_stale = false
+	_told = false
+	_look = false
 	_refresh_left = REFRESH
+	if window == null:
+		climatic = {}
+		believed.clear()
+		roof_believed.clear()
+		return
+	if catalogue != null:
+		survey()
+		lend()
+	believe_all()
+
+func land_changed() -> bool:
+	return window.views_serial != _views_reckoned or rules_changed()
+
+func rules_changed() -> bool:
+	var layout: MapLayout = catalogue.layout
+	return layout.version != _layout_reckoned or window.overlay != _overlay_reckoned or season_now() != _season_reckoned \
+		or not is_same(layout.grounds, _grounds_reckoned) or layout.ground_rows != _rows_reckoned
+
+func season_now() -> String:
+	return lighting.clock.season if lighting != null and lighting.clock != null else ""
+
+func believe_all() -> void:
 	var climatic_before: Dictionary[String, bool] = climatic
 	climatic = {}
 	believed.clear()
 	roof_believed.clear()
-	if window == null:
-		return
+	_damp.clear()
 	if catalogue != null:
-		believe()
+		take_body()
+		for id: String in _open:
+			believe_open(id, _open[id])
+		for id: String in _roofed:
+			believe_roofed(id, _roofed[id])
 	if climatic != climatic_before:
 		_map_stale = true
 	unsettle(shown, believed)
 	unsettle(roof_shown, roof_believed)
+
+func believe_again(id: String) -> void:
+	var was_climatic: bool = climatic.has(id)
+	believed.erase(id)
+	roof_believed.erase(id)
+	climatic.erase(id)
+	_damp.erase(id)
+	if _open.has(id):
+		believe_open(id, _open[id])
+	elif _roofed.has(id):
+		believe_roofed(id, _roofed[id])
+	if climatic.has(id) != was_climatic:
+		_map_stale = true
+	var floor_wanted: Vector4 = believed.get(id, Vector4.ZERO)
+	var floor_held: Vector4 = shown.get(id, Vector4.ZERO)
+	var roof_wanted: float = roof_believed.get(id, 0.0)
+	var roof_held: float = roof_shown.get(id, 0.0)
+	if floor_wanted != floor_held or roof_wanted != roof_held:
+		_moving[id] = true
 
 func unsettle(held: Dictionary, wanted: Dictionary) -> void:
 	for id: String in held.keys():
@@ -213,56 +325,90 @@ func unsettle(held: Dictionary, wanted: Dictionary) -> void:
 		if not held.has(id):
 			_moving[id] = true
 
-func believe() -> void:
-	var open: Dictionary = {}
-	var roofed: Dictionary = {}
-	var cells: Dictionary[StringName, Dictionary] = {}
-	var cold: Dictionary[StringName, Dictionary] = {}
+func survey() -> void:
+	surveys += 1
+	var layout: MapLayout = catalogue.layout
+	var kept: bool = _land_kept and not rules_changed()
+	_views_reckoned = window.views_serial
+	_layout_reckoned = layout.version
+	_overlay_reckoned = window.overlay
+	_grounds_reckoned = layout.grounds
+	_rows_reckoned = layout.ground_rows
+	_season_reckoned = season_now()
+	_land_kept = true
+	var cold_before: Dictionary[StringName, Dictionary] = _cold
+	var lying: Dictionary[String, float] = {}
 	var seen: Dictionary[String, int] = {}
-	var low := Vector3i(1 << 30, 1 << 30, 1 << 30)
-	var high := -low
+	_open = {}
+	_roofed = {}
+	_cells = {}
+	_cold = {}
+	_low = Vector3i(1 << 30, 1 << 30, 1 << 30)
+	_high = -_low
 	for id: String in window.views:
 		var view: MapRoomView = window.views[id]
 		if view == null:
 			continue
 		seen[id] = view.get_instance_id()
-		if _seen.get(id, 0) != seen[id]:
+		var same_view: bool = _seen.get(id, 0) == seen[id]
+		if not same_view:
 			take_up(id, view)
 		if view.sky != BakedRooms.OPEN and view.sky != BakedRooms.ROOFED:
 			continue
-		var cell: Vector3i = catalogue.layout.cell_of(id)
+		var cell: Vector3i = layout.cell_of(id)
 		if view.sky == BakedRooms.OPEN:
-			open[id] = cell
+			_open[id] = cell
 		else:
-			roofed[id] = cell
-		var frame: StringName = catalogue.layout.frame_of(id)
-		if not cells.has(frame):
-			cells[frame] = {}
-			cold[frame] = {}
-		cells[frame][cell] = id
+			_roofed[id] = cell
+		var frame: StringName = layout.frame_of(id)
+		if not _cells.has(frame):
+			_cells[frame] = {}
+			_cold[frame] = {}
+		_cells[frame][cell] = id
 		if climate_snow(id) > 0.0:
-			cold[frame][cell] = id
-		low = Vector3i(mini(low.x, cell.x), mini(low.y, cell.y), mini(low.z, cell.z))
-		high = Vector3i(maxi(high.x, cell.x), maxi(high.y, cell.y), maxi(high.z, cell.z))
+			_cold[frame][cell] = id
+		if kept and same_view and _lying.has(id):
+			lying[id] = _lying[id]
+		_low = Vector3i(mini(_low.x, cell.x), mini(_low.y, cell.y), mini(_low.z, cell.z))
+		_high = Vector3i(maxi(_high.x, cell.x), maxi(_high.y, cell.y), maxi(_high.z, cell.z))
 	_seen = seen
-	if previewing():
-		for id: String in open:
-			believed[id] = preview
-		for id: String in roofed:
-			roof_believed[id] = preview.x
-		return
-	var lent: Dictionary = {}
+	_lying = lying
+	if kept:
+		forget_round(cold_before, _cold)
+		forget_round(_cold, cold_before)
+
+func forget_round(rooms: Dictionary[StringName, Dictionary], others: Dictionary[StringName, Dictionary]) -> void:
+	for frame: StringName in rooms:
+		var here: Dictionary = rooms[frame]
+		var there: Dictionary = others.get(frame, NO_ROOMS)
+		var built: Dictionary = _cells.get(frame, NO_ROOMS)
+		for cell: Vector3i in here:
+			if there.get(cell, "") == here[cell]:
+				continue
+			for dx: int in range(-SPREAD, SPREAD + 1):
+				for dy: int in range(-SPREAD, SPREAD + 1):
+					var near: String = built.get(cell + Vector3i(dx, dy, 0), "")
+					if not near.is_empty():
+						_lying.erase(near)
+
+func lend() -> void:
+	lendings += 1
+	_lent = {}
+	_oldest_trusted = -1.0
 	var parts: Array[String] = ["snow", "frost", "ice"]
 	var reach := Vector3i(SPREAD, SPREAD, 1)
 	for from: String in observed:
 		var report: Dictionary = observed[from]
 		var cell: Vector3i = report["cell"]
-		if cell.x < low.x - reach.x or cell.y < low.y - reach.y or cell.x > high.x + reach.x or cell.y > high.y + reach.y:
+		if cell.x < _low.x - reach.x or cell.y < _low.y - reach.y or cell.x > _high.x + reach.x or cell.y > _high.y + reach.y:
 			continue
-		var trusted: float = trust(float(report["at"]))
+		var at: float = report["at"]
+		var trusted: float = trust(at)
 		if trusted <= 0.0:
 			continue
-		var built: Dictionary = cells.get(StringName(report.get("frame", MapLayout.WORLD)), {})
+		if _oldest_trusted < 0.0 or at < _oldest_trusted:
+			_oldest_trusted = at
+		var built: Dictionary = _cells.get(StringName(report.get("frame", MapLayout.WORLD)), NO_ROOMS)
 		for dx: int in range(-SPREAD, SPREAD + 1):
 			for dy: int in range(-SPREAD, SPREAD + 1):
 				for dz: int in range(-1, 2):
@@ -276,46 +422,83 @@ func believe() -> void:
 						if catalogue.field(to, "area", "") != str(report["area"]): weight *= OTHER_AREA
 					if weight <= 0.0:
 						continue
-					var entry: Array = lent.get(to, [0.0, 0.0, 0.0, 0.0, 0.0, 0.0])
+					var entry: PackedFloat64Array = []
+					if _lent.has(to):
+						entry = _lent[to]
+					else:
+						entry.resize(6)
+						entry.fill(0.0)
 					for index: int in range(parts.size()):
 						if not report.has(parts[index]): continue
 						var own: bool = distance == 0
 						var held: float = entry[3 + index]
 						if own: weight = maxf(weight, 2.0)
 						if weight > held:
-							entry[index] = float(report[parts[index]]) * minf(weight, 1.0) if not own else float(report[parts[index]]) * trusted
+							var said: float = report[parts[index]]
+							entry[index] = said * minf(weight, 1.0) if not own else said * trusted
 							entry[3 + index] = weight
-					lent[to] = entry
-	var falling: float = falling_snow()
-	var body: Vector3i = catalogue.layout.cell_of(body_room) if catalogue.room_table.has(body_room) else Vector3i(1 << 30, 0, 0)
-	var body_frame: StringName = catalogue.layout.frame_of(body_room) if catalogue.room_table.has(body_room) else MapLayout.WORLD
-	for id: String in open:
-		var cover := Vector4.ZERO
-		if lent.has(id):
-			var entry: Array = lent[id]
-			cover = Vector4(entry[0], entry[1], entry[2], 0.0)
-		if not lent.has(id) or float(lent[id][3]) <= 0.0:
-			var unreported: float = unreported_snow(id, open[id], body, body_frame, falling, cold)
-			if unreported > cover.x and unreported > falling * FALLING_SNOW:
-				climatic[id] = true
-			cover.x = maxf(cover.x, unreported)
-		cover.w = float(wet.get(id, 0.0))
-		if cover.length_squared() > 0.0:
-			believed[id] = cover
-	for id: String in roofed:
-		var snow: float = float(lent[id][0]) if lent.has(id) else 0.0
-		if not lent.has(id) or float(lent[id][3]) <= 0.0:
-			snow = maxf(snow, unreported_snow(id, roofed[id], body, body_frame, falling, cold))
-		if snow > 0.0:
-			roof_believed[id] = snow
+					_lent[to] = entry
 
-func unreported_snow(id: String, cell: Vector3i, body: Vector3i, body_frame: StringName, falling: float,
-		cold_rooms: Dictionary[StringName, Dictionary] = {}) -> float:
-	var snow: float = climate_snow(id)
+func take_body() -> void:
+	_falling = falling_snow()
+	_preview_reckoned = preview
+	_body_room = body_room
+	_body_known = catalogue.room_table.has(body_room)
+	_body_cell = catalogue.layout.cell_of(body_room) if _body_known else Vector3i(1 << 30, 0, 0)
+	_body_frame = catalogue.layout.frame_of(body_room) if _body_known else MapLayout.WORLD
+	_body_area = catalogue.field(body_room, "area", "") if _body_known else ""
+
+func believe_open(id: String, cell: Vector3i) -> void:
+	if previewing():
+		believed[id] = preview
+		return
+	var cover := Vector4.ZERO
+	var reported: float = 0.0
+	if _lent.has(id):
+		var entry: PackedFloat64Array = _lent[id]
+		cover = Vector4(entry[0], entry[1], entry[2], 0.0)
+		reported = entry[3]
+	if reported <= 0.0:
+		var unreported: float = unreported_snow(id, cell)
+		if unreported > cover.x and unreported > _falling * FALLING_SNOW:
+			climatic[id] = true
+		cover.x = maxf(cover.x, unreported)
+	cover.w = float(wet.get(id, 0.0))
+	if cover.w > 0.0:
+		_damp[id] = true
+	if cover.length_squared() > 0.0:
+		believed[id] = cover
+
+func believe_roofed(id: String, cell: Vector3i) -> void:
+	if previewing():
+		roof_believed[id] = preview.x
+		return
+	var snow: float = 0.0
+	var reported: float = 0.0
+	if _lent.has(id):
+		var entry: PackedFloat64Array = _lent[id]
+		snow = entry[0]
+		reported = entry[3]
+	if reported <= 0.0:
+		snow = maxf(snow, unreported_snow(id, cell))
+	if snow > 0.0:
+		roof_believed[id] = snow
+
+func unreported_snow(id: String, cell: Vector3i) -> float:
 	var frame: StringName = catalogue.layout.frame_of(id)
-	var around: Dictionary = cold_rooms.get(frame, {})
-	var area: String = catalogue.field(id, "area", "")
+	var snow: float = lying_snow(id, cell, frame)
+	if _falling > 0.0 and _body_known and frame == _body_frame and absi(cell.z - _body_cell.z) <= 1 \
+			and (maxi(absi(cell.x - _body_cell.x), absi(cell.y - _body_cell.y)) <= SPREAD or catalogue.field(id, "area", "") == _body_area):
+		snow = maxf(snow, _falling * FALLING_SNOW)
+	return snow
+
+func lying_snow(id: String, cell: Vector3i, frame: StringName) -> float:
+	if _lying.has(id):
+		return _lying[id]
+	var snow: float = climate_snow(id)
+	var around: Dictionary = _cold.get(frame, NO_ROOMS)
 	if not around.is_empty():
+		var area: String = catalogue.field(id, "area", "")
 		for dx: int in range(-SPREAD, SPREAD + 1):
 			for dy: int in range(-SPREAD, SPREAD + 1):
 				var other: String = around.get(cell + Vector3i(dx, dy, 0), "")
@@ -330,9 +513,7 @@ func unreported_snow(id: String, cell: Vector3i, body: Vector3i, body_frame: Str
 				snow = maxf(snow, cold * weight)
 	if snow > 0.0:
 		snow *= lying_share(id)
-	if falling > 0.0 and catalogue.room_table.has(body_room) and frame == body_frame and absi(cell.z - body.z) <= 1 \
-			and (maxi(absi(cell.x - body.x), absi(cell.y - body.y)) <= SPREAD or area == catalogue.field(body_room, "area", "")):
-		snow = maxf(snow, falling * FALLING_SNOW)
+	_lying[id] = snow
 	return snow
 
 func climate_snow(id: String) -> float:
@@ -435,6 +616,9 @@ func ease_floors(delta: float) -> void:
 				shown.erase(id)
 		if roof == roof_target and next == target:
 			_moving.erase(id)
+			var wanted: Vector4 = believed.get(id, Vector4.ZERO)
+			if wanted != target:
+				_unlaid[id] = true
 	publish_map()
 
 func publish_map() -> void:
