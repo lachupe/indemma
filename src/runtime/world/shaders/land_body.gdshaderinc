@@ -18,9 +18,9 @@ void fragment() {
 	vec2 field = vec2(world_xz.x + world_origin.x * 16.0, world_xz.y - world_origin.y * 16.0);
 	FarLand near = FarLand(vec3(0.0), vec3(0.0, 1.0, 0.0), 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0);
 	float water;
-	float use = land_near(near, field, pixel, normal, CAMERA_POSITION_WORLD, water);
+	float use = land_near(near, field, pixel, normal, CAMERA_POSITION_WORLD, hidden, water);
 	FarLand far = near;
-	if (use < 1.0 || atlas_amount > 0.0) {
+	if (!hidden && (use < 1.0 || atlas_amount > 0.0)) {
 		far = far_walk(field, pixel);
 		far.colour = mix(far.colour, near.colour, use);
 		far.bump = mix(far.bump, near.bump, use);
