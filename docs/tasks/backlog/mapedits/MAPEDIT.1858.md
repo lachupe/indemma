@@ -62,3 +62,7 @@ ticket's evidence, undo and visual status distinct; headless green alone is not 
 ## Found by the map edit session, 2027-01-02
 
 Seen in pictures of 2027-01-01 (storage/tmp/cave-door, verify-0101*). Also 2434: its railing and the toy hill model are missing.
+
+## Request 2027-01-02
+
+Capture rooms: 21792, 3184, 2434 Request: the map edit session's own find in pictures. Bridges 21792 (west way) and 3184 are flat grey slabs although the words tell of arches; 2434 lacks its railing and the toy hill model.
