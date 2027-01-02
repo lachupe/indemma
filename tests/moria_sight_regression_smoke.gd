@@ -88,7 +88,14 @@ func check_wall_fade_lifecycle(holder: Node3D) -> void:
 	camera.look_at(east_focus)
 	window.wall_fade.update_foreground_sight(camera, east_focus)
 	check(is_equal_approx(v111034.global_position.y, 39.1), "the east road includes its half-storey rise")
-	check(window.wall_fade.is_hidden_by_sight("111034"), "the raised east road covers the lower crossing and must fade")
+	check(is_equal_approx(v111034.global_position.x, 1526.0), "the east road spans 1520 to 1532")
+	check(not window.wall_fade.is_hidden_by_sight("111034"), "the east sightline clears the road above the arch")
+	var nearer_eye := east_eye + Vector3.RIGHT * 2.0
+	var nearer_focus := east_focus + Vector3.RIGHT * 2.0
+	camera.global_position = nearer_eye
+	camera.look_at(nearer_focus)
+	window.wall_fade.update_foreground_sight(camera, nearer_focus)
+	check(window.wall_fade.is_hidden_by_sight("111034"), "two metres closer, the upper road crosses the sightline")
 	camera.global_position = west_eye
 	camera.look_at(west_focus)
 	window.wall_fade.update_foreground_sight(camera, west_focus)
