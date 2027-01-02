@@ -11,11 +11,11 @@ verification: {"scenario": "transcript_key_smoke with the driver's key"}
 topic_plan: "self"
 fast_check: "transcript_key_smoke"
 deep_check: "landing gate"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 landed: "579cbd374d52 2027-01-02"
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-30", "sha": "df6c779f766a", "verdict": "land", "check": ["transcript_key_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-173.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "579cbd374d52 2027-01-02"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "indemma-reviewer-large (review round 0102, fresh read-only agent)", "model": "opus", "day": "2027-01-02", "sha": "579cbd374d52", "verdict": "land", "check": ["transcript_key_smoke"], "remaining": "the laptop run was never repeated", "source": "<storage>/topics/reviews-0102/review-live-six.md", "landed": "579cbd374d52 2027-01-02", "topic": {}, "recorded_by": "152358c2-323a-54a0-9d6f-df15eb9a95ad"}
 stage: "live"
-stage_note: "Missing to close: a review of what landed (it judged df6c779f766a, the work is 579cbd374d52) \u00b7 planned: scenario \u00b7 transcript_key_smoke with the driver's key"
+stage_note: "Missing to close: the rest of the work: the laptop run was never repeated \u00b7 planned: scenario \u00b7 transcript_key_smoke with the driver's key"
 ---
 
 # FIX.2323 — Ctrl+L focused the command line instead of opening Transcript in laptop live run
@@ -69,3 +69,15 @@ Observed in laptop live test 2026-12-29 (board ba18de5198b0, 950x1153, feat/899-
 - check: transcript_key_smoke
 - source: storage/topics/bugfixing-1224b/review-independent-173.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Independent review 2027-01-02 · 579cbd374d52 · indemma-reviewer-large (review round 0102, fresh read-only agent)
+
+- reviewer: indemma-reviewer-large (review round 0102, fresh read-only agent)
+- model: opus
+- day: 2027-01-02
+- sha: 579cbd374d52
+- verdict: land
+- check: transcript_key_smoke
+- remaining: the laptop run was never repeated
+- source: <storage>/topics/reviews-0102/review-live-six.md
+- recorded_by: 152358c2-323a-54a0-9d6f-df15eb9a95ad
