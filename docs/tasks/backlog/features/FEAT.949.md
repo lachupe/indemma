@@ -6,7 +6,10 @@ priority: "P1"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "Switch lantern warmth live and after restart, preserve torch, gem, staff, static lights and discovery", "visual": "Natural at 15 percent in the same seven views"}
+topic_plan: "self"
+fast_check: "Settings round trip, missing and invalid default, source palette and linear luminance tests"
+deep_check: "Settings UI change and reload, dynamic source changes, repeat seven underground views on landed main"
 ---
 
 # FEAT.949 — Lantern warmth in Graphics settings, Natural at 15% by default
