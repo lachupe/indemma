@@ -22,6 +22,36 @@ func _initialize() -> void: call_deferred("run")
 func carried(view: EntityView) -> Array[Node]:
 	return view.find_children(EntityView.BodyProps.CARRIED_MOUNT, "", true, false)
 
+func check_lantern_warmth(lighting: MapLighting, lantern: Dictionary, other_lights: Array[Dictionary]) -> void:
+	var key: String = "%s/light_lantern_warmth" % GraphicsSettings.SECTION
+	var saved: Variant = ProjectSettings.get_setting(key, null)
+	var original: Color = CarriedLight.LANTERN_LIGHT.srgb_to_linear()
+	var energy: float = lighting.lantern.light_energy
+	var reach: float = lighting.lantern.omni_range
+	CarriedLight.apply_to(lighting, CarriedLight.TRIAL)
+	for warmth: float in [0.0, 0.15, 0.5, 1.0]:
+		check(GraphicsSettings.set_live_lighting("lantern_warmth", warmth), "apply lantern warmth through live settings")
+		lighting.refresh_lighting()
+		var shown: Color = lighting.lantern.light_color
+		var linear: Color = shown.srgb_to_linear()
+		check(is_equal_approx(linear.get_luminance(), original.get_luminance())
+			and is_equal_approx(linear.r - linear.b, warmth * (original.r - original.b)), "live lantern warmth preserves luminance and scales amber")
+		check(lighting.lantern.light_energy == energy and lighting.lantern.omni_range == reach, "lantern warmth keeps energy and reach")
+		for source: Dictionary in other_lights:
+			CarriedLight.apply_to(lighting, source)
+			check(lighting.lantern.light_color == CarriedLight.light_color(source), "other light keeps its own colour")
+		CarriedLight.apply_to(lighting, lantern)
+		check(lighting.lantern.light_color == shown, "equipment lantern matches trial after a source switch")
+	check(lighting.lantern.light_color == CarriedLight.LANTERN_LIGHT, "Classic restores the exact original amber")
+	CarriedLight.apply_to(lighting, {})
+	var fallback: Color = lighting.lantern.light_color
+	CarriedLight.apply_to(lighting, CarriedLight.look("lantern", {"kind": "lantern"}, "belt", false))
+	check(GraphicsSettings.set_live_lighting("lantern_warmth", 0.0), "select Neutral with the lantern unlit")
+	lighting.refresh_lighting()
+	check(lighting.lantern.light_color == fallback, "an unlit lantern keeps the prompt fallback")
+	ProjectSettings.set_setting(key, saved)
+	lighting.refresh_lighting()
+
 func run() -> void:
 	var sorter := ItemClassifier.new()
 	check(CarriedLight.of([], sorter).is_empty(), "no equipment: no light")
@@ -74,6 +104,7 @@ func run() -> void:
 	# The room's light is the prompt's symbol alone, whoever carries the light, the trial's lantern on or not.
 	var lighting := MapLighting.new()
 	root.add_child(lighting)
+	check_lantern_warmth(lighting, lantern, [lit_torch, ruby, staff, {"kind": "staff", "params": {"glow": CarriedLight.LANTERN_LIGHT}}])
 	lighting.weather = WeatherState.new()
 	root.add_child(lighting.weather)
 	lighting.hours["daylight"] = 0.0

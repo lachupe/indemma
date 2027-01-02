@@ -8965,11 +8965,13 @@
    "record": "",
    "readers": [
     "data/items/categories.json",
+    "src/runtime/app/explorer_root.gd",
     "src/runtime/app/map_explorer.gd",
     "src/runtime/bodies/body_props.gd",
     "src/runtime/bodies/entity_view.gd",
     "src/runtime/data/item_classifier.gd",
     "src/runtime/hud/equipment_doll.gd",
+    "src/runtime/render/map_lighting.gd",
     "src/runtime/world/room_occupants_bodies.gd"
    ],
    "mirrors": [],

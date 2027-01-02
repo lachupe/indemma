@@ -46,9 +46,10 @@ const BARRIER_DETAIL_KEY: String = "barrier_detail"
 const BARRIER_DETAIL_CHOICES: Array[String] = ["auto", "full", "light"]
 const BARRIER_DETAIL_DEFAULT: String = "auto"
 const BARRIER_DETAIL_ENV: String = "INDEMMA_BARRIER_DETAIL"
-const LIGHTING_ROWS: Array[String] = ["ssao", "ssr", "ssil", "sdfgi", "sdfgi_occlusion", "sdfgi_sky", "sdfgi_energy", "ambient_fill"]
+const LIGHTING_ROWS: Array[String] = ["lantern_warmth", "ssao", "ssr", "ssil", "sdfgi", "sdfgi_occlusion", "sdfgi_sky", "sdfgi_energy", "ambient_fill"]
 const LIGHTING_DEFAULTS: Dictionary[String, Variant] = {"ssao": false, "ssr": false, "ssil": false, "sdfgi": false, "sdfgi_occlusion": true,
-	"sdfgi_sky": true, "sdfgi_energy": 0.8, "ambient_fill": 1.0}
+	"sdfgi_sky": true, "sdfgi_energy": 0.8, "ambient_fill": 1.0, "lantern_warmth": 0.15}
+const LANTERN_WARMTH_CHOICES: Array[float] = [0.0, 0.15, 0.5, 1.0]
 const SDFGI_ENERGY_CHOICES: Array[float] = [0.6, 0.8, 1.0, 1.2]
 const AMBIENT_FILL_CHOICES: Array[float] = [1.0, 0.85, 0.7, 0.5]
 const SSAO_INTENSITY: float = 1.2
@@ -579,7 +580,16 @@ static func lighting_value(row: String, value: Variant) -> Variant:
 	var otherwise: Variant = LIGHTING_DEFAULTS.get(row)
 	if otherwise is bool:
 		return value if value is bool else otherwise
-	var choices: Array[float] = SDFGI_ENERGY_CHOICES if row == "sdfgi_energy" else AMBIENT_FILL_CHOICES
+	var choices: Array[float]
+	match row:
+		"lantern_warmth":
+			choices = LANTERN_WARMTH_CHOICES
+		"sdfgi_energy":
+			choices = SDFGI_ENERGY_CHOICES
+		"ambient_fill":
+			choices = AMBIENT_FILL_CHOICES
+		_:
+			return otherwise
 	if value is float or value is int:
 		for each: float in choices:
 			if is_equal_approx(each, float(value)):
