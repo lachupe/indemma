@@ -26,9 +26,8 @@ Fact and owner: none new
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Fast: combat_smoke. Deeper: rooster_death_smoke, occupant_bodies_smoke, riding_smoke.
+Visual follow-up: a picture of a downed animal for the user.
 
 ## Decisions and evidence
 
