@@ -1,9 +1,5 @@
 class_name DialFollow
 extends RefCounted
-## The game's side of the distance dial (FEAT.294, DistanceDial), held by MapExplorer and asked each frame (follow()): it sends
-## the shaders where the figure stands (`focus_point`, which the water over a room at its bottom and a dark wood's crowns read
-## too), the zoom (`dial_zoom`), the numbers (`dial_reach`, `dial_grow`) and the detail window's square (`dial_window`,
-## window_square()), and counts the ranks drawn.
 
 const FOCUS_META: StringName = &"dial_focus"
 const ZOOM_META: StringName = &"dial_zoom"
@@ -17,7 +13,7 @@ var levels_wanted: bool = true
 var _numbers: Dictionary = {}
 var _focus_sent := Vector3(INF, INF, INF)
 var _zoom_sent: float = -1.0
-var _revision: int = -1
+var _window: int = 0
 var _band: int = -1
 var _levels: bool = false
 var _focus_counted := Vector3(INF, INF, INF)
@@ -25,7 +21,6 @@ var _square_sent := Rect2()
 var _framed: Array = []
 var _held: Array = []
 
-## `dial`'s reach of every kind of words over the world with the camera seen at `size` (LabelKinds.frame()).
 static func label_reaches(dial: Dictionary, size: float) -> Dictionary:
 	var found: Dictionary = {}
 	for kind: StringName in LabelKinds.ORDER:
@@ -47,7 +42,7 @@ func follow(window: MapWindow, focus: Vector3, size: float, first_person: bool, 
 		_numbers = dial
 		RenderingServer.global_shader_parameter_set("dial_reach", DistanceDial.reach(dial))
 		RenderingServer.global_shader_parameter_set("dial_grow", DistanceDial.grow(dial))
-		_revision = -1
+		_band = -1
 		_framed = []
 	if not focus.is_equal_approx(_focus_sent):
 		_focus_sent = focus
@@ -86,10 +81,10 @@ func follow(window: MapWindow, focus: Vector3, size: float, first_person: bool, 
 	if levels != bool(window.get_meta(LEVELS_META, false)):
 		window.set_meta(LEVELS_META, levels)
 	var band: int = DialLevels.band_of(zoom)
-	if window.revision == _revision and band == _band and levels == _levels \
+	if window.get_instance_id() == _window and band == _band and levels == _levels \
 			and Vector2(focus.x - _focus_counted.x, focus.z - _focus_counted.z).length() < DialLevels.SLACK * 0.5:
 		return
-	_revision = window.revision
+	_window = window.get_instance_id()
 	_band = band
 	_levels = levels
 	_focus_counted = focus
@@ -110,15 +105,10 @@ static func recount(window: MapWindow, room: Node3D) -> void:
 static func levels_on(dial: Dictionary, first_person: bool) -> bool:
 	return not first_person and DistanceDial.on(dial) and DistanceDial.saving(dial)
 
-## The held size rule (FEAT.299, ReadableSize) for the figure at `focus` and t_zoom `zoom`: (point, pixels) -> the factor a
-## CRITICAL thing at `point`, a figure-sized one of which stands `pixels` tall on screen, is drawn at (DistanceDial.held()).
 static func held_rule(dial: Dictionary, focus: Vector3, zoom: float) -> Callable:
 	return func(point: Vector3, pixels: float) -> float:
 		return DistanceDial.held(dial, DistanceDial.t_at(dial, point, focus, zoom), pixels)
 
-## Draws the landmark of each of `window`'s rooms (DialRanks.LANDMARK, FEAT.328) at its size on the dial now, seen by `camera`
-## (DistanceDial.landmark_at(), at its own height's pixels there: ReadableSize.pixels_tall()); at its size as built where the
-## held sizes do not apply (`camera` null: the eyes, the figure's room off the dial).
 static func hold_landmarks(window: MapWindow, dial: Dictionary, focus: Vector3, zoom: float, camera: Camera3D) -> void:
 	if window == null:
 		return
@@ -133,8 +123,6 @@ static func hold_landmarks(window: MapWindow, dial: Dictionary, focus: Vector3, 
 		DialRanks.size_landmark(view as Node3D, 1.0 if camera == null else
 			DistanceDial.landmark_at(dial, DistanceDial.t_at(dial, at, focus, zoom), ReadableSize.pixels_tall(camera, at, float(mark[2]))))
 
-## Draws the thinning props of each of `window`'s rooms (DialRanks.THINNED: a scattered or littered item's spares, FIX.754) at
-## their size on the dial now.
 static func hold_thinned(window: MapWindow, dial: Dictionary, focus: Vector3, zoom: float) -> void:
 	if window == null:
 		return
@@ -143,8 +131,6 @@ static func hold_thinned(window: MapWindow, dial: Dictionary, focus: Vector3, zo
 		if is_instance_valid(view) and (view as Node).has_meta(DialRanks.THINNED):
 			DialRanks.size_thinned(view as Node3D, dial, t_of)
 
-## Whether the held sizes (ReadableSize, FEAT.299) apply where the figure is: its room is on the dial (outdoors, in the world,
-## no miniature: DialRanks.on_dial()).
 static func holds_here(window: MapWindow) -> bool:
 	if window == null or window.catalogue == null:
 		return false
@@ -168,8 +154,6 @@ static func count_ranks(dial: Dictionary, room: Node3D, focus: Vector3, zoom: fl
 			batch.multimesh.visible_instance_count = shown(dial, batch, focus, zoom) if saving else -1
 	room.set_meta(DialRanks.BATCHES, live)
 
-## How many of `batch`'s pieces can show before the next count: its own, and the extras whose start lies under the largest t
-## any of its pieces can have.
 static func shown(dial: Dictionary, batch: MultiMeshInstance3D, focus: Vector3, zoom: float) -> int:
 	var box: AABB = batch.global_transform * (batch.get_meta(DialRanks.FEET, AABB()) as AABB)
 	var across := Vector2(maxf(absf(focus.x - box.position.x), absf(focus.x - box.end.x)),
