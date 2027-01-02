@@ -476,6 +476,20 @@ class WaterAndDrops(unittest.TestCase):
         self.assertEqual(side_city.model_floors(rows), {"1", "2"})
         self.assertEqual(side_city.model_floors(None), set())
 
+    def test_the_frames_rooms_take_their_model_floors_from_the_surface(self):
+        from bake.shared import world_io
+        from bake.edges import edge_pieces
+        table, facts = frame_table(n=3, storeys=(0,))
+        table["schema"] = edge_pieces.SCHEMA
+        floor = [{"drawn": True, "floor_of": ["s0r1", "elsewhere"]}, {"drawn": False, "floor_of": ["s0r2"]}]
+        with unittest.mock.patch.object(world_io, "surface_of", return_value={"sockets": {"floor": floor}}), \
+                unittest.mock.patch.object(sf.pw, "load_world", return_value=pw.make_world(facts)), \
+                unittest.mock.patch.object(sf.landform_field, "hill_and_dry", return_value=()), \
+                unittest.mock.patch.object(sf.city_fillers, "load", return_value=()), \
+                unittest.mock.patch.object(sf, "lay_frames", side_effect=lambda base, *_rest: base["rooms"]):
+            rooms = sf.lay("data/map", table, "data/overlays", "unread")
+        self.assertEqual({rid for rid, room in rooms.items() if room.get("model_floor")}, {"s0r1"})
+
     def test_a_side_over_the_drop_is_the_drops_with_no_piece_whatever_the_seed(self):
         """FIX.439: the drop is the map's (over_drop()), never the seeded laying's: under two seeds the same sides are DROP, none with a piece."""
         from unittest import mock

@@ -883,6 +883,31 @@ class WorkedRooms(unittest.TestCase):
         max_x_n = max(float(part[0][:, 0].max()) for part in (low_n, high_n) if len(part[0]))
         self.assertGreater(max_x_n, boundary + 0.05)
 
+    def test_a_mouth_on_a_model_floor_stays_behind_its_rooms_line_on_every_side(self):
+        for side, (dx, dy) in R.STEP.items():
+            with self.subTest(side=side):
+                p = place([made(1, 10, 10), room(2, 10 + dx, 10 + dy, owner="built")])
+                p.stubs, p.model_floors = [("1", R.STEP[side], "open", "2")], {"2"}
+                low, high, _sills = mesh.jambs(StoreyField(p, 0))
+                v = np.concatenate([low[0], high[0]])
+                (cx, cy), (hx, hy) = p.rooms["1"].centre, p.rooms["1"].half
+                past = (v[:, 0] - cx) * dx + (-v[:, 2] - cy) * dy - (hx if dx else hy)
+                self.assertGreater(len(v), 0)
+                self.assertLessEqual(float(past.max()), 1e-4)
+
+    def test_the_rooms_a_drawn_model_floors_are_read_from_the_floor_rows(self):
+        row = lambda west: [west, 0.0, 1.0, 1.0, 0, 0.0, 1.0, "", "", "CAVERN"]
+        both = lambda value: {"1": value, "2": value}
+        empty = {name: {} for name in ("doors", "art", "trunks", "tight", "spans", "ceilings", "envelopes", "halls")}
+        inputs = {**empty, "frame": "space:test", "pilot": {"finish": {"built": ["2"]}}, "rows": {"1": row(0.0), "2": row(1.0)}, "mine": [], "names": both({"name": "Cavern", "desc": "", "exits": []}),
+                  "forms": {"1": "natural", "2": ""}, "chambers": both(True), "shown": False, "open_land": [], "bridges": [], "records": None, "index": None}
+
+        def floored(**more):
+            floor = {"id": "gem.test", "rooms": {"2": "on"}, "floor_of": ["2", "9"], **more}
+            return R.load_from({**inputs, "floor_rows": [floor]}).model_floors
+        self.assertEqual(floored(drawn=True), {"2"})
+        self.assertEqual(floored(drawn=False), set())
+
 
 if __name__ == "__main__":
     unittest.main()
