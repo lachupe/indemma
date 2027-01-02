@@ -13,10 +13,10 @@ fast_check: "tests/bridge_arch_smoke.gd"
 deep_check: "one view of 2434"
 review: {"reviewer": "water-nobake-reviewer", "model": "claude-opus-5-6", "day": "2027-01-02", "sha": "7122af11ca", "verdict": "land", "check": ["bridge_arch_smoke"], "source": "independent subagent aac00df5b166413c5, read-only, 2027-01-02", "topic": {}, "recorded_by": "unregistered"}
 implementers: ["bugs-water"]
-stage: "handed-over"
+stage: "baking"
 branch: "fix/water-nobake2-0102@7122af11ca"
 worktree: "mume3d-bugs-water-0102"
-stage_note: "No bake. Review LAND on 7122af11ca. Landing gate ran on 4043abe6fe, the same files (git diff empty): 28 Python modules and 8 of 9 smokes pass, red only in old_kit_smoke (room 101801, known: MAPEDIT.1857, red in other branches too). handover_check refuses for the missing gate record of 7122af11ca alone; arch is held for bake0102 since 13:05."
+stage_note: "package nobake0102d"
 assignment: {"session": "bugs-water", "name": "bugs-water", "machine": "archalpha", "worktree": "mume3d-bugs-water-0102", "branch": "fix/water-nobake2-0102@7122af11ca", "started": "2027-01-02T12:15:07Z"}
 ---
 

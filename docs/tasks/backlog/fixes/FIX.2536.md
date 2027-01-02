@@ -12,10 +12,10 @@ fast_check: "mallorn_city_smoke"
 deep_check: "the picture at 22531 facing east"
 review: {"reviewer": "lorien-reviewer-2", "model": "opus", "day": "2027-01-02", "sha": "62096dfa0e09", "verdict": "land", "check": ["mallorn_city_smoke"], "source": "fresh agent, twice: 0970f2b967 and the tip; one trunk and stair at every distance, one box for all forms", "topic": {}, "recorded_by": "5c235dbf-c890-43d7-a356-d05fe72d88a6"}
 implementers: ["5c235dbf-c890-43d7-a356-d05fe72d88a6", "bugs-lorien"]
-stage: "handed-over"
+stage: "baking"
 branch: "fix/lorien-nobake-0102@62096dfa0e"
 worktree: "mume3d-bugs-lorien-0102"
-stage_note: "Reviewed land at the tip. Landing gate: 5 of 7 smokes, 33 of 34 python modules; the reds (far_levels_smoke rivendell_small, old_kit_smoke and test_old_kit_list 101801) are not touched by the branch; plain main fails far_levels on the same check and test_old_kit_list on the same room on that machine. handover_check refuses for those and for the store's own-rock files."
+stage_note: "package nobake0102d"
 assignment: {"session": "5c235dbf-c890-43d7-a356-d05fe72d88a6", "name": "bugs-lorien", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-bugs-lorien-0102", "branch": "fix/lorien-nobake-0102@62096dfa0e", "started": "2027-01-02T11:04:32Z"}
 ---
 

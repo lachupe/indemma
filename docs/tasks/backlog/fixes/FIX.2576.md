@@ -12,10 +12,10 @@ fast_check: "kit_box_piece_smoke"
 deep_check: "side_draw_smoke, wall_kits_smoke, way_object_rows_smoke"
 review: {"reviewer": "indemma-reviewer a2cc5f196b7227df2 (independent, read only)", "model": "opus", "day": "2027-01-02", "sha": "14edbfd182a2", "verdict": "land", "check": ["kit_box_piece_smoke"], "source": "storage/topics/bugfixes-session-0102/review.md", "topic": {}, "recorded_by": "ff9fa78b-5f42-53b0-a09d-bdf550cc413f"}
 implementers: ["Bugfixes", "ff9fa78b-5f42-53b0-a09d-bdf550cc413f"]
-stage: "handed-over"
+stage: "baking"
 branch: "fix/wall-cut-crash-0102@14edbfd182a2499ce5c862824065e800081dea71"
 worktree: "mume3d-bf-crash-0102"
-stage_note: "ready for coordinator, no bake"
+stage_note: "package nobake0102d"
 assignment: {"session": "ff9fa78b-5f42-53b0-a09d-bdf550cc413f", "name": "Bugfixes", "machine": "archalpha", "worktree": "mume3d-bf-crash-0102", "branch": "fix/wall-cut-crash-0102@14edbfd182a2499ce5c862824065e800081dea71", "started": "2027-01-02T17:53:10Z"}
 ---
 

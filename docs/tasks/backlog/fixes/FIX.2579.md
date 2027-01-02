@@ -10,6 +10,8 @@ verification: {"test": "test_launcher_export passes"}
 topic_plan: "self"
 fast_check: "tests/test_launcher_export.py"
 deep_check: "launcher_run_smoke in the FEAT.950 run"
+stage: "baking"
+stage_note: "package nobake0102d"
 ---
 
 # FIX.2579 — The launcher's export does not list machine_memory.gd, which start_pick.gd names since FIX.2518: the next release's launcher may not start

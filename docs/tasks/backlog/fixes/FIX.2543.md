@@ -12,10 +12,10 @@ fast_check: "tests/props_seeding_smoke.gd"
 deep_check: "landing gate"
 review: {"reviewer": "indemma-reviewer (fresh agent)", "model": "Claude Opus 5.6", "day": "2027-01-02", "sha": "8c349a4e1591", "verdict": "land", "check": ["props_seeding_smoke"], "source": "review report to bugs-towns, 2027-01-02", "topic": {}, "recorded_by": "unregistered"}
 implementers: ["bugs-towns", "local_bugs-towns-0102"]
-stage: "handed-over"
+stage: "baking"
 branch: "fix/2543-built-floors-0102@8c349a4e15"
 worktree: "mume3d-bugs-towns-0102"
-stage_note: "Reviewed LAND. No bake. props_seeding smoke passes at 767a3e788e with identical files; full gate runs with the no-bake pack."
+stage_note: "package nobake0102d"
 assignment: {"session": "local_bugs-towns-0102", "name": "bugs-towns", "machine": "archalpha", "worktree": "mume3d-bugs-towns-0102", "branch": "fix/2543-built-floors-0102@8c349a4e15", "started": "2027-01-02T16:10:34Z"}
 ---
 

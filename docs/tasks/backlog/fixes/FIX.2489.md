@@ -12,9 +12,10 @@ fast_check: "mallorn_city_smoke"
 deep_check: "a picture of the library from 60 m with the roofs open"
 review: {"reviewer": "lorien-reviewer-4", "model": "opus", "day": "2027-01-02", "sha": "ba70ad046b13", "verdict": "land", "check": ["mallorn_city_smoke"], "source": "fresh agent at the tip; clump cut redone on the committed models, none left in a room in any form; picture from 60 m not taken", "topic": {}, "recorded_by": "5c235dbf-c890-43d7-a356-d05fe72d88a6"}
 implementers: ["2392d792-fd59-4689-aa26-6a0675bd46d3", "5c235dbf-c890-43d7-a356-d05fe72d88a6", "Bugfixing subsessions for MAPEDIT and FIX items", "bugs-lorien"]
-stage: "handed-over"
+stage: "baking"
 branch: "fix/lorien-nobake-0102"
 worktree: "mume3d"
+stage_note: "package nobake0102d"
 assignment: {"session": "2392d792-fd59-4689-aa26-6a0675bd46d3", "name": "Bugfixing subsessions for MAPEDIT and FIX items", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d", "branch": "fix/lorien-nobake-0102", "started": "2027-01-02T17:40:21Z"}
 ---
 
