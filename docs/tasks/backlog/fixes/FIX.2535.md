@@ -12,17 +12,18 @@ verification: {}
 # FIX.2535 — A stream cannot run down a stated hillside: a town's water has one level and the slope leaves every water point out
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: found by the Lorien bug session while working on MAPEDIT.1854; the words: "As the stream leaves the crown of the hill, it starts its long journey ... Hurrying down the slope" (21972), "Flowing gently down the slope, heading southeast" (22008)
+Outcome: where a space states a hillside, a stream room named on it has its bed and its water surface at the slope, from the crown to the foot; lakes and the sea stay level
+Depends on: none. MAPEDIT.1854 waits for it
+Constraints: a room's words decide the look; one owner of the water's height
+Cause: `frame_land.make()` gives every body one level, and `frame_hill.lay()` takes `water == 0` only
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: the town's land and its water, `bake/side_pieces/frame_land.py`
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- On a made-up hillside the bed and the surface of a stream room fall with the slope, and the water is never higher than its banks.
+- A town without a hillside has the same land as before.
 
 ## Validation
 
