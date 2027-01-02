@@ -6,13 +6,14 @@ cd "$root"
 usage() {
   cat <<'TEXT'
 tools/land_hidden_probe.sh --method=forward_plus|mobile [--label=NAME] [--size=1920x1080]
-    [--open=ROOM:CAMERA] [--bree=ROOM:CAMERA] [--cave-mouth=ROOM:CAMERA] [--cut-away=ROOM:CAMERA] [--timeout=SECONDS]
+    [--open=ROOM:CAMERA] [--open-far=ROOM:CAMERA] [--bree=ROOM:CAMERA] [--cave-mouth=ROOM:CAMERA] [--cut-away=ROOM:CAMERA] [--timeout=SECONDS]
 
 Counts, per view, the screen pixels where the near-land shader runs and the pixel is not shown. One Godot, off screen.
 CAMERA is the words of #cam joined by commas, several joined by +, for example third+orbit,90,0.27,36.
 
 Default views:
   --open        15970:high                    Ruins of a Barn, Ancient Broken Road: fields and trails
+  --open-far    15970:third+orbit,90,0.27,36  the same place seen low to the horizon: the seams between the land's rings
   --bree        117635:high                   South Mason Road, Bree: a street among houses
   --cave-mouth  8604:third+orbit,90,0.27,36   High Ledge: a cave mouth to the east (tools/land_mask_probe.gd's room)
   --cut-away    105888:high                   Hidden Cave above the Cavern: under the land, so the cut-away should open
@@ -30,7 +31,7 @@ for arg in "$@"; do
     --label=*) label="${arg#*=}" ;;
     --size=*) size="${arg#*=}" ;;
     --timeout=*) limit="${arg#*=}" ;;
-    --open=*|--bree=*|--cave-mouth=*|--cut-away=*) views+=("$arg") ;;
+    --open=*|--open-far=*|--bree=*|--cave-mouth=*|--cut-away=*) views+=("$arg") ;;
     -h|--help) usage; exit 0 ;;
     *) echo "land_hidden_probe: unknown $arg" >&2; usage >&2; exit 2 ;;
   esac

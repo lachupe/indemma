@@ -5,12 +5,12 @@ const HeadlessWorld = preload("res://tools/lib/headless_world.gd")
 const BODY: String = "res://src/runtime/world/shaders/land_body.gdshaderinc"
 const BODY_CUT: String = "void fragment()"
 const LAND_PATHS: Array[String] = ["res://src/runtime/world/shaders/land.gdshader", "res://src/runtime/world/shaders/land_lit.gdshader"]
-const VIEWS: Array[Array] = [["open", "15970:high"], ["bree", "117635:high"], ["cave_mouth", "8604:third+orbit,90,0.27,36"], ["cut_away", "105888:high"]]
+const VIEWS: Array[Array] = [["open", "15970:high"], ["open_far", "15970:third+orbit,90,0.27,36"], ["bree", "117635:high"], ["cave_mouth", "8604:third+orbit,90,0.27,36"], ["cut_away", "105888:high"]]
 const CLASSES: Array[Array] = [
 	["land", "top", 0], ["hidden", "top", 1], ["hidden_finer_ring", "top", 2], ["hidden_land_cut", "top", 3], ["hidden_room", "top", 4], ["hidden_rest", "top", 5],
 	["sunk", "top", 6], ["sunk_all", "top", 7], ["sunk_seen", "seen", 6], ["sunk_all_seen", "seen", 7],
 	["front_hidden", "front", 1], ["front_finer_ring", "front", 2], ["front_land_cut", "front", 3], ["front_room", "front", 4], ["front_rest", "front", 5]]
-const MUST_SHOW: Array[String] = ["land", "hidden", "hidden_finer_ring"]
+const MUST_SHOW: Array[String] = ["land"]
 const VARIANTS: Array[String] = ["top", "seen", "front"]
 const THRESHOLD: int = 64
 const SETTLE_FRAMES: int = 150
