@@ -101,8 +101,8 @@ func hold(system_row: SystemButtons, mode_words: ModeBadges, figure_row: StatsBa
 
 func bind(character_vitals: CharVitals, character_sheet: CharSheet) -> void:
 	if vitals != null:
-		if vitals.vitals_changed.is_connected(refresh_progress):
-			vitals.vitals_changed.disconnect(refresh_progress)
+		if vitals.vitals_settled.is_connected(refresh_progress):
+			vitals.vitals_settled.disconnect(refresh_progress)
 		if vitals.status_changed.is_connected(refresh_progress):
 			vitals.status_changed.disconnect(refresh_progress)
 	if sheet != null and sheet.changed.is_connected(_on_sheet_changed):
@@ -110,7 +110,7 @@ func bind(character_vitals: CharVitals, character_sheet: CharSheet) -> void:
 	vitals = character_vitals
 	sheet = character_sheet
 	if vitals != null:
-		vitals.vitals_changed.connect(refresh_progress)
+		vitals.vitals_settled.connect(refresh_progress)
 		vitals.status_changed.connect(refresh_progress)
 	if sheet != null:
 		sheet.changed.connect(_on_sheet_changed)

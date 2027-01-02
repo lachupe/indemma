@@ -2,6 +2,7 @@ class_name CharVitals
 extends Node
 
 signal vitals_changed
+signal vitals_settled
 signal status_changed
 signal character_switched
 signal character_named
@@ -73,7 +74,7 @@ var _moves_heard_at: float = -1.0
 var default_clock := SessionClock.new()
 var clock: Callable = default_clock.seconds
 var _delivering: bool = false
-var _told_due: bool = false
+var _settle_due: bool = false
 
 func listen(link: MumeLink) -> void:
 	PackageRouter.of(link).on_each([Protocol.CHAR_VITALS, Protocol.CHAR_STATUS_VARS,
@@ -85,18 +86,23 @@ func delivery_began() -> void:
 
 func delivery_ended() -> void:
 	_delivering = false
-	if _told_due:
-		tell_now()
+	if _settle_due:
+		settle()
 
 func tell() -> void:
+	vitals_changed.emit()
 	if _delivering:
-		_told_due = true
+		_settle_due = true
 		return
-	tell_now()
+	settle()
 
 func tell_now() -> void:
-	_told_due = false
 	vitals_changed.emit()
+	settle()
+
+func settle() -> void:
+	_settle_due = false
+	vitals_settled.emit()
 
 func now() -> float:
 	return float(clock.call())

@@ -217,7 +217,7 @@ func setup_link() -> void:
 	group.following.left_behind.connect(on_left_behind)
 	occupants.figure_clicked.connect(hud.group.click_figure)
 	var show_vitals := func() -> void: hud.frame.show_vitals(vitals)
-	vitals.vitals_changed.connect(show_vitals)
+	vitals.vitals_settled.connect(show_vitals)
 	vitals.status_changed.connect(show_vitals)
 	ports.ui.add_node(avatar_state)
 	avatar_state.listen(ports.session.link_now())
