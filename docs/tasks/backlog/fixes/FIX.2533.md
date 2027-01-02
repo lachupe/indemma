@@ -53,3 +53,7 @@ About 25 places with room and picture, worst first: storage/topics/mapedit-hando
 ## Lorien lines, 2027-01-02
 
 Split into FIX.2536 (trunk at 22531), FIX.2537 (banks at 21959, 21966), FIX.2538 (stream at the rampart), FIX.2539 (platform at 22009/22010). The broken path edging at 21967 is under work on the same branch.
+
+## 21967, 2027-01-02
+
+The broken path edging at 21967 is the open, unclosed ends of the kerb runs of mirror-walk.glb. Commit b00b4bbf0e (in today's bake, integration/shared-bake-0102) closes every run of stones at its ends and joins the ring at its start; the walk was rebuilt with it. Nothing more to do than one picture of 21967 after that bake.
