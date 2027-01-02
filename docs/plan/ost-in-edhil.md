@@ -42,6 +42,8 @@ The user asked on 29 December to repeat the Moria Claude study, redesign, check,
 
 **Handoff, 1 January 2027 at 02:51 CET** — FIX.2486 bridge opening and ceiling seal at 521554661a passed 40 Python modules and four Godot tests on Arch. Board b80681089c3e and b83bda01431a replace the withdrawn version with the coordinator and shared build lead. Recheck the combined shell with FEAT.925 after merge. The next planned bake and the post-landing views still decide visual acceptance. The worker now starts the client-only suspension. Require measured cost, socket fit, plain silver regression and review before its game run.
 
+**Paused, 2 January 2027** — The user: “We will archive you and pause for some time”. Written by the Arch worker dc73de77. FEAT.937 and FIX.2486 are on main (bake0101b, 0821cb0411) and were looked at in the baked game. FIX.2522, the trench left in the bank at 13361, waits on feat/edhil-dry-bank-0101 @ 5921236edc for the next planned bake. State, first steps and held parts: [worker handover](ost-in-edhil-handover-0102.md).
+
 ## Evidence and authority
 
 Use private knowledge commit 6494bae, readings/ost-in-edhil-2026-12-29, especially decisions.md, section.md, city.md, plan.csv, routes.csv and flight.csv. The December 28 bake measured 128 city and 23 House footprints, 391 directed targets and four additional neighbours. These counts describe the baseline only. The December 29 kit design changed 24 side assignments across seven rooms. FEAT.860 (surface ruins) landed, with visual verification outstanding. Use today's actual sources and build dates before drawing conclusions.
