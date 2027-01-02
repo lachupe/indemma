@@ -12,17 +12,14 @@ verification: {}
 # FIX.2544 — Vaulted rooms: the wall end under the vault is a bare sheet set back behind the stone courses (17857)
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: FIX.2533, fault list of 2027-01-02: "17857: gap between wall top and vault".
+Outcome: the end of a vault over a wall looks like wall.
+Fact and owner: the vault ends: RoomCeiling.build_vault() in src/runtime/rooms/room_ceiling.gd
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- In 17857 the wall runs up into the arch of the vault with no bare strip between them.
+- Other vaulted rooms with a wall at a vault end look the same way.
 
 ## Validation
 
@@ -32,8 +29,7 @@ For test-only proof list exact Python test filenames or smoke names here. Keep u
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Cause (read in code, not yet run): build_vault() closes each vault end with one plain quad at the cell edge in the ceiling colour, from the lowest kit wall top up to the vault. The kit wall is 4.15 high and its face stands in front of that quad, so above the top course a flat, set-back sheet shows. Direction: lay the end in the wall kit's material at the depth of the wall face. Runtime only, no bake. It touches every vaulted room with a wall at an end, so it needs pictures of several wall kits.
 
 ## Handoff / resume
 

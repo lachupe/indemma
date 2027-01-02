@@ -12,17 +12,14 @@ verification: {}
 # FIX.2545 — The ceiling opening over a stair reads as a black hole with a pale strip (3863)
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: FIX.2533, fault list of 2027-01-02: "3863: black hole in the ceiling above the winding stair".
+Outcome: the opening over a stair reads as a dim stairwell.
+Fact and owner: the ceiling shaft: src/runtime/rooms/ceiling_shaft.gd
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- In 3863 the opening over the winding stair reads as a stairwell going up, not as a hole.
+- The walls of the opening look like the walls of the room, with no bright strip.
 
 ## Validation
 
@@ -32,8 +29,7 @@ For test-only proof list exact Python test filenames or smoke names here. Keep u
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Cause (read in code, not yet run): the opening is a shaft 1.3 high whose walls fade to 6 % brightness when every room above is roofed (commit 15c5398433, 2027-01-01, made on purpose), and whose foot is drawn in the ceiling board colour times 1.2, paler than the wall stone. Up to 964 rooms share it. The dark top is a choice of that commit: the foot colour can be fixed alone, the darkness needs the user's word. Runtime only, no bake.
 
 ## Handoff / resume
 

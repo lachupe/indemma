@@ -12,17 +12,15 @@ verification: {}
 # FIX.2543 — Logs, stumps and stones of the region lie on the floors of built rooms (3914 and about 2900 more)
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: FIX.2533, fault list of 2027-01-02: "3914/3915: signpost, log and notice board inside the bath house" (the log).
+Outcome: the things a region leaves lying about lie outdoors and in caves, never on the floor of a built room.
+Fact and owner: the seeded accents: src/runtime/rooms/room_seeding.gd
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- No log, stump, plant or stone seeded from the region lies in an indoor room that is no cave.
+- Caves and outdoor rooms keep theirs, drawn as before.
+- Things the words or the hand layer put in a room stay.
 
 ## Validation
 
@@ -32,8 +30,7 @@ For test-only proof list exact Python test filenames or smoke names here. Keep u
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Cause: the region eriador (data/overlays/regions.json) lists stones and log_small as accents; the bake copies the list onto every room of the region and RoomSeeding.seeded_items() scatters it without asking whether the room is a building. Counted in the baked rooms: about 2900 built indoor rooms carry such a list. Runtime only, no bake.
 
 ## Handoff / resume
 
