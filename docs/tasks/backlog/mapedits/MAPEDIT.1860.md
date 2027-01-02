@@ -5,11 +5,16 @@ status: "open"
 priority: "P3"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "bugs-rock"
 verification: {"visual": "Below 11691 the ground falls into the same dark drop as at the Fissure 5110"}
 topic_plan: "self"
 fast_check: "bridge_smoke"
 deep_check: "picture of room 11691 from both sides"
+implementers: ["75624235-bf03-4a6b-bbab-62597aee6bd6", "bugs-rock"]
+stage: "in-progress"
+branch: "mapedit/rock-bake-0102"
+worktree: "mume3d-rock-0102"
+assignment: {"session": "75624235-bf03-4a6b-bbab-62597aee6bd6", "name": "bugs-rock", "machine": "archalpha", "worktree": "mume3d-rock-0102", "branch": "mapedit/rock-bake-0102", "started": "2027-01-02T09:27:09Z"}
 ---
 
 # MAPEDIT.1860 — Tharbad 11691: the 'dark chasm' of its words gets the same dark drop as the Fissure 5110
