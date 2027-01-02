@@ -10,11 +10,12 @@ verification: {"scenario": "no timber lookout at the fountain"}
 topic_plan: "self"
 fast_check: "test_lorien_rooms"
 deep_check: "the picture at 22010"
-implementers: ["5c235dbf-c890-43d7-a356-d05fe72d88a6", "bugs-lorien"]
 stage: "in-progress"
 branch: "mapedit/lorien-bake-0102"
 worktree: "mume3d-bugs-lorien-0102"
 assignment: {"session": "5c235dbf-c890-43d7-a356-d05fe72d88a6", "name": "bugs-lorien", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-bugs-lorien-0102", "branch": "mapedit/lorien-bake-0102", "started": "2027-01-02T11:04:40Z"}
+implementers: ["5c235dbf-c890-43d7-a356-d05fe72d88a6", "bugs-lorien"]
+review: {"reviewer": "lorien-reviewer-3", "model": "opus", "day": "2027-01-02", "sha": "5eef7dc51478", "verdict": "land", "check": ["test_way_placement.py", "test_lorien_rooms.py"], "source": "fresh agent, hold at 05e03ebcb1 then land at the tip; record, pictures and a walk owed after the bake", "topic": {}, "recorded_by": "5c235dbf-c890-43d7-a356-d05fe72d88a6"}
 ---
 
 # FIX.2539 — A plains lookout on a ladder stands beside the fountain 22010 in Caras Galadhon
@@ -62,3 +63,14 @@ No prop: the scene dump names it 22009/Ground/Ascent/Pieces/Way/Timber. It is th
 ## Fix 2027-01-02
 
 A hand place of a way may say drawn_by: city; both ends of that way are then an arrow with no piece and no opening. Rows on 22009 (foot of the stair) and 22016 (head; the city is drawn round its space too, 18 m lower, so its ladder hung beside the stair as well). Owed after the next bake: the two records are arrows, a picture from 22010 and one from 22016, and a walk down from 22016.
+
+## Independent review 2027-01-02 · 5eef7dc51478 · lorien-reviewer-3
+
+- reviewer: lorien-reviewer-3
+- model: opus
+- day: 2027-01-02
+- sha: 5eef7dc51478
+- verdict: land
+- check: test_way_placement.py, test_lorien_rooms.py
+- source: fresh agent, hold at 05e03ebcb1 then land at the tip; record, pictures and a walk owed after the bake
+- recorded_by: 5c235dbf-c890-43d7-a356-d05fe72d88a6
