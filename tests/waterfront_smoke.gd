@@ -275,7 +275,7 @@ func check_wharves(map: MapCatalogue, overlay: MapOverlay) -> void:
 	if map.room_table.has("1651"):
 		check(not MapPresentation.wharf(map, overlay, "1651"), "Grand Quay (1651), of flagstones, keeps its stone edge")
 	for id: String in WHARVES:
-		if map.room_table.has(id) and map.layout.water_decked(id):
+		if map.room_table.has(id) and DrawnGround.water_decked(map.layout, id):
 			await check_wharf_over_water(map, id)
 	if map.room_table.has("1660"):
 		await check_fish_quay()
