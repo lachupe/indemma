@@ -10,13 +10,14 @@ verification: {"scenario": "The low hall's slab covers the whole hall, whatever 
 topic_plan: "self"
 fast_check: "tests/test_fornost_baths.py"
 deep_check: "tests/fornost_crowns_smoke.gd"
-stage: "in-progress"
-branch: "mapedit/towns-bake-0102"
-worktree: "mume3d-bugs-towns-0102"
-assignment: {"session": "bugs-towns", "name": "bugs-towns", "machine": "archalpha", "worktree": "mume3d-bugs-towns-0102", "branch": "mapedit/towns-bake-0102", "started": "2027-01-02T09:17:43Z"}
 requests: ["MAPEDIT.1843"]
-implementers: ["bugs-towns"]
 review: {"reviewer": "indemma-reviewer (fresh agent)", "model": "Claude Opus 5.6", "day": "2027-01-02", "sha": "fc4b1e879921", "verdict": "land", "check": ["test_fornost_baths.py"], "remaining": "picture of 3855 after the bake", "source": "review report of the tip to bugs-towns, 2027-01-02", "topic": {}, "recorded_by": "unregistered"}
+implementers: ["bugs-towns", "local_bugs-towns-0102"]
+stage: "handed-over"
+branch: "mapedit/towns-bake-0102@fc4b1e8799"
+worktree: "mume3d-bugs-towns-0102"
+stage_note: "Reviewed LAND. Needs the bake. tower_bodies and roof_walk smokes pass on this tip."
+assignment: {"session": "local_bugs-towns-0102", "name": "bugs-towns", "machine": "archalpha", "worktree": "mume3d-bugs-towns-0102", "branch": "mapedit/towns-bake-0102@fc4b1e8799", "started": "2027-01-02T16:45:02Z"}
 ---
 
 # MAPEDIT.1861 — Fornost bath 3915: the roof covers only the west half of the pool
