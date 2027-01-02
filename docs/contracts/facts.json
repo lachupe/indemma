@@ -13522,7 +13522,7 @@
   },
   {
    "id": "land.window",
-   "sees": "the land giving way where rooms are built in detail and cut by every cut it holds (way holes, plates off their cells), however many: one float texture over the detail window, its top SIDE rows the detail mask, the rows below the cut grid (LandCutGrid: per 128 m bucket a span, then five floats per cut), read by the land shaders as land_window with land_cut_shape and land_cut_box (FIX.1099: no fixed count of cuts; one texture slot, Mobile's 16 kept)",
+   "sees": "the land giving way where rooms are built in detail and cut by every cut it holds (way holes, plates off their cells), however many: one four-channel float texture over the detail window, its top SIDE rows the detail mask, the rows below the cut grid (LandCutGrid: per 32 m bucket a span, four buckets a texel, then two texels per cut: rectangle, rounding), read by the land shaders as land_window with land_cut_shape and land_cut_box (FIX.1099: no fixed count of cuts; one texture slot, Mobile's 16 kept)",
    "stage": "game runtime",
    "owner": "src/runtime/world/land_window.gd:compose",
    "record": "",

@@ -128,6 +128,38 @@ class Size(unittest.TestCase):
             self.assertLessEqual(total, size.READS_GATE, "%s: %s" % (name, by_call))
 
 
+class CutLayout(unittest.TestCase):
+    def test_the_shader_reads_the_cut_grid_as_the_game_writes_it(self):
+        with open(os.path.join(ROOT, "src/runtime/world/land_cut_grid.gd"), encoding="utf-8") as handle:
+            wrote = {name: float(value) for name, value in re.findall(r"^const (\w+): \w+ = ([\d.]+)$", handle.read(), re.M)}
+        with open(os.path.join(ROOT, "src/runtime/world/shaders/land_shell.gdshaderinc"), encoding="utf-8") as handle:
+            shader = handle.read()
+        body = shader[shader.index("bool in_land_cut(") :]
+        body = body[: body.index("\n}\n")]
+        found = {
+            "ROW": int(re.search(r"const uint CUT_ROW = (\d+)u;", shader).group(1)),
+            "records a row": int(re.search(r"const uint CUT_RECORDS_A_ROW = (\d+)u;", shader).group(1)),
+            "BUCKET": float(re.search(r"uniform vec4 land_cut_box = vec4\(0\.0, 0\.0, ([\d.]+), 0\.0\);", shader).group(1)),
+            "TEXEL": 1 << int(re.search(r"span >> (\d+)u", body).group(1)),
+            "texel mask": int(re.search(r"span & (\d+)u", body).group(1)),
+            "ENTRY_TEXELS": int(re.search(r"% CUT_RECORDS_A_ROW\) \* (\d+),", body).group(1)),
+            "HELD_BITS": int(re.search(r"told >> (\d+);", body).group(1)),
+            "HELD_MOST": int(re.search(r"told & (\d+);", body).group(1)),
+        }
+        self.assertEqual(found, {
+            "ROW": wrote["ROW"],
+            "records a row": wrote["ROW"] // wrote["ENTRY_TEXELS"],
+            "BUCKET": wrote["BUCKET"],
+            "TEXEL": wrote["TEXEL"],
+            "texel mask": wrote["TEXEL"] - 1,
+            "ENTRY_TEXELS": wrote["ENTRY_TEXELS"],
+            "HELD_BITS": wrote["HELD_BITS"],
+            "HELD_MOST": wrote["HELD_MOST"],
+        })
+        self.assertEqual(wrote["HELD_MOST"], (1 << int(wrote["HELD_BITS"])) - 1)
+        self.assertEqual(size.LOOP_MOST["in_land_cut"]["held"], wrote["HELD_MOST"])
+
+
 class ReadCount(unittest.TestCase):
     def count(self, body, more=""):
         return size.reads("const int MOST = 3;\n%s\nvoid fragment() {\n%s\n}\n" % (more, body))[0]
