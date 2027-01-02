@@ -1382,6 +1382,7 @@ func hide_frame() -> FrameState:
 		local_spaces.space_roots[space] = local_spaces.resting_spaces[space]
 	local_spaces.resting_spaces.clear()
 	local_spaces.forget_ahead()
+	wall_fade.clear_hidden_sight()
 	var kept := FrameState.new(active_frame)
 	stash(kept)
 	for id: String in [_labelled, _welcomed, current]:
@@ -2456,7 +2457,7 @@ func set_details_shown(on: bool) -> void:
 	guides.dirty = true
 	surround.visible = on and active_frame != MapLayout.WORLD and surround.body != null
 	for view: MapRoomView in views.values():
-		view.visible = on and not local_spaces.under_shell(view.id)
+		view.visible = on and not local_spaces.under_shell(view.id) and not wall_fade.is_hidden_by_sight(view.id)
 	for root: LocalSpaceRoot in local_spaces.space_roots.values():
 		root.visible = on
 	for mass: Node3D in masses.values():

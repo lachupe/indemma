@@ -124,9 +124,19 @@ static func stand_floor(view: MapRoomView, row: Dictionary, layout: MapLayout) -
 	holder.transform = own.affine_inverse() * GemLeaves.floor_spot(row)
 	holder.set_meta("gem", str(row.get("id", "")))
 	ChimneyStone.dress(model, piece_of(row), view.kit_tint)
+	var is_way: Variant = row.get("is_way")
+	if (is_way is bool and is_way) or not TypedRead.text(row, "is_way").is_empty():
+		register_stair_meshes(model, TypedRead.arr(row, "floor_of"))
 	holder.add_child(model)
 	view.add_child(holder)
 	return holder
+
+static func register_stair_meshes(root: Node, floor_of: Array) -> void:
+	if root is MeshInstance3D:
+		root.add_to_group(PieceSurfaces.STAIR_MODELS)
+		root.set_meta(&"floor_of", floor_of)
+	for child: Node in root.get_children():
+		register_stair_meshes(child, floor_of)
 
 static func mark_models(view: MapRoomView, layout: MapLayout, id: String) -> void:
 	if layout.ground == null or layout.ground.land.surface == null:

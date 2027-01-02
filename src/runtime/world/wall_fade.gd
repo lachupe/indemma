@@ -32,7 +32,12 @@ var _tree_inside: int = 0
 var _shared_for: Array[int] = []
 var _sharing: Array[int] = []
 var _trunk_inside: int = 0
+const SIGHT_ENTER_MARGIN: float = 0.35
+const SIGHT_EXIT_MARGIN: float = 0.95
+
 var over_rooms: Dictionary[String, bool] = {}
+var hidden_sight_rooms: Dictionary[String, bool] = {}
+var _hidden_sight: Dictionary[int, String] = {}
 var cut_rooms: Dictionary[String, float] = {}
 var clear_volume := AABB()
 var _cut_views: Dictionary[int, Vector2] = {}
@@ -115,6 +120,7 @@ func forget_covers() -> void:
 	_uncovered = 0
 	_tree_inside = 0
 	_trunk_inside = 0
+	clear_hidden_sight()
 	over_rooms = {}
 	cut_rooms = {}
 	keep_clear(AABB())
@@ -130,8 +136,13 @@ func covers() -> Array[int]:
 	return found
 
 func release(view: MapRoomView) -> void:
-	_faded_decks.erase(view.get_instance_id())
-	_cut_views.erase(view.get_instance_id())
+	var vid: int = view.get_instance_id()
+	var hidden_room: String = _hidden_sight.get(vid, "")
+	if not hidden_room.is_empty():
+		_hidden_sight.erase(vid)
+		hidden_sight_rooms.erase(hidden_room)
+	_faded_decks.erase(vid)
+	_cut_views.erase(vid)
 	_cuts_for = []
 	if _tree_inside == view.get_instance_id():
 		_tree_inside = 0
@@ -240,6 +251,13 @@ func fade_walls(camera: Camera3D, focus: Vector3) -> void:
 			if drawn.has(id):
 				fade_room(id, drawn[id], camera, focus)
 		_fade_fresh.clear()
+	var before_sight: Array[String] = hidden_sight_list()
+	update_foreground_sight(camera, focus)
+	if before_sight != hidden_sight_list():
+		_cuts_for = []
+		_stairs_for = []
+		_roofs_for = []
+		_spaces_for = []
 	update_bridge()
 	update_storey_cuts()
 	var standing: Array[Node] = camera.get_tree().get_nodes_in_group(MapRoof.STANDING_HOUSE)
@@ -273,13 +291,151 @@ func fade_walls(camera: Camera3D, focus: Vector3) -> void:
 	var stairs_for: Array[int] = [_fade_pass, window.current.hash(), window.views_serial, _late_pieces]
 	if stairs_for != _stairs_for:
 		_stairs_for = stairs_for
-		see_past_stairs(camera, focus, window.transparent_walls)
+		see_past_stairs(camera, focus, window.transparent_walls, window.current)
 	window.budget.close()
 	window.budget.open(MapWindow.WALLS_TOOLTIP)
 	window.tooltip.update(camera, window.views, window.catalogue, window.overlay, window.extra_tooltip_targets)
 	window.budget.close()
 
-static func see_past_stairs(camera: Camera3D, focus: Vector3, see_through: bool) -> void:
+func is_hidden_by_sight(room_id: String) -> bool:
+	return hidden_sight_rooms.has(room_id)
+
+func shown_sight_rooms(seen: Array[String]) -> Array[String]:
+	if hidden_sight_rooms.is_empty():
+		return seen
+	return seen.filter(func(id: String) -> bool: return not hidden_sight_rooms.has(id))
+
+func hidden_sight_list() -> Array[String]:
+	var found: Array[String] = []
+	found.assign(hidden_sight_rooms.keys())
+	found.sort()
+	return found
+
+func shown_sight_storeys(layout: MapLayout, seen: Array[String], storeys: Array[int]) -> Array[int]:
+	if hidden_sight_rooms.is_empty() or layout == null:
+		return storeys
+	var active: Dictionary[int, bool] = {}
+	for id: String in shown_sight_rooms(seen):
+		if layout.room_table.has(id):
+			active[layout.storey_of(id)] = true
+	var kept: Array[int] = []
+	for storey: int in storeys:
+		if active.has(storey):
+			kept.append(storey)
+	return kept
+
+func restore_hidden_sight(vid: int) -> void:
+	var room_id: String = _hidden_sight.get(vid, "")
+	if room_id.is_empty():
+		return
+	var view := instance_from_id(vid) as MapRoomView
+	if view == null or not is_instance_valid(view) or window.views.get(room_id) != view:
+		_hidden_sight.erase(vid)
+		return
+	if not view.is_inside_tree() or not window.visible or not window.details_shown:
+		return
+	_hidden_sight.erase(vid)
+	if local_spaces != null and local_spaces.under_shell(room_id):
+		return
+	view.visible = true
+
+func clear_hidden_sight() -> void:
+	for vid: int in _hidden_sight.keys():
+		var room_id: String = _hidden_sight.get(vid, "")
+		var view := instance_from_id(vid) as MapRoomView
+		if view != null and is_instance_valid(view) and window.views.get(room_id) == view and view.is_inside_tree():
+			if window.details_shown and (local_spaces == null or not local_spaces.under_shell(room_id)):
+				view.visible = true
+	_hidden_sight = {}
+	hidden_sight_rooms = {}
+
+func update_foreground_sight(camera: Camera3D, focus: Vector3) -> void:
+	var next_hidden: Dictionary[String, bool] = {}
+	var wanted: Dictionary[int, String] = {}
+	var catalogue: MapCatalogue = window.catalogue
+	var active: bool = window.transparent_walls and window.view_regime() == ViewRegime.MAP and catalogue != null
+	if active and not window.current.is_empty() and not window.sight_rooms.is_empty() and catalogue.layout.room_table.has(window.current):
+		for id: String in foreground_upper_sight(catalogue.layout, window.views, window.current, window.sight_rooms, camera, focus, hidden_sight_rooms, window):
+			next_hidden[id] = true
+			var view: MapRoomView = window.views.get(id) as MapRoomView
+			if view != null and view.is_inside_tree():
+				wanted[view.get_instance_id()] = id
+	hidden_sight_rooms = next_hidden
+	for vid: int in _hidden_sight.keys():
+		if not wanted.has(vid):
+			restore_hidden_sight(vid)
+	for vid: int in wanted:
+		var view := instance_from_id(vid) as MapRoomView
+		if view != null and is_instance_valid(view) and window.views.get(wanted[vid]) == view:
+			view.visible = false
+			_hidden_sight[vid] = wanted[vid]
+
+static func foreground_upper_sight(layout: MapLayout, views: Dictionary, current: String, seen: Array[String],
+		camera: Camera3D, focus: Vector3, already_hidden: Dictionary = {}, owner_window: MapWindow = null) -> Array[String]:
+	var found: Array[String] = []
+	var frame: StringName = layout.frame_of(current)
+	var here_storey: int = layout.storey_of(current)
+	for id: String in seen:
+		if id == current or not layout.room_table.has(id):
+			continue
+		if layout.frame_of(id) != frame or layout.storey_of(id) <= here_storey or layout.model_floor(id):
+			continue
+		var pos: Vector3
+		var view: MapRoomView = views.get(id) as MapRoomView
+		if view != null and view.is_inside_tree():
+			pos = view.global_position
+		elif owner_window != null and owner_window.is_inside_tree():
+			pos = (owner_window.global_transform * owner_window.placement(id)).origin
+		else:
+			continue
+		var rect: Rect2 = layout.rect_of(id)
+		var size := Vector3(rect.size.x * Grid.SIZE, Grid.LEVEL_HEIGHT, rect.size.y * Grid.SIZE)
+		var box := AABB(pos - Vector3(size.x * 0.5, 0.0, size.z * 0.5), size)
+		var margin: float = SIGHT_EXIT_MARGIN if already_hidden.has(id) else SIGHT_ENTER_MARGIN
+		if foreground_upper_box(box, camera, focus, margin):
+			found.append(id)
+	return found
+
+static func foreground_upper_box(box: AABB, camera: Camera3D, focus: Vector3, margin: float = SIGHT_ENTER_MARGIN) -> bool:
+	var eye: Vector3 = camera.get_camera_transform().origin
+	if eye.distance_to(focus) <= 0.001:
+		return false
+	var grown: AABB = box.grow(margin)
+	var targets: Array[Vector3] = [
+		focus - Vector3(0.0, 0.65, 0.0),
+		focus,
+		focus + Vector3(0.0, 0.9, 0.0),
+	]
+	for target: Vector3 in targets:
+		if segment_hits_box(eye, target, grown):
+			return true
+	return false
+
+static func segment_hits_box(start: Vector3, finish: Vector3, box: AABB) -> bool:
+	var tmin: float = 0.0
+	var tmax: float = 1.0
+	var delta: Vector3 = finish - start
+	for axis: int in range(3):
+		var lo: float = box.position[axis]
+		var hi: float = box.end[axis]
+		var d: float = delta[axis]
+		if absf(d) < 1e-6:
+			if start[axis] < lo or start[axis] > hi:
+				return false
+		else:
+			var t1: float = (lo - start[axis]) / d
+			var t2: float = (hi - start[axis]) / d
+			if t1 > t2:
+				var tmp: float = t1
+				t1 = t2
+				t2 = tmp
+			tmin = maxf(tmin, t1)
+			tmax = minf(tmax, t2)
+			if tmin > tmax:
+				return false
+	return tmax > 0.0 and tmin < 1.0
+
+static func see_past_stairs(camera: Camera3D, focus: Vector3, see_through: bool, current: String = "") -> void:
 	var view: Transform3D = camera.get_camera_transform()
 	var aside: Vector3 = view.basis.x.normalized() * STAIR_KEEP
 	var slack: Array[Vector3] = [aside, -aside, Vector3.UP * STAIR_KEEP, Vector3.DOWN * STAIR_KEEP]
@@ -287,7 +443,8 @@ static func see_past_stairs(camera: Camera3D, focus: Vector3, see_through: bool)
 		if not node is MeshInstance3D:
 			continue
 		var stair: MeshInstance3D = node
-		var in_way: bool = see_through and stair.mesh != null and stair.is_visible_in_tree()
+		var standing_on: bool = not current.is_empty() and stair.has_meta(&"floor_of") and current in (stair.get_meta(&"floor_of") as Array)
+		var in_way: bool = see_through and not standing_on and stair.mesh != null and stair.is_visible_in_tree()
 		if in_way:
 			var points: Array[Vector3] = [focus]
 			if stair.has_meta(PieceSurfaces.IN_WAY):

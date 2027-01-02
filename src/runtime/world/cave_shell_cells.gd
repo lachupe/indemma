@@ -9,43 +9,45 @@ var _on: bool = false
 var _grid := Vector4(0.0, 0.0, 1.0, 1.0)
 var _storeys := Vector2(0.0, 1.0)
 
-func follow(file: TileStore, frame: String, catalogue: MapCatalogue, inside: bool, own: Array[int] = [], seen: Array[String] = []) -> bool:
+func follow(file: TileStore, frame: String, catalogue: MapCatalogue, inside: bool, own: Array[int] = [], seen: Array[String] = [], hidden: Array[String] = []) -> bool:
 	var policy: DiscoveryPolicy = DiscoveryPolicy.of(catalogue) if catalogue != null else null
 	var discovers: bool = policy != null and policy.enabled
-	var on: bool = catalogue != null and (discovers or not seen.is_empty()) and not inside and file != null and file.frames.has(frame)
+	var has_links: bool = not seen.is_empty() or not hidden.is_empty()
+	var on: bool = catalogue != null and (discovers or has_links) and not inside and file != null and file.frames.has(frame)
 	var state: Array = [frame, policy, policy.revision if policy != null else -1, file, on]
-	if on and not seen.is_empty():
-		state.append_array([own, seen])
+	if on and has_links:
+		state.append_array([own, seen, hidden])
 	if state == _made_for:
 		return false
 	_made_for = state.duplicate(true)
 	_on = on
 	if on:
-		make(file.frames[frame]["rooms"] as Array, catalogue, policy if discovers else null, own, seen)
+		make(file.frames[frame]["rooms"] as Array, catalogue, policy if discovers else null, own, seen, hidden)
 	return true
 
-static func cells_of(rooms: Array, catalogue: MapCatalogue, policy: DiscoveryPolicy, own: Array[int], seen: Array[String]) -> Dictionary[Vector3i, bool]:
+static func cells_of(rooms: Array, catalogue: MapCatalogue, policy: DiscoveryPolicy, own: Array[int], seen: Array[String], hidden: Array[String] = []) -> Dictionary[Vector3i, bool]:
 	var layout: MapLayout = catalogue.layout
 	var linked: Dictionary[int, bool] = {}
-	for id: String in seen:
-		var storey: int = layout.storey_of(id)
-		if storey not in own:
-			linked[storey] = true
+	for id: String in seen + hidden:
+		if layout.room_table.has(id):
+			var storey: int = layout.storey_of(id)
+			if storey not in own:
+				linked[storey] = true
 	var cells: Dictionary[Vector3i, bool] = {}
 	for room: Variant in rooms:
 		var id: String = str(room)
 		if not catalogue.room_table.has(id):
 			continue
 		var storey: int = layout.storey_of(id)
-		if not (seen.is_empty() or linked.has(storey) or storey in own):
+		if not (seen.is_empty() and hidden.is_empty() or linked.has(storey) or storey in own):
 			continue
-		var shown: bool = id in seen if linked.has(storey) else policy == null or policy.drawn(id)
+		var shown: bool = false if id in hidden else (id in seen if linked.has(storey) else policy == null or policy.drawn(id))
 		for taken: Vector3i in layout.cells_under(id):
 			cells[taken] = cells.get(taken, false) or shown
 	return cells
 
-func make(rooms: Array, catalogue: MapCatalogue, policy: DiscoveryPolicy, own: Array[int], seen: Array[String]) -> void:
-	var cells: Dictionary[Vector3i, bool] = cells_of(rooms, catalogue, policy, own, seen)
+func make(rooms: Array, catalogue: MapCatalogue, policy: DiscoveryPolicy, own: Array[int], seen: Array[String], hidden: Array[String] = []) -> void:
+	var cells: Dictionary[Vector3i, bool] = cells_of(rooms, catalogue, policy, own, seen, hidden)
 	var low := Vector3i(1 << 30, 1 << 30, 1 << 30)
 	var high := -low
 	for cell: Vector3i in cells:
@@ -54,7 +56,7 @@ func make(rooms: Array, catalogue: MapCatalogue, policy: DiscoveryPolicy, own: A
 	if cells.is_empty():
 		_on = false
 		return
-	if not seen.is_empty():
+	if not seen.is_empty() or not hidden.is_empty():
 		for storey: int in own:
 			low.z = mini(low.z, storey)
 			high.z = maxi(high.z, storey)

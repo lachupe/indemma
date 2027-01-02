@@ -50,7 +50,10 @@ func follow(shells: TileStore, frame: String, own: Array[int], origin: Vector3i,
 	FrameBudget.begin(&"cave_shell")
 	var storeys: Array[int] = own
 	if window != null and not window.sight_storeys.is_empty():
-		storeys = own + window.sight_storeys
+		var extra_storeys: Array[int] = window.sight_storeys
+		if window.wall_fade != null and window.catalogue != null:
+			extra_storeys = window.wall_fade.shown_sight_storeys(window.catalogue.layout, window.sight_rooms, window.sight_storeys)
+		storeys = own + extra_storeys
 	regime = window.view_regime() if window != null else ViewRegime.MAP
 	var inside: bool = regime != ViewRegime.MAP
 	_jobs.poll(TAKEN_A_FRAME)
@@ -295,12 +298,12 @@ func attach(meshes: Array, key: String) -> void:
 	place(key)
 	_cells_for = -1
 
-func follow_cells(catalogue: MapCatalogue, own: Array[int] = [], seen: Array[String] = []) -> void:
+func follow_cells(catalogue: MapCatalogue, own: Array[int] = [], seen: Array[String] = [], hidden: Array[String] = []) -> void:
 	var materials: Array = _materials.values() + _tops.values() + [_formations.material()]
 	var origin: Vector3i = _shown[2] if not _shown.is_empty() else Vector3i.ZERO
 	give_floor_maps(TypedRead.dict_of(catalogue.derived_get(RoomAttach.FLOOR_MAPS, GroundProducer.LAND)) if catalogue != null else {})
 	var zero: float = to_global(Vector3(0.0, -origin.z * Grid.LEVEL_HEIGHT, 0.0)).y if is_inside_tree() else -origin.z * Grid.LEVEL_HEIGHT
-	if not _cells.follow(file, str(_shown[0]) if not _shown.is_empty() else "", catalogue, _inside, own, seen) and materials.size() == _cells_for and zero == _zero_for:
+	if not _cells.follow(file, str(_shown[0]) if not _shown.is_empty() else "", catalogue, _inside, own, seen, hidden) and materials.size() == _cells_for and zero == _zero_for:
 		return
 	_cells_for = materials.size()
 	_zero_for = zero
