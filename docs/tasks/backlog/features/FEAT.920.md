@@ -10,11 +10,12 @@ verification: {"visual": "Rough and tool-cut cave walls show flat squarish faces
 topic_plan: "self"
 fast_check: "python3 -m unittest tests.test_cave_blocks"
 deep_check: "all tests.test_cave* modules and the before and after check of every cave with tool-cut rooms"
-implementers: ["4b239d31-938c-5f4c-97ec-74f75b0fed03", "High Worker"]
 stage: "in-progress"
 branch: "feat/920-cave-relief-high"
 worktree: "mume3d-920-relief"
 assignment: {"session": "4b239d31-938c-5f4c-97ec-74f75b0fed03", "name": "High Worker", "machine": "archalpha", "worktree": "mume3d-920-relief", "branch": "feat/920-cave-relief-high", "started": "2026-12-31T18:41:42Z"}
+implementers: ["4b239d31-938c-5f4c-97ec-74f75b0fed03", "High Worker"]
+review: {"reviewer": "Fable review of the review round 0102 (fresh read-only agent)", "model": "Fable 5.2", "day": "2027-01-02", "sha": "bfe452644c8a", "verdict": "hold", "check": ["test_cave_worn.py", "test_cave_blocks.py"], "remaining": "six largest caves have no passing run at the tip; drawn dripstones unseen by play zones, depth maps and formations; cost unmeasured and not agreed (cave step 270 s to about 21,700 s of one process, cave_shell.bin 76 to about 200 MB, up to 4.3 GB a worker, no level of detail); seam artefacts; bake rules part 8 hand-over; one pilot place and the user's look before the rollout", "source": "<storage>/topics/reviews-0102/fable-920.md", "holders": ["Fable review of the review round 0102 (fresh read-only agent)"], "topic": {}, "recorded_by": "152358c2-323a-54a0-9d6f-df15eb9a95ad"}
 ---
 
 # FEAT.920 — One rock surface for the whole cave system: squarish but irregular cut faces
@@ -98,3 +99,16 @@ Natural caves, 2027-01-01, branch feat/920-natural-rock-0101 @ 89b2508d0b (on in
 ## Note 2027-01-01
 
 2027-01-01 late: NOT READY, do not put into a bake. feat/920-natural-rock-0101 @ 3193e0c6d9 is sound (0 holes, tests green, review findings fixed), but rendered at the approved picture's own spot (space:sloping-corridor) it looks almost like today, not like the picture the user approved: bending the existing wall gives no boulders, overhangs or dripstones, and nothing darkens its hollows. Side by side: storage/topics/natural-rock-0101/shots2/compare.jpg. The approved one is cut from a solid volume on a 0.2 grid with shade in the hollows (uneven-poc/caves5/carve.py). Next: that method in the bake, one cave first. Kept and reusable: the room choice (worn.share, uncarved list), flat painted faces, seats on the wall, the sweep.
+
+## Independent review 2027-01-02 · bfe452644c8a · Fable review of the review round 0102 (fresh read-only agent)
+
+- reviewer: Fable review of the review round 0102 (fresh read-only agent)
+- model: Fable 5.2
+- day: 2027-01-02
+- sha: bfe452644c8a
+- verdict: hold
+- check: test_cave_worn.py, test_cave_blocks.py
+- remaining: six largest caves have no passing run at the tip; drawn dripstones unseen by play zones, depth maps and formations; cost unmeasured and not agreed (cave step 270 s to about 21,700 s of one process, cave_shell.bin 76 to about 200 MB, up to 4.3 GB a worker, no level of detail); seam artefacts; bake rules part 8 hand-over; one pilot place and the user's look before the rollout
+- source: <storage>/topics/reviews-0102/fable-920.md
+- holders: Fable review of the review round 0102 (fresh read-only agent)
+- recorded_by: 152358c2-323a-54a0-9d6f-df15eb9a95ad
