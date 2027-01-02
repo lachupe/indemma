@@ -12,17 +12,15 @@ verification: {}
 # FIX.2541 — A sign on an indoor wall is drawn as a street sign on a post by the door, and a second time as a notice board (3914 and about 14 more rooms)
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: FIX.2533, fault list of 2027-01-02: "3914/3915: signpost, log and notice board inside the bath house".
+Outcome: a sign that the words put on an indoor wall hangs on a wall, once.
+Fact and owner: the kind and place of a prop: data/props/rules.json and bake/props
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- In 3914 one brass sign hangs on a wall; no post and no notice board stands on the floor.
+- Shop signs in streets keep their post by the door.
+- A sign that the words hang up or fix to a wall in an interior hangs on a wall.
 
 ## Validation
 
@@ -32,8 +30,7 @@ For test-only proof list exact Python test filenames or smoke names here. Keep u
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Cause: the reading files the sign as `sign_trade`, whose rule is a board on a post at the way in ("approach"), indoors or not, although the reading says place "walls". data/items/room_objects.json files the same line as a sign again, data/props/contents_kinds.json maps that to `notice`, and bake/props/contents.py only skips a kind the room already has, so it adds a notice board. About 14 interior rooms with such a reading share it (mume:12586685, 11396600, 12314609, 12739953, 10306875, 14772997, 1535923, 5722952, 6921107, 7693954 and others).
 
 ## Handoff / resume
 

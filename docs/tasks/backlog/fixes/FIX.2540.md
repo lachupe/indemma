@@ -12,17 +12,15 @@ verification: {}
 # FIX.2540 — Fornost 3855 Under the Wall: both side walls and the bronze plaque turn their back to the passage
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: FIX.2533, fault list of 2027-01-02: "3855: side walls plain brown, no stone".
+Outcome: the stone courses of both passage walls and the plaque face the passage.
+Fact and owner: the hand rows of mume:2205711 in data/overlays/readings.json (MAPEDIT.1643)
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- From inside 3855, both side walls show dressed stone courses and pilasters, not a flat brown face.
+- The bronze plaque on the west side can be seen from the passage.
+- The six metres in the middle stay free.
 
 ## Validation
 
@@ -32,8 +30,7 @@ For test-only proof list exact Python test filenames or smoke names here. Keep u
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Cause: the exported model has its worked side at -x; the rows turned it away from the passage (west facing 180, east facing 0), and the old test asserted that wrong turn. Undo: facing back to 180, 0 and 180. Bake input: readings.json (props step). No hand layout changes.
 
 ## Handoff / resume
 
