@@ -22,7 +22,7 @@ func run() -> void:
 func wall_of(edge_rooms: PackedStringArray, viewers: PackedStringArray) -> Node3D:
 	var holder := Node3D.new()
 	holder.set_meta("rooms", edge_rooms)
-	holder.set_meta(InsideOnly.META, viewers)
+	InsideOnly.tag(holder, viewers)
 	SideKitDraw.mark_wall(holder, edge_rooms)
 	return holder
 
@@ -145,9 +145,12 @@ func upper_walls_stand_where_no_lid_draws_them() -> void:
 	check(not InsideOnly.shows(modelled, "4", "", ask), "a door kept to other rooms is left as it was")
 
 	var draw := SideDraw.new()
+	root.add_child(draw)
+	draw.set_process(false)
 	var chunk := Node3D.new()
 	var drawn := wall_of(edge_rooms, upper_only)
 	chunk.add_child(drawn)
+	draw.add_child(chunk)
 	draw.built[Vector4i.ZERO] = chunk
 
 	lid.take_off(false)
@@ -191,6 +194,6 @@ func upper_walls_stand_where_no_lid_draws_them() -> void:
 	draw.follow_inside("4", "4", ask, window.roofing.walls_state())
 	check(drawn.visible, "with the model gone the walls stand again")
 
-	for node: Node in [holder, framed, outdoor, leaf, modelled, draw, chunk, lid, tower.shell, tower]:
+	for node: Node in [holder, framed, outdoor, leaf, modelled, draw, lid, tower.shell, tower]:
 		node.free()
 	window.free()
