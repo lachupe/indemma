@@ -54,3 +54,7 @@ Blockers / unverified: <explicit, or none>
 ## Note 2026-12-28
 
 Proposal built on feat/elven-landmarks-863-1228 @ d22ef8f636, NOT to land before the user has seen pictures. CPU previews: storage/topics/house-kit-1228/elven-previews; notes ELVEN.md there. Game pictures queued 2026-12-28.
+
+## Study to use, 2027-01-02
+
+See indemma-knowledge studies/site-atlas-2027-01-01 (towers and landmarks with plates and close readings; noted in full on FEAT.652).
