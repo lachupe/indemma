@@ -8,16 +8,17 @@ renamed_from: []
 owner: "Pull"
 request_id: "85c7504fd6add3495bfcf90753131fbe"
 requested_at: "2026-11-19T00:38:04Z"
-stage: "in-progress"
-branch: "mapedit/cave-door-0101"
-worktree: "mume3d-me-cavedoor"
-assignment: {"session": "2e348d3e-1bd7-53f9-a43e-a98404ee970d", "name": "Pull", "machine": "archalpha", "worktree": "mume3d-me-cavedoor", "branch": "mapedit/cave-door-0101", "started": "2027-01-01T05:17:25Z"}
-implementers: ["13927d6c-bc79-4fc5-b259-a0a893c88531", "2e348d3e-1bd7-53f9-a43e-a98404ee970d", "5ca783d7-c4f8-40ba-9cc1-e11b40cb304e", "7c9c9544-631c-59f0-8b4a-404938212f80", "920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedit orphans", "Mapedits", "Pull", "Ten map edits 1227"]
 review: {"reviewer": "independent reviewer of the cave and door", "model": "opus", "day": "2027-01-01", "sha": "012d23674770", "verdict": "hold", "check": ["covered_side_leaf_smoke", "test_side_rim.py"], "remaining": "door part LAND; west cliff: evidence for step 8t, a picture, white streaks", "source": "<storage>/topics/town-reports-1231/REVIEW-CAVE-DOOR.md", "holders": ["independent reviewer of the cave and door"], "topic": {}, "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d"}
 verification: {"visual": "107778 west, 8107 north, 8348 south after the bake: door, frame and cliff"}
 topic_plan: "self"
 fast_check: "covered_side_leaf_smoke, test_side_rim.py"
 deep_check: "the three pictures after the bake"
+implementers: ["13927d6c-bc79-4fc5-b259-a0a893c88531", "2e348d3e-1bd7-53f9-a43e-a98404ee970d", "5ca783d7-c4f8-40ba-9cc1-e11b40cb304e", "7c9c9544-631c-59f0-8b4a-404938212f80", "920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedit orphans", "Mapedits", "Pull", "Ten map edits 1227"]
+stage: "handed-over"
+branch: "integration/mapedit-bake-0102@6d5d9790390caac17fa577817455ec0b6c4cefd3"
+worktree: "mume3d-me-cavedoor"
+stage_note: "ready for coordinator"
+assignment: {"session": "2e348d3e-1bd7-53f9-a43e-a98404ee970d", "name": "Pull", "machine": "archalpha", "worktree": "mume3d-me-cavedoor", "branch": "integration/mapedit-bake-0102@6d5d9790390caac17fa577817455ec0b6c4cefd3", "started": "2027-01-02T01:25:57Z"}
 ---
 
 # MAPEDIT.1063 — totally missing the door and blocked exit here. rocks are not representing enough
