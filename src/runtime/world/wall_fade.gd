@@ -251,6 +251,7 @@ func fade_walls(camera: Camera3D, focus: Vector3) -> void:
 			if drawn.has(id):
 				fade_room(id, drawn[id], camera, focus)
 		_fade_fresh.clear()
+	update_bridge()
 	var before_sight: Array[String] = hidden_sight_list()
 	update_foreground_sight(camera, focus)
 	if before_sight != hidden_sight_list():
@@ -258,7 +259,6 @@ func fade_walls(camera: Camera3D, focus: Vector3) -> void:
 		_stairs_for = []
 		_roofs_for = []
 		_spaces_for = []
-	update_bridge()
 	update_storey_cuts()
 	var standing: Array[Node] = camera.get_tree().get_nodes_in_group(MapRoof.STANDING_HOUSE)
 	var lids_for := [_fade_pass, window.current, roofing.roof_changes, kit_fades, roofing.roofs.size(), over_rooms.hash(), standing.hash()]
@@ -355,7 +355,7 @@ func update_foreground_sight(camera: Camera3D, focus: Vector3) -> void:
 	var catalogue: MapCatalogue = window.catalogue
 	var active: bool = window.transparent_walls and window.view_regime() == ViewRegime.MAP and catalogue != null
 	if active and not window.current.is_empty() and not window.sight_rooms.is_empty() and catalogue.layout.room_table.has(window.current):
-		for id: String in foreground_upper_sight(catalogue.layout, window.views, window.current, window.sight_rooms, camera, focus, hidden_sight_rooms, window):
+		for id: String in foreground_upper_sight(catalogue.layout, window.views, window.current, window.sight_rooms, camera, focus, hidden_sight_rooms, window, over_rooms):
 			next_hidden[id] = true
 			var view: MapRoomView = window.views.get(id) as MapRoomView
 			if view != null and view.is_inside_tree():
@@ -371,12 +371,12 @@ func update_foreground_sight(camera: Camera3D, focus: Vector3) -> void:
 			_hidden_sight[vid] = wanted[vid]
 
 static func foreground_upper_sight(layout: MapLayout, views: Dictionary, current: String, seen: Array[String],
-		camera: Camera3D, focus: Vector3, already_hidden: Dictionary = {}, owner_window: MapWindow = null) -> Array[String]:
+		camera: Camera3D, focus: Vector3, already_hidden: Dictionary = {}, owner_window: MapWindow = null, over: Dictionary = {}) -> Array[String]:
 	var found: Array[String] = []
 	var frame: StringName = layout.frame_of(current)
 	var here_storey: int = layout.storey_of(current)
 	for id: String in seen:
-		if id == current or not layout.room_table.has(id):
+		if id == current or over.has(id) or not layout.room_table.has(id):
 			continue
 		if layout.frame_of(id) != frame or layout.storey_of(id) <= here_storey or layout.model_floor(id):
 			continue
