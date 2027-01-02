@@ -752,7 +752,7 @@ func check_off_glass(room: String, view: MapRoomView, record: Dictionary, dims: 
 		var normal := RectIndex.side_normal(side)
 		var ahead := Vector2(normal.x, normal.z)
 		var stands := Vector2(at.x, at.z) * dims
-		var wall := absf(ahead.dot(dims)) * Grid.SIZE * 0.5
+		var wall := TypedRead.num(RoomBuild.side(view, side), "half")
 		var across := Vector3.UP.cross(normal)
 		var along := stands.dot(Vector2(across.x, across.z))
 		for pane: Rect2 in TypedRead.arr(RoomBuild.side(view, side), "glass"):
