@@ -200,7 +200,11 @@
       "14",
       "15",
       "35",
-      "97369"
+      "97369",
+      "1",
+      "97406",
+      "119143",
+      "119144"
     ]
   },
   "finish_why": {
@@ -349,7 +353,11 @@
     "14": "FEAT.932 (the user, 2027-01-01: \"Get rid of ALL the old hewn panels, including in worked stone rooms. Keep the surface, use the cave system.\"); the last six rooms of the Blue Mountains with old hewn panels. \"This seems to be a recent excavation\". Undo: drop 14 from finish.worked and from only, and this line.",
     "15": "FEAT.932 (the user, 2027-01-01: \"Get rid of ALL the old hewn panels, including in worked stone rooms. Keep the surface, use the cave system.\"); the last six rooms of the Blue Mountains with old hewn panels. \"From the pick marks on the walls around you, this passage was purposefully delved\". Undo: drop 15 from finish.worked and from only, and this line.",
     "35": "FEAT.932 (the user, 2027-01-01: \"Get rid of ALL the old hewn panels, including in worked stone rooms. Keep the surface, use the cave system.\"); the last six rooms of the Blue Mountains with old hewn panels. \"The vertical shaft embarks on a steep descent ... fastened into the rocky walls\". Undo: drop 35 from finish.worked and from only, and this line.",
-    "97369": "FEAT.932 (the user, 2027-01-01: \"Get rid of ALL the old hewn panels, including in worked stone rooms. Keep the surface, use the cave system.\"); the last six rooms of the Blue Mountains with old hewn panels. \"This rocky tunnel is still being excavated\". Undo: drop 97369 from finish.worked and from only, and this line."
+    "97369": "FEAT.932 (the user, 2027-01-01: \"Get rid of ALL the old hewn panels, including in worked stone rooms. Keep the surface, use the cave system.\"); the last six rooms of the Blue Mountains with old hewn panels. \"This rocky tunnel is still being excavated\". Undo: drop 97369 from finish.worked and from only, and this line.",
+    "1": "FEAT.932 (the user, 2027-01-01: \"Get rid of ALL the old hewn panels, including in worked stone rooms. Keep the surface, use the cave system.\"); a dwarven hall off the old wall kit. \"The walls rise up straight and proud to the ceiling, well above your head, which is covered with an intricate pattern of stonework\". Undo: drop 1 from finish.worked and from only, and this line.",
+    "97406": "FEAT.932 (the user, 2027-01-01: \"Get rid of ALL the old hewn panels, including in worked stone rooms. Keep the surface, use the cave system.\"); a dwarven hall off the old wall kit. \"The large hall is filled with large tables\". Undo: drop 97406 from finish.worked, and this line.",
+    "119143": "FEAT.932 (the user, 2027-01-01: \"Get rid of ALL the old hewn panels, including in worked stone rooms. Keep the surface, use the cave system.\"); a dwarven hall off the old wall kit. \"a large, square feasting hall delved into the rock\". Undo: drop 119143 from finish.worked, and this line.",
+    "119144": "FEAT.932 (the user, 2027-01-01: \"Get rid of ALL the old hewn panels, including in worked stone rooms. Keep the surface, use the cave system.\"); a dwarven hall off the old wall kit. \"The ruined remnants of a forge line the eastern wall of this large, square chamber\". Undo: drop 119144 from finish.worked, and this line."
   },
   "shape": {
     "111213": "circle",
@@ -369,6 +377,7 @@
     "space:sloping-corridor": "4f4a47"
   },
   "ceiling": {
+    "97406": 4.6,
     "8136": 8.0,
     "8137": 8.0,
     "15318": 7.0,
@@ -519,6 +528,7 @@
     "36": 7.0
   },
   "ceiling_why": {
+    "97406": "FEAT.932. \"The large hall\": ours, 4.6 m over the middle, so that whole cut stone stands over its doors, 3.05 m high. Undo: drop 97406 from ceiling and this line.",
     "36": "FEAT.912. \"A large cavern hewn into the solid rock\"; its text loses no roof in the dark, so it is seen: ours: 7 m at the walls and, by the roof of its isles row, up to 11 m over the middle. Undo: drop 36 from ceiling and this line.",
     "8136": "FEAT.897. ‘A large domed chamber stretches off to the south.’ Continue the spring of the same vault from 8137 across the northern half. Undo by removing both ceiling entries, their reasons and the Handsome Cavern dome.",
     "8137": "FEAT.897. ‘The arch of the entranceway is only half as tall as the dome above you’. Start the vault at the approximate height of the Grand Entranceway roof, with 4 m of rise above its wall. Undo with 8136.",
@@ -814,7 +824,7 @@
     "73": {}
   },
   "only": {
-    "space:the-dwarven-halls-of-the-blue-mountains": ["60", "61", "62", "63", "64", "66", "67", "68", "73", "36", "97403", "119452", "97404", "119451", "0", "10", "14", "15", "35", "97369"]
+    "space:the-dwarven-halls-of-the-blue-mountains": ["60", "61", "62", "63", "64", "66", "67", "68", "73", "36", "97403", "119452", "97404", "119451", "0", "10", "14", "15", "35", "97369", "1"]
   },
   "isles": {
     "Entrance to the Mines": {

@@ -74,6 +74,15 @@ class TheOwner(unittest.TestCase):
                 count, e = settled(edge(cave, kind))
                 self.assertEqual((count, e[rock_sides.FIELD], e["owned_by"], e["side_kit"]), (1, cave, {"room": "h", "by": "rock"}, "dwarven_hall"), (cave, kind))
 
+    def test_a_cave_in_a_halls_masonry_is_the_rocks_as_one_in_hewn_stone_is(self):
+        for cave in KEYS:
+            for kit in ("dwarven_hall", "dwarven_hall_ruined"):
+                hall = {**edge(cave, "open"), "kit_" + cave: dict(cave_face(), kit=kit, face_kit=kit), "doorway": dict(hewn_doorway(), file="house_parts/dwarven/gate")}
+                count, e = settled(hall)
+                self.assertEqual((count, e[rock_sides.FIELD], e["owned_by"]["room"], e["doorway"]), (1, cave, "h", hall["doorway"]), (cave, kit))
+            bare = {**edge(cave), "kit_" + cave: dict(cave_face(), kit="dwarven_cavern", face_kit="dwarven_cavern")}
+            self.assertEqual(settled(bare), (0, bare), cave)
+
     def test_a_hewn_arch_gives_way_to_the_built_rooms_own(self):
         for cave in KEYS:
             _count, e = settled(edge(cave, "open"))
@@ -153,7 +162,7 @@ class TheOwner(unittest.TestCase):
             built = "b" if cave == "a" else "a"
             e = dict(edge(cave, kind), key=KEYS[cave].replace("c:", "c%d:" % n).replace("h:", "h%d:" % n), **{cave: "c%d" % n, built: "h%d" % n}, owned_by={"room": "c%d" % n, "by": "cave"})
             out[e["key"]] = (e, {"frame": {"kind": "kit_gate", "file": cut["file"], "piece": "gate"}, "opening": dict(cut["opening"]), "faces": {"a": {}, "b": {}}, "leaf": {"kind": "none"}})
-        other = dict(edge("a", "open"), kit_a=built_face())
+        other = dict(edge("a", "open"), kit_a=built_face("dwarven_cavern"))
         out[other["key"]] = (other, {"frame": {"kind": "kit_gate"}, "opening": {}, "faces": {}, "leaf": {"kind": "none"}})
         return out
 
@@ -380,6 +389,26 @@ class TheRock(unittest.TestCase):
             self.assertTrue(self.open_points(p, side, into, (WIDTH, HEIGHT))[0], west)
             f = StoreyField(p, 0)
             self.assertTrue(self.uncovered(f, side, into, mesh.jamb_runs(f, side, (into, 0.0), None, (8.0,))[1]), west)
+
+    def test_a_worked_room_opens_to_the_built_rooms_arch_and_no_wider(self):
+        for west in (True, False):
+            for width, off in ((1.5, 0.0), (2.8, 0.0)):
+                p, side, into = self.cave(west, True)
+                for name in ("1", "3"):
+                    p.rooms[name].owner = "worked"
+                p.windows = [(k, way, dict(window, width=width), far) for k, way, window, far in p.windows]
+                p.rooms["1"].crossings = {R.STEP["west" if west else "east"]: (side[0], side[1] + 8.0 + off)}
+                f = StoreyField(p, 0)
+                runs, gaps = mesh.jamb_runs(f, side, (into, 0.0), None, (8.0 + off,))
+                self.assertEqual((len(runs), len(gaps)), (2, 1), (west, width, off))
+                self.assertTrue(np.allclose(gaps[0], (8.0 + off - width / 2.0, 8.0 + off + width / 2.0), atol=0.05), (west, width, off, gaps))
+                parts = mesh.build(f)
+                self.assertEqual([len(found) for found in mesh.loose_edges(f, parts)], [0, 0], (west, width, off))
+                view = {name: (part[0], part[-1]) for name, part in parts.items()}
+                for h in (0.4, 1.5, 2.5):
+                    for along in (-width / 2.0 + 0.1, 0.0, width / 2.0 - 0.1):
+                        y = -(side[1] + 8.0 + off + along)
+                        self.assertIsNone(census.sight(np.array((side[0] + into * 2.5, h, y)), np.array((side[0] - into * STEP_IN, h, y)), view, tuple(view)), (west, width, off, along, h))
 
     def test_a_closed_side_is_rock_from_the_cave(self):
         for west in (True, False):

@@ -1203,6 +1203,7 @@ class Shapes:
         self.worked, self.whole = (columns([(*r.centre, *r.half) for r in held], 4) for held in (f.worked, f.whole))
         self.worked_open, self.worked_ways = ([rects([outline_row(*box) for box in f.worked_openings(worked.WALL + out, cut)]) for cut in (False, True)]
                                               for out in (worked.OPEN_PAST, worked.OPEN_IN))
+        self.built_open = [rects([outline_row(*box) for box in f.built_openings(cut)]) for cut in (False, True)]
         apart = [row for row, (a, b, _way, _path) in zip(links, f.links, strict=True) if f.whole and R.shared_side(rooms[a], rooms[b]) is None]
         self.apart = Hollows([(path, radius, square, None) for path, radius, _melt, square in apart])
         self.mouths = rects([outline_row(*box) for _step, _side, box, _height in f.water_mouths])
@@ -1454,8 +1455,25 @@ class StoreyField:
                       for side, windows, half in self.necks]
         standing = [worked.standing_out(self.necks, self.whole, origin, self.unfound(cut)) for cut in (False, True)]
         self.neck_returns, self.worked_corners = [boxes for boxes, _corners in standing], standing[1][1]
-        for box in self.worked_openings(worked.WALL):
+        for box in self.worked_openings(worked.WALL) + self.built_openings():
             self.worked_corners += [(x, y) for x in (box[0], box[2]) for y in (box[1], box[3])]
+
+    def built_openings(self, cut=True):
+        """What the open_ways() of the rooms that keep their size open in the rock up to a built room's own wall, BUILT_PAST into it: on the side's line itself the
+        outline has no point of the hollow to turn at, and an opening as narrow as its door closed to a wedge."""
+        if not self.whole:
+            return []
+        framed = framed_by_side(self.place)
+        ways = [way for way in self.open_ways(cut) if way[2] is not None
+                and frozenset((way[0], way[2].id)) not in self.cut_held and into_built(self.place, way[0], way[2].id, way[1]) is not None]
+        return worked.openings_of(self.place.rooms, ways, lambda *side: window_of(framed, *side), worked.BUILT_PAST, self.grid_origin())
+
+    def built_spans(self, side):
+        """[(from, to)] along the side (x0, y0, x1, y1) of a built room what the built_openings() open in it, in order."""
+        a = 1 if side[0] == side[2] else 0
+        line, lo, hi = side[1 - a], min(side[a], side[a + 2]), max(side[a], side[a + 2])
+        return sorted((max(box[a], lo) - lo, min(box[a + 2], hi) - lo) for box in self.built_openings()
+                      if box[1 - a] < line < box[3 - a] and box[a + 2] > lo and box[a] < hi)
 
     def open_ways(self, cut=True):
         """level_ways() of the storey as the tiles draw them, with those the field has cut (`cut`) too."""
@@ -1719,7 +1737,8 @@ class StoreyField:
             d = self.in_worked(x, y, d, [open_ways[1], *(rows[shapes.paths_apart] for rows in open_ways[2:])], cut)
         d = np.maximum(d, self.necked(x, y, cut))
         d = np.minimum(d, nearest(rect_rows, shapes.kept_collars, x, y))
-        return np.maximum(d, -self.shut(x, y))
+        d = np.maximum(d, -self.shut(x, y))
+        return np.minimum(d, nearest(rect_rows, shapes.built_open[cut], x, y)) if self.whole else d
 
     def shut(self, x, y):
         """Negative where a built room keeps the cave out at plan points (shut_by())."""

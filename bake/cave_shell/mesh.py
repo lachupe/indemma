@@ -1471,11 +1471,15 @@ def jamb_runs(f, side, step, wall=None, ways=()):
     the way's hollow goes on as far as the wall's cut end reaches along the side (`wall`: plan points of the wall band, [(x, y)]; the outline's
     corner there is smoothed and resampled, and its bumps stand out, so the wall's end is not where the field's rock ends), and JAMB_LAP past
     that, so that no sight line from the room passes between the two to the wall's back. A side whose ways cross no hollow keeps its
-    hollows open as the field has them."""
+    hollows open as the field has them. What a room of worked stone opens there is cut to size (StoreyField.built_spans()): its runs end at the cut."""
     x0, y0, x1, y1 = side
     length = float(np.hypot(x1 - x0, y1 - y0))
     if not ways:
         return [(0.0, length)], []
+    spans = f.built_spans(side)
+    if spans:
+        ends = [0.0, *(v for span in spans for v in span), length]
+        return [(a, b) for a, b in zip(ends[::2], ends[1::2], strict=True) if b - a > 1e-3], spans
     ux, uy = (x1 - x0) / max(length, 1e-9), (y1 - y0) / max(length, 1e-9)
     t, holes, crossed = fields.hollows(f, side, step, ways)
     kept = crossed or holes
