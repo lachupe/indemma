@@ -53,3 +53,7 @@ The user, 2027-01-02, to 'May the bake land with this one barn test failing, wit
 ## Update 2027-01-02
 
 The coordinator, 15:33: the user chose one rerun of bake0102 from step 3l that also fixes this rock; the Bake session writes it. No postponement. Close this when the rerun leaves test_small_place_outsides green.
+
+## Note 2027-01-02
+
+Landed with bake0102 on main c625f2ff3c. tests.test_small_place_outsides passed there on 2027-01-02 (38 tests), the condition named above. Ready for proof and closing.
