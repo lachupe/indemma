@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "2df17935-ca0a-5be5-bd43-f9da1a2ce625"
 verification: {"visual": "Found, the panel is a metal leaf on the bed of 13386 and closes the ceiling of 13387; open, the shaft is clear"}
 topic_plan: "self"
 fast_check: "tests.test_door_look_panel"
 deep_check: "tests.test_cave_shell_panel"
+implementers: ["2df17935-ca0a-5be5-bd43-f9da1a2ce625"]
+stage: "in-progress"
+branch: "fix/edhil-silver-panel-0102"
+worktree: "mume3d-edhil-panel"
+assignment: {"session": "2df17935-ca0a-5be5-bd43-f9da1a2ce625", "name": "2df17935-ca0a-5be5-bd43-f9da1a2ce625", "machine": "archalpha", "worktree": "mume3d-edhil-panel", "branch": "fix/edhil-silver-panel-0102", "started": "2027-01-02T15:34:30Z"}
 ---
 
 # FIX.2572 — The hidden panel on the bed of the Fluvial Aqueduct is a plank lid on the water over a black square (13386 down, 13387 up)
