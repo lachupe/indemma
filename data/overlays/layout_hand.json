@@ -11595,7 +11595,7 @@
 		},
 		"mume:4637073": {
 			"place": {"exit:up": {"at": [-7.0, 3.4], "facing": 90.0, "drawn_by": "city"}},
-			"note": "FIX.2539 (At the Home of Celeborn and Galadriel 22009, 2027-01-02): its way up is the stair round the great mallorn (\"A small stair runs up the trunk to the lower levels of the flet\"), which the city draws (data/house_kit/lorien_city.json, the tree with the stair). The room keeps the arrow at that stair's foot and builds no ladder of its own beside the fountain. Undo: drop this row"
+			"note": "FIX.2539 (At the Home of Celeborn and Galadriel 22009, 2027-01-02): its way up is the stair round the great mallorn (\"A small stair runs up the trunk to the lower levels of the flet\"), which the city draws (data/house_kit/lorien_city.json, the tree with the stair). The room keeps the arrow at that stair's foot and builds no ladder of its own beside the fountain. Undo: drop this row and the one of 22016"
 		},
 		"mume:463783": {
 			"local": {"at": [510.0, -173.0, 0.0], "evidence": "MAPEDIT.73 F (\"Why are 115527 and 115528 miniature squeezed in one room? One south of 115481 and west of them is free\"): Pungent Stable a whole cell south of At a Scarred Palisade (115481), west of the kennels (the user, 2026-10-18 (fix10 walk of main baa487dbc)) (tools/place_by_hand.py, fix10)", "origin": "hand", "space": "space:trail-in-the-camp", "was": [510.0, -173.0, 0.0]},
@@ -11761,6 +11761,10 @@
 		"mume:4803292": {
 			"local": {"at": [324.5, -227.0, 0.0], "evidence": "FEAT.776 room scale: its words: \"A broad smoke-filled cavern\". today x 323.5 y -227.5 1x1 storey 0. Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, gaping-mountain-chamber)", "origin": "hand", "space": "space:gaping-mountain-chamber", "was": [324.0, -227.0, 0.0]},
 			"size": {"cells": [2.0, 1.0], "evidence": "FEAT.776 room scale; the size its position's evidence gives (tools/place_by_hand.py, gaping-mountain-chamber)", "in": "local", "origin": "hand"}
+		},
+		"mume:4805400": {
+			"place": {"exit:down": {"at": [-3.4, 6.7], "facing": 270.0, "drawn_by": "city"}},
+			"note": "FIX.2539 (On the Wooden Stairs 22016, 2027-01-02): its way down is the stair round the great mallorn (\"Circling the massive trunk of the great mallorn, the wooden stairs lead high up in the tree\"), which the city draws round this space as well. The room keeps the arrow at that stair's head and hangs no ladder from its deck. Undo: drop this row and the one of 22009"
 		},
 		"mume:4805701": {
 			"wall_kit": "bree_stone_blind"

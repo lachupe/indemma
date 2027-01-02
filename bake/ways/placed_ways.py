@@ -44,6 +44,12 @@ def bare_point(hand, direction):
     return (float(F(at[0])), float(F(at[1]))) if len(at) >= 2 else None
 
 
+def arrow_alone(anchor):
+    anchor["facing_way"] = "arrow"
+    anchor["drawn_here"] = False
+    anchor["no_opening"] = True
+
+
 def by_hand(key, anchor, hand):
     result = dict(anchor)
     result.update(hand)
@@ -51,8 +57,7 @@ def by_hand(key, anchor, hand):
         result["size"] = [float(side) * float(hand["scale"]) for side in ws.size(anchor["way"])]
     result["by_hand"] = True
     if result.pop("drawn_by", ""):
-        result["facing_way"] = "arrow"
-        result["drawn_here"] = False
+        arrow_alone(result)
     if key == "exit:down":
         result["facing"] = fposmod(snapped(float(result.get("facing", 180.0)), 90.0), 360.0)
     return result
@@ -331,13 +336,9 @@ class Ways:
                 if far and far in self.rooms() and self.w.catalogue.undrawn(far) and str(anchor.get("plate_fit", "")) == plate_fit.NOWHERE:
                     anchor.pop("fit_plate", None)
                     anchor.pop("plate_fit", None)
-                    anchor["facing_way"] = "arrow"
-                    anchor["drawn_here"] = False
-                    anchor["no_opening"] = True
+                    arrow_alone(anchor)
             if death_open:
-                anchor["facing_way"] = "arrow"
-                anchor["drawn_here"] = False
-                anchor["no_opening"] = True
+                arrow_alone(anchor)
             anchor["way"] = kind
             for field in ("origin", "evidence", "material", "door", "said"):
                 anchor["way_" + field] = way[field]
@@ -370,8 +371,18 @@ class Ways:
         handed = str(anchor.get("placed_by", "")) == "hand" or bool(str(self.way_models(rid).get(direction, "")))
         return [0 if handed else 1, self.laid.storey_of(rid), snapped(self.laid.stand_height(rid), 0.01), rid]
 
+    def said_drawn(self, rid, direction):
+        place = (self.w.resolve(rid).get("place") or {}).get("exit:" + direction) if rid in self.rooms() else None
+        return isinstance(place, dict) and bool(place.get("drawn_by"))
+
+    def drawn_elsewhere(self, rid, direction):
+        far, back = self.far(rid, direction), opposite(direction)
+        return self.said_drawn(rid, direction) or (self.said_drawn(far, back) and self.leads_back(far, back, rid))
+
     def one_drawer(self, rid, direction, anchor):
         laid = self.laid
+        if self.drawn_elsewhere(rid, direction):
+            return "arrow"
         if "ground_way" in anchor or ws.arrow_only(anchor):
             return "own"
         if laid.paths_drawn:
@@ -405,6 +416,8 @@ class Ways:
                 arrow = dict(own[direction])
                 arrow["facing_way"] = "arrow"
                 arrow["drawn_here"] = False
+                if self.drawn_elsewhere(rid, direction):
+                    arrow_alone(arrow)
                 result[direction] = arrow
         spiral_ways.lay_ways(self.w, self.laid, rid, result)
         return result

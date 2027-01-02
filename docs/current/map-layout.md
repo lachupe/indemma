@@ -364,7 +364,7 @@ in room units, with a facing) with a default: the stairwells (`exit:up` north-ea
 room's way says otherwise, `placed_ways()`), where the player, the mobs' ring, the group and the loot stand, a keeper's
 spot, and the prop slots. A room's `place` field moves one, as a hand moves a prop. A way
 up or down that the city model already draws (a stair round a great tree) says `"drawn_by": "city"` there: the room keeps
-only the arrow, at the place given. Ways up and down themselves are in
+only the arrow, at the place given, and the room at the other end of that way builds none either. Ways up and down themselves are in
 [ground-and-ways.md](ground-and-ways.md#ways-up-and-down).
 
 ## The land around the rooms
