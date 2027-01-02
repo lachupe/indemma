@@ -11,11 +11,12 @@ worker_size: "small"
 topic_plan: "self"
 fast_check: "tests/bridge_arch_smoke.gd"
 deep_check: "one view of 2434"
-implementers: ["bugs-water"]
 stage: "in-progress"
 branch: "fix/water-nobake2-0102"
 worktree: "mume3d-bugs-water-0102"
 assignment: {"session": "bugs-water", "name": "bugs-water", "machine": "archalpha", "worktree": "mume3d-bugs-water-0102", "branch": "fix/water-nobake2-0102", "started": "2027-01-02T12:13:36Z"}
+implementers: ["bugs-water"]
+review: {"reviewer": "water-nobake-reviewer", "model": "claude-opus-5-6", "day": "2027-01-02", "sha": "7122af11ca", "verdict": "land", "check": ["bridge_arch_smoke"], "source": "independent subagent aac00df5b166413c5, read-only, 2027-01-02", "topic": {}, "recorded_by": "unregistered"}
 ---
 
 # FIX.2549 — An arched plank bridge keeps straight rails: a merged mesh is not cut before it is bent
@@ -41,3 +42,14 @@ Rule to hold: whatever mesh is bent, none of its edges runs further along the de
 ## Validation
 
 tests/bridge_arch_smoke.gd on a folded plank deck; one view of 2434. No bake.
+
+## Independent review 2027-01-02 · 7122af11ca · water-nobake-reviewer
+
+- reviewer: water-nobake-reviewer
+- model: claude-opus-5-6
+- day: 2027-01-02
+- sha: 7122af11ca
+- verdict: land
+- check: bridge_arch_smoke
+- source: independent subagent aac00df5b166413c5, read-only, 2027-01-02
+- recorded_by: unregistered
