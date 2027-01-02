@@ -6,7 +6,11 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "no square grid of foam at 7996 from above"}
+worker_size: "small"
+topic_plan: "self"
+fast_check: "tests/test_water_sheet_look.py"
+deep_check: "one view of 7996 from above and one from the bank"
 ---
 
 # FIX.2548 — White water west of the bridge at 7996 is a lattice of hard white bars
