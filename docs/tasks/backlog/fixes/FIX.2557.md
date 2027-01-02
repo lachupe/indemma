@@ -57,3 +57,7 @@ Blockers / unverified: <explicit, or none>
 - All recorded sessions: 19 kills have both lines, always cry then R.I.P. with nothing between; 6 had a living twin. MUME always took the
   dead out of Room.Chars before the lines.
 - Left open: a dead creature that had no drawn figure (a big crowd) still falls back to a living one of its name in CombatStates.on_death().
+
+## Note 2027-01-02
+
+The case left open above is FIX.2561.
