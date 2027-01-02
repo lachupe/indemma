@@ -10,6 +10,66 @@ The user, 2027-01-02:
 - "Do a complete review of our CPU time in runtime. Currently just by reading code, mostly godot script, but also C++ / Seek ineffcencies, bad data structures use, constant cpu hogs, waits, wasted potential and bad smell"
 - "Create a topic, or tickets and write a handove rfor fable session"
 
+## Measured and corrected, 2 January 2027 (Fable)
+
+The user, 2027-01-02: "please do a similar study - go over our runtime code, look for bad quality models and data structure.
+Unnecessary conversions, slow access times, bad data, constant IO to disk. Check for unnecesary mutexes, locks, waiting, races.
+See where the CPU time is lost every frame for NO reason. Double check with previous report and start fixing. I am looking for
+simplicity, clarity and performance. Do not add new complex constructs - search for ways to untangle, simplify, reduce complexity."
+Then: "I am off, decisions are yours". The decisions below are Fable's, not the user's.
+
+**This section rules over the audit below it.** The audit was a reading of the code without one measurement. The game's own
+frame log of the user's play on the test machine with a window (run `2027-01-02T101340`, 10:13 to 10:31, 179 settled ten-second
+summaries and 225 long-frame records) gives the numbers.
+
+### What the play log says
+
+| View | Frame | Main-thread work | Where it goes |
+|---|---|---|---|
+| Standing, settled | 60 a second | 3.5 to 4.5 ms a frame (median of the summaries) | no large single item: about 150 named scopes of 1 to 400 us each |
+| A walking step | 55 ms (median of 153 records) | 52 ms | `session` 6.2-6.7 ms, `explorer.dial` 3.9-4.6, `cover` 3.2-4.2, `picture.early` 2.5-2.9, `side_draw.follow` 2.4-2.8, `late.step` 1.8-2.1, `session.inspector` 1.4-1.6, `hud.layout` up to 1.2, `step.people.crowd` 1.0-1.1, `step.spaces` 0.8-0.9, `hud.action_buttons` 0.84, then a tail of 0.2 to 0.7 ms items |
+
+Standing frame, the largest scopes (25th percentile to median of 60 records, microseconds): `explorer.dial` 70-700, `light` 178-380,
+`explorer` 206-239, `explorer.pointer` 116-141, `hud.order_bar` 108-118, `land` 90-112, `window` 76-102, `bodies.entity_view` 73-90,
+`audio.beds` 63-80, `walls.lids` 58-74, `bodies.steady_label` 21-58; all `hud.*` together about 520.
+
+So:
+
+1. **The step is where the time is lost.** One step holds the main thread for about 52 ms, three frames at 60 a second. The
+   standing frame is at about 4 ms and has been worked over before (PERF.206).
+2. **The audit's first wave is small.** Figures, plates and labels together (`PERF.324`) cost about 0.1 to 0.15 ms of a standing
+   frame; the listed 3D scans of `PERF.325` about as much again. They are worth doing because they are simple, not because they are large.
+3. **Unmeasured so far:** what runs unnamed inside `session` on a step (the package handlers; they are named only with
+   `INDEMMA_FRAME_DETAIL`), and what the timing scopes themselves cost (`FrameBudget.begin()`/`end()`: two `Engine` meta reads,
+   a mutex, four array appends and two dictionary writes per pair, some 300 pairs a frame).
+
+### Corrections to the audit
+
+- **`FIX.2560` names no race in the game.** `NatureKit.entry_of()` uses the shared table only when the main loop answers
+  `held_entries`; the one script that does is the bake's `bake/room_tiles/produce.gd`, which starts no thread. In the game every
+  call reads `entry_read()` directly and mutates nothing. Left: no cache at all in the game, and `Workers._s.waited`.
+- **`.optimize()` gains nothing per line (`PERF.326`).** Qt 6 compiles a pattern with the JIT at its first use; `optimize()` only
+  moves that to the start. The 3x target rests on the other items and needs a timed replay first.
+- **Not "zero rebake".** `FIX.2560` (`nature_kit.gd`, `workers.gd`), `PERF.328` (`map_overlay.gd`) and `PERF.329`
+  (`tile_store.gd`, `ground_height.gd`) edit scripts under `src/shared/` that the bake's Godot steps load. Ask
+  `python3 -m bake.needs` on the edit; if a step wakes, the change goes with the next planned bake.
+- **No timed wait.** `Semaphore` has `wait()` and `try_wait()` only, so `Watchdog` (a 100 ms tick) and `LinkThread` (which polls
+  the socket) cannot simply "wait on a semaphore". A longer sleep in `LinkThread` delays the game's text. Needs its own decision.
+- **`WeatherView`:** `preprocess = 7.5` runs 7.5 s of particle time in one frame at a restart, a burst of milliseconds, not a
+  7.5 s stall. **`always_track_call_stacks`:** check `get_stack()` in `late_work.gd`, `gpu_readback.gd` and `map_overlay.gd`
+  before turning it off. **Hidden rooms (design call 2):** `SteadyLabel` already stops when not visible in the tree, and no
+  code in `src/runtime` casts a physics ray; check whether the doorway colliders are used at all before toggling them.
+
+### Order of work (Fable, 2027-01-02)
+
+1. Landed on branch `perf/settled-frames-324`: `BodyHold.to()` writes only what changed and allocates nothing in a standing
+   frame; `LabelKinds.world_per_pixel()` takes the depth by one dot product instead of inverting the camera's transform per
+   label; `MapWindow` syncs the edges once a frame, not twice.
+2. Next: one walk with `INDEMMA_FRAME_DETAIL=1` on an idle test machine, to name what `session` does on a step and to price the
+   timing scopes. Then the step's items from the largest down, each with its before and after from the same walk.
+3. The C++ line and package tickets (`PERF.326`, `PERF.327`) wait for a timed replay; the thread tickets (`PERF.328`) for the
+   decision on the missing timed wait.
+
 ## Standing constraints
 
 1. **Zero rebake.** Every ticket in this plan changes runtime GDScript, C++ (`native/` or `indemma-libs`), shaders, or `project.godot` only. Before committing any branch, verify `python3 -m bake.needs` wakes **no bake step** and `tools/landing_kind.py` reports **runtime code only**.
