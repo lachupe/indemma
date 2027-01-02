@@ -1509,6 +1509,29 @@
    "shutters": {"is": "", "ours": "Leave the working sides unobstructed."},
    "not_shown": [],
    "body": {"is": {"west": 5.4, "east": 5.4, "north": 4.8, "south": 4.8}, "ours": "Reserve extra space for the eave on the neighbouring side."}
+  },
+  "110385": {
+   "kind": {"is": "barn", "ours": "Text names a spacious barn housing animals, hay, seed and provisions."},
+   "state": {"is": "kept", "ours": "Recently occupied stalls and tended fields suggest upkeep; condition itself is our reading."},
+   "wall_material": {"is": "plank", "ours": "Our choice: sawn boarding over heavy frame suits a large mannish farm barn."},
+   "wall_colour": {"is": "7a6650", "ours": "Our choice: weathered brown oak boards, softened by road dust and rain."},
+   "lining_colour": {"is": "94795a", "ours": "Our choice: sheltered inner boards stay warmer and paler than the weathered exterior."},
+   "wall_pattern": {"is": "braces", "ours": "Diagonal bracing stiffens the broad span against wind and stacked hay loads."},
+   "tall": {"is": 4.5, "ours": "High walls clear the stalls, the fence and the mounds of hay."},
+   "roof_cover": {"is": "thatch", "ours": "Our choice: wheat land could supply straw; the source names no roof covering."},
+   "roof_pitch": {"is": 51, "ours": "Steep enough to shed rain from thatch while restraining overall roof height."},
+   "ridge": {"is": "through the door", "ours": "Ridge runs west to east, following the central fence between stalls and hay."},
+   "door": {"is": "barn", "ours": "Broad structural frame only; existing west opening and moving leaf stay untouched."},
+   "beams": {"is": 4, "ours": "Maximum tie beams share roof load across the unusually large timber span."},
+   "windows": {"is": {"east": 1}, "ours": "Only east is free; stalls, hay with neighbour, and entrance exclude other walls."},
+   "key": "mume:15142619",
+   "lining_material": {"is": "plank", "ours": "Carry the structural timber through to the inner face."},
+   "wall_corners": {"is": "wall", "ours": "Continue the frame through each corner."},
+   "roof_form": {"is": "gable", "ours": "Keep a simple rural gable."},
+   "roof_ends": {"is": "gable", "ours": "Return the wall boards into the gable."},
+   "shutters": {"is": "", "ours": "Leave the working sides unobstructed."},
+   "not_shown": [],
+   "body": {"is": {"west": 11.4, "east": 11.4, "north": 8.5, "south": 8.5}, "ours": "Reserve extra space for the eave on the neighbouring side."}
   }
  },
  "shared": [
@@ -1537,6 +1560,8 @@
   {"rooms": ["mume:11889969"], "frame": "space:homestead-road", "replaces": "plot", "sides": {"north": {"beside": ["mume:8902796"], "stands": "clear"}},
    "source": "House Kit rural building trial, 2 January", "why": "One mapped approach, retain the neighbouring plot and leave the way intact."},
   {"rooms": ["mume:8079938"], "frame": "space:homestead-road", "replaces": "plot", "sides": {"south": {"beside": ["mume:5627725"], "stands": "clear"}},
+   "source": "House Kit rural building trial, 2 January", "why": "One mapped approach, retain the neighbouring plot and leave the way intact."},
+  {"rooms": ["mume:15142619"], "frame": "space:large-farmhouse", "replaces": "plot", "sides": {"south": {"beside": ["mume:3427432"], "stands": "clear"}},
    "source": "House Kit rural building trial, 2 January", "why": "One mapped approach, retain the neighbouring plot and leave the way intact."}
  ]
 }

@@ -528,6 +528,14 @@
    "key": "mume:8079938",
    "frame": "space:homestead-road",
    "design": "9565"
+  },
+  {
+   "rooms": [
+    "110385"
+   ],
+   "key": "mume:15142619",
+   "frame": "space:large-farmhouse",
+   "design": "110385"
   }
  ],
  "under": [
