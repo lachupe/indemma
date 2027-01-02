@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "Quick fixes"
 verification: {"test": "Every changed pack rebuilds byte-identical from v0.6.0 and the launcher smoke installs it"}
 topic_plan: "self"
 fast_check: "tests/test_release_patch.py"
 deep_check: "launcher_install_smoke plus the v0.6.0 to v0.6.2 two-build rebuild"
+implementers: ["18724b17-8a17-5a3b-a9b6-d1a3fe8e3ca4", "Quick fixes"]
+stage: "in-progress"
+branch: "feat/delta-files-950"
+worktree: "mume3d-feat950"
+assignment: {"session": "18724b17-8a17-5a3b-a9b6-d1a3fe8e3ca4", "name": "Quick fixes", "machine": "archalpha", "worktree": "mume3d-feat950", "branch": "feat/delta-files-950", "started": "2027-01-02T16:37:59Z"}
 ---
 
 # FEAT.950 — Deltas carry only the changed files of a pack; the launcher rebuilds the pack (ADR 0221, never built)
