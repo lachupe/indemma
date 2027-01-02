@@ -5,11 +5,16 @@ status: "open"
 priority: "P3"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "bugs-rock"
 verification: {"visual": "The Great Hedge closes the east side of 104165 as high as the north side, with no gap at the corner"}
 topic_plan: "self"
 fast_check: "tests.test_side_pieces"
 deep_check: "side smokes with a picture of room 104165 east and north"
+implementers: ["75624235-bf03-4a6b-bbab-62597aee6bd6", "bugs-rock"]
+stage: "in-progress"
+branch: "mapedit/rock-bake-0102"
+worktree: "mume3d-rock-0102"
+assignment: {"session": "75624235-bf03-4a6b-bbab-62597aee6bd6", "name": "bugs-rock", "machine": "archalpha", "worktree": "mume3d-rock-0102", "branch": "mapedit/rock-bake-0102", "started": "2027-01-02T09:26:56Z"}
 ---
 
 # MAPEDIT.1856 — Trail along the Hedge 104165: the east side has no exit but may look walkable
