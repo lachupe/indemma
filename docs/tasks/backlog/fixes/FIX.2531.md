@@ -57,3 +57,7 @@ Blockers / unverified: <explicit, or none>
 ## Found by the map edit session, 2027-01-02
 
 Seen in pictures of 2027-01-01: storage/tmp/after-bake-0101/more/lorien-21966.png and lorien-21965.png (brown planks at the bank).
+
+## Cause and state, 2027-01-02
+
+Two causes. The ladder: 21957 drew the prop ladder of its words beside the ladder of its way up; commit b00b4bbf0e (in today's bake) suppresses the prop, and test_lorien_rooms test_a_ladder_that_is_the_way_up_stands_only_once guards it. The planks: no prop at all, they are the upright brown cut faces of the stepped stream banks, the same fault as at 21959 and 21966, now FIX.2537 (bake/side_pieces). Left: one picture of 21957 after today's bake, and FIX.2537.
