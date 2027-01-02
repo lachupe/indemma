@@ -2,13 +2,13 @@ class_name KnownExits
 extends RefCounted
 
 static func _unknown(catalogue: MapCatalogue, id: String, direction: String) -> bool:
-	return DiscoveryPolicy.of(catalogue).way_unknown(catalogue, id, direction)
+	return catalogue.knowledge().way_unknown(catalogue, id, direction)
 
 static func covered(catalogue: MapCatalogue, id: String, direction: String) -> bool:
 	return BakedRooms.visible(catalogue, id, direction) and _unknown(catalogue, id, direction)
 
 static func drawn(catalogue: MapCatalogue, id: String, direction: String) -> bool:
-	return BakedRooms.visible(catalogue, id, direction) and not DiscoveryPolicy.of(catalogue).vertical_way_hidden(catalogue, id, direction)
+	return BakedRooms.visible(catalogue, id, direction) and not catalogue.knowledge().vertical_way_hidden(catalogue, id, direction)
 
 static func entry(catalogue: MapCatalogue, id: String, direction: String) -> Dictionary:
 	if covered(catalogue, id, direction):
@@ -33,7 +33,7 @@ static func label(catalogue: MapCatalogue, id: String, direction: String) -> Str
 	return BakedEdges.label(catalogue, id, direction)
 
 static func course_shown(catalogue: MapCatalogue, from: String, to: String, direction: String) -> bool:
-	return DiscoveryPolicy.of(catalogue).way_shown(catalogue, from, to, direction)
+	return catalogue.knowledge().way_shown(catalogue, from, to, direction)
 
 static func road(catalogue: MapCatalogue, id: String, direction: String) -> Dictionary:
 	return {} if _unknown(catalogue, id, direction) else BakedRooms.exit_record(catalogue, id, direction, "road")
@@ -89,4 +89,4 @@ static func run_closure_on(catalogue: MapCatalogue, id: String, side: int, rooms
 	return BakedEdges.OPEN_SIDE.merged(said, true)
 
 static func _side_unknown(catalogue: MapCatalogue, id: String, side: int, rooms: Array) -> bool:
-	return DiscoveryPolicy.of(catalogue).side_unknown(catalogue, id, side, rooms)
+	return catalogue.knowledge().side_unknown(catalogue, id, side, rooms)

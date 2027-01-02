@@ -999,9 +999,11 @@
    "owner": "bake/side_pieces/side_frames.py:side_index",
    "record": "data/world/side_pieces.bin#side_index",
    "readers": [
+    "src/shared/map/side_pieces_file.gd",
     "src/runtime/rooms/side_pieces.gd",
     "src/runtime/rooms/room_build.gd",
-    "src/runtime/rooms/prop_wall_art.gd"
+    "src/runtime/rooms/prop_wall_art.gd",
+    "bake/wall_facts/solid_arrivals.gd"
    ],
    "mirrors": [],
    "forbid": [
@@ -1164,14 +1166,17 @@
   },
   {
    "id": "room_shell.facts",
-   "sees": "what a room's shell is made of before any node exists (ShellFacts): per side the closure, opening, door, mouth, kit, building, wide and entry flags or, on a long side, each piece's, with the materials across and whether nobody is across; the room's own materials and floor look; all from the layout, the overlay and the player's knowledge, never from nodes. Made at Loading on worker threads for every drawn room when the performance switch prepare_wall_facts is on (RoomFill.close_some, in batches collected by later frames; a batch out is halted and its rooms remade before the knowledge, the listed openings or the buildings are written), else when the room is built; a room whose knowledge changed (DiscoveryPolicy.changes_since, a secret found) and its neighbours (DiscoveryNeighbours.beside) are made again. A reader gets a RoomWalls; the kept ones are number columns over shared read-only records (WallColumns), a changed room written again in its own row",
+   "sees": "what a room's shell is made of before any node exists (ShellFacts): per side the closure, opening, door, mouth, kit, building, wide and entry flags or, on a long side, each piece's, with the materials across and whether nobody is across; the room's own materials and floor look; all from the layout, the overlay and the player's knowledge, never from nodes. Made in the bake for every drawn room with nothing found (step 8r, WallFacts in data/world/wall_facts.bin, each row with the questions about rooms, ways and buildings it asked) and read while the map is opened. The game takes a room's baked row where every one of these questions still has the bake's answer and the side has no listed opening (WallFacts.fits), and works the room out itself where not: at Loading on worker threads for the rooms that asked anything (RoomFill.close_some), else when the room is built; a room whose knowledge changed (DiscoveryPolicy.changes_since, a secret found) and its neighbours (DiscoveryNeighbours.beside) are asked again. A reader gets a RoomWalls; the kept ones are number columns over shared read-only records (WallColumns), a changed room written again in its own row",
    "stage": "game runtime",
-   "owner": "src/runtime/rooms/shell_facts.gd:ShellFacts",
-   "record": "",
+   "owner": "src/shared/rooms/shell_facts.gd:ShellFacts",
+   "record": "data/world/wall_facts.bin",
    "readers": [
     "src/runtime/rooms/room_fill.gd",
-    "src/runtime/rooms/wall_columns.gd",
-    "src/runtime/rooms/room_walls.gd",
+    "src/shared/rooms/wall_facts.gd",
+    "bake/wall_facts/produce.gd",
+    "bake/verification/checks.py",
+    "src/shared/rooms/wall_columns.gd",
+    "src/shared/rooms/room_walls.gd",
     "src/runtime/rooms/map_room_view.gd",
     "src/runtime/rooms/room_sides.gd",
     "src/runtime/rooms/tower_passages.gd",
@@ -1195,9 +1200,10 @@
    "guards": [
     "tests/room_tiles_smoke.gd",
     "tests/place_envelope_smoke.gd",
-    "tests/unclaimed_strips_smoke.gd"
+    "tests/unclaimed_strips_smoke.gd",
+    "tests/test_wall_facts.py"
    ],
-   "drawn_check": "tests/room_tiles_smoke.gd fill_prepares_shell_facts (switched on, the fill prepares the facts, the build takes them, they equal the ones made on demand, also after a secret found and after new knowledge, which make them anew) and finds_change_the_facts (a room entered or a secret door found changes the facts of the rooms beside it) and columns_hold_changed_rooms (a changed room answers its new facts, the others keep theirs)",
+   "drawn_check": "tests/wall_facts_smoke.gd (the real map: every baked row that fits equals the one ShellFacts makes, with nothing found, after finds, partly visited and with Discovery off; a missing, older or damaged file is refused by name); tests/room_tiles_smoke.gd fill_prepares_shell_facts (the fill prepares the facts, the build takes them, they equal the ones made on demand, also after a secret found and after new knowledge, which make them anew) and finds_change_the_facts (a room entered or a secret door found changes the facts of the rooms beside it) and columns_hold_changed_rooms (a changed room answers its new facts, the others keep theirs)",
    "ticket": "FEAT.664",
    "state": "open"
   },
@@ -1222,7 +1228,7 @@
   },
   {
    "id": "performance.switches",
-   "sees": "which parts of the world are prepared at start rather than when a room is built: one [performance] section of the renderer file, one key per switch (prepare_world: every room's floors, dressing and cave shells; prepare_wall_facts: every drawn room's walls' facts), each with its name, estimated cost or unknown marker, dependency and default in one table so a settings tab can list them; an environment word or a user argument (--prepare-world=on) overrides the file for one run",
+   "sees": "which parts of the world are prepared at start rather than when a room is built: one [performance] section of the renderer file, one key per switch (prepare_world: every room's floors, dressing and cave shells), each with its name, estimated cost or unknown marker, dependency and default in one table so a settings tab can list them; an environment word or a user argument (--prepare-world=on) overrides the file for one run",
    "stage": "game runtime",
    "owner": "src/runtime/render/performance_switches.gd:PerformanceSwitches",
    "record": "",
@@ -1570,14 +1576,14 @@
   },
   {
    "id": "bridge.deck_arms",
-   "sees": "which sides across a straight deck's span get an arm of the deck out to the room's side, with the rail open at its mouth: a known way there onto dry ground that is not undrawn (room.undrawn) (a hidden door's once it is found), off any road but one bent by the bake's arch or one whose model has no look for arms in DeckArms.MODEL_LOOKS; an arm off a model arched by its own road is half of that model again where its mouth is at the crown (BridgeHalf), else the bent arm of its look, and falls from the road's height there to the room's level at its side (DrawnGround.arm_lift(), which draws it and carries the walk); the rectangles of a deck (its span, an L's two, its arms) are DeckSpans.deck_rects() alone",
+   "sees": "which sides across a straight deck's span get an arm of the deck out to the room's side, with the rail open at its mouth: a known way there onto dry ground that is not undrawn (room.undrawn) (a hidden door's once it is found), off any road but one bent by the bake's arch or one whose model has no look for arms in DeckWays.MODEL_LOOKS; an arm off a model arched by its own road is half of that model again where its mouth is at the crown (BridgeHalf), else the bent arm of its look, and falls from the road's height there to the room's level at its side (DrawnGround.arm_lift(), which draws it and carries the walk); the rectangles of a deck (its span, an L's two, its arms) are DeckSpans.deck_rects() alone",
    "stage": "game runtime",
-   "owner": "src/runtime/rooms/deck_arms.gd:ways_of",
+   "owner": "src/shared/rooms/deck_ways.gd:ways_of",
    "record": "RoomWalls.deck_ways, kept in WallColumns; the deck slot's `openings` rows Vector3(from, to, z): the sign of z is the deck's edge; |z| of 1 (DeckSpans.RAIL_ONLY_REACH) opens the rail only, for a way down beside the deck; |z| over 1 is an arm and its reach from the deck's middle (DeckSpans.is_arm())",
    "readers": [
-    "src/runtime/rooms/shell_facts.gd",
-    "src/runtime/rooms/room_walls.gd",
-    "src/runtime/rooms/wall_columns.gd",
+    "src/shared/rooms/shell_facts.gd",
+    "src/shared/rooms/room_walls.gd",
+    "src/shared/rooms/wall_columns.gd",
     "src/runtime/rooms/prop_slots.gd",
     "src/runtime/bodies/object_bridges.gd",
     "src/runtime/rooms/bridge_model.gd"
@@ -3429,7 +3435,7 @@
    "owner": "src/runtime/profile/discovery_policy.gd:vertical_way_hidden",
    "record": "the room table's exit flags (DOOR), the baked edges' described ways and the player's finds in the profile",
    "readers": [
-    "src/runtime/profile/known_exits.gd",
+    "src/shared/map/known_exits.gd",
     "src/shared/rooms/dressing_site.gd",
     "src/shared/rooms/room_floor.gd",
     "src/runtime/rooms/room_tiles.gd",
@@ -16801,7 +16807,7 @@
    "readers": [
     "src/shared/map/baked_rooms.gd",
     "src/runtime/profile/exit_signs.gd",
-    "src/runtime/profile/known_exits.gd"
+    "src/shared/map/known_exits.gd"
    ],
    "mirrors": [],
    "forbid": [],
@@ -16950,7 +16956,7 @@
    "id": "discovery.known_exits",
    "sees": "what the player is shown of the baked exits, doors and trodden paths under Discovery mode: the baked rows stay the whole map, and the game takes out what the player has not earned: an exit, its target, far end, road and door entry through a secret not found; a door's name the bake read from the far room's way back (`name_from`) while that way back is a secret not found; a door entry the room across gives (`said_by`) while its way is a secret not found; a trodden path's leaving arm through a secret not found, and its far end's and pivot's arms until both its rooms were entered (DiscoveryPolicy.way_shown()); the bake writes no player state",
    "stage": "game runtime",
-   "owner": "src/runtime/profile/known_exits.gd",
+   "owner": "src/shared/map/known_exits.gd",
    "record": "data/world/rooms.json.gz (an exit's `name_from`, a room's `path_arms`: {dir, arm, course {from, to, dir}, leaving}); data/world/edges.json.gz (`exit_doors` and a door's `entry`: `name_from`, `said_by`)",
    "readers": [
     "src/runtime/rooms/way_object.gd",
@@ -16967,7 +16973,7 @@
       "src/**/*.gd"
      ],
      "allow": [
-      "src/runtime/profile/known_exits.gd",
+      "src/shared/map/known_exits.gd",
       "src/shared/map/known_ways.gd"
      ],
      "known": [],
@@ -16999,7 +17005,7 @@
     "src/runtime/rooms/room_attach.gd",
     "src/runtime/ground/secret_ways.gd",
     "src/shared/map/ground_path.gd",
-    "src/runtime/profile/known_exits.gd",
+    "src/shared/map/known_exits.gd",
     "src/runtime/profile/profile_knowledge.gd",
     "src/runtime/profile/exit_signs.gd",
     "src/runtime/app/map_explorer.gd",

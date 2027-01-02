@@ -10,7 +10,8 @@ func room_with(exits: Array[int]) -> MapRoomView:
 	var view := MapRoomView.new()
 	view.shell_facts = RoomWalls.new()
 	for side: int in Grid.SIDES.size():
-		view.shell_facts.sides.append({ShellFacts.SEGMENTED: true, ShellFacts.OPENED: side in exits, ShellFacts.WITH_DOOR: false})
+		view.shell_facts.sides.append({ShellFacts.SEGMENTED: true, ShellFacts.OPENED: side in exits, ShellFacts.WITH_DOOR: false,
+			ShellFacts.NOBODY: false})
 		view.shell_facts.toward.append(Vector3.ZERO)
 	return view
 

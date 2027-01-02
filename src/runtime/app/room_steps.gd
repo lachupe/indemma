@@ -210,7 +210,7 @@ func on_floor(view: MapRoomView, at: Vector3) -> bool:
 
 static func in_room(view: MapRoomView, local: Vector3) -> bool:
 	var area: ActiveArea = RoomArea.of(view)
-	var deck: Node3D = DeckShape.deck_of(view) if area.zone.is_empty() else null
+	var deck: Node3D = DeckArms.deck_of(view) if area.zone.is_empty() else null
 	if deck != null:
 		return FigureFloor.on_deck(deck, view.to_global(local), DECK_MARGIN * view.global_basis.get_scale().x)
 	var measured: ActiveArea = PeopleFloor.measured(view)

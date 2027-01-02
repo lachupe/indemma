@@ -25,7 +25,7 @@ func look_checks() -> void:
 	var hung := 0
 	var plain := 0
 	for key: String in rooms:
-		if not PropLooks.bridge_model(key).is_empty():
+		if not BridgeCatalogue.model(key).is_empty():
 			continue
 		var clad := TypedRead.text(BridgeCatalogue.room(key), "material") == "silver-clad iron"
 		var look := PropLooks.catalogue_look(key, "silver")

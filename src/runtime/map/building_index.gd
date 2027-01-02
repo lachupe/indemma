@@ -681,6 +681,16 @@ func key_of(id: String) -> String:
 func key_held(id: String) -> String:
 	return _key(id) if catalogue != null and catalogue.placed(id) else ""
 
+func beside(id: String, side: int, across: Array) -> bool:
+	if catalogue == null:
+		return false
+	for neighbour: Variant in across:
+		if not key_of(str(neighbour)).is_empty():
+			return true
+	var layout: MapLayout = catalogue.layout
+	return SpaceRead.building_beside(layout, id, side) \
+		and catalogue.knowledge().building_drawn(catalogue, layout.frame_of(id), layout.cell_of(id) + Grid.OFFSETS[side])
+
 func belongs(id: String, key: String) -> bool:
 	return _key(id) == key
 

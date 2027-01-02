@@ -42,7 +42,7 @@ static func across(overlay: MapOverlay, catalogue: MapCatalogue, id: String, dir
 	var made := WayLookSide.new()
 	made.room = id
 	made.side = Grid.SIDES.find(direction)
-	var walls: RoomWalls = RoomFill.of(catalogue).shell_facts(catalogue, overlay, id, null)
+	var walls: RoomWalls = RoomFill.of(catalogue).shell_facts(catalogue, overlay, id)
 	var closed: Dictionary = ShellFacts.whole_side(walls.sides[made.side])
 	made.cell = catalogue.layout.cell_of(id)
 	made.edge = MapRoomView.cell_edge_key(made.cell, made.side)

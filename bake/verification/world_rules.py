@@ -225,6 +225,62 @@ def secret_face_faults(edges, header, held=frozenset(), doors=None):
     return out
 
 
+SIDES, WAY_TOLD = ("west", "north", "east", "south"), ("opening", "door", "mouth")
+
+
+def known_back_ways(edges):
+    """The ways a room beside a face shows into its room by itself, (its room, the face's side, the room beside): each secret from neither end that has it."""
+    out = set()
+    for edge in edges:
+        hidden = edge.get("discovery") or {}
+        for (name, face), other in zip(faces_of(edge), (edge.get("b"), edge["a"]), strict=False):
+            room, _colon, side = face.rpartition(":")
+            if other and edge.get("exit_" + name) and not hidden.get("secret_" + name) and side in SIDES:
+                out.add((other, OPPOSITE[side], room))
+    return out
+
+
+def wall_facts_secret_faults(edges, facts):
+    """The faces of `edges` whose secret the walls of wall_facts.bin (`facts`) tell. A face hidden from its room names no exit and holds no way. A way hidden
+    from both its rooms opens, has a door or a mouth, or lacks its wall, only where the edge's own answer for the unfound way says so."""
+    columns, seen = facts["columns"], known_back_ways(edges)
+    row_of, out = {str(room): at for at, room in enumerate(columns["ids"])}, []
+    for edge in edges:
+        hidden = edge.get("discovery") or {}
+        both = bool(hidden.get("secret_a")) and bool(hidden.get("secret_b"))
+        for name, face in faces_of(edge):
+            room, _colon, side = face.rpartition(":")
+            if not hidden.get("secret_" + name) or side not in SIDES or room not in row_of:
+                continue
+            row = row_of[room] * len(SIDES)
+            if columns["side_at"][row] < 0:
+                continue
+            told = columns["sides"][columns["side_at"][row + SIDES.index(side)]]
+            unfound = [run[word] for run in (edge.get("runs_" + name) or {}).values() for word in ("hidden", "hidden_still") if run.get(word)]
+            bare = all(part["kind"] == "none" for at in columns["side_at"][row:row + len(SIDES)] for part in parts_of(columns["sides"][at]))
+            house = (edge.get("portal") or {}).get("look") == "model"
+            walled = unfound and all((run.get("kind") or "none") != "none" for run in unfound) and not bare and not house
+            fault = told["segmented"] and not summed_up(told)
+            for part in parts_of(told):
+                fault = fault or bool(part["entry"]) or bool(part.get("way"))
+                if both and not any((room, side, beside) in seen for beside in part.get("rooms", ())):
+                    says = [part, part.get("boundary") or {}]
+                    fault = fault or bool(part.get("open")) or any(any(said.get(word) for said in says) and not any(run.get(word) for run in unfound) for word in WAY_TOLD)
+                    fault = fault or (bool(walled) and part["kind"] == "none")
+            if fault:
+                out.append(face)
+    return out
+
+
+def parts_of(told):
+    return told["pieces"] if told["segmented"] else [told]
+
+
+def summed_up(told):
+    parts = told["pieces"]
+    return told["summary"] in parts and told["opened"] == any(part["opening"] for part in parts) and told["with_door"] == any(part["door"] for part in parts)
+
+
 def art_window_faults(edges, header, pieces, windows):
     """A window panel on a face whose words fill that wall with art (KitFace's `art`); `windows` the kit files with a window."""
     filled = {tuple(face.rsplit(":", 1)) for edge in edges for name, face in faces_of(edge) if (edge.get("kit_" + name) or {}).get("art")}

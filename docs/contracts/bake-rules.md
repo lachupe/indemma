@@ -52,8 +52,9 @@ data, and it is kept even when nothing draws it yet.
 *Held by* review. *From* 0055, 0526.
 
 **1.6 Steps are Python.** Godot makes a result only in `8f`, because the land painter is a shader, and it draws the land there once so that no
-player's computer has to; and in `8g`, because the game's own `GroundRaster` is to have no twin in Python (0350). `8t` still builds the rooms in Godot; it is to become Python. One more
-step with Godot needs the user's word. Godot hands its result to its Python driver and never writes the store.
+player's computer has to; and in `8g`, because the game's own `GroundRaster` is to have no twin in Python (0350). And in `8r`, because the wall rules are the
+game's own: the player's finds change the walls while they play, so the game keeps them, and a copy in Python would be a second owner (the step: the user, 2026-12-30, BAKE.207).
+`8t` still builds the rooms in Godot; it is to become Python. One more step with Godot needs the user's word. Godot hands its result to its Python driver and never writes the store.
 *Held by* `test_bake_rules_page.Steps.test_godot_starts_only_where_the_page_says`. *From* 0350, 0458, 0526.
 
 **1.7 A stopped bake goes on where it was.** A step that is stopped leaves the store as it was, or with finished units that stay
@@ -523,6 +524,7 @@ takes the whole map.
 | `8t` | makes ground, trees and props of every room (a winding stair's opening is cut round in every floor, flat or shaped: the floor fills the corners of its square up to the rim), and the floor numbers of the drawn rooms that need a floor picture (a road, a border, a shore, or a water floor of terrain 4 to 6; a sea bottom needs none), taken from the ground record before any dressing, with the kind the floor is drawn with (a floor the room's words name is CITY on land: the names are the store pieces `room_floor`, put by step 5 from `room_floors.json`, and a changed name wakes that room alone), and without relief, with the open ground, the floor kind and the culture floor of the room (`FloorLook`, shared with the game; false or 0 left out), in Godot | room |
 | `8tp` | packs the room tiles that changed | tile |
 | `8te` | writes the room tiles as one file | file |
+| `8r` | works out what every drawn room's four walls are made of while nothing is found, in Godot (no earlier step can hold it: it needs the finished layout and the rooms' looks; one run over the map, because the start of Godot and the reading of the world take longer than the rooms) | room |
 | `8u` | draws where the grounds, roads and shores of a room floor lie, as one small picture | picture |
 | `8ue` | writes the floor pictures as one file | file |
 | `8c` | packs the side pieces that changed into tiles | tile |
@@ -553,7 +555,7 @@ it deletes the line. Whoever finds another breach adds a line, with a ticket.
 | 2.5 | `room_tiles.bin` of `8te` holds the sums of the scripts that made it | BAKE.104 |
 | 2.5 | `room_tiles.bin` of `8te` holds the sum of `rooms.var`, by which the game knows that the baked prop list and appearances fit its rooms; the sum belongs in `manifest.json` of step `9` | BAKE.235 |
 | 2.5 3.4 | The stored bytes of `frame_storeys` of `7s` depend on how many workers made them; the values and the output files do not | BAKE.243 |
-| 2.6 | Ten steps from `7p` to `8t` read files of other steps | FEAT.586 |
+| 2.6 | Ten steps from `7p` to `8t`, and `8r`, read files of other steps | FEAT.586 |
 | 3.1 3.2 | `1m`, `1r`, `1t`, `3l`, `5h`, `5`, `6e`, `6c`, `6w`, `7`, `7p`, `7c`, `7s`, `8s`, `8`, `8o`, `8g`, `8t` and `8m` work on the whole map, or gather all of it, after a small edit; `props` does after a change of the map | BAKE.109 |
 | 3.3 | `world_edges`, `surface_doc`, `world_meta`, `surface_inputs` and the two of `heights_objects` are documents about the whole map, each in one piece | FEAT.586 |
 | 3.5 | The passes of step 5 after its tiles run over the whole map, on one core | BAKE.164 |

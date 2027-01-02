@@ -101,7 +101,7 @@ func users_case() -> void:
 		kinds.append(str(((entry as Array)[3] as Dictionary).get("kind", "")))
 	check(not kinds.is_empty() and kinds.all(func(kind: String) -> bool: return kind == "none"),
 		"No hedge stands on the side of 1 its road leaves by: %s" % [kinds])
-	var pieces: Array[Dictionary] = MapRoomView.side_pieces(map, "1", EAST, ["2"], true)
+	var pieces: Array[Dictionary] = SideRuns.side_pieces(map, "1", EAST, ["2"], true)
 	var opened: Array[Dictionary] = pieces.filter(func(piece: Dictionary) -> bool: return piece["open"])
 	check(opened.size() == 1 and absf((float(opened[0]["from"]) + float(opened[0]["to"])) * 0.5 - 0.25) <= MEET,
 		"The opening in 1's east side is at the crossing, 0.25 north: %s" % [opened])

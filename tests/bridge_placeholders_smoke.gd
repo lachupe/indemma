@@ -192,7 +192,7 @@ func armed_sides(given: Dictionary) -> Array:
 		var target: String = str(given.get("west_room", "2")) if side == 0 else str(side + 2)
 		known.append({"targets": [] if target.is_empty() else [target], "toward": RectIndex.side_normal(side) * Grid.SIZE * 0.5})
 	var armed: Array = []
-	var ways: PackedVector3Array = DeckArms.ways_of(map, overlay, "1", known)
+	var ways: PackedVector3Array = DeckWays.ways_of(map, overlay, "1", known)
 	for side: int in range(4):
 		if ways[side].y > 0.0:
 			armed.append(side)
@@ -334,7 +334,7 @@ func check_arm_prefab() -> void:
 
 func check_model_arms() -> void:
 	var measured: int = 0
-	for piece: String in DeckArms.MODEL_LOOKS:
+	for piece: String in DeckWays.MODEL_LOOKS:
 		if NatureMeshes.mesh(piece) == null or BridgeCatalogue.walk_of(piece).is_empty():
 			continue
 		var plain: Node3D = BridgeModel.make(piece)
@@ -364,7 +364,7 @@ func check_model_arms() -> void:
 		check(reached > 7.4, "%s: its arms reach the room's sides: %.2f" % [piece, reached])
 		deck.queue_free()
 		measured += 1
-	print("bridge placeholders smoke: arms measured on %d of %d models" % [measured, DeckArms.MODEL_LOOKS.size()])
+	print("bridge placeholders smoke: arms measured on %d of %d models" % [measured, DeckWays.MODEL_LOOKS.size()])
 
 ## A corner model is the deck of a turning room only, a span's model of a straight one only (FEAT.120: the L at 12133 is the fitted corner).
 func check_corner_model() -> void:
@@ -399,7 +399,7 @@ func check_corner_model() -> void:
 		"the mirrored corner is made once, the unturned one is the model itself")
 	for deck: Node3D in [right, left, again]:
 		deck.free()
-	for junction: String in BridgeModel.JUNCTION_PIECES:
+	for junction: String in BridgeCatalogue.JUNCTION_PIECES:
 		check_junction_model(BridgeModel.LOOK + junction)
 
 func lit_share(node: MeshInstance3D) -> float:
@@ -468,8 +468,8 @@ func check_picks() -> void:
 		return
 	var rooms: Dictionary = catalogue["rooms"]
 	for key: String in rooms:
-		var model: String = PropLooks.bridge_model(key)
-		check(model.is_empty() or DeckArms.MODEL_LOOKS.has(model) or model in BridgeModel.BUILT or model in BridgeModel.CORNER_PIECES or model in BridgeModel.JUNCTION_PIECES,
+		var model: String = BridgeCatalogue.model(key)
+		check(model.is_empty() or DeckWays.MODEL_LOOKS.has(model) or model in BridgeModel.BUILT or model in BridgeModel.CORNER_PIECES or model in BridgeCatalogue.JUNCTION_PIECES,
 			"%s's model %s has a look for its arms" % [rooms[key]["name"], model])
 	var by_kind: Dictionary = {}
 	for key: String in rooms:

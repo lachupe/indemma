@@ -7,13 +7,13 @@ const DOOR: String = "door"
 const MOUTH: String = "mouth"
 const CAVE: String = "cave"
 const KIT: String = "kit"
-const BUILDING: String = "building"
 const WIDE: String = "wide"
 const ENTRY: String = "entry"
 const FACES: String = "faces"
 const AWAY: String = "away"
 const BOUNDARY: String = "boundary"
 const PIECES: String = "pieces"
+const ROOMS: String = "rooms"
 const SEGMENTED: String = "segmented"
 const SUMMARY: String = "summary"
 const OPENED: String = "opened"
@@ -31,9 +31,9 @@ var spiral: bool = false
 var whole: bool = false
 var known: Array[Dictionary] = []
 
-static func of(catalogue: MapCatalogue, overlay: MapOverlay, room_id: String, index: BuildingIndex, listed: Array[bool] = [false, false, false, false]) -> RoomWalls:
+static func of(catalogue: MapCatalogue, overlay: MapOverlay, room_id: String, listed: Array[bool] = [false, false, false, false]) -> RoomWalls:
 	var made := ShellFacts.new()
-	var policy: DiscoveryPolicy = DiscoveryPolicy.of(catalogue)
+	var knowledge: WayKnowledge = catalogue.knowledge()
 	made.id = room_id
 	made.indoor = BakedRooms.indoor(catalogue, room_id)
 	made.bridge = BakedRooms.flag(catalogue, room_id, "bridge")
@@ -43,29 +43,23 @@ static func of(catalogue: MapCatalogue, overlay: MapOverlay, room_id: String, in
 	made.walls_roofed = bool(wears["roofed"])
 	made.spiral = not RoomAnchors.spiral(catalogue, room_id).is_empty()
 	made.whole = MapLayout.unit_room(catalogue.layout, room_id)
-	made.known = KnownWays.side_facts(catalogue, room_id, policy)
+	made.known = KnownWays.side_facts(catalogue, room_id, knowledge)
 	var walls := RoomWalls.new()
 	if made.bridge:
-		walls.deck_ways = DeckArms.ways_of(catalogue, overlay, room_id, made.known)
-	walls.floor = RoomMaterials.floor_look(catalogue, overlay, room_id)
-	walls.own = RoomMaterials.own_wear(catalogue, overlay, room_id, made.wall_kit, made.walls_roofed)
+		walls.deck_ways = DeckWays.ways_of(catalogue, overlay, room_id, made.known)
+	walls.floor = MaterialFacts.floor_look(catalogue, overlay, room_id)
+	walls.own = MaterialFacts.own_wear(catalogue, overlay, room_id, made.wall_kit, made.walls_roofed)
 	var exits: Dictionary = catalogue.exits_of(room_id)
 	for side: int in range(4):
 		walls.toward.append(made.known[side]["toward"])
-		walls.sides.append(made.side_of(catalogue, overlay, index, side, exits.has(Grid.SIDES[side]), listed[side]))
+		walls.sides.append(made.side_of(catalogue, overlay, side, exits.has(Grid.SIDES[side]), listed[side]))
 	return walls
 
-static func listed_of(room_id: String) -> Array[bool]:
-	var out: Array[bool] = []
-	for side: int in range(4):
-		out.append(MapRoomView.listed_openings.has(room_id + ":" + str(side)))
-	return out
-
-func side_of(catalogue: MapCatalogue, overlay: MapOverlay, index: BuildingIndex, side: int, present: bool, listed: bool) -> Dictionary:
+func side_of(catalogue: MapCatalogue, overlay: MapOverlay, side: int, present: bool, listed: bool) -> Dictionary:
 	var facts: Dictionary = known[side]
-	var pieces: Array[Dictionary] = MapRoomView.side_pieces(catalogue, id, side, facts["targets"], present, facts)
+	var pieces: Array[Dictionary] = SideRuns.side_pieces(catalogue, id, side, facts["targets"], present, facts)
 	if not whole or pieces.size() != 1:
-		return segments_of(catalogue, overlay, index, side, pieces)
+		return segments_of(catalogue, overlay, side, pieces)
 	var beside: Array = facts["beside"]
 	var layout_beside: Array = catalogue.layout.beside(id, side)
 	var boundary: Dictionary = KnownExits.closure_on(catalogue, id, side)
@@ -87,12 +81,12 @@ func side_of(catalogue: MapCatalogue, overlay: MapOverlay, index: BuildingIndex,
 		kind = "none"
 	return {SEGMENTED: false, KIND: kind, CAVE: BakedRooms.cave_masonry(catalogue, id, side),
 		KIT: side_kit(catalogue, overlay, beside), OPENING: bool(boundary[OPENING]), MOUTH: bool(boundary.get(MOUTH, false)),
-		BUILDING: neighbouring_building(catalogue, index, side), WIDE: open_wide(catalogue, overlay, boundary, beside),
+		WIDE: open_wide(catalogue, overlay, boundary, beside),
 		DOOR: bool(boundary[DOOR]), ENTRY: KnownExits.entry_on(catalogue, id, side),
 		FACES: int(BakedEdges.door_on(catalogue, id, side).get("faces", 3)), AWAY: bool(boundary[DOOR]) and not across,
-		ACROSS: RoomMaterials.across_materials(catalogue, overlay, layout_beside), NOBODY: layout_beside.is_empty()}
+		ACROSS: MaterialFacts.wearing_of(catalogue, overlay, layout_beside), NOBODY: layout_beside.is_empty()}
 
-func segments_of(catalogue: MapCatalogue, overlay: MapOverlay, index: BuildingIndex, side: int, pieces: Array[Dictionary]) -> Dictionary:
+func segments_of(catalogue: MapCatalogue, overlay: MapOverlay, side: int, pieces: Array[Dictionary]) -> Dictionary:
 	var layout: MapLayout = catalogue.layout
 	var rect: Rect2 = layout.rect_of(id)
 	var storey: int = layout.storey_of(id)
@@ -143,7 +137,6 @@ func segments_of(catalogue: MapCatalogue, overlay: MapOverlay, index: BuildingIn
 		record[KIT] = side_kit(catalogue, overlay, neighbours)
 		record[OPENING] = bool(boundary[OPENING])
 		record[MOUTH] = bool(boundary.get(MOUTH, false))
-		record[BUILDING] = neighbouring_building(catalogue, index, side, neighbours)
 		record[WIDE] = open_wide(catalogue, overlay, boundary, neighbours)
 		record[DOOR] = bool(boundary[DOOR])
 		record[ENTRY] = KnownExits.entry_on(catalogue, id, side) if here else {}
@@ -152,8 +145,8 @@ func segments_of(catalogue: MapCatalogue, overlay: MapOverlay, index: BuildingIn
 		var middle_along: float = (float(piece["from"]) + float(piece["to"])) * 0.5
 		var across_cell: Vector3i = RectIndex.cell_at(
 			Vector2(beyond, middle_along) if side % 2 == 0 else Vector2(middle_along, beyond), storey)
-		var across_rooms: Array = RoomMaterials.across_cell_rooms(layout, id, across_cell, layout_beside)
-		record[ACROSS] = RoomMaterials.across_materials(catalogue, overlay, across_rooms)
+		var across_rooms: Array = MaterialFacts.across_cell_rooms(layout, id, across_cell, layout_beside)
+		record[ACROSS] = MaterialFacts.wearing_of(catalogue, overlay, across_rooms)
 		record[NOBODY] = across_rooms.is_empty()
 		out.append(record)
 		opened = opened or bool(boundary[OPENING])
@@ -174,7 +167,7 @@ static func whole_side(told: Dictionary) -> Dictionary:
 	var pieces := TypedRead.arr(told, PIECES)
 	var last := TypedRead.dict_of(pieces.back()) if not pieces.is_empty() else {}
 	return {KIND: TypedRead.text(said, KIND, "none"), CAVE: TypedRead.text(said, CAVE), KIT: TypedRead.text(last, KIT),
-		OPENING: told[OPENED], MOUTH: TypedRead.flag(said, MOUTH), BUILDING: TypedRead.flag(said, BUILDING), WIDE: TypedRead.flag(said, WIDE),
+		OPENING: told[OPENED], MOUTH: TypedRead.flag(said, MOUTH), ROOMS: TypedRead.arr(said, ROOMS), WIDE: TypedRead.flag(said, WIDE),
 		DOOR: told[WITH_DOOR], ENTRY: TypedRead.dict(said, ENTRY), FACES: TypedRead.int_val(last.get(FACES, 3)), AWAY: TypedRead.flag(said, AWAY),
 		ACROSS: TypedRead.dict(said, ACROSS), NOBODY: told[NOBODY]}
 
@@ -201,7 +194,7 @@ func open_to_footprint(catalogue: MapCatalogue, side: int, cell: Vector3i, bound
 		return
 	if BakedRooms.on_side(catalogue, id, "stated", side):
 		return
-	if not DiscoveryPolicy.of(catalogue).building_drawn(catalogue, layout.frame_of(id), cell):
+	if not catalogue.knowledge().building_drawn(catalogue, layout.frame_of(id), cell):
 		return
 	boundary[KIND] = "none"
 
@@ -212,15 +205,19 @@ func open_to_unclaimed(catalogue: MapCatalogue, overlay: MapOverlay, side: int, 
 		return
 	if (overlay.resolve(catalogue, id).get("side_kinds", {}) as Dictionary).has(Grid.SIDES[side]):
 		return
-	if SidePieces.closed_arrival(catalogue, id, side):
+	if ArrivalWalls.closed(catalogue, id, side):
 		return
 	boundary[KIND] = "none"
 	boundary[MOUTH] = false
 
+static func envelope_place(catalogue: MapCatalogue, overlay: MapOverlay, room: String) -> String:
+	var envelope: Variant = overlay.resolve(catalogue, room).get("envelope")
+	return str((envelope as Dictionary).get("place", "")) if envelope is Dictionary else ""
+
 func open_to_envelope(catalogue: MapCatalogue, overlay: MapOverlay, across: Array, boundary: Dictionary) -> void:
 	if overlay == null or bool(boundary.get(DOOR, false)):
 		return
-	var place: String = MapRoomView.envelope_place(catalogue, overlay, id)
+	var place: String = envelope_place(catalogue, overlay, id)
 	if place.is_empty():
 		return
 	var others: Array[String] = []
@@ -233,7 +230,7 @@ func open_to_envelope(catalogue: MapCatalogue, overlay: MapOverlay, across: Arra
 		boundary["envelope"] = "outer"
 	else:
 		for other: String in others:
-			if not catalogue.drawn(other) or MapRoomView.envelope_place(catalogue, overlay, other) != place:
+			if not catalogue.drawn(other) or envelope_place(catalogue, overlay, other) != place:
 				return
 		boundary["envelope"] = "joined"
 		boundary[OPENING] = true
@@ -259,24 +256,14 @@ func open_wide(catalogue: MapCatalogue, overlay: MapOverlay, boundary: Dictionar
 func envelope_joined(catalogue: MapCatalogue, overlay: MapOverlay, across: Array) -> bool:
 	if overlay == null:
 		return false
-	var place: String = MapRoomView.envelope_place(catalogue, overlay, id)
+	var place: String = envelope_place(catalogue, overlay, id)
 	if place.is_empty():
 		return false
 	for other: Variant in across:
-		if str(other) != id and catalogue.drawn(str(other)) and MapRoomView.envelope_place(catalogue, overlay, str(other)) == place:
+		if str(other) != id and catalogue.drawn(str(other)) and envelope_place(catalogue, overlay, str(other)) == place:
 			return true
 	return false
 
-func neighbouring_building(catalogue: MapCatalogue, index: BuildingIndex, side: int, across: Variant = null) -> bool:
-	if index == null:
-		return false
-	for neighbor: String in (across if across is Array else catalogue.layout.beside(id, side)):
-		if not index.key_of(neighbor).is_empty():
-			return true
-	if not SpaceRead.building_beside(catalogue.layout, id, side):
-		return false
-	return DiscoveryPolicy.of(catalogue).building_drawn(catalogue, catalogue.layout.frame_of(id), catalogue.layout.cell_of(id) + Grid.OFFSETS[side])
-
 func side_kit(catalogue: MapCatalogue, overlay: MapOverlay, beside: Array) -> String:
-	var across: Dictionary = RoomMaterials.wearing_of(catalogue, overlay, beside)
-	return WallKits.side_kit(wall_kit, walls_roofed, str(across.get(RoomMaterials.WEARS, "")), bool(across.get(RoomMaterials.ROOFED, false)))
+	var across: Dictionary = MaterialFacts.wearing_of(catalogue, overlay, beside)
+	return WallKits.side_kit(wall_kit, walls_roofed, str(across.get(MaterialFacts.WEARS, "")), bool(across.get(MaterialFacts.ROOFED, false)))

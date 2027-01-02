@@ -143,7 +143,7 @@ func floor_rect(id: String) -> Rect2:
 	var placed: Transform3D = ports.map.window().placement(id)
 	var cell: Rect2 = WholeHouse.floor_in(ports.map.catalogue(), id, RoomOccupants.floor_rect_of(placed), placed)
 	var view: MapRoomView = ports.map.window().view_of(id)
-	var deck: Node3D = DeckShape.deck_of(view)
+	var deck: Node3D = DeckArms.deck_of(view)
 	if deck == null:
 		return cell
 	var low := Vector2(INF, INF)

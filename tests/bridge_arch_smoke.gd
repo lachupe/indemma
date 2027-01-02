@@ -289,7 +289,7 @@ func white_bridge() -> void:
 	var key := "mume:5066816"
 	check(bool(PropLooks.bridge_fit(key).get(BridgeModel.FIT_ARCH, false)), "The Graceful Bridge rises between its banks")
 
-	var piece: String = PropLooks.bridge_model(key)
+	var piece: String = BridgeCatalogue.model(key)
 	check(BridgeModel.stands(BridgeModel.LOOK + piece, {}), "The Graceful Bridge has a model that stands: %s" % piece)
 	if NatureMeshes.mesh(piece) == null:
 		return
@@ -316,7 +316,7 @@ func garden_span() -> void:
 	var key := "mume:1211593"
 	var arch := bool(PropLooks.bridge_fit(key).get(BridgeModel.FIT_ARCH, false))
 	check(arch, "The High, White Bridge rests on both stair thresholds")
-	var piece := PropLooks.bridge_model(key)
+	var piece := BridgeCatalogue.model(key)
 	if NatureMeshes.mesh(piece) == null:
 		return
 	var props := Node3D.new()
@@ -454,7 +454,7 @@ func elbow_built() -> void:
 	var rows: Dictionary = TypedRead.dict_of(TypedRead.dict_of(JSON.parse_string(FileAccess.get_file_as_string(BridgeCatalogue.PATH))).get("rooms", {}))
 	var key: String = ""
 	for each: String in rows:
-		if key.is_empty() and PropLooks.bridge_model(each) == PIECE:
+		if key.is_empty() and BridgeCatalogue.model(each) == PIECE:
 			key = each
 	var room: MapRoomView = elbow_room()
 	var north: int = 0

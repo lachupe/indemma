@@ -1070,6 +1070,7 @@ unseen_portal_smoke fast
 dialog_pointer_smoke fast
 dialog_size_smoke fast
 stair_vault_smoke map
+wall_facts_smoke map timeout=600
 model_top_smoke fast
 model_top_walk_smoke map
 loose_stone_smoke fast

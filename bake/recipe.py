@@ -158,7 +158,7 @@ SIDE_READS = ("height_fine.bin", "height.bin", "classes.bin", "cuts.bin", "water
               "mouth_seats.json", "planes_faces.json", "side_land.json", "water.json", "sea_mask.bin", landform_field.GROUPS, landform_field.ROOMS)
 RELEASE_FILES = (("2p", "people.json"), ("2p", "people.var"), ("3r", "rooms.json.gz"), ("3r", "rooms.var"), ("3l", "front_stairs.json"),
                  ("3l", "front_stairs.var"), ("8p", "people_floors.json"), ("8p", "people_floors.var")) + world_files(WORLD_FILES) + (("8w", WAYS_RECORDS), ("8w", "ways.var"), ("8w", hand_receipts.FILE), ("8", "*"), ("8o", "*"),
-                 ("8i", "*"), ("8x", "*"), ("8f", "*"), *(("8n", name) for name in land_place_file.NAMES), ("8te", "room_tiles.bin"), ("8ue", floor_pictures_kinds.OUT), ("8ce", side_chunks_kinds.OUT),
+                 ("8i", "*"), ("8x", "*"), ("8f", "*"), *(("8n", name) for name in land_place_file.NAMES), ("8te", "room_tiles.bin"), ("8r", "wall_facts.bin"), ("8ue", floor_pictures_kinds.OUT), ("8ce", side_chunks_kinds.OUT),
                  ("8m", map_table.OUT))
 LAND_VERIFY_FILES = ("classes.bin", "cuts.bin", "edges.json.gz", "faces.bin", "height.bin", "height_fine.bin", "heights.json", "landform_groups.json",
                      "mouth_seats.json", "paint.bin", "paint_classes.bin", "paint_ways.bin", "planes_faces.json", "rock.bin",
@@ -186,6 +186,12 @@ ROOM_TILES_READS = world_files((
     "sea_mask.var", "side_banks.var", "surface_mask.bin", "surface.var", "water.bin", "water_sheet.bin", "water.var", "world.var")) + (
     ("8x", "layout.var"), ("8x", "room_rows.bin"), ("8", "overlay.var"), ("3r", "rooms.var"), ("8w", "ways.var"),
     ("data", "data/world/features.json.gz")) + tuple(("store", kind) for kind in room_tiles_producer.INPUTS)
+
+WALL_FACTS_READS = world_files((
+    "classes.bin", "cover.bin", "cuts.bin", "edges.var", "faces.bin", "frame_land.bin", "height.bin", "height_fine.bin", "heights.var", "land_cells.bin",
+    "massifs.var", "room_floors.var", "sea_mask.bin", "sea_mask.var", "side_banks.var", "side_pieces.bin", "surface_mask.bin", "surface.var", "water.bin",
+    "water_sheet.bin", "water.var", "world.var")) + (
+    ("8x", "layout.var"), ("8x", "room_rows.bin"), ("8", "overlay.var"), ("3r", "rooms.var"), ("8w", "ways.var"))
 
 
 def store_reads(transformer):
@@ -334,6 +340,7 @@ RELEASE_STEPS = {
     "8te": Code(rows=("room_tiles_export",), entry="bake.room_tiles.export",
                 reads=tuple(("store", kind) for kind in (room_tiles_kinds.TILE, room_tiles_kinds.TILE_OF, room_tiles_kinds.FILE)),
                 writes=(room_tiles_kinds.OUT, ("store", room_tiles_kinds.EXPORT))),
+    "8r": Code(rows=("wall_facts",), files=(GODOT_RUN,), entry="bake.wall_facts.produce", reads=WALL_FACTS_READS, writes=("wall_facts.bin",)),
     "8u": Code(rows=("floor_pictures",), files=floor_pictures_kinds.SHADERS,
                entry="bake.floor_pictures.produce", reads=(("store", floor_pictures_kinds.NUMBERS),),
                writes=(("store", floor_pictures_kinds.PICTURE),)),

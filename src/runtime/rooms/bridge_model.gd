@@ -13,7 +13,6 @@ const SUNK := &"sunk_road"
 const SINK: float = 0.01
 const ENDS_LEVEL: float = 0.03
 const CORNER_PIECES: Array[String] = ["ks2_dwarven_causeway_corner", "dwarven_causeway_bend"]
-const JUNCTION_PIECES: Array[String] = ["dwarven_causeway_tee"]
 const FIT_ARCH: String = "arch_span"
 const PROFILE: StringName = &"bridge_road_profile"
 const INTERVALS := 32
@@ -36,7 +35,7 @@ static func stands(appearance: String, slot: Dictionary) -> bool:
 	var piece: String = piece_of(appearance)
 	if (turn != 0) != (piece in CORNER_PIECES):
 		return false
-	if piece in JUNCTION_PIECES and arms_of(TypedRead.arr(slot, "openings")).size() != 1:
+	if piece in BridgeCatalogue.JUNCTION_PIECES and arms_of(TypedRead.arr(slot, "openings")).size() != 1:
 		return false
 	if not piece.is_empty():
 		if piece in BUILT:
@@ -48,7 +47,7 @@ static func stand(appearance: String, holder: Node3D, turn: int = 0, fit: Dictio
 	if piece_of(appearance).is_empty():
 		return RopeBridgeModel.make()
 	var deck: Node3D = make_corner(piece_of(appearance), turn) if piece_of(appearance) in CORNER_PIECES \
-			else make_junction(piece_of(appearance), TypedRead.arr(fit, "openings")) if piece_of(appearance) in JUNCTION_PIECES \
+			else make_junction(piece_of(appearance), TypedRead.arr(fit, "openings")) if piece_of(appearance) in BridgeCatalogue.JUNCTION_PIECES \
 			else make(piece_of(appearance), float(fit.get(BridgeCatalogue.FIT_SCALE, 1.0)), deg_to_rad(float(fit.get(BridgeCatalogue.FIT_YAW, 0.0))), bool(fit.get(FIT_ARCH, false)), float(fit.get("bed_drop", 0.0)), TypedRead.arr(fit, "openings"), DeckElbow.told(fit))
 	holder.set_meta(ObjectBridges.WIDTH_META, deck.get_meta(ObjectBridges.WIDTH_META))
 	holder.set_meta(OPENINGS, TypedRead.arr(fit, "openings"))
@@ -93,7 +92,7 @@ static func make(piece: String, grown: float = 1.0, yaw: float = 0.0, arch := fa
 		DeckElbow.stand(deck, shapes, job.placed, job.elbow)
 	for index: int in range(job.halves.size()):
 		deck.add_child(BridgeHalf.node(shapes[index + 1], BridgeHalf.placed(job.halves[index], job.placed)))
-	DeckSpans.build_arms(deck, str(DeckArms.MODEL_LOOKS.get(piece, "stone")), job.others, width)
+	DeckSpans.build_arms(deck, str(DeckWays.MODEL_LOOKS.get(piece, "stone")), job.others, width)
 	deck.set_meta(OPENINGS, openings)
 	deck.set_meta(ObjectBridges.WIDTH_META, width)
 	if not profile.is_empty():

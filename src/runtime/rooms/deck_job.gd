@@ -31,15 +31,15 @@ static func plan(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOverlay
 	if view.plans == null or view.miniature or overlay == null or not view.bridge:
 		return
 	var stable: String = OverlayKeys.stable_key(catalogue, view.id)
-	if PropLooks.bridge_model(stable).is_empty():
+	if BridgeCatalogue.model(stable).is_empty():
 		return
-	var name: String = DeckArms.deck_of(catalogue, overlay, view.id)
-	if PropNames.kind_of(name) != DeckArms.DECK:
+	var name: String = DeckWays.deck_of(catalogue, overlay, view.id)
+	if PropNames.kind_of(name) != DeckWays.DECK:
 		return
 	var slot: Dictionary = PropSlots.span_slot(view, Grid.SIDES.find(PropNames.side_of(name)))
 	if slot.has("turn") or TypedRead.arr(slot, "openings").is_empty():
 		return
-	var piece: String = BridgeModel.piece_of(PropLooks.bridge_look(catalogue, view.id, stable, DeckArms.DECK, PropNames.appearance_of(name), slot))
+	var piece: String = BridgeModel.piece_of(PropLooks.bridge_look(catalogue, view.id, stable, DeckWays.DECK, PropNames.appearance_of(name), slot))
 	if piece.is_empty() or piece in BridgeModel.BUILT or piece in BridgeModel.CORNER_PIECES:
 		return
 	var source: Mesh = NatureMeshes.mesh(piece)

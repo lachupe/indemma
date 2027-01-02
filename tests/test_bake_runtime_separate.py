@@ -59,6 +59,9 @@ DECIDING_LEFT = {
     "room.transform": "RectIndex.room_transform: where a room is drawn in the frame shown, read by the layout in the bake and the game",
     "space.display": "SpaceSchema.said_display: a space's display from the hand's words, said by the layout in the bake and the game",
     "floor.open_over_water": "RoomFloor.water_cut: to become a baked room field (the user allowed it here, 2026-12-29: Tharbad's river stays free, only bridges)",
+    "bridge.deck_arms": "DeckWays: which ways a bridge's deck reaches; the bake's wall_facts step stores them with nothing found, the game works them out again for a room a find changes",
+    "discovery.known_exits": "KnownExits: what a room shows of its exits, by the knowledge the map holds: none found in the bake's wall_facts step, the player's own in the game",
+    "room_shell.facts": "ShellFacts.of: the bake's wall_facts step stores every room's walls with nothing found, the game works them out again for a room a find changes",
 }
 
 

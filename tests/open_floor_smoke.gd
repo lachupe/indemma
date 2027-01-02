@@ -414,7 +414,7 @@ func controls() -> void:
 	var deck := Node3D.new()
 	deck.name = "bridge"
 	props.add_child(deck)
-	check(DeckShape.deck_of(view) == deck, "a room with a bridge stands on its deck")
+	check(DeckArms.deck_of(view) == deck, "a room with a bridge stands on its deck")
 	check(PeopleFloor.measured(view) == null and PeopleFloor.opened_here(view).is_empty(), "and no open floor beside it counts, for the crowd or for the walks")
 	view.play_zone = span.merged({"open": true})
 	check(PeopleFloor.opened_here(view) == outline(span["zone"]), "a hand's zone may say that its floor is open")
