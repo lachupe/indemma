@@ -128,7 +128,7 @@ class Size(unittest.TestCase):
             self.assertLessEqual(total, size.READS_GATE, "%s: %s" % (name, by_call))
 
 
-class Reads(unittest.TestCase):
+class ReadCount(unittest.TestCase):
     def count(self, body, more=""):
         return size.reads("const int MOST = 3;\n%s\nvoid fragment() {\n%s\n}\n" % (more, body))[0]
 

@@ -80,14 +80,14 @@ def pinned():
     try:
         os.makedirs(folder, exist_ok=True)
     except OSError as error:
-        raise RuntimeError("no folder for Mesa %s: %s" % (GATE_MESA, error))
+        raise RuntimeError("no folder for Mesa %s: %s" % (GATE_MESA, error)) from error
     with tempfile.TemporaryDirectory(dir=folder) as work:
         package = os.path.join(work, "mesa.pkg.tar.zst")
         try:
             with urllib.request.urlopen(PINNED_URL, timeout=120) as source, open(package, "wb") as out:
                 out.write(source.read())
         except OSError as error:
-            raise RuntimeError("Mesa %s could not be fetched from %s: %s" % (GATE_MESA, PINNED_URL, error))
+            raise RuntimeError("Mesa %s could not be fetched from %s: %s" % (GATE_MESA, PINNED_URL, error)) from error
         with open(package, "rb") as read:
             told = hashlib.sha256(read.read()).hexdigest()
         if told != PINNED_SHA256:
@@ -184,7 +184,7 @@ def trips(header, consts):
     try:
         return max(0, int(round(number(last, consts) - number(first, consts))) + (1 if m[3] == "<=" else 0))
     except ValueError as unknown:
-        raise ValueError("loop bound '%s' has no declared maximum (%s): add it to LOOP_MOST" % (last, unknown))
+        raise ValueError("loop bound '%s' has no declared maximum (%s): add it to LOOP_MOST" % (last, unknown)) from unknown
 
 
 def reads_of(body, fns, consts, memo, stack, by_call=None):
