@@ -12,6 +12,7 @@ DEPTH_STEPS, FLOOR_STEPS = 8.0, 64.0
 SCALE_STEPS = 128.0
 LAYER_BYTES = 4 + len(tone.OVERLAYS)
 BATCHES = {"floor": 0, "walls": 1, "cap": 2, "rim": 2, "walls_high": 3, "ceiling": 3, "hill": 3, "dark": 4, "lid": 4, "bed": 5, "end": 6, "end_high": 7}
+MOST_POINTS = 65535        # of a batch of a tile (bake/tiles/pack.py counts them in 16 bits)
 UNDRAWN = ("sky",)
 MATERIALS = ["cave|floor", "cave|walls", "cave|top", "cave|high", "cave|dark", "cave|bed", "cave|end", "cave|end_high"]
 LAID = {laid_floors.PART + name: len(MATERIALS) + k for k, name in enumerate(laid_floors.LAID)}
@@ -67,10 +68,23 @@ def one_block(parts):
     return out
 
 
+def halved(v, n, tri, most=MOST_POINTS):
+    """[(points, normals, triangles)] of a batch, parted across its longer side until each part's points can be counted in 16 bits."""
+    if len(v) <= most:
+        return [(v, n, tri)]
+    middle = v[tri].mean(axis=1)[:, [0, 2]]
+    along = middle[:, np.ptp(middle, axis=0).argmax()]
+    order = np.argsort(along, kind="stable")
+    out = []
+    for some in (order[:len(order) // 2], order[len(order) // 2:]):
+        used, local = np.unique(tri[np.sort(some)], return_inverse=True)
+        out += halved(v[used], n[used], local.reshape(-1, 3), most)
+    return out
+
+
 def pack_tile(batches, tones=None, layers=None):
     rows = []
-    for batch in sorted(batches):
-        v, n, tri = batches[batch]
+    for batch, v, n, tri in ((batch, *part) for batch in sorted(batches) for part in halved(*batches[batch])):
         v = np.asarray(v, float)
         if layers is not None:
             surfaces = np.asarray(layers(v, batch in FLOOR_BATCHES), np.int64).reshape(len(v), LAYER_BYTES)
@@ -83,10 +97,15 @@ def pack_tile(batches, tones=None, layers=None):
 
 
 def unpack_tile(raw, with_layers=False):
-    out = {}
+    found = {}
     for b in pack.read_tile(raw).get(pack.GEOMETRY, ({}, []))[1]:
-        row = (b["points"], b["normals"], b["triangles"], b["tones"])
-        out[b["material"]] = row + (b["layers"],) if with_layers else row
+        found.setdefault(b["material"], []).append(b)
+    out = {}
+    for batch, parts in found.items():
+        at = np.cumsum([0] + [len(b["points"]) for b in parts])
+        names = ("points", "normals", "triangles", "tones", *(("layers",) if with_layers else ()))
+        parts = [{**b, "triangles": np.asarray(b["triangles"]) + k} for b, k in zip(parts, at, strict=False)] if len(parts) > 1 else parts
+        out[batch] = tuple(parts[0][name] if len(parts) == 1 or parts[0][name] is None else np.concatenate([b[name] for b in parts]) for name in names)
     return out
 
 

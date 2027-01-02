@@ -41,8 +41,21 @@ def kernel():
     return lib
 
 
-def open_rays(parts, eye):
-    """(six square views of RAYS x RAYS) of an eye at a shell point: whether a ray meets a triangle's back before any front, or nothing."""
+def facing(v, tri, eye):
+    """`tri` without the triangles whose back is to the eye."""
+    a, b, c = (v[tri[:, k]] for k in range(3))
+    return tri[(np.cross(b - a, c - a) * (eye - a)).sum(axis=1) < 0.0]
+
+
+def open_rays(parts, eye, plates=None):
+    """(six square views of RAYS x RAYS) of an eye at a shell point: whether a ray meets a triangle's back before any front, or nothing.
+    `plates`: {part: how many of its last triangles are put back before open hollow (mended())}, whose backs hide nothing and are none."""
+    if plates:
+        parts = dict(parts)
+        for name, count in plates.items():
+            v, n, tri = parts[name]
+            tri = np.asarray(tri).reshape(-1, 3)
+            parts[name] = (v, n, np.concatenate([tri[:-count], facing(v, tri[-count:], eye)]))
     names = [n for n in mesh.HOLLOW if n in parts and len(parts[n][2])]
     at = np.cumsum([0] + [len(parts[n][0]) for n in names])
     v = np.concatenate([parts[n][0] for n in names]) - eye
@@ -60,9 +73,9 @@ def eye_at(f, x, y):
     return np.array([x[0], mesh.floor_field(f, x, y, f(x, y), mesh.seed_of(f))[0] + EYE, -y[0]])
 
 
-def passed(plain, parts, eye):
+def passed(plain, parts, eye, plates=None):
     """Which rays of an eye pass through the carved hollow where the plain one stopped them."""
-    return (open_rays(parts, eye) > 0) & (open_rays(plain, eye) == 0)
+    return (open_rays(parts, eye, plates) > 0) & (open_rays(plain, eye) == 0)
 
 
 def leaks(f, plain, parts):
@@ -70,7 +83,7 @@ def leaks(f, plain, parts):
     found = []
     for r in f.members:
         if worn.shares_at(f, *(np.array([c]) for c in r.centre))[0] > 0.0:
-            rays = int(passed(plain, parts, eye_at(f, *r.centre)).sum())
+            rays = int(passed(plain, parts, eye_at(f, *r.centre), getattr(f, "carved_plates", None)).sum())
             if rays:
                 found.append((r.id, rays))
     return found
@@ -102,8 +115,9 @@ def first_met(v, tri, eye, way):
 
 def mended(f, plain, parts, gone, laid):
     """`parts` with the triangles of the plain rock put back through which an eye (eyes()) sees out: toward rock that keeps its form the carved one
-    may run out before it meets the plain. `gone`: {part: which of its triangles gave way}; `laid`(name, points, normals, triangles) adds to parts."""
+    may run out before it meets the plain. Their numbers stay in `f.carved_plates` (open_rays()). `gone`: {part: which of its triangles gave way}; `laid`(name, points, normals, triangles) adds to parts."""
     names = [n for n in gone if gone[n].any()]
+    f.carved_plates = plates = {}
     if not names:
         return parts
     looks = eyes(f)
@@ -111,7 +125,7 @@ def mended(f, plain, parts, gone, laid):
         back = {n: np.zeros(len(gone[n]), bool) for n in names}
         open_ = []
         for eye in looks:
-            rays = np.argwhere(passed(plain, parts, eye))
+            rays = np.argwhere(passed(plain, parts, eye, plates))
             if not len(rays):
                 continue
             open_.append(eye)
@@ -134,6 +148,8 @@ def mended(f, plain, parts, gone, laid):
             more = gone[name] & touched[tri].any(axis=1)
             gone[name] &= ~more
             parts = laid(parts, name, v, n, tri[more])
+            if more.any():
+                plates[name] = plates.get(name, 0) + int(more.sum())
         looks = open_
     return parts
 
