@@ -13,7 +13,7 @@ extends RefCounted
 const ESCAPE: String = ""
 const BELL: int = 7
 const RESET: String = "\u001b[0m"
-const BACKSPACE: int = 8
+const ERASE: String = "\u0008"
 const TYPOGRAPHY: Dictionary[String, String] = {
 	"\u2013": "-", "\u2014": "-",
 	"\u2018": "'", "\u2019": "'", "\u201a": "'", "\u201b": "'",
@@ -50,15 +50,16 @@ static func escape(text: String) -> String:
 	return text.replace("[", "[lb]")
 
 static func strip(text: String) -> String:
+	var next: int = text.find(ESCAPE)
+	if next < 0:
+		return text
 	var out: String = ""
 	var index: int = 0
-	while index < text.length():
-		if text[index] != ESCAPE:
-			out += text[index]
-			index += 1
-			continue
-		index = escape_end(text, index)
-	return out
+	while next >= 0:
+		out += text.substr(index, next - index)
+		index = escape_end(text, next)
+		next = text.find(ESCAPE, index)
+	return out + text.substr(index)
 
 ## The text as a label outside the terminal shows it: every escape sequence taken out (CSI, OSC, a lone ESC), and
 ## the colour codes whose ESC byte was already lost on the way ("[32m", "[0;32m", "[0m") with them. Only that
@@ -101,46 +102,64 @@ static func closing_colour(text: String) -> String:
 		index += 1
 	return found
 
-## `text` without what no widget shows. With `keep_sgr` the colour sequences (CSI ... m) stay for to_bbcode();
-## without it they go too. A bare "[<digits and ;>m" not behind an ESC is a colour code that lost its ESC.
 static func scrub(text: String, keep_sgr: bool) -> String:
+	var escape_at: int = text.find(ESCAPE)
+	var erase_at: int = text.find(ERASE)
+	var bracket_at: int = text.find("[")
+	if escape_at < 0 and erase_at < 0 and bracket_at < 0:
+		return text
 	var out: String = ""
 	var index: int = 0
 	var size: int = text.length()
 	while index < size:
-		var character: String = text[index]
-		if character == ESCAPE:
+		escape_at = _next_at(text, ESCAPE, index, escape_at)
+		erase_at = _next_at(text, ERASE, index, erase_at)
+		bracket_at = _next_at(text, "[", index, bracket_at)
+		var next: int = size
+		if escape_at >= 0:
+			next = escape_at
+		if erase_at >= 0 and erase_at < next:
+			next = erase_at
+		if bracket_at >= 0 and bracket_at < next:
+			next = bracket_at
+		if next > index:
+			out += text.substr(index, next - index)
+		if next >= size:
+			break
+		index = next
+		if index == escape_at:
 			if index + 1 >= size:
 				break
-			var next: String = text[index + 1]
-			if next == "[":
+			var after: String = text[index + 1]
+			if after == "[":
 				var end: int = escape_end(text, index)
 				if keep_sgr and text[end - 1] == "m":
 					out += text.substr(index, end - index)
 				index = end
-			elif next == "]":
+			elif after == "]":
 				index = escape_end(text, index)
-			elif next == "(" or next == ")":
-				# A character set: ESC ( B.
+			elif after == "(" or after == ")":
 				index = mini(index + 3, size)
 			else:
-				# A lone ESC: only the byte goes, the text after it stays.
 				index += 1
-			continue
-		if text.unicode_at(index) == BACKSPACE:
+		elif index == erase_at:
 			out = _erase_last_ansi(out, keep_sgr)
 			index += 1
-			continue
-		if character == "[":
+		else:
 			var end: int = index + 1
 			while end < size and (text[end] == ";" or (text.unicode_at(end) >= 0x30 and text.unicode_at(end) <= 0x39)):
 				end += 1
 			if end > index + 1 and end < size and text[end] == "m":
 				index = end + 1
-				continue
-		out += character
-		index += 1
+			else:
+				out += "["
+				index += 1
 	return out
+
+static func _next_at(text: String, what: String, from: int, known: int) -> int:
+	if known < 0 or known >= from:
+		return known
+	return text.find(what, from)
 
 static func _erase_last_ansi(out: String, keep_sgr: bool) -> String:
 	var pos: int = out.length()
@@ -185,41 +204,41 @@ static func _prune_empty_tags(left: String, right: String) -> String:
 		right = right.substr(closing.length())
 	return left + right
 
-## The text with the blanks at either end of what it shows taken off, as strip_edges() does, and
-## every escape sequence kept: the colour MUME opens ahead of a line's first word, and the reset
-## after its last, belong to the line even where a newline or a space stands beside them.
 static func trim(text: String) -> String:
-	# Where each character that is shown stands; escape sequences are passed over.
-	var shown: PackedInt32Array = []
+	if text.find(ESCAPE) < 0:
+		return text.strip_edges()
+	var size: int = text.length()
+	var head: String = ""
 	var index: int = 0
-	while index < text.length():
+	while index < size:
 		if text[index] == ESCAPE:
-			index = escape_end(text, index)
-		else:
-			shown.append(index)
-			index += 1
-	var first: int = 0
-	while first < shown.size() and text.unicode_at(shown[first]) <= 32:
-		first += 1
-	var last: int = shown.size() - 1
-	while last >= first and text.unicode_at(shown[last]) <= 32:
-		last -= 1
-	if first > last:
-		return ""
-	var out: String = ""
-	var next: int = 0
-	index = 0
-	while index < text.length():
-		if next < shown.size() and shown[next] == index:
-			if next >= first and next <= last:
-				out += text[index]
-			next += 1
-			index += 1
-		else:
 			var end: int = escape_end(text, index)
-			out += text.substr(index, end - index)
+			head += text.substr(index, end - index)
 			index = end
-	return out
+		elif text.unicode_at(index) <= 32:
+			index += 1
+		else:
+			break
+	if index >= size:
+		return ""
+	var first: int = index
+	var last: int = index
+	var tail: String = ""
+	while index < size:
+		var next: int = text.find(ESCAPE, index)
+		if next < 0:
+			next = size
+		var shown: int = next - 1
+		while shown >= index and text.unicode_at(shown) <= 32:
+			shown -= 1
+		if shown >= index:
+			last = shown
+			tail = ""
+		if next >= size:
+			break
+		index = escape_end(text, next)
+		tail += text.substr(next, index - next)
+	return head + text.substr(first, last - first + 1) + tail
 
 static func one_line(text: String) -> String:
 	var out: String = ""

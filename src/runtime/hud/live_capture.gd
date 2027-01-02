@@ -123,8 +123,7 @@ var problems: PackedStringArray = []
 var windows: Array[Dictionary] = []
 
 var _backlog: Array[String] = []
-## A line of MUME's still without its end.
-var _partial: String = ""
+var _prompts: String = ""
 var _gmcp_written: Dictionary[String, int] = {}
 ## How many records each entry wrote this run, against its limit.
 var _written: Dictionary[String, int] = {}
@@ -320,6 +319,7 @@ func set_enabled(on: bool) -> void:
 		write_all(true)
 	enabled = on
 	windows.clear()
+	_prompts += _all_partial
 	_all_partial = ""
 	_secret_prompt = false
 	say(("Capture is on: everything MUME sends is written to %s; %d of %d wanted lines still to catch "
@@ -393,12 +393,21 @@ func on_output(text: String, source: String, go_ahead: bool) -> void:
 	FrameBudget.end(&"session.capture")
 
 func hear_output(text: String, go_ahead: bool) -> void:
-	note_output(text, go_ahead)
-	_partial += text
-	var pieces: PackedStringArray = _partial.split("\n")
-	_partial = pieces[pieces.size() - 1]
+	_all_partial += text
+	var pieces: PackedStringArray = _all_partial.split("\n")
+	_all_partial = pieces[pieces.size() - 1]
 	for index: int in range(pieces.size() - 1):
-		on_line(AnsiText.strip(pieces[index]).strip_edges(false, true).trim_suffix("\r"))
+		var plain: String = note_line("<", pieces[index])
+		if not _prompts.is_empty():
+			plain = AnsiText.strip(_prompts + pieces[index]).strip_edges(false, true)
+			_prompts = ""
+		on_line(plain)
+	var waiting: String = AnsiText.strip(_all_partial)
+	if go_ahead and not _all_partial.is_empty():
+		note_line("?", _all_partial)
+		_prompts += _all_partial
+		_all_partial = ""
+	_secret_prompt = _pass_prompt.search(waiting.to_lower()) != null
 
 func on_line(line: String) -> void:
 	if not kinds[WORDINGS]:
@@ -539,26 +548,13 @@ func copy_logs_path() -> String:
 	say(paths.tell("Session logs", folder))
 	return folder
 
-## MUME's output into the all-log: whole lines as `<`, and what stands unfinished at a go-ahead, a prompt, as `?`.
-func note_output(text: String, go_ahead: bool) -> void:
-	_all_partial += text
-	var pieces: PackedStringArray = _all_partial.split("\n")
-	_all_partial = pieces[pieces.size() - 1]
-	for index: int in range(pieces.size() - 1):
-		note_line("<", pieces[index])
-	var waiting: String = AnsiText.strip(_all_partial)
-	if go_ahead and not _all_partial.is_empty():
-		note_line("?", _all_partial)
-		_all_partial = ""
-	_secret_prompt = _pass_prompt.search(waiting.to_lower()) != null
-
-## One line of MUME's: its plain text, and under it the line as it came when colours made it differ.
-func note_line(kind: String, raw: String) -> void:
+func note_line(kind: String, raw: String) -> String:
 	var came: String = raw.strip_edges(false, true)
 	var plain: String = AnsiText.strip(came).strip_edges(false, true)
 	note(kind, plain)
 	if plain != came:
 		note("~", came.replace("\u001b", "\\e"))
+	return plain
 
 func on_vital_request(id: String, verb: String, marked: bool, automatic: bool) -> void:
 	if not enabled or not kinds[COMMANDS] or _echo_off or _secret_prompt:
@@ -650,6 +646,7 @@ func write_all(wait: bool = false) -> void:
 func close_all_log() -> void:
 	write_all(true)
 	_all_stamp = ""
+	_prompts += _all_partial
 	_all_partial = ""
 
 static func append_bytes(path: String, bytes: PackedByteArray) -> void:
