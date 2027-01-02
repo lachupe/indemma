@@ -18,6 +18,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import urllib.error
 import urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -30,9 +31,10 @@ GATE_MESA = "26.2.7"
 PINNED_URL = "https://archive.archlinux.org/packages/m/mesa/mesa-1%3A26.2.7-1-x86_64.pkg.tar.zst"
 PINNED_SHA256 = "3427b12adf9e4c3904063eeb35dff9ffb8601cbc7fa7a6984bad3d91adf764e8"
 READS_GATE = 548
-LOOP_MOST = {"held": 63}
-READ_CALLS = ("texture", "textureLod", "textureGrad", "texelFetch", "textureGather")
+LOOP_MOST = {"in_land_cut": {"held": 63}}
+NO_READS = ("textureSize", "textureQueryLod", "textureQueryLevels")
 NOT_FUNCTIONS = ("if", "for", "while", "switch", "return")
+NOT_COUNTED = ("while", "do")
 SHADER = "src/runtime/world/shaders/land.gdshader"
 LIT = "src/runtime/world/shaders/land_lit.gdshader"
 MOBILE, COMPATIBILITY = 1, 0
@@ -81,12 +83,20 @@ def pinned():
         os.makedirs(folder, exist_ok=True)
     except OSError as error:
         raise RuntimeError("no folder for Mesa %s: %s" % (GATE_MESA, error)) from error
+    try:
+        fetch_into(folder, lib)
+    except OSError as error:
+        raise RuntimeError("Mesa %s could not be unpacked in %s: %s" % (GATE_MESA, folder, error)) from error
+    return lib
+
+
+def fetch_into(folder, lib):
     with tempfile.TemporaryDirectory(dir=folder) as work:
         package = os.path.join(work, "mesa.pkg.tar.zst")
         try:
             with urllib.request.urlopen(PINNED_URL, timeout=120) as source, open(package, "wb") as out:
                 out.write(source.read())
-        except OSError as error:
+        except urllib.error.URLError as error:
             raise RuntimeError("Mesa %s could not be fetched from %s: %s" % (GATE_MESA, PINNED_URL, error)) from error
         with open(package, "rb") as read:
             told = hashlib.sha256(read.read()).hexdigest()
@@ -102,7 +112,6 @@ def pinned():
         except OSError:
             if not os.path.isdir(os.path.join(lib, "dri")):
                 raise
-    return lib
 
 
 def measure(texts, lib=None):
@@ -137,7 +146,7 @@ def measure(texts, lib=None):
 
 def functions(text):
     found = {}
-    for m in re.finditer(r"^[ \t]*(?:[A-Za-z_]\w*[ \t]+)+(\w+)[ \t]*\([^;{}()]*\)\s*\{", text, re.M):
+    for m in re.finditer(r"^[ \t]*(?:[A-Za-z_]\w*(?:\[\d*\])?[ \t]+)+(\w+)[ \t]*\([^;{}()]*\)\s*\{", text, re.M):
         if m[1] in NOT_FUNCTIONS:
             continue
         found[m[1]] = text[m.end():closing(text, m.end(), "{", "}")]
@@ -153,7 +162,7 @@ def closing(text, at, opens, closes):
 
 
 def constants(text):
-    found = dict(LOOP_MOST)
+    found = {}
     for m in re.finditer(r"\bconst\s+(?:int|float|uint)\s+(\w+)\s*=\s*([^;]+);", text):
         found[m[1]] = m[2]
     return found
@@ -187,24 +196,34 @@ def trips(header, consts):
         raise ValueError("loop bound '%s' has no declared maximum (%s): add it to LOOP_MOST" % (last, unknown)) from unknown
 
 
+def is_read(name):
+    return (name.startswith("texture") or name.startswith("texelFetch")) and name not in NO_READS
+
+
 def reads_of(body, fns, consts, memo, stack, by_call=None):
     total = 0
     at = 0
+    bounds = dict(consts, **LOOP_MOST.get(stack[-1], {}))
+    refused = re.search(r"\b(%s)\b\s*[({]" % "|".join(NOT_COUNTED), body)
+    if refused:
+        raise ValueError("%s(): a %s loop cannot be counted; write a for with a known end" % (stack[-1], refused[1]))
     for m in re.finditer(r"\b(\w+)\s*\(", body):
         if m.start() < at:
             continue
         name = m[1]
         if name == "for":
             end = closing(body, m.end(), "(", ")")
+            if not re.match(r"\s*\{", body[end + 1:]):
+                raise ValueError("%s(): a for without braces cannot be counted" % stack[-1])
             block = body.index("{", end)
             done = closing(body, block + 1, "{", "}")
             inner = {} if by_call is not None else None
-            times = trips(body[m.end():end], consts)
+            times = trips(body[m.end():end], bounds)
             total += times * reads_of(body[block + 1:done], fns, consts, memo, stack, inner)
             for callee, count in (inner or {}).items():
                 by_call[callee] = by_call.get(callee, 0) + times * count
             at = done + 1
-        elif name in READ_CALLS:
+        elif is_read(name):
             total += 1
             if by_call is not None:
                 by_call[""] = by_call.get("", 0) + 1
@@ -260,7 +279,7 @@ def main():
     if mesa != GATE_MESA or "land, Mobile" not in found:
         print("land_shader_size: cannot judge: the pinned compiler answered as Mesa '%s' with %s" % (mesa, sorted(found)))
         return 3
-    over = found["land, Mobile"] > GATE or counted["land, Mobile"][0] > READS_GATE
+    over = found["land, Mobile"] > GATE or any(total > READS_GATE for total, _by_call in counted.values())
     return 1 if over else 0
 
 

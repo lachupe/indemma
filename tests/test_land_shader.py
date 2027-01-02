@@ -146,6 +146,37 @@ class ReadCount(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.count("for (int k = 0; k < some_count; k++) {\n\ty += texture(a, p).r;\n}")
 
+    def test_what_cannot_be_counted_is_refused(self):
+        for body in ("while (x < 1.0) {\n\ty += texture(a, p).r;\n}", "for (int k = 0; k < 3; k++)\n\ty += texture(a, p).r;", "do {\n\ty += texture(a, p).r;\n} while (x < 1.0);"):
+            with self.assertRaises(ValueError, msg=body):
+                self.count(body)
+
+    def test_every_kind_of_read_counts(self):
+        self.assertEqual(self.count("y = textureLodOffset(a, p, 0.0, ivec2(1)).r + textureProj(a, q).r + texelFetchOffset(a, t, 0, ivec2(1)).r;"), 3)
+
+    def test_a_function_that_returns_an_array_is_followed(self):
+        self.assertEqual(self.count("float[2] h = both(p);", "float[2] both(vec2 p) {\n\treturn float[2](texture(a, p).r, texture(a, p).g);\n}"), 2)
+
+    def test_a_declared_loop_end_belongs_to_its_function(self):
+        with self.assertRaises(ValueError):
+            self.count("for (int k = first; k < first + held; k++) {\n\ty += texture(a, p).r;\n}")
+
+    def test_the_gate_says_when_it_cannot_judge(self):
+        if not size.available():
+            self.skipTest("no compiler or graphics libraries for the stub device")
+        kept = size.pinned
+        told = sys.argv
+
+        def fails():
+            raise RuntimeError("no compiler")
+        size.pinned = fails
+        sys.argv = ["land_shader_size.py", "--gate"]
+        try:
+            self.assertEqual(size.main(), 3)
+        finally:
+            size.pinned = kept
+            sys.argv = told
+
     def test_textureSize_is_no_read(self):
         self.assertEqual(self.count("ivec2 s = textureSize(a, 0);"), 0)
 
