@@ -328,6 +328,7 @@ class UiContext extends RefCounted:
 	var _present_holds: int = 0
 	var _present_due: bool = false
 	var _marks_due: bool = false
+	var _details_due: bool = false
 
 	func hold_present() -> void:
 		_present_holds += 1
@@ -351,6 +352,12 @@ class UiContext extends RefCounted:
 			_marks_due = false
 			if host_refresh_marks.is_valid():
 				host_refresh_marks.call()
+		if _details_due:
+			_details_due = false
+			if host_update_room_details.is_valid():
+				FrameBudget.begin(&"session.card")
+				host_update_room_details.call()
+				FrameBudget.end(&"session.card")
 		if _present_due:
 			_present_due = false
 			if host_refresh_present.is_valid():
@@ -359,6 +366,7 @@ class UiContext extends RefCounted:
 				FrameBudget.end(&"session.present")
 
 	func show_away() -> void:
+		_details_due = false
 		if host_show_away.is_valid():
 			host_show_away.call()
 
@@ -381,8 +389,9 @@ class UiContext extends RefCounted:
 			host_set_renderer_choice.call(choice)
 
 	func update_room_details() -> void:
-		if host_update_room_details.is_valid():
-			host_update_room_details.call()
+		_details_due = true
+		if _present_holds == 0:
+			settle_present()
 
 	func discovery_enabled() -> bool:
 		return host_discovery_enabled.is_valid() and bool(host_discovery_enabled.call())
