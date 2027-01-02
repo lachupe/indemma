@@ -11,10 +11,11 @@ topic_plan: "self"
 fast_check: "kit_load_smoke saved_figures_kept: a saved character's High body asked after the step is no late read"
 deep_check: "none: the same KitLoad path serves every kept model"
 implementers: ["82397079-f234-57d0-a9fd-4b71b7ada218", "mume-93"]
-stage: "in-progress"
-branch: "fix/doll-body-preload-0102"
+stage: "handed-over"
+branch: "fix/doll-body-preload-0102@3b9e9daa82"
 worktree: "mume3d-doll-preload"
-assignment: {"session": "82397079-f234-57d0-a9fd-4b71b7ada218", "name": "mume-93", "machine": "archalpha", "worktree": "mume3d-doll-preload", "branch": "fix/doll-body-preload-0102", "started": "2027-01-02T10:10:42Z"}
+stage_note: "ready for coordinator; no bake"
+assignment: {"session": "82397079-f234-57d0-a9fd-4b71b7ada218", "name": "mume-93", "machine": "archalpha", "worktree": "mume3d-doll-preload", "branch": "fix/doll-body-preload-0102@3b9e9daa82", "started": "2027-01-02T11:03:50Z"}
 ---
 
 # FIX.2556 — The character's 4K body for the doll and the roster preview is read after the Loading step ended
