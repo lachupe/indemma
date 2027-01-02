@@ -1,6 +1,7 @@
 # reads: world
 from __future__ import annotations
 
+import itertools
 import json
 import math
 import re
@@ -10,12 +11,14 @@ from pathlib import Path
 from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
+PLOTS = ROOT / "data/house_kit/plots"
 sys.path[:0] = [str(ROOT), str(ROOT / "tools")]
 
 from bake.edges import frames as edge_frames  # noqa: E402
 from bake.room_rules.room_facts.layout import Layout  # noqa: E402
 from bake.room_rules.side_records import geometry  # noqa: E402
 from bake.shared import manifest, outer_crowns  # noqa: E402
+from bake.shared.grid import CELL_UNITS  # noqa: E402
 from bake.tools import place_walls_census  # noqa: E402
 from bake.ways import way_records  # noqa: E402
 from tools import house_drawers  # noqa: E402
@@ -55,6 +58,11 @@ def on_side(box: tuple, side: str, reach: float) -> bool:
 
 def reach(plan: dict, side: str) -> float:
     return whole_plan.Body(*plan["body"]).line(side)
+
+
+def drawn_boxes(plan: dict) -> list[tuple[str, tuple]]:
+    rows = plan["placements"] + plan["miniature_ground"] + [row for part in plan.get("doors", ()) for row in part["ground"]]
+    return [(row["key"], tuple(edge * drawn_at(plan) for edge in checks.extents(row))) for row in rows]
 
 
 def holes(plan: dict, ground: list[dict], side: str) -> set[tuple[int, int]]:
@@ -244,6 +252,28 @@ class WholeHouses(unittest.TestCase):
 
     def test_the_stored_houses_are_what_the_baked_world_and_the_words_ask_for(self):
         self.assertEqual(whole_houses.stale(self.site.files()), [], "python3 -m tools.house_lab.whole_houses")
+
+    def test_houses_that_meet_at_a_corner_keep_out_of_each_other(self):
+        edges = laid_town.baked("edges.json.gz")
+        kit = {plot["rooms"][0]: plot["design"] for plot in edges["plots"] if len(plot["rooms"]) == 1 and plot["rooms"][0] not in self.plans}
+        whole = kits = 0
+        for frame in self.site.frames.values():
+            own = [room for room in frame["rooms"] if room in self.plans]
+            beside = [room for room in frame["rooms"] if room in kit]
+            for one, other in [*itertools.combinations(own, 2), *itertools.product(own, beside)]:
+                a, b = frame["rooms"][one], frame["rooms"][other]
+                apart = [(b[at] + b[at + 2] / 2 - a[at] - a[at + 2] / 2) for at in (0, 1)]
+                if a[4] != b[4] or any(abs(abs(gap) - (a[at + 2] + b[at + 2]) / 2) > 0.01 for at, gap in enumerate(apart)):
+                    continue
+                whole, kits = whole + (other in self.plans), kits + (other in kit)
+                east, south = apart[0] * CELL_UNITS, -apart[1] * CELL_UNITS
+                drawn = self.plans.get(other) or json.loads((PLOTS / (kit[other] + ".json")).read_text())
+                near, far = drawn_boxes(self.plans[one]), drawn_boxes(drawn)
+                far = [(key, (box[0] + east, box[1], box[2] + south, box[3] + east, box[4], box[5] + south)) for key, box in far]
+                with self.subTest(houses=(one, other)):
+                    self.assertEqual([(key, met) for key, box in near for met, held in far
+                                      if min(min(box[at + 3], held[at + 3]) - max(box[at], held[at]) for at in range(3)) > CENTIMETRE], [])
+        self.assertGreater(min(whole, kits), 0)
 
     def quoted(self, room: str, words: str) -> bool:
         return whole_record.quoted(words, self.world.rooms[room]["text"])
