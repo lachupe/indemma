@@ -47,8 +47,7 @@ varying vec2 local_point;
 varying vec3 world_point;
 
 vec3 still_sky(float height) {
-	vec3 sky = water_sky * mix(STILL_FLAT, STILL_ABOVE, sqrt(height));
-	return COLOUR_SPACE_LINEAR ? sky : lit_encoded(sky);
+	return water_sky * mix(STILL_FLAT, STILL_ABOVE, sqrt(height));
 }
 
 void vertex() {
@@ -181,7 +180,7 @@ void fragment() {
 	ALBEDO = to_output(color);
 	EMISSION = mirrored.rgb * mirror;
 	if (stillness > 0.0 && FRONT_FACING) {
-		EMISSION += still_sky(facing) * (sky_share - mirror) * stillness;
+		EMISSION += light_out(still_sky(facing) * (sky_share - mirror) * stillness);
 	}
 	ALPHA = alpha;
 	ROUGHNESS = mix(mix(0.2, 0.05, stillness), 0.95, max(open_sea, froth));
