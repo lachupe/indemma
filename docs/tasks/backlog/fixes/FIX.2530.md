@@ -15,7 +15,7 @@ branch: "mapedit/towns-bake-0102"
 worktree: "mume3d-bugs-towns-0102"
 assignment: {"session": "bugs-towns", "name": "bugs-towns", "machine": "archalpha", "worktree": "mume3d-bugs-towns-0102", "branch": "mapedit/towns-bake-0102", "started": "2027-01-02T09:17:47Z"}
 implementers: ["bugs-towns"]
-review: {"reviewer": "indemma-reviewer agent (towns)", "model": "claude-opus-5-6", "day": "2027-01-02", "sha": "643d1fd9ab", "verdict": "land", "check": ["test_tower_bodies.py"], "source": "storage/topics/bugfix-0102/towns/review.md", "topic": {}, "recorded_by": "unregistered"}
+review: {"reviewer": "indemma-reviewer (fresh agent)", "model": "Claude Opus 5.6", "day": "2027-01-02", "sha": "fc4b1e879921", "verdict": "land", "check": ["test_tower_bodies.py", "tower_bodies_smoke", "roof_walk_smoke"], "remaining": "outside pictures of the Bree guard tower, the Old Tower and 116238", "source": "review report of the tip to bugs-towns, 2027-01-02; its condition, both smokes on this tip, met 17:44", "topic": {}, "recorded_by": "unregistered"}
 ---
 
 # FIX.2530 — Tower room 11586 in Tharbad has gaps in the corners round the round floor; dark slits north of 112397
@@ -73,4 +73,16 @@ Two writers for one tower: space:the-old-tower has the round shell tharbad-ruine
 - verdict: land
 - check: test_tower_bodies.py
 - source: storage/topics/bugfix-0102/towns/review.md
+- recorded_by: unregistered
+
+## Independent review 2027-01-02 · fc4b1e879921 · indemma-reviewer (fresh agent)
+
+- reviewer: indemma-reviewer (fresh agent)
+- model: Claude Opus 5.6
+- day: 2027-01-02
+- sha: fc4b1e879921
+- verdict: land
+- check: test_tower_bodies.py, tower_bodies_smoke, roof_walk_smoke
+- remaining: outside pictures of the Bree guard tower, the Old Tower and 116238
+- source: review report of the tip to bugs-towns, 2027-01-02; its condition, both smokes on this tip, met 17:44
 - recorded_by: unregistered
