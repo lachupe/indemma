@@ -431,6 +431,10 @@ def framed(rows: list[dict], kind: str) -> list[dict]:
     return [{**row, "part": f"{kind}_window"} if row["part"] == "window" and row["shape"] == "anchor" else row for row in rows]
 
 
+def framed_door(rows: list[dict], kind: str) -> list[dict]:
+    return [{**row, "part": f"{kind}_door"} if row["part"] == "door" and row["shape"] == "anchor" else row for row in rows]
+
+
 class Laid(NamedTuple):
     doc: dict
     roof: list[dict]
@@ -491,6 +495,8 @@ def laid(name: str, form: dict, body: Body, front: str, ways: list[Way], kept: l
             ground[way.side] += door_rows(form, way.side, way, body.line(way.side))
     if choice(form, "window_frame") and window == OUTSIDE_WINDOW:
         ground = {side: framed(rows, choice(form, "window_frame")) for side, rows in ground.items()}
+    if choice(form, "door_frame") and not entered:
+        ground = {side: framed_door(rows, choice(form, "door_frame")) for side, rows in ground.items()}
     ground = {side: whole_openings.round_lights(rows, side, body.line(side), window.wide, window.head - window.foot) if shape_of(form, side) == "round" else rows for side, rows in ground.items()}
     if bay := choice(form, "work_bay"):
         if bay != choice(form, "hearth") or bay in touch or any(way.side == bay for way in (*ways, *kept)):

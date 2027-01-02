@@ -97,6 +97,7 @@
   "126": {
    "key": "mume:12852454",
    "kind": {"is": "cabin", "words": "inside a hunter's cabin"},
+   "door_frame": {"is": "timber", "ours": "the deep timber entrance surround, tried on this house before any other"},
    "state": {"is": "kept", "words": "a sparse but comfortably built cabin"},
    "wall_material": {"is": "log", "ours": "the words say wooden walls; that they are logs is our choice"},
    "wall_colour": {"is": "8a6c50", "ours": "brown wood"},
@@ -1079,6 +1080,7 @@
   "104817": {
    "key": "mume:14224467",
    "kind": {"is": "cabin", "ours": "a single roomed lodge beside pasture"},
+   "door_frame": {"is": "timber", "ours": "the deep timber entrance surround, tried on this house before any other"},
    "state": {"is": "kept", "ours": "sound heartwood"},
    "wall_material": {"is": "plank", "ours": "squared planks as beam faces"},
    "wall_colour": {"is": "7a5a3c", "ours": "warm heartwood"},

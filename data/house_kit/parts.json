@@ -18,6 +18,11 @@
     "files": ["door-frame"], "made": [2.0, 3.0], "hold": [0.1, 0.15], "clear": [[1.2, 2.0], [3.4, 4.0]],
     "takes": ["jamb-left", "jamb-right", "lintel"],
     "surfaces": {"body": "lintel", "trim": {"material": "stone"}}
+   },
+   "timber_door": {
+    "files": ["timber-door"], "made": [1.1, 2.1], "hold": [0.04, 0.04], "clear": [[0.9, 1.8], [1.8, 2.8]],
+    "takes": ["jamb-left", "jamb-right", "lintel"],
+    "far": ["body"], "surfaces": {"body": {"material": "home_timber"}}
    }
   }
  },

@@ -13,7 +13,7 @@ TABLE = json.loads((ROOT / "data" / "house_kit" / "parts.json").read_text(encodi
 MATERIALS = json.loads((ROOT / "data" / "house_kit" / "materials.json").read_text(encoding="utf-8"))["materials"]
 FOLDER = ROOT / TABLE["folder"].removeprefix("res://")
 NAMES = {"body", "trim", "accent"}
-CAPS = {"beam": 48, "post": 150, "window": 900, "shutter_left": 200, "shutter_right": 200, "door": 600, "timber_window": 300, "door_leaf": 600, "door_leaf_marble": 600, "door_leaf_peephole": 760, "door_leaf_ruined": 600, "door_leaf_wide": 600,
+CAPS = {"beam": 48, "post": 150, "window": 900, "shutter_left": 200, "shutter_right": 200, "door": 600, "timber_window": 300, "timber_door": 350, "door_leaf": 600, "door_leaf_marble": 600, "door_leaf_peephole": 760, "door_leaf_ruined": 600, "door_leaf_wide": 600,
         "chimney": 700, "inn_sign": 850, "eave_run": 500, "eave_corner": 250, "ridge_run": 300, "hip_run": 200, "valley_run": 200, "verge_run": 250,
         "verge_foot_left": 250, "verge_foot_right": 250, "spire": 200, "gable_light": 500, "crest_bud": 240, "crest_wave": 240, "finial_bud": 240, "finial_knot": 240,
         "strut": 160, "gable_rail": 340, "gable_post": 180, "gable_arch": 340, "gable_tracery_tree": 580, "gable_tracery_star": 580, "gable_tracery_lancet": 580,
@@ -119,11 +119,12 @@ class HouseParts(unittest.TestCase):
         self.assertEqual(stale, [])
 
     def test_openings_leave_their_clear_middle_free(self):
-        slot = TABLE["bays"]["slots"]["door"]
-        for each in self.meshes[slot["files"][0]]:
-            for corner in each["vertices"]:
-                inside = abs(corner[0]) < slot["made"][0] / 2 - slot["hold"][0] and abs(corner[1]) < slot["made"][1] / 2 - slot["hold"][1]
-                self.assertFalse(inside, tuple(corner))
+        for name in ("door", "timber_door"):
+            slot = TABLE["bays"]["slots"][name]
+            for each in self.meshes[slot["files"][0]]:
+                for corner in each["vertices"]:
+                    inside = abs(corner[0]) < slot["made"][0] / 2 - slot["hold"][0] and abs(corner[1]) < slot["made"][1] / 2 - slot["hold"][1]
+                    self.assertFalse(inside, tuple(corner))
 
     def test_doors_start_on_the_floor_line(self):
         for spec in [TABLE["bays"]["slots"]["door"], TABLE["pieces"]["door_leaf"], TABLE["pieces"]["door_leaf_wide"]]:
@@ -161,6 +162,28 @@ class HouseParts(unittest.TestCase):
         self.assertGreater(shown, 20)
         self.assertLessEqual(shown, 60)
         self.assertEqual(spec["surfaces"]["accent"]["material"], "glass")
+
+    def test_timber_door_keeps_a_minimal_far_silhouette_and_only_rewrites_door_anchors(self):
+        from tools.house_lab import whole_plan
+        spec = TABLE["bays"]["slots"]["timber_door"]
+        self.assertEqual(spec.get("far"), ["body"])
+        mesh = self.meshes[spec["files"][0]]
+        shown = 0
+        for each in mesh:
+            corners = each["vertices"][each["triangles"]]
+            way = np.cross(corners[:, 1] - corners[:, 0], corners[:, 2] - corners[:, 0])
+            way *= np.where(np.einsum("ij,ij->i", way, each["normals"][each["triangles"]].sum(axis=1)) < 0, -1.0, 1.0)[:, None]
+            way /= np.linalg.norm(way, axis=1, keepdims=True) + 1e-12
+            bold = each["tones"][each["triangles"]][:, :, 3].min(axis=1) > 0.5
+            shown += int((bold & (way[:, 2] > 0.95)).sum())
+        self.assertGreaterEqual(shown, 16)
+        self.assertLessEqual(shown, 40)
+        sample = [
+            {"part": "door", "shape": "anchor"},
+            {"part": "door", "shape": "box"},
+            {"part": "window", "shape": "anchor"},
+        ]
+        self.assertEqual([row["part"] for row in whole_plan.framed_door(sample, "timber")], ["timber_door", "door", "window"])
 
     def test_the_held_ends_leave_a_middle_to_stretch(self):
         for name, spec in {**TABLE["bays"]["slots"], **TABLE["pieces"]}.items():

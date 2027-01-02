@@ -219,6 +219,23 @@
 			]
 		},
 		{
+			"id": "house-timber-door",
+			"name": "Deep timber entrance surround of the ordinary whole houses",
+			"author": "Project geometry from tools/house_lab/timber_door.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/timber-door.glb",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2027-01-02",
+			"notes": [
+				"Original geometry, no picture: it wears the rough_wood scan of the house materials. Regenerate with python3 -m tools.house_lab.timber_door."
+			]
+		},
+		{
 			"id": "alkarambar",
 			"name": "Alkarambar marble doors, columns and sanctuary carvings",
 			"author": "Project geometry from tools/house_lab/alkarambar_parts.py",
