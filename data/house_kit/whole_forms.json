@@ -1435,7 +1435,7 @@
    "windows": {"is": {"west": 2, "north": 2}, "ours": "light from the village and from the free gable; the stove has the east wall"},
    "shutters": {"is": "", "ours": "light within; the elven homes beside it have none"},
    "hearth": {"is": "east", "drawn": "the small stove that \"sits against the east wall\" needs a chimney"},
-   "not_shown": []
+   "not_shown": [{"words": "bears a glassy finish which helps brighten the room", "why": "the boards are drawn matt: no wood of the kit shines"}]
   },
   "113220": {
    "key": "mume:7135089",
@@ -1460,7 +1460,7 @@
    "windows": {"is": {"west": 2, "south": 2, "east": 2}, "ours": "\"colourful drapes adorn the windows\": windows in every free wall, for the fresh air to flow through"},
    "shutters": {"is": "", "ours": "it has drapes"},
    "drapes": {"is": {"colours": ["3f7f86", "b0523c"]}, "words": "colourful drapes adorn the windows, drawn back by ties of the same material"},
-   "not_shown": []
+   "not_shown": [{"words": "to allow fresh air to flow through the house", "why": "the drapes are tied back, but no window of the kit stands open"}]
   },
   "9560": {
    "kind": {"is": "stable", "ours": "Horses, hay and saddles in the room text support a stable."},
