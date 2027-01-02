@@ -81,9 +81,13 @@ def drawn_at(plan: dict) -> float:
     return plan.get("scale", 1.0)
 
 
-def drawn_size(plan: dict, axis: int) -> float:
-    """The cells across which a side of the smaller house may lie at the line; of every other house the whole cell."""
-    return plan["size"][1 - axis] if "scale" in plan else 1.0
+def foot_sides(site: whole_houses.Site, plans: dict, outsides: dict):
+    for room, drawn in plans.items():
+        joined = site.touch(room)
+        yield drawn, tuple(side for side in SIDES if side not in joined)
+    for drawn in outsides.values():
+        if drawn["key"].count("-") <= 1:
+            yield drawn, tuple(SIDES)
 
 
 def drawn_way(plan: dict, way: whole_plan.Way) -> whole_plan.Way:
@@ -173,6 +177,18 @@ class Refusals(unittest.TestCase):
 
 
 class SharedSides(unittest.TestCase):
+    def test_rounded_cell_depths_exclude_only_the_two_faces_of_the_join(self):
+        rooms = {"upper": [0, 0.4063, 0.4468, 0.4062], "lower": [0, 0, 0.4468, 0.4063]}
+        plans = {room: {"scale": 0.65, "body": [3.575, 3.575, 3.25, 3.25], "size": rect[2:]} for room, rect in rooms.items()}
+        outside = {"key": "whole-cottage"}
+        site = mock.Mock(spec=whole_houses.Site)
+        site.touch.side_effect = lambda room: whole_houses.touching(rooms, room)
+        with mock.patch.object(whole_plan, "forms", return_value=plans):
+            upper, lower, land = foot_sides(site, plans, {"upper": outside})
+        self.assertEqual(set(upper[1]), set(SIDES) - {"south"})
+        self.assertEqual(set(lower[1]), set(SIDES) - {"north"})
+        self.assertEqual(set(land[1]), set(SIDES))
+
     def test_every_wall_and_post_ends_at_the_line_of_each_touching_side(self):
         for room in ("649", "1390"):
             for touch in (*((side,) for side in SIDES), ("east", "north"), ("north", "west")):
@@ -450,14 +466,11 @@ class WholeHouses(unittest.TestCase):
                 self.assertFalse(whole_size.fault(whole_plan.forms()[room], fit.body, ways, kept, things, furniture, solids))
 
     def test_the_stone_foot_runs_unbroken_from_corner_to_corner(self):
-        for drawn in [*self.plans.values(), *whole_houses.outsides().values()]:
+        for drawn, sides in foot_sides(self.site, self.plans, self.outsides):
             rows = drawn.get("miniature_ground") or drawn["placements"]
-            if "miniature_ground" not in drawn and drawn["key"].count("-") > 1:
-                continue
             feet = [box for box in boxes(rows, {"plinth"}) if box[1] < -drawn_at(drawn)]
-            for side, (at, sign) in SIDES.items():
-                if "inside" in drawn and reach(drawn, side) == CELL_EDGE * drawn_size(drawn, at):
-                    continue
+            for side in sides:
+                at, sign = SIDES[side]
                 line = max(max(box[2 - at * 2] * sign, box[5 - at * 2] * sign) for box in feet)
                 spans = sorted((box[at * 2], box[at * 2 + 3]) for box in feet if max(box[2 - at * 2] * sign, box[5 - at * 2] * sign) > line - 0.1)
                 walls = [box for box in boxes(rows, {"post_outside"})]
