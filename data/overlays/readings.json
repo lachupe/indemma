@@ -10808,6 +10808,14 @@
 				{"prop": "rug", "pieces": ["smial_scarlet_blanket"], "anchor": "floor", "at": [-5.75, -2.1], "facing": 20.0, "height": 0.1208, "tint": "none", "evidence": "by hand: FEAT.927, the smial's cellar (118125): \"along with a large scarlet wool blanket\": the blanket, thrown down beside the board. Undo: drop this line"},
 				{"prop": "shelf", "pieces": ["smial_wine_rack"], "anchor": "floor", "at": [-4.6, -7.0], "facing": 180.0, "height": 1.71, "tint": "none", "evidence": "by hand: FEAT.927, the smial's cellar (118125): \"An oaken wine rack stands here\": the rack with its bottles. Undo: drop this line"}
 			]
+		},
+		"mume:574955": {
+			"suppress": ["bed", "shelf"],
+			"hand": [
+				{"prop": "bed", "pieces": ["made_bed_box"], "anchor": "floor", "at": [-6.35, -4.3], "facing": 90.0, "height": 0.75, "tint": "none", "evidence": "by hand: FEAT.943, Pintsize's Modest Hobbit Home (114933): \"The hovel has a small kitchenette, bed, and a small cupboard\": a hobbit's bed against the wall farthest from the door. Undo: drop this line"},
+				{"prop": "counter", "pieces": ["ingrove_flour_kitchen_counter"], "anchor": "floor", "at": [0.9, 7.05], "facing": 180.0, "height": 0.8, "tint": "none", "evidence": "by hand: FEAT.943, Pintsize's Modest Hobbit Home (114933): \"a small kitchenette\": a worktop along the north wall, near the light of the one window. Undo: drop this line"},
+				{"prop": "shelf", "pieces": ["single_shelf_weathered_timber"], "anchor": "floor", "at": [0.9, -7.2], "facing": 0.0, "height": 1.35, "tint": "none", "evidence": "by hand: FEAT.943, Pintsize's Modest Hobbit Home (114933): \"a small cupboard for household essentials\": a low cupboard on the south wall. Undo: drop this line"}
+			]
 		}
 	},
 	"schema": 2,

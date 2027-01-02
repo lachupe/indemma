@@ -48,6 +48,22 @@
   "hobbit/burrow-roof": [
    0.11,
    0.25
+  ],
+  "hobbit/modest-hole-timber-walls": [
+   0.044,
+   0.317
+  ],
+  "hobbit/modest-hole-timber-roof": [
+   0.069,
+   0.098
+  ],
+  "hobbit/modest-hole-walls": [
+   0.043,
+   0.529
+  ],
+  "hobbit/modest-hole-roof": [
+   0.066,
+   0.086
   ]
  }
 }
