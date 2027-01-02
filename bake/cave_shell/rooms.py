@@ -380,6 +380,7 @@ class Place:
     doors: dict = field(default_factory=dict)     # "room:side" -> {leaf, other, clear}: a door of the cave's own rock
     top: float = 2.6                              # how high the rock's top stands over the floor in the map view
     plain_walls: bool = False
+    whole: object = None                          # the place seen_from() made this one of, None for itself
     uncarved: frozenset = frozenset()             # rooms whose rock is not carved though their words name none of its bounds (worn.share())
     voids: list = field(default_factory=list)     # the deathtraps nobody draws (a fall into a shaft): their cells stay open below them
     closings: list = field(default_factory=list)  # (built room, side, (x0, y0, x1, y1), (dx, dy)): rock the shell closes behind a ruined kit (closing_sides())
@@ -545,6 +546,7 @@ def seen_from(place, storey):
         return place
     seen = copy.copy(place)
     seen.rooms = {k: beside.get(k, room) for k, room in place.rooms.items()}
+    seen.whole = place
     seen.banks = tuple(sorted(beside))
     seen.caves = {k: place.rooms[k] for k in seen.banks if place.rooms[k].shell}
     seen.stubs = [way for way in place.stubs if way[0] not in beside]

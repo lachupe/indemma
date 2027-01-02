@@ -32,7 +32,7 @@ def kernel():
     if lib is None:
         raise RuntimeError("the carved rock needs a C compiler: %s" % native.kernel_status("carved_rock")["why"])
     p, i64, f64 = ctypes.c_void_p, ctypes.c_int64, ctypes.c_double
-    lib.thin_mesh.argtypes = [i64, p, p, p, i64, p, f64, i64, f64, f64]
+    lib.thin_mesh.argtypes = [i64, p, p, p, i64, p, f64, f64, f64]
     lib.thin_mesh.restype = i64
     lib.carved_form.argtypes = [i64, p, p, p, p, p, p]
     lib.carved_form.restype = None
@@ -96,7 +96,7 @@ def leaks(f, plain, parts):
 def eyes(f):
     """Where the carved rock is looked at from: each carved room's middle, and along the ways every EYES_APART units."""
     at = [r.centre for r in f.members]
-    for x0, y0, x1, y1 in [*f.lines, *f.secret_lines]:
+    for x0, y0, x1, y1 in [*f.lines, *f.cut_lines]:
         n = int(np.hypot(x1 - x0, y1 - y0) // EYES_APART)
         at += [(x0 + (x1 - x0) * k / (n + 1), y0 + (y1 - y0) * k / (n + 1)) for k in range(1, n + 1)]
     x, y = np.array(at, float).reshape(-1, 2).T
@@ -223,7 +223,7 @@ def blocked(f, plain, parts):
 
 def thinned(v, tone, held, tri, longest=LONGEST):
     v, tone, held, tri = np.ascontiguousarray(v, float), np.ascontiguousarray(tone, float), np.ascontiguousarray(held, np.uint8), np.ascontiguousarray(tri, np.int32).copy()
-    if kernel().thin_mesh(len(v), native.ptr(v), native.ptr(tone), native.ptr(held), len(tri), native.ptr(tri), ERROR ** 2, 0, TONE_COST, longest) < 0:
+    if kernel().thin_mesh(len(v), native.ptr(v), native.ptr(tone), native.ptr(held), len(tri), native.ptr(tri), ERROR ** 2, TONE_COST, longest) < 0:
         raise MemoryError("the carved rock could not be thinned")
     return tri[tri[:, 0] >= 0].astype(np.int64)
 

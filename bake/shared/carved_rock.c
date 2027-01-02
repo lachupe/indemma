@@ -68,9 +68,9 @@ static double error_at(const double *q, const double *p) {
     return q[0] * x * x + 2 * q[1] * x * y + 2 * q[2] * x * z + 2 * q[3] * x + q[4] * y * y + 2 * q[5] * y * z + 2 * q[6] * y + q[7] * z * z + 2 * q[8] * z + q[9];
 }
 
-/* points n x 3, tone n, held n, triangles m x 3 (changed in place; a gone one is -1). Ends at `most` cost (units squared) or `least` triangles. Returns
+/* points n x 3, tone n, held n, triangles m x 3 (changed in place; a gone one is -1). Ends at `most` cost (units squared). Returns
    the triangles left, or -1 without memory. */
-int64_t thin_mesh(int64_t n, const double *v, const double *tone, const uint8_t *held, int64_t m, int32_t *tri, double most, int64_t least, double tone_cost,
+int64_t thin_mesh(int64_t n, const double *v, const double *tone, const uint8_t *held, int64_t m, int32_t *tri, double most, double tone_cost,
                   double longest) {
     double *q = calloc((size_t)n * 11, sizeof(double));
     uint32_t *stamp = calloc((size_t)n, sizeof(uint32_t));
@@ -108,7 +108,7 @@ int64_t thin_mesh(int64_t n, const double *v, const double *tone, const uint8_t 
         if (!held[b]) { COST(b, a, cost) if (cost <= most && !push(&h, (Step){cost, b, a, 0})) goto done; }
     }
     int32_t turn = 0;
-    while (h.count && left > least) {
+    while (h.count) {
         Step s = pop(&h);
         int32_t a = s.from, b = s.to;
         if (s.stamp != stamp[a] + stamp[b] || !of[a].count || !of[b].count) continue;
@@ -120,7 +120,7 @@ int64_t thin_mesh(int64_t n, const double *v, const double *tone, const uint8_t 
             const int32_t *t = tri + 3 * (int64_t)of[a].rows[i];
             int has = t[0] == b || t[1] == b || t[2] == b;
             shared += has;
-            for (int c = 0; c < 3; c++) if (mark[t[c]] == turn) { mark[t[c]] = turn - 1 > 0 ? -2 : -2; common++; }
+            for (int c = 0; c < 3; c++) if (mark[t[c]] == turn) { mark[t[c]] = -2; common++; }
             if (has) continue;
             double was[3], is[3];
             int32_t to[3] = {t[0] == a ? b : t[0], t[1] == a ? b : t[1], t[2] == a ? b : t[2]};

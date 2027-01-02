@@ -136,6 +136,43 @@ class Worn(unittest.TestCase):
                 for parts in (whole, pieced)]
         self.assertAlmostEqual(area[1] / area[0], 1.0, delta=0.01)
 
+    def test_a_hidden_way_shows_nothing_in_the_tiles_rock(self):
+        rooms = [room(k + 1, 10 + 2 * k, 10) for k in range(2)]
+        p = place(rooms)
+        f = StoreyField(p, 0)
+        plain = step.plain_parts(f, p, 0)
+        bare = carved.carve(f, plain)
+        g = StoreyField(p, 0)
+        r = g.members[0]
+        g.secret_lines = [(*r.centre, r.centre[0], r.centre[1] + r.half[1] + 4.0)]
+        told = carved.carve(g, plain)
+        for name in bare:
+            np.testing.assert_array_equal(bare[name][0], told[name][0], name)
+
+    def test_what_reads_the_rock_reads_what_is_drawn(self):
+        for x, y in SPOTS:
+            p = row_of(x, y)
+            f, plain, after = built(p)
+            v = np.concatenate([after[n][0][np.unique(after[n][2])] for n in ("walls", "walls_high") if n in after])
+            g = StoreyField(p, 0)
+            r = g.members[1]
+            at = np.stack([v[:, 0], -v[:, 2], v[:, 1]], axis=1)
+            vol = carved_volume.around(g, r).vol
+            near = (np.abs(at[:, :2] - r.centre) < np.array(r.half) - 1.0).all(axis=1)
+            at = at[near]
+            at = at[vol.read(vol.share, at) > worn.FORMS["natural"] * 0.9]
+            self.assertGreater(len(at), 100)
+            self.assertLess(float(np.median(np.abs(vol.depth(at)[0]))), 0.15, (x, y))
+
+    def test_windows_of_a_storey_join_without_a_crack(self):
+        f = StoreyField(row_of(10, 10, 4), 0)
+        rock = carved_volume.rock_points(f)
+        past, size = carved_volume.MARGIN, np.array([24, 24])
+        middle = np.rint(np.array(f.members[2].centre) / carved_volume.COARSE).astype(int)
+        a, b = (carved_volume.volume_of(f, (*(low - past), *(low + size + past)), rock) for low in (middle - size // 2, middle - size // 2 + [9, -7]))
+        both = np.stack(np.meshgrid(*(np.arange(m - 2, m + 3) * carved_volume.COARSE for m in middle), np.arange(0.5, 6.0, 0.5), indexing="ij"), axis=-1).reshape(-1, 3)
+        np.testing.assert_allclose(a.depth(both)[0], b.depth(both)[0], atol=0.02)
+
     def test_every_bake_is_the_same(self):
         f = StoreyField(row_of(10, 10), 0)
         before = step.plain_parts(f, f.place, 0)

@@ -4,17 +4,18 @@ from __future__ import annotations
 
 import numpy as np
 
-from bake.cave_shell import mesh, ways, worn
+from bake.cave_shell import blocks, mesh, ways, worn
 from bake.cave_shell.carved_mesh import kernel
 from bake.shared import native
 from bake.shared.noise import cell_hash, smoothstep
 
+ROCK = ("walls", "walls_high", "ceiling", "dark")
 COARSE = 0.6              # units from one depth kept to the next
 TIMES = 3                 # finer the surface is taken at
 FINE = COARSE / TIMES
 SIDE = 16                 # coarse cells a side of a block
 ROUND = 5                 # coarse cells round it
-MARGIN = 20               # coarse cells round a window as far as which a depth, a share or a scale in it is told by what lies there
+MARGIN = 32               # coarse cells round a window as far as which a depth, a share or a scale in it is told by what lies there
 UNDER = 1.5               # units the rock goes on under the ground
 OVER = 7.0                # units of rock over the highest roof
 REACH = 6.5               # units into a hollow as far as which the form reaches
@@ -31,6 +32,7 @@ STOREYS_NEAR, OTHER_NEAR = 3, 6.0
 SHADES = ((0.5, 0.62), (1.2, 0.62), (2.6, 0.62))
 OUT_MOST = 1.5            # units forward at most a thing comes where the rock stands out before the plain wall
 WALL_REACH = 4.0          # units the carved wall is looked for behind the plain one
+FLAKE = 2                 # rungs of a look up on which rock must go on to be the roof: a thinner flake is none the drawn rock keeps
 ROOF_LOOK = 2.2           # units over the ground from which the roof is looked for
 DRIPS = 0.064             # share of the spots 0.4 units apart where one may hang
 WAY_CLEAR, MIDDLE_CLEAR = 1.3, 1.9     # units off a walking line and a room's middle where no rock comes in lower than HEAD over the ground
@@ -177,10 +179,11 @@ class Volume:
         thick = np.where(self.top[:, :, None] + 1.0 > Z, np.minimum(self.phi, self.edge[:, :, None]), self.phi)
         beside = np.nan_to_num(mesh.fields.in_blocks(f.shut, *flat), posinf=99.0).reshape(shape)
         thick = np.minimum(np.minimum(thick, beside[:, :, None]), np.maximum(self.limit[:, :, None] - Z, 0.0))
-        for storey in f.place.storeys():
+        place = f.place.whole or f.place
+        for storey in place.storeys():
             if storey == f.storey or abs(storey - f.storey) > STOREYS_NEAR:
                 continue
-            other = f.kept(("beside", storey), lambda storey=storey: mesh.fields.StoreyField(f.place, storey))
+            other = f.kept(("beside", storey), lambda storey=storey: mesh.fields.StoreyField(place, storey))
             F = other(*flat)
             if not (F < OTHER_NEAR).any():
                 continue
@@ -279,8 +282,9 @@ def noise(p, seed):
 
 
 def off_ways(f, x, y):
-    """Units plan points lie off the storey's walking lines, its hidden ways' too, and its rooms' middles, past what each keeps clear."""
-    lines = [*f.lines, *f.secret_lines]
+    """Units plan points lie off the storey's walking lines and its rooms' middles, past what each keeps clear; off a hidden way's in its patch alone, as a
+    smooth strip in the tiles' rock would give it away."""
+    lines = [*f.lines, *f.cut_lines]
     off = f.near_lines(x, y, lines) - WAY_CLEAR if lines else np.full(len(x), 99.0)
     for r in f.members:
         off = np.minimum(off, np.hypot(x - r.centre[0], y - r.centre[1]) - MIDDLE_CLEAR)
@@ -454,11 +458,37 @@ def dripstones(vol):
     return made
 
 
+def points_of(parts):
+    """Points (x, y, height) over the plain walls and roof of a storey's `parts`."""
+    have = [name for name in ROCK if name in parts and len(parts[name][2])]
+    if not have:
+        return np.zeros((0, 3))
+    rock = np.concatenate([sampled(parts[name][0], np.asarray(parts[name][2]).reshape(-1, 3), COARSE * 0.7) for name in have])
+    return np.stack([rock[:, 0], -rock[:, 2], rock[:, 1]], axis=1)
+
+
+def rock_points(f):
+    """points_of() of the storey's plain mesh, made where carve() has not met it: whoever reads the carved rock reads the rock that is drawn."""
+    return f.kept("rock_points", lambda: points_of(blocks.cut(f, ways.opened(mesh.open_voids(mesh.build(f), f), f.place, f.storey))))
+
+
+def span_of(*rocks):
+    """The lowest and the highest coarse cell of a storey's volumes: the same in every window, as depths are told by what lies over and under."""
+    heights = np.concatenate([rock[:, 2] for rock in rocks])
+    return int(np.floor((heights.min() - UNDER - 1.0) / COARSE)), int(np.ceil((heights.max() + OVER) / COARSE))
+
+
 def volume_of(f, window, rock=None):
     """The Volume of a storey in a window; of a hidden way's patch, that of the tiles at the patch's edges, so that its rock meets theirs, but by
     the opening the patch shows and where it digs a passage they do not have."""
-    vol = Volume(f, window, rock)
-    if f.tiles is None or not vol.any:
+    rock = rock_points(f) if rock is None else rock
+    if not len(rock):
+        return Volume(f, window)
+    if f.tiles is None:
+        return Volume(f, window, rock, span_of(rock))
+    plain = rock_points(f.tiles)
+    vol = Volume(f, window, rock, span_of(rock, plain) if len(plain) else span_of(rock))
+    if not vol.any:
         return vol
     x0, y0, x1, y1 = f.cut_box
     X, Y = np.meshgrid(vol.x, vol.y, indexing="ij")
@@ -469,7 +499,7 @@ def volume_of(f, window, rock=None):
         flat = np.ravel(x), np.ravel(y)
         dug = smoothstep(*DUG_BY, np.nan_to_num(np.abs(f(*flat) - f.tiles(*flat)), nan=0.0, posinf=0.0).reshape(np.shape(x)))
         return np.maximum.reduce([smoothstep(*worn.PATCH_IN, np.minimum.reduce([np.full(np.shape(x), np.inf), *inside])), opened, dug])
-    theirs = Volume(f.tiles, window, None if rock is None else rock[within(rock[:, 0], rock[:, 1]) < 1.0], vol.span)
+    theirs = Volume(f.tiles, window, plain, vol.span)
     return vol.eased(theirs, within(X, Y)) if theirs.any else vol
 
 
@@ -483,7 +513,7 @@ class Around:
     def __init__(self, f, r):
         (cx, cy), (hx, hy) = r.centre, r.half
         past = MARGIN + int(np.ceil(WALL_REACH / COARSE))
-        self.vol = Volume(f, (*np.floor(np.array([cx - hx, cy - hy]) / COARSE).astype(int) - past, *np.ceil(np.array([cx + hx, cy + hy]) / COARSE).astype(int) + past))
+        self.vol = volume_of(f, (*np.floor(np.array([cx - hx, cy - hy]) / COARSE).astype(int) - past, *np.ceil(np.array([cx + hx, cy + hy]) / COARSE).astype(int) + past))
         self.any = self.vol.any
 
     def up_to(self, x, y, low, high, step=0.2):
@@ -491,6 +521,8 @@ class Around:
         rungs = np.arange(0.0, max(float((high - low).max()), step) + step, step)
         at = np.stack([np.repeat(x, len(rungs)), np.repeat(y, len(rungs)), (low[:, None] + rungs).ravel()], axis=1)
         rock = self.vol.depth(at)[0].reshape(-1, len(rungs)) >= 0.0
+        whole = np.pad(rock, ((0, 0), (0, FLAKE)), mode="edge")
+        rock = np.logical_and.reduce([whole[:, k:k + len(rungs)] for k in range(FLAKE + 1)])
         return np.minimum(np.where(rock.any(axis=1), low + rungs[rock.argmax(axis=1)], high), high)
 
     def roof(self, x, y, plain):

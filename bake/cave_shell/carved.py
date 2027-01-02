@@ -14,11 +14,10 @@ import numpy as np
 from bake.cave_shell import field as fields
 from bake.cave_shell import mesh, pits, surface, ways, worn
 from bake.cave_shell.carved_mesh import borders, joined, mended, pieces, skirt, split_at, thinned
-from bake.cave_shell.carved_volume import COARSE, MARGIN, OVER, SIDE, UNDER, Block, dripstones, most, sampled, shift, top_at, volume_of
+from bake.cave_shell.carved_volume import COARSE, MARGIN, OVER, ROCK, SIDE, UNDER, Block, dripstones, most, points_of, rock_points, sampled, shift, top_at, volume_of
 from bake.cave_shell.distinct import distinct
 from bake.shared.noise import smoothstep
 
-ROCK = ("walls", "walls_high", "ceiling", "dark")
 TOP = ("rim", "cap", "bed", "hill")
 CORE = 16 * SIDE            # coarse cells a side of a window
 LEAST_PART = 80.0           # square units of a piece of rock that hangs free, under which it is left out
@@ -87,10 +86,17 @@ class Sheet:
         return v[first], n[first], [a[first] for a in (shade, share, lost)], back.reshape(-1)[tri]
 
 
-def windows(rock):
-    """[(the core, the window round it)] in coarse cells of the storey's `rock` points, the cores side by side the same wherever it ends."""
-    low = np.floor((rock[:, :2].min(axis=0) - OVER) / COARSE).astype(int)
-    high = np.ceil((rock[:, :2].max(axis=0) + OVER) / COARSE).astype(int)
+def ends_of(rock):
+    return np.floor((rock[:, :2].min(axis=0) - OVER) / COARSE).astype(int), np.ceil((rock[:, :2].max(axis=0) + OVER) / COARSE).astype(int)
+
+
+def windows(rock, tiles=None):
+    """[(the core, the window round it)] in coarse cells of the storey's `rock` points, the cores side by side the same wherever it ends; those of a
+    hidden way's patch reach as far round its rock as a window's rock is told by, in that of the `tiles`."""
+    low, high = ends_of(rock)
+    if tiles is not None:
+        whole = ends_of(tiles)
+        low, high = np.maximum(low - MARGIN, np.minimum(low, whole[0])), np.minimum(high + MARGIN, np.maximum(high, whole[1]))
     for i in range(low[0] // CORE, high[0] // CORE + 1):
         for j in range(low[1] // CORE, high[1] // CORE + 1):
             core = np.array([i, j, i + 1, j + 1]) * CORE
@@ -108,11 +114,10 @@ def carved(f, parts):
     def say(*words):
         if os.environ.get("CARVED_SAY"):
             print("carved", f.place.frame, f.storey, *words, "%.1f s" % (time.time() - clock), flush=True)
-    rock = np.concatenate([sampled(parts[name][0], np.asarray(parts[name][2]).reshape(-1, 3), COARSE * 0.7) for name in have])
-    rock = np.stack([rock[:, 0], -rock[:, 2], rock[:, 1]], axis=1)
+    rock = f.kept("rock_points", lambda: points_of(parts))
     ground = plan_of(sampled(parts["floor"][0], np.asarray(parts["floor"][2]).reshape(-1, 3), LAID / 2.0)) if "floor" in parts else np.zeros((0, 3))
     sheet, inward = Sheet(parts), {name: plan_of(parts[name][1]) for name in have}
-    for core, window in windows(rock):
+    for core, window in windows(rock, None if f.tiles is None else rock_points(f.tiles)):
         vol = volume_of(f, window, rock)
         if not vol.any:
             continue
@@ -386,8 +391,9 @@ def roof_round(f, x, y):
 def over_hollows(f, parts):
     """The rock's top, rim and bed of a storey lifted over the roof of each carved hollow under it that rises into that rock: where the rock
     rolls down at its edge it hung into the cavern below as boards and boxes."""
-    for low in (s for s in f.place.storeys() if f.storey - 3 < s < f.storey):
-        under = fields.StoreyField(f.place, low)
+    place = f.place.whole or f.place
+    for low in (s for s in place.storeys() if f.storey - 3 < s < f.storey):
+        under = fields.StoreyField(place, low)
         if not worn.on(under):
             continue
         for name in TOP:

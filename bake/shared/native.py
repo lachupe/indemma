@@ -10,7 +10,9 @@ multiply-add, no fast math): the doubles round as Python's floats do.
     surface()        bake/surface_kernels.cpp (C++17, threads), the surface's band passes' loops (surface_blades.py unblade(),
                      crag_all()'s distance to the blocked points); the same bytes at any thread count
     plate_fit()      bake/shared/plate_fit.c, the way rules' search of a plate for the nearest spot a way's opening fits
-                     (bake/ways/plate_fit.py): the float32 and double steps of its Python loop in the same order"""
+                     (bake/ways/plate_fit.py): the float32 and double steps of its Python loop in the same order
+    carved_rock()    bake/shared/carved_rock.c, the natural caves' rock (bake/cave_shell/carved.py). It alone has no Python loop: without
+                     a compiler the cave step stops and says so"""
 from __future__ import annotations
 
 import ctypes
