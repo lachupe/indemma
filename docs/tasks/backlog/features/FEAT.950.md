@@ -89,7 +89,7 @@ privately (releasing.md, "A private test release").
 | weapons | 0 of 144 | 11.26 | 0.02 | 0.01 | yes |
 | all packs | 728 of 26554 | 3070.61 | 695.17 | 594.37 | yes |
 
-  With the engines a player downloads about 594 MB instead of 3071 MB (the 0.6.0 base: 4211 to 4232 MB by platform).
+  No engine changed, so a player downloads 594 MB instead of 3071 MB (the 0.6.0 base: 4211 to 4232 MB by platform).
   World is 500 MB of it: 57 per-bake files changed (land_place.0.bin 95 MB, cave_shell.bin 70, height_fine.bin 52,
   far_levels.0.bin 43, rooms.var 41, all raw). Items, nature, texture_variants, town, wallkits and weapons only lost
   entries: nothing but their directory travels.
