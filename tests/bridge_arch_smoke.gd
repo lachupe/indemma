@@ -273,7 +273,7 @@ func imported_profile() -> void:
 func road_over_land() -> void:
 	var land: float = SurfaceRank.offset(SurfaceRank.Layer.FRAME_LAND)
 	for key: String in TypedRead.dict_of(TypedRead.dict_of(JsonFile.cached(BridgeCatalogue.PATH)).get("rooms", {})):
-		var piece: String = PropLooks.bridge_model(key)
+		var piece: String = BridgeCatalogue.model(key)
 		if not bool(PropLooks.bridge_fit(key).get(BridgeModel.FIT_ARCH, false)) or piece in BridgeModel.BUILT or NatureMeshes.mesh(piece) == null:
 			continue
 		var deck: Node3D = BridgeModel.make(piece, 1.0, 0.0, true)
