@@ -1532,6 +1532,54 @@
    "shutters": {"is": "", "ours": "Leave the working sides unobstructed."},
    "not_shown": [{"words": "seed, and other provisions", "why": "the words say what the barn has room for; the hay they see stands in its south half"}],
    "body": {"is": {"west": 11.4, "east": 11.4, "north": 8.5, "south": 8.5}, "ours": "As far from its line to the north as to the south, where the farmhouse stands, so that the thatch stays on its plot and the ridge runs over the fence down the middle."}
+  },
+  "110609": {
+   "kind": {"is": "shop", "ours": "A grocer sells vegetables from stocked racks over a wooden counter."},
+   "state": {"is": "kept", "ours": "The occupied village street shows no signs of neglect."},
+   "wall_material": {"is": "plank", "elsewhere": {"room": "110604", "words": "surrounded with wooden houses"}},
+   "wall_colour": {"is": "a39c8c", "ours": "Silver-grey boards weathered by the river."},
+   "lining_material": {"is": "plaster", "ours": "Pale lime reflects the crystal lamps between the two runs of racks."},
+   "lining_colour": {"is": "e6e3d6", "ours": "Warm white behind the grocer’s counter."},
+   "wall_pattern": {"is": "boards", "ours": "Leave the board joints visible beside the carved entry."},
+   "tall": {"is": 4.98, "ours": "Meet the underside of both curved eaves."},
+   "roof_cover": {"is": "shingle", "ours": "Keep the existing village roof and its gables."},
+   "roof_pitch": {"is": 45, "ours": "Keep the existing village roof and its gables."},
+   "ridge": {"is": "x", "ours": "Keep the existing village roof and its gables."},
+   "windows": {"is": {"west": {"count": 1, "shape": "broad"}}, "words": "a large window on the front side of the store, just next to the front door"},
+   "key": "mume:15109548",
+   "wall_corners": {"is": "wall", "ours": "Carry the finish round each corner."},
+   "body": {"is": {"west": 8.25, "east": 8.25, "north": 8.25, "south": 8.25}, "ours": "Carry the full width of the existing roof with four free walls."},
+   "shutters": {"is": "", "ours": "Leave the working sides clear."},
+   "roof_form": {"is": "gable", "ours": "Keep the existing village roof and its gables."},
+   "roof_ends": {"is": "gable", "ours": "Keep the existing village roof and its gables."},
+   "not_shown": [{"words": "a door leading to the inner parts of the house", "why": "The mapped shop ends at the counter. There is no second way."}, {"elsewhere": {"room": "110604", "words": "a wooden sign hangs over its entrance"}, "why": "A hanging board needs a separate support under the retained gable."}],
+   "door": {"is": "house", "words": "the front door"},
+   "roof_kept": {"is": "elven_roof", "ours": "Seat the wall against the existing village roof."},
+   "entrance": {"is": "leafed", "ours": "Carved stems echo the leaf decoration of the square."}
+  },
+  "110610": {
+   "kind": {"is": "house", "words": "fisher's house"},
+   "state": {"is": "kept", "ours": "The occupied village street shows no signs of neglect."},
+   "wall_material": {"is": "plaster", "ours": "A pale lime skin between upright timbers on the beach street."},
+   "wall_colour": {"is": "e4e1d3", "ours": "Shell-white plaster contrasts with the carved posts."},
+   "lining_material": {"is": "plank", "ours": "Timber lining where the fisher stores damp gear."},
+   "lining_colour": {"is": "b3a58c", "ours": "Silvered timber warmed by the oven."},
+   "wall_pattern": {"is": "posts", "ours": "Expose the upright timbers of the limewashed front."},
+   "tall": {"is": 4.98, "ours": "Meet the underside of both curved eaves."},
+   "roof_cover": {"is": "shingle", "ours": "Keep the existing village roof and its gables."},
+   "roof_pitch": {"is": 45, "ours": "Keep the existing village roof and its gables."},
+   "ridge": {"is": "x", "ours": "Keep the existing village roof and its gables."},
+   "windows": {"is": {"north": {"count": 1, "shape": "tiny"}, "south": 2}, "ours": "A pair gives the stated front windows beside the entrance. One small rear light looks onto the garden."},
+   "key": "mume:7003207",
+   "wall_corners": {"is": "wall", "ours": "Carry the finish round each corner."},
+   "body": {"is": {"west": 8.25, "east": 8.25, "north": 8.25, "south": 8.25}, "ours": "Carry the full width of the existing roof with four free walls."},
+   "shutters": {"is": "", "ours": "Leave the working sides clear."},
+   "roof_form": {"is": "gable", "ours": "Keep the existing village roof and its gables."},
+   "roof_ends": {"is": "gable", "ours": "Keep the existing village roof and its gables."},
+   "not_shown": [{"words": "a short corridor", "why": "The one mapped room has no internal partitions."}, {"words": "narrow wooden stairs leading up to a garret", "why": "There is no mapped upward way."}, {"words": "a small storeroom lies to the right and a bedroom is to the left", "why": "No separate rooms or doors are mapped inside the dwelling."}, {"words": "a small garden behind the house", "why": "The rear light faces the garden side. Planting belongs to the land outside."}],
+   "door": {"is": "house", "words": "the front doors"},
+   "roof_kept": {"is": "elven_roof", "ours": "Seat the wall against the existing village roof."},
+   "entrance": {"is": "forked", "ours": "Forked timbers continue the upright frame between the front lights."}
   }
  },
  "shared": [
@@ -1562,6 +1610,10 @@
   {"rooms": ["mume:8079938"], "frame": "space:homestead-road", "replaces": "plot", "sides": {"south": {"beside": ["mume:5627725"], "stands": "clear"}},
    "source": "House Kit rural building trial, 2 January", "why": "one way in, and one neighbour to the south with open ground between the two, as two small homes stand"},
   {"rooms": ["mume:15142619"], "frame": "space:large-farmhouse", "replaces": "plot", "sides": {"south": {"beside": ["mume:3427432"], "stands": "clear"}},
-   "source": "House Kit rural building trial, 2 January", "why": "one way in, and the farmhouse to the south keeps its own wall: the barn stands clear of it"}
+   "source": "House Kit rural building trial, 2 January", "why": "one way in, and the farmhouse to the south keeps its own wall: the barn stands clear of it"},
+  {"rooms": ["mume:15109548"], "frame": "space:corridor-through-dense-trees-by-a-wooden-gate", "replaces": "elven_roof", "sides": {},
+   "source": "Lhun village study, 2 January 2027", "why": "One free-standing building in the street with a roof of its own."},
+  {"rooms": ["mume:7003207"], "frame": "space:corridor-through-dense-trees-by-a-wooden-gate", "replaces": "elven_roof", "sides": {},
+   "source": "Lhun village study, 2 January 2027", "why": "One free-standing building in the street with a roof of its own."}
  ]
 }

@@ -536,6 +536,22 @@
    "key": "mume:15142619",
    "frame": "space:large-farmhouse",
    "design": "110385"
+  },
+  {
+   "rooms": [
+    "110609"
+   ],
+   "key": "mume:15109548",
+   "frame": "space:corridor-through-dense-trees-by-a-wooden-gate",
+   "design": "110609"
+  },
+  {
+   "rooms": [
+    "110610"
+   ],
+   "key": "mume:7003207",
+   "frame": "space:corridor-through-dense-trees-by-a-wooden-gate",
+   "design": "110610"
   }
  ],
  "under": [
