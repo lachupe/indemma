@@ -5,14 +5,18 @@ signal changed
 signal guide_asked
 
 const MIN_LINES: int = 6
-const BUILTIN_VARS: PackedStringArray = ["0", "1", "2", "target", "door", "dir", "tell", "tellers", "me", "mob", "player", "item", "room", "follower"]
+const BUILTIN_VARS: PackedStringArray = ["0", "1", "2", "target", "selected", "selected_kind", "door", "dir", "effort", "cast_effort", "tell", "tellers", "me", "mob", "player", "item", "room", "follower"]
 const VAR_HELP: Dictionary[String, String] = {
 	"0": "all words typed after the alias or prompt",
 	"1": "1st word (use $2..$9 for more words)",
 	"2": "2nd word",
-	"target": "current combat target",
+	"target": "current combat target (red target)",
+	"selected": "current blue selection word (ally, item, or door)",
+	"selected_kind": "kind of blue selection (self, figure, room_item, inventory, door)",
 	"door": "nearest or named door in this room",
 	"dir": "direction of the clicked or named door",
+	"effort": "client-local spellcasting speed (quick, fast, normal, careful, thorough)",
+	"cast_effort": "inline spellcasting speed word (empty when normal)",
 	"tell": "last player who sent you a tell",
 	"tellers": "recent players who sent tells",
 	"me": "your character name",

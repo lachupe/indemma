@@ -295,6 +295,8 @@ func _init() -> void:
 	shell.revert_asked.connect(revert_entry)
 	shell.delete_asked.connect(remove_entry)
 	shell.reset_asked.connect(reset_entry)
+	shell.duplicate_asked.connect(duplicate_entry)
+	shell.move_layer_asked.connect(move_layer_entry)
 
 func _populate_reaction_groups() -> void:
 	reaction_group_picker.clear()
@@ -695,6 +697,9 @@ func _validate_and_update() -> void:
 	shell.delete_button.disabled = picked_key.is_empty() or not RuleRows.own(picked_from)
 	shell.reset_button.disabled = idx != TYPE_REACTION or picked_key.is_empty() or not RuleRows.own(picked_from)
 	shell.save_button.disabled = empty_target or not err.is_empty()
+	var can_move: bool = RuleRows.own(picked_from) and not picked_key.is_empty() and not shell.layer_picker.is_item_disabled(1)
+	var move_label: String = "Move to %s" % (shell.layer_picker.get_item_text(1) if picked_from == "core" else "Core")
+	shell.set_rule_actions(not picked_key.is_empty(), can_move, move_label)
 	if not empty_target and not err.is_empty():
 		shell.set_status(err, &"warning")
 	else:
@@ -788,6 +793,53 @@ func reset_entry() -> void:
 	var has_shipped: bool = not _shipped_reaction_text(reaction_kind_field.text.strip_edges()).is_empty()
 	remove_entry()
 	shell.set_status("Restored built-in reaction." if has_shipped else "Removed reaction.", &"good" if has_shipped else &"text_dim")
+
+func duplicate_entry() -> void:
+	if picked_key.is_empty():
+		return
+	shell.clear_selection()
+	picked_from = ""
+	picked_key = ""
+	type_picker.disabled = false
+	shell.detail_title.text = "Duplicate line rule"
+	shell.set_origin("Duplicate", &"accent")
+	shell.fill_sections(_target_layer(), true)
+	shell.set_dirty(true)
+	_validate_and_update()
+	shell.set_status("Adjust the pattern, event kind, or label, then click Save to add a copy.", &"partial")
+
+func move_layer_entry() -> void:
+	if engine == null or not RuleRows.own(picked_from) or picked_key.is_empty() or shell.dirty:
+		return
+	if shell.layer_picker.is_item_disabled(1) or shell.save_button.disabled:
+		return
+	var from_name: String = picked_from
+	var old_key: String = picked_key
+	var from_layer: InputProfile = engine.core if from_name == "core" else engine.character
+	var to_index: int = 1 if from_name == "core" else 0
+	var to_layer: InputProfile = engine.core if to_index == 0 else engine.character
+	if to_layer.has_line(old_key):
+		var target_name: String = "Core" if to_index == 0 else shell.layer_picker.get_item_text(1)
+		shell.set_status("Not moved: %s already has this line rule." % target_name, &"warning")
+		return
+	var prev_idx: int = shell.layer_picker.selected
+	shell.layer_picker.select(to_index)
+	picked_from = ""
+	picked_key = ""
+	save_entry()
+	if engine.stopped() or shell.dirty:
+		shell.layer_picker.select(prev_idx)
+		return
+	var saved_key: String = picked_key if not picked_key.is_empty() else old_key
+	if from_layer.has_line(old_key):
+		engine.drop(from_layer, old_key)
+		engine.changed.emit("gags", from_layer)
+	refresh()
+	var found: int = shown.find_custom(func(row: Array) -> bool: return str(row[RuleRows.INFO]["key"]) == saved_key and str(row[3]) == to_layer.name)
+	if found >= 0:
+		pick(found)
+	var moved_to: String = "Core" if to_index == 0 else shell.layer_picker.get_item_text(1)
+	shell.set_status("Moved line rule to %s." % moved_to, &"good")
 
 func open_file() -> void:
 	if engine == null:

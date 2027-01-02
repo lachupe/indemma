@@ -3,10 +3,13 @@ extends VBoxContainer
 
 signal file_asked(path: String)
 signal guide_asked
+signal assign_slot_asked(alias_name: String)
+signal bind_key_asked(alias_name: String)
 
 const ALL_TABS: Array[String] = ["bindings", "aliases", "actions", "gags", "vars", "slots"]
 
 var engine: CommandEngine = null
+var usages_of: Callable
 var character_label: String = ""
 var shown: Array[Array] = []
 var picked_from: String = ""
@@ -15,6 +18,10 @@ var _syncing: bool = false
 
 var shell := RuleEditorShell.new()
 var name_field := LineEdit.new()
+var usage_row := HBoxContainer.new()
+var usage_label := HudStyle.text("", HudStyle.TINY_SIZE, &"text_dim")
+var assign_slot_button := Button.new()
+var bind_key_button := Button.new()
 var code_box := CommandCodeBox.new()
 var test_card := PanelContainer.new()
 var test_args := LineEdit.new()
@@ -38,6 +45,26 @@ func _init() -> void:
 	name_field.text_changed.connect(func(_t: String) -> void: _on_edited())
 	name_row.add_child(name_field)
 	shell.detail_body.add_child(name_row)
+
+	usage_row.name = "AliasUsageRow"
+	usage_row.add_theme_constant_override("separation", HudStyle.GAP_ROW)
+	usage_label.name = "AliasUsage"
+	usage_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	usage_label.clip_text = true
+	usage_row.add_child(usage_label)
+	HudStyle.window_button(assign_slot_button, "Assign to Slot…", &"", func() -> void:
+		var nm: String = name_field.text.strip_edges()
+		if not nm.is_empty():
+			assign_slot_asked.emit(nm))
+	assign_slot_button.name = "AssignAliasToSlot"
+	usage_row.add_child(assign_slot_button)
+	HudStyle.window_button(bind_key_button, "Bind Key…", &"", func() -> void:
+		var nm: String = name_field.text.strip_edges()
+		if not nm.is_empty():
+			bind_key_asked.emit(nm))
+	bind_key_button.name = "BindAliasToKey"
+	usage_row.add_child(bind_key_button)
+	shell.detail_body.add_child(usage_row)
 
 	code_box.set_chips(PackedStringArray(["$0", "$1", "$2", "$target", "$door", "$tell"]))
 	code_box.changed.connect(_on_edited)
@@ -79,6 +106,8 @@ func _init() -> void:
 	shell.save_asked.connect(save_entry)
 	shell.revert_asked.connect(revert_entry)
 	shell.delete_asked.connect(remove_entry)
+	shell.duplicate_asked.connect(duplicate_entry)
+	shell.move_layer_asked.connect(move_layer_entry)
 
 func bind(with_engine: CommandEngine, label: String) -> void:
 	engine = with_engine
@@ -225,12 +254,74 @@ func _validate_and_update() -> void:
 	problems.append_array(code_box.syntax_problems())
 	shell.delete_button.disabled = picked_key.is_empty() or not RuleRows.own(picked_from)
 	shell.save_button.disabled = alias_name.is_empty() or code_box.joined_commands().is_empty() or not problems.is_empty()
+	var can_move: bool = RuleRows.own(picked_from) and not picked_key.is_empty() and not shell.layer_picker.is_item_disabled(1)
+	var move_label: String = "Move to %s" % (shell.layer_picker.get_item_text(1) if picked_from == "core" else "Core")
+	shell.set_rule_actions(not picked_key.is_empty(), can_move, move_label)
+	_update_usage(alias_name)
 	if not problems.is_empty():
 		shell.set_status(" · ".join(problems), &"warning")
 	else:
 		var where: String = "Core" if shell.layer_picker.selected == 0 else shell.layer_picker.get_item_text(1)
 		shell.set_status("Ready · saves to %s" % where, &"good" if shell.dirty else &"text_dim")
 	_update_preview()
+
+func _update_usage(alias_name: String) -> void:
+	assign_slot_button.disabled = alias_name.is_empty()
+	bind_key_button.disabled = alias_name.is_empty()
+	if alias_name.is_empty():
+		usage_label.text = ""
+		return
+	var uses: PackedStringArray = usages_of.call(alias_name) if usages_of.is_valid() else PackedStringArray()
+	usage_label.text = "Used by: %s" % ", ".join(uses) if not uses.is_empty() else "Not assigned to any slot or key yet."
+
+func duplicate_entry() -> void:
+	if picked_key.is_empty():
+		return
+	shell.clear_selection()
+	picked_from = ""
+	picked_key = ""
+	shell.detail_title.text = "Duplicate alias"
+	shell.set_origin("Duplicate", &"accent")
+	shell.fill_sections(_target_layer(), true)
+	shell.set_dirty(true)
+	_validate_and_update()
+	shell.set_status("Change the alias name, then click Save to add a copy.", &"partial")
+	if name_field.is_inside_tree() and name_field.is_visible_in_tree():
+		name_field.grab_focus()
+
+func move_layer_entry() -> void:
+	if engine == null or not RuleRows.own(picked_from) or picked_key.is_empty() or shell.dirty:
+		return
+	if shell.layer_picker.is_item_disabled(1) or shell.save_button.disabled:
+		return
+	var from_name: String = picked_from
+	var old_key: String = picked_key
+	var from_layer: InputProfile = engine.core if from_name == "core" else engine.character
+	var to_index: int = 1 if from_name == "core" else 0
+	var to_layer: InputProfile = engine.core if to_index == 0 else engine.character
+	var alias_name: String = name_field.text.strip_edges()
+	var full_key: String = "alias|" + alias_name
+	if to_layer.has_line(full_key):
+		var target_name: String = "Core" if to_index == 0 else shell.layer_picker.get_item_text(1)
+		shell.set_status("Not moved: %s already has %s." % [target_name, alias_name], &"warning")
+		return
+	var prev_idx: int = shell.layer_picker.selected
+	shell.layer_picker.select(to_index)
+	picked_from = ""
+	picked_key = ""
+	save_entry()
+	if engine.stopped() or shell.dirty:
+		shell.layer_picker.select(prev_idx)
+		return
+	if from_layer.has_line(old_key):
+		engine.drop(from_layer, old_key)
+		engine.changed.emit("aliases", from_layer)
+	refresh()
+	var found: int = shown.find_custom(func(row: Array) -> bool: return str(row[0]) == alias_name and str(row[3]) == to_layer.name)
+	if found >= 0:
+		pick(found)
+	var moved_to: String = "Core" if to_index == 0 else shell.layer_picker.get_item_text(1)
+	shell.set_status("Moved alias %s to %s." % [alias_name, moved_to], &"good")
 
 func _update_preview() -> void:
 	var steps: PackedStringArray = CommandCodeBox.lines_of(code_box.joined_commands())
@@ -248,8 +339,9 @@ func _update_preview() -> void:
 			var val: String = words[at - 1] if at - 1 < words.size() else ""
 			line = line.replace("$%d" % at, val)
 		if engine != null:
-			for vname: String in ["target", "door", "tell", "me"]:
-				var live_val: String = str(engine.vars.get(vname, ""))
+			for vname: String in ["target", "selected", "selected_kind", "door", "effort", "cast_effort", "tell", "me"]:
+				var raw_val: Variant = engine.value_of(vname, {})
+				var live_val: String = str(raw_val) if raw_val != null else ""
 				if not live_val.is_empty():
 					line = line.replace("$" + vname, live_val)
 		rendered.append("→ " + line.strip_edges())

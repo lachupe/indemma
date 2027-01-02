@@ -3,6 +3,7 @@ extends VBoxContainer
 
 signal file_asked(path: String)
 signal guide_asked
+signal assign_switch_asked(action_label: String)
 
 const ALL_TABS: Array[String] = ["bindings", "aliases", "actions", "gags", "vars", "slots"]
 const TYPE_ACTION: int = 0
@@ -35,7 +36,9 @@ var event_picker := OptionButton.new()
 var event_field := LineEdit.new()
 var event_desc := HudStyle.text("", HudStyle.TINY_SIZE, &"text_dim")
 var code_box := CommandCodeBox.new()
+var switch_row := HBoxContainer.new()
 var switch_tip := HudStyle.text("", HudStyle.TINY_SIZE, &"text_dim")
+var put_switch_button := Button.new()
 
 func _init() -> void:
 	name = "ActionsPage"
@@ -147,10 +150,20 @@ func _init() -> void:
 	code_box.changed.connect(_on_edited)
 	code_box.guide_asked.connect(func() -> void: guide_asked.emit())
 	shell.detail_body.add_child(code_box)
+	switch_row.name = "SwitchRow"
+	switch_row.visible = false
+	switch_row.add_theme_constant_override("separation", HudStyle.GAP_ROW)
 	switch_tip.name = "SwitchTip"
+	switch_tip.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	switch_tip.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	switch_tip.visible = false
-	shell.detail_body.add_child(switch_tip)
+	switch_row.add_child(switch_tip)
+	HudStyle.window_button(put_switch_button, "Put switch on Slot…", &"", func() -> void:
+		var lbl_now: String = label_field.text.strip_edges()
+		if not lbl_now.is_empty():
+			assign_switch_asked.emit(lbl_now))
+	put_switch_button.name = "PutSwitchOnSlot"
+	switch_row.add_child(put_switch_button)
+	shell.detail_body.add_child(switch_row)
 
 	shell.filter_changed.connect(func(_t: String) -> void: refresh())
 	shell.scope_changed.connect(func(_s: String) -> void: refresh())
@@ -159,13 +172,15 @@ func _init() -> void:
 	shell.copy_path_asked.connect(open_file)
 	shell.new_asked.connect(new_entry)
 	shell.row_picked.connect(pick)
-	shell.row_toggled.connect(switch_row)
+	shell.row_toggled.connect(switch_row_toggled)
 	shell.layer_changed.connect(func(_i: int) -> void:
 		shell.fill_sections(_target_layer(), picked_key.is_empty())
 		_validate_and_update())
 	shell.save_asked.connect(save_entry)
 	shell.revert_asked.connect(revert_entry)
 	shell.delete_asked.connect(remove_entry)
+	shell.duplicate_asked.connect(duplicate_entry)
+	shell.move_layer_asked.connect(move_layer_entry)
 
 func _populate_events() -> void:
 	event_picker.clear()
@@ -352,7 +367,7 @@ func revert_entry() -> void:
 	else:
 		new_entry()
 
-func switch_row(index: int, on: bool) -> void:
+func switch_row_toggled(index: int, on: bool) -> void:
 	if engine == null or index < 0 or index >= shown.size():
 		return
 	var action: Dictionary = shown[index][4] if shown[index][4] is Dictionary else {}
@@ -447,12 +462,15 @@ func _validate_and_update() -> void:
 				problems.append(why)
 		_update_pattern_test()
 	problems.append_array(code_box.syntax_problems())
-	switch_tip.visible = not lbl.is_empty()
-	if switch_tip.visible:
+	switch_row.visible = not lbl.is_empty() and not is_ev
+	if switch_row.visible:
 		switch_tip.text = "Toggleable on any Action Bar slot as Switch: %s" % lbl
 	var trigger_empty: bool = event_field.text.strip_edges().is_empty() if is_ev else pattern_field.text.strip_edges().is_empty()
 	shell.delete_button.disabled = picked_key.is_empty() or not RuleRows.own(picked_from)
 	shell.save_button.disabled = trigger_empty or code_box.joined_commands().is_empty() or not problems.is_empty()
+	var can_move: bool = RuleRows.own(picked_from) and not picked_key.is_empty() and not shell.layer_picker.is_item_disabled(1)
+	var move_label: String = "Move to %s" % (shell.layer_picker.get_item_text(1) if picked_from == "core" else "Core")
+	shell.set_rule_actions(not picked_key.is_empty(), can_move, move_label)
 	if not problems.is_empty():
 		shell.set_status(" · ".join(problems), &"warning")
 	else:
@@ -540,6 +558,53 @@ func remove_entry() -> void:
 	refresh()
 	new_entry()
 	shell.set_status("Deleted rule.", &"text_dim")
+
+func duplicate_entry() -> void:
+	if picked_key.is_empty():
+		return
+	shell.clear_selection()
+	picked_from = ""
+	picked_key = ""
+	type_picker.disabled = false
+	shell.detail_title.text = "Duplicate game event" if type_picker.selected == TYPE_EVENT else "Duplicate line action"
+	shell.set_origin("Duplicate", &"accent")
+	shell.fill_sections(_target_layer(), true)
+	shell.set_dirty(true)
+	_validate_and_update()
+	shell.set_status("Adjust the pattern, event, or label, then click Save to add a copy.", &"partial")
+
+func move_layer_entry() -> void:
+	if engine == null or not RuleRows.own(picked_from) or picked_key.is_empty() or shell.dirty:
+		return
+	if shell.layer_picker.is_item_disabled(1) or shell.save_button.disabled:
+		return
+	var from_name: String = picked_from
+	var old_key: String = picked_key
+	var from_layer: InputProfile = engine.core if from_name == "core" else engine.character
+	var to_index: int = 1 if from_name == "core" else 0
+	var to_layer: InputProfile = engine.core if to_index == 0 else engine.character
+	if to_layer.has_line(old_key):
+		var target_name: String = "Core" if to_index == 0 else shell.layer_picker.get_item_text(1)
+		shell.set_status("Not moved: %s already has this trigger." % target_name, &"warning")
+		return
+	var prev_idx: int = shell.layer_picker.selected
+	shell.layer_picker.select(to_index)
+	picked_from = ""
+	picked_key = ""
+	save_entry()
+	if engine.stopped() or shell.dirty:
+		shell.layer_picker.select(prev_idx)
+		return
+	var saved_key: String = picked_key if not picked_key.is_empty() else old_key
+	if from_layer.has_line(old_key):
+		engine.drop(from_layer, old_key)
+		engine.changed.emit("actions", from_layer)
+	refresh()
+	var found: int = shown.find_custom(func(row: Array) -> bool: return str(row[RuleRows.INFO]["key"]) == saved_key and str(row[3]) == to_layer.name)
+	if found >= 0:
+		pick(found)
+	var moved_to: String = "Core" if to_index == 0 else shell.layer_picker.get_item_text(1)
+	shell.set_status("Moved trigger to %s." % moved_to, &"good")
 
 func open_file() -> void:
 	if engine == null:

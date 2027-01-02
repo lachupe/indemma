@@ -40,6 +40,7 @@ const REPLACE_WORDS: String = "Replace & Save"
 
 var engine: CommandEngine = null
 var bindings: InputBindings = null
+var slot_name_of: Callable
 var character_label: String = ""
 var shown: Array[Array] = []
 var picked_from: String = ""
@@ -171,6 +172,8 @@ func _init() -> void:
 	shell.revert_asked.connect(revert_entry)
 	shell.delete_asked.connect(remove_entry)
 	shell.reset_asked.connect(reset_entry)
+	shell.duplicate_asked.connect(duplicate_entry)
+	shell.move_layer_asked.connect(move_layer_entry)
 
 func bind(with_engine: CommandEngine, with_bindings: InputBindings, label: String) -> void:
 	engine = with_engine
@@ -205,6 +208,13 @@ func open_for_key(query: String) -> void:
 		new_entry()
 		capture.set_input_text(wanted)
 		_on_capture_changed(wanted)
+
+func open_for_command(command: String) -> void:
+	open()
+	new_entry()
+	code_box.set_text_silent(command)
+	_on_bind_field_edited()
+	shell.set_status("Pick a key or mouse input for '%s', then click Save." % command, &"partial")
 
 func close_capture() -> void:
 	capture.end_capture()
@@ -336,8 +346,9 @@ func _fill_table() -> void:
 				item.set_custom_draw_callback(at, shell.strike_cell.bind(at))
 		var left_label: String = str(row[0]) if verb == "bind" else "#list " + str(row[0])
 		var command: String = str(row[2])
+		var shown_cmd: String = display_command(command, verb)
 		item.set_text(0, left_label)
-		item.set_text(1, RuleRows.summary(command, shell.filter.text) if not command.is_empty() else "(silenced)")
+		item.set_text(1, RuleRows.summary(shown_cmd, shell.filter.text) if not command.is_empty() else "(silenced)")
 		var covered: String = _built_in_under(str(row[RuleRows.INFO]["key"])) if over.is_empty() and str(row[3]) != "system" else ""
 		var from_text: String = RuleRows.shown_source(engine, str(row[3]), played)
 		item.set_text(2, from_text + (" · over" if not covered.is_empty() else ""))
@@ -569,6 +580,9 @@ func _validate_and_update() -> void:
 	shell.delete_button.text = "Silence key" if origin == "system" else "Delete"
 	shell.delete_button.disabled = raw.is_empty() or (row.is_empty() and not has_user_override)
 	shell.save_button.disabled = raw.is_empty() or not problems.is_empty()
+	var can_move: bool = RuleRows.own(picked_from) and not picked_key.is_empty() and not shell.layer_picker.is_item_disabled(1)
+	var move_label: String = "Move to %s" % (shell.layer_picker.get_item_text(1) if picked_from == "core" else "Core")
+	shell.set_rule_actions(not picked_key.is_empty(), can_move, move_label)
 	if not problems.is_empty():
 		shell.set_status(" · ".join(problems), &"warning")
 	else:
@@ -645,6 +659,9 @@ func _validate_list() -> void:
 	shell.delete_button.text = "Delete"
 	shell.delete_button.disabled = picked_key.is_empty() or not RuleRows.own(picked_from)
 	shell.save_button.disabled = lname.is_empty() or not problems.is_empty()
+	var can_move: bool = RuleRows.own(picked_from) and not picked_key.is_empty() and not shell.layer_picker.is_item_disabled(1)
+	var move_label: String = "Move to %s" % (shell.layer_picker.get_item_text(1) if picked_from == "core" else "Core")
+	shell.set_rule_actions(not picked_key.is_empty(), can_move, move_label)
 	if not problems.is_empty():
 		shell.set_status(" · ".join(problems), &"warning")
 	else:
@@ -775,6 +792,70 @@ func reset_entry() -> void:
 	refresh()
 	var played: String = RuleRows.played_name(engine, character_label)
 	shell.set_status(engine.reset_words(key, func(origin: String) -> String: return RuleRows.shown_source(engine, origin, played)), &"good")
+
+func display_command(command: String, verb: String) -> String:
+	if verb != "bind" or not slot_name_of.is_valid():
+		return command
+	var trimmed: String = command.strip_edges()
+	if not trimmed.begins_with("#slot "):
+		return command
+	var rest: String = trimmed.trim_prefix("#slot ").strip_edges()
+	if not rest.is_valid_int():
+		return command
+	var label: String = str(slot_name_of.call(rest.to_int()))
+	return "%s → %s" % [trimmed, label] if not label.is_empty() else command
+
+func duplicate_entry() -> void:
+	if picked_key.is_empty():
+		return
+	shell.clear_selection()
+	capture.end_capture()
+	_forget_pick()
+	kind_picker.disabled = false
+	shell.detail_title.text = "Duplicate cycle list" if kind_picker.selected == KIND_LIST else "Duplicate binding"
+	shell.set_origin("Duplicate", &"accent")
+	shell.save_button.text = "Save"
+	shell.set_dirty(true)
+	_validate_and_update()
+	shell.set_status("Change the key or list name, then click Save to add a copy.", &"partial")
+
+func move_layer_entry() -> void:
+	if engine == null or not RuleRows.own(picked_from) or picked_key.is_empty() or shell.dirty:
+		return
+	if shell.layer_picker.is_item_disabled(1) or shell.save_button.disabled:
+		return
+	var from_name: String = picked_from
+	var old_key: String = picked_key
+	var from_layer: InputProfile = engine.core if from_name == "core" else engine.character
+	var to_index: int = 1 if from_name == "core" else 0
+	var to_layer: InputProfile = engine.core if to_index == 0 else engine.character
+	if to_layer.has_line(old_key):
+		var target_name: String = "Core" if to_index == 0 else shell.layer_picker.get_item_text(1)
+		shell.set_status("Not moved: %s already has this binding." % target_name, &"warning")
+		return
+	var prev_idx: int = shell.layer_picker.selected
+	shell.layer_picker.select(to_index)
+	_forget_pick()
+	if kind_picker.selected == KIND_BIND:
+		var target_key: String = _binding_key()
+		move_onto = "bind|" + target_key if not target_key.is_empty() else old_key
+	save_entry()
+	if engine.stopped() or shell.dirty:
+		shell.layer_picker.select(prev_idx)
+		return
+	var saved_key: String = picked_key if not picked_key.is_empty() else old_key
+	if from_layer.has_line(old_key):
+		engine.drop(from_layer, old_key)
+		engine.changed.emit("bindings", from_layer)
+	if saved_key != old_key and from_layer == engine.character and from_layer.has_line(saved_key):
+		engine.drop(from_layer, saved_key)
+		engine.changed.emit("bindings", from_layer)
+	refresh()
+	var found: int = shown.find_custom(func(row: Array) -> bool: return str(row[RuleRows.INFO]["key"]) == saved_key and str(row[3]) == to_layer.name)
+	if found >= 0:
+		pick(found)
+	var moved_to: String = "Core" if to_index == 0 else shell.layer_picker.get_item_text(1)
+	shell.set_status("Moved to %s." % moved_to, &"good")
 
 func open_file() -> void:
 	if engine == null:

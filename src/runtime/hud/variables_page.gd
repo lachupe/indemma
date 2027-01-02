@@ -5,14 +5,18 @@ signal file_asked(path: String)
 
 const ALL_TABS: Array[String] = ["bindings", "aliases", "actions", "gags", "vars", "slots"]
 const BUILTIN_REF: Array[Array] = [
-	["$target", "Current combat/selected target word"],
-	["$door", "Current door word (set by door clicks or Shift+keypad)"],
-	["$me", "Your character's name"],
-	["$tell", "Player who sent you the last private tell"],
-	["$tellers", "Comma-separated list of recent tellers"],
-	["$follower", "Currently addressed follower for orders"],
-	["$map.door.<dir>", "Known door name in direction (north, east, …)"],
-	["$gmcp.Char.Vitals.hp", "Live GMCP vital value (read-only)"],
+	["target", "Current combat target (red target)"],
+	["selected", "Current blue selection word (ally, item, or door)"],
+	["selected_kind", "Kind of blue selection (self, figure, room_item, inventory, door)"],
+	["door", "Current door word (set by door clicks or Shift+keypad)"],
+	["effort", "Client-local spellcasting speed (quick, fast, normal, careful, thorough)"],
+	["cast_effort", "Inline spellcasting speed word (empty when normal)"],
+	["me", "Your character's name"],
+	["tell", "Player who sent you the last private tell"],
+	["tellers", "Comma-separated list of recent tellers"],
+	["follower", "Currently addressed follower for orders"],
+	["map.door.north", "Known door name in a direction (map.door.<dir>)"],
+	["gmcp.hp", "Live GMCP vital value (gmcp.*, read-only)"],
 ]
 
 var engine: CommandEngine = null
@@ -30,6 +34,7 @@ var usage_chip := Button.new()
 var persist_button := Button.new()
 var ref_toggle := Button.new()
 var ref_well := PanelContainer.new()
+var ref_values: Dictionary[String, Label] = {}
 
 func _init() -> void:
 	name = "VariablesPage"
@@ -85,7 +90,7 @@ func _init() -> void:
 	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	shell.detail_body.add_child(spacer)
 
-	HudStyle.bare_button(ref_toggle, "▸ Built-in & read-only variables ($target, $door, $gmcp…)", HudStyle.SMALL_SIZE)
+	HudStyle.bare_button(ref_toggle, "▸ Built-in & live variables ($target, $selected, $effort, $gmcp…)", HudStyle.SMALL_SIZE)
 	ref_toggle.name = "BuiltinVarsToggle"
 	ref_toggle.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	ref_toggle.pressed.connect(_toggle_ref)
@@ -97,12 +102,19 @@ func _init() -> void:
 	ref_col.add_theme_constant_override("separation", HudStyle.GAP_LIST_ROW)
 	ref_well.add_child(ref_col)
 	for entry: Array in BUILTIN_REF:
+		var var_key: String = str(entry[0])
 		var line := HBoxContainer.new()
 		line.add_theme_constant_override("separation", HudStyle.GAP)
-		var tok := HudStyle.text(str(entry[0]), HudStyle.TINY_SIZE, &"accent")
+		var tok := HudStyle.text("$" + var_key, HudStyle.TINY_SIZE, &"accent")
 		tok.add_theme_font_override(&"font", HudStyle.monospace())
-		tok.custom_minimum_size.x = 152.0
+		tok.custom_minimum_size.x = 128.0
 		line.add_child(tok)
+		var live_lbl := HudStyle.text("—", HudStyle.TINY_SIZE, &"text")
+		live_lbl.add_theme_font_override(&"font", HudStyle.monospace())
+		live_lbl.custom_minimum_size.x = 84.0
+		live_lbl.clip_text = true
+		ref_values[var_key] = live_lbl
+		line.add_child(live_lbl)
 		var desc := HudStyle.text(str(entry[1]), HudStyle.TINY_SIZE, &"text_dim")
 		desc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		line.add_child(desc)
@@ -122,6 +134,8 @@ func _init() -> void:
 	shell.save_asked.connect(save_entry)
 	shell.revert_asked.connect(revert_entry)
 	shell.delete_asked.connect(remove_entry)
+	shell.duplicate_asked.connect(duplicate_entry)
+	shell.move_layer_asked.connect(move_layer_entry)
 
 func bind(with_engine: CommandEngine, label: String) -> void:
 	engine = with_engine
@@ -144,6 +158,8 @@ func refresh() -> void:
 		picked_from = ""
 		picked_key = ""
 		shell.fill_sections(_target_layer(), true)
+	if ref_well.visible:
+		_refresh_builtin_ref()
 	_validate_and_update()
 
 func _target_layer() -> InputProfile:
@@ -267,7 +283,69 @@ func _on_edited() -> void:
 
 func _toggle_ref() -> void:
 	ref_well.visible = not ref_well.visible
-	ref_toggle.text = ("▾ " if ref_well.visible else "▸ ") + "Built-in & read-only variables ($target, $door, $gmcp…)"
+	ref_toggle.text = ("▾ " if ref_well.visible else "▸ ") + "Built-in & live variables ($target, $selected, $effort, $gmcp…)"
+	if ref_well.visible:
+		_refresh_builtin_ref()
+
+func _refresh_builtin_ref() -> void:
+	for var_key: String in ref_values:
+		var lbl: Label = ref_values[var_key]
+		var live_val: String = ""
+		if engine != null:
+			var raw: Variant = engine.value_of(var_key, {})
+			if raw != null:
+				live_val = str(raw)
+		lbl.text = live_val if not live_val.is_empty() else "—"
+		HudStyle.tint(lbl, &"text" if not live_val.is_empty() else &"text_dim")
+
+func duplicate_entry() -> void:
+	if picked_key.is_empty():
+		return
+	shell.clear_selection()
+	picked_from = ""
+	picked_key = ""
+	shell.detail_title.text = "Duplicate variable"
+	shell.set_origin("Duplicate", &"accent")
+	shell.fill_sections(_target_layer(), true)
+	shell.set_dirty(true)
+	_validate_and_update()
+	shell.set_status("Change the variable name, then click Save to add a copy.", &"partial")
+	if name_field.is_inside_tree() and name_field.is_visible_in_tree():
+		name_field.grab_focus()
+
+func move_layer_entry() -> void:
+	if engine == null or not RuleRows.own(picked_from) or picked_key.is_empty() or session_only_box.button_pressed or shell.dirty:
+		return
+	if shell.layer_picker.is_item_disabled(1) or shell.save_button.disabled:
+		return
+	var from_name: String = picked_from
+	var old_key: String = picked_key
+	var from_layer: InputProfile = engine.core if from_name == "core" else engine.character
+	var to_index: int = 1 if from_name == "core" else 0
+	var to_layer: InputProfile = engine.core if to_index == 0 else engine.character
+	var vname: String = name_field.text.strip_edges()
+	var full_key: String = "var|" + vname
+	if to_layer.has_line(full_key):
+		var target_name: String = "Core" if to_index == 0 else shell.layer_picker.get_item_text(1)
+		shell.set_status("Not moved: %s already defines $%s." % [target_name, vname], &"warning")
+		return
+	var prev_idx: int = shell.layer_picker.selected
+	shell.layer_picker.select(to_index)
+	picked_from = ""
+	picked_key = ""
+	save_entry()
+	if engine.stopped() or shell.dirty:
+		shell.layer_picker.select(prev_idx)
+		return
+	if from_layer.has_line(old_key):
+		engine.drop(from_layer, old_key)
+		engine.changed.emit("vars", from_layer)
+	refresh()
+	var found: int = shown.find_custom(func(row: Array) -> bool: return str(row[0]) == vname and str(row[3]) == to_layer.name)
+	if found >= 0:
+		pick(found)
+	var moved_to: String = "Core" if to_index == 0 else shell.layer_picker.get_item_text(1)
+	shell.set_status("Moved $%s to %s." % [vname, moved_to], &"good")
 
 func _copy_usage() -> void:
 	var vname: String = name_field.text.strip_edges()
@@ -288,6 +366,9 @@ func _validate_and_update() -> void:
 		problems.append("%s is no variable name (letters, digits, _ . -)" % vname)
 	shell.delete_button.disabled = vname.is_empty() or (picked_from != RuleRows.SESSION and not RuleRows.own(picked_from))
 	shell.save_button.disabled = vname.is_empty() or not problems.is_empty()
+	var can_move: bool = RuleRows.own(picked_from) and not picked_key.is_empty() and not session_only_box.button_pressed and not shell.layer_picker.is_item_disabled(1)
+	var move_label: String = "Move to %s" % (shell.layer_picker.get_item_text(1) if picked_from == "core" else "Core")
+	shell.set_rule_actions(not picked_key.is_empty(), can_move, move_label)
 	if not problems.is_empty():
 		shell.set_status(" · ".join(problems), &"warning")
 	elif session_only_box.button_pressed:

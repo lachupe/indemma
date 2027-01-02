@@ -2,6 +2,7 @@ class_name CharCopyResetDialog
 extends PanelContainer
 
 signal changed(character: String, words: String)
+signal slots_copy_requested(from_character: String, to_character: String)
 signal bindings_reset_asked
 signal ai_docs_asked
 
@@ -33,7 +34,9 @@ func _init() -> void:
 	column.add_child(intro)
 	ai_button.name = "ImportAi"
 	reset_keys_button.name = "ResetShippedKeys"
+	rules.allow_slot_copy = true
 	rules.changed.connect(func(character: String, words: String) -> void: changed.emit(character, words))
+	rules.slots_copy_requested.connect(func(from_char: String, to_char: String) -> void: slots_copy_requested.emit(from_char, to_char))
 	column.add_child(rules)
 	HudStyle.window_button(ai_button, "AI Setup & Convert…", &"", func() -> void: ai_docs_asked.emit())
 	HudStyle.tint(ai_button, &"accent")

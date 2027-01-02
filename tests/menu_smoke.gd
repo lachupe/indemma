@@ -608,8 +608,12 @@ func settings_checks(menu: EdgeMenu, registry: MenuRegistry) -> void:
 	var shown: Rect2 = settings.get_rect()
 	check(shown.position.is_equal_approx(area.position) and shown.size.x <= area.size.x + 0.5 and shown.size.y <= area.size.y + 0.5,
 		"the window stands in the free region, from its top: %s" % shown)
-	check(area == app.hud.full_dialog_region() and area.end.y <= app.hud.window_floor(),
-		"both dialog regions end above the bottom HUD: %s" % area)
+	var dialog_area: Rect2 = app.hud.full_dialog_region()
+	var bars_top: float = app.hud.bars.position.y if app.hud.bars.is_visible_in_tree() else app.hud.screen.y
+	if app.hud.strip.is_visible_in_tree():
+		bars_top = minf(bars_top, app.hud.strip.position.y)
+	check(dialog_area.end.y <= app.hud.window_floor() and area.end.y <= bars_top and area.position.x <= dialog_area.position.x,
+		"dialog and wide settings regions end above the bottom HUD (ADR 0491, 0622): %s" % area)
 	check(not app.hud.frame.visible or not settings.get_rect().intersects(app.hud.frame.get_rect()), "never over the player's frame (ADR 0344)")
 	settings.close()
 	await settle(1)

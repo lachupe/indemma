@@ -4,6 +4,7 @@ extends VBoxContainer
 signal file_asked(path: String)
 signal asked(what: String)
 signal rules_changed(character: String, words: String)
+signal slots_copy_requested(from_character: String, to_character: String)
 signal bindings_reset_asked
 
 var engine: CommandEngine = null
@@ -88,9 +89,12 @@ func _init() -> void:
 	var starter_card := _make_card("Character Starter, Copy & Backups",
 		"Switch starter, copy from another character, or restore a .bak backup. Graphics, Sound and HUD are untouched.")
 	var starter_body: VBoxContainer = starter_card[1]
+	rules_choice.allow_slot_copy = true
 	rules_choice.changed.connect(func(ch: String, words: String) -> void:
 		rules_changed.emit(ch, words)
 		refresh())
+	rules_choice.slots_copy_requested.connect(func(from_char: String, to_char: String) -> void:
+		slots_copy_requested.emit(from_char, to_char))
 	starter_body.add_child(rules_choice)
 	starter_body.add_child(HudStyle.rule())
 	var reset_row := HBoxContainer.new()

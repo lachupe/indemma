@@ -16,6 +16,8 @@ signal save_asked
 signal revert_asked
 signal delete_asked
 signal reset_asked
+signal duplicate_asked
+signal move_layer_asked
 
 const CUSTOM_SCOPE: String = "custom"
 const SIDE_BY_SIDE: float = 640.0
@@ -56,6 +58,8 @@ var detail := VBoxContainer.new()
 var detail_head := HBoxContainer.new()
 var detail_title := HudStyle.text("", HudStyle.BODY_SIZE, &"title")
 var origin_badge := HudStyle.text("", HudStyle.TINY_SIZE, &"text_dim")
+var duplicate_button := Button.new()
+var move_layer_button := Button.new()
 var dirty_bar := HBoxContainer.new()
 var dirty_label := HudStyle.text("Unsaved changes", HudStyle.SMALL_SIZE, &"partial")
 var dirty_save := Button.new()
@@ -161,6 +165,14 @@ func _init() -> void:
 	origin_badge.name = "OriginBadge"
 	origin_badge.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	detail_head.add_child(origin_badge)
+	HudStyle.window_button(duplicate_button, "Duplicate", &"", func() -> void: duplicate_asked.emit())
+	duplicate_button.name = "Duplicate"
+	duplicate_button.visible = false
+	detail_head.add_child(duplicate_button)
+	HudStyle.window_button(move_layer_button, "Move to Core", &"", func() -> void: move_layer_asked.emit())
+	move_layer_button.name = "MoveLayer"
+	move_layer_button.visible = false
+	detail_head.add_child(move_layer_button)
 
 	dirty_bar.name = "DirtyGuard"
 	dirty_bar.visible = false
@@ -300,6 +312,15 @@ func set_origin(text: String, token: StringName = &"text_dim") -> void:
 	origin_badge.text = text
 	origin_badge.visible = not text.is_empty()
 	HudStyle.tint(origin_badge, token)
+
+func set_rule_actions(can_duplicate: bool, can_move: bool, move_label: String = "") -> void:
+	duplicate_button.visible = can_duplicate
+	duplicate_button.disabled = not can_duplicate
+	move_layer_button.visible = can_move
+	move_layer_button.disabled = not can_move or dirty
+	move_layer_button.tooltip_text = "Save or revert changes before moving" if can_move and dirty else ""
+	if not move_label.is_empty():
+		move_layer_button.text = move_label
 
 func set_status(text: String, token: StringName = &"text_dim") -> void:
 	status_label.text = text

@@ -2056,6 +2056,7 @@ func ensure_bindings_page() -> BindingsPage:
 		bindings_page.keymap_asked.connect(func() -> void:
 			if open_keymap_view.is_valid():
 				open_keymap_view.call())
+	bindings_page.slot_name_of = _slot_name_of
 	bindings_page.bind(engine, ports.ui.hud.bindings, character_display_name)
 	return bindings_page
 
@@ -2070,6 +2071,9 @@ func ensure_aliases_page() -> AliasesPage:
 		aliases_page = AliasesPage.new()
 		aliases_page.file_asked.connect(open_rules_file)
 		aliases_page.guide_asked.connect(open_client_docs)
+		aliases_page.assign_slot_asked.connect(assign_alias_to_slot)
+		aliases_page.bind_key_asked.connect(bind_alias_to_key)
+	aliases_page.usages_of = _alias_usages
 	aliases_page.bind(engine, character_display_name)
 	return aliases_page
 
@@ -2078,6 +2082,7 @@ func ensure_actions_page() -> ActionsPage:
 		actions_page = ActionsPage.new()
 		actions_page.file_asked.connect(open_rules_file)
 		actions_page.guide_asked.connect(open_client_docs)
+		actions_page.assign_switch_asked.connect(assign_action_switch_to_slot)
 	actions_page.bind(engine, character_display_name)
 	return actions_page
 
@@ -2101,6 +2106,7 @@ func ensure_files_page() -> RulesFilesPage:
 		files_page.file_asked.connect(open_rules_file)
 		files_page.asked.connect(on_dialog_asked)
 		files_page.rules_changed.connect(rules_file_changed)
+		files_page.slots_copy_requested.connect(copy_character_slots)
 		files_page.bindings_reset_asked.connect(func() -> void:
 			reset_bindings(func(words: String) -> void:
 				refresh_client_pages()
@@ -2134,6 +2140,119 @@ func open_slot_workbench(number: int) -> void:
 		open_settings_tab.call(SettingsWindow.SLOTS)
 	page.refresh()
 	page.pick(number)
+
+func _first_free_slot_number() -> int:
+	for row: ActionButtons in cell_rows():
+		if row == null:
+			continue
+		var free_place: int = row.first_free()
+		if free_place >= 0:
+			return row.first_slot + free_place
+	return 1
+
+func _slot_name_of(slot_num: int) -> String:
+	for row: ActionButtons in cell_rows():
+		if row == null:
+			continue
+		if slot_num >= row.first_slot and slot_num < row.first_slot + row.places:
+			var entry: Dictionary = row.entry_at(slot_num - row.first_slot)
+			if entry.is_empty():
+				return "(empty)"
+			return str(entry.get("name", entry.get("label", "")))
+	return ""
+
+func _alias_usages(alias_name: String) -> PackedStringArray:
+	var needle: String = alias_name.strip_edges().to_lower()
+	var out: PackedStringArray = []
+	if needle.is_empty():
+		return out
+	for row: ActionButtons in cell_rows():
+		if row == null:
+			continue
+		for entry: Dictionary in row.entries:
+			var cmd: String = str(entry.get("command", "")).strip_edges()
+			if _command_calls_alias(cmd, needle):
+				out.append("Slot %d" % (row.first_slot + row.place_of(entry)))
+	var all_binds: Dictionary = engine.effective_bindings()
+	var keys: Array = all_binds.keys()
+	keys.sort()
+	for k: Variant in keys:
+		var key_str: String = str(k)
+		var bound: Array = all_binds[k]
+		if _command_calls_alias(str(bound[0]).strip_edges(), needle):
+			out.append(InputBindings.shown_key(key_str))
+	return out
+
+static func _command_calls_alias(command: String, needle: String) -> bool:
+	if command.is_empty():
+		return false
+	for part: String in CommandEngine.split_commands(command, true):
+		if part.strip_edges().get_slice(" ", 0).to_lower() == needle:
+			return true
+	return false
+
+func assign_alias_to_slot(alias_name: String) -> void:
+	var clean: String = alias_name.strip_edges()
+	if clean.is_empty():
+		return
+	var page: SlotsPage = ensure_slots_page()
+	open_slot_workbench(_first_free_slot_number())
+	var idx: int = page.hold_names.find(SlotsPage.ALIAS_PREFIX + clean)
+	if idx >= 0:
+		page.holds.select(idx)
+		page.holds.item_selected.emit(idx)
+
+func bind_alias_to_key(alias_name: String) -> void:
+	var clean: String = alias_name.strip_edges()
+	if clean.is_empty():
+		return
+	var page: BindingsPage = ensure_bindings_page()
+	if open_settings_tab.is_valid():
+		open_settings_tab.call(SettingsWindow.BINDINGS)
+	page.open_for_command(clean)
+
+func assign_action_switch_to_slot(action_label: String) -> void:
+	var clean: String = action_label.strip_edges()
+	if clean.is_empty():
+		return
+	var page: SlotsPage = ensure_slots_page()
+	open_slot_workbench(_first_free_slot_number())
+	var switch_cmd: String = "#action !" + clean
+	var idx: int = page.hold_names.find(SlotsPage.SWITCH_PREFIX + switch_cmd)
+	if idx >= 0:
+		page.holds.select(idx)
+		page.holds.item_selected.emit(idx)
+	else:
+		page.customize_as_command()
+		page.label_field.text = clean
+		page.command_field.text = switch_cmd
+
+func copy_character_slots(from_character: String, to_character: String) -> void:
+	var store: ProfileStore = ports.session.profiles() if ports != null and ports.session != null else null
+	if store == null or ports.ui == null or ports.ui.hud == null:
+		return
+	var from_slug: String = ""
+	var to_slug: String = ""
+	for entry: Dictionary in store.list():
+		var slug: String = str(entry.get("slug", ""))
+		var full: Dictionary = store.load_profile(slug)
+		var played_key: String = InputProfile.slug(ProfileStore.plays_of(full) if not full.is_empty() else slug)
+		if played_key == InputProfile.slug(from_character):
+			from_slug = slug
+		if played_key == InputProfile.slug(to_character):
+			to_slug = slug
+	if from_slug.is_empty() or to_slug.is_empty() or from_slug == to_slug:
+		return
+	var dst: Dictionary = store.load_profile(to_slug)
+	if dst.is_empty():
+		return
+	if store.copy_groups(dst, from_slug, PackedStringArray([ProfileStore.GROUP_ACTION_BAR]), false) == OK:
+		var reloaded: Dictionary = store.load_profile(to_slug)
+		for row: ActionButtons in cell_rows():
+			if row != null and TypedRead.text(row.profile, "slug") == to_slug:
+				row.open_profile(store, reloaded)
+		if slots_page != null:
+			slots_page.refresh()
 
 func on_dialog_asked(what: String) -> void:
 	match what:
@@ -2190,6 +2309,7 @@ func open_copy_reset() -> void:
 		ports.ui.hud.add_popup(copy_reset)
 		DialogStack.join(copy_reset, copy_reset.close)
 		copy_reset.changed.connect(rules_file_changed)
+		copy_reset.slots_copy_requested.connect(copy_character_slots)
 		copy_reset.bindings_reset_asked.connect(func() -> void:
 			reset_bindings(func(words: String) -> void:
 				refresh_client_pages()
