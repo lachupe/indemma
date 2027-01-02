@@ -534,7 +534,8 @@ selected or it leaves. The fight line's Label ff sends `label <target> ff` and r
 once MMapper puts it in the room before, by `KnownRoute.walk()`: the shortest way over rooms entered and ways known, so
 Discovery mode never routes through a secret not found, and never into a deathtrap; a fight, any refusal of MUME's but a
 queued command, a step by hand, Escape, or arriving anywhere else stops it). `$target` and `$door` are the player's variables: `$target` follows the target (it is refilled
-whenever the target changed since it was set, a `#var target=...` of the player's own stands until then), `$door` is set
+whenever the target changed since it was set, a `#var target=...` of the player's own stands until then, and so does the word of
+a `#target WORD` nobody here answers to, which also drops the old target; Y is `#target $0`), `$door` is set
 by a click on a door (`CommandRunner.thing_at()` answers `door`, so `Left on door=#var door=$door` binds it), by the
 pick keys Ctrl+Alt+keypad DIR (`#var door=$map.door.west west`), by the doors pack's actions or by `#var`; until one is
 set it reads as bare `$map.door` (`CommandEngine.value_of()`). The door row's current door (`InputController.door_word()`)

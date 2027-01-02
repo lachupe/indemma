@@ -70,7 +70,7 @@ def prompting_keys(_shots_dir, by_cmd):
     k_gtell = g.key_for_command(by_cmd, lambda c: "gtell:" in c, "G")
     k_reply = g.key_for_command(by_cmd, lambda c: "-value=$tell" in c, "R")
     k_tell = g.key_for_command(by_cmd, lambda c: "-pick=tellers tell:" in c, "T")
-    k_target = g.key_for_command(by_cmd, lambda c: "target: #var target=$0" in c, "Y")
+    k_target = g.key_for_command(by_cmd, lambda c: "target: #target $0" in c, "Y")
     k_door = g.key_for_command(by_cmd, lambda c: "door: #var door=$0" in c, "X")
     k_wimpy = g.key_for_command(by_cmd, lambda c: "wimpy: wimpy $0" in c, "Ctrl+W")
     k_enter = g.key_for_command(by_cmd, lambda c: c == "#window line", "Enter")

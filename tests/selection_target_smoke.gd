@@ -87,6 +87,13 @@ func run() -> void:
 	check(targets.selected == ORC and commands.engine.vars.get("target", "") == "orc", "#target orc: the target, and $target follows: %s" % [commands.engine.vars])
 	commands.run("#select wolf")
 	check(targets.shown == WOLF and targets.selected == ORC and commands.engine.vars.get("target", "") == "orc", "#select leaves $target and the target alone")
+	await asked("Y", "wolf")
+	check(targets.selected == WOLF and commands.engine.vars.get("target", "") == "wolf", "Y and a name: the game's target, not only the word: %d" % targets.selected)
+	await asked("Y", "")
+	check(targets.selected == WOLF, "Enter on the word as it stands keeps the target")
+	await asked("Y", "troll")
+	check(targets.selected == -1 and commands.engine.vars.get("target", "") == "troll", "nobody here answers: no old target stays, $target keeps the word")
+	commands.run("#target orc")
 	commands.run("#target clear")
 	check(targets.selected == -1 and targets.shown == WOLF and not commands.engine.vars.has("target"), "#target clear leaves the selection: %d" % targets.shown)
 	var tab := InputEventKey.new()
@@ -114,6 +121,10 @@ func run() -> void:
 		check(commands.engine.vars.get("door", "") == "%s %s" % door, "a click on the %s sets $door: %s" % [door[0], commands.engine.vars.get("door", "")])
 	commands.run_bound("open $door")
 	check(link.sent == ["open gate north"], "and a bound command uses it: %s" % [link.sent])
+	await asked("X", "portcullis west")
+	check(commands.engine.vars.get("door", "") == "portcullis west" and app.hud.doors.explicit_word() == "portcullis west"
+		and targets.selection_word() == "portcullis west", "X and a door: $door, the door row and the selection all have it: %s" % app.hud.doors.explicit_word())
+	check(commands.engine.substitute("open $door", {}, false) == "open portcullis west", "and the open key sends it")
 	check(commands.game_var("door") == null and commands.game_var("target") == null, "the game no longer fills $door and $target")
 
 	# One #examine.
@@ -131,3 +142,10 @@ func run() -> void:
 	if not failed:
 		print("PASS: selection apart from the target; $target, $door the player's; one #examine")
 	end_test(1 if failed else 0)
+
+func asked(key: String, word: String) -> void:
+	app.commands.run(app.hud.bindings.command_for(InputBindings.PLAY, InputBindings.parse_chord(key).event()))
+	if not word.is_empty():
+		app.commands.prompt.field.text = word
+	app.commands.prompt.submit(app.commands.prompt.field.text)
+	await settle()

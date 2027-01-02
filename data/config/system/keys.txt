@@ -218,7 +218,7 @@
 #bind R=#prompt -pick=tellers -value=$tell reply: tell $0
 #bind G=#prompt gtell: tell group $0
 #bind N=#prompt narrate: narrate $0
-#bind Y=#prompt -value=$target target: #var target=$0
+#bind Y=#prompt -value=$target target: #target $0
 #bind X=#prompt -value=$door door: #var door=$0
 #bind Shift+X=#var door=exit
 #bind Ctrl+W=#prompt wimpy: wimpy $0

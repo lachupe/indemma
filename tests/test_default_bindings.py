@@ -116,7 +116,7 @@ class TheShippedKeys(unittest.TestCase):
     def test_everyday_keys(self) -> None:
         by_key = {(context, event, written): command for _, context, event, written, command in entries()}
         expected = {
-            "F": "look", "C": "score", "O": "#comms", "Y": "#prompt -value=$target target: #var target=$0",
+            "F": "look", "C": "score", "O": "#comms", "Y": "#prompt -value=$target target: #target $0",
             "Z": "#peek exits", "U": "pursue", "Alt+U": "track",
             "X": "#prompt -value=$door door: #var door=$0", "Shift+X": "#var door=exit",
             "F1": "#slot 1", "Shift+F": "escape", "H": "#change mood swap", "J": "#change cast swap",

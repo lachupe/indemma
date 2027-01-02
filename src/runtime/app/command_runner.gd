@@ -1312,10 +1312,15 @@ func target(args: String, context: Dictionary) -> void:
 		why = input_controller.target(word)
 	else:
 		var id: int = figure_of(args, context)
-		if id < 0 or ports.ui.combat == null:
+		if ports.ui.combat == null or (id < 0 and context.has("figure")):
 			why = "no such figure here"
-		else:
+		elif id >= 0:
 			ports.ui.combat.targets.select(id)
+		elif word != ports.ui.combat.targets.target_word().to_lower():
+			ports.ui.combat.targets.select(-1)
+			engine.vars["target"] = args.strip_edges()
+			on_var_set("target", args.strip_edges(), {})
+			why = "nobody here answers to %s; $target keeps the word" % args.strip_edges()
 	if not why.is_empty():
 		engine.said.emit("#target: " + why, true)
 	_begin()
