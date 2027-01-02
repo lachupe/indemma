@@ -79,7 +79,7 @@ func room_with_down(id: String, anchor: Dictionary, catalogue: MapCatalogue, is_
 	view.vertical_exits = ["down"]
 	view.anchors["exit:down"] = anchor
 	root.add_child(view)
-	view.build_vertical_exit("down")
+	view.finish_vertical_exit(view.begin_vertical_exit("down"))
 	return view
 
 func room_with_up(id: String, anchor: Dictionary, catalogue: MapCatalogue) -> MapRoomView:
@@ -91,7 +91,7 @@ func room_with_up(id: String, anchor: Dictionary, catalogue: MapCatalogue) -> Ma
 	view.vertical_exits = ["up"]
 	view.anchors["exit:up"] = anchor
 	root.add_child(view)
-	view.build_vertical_exit("up")
+	view.finish_vertical_exit(view.begin_vertical_exit("up"))
 	return view
 
 func ceiling_hole(view: MapRoomView) -> Rect2:

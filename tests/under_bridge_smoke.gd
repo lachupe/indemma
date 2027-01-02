@@ -564,6 +564,8 @@ func run() -> void:
 	for label: String in ["hidden_view", "cached frame", "stall wake"]:
 		reached_path(label, FISSURE)
 	app.navigator.confirm_room(BRIDGE)
+	if not await await_until(func() -> bool: return app.window.ladder.rung_of(BRIDGE) == RoomRung.PROPS, 60.0, "the bridge room's furniture"):
+		return
 	await walk_low()
 	await settle_scene()
 	await rebuilt_deck(BRIDGE, deck)

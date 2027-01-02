@@ -84,7 +84,6 @@ class Look:
     window_groups: tuple[WindowGroup, ...] = ()
     doorways: tuple[tuple[str, float], ...] = ()
     elven: bool = False
-    blind: bool = False
 
     @classmethod
     def from_saved(cls, saved: dict) -> Look:
@@ -520,16 +519,12 @@ class Build:
 
     def walls(self) -> None:
         look, spec = self.look, table()["types"][self.look.kind]
-        if not look.blind:
-            self.door()
+        self.door()
         half_door = table()["doors"][look.door][0] / 2 + (0.92 if look.porch else 0.35)
         further = dict(look.doorways)
         for side, word in sides_of(look).items():
             edge = self.wide[side] / 2 - 0.25
             if side == self.front:
-                if look.blind:
-                    self.wall(side, -self.wide[side] / 2, self.wide[side] / 2)
-                    self.footing(side, -self.wide[side] / 2, self.wide[side] / 2)
                 if look.window_sides is not None and "front" not in look.window_sides:
                     continue
                 spare = sorted(((-edge, look.shift - half_door), (look.shift + half_door, edge)), key=lambda gap: gap[0] - gap[1])
@@ -615,8 +610,6 @@ class Build:
                 up = round(look.high + min(self.rise * 0.36, 0.85), 3)
                 self.lay(f"gable_window/{side}", "home_window", self.on(side, 0.0, up, out), SIDES[side], material="home_paint", colour=look.shutter)
                 self.lay(f"gable_pane/{side}", "window_pane", self.on(side, 0.0, up, out + 0.005), SIDES[side], (0.88, 0.98, 0.08), "glass", shape="box")
-        if look.blind:
-            return
         if table()["types"][look.kind].get("hatch") and look.elven:
             self.lay("arch", "gable_arch", self.on(self.front, 0.0, look.high + 0.85, SKIN[look.wall] + 0.04),
                      SIDES[self.front], (2.6, 1.4, 0.12), "carved_wood", look.trim)
@@ -724,8 +717,6 @@ class Build:
         if "roof_holes" in self.look.wear or self.look.wall == "patch" or "sag" in self.look.wear:
             if self.look.doorways:
                 raise ValueError(f"{self.seed}: the broken house has no further doorway")
-            if self.look.blind:
-                raise ValueError(f"{self.seed}: the broken house is never blind")
             return self._ramshackle()
         self.walls()
         self.corners()
@@ -941,7 +932,7 @@ def laid(look: Look, seed: str, side: str, way: list[str] | None = None) -> dict
     name = seed.rpartition(":")[2]
     build = Build(look, name)
     rows = build.made()
-    shut = shut_front(build, way, rows) if way and not look.blind else []
+    shut = shut_front(build, way, rows) if way else []
     yaw = FACING[side] - SIDES[build.front]
     for row in rows + shut:
         for name in ("origin", "pivot"):
@@ -954,7 +945,7 @@ def laid(look: Look, seed: str, side: str, way: list[str] | None = None) -> dict
                 row[name] = round(row[name], 2)
     foot = turned(build.on(build.front, look.shift, 0.0), yaw)
     look_data = look.__dict__ | {"seed": seed}
-    for name in ("elven", "blind", "window_groups", "doorways"):
+    for name in ("elven", "window_groups", "doorways"):
         if not look_data[name]:
             del look_data[name]
     made = {"key": f"home-{look.kind}", "family": FAMILY, "placements": rows, "door_foot": [round(v, 4) for v in foot], "door_side": side, "look": look_data}

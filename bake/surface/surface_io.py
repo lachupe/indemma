@@ -207,8 +207,10 @@ def edge_houses(table):
     return (table or {}).get("houses") or []
 
 
-def surface_stage(solved, rooms, specs, info, fixed, deathtraps, realised, in_spaces, coarse, water, box, texels, fine, detail):
+def surface_stage(solved, rooms, specs, info, fixed, deathtraps, realised, in_spaces, coarse, water, box, texels, fine, detail, beside=None):
+    from bake.shared.common import Clock
     from bake.surface import surface_bake
+    clock = Clock()
     if water is None:
         water = np.zeros_like(coarse)
     extras = {"summits": solved.get("summits") or [], "rivers": solved.get("rivers") or [], "open_sides": solved.get("open_sides") or {},
@@ -253,13 +255,17 @@ def surface_stage(solved, rooms, specs, info, fixed, deathtraps, realised, in_sp
                              for i, host in sorted(under_water_of(rooms, in_spaces, realised).items(), key=lambda kv: int(kv[0]))}
     extras["room_cells"] = [list(c) for c in solved["room_cells"]]
     inputs = surface_inputs(rooms, specs, info, fixed, deathtraps, realised, coarse, water, box, texels, fine, detail, extras)
+    clock.lap("inputs gathered")
     if solved.get("dump"):
         import pickle
         with open(solved["dump"], "wb") as handle:
             pickle.dump(inputs, handle, protocol=4)
         log("  the surface's inputs written to %s" % solved["dump"])
+        clock.lap("inputs written")
     from bake.surface import constraint_pieces
     constraint_pieces.announce(solved.get("tile_keep"))
-    result = surface_bake.build(inputs, solved["mode"], solved.get("workers"), log, cache=solved.get("cache"), resume=solved.get("resume"), keep=solved.get("tile_keep"))
+    result = surface_bake.build(inputs, solved["mode"], solved.get("workers"), log, cache=solved.get("cache"), resume=solved.get("resume"), keep=solved.get("tile_keep"), beside=beside)
     result["old_fine"] = fine
+    clock.lap("surface")
+    log(clock.line("surface_stage"))
     return result

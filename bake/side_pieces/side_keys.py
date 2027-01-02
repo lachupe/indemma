@@ -325,7 +325,7 @@ class Memo:
             e = c.by_key.get(k) or {}
             keys[k] = sign(canon({"rec": c.sides.get(k), "edge": c.by_key.get(k), "geo": vars(g), "trimmed": c.trimmed.get(k), "taken": c.taken.get(k),
                              "openings": c.openings.get(k),
-                             "towered": c.towered.get(k), "gate_yield": k in c.gate_yield, "tower_gate": k in c.tower_gate,
+                             "towered": c.towered.get(k), "gate_yield": k in c.gate_yield, "village_way": c.village_ways.get(k), "tower_gate": k in c.tower_gate,
                              "material": c.materials.get(str(e.get("coarse"))), "ruin": sp.RUIN_MAKE.get(k), "rim": c.rims.get(k),
                              "corridors": cells_near(c.index, box, PAD), "walls": cells_near(c.walls, box, PAD)}))
             wide = (box[0] - MARGIN, box[1] - MARGIN, box[2] + MARGIN, box[3] + MARGIN)

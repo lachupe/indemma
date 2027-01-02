@@ -24,7 +24,7 @@ class ModelWater(unittest.TestCase):
     def test_every_pool_lies_over_the_floor_of_its_basin_and_under_the_rim(self) -> None:
         for name, row in watered().items():
             surfaces = part_mesh.read(ROOT / row["path"].removeprefix("res://"))
-            for level, radius in row["water"]["pools"]:
+            for level, radius in row["water"].get("pools", []):
                 beds = [any(y < level and way > 0 for y, way in crossings(surfaces, x, z)) for x, z in spots(radius * 0.98)]
                 self.assertTrue(all(beds), (name, level))
                 outside = [any(y > level for y, _ in crossings(surfaces, x * 1.06, z * 1.06)) for x, z in spots(radius) if x * x + z * z > (0.96 * radius) ** 2]
@@ -32,12 +32,22 @@ class ModelWater(unittest.TestCase):
 
     def test_water_falls_down_and_into_a_pool_of_the_same_model(self) -> None:
         for name, row in watered().items():
-            pools = row["water"]["pools"]
+            pools = row["water"].get("pools", [])
             for lip, start, foot, end, strands, half in row["water"].get("falls", []):
                 self.assertGreater(lip, foot, name)
                 self.assertGreaterEqual(end, start, name)
                 self.assertTrue(strands >= 1 and half > 0, name)
                 self.assertTrue(any(level == foot and end < radius for level, radius in pools), (name, foot))
+
+    def test_winding_water_goes_down_and_inwards(self) -> None:
+        for name, row in watered().items():
+            self.assertLessEqual(set(row["water"]), {"pools", "falls", "swirls", "still", "clear", "tint"}, name)
+            for swirl in row["water"].get("swirls", []):
+                self.assertEqual(len(swirl), 7, name)
+                top, wide, foot, narrow, turns, strands, half = swirl
+                self.assertGreater(top, foot, name)
+                self.assertTrue(wide > narrow > half > 0, name)
+                self.assertTrue(turns > 0 and strands >= 1 and strands == int(strands), name)
 
     def test_every_town_fountain_the_words_set_running_has_its_water_in_its_row(self) -> None:
         kind = json.loads((ROOT / "data" / "props" / "rules.json").read_text())["kinds"]["fountain"]

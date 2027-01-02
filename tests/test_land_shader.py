@@ -78,6 +78,13 @@ class Reads(unittest.TestCase):
         self.assertEqual(re.findall(r"(?<![A-Za-z_])texture\(", text_of(NEAR[0])), [])
 
 
+class Sun(unittest.TestCase):
+    def test_the_sun_takes_the_land_by_the_normal_that_leans_no_further_than_a_rooms_ground(self):
+        code = text_of(NEAR[1])
+        self.assertIn("lit_normal = slope_sun_normal(shaded_normal)", code)
+        self.assertEqual(re.findall(r"look\.normal\s*=\s*([^;]+);", code), ["lit_normal"])
+
+
 class Loops(unittest.TestCase):
     def test_every_near_loop_turns_as_often_at_any_elevation_and_reads_a_uniform_the_compiler_cannot_unroll(self):
         for shader in ENTRIES:

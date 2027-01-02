@@ -226,7 +226,9 @@ func leaf_middle(way: WayObject) -> Vector3:
 	return leaf.global_transform * leaf.mesh.get_aabb().get_center()
 
 func check_leaves_turn_away() -> void:
-	for far_frame: String in ["world", "space:behind"]:
+	for spec: Array in [["world", "kit"], ["space:behind", "kit"], ["space:behind", "course:drystone_wall"], ["space:behind", "course:cliff_face"]]:
+		var far_frame: String = spec[0]
+		var wall: String = spec[1]
 		var map := MapCatalogue.new()
 		var views: Array[MapRoomView] = []
 		for place: Array in [["90", 0.0], ["91", 4.0]]:
@@ -239,6 +241,7 @@ func check_leaves_turn_away() -> void:
 		bake_made_up(map)
 		var row: Dictionary = WayFixture.row_between("90", Grid.SIDES.find("east"), "91", {})
 		row["faces"]["b"]["frame"] = far_frame
+		row["faces"]["a"]["wall"] = wall
 		var doors := WayFixture.FakeDoors.new()
 		var ways: Array[WayObject] = [hung_side(views[0], map, doors, row, "a"), hung_side(views[1], map, doors, row, "b")]
 		if far_frame == "world":
@@ -252,8 +255,9 @@ func check_leaves_turn_away() -> void:
 			doors.open(key, body[1], true)
 			for index: int in ways.size():
 				var dx: float = leaf_middle(ways[index]).x - shut[index].x
-				var want: float = float(body[2]) if far_frame == "world" else (-1.0 if index == 0 else 1.0)
-				check(dx * want > 0.1, "far frame %s, seen from room %s, copy %d opens toward x %d (%.2f)" % [far_frame, body[0], index, int(want), dx])
+				var turns: bool = far_frame == "world" or (index == 0 and wall == "course:drystone_wall")
+				var want: float = float(body[2]) if turns else (-1.0 if index == 0 else 1.0)
+				check(dx * want > 0.1, "far frame %s, wall %s, seen from room %s, copy %d opens toward x %d (%.2f)" % [far_frame, wall, body[0], index, int(want), dx])
 			doors.open(key, body[1], false)
 		if far_frame == "world":
 			for view: MapRoomView in views:
@@ -573,10 +577,84 @@ func check_field_wall_gate() -> void:
 	root.remove_child(holder)
 	holder.free()
 
+func drawn_in_way(way: WayObject, leaf: MeshInstance3D) -> AABB:
+	return WayLid.leaf_bounds(leaf, way.global_transform.affine_inverse() * leaf.global_transform)
+
+func check_leaves_fold_back() -> void:
+	var map := MapCatalogue.new()
+	for id: String in ["90", "91"]:
+		map.room_table.add({"room_id": id, "map_position_enu": [int(id), 0, 0]})
+	var view := MapRoomView.new()
+	view.id = "90"
+	root.add_child(view)
+	bake_made_up(map)
+	var doors := WayFixture.FakeDoors.new()
+	for side: int in Grid.SIDES.size():
+		for width: float in [1.4, 2.7]:
+			for faces: int in [1, 2]:
+				var row: Dictionary = WayFixture.row_between("90", side, "91", {}, false, width)
+				if faces == 2:
+					row["faces"]["b"]["frame"] = "space:behind"
+				else:
+					(row["faces"] as Dictionary).erase("b")
+				check_folded(view, map, doors, row, width, "%s, %.1f wide, %d faced" % [Grid.SIDES[side], width, faces])
+	for spec: Array in [["kit", "world"], ["course:drystone_wall", "space:behind"]]:
+		var row: Dictionary = WayFixture.row_between("90", Grid.SIDES.find("east"), "91", {})
+		row["faces"]["a"]["wall"] = spec[0]
+		row["faces"]["b"]["frame"] = spec[1]
+		var way: WayObject = hung_side(view, map, doors, row, "a")
+		for leaf: MeshInstance3D in WayObject.hung_leaves(way):
+			check(Door.of(leaf).open_angle >= WayLid.DOOR_SWING - 0.001 and Door.of(leaf).open_angle <= WayLooks.SLAB_SWING + 0.001,
+				"wall %s, far frame %s: the leaf is not folded back (%.2f)" % [spec[0], spec[1], Door.of(leaf).open_angle])
+		drop_way(way)
+	var cornered: Dictionary = WayFixture.row_between("90", Grid.SIDES.find("east"), "91", {})
+	cornered["faces"]["b"]["frame"] = "space:behind"
+	cornered["faces"]["a"]["window"]["at"] = [2.0, OverlaySchema.ROOM_HALF - 2.0]
+	var near_corner: WayObject = hung_side(view, map, doors, cornered, "a")
+	WayObject.hold_open(view, true)
+	for leaf: MeshInstance3D in WayObject.hung_leaves(near_corner):
+		var door: Door = Door.of(leaf)
+		leaf.transform = door.transform_at(door.open_angle)
+		var lies: AABB = near_corner.transform * drawn_in_way(near_corner, leaf)
+		var far: float = maxf(absf(lies.position.z), absf(lies.end.z))
+		check(door.open_angle > PI / 2.0 and door.open_angle < PI and far <= OverlaySchema.ROOM_HALF and far >= OverlaySchema.ROOM_HALF - 0.4,
+			"with no room beside the opening the leaf turns until it meets the corner wall (%.2f, out to %.2f)" % [door.open_angle, far])
+	drop_way(near_corner)
+	root.remove_child(view)
+	view.free()
+	doors.free()
+
+func drop_way(way: WayObject) -> void:
+	var holder: Node = way.get_parent()
+	holder.get_parent().remove_child(holder)
+	holder.free()
+
+func check_folded(view: MapRoomView, map: MapCatalogue, doors: Node, row: Dictionary, width: float, label: String) -> void:
+	var way: WayObject = hung_side(view, map, doors, row, "a")
+	var leaves: Array[MeshInstance3D] = WayObject.hung_leaves(way)
+	check(not leaves.is_empty(), "%s: a leaf hangs" % label)
+	var shut: Array[AABB] = []
+	for leaf: MeshInstance3D in leaves:
+		shut.append(drawn_in_way(way, leaf))
+	WayObject.hold_open(view, true)
+	for index: int in leaves.size():
+		var door: Door = Door.of(leaves[index])
+		if door.tween != null and door.tween.is_valid():
+			door.tween.custom_step(Door.SWING_SECONDS * 2.0)
+		var open: AABB = drawn_in_way(way, leaves[index])
+		var gap: float = shut[index].position.z - open.end.z
+		check(open.size.z <= shut[index].size.z + 0.01 and absf(open.size.x - shut[index].size.x) < 0.01,
+			"%s: the open leaf lies parallel to its wall (%s)" % [label, open])
+		check(gap >= -0.01 and gap <= 0.1, "%s: it lies on the wall's room face, neither in it nor off it (%.2f)" % [label, gap])
+		check(open.position.x >= width * 0.5 - 0.02 or open.end.x <= -width * 0.5 + 0.02,
+			"%s: it lies beside the opening (%s)" % [label, open])
+	drop_way(way)
+
 func run() -> void:
 	check_mouth_openings()
 	check_mouth_door_as_hung()
 	check_leaves_turn_away()
+	check_leaves_fold_back()
 	check_knob_leaves()
 	check_boulder_fits()
 	check_rolled_clear()

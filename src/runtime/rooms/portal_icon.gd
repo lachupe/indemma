@@ -61,9 +61,10 @@ var space: StringName = &""
 var origin: String = ""
 var pieces: Array[MeshInstance3D] = []
 var glows: Array[GeometryInstance3D] = []
+var houses_ahead: Array[OutsideHouse] = []
+var portal_ahead: HouseDraft
 var faded: bool = false
 var unlit: bool = false
-var shell_panes: MultiMeshInstance3D = null
 var extent := AABB()
 var earthen: bool = false
 var model_path: String = ""
@@ -78,6 +79,11 @@ const DOOR_LEAF_MIDDLE: StringName = &"door_leaf_middle"
 static func named_model(record: Dictionary) -> String:
 	var path: String = str(record.get("model", ""))
 	return "" if path.is_empty() or path == EntranceModels.BUILT else path
+
+func take_portal_ahead() -> HouseDraft:
+	var held: HouseDraft = portal_ahead
+	portal_ahead = null
+	return held
 
 func build(record: Dictionary, look: Dictionary) -> void:
 	model_look = look
@@ -110,7 +116,7 @@ func build(record: Dictionary, look: Dictionary) -> void:
 		attach_inhabited_porch(kind, record)
 		return
 	if kind in ["house", "hut", "cave", "door"] and str(record.get("kind", "")) != "barrow" and not smial(record) \
-			and (not hand_hole.is_empty() or (str(record.get("model", "")).is_empty() and home(record))) and build_home(across, deep, hand_hole):
+			and (not hand_hole.is_empty() or (str(record.get("model", "")).is_empty() and home(record) and OldKit.front_stands(catalogue_of(), space))) and build_home(across, deep, hand_hole):
 		refresh_extent()
 		attach_inhabited_porch(kind, record)
 		return
@@ -130,6 +136,9 @@ func build(record: Dictionary, look: Dictionary) -> void:
 		return
 	var entrance: String = "" if record.has("stairwell") or (kind in ["house", "hut"] and (smial(record) or home(record))) else str(record.get(ENTRANCE_PIECE, ""))
 	if not entrance.is_empty() and build_entrance(entrance, record, across, deep, levels):
+		refresh_extent()
+		return
+	if kind in OldKit.BUILT_ICONS and not OldKit.front_stands(catalogue_of(), space):
 		refresh_extent()
 		return
 	match kind:
@@ -158,12 +167,11 @@ func build(record: Dictionary, look: Dictionary) -> void:
 				build_barrow(across, deep, look, record)
 			else:
 				build_door(across, deep, look)
-		"town":
-			for part: Array in TownModel.walled(across, deep, look, look_seed(), town_gates(record), str(record.get("town_gate", "")) == "great"):
-				add_piece(part[0], Transform3D.IDENTITY, part[1], str(part[2]))
-		"village":
-			for part: Array in TownModel.village(across, deep, look, look_seed(), in_shire(record)):
-				add_piece(part[0], Transform3D.IDENTITY, part[1], str(part[2]))
+		"town", "village":
+			if in_shire():
+				build_hole(across, deep, look)
+			elif not CampOutside.quiet_house(self, across, deep):
+				build_house(across, deep, look)
 		"ship":
 			for part: Array in ShipModel.pieces(record, across, deep):
 				var material: Material = OpeningDark.volume(part[0], Vector3.UP, part[2]) \
@@ -343,10 +351,7 @@ func place_shell(path: String, draft: HouseDraft, label: String) -> bool:
 		var piece := add_piece(mesh, turn * pose, material, label)
 		DrawReach.cast(piece)
 		PieceSurfaces.dress(piece, {&"house_shade": HouseKitCrown.shade_of(str(space))})
-	if not house.panes.poses.is_empty():
-		shell_panes = house.panes.node()
-		shell_panes.transform = turn
-		add_child(shell_panes)
+	add_glass(house.panes, turn)
 	glows.append_array(ChimneySmoke.of_plan(self, plan, turn, ChimneySmoke.hearth_of(catalogue_of(), TypedRead.arr(plan, "rooms")), look_seed()))
 	set_meta(HouseKitCrown.DOOR_FOOT_META, turn * HouseKitCrown.plan_foot(plan))
 	set_meta(HouseKitCrown.DOOR_SIDE_META, "north")
@@ -404,6 +409,15 @@ static func warm_drawn() -> Array[Dictionary]:
 	drawn.append({"material": MaterialLibrary.front_depth(BaseMaterial3D.CULL_BACK, SeeThroughOrder.MODEL_DEPTH), "on": Palette.fade_sources()})
 	return drawn
 
+static func model_parts(path: String) -> Array[Array]:
+	var found: Array[Array] = []
+	var scene: PackedScene = KitLoad.scene(path)
+	if scene != null:
+		var root: Node = scene.instantiate()
+		model_meshes(root, Transform3D(Basis(Vector3.UP, PI)), found)
+		root.free()
+	return found
+
 static func model_meshes(node: Node, frame: Transform3D, found: Array[Array]) -> void:
 	var here: Transform3D = frame * (node as Node3D).transform if node is Node3D else frame
 	var view := node as MeshInstance3D
@@ -422,22 +436,7 @@ static func model_meshes(node: Node, frame: Transform3D, found: Array[Array]) ->
 	for child: Node in node.get_children():
 		model_meshes(child, here, found)
 
-func town_gates(record: Dictionary) -> Array[int]:
-	var gates: Array[int] = [1]
-	var root: Node = get_parent()
-	var catalogue: MapCatalogue = root.get("catalogue") as MapCatalogue if root != null else null
-	if catalogue == null:
-		return gates
-	var outside: Dictionary[String, bool] = {}
-	for crossing: Array in SpaceRead.crossings_of(catalogue.layout, record.get("id", &"")):
-		outside[str(crossing[2]) if catalogue.layout.frame_of(str(crossing[0])) == record.get("id", &"") else str(crossing[0])] = true
-	if outside.size() > 1:
-		gates.append(3)
-	if outside.size() > 3:
-		gates.append_array([0, 2])
-	return gates
-
-func in_shire(record: Dictionary) -> bool:
+func in_shire() -> bool:
 	var root: Node = get_parent()
 	var catalogue: MapCatalogue = root.get("catalogue") as MapCatalogue if root != null else null
 	var overlay: MapOverlay = root.get("overlay") as MapOverlay if root != null else null
@@ -1400,6 +1399,13 @@ func add_piece(mesh: Mesh, placement: Transform3D, material: Material, label: St
 		PieceSurfaces.fade(view, PieceSurfaces.IN_WAY, true, look_in_way)
 	return view
 
+func add_glass(panes: HouseKitCrown.Panes, placement: Transform3D) -> void:
+	if panes.poses.is_empty():
+		return
+	var piece: MeshInstance3D = add_piece(panes.mesh(), placement, MaterialLibrary.shaded(HouseKitCrown.WINDOW_SHADER), "HouseKitWindowPanes")
+	DrawReach.none(piece)
+	WindowLight.follow_night_on(piece, WindowLight.rows_of(panes.poses, panes.data))
+
 func add_skin(mesh: Mesh, placement: Transform3D, label: String) -> MeshInstance3D:
 	if model_coats.is_empty():
 		return null
@@ -1417,8 +1423,6 @@ func set_faded(value: bool) -> void:
 	if value == faded:
 		return
 	faded = value
-	if shell_panes != null:
-		shell_panes.visible = not value
 	show_glows()
 	for piece: MeshInstance3D in pieces:
 		PieceSurfaces.fade(piece, PieceSurfaces.IN_WAY, value, look_in_way)
@@ -1426,6 +1430,9 @@ func set_faded(value: bool) -> void:
 func look_in_way(material: Material, piece: GeometryInstance3D) -> Material:
 	if piece.has_meta("faded_material"):
 		return piece.get_meta("faded_material") as Material
+	var glass := material as ShaderMaterial
+	if glass != null and glass.shader == HouseKitCrown.WINDOW_SHADER:
+		return Palette.with_values(glass, {&"over_head": FADE_OPACITY})
 	return MaterialLibrary.faded_model(material, FADE_OPACITY)
 
 func show_glows() -> void:

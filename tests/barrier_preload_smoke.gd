@@ -182,6 +182,35 @@ func check_edges() -> void:
 			var expected := reduced if GraphicsSettings.live_barrier_detail() == "light" else full
 			check(GpuReadback.arrays(cached, 0)[Mesh.ARRAY_VERTEX] == GpuReadback.arrays(expected, 0)[Mesh.ARRAY_VERTEX], "%s keeps the profile in the cache" % piece)
 
+func leaf_files_in(said: Variant, found: Dictionary[String, bool]) -> void:
+	for key: Variant in (said as Dictionary if said is Dictionary else {}):
+		var held: Variant = said[key]
+		if held is Dictionary:
+			leaf_files_in(held, found)
+		elif key == "file" and str(held).ends_with(".glb"):
+			found[str(held)] = true
+
+func way_leaves_ahead() -> void:
+	var files: Dictionary[String, bool] = {}
+	var rows: Dictionary = TypedRead.dict(TypedRead.dict(TypedRead.dict_of(JsonFile.read("res://data/world/edges.json.gz")), "sides"), "rows")
+	for row: Variant in rows.values():
+		leaf_files_in(TypedRead.dict(TypedRead.dict_of(row), "leaf"), files)
+	for edge: String in rows:
+		var gate: Dictionary = HouseKitCrown.gate_model(edge)
+		for part: String in TypedRead.dict(gate, "leaves").values().filter(func(said: Variant) -> bool: return said is String) + [TypedRead.text(gate, "gatehouse")]:
+			if not part.is_empty():
+				files[WayObject.part_file(part)] = true
+	check(files.size() > 20, "the ways of the map name their leaves' models: %d" % files.size())
+	for path: String in files:
+		if not ResourceLoader.exists(path):
+			continue
+		var made: Mesh = ModelMeshes.found(CaveKit.FILE_KEY + path)
+		check(made != null, "the way leaf %s is made ahead" % path)
+		if made != null:
+			var row: Dictionary = ImportedPieces.leveled_row(path)
+			var scene := load(ModelTextures.resolve(path)) as PackedScene
+			check_eq(shape_of(made), shape_of(CaveKit.from_scene(scene) if row.is_empty() else NatureMeshes.from_scene(scene, row)), "%s: the same leaf" % path)
+
 func run() -> void:
 	kept_pieces()
 	await cancellation()
@@ -268,6 +297,7 @@ func run() -> void:
 			var path := WallKits.path_of(kit, piece)
 			if path.begins_with("res://assets/props/") and ResourceLoader.exists(path):
 				check(ModelMeshes.has(CaveKit.FILE_KEY + path), "%s keeps its %s prop preload" % [kit, piece])
+	way_leaves_ahead()
 	var copies_before: int = GpuReadback.count()["copies"]
 	var wall_path: String = CaveKit.path_of("wall", WallKits.DEFAULT_FAMILY)
 	var wall: Mesh = CaveKit.mesh("wall")

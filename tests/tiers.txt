@@ -350,6 +350,7 @@ path_marker_drape_smoke fast
 inside_front_smoke fast
 opening_record_smoke fast
 mouth_approach_smoke fast
+found_land_smoke fast
 gate_tower_smoke fast
 placement_contract_smoke map own timeout=2400 -- --random=10
 placement_contract_smoke@full nightly timeout=2400 -- --random=300
@@ -416,6 +417,7 @@ body_scale_smoke map
 buildings_smoke parked
 campfire_smoke fast
 ceilings_smoke map own
+silver_chains_smoke map own
 character_sheet_smoke fast
 containers_smoke fast
 context_menu_smoke fast
@@ -528,6 +530,10 @@ edge_pieces_once_smoke map
 side_one_drawer_smoke map
 plan_job_smoke fast
 way_builder_smoke fast
+way_drafts_smoke fast
+portal_draft_smoke fast
+wall_stuff_smoke fast
+trunk_middles_smoke fast
 cliff_side_agreement_smoke map
 water_level_agreement_smoke map
 overlay_stated_smoke fast
@@ -603,6 +609,7 @@ kit_darken_smoke fast
 plant_colour_smoke fast
 side_dressing_wood_smoke fast
 deck_one_walk_smoke fast
+silver_span_smoke fast
 land_way_out_smoke fast
 land_place_smoke fast
 land_place_agree_smoke fast
@@ -691,6 +698,7 @@ prop_floor_clear_smoke fast
 stretched_footprint_smoke fast
 bank_storey_smoke fast
 land_holes_smoke fast
+way_land_smoke fast
 made_for_smoke fast
 unseen_window_smoke fast
 error_ring_smoke fast
@@ -786,7 +794,7 @@ transcript_mode_smoke fast
 start_service_window_fit_smoke fast
 lying_items_footing_smoke fast
 dialog_transcript_smoke fast
-kit_warmer_smoke fast
+kit_warmer_smoke fast own
 arrow_way_smoke fast
 held_floor_land_smoke fast
 riding_eye_smoke fast
@@ -886,6 +894,8 @@ room_table_smoke map
 crowd_wells_smoke fast
 fight_wells_smoke fast
 log_house_inside_smoke map timeout=900
+whole_house_smoke map timeout=900
+old_kit_smoke map timeout=900
 plot_house_smoke fast
 village_lids_smoke fast
 lids_ahead_smoke fast
@@ -1069,3 +1079,9 @@ hidden_flight_smoke map
 stairs_in_sight_smoke map
 stair_trunks_smoke map
 cave_cap_ways_smoke fast
+street_row_smoke fast
+prop_filling_words_smoke fast
+prop_filling_smoke map
+ceiling_shaft_smoke map
+round_opening_floor_smoke map
+stair_landing_smoke map

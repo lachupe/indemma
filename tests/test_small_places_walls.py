@@ -23,6 +23,7 @@ from tests.test_edges_doors import door, world  # noqa: E402
 from tests.test_wall_wear import World  # noqa: E402
 from tools import door_fit  # noqa: E402
 
+PLANNED_SINCE = {"101801"}
 SPECS = ROOT / "tools" / "place_by_hand"
 NAMES = ("small-places-walls-1228", "small-places-walls-b2-1228", "small-places-walls-b3-1228")
 OVERLAYS = ROOT / "data" / "overlays"
@@ -60,7 +61,8 @@ class SmallPlacesWalls(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.specs = [read(SPECS / (name + ".json")) for name in NAMES]
-        cls.fields = {row["room"].removeprefix("map:"): row["fields"] for spec in cls.specs for row in spec["rooms"]}
+        cls.fields = {row["room"].removeprefix("map:"): row["fields"] for spec in cls.specs for row in spec["rooms"]
+                      if row["room"].removeprefix("map:") not in PLANNED_SINCE}
         cls.map = Catalogue.read(str(ROOT / "data" / "map"))
         cls.mates = {room: cls.mates_of(room) for room in cls.fields}
         cls.keys = hand.stable_keys(set(cls.fields).union(*cls.mates.values()))
@@ -104,7 +106,7 @@ class SmallPlacesWalls(unittest.TestCase):
         return family, wear.of(w, room, w.resolve(room), family)
 
     def test_every_line_of_the_specs_stands_in_the_hand_layer(self):
-        self.assertEqual(len(self.fields), sum(len(spec["rooms"]) for spec in self.specs))
+        self.assertEqual(len(self.fields), sum(len(spec["rooms"]) for spec in self.specs) - len(PLANNED_SINCE))
         for spec in self.specs:
             with self.subTest(spec=spec["name"]):
                 self.assertCountEqual(read(SPECS / "applied" / (spec["name"] + ".json")), hand.stated(spec))

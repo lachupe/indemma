@@ -3,6 +3,7 @@ extends "res://tests/test_support.gd"
 
 
 const LayoutOrder = preload("res://tests/layout_order_smoke.gd")
+const PropPlan = preload("res://src/shared/rooms/prop_plan.gd")
 
 var failed: bool = false
 var map: MapCatalogue = null
@@ -53,6 +54,7 @@ func run() -> void:
 	check_growth(views, overlay)
 	check_low_on_ways()
 	check_swings()
+	check_doorstep()
 	for view: MapRoomView in views.values():
 		view.free()
 	print("Active area smoke: %s" % ("FAILED" if failed else "OK"))
@@ -60,14 +62,14 @@ func run() -> void:
 
 func swung(leaf: Dictionary, states: Array = ["open", "closed"], leafless: bool = false) -> ActiveArea:
 	var area := ActiveArea.outdoor(Vector3.ZERO, ActiveArea.every_side())
-	area.reserve_swing({"states": states, "leaf": leaf, "faces": {"a": {"room": "1", "dir": "north", "leafless": leafless, "window": {"at": [0.0, 8.0]}}}},
+	area.reserve_swing({"states": states, "leaf": leaf, "faces": {"a": {"room": "1", "dir": "north", "leafless": leafless, "window": {"at": [0.0, 8.0], "depth": 1.0}}}},
 		"1", Grid.SIDES.find("north"))
 	return area
 
 func check_swings() -> void:
 	var cut := {"depth": 1.2}
 	var tall := {"file": "leaf", "size": [1.5, 3.0, 0.2]}
-	var swings: Dictionary[String, float] = {"plank": 1.2 + 0.6, "kit": 2.4 + 0.6, "field_gate": 2.4 - 0.6, "slab": 2.4 - 0.6, "thicket": 1.2}
+	var swings: Dictionary[String, float] = {"plank": 1.2 + 0.6, "kit": 2.4 + 0.6, "field_gate": 2.4 * sin(PI * 80.0 / 180.0) + 0.06 - 0.5, "slab": 2.4 - 0.6, "thicket": 1.2}
 	for kind: String in swings:
 		var leaf := {"kind": kind, "size": [2.4, 3.0], "opening": cut}
 		if kind == "kit":
@@ -86,6 +88,18 @@ func check_swings() -> void:
 	for kind: String in ["cloth", "none"]:
 		check(swung({"kind": kind, "size": [2.4, 3.0], "opening": cut}).swings.is_empty(), "%s sweeps no floor" % kind)
 	check(swung({"kind": "portcullis", "size": [2.4, 3.0], "opening": cut, "model": {"lift_frame": "world"}}).swings.is_empty(), "a gate that lifts sweeps no floor")
+
+func check_doorstep() -> void:
+	var inn := ActiveArea.outdoor(Vector3.ZERO, [Vector3(-4.0, 0.0, 8.0)])
+	var before := Vector3(-5.2, 0.0, 4.5)
+	check(inn.keeps_clear(before, 1.2) and inn.on_doorstep(before, 1.2), "a cart beside the slanted way still stands before the doorway")
+	check(not PropPlan.clear_lane(inn, before, 1.2, false), "nothing large is placed before a doorway off the middle of its side")
+	check(PropPlan.clear_lane(inn, before, 1.2, true), "a hand-placed piece keeps its place")
+	check(PropPlan.clear_lane(inn, Vector3(5.5, 0.0, 4.5), 1.2, false), "the rest of that side stays free for use")
+	var middle := ActiveArea.outdoor(Vector3.ZERO, ActiveArea.every_side())
+	for k: int in range(64):
+		var at := Vector3(-7.0 + 14.0 * (k % 8) / 7.0, 0.0, -7.0 + 14.0 * (k / 8) / 7.0)
+		check(PropPlan.clear_lane(middle, at, 0.6, false) == middle.keeps_clear(at, 0.6), "doorways in the middle of their sides change nothing at %s" % at)
 
 func check_low_on_ways() -> void:
 	var doors: Array[Vector3] = [Vector3(8.0, 0.0, 0.0)]

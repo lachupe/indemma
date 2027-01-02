@@ -125,7 +125,8 @@ def foot(laid, rid, direction, anchor, frame):
 
 def on_land(direction, anchor):
     kinds = UP_LAND_KINDS if direction == "up" else LAND_KINDS
-    return str(anchor.get("way", "")) in kinds and not ws.arrow_only(anchor)
+    stands = str(anchor.get("way", "")) in kinds or (direction == "down" and anchor.get("small_kind") == "slope")
+    return stands and not ws.arrow_only(anchor)
 
 
 def lowest_ground(laid, rid, direction, anchor):

@@ -18,6 +18,9 @@ var roofs: Dictionary[String, MapRoof] = {}
 var masses: Array[Node3D] = []
 var natural: bool = false
 var icon: PortalIcon
+var lay: DrapeJob
+var after_lay: Array[Callable] = []
+const LAY_STEP_USEC: int = 2000
 var ground: Node3D
 var cap: MeshInstance3D
 var cap_faded: bool = false
@@ -66,6 +69,36 @@ static func shell_plan(map: MapCatalogue, id: StringName) -> String:
 	var record: Dictionary = map.layout.space(id)
 	var path := TypedRead.text(record, "model")
 	return path if shelled(map.layout, record, TypedRead.text(record, "display")) and HouseKitCrown.is_shell(path) else ""
+
+static func portal_source(map: MapCatalogue, id: StringName) -> Dictionary:
+	var record: Dictionary = map.layout.space(id)
+	if record.is_empty():
+		return {}
+	var shown: String = str(record.get("display", "portal"))
+	if shown == "portal":
+		if str(record.get("outside", "")) == "none" or GemStand.fronts(map.layout, id) or not CampOutside.row_of(record).is_empty():
+			return {}
+	elif not stood_by_kit(map.layout, record, shown):
+		return {}
+	return HouseKitCrown.portal_source(map, str(id), map.layout.front_way(id), str(record.get("icon", "house")) != PortalIcon.WAYMARK)
+
+static func front_draft(map: MapCatalogue, overlay: MapOverlay, id: StringName) -> HouseDraft:
+	var record: Dictionary = map.layout.space(id)
+	if SpaceSchema.legend_house(record):
+		return LegendHouse.draft_of(map, overlay, record)
+	var src: Dictionary = portal_source(map, id)
+	return HouseDraft.of_portal(str(id), src) if not src.is_empty() else null
+
+static func stands_nothing(map: MapCatalogue, shown: Dictionary, id: StringName) -> bool:
+	return str(shown.get("outside", "")) == "none" and not CaveMouth.worded(map, shown) or GemStand.fronts(map.layout, id)
+
+static func stands_quiet_house(map: MapCatalogue, id: StringName) -> bool:
+	var record: Dictionary = map.layout.space(id)
+	if not str(record.get("icon", "")) in ["town", "village"] or not PortalIcon.named_model(record).is_empty() \
+			or not CampOutside.row_of(record).is_empty() or not portal_source(map, id).is_empty() or stands_nothing(map, record, id):
+		return false
+	var outside: String = str(map.layout.front_way(id).get("room", ""))
+	return not map.room_table.has(outside) or not BakedRooms.flag(map, outside, "shire")
 
 static func model_files(map: MapCatalogue, id: StringName) -> PackedStringArray:
 	var files := PackedStringArray()
@@ -160,12 +193,12 @@ func configure(map: MapCatalogue, visuals: MapOverlay, id: StringName, index: Bu
 	else:
 		transform = to_parent * RectIndex.footprint_transform(map.layout, id)
 		if SpaceSchema.legend_house(record):
-			var home := LegendHouse.build(self, map, visuals, record)
+			var home := LegendHouse.build(self, map, visuals, record, window.take_portal_draft(id) if window != null else null)
 			var lid := TypedRead.meta(home, &"lid") as MapRoof
 			if lid != null:
 				roofs[lid.anchor_id] = lid
 			return
-		if str(record.get("outside", "")) == "none" and not CaveMouth.worded(map, record) or GemStand.fronts(map.layout, id) or BuildingFront.side_drawn(self):
+		if stands_nothing(map, record, id) or BuildingFront.side_drawn(self):
 			return
 		if str(record.get("icon", "")) == "ship":
 			add_icon(record)
@@ -178,11 +211,17 @@ func configure(map: MapCatalogue, visuals: MapOverlay, id: StringName, index: Bu
 	build_ground()
 	ModelFooting.seat(self, origin, look())
 
+func way_key() -> String:
+	var way: Dictionary = EntranceModels.way_of(catalogue, record, entry)
+	return BuriedWays.key_of(str(way.get("room", entry.get("room", ""))), str(way.get("dir", entry.get("dir", ""))))
+
 func stand_model(shown: Dictionary, origin: Vector3i, ground_too: bool = false) -> void:
+	var key: String = way_key()
+	if BuriedWays.buried(catalogue, key.get_slice(":", 0), key.get_slice(":", 1)):
+		return
 	if BuildingFront.in_course(self):
 		if BuildingFront.stand_front(self, BuildingFront.course_shown(shown), origin, ground_too):
-			BuildingFront.record_opening(self, origin)
-			BuildingFront.mark_structure(self)
+			once_laid(mark_opening.bind(origin))
 		return
 	if not BuildingFront.stand_front(self, shown, origin, ground_too):
 		add_icon(shown)
@@ -193,15 +232,74 @@ func stand_model(shown: Dictionary, origin: Vector3i, ground_too: bool = false) 
 		CaveMouth.knob_stood(icon)
 		if icon != null and not icon.earthen:
 			var way: Dictionary = EntranceModels.way_of(catalogue, record, entry)
-			HouseDoor.adopt(catalogue, icon, str(way.get("room", entry.get("room", ""))), str(way.get("dir", entry.get("dir", ""))), icon.drop_piece)
+			once_laid(HouseDoor.adopt.bind(catalogue, icon, str(way.get("room", entry.get("room", ""))), str(way.get("dir", entry.get("dir", ""))),
+				icon.drop_piece))
+	once_laid(finish_standing.bind(origin))
+
+func finish_standing(origin: Vector3i) -> void:
 	ModelFooting.submerge(self, origin)
+	mark_opening(origin)
+
+func mark_opening(origin: Vector3i) -> void:
 	BuildingFront.record_opening(self, origin)
 	BuildingFront.mark_structure(self)
 
+func lay_later(job: DrapeJob) -> void:
+	if lay != null:
+		lay.cancel()
+	after_lay.clear()
+	lay = job
+	icon.visible = false
+	set_process(true)
+
+static func relight_panes(pieces: Array[MeshInstance3D]) -> void:
+	for piece: MeshInstance3D in pieces:
+		for child: Node in piece.get_children():
+			if child is WindowLight.PieceGlass:
+				(child as WindowLight.PieceGlass).relight()
+
+func once_laid(then: Callable) -> void:
+	if lay == null:
+		then.call()
+	else:
+		after_lay.append(then)
+
+func _ready() -> void:
+	set_process(lay != null)
+
+func _process(_delta: float) -> void:
+	FrameBudget.begin(&"settlement.lay")
+	lay_on()
+	FrameBudget.end(&"settlement.lay")
+
+func lay_on() -> void:
+	if lay == null:
+		set_process(false)
+		return
+	var until: int = Time.get_ticks_usec() + mini(LAY_STEP_USEC, FrameBudget.left_now(&"settlement.lay"))
+	if not lay.step(until):
+		return
+	relight_panes(lay.pieces)
+	lay = null
+	set_process(false)
+	for then: Callable in after_lay:
+		then.call()
+	after_lay.clear()
+	icon.visible = true
+
+func _notification(what: int) -> void:
+	if (what == NOTIFICATION_EXIT_TREE or what == NOTIFICATION_PREDELETE) and lay != null:
+		lay.cancel()
+
 func add_icon(shown: Dictionary) -> void:
 	icon = PortalIcon.new()
+	if window != null:
+		icon.houses_ahead = window.warmer.outside_houses(StringName(str(shown.get("id", ""))))
+		if not has_meta("side_door"):
+			icon.portal_ahead = window.take_portal_draft(space)
 	add_child(icon)
 	icon.build(BuildingFront.with_entrance(catalogue, shown, EntranceModels.way_of(catalogue, record, entry)), look())
+	icon.portal_ahead = null
 	WayCover.hang(icon, catalogue, TypedRead.text(entry, "room"), TypedRead.text(entry, "dir"))
 
 func free_door_as_hut(origin: Vector3i) -> void:
@@ -316,10 +414,14 @@ func configure_portal(map: MapCatalogue, visuals: MapOverlay, way: Dictionary, i
 		shown["model"] = EntranceModels.BUILT
 	var hand_outside: bool = str(way["by"]) == "hand"
 	if hand_outside:
+		var kept: Dictionary = layout.space(space)
+		var own: String = str(way["model"])
+		if own.is_empty() and str(way["icon"]) == str(kept.get("icon", "")):
+			own = str(kept.get("model", ""))
 		shown["icon"] = str(way["icon"])
 		shown.erase("smial_rooms")
-		if not str(way["model"]).is_empty():
-			shown["model"] = str(way["model"])
+		if not own.is_empty():
+			shown["model"] = own
 	var height: float = 0.0
 	if way.has("sized"):
 		height = -float(way.get("sink", 0.0))
@@ -863,6 +965,7 @@ func build_shell() -> void:
 	made.transform = layout.frame_transform(space).affine_inverse() * RectIndex.footprint_transform(layout, space)
 	if stood_by_kit(layout, record, display):
 		made.kind = str(record.get("icon", record.get("family", "house")))
+		made.portal_ahead = window.take_portal_draft(space) if window != null else null
 		if HouseKitCrown.build_portal(made, str(space)):
 			stand_shell(made)
 		else:

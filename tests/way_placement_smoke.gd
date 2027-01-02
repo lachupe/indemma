@@ -26,6 +26,7 @@ func run() -> void:
 	check(not OverlaySchema.valid_value("places", {"baked:x#0": {"size": [2, 3]}}), "Only vertical exits accept flight dimensions")
 	WayRules.use_rules(true)
 	synthetic_checks()
+	landing_checks()
 	root_step_checks()
 	well_checks()
 	plate_checks()
@@ -50,6 +51,67 @@ static func same_column(layout: MapLayout, id: String, anchor: Dictionary, far: 
 	var here: Vector3 = RectIndex.room_transform(layout, id, frame, origin) * WayShape.point(anchor)
 	var there: Vector3 = RectIndex.room_transform(layout, far, frame, origin) * WayShape.point(partner)
 	return maxf(absf(here.x - there.x), absf(here.z - there.z)) <= COLUMN_SLACK
+
+static func plan_frame(layout: MapLayout, id: String, frame: StringName, origin: Vector3i) -> Array:
+	var stands: Transform3D = RectIndex.room_transform(layout, id, frame, origin)
+	return [Vector2(stands.origin.x, -stands.origin.z), Vector2(stands.basis.x.length(), stands.basis.z.length()), layout.scale_of(id)]
+
+static func spot_in(frame: Array, end: Dictionary) -> Vector2:
+	var at: Array = end["at"]
+	return (frame[0] as Vector2) + Vector2(float(at[0]), float(at[1])) * (frame[1] as Vector2)
+
+static func box_in(frame: Array, end: Dictionary, key: String) -> Rect2:
+	var off: Array = end.get(key, [])
+	if off.size() < 4:
+		return Rect2()
+	var from := Vector2(float(off[0]), float(off[1]))
+	return Rect2(spot_in(frame, end) + from * float(frame[2]), (Vector2(float(off[2]), float(off[3])) - from) * float(frame[2]))
+
+static func meets_landing(down: Dictionary, up: Dictionary, deck: Array, below: Array) -> bool:
+	if not (bool(down.get("hand", false)) and bool(up.get("hand", false)) and bool(down.get("arrow", false)) and not bool(up.get("arrow", false))):
+		return false
+	if down.get("way") != "stairs" or up.get("way") != "stairs" or float(down.get("facing", -1.0)) != float(up.get("facing", -2.0)):
+		return false
+	var facing: int = roundi(float(up["facing"]))
+	var tread: Rect2 = box_in(below, up, "footprint_off")
+	var opening: Rect2 = box_in(deck, down, "opening_off")
+	if not facing in [0, 90, 180, 270] or not tread.has_area() or not opening.has_area():
+		return false
+	var axis: int = 0 if facing in [90, 270] else 1
+	var turn: float = 1.0 if facing in [180, 270] else -1.0
+	var foot: Vector2 = spot_in(below, up)
+	var back: Vector2 = spot_in(deck, down)
+	var rim: float = (deck[0] as Vector2)[axis] - turn * Grid.SIZE * 0.5 * (deck[1] as Vector2)[axis]
+	var head: float = tread.end[axis] if turn > 0.0 else tread.position[axis]
+	return turn * (rim - foot[axis]) > 0.0 and turn * (back[axis] - rim) >= 0.0 and absf(head - rim) <= COLUMN_SLACK \
+		and opening.position[axis] <= rim and rim <= opening.end[axis] \
+		and opening.position[1 - axis] <= foot[1 - axis] and foot[1 - axis] <= opening.end[1 - axis] \
+		and absf(foot[1 - axis] - back[1 - axis]) <= COLUMN_SLACK
+
+func landing_checks() -> void:
+	var deck: Array = [Vector2.ZERO, Vector2(0.5, 0.5), 0.5]
+	var below: Array = [Vector2.ZERO, Vector2.ONE, 1.0]
+	for side: Array in [[270, Vector2(1, 0)], [90, Vector2(-1, 0)], [180, Vector2(0, 1)], [0, Vector2(0, -1)]]:
+		var facing: int = side[0]
+		var along: Vector2 = side[1]
+		var reach: Vector2 = Vector2.ONE + along.abs()
+		var down: Dictionary = {"at": [-7.0 * along.x, -7.0 * along.y], "hand": true, "arrow": true, "way": "stairs", "facing": facing,
+			"opening_off": [-1.2, -1.2, 1.2, 1.2]}
+		var up: Dictionary = {"at": [-6.0 * along.x, -6.0 * along.y], "hand": true, "way": "stairs", "facing": facing,
+			"footprint_off": [-reach.x, -reach.y, reach.x, reach.y]}
+		check(meets_landing(down, up, deck, below), "A flight facing %d that ends at the rim of a raised floor meets its landing" % facing)
+		for change: Dictionary in [{"at": [-6.3 * along.x, -6.3 * along.y]}, {"at": [-6.0 * along.x + along.y, -6.0 * along.y + along.x]},
+				{"facing": (facing + 180) % 360}, {"hand": false}]:
+			check(not meets_landing(down, up.merged(change, true), deck, below), "A flight facing %d off its landing is caught: %s" % [facing, change])
+		check(not meets_landing(down.merged({"at": [-5.0 * along.x, -5.0 * along.y]}, true), up, deck, below),
+			"An opening facing %d that does not reach the rim is caught" % facing)
+
+static func ends_at_landing(layout: MapLayout, id: String, down: Dictionary, under: String, up: Dictionary) -> bool:
+	var frame: StringName = layout.frame_of(id)
+	if frame != layout.frame_of(under) or str(down.get("far", "")) != under or str(up.get("far", "")) != id:
+		return false
+	var origin: Vector3i = layout.cell_of(id)
+	return meets_landing(down, up, plan_frame(layout, id, frame, origin), plan_frame(layout, under, frame, origin))
 
 static func same_turn(a: float, b: float) -> bool:
 	return is_zero_approx(wrapf(a - b, -PI, PI))
@@ -509,7 +571,7 @@ func map_checks() -> void:
 						columns_apart.append("%s down: missing way up in %s" % [id, under])
 					elif not shell_or_spiral(end) and not shell_or_spiral(lower_end):
 						columns += 1
-						if not same_column(layout, id, anchor, under, partner):
+						if not same_column(layout, id, anchor, under, partner) and not ends_at_landing(layout, id, end, under, lower_end):
 							columns_apart.append("%s down %s / %s up %s" % [id, anchor["at"], under, partner["at"]])
 			if rule == "default" and WayShape.stairwell_rect(direction, anchor).get_center().y > 0.0:
 				var far: String = RoomWays.far_end(catalogue, id, direction)
@@ -521,7 +583,7 @@ func map_checks() -> void:
 					plate_south.append(id + ":" + direction)
 				else:
 					south.append(id + ":" + direction)
-	check(columns > 0 and columns_apart.is_empty(), "Linked ends share one point of the plan: %d checked, %d bad %s" % [
+	check(columns > 0 and columns_apart.is_empty(), "Linked ends share one point of the plan, or meet at a raised floor's rim: %d checked, %d bad %s" % [
 		columns, columns_apart.size(), columns_apart.slice(0, 8)])
 	var seated: int = 0
 	var walled: Array[String] = []

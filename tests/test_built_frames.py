@@ -13,7 +13,7 @@ from bake.edges import edge_pieces
 from bake.inputs import earthworks_spec, hillside_spec
 from bake.land import landform_field
 from bake.side_pieces import battlements as bl
-from bake.side_pieces import frame_land, side_open, side_rise
+from bake.side_pieces import city_ring, frame_land, side_open, side_rise
 from bake.side_pieces import side_compose as sc
 from bake.side_pieces import side_frames as sf
 from bake.side_pieces import side_kits as sk
@@ -43,6 +43,7 @@ def laid(built, text="", ground=False, whole=False):
             mock.patch.object(landform_field, "hill_and_dry", return_value=(set(), set())), \
             mock.patch.object(side_hand, "hand_sides", return_value={}), \
             mock.patch.object(side_hand, "sea_cliffs", return_value=set()), \
+            mock.patch.object(city_ring, "street_plots", return_value=[]), \
             mock.patch.object(earthworks_spec, "on_map", return_value={}), \
             mock.patch.object(hillside_spec, "on_map", return_value={}), \
             mock.patch.object(frame_land, "run", return_value={}), \

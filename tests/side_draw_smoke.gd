@@ -27,13 +27,22 @@ func check_families() -> void:
 		return
 	var families: Dictionary = (table as Dictionary)["families"]
 	check((families["fence"]["models"] as Array).size() > 2, "the fence family has models to choose from")
+	var swaps: Dictionary = TypedRead.dict(TypedRead.dict_of(JsonFile.fixed("res://data/render/fence_stand_ins.json")), "stand_ins")
+	var fences: Array = families["fence"]["models"]
+	check(not swaps.is_empty() and swaps.keys().all(func(model: Variant) -> bool: return model in fences),
+		"the stand-ins replace fence models alone: %s" % [swaps.keys()])
+	check(swaps.values().all(func(model: Variant) -> bool: return not swaps.has(model)), "no stand-in is itself replaced: %s" % [swaps.values()])
 	for mesh_name: String in families:
 		var models: Array = families[mesh_name]["models"]
 		if models.size() < 2:
 			continue
 		for at: int in range(models.size()):
-			check(SideDraw.model_of(SideDraw.drawn_of(mesh_name, at)) == str(models[at]),
-				"a %s piece of variant %d draws the table's model %d, the one the bake chose" % [mesh_name, at, at])
+			var drawn: String = str(swaps.get(models[at], models[at]))
+			var baked: String = SideDraw.drawn_of(mesh_name, at)
+			check(SideDraw.model_of(baked) == models[at], "a %s piece of variant %d draws %s, the bake's model" % [mesh_name, at, models[at]])
+			check(SideDraw.model_of(SideDraw.stand_in_of(baked, "7:east|8:west", {"8": true})) == drawn,
+				"beside such a room it draws %s" % drawn)
+			check(SideDraw.stand_in_of(baked, "7:east|9:west", {"8": true}) == baked, "elsewhere it draws the bake's")
 
 func check_fence_depth() -> void:
 	var layer: Dictionary = {"fit": Vector2(0.5, 1.0), "own": false, "foot": 0.0}

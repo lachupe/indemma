@@ -118,6 +118,18 @@ class Write(unittest.TestCase):
         self.assertTrue(np.isfinite(h).all())
         self.assertEqual(h[15, 15], land[15, 15])
 
+    def test_land_tried_in_a_window_is_put_back(self):
+        h = steep_land()
+        before = h.copy()
+        with lm.put_back(h, (10, 20, 5, 30)):
+            h[12:18, 6:20] += 7.0
+            self.assertGreater(float(np.abs(h - before).max()), 6.0)
+        np.testing.assert_array_equal(h, before)
+        with self.assertRaises(ValueError), lm.put_back(h, (10, 20, 5, 30)):
+            h[11, 7] = 99.0
+            raise ValueError("stopped")
+        np.testing.assert_array_equal(h, before)
+
     def test_bounds_hold(self):
         land = steep_land()
         mask = lm.clean(ragged_mask(land.shape, 4))

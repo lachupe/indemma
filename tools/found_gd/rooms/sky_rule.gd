@@ -29,7 +29,7 @@ const WATER_ROOMS: int = 80
 const KEPT: StringName = &"sky"
 
 static func on(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayout = null) -> OnLayout:
-	var key := Vector2i(overlay.get_instance_id() if overlay != null else 0, layout.get_instance_id() if layout != null else 0)
+	var key := PackedInt64Array([overlay.get_instance_id() if overlay != null else 0, layout.get_instance_id() if layout != null else 0, Threads.id()])
 	var kept: Variant = catalogue.derived_get(KEPT, key)
 	if kept == null:
 		kept = catalogue.derived_keep(KEPT, key, OnLayout.new(catalogue, overlay, layout))

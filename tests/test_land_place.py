@@ -517,7 +517,7 @@ class Fixture(unittest.TestCase):
         doc = lpf.read_parts(made_up_file())
         self.assertGreater(len(doc.tiles), 1)
         kinds = {patch.kind for tile in doc.tiles.values() for patch in tile.patches}
-        self.assertEqual(kinds, {lpf.PAIR, lpf.MINIATURE, lpf.ROOMS})
+        self.assertEqual(kinds, {lpf.PAIR, lpf.MINIATURE, lpf.ROOMS, lpf.MOUTH})
         self.assertTrue(all(tile.spots and tile.grounds for tile in doc.tiles.values()))
         for key, tile in doc.tiles.items():
             self.assertTrue(lpf.quadrants(lpf.pictures(doc.codec, tile)[lpf.SPOTS])[0].any(), key)

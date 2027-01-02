@@ -4,10 +4,11 @@ the deck. A deck is a bridge (the land layout's span over the room under it) or 
 kinds.deck_over_water); a bridge's ladder hangs over its side near the bank, a waterfront deck's over the end it runs out to."""
 from __future__ import annotations
 
+import json
 import math
 
 from bake.room_rules.room_facts import presentation, words as room_words
-from bake.shared import vocab
+from bake.shared import keyed_table, vocab
 from bake.shared import way_shape as ws
 from bake.ways import kinds
 from bake.shared import vec32 as v
@@ -16,6 +17,7 @@ from bake.ways.ground_ends import CELL, rect
 OFFSETS = ((-1, 0), (0, 1), (1, 0), (0, -1))
 HORIZONTAL = ("west", "north", "east", "south")
 RUNS = ("stairs", "slope")
+BRIDGES = "data/props/bridges.json"
 BESIDE_IN = 1.6
 BESIDE_GRADE = 0.9
 LADDER_LEAST = 1.0
@@ -78,11 +80,30 @@ def _low(laid, under, point):
     return laid.at(point[0], point[2]) if laid.land_holds(under) else laid.stand_height(under)
 
 
+def model_edge(deck):
+    with open(keyed_table.path_of(BRIDGES), encoding="utf-8") as handle:
+        rooms = json.load(handle)["rooms"]
+    room = next((row for row in rooms.values() if str(row.get("map_id")) == deck and row.get("role") == "span" and row.get("model")), None)
+    walk = keyed_table.load(keyed_table.path_of(keyed_table.PIECES))["pieces"].get(room["model"], {}).get("walk") if room else None
+    if not walk:
+        return ws.number("deck_width") * 0.5, 0.0
+    return float(walk["outer"]) * float(room.get("model_scale", 1.0)) * 0.5, math.radians(float(room.get("model_yaw", 0.0)))
+
+
+def outer_edge(deck, along, out, u):
+    """how far from the deck's middle line the outer face of the drawn deck stands at its walk's height on `out`'s side, `u` along the span from the middle"""
+    half, yaw = model_edge(deck)
+    east, south = math.cos(yaw), math.sin(yaw)
+    turned = (along[0] * east + along[2] * south, 0.0, along[2] * east - along[0] * south)
+    return (u * (turned[0] * out[0] + turned[2] * out[2]) + half) / east
+
+
 def beside_ends(laid, deck, under, side):
     centre, along = _frame(laid, deck, side)
     across = (-along[2], 0.0, along[0])
-    out = ws.number("deck_width") * 0.5 + ws.number("width") * 0.5
-    head = v.add(v.add(centre, v.mul(along, CELL * 0.5 - BESIDE_IN)), v.mul(across, out))
+    u = CELL * 0.5 - BESIDE_IN
+    out = max(outer_edge(deck, along, across, u), outer_edge(deck, along, across, 0.0)) + ws.number("width") * 0.5
+    head = v.add(v.add(centre, v.mul(along, u)), v.mul(across, out))
     head = v.with_y(head, laid.stand_height(deck))
     run = abs(head[1] - _low(laid, under, head)) / BESIDE_GRADE
     run = min(max(run, ws.number("width")), CELL * 0.5 - BESIDE_IN)
@@ -157,7 +178,8 @@ def deck_ladder(laid, w, deck, under, side, aside=0.0):
         out = v.mul((-along[2], 0.0, along[0]), sign)
         t = 0.0
         while t <= span:
-            head = v.add(v.add(centre, v.mul(along, CELL * 0.5 - BESIDE_IN - t)), v.mul(out, ws.number("deck_width") * 0.5 + LADDER_OUT))
+            u = CELL * 0.5 - BESIDE_IN - t
+            head = v.add(v.add(centre, v.mul(along, u)), v.mul(out, outer_edge(deck, along, out, u) + LADDER_OUT))
             head = v.with_y(head, top)
             foot, bank, bed, spread = _hung(laid, under, water, head, out, along)
             found = _ladder(deck, head, out, foot, bank, bed)

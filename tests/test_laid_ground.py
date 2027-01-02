@@ -1,3 +1,4 @@
+# reads: world
 import hashlib
 import json
 import os
@@ -8,8 +9,9 @@ from unittest import mock
 
 import numpy as np
 
+from bake.edges import door_sites
 from bake.inputs import hand_layers, hand_readers, room_reading
-from bake.planes import abrupt_face, laid_ground
+from bake.planes import abrupt_face, laid_ground, mouth_land, small_seats
 from bake.shared import paths
 from bake.shared.common import WATER_TERRAINS
 from bake.shared.grid import FINE
@@ -130,6 +132,36 @@ class HandRowsAgree(unittest.TestCase):
 
     def test_no_bed_width_stands_beside_the_patch_for_a_room_whose_water_it_gives(self):
         self.assertEqual(set(self.middles()) & set(hand_readers.read_land_extras()["bed_half"]), set())
+
+
+class Doorways(unittest.TestCase):
+    """The passes that write the land after a patch is laid and own what they write: a doorway's threshold lies at its room's floor
+    (door_sites.hold()), a waymark stands on a level pad (small_seats.lay()). A patch drawn without them comes out of the bake with
+    shelves in it, so it must already lie as they leave it."""
+
+    def test_the_doorways_and_waymarks_on_a_patch_leave_it_as_it_is(self):
+        if not (WORLD / "mouth_seats.json").exists():
+            self.skipTest("no baked world")
+        world = WorldFolder(str(WORLD))
+        meta, rooms = world.load("world.json"), world.load("heights.json")["rooms"]
+        box, shipped, plates = meta["box"], np.asarray(load_fine(world), np.float32), world.load("surface.json")["plates"]
+        wet = runs_labels(read_runs(world), shipped.shape) > 0
+        corridors = mouth_land.surface_of(world)["corridor_rows"]
+        cores = [(i, tuple(r["core"])) for i, r in rooms.items() if len(r.get("core") or ()) == 4]
+        for name, patch in patches().items():
+            cells = laid_ground.by_cell([patch])
+            laid = laid_ground.window(cells, box, (0, shipped.shape[0], 0, shipped.shape[1]))
+            doors = [d for d in meta["doors"]["list"] if any(abs(d["x"] - x) <= 1 and abs(d["y"] - y) <= 1 for x, y in cells)]
+            whole = door_sites.whole_mask(shipped.shape, box, doors, rooms)
+            land = np.where(laid.held, laid.height, shipped).astype(np.float32)
+            met = land.copy()
+            door_sites.hold(met, box, doors, rooms, wet=wet)
+            met = np.where(whole, met, land)
+            at = {d["room"] for d in doors}
+            edges = [e for e in world.parsed("edges.json.gz")["edges"] if {str(e.get("a")), str(e.get("b"))} & at]
+            small_seats.lay(edges, plates, met, box, wet, cores, corridors, whole)
+            moved = np.argwhere(laid.held & (np.abs(met - land) > HEIGHT_ROUNDING))
+            self.assertEqual([(int(j), int(i), float(met[j, i]), float(land[j, i])) for j, i in moved[:8]], [], (name, len(moved)))
 
 
 class SolvedLand(unittest.TestCase):

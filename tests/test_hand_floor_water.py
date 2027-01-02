@@ -4,12 +4,12 @@ import math
 import os
 import unittest
 
-from bake.land.water_rules import BANK_DROP_MOST
 from bake.shared import world_io
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WORLD = os.path.join(ROOT, "data", "world")
 HAND = os.path.join(ROOT, "data", "overlays", "heights_hand.json")
+HELD_OVER_MOST = 1.0
 BESIDE_CELLS = 1.3
 
 
@@ -31,7 +31,7 @@ class NoStatedFloorUnderItsWater(unittest.TestCase):
                     continue
                 under += ["%s holds %s at %.3f, %s beside it stands at %.3f" % (statement["id"], room, statement["height"], beside, level)
                           for beside, cell, level in wet
-                          if math.dist(at, cell) <= BESIDE_CELLS and level - statement["height"] > BANK_DROP_MOST]
+                          if math.dist(at, cell) <= BESIDE_CELLS and level - statement["height"] > HELD_OVER_MOST]
         self.assertEqual(under, [])
 
 

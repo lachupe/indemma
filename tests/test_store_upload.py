@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import os
+import shutil
 import signal
 import stat
 import subprocess
@@ -10,6 +11,7 @@ import tempfile
 import time
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
@@ -17,19 +19,35 @@ sys.path.insert(0, os.path.join(ROOT, 'tests'))
 sys.path.insert(0, ROOT)
 import store_check  # noqa: E402
 import store_upload  # noqa: E402
+import store_world_files  # noqa: E402
 import test_store_check  # noqa: E402
 
+GIT = '''#!/usr/bin/env bash
+for word in "$@"; do
+  if [[ "$word" == bundle && -f "{hook}" ]]; then source "{hook}"; fi
+done
+exec {git} "$@"
+'''
 
-def _write_hook(bare_repo, script):
-    hook = Path(bare_repo) / 'hooks' / 'pre-receive'
-    hook.write_text('#!/usr/bin/env bash\n' + script + '\n', encoding='utf-8')
-    hook.chmod(hook.stat().st_mode | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
+
+def _git_with_hook(folder):
+    os.makedirs(folder, exist_ok=True)
+    tool = Path(folder) / 'git'
+    tool.write_text(GIT.format(hook=Path(folder) / 'bundle-hook', git=shutil.which('git')), encoding='utf-8')
+    tool.chmod(0o755)
+    return folder + os.pathsep + os.environ['PATH']
 
 
-def _clear_hook(bare_repo):
-    hook = Path(bare_repo) / 'hooks' / 'pre-receive'
-    if hook.exists():
-        hook.unlink()
+def _write_hook(folder, script):
+    (Path(folder) / 'bundle-hook').write_text(script + '\n', encoding='utf-8')
+
+
+def _clear_hook(folder):
+    (Path(folder) / 'bundle-hook').unlink(missing_ok=True)
+
+
+def _sent(bare_store, world):
+    return (Path(bare_store + '.files') / store_world_files.file_name(world['store'], world['commit'])).is_file()
 
 
 class StoreStageAndUpload(unittest.TestCase):
@@ -38,10 +56,12 @@ class StoreStageAndUpload(unittest.TestCase):
         self.remote = os.path.join(self.tmp, 'remote.git')
         test_store_check.run('git', 'init', '--bare', '-q', self.remote)
         self.a = test_store_check.Machine(self.tmp, 'a', self.remote)
+        self.tools = os.path.join(self.tmp, 'bin')
+        self.path = _git_with_hook(self.tools)
 
     def tearDown(self):
-        import shutil
         shutil.rmtree(self.tmp, ignore_errors=True)
+
     def _write_world(self, machine, tag):
         wdir = Path(machine.root) / 'data' / 'world'
         wdir.mkdir(parents=True, exist_ok=True)
@@ -55,7 +75,7 @@ class StoreStageAndUpload(unittest.TestCase):
         self._write_world(self.a, 'v1')
         code, stop, _ = self.a.call(store_check.push, only=['world'])
         self.assertEqual(code, 0, stop)
-        v1_commit = store_check.load_record(self.a.root)['packs']['world']['commit']
+        v1 = store_check.load_record(self.a.root)['packs']['world']
 
         self._write_world(self.a, 'v2')
         extra = Path(self.a.repo) / 'maps' / 'extra.txt'
@@ -71,22 +91,43 @@ class StoreStageAndUpload(unittest.TestCase):
         staged_world = rec['packs']['world']['commit']
         self.assertEqual(rec['commit'], staged_main)
         self.assertEqual(store_check.git(self.a.repo, 'rev-parse', store_upload.staged_ref(staged_world)).stdout.strip(), staged_world)
-        self.assertEqual(store_upload.verify_record(store_check, root=self.a.root, repo=self.a.repo, strict_world=True, quiet=True), 1)
+        self.assertEqual(store_upload.verify_record(store_check, root=self.a.root, repo=self.a.repo, quiet=True), 1)
 
         store_check.git(self.a.repo, 'prune', '--expire=now')
         self.assertTrue(store_check.has_commit(self.a.repo, staged_world))
 
         code, stop, out = self.a.call(lambda r: store_upload.upload_world(store_check, root=r))
         self.assertEqual(code, 0, stop)
-        self.assertEqual(store_upload.verify_record(store_check, root=self.a.root, repo=self.a.repo, strict_world=True), 0)
-        self.assertEqual(store_check.origin_head(self.a.repo, store_check.WORLD_BRANCH), staged_world)
-        self.assertEqual(store_check.origin_head(self.a.repo, store_check.WORLD_PREV_BRANCH), v1_commit)
+        self.assertEqual(store_upload.verify_record(store_check, root=self.a.root, repo=self.a.repo), 0)
+        self.assertTrue(_sent(self.remote, rec['packs']['world']))
+        self.assertTrue(_sent(self.remote, v1), 'the bake before it keeps its file')
         self.assertEqual(store_check.origin_head(self.a.repo, store_check.BRANCH), staged_main)
         self.assertNotEqual(store_check.git(self.a.repo, 'rev-parse', '-q', '--verify', store_upload.staged_ref(staged_world), check=False).returncode, 0)
 
         code2, stop2, out2 = self.a.call(lambda r: store_upload.upload_world(store_check, root=r))
         self.assertEqual(code2, 0, stop2)
         self.assertIn('already on origin', out2)
+
+    def test_a_file_that_arrived_wrong_is_sent_again_not_accepted(self):
+        self._write_world(self.a, 'wrong')
+        self.assertEqual(self.a.call(store_check.push, only=['world'], stage_only=True)[0], 0)
+        world = store_check.load_record(self.a.root)['packs']['world']
+        true_send = store_world_files.Folder.send
+
+        def cut(place, file, name):
+            true_send(place, file, name)
+            with open(os.path.join(place.folder, name), 'r+b') as out:
+                out.truncate(os.path.getsize(file) - 40)
+
+        with mock.patch.object(store_world_files.Folder, 'send', cut):
+            code, stop, _ = self.a.call(lambda r: store_upload.upload_world(store_check, root=r))
+        self.assertEqual(code, 'stop')
+        self.assertIn('did not arrive whole', stop)
+        self.assertEqual(store_upload.verify_record(store_check, root=self.a.root, repo=self.a.repo, quiet=True), 1)
+        code, stop, out = self.a.call(lambda r: store_upload.upload_world(store_check, root=r))
+        self.assertEqual((code, stop), (0, ''), out)
+        fresh = test_store_check.Machine(self.tmp, 'fresh', self.remote)
+        self.assertIn('taken from', store_world_files.take(store_check, fresh.repo, world['store'], world['commit']))
 
     def test_missing_staged_commit_stops_and_expired_refs_are_dropped(self):
         self._write_world(self.a, 'missing')
@@ -106,9 +147,9 @@ class StoreStageAndUpload(unittest.TestCase):
         self._write_world(self.a, 'locktest')
         code, stop, _ = self.a.call(store_check.push, only=['world'], stage_only=True)
         self.assertEqual(code, 0, stop)
-        _write_hook(self.remote, 'sleep 1.2')
+        _write_hook(self.tools, 'sleep 1.2')
         try:
-            env = {**os.environ, 'MUME_STORE_REPO': self.a.repo, 'MUME_STORAGE': self.a.beside}
+            env = {**os.environ, 'PATH': self.path, 'MUME_STORE_REPO': self.a.repo, 'MUME_STORAGE': self.a.beside}
             cmd = [sys.executable, '-c',
                    f'import sys; sys.path.insert(0, {os.path.join(ROOT, "tools")!r}); '
                    f'sys.path.insert(0, {ROOT!r}); import store_check; '
@@ -124,7 +165,7 @@ class StoreStageAndUpload(unittest.TestCase):
             self.assertIn('busy:', out2 + err2)
             self.assertIn('already on origin', out2)
         finally:
-            _clear_hook(self.remote)
+            _clear_hook(self.tools)
 
 
 class LandParallelUpload(unittest.TestCase):
@@ -136,6 +177,8 @@ class LandParallelUpload(unittest.TestCase):
         self.branch_wt = os.path.join(self.tmp, 'wt')
         self.store_wt = os.path.join(self.tmp, 'store')
         self.storage = os.path.join(self.tmp, 'storage')
+        self.tools = os.path.join(self.tmp, 'bin')
+        self.path = _git_with_hook(self.tools)
         os.makedirs(self.storage)
 
         self._git(self.tmp, 'init', '--bare', '-q', self.bare_code)
@@ -153,7 +196,7 @@ class LandParallelUpload(unittest.TestCase):
         self._git(self.main_wt, 'config', 'user.email', 'lachupe@gmail.com')
         self._git(self.main_wt, 'config', 'user.name', 'Test')
         for rel in ('tools/land.sh', 'tools/store.sh', 'tools/store_check.py', 'tools/store_upload.py', 'tools/store_inside.py',
-                    'tools/store_world_files.py',
+                    'tools/store_world_files.py', 'tools/store_clone.py', 'tools/store_guard.py',
                     'tools/store_paths.py', 'tools/release_set.py', 'tools/house_pack.py', 'tools/texture_imports.py',
                     'tools/lib/land_turns.sh', 'tools/lib/conflict_resolvers.sh', 'tools/lib/path_lists.sh',
                     'tools/lib/disk_floor.sh', 'tools/lib/stale_tools.sh', 'tools/machine.sh', 'tools/lib/machine.sh'):
@@ -235,7 +278,6 @@ class LandParallelUpload(unittest.TestCase):
         self._git(self.branch_wt, 'commit', '-q', '-m', 'test change\n\nChangelog: none')
 
     def tearDown(self):
-        import shutil
         shutil.rmtree(self.tmp, ignore_errors=True)
 
     def _git(self, cwd, *args):
@@ -248,7 +290,7 @@ class LandParallelUpload(unittest.TestCase):
         p.chmod(p.stat().st_mode | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
 
     def _env(self, **extra):
-        env = {**os.environ, 'MUME_STORE_REPO': self.store_wt, 'MUME_STORAGE': self.storage, 'LAND_REMOTE': 'origin',
+        env = {**os.environ, 'PATH': self.path, 'MUME_STORE_REPO': self.store_wt, 'MUME_STORAGE': self.storage, 'LAND_REMOTE': 'origin',
                'INDEMMA_WORLD_FILES': 'off'}
         env.update(extra)
         return env
@@ -266,23 +308,37 @@ class LandParallelUpload(unittest.TestCase):
         self.assertIn('store upload finished in', r.stdout)
         self.assertNotEqual(self._main_head(), before_main)
         rec = json.loads((Path(self.branch_wt) / 'data' / 'store.json').read_text())
-        self.assertEqual(store_check.origin_head(self.store_wt, store_check.WORLD_BRANCH), rec['packs']['world']['commit'])
+        self.assertTrue(_sent(self.bare_store, rec['packs']['world']))
+
+    def test_the_landed_bake_gets_its_release_file_after_the_landing(self):
+        r = subprocess.run(['bash', 'tools/land.sh', '--session=Test', '--gate', '--bake'], cwd=self.branch_wt,
+                           env=self._env(GATE_SLEEP='0', INDEMMA_WORLD_FILES='on'), capture_output=True, text=True, timeout=60)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn('release file is sent in the background', r.stdout)
+        world = json.loads((Path(self.branch_wt) / 'data' / 'store.json').read_text())['packs']['world']
+        file = Path(self.bare_store + '.files') / store_world_files.file_name(world['store'], world['commit'])
+        until, said = time.time() + 20, ''
+        while time.time() < until and store_world_files.DONE not in said:
+            time.sleep(0.1)
+            said = ''.join(log.read_text() for log in (Path(self.main_wt) / '.git').glob('world-files-*.log'))
+        self.assertTrue(said.endswith(store_world_files.DONE + '\n'), said)
+        self.assertTrue(file.is_file(), said)
 
     def test_upload_ends_after_gate(self):
-        _write_hook(self.bare_store, 'sleep 1.2')
+        _write_hook(self.tools, 'sleep 1.2')
         try:
             r = subprocess.run(['bash', 'tools/land.sh', '--session=Test', '--gate', '--bake'],
                                cwd=self.branch_wt, env=self._env(GATE_SLEEP='0'), capture_output=True, text=True, timeout=60)
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
             self.assertIn('store upload finished in', r.stdout)
             rec = json.loads((Path(self.branch_wt) / 'data' / 'store.json').read_text())
-            self.assertEqual(store_check.origin_head(self.store_wt, store_check.WORLD_BRANCH), rec['packs']['world']['commit'])
+            self.assertTrue(_sent(self.bare_store, rec['packs']['world']))
         finally:
-            _clear_hook(self.bare_store)
+            _clear_hook(self.tools)
 
     def test_upload_failure_stops_landing_without_pushing_main(self):
         before_main = self._main_head()
-        _write_hook(self.bare_store, 'echo "reject hook" >&2; exit 1')
+        _write_hook(self.tools, 'echo "reject hook" >&2; exit 1')
         try:
             r = subprocess.run(['bash', 'tools/land.sh', '--session=Test', '--gate', '--bake'],
                                cwd=self.branch_wt, env=self._env(), capture_output=True, text=True, timeout=60)
@@ -290,12 +346,12 @@ class LandParallelUpload(unittest.TestCase):
             self.assertIn('store upload FAILED', r.stdout + r.stderr)
             self.assertEqual(self._main_head(), before_main)
         finally:
-            _clear_hook(self.bare_store)
+            _clear_hook(self.tools)
 
     def test_sigterm_stops_upload_and_resume_uploads_missing_world(self):
         before_main = self._main_head()
         marker = os.path.join(self.tmp, 'gate.mark')
-        _write_hook(self.bare_store, 'sleep 10')
+        _write_hook(self.tools, 'sleep 10')
         p = subprocess.Popen(['bash', 'tools/land.sh', '--session=Test', '--gate', '--bake'],
                              cwd=self.branch_wt, env=self._env(GATE_SLEEP='10', GATE_MARKER=marker),
                              stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
@@ -307,18 +363,18 @@ class LandParallelUpload(unittest.TestCase):
         p.send_signal(signal.SIGTERM)
         p.communicate(timeout=15)
         self.assertEqual(self._main_head(), before_main)
-        _clear_hook(self.bare_store)
+        _clear_hook(self.tools)
         r2 = subprocess.run(['bash', 'tools/land.sh', '--session=Test', '--gate', '--bake'],
                             cwd=self.branch_wt, env=self._env(GATE_SLEEP='0'), capture_output=True, text=True, timeout=60)
         self.assertEqual(r2.returncode, 0, r2.stdout + r2.stderr)
         self.assertNotEqual(self._main_head(), before_main)
         rec = json.loads((Path(self.branch_wt) / 'data' / 'store.json').read_text())
-        self.assertEqual(store_check.origin_head(self.store_wt, store_check.WORLD_BRANCH), rec['packs']['world']['commit'])
+        self.assertTrue(_sent(self.bare_store, rec['packs']['world']))
 
     def test_sigkill_leaves_upload_to_finish_and_second_landing_waits_and_reuses(self):
         before_main = self._main_head()
         marker = os.path.join(self.tmp, 'gate_kill.mark')
-        _write_hook(self.bare_store, 'sleep 1.5')
+        _write_hook(self.tools, 'sleep 1.5')
         try:
             p = subprocess.Popen(['bash', 'tools/land.sh', '--session=Test', '--gate', '--bake'],
                                  cwd=self.branch_wt, env=self._env(GATE_SLEEP='5', GATE_MARKER=marker),
@@ -336,7 +392,7 @@ class LandParallelUpload(unittest.TestCase):
             self.assertEqual(r2.returncode, 0, r2.stdout + r2.stderr)
             self.assertNotEqual(self._main_head(), before_main)
         finally:
-            _clear_hook(self.bare_store)
+            _clear_hook(self.tools)
 
     def test_no_tests_refuses_when_store_json_names_unpushed_world(self):
         before_main = self._main_head()
@@ -350,7 +406,7 @@ class LandParallelUpload(unittest.TestCase):
         for name in ('height_fine.bin', 'manifest.json'):
             src = Path(self.main_wt) / 'data' / 'world' / name
             (Path(self.branch_wt) / 'data' / 'world' / name).write_bytes(src.read_bytes())
-        _write_hook(self.bare_store, 'exit 1')
+        _write_hook(self.tools, 'exit 1')
         try:
             r = subprocess.run(['bash', 'tools/land.sh', '--session=Test', '--no-tests'],
                                cwd=self.branch_wt, env=self._env(), capture_output=True, text=True, timeout=60)
@@ -359,7 +415,7 @@ class LandParallelUpload(unittest.TestCase):
             self.assertIn('000000000000', r.stdout + r.stderr)
             self.assertEqual(self._main_head(), before_main)
         finally:
-            _clear_hook(self.bare_store)
+            _clear_hook(self.tools)
 
     def _run_chain_A(self, resume_args):
         before_main = self._main_head()
@@ -369,13 +425,13 @@ class LandParallelUpload(unittest.TestCase):
         self._git(branch_b, 'add', 'other.txt')
         self._git(branch_b, 'commit', '-q', '-m', 'other change\n\nChangelog: none')
 
-        _write_hook(self.bare_store, 'exit 1')
+        _write_hook(self.tools, 'exit 1')
         try:
             r_a1 = subprocess.run(['bash', 'tools/land.sh', '--session=Test', '--gate', '--bake'],
                                   cwd=self.branch_wt, env=self._env(), capture_output=True, text=True, timeout=60)
             self.assertNotEqual(r_a1.returncode, 0)
         finally:
-            _clear_hook(self.bare_store)
+            _clear_hook(self.tools)
 
         old_ts = time.time() - 7200
         for root_d, _dirs, files in os.walk(os.path.join(self.store_wt, '.git', 'objects')):
@@ -408,9 +464,7 @@ class LandParallelUpload(unittest.TestCase):
         committed = json.loads(subprocess.run(
             ['git', '-C', self.bare_code, 'show', f'{main_head}:data/store.json'],
             capture_output=True, text=True, check=True).stdout)
-        want_world = committed['packs']['world']['commit']
-        self.assertEqual(store_check.origin_head(self.store_wt, store_check.WORLD_BRANCH), want_world,
-                         'main names a world commit that origin does not hold')
+        self.assertTrue(_sent(self.bare_store, committed['packs']['world']), 'main names a world that has no release file')
         status = subprocess.run(['git', '-C', self.branch_wt, 'status', '--porcelain'],
                                 capture_output=True, text=True, check=True).stdout
         self.assertEqual(status.strip(), '')
@@ -446,17 +500,17 @@ class LandParallelUpload(unittest.TestCase):
             ['git', '-C', self.bare_code, 'show', f'{main_head}:data/store.json'],
             capture_output=True, text=True, check=True).stdout)
         self.assertEqual(store_check.origin_head(self.store_wt, store_check.BRANCH), committed['commit'])
-        self.assertEqual(store_check.origin_head(self.store_wt, store_check.WORLD_BRANCH), committed['packs']['world']['commit'])
+        self.assertTrue(_sent(self.bare_store, committed['packs']['world']))
 
     def test_missing_staged_commit_stops_with_clear_line(self):
         before_main = self._main_head()
-        _write_hook(self.bare_store, 'exit 1')
+        _write_hook(self.tools, 'exit 1')
         try:
             r1 = subprocess.run(['bash', 'tools/land.sh', '--session=Test', '--gate', '--bake'],
                                 cwd=self.branch_wt, env=self._env(), capture_output=True, text=True, timeout=60)
             self.assertNotEqual(r1.returncode, 0)
         finally:
-            _clear_hook(self.bare_store)
+            _clear_hook(self.tools)
         refs = subprocess.run(['git', '-C', self.store_wt, 'for-each-ref', '--format=%(refname)', 'refs/indemma/'],
                               capture_output=True, text=True, check=True).stdout.splitlines()
         for ref in refs:
@@ -485,18 +539,17 @@ class LandParallelUpload(unittest.TestCase):
         committed = json.loads(subprocess.run(
             ['git', '-C', self.bare_code, 'show', f'{main_head}:data/store.json'],
             capture_output=True, text=True, check=True).stdout)
-        self.assertEqual(store_check.origin_head(self.store_wt, store_check.WORLD_BRANCH),
-                         committed['packs']['world']['commit'])
+        self.assertTrue(_sent(self.bare_store, committed['packs']['world']))
 
-    def test_other_landing_world_kept_on_world_prev_when_resumed_upload_fails_gate(self):
-        _write_hook(self.bare_store, 'exit 1')
+    def test_another_landing_s_world_stays_when_a_resumed_upload_fails_its_gate(self):
+        _write_hook(self.tools, 'exit 1')
         try:
             r_a1 = subprocess.run(['bash', 'tools/land.sh', '--session=Test', '--gate', '--bake'],
                                   cwd=self.branch_wt, env=self._env(), capture_output=True, text=True, timeout=60)
             self.assertNotEqual(r_a1.returncode, 0)
         finally:
-            _clear_hook(self.bare_store)
-        world_a = json.loads((Path(self.branch_wt) / 'data' / 'store.json').read_text())['packs']['world']['commit']
+            _clear_hook(self.tools)
+        world_a = json.loads((Path(self.branch_wt) / 'data' / 'store.json').read_text())['packs']['world']
 
         branch_b = os.path.join(self.tmp, 'wt_b')
         self._git(self.main_wt, 'worktree', 'add', '-q', '-b', 'feat/other', branch_b, 'main')
@@ -510,8 +563,8 @@ class LandParallelUpload(unittest.TestCase):
         main_after_b = self._main_head()
         world_b = json.loads(subprocess.run(
             ['git', '-C', self.bare_code, 'show', f'{main_after_b}:data/store.json'],
-            capture_output=True, text=True, check=True).stdout)['packs']['world']['commit']
-        self.assertNotEqual(world_b, world_a)
+            capture_output=True, text=True, check=True).stdout)['packs']['world']
+        self.assertNotEqual(world_b['commit'], world_a['commit'])
 
         r_conf = subprocess.run(['bash', 'tools/land.sh', '--session=Test', '--gate', '--bake'],
                                 cwd=self.branch_wt, env=self._env(), capture_output=True, text=True, timeout=60)
@@ -525,13 +578,12 @@ class LandParallelUpload(unittest.TestCase):
                               capture_output=True, text=True, timeout=60)
         self.assertNotEqual(r_a2.returncode, 0)
         self.assertEqual(self._main_head(), main_after_b)
-        self.assertEqual(store_check.origin_head(self.store_wt, store_check.WORLD_BRANCH), world_a)
-        self.assertEqual(store_check.origin_head(self.store_wt, store_check.WORLD_PREV_BRANCH), world_b,
-                         'main world from B must be kept on world-prev, not overwritten with stale v1')
+        self.assertTrue(_sent(self.bare_store, world_a))
+        self.assertTrue(_sent(self.bare_store, world_b), 'main\'s world from B keeps its file')
 
     def test_upload_timeout_stops_landing(self):
         before_main = self._main_head()
-        _write_hook(self.bare_store, 'sleep 10')
+        _write_hook(self.tools, 'sleep 10')
         try:
             r = subprocess.run(['bash', 'tools/land.sh', '--session=Test', '--gate', '--bake'],
                                cwd=self.branch_wt, env=self._env(STORE_UPLOAD_TIMEOUT='1', GATE_SLEEP='0'),
@@ -548,7 +600,7 @@ class LandParallelUpload(unittest.TestCase):
             self.assertEqual(subprocess.run(['flock', '-n', lock_path, 'true']).returncode, 0,
                              'store lock still held after upload timeout')
         finally:
-            _clear_hook(self.bare_store)
+            _clear_hook(self.tools)
         r2 = subprocess.run(['bash', 'tools/land.sh', '--session=Test', '--gate', '--bake'],
                             cwd=self.branch_wt, env=self._env(GATE_SLEEP='0'),
                             capture_output=True, text=True, timeout=60)
@@ -583,43 +635,7 @@ class LandParallelUpload(unittest.TestCase):
         committed = json.loads(subprocess.run(
             ['git', '-C', self.bare_code, 'show', f'{main_head}:data/store.json'],
             capture_output=True, text=True, check=True).stdout)
-        self.assertEqual(store_check.origin_head(self.store_wt, store_check.WORLD_BRANCH),
-                         committed['packs']['world']['commit'])
-
-    def test_other_world_pushed_over_ours_refused_then_rerun_lands(self):
-        before_main = self._main_head()
-        marker = os.path.join(self.tmp, 'gate_replaced.marker')
-        p = subprocess.Popen(['bash', 'tools/land.sh', '--session=Test', '--gate', '--bake'],
-                             cwd=self.branch_wt, env=self._env(GATE_SLEEP='4', GATE_MARKER=marker),
-                             stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
-        deadline = time.time() + 20
-        while time.time() < deadline and not os.path.exists(marker):
-            time.sleep(0.05)
-        self.assertTrue(os.path.exists(marker), 'gate never started')
-        mine = json.loads((Path(self.branch_wt) / 'data' / 'store.json').read_text())['packs']['world']['commit']
-        deadline = time.time() + 20
-        while time.time() < deadline and store_check.origin_head(self.store_wt, store_check.WORLD_BRANCH) != mine:
-            time.sleep(0.05)
-        self.assertEqual(store_check.origin_head(self.store_wt, store_check.WORLD_BRANCH), mine)
-
-        other_store = os.path.join(self.tmp, 'other_world_store')
-        self._git(self.tmp, 'clone', '-q', '-b', store_check.WORLD_BRANCH, self.bare_store, other_store)
-        self._git(other_store, 'config', 'user.email', 'lachupe@gmail.com')
-        self._git(other_store, 'config', 'user.name', 'Other')
-        self._git(other_store, 'commit', '-q', '--amend', '--allow-empty', '-m', 'third world')
-        self._git(other_store, 'push', '-q', '-f', 'origin', store_check.WORLD_BRANCH)
-
-        out, _ = p.communicate(timeout=60)
-        self.assertNotEqual(p.returncode, 0, out)
-        self.assertEqual(self._main_head(), before_main)
-
-        r2 = subprocess.run(['bash', 'tools/land.sh', '--session=Test', '--gate', '--bake'],
-                            cwd=self.branch_wt, env=self._env(GATE_SLEEP='0'),
-                            capture_output=True, text=True, timeout=60)
-        self.assertEqual(r2.returncode, 0, r2.stdout + r2.stderr)
-        main_head = self._main_head()
-        self.assertNotEqual(main_head, before_main)
-        self.assertEqual(store_check.origin_head(self.store_wt, store_check.WORLD_BRANCH), mine)
+        self.assertTrue(_sent(self.bare_store, committed['packs']['world']))
 
 
 if __name__ == '__main__':

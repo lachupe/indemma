@@ -300,10 +300,12 @@ class FarLevels(unittest.TestCase):
         draw = taking(5000.0, drawer)
         draw.driver, draw.drawer = drawer.driver, drawer
         count = len(self.base_keys)
-        parts = {"named the driver": 7000.0, "cover fields": 1.0 * count, "Godot and the card": 5000.0, "compressed": 0.5 * count,
+        parts = {"named the driver": 7000.0, "far tiles digested": 3.0 * count, "cover fields": 1.0 * count,
+                 "Godot and the card": 5000.0, "compressed": 0.5 * count,
                  "drawn tiles kept": 300.0, "tiles packed": 2.0 * count, "packed tiles kept": 300.0}
         said, timed = [], SimpleNamespace(monotonic=lambda: clock[0])
         with mock.patch.object(fl, "time", timed), mock.patch.object(far_packed, "time", timed), \
+                mock.patch.object(fl.Reads, "tile", taking(3.0, fl.Reads.tile)), \
                 mock.patch.object(fl, "cover_pictures", taking(1.0, fl.cover_pictures)), \
                 mock.patch.object(fl.TileFiles, "compressed", taking(0.5, fl.TileFiles.compressed)), \
                 mock.patch.object(tile_pieces.TileRecords, "finish", taking(300.0, tile_pieces.TileRecords.finish)), \

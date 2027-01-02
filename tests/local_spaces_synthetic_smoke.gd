@@ -58,7 +58,6 @@ func run() -> void:
 	check_shared_cell()
 	check_loose_storey()
 	check_level_kept()
-	check_small_town()
 	check_water_down()
 	check_face_taken()
 	lap("the fallbacks, the shared cell, the storeys, the small town, the way down out of water, a face taken")
@@ -280,12 +279,6 @@ func walk_side_ways(xml_path: String, overlay_path: String) -> void:
 	app.queue_free()
 	await process_frame
 	app = null
-
-func check_small_town() -> void:
-	var labels: PackedStringArray = []
-	for part: Array in TownModel.walled(7.0, 7.0, {}, "patch:mume:648794"):
-		labels.append(str(part[2]))
-	check("Wall" in labels and not "Houses" in labels, "A town seven units across is its wall and towers alone: %s" % labels)
 
 func check_face_taken() -> void:
 	var map := MapCatalogue.new()

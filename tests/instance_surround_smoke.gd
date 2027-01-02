@@ -268,6 +268,9 @@ func check_banked_room() -> void:
 	check(InstanceSurround.land_lays_floor({"space": &"inst:brook", "land": true, "left": {"8": true}}, land, "8", plate), "A held room stays left to the land")
 	body.erase("course")
 	check(not InstanceSurround.land_lays_floor(state, land, "7", plate), "A lake without a bed of its own leaves the room its floor")
+	land.header["frames"]["inst:brook"]["beaches"] = ["9"]
+	check(InstanceSurround.land_lays_floor(state, land, "9", plate) and not InstanceSurround.land_lays_floor(state, land, "8", plate), "A stated beach alone has its floor from the land")
+	check(not InstanceSurround.land_lays_floor({"space": &"inst:brook", "land": false, "left": {}}, land, "9", plate), "Without a land a beach keeps its floor")
 
 static func faces_over(faces: PackedVector3Array, rects: Array) -> int:
 	var over: int = 0
@@ -370,6 +373,38 @@ func check_explorer() -> void:
 func know_only(room: String) -> void:
 	DiscoveryPolicy.of(app.catalogue).configure(app.catalogue, {}, true)
 	DiscoveryPolicy.of(app.catalogue).visit(room)
+
+func check_closed_way(window: MapWindow, storey: int) -> void:
+	var space := &"inst:test"
+	var store: TileStore = TileStore.of(app.catalogue)
+	var kept_land := FrameLandFile.of(app.catalogue)
+	var land := WatchedLand.new(space)
+	app.catalogue.set_meta(FrameLandFile.HELD, land)
+	check_eq(InstanceSurround.ways_in_sight(app.catalogue, window, space, storey).size(), 1, "An open way out has its ground")
+	check(InstanceSurround.closed_cells(app.catalogue, window, space, storey).is_empty(), "and no cell of it is the shell's")
+	var kept_frame := TypedRead.dict(store.frames, str(space))
+	var kept_room: String = store.frame_of.get("60", "")
+	store.frames[str(space)] = {"secrets": {"60:south": {}}}
+	store.frame_of["60"] = str(space)
+	check(InstanceSurround.ways_in_sight(app.catalogue, window, space, storey).is_empty(), "A hidden way, closed by the shell's own rock, has none")
+	var cells: Array[Rect2] = InstanceSurround.closed_cells(app.catalogue, window, space, storey)
+	check_eq(cells.size(), 1, "and its outside cell is the shell's")
+	store.frames.erase(str(space))
+	store.frame_of.erase("60")
+	if not kept_frame.is_empty():
+		store.frames[str(space)] = kept_frame
+	if not kept_room.is_empty():
+		store.frame_of["60"] = kept_room
+	app.catalogue.set_meta(FrameLandFile.HELD, kept_land)
+	var cell := Rect2(48.5 * Grid.SIZE, -51.5 * Grid.SIZE, Grid.SIZE, Grid.SIZE)
+	var hole: Array[Dictionary] = [{"rect": Rect2(47.5 * Grid.SIZE, -51.5 * Grid.SIZE, Grid.SIZE, Grid.SIZE), "floor": 0.0, "sky": SkyRule.OPEN}]
+	for closed: bool in [false, true]:
+		var look := {"shell_plane": {"file": land, "frame": str(space), "storey": 0, "origin": Vector3i.ZERO, "closed": [cell] if closed else []}}
+		var field := SurroundField.new(hole, look, 1)
+		check_eq(field.shell_at(cell.position), closed, "The cell past a %s way is the shell's rock only when closed" % ("closed" if closed else "open"))
+		check_eq(field.shell_at(cell.end), closed, "to its far edge")
+		check(not field.shell_at(cell.position - Vector2(1.0, 0.0)) and not field.shell_at(cell.end + Vector2(field.shell_step * 1.5, 0.0)),
+			"and the cells beside it stay as the bake has them")
 
 class WatchedLand:
 	extends FrameLandFile
@@ -592,6 +627,7 @@ func explore(xml_path: String, overlay_path: String) -> void:
 	var tile: Array[Dictionary] = InstanceSurround.way_tiles(app.catalogue, window, &"inst:test", entrance_storey, none, leaving)
 	check(InstanceSurround.way_tiles(app.catalogue, window, &"inst:test", entrance_storey, tile, leaving).is_empty(),
 		"and none where a hole already covers it")
+	check_closed_way(window, entrance_storey)
 	var mouth_room := Rect2(0.0, 0.0, 16.0, 16.0)
 	for spot: Array in [[Vector2(8.0, 8.0), true, "in the mouth's own room"], [Vector2(8.0, 40.0), true, "in a room straight behind it"], [Vector2(24.0, 24.0), false, "in a room across a corner"],
 			[Vector2(-8.0, 8.0), false, "in the room beside the mouth's"], [Vector2(-8.0, -8.0), false, "in the room beside the outside cell"], [Vector2(8.0, -24.0), false, "past the outside cell"]]:

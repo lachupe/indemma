@@ -23,6 +23,7 @@ from tools.house_lab import bree, broken_roof, laid_town, shut_bays
 from tools.house_lab import parts as P
 from tools.house_lab import plan
 from tools.house_lab.bree_crowns import glazed, house_tops, walled_in
+from tools.house_lab.burned_back import burned_back
 from tools.house_lab.past_walls import higher_rooms
 
 EDGES_PATH = ROOT / "data" / "world" / "edges.json.gz"
@@ -49,6 +50,7 @@ SECRET_WAY = "secret way:"
 
 q = P.q
 
+LOW_HALLS = {"3914": "3915"}
 FORNOST_SKIP = frozenset(("3855", "3874", "3892", "116183", "116184"))
 THARBAD_SKIP = frozenset(("11491", "11492", "116238", "11558", "11559"))
 
@@ -964,6 +966,31 @@ def _wall_top(crown: dict) -> float:
     return max(round(p["origin"][1] + p["size"][1] / 2 + float(P.LEVEL), 4) for p in ground)
 
 
+def _low_hall(front: str, hall: str, frooms: dict, roof: list[dict]) -> list[dict]:
+    fx, fy, fw, fd = frooms[front][:4]
+    x, y, wide, deep = frooms[hall][:4]
+    above = [row[0] for row in frooms.values() if row[4] == 1 and min(x + wide, row[0] + row[2]) - max(x, row[0]) > 0.01
+             and min(y + deep, row[1] + row[3]) - max(y, row[1]) > 0.01]
+    west, east = ((at - fx - fw / 2) * CELL_UNITS for at in (x, min([x + wide, *above])))
+    north, south = ((fy + fd / 2 - at) * CELL_UNITS for at in (y + deep, y))
+    if east - west < 1:
+        raise ValueError(f"{hall}: no part of the low hall lies free of the rooms above it")
+    slab = next(p for p in roof if p["part"] == "roof_plane")
+    rim = next(p for p in roof if p["part"] == "roof_parapet")
+    drop, thick = float(P.LEVEL), rim["size"][0]
+    middle = round(slab["origin"][1] - drop, 4)
+    boxes = (("slab", slab, middle, 0.3, west, east, north, south),
+             ("parapet-west", rim, None, None, west, west + thick, north, south),
+             ("parapet-north", rim, None, None, west + thick, east, north, north + thick))
+    out = []
+    for name, like, at, high, x0, x1, z0, z1 in boxes:
+        row = {key: value for key, value in like.items() if key not in ("points", "faces", "fall")}
+        out.append({**row, "key": f"roof/low-hall/{name}", "shape": "box",
+                    "origin": [round((x0 + x1) / 2, 4), round(rim["origin"][1] - drop, 4) if at is None else at, round((z0 + z1) / 2, 4)],
+                    "size": [round(x1 - x0, 4), rim["size"][1] if high is None else high, round(z1 - z0, 4)]})
+    return out
+
+
 def build_fornost_crowns() -> dict:
     with gzip.open(EDGES_PATH, "rt", encoding="utf-8") as handle:
         ed = json.load(handle)
@@ -972,7 +999,11 @@ def build_fornost_crowns() -> dict:
     frooms, components = _collect_components(ed, rooms, FORNOST, whole_cells=True)
     courses = ring_course.read(OVERLAYS).get(FORNOST, [])
     crowns, houses = {}, []
-    for comp in components:
+    low = frozenset(LOW_HALLS.values())
+    for whole in components:
+        comp = [room for room in whole if room not in low]
+        if not comp:
+            continue
         bodies = _split_bodies(comp, frooms)
         if len(bodies) == 1:
             anchor = comp[0]
@@ -1023,6 +1054,9 @@ def build_fornost_crowns() -> dict:
         crowns[anchor] = _extract_crown(glazed(fix, axz, frooms, members, walled_in(frooms, members, sight), middle), axz, members, **look)
     for crown in crowns.values():
         crown["wall_top"] = _wall_top(crown)
+    for front, hall in LOW_HALLS.items():
+        crowns[front]["rooms"] = [*crowns[front]["rooms"], hall]
+        crowns[front]["placements"] += _low_hall(front, hall, frooms, crowns[front]["placements"])
     room_groups = {}
     for crown in crowns.values():
         group = crown["rooms"]
@@ -1080,6 +1114,7 @@ def ring_houses() -> dict:
             if key in PLASTERED and p["part"] in ("base_course", "gable") and p["material"] == "stone":
                 p["material"], p["colour"] = "plaster", PLASTERED[key]
         designs[key] = house
+    designs["painted_house_burned_back"] = burned_back(designs["painted_house"], "painted_house_burned_back")
     return designs
 
 

@@ -354,6 +354,8 @@ class ApartInOneFrame(unittest.TestCase):
         cells away): the exit face keeps its way, the landing face is a closed side of its own room, laid on its own line, never keyed on the far line."""
         table, _ = tf.house_frame(n=2)
         table["frames"][tf.HOUSE]["rooms"]["h0r1"][0] += 3          # the room across three cells further east: the faces meet on no line
+        for row in table["frames"][tf.HOUSE]["rooms"].values():
+            row.append("roofed")
         key = "h0r0:east|h0r1:west"
         e = next(x for x in table["edges"] if x["key"] == key)
         e.update(kind="drawn", one_way=True, one_way_kind="far-jump", exit_a=True, portal={"face": "a", "piece": "door"}, class_pair="indoors>indoors/into-space")

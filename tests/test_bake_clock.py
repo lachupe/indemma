@@ -1,6 +1,7 @@
 """The bake's timing lines (FEAT.207 job 0): parts as durations (seconds a part took), not the time since the stage began; one line per stage;
 each part of a second or more with the cores it kept busy (FEAT.223 measure)."""
 import os
+import subprocess
 import sys
 import unittest
 from unittest import mock
@@ -74,6 +75,16 @@ class StageClocksTests(unittest.TestCase):
             self.assertEqual(stage_clocks.timed(said.append, "t", "p", lambda x: x + 1, 1), 2)
         self.assertEqual(parts.line("after"), "  clock after: a 2.0s x0.0, b 3.0s x0.0")
         self.assertEqual(said, ["  clock t: p 1.0s x0.0"])
+
+    def test_a_process_says_how_long_it_ran_before_its_work_began(self):
+        from bake.shared import stage_clocks
+        script = "import time; time.sleep(0.6); from bake.shared import stage_clocks; print(stage_clocks.process_age()); print(stage_clocks.begun('of a start'))"
+        began = common.time.monotonic()
+        age, line = subprocess.run([sys.executable, "-c", script], cwd=ROOT, capture_output=True, text=True, check=True, timeout=120).stdout.splitlines()
+        self.assertGreaterEqual(float(age), 0.6)
+        self.assertLessEqual(float(age), common.time.monotonic() - began + 0.1)
+        self.assertRegex(line, r"^  clock of a start: process and imports [0-9.]+s")
+        self.assertGreater(stage_clocks.process_age(), 0.0)
 
 
 if __name__ == "__main__":

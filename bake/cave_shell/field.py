@@ -21,6 +21,7 @@
            is a round mouth through that edge (stub(), rooms.end_of())"""
 from __future__ import annotations
 
+import functools
 import copy
 from dataclasses import dataclass
 from hashlib import blake2b
@@ -100,8 +101,14 @@ FINISHES = {"natural": Finish(0.55, 1.10, 0.80, 0.68, 0.44, 1.00, 2.0, 1.00),
 ROUND_FORMS = ("natural", "burrow", "tree", "columnar", "water-worn", "collapsed")
 WAY_CHAMBERS = 4.0              # radius of a way between two natural chambers
 MELT_WIDE = 3.5
+HALL_WAY = 6.0
+HALL_POST = 2.0
+HALL_IN = 0.5
+HALL_ROCK = 1.5
 BLOCK_RADIUS = 5.5              # the hollow at the middle of four rooms joined all round
 RIB_HALF = 0.8                  # half a rock rib's thickness
+MOUTH_IN = 1.0
+MOUTH_ROOF = 4.0
 WAY_ROOM_IN = 0.5      # units a room with a way up or down keeps its hollow in from its sides
 CLEAR_FROM, CLEAR_TO = 0.8, 3.6  # units off a walking line: no wander at the first, the whole at the second
 CUT_BLEND = 2.0                 # units in from a hidden way's patch's edges over which its cut eases out to the tiles' field (StoreyField)
@@ -396,6 +403,18 @@ def passage_line(foot, head, span=(0.0, 1.0)):
             foot[0] + (head[0] - foot[0]) * t1, foot[1] + (head[1] - foot[1]) * t1)
 
 
+def lip_side(r, foot, head):
+    axis = int(abs(head[1] - foot[1]) > abs(head[0] - foot[0]))
+    at, across = head[axis], r.centre[1 - axis]
+    return axis, at, 1.0 if at > r.centre[axis] else -1.0, across - r.half[1 - axis], across + r.half[1 - axis]
+
+
+def past_plane(plane, x, y):
+    """Which plan points stand past `plane` (axis, at, sign), where a patch holds the rock as the tiles have it."""
+    axis, at, sign = plane
+    return (y if axis else x) * sign >= at * sign - HELD_EPS
+
+
 def passage_ramp(px, py, foot, head, span=(0.0, 1.0)):
     """(height, units off the line) of a side passage's ramp at plan points: its foot's height to its head's along the line between them,
     held level past either end of its stretch `span`."""
@@ -601,6 +620,27 @@ def own_share(r, f):
     return f.chamber if r.chamber else f.passage
 
 
+def one_hall(ra, rb):
+    return bool(ra.wide) and ra.wide == rb.wide
+
+
+def hall_way(ra, rb):
+    side = R.shared_side(ra, rb)
+    along = max(side[2] - side[0], side[3] - side[1]) if side else 0.0
+    return min(HALL_WAY, along / 2.0 - HALL_POST)
+
+
+def hall_box(r, members):
+    keeps = [HALL_IN] * 4
+    for other in members:
+        side = None if other is r or one_hall(r, other) else R.shared_side(r, other)
+        if side:
+            across = 0 if side[0] == side[2] else 1
+            keeps[across if side[across] < r.centre[across] else across + 2] = HALL_ROCK
+    (cx, cy), (hx, hy) = r.centre, r.half
+    return cx - hx + keeps[0], cy - hy + keeps[1], cx + hx - keeps[2], cy + hy - keeps[3]
+
+
 def link_radius(ra, rb):
     """(radius, melt, square) of the way between two shell rooms: a wide one between two natural rooms that open wide (opens_wide())."""
     bored = ra.bore > 0 and rb.bore > 0
@@ -608,6 +648,8 @@ def link_radius(ra, rb):
     wide = natural and opens_wide(ra) and opens_wide(rb)
     radius = WAY_CHAMBERS * max(ra.size.way, rb.size.way) if wide else level_radius(ra, rb)
     melt = MELT_WIDE if wide else min(FINISHES[ra.form].melt, FINISHES[rb.form].melt) + (0.0 if natural else 0.3)
+    if one_hall(ra, rb) and not bored:
+        radius = max(radius, hall_way(ra, rb))
     if bored:
         return min(ra.bore, rb.bore) / 2, melt, False
     return radius, melt, ra.form not in ROUND_FORMS and rb.form not in ROUND_FORMS
@@ -916,6 +958,61 @@ def over_halls(f):
     return [(*o.centre, o.half[0] + 1.0, o.half[1] + 1.0, 0.01) for o in above if isles.boxes(f) and all(clear(o, b) for b in taken)]
 
 
+def water_mouths(place, storey):
+    """[(step, side, (x0, y0, x1, y1), height)] each stretch `side` of a bridge's side past which the water under it goes on
+    (rooms.water_past()), `step` the way out of the bridge, with the hollow there: as wide as the stretch but for the rock at its ends, from
+    MOUTH_IN under the bridge to the middle of the room past it; and the height over the storey's base its roof stands at, MOUTH_ROOF over the
+    bridge's floor: just over the edge from which a ceiling of every finish closes an open side (room_ceiling.gd: standard_edge(), 3.93, up to
+    FACE_OVER over it), so that nobody on the water looks in over that ceiling."""
+    out = []
+    for deck, step, side, room in R.water_past(place, storey):
+        axis = 0 if step[0] else 1
+        near, far = side[axis] - step[axis] * MOUTH_IN, place.rooms[room].centre[axis]
+        a, b = side[1 - axis] + RIB_HALF, side[3 - axis] - RIB_HALF
+        low, high = min(near, far), max(near, far)
+        out.append((step, side, (low, a, high, b) if axis == 0 else (a, low, b, high), R.over_base(place.rooms[deck], storey) + MOUTH_ROOF))
+    return out
+
+
+def mouth_back(step, side):
+    """The line `side` of a mouth (water_mouths()) moved in to where its hollow ends under the bridge."""
+    in_x, in_y = -step[0] * MOUTH_IN, -step[1] * MOUTH_IN
+    return side[0] + in_x, side[1] + in_y, side[2] + in_x, side[3] + in_y
+
+
+def mouths_under(place, deck, storey):
+    """[(x0, y0, x1, y1)] the strips of `deck`'s cell the mouths of the water under it (water_mouths()) start in, as far as the middle of the
+    rock behind them (ribs_at_mouths())."""
+    out = []
+    for own, step, (x0, y0, x1, y1), _room in R.water_past(place, storey):
+        if own == deck.id:
+            in_x, in_y = -step[0] * (MOUTH_IN + RIB_HALF), -step[1] * (MOUTH_IN + RIB_HALF)
+            out.append((min(x0, x0 + in_x), min(y0, y0 + in_y), max(x1, x1 + in_x), max(y1, y1 + in_y)))
+    return out
+
+
+def ribs_at_mouths(ribs, mouths):
+    """`ribs` with those on the side of a mouth (water_mouths()) moved in under the bridge, and those that end on it cut as far back, clear of
+    the mouth: a dry cave under the bridge stays shut from the water past it, and the bridge looks out over the rock between them. A rib so
+    moved runs straight, without its rock's wander, which would carry it back to the side."""
+    return [(a, b, functools.reduce(rib_past_mouth, mouths, line)) for a, b, line in ribs]
+
+
+def rib_past_mouth(line, mouth):
+    step, side, _box, _height = mouth
+    axis = 0 if step[0] else 1
+    ends = [list(line[:2]), list(line[2:])]
+    on = [abs(end[axis] - side[axis]) < LEDGE_EPS and side[1 - axis] - LEDGE_EPS < end[1 - axis] < side[3 - axis] + LEDGE_EPS for end in ends]
+    inner = [(end[axis] - side[axis]) * step[axis] < LEDGE_EPS for end in ends]
+    corner = any(abs(ends[0][1 - axis] - at) < LEDGE_EPS and abs(ends[1][1 - axis] - at) < LEDGE_EPS for at in (side[1 - axis], side[3 - axis]))
+    if not any(on) or not all(inner) or corner:
+        return line
+    for end, moved in zip(ends, on, strict=True):
+        if moved:
+            end[axis] -= step[axis] * (MOUTH_IN + RIB_HALF)
+    return (*ends[0], *ends[1])
+
+
 def void_ledges(field_obj):
     place, storey = field_obj.place, field_obj.storey
     rects = list(dict.fromkeys(place.open_over(storey)))
@@ -1035,6 +1132,7 @@ class Shapes:
         self.stubs, self.stub_melts = self.ways_out(f, [s for s in f.stubs if not holes_through.covers(isles.of(f), *R.side_point(s[0], s[1]), s[1])])
         self.passages = Hollows([passage_hollow(*row) for row in f.passages])
         self.passage_melts = [FINISHES[row[0].form].melt for row in f.passages]
+        self.passage_planes = [(i, f.passage_planes[row[1], row[2]]) for i, row in enumerate(f.passages) if (row[1], row[2]) in f.passage_planes]
         self.approaches = Hollows([(points, r.way, False, None) for r, points in f.approaches if len(points) > 1])
         self.approach_melts = [FINISHES[r.form].melt for r, points in f.approaches if len(points) > 1]
         self.blocks = columns([(x, y, BLOCK_RADIUS) for x, y in f.blocks], 3)
@@ -1043,6 +1141,7 @@ class Shapes:
         self.vaults = rects([vault_row(dome.box) for dome in f.place.domes if dome.storey == f.storey])
         self.halls_within = [segments(sides) for sides in isles.outlines(f)]
         self.over = rects([outline_row(*box) for box in f.void_ledges])
+        self.mouths = rects([outline_row(*box) for _step, _side, box, _height in f.water_mouths])
         self.pits, self.ovals = columns(pits.rings(f), 3), pits.ovals(f)
         self.chasms, self.joins = [chasm.hollow for chasm in chasms.on(f)], rects([outline_row(*box) for box in chasms.joins(f)])
         self.open = rects([(*o.centre, *o.half, OPEN_CORNER) for o in f.open])
@@ -1051,8 +1150,10 @@ class Shapes:
         self.windows = rects([outline_row(*window) for _side, windows, _half in f.necks for window in windows])
         self.window_of = groups([i for i, (_side, windows, _half) in enumerate(f.necks) for _window in windows])
         opened = {frozenset((r.id, str(o))) for r, _d, _w, o in f.cuts}
-        self.ribs = segments([side for _a, _b, side in f.ribs])
-        self.ribs_cut = segments([side for a, b, side in f.ribs if frozenset((a, b)) not in opened])
+        self.ribs = segments([side for _a, _b, side in f.ribs if side not in f.mouth_ribs])
+        self.ribs_cut = segments([side for a, b, side in f.ribs if frozenset((a, b)) not in opened and side not in f.mouth_ribs])
+        self.mouth_ribs = segments([side for _a, _b, side in f.ribs if side in f.mouth_ribs])
+        self.mouth_ribs_cut = segments([side for a, b, side in f.ribs if frozenset((a, b)) not in opened and side in f.mouth_ribs])
         self.hidden = self.ways_out(f, f.cuts, f.cut_paths)
         ends = [frozenset((r.id, str(o))) for r, _d, _w, o in f.cuts] + [frozenset((a.id, b.id)) for a, b, _path in f.cut_paths]
         self.held = [(side, [i for i, end in enumerate(ends) if end == pair], segments([line for a, b, line in f.ribs if frozenset((a, b)) == pair]))
@@ -1080,6 +1181,15 @@ class Shapes:
                        rects([(*o.centre, *o.half, 0.5) for o in f.place.rooms.values() if o.storey == f.storey and o.hall != hall]))
                       for hall in dict.fromkeys(r.hall for r in reaching)]
 
+    def passage_rows(self, qx, qy, x, y):
+        """The side passages' hollows at bent points `qx`, `qy`, none past the plane a patch holds its rock at, by the points `x`, `y`."""
+        rows = self.passages(qx, qy)
+        if self.passage_planes:
+            rows = np.array(rows)
+            for i, plane in self.passage_planes:
+                rows[i] = np.where(past_plane(plane, x, y), FAR, rows[i])
+        return rows
+
 
 class StoreyField:
     """The field of one storey of a place, ready to be read at plan points."""
@@ -1104,7 +1214,10 @@ class StoreyField:
         ids = {r.id for r in self.members}
         self.links = [row for row in place.links if row[0] in ids]
         self.stubs = [(place.rooms[k], d, w, o) for k, d, w, o in place.stubs if k in ids]
-        self.ribs = [(a, b, s) for a, b, s in place.ribs if a in ids]
+        self.water_mouths = water_mouths(place, storey)
+        ribs = [(a, b, s) for a, b, s in place.ribs if a in ids]
+        self.ribs = ribs_at_mouths(ribs, self.water_mouths)
+        self.mouth_ribs = {moved for (_a, _b, line), (_c, _d, moved) in zip(ribs, self.ribs, strict=True) if moved != line}
         self.blocks = blocks(place, self.members)
         self.lines = [tuple(p[i]) + tuple(p[i + 1]) for _, _, _, p in self.links for i in range(len(p) - 1)]
         self._guarded = None
@@ -1125,6 +1238,8 @@ class StoreyField:
             if k in ids and (k, far, foot, head) not in place.passages
         ]
         self.lines += [passage_line(foot, head, span) for _r, foot, head, span in self.passages]
+        lipped = {(foot, head) for _k, _far, foot, head in getattr(place, "lips", ())}
+        self.lips = [lip_side(r, foot, head) for r, foot, head, _span in self.passages if (foot, head) in lipped]
         self.necks = necks(place, storey)
         self.ways_seated = all(anchor.get("seated") for (k, _d), anchor in getattr(place, "way_spots", {}).items() if k in ids)
         self.crowns = crowns(place, storey)
@@ -1134,6 +1249,12 @@ class StoreyField:
         self.cuts = [(place.rooms[k], d, "secret", o) for k, d, o in cut[0]] if cut is not None else []
         self.cut_box, self.cut_far = (cut[1], np.atleast_1d(np.array(cut[2], int))) if cut is not None else (None, None)
         self.cut_held = {frozenset(pair): side for *pair, side in (cut[3] if cut is not None and len(cut) > 3 else ())}
+        pairs = [frozenset((k, far)) for k, far, _foot, _head in getattr(place, "passages", []) if k in ids]
+        self.passage_planes = {(row[1], row[2]): self.cut_held[pair] for row, pair in zip(self.passages, pairs, strict=True) if pair in self.cut_held}
+        for (foot, head), (axis, at, sign) in self.passage_planes.items():
+            t = min(max((at - foot[axis]) / ((head[axis] - foot[axis]) or 1.0), 0.0), 1.0)
+            kept = (0.0, t) if (head[axis] - foot[axis]) * sign > 0 else (t, 1.0)
+            self.lines[self.lines.index(passage_line(foot, head))] = passage_line(foot, head, kept)
         self.cut_paths = [(r, place.rooms[o], R.walking_path(r, place.rooms[o])) for r, d, _w, o in self.cuts if self.beside_shell(r, o, d)]
         self.cut_lines = [line for r, d, _, _ in self.cuts for line in stub_lines(r, d)]
         ways = self.stubs + self.cuts
@@ -1149,6 +1270,7 @@ class StoreyField:
         self.shaft = shaft_edge.ShaftEdge(place.open_over(storey))
         self.void_ledges = void_ledges(self)
         self.lofts = lofts(self, ways)
+        self.mouth_lines = [line for step, side, _box, _height in self.water_mouths for line in (side, mouth_back(step, side))]
 
     def end(self, r, other, direction):
         return R.end_of(self.place, r.id, other, direction)
@@ -1277,6 +1399,9 @@ class StoreyField:
         if holds_its_ways(r) and r.id in self.way_rooms:
             wide, tall = max(wide, hx - WAY_ROOM_IN), max(tall, hy - WAY_ROOM_IN)
             across = min(wide, tall)
+        elif r.wide:
+            x0, y0, x1, y1 = hall_box(r, self.members)
+            return False, (x0 + x1) / 2.0, (y0 + y1) / 2.0, (x1 - x0) / 2.0, (y1 - y0) / 2.0, min(x1 - x0, y1 - y0) / 2.0 * f.corner
         return False, cx + ox, cy + oy, wide, tall, across * f.corner
 
     def vast(self, x, y, fade):
@@ -1352,6 +1477,7 @@ class StoreyField:
         d = melted_near(d, [*ring_rows(shapes.pits, x, y), *(hollow(x, y) for hollow in shapes.ovals)], MELT_WIDE)
         d = melted_near(d, [*rect_rows(shapes.joins, qx, qy), *(hollow(qx, qy) for hollow in shapes.chasms)], MELT_WIDE)
         d = np.minimum(d, nearest(rect_rows, shapes.over, x, y))
+        d = np.minimum(d, nearest(rect_rows, shapes.mouths, x, y))
         if self.shaft:
             d = np.minimum(d, self.shaft.read(x, y))
         d = np.minimum(d, nearest(rect_rows, shapes.vaults, qx, qy))
@@ -1361,7 +1487,7 @@ class StoreyField:
         if far is not None:
             d = smin(d, far, VAST_MELT)
         d = melted(d, shapes.stubs(qx, qy), shapes.stub_melts)
-        return qx, qy, melted(d, shapes.passages(qx, qy), shapes.passage_melts)
+        return qx, qy, melted(d, shapes.passage_rows(qx, qy, x, y), shapes.passage_melts)
 
     def neck_rock(self, px, py):
         """How deep each point stands in the rock of the storey's necks (necks()): positive inside a band and outside its openings. The
@@ -1391,21 +1517,22 @@ class StoreyField:
         """The field of a block of points, its hidden ways cut (`cut`) or not, from common()'s `base`; `base` is read, never changed."""
         qx, qy, d = base
         shapes = self.shapes
-        open_ways = [shapes.stubs(x, y), shapes.passages(x, y)]
-        ribs = shapes.ribs
+        open_ways = [shapes.stubs(x, y), shapes.passage_rows(x, y, x, y)]
+        ribs, straight = shapes.ribs, shapes.mouth_ribs
         if cut:
             hidden, melts = shapes.hidden
             rows = np.array(hidden(x, y))
             for (axis, at, sign), own, _ribs in shapes.held:
-                rows[own] = np.where((y if axis else x) * sign >= at * sign - HELD_EPS, FAR, rows[own])
+                rows[own] = np.where(past_plane((axis, at, sign), x, y), FAR, rows[own])
             open_ways.append(rows)
             d = melted(d, open_ways[-1], melts)
-            ribs = shapes.ribs_cut
+            ribs, straight = shapes.ribs_cut, shapes.mouth_ribs_cut
         d = np.maximum(d, RIB_HALF - nearest(segment_rows, ribs, qx, qy))
         d = np.maximum(d, RIB_HALF * 0.6 - nearest(segment_rows, ribs, x, y))
+        d = np.maximum(d, RIB_HALF - nearest(segment_rows, straight, x, y))
         for (axis, at, sign), _own, kept in shapes.held if cut else ():
             rib = np.maximum(RIB_HALF - nearest(segment_rows, kept, qx, qy), RIB_HALF * 0.6 - nearest(segment_rows, kept, x, y))
-            d = np.where((y if axis else x) * sign >= at * sign - HELD_EPS, np.maximum(d, rib), d)
+            d = np.where(past_plane((axis, at, sign), x, y), np.maximum(d, rib), d)
         d = np.maximum(d, RIB_HALF - nearest(rect_rows, shapes.open, qx, qy))
         for rows in open_ways:
             d = np.minimum(d, np.minimum.reduce(rows, axis=0, initial=FAR))

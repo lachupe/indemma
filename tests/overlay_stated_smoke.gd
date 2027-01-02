@@ -54,4 +54,12 @@ func run() -> void:
 	# Raw: a field the cascade does not hold answers "", whatever the room's looks are.
 	check(overlay.stated(catalogue, "3", "building") == "", "A field nobody states is empty")
 	check(MapOverlay.stated_in({}, "1", "", "FIELD", "sky") == "", "An empty overlay states nothing")
+	var mine := SkyRule.on(catalogue, overlay, layout)
+	check(SkyRule.on(catalogue, overlay, layout) == mine, "One thread keeps one sky rule of a map")
+	var elsewhere := Thread.new()
+	elsewhere.start(func() -> SkyRule.OnLayout: return SkyRule.on(catalogue, overlay, layout))
+	var theirs: SkyRule.OnLayout = elsewhere.wait_to_finish()
+	check(theirs != null and theirs != mine, "Another thread has a sky rule of its own, with memos of its own")
+	for id: String in expected:
+		check_eq(theirs.sky(id), mine.sky(id), "Both say the same sky of %s" % id)
 	end_test()

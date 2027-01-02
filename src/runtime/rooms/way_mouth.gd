@@ -66,6 +66,7 @@ static func reach() -> float:
 ## Stones on the rim: how many, and the gap toward the side one walks in from (radians either side of it).
 const STONES_LEAST: int = 5
 const STONES_MOST: int = 9
+const KERB_GAP: float = 0.45
 const GAP: float = 0.62
 
 ## What a way's well is lined with (the Mesher's stuff): the room's rock in a cave, earth under open ground, dressed stone where built.
@@ -77,7 +78,6 @@ static func lining(view: MapRoomView) -> String:
 			return "rock" if view.masonry == "natural" else "stone"
 	return "stone"
 
-## The finish the anchor carries (RoomWaysBuilder.build()); a made-up way with none is built as finished.
 static func finish_of(anchor: Dictionary) -> String:
 	return str(anchor.get(FINISH, FINISHED))
 
@@ -247,6 +247,14 @@ static func to_edge(cut: Rect2, dir: Vector2) -> float:
 	var ty: float = hy / absf(dir.y) if absf(dir.y) > 0.0001 else INF
 	return minf(tx, ty)
 
+static func step_off(whole: Vector2, reach: float) -> Vector2:
+	var posts: PackedVector3Array = WayShape.grand_well_posts(whole, reach)
+	if posts.is_empty():
+		return Vector2(-KERB_GAP, KERB_GAP)
+	var from: Vector3 = posts[-1]
+	var to: Vector3 = posts[0]
+	return Vector2(atan2(from.x, -from.z), atan2(to.x, -to.z))
+
 static func skirt_ring(cut: Rect2, outline: PackedVector2Array) -> PackedVector2Array:
 	var c: Vector2 = cut.get_center()
 	var outer: Rect2 = cut.grow(WayShape.opening_margin() + SKIRT_OVER)
@@ -303,7 +311,7 @@ static func opening(m: RoomWaysBuilder.Mesher, kind: String, material: String, l
 			var circle_skirt_tops: PackedFloat32Array = anchor.get(SKIRT_TOPS, PackedFloat32Array())
 			var circle_skirt: PackedVector2Array = skirt_ring(cut, circle) if circle_skirt_tops.size() == circle.size() else PackedVector2Array()
 			m.round_lining(cut, circle, lining_stuff, circle_tops, floored, circle_skirt, circle_skirt_tops, open_through)
-			m.round_kerb(cut, circle, material, circle_tops)
+			m.round_kerb(cut, circle, material, circle_tops, step_off(WayShape.size_of(anchor), m.height))
 			return
 		m.lining(cut, lining_stuff, kind == "hole", anchor.get("lining_tops", PackedFloat32Array()), floored,
 			anchor.get("lining_skirt_tops", PackedFloat32Array()), open_through)

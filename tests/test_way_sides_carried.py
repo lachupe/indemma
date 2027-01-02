@@ -328,7 +328,7 @@ class Carried(unittest.TestCase):
 
     def test_the_shell_takes_an_edge_it_draws_but_for_a_built_rooms_kit_wall(self):
         from bake.side_pieces import side_pieces as sp
-        told = {rid: {"frame": "space:g", "watery": False, "sky": "open"} for rid in ("1", "2")}
+        told = {rid: {"frame": "space:g", "watery": False, "sky": "open", "undrawn": False} for rid in ("1", "2")}
         two, one = "1:south|2:north", "1:south"
         take = sp.shell_take(frozenset({"1"}), told)
         self.assertEqual(sp.shell_take(frozenset(), told)(two, True, False), sp.NOT_TAKEN)
@@ -337,7 +337,7 @@ class Carried(unittest.TestCase):
         self.assertEqual(sp.shell_take(frozenset({"1", "2"}), told)(two, True, False), sp.TAKEN_SHELL)
         self.assertEqual(take(two, True, False), sp.TAKEN_ROCK_WALL)
         self.assertEqual(take(two, True, True), sp.TAKEN_SHELL, "an entrance under the open sky")
-        for field, value in (("frame", "world"), ("watery", True)):
+        for field, value in (("frame", "world"), ("watery", True), ("undrawn", True)):
             wet = sp.shell_take(frozenset({"1"}), dict(told, **{"2": dict(told["2"], **{field: value})}))
             self.assertEqual(wet(two, True, False), sp.TAKEN_SHELL, field)
 

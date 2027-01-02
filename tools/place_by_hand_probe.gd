@@ -94,7 +94,7 @@ static func way_meets(catalogue: MapCatalogue, layout: MapLayout, room: String, 
 	if ways == null or not ways.loaded():
 		return false
 	var edge: EdgeWay = ways.record(room, direction)
-	if edge == null or edge != ways.record(other, back) or edge.kind != EdgeWay.DRAWN or edge.passage != "into-space":
+	if edge == null or edge != ways.record(other, back):
 		return false
 	if edge.bent or edge.one_way or not edge.exit_a or not edge.exit_b or edge.far_of(room) != other or edge.far_of(other) != room:
 		return false
@@ -102,6 +102,12 @@ static func way_meets(catalogue: MapCatalogue, layout: MapLayout, room: String, 
 	var forward: String = edge.dir_a if from_a else edge.dir_b
 	var reverse: String = edge.dir_b if from_a else edge.dir_a
 	if direction != forward or back != reverse:
+		return false
+	if direction in ["up", "down"]:
+		return (edge.kind == EdgeWay.VERTICAL and edge.passage == "vertical"
+			and TypedRead.text(edge.portal, "look") == "stairwell" and TypedRead.text(edge.portal, "piece") == "stairwell"
+			and _portal_meets(layout, edge, edge.portal, edge.portal))
+	if edge.kind != EdgeWay.DRAWN or edge.passage != "into-space":
 		return false
 	if _portal_meets(layout, edge, edge.portal, edge.portal):
 		return true

@@ -11,7 +11,7 @@ import re
 from bake.inputs.space_records import load_spaces
 from bake.shared import hand_layer_files, paths
 from bake.shared.common import PROJECT
-from bake.side_pieces import city_ring, frame_coast, frame_land
+from bake.side_pieces import frame_coast, frame_land
 
 FILES = ("data/cave_shell_waves.json", "data/cave_shell_pilot.json", "data/props/wall_kits.json", "data/props/kit_styles.json",
          "data/house_kit/*.json", *(os.path.relpath(path, PROJECT) for path in (
@@ -43,9 +43,7 @@ def lists(root):
     for pattern in FILES:
         for path in sorted(glob.glob(os.path.join(root, pattern))):
             yield os.path.relpath(path, root), set(named(paths.read_json(path)))
-    for where, held in (("bake/side_pieces/city_ring.py RING_HOUSES", city_ring.RING_HOUSES),
-                        ("bake/side_pieces/frame_land.py HAND_FRONTS", frame_land.HAND_FRONTS)):
-        yield where, set(named(list(held)))
+    yield "bake/side_pieces/frame_land.py HAND_FRONTS", set(named(list(frame_land.HAND_FRONTS)))
 
 
 def refuse_unknown(root=paths.ROOT):

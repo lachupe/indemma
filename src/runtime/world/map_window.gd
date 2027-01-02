@@ -22,8 +22,15 @@ var far_galleries: Dictionary[String, MeshInstance3D] = {}
 var far_rooms: Dictionary[String, bool] = {}
 var far_houses: Dictionary[String, bool] = {}
 var near_houses: Dictionary[String, bool] = {}
+var walled_rooms: Dictionary[String, bool] = {}
 var _far_stale: bool = true
 var _far_cells: int = 0
+var far_doorways: Dictionary[String, bool] = {}
+var far_walk: FarWalk = FarWalk.new()
+var far_unsure: bool = true
+var _far_frame: StringName = MapLayout.WORLD
+var _far_chores: Array[Callable] = []
+var _walled_before: Dictionary[String, bool] = {}
 var radius: int:
 	get:
 		return _radius_set if _radius_set > 0 else DrawReach.window_cells()
@@ -56,6 +63,7 @@ func storeys_drawn() -> Array[int]:
 	return out
 
 var surround_level: int = 0
+var _open_grounds: Dictionary[StringName, Dictionary] = {}
 var body_pin: String = ""
 var _left: Array = []
 const LEFT_PIN_MOST: int = 160
@@ -119,6 +127,11 @@ func lids_version() -> int:
 
 func lids_seen() -> BuildingIndex.Seen:
 	return BuildingIndex.Seen.new(roofing.top_storey(), current, catalogue)
+
+func renew_ways(keys: Array[String]) -> void:
+	for root: LocalSpaceRoot in local_spaces.space_roots.values() + local_spaces.resting_spaces.values():
+		if root.way_key() in keys:
+			local_spaces.renew_root(root)
 
 func resync_local_spaces() -> void:
 	local_spaces.resync_spaces()
@@ -252,6 +265,7 @@ func configure(map_data: MapCatalogue, visual_data: MapOverlay, first: String) -
 	house_fronts.clear()
 	exit_lines.use_map(map_data, visual_data)
 	configure_buildings()
+	RoomCeiling.halls_of(catalogue, overlay)
 	var start: Vector3i = catalogue.room_table.coordinate(first)
 	origin = Vector3i(start.x, start.y, 0)
 	cache.drop_all()
@@ -327,14 +341,14 @@ func ground_placement(id: String) -> Transform3D:
 
 func spot(id: String, name: String) -> Vector3:
 	var anchor: Dictionary = places(id).get("spot:" + name, {})
-	return in_room(id, WayShape.point(anchor) if not anchor.is_empty() else Vector3.ZERO)
+	return in_room(id, WholeHouse.kept_inside(catalogue, id, WayShape.point(anchor) if not anchor.is_empty() else Vector3.ZERO))
 
 func role_spots(id: String) -> Dictionary:
 	var result: Dictionary = {}
 	var anchors: Dictionary = places(id)
 	for role: String in RoomSpots.ROLES:
 		if anchors.has("spot:" + role):
-			result[role] = in_room(id, WayShape.point(anchors["spot:" + role]))
+			result[role] = in_room(id, WholeHouse.kept_inside(catalogue, id, WayShape.point(anchors["spot:" + role])))
 	return result
 
 func refresh(id: String) -> void:
@@ -381,7 +395,7 @@ func refresh(id: String) -> void:
 	if frame != active_frame or storey != drawn_storey:
 		budget.open(STEP_SWITCH)
 		kept_shown = switch_frame(frame, storey, wanted)
-		aim_far()
+		leave_far()
 		budget.close()
 		switched = true
 	var relevelled: bool = false
@@ -501,6 +515,7 @@ const FILL: StringName = &"fill"
 const SPACES: StringName = &"spaces"
 const ROOFS: StringName = &"roofs"
 const DISTANT: StringName = &"distant"
+const FAR: StringName = &"far.rooms"
 const PREFETCH: StringName = &"prefetch"
 const PRIORITY_BODY_ROOM: int = 0
 const PRIORITY_FILL: int = 1
@@ -538,7 +553,7 @@ func follow_fill(until: int) -> void:
 		return
 	FrameBudget.begin(FILL_ROOMS)
 	if tiles.stage == RoomFill.IDLE:
-		var available: int = TypedRead.int_of(MemoryBudget.available_bytes(), "bytes", -1)
+		var available: int = TypedRead.int_of(MachineMemory.available_bytes(), "bytes", -1)
 		var shared: bool = MemoryBudget.shares_memory(RenderingServer.get_video_adapter_type())
 		tiles.start(catalogue, overlay, current, available >> 20, shared)
 	tiles.rooms_waiting = not drawn_whole()
@@ -589,50 +604,89 @@ func follow_reach() -> void:
 		return
 	refresh(current)
 
-func aim_far() -> void:
-	_far_cells = DrawReach.far_cells("", regime == ViewRegime.EYES)
-	look_far(_far_cells)
+func leave_far() -> void:
+	if not far_unsure:
+		_walled_before = walled_rooms
+	far_unsure = true
+	far_walk.leave()
+	_far_chores.clear()
 	_far_stale = true
-
-func follow_far() -> void:
-	var cells: int = DrawReach.far_cells("", regime == ViewRegime.EYES)
-	if catalogue == null or (not _far_stale and cells == _far_cells):
-		return
-	_far_stale = false
-	_far_cells = cells
-	look_far(cells)
-	roofing.follow_far()
-	local_spaces.follow_far()
-
-func look_far(cells: int) -> void:
 	far_rooms = {}
+	far_doorways = {}
 	far_houses = {}
 	near_houses = {}
+	walled_rooms = {}
 	house_fronts.look_again()
-	if catalogue == null or not catalogue.room_table.has(current):
+	if _far_frame != active_frame:
 		sync_far_galleries(MapLayout.WORLD)
-		return
-	var layout: MapLayout = catalogue.layout
-	var frame: StringName = layout.frame_of(current)
-	var middle: Vector2 = layout.centre_of(current)
-	var houses := BuildingIndex.standing(catalogue)
-	var reach := Vector2.ONE * float(reach_for(current))
-	var near := Rect2(middle - reach, reach * 2.0)
-	for level: int in levels_drawn(current):
-		for candidate: String in RectIndex.near_point(layout, middle, float(cells), frame, level):
-			if layout.undrawn(candidate):
-				continue
-			var known := catalogue.drawn(candidate)
-			if not (known or houses.has(candidate)) or not StoreyRead.drawn_with(layout, candidate, current):
-				continue
-			if known:
-				far_rooms[candidate] = true
-				continue
-			far_houses[candidate] = true
-			if layout.rect_of(candidate).intersects(near):
-				near_houses[candidate] = true
 
-	sync_far_galleries(frame)
+const FAR_SLICE_USEC: int = 700
+
+func far_waiting() -> bool:
+	return _far_stale or far_walk.running or not _far_chores.is_empty()
+
+func far_cells_wanted() -> int:
+	return DrawReach.far_cells("", regime == ViewRegime.EYES)
+
+func far_wanted() -> bool:
+	return not layout_pending and catalogue != null and (far_waiting() or far_cells_wanted() != _far_cells)
+
+func stream_far(stepped: bool) -> void:
+	if not far_wanted():
+		return
+	var at: int = lap()
+	var left: int = 0 if stepped else budget.take(FAR, PRIORITY_ROOFS, FAR_SLICE_USEC)
+	if left > 0:
+		budget.open(FAR)
+		follow_far(at + mini(FAR_SLICE_USEC, left))
+		budget.close(FAR)
+		charge_split(FAR, at, left)
+	if far_wanted():
+		budget.queue(FAR, PRIORITY_ROOFS)
+
+func follow_far(until: int = -1) -> void:
+	if catalogue == null:
+		return
+	var cells: int = far_cells_wanted()
+	if (far_walk.running or not far_unsure) and far_walk.outrun(self):
+		leave_far()
+	elif far_walk.running and not far_walk.fits(self, cells):
+		far_walk.leave()
+		_far_stale = true
+	while cells != _far_cells or far_waiting():
+		if not _far_chores.is_empty():
+			_far_chores.pop_front().call()
+			if until >= 0 and Time.get_ticks_usec() < until:
+				continue
+		elif far_walk.running:
+			if far_walk.step(until):
+				take_far()
+				_far_chores = [roofing.follow_far.bind(far_walk.keys), local_spaces.follow_far]
+			elif far_unsure:
+				roofing.want_lids(far_walk.keys)
+		else:
+			_far_stale = false
+			_far_cells = cells
+			far_walk.begin(self, cells, _walled_before if far_unsure else walled_rooms)
+			if far_unsure:
+				show_far()
+			continue
+		if until >= 0:
+			return
+
+func show_far() -> void:
+	far_rooms = far_walk.far_rooms
+	far_doorways = far_walk.doorways
+	far_houses = far_walk.far_houses
+	near_houses = far_walk.near_houses
+	walled_rooms = far_walk.walled_rooms
+
+func take_far() -> void:
+	far_unsure = false
+	show_far()
+	_far_frame = far_walk.frame
+	house_fronts.look_again()
+	sync_far_galleries(_far_frame)
 
 func sync_far_galleries(frame: StringName) -> void:
 	var wanted: Dictionary[String, bool] = {}
@@ -695,11 +749,14 @@ func stream(delta: float) -> void:
 			budget.take(REPLACE, PRIORITY_FILL)
 		if not stepped and not roofing.ceilings_pending.is_empty():
 			budget.take(CEILINGS, PRIORITY_ROOFS)
+		if far_wanted():
+			budget.queue(FAR, PRIORITY_ROOFS)
 		if not stepped and roofing.lids_waiting():
 			budget.take(ROOFS, PRIORITY_ROOFS)
 		return
 	follow_reach()
 	local_spaces.apply_shells()
+	local_spaces.drop_unawaited_fronts()
 	barrier_preload.poll()
 	edges.sync()
 	_budget_wait -= delta
@@ -759,11 +816,7 @@ func stream(delta: float) -> void:
 		left = budget.take(FILL)
 		update_boundaries_near(changed)
 		at = charge_split(FILL, at, left)
-	if not stepped and not layout_pending and catalogue != null and budget.take(&"far.rooms") > 0:
-		budget.open(&"far.rooms")
-		follow_far()
-		budget.close(&"far.rooms")
-		at = lap()
+	stream_far(stepped)
 	if not stepped and roofing.lids_waiting():
 		at = lap()
 		left = budget.take(ROOFS, PRIORITY_ROOFS)
@@ -847,6 +900,8 @@ func _exit_tree() -> void:
 		CaveWebSeats.finish_all(catalogue)
 		plans.queue.drain(false)
 		ladder.drain_faces()
+		ladder.let_houses_go()
+		warmer.drop_shells()
 		QuitClock.mark("the window's plans drained")
 	budget.unshare()
 	budget.unwatch()
@@ -922,6 +977,13 @@ func can_predict() -> bool:
 
 func shell_draft(space: StringName) -> HouseDraft:
 	return warmer.shell_drafts.get(space)
+
+func take_portal_draft(space: StringName) -> HouseDraft:
+	var draft: HouseDraft = warmer.portal_drafts.get(space)
+	if draft == null or not draft.ready():
+		return null
+	warmer.portal_drafts.erase(space)
+	return draft
 
 func warm_ahead(until: int) -> void:
 	if not warmer.enabled or KitLoad.reader.closed() or Time.get_ticks_usec() >= until:
@@ -1071,7 +1133,7 @@ func drawn_whole() -> bool:
 
 func settled() -> bool:
 	return pending.is_empty() and ladder.window_whole() and resting_pool.waking.is_empty() and roofing.ceilings_pending.is_empty() and local_spaces.spaces_waiting.is_empty() \
-		and retiring.is_empty() and not roofing.lids_waiting() and _owners_dirty.is_empty() and not horizon.making_any() and not _far_stale
+		and retiring.is_empty() and not roofing.lids_waiting() and _owners_dirty.is_empty() and not horizon.making_any() and not far_waiting()
 
 func hooks_building() -> bool:
 	return not busy_hooks().is_empty()
@@ -1107,7 +1169,7 @@ func busy_reasons() -> PackedStringArray:
 		out.append("owners")
 	if horizon.making_any():
 		out.append("horizon_job")
-	if _far_stale:
+	if far_waiting():
 		out.append("far")
 	if surround.building:
 		out.append("surround")
@@ -1750,7 +1812,32 @@ func surround_storey(id: String) -> int:
 		return surface
 	while base < own and not StoreyRead.bank_rooms(catalogue.layout, frame, base).is_empty():
 		base += 1
-	return base
+	return ground_storey(frame, base, own)
+
+func ground_storey(frame: StringName, least: int, most: int) -> int:
+	var highest: int = least
+	for storey: int in open_grounds(frame):
+		if storey <= most:
+			highest = maxi(highest, storey)
+	return highest
+
+func open_grounds(frame: StringName) -> Dictionary[int, bool]:
+	var layout: MapLayout = catalogue.layout
+	var land := FrameLandFile.of(catalogue)
+	var state: Array = [land.get_instance_id(), layout.get_instance_id(), layout.version]
+	var kept: Dictionary = _open_grounds.get(frame, {})
+	if kept.get("state") == state:
+		return kept["storeys"]
+	var storeys: Dictionary[int, bool] = {}
+	for id: String in SpaceRead.members_of(layout, frame):
+		var storey: int = layout.storey_of(id)
+		if storeys.has(storey) or layout.frame_of(id) != frame or layout.undrawn(id) or BakedRooms.look_sky(catalogue, id) != BakedRooms.OPEN:
+			continue
+		var index: int = land.index_of(frame, layout.rect_of(id).get_center() + Vector2(0.5, 0.5))
+		if index >= 0 and land.storey_at_index(frame, index) == storey:
+			storeys[storey] = true
+	_open_grounds[frame] = {"state": state, "storeys": storeys}
+	return storeys
 
 func reach_for(id: String) -> int:
 	if catalogue == null or not catalogue.room_table.has(id):
@@ -2068,7 +2155,7 @@ func reload_visuals(keep_distant: bool = false, gradual: bool = false, changed_f
 	else:
 		configure_buildings()
 	surround.key = ""
-	aim_far()
+	leave_far()
 	_marked_for = ""
 	refresh(current)
 	if keep_distant:

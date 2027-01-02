@@ -735,6 +735,31 @@ static func held_levels(mesh: ArrayMesh, surface: int) -> Dictionary:
 	var held: Dictionary = whole[surface]
 	return held.duplicate()
 
+static func levels_at(mesh: ArrayMesh, surface: int) -> Dictionary:
+	var levels: Dictionary = held_levels(mesh, surface)
+	if not levels.is_empty():
+		return levels
+	var raw: Array = _entries(mesh, SURFACES)
+	if raw.size() != mesh.get_surface_count():
+		raw = ImportedSource.surfaces(mesh)
+	if surface >= raw.size():
+		return {}
+	var data: Dictionary = raw[surface]
+	var rows: Array = data.get("lods", [])
+	var short: bool = TypedRead.int_of(data, "vertex_count", 0) <= 65536
+	for at: int in range(0, rows.size() - 1, 2):
+		var key: float = rows[at]
+		var bytes: PackedByteArray = rows[at + 1]
+		levels[key] = _short_indices(bytes) if short else bytes.to_int32_array()
+	return levels
+
+static func _short_indices(bytes: PackedByteArray) -> PackedInt32Array:
+	var indices := PackedInt32Array()
+	indices.resize(bytes.size() / 2)
+	for at: int in range(indices.size()):
+		indices[at] = bytes.decode_u16(at * 2)
+	return indices
+
 static func level_counts(mesh: ArrayMesh) -> PackedInt32Array:
 	var surfaces: int = mesh.get_surface_count()
 	var whole: Array = _entries(mesh, WHOLE)

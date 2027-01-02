@@ -146,11 +146,14 @@ static func catalogue_look(key: String, said: String, slot: Dictionary = {}) -> 
 	if not model.is_empty():
 		var fit: Dictionary = bridge_fit(key)
 		fit["openings"] = TypedRead.arr(slot, "openings").duplicate()
+		fit[DeckElbow.FIT] = slot.get(DeckElbow.FIT, Vector2i.ZERO)
 		slot[BridgeModel.FIT_SLOT] = fit
 		return BridgeModel.LOOK + model
+	var room: Dictionary = bridge_room(key)
+	if said == "silver" and TypedRead.text(room, "material") == "silver-clad iron":
+		return SilverSpan.LOOK
 	if not said in PLAIN_LOOKS:
 		return said
-	var room: Dictionary = bridge_room(key)
 	var kind: String = str(room.get("kind", ""))
 	var condition: String = str(room.get("condition", ""))
 	if kind == "plank" and condition in ROTTEN and said.is_empty():
@@ -162,14 +165,12 @@ static func catalogue_look(key: String, said: String, slot: Dictionary = {}) -> 
 		return "two_logs"
 	return str(CATALOGUE_LOOKS.get(kind, said))
 
-## How the catalogue fits the model of the bridge in the room keyed `key` to its crossing (BridgeModel.FIT_SCALE, FIT_YAW): the
-## keys its record has, empty where it has none (the model as installed, along the crossing).
 static func bridge_fit(key: String) -> Dictionary:
 	var room: Dictionary = bridge_room(key)
 	var fit: Dictionary = {}
 	if (room.get("kind") == "stone_arch" and room.get("role") == "span") or bool(room.get(BridgeModel.FIT_ARCH, false)):
 		fit[BridgeModel.FIT_ARCH] = true
-	for name: String in [BridgeModel.FIT_SCALE, BridgeModel.FIT_YAW]:
+	for name: String in [BridgeCatalogue.FIT_SCALE, BridgeCatalogue.FIT_YAW]:
 		if room.has(name):
 			fit[name] = float(room[name])
 	return fit

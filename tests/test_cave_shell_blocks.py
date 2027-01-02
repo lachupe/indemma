@@ -389,5 +389,26 @@ class Recorded(unittest.TestCase):
             self.assertIn("data/folk_sizes.json", {call_cache.in_checkout(path) for path, _sha in files}, fn.__name__)
 
 
+class DoorTone(unittest.TestCase):
+    def test_a_doors_row_holds_the_mean_tone_of_the_wall_points_round_its_arch(self):
+        place = storey()
+        f = StoreyField(place, 0)
+        r, o = place.rooms["9"], place.rooms["4"]
+        mx, my = R.crossing_of(r, R.shared_side(r, o))
+        place.doors["9:east"] = {"leaf": "plug", "other": "4"}
+        near = [(mx, r.floor + 1.0, -(my + 2.5)), (mx + 1.0, r.floor + 3.5, -my), (mx, r.floor, -(my - 3.0))]
+        far = [(mx, r.floor + 1.0, -(my + 5.0)), (mx + 2.0, r.floor + 1.0, -my), (mx, r.floor + 6.0, -my)]
+        tones = {near[0]: (0.2, 0.4, 0.6), near[1]: (0.4, 0.6, 0.8), near[2]: (1.4, 0.8, 0.4)}
+
+        def part(points):
+            return np.asarray(points, float), np.zeros((len(points), 3)), np.zeros((0, 3), int)
+
+        def toned(_f, v):
+            return np.asarray([tones.get(tuple(point), (0.0, 0.0, 0.0)) for point in v.tolist()])
+        parts = {"walls": part([near[0], near[2], far[0], far[1]]), "walls_high": part([near[1], far[2]]), "dark": part([near[0]])}
+        with mock.patch.object(secrets.mesh, "door_clear", return_value=[2.0, 3.0, 0.8]), mock.patch.object(secrets.surface, "at", toned):
+            secrets.level_row(place, f, "9", "east", {}, parts)
+        self.assertEqual(place.doors["9:east"]["tone"], [0.533, 0.6, 0.6])
+
 if __name__ == "__main__":
     unittest.main()

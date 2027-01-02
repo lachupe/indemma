@@ -70,6 +70,8 @@ static func allows(view: MapRoomView, point: Vector3, radius: float, taken: Arra
 	if view == null or not is_instance_valid(view):
 		return true
 	var local: Vector3 = to_view * point
+	if DrawnGround.wet_in_room(view, local):
+		return false
 	if on_area and view.is_inside_tree():
 		var room_radius: float = radius * to_view.basis.get_scale().x
 		if not on_floor(view, local, room_radius * view.global_basis.get_scale().x, room_radius):

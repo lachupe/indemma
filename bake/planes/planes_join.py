@@ -426,10 +426,12 @@ def join_tiles(pf, sb, world, waded, descs, rooms_seen, reaches_before, door_lis
     doors_.mark_deck_ends(door_list, surface_doc["plates"])
     deck_ends_kept = deck_ends.deck_end_mask(surface_doc["plates"], meta["box"], fine.shape)
     from bake.planes import room_planes
-    door_report = doors_.hold(fine, meta["box"], list(door_list), doors_.game_floors(room_planes.write_levels(world.load("heights.json")["rooms"], levels or {}), doc.get("decks")), wet=final > 0, deck_end_keep=deck_ends_kept)  # (the mouths' land is laid after the doors, banks and side land: below)  # the rooms at the floors they ship at (FIX.366; 3985 east)
+    shown = mouth_land.shown_doors(door_list, mouth_land.edges_of(world))   # no threshold in the land before a hidden mouth (FIX.2069)
+    floors = doors_.game_floors(room_planes.write_levels(world.load("heights.json")["rooms"], levels or {}), doc.get("decks"))
+    door_report = doors_.hold(fine, meta["box"], shown, floors, wet=final > 0, deck_end_keep=deck_ends_kept)  # (the mouths' land is laid after the doors, banks and side land: below)  # the rooms at the floors they ship at (FIX.366; 3985 east)
     # (a door's threshold wins, but a door on a deck's walked end not on the deck's abutment)
-    faces.release(doors_.whole_mask(fine.shape, meta["box"], [d for d in door_list if not d.get("deck_end")], world.load("heights.json")["rooms"])
-                  | (doors_.whole_mask(fine.shape, meta["box"], [d for d in door_list if d.get("deck_end")], world.load("heights.json")["rooms"]) & ~deck_ends_kept))
+    faces.release(doors_.whole_mask(fine.shape, meta["box"], [d for d in shown if not d.get("deck_end")], world.load("heights.json")["rooms"])
+                  | (doors_.whole_mask(fine.shape, meta["box"], [d for d in shown if d.get("deck_end")], world.load("heights.json")["rooms"]) & ~deck_ends_kept))
     lap("doors.hold")
     # no natural face straight on a cell line, whichever stage laid it (bake/straight_faces.py wander_off(): the faces --verify fails on),
     # after the doors are held (a door's hold made 119072/119109's face, trial of 2026-10-25), whose thresholds it leaves alone
@@ -457,10 +459,11 @@ def join_tiles(pf, sb, world, waded, descs, rooms_seen, reaches_before, door_lis
     aloft_edge[:-1, :] |= aloft_mask[1:, :]
     aloft_edge[:, 1:] |= aloft_mask[:, :-1]
     aloft_edge[:, :-1] |= aloft_mask[:, 1:]
-    platforms |= doorways_.map_mask(fine.shape, {k: r["core"] for k, r in hdoc_rooms.items() if r.get("core")},
-                                    {k: m.get("exits") for k, m in ((inputs or {}).get("map") or {}).items()},
-                                    {str(s["id"]): tuple(s["rect"]) for s in (inputs or {}).get("specs") or ()}, no_door) | aloft_edge
-    unstraightened = sf_.wander_off(fine, meta["box"], surface_doc["plates"], sf_.owned_mask(world, meta), doors=list(door_list), hold=platforms)
+    doorway_args = (fine.shape, {k: r["core"] for k, r in hdoc_rooms.items() if r.get("core")},
+                    {k: m.get("exits") for k, m in ((inputs or {}).get("map") or {}).items()},
+                    {str(s["id"]): tuple(s["rect"]) for s in (inputs or {}).get("specs") or ()}, no_door)
+    platforms |= doorways_.map_mask(*doorway_args) | aloft_edge
+    unstraightened = sf_.wander_off(fine, meta["box"], surface_doc["plates"], sf_.owned_mask(world, meta), doors=shown, hold=platforms)
     print("planes and faces: faces off the cell lines: %d runs moved, %d points" % (unstraightened["runs"], unstraightened["points"]), flush=True)
     lap("wander_off")
     # the bank rule (water track S5, bake/water/banks.py): the land within the reach of water raised to the sheet beside it, the last change to the land but the decks'; off the water, the plates' stands and flat cores (the plates are final), the decks' footprints and the doors' thresholds
@@ -472,7 +475,7 @@ def join_tiles(pf, sb, world, waded, descs, rooms_seen, reaches_before, door_lis
     # a room of water's plate is no stand of land, but its middle reads its floor (the level) on the land at its middle: the points about it stay
     middles = {k: {"c": p["c"], "rim": [2.0]} for k, p in pit_plates.items() if "water" in p}
     firm = (water_verdict.deck_mask(surface_doc["plates"], meta["box"], fine.shape) | bank_rule.open_side_mask(fine.shape, meta["box"], surface_doc["plates"], (surface_doc.get("features") or {}).get("open_water") or [])
-            | bank_rule.door_mask(fine.shape, meta["box"], door_list, world.load("heights.json")["rooms"]))       # (the decks, open sides and doors: no notch of side_land lets them go)
+            | bank_rule.door_mask(fine.shape, meta["box"], shown, world.load("heights.json")["rooms"]))       # (the decks, open sides and doors: no notch of side_land lets them go)
     # the AWAY gems' beds (bake/sockets/socket_fit.py bed_mask()): no notch, bank or cut moves them (their bed is no plate of surface.json's)
     from bake.sockets import socket_fit
     from bake.side_plan import open_sides
@@ -483,7 +486,7 @@ def join_tiles(pf, sb, world, waded, descs, rooms_seen, reaches_before, door_lis
                                       open_strips) | channels.mask
     held = bank_rule.stand_hold(fine.shape, meta["box"], land_plates, plate_cores, final > 0, pf.FINE) | pits_.held_mask(fine.shape, meta["box"], middles, (), None, pf.FINE) | firm
     faces.release(canyon_beds_to_raise(faces, final))       # (a canyon's bed dry beside water is a bank: raised to the water's edge, FEAT.227; walls and lips stay held)
-    held = held | faces.mask                    # (the sharp faces' points: no bank, side land or tread moves them)
+    held = held | faces.mask | doorways_.joint_mask(*doorway_args)     # (the sharp faces' points and the joints of touching floors: no bank, side land or tread moves them)
     bank_report = valleys.settle_courses(bank_rule, fine, final, sheet, held, doc, surface_doc["plates"], meta["box"], inputs, pieces=pieces("banks"))
     print("planes and faces: banks: %(raised)d points raised (the most %(most).2f), %(held)d kept by plates, doors and decks, %(ledge)d on ledges" % bank_report, flush=True)
     lap("banks, valleys.settle_courses")
@@ -512,7 +515,9 @@ def join_tiles(pf, sb, world, waded, descs, rooms_seen, reaches_before, door_lis
     house_solve.leave(world)        # FEAT.271: the houses' rooms have held the land to here; their pads are cut on it next, with no room in them
     mouths_report = mouth_land.apply(world, lambda m: print("planes and faces: " + m, flush=True), fine=fine,
                                      wet=mouth_wet, level=np.where(final > 0, level_of[final], np.nan), doors=list(door_list), canyon=faces,
-                                     pieces=pieces("mouths"), people=people)
+                                     pieces=pieces("mouths"), people=people,
+                                     threshold=lambda land, door: doors_.hold(land, meta["box"], [door], floors, wet=final > 0,
+                                                                              deck_end_keep=deck_ends_kept))
     guard = mouth_land.Held(world, fine)
     lap("mouth_land")
     meta = world.load("world.json")             # (mouth_land wrote the cuts' and the rock's specs)
@@ -522,7 +527,7 @@ def join_tiles(pf, sb, world, waded, descs, rooms_seen, reaches_before, door_lis
     # the farmhouse door's reached into that pit and would have drained it)
     late_keep = (water_verdict.deck_mask(surface_doc["plates"], meta["box"], fine.shape)
                  | bank_rule.open_side_mask(fine.shape, meta["box"], surface_doc["plates"], (surface_doc.get("features") or {}).get("open_water") or [])
-                 | doors_.whole_mask(fine.shape, meta["box"], list(door_list), world.load("heights.json")["rooms"]))
+                 | doors_.whole_mask(fine.shape, meta["box"], shown, world.load("heights.json")["rooms"]))
     late_pits = pits_.fill(fine, meta["box"], pit_plates, [r["core"] for r in hdoc_rooms.values() if r.get("core")], final > 0, pit_facts,
                            sheet=sheet, keep=late_keep | faces.pit_keep())
     faces.settle(fine)
@@ -531,10 +536,14 @@ def join_tiles(pf, sb, world, waded, descs, rooms_seen, reaches_before, door_lis
     # the faces off the cell lines once more, after every pass that moves natural land (the banks, the side land, the mouths' land and this
     # fill): a filled hollow's level floor ends on the line where a word cliff's top stands beyond it (2550/2551 By a Small Stream, the
     # map of 2026-11-25: the fill's floor at 2550's level less PIT_KEEP along 2551's south row, the cliff's held top over it, 9 points on
-    # the line). The held faces, the mouths' land and the platforms are not written (the guards would put them back on the line)
-    late_wander = sf_.wander_off(fine, meta["box"], surface_doc["plates"], sf_.owned_mask(world, meta), doors=list(door_list),
+    # the line). The held faces, the mouths' land and the platforms are not written here (the guards would put them back on the line)
+    late_wander = sf_.wander_off(fine, meta["box"], surface_doc["plates"], sf_.owned_mask(world, meta), doors=shown,
                                  hold=platforms | faces.mask | guard.mask | late_keep)
     unstraightened["after_banks"] = late_wander
+    held_wander = sf_.wander_held(fine, meta["box"], surface_doc["plates"], sf_.owned_mask(world, meta), faces, doors=shown,
+                                  hold=platforms | guard.mask | late_keep)
+    unstraightened["held_faces"] = held_wander
+    print("planes and faces: held faces off the cell lines: %(runs)d runs moved, %(points)d points" % held_wander, flush=True)
     print("planes and faces: faces off the cell lines after the banks: %(runs)d runs moved, %(points)d points" % late_wander, flush=True)
     lap("pits.fill after the banks")
     # ... and after it the land under every deck let down off its plane, the last change of all (FIX.293, bridges_under.clear_under_decks():
@@ -542,7 +551,7 @@ def join_tiles(pf, sb, world, waded, descs, rooms_seen, reaches_before, door_lis
     # doors' hold and the faces' wander, which raised it again under 12132, 13669, 15265 and 120627 in the trial of 2026-10-25)
     from bake.water import dock_wet
     faces.release(water_verdict.deck_mask(surface_doc["plates"], meta["box"], fine.shape))  # a deck owns its cell: a canyon's lip there is let down
-    under_decks =dock_wet.decks_stage(world, meta, fine, final, surface_doc, doc, pf.FINE, list(door_list), held=held, map_path=map_path,
+    under_decks =dock_wet.decks_stage(world, meta, fine, final, surface_doc, doc, pf.FINE, shown, held=held, map_path=map_path,
                                     pieces=pieces("decks_banks"), sheets=sheets)
     guard.roof(mouth_land.deck_roof(surface_doc["plates"], meta["box"], fine.shape))     # the mouths' land under a deck at its clearance
     lap("decks_stage")
@@ -583,6 +592,9 @@ def join_tiles(pf, sb, world, waded, descs, rooms_seen, reaches_before, door_lis
         world.dump("surface.json", socket_doc, end="\n", separators=(",", ":"))
         for row in socket_rows:
             print("planes and faces: " + socket_fit.line(row), flush=True)
+    covered = [d for d in door_list if d not in shown]
+    mouth_land.finish(world, fine, surface_doc["plates"], meta["box"],
+                      held=doors_.whole_mask(fine.shape, meta["box"], covered, world.load("heights.json")["rooms"]))
     world.put_fine(fine, meta)
     # the water's verdicts, decided once on the final land: which steps are falls (water.json), the sheet (water_sheet.bin)
     water_verdict.write(world, meta, final, doc, say=lambda m: print("planes and faces: " + m, flush=True))

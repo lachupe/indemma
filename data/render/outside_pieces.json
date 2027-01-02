@@ -1,0 +1,6 @@
+{
+  "note": "The models the small outsides of camp_outsides.json place that no other table names, read by NatureMeshes.model_path() and making_entry(). Entries are shaped as NatureKit.PIECES.",
+  "outside_hidden_village": {"path": "res://assets/house_parts/outsides/hidden-village.glb", "width": 13.8498, "depth": 13.5348, "height": 3.3126, "centre": false},
+  "outside_reed_well": {"path": "res://assets/house_parts/outsides/reed-well.glb", "width": 3.02, "depth": 3.02, "height": 3.3, "centre": false},
+  "outside_tavern_sign": {"path": "res://assets/house_parts/outsides/tavern-sign.glb", "width": 3.1, "depth": 0.22, "height": 2.91, "centre": false}
+}

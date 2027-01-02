@@ -50,6 +50,9 @@ static func takes(view: MapRoomView, local: Vector3) -> bool:
 	return area.in_zone(local) or area.zone_edge(local) <= EDGE_SLACK
 
 static func hold(view: MapRoomView, local: Vector3, margin: float) -> Vector3:
+	return DrawnGround.ashore(view, _held_in(view, local, margin), RoomArea.of(view).stand)
+
+static func _held_in(view: MapRoomView, local: Vector3, margin: float) -> Vector3:
 	var area: ActiveArea = measured(view)
 	if area == null or takes(view, local):
 		return local

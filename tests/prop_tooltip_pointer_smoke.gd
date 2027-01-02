@@ -21,7 +21,20 @@ func rest(tooltip: PropTooltip, camera: Camera3D, catalogue: MapCatalogue, extra
 		tooltip.update(camera, {}, catalogue, null, extras)
 	return tooltip.panel.visible
 
+func check_called() -> void:
+	var said: Dictionary = {"fornost_oil_pot": "Oil pot", "rivendell_blue_oak_arc": "Workbench"}
+	var view := MapRoomView.new()
+	root.add_child(view)
+	for piece: String in said:
+		var holder := Node3D.new()
+		view.add_child(holder)
+		holder.set_meta("kind", "workbench")
+		MapProps.dress(holder, {"place": "floor", "pieces": [{"piece": piece}]}, "", {"position": Vector3.ZERO}, view, false)
+		check(PropTooltip.describe(holder, "", null, null) == said[piece], "%s is called %s" % [piece, said[piece]])
+	view.free()
+
 func run() -> void:
+	check_called()
 	root.size = Vector2i(800, 600)
 	var world := Node3D.new()
 	root.add_child(world)

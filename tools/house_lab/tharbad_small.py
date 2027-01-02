@@ -380,6 +380,10 @@ def area(rect) -> float:
     return (rect[2] - rect[0]) * (rect[3] - rect[1])
 
 
+def facade(plan: dict) -> tuple:
+    return tuple(plan["exterior"][part] for part in ("wall", "roof", "eave", "ridge", "along_x"))
+
+
 def house_blocks(plans: list[dict], town: dict, gem: dict) -> list[list[dict]]:
     blocks = [[plan] for plan in plans if not plan["tower"]]
     apart = [tuple(plan["box"]) for plan in plans if plan["tower"]]
@@ -387,10 +391,10 @@ def house_blocks(plans: list[dict], town: dict, gem: dict) -> list[list[dict]]:
     facades = {}
     for plan in sorted(plans, key=lambda p: area(p["box"]), reverse=True):
         if "exterior" in plan:
-            facades.setdefault(plan["design"], plan)
+            facades.setdefault(facade(plan), plan)
 
     def landmark(plan):
-        return plan["mansion"] or facades.get(plan.get("design")) is plan
+        return plan["mansion"] or ("exterior" in plan and facades[facade(plan)] is plan)
 
     while len(blocks) > FAR_BLOCKS:
         options = []

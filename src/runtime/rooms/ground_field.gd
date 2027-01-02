@@ -119,7 +119,8 @@ func sheet_ground(room: MapRoomView, at: Vector3) -> Dictionary:
 	var layout: MapLayout = catalogue.layout
 	var frame: StringName = layout.frame_of(room.id)
 	var file := FrameLandFile.of(layout.catalogue())
-	if not terrain in Vocab.terrain("water") or not file.banked_room(frame, room.id, layout.rect_of(room.id)):
+	var beach := file.beach_room(frame, room.id)
+	if not beach and (not terrain in Vocab.terrain("water") or not file.banked_room(frame, room.id, layout.rect_of(room.id))):
 		return {}
 	var world: Vector3 = room.global_transform * at
 	var drawn: Dictionary = banks.call(frame, world.x, world.z) if banks.is_valid() else {}
@@ -130,7 +131,7 @@ func sheet_ground(room: MapRoomView, at: Vector3) -> Dictionary:
 	var y: float = spot["y"]
 	var kind: String = BANK
 	if wet:
-		kind = UNDER_DECK if room.has_meta("deck") else SHALLOW if terrain == "SHALLOW" else OPEN
+		kind = UNDER_DECK if room.has_meta("deck") else SHALLOW if beach or terrain == "SHALLOW" else OPEN
 	return {"y": y, "wet": wet, "kind": kind}
 
 func nearest_spot(room: MapRoomView, at: Vector3, file: FrameLandFile) -> Dictionary:

@@ -26,6 +26,8 @@ func run() -> void:
 	high_span()
 	open_marble_span()
 	side_ways()
+	elbow_told()
+	elbow_built()
 	natural_checks()
 	print("Bridge arch smoke: " + ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
@@ -396,9 +398,224 @@ func open_marble_span() -> void:
 			check(absf(drawn_top(pieces, at) - DrawnGround.road_lift(profile, t)) < 0.001, "Feet follow the visible deck at %s" % at)
 	holder.free()
 
+func elbow_told() -> void:
+	var yaw: float = PI / 2.0
+	var view: MapRoomView = elbow_room()
+	var openings: Array[Vector3] = DeckArms.rows(view, yaw)
+	check_eq(DeckElbow.of(view, yaw, openings), Vector2i(1, 1), "A deck underground with a closed end and one way aside turns")
+	view.open_sides[3] = true
+	check_eq(DeckElbow.of(view, yaw, openings), Vector2i.ZERO, "An open end keeps the straight deck")
+	view.open_sides[3] = false
+	view.doors = [Grid.SIDES[3]]
+	check_eq(DeckElbow.of(view, yaw, openings), Vector2i.ZERO, "A doored end keeps the straight deck")
+	view.doors = []
+	view.sky = BakedRooms.OPEN
+	check_eq(DeckElbow.of(view, yaw, openings), Vector2i.ZERO, "A deck in the open keeps the straight deck")
+	view.sky = BakedRooms.UNDERGROUND
+	check_eq(DeckElbow.of(view, yaw, []), Vector2i.ZERO, "Without a way aside there is nowhere to turn")
+	check_eq(DeckElbow.of(view, yaw, [openings[0], openings[0] * Vector3(1, 1, -1)]), Vector2i.ZERO, "Ways on both sides keep the straight deck")
+	view.free()
+
+func elbow_room() -> MapRoomView:
+	var room := MapRoomView.new()
+	room.id = "1"
+	room.bridge = true
+	room.sky = BakedRooms.UNDERGROUND
+	room.shell_facts = RoomWalls.new()
+	room.open_sides = [false, false, false, false]
+	for side: int in range(4):
+		var out: Vector3 = room.normals[side]
+		room.open_sides[side] = out.x > 0.9 or out.z < -0.9
+		if out.x > 0.9:
+			room.shell_facts.deck_ways[side] = Vector3(0.0, ObjectBridges.DECK_LENGTH / 2.0, 0.0)
+	root.add_child(room)
+	return room
+
+func elbow_built() -> void:
+	const PIECE: String = "br1219_stone_arch"
+	var map: MapCatalogue = made_up_catalogue({"1": {}})
+	bake_made_up(map)
+	var rows: Dictionary = TypedRead.dict_of(TypedRead.dict_of(JSON.parse_string(FileAccess.get_file_as_string(BridgeCatalogue.PATH))).get("rooms", {}))
+	var key: String = ""
+	for each: String in rows:
+		if key.is_empty() and BridgeCatalogue.model(each) == PIECE:
+			key = each
+	var room: MapRoomView = elbow_room()
+	var north: int = 0
+	for side: int in range(4):
+		if room.normals[side].z < -0.9:
+			north = side
+	var props := Node3D.new()
+	props.name = "Props"
+	room.add_child(props)
+	var holder := Node3D.new()
+	holder.name = "bridge"
+	holder.rotation.y = PI / 2.0
+	props.add_child(holder)
+	var slot: Dictionary = PropSlots.span_slot(room, north)
+	var look: String = PropLooks.catalogue_look(key, "stone", slot)
+	var deck: Node3D = BridgeModel.stand(look, holder, 0, TypedRead.dict_of(slot[BridgeModel.FIT_SLOT]))
+	holder.add_child(deck)
+	BridgeArch.settle(room, map)
+	var elbow: Vector2i = DeckElbow.of_model(deck)
+	check_eq(elbow, Vector2i(1, 1), "The room's own deck is built with its turn")
+	elbow_walks(room, deck)
+	elbow_stands(deck, Vector2i(1, 1))
+	room.free()
+	for turn: Vector2i in [Vector2i(1, 1), Vector2i(1, -1), Vector2i(-1, 1), Vector2i(-1, -1)] as Array[Vector2i]:
+		var half: float = WayShape.deck_width() / 2.0
+		var other: Node3D = BridgeModel.make(PIECE, 1.0, 0.0, true, 0.0, [Vector3(-half, half, turn.y * ObjectBridges.DECK_LENGTH / 2.0)], turn)
+		check_eq(DeckElbow.of_model(other), turn, "A deck turns whichever end and side are open")
+		elbow_stands(other, turn)
+		other.free()
+
+func elbow_walks(room: MapRoomView, deck: Node3D) -> void:
+	var pieces: Array[Array] = drawn_pieces(deck)
+	var half: float = TypedRead.num_of(deck.get_meta(ObjectBridges.WIDTH_META)) / 2.0
+	var into: Transform3D = BridgeArch.within(deck, room)
+	var base: float = NAN
+	for step: int in range(-2, 16):
+		for beside: float in [-0.6, 0.0, 0.6] as Array[float]:
+			for turned: bool in [false, true] as Array[bool]:
+				var at := Vector3(step * 0.5, 0.0, beside * half)
+				at = Vector3(at.z, 0.0, at.x) if turned else at
+				var gap: float = DrawnGround.deck_lift(room, room.global_transform * into * at) - drawn_top(pieces, at)
+				base = gap if is_nan(base) else base
+				check(absf(gap - base) < 0.08, "Feet follow the turned deck at %s: %.3f" % [at, gap - base])
+	var level: Rect2 = deck.get_meta(ObjectBridges.RECT_META)
+	check(level.position.x >= -half - 0.01, "No walk beyond the turn on the closed side: %s" % level)
+	for off: Vector2 in [Vector2(-half - 0.1, 0.0), Vector2(0.0, -half - 0.1)] as Array[Vector2]:
+		check(not DeckElbow.holds(Vector2i(1, 1), half * 2.0, off), "The turned walk has no ground on its closed side at %s" % off)
+
+func elbow_stands(deck: Node3D, elbow: Vector2i) -> void:
+	var line: float = ObjectBridges.DECK_LENGTH / 2.0
+	var reach := Vector2.ZERO
+	var closed := Vector2.ZERO
+	var low: float = 0.0
+	for node: Node in deck.get_children():
+		var piece := node as MeshInstance3D
+		for point: Vector3 in GpuReadback.faces(piece.mesh):
+			var at: Vector3 = piece.transform * point
+			low = minf(low, at.y)
+			if piece.name != BridgeAbutment.NODE_NAME:
+				reach = reach.max(Vector2(at.x * elbow.x, at.z * elbow.y))
+				closed = closed.min(Vector2(at.x * elbow.x, at.z * elbow.y))
+	check(reach.x > line - 0.05 and reach.y > line - 0.05, "%s: both arms reach their edges: %s" % [elbow, reach])
+	check(closed.x > -2.4 and closed.y > -2.4, "%s: nothing is drawn beyond the turn on the closed sides: %s" % [elbow, closed])
+	check(low <= -RoomFloor.CHASM_DROP + 0.01, "%s: the turn stands on a pier down into the dark: %.2f" % [elbow, low])
+	var pieces: Array[Array] = drawn_pieces(deck)
+	var crown: float = drawn_top(pieces, Vector3.ZERO)
+	for step: int in range(-17, 18):
+		var along: float = step * 0.1
+		for at: Vector3 in [Vector3(-1.72 * elbow.x, 0, along * elbow.y), Vector3(along * elbow.x, 0, -1.72 * elbow.y)] as Array[Vector3]:
+			var beside := Vector3(maxf(at.x * elbow.x, 0.0) * elbow.x, 0, maxf(at.z * elbow.y, 0.0) * elbow.y)
+			var high: float = drawn_top(pieces, at) - drawn_top(pieces, beside)
+			check(high > 0.4, "%s: the parapet runs round the outer corner at %s: %.2f" % [elbow, at, high])
+	for step: int in range(0, 16):
+		for at: Vector3 in [Vector3(step * 0.5 * elbow.x, 0, 0), Vector3(0, 0, step * 0.5 * elbow.y)] as Array[Vector3]:
+			check(drawn_top(pieces, at) <= crown + 0.03, "%s: no parapet stands across the way at %s" % [elbow, at])
+	elbow_is_clean(deck, elbow, pieces, crown)
+
+func elbow_is_clean(deck: Node3D, elbow: Vector2i, pieces: Array[Array], crown: float) -> void:
+	var backs: int = 0
+	for node: Node in deck.get_children():
+		backs += turned_backs((node as MeshInstance3D).mesh)
+	check_eq(backs, 0, "%s: no stone of the turned deck is shown by its back" % elbow)
+	var open: int = 0
+	var looks: int = 0
+	for step: int in range(-28, 29):
+		for level: float in [0.3, 0.36, 0.42] as Array[float]:
+			var along: float = step * 0.05
+			for look: Array in [[Vector3(0, 0, along), Vector3(-1.9 * elbow.x, 0, along)], [Vector3(along, 0, 0), Vector3(along, 0, -1.9 * elbow.y)]] as Array[Array]:
+				var from: Vector3 = look[0]
+				var to: Vector3 = look[1]
+				looks += 1
+				open += 1 if first_facing(pieces, from + Vector3.UP * (crown + level), to + Vector3.UP * (crown + level)) <= 0.0 else 0
+	check_eq(open, 0, "%s: the parapet's inner face is whole round the outer corner (%d looks)" % [elbow, looks])
+	var holes: int = 0
+	var dark: int = 0
+	var shades: Array[PackedVector3Array] = drawn_shades(deck)
+	var slants: int = 0
+	for step: int in range(0, 13):
+		for aside: int in range(-200, 201):
+			var along: float = step * 0.5 + 0.131
+			var beside: float = aside * 0.0075
+			var back: float = -2.0 * signf(beside)
+			for look: Array in [[Vector3(along * elbow.x, 0, 0), Vector3(0, 0, beside), Vector3(0, 1, back)], [Vector3(0, 0, along * elbow.y), Vector3(beside, 0, 0), Vector3(back, 1, 0)]] as Array[Array]:
+				var middle: Vector3 = look[0]
+				var aside_by: Vector3 = look[1]
+				var eye: Vector3 = look[2]
+				var on: Vector3 = middle + aside_by + Vector3.UP * drawn_top(pieces, middle)
+				slants += 1
+				holes += 1 if first_facing(pieces, on + eye, on - eye * 0.15) <= 0.0 else 0
+				dark += 1 if first_shade(pieces, shades, on + eye, on - eye * 0.15).y < 0.5 else 0
+	check_eq(holes, 0, "%s: the paving is whole from kerb to kerb, seen from the walk (%d looks)" % [elbow, slants])
+	check_eq(dark, 0, "%s: the paving is lit as ground from kerb to kerb (%d looks)" % [elbow, slants])
+	for across: int in range(4):
+		for beside: int in range(4):
+			var at := Vector3((2.2 + across * 0.05) * elbow.x, 0.0, (2.2 + beside * 0.05) * elbow.y)
+			check(drawn_top(pieces, at) == -INF, "%s: nothing stands out in the notch of the turn at %s: %.2f" % [elbow, at, drawn_top(pieces, at)])
+	for step: int in range(-22, 23):
+		for at: Vector3 in [Vector3(-2.2 * elbow.x, 0.0, step * 0.1), Vector3(step * 0.1, 0.0, -2.2 * elbow.y)] as Array[Vector3]:
+			check(drawn_top(pieces, at) < 0.0, "%s: the pier has no ledge beyond the wall at %s: %.2f" % [elbow, at, drawn_top(pieces, at)])
+
+func turned_backs(mesh: Mesh) -> int:
+	var backs: int = 0
+	var stone: TriangleMesh = GpuReadback.triangles(mesh)
+	var points: PackedVector3Array = GpuReadback.faces(mesh)
+	var normals: PackedVector3Array = corner_normals(mesh)
+	for i: int in range(0, points.size(), 3):
+		var facing: Vector3 = (points[i + 2] - points[i]).cross(points[i + 1] - points[i])
+		var out: Vector3 = (normals[i] + normals[i + 1] + normals[i + 2]).normalized()
+		var nearest: float = maxf(facing.dot(normals[i]), maxf(facing.dot(normals[i + 1]), facing.dot(normals[i + 2])))
+		if facing.length() < 0.0001 or nearest >= 0.0:
+			continue
+		var middle: Vector3 = (points[i] + points[i + 1] + points[i + 2]) / 3.0
+		backs += 1 if stone.intersect_segment(middle + out, middle + out * 0.001).is_empty() else 0
+	return backs
+
+func corner_normals(mesh: Mesh) -> PackedVector3Array:
+	var found: PackedVector3Array = []
+	for surface: int in range(mesh.get_surface_count()):
+		var arrays: Array = GpuReadback.arrays(mesh, surface)
+		var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+		if arrays[Mesh.ARRAY_INDEX] is PackedInt32Array and not (arrays[Mesh.ARRAY_INDEX] as PackedInt32Array).is_empty():
+			for corner: int in arrays[Mesh.ARRAY_INDEX] as PackedInt32Array:
+				found.append(normals[corner])
+		else:
+			found.append_array(normals)
+	return found
+
+func drawn_shades(deck: Node3D) -> Array[PackedVector3Array]:
+	var shades: Array[PackedVector3Array] = []
+	for found: Node in deck.find_children("*", "MeshInstance3D", true, false):
+		shades.append(corner_normals((found as MeshInstance3D).mesh))
+	return shades
+
+func first_shade(pieces: Array[Array], shades: Array[PackedVector3Array], from: Vector3, to: Vector3) -> Vector3:
+	var nearest: float = INF
+	var shade := Vector3.ZERO
+	for at: int in range(pieces.size()):
+		var surface: TriangleMesh = pieces[at][0]
+		var frame: Transform3D = pieces[at][1]
+		var back: Transform3D = frame.affine_inverse()
+		var hit: Dictionary = surface.intersect_segment(back * from, back * to)
+		if hit.is_empty():
+			continue
+		var point: Vector3 = hit["position"]
+		if from.distance_to(frame * point) >= nearest:
+			continue
+		nearest = from.distance_to(frame * point)
+		var corner: int = hit["face_index"] * 3
+		var points: PackedVector3Array = surface.get_faces()
+		var facing: Vector3 = (points[corner + 2] - points[corner]).cross(points[corner + 1] - points[corner])
+		var out: Vector3 = shades[at][corner] + shades[at][corner + 1] + shades[at][corner + 2]
+		shade = (back.basis.transposed() * out).normalized() * signf(facing.dot(back.basis * (from - to)))
+	return shade
+
 func side_ways() -> void:
 	const PIECE: String = "br1219_stone_arch"
-	var half: float = TypedRead.num(BridgeModel.walk_of(PIECE), "width") / 2.0
+	var half: float = TypedRead.num(BridgeCatalogue.walk_of(PIECE), "width") / 2.0
 	var edge: float = ObjectBridges.DECK_LENGTH / 2.0
 	for middles: PackedVector2Array in [PackedVector2Array([Vector2(0.0, 1.0)]),
 			PackedVector2Array([Vector2(0.0, 1.0), Vector2(0.0, -1.0)]), PackedVector2Array([Vector2(3.5, -1.0)])] as Array[PackedVector2Array]:
@@ -509,7 +726,7 @@ func carved_once(piece: String, openings: Array[Vector3], first: Node3D, name: S
 	check(new_meshes(built[0], known) == 0, "%s: a second build draws the first one's meshes (%d new)" % [name, new_meshes(built[0], known)])
 	var kept: Variant = source.get_meta(DeckJob.KEPT)
 	source.remove_meta(DeckJob.KEPT)
-	var job := DeckJob.of(source, BridgeModel.walk_of(piece), 1.0, 0.0, true, openings)
+	var job := DeckJob.of(source, BridgeCatalogue.walk_of(piece), 1.0, 0.0, true, openings)
 	job.prepare({})
 	job.compute(true)
 	check(job.usable() and job.made[0] not in known, "%s: the worker's job carves the deck" % name)

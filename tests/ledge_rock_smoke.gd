@@ -1,22 +1,6 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
-# A ledge is cut in the rock of the land round it (E25 of the review of 2026-10-18: "The ledges still look greyish and not
-# as rocky as they used to look"): GroundWayBuilder.ledge() on a synthetic course, no map.
-#   - LAND: a way's rock is the land's own at its cell (LandRock, from land_inputs.bin's rock): the colour the land has there,
-#     grey on grey and brown on brown, in a soft face's own tone, and no texture read at a corner; off the land, the dirt's tone;
-#   - ROCK: a way in a natural room is drawn in it (GroundWayBuilder.rock_for()), and its facets take the land's relief light (land_lit()): a facet turned to the light is lighter than one turned from
-#     it, as the land's rock is, and no vertex colour goes over 1;
-#   - STRATA: the facets' shades follow the rock's strata, and only a little warmer or cooler -- no checkerboard of brown
-#     and blue-grey squares (round 4's captures): the hue of every facet within HUE_MOST.
-#   - TEXTURED (FIX.272, the user 2026-10-25: "This exits down, they lack some texture"): no piece of a way draws with an
-#     untextured or default material. Every piece and look GroundWayBuilder.build() draws, in natural rock and in a built
-#     place, and a way down's mouth: each mesh on WayMaterial's grain (WayMaterial.untextured_under() empty), its timber on
-#     the timber grain and its stone on rock's; RoomWaysBuilder's Mesher keeps timber in a surface of its own; and no
-#     builder of a way makes a flat StandardMaterial3D of its own.
-#
-#   ./run.sh --headless --script tests/ledge_rock_smoke.gd
-
 const LandInputsFixture = preload("res://tests/land_inputs_fixture.gd")
 const HUE_MOST: float = 0.06
 
@@ -117,7 +101,6 @@ func check_land_rock() -> void:
 		check(not bool(face.get_shader_parameter("use_texture")), "LAND: a face with no UV of its own reads no picture's corner")
 	view.free()
 
-## TEXTURED: every way piece GroundWayBuilder draws, and the Mesher's surfaces, on WayMaterial's grain.
 func check_textured(course: PackedVector3Array) -> void:
 	check(not WayMaterial.pictures().is_empty(), "TEXTURED: the land's rock and gravel pictures are installed (tools/store.sh pull)")
 	var points := PackedVector3Array([Vector3(0.0, 0.0, 6.0), Vector3(0.0, 0.6, 3.0), Vector3(0.0, 1.0, 1.0), Vector3(0.0, 5.0, 0.6),
@@ -132,8 +115,8 @@ func check_textured(course: PackedVector3Array) -> void:
 	for piece: String in pieces:
 		for look: String in pieces[piece]:
 			for rock: Variant in [null, face_rock]:
-				var node: Node3D = GroundWayBuilder.build(holder, points, piece, faces, WayShape.width(), course if piece == "ledge" else PackedVector3Array(),
-					rock as Material, [], look)
+				var node: Node3D = GroundWayBuilder.hang(holder, GroundWayBuilder.plan(points, piece, faces, WayShape.width(), course if piece == "ledge" else PackedVector3Array(),
+					rock as Material, [], look))
 				var said: String = "%s/%s in %s" % [piece, look if not look.is_empty() else "-", "natural rock" if rock != null else "a built place"]
 				var meshes: Array[Node] = node.find_children("*", "MeshInstance3D", true, false)
 				built += meshes.size()

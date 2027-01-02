@@ -17,7 +17,7 @@ new `indemma*` names. To see the parent folder run `python3 tools/store_paths.py
 | [indemma](https://github.com/lachupe/indemma) | Game, tools, bake, engineering docs, ADRs and ticket records. The tracked [map seed](../current/map-seed.md) owns rooms and exits. Reviewed game data and asset manifests live in `data/`. | `git remote get-url origin`, `python3 tools/store_paths.py map` |
 | [indemma-libs](https://github.com/lachupe/indemma-libs) | Shared C++ core, text parsing, protocol and position sync. The Godot wrapper lives in Indemma. | `python3 tools/native_libs.py libs-dir` for the local build. CI uses main or the selected ref. |
 | [MMapper fork](https://github.com/lachupe/MMapper/tree/mume3d) | Separate mapper and protocol adapter. Its `mume3d` branch pins the shared libraries as a submodule. The [protocol contract](../specs/mmapper_frontend_protocol_spec.md) lives in Indemma. | In MMapper run `git remote -v` and `git submodule status external/indemma-libs`. A leading + means the checkout differs from the pin. The fork is `lachupe` in the shared checkout. Never push to upstream. |
-| [indemma-store](https://github.com/lachupe/indemma-store) (private) | Asset library, map exports for import, Arda and bake inputs. The baked world is on `world`, its predecessor on `world-prev`. Indemma pins files and pack manifests in `data/store.json`. | `python3 tools/store_paths.py repo`, `tools/store.sh check`. Only store tools change the files. The [release set](#the-library-and-the-release-set-assetspy) chooses what ships. |
+| [indemma-store](https://github.com/lachupe/indemma-store) (private) | Asset library, map exports for import, Arda and bake inputs. Each baked world is a file on its draft release `baked-worlds`. Indemma pins files and pack manifests in `data/store.json`. | `python3 tools/store_paths.py repo`, `tools/store.sh check`. Only store tools change the files. The [release set](#the-library-and-the-release-set-assetspy) chooses what ships. |
 | [indemma-knowledge](https://github.com/lachupe/indemma-knowledge) (private) | Game and lore studies, questions, methods, prompts, findings and illustrations. Start a study here. Commit the data the game consumes to Indemma. | `python3 tools/store_paths.py knowledge`. Check the branch before citing a finding. Public sharing requires a separate reviewed extract (ADR 0141). |
 | [indemma-status](https://github.com/lachupe/indemma-status) (private) | [Board](status-board.md) events, messages, answers, topic notes and machine snapshots. Tools write this repository. A board click leaves the ticket record unchanged until applied. | `tools/status.py setup` on first use, then `tools/status.py board`. The usual sibling can be overridden with `INDEMMA_STATUS_REPO`. |
 | `keep/` outside Git | Paid or irreplaceable originals, picture inboxes, vendor kits, raw reading runs and archives. Preserve these files. | `python3 tools/store_paths.py keep`. Backups are manual. |
@@ -48,9 +48,9 @@ file as `--prompt FILE` to the corresponding `tools/readings_group.py` command.
 
 ```
 tools/store.sh check                 # records against this machine: missing, differing, extra (read-only)
-tools/store.sh pull                  # git pull the store and fetch its world branch, put every pack where it is read, then check
+tools/store.sh pull                  # git pull the store, take the baked world's release file, put every pack where it is read, then check
 tools/store.sh pull --local          # the same without fetching (a worktree's setup uses it)
-tools/store.sh push --only=world -m "Release bake 2026-10-24"   # the bake to the world branch (force-pushed), store.json's world entry
+tools/store.sh push --only=world -m "Release bake 2026-10-24"   # the bake as a release file of its own, store.json's world entry
 tools/store.sh record                # only rewrite data/store.json from the store checkout's HEAD
 tools/store.sh restore [NAME]        # the sets a pull kept (storage/store-kept/), or put one back whole
 tools/store.sh provenance [--record] # FIX.605: data/asset-provenance.json's sha256 against the installed files (land.sh refuses a mismatch); --record writes the installed ones
@@ -58,9 +58,7 @@ tools/store.sh provenance [--record] # FIX.605: data/asset-provenance.json's sha
 
 **See** (check): a table `pack  want  have  missing  differing  extra  folder` per pack, last line `OK: every file the
 records name is here`; exit 0 only then. **Push**: `--only=PACK,..` one pack; `--take-mine` / `--keep-store` when another branch pushed a version of the pack; `--big` above 1 GB;
-`--add-map=FILE[:NAME]` keeps another map without making it current. Never forced, but the `world` branch, which holds
-one bake (each release replaces it, the replaced one kept on `world-prev` one round; a release another branch pushed
-since your record stops the push: merge main, or `--take-mine` when that release's branch was dropped). A push writes only
+`--add-map=FILE[:NAME]` keeps another map without making it current. Never forced. A push writes only
 the entries of the packs it sent. On a conflict it names the file and stops. After a push, commit `data/store.json` on
 your branch.
 
@@ -81,7 +79,7 @@ not load). An UNBOUND entry names a space the rules no longer find (point it at 
 it its `rooms`, or turn it down) or lists only rooms the map lacks (rekey them).
 
 **The keep/ rule** (the user, 2026-10-22, widened 2026-10-29): sources live in `keep/` beside the checkouts
-(`tools/store_paths.py keep`), never in the store, which holds only `packs/`, `maps/`, `arda/`, `bake-inputs/` and the world branch:
+(`tools/store_paths.py keep`), never in the store, which holds only `packs/`, `maps/`, `arda/`, `bake-inputs/` and the baked worlds' files:
 Meshy and Tripo jobs, the picture library, the readings runs, the fine grids, rejects, shortlists, split models and
 any file over 95 MB. The tools read them from keep/ (`store_paths.store()`, `folder()`); `store.sh push` refuses
 `--all` and a source folder in `--only`; `check` notes a catalogue source missing from this machine's keep/ (it is
@@ -94,14 +92,35 @@ lists the picture, its `.import` is stored as before, and a picture that differs
 rebuild PATH" in a pull: the `.glb` in the store does not give the picture back; push the pack again from a checkout that has it.
 Whatever reads files straight out of the store's git goes through `tools/store_inside.py at_commit()`.
 
-**Bakes as release files** (FEAT.915, ADR 0614): each landed bake also becomes a file of its own, `world-<id8>-<commit12>.bundle`, on the
-draft release `baked-worlds` of the store repository: a git bundle of the very commit `data/store.json` names. No later bake
-replaces it. `land.sh` starts `tools/store.sh world-files --send` in the background after each landing (log: `world-files-<pid>.log` in
-the main checkout's `.git`; `INDEMMA_WORLD_FILES=off` leaves it out, for tests). It sends the bakes that landed in the last 14 days or that a release tag
-names and that have no file yet, at most two a run, main's first. The store clone holds an unsent bake (`refs/indemma/unsent-worlds/`) until its file
-is there, so the next landing makes a failed upload good and says that the last run had a fault. A pull takes the file when neither branch holds the recorded world; a missing or damaged file is named and the
-pull fails. It needs `gh`, signed in. `tools/store.sh world-files` lists the files and what names each. `--prune` lists those that no
-branch, release tag or local branch names and that are not among the newest five; `--prune --yes` removes them. Nothing else does.
+**Bakes as release files** (FEAT.915, ADR 0614): each bake is a file of its own, `world-<id8>-<commit12>.bundle`, on the draft
+release `baked-worlds` of the store repository: a git bundle of the very commit `data/store.json` names. No later bake replaces it, and
+no bake is a branch. `push --only=world` sends the file before it writes the record. A landing stages its bake in the store clone
+(`refs/indemma/staged-world/`), sends the file while the gate runs (`upload-world`) and pushes main only when the file is there. A pull takes
+the file when the store clone lacks the recorded commit; a missing or damaged file is named and the pull fails. It needs `gh`, signed in.
+The clone keeps the newest three bakes and main's (`refs/indemma/worlds/`).
+`tools/store.sh world-files` lists the files and what names each. `--send` makes up for bakes that landed without a file (held by
+`refs/indemma/unsent-worlds/`), two a run, main's first; `land.sh` starts it after each landing (log: `world-files-<pid>.log` in the main
+checkout's `.git`; `INDEMMA_WORLD_FILES=off` leaves it out, for tests). `--prune` lists those that no branch, release tag or local branch
+names and that are not among the newest five; `--prune --yes` removes them. Nothing else does. A package that failed leaves its
+file there: prune takes it.
+
+**The store's address** is `store` in `data/store.json`. A store clone that belongs to another repository than main's record names
+pushes and records nothing and says which command changes it (`tools/store_switch.py clone URL`). Each pull and push puts a guard into the
+clone (`tools/store_guard.py`, its `pre-commit` and `pre-push` hooks): it refuses what an older store tool would push, a
+picture the store keeps inside its `.glb` or a bake as the branch `world`, puts the pack's folder back and says to merge main.
+
+**A new store repository** (`tools/store_switch.py`, FIX.2397). No push, package or landing between `build` and the landed record. In this order:
+1. `build FOLDER` (a new folder, about 5 GB): a new history of the newest content, over the pack versions named by main and by each
+   release that still has its baked world. It names the old commit it was built from.
+2. `push FOLDER URL` sends it in parts; run it again after a broken connection. It cannot go on after another `build`: empty the new repository first.
+3. `files URL` copies the bakes' files, each checked.
+4. `clone URL` changes this machine's store clone over and keeps the old history in it as `refs/archive/main`. It refuses when the old store
+   took a push after the build. Run it again after an interruption.
+5. `record` writes `data/store.json`; land it. Until then push and record refuse everywhere, and a landing with a bake stops.
+6. `clone URL` on every other machine after it fetched main.
+
+It creates and deletes no repository. A new clone holds no other old pack version; `tools/store.sh check` then names the command that fetches
+the old history from the old repository.
 
 **Traps**: a hard-linked pack file in a worktree must be replaced by writing a new file and renaming it over, never
 written through (it would change the main checkout's); `store.sh check` in the main checkout names such a file and
@@ -155,7 +174,7 @@ source tools/machine.sh              # in a script: sets NICE, SCRATCH, TMPDIR, 
 | `NICE` | niceness of tests, probes, builds, bakes (0) |
 | `SCRATCH` | base folder for temporary files (`<storage>/tmp`, never `/tmp`); `tools/machine.sh` scopes `$SCRATCH` and `$TMPDIR` to `<base>/<agent>/<session>/<ticket>` using `INDEMMA_AGENT`/`INDEMMA_HARNESS`, `INDEMMA_SESSION_NAME`/`INDEMMA_SESSION_ID` (fallback: worktree name), and `INDEMMA_TICKET` (fallback: branch ticket/name or `general`). Setting `SCRATCH` in the environment uses that exact path unchanged. Inspect and sweep with `python3 tools/sweep_scratch.py`. |
 | `BAKE_WORKERS`, `BAKE_JOBS` | processes of the surface bake, of the one-core passes (all cores) |
-| `BAKE_STEPS` | release steps at once, each started when what it reads is made (1) |
+| `BAKE_STEPS` | release steps at once, each started when what it reads is made, the far levels also only after the room tiles (1) |
 | `DEV_MODE` | 1: the game starts with the developer options on (0; never in a script run) |
 | `GODOT_SLOT_GB` | the charge of a command with no measured peak, and the unit of the memory budget of commands side by side: min(GODOT_SLOTS, MemTotal / this) x this GB (4.5; 0 for no memory budget); [memory](#godot-slots-and-memory) |
 | `GODOT_SLOT_LOAD` | no new Godot while the 1-minute load average is over this (12, the laptop's heat guard; 0 = off; PERF.51 rule A) |

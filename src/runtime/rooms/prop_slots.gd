@@ -14,6 +14,19 @@ const ACCENT_ASIDE: float = 0.9
 
 static func tucked_slot(room: MapRoomView, sides: Array[Dictionary], at: Array, radius: float,
 		taken: Array[Vector3]) -> Dictionary:
+	for candidate: Vector3 in tucked_places(room, sides, at, radius):
+		var point: Vector3 = CaveRoomField.clear_of_rock(room, candidate, radius)
+		if point == Vector3.INF or point != candidate and not RoomArea.of(room).keeps_clear(point, radius):
+			continue
+		if in_stairwell(room, point, radius) or not unoccupied(point, radius, taken):
+			continue
+		return {"position": point, "yaw": facing(-point), "side": -1, "lane_ok": true}
+	return {}
+
+static func tucked_in_rock(room: MapRoomView, sides: Array[Dictionary], at: Array, radius: float) -> bool:
+	return CaveRoomField.in_rock(room, tucked_places(room, sides, at, radius)[0], radius)
+
+static func tucked_places(room: MapRoomView, sides: Array[Dictionary], at: Array, radius: float) -> Array[Vector3]:
 	var drawn: Vector3 = pinned_slot(at)["position"]
 	var sign_x: float = 1.0 if drawn.x >= 0.0 else -1.0
 	var sign_z: float = 1.0 if drawn.z >= 0.0 else -1.0
@@ -40,11 +53,7 @@ static func tucked_slot(room: MapRoomView, sides: Array[Dictionary], at: Array, 
 		candidates = [against_x, against_z, corner]
 	else:
 		candidates = [against_z, against_x, corner]
-	for point: Vector3 in candidates:
-		if in_stairwell(room, point, radius) or not unoccupied(point, radius, taken):
-			continue
-		return {"position": point, "yaw": facing(-point), "side": -1, "lane_ok": true}
-	return {}
+	return candidates
 
 static func side_towards(room: MapRoomView, direction: Vector3) -> int:
 	for side: int in range(room.normals.size()):
@@ -299,9 +308,12 @@ static func usable(room: MapRoomView, candidate: Dictionary, spec: Dictionary, t
 	var lane_ok: bool = bool(candidate.get("lane_ok", false)) or (CaveRoomField.of(room) != null and str(spec.get("place", "edge")) != "wall")
 	var area: ActiveArea = RoomArea.dressing_of(room)
 	var off_stand: bool = bool(spec.get("off_stand", false))
+	var keeps_dry: bool = room != null and room.has_meta(DrawnGround.WET_FLOOR) and not bool(spec.get("floats", false)) and str(spec.get("place", "")) != "water"
 	for circle: Vector3 in circles:
 		var point := Vector3(circle.x, 0.0, circle.y)
 		if not fits_floor(point, circle.z) or CaveRoomField.in_rock(room, point, circle.z):
+			return false
+		if keeps_dry and FLOAT_RIM.any(func(rim: Vector2) -> bool: return DrawnGround.wet_in_room(room, point + Vector3(rim.x, 0.0, rim.y) * circle.z)):
 			return false
 		if spec.has(TREE_SHELVES):
 			for shelf: Rect2 in spec[TREE_SHELVES]:
@@ -387,7 +399,7 @@ static func find_slot(room: MapRoomView, sides: Array[Dictionary], spec: Diction
 	var radius: float = float(spec.get("footprint", 0.5))
 	if room != null and not room.prop_plan.is_empty() and toward.is_empty() and not walled and not room.bridge:
 		var saved: Dictionary = room.prop_plan.get(rng.state, {})
-		if not saved.is_empty() and matches_pose(room, sides, spec, place, radius, taken, saved):
+		if not saved.is_empty() and matches_pose(room, sides, spec, place, radius, taken, saved) and not WholeHouse.before_glass_drawn(room, TypedRead.dict(saved, "slot"), radius):
 			rng.state = int(saved["end"])
 			BuildClock.lap(&"props.baked", clock)
 			return (saved["slot"] as Dictionary).duplicate()
@@ -432,6 +444,8 @@ static func find_slot(room: MapRoomView, sides: Array[Dictionary], spec: Diction
 		if bool(spec.get("holds", false)) and not MapProps.held_at(room, candidate):
 			continue
 		if usable(room, candidate, spec, taken):
+			if WholeHouse.before_glass_drawn(room, candidate, radius):
+				continue
 			return candidate.duplicate() if place in ["corner", "approach"] else candidate
 	if place == "corner" and bool(spec.get("between_trees", false)):
 		var trunks: Array[Vector3] = []
@@ -794,7 +808,8 @@ static func span_slot(room: MapRoomView, side: int = -1) -> Dictionary:
 		return corner
 	var openings: Array[Vector3] = deck_openings(room, yaw)
 	openings.append_array(DeckArms.rows(room, yaw))
-	return {"position": Vector3.ZERO, "yaw": yaw, "side": side, "lane_ok": true, "openings": openings}
+	return {"position": Vector3.ZERO, "yaw": yaw, "side": side, "lane_ok": true, "openings": openings,
+		DeckElbow.FIT: DeckElbow.of(room, yaw, openings) if side >= 0 else Vector2i.ZERO}
 
 static func on_deck(room: MapRoomView, deck: Dictionary, candidate: Dictionary, radius: float) -> bool:
 	var at: Vector3 = Basis(Vector3.UP, -float(deck["yaw"])) * (candidate["position"] as Vector3)

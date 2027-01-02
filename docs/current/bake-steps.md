@@ -206,7 +206,7 @@ from the cold proof of their split on 12-13; steps ported off Godot on 12-13 fro
 | 8g | far rasters | Godot (`bake/steps/far_rasters.gd`) | 4 s; 170 s with a cold Godot start | world files; store baked layout | store `far_rasters.layer`, `.meta` |
 | 8f | far levels | Python + Godot (`bake/steps/far_tiles.gd`) | 368-1055 s | world files; store layout, land tiles, paint tiles, rasters | `far_levels.0-3.bin` **E**; tile kinds, `land_drawn` kinds |
 | 8n | place pictures | Python | not timed | store `land_drawn` kinds, paint tiles, `paint.secret`, land tiles, rasters, layout | `land_place.N.bin` **E**; store `land_place.tile` |
-| 8t | room tiles produced | Godot shards (`bake/room_tiles/produce.gd`) | 177 s | world files, 8's `overlay.var` (the props in it), 8x, 3r, 8w, features | store `room_tiles.in`, `.ground`, `.trees`, `.floor_numbers`, `.file`, `.held` |
+| 8t | room tiles produced | Godot shards (`bake/room_tiles/produce.gd`) | 177 s | world files, 8's `overlay.var` (the props in it), 8x, 3r, 8w, features; 7s's side tile pieces in the store (the closing pieces props keep clear of; every run reads them all: decoding 6528 takes 0.4 s, FIX.1456) | store `room_tiles.in`, `.ground`, `.trees`, `.floor_numbers`, `.file`, `.held` |
 | 8tp | room tiles packed | Python | 38 s | store room tile kinds | store `room_tiles.tile`, `.tile_of` |
 | 8te | room tiles export | Python | 1 s | store room tile kinds | `room_tiles.bin` **E** |
 | 8r | wall facts | Godot (`bake/wall_facts/produce.gd`) | 46 s, 24 s of it the rooms (by hand, outside a bake) | world files (the land, 7's `edges.var`, 7s's `side_pieces.bin` and `frame_land.bin`), 3r, 8's `overlay.var`, 8w, 8x | `wall_facts.bin` **E** |
@@ -416,15 +416,26 @@ One run of `bake/world_bake.py` (tier `release-land`, `--tile-pieces`). Its stag
   in a patch takes its level from `heights_hand.json`; a dry room's stand there shrinks to the points the patch
   does not hold, and a bridge, a gem's bed and the core of a front stair keep their own plates. A gem's bed that stands on a
   patch needs room to its neighbour's: where the drop to the next bed is steeper than `socket_fit.CUT_GRADE`, its rim is cut as a cliff.
+  A doorway's threshold and a waymark's pad on a patch are laid after it and win: the patch must already lie as they leave it
+  (`tests/test_laid_ground.py` Doorways runs both over every patch before a bake).
 - **Peaks**: the land without a room round a room named as a peak is let down below that room, first on the coarse land (5h, about 1 s),
   then on the mountain's crags (5, about 1 s on every run, over the whole mid grid because a cut crosses the blocks); at most 12 units
   together (`bake/shared/summit_land.py`, MAPEDIT.1159).
 - **Redo**: every stage runs; inside, surface, mountain, planes and paint tiles are read back where their input hash is
   unchanged. A pass over the whole map (the stamp, the solved surface, the room planes, the word cliffs, the join, the face kinds) is read back
   while everything it reads is the same, else it runs whole. A result kept so names the files its own making read, not what the step had opened before.
+- **The coarse bodies are planned beside the stamp** (`world_bake.coarse_beside()`, `beside.Beside`): the stamp is handed no ridge
+  (`fine_stage.stamp_view()`, which is also all its key holds of the settings), and the surface waits for the plan.
+- **The room planes stand on the surface's constraints** (`constraint_pieces.handed()`, `taken()`): the surface sums what the plane solve reads of them
+  when they are built, the planes' process takes them over a file and builds them again only where a sum moved. The kept solve is keyed by that sum.
 - **Its own side plan is a question** (`world_bake.ask_land_sides()`): a process of its own (`bake/side_pieces/land_sides.py`) composes it and writes
   what the land takes of it (`side_land.taken_of()`: which sides are secret, on a plate, or have an entrance and where). The plan's code is not
   step 5's code. When that code changed, the runner asks again before it wakes the step (`bake/step_asks.py`); the same answer leaves the land asleep (BAKE.170).
+  It reads the store and committed files alone, so it runs beside the write stage, the sites and the room floors (`beside.Beside`); the
+  planes stage waits for it before its own process, whose kept passes are keyed by what stands in the folder.
+- **What the stamp and the surface keep for the next bake is written beside the step** (`surface_resume.kept_beside()`): the stamp while the surface
+  is solved, the surface's pieces and its state once the side plan's ground is put, for the store takes one writer at a time. The planes wait for
+  both. A write that fails fails the step; a step that fails otherwise ends them first; one killed midway leaves the store as it was.
 - **The tiles of the planes stage**: what one reads, what its kept result holds and when it is read back: [below](#the-tiles-of-the-planes-stage).
 - **Traps**: it lays the land by the edge table before the land's answers and by its own side plan. Both leave its folder:
   the release's are 7's, with the answers. `world.json` leaves too (7c writes the final pair), and `corridors.bin` (7p writes it).
@@ -478,6 +489,11 @@ Both pieces belong to the step `planes.land`: a changed code file or table that 
 | a grid moved that no solve reads (paint, water class) | the tile is laid again, not solved |
 | a neighbour failed | the tile sees the land that stood there, and is solved again if that is another one |
 | a tile vanished, a new one, another colour order | the list of the tiles is an input of every tile: all are solved |
+
+**Rim sides.** Where a hand line stands something on a drop's edge (`side_hand.rim_sides()`), the solve holds the room's points from its
+middle to that side's line at its plane, and with no room across the second and third points past the line at the land's own lower level
+(`bake/planes/rim_level.py`, FIX.1455). Each tile records the held points of its own cells and their heights; the stage writes them to
+`planes_faces.json` `rim_level`, and the verify judges those points alone.
 
 A bed that would stand as a needle settles against the ring round it (`bake/shared/land_mask.py`), and such a change could run from point to point. No distance has to be
 trusted for that: `seen` holds the points themselves.
@@ -659,9 +675,10 @@ Which step writes a world file: `recipe.world_file()` (step 5, or the step `TAIL
 - **8f** (`bake/far/far_levels.py`, `bake/steps/far_tiles.gd`): draws the land past the near levels with the game's own land
   shader into BC3 tiles (2, 8 and 32 units a texel), in four parts under 95 MB each (ADR 0312).
 - **8f's parts**: the pool (`bake/shared/piece_runner.py`) works out the cover field of every tile to draw, in blocks of
-  2,048 points (`cover_field.BLOCK`, which 7c uses too); Godot and the card draw the tiles; the pool compresses and packs
-  them. The parent hands out, collects and writes the store. The log gives each part its own seconds and units; only the
-  line of Godot and the card says "drew". A field made to compare a tile is the one the tile is drawn with.
+  4,096 points (`cover_field.BLOCK`, which 7c uses too; a point with no cover within `REACH` cells is zeros and takes no
+  sum); Godot and the card draw the tiles; the pool compresses and packs them. The parent hands out, collects and writes
+  the store. The log gives each part its own seconds and units; only the line of Godot and the card says "drew". A field
+  made to compare a tile is the one the tile is drawn with.
 - **8f's roads**: a map road is one class texel wide in `classes.bin`, so its share thins between two texels and on coarse
   levels. The land shader (`world_terrain_body.gdshaderinc`, `far_road`) compares a point's share with the highest one
   round it (`far_road_crest`), only where a texel is over `FAR_ROAD_TEXEL`: the line stays whole and narrow on all three
@@ -686,7 +703,7 @@ Which step writes a world file: `recipe.world_file()` (step 5, or the step `TAIL
 - **Does** (`bake/far/land_place.py`, the format in `bake/far/land_place_file.py`, version 4): makes 12 layers for every tile of
   256 units that has land within 16 cells of an outdoor room: shares of 12 materials, water and snow facts, the cliff's tone, shares of 12
   spot kinds with their reach, the ways and the marks, the near tone (one whole picture of 528 half-unit texels a side, the tile with its apron) and the far tone and the cliff (1 unit); all
-  three are WebP pictures (`TONE_QUALITY` 96). Beside a tile stand its patches: what the game lays when it shows a secret walk or a
+  three are WebP pictures (the near one at `NEAR_QUALITY` 96, the two coarse ones at `FAR_QUALITY` 100: their lines show the coding most). Beside a tile stand its patches: what the game lays when it shows a secret walk or a
   miniature, and one patch without rooms (owner plane, whole near picture, far tone) for the rooms the player has not met.
 - **Secret walks**: 7p paints every tile without them and once more with each (`bake/paint/secret_walks.py`), and keeps the points
   that differ with a rank, so the game can lay any of them in any order. With all laid, the points are those of the paint with every

@@ -55,6 +55,9 @@ OWN_CONCEALING = ("cloth", "furniture")
 BANK_LEAVES = ("heap", "boulder")
 PLANK_LIDS = ("hatch", "trapdoor")
 GATE_LEAVES = ("field_gate", "palisade_gate")
+FOUND_METALS = (("silver", "door_look.SILVERY"), ("bronze", "door_look.BRONZE"))
+METAL_LEAVES = ("iron", "bronze", "silver")
+HUNG_FOUND = ("kit", "board")
 ARCH_FORMS = (("small", r"\b(?:small|low)\s+arch(?:way)?\b"),
               ("carved", r"\barch(?:way)?\b[^.;]{0,60}\bcarv\w*|\bcarv\w*[^.;]{0,60}\barch(?:way)?\b"))
 OPEN_SIDE_WORDS = ("open (?:to|onto|towards?|on|air|side|edge)", "rails?", "railings?", "balustrades?", "parapets?", "unwalled")
@@ -460,6 +463,67 @@ def described_openly(facts, by):
     return False
 
 
+def runed(facts):
+    said = [str(facts.get("door", {}).get("named", ""))] + [str(row.get("look", "")) for row in facts.get("words", [])]
+    return any(words.rx("door_look.RUNED").search(text.lower()) for text in said)
+
+
+def hard_by_reading(facts):
+    rows = [(str(row.get("look", "")).lower(), str(row.get("material", "")).lower()) for row in facts.get("words", [])]
+    if any(words.rx("door_look.LEAF_WOOD").search(stuff) for _look, stuff in rows):
+        return False
+    return any(words.rx("door_look.LEAF_METAL").search(stuff)
+               or (words.rx("door_look.LEAF_STONE").search(stuff) and not words.rx("door_look.LIKE_THE_WALL").search(look)) for look, stuff in rows)
+
+
+def never_timber(facts):
+    return boundary.stone_door(str(facts.get("door", {}).get("named", "")).lower()) or runed(facts) or hard_by_reading(facts)
+
+
+def metal_of(facts):
+    if boundary.stone_door(str(facts.get("door", {}).get("named", "")).lower()) or runed(facts) or not hard_by_reading(facts):
+        return ""
+    if any(words.rx("door_look.OF_BARS").search(str(row.get("look", "")).lower()) for row in facts.get("words", [])):
+        return ""
+    for row in facts.get("words", []):
+        stuff = str(row.get("material", "")).lower()
+        if words.rx("door_look.LEAF_METAL").search(stuff) and not words.rx("door_look.LEAF_STONE").search(stuff):
+            said = "%s %s" % (stuff, str(row.get("look", "")).lower())
+            return next((metal for metal, word in FOUND_METALS if words.rx(word).search(said)), "iron")
+    return ""
+
+
+def hangs_metal(facts):
+    return bool((wall_kits.leaf_of(face_kit_of(facts), str(facts.get("door", {}).get("named", ""))) or {}).get("metal", False))
+
+
+def carving_of(facts, look):
+    culture = str(facts.get("culture", ""))
+    leaf, material = (look["found_leaf"], look["found_material"]) if look["found_leaf"] else (look["leaf"], look["material"])
+    if leaf == "board" and material in METAL_LEAVES:
+        return door_rules.carved_model("metal", culture)
+    model = door_rules.carved_model("wood", culture)
+    if not model or leaf not in ("plank", "board") or material != "timber":
+        return ""
+    for row in facts.get("words", []):
+        stuff = str(row.get("material", "")).lower()
+        if (wooden_name(stuff) or stuff == "timber") and words.rx("door_look.CARVED").search(str(row.get("look", "")).lower()):
+            return model
+    return ""
+
+
+def shown_from_one_side(facts):
+    entry = facts.get("entry", {})
+    return int(entry.get("shown_face", 0)) != 0 and not p.seamless_door(entry) and not made_of(facts)
+
+
+def plain_from_one_side(facts):
+    if not shown_from_one_side(facts) or never_timber(facts):
+        return False
+    kit = face_kit_of(facts)
+    return str(facts.get("built_kit", {}).get("family", "")) == "worked" and (wall_kits.timber_leaf(kit) or not wall_kits.stone_leaf(kit))
+
+
 def found_of(facts, leaf, by):
     door = facts.get("door", {})
     if leaf == "none" or not door.get("secret", False) or facts.get("city_gate", False) or facts.get("own_gate", False):
@@ -473,11 +537,21 @@ def found_of(facts, leaf, by):
     if str(read_of(facts).get("family", "")) in SEEN_FAMILIES:
         by["found_leaf"] = "D4: a door the words name as one anyone sees, drawn as itself once found (FIX.475, FIX.512)"
         return {}
-    if leaf in ("kit", "pair") and wall_kits.timber_leaf(face_kit_of(facts)) and not boundary.stone_door(str(door.get("named", "")).lower()):
+    metal = metal_of(facts) if leaf in ("kit", "pair", "plank") or (leaf == "slab" and shown_from_one_side(facts)) else ""
+    if metal and leaf in ("kit", "pair") and hangs_metal(facts):
+        by["found_leaf"] = "read as metal and hung with the kit's own leaf of metal: found, it stays itself (hangs_metal())"
+        return {}
+    if metal:
+        by["found_leaf"] = "a door the rooms' words read as metal: found, it is a plated leaf of that metal (metal_of())"
+        return {"leaf": "board", "material": metal}
+    if leaf in ("kit", "pair") and wall_kits.timber_leaf(face_kit_of(facts)) and not never_timber(facts):
         by["found_leaf"] = "a stone wall's kit whose own leaf is timber: found, it wears that leaf in timber (WallKits.timber_leaf())"
         return {"leaf": "kit", "material": "timber"}
     if leaf == "slab" and words.rx("door_look.WOOD_BOARD").search(str(door.get("named", "")).lower()):
         by["found_leaf"] = "a slab of the wall named for wood: found, it is a board (door_look.WOOD_BOARD)"
+        return {"leaf": "board", "material": "timber"}
+    if leaf == "slab" and plain_from_one_side(facts):
+        by["found_leaf"] = "a slab only because one of its rooms does not show the door: found, it is the plank door the other room knows (plain_from_one_side())"
         return {"leaf": "board", "material": "timber"}
     family = str(door.get("family", ""))
     cover = str(door.get("cover", ""))
@@ -552,6 +626,11 @@ def of(facts):
     found = {} if facts.get("hand_open", False) or opening_leaf(facts) else found_of(facts, leaf, by)
     look["found_leaf"] = str(found.get("leaf", ""))
     look["found_material"] = str(found.get("material", ""))
+    carving = carving_of(facts, look)
+    if carving:
+        look["carving"] = carving
+        by["carving"] = ("found, a door of %s: data/door_models.json `carved.metal`" % look["found_material"] if look["found_material"] in METAL_LEAVES
+                         else "a room of the leaf's own people calls the wooden door carved (door_look.CARVED): data/door_models.json `carved`")
     look["palisade"] = int(facts.get("palisade", 0))
     by["palisade"] = "Settlements.palisade_gate() of the face: 0 none, 1 a town's palisade gate, 2 one the town names, %d a palisade ring's gate between towers" % PALISADE_RING_GATE
     look["named"] = str(door.get("named", ""))

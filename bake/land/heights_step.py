@@ -137,12 +137,17 @@ def argument_parser():
 
 def bake(args, objects):
     from bake.shared.store import Store
+    log(stage_clocks.begun("of step 5h's start"))
+    clock = stage_clocks.Laps()
     settle = settle_of(args.map)
+    clock.lap("settle_of")
     log("  land objects: %s" % land_compile.compile_into(args.map, objects, settle, map_spaces.FOUND_PATH))
+    clock.lap("land objects")
     named = {"map": args.map, "arda": args.arda or store_paths.arda()}
     initials = {}
     shifts = story_cache.kept_shifts(named, settle, landform_field.sums(objects), heights_pieces.TRIALS,
                                      lambda name, before: trial(args, objects, settle, name, before, initials), log)
+    clock.lap("trial passes and their keys")
     last = solved(args, objects, settle, heights_pieces.REAL, shifts, initials)
     report_lines(last)
     last.mark("report")
@@ -157,6 +162,8 @@ def bake(args, objects):
     last.mark("handed over")
     log("  handed over: %d pieces changed, %d the same, %d gone; %d pieces of ended kinds removed" % (moved["changed"], moved["same"], moved["removed"], gone))
     log(stage_clocks.stages_line(last.stage_marks, "of the pass %s" % heights_pieces.REAL))
+    clock.lap("real pass")
+    log(clock.line("of step 5h's parts"))
     return 0
 
 

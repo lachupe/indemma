@@ -15,5 +15,16 @@
 			"model": "res://assets/props/meshy-east-temple/Temple_Dark_Curtain.glb",
 			"why": "MAPEDIT.1429, the user 2026-12-11 at The Priest's Study 5617 west (\"the other is covered by a dark curtain\"; 5616: \"a heavy dark curtain, covering the entrance to some room\"): \"The problem is the door is the curtain. This leaf just stands in front of the door, placed wrongly\". The east temple kit's curtain (east-temple-1210, piece east_temple_dark_curtain) is the way's leaf, hung in the opening; no floor gem stands for it."
 		}
+	},
+	"carved": {
+		"wood": {
+			"model": "res://assets/doors/carved-oak-leaf.glb",
+			"cultures": ["mannish", "numenorean"],
+			"why": "FIX.2477: 3773 south is a \"large oakdoor, covered with detailed carvings\". In a room of Men (`cultures`, the kit culture of the room's people) a plank door that a room calls carved and of wood hangs this leaf in place of plain boards (doors.carved_model(), door_look.carving_of(), the way row's leaf.carving), one to each half of a pair, both faces carved. Made by tools/blender/carved_oak_leaf.py."
+		},
+		"metal": {
+			"model": "res://assets/doors/plated-metal-leaf.glb",
+			"why": "FIX.2478: 5581 south is a \"bronze door\". A hidden door the rooms' words read as metal, with no metal leaf of its own in its wall's kit, hangs this leaf once found, in any people's room (no `cultures`), in iron, bronze or silver as the words say (door_look.metal_of(), the way row's leaf.found_material). One model, both faces alike; the client lays the metal on it. Made by tools/blender/plated_metal_leaf.py."
+		}
 	}
 }

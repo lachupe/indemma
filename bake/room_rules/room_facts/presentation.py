@@ -52,7 +52,8 @@ OPEN_PLACE_NAMES = ("balcony", "terrace", "terrasse", "patio", "battlements", "b
 ROOFLESS_BUILDING_NAMES = ("hut", "huts", "house", "houses", "home", "cottage", "cabin", "shack", "shed", "hovel", "barn", "stable", "stables",
                            "storeroom", "store room", "storage", "building", "farmhouse", "watchtower", "watchroom", "watch room", "guardroom",
                            "guard room", "tower", "shelter", "cellar", "quarters", "inn", "tavern", "shop", "chapel", "temple", "mill", "smithy", "workshop")
-ROOFLESS_OPEN_NAMES = ("top", "under", "beneath", "below", "above", "before", "outside", "in front of", "yard", "courtyard")
+ROOFLESS_OPEN_NAMES = ("top", "under", "beneath", "below", "above", "before", "outside", "in front of", "yard", "courtyard", "path to", "path towards", "trail to",
+                       "trail towards", "lane to", "lane towards")
 ENCLOSURE_NAMES = ("pen", "pens", "corral", "corrals", "stall", "stalls", "sty", "pigsty", "kennel", "kennels")
 BESIDE_NAMES = ("by", "beside", "near", "behind", "path", "trail")
 WOOD_TERRAINS = ("FOREST", "BRUSH")

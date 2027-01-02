@@ -39,6 +39,10 @@ static func material_layer(kind: String) -> int:
 	return _layer_index_of(spec, TypedRead.text(entry, "layer"))
 
 
+static func pictures() -> PackedStringArray:
+	return [ALBEDO_PATH, NORMAL_PATH]
+
+
 static func albedo_atlas() -> TextureLayered:
 	return MaterialLibrary.texture_layers(ALBEDO_PATH)
 

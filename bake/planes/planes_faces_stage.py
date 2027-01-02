@@ -506,12 +506,12 @@ def write_join_case(case, folder, args):
     return names + [JOIN_ARGS_FILE]
 
 
-def run(world, inputs_path, map_path, block=MISTY_BLOCK, size=TILE_CELLS, say=print, readings=None, statements=None, keep=None, footprints=None, paired=None):
+def run(world, inputs_path, map_path, block=MISTY_BLOCK, size=TILE_CELLS, say=print, readings=None, statements=None, keep=None, footprints=None, paired=None, constraints=None):
     """The stage (run_in() below) with its scratch folder, in store_paths.scratch(), removed when it ends."""
     import shutil
     store_paths.sweep_dead_scratch("planes_faces_", say=say); scratch = store_paths.scratch_dir("planes_faces_", owned=True)  # FIX.343
     try:
-        return run_in(world, inputs_path, map_path, block, size, say, readings, scratch, statements, keep, footprints, paired)
+        return run_in(world, inputs_path, map_path, block, size, say, readings, scratch, statements, keep, footprints, paired, constraints)
     finally:
         shutil.rmtree(scratch, ignore_errors=True)
 
@@ -524,12 +524,13 @@ def hold_decks(pc, fixed, exits):
     pc.hold.update(aloft_deck.ladder_feet(fixed, exits))
 
 
-def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, statements=None, keep=None, footprints=None, paired=None):
+def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, statements=None, keep=None, footprints=None, paired=None, constraints=None):
     """The stage over `block` (cells x0, x1, y0, y1; None: every room's cell) of the world folder `world`, in place. `readings`: the
     reading facts whose orders the rooms' planes hold (the store's; None: none). `statements`: the hand's height
     statements (None: the shipped layer, bake.shared.hand_layer_files.path_of("heights")). The front
     stairs from the layout step's pieces (stair_pieces.stored_ids()), the people from the people step's (people_pieces.stored_ids()).
-    `paired`: land_features.paired_rooms() of the surface stage's constraints (None: the constraints are built here for them)."""
+    `paired`: land_features.paired_rooms() of the surface stage's constraints (None: the constraints are built here for them).
+    `constraints`: constraint_pieces.handed() of the same ones, for the room planes (None: built here)."""
     from bake.inputs import hand_layers
     from bake.shared import hand_layer_files
     statements = statements or hand_layer_files.path_of("heights")
@@ -546,7 +547,7 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
         parts[name] = round(now - lapped, 1)
         cpu.lap(name)
         lapped = now
-    from bake.planes import planes_faces as pf, planes_region, tile_laying
+    from bake.planes import planes_faces as pf, planes_region, rim_level, tile_laying
     from bake.planes.planes_context import PlanesContext
     pc = PlanesContext(world, map_path)
     # the sea the tiles and the word cliffs keep off (planes_faces.load_sea()): this bake's own, from the classes it wrote, never a
@@ -648,6 +649,7 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
     canyon_walls = landform_field.canyon_pairs(land)     # FEAT.227 R2: the canyons' walls, the same (rim, member, depth)
     pc.hill_exclusions.update({frozenset((i, j)): why for i, j, why in landform_field.hill_boundaries(land) if why})
     pc.hand_slopes.update(side_hand.slopes(side_hand.hand_sides(hand_layer_files.OVERLAYS)))
+    pc.rim_sides.update(side_hand.rim_sides(hand_layer_files.OVERLAYS))
     pc.abrupt_faces.update(abrupt_face.hill_faces(land, pc.hand_slopes))
     pc.abrupt_faces.update(abrupt_face.canyon_faces(land.canyons, canyon_walls))      # (inside a member's cell too: its walls stand there)
     pc.canyons[:] = land.canyons
@@ -661,8 +663,9 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
                                                       orders=room_planes.story_orders(map_path, readings),
                                                       hill_faces=hill_faces, canyon_walls=canyon_walls,
                                                       bounds=(hdoc.get("story") or {}).get("guarantees") or (),
-                                                      level_floor=pc.level_floor))
+                                                      level_floor=pc.level_floor, constraints=constraint_pieces.taken(constraints, say)))
     planes_rep = solved["report"]
+    lap("room planes")
     surface_now = json.load(open(os.path.join(world, "surface.json")))      # a `level: "way"` pad takes its way's solved floor (socket_fit.pads_follow_ways())
     followed = socket_fit.pads_follow_ways(inputs.get("sockets") or [], (surface_now.get("sockets") or {}).get("list") or [],
                                            surface_now["plates"], pc.global_planes)
@@ -676,7 +679,7 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
         with open(inputs_path, "wb") as handle:
             pickle.dump(kept_inputs, handle, protocol=4)
         say("planes and faces: pads at their ways' floors: %s" % ", ".join("%s %.2f" % kv for kv in sorted(followed.items())))
-    lap("room planes")
+    lap("pads at their ways, inputs written again")
     # the hand's massifs (bake/planes/massifs.py, FEAT.71; data/overlays/massifs.json, PF_MASSIFS=off leaves them out): the tiles keep what
     # each massif's window needs, and after them its land is laid as plateaus parted by cut faces
     from bake.planes import massifs
@@ -717,7 +720,7 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
     lap("tiles, their land and keys read")
     pieces = constraint_pieces.window_pieces() if len(kept.reuse) < len(tiles) else None
     lap("window constraints read")
-    held_faces = []
+    held_faces, rim_records = [], []
     ahead = None
 
     def solve(k):
@@ -777,6 +780,7 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
         game = res["game"]
         rooms_seen.update(game["rooms"])
         abrupt_face.census(game["side_kinds"], game["reg_ids"], pc.abrupt_faces, abrupt_sides)
+        rim_records.append(res.get("rim_level"))
         if res["held_faces"] is not None:
             held_faces.append(res["held_faces"])
         for states in (massif_states, cliff_sides, step_states):
@@ -784,6 +788,7 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
         row.update(converged=rep["converged"], write=written[k], side_facts=rep.get("side_facts"), door_openings=rep.get("door_openings", 0), canyons=rep.get("canyons"),
                    crests=rep.get("crests"), front_stairs_unheld=rep.get("front_stairs_unheld") or [], cores_narrowed=rep.get("cores_narrowed"))
     ground = kept = made = None
+    report["rim_level"] = rim_level.gather(rim_records)
     report["abrupt_face_sides"] = abrupt_face.summary(abrupt_sides)
     report["canyons"] = abrupt_face.canyon_summary([row.get("canyons") for row in report["tiles"]])
     report["crests"] = abrupt_face.canyon_summary([row.get("crests") for row in report["tiles"]])
@@ -1006,14 +1011,15 @@ def contract(pf, world, keep=None, say=print):
             "water_rooms_bed_over_their_water": sorted(dry_over, key=lambda row: -row[1])}
 
 
-def in_a_process(args, planes_dump, footprints, paired=None):
+def in_a_process(args, planes_dump, footprints, paired=None, constraints=None):
     """The planes stage (planes_faces_stage.main(--bake)) in a fresh Python process, as `--from-stage planes` runs it (FEAT.107): its
     tiles' forked processes and its passes ran about half as fast again inside the bake's own process, which holds every stage's
     arrays and objects by then. It reads only the world folder, the surface's inputs and these arguments; this bake's snapshot run
     (MUME_BAKE_SNAPSHOT_RUN) takes its probes. Returns its report (planes_faces.json). MUME_PLANES_IN_PROCESS=1 runs it in this one."""
     import subprocess
     import tempfile
-    from bake.shared import snapshots, tile_keep
+    from bake.shared import snapshots, stage_clocks, tile_keep
+    clock = stage_clocks.Laps()
     with tempfile.TemporaryDirectory(prefix="planes-run-", dir=store_paths.scratch()) as folder:
         foot = os.path.join(folder, "footprints.json")
         with open(foot, "w") as handle:
@@ -1021,20 +1027,28 @@ def in_a_process(args, planes_dump, footprints, paired=None):
         rooms = os.path.join(folder, "paired_rooms.json")
         with open(rooms, "w") as handle:
             json.dump(paired, handle)
+        built = os.path.join(folder, "constraints.pkl")
+        with open(built, "wb") as handle:
+            pickle.dump(constraints, handle, protocol=pickle.HIGHEST_PROTOCOL)
         env = dict(os.environ)
         if snapshots.ACTIVE is not None:
             env["MUME_BAKE_SNAPSHOT_RUN"] = snapshots.ACTIVE.path
         from bake.shared import step_record
         command = step_record.command("bake.planes.planes_faces_stage", args.out, "--inputs", planes_dump, "--map", args.map,
-                                      "--block", "misty" if args.planes_faces == "misty" else "all", "--bake", "--footprints", foot, "--paired-rooms", rooms, "--readings", "store")
+                                      "--block", "misty" if args.planes_faces == "misty" else "all", "--bake", "--footprints", foot, "--paired-rooms", rooms, "--constraints", built, "--readings", "store")
         command += tile_keep.planes_flags(args)
         sys.stdout.flush()
         sys.stderr.flush()
+        clock.lap("arguments")
         subprocess.run(command, env=env, check=True, cwd=store_paths.ROOT)
+        clock.lap("the process, its start, stage and record")
     if snapshots.ACTIVE is not None:
         snapshots.ACTIVE.record = snapshots.Run.open(snapshots.ACTIVE.path).record     # the probes the stage's process added
     with open(os.path.join(args.out, "planes_faces.json")) as handle:
-        return json.load(handle)
+        report = json.load(handle)
+    clock.lap("report read")
+    print(clock.line("of the planes process"), flush=True)
+    return report
 
 
 def main(argv):
@@ -1048,6 +1062,7 @@ def main(argv):
     ap.add_argument("--statements", default=None, help="the hand's height statements (default the shipped layer)")
     ap.add_argument("--footprints", default=None, help="a JSON list of the spaces' footprint cells [x, y] (PlanesContext.footprint_cells)")
     ap.add_argument("--paired-rooms", default=None, help="a JSON file of land_features.paired_rooms() of the surface stage (default: built here)")
+    ap.add_argument("--constraints", default=None, help="a pickle of constraint_pieces.handed() of the surface stage (default: built here)")
     ap.add_argument("--tiles-store", default=None, metavar="STEP", help="the tiles' outcomes as pieces of STEP in the piece store (bake/planes/planes_keep.py "
                     "PieceKeep, FEAT.517): solved again where an input piece a tile reads changed")
     ap.add_argument("--bake", action="store_true", help="the stage of a bake (in_a_process()): its log, its snapshot "
@@ -1062,14 +1077,20 @@ def main(argv):
     if a.paired_rooms:
         with open(a.paired_rooms) as handle:
             paired = json.load(handle)
+    constraints = None
+    if a.constraints:
+        with open(a.constraints, "rb") as handle:
+            constraints = pickle.load(handle)
     say = print
     if a.bake:
         from bake.shared import snapshots
+        from bake.shared import stage_clocks
         from bake.shared.common import log as say
+        say(stage_clocks.begun("of the planes process's start"))
         if env("MUME_BAKE_SNAPSHOT_RUN"):
             snapshots.ACTIVE = snapshots.Run.open(env("MUME_BAKE_SNAPSHOT_RUN"))
     rep = run(a.world, a.inputs, a.map, block, a.tile, say=say, readings=a.readings, statements=a.statements,
-              keep={"store": a.tiles_store} if a.tiles_store else None, footprints=footprints, paired=paired)
+              keep={"store": a.tiles_store} if a.tiles_store else None, footprints=footprints, paired=paired, constraints=constraints)
     return 0 if a.bake else 1 if rep["failed"] else 0
 
 

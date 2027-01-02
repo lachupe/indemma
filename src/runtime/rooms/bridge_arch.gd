@@ -47,7 +47,12 @@ static func seat_floor_items(props: Node3D, model: Node3D, profile: PackedFloat3
 			continue
 		var point := deck.affine_inverse() * item.position
 		var width := TypedRead.num_of(model.get_meta(ObjectBridges.WIDTH_META, 0.0))
-		if absf(point.z) <= width * 0.5 and absf(point.x) <= ObjectBridges.DECK_LENGTH * 0.5:
+		var elbow: Vector2i = DeckElbow.of_model(model)
+		if elbow != Vector2i.ZERO:
+			var at := Vector2(point.x, point.z)
+			if DeckElbow.holds(elbow, width, at):
+				Placement.hang_at(item, deck.origin.y - sink + DrawnGround.elbow_lift(profile, elbow, at, ObjectBridges.DECK_LENGTH))
+		elif absf(point.z) <= width * 0.5 and absf(point.x) <= ObjectBridges.DECK_LENGTH * 0.5:
 			Placement.hang_at(item, deck.origin.y - sink + DrawnGround.road_lift(profile, point.x / ObjectBridges.DECK_LENGTH + 0.5))
 
 static func settle(view: MapRoomView, catalogue: MapCatalogue) -> void:
@@ -65,6 +70,7 @@ static func settle(view: MapRoomView, catalogue: MapCatalogue) -> void:
 				road["arms"] = arms
 				road["to_deck"] = frame.affine_inverse()
 				road["span"] = ObjectBridges.DECK_LENGTH
+				road["elbow"] = DeckElbow.of_model(model)
 			view.set_meta(DrawnGround.DECK_ARCH, road)
 			seat_floor_items(model.get_parent().get_parent() as Node3D, model, road["profile"])
 			for other: MapRoomView in siblings(view, MapLayout.river_under(layout, view.id)):

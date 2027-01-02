@@ -17,7 +17,7 @@ extends Node3D
 # answers, a neutral pool of Meshy townsfolk (MODELS). See data/asset-provenance.json.
 
 ## How tall a person stands, in room units. A room is sixteen across.
-const HEIGHT: float = 1.7
+const HEIGHT: float = SettlementHouses.FIGURE_HEIGHT
 ## The bodies a figure is drawn with when nothing says what it is: the player before a profile is
 ## chosen, the ghost, the placement editor's figures. Plain townsfolk in plain clothes, relative
 ## to MODEL_ROOT, picked by identity so that one name keeps one body.

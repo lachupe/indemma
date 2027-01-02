@@ -49,8 +49,25 @@ static func land_values(catalogue: MapCatalogue, space: StringName, origin: Vect
 			var fall := TypedRead.dict(TypedRead.dict(rooms, id), "waterfall")
 			river_reach(river, rect, pace, rapid, not rapids.is_empty(), fall)
 		reaches[TypedRead.int_of(body, "id")] = river
-	return {"file": file, "reaches": reaches, "frame": str(space), "origin": origin, "grounds": grounds, "storey": storey,
-		"floors": floors, "wells": wells, "key": "%s %s %d %d %d" % [space, origin, storey, floors.hash(), wells.hash()]}
+	var own := own_grounds(catalogue, overlay, space, origin)
+	return {"file": file, "own": own, "reaches": reaches, "frame": str(space), "origin": origin, "grounds": grounds, "storey": storey,
+		"floors": floors, "wells": wells, "key": "%s %s %d %d %d %d" % [space, origin, storey, floors.hash(), wells.hash(), own.hash()]}
+
+static func own_grounds(catalogue: MapCatalogue, overlay: MapOverlay, space: StringName, origin: Vector3i) -> Array:
+	var seen: Dictionary[String, bool] = {}
+	var own: Array = []
+	for body: Dictionary in TypedRead.arr(FrameLandFile.of(catalogue).entry(space), "bodies"):
+		if not body.has("course"):
+			continue
+		for wet: String in TypedRead.strings(body, "rooms"):
+			for id: String in RectIndex.near(catalogue.layout, wet, 1):
+				if seen.has(id):
+					continue
+				seen[id] = true
+				if catalogue.field(id, "terrain", "FIELD") in Vocab.terrain("surround_skipped"):
+					continue
+				own.append([window_rect(catalogue.layout.rect_in(id, space), origin), InstanceSurround.room_ground(catalogue, overlay, id)])
+	return own
 
 static func river_reach(river: Dictionary[Rect2, Vector2], rect: Rect2, pace: float, rapid: bool, broken_water: bool, fall: Dictionary) -> void:
 	var foam := 1.0 if rapid else (smoothstep(1.0, 1.6, pace) if broken_water else 0.0)
@@ -89,11 +106,15 @@ static func make_all(holes: Array[Dictionary], look: Dictionary, seed: int, land
 		var reaches: Dictionary[int, Dictionary] = {}
 		reaches.assign(TypedRead.dict(land, "reaches"))
 		land_meshes = FrameLand.meshes_of(FrameLand.make(land["file"], StringName(land["frame"]), land["origin"], land["grounds"], int(land["storey"]),
-			land.get("floors", []), voids_of(holes, land)), reaches)
+			land.get("floors", []), voids_of(holes, land), TypedRead.arr(land, "own")), reaches)
 	made["land_key"] = land_key(holes, land)
+	var ways: Array = look.get("way_land", [])
+	var beyond: SurroundField = null if ways.is_empty() else SurroundField.new(holes, look, seed)
+	var way_land: Array = [[], []] if ways.is_empty() else WayLand.make(ways, look["relief"], beyond, seed)
+	made["way_trees"] = {} if ways.is_empty() else WayLand.groves(ways, look["relief"], beyond, seed)
 	TypedRead.dict(made, "over")["land"] = TypedRead.dict(land_meshes, "drawn")
 	made["meshes"] = {"rock": mesh_of(made["rock_arrays"]), "ground": mesh_of(made["ground_arrays"]),
-		"sea": mesh_of(made.get("sea_arrays", [])), "land": land_meshes}
+		"sea": mesh_of(made.get("sea_arrays", [])), "land": land_meshes, "way_land": mesh_of(way_land[0]), "way_water": WayLand.water_mesh(way_land[1])}
 	return made
 
 static func stands_over(over: Dictionary, rect: Rect2, level: float) -> bool:
@@ -160,6 +181,7 @@ static func signed_distance(point: Vector2, rect: Rect2) -> float:
 static func make(holes: Array[Dictionary], look: Dictionary, seed: int) -> Dictionary:
 	var started: int = Time.get_ticks_usec()
 	var field := SurroundField.new(holes, look, seed)
+	var ways: Array = look.get("way_land", [])
 	var bounds: Rect2 = field.bounds.grow(InstanceSurround.MARGIN)
 	if field.has_cap:
 		bounds = bounds.merge(field.cap_box.grow(InstanceSurround.MARGIN))
@@ -265,7 +287,7 @@ static func make(holes: Array[Dictionary], look: Dictionary, seed: int) -> Dicti
 						shell = field.s_shell
 						sea_share = field.s_sea
 					var normal: Vector3 = field.normal_at(lattice, span)
-					points.append(at)
+					points.append(at if ways.is_empty() or field.rock_stands(Vector2(at.x, at.z)) else WayLand.sunk(ways, at, seed))
 					normals.append(normal)
 					tints.append(tint * vertex_shade(normal, rockness) * (1.0 - field.s_cavity * rockness))
 					rocky.append(rockness)
@@ -295,6 +317,9 @@ static func make(holes: Array[Dictionary], look: Dictionary, seed: int) -> Dicti
 							if field.covered(Vector2(centre.x, centre.z)):
 								continue
 						if opens[a] > 0.9 and opens[b] > 0.9 and opens[c] > 0.9:
+							continue
+						if not ways.is_empty() and WayLand.covers(ways, Vector2(points[a].x + points[b].x + points[c].x, points[a].z + points[b].z + points[c].z) / 3.0, seed):
+							cover_top = INF
 							continue
 						if shelly[a] + shelly[b] + shelly[c] > 0:
 							continue
@@ -392,7 +417,7 @@ static func outward(at: Vector2, middle: Vector2, half: Vector2) -> Vector3:
 		push.y = across.y
 	return Vector3(push.x, 0.0, push.y) * InstanceSurround.SKIRT
 
-static func add_face(surface: SurroundFaces, points: Array, colours: Array, normals: Array = []) -> void:
+static func add_face(surface: SurroundFaces, points: Array, colours: Array, normals: Array = [], opaque: bool = true) -> void:
 	var cross: Vector3 = (points[1] - points[0]).cross(points[2] - points[0])
 	var order: Array[int] = [0, 1, 2]
 	if cross.y > 0.0:
@@ -401,5 +426,6 @@ static func add_face(surface: SurroundFaces, points: Array, colours: Array, norm
 	var normal: Vector3 = -cross.normalized()
 	for index: int in order:
 		var colour: Color = colours[index]
-		colour.a = 1.0
+		if opaque:
+			colour.a = 1.0
 		surface.add(points[index], normals[index] if not normals.is_empty() else normal, colour)

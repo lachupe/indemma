@@ -24,13 +24,36 @@ func run() -> void:
 		meets(map, view, 3, -bend, profile.z, "south, " + said)
 		var middle := gap_at(view, 0.0)
 		check(is_zero_approx((middle.x + middle.y) * 0.5) and is_equal_approx(middle.y - middle.x, profile.y), "%s: the lane's middle stays: %s" % [said, middle])
+		read_once(view)
 		view.free()
 	bay_clearance()
 	bay_footing()
 	havens_fronts()
 	verge_clearance()
 	street_lots()
+	upper_floors()
 	end_test()
+
+func upper_floors() -> void:
+	var ground := town(0.0)
+	check(StreetDressing.is_street(ground, LANE) and paves(ground), "A lane on the ground has its pavement")
+	for under: String in ["building", "tree"]:
+		var raised := town(0.0, {"stands_on": {"on": under, "evidence": "made up"}})
+		check(not StreetDressing.is_street(raised, LANE) and not paves(raised), "An open floor on a %s has no street pavement laid on it" % under)
+
+func paves(map: MapCatalogue) -> bool:
+	return RoomAttach.paved(map, LANE).any(func(runs: Array) -> bool: return not runs.is_empty())
+
+func read_once(view: MapRoomView) -> void:
+	var streets: Dictionary = JsonFile.fixed(HouseKitCrown.STREETS_PATH)
+	var street: Dictionary = streets[LANE]
+	var at := Vector3(-Grid.SIZE * 0.5, 0.0, 0.0)
+	var kerb := StreetDressing.Kerb.new(view)
+	var before := kerb.section(at, Vector3.RIGHT, true)
+	streets[LANE] = street.merged({"centre": TypedRead.num(street, "centre") * 0.5}, true)
+	check(kerb.section(at, Vector3.RIGHT, true) == before, "a street's kerb is laid from one reading of its street")
+	check(StreetDressing.section(view, at, Vector3.RIGHT, true) != before, "and the next one reads it again")
+	streets[LANE] = street
 
 func street_lots() -> void:
 	var profile := Vector4(5.2, 5.0, 4.4, 1.0)
@@ -110,9 +133,8 @@ func havens_fronts() -> void:
 	check(ordinary != honed and ordinary == kit.material_of(panel, "window", [], 0, window), "Shared stone caches separate honed and ordinary finishes")
 	window["cut"] = 0.5
 	check(HavensCarving.profile(window, layout, rooms).is_empty(), "An altered opening cannot inherit full-width relief")
-	var pick := HavensCarving.variant("house", "lane", false)
-	check(pick == HavensCarving.variant("house", "quay", false), "A house keeps its ornament round the corner")
-	check(pick != HavensCarving.variant("house", "lane", true), "Mirrored bays vary the carving")
+	var pick := HavensCarving.variant("lane", false)
+	check(pick != HavensCarving.variant("lane", true), "Mirrored bays vary the carving")
 	ribs_shaded_softly(HavensCarving.new().well_window())
 	for choice: int in range(HavensCarving.PATINA.size()):
 		var gate := kit.carving_of("gate", choice, 1.0)
@@ -187,7 +209,7 @@ func way(key: String, a: Dictionary, b: Dictionary) -> Dictionary:
 	return {"key": key, "kind": "open", "states": ["open"], "drawer": WayObject.DRAWER, "frame": {"kind": "none", "file": "", "piece": ""},
 		"leaf": {"kind": "none"}, "opening": {}, "faces": {"a": a, "b": b}}
 
-func town(offset: float) -> MapCatalogue:
+func town(offset: float, look: Dictionary = {}) -> MapCatalogue:
 	var map := MapCatalogue.new()
 	var exits: Dictionary = {LANE: {"north": "square", "south": "court"}, "square": {"south": LANE}, "court": {"north": LANE}}
 	var north := {"square": 1, LANE: 0, "court": -1}
@@ -199,7 +221,7 @@ func town(offset: float) -> MapCatalogue:
 			ways[dir] = {"flags": ["EXIT"], "door_flags": [], "door_name": "", "outgoing": [exits[id][dir]]}
 		map.index_room({"room_id": id, "server_id": "", "name": id, "attributes": {}, "map_position_enu": [1, north[id], 0],
 			"fields": {"terrain": ["CITY"]}, "exits": ways})
-		skies[id] = {"sky": BakedRooms.OPEN}
+		skies[id] = {"sky": BakedRooms.OPEN, "look": look if id == LANE else {}}
 		grounds[id] = {"f": 0.0}
 	BakedFixture.room_rows(map, skies)
 	map.layout.take_grounds(grounds)

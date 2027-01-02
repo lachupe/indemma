@@ -63,8 +63,8 @@ class Window:
 
     @classmethod
     def from_cover(cls, texels, box, plots=()):
-        return cls(texels[:, 0::cc.TEXELS_PER_CELL], texels[:, 1::cc.TEXELS_PER_CELL],
-                   texels[:, cc.REGION_TEXEL::cc.TEXELS_PER_CELL], box["west"], -box["north"], plots)
+        pictures = (np.ascontiguousarray(texels[:, at::cc.TEXELS_PER_CELL]) for at in (0, 1, cc.REGION_TEXEL))
+        return cls(*pictures, box["west"], -box["north"], plots)
 
     def read(self, texels, x, s):
         rows, cols = texels.shape[:2]
@@ -427,17 +427,37 @@ def pack(mix):
     return out
 
 
+def rooms_at(pe, ps):
+    return np.stack([pe / CELL + 0.5, ps / CELL + 0.5], -1)
+
+
+def beside_cover(window, pe, ps):
+    held = window.base.any(-1) | window.accent.any(-1) | window.region.any(-1)
+    rows, cols = held.shape
+    near = np.zeros((rows + 2 * REACH, cols + 2 * REACH), bool)
+    for ds in range(2 * REACH + 1):
+        for dx in range(2 * REACH + 1):
+            near[ds:ds + rows, dx:dx + cols] |= held
+    home = np.floor(rooms_at(pe, ps)).astype(np.int64)
+    x, s = home[:, 0] - window.left + REACH, home[:, 1] - window.top + REACH
+    inside = (x >= 0) & (s >= 0) & (x < near.shape[1]) & (s < near.shape[0])
+    out = np.zeros(len(pe), bool)
+    out[inside] = near[s[inside], x[inside]]
+    return out
+
+
 def at_points(window, pe, ps, fade):
     pe, ps = np.asarray(pe, np.float64).ravel(), np.asarray(ps, np.float64).ravel()
-    out = np.empty((len(pe), BYTES), np.uint8)
-    for first in range(0, len(pe), BLOCK):
-        part = slice(first, first + BLOCK)
+    at = np.flatnonzero(beside_cover(window, pe, ps))
+    out = np.zeros((len(pe), BYTES), np.uint8)
+    for first in range(0, len(at), BLOCK):
+        part = at[first:first + BLOCK]
         out[part] = block_at(window, pe[part], ps[part], fade)
     return out
 
 
 def block_at(window, pe, ps, fade):
-    r_u = np.stack([pe / CELL + 0.5, ps / CELL + 0.5], -1)
+    r_u = rooms_at(pe, ps)
     home = np.floor(r_u).astype(np.int64)
     crop = is_crop(window.read(window.base, home[:, 0], home[:, 1]))
     out = np.empty((len(pe), BYTES), np.uint8)

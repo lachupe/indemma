@@ -14,6 +14,7 @@ const STANDING_HEIGHT: float = 0.35
 const STANDING_RADIUS: float = 0.2
 const STANDING_WIDEST: float = 1.5
 const STANDING_VERTICAL: float = 2.5
+const GLASS_META: StringName = &"side_kit_glass"
 
 var loaded: bool = false
 var meshes: PackedStringArray = []
@@ -48,7 +49,6 @@ var _houses: Dictionary = {}
 var _houses_read: bool = false
 var _away: Dictionary[String, bool] = {}
 var entrances: Dictionary = {}
-var ring_houses: Dictionary = {}
 var ring_faces: Dictionary = {}
 var ring_rows: Dictionary = {}
 var arches: Dictionary = {}
@@ -156,6 +156,9 @@ static func sides_of(key: String) -> Array[Array]:
 	for face: String in key.trim_prefix(REST).split("|", false):
 		found.append([face.get_slice(":", 0), Grid.SIDES.find(face.get_slice(":", 1))])
 	return found
+
+static func row_facts(row: Array, meshes: Dictionary) -> Dictionary:
+	return row[8] if row.size() > 8 else meshes.get(str(row[0]), {})
 
 static func rooms_of(key: String) -> PackedStringArray:
 	if is_lip(key) or is_ring(key) or is_lone_rest(key):
@@ -575,7 +578,6 @@ func take(file: SidePiecesFile, began: int) -> bool:
 	if not _read_index(header["side_index"], header.get("tiles", [])):
 		return false
 	entrances = header.get("entrances", {}) as Dictionary if header.get("entrances", {}) is Dictionary else {}
-	ring_houses = TypedRead.dict(header, "ring_houses")
 	ring_rows = TypedRead.dict(header, "ring")
 	ring_faces = ring_boundaries(ring_rows)
 	arches.clear()
@@ -966,6 +968,23 @@ func wall_face_depths(ways: BakedEdges, id: String, side: int, normal: Vector3) 
 		return Vector2(jamb.x if jamb.x >= 0.0 else maxf(wall.x, 0.0), jamb.y if jamb.y >= 0.0 else maxf(wall.y, 0.0))
 	return Vector2(-1.0, -1.0)
 
+class Stuff:
+	extends RefCounted
+	var rough: bool = false
+	var window: float = 0.0
+
+var _stuffs: Dictionary[String, Stuff] = {}
+
+func stuff_of(mesh_name: String) -> Stuff:
+	var kept: Stuff = _stuffs.get(mesh_name)
+	if kept != null:
+		return kept
+	var made := Stuff.new()
+	made.rough = WallKits.bare_rock(mesh_name.trim_prefix("kit:").get_slice(":", 0))
+	made.window = window_share(mesh_name)
+	_stuffs[mesh_name] = made
+	return made
+
 static func window_share(mesh_name: String) -> float:
 	var file: String = mesh_name.trim_suffix(":m").trim_suffix(":lining").trim_prefix("kit:")
 	for own: String in WallKits.windows():
@@ -995,11 +1014,12 @@ func wall_parts(ways: BakedEdges, layout: MapLayout, id: String, side: int) -> A
 			var along: float = (place_of_row(id, row) - centre).dot(tangent)
 			var half: float = data.decode_u16(offset + 10) / 200.0
 			var mesh_name: String = meshes[data.decode_u16(offset + MESH_AT)]
+			var stuff: Stuff = stuff_of(mesh_name)
 			plain = minf(plain, reach)
 			found.append({"from": (along - half) / cells.x, "to": (along + half) / cells.x,
 				"face": Grid.SIZE * 0.5 - reach * deep, "kind": "wall", "reach": reach,
-				"rough": WallKits.bare_rock(mesh_name.trim_prefix("kit:").get_slice(":", 0))})
-			var share: float = window_share(mesh_name)
+				"rough": stuff.rough})
+			var share: float = stuff.window
 			if share > 0.0:
 				var hole: float = share * half * 2.0 / float((kit_meshes[mesh_name] as Dictionary)["width"])
 				holes.append({"from": (along - hole) / cells.x, "to": (along + hole) / cells.x, "face": Grid.SIZE * 0.5 - reach * deep, "kind": "window"})

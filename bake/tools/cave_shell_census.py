@@ -162,11 +162,11 @@ class ShellFile:
                 rows.setdefault(batch, []).append((v, tri))
         return join(rows)
 
-    def secrets(self, frame, storey):
+    def secrets(self, frame, storey, known=lambda _way: True):
         """[(key, rect (x0, z0, x1, z1) in the shell's space, {batch: (points, triangles)})] of a storey's hidden ways' patches, as drawn
-        with every way known (secrets.drawn())."""
+        where `known`("room:direction") says which ways the character knows (secrets.drawn()); by default every way."""
         out, kept = [], self.frames[frame].get("secrets", {})
-        for key in sorted(secrets.drawn(kept, lambda _key: True)):
+        for key in sorted(secrets.drawn(kept, known)):
             row = kept[key]
             if int(row.get("storey", 0)) != int(storey):
                 continue
@@ -856,7 +856,8 @@ def way_seams(place, storey, view):
     uniq, count = np.unique(e, axis=0, return_counts=True)
     lone = uniq[count == 1]
     mid = (v[lone[:, 0]] + v[lone[:, 1]]) / 2.0
-    mid = mid[~mesh.declared(StoreyField(place, storey), mid[:, 0], -mid[:, 2])]
+    f = StoreyField(place, storey)
+    mid = mid[~(mesh.declared(f, mid[:, 0], -mid[:, 2]) | mesh.apart(f, v, t)[lone].all(axis=1))]
     boxes = [(r, direction, round_opening(mid, box)) for r, direction, box in way_boxes(place, storey)]
     from bake.cave_shell import ways
     sky = np.zeros(len(mid), bool)

@@ -235,9 +235,10 @@ room is raised by `mraise` as before; both commands refuse a room of a space (`n
 ## From the shell: tools/geo.gd
 
 `./run.sh --headless --no-header --script tools/geo.gd -- --map=PATH [--overlay=PATH ...] [--json]
-COMMAND`. It loads the map and the overlay stack and lays them out (`GeoTool.load_world()`). `--overlay` is repeatable, the last one written;
-with none, it writes the hand layer, `data/overlays/layout_hand.json`. The game shows a write after
-the next bake.
+COMMAND`. It reads the baked world and, over it, the overlay files (`GeoTool.load_world()`, `HeadlessWorld.load()`); it lays
+nothing out at load. `--overlay` is repeatable, the last one written; with none, it writes the hand layer,
+`data/overlays/layout_hand.json`; an overlay that changes the shipped stack is read from a fixture bake of it. The game and geo's places and frames show
+a write after the next bake: where the written layer is not the one the world was baked from, geo warns.
 
 | Command | What |
 |---|---|
@@ -295,7 +296,7 @@ task records once per request id and deletes each on the Worker once processed (
 | `tests/mapedit_request_smoke.gd`, `tests/test_finds_pull.py`, `tests/test_mapedit_inbox.py` | Request capture; the Worker queue; ticket writing | fast; python_unittests |
 | `tests/editor_move_layout_smoke.gd` | A move laid out again | fast |
 | `tests/client_verbs_smoke.gd` | No bare client word but `offline-step` and `offline-door`; former m-/s- words go to MUME | fast |
-| `tests/geo_tool_smoke.gd` (`@render`: capture) | The tool in-process, on a made-up map | fast |
+| `tests/geo_tool_smoke.gd` (`@render`: capture) | The tool in-process, on a made-up map and on the baked world | fast |
 | `tests/relax_smoke.gd` | `mrelax` | fast |
 | `tests/overlay_keys_smoke.gd` | Stable keys and rekey | parked |
 

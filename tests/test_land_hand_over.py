@@ -13,7 +13,7 @@ from bake import recipe, world_bake  # noqa: E402
 from bake.inputs import hand_receipts  # noqa: E402
 from bake.land import side_ground  # noqa: E402
 from bake.rooms import room_floors  # noqa: E402
-from bake.shared import land_surface_pieces, world_io  # noqa: E402
+from bake.shared import land_surface_pieces, pool_size, step_record, world_io  # noqa: E402
 from bake.shared.store import ENV as STORE_ENV  # noqa: E402
 from bake.shared.store import Store  # noqa: E402
 from bake.side_pieces import side_land  # noqa: E402
@@ -24,7 +24,7 @@ MAP = "/nowhere/map.xml"
 
 def context(*flags, finished=None):
     args = world_bake.argument_parser().parse_args(["--map", MAP, "--out", "/nowhere/out", "--planes-faces", "off", *flags])
-    return SimpleNamespace(args=args, planes_dump="/dump", fine_extra={"surface": True}, rooms={}, spaces={}, solve={}, finished=finished, _edges_table={})
+    return SimpleNamespace(args=args, planes_dump="/dump", fine_extra={"surface": True}, rooms={}, spaces={}, solve={}, finished=finished, _edges_table={}, beside=mock.Mock())
 
 
 class AfterThePlanes(unittest.TestCase):
@@ -67,6 +67,8 @@ class HandOver(unittest.TestCase):
             for name in set(recipe.LAND_FILES) | set(land_surface_pieces.LAND_FILES) | {"world.json", "world.var", "edges.json.gz", "corridors.bin"}:
                 with open(os.path.join(out, name), "wb") as handle:
                     handle.write(name.encode())
+            with open(os.path.join(out, "mouth_seats.json"), "w", encoding="utf-8") as handle:
+                json.dump({}, handle)
             with open(os.path.join(out, room_floors.FILE), "w", encoding="utf-8") as handle:
                 json.dump({"rooms": {"1": "planks", "2": "earth"}}, handle)
             with open(dump, "wb") as handle:
@@ -76,11 +78,14 @@ class HandOver(unittest.TestCase):
             ctx.side_ground = side_ground.ground_of({"1": 2.0, "2": 3.0}, {"1": "crown"}, {"2"}, set(), {"2": {"terrain": "FIELD", "ground": "land"}})
             edges = {"edges": [{"key": "1|2", "kind": "closed", "coarse": "wood"}, {"key": "2|3", "kind": "open"}]}
             with mock.patch.dict(os.environ, {STORE_ENV: path}), mock.patch.object(world_bake, "write_twins"), mock.patch.object(world_bake, "log"), \
-                    mock.patch.object(world_io, "edge_table", return_value=edges), mock.patch.object(world_bake.subprocess, "run") as run:
+                    mock.patch.object(world_io, "edge_table", return_value=edges), mock.patch.object(world_bake.subprocess, "Popen") as popen:
                 world_bake.ask_land_sides(ctx)
+                (name, begin), = [call.args for call in ctx.beside.start.call_args_list]
+                begin(preexec_fn=None)
                 self.assertEqual(world_bake.hand_over(ctx), 0)
             self.assertEqual(set(os.listdir(out)) & {"world.json", "world.var", "edges.json.gz", "corridors.bin"}, set())
-            self.assertEqual(run.call_args.args[0][-3:], ["bake.side_pieces.land_sides", os.path.join(out, side_land.TAKEN), MAP])
+            self.assertEqual((name, name in pool_size.FLOOR_MB), ("land_sides", True))
+            self.assertEqual(popen.call_args.args[0][-4:], [step_record.ASK, "bake.side_pieces.land_sides", os.path.join(out, side_land.TAKEN), MAP])
             self.assertLessEqual(set(recipe.LAND_FILES), set(os.listdir(out)))
             store = Store(path)
             self.addCleanup(store.close)
@@ -94,6 +99,16 @@ class HandOver(unittest.TestCase):
             self.assertEqual(sorted(held.keys(land_surface_pieces.kind("land"))), sorted(land_surface_pieces.LAND_FILES))
             handed = {kind for (kind,) in store.db.execute("SELECT DISTINCT kind FROM piece")}
             self.assertEqual(handed, set(recipe.HANDED_KINDS))
+
+    def test_the_ground_is_put_then_the_surfaces_writer_let_go_then_the_question_asked(self):
+        order, ctx = mock.Mock(), context("--tile-pieces")
+        ctx.beside, ctx.side_ground = order.beside, {"1": {"floor": 2.0}}
+        order.put.side_effect = side_ground.put
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.dict(os.environ, {STORE_ENV: os.path.join(tmp, "pieces.sqlite")}), \
+                mock.patch.object(world_io, "edge_table", return_value={"edges": []}), mock.patch.object(side_ground, "put", order.put):
+            world_bake.ask_land_sides(ctx)
+        self.assertEqual([call[0] for call in order.mock_calls], ["put", "beside.let_go", "beside.start"])
+        order.beside.let_go.assert_called_once_with("land_keep.surface")
 
     def test_equal_inputs_are_one_piece_whichever_objects_they_share(self):
         def inputs(name, water):

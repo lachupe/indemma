@@ -38,6 +38,8 @@ from bake.room_rules.side_records.split_way import WAY_KINDS, apart, far_jump, f
 from bake.room_rules.side_records.city_way import ACROSS
 from bake.side_pieces import side_city
 from bake.side_pieces import side_wall_openings
+from bake.side_pieces import wall_owners
+from bake.shared.secret_faces import covered_on
 
 PAIRED = ("dir", "closure", "exit", "kit", "outdoors")
 
@@ -132,11 +134,6 @@ def one_hidden(e):
     return bool(e.get("b")) and e.get("dir_a") in pw.SIDES and "secret_a" in disc and bool(disc["secret_a"]) != bool(disc.get("secret_b"))
 
 
-def covered_on(e, k):
-    disc = e.get("discovery") or {}
-    return bool(disc.get("covered_" + k, disc.get("secret_" + k, disc.get("secret"))))
-
-
 def half_covered(e):
     return bool(e.get("b")) and e.get("dir_a") in pw.SIDES and covered_on(e, "a") != covered_on(e, "b")
 
@@ -218,7 +215,11 @@ def split(world, table, edges=None, off=frozenset(), dropped=None, through=None)
                     through.setdefault(face_key(*f), face_key(*faces(e)[1 if k == "a" else 0]))
                 continue
             laid.add(f)
-            out.append(one_face(e, k, table.get("doors"), landing=far_jump(e, world, rows, off) or from_walked_roof(e, k)))
+            one = one_face(e, k, table.get("doors"), landing=far_jump(e, world, rows, off) or from_walked_roof(e, k))
+            if one.get("portal") and not covered_on(e, k) and wall_owners.street_front(e, k, rows, frame_of):
+                one.update(front_door=wall_owners.door_at(e, k, rows, ways), stretch=wall_owners.front_stretch(e, k, rows, ways),
+                           carries=wall_owners.front_under(e, k, rows, ways, table["edges"], frame_of))
+            out.append(one)
     return side_wall_openings.mark(world, out)
 
 

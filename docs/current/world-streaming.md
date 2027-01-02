@@ -25,7 +25,7 @@ has left built and hidden, and builds ahead what the body can reach. The distant
 | `src/runtime/session/move_queue.gd` | `MoveQueue`: moves sent to MUME and not yet answered, the line the reach raises |
 | `src/runtime/rooms/room_plans.gd` | `RoomPlans`: a room built in steps, its floor arrays made on a worker |
 | `src/runtime/rooms/room_phases.gd`, `src/shared/core/build_clock.gd` | timing marks inside a room's build, for the probes |
-| `src/runtime/world/kit_warmer.gd` | `KitWarmer`: the kits' model files read in the background before the rooms that stand them |
+| `src/runtime/world/kit_warmer.gd` | `KitWarmer`: the kits' model files read in the background before the rooms that stand them; it also steps the drafts of shells, kit house fronts and legends' houses (`HouseDraft`, `LocalSpaceRoot.front_draft()`) and small outsides (`OutsideDraft`) a waiting space needs |
 | `src/runtime/world/zone_preload.gd`, `src/runtime/session/zone_models.gd` | the models of the zones in reach made ready before their figures come |
 | `src/runtime/world/instance_surround.gd` | `InstanceSurround`: ground, rock or sea round an instance's rooms; its mesh made on a worker and kept (at once under the headless display, whose renderer has no lock for meshes made on workers) |
 | `src/runtime/world/map_horizon.gd` | `MapHorizon`: the distant map, one MultiMesh of every room of the level; level 0 made from a table on a worker |
@@ -107,13 +107,23 @@ loaded but unused. Either way the rooms stay flat.
   laptop preset and Minimum a town of its own follows the window's cells as open land does (PERF.43).
 - **The far ring** (`far_rooms`, PERF.43): the drawn rooms within `DrawReach.far_cells()` of the body (7 / 12 / 15 cells
   from above, 6 / 10 / 15 through the eyes), on the storeys the window draws, made in `stream()` after a step
-  (`follow_far()`); on a frame or storey switch `refresh()` sets it for the new frame at once (`aim_far()`, a query),
-  so a frame shown again from the cache keeps its far lids and space models. Only `follow_far()` lets far lids and
-  far spaces go: the whole lid pass queues a lid no room wants (`roofs_dirty`) and `sync_spaces()` keeps the spaces
-  the far ring held. Past the window a room is not built: its building's lid (`WindowRoofs.follow_far()`, queued through
+  (`follow_far()`) by `FarWalk`, a walk over the map's cells from the body outward that stops after `FAR_SLICE_USEC`
+  (0.7 ms) and goes on later; the lids and then the spaces follow, in the same slice when time is left. While there is
+  something to walk, `far.rooms` waits for a turn at `PRIORITY_ROOFS` (`stream_far()`, and the early return of `stream()`),
+  so frames that are always full still serve it; a leftover smaller than its slice is used and does not cost it its place.
+  The sets in use change only when a walk is over (`take_far()`); a walk the body has stepped away from is finished first and the next begins after it, and
+  one that no longer fits (`fits()`: the map, the frame, the storey, the camera, the cells) is dropped. On a frame or
+  storey switch, on a reload and on a jump out of the walked ring (`FarWalk.outrun()`) `leave_far()` empties the sets, and
+  until the next walk is over (`far_unsure`) every lid and space model that stands stays, so a frame shown again from the
+  cache keeps its own. Meanwhile the sets fill as the walk goes, nearest first (`show_far()`), and the lids it has met are
+  queued after every slice (`WindowRoofs.want_lids()`). Only `follow_far()` lets far
+  lids and far spaces go: the whole lid pass queues a lid no room wants (`roofs_dirty`) and `sync_spaces()` keeps the
+  spaces the far ring held. Past the window a room is not built: its building's lid (`WindowRoofs.follow_far()`, queued through
   `roofs_dirty`, never built in the step), the model of the space it leads into (`LocalSpaces.follow_far()`, through
   `spaces_waiting`), the bake's sides (`SideDraw`, to `DrawReach.far_reach()`) and the forest band stand in for it, over
-  its flat tile of level 0. The lid and the model are the same nodes before and after its rooms are built; no camera
+  its flat tile of level 0. The walls come by whole tiles of 64 units, so they stand past the ring's cells; a building
+  has its lid wherever its walls are drawn (`walled_rooms`, asked of `SideDraw.walls_reach()`, the walls' own question,
+  with their margin for a tile that already stands; MAPEDIT.1620). The lid and the model are the same nodes before and after its rooms are built; no camera
   range ends them (FIX.552). Outside the window's square the far ring's meshes draw a coarser level by the preset's row
   `DrawReach.far_bias()` (`follow_window()`): it keeps the layers in a field of 32-unit cells by their plan when they
   enter the tree and, when the square moves, writes `lod_bias` only on the layers of the cells the old or the new square
@@ -298,8 +308,23 @@ with such arrays needs them in `DeckJob.warm()` too.
 With "fast rooms" (on by default) up to 2 plan workers run
 (`INDEMMA_PLAN_WORKERS` or `--plan-workers`, 1 to 3).
 
+**Ways ahead of their piece.** A room's ways are their own pieces, one or two a way. The first plans a way on the main thread
+(`GroundWayPlan`, `RoomWayPlan`), the ladder sends its shape to a worker (`WayDraft`, `GroundWayBuilder.shaped()`,
+`RoomWayPlan.shaped()`), and a later piece hangs it. A room that waits for a way is passed over and the next one is built;
+it is placed only once its last way hangs. A way still out after `RestingPool.PLAN_STALL_MSEC`, or one that comes back with no
+shape, is shaped in place by the room's next piece. A build at once (`build_now()`, `settle()`) shapes the way in place, and so does every
+build under the headless display, whose renderer has no lock for meshes made on workers (`RoomLadder.ways_threaded`).
+
+**Town houses ahead of their piece.** The houses a street room stands at its sides (`RoomTown.houses_ahead()`) are drafted
+(`HousesAhead`, `HouseDraft`) from the moment the room is begun: laid out on a worker, their meshes made one at a time on the main
+thread. The room is passed over before the piece that stands them until they are ready, `RestingPool.PLAN_STALL_MSEC` at most; a
+house not ready then, and every house of a build at once, is laid in place. Only surveyed plots have a house
+(`street_widths.json`, `street_plots.json`): no random house fronts stand along a town's streets (FEAT.116).
+
 **Data ahead of the build:**
 
+- `MapWindow.configure()` gathers the map's ceiling halls (`RoomCeiling.halls_of()`) before the first room is asked for, so that no
+  covered room pays for the whole map. The kinds and the size of a hall's members are read when that hall is first asked for.
 - `KitWarmer` reads every `NatureKit` piece in the background once a map is drawn. It scans the rooms pending and
   ahead for their props' files and puts them at the front of the reads. No room and no frame waits for a file
   (PERF.3): a stand-in is drawn until the model is in. It is off headless unless `INDEMMA_KIT_WARM=1`.

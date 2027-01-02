@@ -40,7 +40,7 @@ from bake.edges import look_receipts
 from bake.paint import secret_walks
 from bake.props import prop_receipts
 from bake.people import transform_people
-from bake.planes import stage_folder
+from bake.planes import mouth_patch, stage_folder
 from bake.props import prop_queue, transform_props
 from bake.props import kinds as props_kinds
 from bake.room_rules import settle_input
@@ -54,7 +54,7 @@ from bake.shared import code_ran, found_layer, hand_layer_files, keyed_table, la
 from bake.shared.common import PROJECT
 from bake.shared.manifest import WAYS_RECORDS
 from bake.shared import outer_crowns
-from bake.side_pieces import side_pieces
+from bake.side_pieces import city_ring, side_pieces
 from bake.surface import constraint_pieces, paint_files
 from bake.ways import gate_pieces, land_ways, seat_pieces, shell_pieces, wall_pieces, way_pieces, way_receipts
 from bake.ways import land_receipts
@@ -246,7 +246,7 @@ RELEASE_STEPS = {
                writes=(heights_pieces.GROUND_FILE,) + tuple(("store", kind) for kind in heights_pieces.KINDS + HEIGHTS_KINDS)),
     "5": Code(sources=True, entry=WORLD_BAKE, data=(split_way.ROOF_WALKS,),
               reads=SMALL_READS + (("store", transform_people.OUTPUT), ("store", "layout_stair")) + EDGE_READS + ROOM_IDS + tuple(("store", kind) for kind in heights_pieces.KINDS),
-              writes=LAND_FILES + tuple(("store", kind) for kind in LAND_KINDS + HANDED_KINDS + surface_resume.STORE_KINDS + stage_folder.KEPT_KINDS)),
+              writes=LAND_FILES + tuple(("store", kind) for kind in LAND_KINDS + HANDED_KINDS + surface_resume.STORE_KINDS + stage_folder.KEPT_KINDS + (mouth_patch.PIECES,))),
     "6e": Code(sources=MAP, rows=("edge_land",), entry="bake.edge_land.transform_edge_land",
                reads=tuple(("store", kind) for kind in transform_edge_land.inputs("land")),
                writes=tuple(("store", kind) for kind in ("land_answer", "land_asked", side_way_pieces.KIND, "edge_land.inputs", "edge_land.code"))),
@@ -259,7 +259,7 @@ RELEASE_STEPS = {
                writes=tuple(("store", baked_layout.kind_of(kind, baked_layout.LAND)) for kind in baked_layout.KINDS)
                + tuple(("store", kind) for kind in way_pieces.KINDS + (way_pieces.READS, code_ran.kind_of(way_pieces.BY)))),
     "7": Code(sources=PLACEMENT + (found_layer.REL,), entry="bake.edge_land.answered_sides", data=(split_way.ROOF_WALKS,),
-              reads=EDGE_LAND_READS + ROOM_IDS + tuple(("store", kind) for kind in side_ground.KINDS + answered_sides.RETIRED),
+              reads=EDGE_LAND_READS + ROOM_IDS + tuple(("store", kind) for kind in ("shell_room", "shell_frame", "room_fact") + side_ground.KINDS + answered_sides.RETIRED),
               writes=TAIL_FILES["7"] + (WORLD_EDGES,) + tuple(("store", kind) for kind in answered_sides.RETIRED)),
     "7p": Code(sources=MAP, rows=("paint",), entry="bake.paint.paint_stage",
                reads=world_files(("surface_mask.bin", "heights.json", "height_fine.bin")) + (WORLD_META, WORLD_SURFACE)
@@ -276,7 +276,7 @@ RELEASE_STEPS = {
                writes=TAIL_FILES["7c"] + tuple(("store", kind) for kind in COVER_KINDS)),
     "7y": Code(sources=MASONRY, data=VERIFY_DATA, entry="bake.tools.verify", reads=world_files(LAND_VERIFY_FILES),
                writes=verdicts("land") + (("store", "verify.sheet.code"), ("store", "verify.sheet.window"))),
-    "7s": Code(sources=PLACEMENT + (found_layer.REL,), rows=("side_view",), entry="bake.side_pieces.side_pieces", data=(side_pieces.SEAT_RATCHET, "data/props/side_families.json", split_way.ROOF_WALKS, outer_crowns.TABLE, "data/model_doors.json", keyed_table.PIECES, "data/overlays/fillers_hand.json"),
+    "7s": Code(sources=PLACEMENT + (found_layer.REL,), rows=("side_view",), entry="bake.side_pieces.side_pieces", data=(side_pieces.SEAT_RATCHET, "data/props/side_families.json", split_way.ROOF_WALKS, outer_crowns.TABLE, "data/house_kit/street_plots.json", city_ring.CAMP_OUTSIDES, "data/model_doors.json", keyed_table.PIECES, "data/overlays/fillers_hand.json"),
                reads=world_files(SIDE_READS) + (WORLD_META, WORLD_SURFACE, WORLD_EDGES, ("store", "people"))
                + tuple(("store", kind) for kind in ("shell_room", "shell_frame", "room_fact", baked_layout.kind_of(baked_layout.GROUND, baked_layout.LAND), hand_receipts.book_kind("world")) + SIDE_KINDS),
                writes=TAIL_FILES["7s"] + tuple(("store", kind) for kind in SIDE_KINDS + (wall_pieces.KIND, hand_receipts.book_kind(hand_receipts.SIDES)))),
@@ -324,11 +324,11 @@ RELEASE_STEPS = {
                reads=FAR_READS + tuple(("store", kind) for kind in LAYOUT_KINDS),
                writes=tuple(("store", kind) for kind in FAR_RASTER_KINDS)),
     "8f": Code(sources=MAP, rows=("far_levels", "far_packed", "land_drawn"), data=("data/overlays/regions.json",), files=(GODOT_RUN,), entry="bake.far.far_levels",
-               reads=GROUND_READS + FAR_READS + tuple(("store", kind) for kind in LAYOUT_KINDS + ("land_inputs.tile", "paint.world.tile") + FAR_RASTER_KINDS),
+               reads=GROUND_READS + FAR_READS + tuple(("store", kind) for kind in LAYOUT_KINDS + ("land_inputs.tile", "paint.world.tile", mouth_patch.PIECES) + FAR_RASTER_KINDS),
                writes=tuple("far_levels.%d.bin" % part for part in range(4)) + tuple(("store", prefix + part) for prefix in ("far_levels.", "far_packed.") for part in TILE_PARTS)
                + tuple(("store", kind) for kind in land_drawn.KINDS)),
     "8n": Code(rows=("land_place",), entry="bake.far.land_place",
-               reads=tuple(("store", kind) for kind in LAND_DRAWN_KINDS + FAR_RASTER_KINDS + LAYOUT_KINDS + ("land_inputs.tile", "paint.world.tile", secret_walks.KIND)),
+               reads=tuple(("store", kind) for kind in LAND_DRAWN_KINDS + FAR_RASTER_KINDS + LAYOUT_KINDS + ("land_inputs.tile", "paint.world.tile", secret_walks.KIND, mouth_patch.PIECES)),
                writes=tuple(land_place_file.NAMES) + tuple(("store", kind) for kind in LAND_PLACE_KINDS)),
     "8t": Code(rows=("room_tiles",), files=(GODOT_RUN,), entry="bake.room_tiles.produce",
                reads=ROOM_TILES_READS, writes=ROOM_TILE_PIECES + (("store", room_tiles_kinds.NUMBERS), ("store", room_tiles_kinds.FILE), ("store", room_tiles_kinds.HELD))),

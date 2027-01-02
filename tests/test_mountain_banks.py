@@ -30,6 +30,11 @@ class Banks(unittest.TestCase):
         self.assertEqual(owner[r, c + 3], 0)
         self.assertEqual(least[r, c + 3 * mountain.MID + 6], -np.inf, "beyond BANK_REACH nothing")
 
+    def test_a_river_s_banks_raise_no_walked_land(self):
+        least, land, inside = np.full(3, 10.0, np.float32), np.full(3, 8.0, np.float32), np.ones(3, np.float32)
+        lift = mountain.bank_lift(least, land, inside, np.array([0.0, 1.0, 1.0]), np.array([1.0, 0.0, 1.0]))
+        self.assertEqual(lift.tolist(), [0.0, 0.0, 2.0])
+
     def test_a_shallow_stream_in_the_mountains_has_banks_and_a_marsh_none(self):
         def water(name, x, desc):
             return {"terrain": "SHALLOW", "name": name, "desc": desc, "x": x, "y": 10, "z": 0}

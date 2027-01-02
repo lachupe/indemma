@@ -66,6 +66,13 @@ func check_cave_pocket_and_fates() -> void:
 		check(clear != Vector3.INF and not CaveRoomField.in_rock(view, clear, 0.8), "A set-out pillar stands clear of the rock: %s" % clear)
 	check(CaveRoomField.clear_of_rock(view, Vector3(2.0, 0.0, 1.0), 0.8) == Vector3(2.0, 0.0, 1.0), "A pillar already clear stays put")
 	check(CaveRoomField.clear_of_rock(view, Vector3(4.4, 0.0, 0.0), 6.0) == Vector3.INF, "Where the rock leaves no room no pillar stands")
+	var sides: Array[Dictionary] = []
+	for side: int in range(4):
+		sides.append(KnownExits.closure_on(map, "10", side))
+	for at: Array in [[4.0, 3.5], [-4.5, -4.5]]:
+		var tucked: Dictionary = PropSlots.tucked_slot(view, sides, at, 0.4, [])
+		check(tucked.is_empty() or not CaveRoomField.in_rock(view, tucked["position"], 0.4),
+			"A seeded thing is not tucked into the rock: %s" % str(tucked))
 	view.play_zone = {
 		"scale": 1.0,
 		"zone": [[-5.0, -5.0], [5.0, -5.0], [5.0, 5.0], [-5.0, 5.0]],

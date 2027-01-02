@@ -28,9 +28,9 @@ holds every other program's use) less RESERVE_GB (tools/lib/machine.sh player_re
 still owe (each one's charge less
 the resident set of the largest process of its command now) and less the growth the bake's live pools still owe: owed().
 
-The ledger is the one record of memory promises for both sides. A bake pool, once sized, writes DIR/pool.PID.N (`pid starttime GB`: its
-workers times their charge) through promise() and removes it when it ends (withdraw()); what it holds is its workers' private memory
-now. bake/shared/pool_size.py sizes a pool by MemAvailable less owed(live(DIR)): the Godots' and the other pools' growth still owed.
+The ledger is the one record of memory promises for both sides. A bake pool, once sized, writes DIR/pool.PID.1 (`pid starttime GB`: the
+workers of all pools its process runs now times their charge) through promise(), and the last of them removes it (withdraw()); what it holds
+is the private memory of the process's descendants now. bake/shared/pool_size.py sizes a pool by MemAvailable less owed(live(DIR)): the Godots' and the other pools' growth still owed.
 Every charge and promise is written through a temporary file and a rename; one that cannot be read is left alone while younger than
 YOUNG_S (it may be being written), else removed, as is one whose owner is gone.
 """

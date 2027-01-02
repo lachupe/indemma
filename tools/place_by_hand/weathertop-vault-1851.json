@@ -1,0 +1,158 @@
+{
+ "name": "weathertop-vault-1851",
+ "who": "Weathertop reconstruction, 2027-01-01",
+ "rooms": [
+  {
+   "room": "map:5128",
+   "frame": "space:weathertop-2",
+   "at": [
+    255,
+    -87.5,
+    1
+   ],
+   "size": [
+    1,
+    2
+   ],
+   "evidence": "MAPEDIT.1851 (Weathertop reconstruction, 2027-01-01), 5128. Lengthen the dressed approach north to the inscribed arch. Keep the east bend at its south end. Undo: drop this line with the linked vault and bypass edits."
+  },
+  {
+   "room": "map:5129",
+   "frame": "space:weathertop-2",
+   "at": [
+    255,
+    -86,
+    1
+   ],
+   "size": [
+    1,
+    1
+   ],
+   "evidence": "MAPEDIT.1851 (Weathertop reconstruction, 2027-01-01), 5129. The vault is higher than it is wide. Move the west half north beyond the floor of 79976 and keep its southern arch. Undo: drop this line with the linked vault and bypass edits."
+  },
+  {
+   "room": "map:5130",
+   "frame": "space:weathertop-2",
+   "at": [
+    256,
+    -86,
+    1
+   ],
+   "size": [
+    1,
+    1
+   ],
+   "evidence": "MAPEDIT.1851 (Weathertop reconstruction, 2027-01-01), 5130. Continue the crystal vault east on one floor, north of the low ceiling imposed by the royal junction 79977. Undo: drop this line with the linked vault and bypass edits."
+  },
+  {
+   "room": "map:5131",
+   "frame": "space:weathertop-2",
+   "at": [
+    257,
+    -86.5,
+    1
+   ],
+   "size": [
+    1,
+    2
+   ],
+   "evidence": "MAPEDIT.1851 (Weathertop reconstruction, 2027-01-01), 5131. Carry the west shelf north to the new vault mouth. The shelf still goes south to 5126 and looks east across the Deep. Undo: drop this line with the linked vault and bypass edits."
+  },
+  {
+   "room": "map:5136",
+   "frame": "space:weathertop-2",
+   "at": [
+    257,
+    -85,
+    1
+   ],
+   "size": [
+    1,
+    1
+   ],
+   "evidence": "MAPEDIT.1851 (Weathertop reconstruction, 2027-01-01), 5136. Turn the notched northwest shelf east above the bottom of the Deep. Keep its south way on the long west shelf. Undo: drop this line with the linked vault and bypass edits."
+  },
+  {
+   "room": "map:5135",
+   "frame": "space:weathertop-2",
+   "at": [
+    258,
+    -85.5,
+    1
+   ],
+   "size": [
+    1,
+    2
+   ],
+   "evidence": "MAPEDIT.1851 (Weathertop reconstruction, 2027-01-01), 5135. Bend the level north shelf back toward the fixed door ledge, meeting 5136 at its northwest and 5134 at its southeast. Undo: drop this line with the linked vault and bypass edits."
+  },
+  {
+   "room": "map:79982",
+   "frame": "space:weathertop-2",
+   "at": [
+    260.5,
+    -87,
+    2
+   ],
+   "size": [
+    2,
+    1
+   ],
+   "evidence": "MAPEDIT.1851 (Weathertop reconstruction, 2027-01-01), 79982. Extend the cellar east so its south doorway clears the sealed armoury cache below the west half. Keep the steel portal west. Undo: drop this line with the linked vault and bypass edits."
+  },
+  {
+   "room": "map:80004",
+   "frame": "space:weathertop-2",
+   "at": [
+    261,
+    -89,
+    2
+   ],
+   "size": [
+    1,
+    3
+   ],
+   "evidence": "MAPEDIT.1851 (Weathertop reconstruction, 2027-01-01), 80004. Let the sequence of broken supply doors run south from the cellar past the east side of the cache, preserving its sealed wall. Undo: drop this line with the linked vault and bypass edits."
+  },
+  {
+   "room": "map:79988",
+   "frame": "space:weathertop-2",
+   "at": [
+    260.5,
+    -91,
+    2
+   ],
+   "size": [
+    2,
+    1
+   ],
+   "evidence": "MAPEDIT.1851 (Weathertop reconstruction, 2027-01-01), 79988. The blocked tunnel bends between the north supply passage and the west bore. Keep a way through the fall. Undo: drop this line with the linked vault and bypass edits."
+  },
+  {
+   "room": "map:79992",
+   "frame": "space:weathertop-2",
+   "at": [
+    258,
+    -91,
+    2
+   ],
+   "size": [
+    3,
+    1
+   ],
+   "evidence": "MAPEDIT.1851 (Weathertop reconstruction, 2027-01-01), 79992. Extend the circular bore east from the intersection until it meets the rockfall. Keep the western stair and ceremonial axis fixed. Undo: drop this line with the linked vault and bypass edits."
+  }
+ ],
+ "watch": [
+  5125,
+  5126,
+  5134,
+  116348,
+  116351,
+  79976,
+  79977,
+  79981,
+  79983,
+  79991
+ ]
+}

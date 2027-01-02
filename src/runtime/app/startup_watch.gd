@@ -114,7 +114,7 @@ static func played_files() -> PackedStringArray:
 		if path.begins_with("res://"):
 			out.append(path)
 	var drawn: PackedStringArray = CultureFloors.pictures() + CaveShellDraw.pictures() + RockSkin.pictures() + CaveWallArt.pictures() + LandMaterials.pictures()
-	drawn += WallSurfaces.pictures() + MallornCity.pictures() + PackedStringArray(LandTable.GROUND_MAPS.values())
+	drawn += WallSurfaces.pictures() + MallornCity.pictures() + HouseScans.pictures() + PackedStringArray(LandTable.GROUND_MAPS.values())
 	for path: String in drawn:
 		if path.begins_with("res://") and not path in out:
 			out.append(path)

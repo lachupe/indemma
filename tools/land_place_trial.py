@@ -10,7 +10,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from land_drawn_probe import far_key_near  # noqa: E402
 
-from bake.far import far_levels, land_drawn, land_place  # noqa: E402
+from bake.far import far_levels, land_drawn, land_found, land_place  # noqa: E402
 from bake.far import land_place_file as lpf  # noqa: E402
 from bake.layout import baked_layout  # noqa: E402
 from bake.shared import world_io  # noqa: E402
@@ -43,6 +43,8 @@ def drawn_pieces(args, copy, wanted):
     corner, _units = far_levels.tile_place(wanted[0])
     far_key = far_key_near(far_levels.tiles_of(reads.land), corner)
     near.tiles = list(wanted)
+    if near.found is not None:
+        near.found.tiles = [key for key in near.found.tiles if key in wanted]
     near.minis = [mini for mini in near.minis if any(land_place.meeting(key, mini.corner, mini.size) for key in wanted)]
     folder = os.path.join(args.work, "draw")
     os.makedirs(folder, exist_ok=True)
@@ -60,7 +62,8 @@ def drawn_pieces(args, copy, wanted):
     finally:
         far_levels.PlaceTiles.keep = plain
     say("land place trial: %d tiles drawn in %.1f s" % (len(held), time.monotonic() - started))
-    return {land_place.key_of(name): data for name, data in held.items()}
+    found = {land_place.key_of(name.removeprefix(land_found.PREFIX)): data for name, data in held.items() if name.startswith(land_found.PREFIX)}
+    return {land_place.key_of(name): data for name, data in held.items() if not name.startswith(land_found.PREFIX)}, found
 
 
 def main():
@@ -77,7 +80,7 @@ def main():
     copy = os.path.join(args.work, "pieces.sqlite")
     shutil.copyfile(args.store, copy)
     os.environ["MUME_BAKE_STORE"] = copy
-    pieces = drawn_pieces(args, copy, wanted)
+    pieces, founds = drawn_pieces(args, copy, wanted)
     if sorted(pieces) != sorted(wanted):
         raise SystemExit("drawn %s, wanted %s" % (sorted(pieces), sorted(wanted)))
     for key in sorted(pieces):
@@ -87,7 +90,7 @@ def main():
             key, *(float((drawn.facts[..., n] > 127).mean()) for n in range(4)), sheer))
     with closing(Store(copy, create=False)) as store:
         layout = baked_layout.plain(baked_layout.read(store.reader(), fields=("frames", "space_grounds"))["layout"])
-        data = land_place.trial_file(store, layout, pieces, say, not args.without_secret_pairs)
+        data = land_place.trial_file(store, layout, pieces, say, not args.without_secret_pairs, founds)
     os.makedirs(args.out, exist_ok=True)
     for name, part in zip(lpf.NAMES, data, strict=True):
         with open(os.path.join(args.out, name), "wb") as handle:

@@ -4,7 +4,7 @@ extends RefCounted
 # The holes the land cuts where a way goes down in a room whose ground it draws (a surfaced room, MapRoomView.surfaced; ADR 0247,
 # FIX.879): the land has no floor of the room's own to cut (RoomFloor.lay() returns early), so the way's real well, its lining
 # and its stairs or ladder (RoomWaysBuilder) lay hidden under it, and a painting on the land stood in for them (WayBuilder's throat,
-# deleted). Now WayBuilder.build_room() marks the way's opening on its view (mark()), and the land (WorldTerrain, the one owner of
+# deleted). Now WayBuilder.finish_room() marks the way's opening on its view (mark()), and the land (WorldTerrain, the one owner of
 # the land's cuts, set_cuts()) gathers the marks of the rooms in the window (of_views()) and discards inside them, as the cave
 # shell's floor cuts its holes (CaveShellDraw.cut_holes()). Fact way.land_hole (docs/contracts/facts.json).
 
@@ -18,7 +18,9 @@ static func mark(view: MapRoomView, frame: Transform3D, anchor: Dictionary) -> v
 	var cut: Rect2 = WayShape.hole(anchor)
 	if cut.size.x <= 0.0 or cut.size.y <= 0.0:
 		cut = WayShape.footprint(anchor)
-	cut = cut.grow(WayShape.opening_margin())
+	mark_rect(view, frame, cut.grow(WayShape.opening_margin()))
+
+static func mark_rect(view: MapRoomView, frame: Transform3D, cut: Rect2) -> void:
 	var corners := PackedVector3Array()
 	for corner: Vector2 in [cut.position, Vector2(cut.end.x, cut.position.y), cut.end, Vector2(cut.position.x, cut.end.y)]:
 		corners.append(frame * Vector3(corner.x, 0.0, corner.y))
@@ -51,9 +53,6 @@ static func marked_ids(views: Dictionary) -> PackedStringArray:
 			ids.append(str(key))
 	return ids
 
-## The openings of the rooms in `views` (MapWindow.views) the land cuts, in the world (x, z: Godot's global frame), each boxed: a
-## room in the tree, its way down marked and shown (a hidden way not found keeps its land whole, as its well is hidden, MapRoomView
-## .build_vertical_exit()).
 static func of_views(views: Dictionary) -> Array[Rect2]:
 	var found: Array[Rect2] = []
 	for key: Variant in views:
@@ -110,7 +109,7 @@ static func ground_wells(catalogue: MapCatalogue, id: String, storey: int, origi
 		return found
 	var hidden: Array[String] = CaveSecretFaces.floor_ways(store, id, storey)
 	for key: String in hidden:
-		if CaveSecretFaces.known(catalogue, key):
+		if CaveSecretFaces.opened(catalogue, store, key):
 			found.append(CaveSecretFaces.floor_rect(store, id, key))
 	if hidden.is_empty() and way_open(catalogue, id, patch) and within_shell(catalogue, store, id):
 		found.append(course_rect(way))

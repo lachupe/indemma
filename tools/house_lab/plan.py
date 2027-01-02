@@ -123,6 +123,10 @@ class Fixture:
     furnished: bool = True
     higher: tuple[Higher, ...] = ()
     broken: str = ""
+    tall: Fraction = P.STOREY
+    hole_scale: Fraction = Fraction(1)
+    entered: bool = True
+    gable_glass: bool = True
 
     @property
     def abut(self) -> tuple[str, ...]:
@@ -384,7 +388,7 @@ class Builder:
 
     def clear_top(self, rooms) -> float:
         levels = max([self.levels.get(k, 1) for k in rooms if k] or [1])
-        return (levels - 1) * float(P.LEVEL) + float(P.STOREY)
+        return (levels - 1) * float(P.LEVEL) + float(self.fixture.tall)
 
     def floor(self, key: str) -> float:
         r = self.rooms[key]
@@ -2367,7 +2371,7 @@ def build(fixture: Fixture, heading: int = 0, variants: dict[str, str] | None = 
     if not diagnostics and fixture.art:
         _murals(b, doc)
     if not doc["diagnostics"]:
-        more = plan_faults(doc)
+        more = plan_faults(doc) if fixture.entered else []
         if more:
             doc["diagnostics"] = more
             doc["placements"], doc["sockets"] = [], []

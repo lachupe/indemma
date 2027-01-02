@@ -9,13 +9,22 @@ extends "res://tests/test_support.gd"
 
 const TOLERANCE: float = 0.1
 const SLOPE := Vector2(0.35, -0.2)
+const CLIFF: float = 12.0
+const CLIFF_TOLERANCE: float = 0.7
 var failed: bool = false
+var cliff: float = 0.0
 
 func ground(at: Vector3) -> float:
-	return SLOPE.x * at.x + SLOPE.y * at.z + 0.3 * sin(at.x * 0.5)
+	return SLOPE.x * at.x + SLOPE.y * at.z + 0.3 * sin(at.x * 0.5) + cliff * clampf(at.x - 4.0, 0.0, 1.0)
 
 func run() -> void:
 	check("path" in ModelFooting.DRAPED_MARKERS, "ModelFooting.DRAPED_MARKERS names the path's marker")
+	laid(TOLERANCE)
+	cliff = CLIFF
+	laid(CLIFF_TOLERANCE)
+	end_test(1 if failed else 0)
+
+func laid(tolerance: float) -> void:
 	var icon := PortalIcon.new()
 	root.add_child(icon)
 	icon.build_path(16.0, 16.0, {})
@@ -41,9 +50,9 @@ func run() -> void:
 		var offset: float = lowest(icon, piece, true) - float(built[piece])
 		least = minf(least, offset)
 		most = maxf(most, offset)
-	check(most - least <= TOLERANCE, "Every piece stands on the land under it alike: offsets %.3f..%.3f" % [least, most])
-	check(least >= -0.3 and most <= TOLERANCE, "... sunk a hair into it, never over it: %.3f..%.3f" % [least, most])
-	end_test(1 if failed else 0)
+	check(most - least <= tolerance, "Every piece stands on the land under it alike: offsets %.3f..%.3f" % [least, most])
+	check(least >= -0.3 - tolerance and most <= tolerance, "... sunk a hair into it, never over it: %.3f..%.3f" % [least, most])
+	icon.queue_free()
 
 ## The lowest vertex of `piece`: over the land under it (`on_land`), else its height in the icon's frame (the flat base as built).
 func lowest(icon: PortalIcon, piece: MeshInstance3D, on_land: bool) -> float:

@@ -1,10 +1,27 @@
 """The timing lines of world_bake.py's stages (FEAT.207 job 0, FEAT.223): bake/shared/common.py durations_line() for a call or a block, so the
 bake's own file holds one line where it times a part. Every line is "  clock <title>: part 1.2s, total ..." as the other stages print."""
+import os
 import time
 
 from bake.shared.common import Clock, cpu_seconds, durations_line
 
-Laps = Clock         # a stage's parts lapped in order, with their cores (bake/shared/common.py Clock): world_bake.py's fine field
+Laps = Clock
+
+
+def process_age():
+    """The seconds since this process was started, its interpreter's start and its imports among them; 0.0 where /proc does not say."""
+    try:
+        with open("/proc/self/stat") as handle:
+            began = int(handle.read().rsplit(")", 1)[1].split()[19]) / os.sysconf("SC_CLK_TCK")
+        with open("/proc/uptime") as handle:
+            return max(0.0, float(handle.read().split()[0]) - began)
+    except (OSError, ValueError, IndexError):
+        return 0.0
+
+
+def begun(title):
+    """The clock line of a process that begins its work now: the seconds before it."""
+    return durations_line(title, {"process and imports": round(process_age(), 1)}, cpu={"process and imports": cpu_seconds()})
 
 
 def timed(log, title, part, function, *arguments):

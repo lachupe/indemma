@@ -399,6 +399,21 @@ class Found(unittest.TestCase):
         rows = {key: row for key, (row, _parts) in got.items()}
         self.assertEqual(set(secrets.drawn(rows, lambda _key: True)), {"2:west+1:up"})
 
+    def test_two_level_ways_of_a_room_have_a_joint_patch_that_holds_neither_shut(self):
+        p = self.passage("", (0.0, 0.0))
+        p.links = []
+        p.secrets = [("1", R.STEP["east"], "east", "2"), ("1", R.STEP["north"], "north", "9")]
+        r = p.rooms["1"]
+        self.assertIn((("1", "east"), ("1", "north")), secrets.wanted(p, 0))
+        got = patches_of(p, StoreyField(p, 0))
+        rows = {key: row for key, (row, _parts) in got.items()}
+        self.assertEqual(set(secrets.drawn(rows, lambda _key: True)), {"1:east+1:north"})
+        eye = np.array([r.centre[0], r.floor + 1.2, -r.centre[1]])
+        for word in ("east", "north"):
+            x, y = R.side_point(r, R.STEP[word])
+            past = np.array([x, r.floor + 1.2, -y])
+            self.assertFalse(self.crossed(got["1:east+1:north"][1], eye, past), word)
+
     def test_a_joint_patch_of_two_rooms_keeps_a_way_not_found_shut(self):
         p = self.passage("up", (5.5, 5.0), keep=True, chamber=True)
         p.links = []
@@ -619,6 +634,31 @@ class Cut(unittest.TestCase):
             chains = ways.rim_loops(whole, ways.cut_shafts(whole, [box]), ways.RIMMED["down"], [box])[0]
             self.assertTrue(any(not closed for _points, closed in chains), "at %s the opening reaches the void" % x)
             self.assertEqual(len(mesh.loose_edges(f, step.storey_parts(StoreyField(p, 0), p, 0))[0]), 0, "at %s" % x)
+
+    def lined_across(self, storeys, voids=()):
+        """How many triangles of the lining of a way down close its shaft from end to end on the side where its cut stops, the room's open east
+        side; one cell east of the room lie the rooms `storeys` (key: storey), `voids` among them."""
+        p = cave("down", "hole", at=(7.8, 0.0))
+        for key, storey in storeys.items():
+            p.rooms[key] = R.Room(key, "Hall", "INDOORS", 10.5, 9.5, 1.0, 1.0, storey, 0.0, "", "built", False)
+        p.voids = [p.rooms[key] for key in voids]
+        p.stubs.append(("1", R.STEP["east"], "open", "3"))
+        p.way_spots[("1", "down")]["stays"] = True
+        ways.seat({0: StoreyField(p, 0)}, p)
+        f = StoreyField(p, 0)
+        parts = ways.opened(mesh.open_voids(mesh.build(f), f), p, 0)
+        v, _n, tri = parts["walls"]
+        corners = v[tri]
+        return int(((corners[:, :, 1].min(axis=1) < -0.5) & (np.ptp(corners[:, :, 2], axis=1) > 1.0)).sum())
+
+    def test_only_a_void_that_opens_this_storey_leaves_a_shaft_unlined_on_its_side(self):
+        built = self.lined_across({"3": 0})
+        self.assertGreater(built, 0)
+        self.assertEqual(self.lined_across({"3": 0, "fall": 2, "hall": 1}, ("fall",)), built, "a room between catches the fall")
+        self.assertEqual(self.lined_across({"3": 0, "fall": 1}, ("fall",)), built, "the room beside the shaft catches it")
+        self.assertEqual(self.lined_across({"3": 0, "pit": -1}, ("pit",)), built, "a pit under this storey")
+        self.assertEqual(self.lined_across({"fall": 1}, ("fall",)), 0, "the fall comes through")
+        self.assertEqual(self.lined_across({"3": 0}, ("3",)), 0, "the void is on this storey")
 
     def test_a_way_ups_rim_runs_round_whole_beside_a_wall(self):
         for kind in ("ladder", "climb"):
@@ -1358,6 +1398,91 @@ class SidePassage(unittest.TestCase):
         self.assertEqual(p.passages, [])
 
 
+class HiddenSidePassageOnOneStorey(unittest.TestCase):
+    RISE = 2.0
+    SIDE = 168.0
+    UPPER, LOWER = ("1", "down"), ("2", "up")
+
+    def pair(self, drawn="2", more=None):
+        upper = R.Room("1", "Cavern", "CAVERN", 10.5, 9.5, 1.0, 1.0, 0, 0.0, "", "natural", True)
+        lower = R.Room("2", "Cavern", "CAVERN", 9.5, 9.5, 1.0, 1.0, 0, -self.RISE, "", "natural", True)
+        p = R.Place("test", {"1": upper, "2": lower})
+        p.vertical += [("1", "down", "2", "slope"), ("2", "up", "1", "slope")]
+        foot, head = (162.0, 160.0), (174.0, 160.0)
+        doc = {"schema": 1, "ends": {}}
+        for k, d, far in (("1", "down", "2"), ("2", "up", "1")):
+            room = p.rooms[k]
+            end = {"at": [0.0, 0.0], "facing": 90.0, "size": [1.6, 2.0], "way": "slope", "placed_by": "ground", "far": far,
+                   "ground": True, "arrow": False, "branch": "side passage"}
+            if k == drawn:
+                end["passage"] = [foot[0] - room.centre[0], foot[1] - room.centre[1], -self.RISE - room.floor,
+                                  head[0] - room.centre[0], head[1] - room.centre[1], -room.floor]
+            doc["ends"].setdefault(k, {})[d] = end
+        hidden = {self.UPPER, self.LOWER}
+        if more:
+            p.vertical.append(("2", "down", "9", "hole"))
+            doc["ends"]["2"]["down"] = record("down", "hole", at=more, far="9")
+            hidden.add(("2", "down"))
+        R.spot_ways(p, doc, hidden)
+        return p
+
+    def line(self, west, east):
+        x = np.linspace(west, east, 49)
+        return x, np.full(x.shape, 160.0)
+
+    def test_unfound_the_rock_is_closed(self):
+        for drawn in ("1", "2"):
+            p = self.pair(drawn)
+            self.assertEqual((p.passages, p.way_spots), ([], {}))
+            self.assertGreater(float(StoreyField(p, 0)(*self.line(162.0, 174.0)).max()), 0.0)
+
+    def test_each_end_has_a_patch_that_opens_its_own_rooms_part_only(self):
+        for drawn in ("1", "2"):
+            p = self.pair(drawn)
+            main = StoreyField(p, 0)
+            got = patches_of(p, main)
+            self.assertLessEqual({"1:down", "2:up"}, set(got), drawn)
+            for way, other, edge, own in ((self.UPPER, self.LOWER, 0, (168.5, 173.5)), (self.LOWER, self.UPPER, 2, (162.5, 167.5))):
+                row = got["%s:%s" % way][0]
+                self.assertAlmostEqual(row["rect"][edge], self.SIDE, places=2, msg=(drawn, way))
+                self.assertEqual((row["other"], row["back"]), other, (drawn, way))
+                self.assertLessEqual(abs(row["end"][0] - self.SIDE), secrets.BACK_IN, (drawn, way))
+                self.assertEqual(row["end"][0], row["end"][2])
+                self.assertLess(min(row["end"][1], row["end"][3]), -162.0)
+                self.assertGreater(max(row["end"][1], row["end"][3]), -158.0)
+                f = secrets.field_with(p, (way,), main)[0]
+                x, y = self.line(*own)
+                self.assertLess(float(f(x, y).max()), -0.8, (drawn, way))
+                ground = mesh.floor_field(f, x, y, f(x, y), mesh.SEED)
+                ramp = -self.RISE + self.RISE * (x - 162.0) / 12.0
+                self.assertLess(float(np.abs(ground - mesh.FLOOR_OVER - ramp).max()), 0.1, (drawn, way))
+                self.assertLess(row["end"][4], -self.RISE / 2)
+                self.assertGreater(row["end"][5], -self.RISE / 2 + 2.0)
+
+    def test_both_ends_known_open_the_whole_passage(self):
+        p = self.pair()
+        main = StoreyField(p, 0)
+        rows = {key: row for key, (row, _parts) in patches_of(p, main).items()}
+        for key in secrets.drawn(rows, lambda _key: True):
+            self.assertNotIn("end", rows[key])
+        self.assertEqual(secrets.drawn(rows, lambda _key: True), ["1:down+2:up"])
+        f = secrets.field_with(p, (self.UPPER, self.LOWER), main)[0]
+        self.assertLess(float(f(*self.line(162.5, 173.5)).max()), -0.8)
+
+    def test_another_way_of_the_far_room_gives_the_passage_not_away(self):
+        p = self.pair(more=(5.5, 0.0))
+        main = StoreyField(p, 0)
+        some = (self.UPPER, ("2", "down"))
+        self.assertIn(tuple(sorted(some)), [tuple(sorted(one)) for one in secrets.wanted(p, 0)])
+        f = secrets.field_with(p, some, main)[0]
+        alone = secrets.field_with(p, (("2", "down"),), main)[0]
+        x, y = self.line(163.0, 167.9)
+        d, was = f(x, y), alone(x, y)
+        self.assertGreater(float((d - was).min()), -0.05, "nothing opens past the side")
+        floors = [mesh.heights(g, x, y)[0] for g in (f, alone)]
+        self.assertLess(float(np.abs(floors[0] - floors[1]).max()), 0.05, "no ramp shows in the lower room")
+
+
 class HiddenFlight(unittest.TestCase):
     RISE = 3.0
     FOOT = 0.55
@@ -1465,7 +1590,7 @@ class FloorStep(unittest.TestCase):
         both = lambda value: {"1": value, "2": value}
         return R.load_from({"frame": "space:test", "rows": {"1": row(0.0, 0.0, "CAVERN"), "2": row(1.0, -self.STEP, terrain)}, "mine": [edge],
                             "pilot": {}, "doors": {}, "names": both({"name": "Cavern", "desc": ""}), "art": {}, "forms": both("natural"),
-                            "chambers": both(True), "trunks": {}, "tight": {}, "spans": {}, "shown": False, "ceilings": {}, "envelopes": {}, "floor_rows": [], "open_land": [], "bridges": list(bridges),
+                            "chambers": both(True), "trunks": {}, "tight": {}, "spans": {}, "shown": False, "ceilings": {}, "envelopes": {}, "halls": {}, "floor_rows": [], "open_land": [], "bridges": list(bridges),
                             "records": {"schema": 1, "ends": ends, "sides": {"rows": {}}}, "index": {}})
 
     def line(self, p):

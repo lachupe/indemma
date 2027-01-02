@@ -17,6 +17,7 @@ from bake.land.bank_levels import land_beside
 from bake.land.land_blend import wander
 from bake.land.sea_rules import sea_shore_floors
 from bake.land.water_falls import fall_pairs
+from bake.land.water_course import map_course
 from bake.land.water_levels import water_levels
 from bake.land.water_rules import water_room
 from bake.inputs import hand_layers
@@ -203,7 +204,8 @@ def water_floors(specs, rooms, realised, fixed, deathtraps, land_extras, falls, 
     land = land_beside(plated, water)
     sea_water = set()
     levels = water_levels(water, {i: by_id[i]["f"] for i in water}, bridges, hand, pairs, land,
-                                     (sea["rooms"], sea["level"]) if sea else None, sea_water, drops, held)
+                                     (sea["rooms"], sea["level"]) if sea else None, sea_water, drops, held,
+                                     map_course({i: rooms[i] for i in plated})[0])
     if reach_levels is not None:
         reach_levels.update(levels)
     for i, level in levels.items():

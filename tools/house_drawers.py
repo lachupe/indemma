@@ -81,7 +81,9 @@ class Baked:
         self.rooms = self.read(os.path.join(world, "rooms.json.gz"))["rooms"]
         edges = self.read(os.path.join(world, "edges.json.gz"))
         self.edges = edges["edges"]
-        self.plot_rooms = {room for plot in edges.get("plots", ()) for room in plot["rooms"]}
+        held = self.read(os.path.join(kit, "whole_houses.json"))
+        whole = [*held["houses"], *held["under"]]
+        self.plot_rooms = {room for plot in (*edges.get("plots", ()), *whole) for room in plot["rooms"]}
         seats = self.read(os.path.join(world, "mouth_seats.json"))
         self.fronts, self.entrances = seats["buildings"], seats["entrances"]
         tables = game_file.read_file(os.path.join(world, "layout.var"))["tables"]
@@ -93,7 +95,8 @@ class Baked:
         self.facts = value["layout/space_facts"]
         frames = objects[str(value["layout/frames"]["@"])]
         self.spaces, self.frame_of = frames["spaces"], frames["frame_of"]
-        self.ways = objects[str(value["layout/doors"]["@"])]["front_ways"]
+        doors = objects[str(value["layout/doors"]["@"])]
+        self.ways, self.side_doors = doors["front_ways"], doors["side_doors"]
         self.drawn_in = objects[str(value["layout/rects"]["@"])]["realised"]
         self.bree = self.read(os.path.join(kit, "bree_crowns.json"))["crowns"]
         self.fornost = self.read(os.path.join(kit, "fornost_crowns.json"))["crowns"]
@@ -118,7 +121,6 @@ class Baked:
         self.lanes = self.read(os.path.join(kit, "street_widths.json"))
         self.standing = self.read(os.path.join(kit, "standing.json"))
         head, record = walls.read_pieces(os.path.join(world, "side_pieces.bin"))
-        self.ring = head["ring_houses"]
         self.pieces = collections.Counter(str(head["meshes"][at]) for at in record["mesh"])
 
     @functools.cached_property
@@ -402,7 +404,7 @@ def stay_reason(world, icon, rooms, people):
 
 
 def streets(world):
-    found = [{"drawer": "kit_street", "place": key} for key in list(world.ring) + list(world.plots)]
+    found = [{"drawer": "kit_street", "place": key} for key in world.plots]
     found += [{"drawer": "kit_street", "place": room + ":" + side} for room, lane in world.lanes.items() for side in lane.get("fronts") or {}]
     found += [{"drawer": "standing", "place": path} for path in world.standing]
     for room, facts in world.rooms.items():
@@ -444,38 +446,6 @@ def shares(rows):
         every = sum(counts.values()) or 1
         found[family] = {"old": 100.0 * counts[OLD] / every, "old_and_stays": 100.0 * (counts[OLD] + counts[STAYS]) / every}
     return found
-
-
-def rooms_on(rows):
-    found = {}
-    for family, drawers in FAMILIES.items():
-        for status in (OLD, STAYS):
-            rooms = {room for each in rows if each["drawer"] in drawers and DRAWERS[each["drawer"]][0] == status for room in each["rooms"]}
-            if rooms:
-                found["%s, %s" % (family, status)] = rooms
-    return found
-
-
-def spans(rooms):
-    runs = []
-    for number in sorted(map(int, rooms)):
-        if runs and runs[-1][1] == number - 1:
-            runs[-1][1] = number
-        else:
-            runs.append([number, number])
-    return " ".join("%d" % low if low == high else "%d-%d" % (low, high) for low, high in runs)
-
-
-def spanned(text):
-    ends = [(run.split("-")[0], run.split("-")[-1]) for run in text.split()]
-    return {str(number) for low, high in ends for number in range(int(low), int(high) + 1)}
-
-
-def risen(now, record):
-    known = spanned(record["map"])
-    held = {name: spanned(text) for name, text in record["rooms"].items()}
-    allowed = {name: rooms | held.get(name.replace(STAYS, OLD), set()) for name, rooms in held.items()}
-    return {name: sorted((rooms & known) - allowed.get(name, set()), key=int) for name, rooms in now.items() if (rooms & known) - allowed.get(name, set())}
 
 
 def roofed_off_kit(world):

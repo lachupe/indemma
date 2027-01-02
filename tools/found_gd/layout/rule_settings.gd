@@ -8,6 +8,7 @@ const SCHEMA: int = 1
 var source: String = "built-in defaults"
 var error: String = ""
 var _regexes: Dictionary[String, RegEx] = {}
+static var _lock := Mutex.new()
 
 var space_cut: int = 10
 var space_covers: float = 0.9
@@ -229,9 +230,12 @@ const PATTERNS: Array[String] = ["tower_hint", "tree_words", "cliff_words", "maz
 static func of_map(map: MapCatalogue) -> RuleSettings:
 	if map == null:
 		return RuleSettings.new()
+	_lock.lock()
 	if map.rule_settings == null:
 		map.rule_settings = load_file()
-	return map.rule_settings as RuleSettings
+	var made := map.rule_settings as RuleSettings
+	_lock.unlock()
+	return made
 
 static func of(layout: MapLayout) -> RuleSettings:
 	if layout.settings == null:
@@ -318,10 +322,12 @@ func warm() -> void:
 		regex(member)
 
 func regex(member: String) -> RegEx:
+	_lock.lock()
 	var made: RegEx = _regexes.get(member, null)
 	if made == null:
 		made = RegEx.create_from_string(str(get(member)))
 		_regexes[member] = made
+	_lock.unlock()
 	return made
 
 func values() -> Dictionary:

@@ -3,6 +3,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from bake.planes import face_kinds
+from bake.shared.world_io import as_folder
 from bake.side_pieces import mouth_opening
 from bake.side_pieces import side_small as sm
 
@@ -19,6 +21,11 @@ class Footprints(unittest.TestCase):
             every, kept = sm.mouth_laid_of(folder), mouth_opening.footprints_of(folder)
         self.assertEqual(set(every), {("1", "w"), ("2", "n"), ("3", "s"), ("4", "e")})
         self.assertEqual(kept, {("2", "n"): {(7, 1), (7, 2)}, ("3", "s"): {(9, 1), (9, 2)}})
+
+    def test_the_face_beside_a_knob_of_rock_takes_no_mouths_colour(self):
+        with tempfile.TemporaryDirectory() as folder:
+            Path(folder, "mouth_seats.json").write_text(json.dumps(SEATS))
+            self.assertEqual(face_kinds.mouth_sides(as_folder(folder)), {("2", "n"), ("3", "s")})
 
     def test_a_knob_side_keeps_its_wall(self):
         with tempfile.TemporaryDirectory() as folder:

@@ -509,6 +509,18 @@ wait_store_upload() {
   note "store upload finished in ${elapsed}s"
   return 0
 }
+send_world_files() {
+  [[ "${INDEMMA_WORLD_FILES:-on}" != off && -f "$main_checkout/tools/store_world_files.py" ]] || return 0
+  local file_log="$common/world-files-$$.log" last _old_flogs
+  last="$(ls -1t "$common"/world-files-*.log 2>/dev/null | head -n 1)"
+  if [[ -n "$last" ]] && [[ "$(tail -n 1 "$last")" != "world-files: done" ]]; then
+    note "the last run of the bakes' release files has not finished or had a fault ($last); this one sends what is missing" >&2
+  fi
+  mapfile -t _old_flogs < <(ls -1t "$common"/world-files-*.log 2>/dev/null | tail -n +10)
+  (( ${#_old_flogs[@]} == 0 )) || rm -f -- "${_old_flogs[@]}"
+  (cd "$main_checkout" && setsid tools/store.sh world-files --send > "$file_log" 2>&1 < /dev/null 8>&- 9>&- &)
+  note "the bake's release file is sent in the background (log $file_log)"
+}
 world_commit_changed() {
   python3 - "$1" <<'PY' 2>/dev/null
 import json, subprocess, sys
@@ -1002,6 +1014,7 @@ for round in 1 2 3; do
   # The user, 2026-12-28: a landing also clears the worktrees whose work is on main. It never fails the landing.
   # Only against the real origin (LAND_REMOTE may be a scratch one, whose main says nothing about the work here).
   if [[ "$remote" == origin ]]; then
+    send_world_files
     timeout 900 python3 -B tools/worktree_sweep.py --apply --seconds=120 2>&1 | sed 's/^/land.sh: sweep: /' \
       || note "the worktree sweep did not finish (above); the landing stands" >&2
   fi

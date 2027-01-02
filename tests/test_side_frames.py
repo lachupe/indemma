@@ -721,6 +721,17 @@ class SideIndex(unittest.TestCase):
 class KitWalls(unittest.TestCase):
     """Kit walls in a frame (S3.4 C1): the land's kit code (bake/side_pieces/side_kits.py) laid on the frame's flat ground, in the frame's own coordinates."""
 
+    def test_a_roofed_rooms_way_past_the_border_wears_the_wall_of_its_other_way(self):
+        worn = {"cause": "building", "family": "worked", "culture": "elven", "built": True, "roofed": True}
+        other = {"key": "a:east|b:west", "a": "a", "b": "b", "kit_a": worn, "doorway": {"opening": "gate_open", "kit": "elven"}}
+        way = {"key": "a:north|", "a": "a", "across": "c", "way_kind": "portal"}
+        got = sf.roofed_way({"roofs": {"a"}}, way, [way, other])
+        self.assertEqual((got["doorway"], got["side_kit"], got["kit_a"]["culture"]), (other["doorway"], "elven", "elven"))
+        for world, edge, edges in (({"roofs": set()}, way, [other]), ({"roofs": {"a"}}, dict(way, door={"name": "door"}), [other]),
+                                   ({"roofs": {"a"}}, way, [dict(other, door={"name": "door"})]),
+                                   ({"roofs": {"a"}}, way, [dict(other, kit_a=dict(worn, roofed=False))])):
+            self.assertIs(sf.roofed_way(world, edge, edges), edge)
+
     def setUp(self):
         sk.use({"edges": [], "kit_table": tk.KIT_TABLE})
 

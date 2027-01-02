@@ -7,17 +7,20 @@ static func roads(catalogue: MapCatalogue, id: String, knowledge: WayKnowledge) 
 	for direction: Variant in held:
 		if not knowledge.way_unknown(catalogue, id, str(direction)):
 			out[direction] = TypedRead.dict_of(held[direction]).duplicate()
-	var armed: Dictionary = {}
+	var taken: Dictionary = {}
 	for raw: Variant in BakedRooms.items(catalogue, id, "path_arms"):
 		var said: Dictionary = TypedRead.dict_of(raw)
 		var direction: String = str(said["dir"])
-		if armed.has(direction) or not _arm_shown(catalogue, TypedRead.dict(said, "course"), TypedRead.flag(said, "leaving"), knowledge):
-			continue
-		armed[direction] = true
 		var arm: Dictionary = TypedRead.dict(said, "arm")
+		var own: bool = TypedRead.flag(arm, "own")
+		if taken.has(direction) and (TypedRead.flag(taken, direction) or not own):
+			continue
+		if not _arm_shown(catalogue, TypedRead.dict(said, "course"), TypedRead.flag(said, "leaving"), knowledge):
+			continue
+		taken[direction] = own
 		if not out.has(direction):
 			out[direction] = arm.duplicate()
-		elif TypedRead.flag(arm, "own"):
+		elif own:
 			var road: Dictionary = TypedRead.dict(out, direction)
 			road["offset"] = arm["offset"]
 	return out

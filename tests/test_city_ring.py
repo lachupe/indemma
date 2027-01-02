@@ -9,7 +9,9 @@ import math
 import os
 import re
 import struct
+import tempfile
 import unittest
+from collections import Counter
 from itertools import pairwise
 from types import MappingProxyType, SimpleNamespace
 from typing import ClassVar
@@ -19,7 +21,7 @@ import numpy as np
 
 from bake.edges.step import kit_table
 from bake.inputs import gate_assembly, town_ring
-from bake.shared import surface_rank
+from bake.shared import paths, surface_rank
 from bake.side_pieces import city_ring as ring
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -52,43 +54,180 @@ def town(cells, kind=ring.STONE, names=None, texts=None, others=None):
     return world, edges
 
 
+class VillageWays(unittest.TestCase):
+    """A way into a village seen from outside (the user: the village takes care of its exits)."""
+
+    def way(self, kind="fence", **with_it):
+        world, edges = town({"green": (0, 0)}, kind=kind, others={"field": (1, 0)})
+        edge = next(e for e in edges if {e["a"], e.get("b")} == {"green", "field"})
+        edge.update(kind="opening", **with_it)
+        return world, edge
+
+    def ways(self, world, edges, closure="building_back"):
+        return ring.village_ways(world, edges, {edge["key"]: {"enclosure": {"kind": closure}} for edge in edges})
+
+    def outside_pass(self, edge, **portal):
+        return {"key": "field:west|", "a": "field", "across": "green", "dir_a": "west", "kind": edge["kind"],
+                "portal": {"space": "space:town", "icon": "village", "look": "model", **portal}}
+
+    def symbol(self, world, **symbols):
+        return dict(world, camp_symbols=symbols or {"space:town": "village"})
+
+    def test_the_face_inside_takes_the_villages_course_and_the_face_outside_its_drawn_symbols(self):
+        for kind in ("fence", "hedge"):
+            world, edge = self.way(kind)
+            self.assertEqual(self.ways(world, [edge]), {edge["key"]: kind})
+            self.assertEqual(self.ways(self.symbol(world), [self.outside_pass(edge)]), {"field:west|": ""})
+
+    def test_a_face_outside_keeps_its_side_where_no_symbol_draws_the_villages_edge(self):
+        world, edge = self.way()
+        drawn = self.symbol(world)
+        self.assertEqual(self.ways(world, [self.outside_pass(edge)]), {})
+        for portal in ({"icon": "path"}, {"icon": "waymark"}, {"icon": ""}, {"space": "space:other"}, {"look": "none"}):
+            self.assertEqual(self.ways(drawn, [self.outside_pass(edge, **portal)]), {}, portal)
+        self.assertEqual(self.ways(drawn, [{k: v for k, v in self.outside_pass(edge).items() if k != "portal"}]), {})
+
+    def test_the_symbols_that_draw_an_edge_are_the_composed_outsides_with_sides(self):
+        rows = {"space:%s" % sides: {"icon": "village", "sides": sides} for sides in ("pieces", "model", "none")}
+        rows["what"] = "words"
+        with tempfile.TemporaryDirectory() as folder:
+            path = os.path.join(folder, "outsides.json")
+            with open(path, "w", encoding="utf-8") as handle:
+                json.dump(rows, handle)
+            self.assertEqual(ring.camp_symbols(path), {"space:pieces": "village", "space:model": "village"})
+        self.assertIn("space:village-square-of-dwaling", ring.camp_symbols())
+
+    def test_the_land_outside_a_way_stays(self):
+        world, edge = self.way()
+        self.assertEqual(self.ways(self.symbol(world), [self.outside_pass(edge)], "cliff_face"), {})
+
+    def test_a_palisade_inside_stays_the_rings(self):
+        world, edge = self.way(ring.PALISADE)
+        self.assertEqual(self.ways(world, [edge]), {})
+        self.assertEqual(self.ways(self.symbol(world), [self.outside_pass(edge)]), {"field:west|": ""})
+
+    def test_a_secret_way_a_door_indoors_a_buildings_wall_a_stone_town_and_a_closed_side_stay(self):
+        world, edge = self.way(discovery={"secret": True})
+        self.assertEqual(self.ways(self.symbol(world), [edge, self.outside_pass(edge) | {"discovery": {"secret": True}}]), {})
+        world, edge = self.way()
+        world["ring"]["indoors"] = {"field"}
+        self.assertEqual(self.ways(world, [edge]), {})
+        world, edge = self.way(kit_a={"built": True})
+        self.assertEqual(self.ways(world, [edge]), {})
+        world, edge = self.way(ring.STONE)
+        self.assertEqual(self.ways(world, [edge]), {})
+        world, edge = self.way()
+        self.assertEqual(self.ways(world, [dict(edge, kind="closed")]), {})
+
+
 class RingHouses(unittest.TestCase):
-    def setUp(self):
-        self.world, edges = town({"street": (0, 0), "home": (1, 1)})
-        self.rows = ring.plan(self.world, edges)
-        self.street, self.turn, self.back = "street:east|", "home:south|", "home:east|"
-        self.rows[self.turn]["roofed"] = True
-        self.plots = {"space:town": [(self.street, self.turn, self.back, "house")]}
-        d = ring.CELL
-        self.lines = {self.street: ((0, 0), (0, d), (1, 0)), self.turn: ((0, d), (d, d), (0, -1)),
-                      self.back: ((d, d), (d, 2 * d), (1, 0))}
+    HOME: ClassVar = {"street": (0, 0), "north_home": (1, 1), "south_home": (1, -1)}
 
-    def fit(self):
-        ring.fit_ring_houses(self.world, self.rows, self.lines, self.plots)
+    def outline(self, cells, others=None, roofed=("north_home", "south_home")):
+        from bake.side_pieces import side_pieces as sp
+        world, edges = town(cells, others=others)
+        rows = ring.plan(world, edges)
+        for row in rows.values():
+            row["roofed"] = row["room"] in roofed
+        by_key = {e["key"]: e for e in edges}
+        lines = {}
+        for key, row in rows.items():
+            n = ring.pw.SIDES[by_key[key]["dir_a"]]
+            lines[key] = (*ring.segment(sp, world, by_key[key]), (n[0] * row["out"], n[1] * row["out"]))
+        return world, rows, lines
 
-    def test_closed_plot_replaces_corner_but_keeps_party_wall(self):
-        self.fit()
-        self.assertNotIn(self.turn, self.lines)
-        self.assertEqual(self.lines[self.street][1], self.lines[self.back][0])
-        self.assertEqual(ring.ends_of(self.lines)[1], {})
-        self.assertEqual(self.rows[self.street]["house"], "house")
-        self.assertIn("home", self.world["rooms"])
-        self.assertEqual(len(self.world["rooms"]), 2)
+    def assert_unchanged(self, world, rows, lines, plots):
+        before = dict(lines)
+        ring.fit_ring_houses(world, rows, lines, plots)
+        self.assertEqual(lines, before)
+        self.assertFalse(any(row["why"] == "party wall" or row.get("moved") for row in rows.values()))
 
-    def test_no_plot_over_a_way_or_mapped_room(self):
-        self.rows[self.turn]["gate"] = True
-        self.fit()
-        self.assertNotIn("house", self.rows[self.street])
-        self.rows[self.turn]["gate"] = False
-        self.world["rooms"]["water"] = {"x": 1, "y": 0}
-        self.fit()
-        self.assertNotIn("house", self.rows[self.street])
+    def assert_no_loose_end(self, before, lines):
+        def loose(sides):
+            ends = Counter(end for side in sides.values() for end in side[:2])
+            return {end for end, n in ends.items() if n % 2}
+        self.assertEqual(loose(lines), loose(before))
 
-    def test_moved_neighbour_never_leaves_a_detached_wall(self):
-        self.lines[self.back] = ((50, 0), (50, 16), (1, 0))
-        self.fit()
-        self.assertIn(self.turn, self.lines)
-        self.assertNotIn("house", self.rows[self.street])
+    def test_a_house_between_two_homes_lets_the_wall_run_straight(self):
+        world, rows, lines = self.outline(self.HOME)
+        before = dict(lines)
+        ring.fit_ring_houses(world, rows, lines, [("street", "east")])
+        self.assertEqual(lines["street:east|"], ((24.0, -8.0), (24.0, 8.0), (1, 0)))
+        self.assertEqual({key for key, row in rows.items() if row["why"] == "party wall"}, {"north_home:south|", "south_home:north|"})
+        self.assertFalse({"north_home:south|", "south_home:north|"} & set(lines))
+        self.assertEqual(ring.ends_of({key: lines[key] for key in ("south_home:east|", "street:east|", "north_home:east|")})[1], {})
+        self.assert_no_loose_end(before, lines)
+
+    def test_a_house_in_a_corner_of_the_town_turns_the_wall_to_its_free_side(self):
+        cells = {"street": (0, 0), "south_home": (-1, -1), "west_home": (-2, 0), "alley": (0, -1), "yard": (-2, -1)}
+        world, rows, lines = self.outline(cells, roofed=("west_home",))
+        before = dict(lines)
+        ring.fit_ring_houses(world, rows, lines, [("street", "west")])
+        self.assertEqual(lines["street:west|"], ((-24.0, 8.0), (-8.0, 8.0), (0, 1)))
+        self.assertEqual({key for key, row in rows.items() if row["why"] == "party wall"}, {"south_home:north|", "west_home:east|"})
+        self.assert_no_loose_end(before, lines)
+
+    def test_a_town_room_one_storey_down_bounds_the_lot(self):
+        world, rows, lines = self.outline({k: v for k, v in self.HOME.items() if k != "south_home"})
+        self.assert_unchanged(world, rows, lines, [("street", "east")])
+        world["ring"]["town"]["quay"] = "space:town"
+        table = {"street": (0, 0), "north_home": (1, 1), "quay": (1, -1)}
+        world["frame_rows"] = {rid: [x - 0.5, y - 0.5, 1.0, 1.0, -1 if rid == "quay" else 0, 0.0] for rid, (x, y) in table.items()}
+        ring.fit_ring_houses(world, rows, lines, [("street", "east")])
+        self.assertEqual(lines["street:east|"], ((24.0, -8.0), (24.0, 8.0), (1, 0)))
+
+    def test_no_house_over_a_way_or_a_mapped_room(self):
+        world, rows, lines = self.outline(self.HOME)
+        rows["north_home:south|"]["gate"] = True
+        self.assert_unchanged(world, rows, lines, [("street", "east")])
+        rows["north_home:south|"]["gate"] = False
+        world["rooms"]["water"] = {"x": 1, "y": 0}
+        self.assert_unchanged(world, rows, lines, [("street", "east")])
+
+    def test_a_lot_the_town_does_not_close_leaves_the_wall_on_the_street(self):
+        for cells in ({"street": (0, 0)}, {**self.HOME, "south_home": (3, -1)}, {**self.HOME, "east_home": (2, 0)}):
+            with self.subTest(cells=cells):
+                world, rows, lines = self.outline(cells)
+                self.assert_unchanged(world, rows, lines, [("street", "east")])
+
+    def test_the_wall_moves_out_one_cell_once_with_or_without_its_own_side(self):
+        from bake.side_pieces import side_pieces as sp
+        world, edges = town(self.HOME)
+        by_key = {e["key"]: e for e in edges}
+        course = {"amp": 0.0, "wave": 10.0, "swell": 40.0, "phase": 0.0}
+        geos = {e["key"]: sp.Geo(e["key"], *seg, ring.pw.SIDES[e["dir_a"]], -3.0, 3.0, course) for e in edges if (seg := ring.segment(sp, world, e))}
+        ground = sp.Ground(np.full((64, 64), 10.0, np.float32), -2, 4, 8, 8, 8)
+        for given in (geos, {key: geo for key, geo in geos.items() if key != "street:east|"}):
+            with self.subTest(own_side="street:east|" in given), mock.patch.object(ring, "planned_houses", return_value=[("street", "east")]):
+                R = ring.plan_ring(sp, world, edges, by_key, given, ground, {}, {}, Counter())
+                stones = R["stones"]["street:east|"][0]
+                self.assertTrue(stones)
+                self.assertEqual({round(p.x, 2) for p in stones}, {round(24.0 + ring.OUT, 2)})
+
+    def test_the_planned_houses_of_a_town_come_from_the_plots(self):
+        with open(os.path.join(ROOT, ring.STREET_PLOTS), encoding="utf-8") as handle:
+            plots = json.load(handle)
+        table = ring.street_plots(paths.map_path())
+        shallow = [(plot["side"], plot["frame"]) for plot in plots.values() if plot.get("depth_m", ring.CELL) == ring.CELL]
+        self.assertEqual(sorted((side, frame) for _, side, frame in table), sorted(shallow))
+        world = {"street_plots": table, "ring": {"town": {"any": "space:tharbad"}}}
+        self.assertEqual(ring.planned_houses(world), [(room, side) for room, side, frame in table if frame == "space:tharbad"])
+        self.assertTrue(ring.planned_houses(world))
+        self.assertEqual(ring.planned_houses({**world, "ring": {"town": {"any": "space:nowhere"}}}), [])
+
+    def test_how_a_planned_house_looks_changes_nothing_the_sides_are_laid_from(self):
+        with open(os.path.join(ROOT, ring.STREET_PLOTS), encoding="utf-8") as handle:
+            plots = json.load(handle)
+        with tempfile.TemporaryDirectory() as folder:
+            path = os.path.join(folder, "plots.json")
+
+            def table(change):
+                with open(path, "w", encoding="utf-8") as handle:
+                    json.dump({key: {**plot, **change} for key, plot in plots.items()}, handle)
+                return ring.street_plots(paths.map_path(), path)
+            self.assertEqual(table({}), ring.street_plots(paths.map_path()))
+            self.assertEqual(table({"design": "another", "fill": True, "request": "X.1"}), table({}))
+            self.assertNotEqual(table({"side": "up"}), table({}))
 
 
 class Outline(unittest.TestCase):
@@ -218,7 +357,7 @@ class TheRunAcrossAHiddenGapMeetsItsNeighbours(unittest.TestCase):
 
 
 class AHiddenGateStandsNoModel(unittest.TestCase):
-    """FIX.1983 (13964 west, 13228 north): a standing gate at a covered face gives the hidden way away, whether the ring's own rules or a
+    """FIX.1983: a standing gate at a covered face gives the hidden way away, whether the ring's own rules or a
     declared settlement gate put it there."""
 
     KEY = "f1:west|t1:east"

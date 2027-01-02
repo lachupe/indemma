@@ -114,6 +114,7 @@ func holding() -> PackedStringArray:
 	found.append_array(PackedStringArray(capped_by))
 	found.append_array(drawn_with)
 	return found
+var old_drawer: String = OldKit.ROOFS
 var covering: String = "thatch"
 var elven_look: String = ""
 var cloth_look: String = ""
@@ -166,7 +167,7 @@ func read(cluster: Dictionary) -> void:
 	var catalogue: MapCatalogue = map_catalogue
 	var overlay: MapOverlay = map_overlay
 	choose_covering(cluster, catalogue, overlay)
-	dug_in = bool((cluster.get("roof", {}) as Dictionary).get("smial", false))
+	dug_in = bool((cluster.get("roof", {}) as Dictionary).get("smial", false)) and not BuildingIndex.resolved(catalogue, "crowns").has(anchor_id)
 	if dug_in:
 		covering = "turf"
 	house = (cluster.get("roof", {}) as Dictionary).get("house", {})
@@ -227,29 +228,48 @@ func build(cluster: Dictionary, look: Dictionary) -> void:
 		return
 	settle_eaves(catalogue, overlay)
 	if covering == "turf":
-		build_turf(covered, present, eaves, anchor, look, catalogue)
+		if named_model.is_empty():
+			covered = old_cells(covered)
+		if not covered.is_empty():
+			build_turf(covered, present, eaves, anchor, look, catalogue)
 	elif HouseKitCrown.build(self, anchor_id) and covering != "hide":
 		if fits_wall_top:
 			seat_on_plan(RoomBuild.new(catalogue, overlay))
 	else:
 		if not bodied.is_empty():
 			covered = covered.filter(func(cell: Vector3i) -> bool: return not bodied.has(rooms[cells.find(cell)]))
-		cover_from_walls()
-		if covering == CLOTH_COVERING:
-			build_cloth_roof(covered, present, anchor, ridge_x, look)
-		elif lid_kit().is_empty() or not build_kit_roof(covered, present, eaves, anchor, ridge_x, look, lid_kit()):
-			if covering == "elven":
-				build_elven_roof(covered, present, eaves, anchor, ridge_x, look)
-			elif covering == "stone":
-				StoneRoof.build(self, covered, present, eaves, anchor, look)
-			else:
-				build_plain_roof(covered, present, eaves, anchor, ridge_x, look)
-			add_domes(covered, anchor, look)
-		smoke_smithy()
+		covered = old_cells(covered)
+		if not covered.is_empty():
+			build_old_lid(covered, present, eaves, anchor, ridge_x, look)
 	HouseKitCrown.draw_annex(self, anchor_id)
 	darken_secret_front(covered, catalogue)
 	refresh_extent()
 	draft = null
+
+func old_cells(covered: Array[Vector3i]) -> Array[Vector3i]:
+	return covered.filter(func(cell: Vector3i) -> bool: return OldKit.stands(map_catalogue, rooms_at(cell), old_drawer))
+
+func rooms_at(cell: Vector3i) -> Array[String]:
+	var found: Array[String] = []
+	for i: int in mini(cells.size(), rooms.size()):
+		if cells[i] == cell:
+			found.append(rooms[i])
+	return found
+
+func build_old_lid(covered: Array[Vector3i], present: Dictionary[Vector3i, bool], eaves: Dictionary[Vector3i, Array],
+		anchor: Vector3i, ridge_x: bool, look: Dictionary) -> void:
+	cover_from_walls()
+	if covering == CLOTH_COVERING:
+		build_cloth_roof(covered, present, anchor, ridge_x, look)
+	elif lid_kit().is_empty() or not build_kit_roof(covered, present, eaves, anchor, ridge_x, look, lid_kit()):
+		if covering == "elven":
+			build_elven_roof(covered, present, eaves, anchor, ridge_x, look)
+		elif covering == "stone":
+			StoneRoof.build(self, covered, present, eaves, anchor, look)
+		else:
+			build_plain_roof(covered, present, eaves, anchor, ridge_x, look)
+		add_domes(covered, anchor, look)
+	smoke_smithy()
 
 func darken_secret_front(covered: Array[Vector3i], catalogue: MapCatalogue) -> void:
 	var front: Array = BuildingIndex.front_of(roof_facts, covered)
@@ -533,6 +553,7 @@ func build_turf_model(specs: Array[Dictionary], normal: Vector3, level: float) -
 	for i: int in range(pool.size()):
 		var name: String = pool[(start + i) % pool.size()]
 		var plan: Dictionary = HouseKitCrown.front_shut(map_catalogue, TypedRead.dict_of(JsonFile.fixed(name)), front) if HouseKitCrown.is_plan(name) else {}
+		plan = HouseKitCrown.room_leaf(plan, HouseKitCrown.house_under(self, anchor_id))
 		var house: HouseDraft = HouseDraft.ready_for(draft, anchor_id, HouseDraft.used_as(HouseKitCrown.plan_walls(plan), use), false) if not plan.is_empty() else null
 		var parts: Array[Array] = HouseKitCrown.plan_parts(plan, house.pour) if house != null \
 			else SmialModel.parts(name) if named_model.is_empty() else file_parts(name)

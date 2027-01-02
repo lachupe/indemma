@@ -5,7 +5,8 @@ from unittest import mock
 
 from bake.coarse_plan import plan_world as pw
 from bake.room_rules import wall_kits
-from bake.side_pieces import hold_proofs, side_frames
+from bake.room_rules.room_facts.catalogue import Catalogue
+from bake.side_pieces import hold_proofs, side_compose, side_frames
 
 ROOT = Path(__file__).resolve().parents[1]
 EDGES = ROOT / "data" / "world" / "edges.json.gz"
@@ -53,6 +54,35 @@ class TownReturns(unittest.TestCase):
             [rest] = rests(*street(**facts), TOWN)
             self.assertNotIn("kit_a", rest)
             self.assertEqual(rest["closure_a"], quay)
+
+    def shared(self, street_room, quay_room, town=TOWN, **facts):
+        here = {"street": {"rect": (0, 0, 2, 1), "floor": 0.0, **street_room}, "passage": {"rect": (0, 1, 1, 2), "floor": 0.0},
+                "quay": {"rect": (1, 1, 3, 2), "floor": 0.0, **quay_room}, "yard": {"rect": (2, 0, 3, 1), "floor": 0.0}}
+        edges = [*street()[1], {"key": "yard:north|quay:south", "kind": "open", "a": "yard", "dir_a": "north", "b": "quay", "dir_b": "south", **facts}]
+        return next(rest for rest in rests(here, edges, town) if rest.get("b"))
+
+    def test_the_stretch_two_rooms_of_one_square_leave_over_is_open_ground(self):
+        square, west = {"name": "Market Square"}, {"name": "West Side of Market Square"}
+        for town in (TOWN, None):
+            for pair in ((square, square), (square, west)):
+                rest = self.shared(*pair, town)
+                self.assertEqual(hold_proofs.open_by(rest), side_frames.ONE_PLACE)
+                self.assertNotIn("kit_a", rest)
+        for other in ({"name": "Fountain Square"}, {"name": "Market Street"}, {}):
+            self.assertEqual(self.shared(square, other)["kit_a"], WALL)
+        self.assertEqual(self.shared({"name": "The Square"}, {"name": "The Square"})["kit_a"], WALL)
+        self.assertFalse(hold_proofs.open_by(self.shared(square, square, kit_b=HOUSE)))
+
+    def test_a_quay_and_the_street_that_sees_it_are_one_open_place(self):
+        quay = {"name": "Long Quay"}
+        rest = self.shared({"name": "Street", "text": "To the west you can see the edge of the city quay."}, quay)
+        self.assertEqual(hold_proofs.open_by(rest), side_frames.ONE_PLACE)
+        self.assertEqual(self.shared({"name": "Street", "text": "The quay is far away."}, quay)["kit_a"], WALL)
+
+    def test_a_park_and_a_palisade_keep_their_own_course_from_the_towns_wall(self):
+        for name in ("Green Park", "Along the Palisade"):
+            rest = self.shared({"name": "Street"}, {"name": name})
+            self.assertFalse(rest.get("kit_a") or rest.get("kit_b") or hold_proofs.open_by(rest), name)
 
     def test_only_the_stretchs_own_statement_opens_it(self):
         quay = {"kind": "none", "open_by": "waterfront"}
@@ -123,16 +153,16 @@ class TownReturns(unittest.TestCase):
 
     @unittest.skipUnless(EDGES.exists(), "no baked world")
     def test_every_closed_remainder_of_the_grey_havens_has_a_kit_or_says_why_it_is_open(self):
-        table = pw.read_edges(str(EDGES))
+        table, rooms = pw.read_edges(str(EDGES)), Catalogue.read(str(ROOT / "data/map"))
         rows = table["frames"][HAVENS]["rooms"]
         rows = {rid: row for rid, row in rows.items() if int(row[4]) == 0}
-        here = {rid: {"rect": side_frames.rect_of(row), "floor": float(row[5])} for rid, row in rows.items()}
+        here = {rid: {"name": rooms.name(rid), "text": rooms.field(rid, "description"), "rect": side_frames.rect_of(row), "floor": float(row[5])} for rid, row in rows.items()}
         own = [e for e in table["edges"] if e.get("a") in here or e.get("b") in here]
         found = {rest["key"]: rest for rest in rests(here, own, side_frames.town_face(HAVENS, own))}
         bare = [rest for rest in found.values() if not (rest.get("kit_a") or rest.get("kit_b"))]
-        self.assertEqual([rest["key"] for rest in bare if not hold_proofs.open_by(rest)], [])
+        self.assertEqual([rest["key"] for rest in bare if not (hold_proofs.open_by(rest) or any(side_compose.named_front(here[rest[f]]) for f in "ab" if rest.get(f)))], [])
         said = wall_kits.return_row([HAVENS])
-        self.assertLessEqual(set(said["low"]), set(found))
+        self.assertLessEqual(set(said.get("low", ())), set(found))
         self.assertLessEqual(set(said["open"]), portal_keys(own))
 
     @unittest.skipUnless(EDGES.exists(), "no baked world")

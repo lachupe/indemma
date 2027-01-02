@@ -780,6 +780,7 @@ func survey_clearance(map_path: String) -> void:
 		return
 	var world: MapCatalogue = laid.catalogue
 	var visuals: MapOverlay = laid.overlay
+	world.loaded_from = MapCatalogue.TEXT
 	var layout: MapLayout = world.layout
 	var drawn := BuildingIndex.new()
 	drawn.configure(world)

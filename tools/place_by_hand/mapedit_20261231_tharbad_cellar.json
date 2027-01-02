@@ -1,0 +1,20 @@
+{
+	"name": "mapedit-20261231-tharbad-cellar",
+	"who": "the user, 2026-12-31",
+	"rooms": [
+		{
+			"room": "map:116475",
+			"frame": "space:the-dungeons-of-tharbad",
+			"at": [
+				225.0,
+				-191.0,
+				4.0
+			],
+			"evidence": "MAPEDIT.1811 (the user, 2026-12-31): \"Keep going through the plan.\" The place of The Cellar (116475) in its own frame, as the approved table has it; no other room moves. Supersedes the cellar line of mapedit-20261229-tharbad-inn. Undo: drop this line"
+		}
+	],
+	"watch": [
+		116474,
+		11709
+	]
+}

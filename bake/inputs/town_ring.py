@@ -94,7 +94,7 @@ def fill_between(rows, facts, member, sky, rounds=2):
 
 def towns(table, facts, town_edge):
     areas, stated = town_edge or ({}, {})
-    out = {"kind": {}, "town": {}, "sides": {}, "stacked": set(), "gates": {}, "places": {}, "ringed": set(), "open": set(), "named": {},
+    out = {"kind": {}, "town": {}, "sides": {}, "stacked": set(), "gates": {}, "places": {}, "ringed": set(), "open": set(), "named": {}, "indoors": set(),
            "frame": {rid: fid for fid, f in (table.get("frames") or {}).items() for rid in f["rooms"]}}
     groups = {fid: (f["rooms"], f.get("rings") or ()) for fid, f in (table.get("frames") or {}).items()}
     moved = table.get("world") or {}
@@ -123,6 +123,7 @@ def towns(table, facts, town_edge):
         rows, rings = groups[place]
         def sky(r, rows=rows):
             return str(rows[r][8]) if len(rows[r]) > 8 else "open"
+        out["indoors"].update(r for r in rows if sky(r) != "open")
         if not rings and wood_city.stands_in_wood([facts.get(r, {}).get("terrain") for r in rows]):
             continue
         member = [r for r in rows if sky(r) != "underground" and (facts.get(r, {}).get("terrain") == CITY or sky(r) == "roofed")]

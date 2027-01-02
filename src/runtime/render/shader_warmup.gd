@@ -617,9 +617,9 @@ static func report_shader(phase: String, detail: String, shader_path: String = "
 		detail += " tex_declared=%d tex_used=%d" % counts if counts.size() == 2 else " tex_declared=unknown tex_used=unknown"
 	var frame := Engine.get_process_frames()
 	var memory := ProcessMemory.read()
-	var available := TypedRead.num(OS.get_memory_info(), "available", -1.0)
+	var available: int = TypedRead.int_of(MachineMemory.available_bytes(), "bytes", -1)
 	var sample := "pipelines=%d rss_mb=%d peak_mb=%d swap_mb=%d available_mb=%d" % [pipelines_all(), memory["rss_mb"], memory["peak_mb"],
-		memory["swap_mb"], roundi(available / 1048576.0) if available >= 0.0 else -1]
+		memory["swap_mb"], available >> 20 if available >= 0 else -1]
 	sample += " video_mb=%s texture_mb=%d buffer_mb=%d" % [SystemReport.video_mem_used_mb(),
 		roundi(Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED) / 1048576.0),
 		roundi(Performance.get_monitor(Performance.RENDER_BUFFER_MEM_USED) / 1048576.0)]

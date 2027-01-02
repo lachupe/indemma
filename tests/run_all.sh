@@ -91,6 +91,8 @@ for name in "${names[@]}"; do
   fi
 done
 mkdir -p "$out" || exit 1
+exec {out_lock}> "$out/run.lock" || exit 1
+flock -n "$out_lock" || { echo "run_all.sh: another run is writing its results to $out; name another --out" >&2; exit 5; }
 run_record started --kind=tests
 ready_or_stop "$out/ready.txt" run_all.sh
 mapfile -t names < <(printf '%s\n' "${names[@]}" | awk 'NF && !seen[$0]++')

@@ -498,12 +498,16 @@ static func valid_room_key(value: Variant) -> bool:
 		key = key.trim_prefix(OverlayKeys.SERVER_PREFIX)
 	return key.is_valid_int() and int(key) >= 0 and str(int(key)) == key
 
-static func patch_error(patch: Dictionary) -> String:
+static func patch_error(patch: Dictionary, measured: bool = false) -> String:
 	for key: String in patch:
 		if not FIELDS.has(key):
 			return "Unknown field '%s'" % key
-		if not valid_value(str(FIELDS[key]), patch[key]):
-			return "Invalid value for '%s'%s" % [key, (": " + hand_error(patch[key])) if str(FIELDS[key]) == "hand_props" else ""]
+		if str(FIELDS[key]) == "hand_props":
+			var problem: String = hand_error(patch[key], measured)
+			if not problem.is_empty():
+				return "Invalid value for '%s': %s" % [key, problem]
+		elif not valid_value(str(FIELDS[key]), patch[key]):
+			return "Invalid value for '%s'" % key
 	return ""
 
 static func per_side(value: Variant, ok: Callable) -> bool:
@@ -1172,14 +1176,14 @@ static func valid_prop(entry: Variant) -> bool:
 		return false
 	return valid_placement(placed, PLACED_KEYS)
 
-static func hand_error(value: Variant) -> String:
+static func hand_error(value: Variant, measured: bool = false) -> String:
 	if not value is Array:
 		return "a hand list is a list"
 	var index: int = -1
 	for entry: Variant in value:
 		index += 1
 		if entry is Dictionary and (entry as Dictionary).has("anchor"):
-			var problem: String = exact_hand_error(entry)
+			var problem: String = exact_hand_error(entry, measured)
 			if not problem.is_empty():
 				return "hand line %d: %s" % [index, problem]
 		elif not valid_prop(entry):
@@ -1193,7 +1197,7 @@ const EXACT_HAND_TALLEST: float = 40.0
 const EXACT_HAND_STATES: Array[String] = ["whole", "worn", "ruined", "broken", "out", "empty"]
 const IN_PLACE_ICONS: Array[String] = ["house", "hut", "tower", "chapel"]
 
-static func exact_hand_error(line: Dictionary) -> String:
+static func exact_hand_error(line: Dictionary, measured: bool = false) -> String:
 	var anchor: Variant = line.get("anchor")
 	if not anchor is String or not EXACT_HAND_ANCHORS.has(anchor):
 		return "anchor must be one of %s" % [EXACT_HAND_ANCHORS.keys()]
@@ -1242,7 +1246,7 @@ static func exact_hand_error(line: Dictionary) -> String:
 			if not at is Array or (at as Array).size() != 2:
 				return "`at` is [east, north]"
 			for axis: Variant in at:
-				if not finite_number(axis) or absf(float(axis)) > ROOM_HALF:
+				if not finite_number(axis) or (not measured and absf(float(axis)) > ROOM_HALF):
 					return "`at` lies within %.0f of the room's middle" % ROOM_HALF
 			if anchor == "ceiling" and (not finite_number(line["drop"]) or float(line["drop"]) < 0.0 or float(line["drop"]) > EXACT_HAND_TALLEST):
 				return "`drop` is metres down from the ceiling"

@@ -76,7 +76,7 @@ LandLook land_light(vec3 color, vec3 lit_bump, float flat_water, float road_pool
 	look.spec = land_spec;
 #endif
 	look.colour = color;
-	look.normal = shaded_normal;
+	look.normal = lit_normal;
 	look.rough = land_rough;
 	return look;
 }

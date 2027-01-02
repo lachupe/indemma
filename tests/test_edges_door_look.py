@@ -26,7 +26,8 @@ def leaf(given):
 
 
 class TheFoundDoorOfATimberFramedStoneWall(unittest.TestCase):
-    TIMBERED = ("old_stone", "old_stone_blind", "old_stone_ruined")
+    TIMBERED = ("old_stone", "old_stone_blind", "old_stone_ruined", "tharbad_house", "tharbad_town",
+                "fornost_house", "fornost_blind", "fornost_mended", "fornost_ruined")
 
     def of(self, kit, secret=True, **door):
         return door_look.of(facts(dict({"secret": secret}, **door), side_kind="stone", kit=dict(KIT, kit=kit), built_kit=dict(KIT, kit=kit)))
@@ -265,6 +266,142 @@ class WhatASecretShows(unittest.TestCase):
                                       side_kind="stone", kit=KIT, built_kit=KIT))
             self.assertEqual((look["leaf"], look["found_leaf"], look["found_material"]), ("slab",) + found, named)
 
+    def shown_from_one_side(self, kit="fornost_blind", flags=(), words=(), culture="numenorean", **door):
+        wall = dict(KIT, kit=kit)
+        return door_look.of(facts(dict({"secret": True}, **door), side_kind="stone", kit=wall, built_kit=wall,
+                                  culture=culture, words=list(words), entry={"shown_face": 2, "flags_both": list(flags)}))
+
+    def test_a_door_one_room_knows_is_a_plank_door_once_found(self):
+        for named in ("", "door", "barndoor"):
+            look = self.shown_from_one_side(named=named)
+            self.assertEqual((look["leaf"], look["found_leaf"], look["found_material"]), ("slab", "board", "timber"), named)
+
+    def test_before_it_is_found_it_is_the_walls_own_stone(self):
+        look = self.shown_from_one_side()
+        self.assertEqual((look["leaf"], look["material"], look["cover"], look["described"]), ("slab", "stone", "", False))
+
+    def test_a_piece_of_the_wall_stays_one_once_found(self):
+        for door in ({"named": "panel", "family": "wall"}, {"named": "stonewall", "family": "rock", "look": "rock"}, {"named": "stonedoor"}):
+            self.assertEqual(self.shown_from_one_side(**door)["found_leaf"], "", door)
+        self.assertEqual(self.shown_from_one_side(flags=("NO_BLOCK", "NO_BREAK", "NO_PICK"))["found_leaf"], "")
+
+    def said(self, look, material):
+        return {"kind": "door", "look": look, "material": material, "said": "stated"}
+
+    def test_a_wooden_door_a_room_calls_carved_hangs_the_carved_leaf(self):
+        carved = door_look.door_rules.carved_model("wood", "mannish")
+        self.assertTrue(carved)
+        for told in (self.said("large, with detailed Carvings", "oak"), self.said("a carved door", "wood")):
+            hidden = self.shown_from_one_side(words=[self.said("", ""), told])
+            self.assertEqual((hidden["leaf"], hidden["found_leaf"], hidden["carving"]), ("slab", "board", carved), told)
+            shown = door_look.of(facts({"named": "door"}, culture="mannish", words=[told, self.said("", "")]))
+            self.assertEqual((shown["leaf"], shown["carving"]), ("plank", carved), told)
+
+    def test_no_other_door_hangs_the_carved_leaf(self):
+        for told in (self.said("large", "oak"), self.said("a carved door", "stone"), self.said("a carved door", ""), self.said("carved into the wall", "wood")):
+            self.assertNotIn("carving", self.shown_from_one_side(words=[told]), told)
+        carvings = self.said("with carvings", "oak")
+        self.assertNotIn("carving", self.shown_from_one_side(named="stonedoor", words=[carvings]))
+        self.assertNotIn("carving", self.shown_from_one_side(words=[carvings, self.said("covered in runes", "")]))
+
+    def test_only_men_hang_the_carved_leaf_of_men(self):
+        told = [self.said("carved wood", "wood")]
+        for culture, hung in (("mannish", True), ("numenorean", True), ("elven", False), ("silvan", False), ("dwarven", False), ("", False)):
+            shown = door_look.of(facts({"named": "door"}, culture=culture, words=told))
+            self.assertEqual((shown["leaf"], shown["material"], "carving" in shown), ("plank", "timber", hung), culture)
+
+    def test_a_door_read_as_metal_or_stone_never_turns_to_timber_nor_one_of_wood_to_either(self):
+        disguise = self.said("stone, matching the wall", "stone")
+        hall = dict(KIT, kit="fornost_blind")
+        for rows, timber in (([{}, self.said("crypt door", "stone")], False),
+                             ([self.said("crypt door", "stone"), {}], False),
+                             ([disguise, self.said("thick wooden front door", "wood")], True),
+                             ([self.said("thick wooden front door", "wood"), disguise], True),
+                             ([self.said("", ""), self.said("stone wall of the tower", "stone")], True),
+                             ([self.said("iron-bound", "wood and iron"), {}], True),
+                             ([], True)):
+            both = door_look.of(facts({"secret": True}, side_kind="stone", kit=hall, built_kit=hall, words=rows))
+            self.assertEqual((both["found_leaf"], both["found_material"]), ("kit", "timber") if timber else ("", ""), rows)
+            one = self.shown_from_one_side(words=rows)
+            self.assertEqual((one["found_leaf"], one["found_material"]), ("board", "timber") if timber else ("", ""), rows)
+
+    METALS = (("tarnished", "bronze", "bronze"), ("", "brass", "bronze"), ("tall silver", "silver", "silver"), ("silvery metal", "metal", "silver"),
+              ("", "mithril", "silver"), ("rusty", "iron", "iron"), ("cell door", "steel", "iron"), ("massive", "metal", "iron"))
+
+    def in_a_wall(self, kit, rows, **door):
+        wall = dict(KIT, kit=kit)
+        return door_look.of(facts(dict({"secret": True}, **door), side_kind="stone", kit=wall, built_kit=wall, words=rows))
+
+    def test_a_door_read_as_metal_is_a_plated_leaf_of_that_metal_once_found(self):
+        plated = door_look.door_rules.carved_model("metal", "")
+        self.assertTrue(plated)
+        self.assertEqual(plated, door_look.door_rules.carved_model("metal", "dwarven"))
+        disguise = self.said("stone, matching the wall", "stone")
+        for told, stuff, metal in self.METALS:
+            row = self.said(told, stuff)
+            for rows in ([row, {}], [{}, row], [row, disguise], [disguise, row]):
+                for kit in ("old_stone_blind", "fornost_blind", "dwarven_hewn"):
+                    look = self.in_a_wall(kit, rows)
+                    self.assertEqual((look["found_leaf"], look["found_material"], look["carving"]), ("board", metal, plated), (kit, rows))
+                one = self.shown_from_one_side(words=rows)
+                self.assertEqual((one["leaf"], one["found_leaf"], one["found_material"], one["carving"]), ("slab", "board", metal, plated), rows)
+
+    def test_a_plank_door_read_as_metal_is_plated_once_found(self):
+        look = door_look.of(facts({"secret": True, "named": "door"}, words=[self.said("silvery metal", "metal")]))
+        self.assertEqual((look["leaf"], look["material"], look["found_leaf"], look["found_material"]), ("plank", "timber", "board", "silver"))
+
+    def test_a_metal_door_is_the_same_as_any_other_before_it_is_found(self):
+        iron, unsaid = [self.said("heavy", "iron")], [self.said("heavy", "")]
+        for kit in ("old_stone_blind", "fornost_blind", "dwarven_hewn", "bree_stone_blind"):
+            for metal, plain in ((self.in_a_wall(kit, iron), self.in_a_wall(kit, unsaid)),
+                                 (self.shown_from_one_side(kit=kit, words=iron), self.shown_from_one_side(kit=kit, words=unsaid))):
+                for key in ("leaf", "material", "cover", "described", "walled"):
+                    self.assertEqual(metal[key], plain[key], (kit, key))
+
+    def test_metal_in_the_words_plates_no_door_of_stone_or_wood(self):
+        for rows, named in (([self.said("bronze inlay", "metal inlay on stone")], ""), ([self.said("iron-bound", "wood and iron")], ""),
+                            ([self.said("", "iron"), self.said("", "oak")], ""), ([self.said("bronze runes", "bronze")], ""),
+                            ([self.said("heavy", "iron")], "stonedoor"), ([self.said("silver letters", "stone")], "")):
+            look = self.in_a_wall("old_stone_blind", rows, named=named)
+            self.assertNotIn(look["found_material"], door_look.METAL_LEAVES, (rows, named))
+
+    def test_a_door_read_as_bars_or_a_cage_is_no_closed_plate(self):
+        for look_read in ("cage bars", "iron grate", "a grille"):
+            for rows in ([self.said(look_read, "metal"), self.said("sturdy lock", "metal")], [self.said("sturdy lock", "metal"), self.said(look_read, "metal")]):
+                look = self.in_a_wall("old_stone_blind", rows)
+                self.assertEqual((look["found_leaf"], look.get("carving", "")), ("", ""), rows)
+        self.assertEqual(self.in_a_wall("old_stone_blind", [self.said("barred in war", "iron")])["found_material"], "iron")
+
+    def test_a_piece_of_the_wall_read_as_metal_stays_a_piece_of_the_wall(self):
+        look = self.in_a_wall("old_stone_blind", [self.said("panel", "steel")], family="wall", named="panel", names=["panel", ""])
+        self.assertEqual((look["leaf"], look["found_leaf"]), ("slab", ""))
+
+    def test_a_door_whose_kit_hangs_a_metal_leaf_of_its_own_keeps_it(self):
+        iron = [self.said("heavy", "iron")]
+        self.assertTrue((door_look.wall_kits.leaf_of("dwarven_hewn", "gorydoor") or {}).get("metal"))
+        self.assertEqual(self.in_a_wall("dwarven_hewn", iron, named="gorydoor")["found_leaf"], "")
+        self.assertFalse((door_look.wall_kits.leaf_of("dwarven_hewn", "") or {}).get("metal"))
+        self.assertFalse((door_look.wall_kits.leaf_of("dwarven_hewn", "stonedoor") or {}).get("metal"))
+
+    def test_carvings_change_nothing_before_the_door_is_found(self):
+        plain = self.shown_from_one_side(words=[self.said("large", "oak")])
+        carved = self.shown_from_one_side(words=[self.said("large, with carvings", "oak")])
+        for key in ("leaf", "material", "cover", "described"):
+            self.assertEqual(carved[key], plain[key], key)
+
+    def test_a_door_of_runes_stays_the_stone_they_are_cut_in(self):
+        runes = {"kind": "door", "look": "A remarkable portal covered in unusual Runes and glyphs", "material": "", "said": "stated"}
+        plain = dict(runes, look="A remarkable portal")
+        timbered = dict(KIT, kit="tharbad_house")
+        for kit in (dict(KIT, kit="fornost_blind"), timbered):
+            for named, rows, timber in (("runedoor", [], False), ("door", [{}, runes], False), ("door", [runes, {}], False), ("door", [plain, {}], True)):
+                look = door_look.of(facts({"secret": True, "named": named}, side_kind="stone", kit=kit, built_kit=kit, words=rows,
+                                          entry={"shown_face": 2}))
+                self.assertEqual(look["found_material"] == "timber", timber, (kit["kit"], named, rows))
+
+    def test_a_kit_of_stone_leaves_gets_no_plank_door_from_one_side(self):
+        self.assertEqual(self.shown_from_one_side(kit="dwarven")["found_leaf"], "")
+
     def test_a_secret_hung_on_the_open_face_of_a_built_wall_shows_its_own_leaf(self):
         self.assertEqual(door_look.of(facts({"secret": True}, side_kind="none", built_kit=KIT))["found_leaf"], "")
 
@@ -337,7 +474,20 @@ class TheTableOfRead(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             with gzip.open(os.path.join(folder, "made.jsonl.gz"), "wt", encoding="utf-8") as handle:
                 handle.write(json.dumps({"key": "k", "exits": {"south": {"kind": ["doorway", "stated", "an open doorway"]}}}) + "\n")
-            self.assertEqual(readings_exits.rows(folder)[0], {"k": {"south": ["doorway", "", "", "stated"]}})
+            self.assertEqual(readings_exits.rows(folder, set())[0], {"k": {"south": ["doorway", "", "", "stated"]}})
+
+    def test_an_exit_without_a_door_flag_is_a_door_only_when_the_words_name_one(self):
+        cases = (("an oaken door", "door"), ("Two double doors allow", "door"), ("in to the brokendoor", "door"), ("coarse gate", "door"),
+                 ("near:Small Pub", "door"), ("an open doorway", "door"), ("you step outdoors", "door"), ("the black gap", "gate"),
+                 ("exit:north", "trapdoor"))
+        with tempfile.TemporaryDirectory() as folder:
+            with gzip.open(os.path.join(folder, "made.jsonl.gz"), "wt", encoding="utf-8") as handle:
+                for number, (quote, kind) in enumerate(cases):
+                    handle.write(json.dumps({"key": str(number), "exits": {"south": {"kind": [kind, "context", quote]}}}) + "\n")
+            bare = readings_exits.rows(folder, set())[0]
+            self.assertEqual(sorted(bare), ["0", "1", "2", "7", "8"])
+            every = {(str(number), "south") for number in range(len(cases))}
+            self.assertEqual(len(readings_exits.rows(folder, every)[0]), len(cases))
 
 
 class Lids(unittest.TestCase):

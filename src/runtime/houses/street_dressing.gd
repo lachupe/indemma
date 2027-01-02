@@ -105,11 +105,39 @@ static func in_lane(lane: Vector4, bend: Vector2, at: Vector3, radius: float, pl
 		and -from_middle < bent_edge(lane, bend, first, at[2 - across], plot) + radius
 
 static func section(view: MapRoomView, at: Vector3, inward: Vector3, raised: bool) -> PackedVector3Array:
-	var lane := HouseKitCrown.street_widths(view.id)
-	if lane.y > 0.0 and flank_is_open(view, lane, at):
-		lane = Vector4.ZERO
-	var ground := func(point: Vector3) -> float: return DrawnGround.in_room(view, point)
-	return shape(breadth(view.catalogue_of(), view.id), lane, lane_bend(view.catalogue_of(), view.id), HouseKitCrown.street_profile(view.id), paving_of(view) in ["earth", "sand"], at, inward, raised, ground)
+	return Kerb.new(view).section(at, inward, raised)
+
+class Kerb:
+	var room: MapRoomView
+	var plot: Vector2
+	var lane: Vector4
+	var bend: Vector2
+	var profile: Dictionary
+	var loose: bool
+	var runs: Array[Array] = []
+
+	func _init(view: MapRoomView) -> void:
+		room = view
+		plot = StreetDressing.breadth(view.catalogue_of(), view.id)
+		lane = HouseKitCrown.street_widths(view.id)
+		bend = StreetDressing.lane_bend(view.catalogue_of(), view.id)
+		profile = HouseKitCrown.street_profile(view.id)
+		loose = StreetDressing.paving_of(view) in ["earth", "sand"]
+
+	func section(at: Vector3, inward: Vector3, raised: bool) -> PackedVector3Array:
+		return StreetDressing.shape(plot, Vector4.ZERO if flank_is_open(at) else lane, bend, profile, loose, at, inward, raised, ground)
+
+	func ground(point: Vector3) -> float:
+		return DrawnGround.in_room(room, point)
+
+	func flank_is_open(at: Vector3) -> bool:
+		var across := 2 if lane.w > 0.5 else 0
+		if lane.y <= 0.0 or room.catalogue_of() == null or not is_equal_approx(absf(at[2 - across]), HALF):
+			return false
+		if runs.is_empty():
+			runs = StreetDressing.pavement_runs(room.id, room.catalogue_of())
+		var first := 1 if lane.w > 0.5 else 0
+		return runs[first if at[across] < 0.0 else first + 2].is_empty()
 
 static func shape(plot: Vector2, lane: Vector4, bend: Vector2, profile: Dictionary, loose: bool, at: Vector3, inward: Vector3, raised: bool, ground: Callable) -> PackedVector3Array:
 	var within := inward / Vector3(plot.x, 1.0, plot.y)
@@ -194,35 +222,33 @@ static func smooth_run(view: MapRoomView, start: Vector3, finish: Vector3, lengt
 			middle = here
 	return true
 
-static func laid_run(view: MapRoomView, walk: SurfaceTool, curb: SurfaceTool, start: Vector3, finish: Vector3,
+static func laid_run(kerb: Kerb, walk: SurfaceTool, curb: SurfaceTool, start: Vector3, finish: Vector3,
 		start_dir: Vector3, end_dir: Vector3) -> void:
-	var plot := breadth(view.catalogue_of(), view.id)
-	var length := ((finish - start) * Vector3(plot.x, 1.0, plot.y)).length()
+	var view := kerb.room
+	var length := ((finish - start) * Vector3(kerb.plot.x, 1.0, kerb.plot.y)).length()
 	var blocks := maxi(1, roundi(length / (BLOCK if smooth_run(view, start, finish, length) else BLOCK / 3.0)))
-	# A complete run needs a vertex at its narrowest point, even when
-	# the nominal slab length would leave one slab across the middle.
-	if is_equal_approx(start.distance_to(finish), Grid.SIZE) and HouseKitCrown.street_widths(view.id).y > 0.0:
+	if is_equal_approx(start.distance_to(finish), Grid.SIZE) and kerb.lane.y > 0.0:
 		blocks += blocks % 2
-	var previous := section(view, start, start_dir, true)
-	var loose := paving_of(view) in ["earth", "sand"]
-	var ground: MapRoomView = view if lane_bend(view.catalogue_of(), view.id) != Vector2.ZERO else null
+	var previous := kerb.section(start, start_dir, true)
+	var loose := kerb.loose
+	var ground: MapRoomView = view if kerb.bend != Vector2.ZERO else null
 	var seed := (view.id + str(start)).hash()
 	for i: int in range(blocks):
 		var tone := 0.81 + 0.19 * float(hash(seed + i) & 255) / 255.0
 		var last := i == blocks - 1
 		var cut := float(i + 1) / blocks
 		var stop := cut if last or loose else cut - 0.023 / length
-		var edge := section(view, start.lerp(finish, stop), start_dir.lerp(end_dir, stop), true)
+		var edge := kerb.section(start.lerp(finish, stop), start_dir.lerp(end_dir, stop), true)
 		strip(walk, curb, previous, edge, 1.0 if loose else tone, ground)
 		if loose:
 			previous = edge
 		elif not last:
-			var joint := section(view, start.lerp(finish, cut), start_dir.lerp(end_dir, cut), true)
+			var joint := kerb.section(start.lerp(finish, cut), start_dir.lerp(end_dir, cut), true)
 			for index: int in range(1, 5):
 				joint[index].y -= 0.014
 			strip(walk, curb, edge, joint, 0.48, ground)
 			var next := cut + 0.023 / length
-			previous = section(view, start.lerp(finish, next), start_dir.lerp(end_dir, next), true)
+			previous = kerb.section(start.lerp(finish, next), start_dir.lerp(end_dir, next), true)
 			strip(walk, curb, joint, previous, 0.65, ground)
 
 
@@ -279,6 +305,7 @@ static func shared_runs(runs: Array[Vector2], others: Array[Vector2]) -> Array[V
 
 static func is_street(catalogue: MapCatalogue, id: String) -> bool:
 	return catalogue.layout.terrain_of(id) == "CITY" and BakedRooms.sky(catalogue, id) == BakedRooms.OPEN \
+		and TypedRead.dict(BakedRooms.record(catalogue, id, "look"), "stands_on").is_empty() \
 		and not catalogue.layout.is_bridge(id) and not BakedRooms.flag(catalogue, id, "natural_city") \
 		and PropLooks.bridge_room(OverlayKeys.stable_key(catalogue, id)).get("kind") != "embankment"
 
@@ -368,14 +395,6 @@ static func replaces_fence(catalogue: MapCatalogue, room: String, at: Vector3) -
 		if at.dot(RectIndex.side_normal(side)) >= HALF - SIDEWALK_WIDTH / across - CURB_WIDTH / across:
 			return true
 	return false
-
-static func flank_is_open(view: MapRoomView, lane: Vector4, at: Vector3) -> bool:
-	var across := 2 if lane.w > 0.5 else 0
-	var catalogue := view.catalogue_of()
-	if catalogue == null or not is_equal_approx(absf(at[2 - across]), HALF):
-		return false
-	var first := 1 if lane.w > 0.5 else 0
-	return pavement_runs(view.id, catalogue)[first if at[across] < 0.0 else first + 2].is_empty()
 
 static func open_edge(profile: Vector4, side: int, across: float = 1.0) -> float:
 	if profile.y <= 0.0:
@@ -526,8 +545,10 @@ static func build(view: MapRoomView, catalogue: MapCatalogue) -> void:
 	var curb_st := SurfaceTool.new()
 	curb_st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var any := false
-	var plot := breadth(catalogue, view.id)
+	var kerb := Kerb.new(view)
+	var plot := kerb.plot
 	var runs := pavement_runs(view.id, catalogue)
+	kerb.runs = runs
 	for side: int in range(4):
 		var n: Vector3 = view.normals[side]
 		var first := 1 - side % 2
@@ -540,12 +561,12 @@ static func build(view: MapRoomView, catalogue: MapCatalogue) -> void:
 			var start_dir := t - n if run.x == -HALF and reaches(runs[first], side) else -n
 			var end_dir := -t - n if run.y == HALF and reaches(runs[last], side) else -n
 			if run.x > -HALF:
-				strip(walk_st, curb_st, section(view, start, -n, false), section(view, start + drop, -n, true))
+				strip(walk_st, curb_st, kerb.section(start, -n, false), kerb.section(start + drop, -n, true))
 				start += drop
 			if run.y < HALF:
-				strip(walk_st, curb_st, section(view, finish - drop, -n, true), section(view, finish, -n, false))
+				strip(walk_st, curb_st, kerb.section(finish - drop, -n, true), kerb.section(finish, -n, false))
 				finish -= drop
-			laid_run(view, walk_st, curb_st, start, finish, start_dir, end_dir)
+			laid_run(kerb, walk_st, curb_st, start, finish, start_dir, end_dir)
 			any = true
 		var adjacent := (side + 1) % 4
 		if not runs[side].is_empty() or not runs[adjacent].is_empty():
@@ -553,7 +574,7 @@ static func build(view: MapRoomView, catalogue: MapCatalogue) -> void:
 		if _incoming(catalogue, view.id, side, adjacent) and _incoming(catalogue, view.id, adjacent, side):
 			var other: Vector3 = view.normals[adjacent]
 			var corner := (n + other) * HALF
-			strip(walk_st, curb_st, section(view, corner, -n, true), section(view, corner, -other, true))
+			strip(walk_st, curb_st, kerb.section(corner, -n, true), kerb.section(corner, -other, true))
 			any = true
 	if not any:
 		return

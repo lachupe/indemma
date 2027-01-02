@@ -750,6 +750,29 @@ class StampResume(unittest.TestCase):
             _, _, said = self.run_stage(folder, members | {"4"})
             self.assertTrue(any("value in_spaces" in m for m in said), said)     # a miss names the part that changed
 
+    def test_a_ridge_is_no_part_of_the_stamps_key_and_the_stamp_is_handed_none(self):
+        from bake.land import fine_stage as fs
+        lake = {"id": "mere", "rooms": ["5"], "shore": [], "step": 0.5, "level": 21.0}
+        handed, real, plain = [], fs.fine_stamp, self.inputs
+
+        def with_land(**extras):
+            args, solved = plain()
+            return args, dict(solved, land_extras={"lakes": [], "ridges": [], "walks": [], **extras}, edges={"houses": []})
+
+        def stamp(*args):
+            handed.append(args[-1])
+            return real(*args)
+        with tempfile.TemporaryDirectory() as folder, mock.patch.object(fs, "fine_stamp", stamp):
+            for extras, again in (({}, True), ({"ridges": [{"id": "front"}], "walks": [1]}, False), ({"lakes": [lake]}, True)):
+                with mock.patch.object(self, "inputs", lambda extras=extras: with_land(**extras)):
+                    before = len(handed)
+                    _, _, said = self.run_stage(folder)
+                self.assertEqual(len(handed) - before, int(again), extras)
+            self.assertTrue(any("changed since" in m and "value solved" in m for m in said), said)
+        for solved in handed:
+            self.assertLessEqual(set(solved), set(fs.STAMP_READS))
+            self.assertEqual(set(solved["land_extras"]), set(fs.STAMP_LAND_EXTRAS))
+
     def test_fine_stamp_reads_only_its_keys_and_writes_none(self):
         from bake.land import fine_stage as fs
         args, plain = self.inputs()

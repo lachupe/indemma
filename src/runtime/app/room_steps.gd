@@ -205,7 +205,14 @@ static func in_room(view: MapRoomView, local: Vector3) -> bool:
 	var measured: ActiveArea = PeopleFloor.measured(view)
 	if measured != null:
 		return measured.in_zone(local)
+	if view.on_building and area.zone.is_empty() and not area.indoor and (view.roof_walk == null or view.roof_walk.walked()):
+		return on_whole_floor(view, local) or area.on_way(local)
 	return area.on_area(local) or (area.zone.is_empty() and area.on_way(local))
+
+static func on_whole_floor(view: MapRoomView, local: Vector3) -> bool:
+	if view.roof_walk != null and not view.roof_walk.holds(local):
+		return false
+	return maxf(absf(local.x), absf(local.z)) <= StandClear.IN_ROOM and not RoomExits.stair_hole(view).has_point(Vector2(local.x, local.z))
 
 func clear_of_people(from: Vector3, to: Vector3) -> bool:
 	var occupants: RoomOccupants = ports.session.occupants

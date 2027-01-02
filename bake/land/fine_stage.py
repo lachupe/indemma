@@ -25,10 +25,22 @@ WATER_AND_UNDER = vocab.terrain("water_and_under")
 RIVER_NOT = re.compile(r"\b(lakes?|meres?|mirrormere|pools?|ponds?|tarns?|lochs?|lagoons?)\b", re.I)
 
 
-# What fine_stamp() reads of `solved` (BAKE.4): the stamp's key holds these and no other key of it (a whitelist; the rest is the surface's
-# own settings and what fine_stage() writes), and tests/test_bake_speedups.py checks that fine_stamp() reads no other.
 STAMP_READS = ("house_rooms", "land_rooms", "hand", "statement_edges", "unions", "statements", "land_extras", "steps", "sea_rooms", "sea_level", "falls",
                "entrances", "levels", "floors_only", "tile_keep", "aloft")
+
+
+STAMP_LAND_EXTRAS = ("lakes",)
+
+
+def stamp_view(solved):
+    """All that fine_stamp() is handed of `solved`, and so all of it that its key holds: STAMP_READS, of the hand's land records STAMP_LAND_EXTRAS alone. The
+    ridges are the surface's: the coarse bodies' are still being planned while the rooms are stamped (world_bake.coarse_beside())."""
+    if solved is None:
+        return None
+    view = {name: solved[name] for name in STAMP_READS if name in solved}
+    if view.get("land_extras"):
+        view["land_extras"] = {name: view["land_extras"][name] for name in STAMP_LAND_EXTRAS if name in view["land_extras"]}
+    return view
 
 
 def summit_floors(rooms, specs):
@@ -274,19 +286,20 @@ def fine_stamp(rooms, height, rooms_height, surface, water, in_spaces, realised,
             "deathtraps": list(settling.deathtraps) if settle else [], "waded": sorted(settling.waded, key=int) if settle else []}
 
 
-def fine_stage(rooms, height, rooms_height, surface, water, in_spaces, realised, box, texels, width, rows, detail, settle=None, flows=None, solved=None):
+def fine_stage(rooms, height, rooms_height, surface, water, in_spaces, realised, box, texels, width, rows, detail, settle=None, flows=None, solved=None, beside=None):
     """Runs fine_field() over the world's rooms of storey 0: floor f = the room's solved height plus its cell's change
     from the coarse steps after laid() (the final mean of its texels minus laid()'s), as float16 (SPEC section 3), then
     the rules of MapLayout.settle_surface() (settle_surface() above; step 2a) where `settle` is given: built
     groups level, rivers under bridges let down, banks risen, decks. A bridge is not stamped: its deck stands over the land,
     its floor is a `fixed` one of heights.json; so is the deck of a room up a tree, and the land under it is the land round it.
     Returns (fine, heights.json's `rooms` and `overlaps`, a report, {"fixed": {room: floor}}, what the surface stage is handed besides
-    `solved` ({specs, deathtraps, coarse}), or None where no surface is made): the world's stage runs the surface after this one."""
+    `solved` ({specs, deathtraps, coarse}), or None where no surface is made): the world's stage runs the surface after this one.
+    `beside`: the step's beside.Beside, which writes the kept stamp while the surface begins; None writes it here."""
     from bake.shared import step_pieces
     from bake.shared import reads, surface_resume
     from bake.shared.common import Clock, log
     clock = Clock()
-    resume = (solved or {}).get("resume")
+    resume, seen = (solved or {}).get("resume"), stamp_view(solved)
     key = None
     if resume:
         files = [(solved or {}).get("statements") or hand_layer_files.path_of("heights")]
@@ -294,20 +307,22 @@ def fine_stage(rooms, height, rooms_height, surface, water, in_spaces, realised,
             "rooms": rooms, "height": height, "rooms_height": rooms_height, "surface": surface, "water": water, "in_spaces": in_spaces,
             "realised": realised, "box": box, "grid": (texels, width, rows, detail), "flows": flows,
             "settle": step_pieces.digest(settle) if settle else None,
-            "solved": {k: solved[k] for k in STAMP_READS if k in (solved or {})}}, files)
+            "solved": seen or {}}, files)
         key = surface_resume.key_of_parts(parts)
         resume = resume.within("stamp")
     state = resume.load(key, parts, log) if resume else None
     clock.lap("stamp key, lookup")
     if state is None:
         with surface_resume.making("fine stamp") as (made, record):
-            state = fine_stamp(rooms, height, rooms_height, surface, water, in_spaces, realised, box, texels, width, rows, detail, settle, flows, solved)
+            state = fine_stamp(rooms, height, rooms_height, surface, water, in_spaces, realised, box, texels, width, rows, detail, settle, flows, seen)
+        clock.lap("fine_stamp")
         if resume:
-            resume.save(key, state, parts, reads=reads.making_fingerprint(made), code=record.code())
-            log("  the fine grid: the rooms stamped and the mountains' field kept (%s)" % key[:12])
+            state_reads, state_code = reads.making_fingerprint(made), record.code()
+            surface_resume.kept_beside(beside, resume.kind(), lambda: resume.save(key, state, parts, reads=state_reads, code=state_code), resume.path())
+            log("  the fine grid: the rooms stamped and the mountains' field kept%s (%s)" % (" beside the step" if beside else "", key[:12]))
     else:
         log("  the fine grid: the rooms stamped and the mountains' field read back (%s, the same code and inputs)" % key[:12])
-    clock.lap("fine_stamp, kept")
+    clock.lap("kept")
     # one path for a state made and one read back: what fine_stamp() hands the surface goes into `solved` here alone
     if solved is not None:
         solved.update(state["solved"])

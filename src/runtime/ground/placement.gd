@@ -154,6 +154,10 @@ const DRAPE_SINK: float = 0.03
 const DRAPE_STEP: float = 0.1
 ## The meta of a draped piece holding its mesh as built, so that a second seat drapes from it, never twice.
 const DRAPED: StringName = &"undraped_mesh"
+const BEND_LIMIT: float = 1.5
+const BEND_LEAST: float = 0.01
+const BEND_CELL: float = 0.5
+const STEEP_SPAN: float = 1.5
 
 ## Bends `pieces` of `node` (its children) so that every vertex follows the land under it (FIX.308, the user, 2026-10-28: "The city icon
 ## sits on this bulky thermopaste like glue strip"): a vertex moves up or down by the land under it less the land at `middle` (the
@@ -162,38 +166,87 @@ const DRAPED: StringName = &"undraped_mesh"
 ## plate stands 1.1 over its bottom, only its back skirt reaches down) is laid that much lower, so its ground, not its skirt, meets the
 ## land (the Bree icon floated 0.8 over the land round it, rules_build_smoke, 2026-10-29). `node` turns about the vertical only.
 ## Returns the most a vertex was moved. A foot of rock (is_foot()) is left.
-static func drape(node: Node3D, pieces: Array[MeshInstance3D], ground: Callable, middle: float) -> float:
-	var most: float = 0.0
-	var readings: Dictionary[Vector2i, float] = {}
-	var down: float = own_ground(node, pieces)
-	var up: Vector3 = node.basis.inverse() * Vector3.UP
+static func drape(node: Node3D, pieces: Array[MeshInstance3D], ground: Callable, middle: float, limited: bool = false,
+		joined: bool = false, taken: Callable = Callable()) -> float:
+	return DrapeJob.new(node, pieces, ground, middle, limited, joined, taken).now()
+
+static func drape_extent(node: Node3D, pieces: Array[MeshInstance3D]) -> Rect2:
+	var extent := Rect2()
+	var begun: bool = false
 	for piece: MeshInstance3D in pieces:
 		if is_foot(piece) or piece.mesh == null:
 			continue
 		var built: Mesh = piece.get_meta(DRAPED, piece.mesh)
-		piece.set_meta(DRAPED, built)
-		var to_node: Transform3D = piece.transform
-		var back: Transform3D = to_node.affine_inverse()
-		var bent := ArrayMesh.new()
-		for surface: int in range(built.get_surface_count()):
-			var arrays: Array = GpuReadback.arrays(built, surface)
-			var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
-			for i: int in range(vertices.size()):
-				var in_node: Vector3 = to_node * vertices[i]
-				var in_parent: Vector3 = node.transform * in_node
-				var key := Vector2i(roundi(in_parent.x / DRAPE_STEP), roundi(in_parent.z / DRAPE_STEP))
-				if not readings.has(key):
-					var read_at: float = ground.call(Vector3(key.x * DRAPE_STEP, 0.0, key.y * DRAPE_STEP))
-					readings[key] = read_at
-				var rise: float = readings[key] - middle - DRAPE_SINK - down
-				most = maxf(most, absf(rise))
-				vertices[i] = back * (in_node + up * rise)
-			arrays[Mesh.ARRAY_VERTEX] = vertices
-			GpuReadback.add_held(bent, GpuReadback.surface_primitive(built, surface) as Mesh.PrimitiveType, arrays)
-			bent.surface_set_material(surface, built.surface_get_material(surface))
-		piece.mesh = bent
-	node.set_meta(DRAPED, most)
-	return most
+		var box: AABB = node.transform * piece.transform * built.get_aabb()
+		var flat := Rect2(box.position.x, box.position.z, box.size.x, box.size.z)
+		extent = extent.merge(flat) if begun else flat
+		begun = true
+	return extent
+
+static func bend_columns(under: Rect2) -> Vector2i:
+	return Vector2i(ceili(under.size.x / BEND_CELL) + 1, ceili(under.size.y / BEND_CELL) + 1)
+
+static func land_under(under: Rect2, ground: Callable) -> PackedFloat32Array:
+	var count: Vector2i = bend_columns(under)
+	var land := PackedFloat32Array()
+	land.resize(count.x * count.y)
+	for row: int in range(count.y):
+		read_land(land, under, ground, row)
+	return land
+
+static func read_land(land: PackedFloat32Array, under: Rect2, ground: Callable, row: int) -> void:
+	var wide: int = bend_columns(under).x
+	for column: int in range(wide):
+		var height: float = ground.call(Vector3(under.position.x + column * BEND_CELL, 0.0, under.position.y + row * BEND_CELL))
+		land[row * wide + column] = height
+
+static func span_of(land: PackedFloat32Array) -> float:
+	var low: float = INF
+	var high: float = -INF
+	for height: float in land:
+		if is_finite(height):
+			low = minf(low, height)
+			high = maxf(high, height)
+	return high - low if low <= high else 0.0
+
+static func bounded_land(land: PackedFloat32Array, count: Vector2i) -> PackedFloat32Array:
+	var below: PackedFloat32Array = lowest_within_bend(land, count)
+	var turned := PackedFloat32Array()
+	turned.resize(land.size())
+	for i: int in range(land.size()):
+		turned[i] = -land[i]
+	var above: PackedFloat32Array = lowest_within_bend(turned, count)
+	var bounded := PackedFloat32Array()
+	bounded.resize(land.size())
+	var changed: float = 0.0
+	for i: int in range(land.size()):
+		bounded[i] = (below[i] - above[i]) * 0.5
+		changed = maxf(changed, absf(bounded[i] - land[i]))
+	return bounded if changed > BEND_LEAST else PackedFloat32Array()
+
+static func lowest_within_bend(land: PackedFloat32Array, count: Vector2i) -> PackedFloat32Array:
+	var reached: PackedFloat32Array = land.duplicate()
+	var step: float = BEND_LIMIT * BEND_CELL
+	var before: Array[Vector2i] = [Vector2i(-1, 0), Vector2i(-1, -1), Vector2i(0, -1), Vector2i(1, -1)]
+	for way: int in [1, -1]:
+		for nth: int in range(reached.size()):
+			var i: int = nth if way == 1 else reached.size() - 1 - nth
+			var cell := Vector2i(i % count.x, floori(float(i) / count.x))
+			for side: Vector2i in before:
+				var other: Vector2i = cell + side * way
+				if other.x < 0 or other.y < 0 or other.x >= count.x or other.y >= count.y:
+					continue
+				reached[i] = minf(reached[i], reached[other.y * count.x + other.x] + step * Vector2(side).length())
+	return reached
+
+static func bounded_at(bounded: PackedFloat32Array, under: Rect2, at: Vector2) -> float:
+	var count: Vector2i = bend_columns(under)
+	var spot: Vector2 = ((at - under.position) / BEND_CELL).clamp(Vector2.ZERO, Vector2(count - Vector2i.ONE))
+	var low := Vector2i(spot)
+	var high: Vector2i = (low + Vector2i.ONE).min(count - Vector2i.ONE)
+	var part: Vector2 = spot - Vector2(low)
+	return lerpf(lerpf(bounded[low.y * count.x + low.x], bounded[low.y * count.x + high.x], part.x),
+		lerpf(bounded[high.y * count.x + low.x], bounded[high.y * count.x + high.x], part.x), part.y)
 
 ## The cell, in the parent frame's units, on which own_ground() reads a model's lowest surface.
 const OWN_GROUND_CELL: float = 0.5
@@ -202,17 +255,14 @@ const OWN_GROUND_SHARE: float = 0.2
 
 ## How high a model's own ground stands over its lowest point, in the parent frame (FIX.308): the lowest of its vertices (as built,
 ## drape() never bends twice) in each OWN_GROUND_CELL of its footprint, and of those the one OWN_GROUND_SHARE up from the lowest, over
-## the lowest. 0 for a model built on a flat base (TownModel's yard, a village's green); 1.1 for the Meshy Bree_Village.glb, whose plate
+## the lowest. 0 for a model built on a flat base (a yard, a village's green); 1.1 for the Meshy Bree_Village.glb, whose plate
 ## stands over a skirt that reaches its bottom only along its back.
-static func own_ground(node: Node3D, pieces: Array[MeshInstance3D]) -> float:
+static func own_ground(placed: Transform3D, parts: Array[SettlementHouses.Part]) -> float:
 	var cells: Dictionary[Vector2i, float] = {}
-	for piece: MeshInstance3D in pieces:
-		if is_foot(piece) or piece.mesh == null:
-			continue
-		var built: Mesh = piece.get_meta(DRAPED, piece.mesh)
-		var to_parent: Transform3D = node.transform * piece.transform
-		for surface: int in range(built.get_surface_count()):
-			var surface_arrays: Array = GpuReadback.arrays(built, surface)
+	for part: SettlementHouses.Part in parts:
+		var to_parent: Transform3D = placed * part.to_node
+		for surface: Dictionary in part.surfaces:
+			var surface_arrays: Array = surface["arrays"]
 			var surface_vertices: PackedVector3Array = surface_arrays[Mesh.ARRAY_VERTEX]
 			for vertex: Vector3 in surface_vertices:
 				var at: Vector3 = to_parent * vertex
@@ -382,11 +432,11 @@ static func view_heights(view: Node) -> Callable:
 		return LandPoints.land_heights(kept_ground, Vector3i.ZERO, placed)
 	return LandPoints.each_point(view_ground(view))
 
-## Keeps on a room view the land is the ground of what view_ground() reads (LAND). Called where the view knows its layout.
 static func keep_land(view: Node, layout: MapLayout) -> void:
 	if layout == null or layout.ground == null or not layout.ground.has_land():
 		return
-	view.set_meta(LAND, {"ground": layout.ground, "placed": RectIndex.room_transform(layout, str(view.get("id")))})
+	var id: String = str(view.get("id"))
+	view.set_meta(LAND, {"ground": layout.ground, "placed": RectIndex.room_transform(layout, id), "swims": DrawnGround.swims(layout, id)})
 
 ## The ground of a room view, in the view's own frame: the land itself where the land holds the room (its `surfaced`, LAND kept), read
 ## through the room's own transform, else the room's drawn floor (DrawnGround.in_room()). DrawnGround.in_room() asked the land only

@@ -22,6 +22,7 @@ The ground they stand on is in [ground-and-ways.md](ground-and-ways.md).
 | `src/runtime/bodies/object_view.gd` | `RoomObjectView`: the procedural shapes no pack supplies (well, hearth, bed, bridge decks, mine cart ...) |
 | `src/runtime/ground/placement.gd` | `Placement.place(node, spot, footing)`: the one placement for everything on the land |
 | `src/runtime/rooms/prop_arrangement.gd` | `PropArrangement`: how many of a thing the words say, and how they stand (columns) |
+| `src/runtime/rooms/prop_filling.gd` | `PropFilling`: several tables or benches said to fill the room or hall stand in even rows over its floor, whatever its text says of the walls |
 | `src/runtime/rooms/prop_detail.gd` | `PropDetail`: which pieces cast no shadow and fade with distance |
 | `src/runtime/world/model_footing.gd` | `ModelFooting`: the footing of every portal model |
 | `src/runtime/world/room_occupants.gd` (+ `_floor`, `_crowd`, `_fight`, `_party`, `_bodies`, `_departure`, `_hints`) | `RoomOccupants`: the room's people around the player |
@@ -138,7 +139,7 @@ exit's doorway (ADR 0038).
 
 **Seeded furniture only where it belongs** (the user, 2026-10-03, Felak-Azan): wooden furniture that no room's words ask for
 (accents, load flags, scatter, defaults) is seeded only in shops and guilds, and at most a very sparse piece in a city room
-that would otherwise be bare; never across the walking line or an exit. Furniture read from the words keeps its place.
+that would otherwise be bare; never across the walking line, an exit or, outdoors, the four metres straight in from a doorway (`ActiveArea.on_doorstep`). Furniture read from the words keeps its place.
 
 A kind's pieces are `NatureKit` pieces, `RoomObjectView` shapes (`procedural`), or a `TownKit` piece (`town`) with the
 pack piece that stands in where the town pack is not installed. `RoomObjectView` models each shape with its front at

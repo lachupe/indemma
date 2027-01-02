@@ -3,7 +3,8 @@
 import numpy as np
 
 from bake.planes import mouth_land as ml
-from bake.shared import vocab
+from bake.planes import mouth_patch
+from bake.shared import land_mask, secret_faces, vocab
 from bake.shared.grid import FINE, east_cells, north_cells
 
 MARKERS = ("waymark", "thicket")
@@ -168,8 +169,7 @@ def lay(edges, plates, fine, box, wet, cores, corridors, held):
         for extra in steps:
             after, seat = pad(before, *footprint(plate, letter, box, win, piece, inside, extra), wet_here, keep)
             moved = np.abs(after - before) > 0.005
-            land = before.copy()
-            land[moved] = ml.stored(after)[moved]
+            land = np.where(moved, ml.stored(after), before)
             if rim_holds(land, moved):
                 break
         else:
@@ -177,7 +177,7 @@ def lay(edges, plates, fine, box, wet, cores, corridors, held):
             spots = footprint(plate, letter, box, win, piece, inside, extra)[1]
             seat = float(sample(before, spots)[dry_under(spots, wet_here)].min())
         row["back"] = extra + (BACK if inside else 0.0)
-        fine[j0:j1, i0:i1][moved] = land[moved]
+        land_mask.write(fine, land, moved, win, keep)
         row.update(rise=round(seat - ml.door_floor(plate), 2), raised=round(float(np.max((after - before)[moved], initial=0.0)), 2),
                    cut=round(float(np.max((before - after)[moved], initial=0.0)), 2), laid=" ".join("%d:%d-%d" % tuple(run) for run in ml.runs_of(moved, j0, i0)))
     return rows
@@ -199,8 +199,7 @@ def open_mouth(before, plate, letter, box, win, extra, keep):
     want = np.maximum(want, -np.maximum(-want[apron].min(initial=0.0) - GRADE * far, 0.0))
     after = before + np.maximum(want, -GRADE * nearest(keep))
     moved = after < before - 0.005
-    land = before.copy()
-    land[moved] = ml.stored(after)[moved]
+    land = np.where(moved, ml.stored(after), before)
     if not moved.any() or not rim_holds(land, moved):
         return before, np.zeros(before.shape, bool)
     return land, moved
@@ -220,7 +219,7 @@ def on_a_way(plate, letter, corridors, inside, extra):
     return False
 
 
-def knob_rows(edges, drawn, plates, fine, box, wet, cores, corridors, sites, laid):
+def knob_rows(edges, drawn, plates, fine, box, wet, cores, corridors, sites, laid, apart=None):
     from bake.planes import building_fronts, mouth_choice
     rows, boxes = {}, ml.corridor_boxes(corridors)
     held = {}
@@ -251,6 +250,10 @@ def knob_rows(edges, drawn, plates, fine, box, wet, cores, corridors, sites, lai
         if j0 < 0 or i0 < 0 or j1 > fine.shape[0] or i1 > fine.shape[1]:
             row["no_place"] = "the window leaves the map"
             continue
+        hidden = None if apart is None else apart.get(key)
+        under_way = None if hidden is None else mouth_patch.Window(mouth_patch.reach(win, hidden.get("h")), fine, None, None)
+        if under_way is not None:
+            mouth_patch.write(fine, hidden.get("h"))
         land = fine[j0:j1, i0:i1].astype(float)
         extra = step_in(land, plate, letter, box, win, "knob", True)
         foot, spots = footprint(plate, letter, box, win, "knob", True, extra)
@@ -277,18 +280,35 @@ def knob_rows(edges, drawn, plates, fine, box, wet, cores, corridors, sites, lai
                     keep[max(d0 - j0, 0):d1 - j0, max(c0 - i0, 0):c1 - i0] = True
             after, moved = open_mouth(land, plate, letter, box, win, extra, keep)
             if moved.any():
-                fine[j0:j1, i0:i1][moved] = after[moved]
+                land_mask.write(fine, after, moved, win, keep)
                 runs = ml.runs_of(moved, j0, i0)
                 row["laid"] = " ".join("%d:%d-%d" % tuple(run) for run in runs)
                 held.update(((j, i), key) for j, a, b in runs for i in range(a, b))
+        if under_way is not None:
+            runs_held = " ".join(filter(None, ((laid or {}).get(key), row.get("laid"))))
+            hidden.update(under_way.patch(runs_held))
     return rows
+
+
+def knob_sides(doc):
+    letters = vocab.letters(4)
+    sides = (key.rsplit(":", 1) for key, row in (doc.get("markers") or {}).items() if row.get("piece") in KNOBS)
+    return {(room, letters.get(word, word)) for room, word in sides}
 
 
 def seat_knobs(world, edges, plates, fine, box, wet, cores, corridors, sites, say):
     doc = world.load(ml.SEATS)
-    rows = knob_rows(edges, doc["drawn"], plates, fine, box, wet, cores, corridors, sites, doc.get("laid"))
+    hidden, patches = secret_faces.hidden_ways(doc), doc.get(mouth_patch.KEY) or {}
+    apart = {key: dict(patches.get(key) or {}) for key in hidden}
+    theirs = mouth_patch.apart("laid")
+    rows = knob_rows(edges, doc["drawn"], plates, fine, box, wet, cores, corridors, sites,
+                     {**doc.get(theirs, {}), **doc.get("laid", {})}, apart)
     cut = {key: row.pop("laid") for key, row in rows.items() if "laid" in row}
-    doc["laid"] = dict(sorted({**doc.get("laid", {}), **{key: " ".join(filter(None, (doc.get("laid", {}).get(key), runs))) for key, runs in cut.items()}}.items()))
+    for name, keys in (("laid", set(cut) - hidden), (theirs, set(cut) & hidden)):
+        if keys or name == "laid":
+            doc[name] = dict(sorted({**doc.get(name, {}), **{key: " ".join(filter(None, (doc.get(name, {}).get(key), cut[key]))) for key in keys}}.items()))
+    if hidden:
+        doc[mouth_patch.KEY] = dict(sorted((key, patch) for key, patch in {**patches, **apart}.items() if patch))
     doc["markers"] = {**doc.get("markers", {}), **rows}
     world.dump(ml.SEATS, doc, end="\n", indent="\t", ensure_ascii=False)
     say("knob seats: %d, land cut before %d, no place %s" % (len(rows), len(cut), {key: row["no_place"] for key, row in rows.items() if "no_place" in row}))

@@ -1,6 +1,11 @@
 # tier: fast
 extends "res://tests/far_ring_smoke.gd"
 
+const STAIRS: Array[Vector2i] = [Vector2i(-9, 9), Vector2i(-8, 9)]
+const UPPER_FIRST: int = 950
+const STREET: Vector2i = Vector2i(9, -10)
+const HOUSE_SIDE: String = "south"
+
 class SlowFrame extends Node:
 	func _process(_delta: float) -> void:
 		OS.delay_msec(45)
@@ -16,14 +21,21 @@ func run() -> void:
 	set_word(laptop)
 	var map: MapCatalogue = made_up_map()
 	var overlay := MapOverlay.new()
+	for cell: Vector2i in STAIRS:
+		overlay.data["rooms"][at(cell)] = {"way_models": {"up": "built"}}
 	bake_made_up(map, overlay)
+	var streets: Dictionary = JsonFile.fixed(HouseKitCrown.STREETS_PATH)
+	streets[at(STREET)] = {"axis": "ew", "west": 2.5, "centre": 2.5, "east": 2.5, "fronts": {HOUSE_SIDE: "alley_house"}}
 	var window := MapWindow.new()
 	root.add_child(window)
 	window.configure(map, overlay, at(Vector2i.ZERO))
+	check(overlay.has_meta(&"ceiling_halls"), "the ceiling halls of the map are gathered before the first room stands")
 	window.settle_now()
 	check_replacements(window)
 	await check_order(window)
 	await check_cancel(window)
+	check_ways_out(window)
+	await check_houses_out(window)
 	check_rungs(window)
 	check_side_rebuild(window)
 	check_build_now(window)
@@ -32,8 +44,8 @@ func run() -> void:
 	check_lay_order(window, Vector2i(0, 6), true)
 	await check_slow_frames(window)
 	await check_renewal(window)
+	check_houses_end_with_window(window)
 	set_word("")
-	window.queue_free()
 	await process_frame
 	print("Room ladder smoke: " + ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
@@ -141,7 +153,7 @@ func check_renewal(window: MapWindow) -> void:
 	for round: int in range(50):
 		if ladder.building(id):
 			break
-		ladder.step(Time.get_ticks_usec() + 1)
+		ladder.next_piece(false, true, false)
 	var stopped: int = ladder.cancelled
 	check(ladder.building(id) and window.view_of(id) == old, "a room to be renewed is built in pieces beside the one that stands")
 	window.renew_rooms([id])
@@ -250,6 +262,296 @@ func check_cancel(window: MapWindow) -> void:
 		"a room that left the window is cancelled before it is finished: %s (cancelled %d)" % [left, window.ladder.cancelled - before])
 	var calm: bool = await await_frames_until(window.settled, 60.0)
 	check(calm, "the window settles after the cancelled build")
+
+func add_room(map: MapCatalogue, id: String, cell: Vector3i, terrain: String, exits: Dictionary) -> void:
+	var at_stairs: int = STAIRS.find(Vector2i(cell.x, cell.y)) if cell.z == 0 else -1
+	if at_stairs >= 0:
+		var upper: String = str(UPPER_FIRST + at_stairs)
+		exits["up"] = upper
+		super.add_room(map, upper, Vector3i(cell.x, cell.y, 1), "FIELD", {"down": id})
+	super.add_room(map, id, cell, "CITY" if Vector2i(cell.x, cell.y) == STREET else terrain, exits)
+
+func check_ways_out(window: MapWindow) -> void:
+	var threaded: bool = window.ladder.ways_threaded
+	check_way_hung(window)
+	check_way_lost(window)
+	for settled: bool in [true, false]:
+		check_way_at_once(window, settled)
+	check_way_dropped(window)
+	window.ladder.ways_threaded = threaded
+	window.settle_now()
+
+func room_with_way_out(window: MapWindow) -> MapRoomView:
+	window.refresh(at(Vector2i.ZERO))
+	window.settle_now()
+	window.resting_pool.flush_resting()
+	RoomWaysBuilder.kept_shapes.clear()
+	window.ladder.ways_threaded = true
+	window.refresh(at(STAIRS[0]))
+	var limit: int = Time.get_ticks_msec() + 30000
+	while not window.pending.is_empty() and Time.get_ticks_msec() < limit:
+		window.ladder.next_piece(false, true, false)
+		for id: String in window.pending:
+			var view: MapRoomView = window.ladder.part_built(id)
+			if view != null and view.ways_wait():
+				return view
+	check(false, "the ladder sends a room's way to a worker")
+	return null
+
+func ways_owner(view: MapRoomView) -> StringName:
+	return StringName("ways:%d" % view.get_instance_id())
+
+func made_whole(window: MapWindow, view: MapRoomView) -> bool:
+	var kept: MapRoomView = window.views.get(view.id)
+	return kept == view or window.resting_pool.resting.get(view.id) == view
+
+func drawn_meshes(view: MapRoomView) -> Array:
+	return view.find_children("*", "MeshInstance3D", true, false).map(func(node: Node) -> Mesh: return (node as MeshInstance3D).mesh)
+
+func end_way_job(window: MapWindow, held: MapRoomView) -> void:
+	window.ladder.ways_threaded = false
+	window.ladder.jobs.cancel(ways_owner(held))
+	window.ladder.jobs.drain()
+
+func stand_in(window: MapWindow, held: MapRoomView, gate: Semaphore) -> int:
+	end_way_job(window, held)
+	var wait_for_gate: Callable = func() -> Variant:
+		var limit: int = Time.get_ticks_msec() + 30000
+		while not gate.try_wait() and Time.get_ticks_msec() < limit:
+			OS.delay_msec(1)
+		return null
+	var sent: int = 0
+	for draft: WayDraft in held.way_drafts():
+		if draft.waits():
+			window.ladder.jobs.run(ways_owner(held), 0, wait_for_gate, func(made: Variant) -> void: draft.take(made))
+			sent += 1
+	return sent
+
+func check_way_hung(window: MapWindow) -> void:
+	var held: MapRoomView = room_with_way_out(window)
+	if held == null:
+		return
+	var draft: WayDraft = held.way_drafts()[0]
+	check(window.ladder.jobs.busy(ways_owner(held)), "a way being shaped is the room's own job")
+	var limit: int = Time.get_ticks_msec() + 30000
+	while draft.waits() and Time.get_ticks_msec() < limit:
+		OS.delay_msec(1)
+		window.ladder.jobs.poll()
+	window.ladder.ways_threaded = false
+	window.ladder.jobs.drain()
+	check(not draft.waits() and window.ladder.building(held.id), "the worker's shapes are taken by the draft before the room is done")
+	if draft.waits():
+		return
+	var made: Array = draft.parts().filter(func(part: Variant) -> bool: return part is Mesh)
+	while window.ladder.building(held.id) and Time.get_ticks_msec() < limit:
+		window.ladder.step(Time.get_ticks_usec() + 1000)
+	var drawn: Array = drawn_meshes(held)
+	check(not made.is_empty() and made.all(func(mesh: Mesh) -> bool: return drawn.has(mesh)), "and the room hangs the very shapes the worker made: %d" % made.size())
+	check(made_whole(window, held), "and is placed with them")
+
+func check_way_lost(window: MapWindow) -> void:
+	var held: MapRoomView = room_with_way_out(window)
+	if held == null:
+		return
+	end_way_job(window, held)
+	var draft: WayDraft = held.way_drafts()[0]
+	var others: int = 0
+	while draft.out_msec() < RestingPool.PLAN_STALL_MSEC / 2:
+		window.ladder.step(Time.get_ticks_usec() + 1000)
+		others = maxi(others, window.ladder.rooms_building() - 1)
+	check(window.ladder.building(held.id) and not made_whole(window, held), "a room stands nowhere before its way is there")
+	check(others > 0, "it is passed over, and the next room is built")
+	var limit: int = Time.get_ticks_msec() + RestingPool.PLAN_STALL_MSEC + 30000
+	while window.ladder.building(held.id) and Time.get_ticks_msec() < limit:
+		window.ladder.step(Time.get_ticks_usec() + 1000)
+	check(made_whole(window, held), "a way that never comes back is shaped in place, and the room is placed")
+
+func check_way_at_once(window: MapWindow, settled: bool) -> void:
+	var said: String = "settled" if settled else "stepped without a limit"
+	var held: MapRoomView = room_with_way_out(window)
+	if held == null:
+		return
+	var gate := Semaphore.new()
+	var sent: int = stand_in(window, held, gate)
+	check(sent > 0 and held.ways_wait() and window.ladder.jobs.busy(ways_owner(held)), "a way is still out when the room is asked for (%s)" % said)
+	if settled:
+		gate.post(sent)
+	var taken: Array[int] = []
+	window.ladder.jobs.run(&"another", 0, func() -> int: return 7, func(made: int) -> void: taken.append(made))
+	if settled:
+		window.ladder.settle()
+	else:
+		window.ladder.step(-1)
+	check(made_whole(window, held) and not window.ladder.jobs.busy(ways_owner(held)), "a room whose way is out is built at once and leaves no job behind (%s)" % said)
+	if not settled:
+		gate.post(sent)
+	window.ladder.settle()
+	check_eq(window.ladder.jobs.pending(), 0, "no job is left (%s)" % said)
+	check_eq(taken, [7], "and a job sent beside the way is taken (%s)" % said)
+
+func check_way_dropped(window: MapWindow) -> void:
+	var held: MapRoomView = room_with_way_out(window)
+	if held == null:
+		return
+	var owner: StringName = ways_owner(held)
+	end_way_job(window, held)
+	var gate := Semaphore.new()
+	var late: Array[bool] = []
+	var wait_for_gate: Callable = func() -> bool:
+		gate.wait()
+		return true
+	window.ladder.jobs.run(owner, 0, wait_for_gate, func(made: bool) -> void: late.append(made))
+	var id: String = held.id
+	window.plans.forget(held)
+	held.free()
+	var limit: int = Time.get_ticks_msec() + 30000
+	while window.ladder.building(id) and Time.get_ticks_msec() < limit:
+		window.ladder.step(Time.get_ticks_usec() + 1000)
+	check(not window.ladder.building(id) and not window.ladder.jobs.busy(owner), "a room freed from outside takes its jobs with it")
+	gate.post()
+	window.ladder.settle()
+	check(late.is_empty(), "and nothing takes what they bring later")
+
+func street_job(window: MapWindow) -> RoomLadder.Piecework:
+	window.refresh(at(Vector2i.ZERO))
+	window.settle_now()
+	window.resting_pool.flush_resting()
+	window.ladder.ways_threaded = true
+	window.refresh(at(STREET))
+	var id: String = at(STREET)
+	var limit: int = Time.get_ticks_msec() + 30000
+	while window.pending.has(id) and Time.get_ticks_msec() < limit:
+		window.ladder.next_piece(false, true, false)
+		var job: RoomLadder.Piecework = window.ladder.job_of(id)
+		if job != null and job.houses != null:
+			window.ladder.ways_threaded = false
+			return job
+	check(false, "the ladder has a street's house laid ahead")
+	return null
+
+func town_house(view: MapRoomView) -> MapRoof:
+	var house := view.get_node_or_null("AlleyHouses/%s/RingHouse" % HOUSE_SIDE) as MapRoof
+	check(house != null, "the street's house stands")
+	return house
+
+func hung_of(house: MapRoof, draft: HouseDraft) -> int:
+	if house == null or draft.pour == null:
+		return 0
+	var laid: Array = draft.pour.meshes.values()
+	return house.pieces.filter(func(piece: MeshInstance3D) -> bool: return laid.has(piece.mesh)).size()
+
+func check_houses_out(window: MapWindow) -> void:
+	var threaded: bool = window.ladder.ways_threaded
+	check_house_hung(window)
+	await check_house_lost(window)
+	check_house_at_once(window)
+	check_house_dropped(window)
+	window.ladder.ways_threaded = threaded
+	window.settle_now()
+	Workers.end_all()
+
+func laid_on_worker(draft: HouseDraft) -> bool:
+	var limit: int = Time.get_ticks_msec() + 30000
+	while Time.get_ticks_msec() < limit:
+		if draft.task < 0 or Workers.is_done(draft.task):
+			if draft.task >= 0 and draft.stock.complete():
+				return true
+			KitLoad.poll()
+			draft.step(0)
+		OS.delay_msec(1)
+	return false
+
+func check_house_hung(window: MapWindow) -> void:
+	var job: RoomLadder.Piecework = street_job(window)
+	if job == null:
+		return
+	var draft: HouseDraft = job.houses.drafts[job.id + HOUSE_SIDE]
+	check(laid_on_worker(draft) and not draft.ready(), "a worker lays the house, and its meshes are left to the ladder")
+	window.budget.ran.erase(&"room.houses")
+	var limit: int = Time.get_ticks_msec() + 30000
+	while window.ladder.building(job.id) and Time.get_ticks_msec() < limit:
+		window.ladder.step(Time.get_ticks_usec() + 1000)
+	check(draft.ready() and made_whole(window, job.view), "and is placed once the house is laid")
+	check(window.budget.ran.has(&"room.houses"), "the frame log names what the ladder spends on the house")
+	check(hung_of(town_house(job.view), draft) > 0, "the house that stands is the one laid ahead")
+	check(job.houses == null and job.view.houses_laid.is_empty(), "and nothing keeps its draft")
+
+func stuck_draft(gate: Semaphore) -> HouseDraft:
+	var draft := HouseDraft.new("stuck", [], false, true)
+	draft.task = Workers.start(func() -> void:
+		var limit: int = Time.get_ticks_msec() + 30000
+		while not gate.try_wait() and Time.get_ticks_msec() < limit:
+			OS.delay_msec(1))
+	return draft
+
+func stuck(window: MapWindow, job: RoomLadder.Piecework, gate: Semaphore) -> HouseDraft:
+	var draft: HouseDraft = stuck_draft(gate)
+	job.houses.let_go()
+	job.houses.drafts[job.id + HOUSE_SIDE] = draft
+	while window.ladder.building(job.id) and not job.view.tail_next():
+		window.ladder.step(Time.get_ticks_usec() + 200)
+	check(window.ladder.houses_hold(job), "a room whose house is not laid waits before the piece that stands it")
+	return draft
+
+func check_house_lost(window: MapWindow) -> void:
+	var job: RoomLadder.Piecework = street_job(window)
+	if job == null:
+		return
+	var gate := Semaphore.new()
+	var draft: HouseDraft = stuck(window, job, gate)
+	var others: int = 0
+	var limit: int = Time.get_ticks_msec() + RestingPool.PLAN_STALL_MSEC + 30000
+	while window.ladder.building(job.id) and Time.get_ticks_msec() < limit:
+		window.ladder.step(Time.get_ticks_usec() + 1000)
+		others = maxi(others, window.ladder.rooms_building() - 1)
+	check(others > 0, "the next room is built meanwhile")
+	check(made_whole(window, job.view) and town_house(job.view) != null, "a house that never comes is laid in place, and the room is placed")
+	check(draft.task < 0 and not gate.try_wait(), "and its draft is let go, not waited for")
+	gate.post()
+	await process_frame
+
+func check_house_at_once(window: MapWindow) -> void:
+	var job: RoomLadder.Piecework = street_job(window)
+	if job == null:
+		return
+	var gate := Semaphore.new()
+	stuck(window, job, gate)
+	window.ladder.settle()
+	check(made_whole(window, job.view) and town_house(job.view) != null, "a room whose house is out is built at once")
+	gate.post()
+
+func check_house_dropped(window: MapWindow) -> void:
+	var job: RoomLadder.Piecework = street_job(window)
+	if job == null:
+		return
+	var gate := Semaphore.new()
+	var draft: HouseDraft = stuck(window, job, gate)
+	window.refresh(at(Vector2i(-6, 6)))
+	check(not window.ladder.building(job.id) and job.houses == null and draft.task < 0, "a room given up lets its house go")
+	gate.post()
+	window.ladder.settle()
+
+func check_houses_end_with_window(window: MapWindow) -> void:
+	var job: RoomLadder.Piecework = street_job(window)
+	if job == null:
+		window.free()
+		return
+	var gate := Semaphore.new()
+	var drafts: Array[HouseDraft] = [stuck(window, job, gate), stuck_draft(gate)]
+	var ahead: RoomLadder.Piecework = window.ladder.build_ahead(at(Vector2i(6, 6)), window.active_frame, func(_view: MapRoomView) -> void: pass)
+	ahead.houses = HousesAhead.new({})
+	ahead.houses.drafts["stuck"] = drafts[1]
+	drafts.append(stuck_draft(gate))
+	window.warmer.shell_drafts[&"stuck"] = drafts[2]
+	Workers.end_all()
+	root.remove_child(window)
+	check(drafts.all(func(draft: HouseDraft) -> bool: return draft.task < 0),
+		"a window that leaves the tree lets its houses go, those built ahead and the warmer's too")
+	check_eq(Workers.let_go_out(), drafts.size(), "without waiting for them")
+	gate.post(drafts.size())
+	Workers.end_all()
+	window.free()
+	check_eq(Workers.let_go_out(), 0, "and the workers that end after it leave none behind")
 
 func check_rungs(window: MapWindow) -> void:
 	var wrong: Array[String] = []

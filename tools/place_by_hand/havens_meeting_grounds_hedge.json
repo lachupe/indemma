@@ -1,0 +1,16 @@
+{
+	"name": "havens-meeting-grounds-hedge",
+	"who": "House kit, MAPEDIT.1840",
+	"rooms": [
+		{
+			"room": "map:1757",
+			"frame": "space:the-grey-havens",
+			"fields": {
+				"boundaries": {
+					"west": "hedge"
+				}
+			},
+			"evidence": "MAPEDIT.1840 (the user, 2026-12-31, at the same low wall beside Lhun Street: \"This wall is swrong here\"): the words name the city wall on the north and Evergreen Park on the south, trees and rows of flowers, and nothing built on the west. A hedge closes that side in place of the bare low wall of FEAT.633. Undo: drop this line (spec havens-meeting-grounds-hedge)."
+		}
+	]
+}

@@ -31,6 +31,10 @@ var hot_reads: int = 0
 var _kind_pieces: Dictionary[String, Array] = {}
 var space_files: Dictionary[StringName, PackedStringArray] = {}
 var shell_drafts: Dictionary[StringName, HouseDraft] = {}
+var portal_drafts: Dictionary[StringName, HouseDraft] = {}
+var outside_drafts: Dictionary[StringName, OutsideDraft] = {}
+var split_tasks: Dictionary[StringName, int] = {}
+var _splits: Dictionary[StringName, Array] = {}
 var gems_left: Array[String] = []
 
 var requested: int = 0
@@ -48,6 +52,7 @@ func follow(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 		return
 	if not is_same(catalogue, _catalogue) or not is_same(overlay, _overlay):
 		_prioritize({}, true)
+		keep_fronts({})
 	_catalogue = catalogue
 	_overlay = overlay
 	gems_left = HouseKitCrown.warm_gems(_catalogue.gem_drafts, HouseKitCrown.gem_ids(), Time.get_ticks_usec())
@@ -269,18 +274,97 @@ func space_read(space: StringName) -> bool:
 func shell_ready(space: StringName) -> bool:
 	if not enabled or _catalogue == null:
 		return true
+	var until: int = Time.get_ticks_usec() + SHELL_STEP_USEC
+	var outside: bool = outside_ready(space, until)
+	return shell_step(space, until) and outside
+
+func outside_ready(key: StringName, until: int) -> bool:
+	var space: StringName = key if LocalSpaces.side_door_room(key).is_empty() else StringName(str(key).get_slice("|", 0))
+	if not outside_drafts.has(space):
+		var record: Dictionary = _catalogue.layout.space(space)
+		if str(record.get("display", "")) != "portal":
+			return true
+		var row: Dictionary = CampOutside.row_of(record)
+		var quiet: bool = row.is_empty() and LocalSpaceRoot.stands_quiet_house(_catalogue, space)
+		if row.is_empty() and not quiet:
+			return split_ready(space, record)
+		outside_drafts[space] = OutsideDraft.of_quiet_house(str(space)) if quiet else OutsideDraft.new(str(space), row)
+	return outside_drafts[space].step(until)
+
+func split_ready(space: StringName, record: Dictionary) -> bool:
+	if split_tasks.has(space):
+		var task: int = split_tasks[space]
+		if task < 0:
+			return true
+		if not Workers.is_done(task):
+			return false
+		Workers.wait_and_forget(task)
+		adopt_split(space)
+		return true
+	var path: String = str(record.get("model", ""))
+	if str(record.get("icon", "")) != "village" or not path.ends_with(".glb") or not KitLoad.has(path):
+		return true
+	var found: Array[Array] = PortalIcon.model_parts(path)
+	split_tasks[space] = -1
+	if found.size() != 1 or (found[0][0] as Mesh).has_meta(SettlementHouses.SPLIT):
+		return true
+	var mesh: Mesh = found[0][0]
+	var pose: Transform3D = found[0][1]
+	var made: Array = [mesh]
+	_splits[space] = made
+	var read: Array[Dictionary] = SettlementHouses.read_of(mesh)
+	var job: Callable = func() -> void: made.append(SettlementHouses.split(read, pose))
+	if DisplayServer.get_name() == "headless":
+		job.call()
+		adopt_split(space)
+		return true
+	split_tasks[space] = Workers.start(job, null, true, "Village split")
+	return false
+
+func adopt_split(space: StringName) -> void:
+	var made: Array = _splits[space]
+	(made[0] as Mesh).set_meta(SettlementHouses.SPLIT, made[1])
+	_splits.erase(space)
+	split_tasks[space] = -1
+
+func outside_houses(space: StringName) -> Array[OutsideHouse]:
+	var none: Array[OutsideHouse] = []
+	return outside_drafts[space].houses if outside_drafts.has(space) else none
+
+func shell_step(space: StringName, until: int) -> bool:
 	if not shell_drafts.has(space):
 		var path: String = LocalSpaceRoot.shell_plan(_catalogue, space)
 		if path.is_empty():
-			return true
+			return portal_step(space, until)
 		shell_drafts[space] = HouseDraft.of_shell(path, str(space))
-	return shell_drafts[space].step(Time.get_ticks_usec() + SHELL_STEP_USEC)
+	return shell_drafts[space].step(until)
+
+func portal_step(space: StringName, until: int) -> bool:
+	if not portal_drafts.has(space):
+		portal_drafts[space] = LocalSpaceRoot.front_draft(_catalogue, _overlay, space)
+	var draft: HouseDraft = portal_drafts[space]
+	return draft == null or draft.step(until)
+
+func keep_fronts(awaited: Dictionary[StringName, bool]) -> void:
+	for space: StringName in portal_drafts.keys():
+		if awaited.has(space):
+			continue
+		if portal_drafts[space] != null:
+			portal_drafts[space].let_go()
+		portal_drafts.erase(space)
 
 func drop_shells() -> void:
 	for draft: HouseDraft in shell_drafts.values():
-		if draft.task >= 0:
-			draft.finish_task()
+		draft.let_go()
 	shell_drafts.clear()
+	keep_fronts({})
+	for outside: OutsideDraft in outside_drafts.values():
+		outside.let_go()
+	outside_drafts.clear()
+	for task: int in split_tasks.values():
+		Workers.let_go(task)
+	split_tasks.clear()
+	_splits.clear()
 
 static func gather(value: Variant, into: Dictionary[String, bool], depth: int) -> void:
 	if depth > 6:

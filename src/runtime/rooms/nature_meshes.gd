@@ -6,6 +6,7 @@ const TreeFoliage = preload("res://src/runtime/rooms/tree_foliage.gd")
 const RockDetail = preload("res://src/runtime/rooms/rock_detail.gd")
 const ShrubDetail = preload("res://src/runtime/rooms/shrub_detail.gd")
 const ThornMeshes = preload("res://src/runtime/rooms/thorn_meshes.gd")
+const OUTSIDE_PIECES: String = "res://data/render/outside_pieces.json"
 
 static func cached(piece: String) -> bool:
 	if ModelMeshes.has(MESH_KEY + piece):
@@ -294,7 +295,13 @@ static func drawn_depth_of(piece: String) -> float:
 static func drawn_radius_of(piece: String) -> float:
 	return drawn_width_of(piece) * 0.5
 
+static func outside_entry(piece: String) -> Dictionary:
+	return TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(OUTSIDE_PIECES)), piece)
+
 static func model_path(piece: String) -> String:
+	var own: Dictionary = outside_entry(piece)
+	if not own.is_empty():
+		return TypedRead.text(own, "path")
 	return path_of(piece, false) if light_from_own_levels(piece) else path_of(drawn_piece(piece))
 
 static func making_entry(piece: String, reduced: bool = false) -> Dictionary:
@@ -303,6 +310,9 @@ static func making_entry(piece: String, reduced: bool = false) -> Dictionary:
 		shorter.erase(TreeFoliage.PATH)
 		shorter["reduced"] = true
 		return shorter
+	var outside: Dictionary = outside_entry(piece)
+	if not outside.is_empty():
+		return outside.duplicate()
 	if light_from_own_levels(piece):
 		var own: Dictionary = entry_of(piece, false).duplicate()
 		own["light"] = true
@@ -604,37 +614,37 @@ static func trunk_at(piece: String, height: float) -> Vector2:
 	var model: Mesh = mesh(piece)
 	if model == null:
 		return Vector2.INF
-	var band: int = maxi(0, int((height - model.get_aabb().position.y) / TRUNK_BAND))
-	var kept: Dictionary = model.get_meta(TRUNKS, {})
-	if kept.has(band):
-		return kept[band]
-	var found := Vector2.INF
-	if model.get_surface_count() > 0:
-		var points := PackedVector3Array()
-		for surface: int in range(model.get_surface_count()):
-			var arrays: Array = GpuReadback.arrays(model, surface)
-			points.append_array(full_points(arrays))
-		var box: AABB = model.get_aabb()
-		var reach: float = maxf(box.size.x, box.size.z) * 0.12
-		var middle := Vector2.INF
-		for step: int in range(band + 1):
-			var low: float = box.position.y + step * TRUNK_BAND
-			var sum := Vector2.ZERO
-			var count: int = 0
-			for point: Vector3 in points:
-				if point.y < low or point.y >= low + TRUNK_BAND:
-					continue
-				var flat := Vector2(point.x, point.z)
-				if middle != Vector2.INF and flat.distance_to(middle) > reach:
-					continue
-				sum += flat
-				count += 1
-			if count > 0:
-				middle = sum / float(count)
-		found = middle
-	kept[band] = found
-	model.set_meta(TRUNKS, kept)
-	return found
+	if not model.has_meta(TRUNKS):
+		model.set_meta(TRUNKS, trunk_middles(model))
+	var middles: PackedVector2Array = model.get_meta(TRUNKS)
+	if middles.is_empty():
+		return Vector2.INF
+	return middles[clampi(int((height - model.get_aabb().position.y) / TRUNK_BAND), 0, middles.size() - 1)]
+
+static func trunk_middles(model: Mesh) -> PackedVector2Array:
+	var box: AABB = model.get_aabb()
+	var bands: Array[PackedVector2Array] = []
+	for surface: int in range(model.get_surface_count()):
+		for point: Vector3 in full_points(GpuReadback.arrays(model, surface)):
+			var band: int = maxi(0, int((point.y - box.position.y) / TRUNK_BAND))
+			while bands.size() <= band:
+				bands.append(PackedVector2Array())
+			bands[band].append(Vector2(point.x, point.z))
+	var reach: float = maxf(box.size.x, box.size.z) * 0.12
+	var middles := PackedVector2Array()
+	var middle := Vector2.INF
+	for band: PackedVector2Array in bands:
+		var sum := Vector2.ZERO
+		var count: int = 0
+		for flat: Vector2 in band:
+			if middle != Vector2.INF and flat.distance_to(middle) > reach:
+				continue
+			sum += flat
+			count += 1
+		if count > 0:
+			middle = sum / float(count)
+		middles.append(middle)
+	return middles
 
 static func crown(piece: String) -> Mesh:
 	return ModelMeshes.of(CROWN_KEY + piece, _make_crown.bind(piece))

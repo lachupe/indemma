@@ -130,6 +130,15 @@ class LegendHouseTest(unittest.TestCase):
         self.assertEqual(home["footprint_centre"].x, -16.0)
         self.assertEqual(layout.claimed.cells["town"][Vector3i(-1, 0, -1)], "study")
 
+    def test_a_space_with_no_way_in_holds_no_footprint_centre(self):
+        layout, sky = self.prepared({"arch": (0, 0, -1)}, {})
+        layout.doors.front_ways["study"] = {"room": "", "dir": "", "to": ""}
+        record = {"id": "study", "icon": "house", "parent": "town", "front": layout.doors.front_ways["study"], "front_level": 0,
+                  "footprint_centre": gm.ZERO3, "entry": {}}
+        layout_placement.place(layout, record, sky)
+        self.assertEqual(record["footprint_by"], "none")
+        self.assertNotIn("footprint_centre", record)
+
     def test_a_house_over_an_open_path_leaves_the_door_only(self):
         record = self.place("ROAD")
         self.assertFalse(space_schema.legend_house(record))

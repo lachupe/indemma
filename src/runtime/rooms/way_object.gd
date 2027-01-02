@@ -15,13 +15,14 @@ const LEAF_FOUND: StringName = &"found"
 const FRAME_NODE: String = "WayFrame"
 const SUPPORT_NODE: String = "WaySupport"
 const HOLDER: String = "Ways"
-const LEAF_DEPTH: float = 0.12
+const LEAF_DEPTH: float = DoorwayOpenings.LEAF_DEPTH
 const DRAWER: String = "way_object"
 const GATE_LEAVES: Array[String] = ["field_gate", "timber_gate", "palisade_gate"]
 const SHEET_LEAVES: Array[String] = ["cloth", "curtain"]
 const PREPARED_LEAVES: Array[String] = GATE_LEAVES + SHEET_LEAVES
 const SOFT_LEAVES: Array[String] = ["cloth", "curtain", "growth", "thicket"]
 const GROWTH_LEAVES: Array[String] = ["thicket", "branches", "burrow"]
+const OPEN_BEHIND: Array[String] = [NOTHING, "course:fence", "course:hedgerow", "course:drystone_wall", "course:palisade", "course:ruined_wall", "course:broken_wall"]
 const TIMBER: Color = Color(0.36, 0.24, 0.14)
 const SUPPORT_THICKNESS: float = 0.30
 const SUPPORT_CLEARANCE: float = 0.005
@@ -242,10 +243,10 @@ func shares_leaf() -> bool:
 func stands_in_for_hinge() -> bool:
 	var faces := TypedRead.dict(row, "faces")
 	var hinge := hinge_of(row)
-	if not shares_leaf() or holds_hinge() or not _catalogue.discovering() or not faces.has(hinge) \
+	if not shares_leaf() or holds_hinge() or not faces.has(hinge) \
 			or TypedRead.dict(faces, hinge).get("frame") != TypedRead.dict(faces, face).get("frame"):
 		return false
-	return not other_faces().any(func(way: WayObject) -> bool: return way.holds_hinge() and (way.get_parent() as Node3D).is_visible_in_tree())
+	return not other_faces().any(func(way: WayObject) -> bool: return way.holds_hinge() and way.is_visible_in_tree())
 
 func other_faces() -> Array[WayObject]:
 	var out: Array[WayObject] = []
@@ -262,13 +263,12 @@ func tell_other_faces() -> void:
 func announce(stands: bool) -> void:
 	if not shares_leaf():
 		return
-	var holder := get_parent() as Node3D
 	var heard := tell_other_faces if holds_hinge() else reseat
-	if holder != null and stands != holder.visibility_changed.is_connected(heard):
+	if stands != visibility_changed.is_connected(heard):
 		if stands:
-			holder.visibility_changed.connect(heard, 0 if holds_hinge() else CONNECT_DEFERRED)
+			visibility_changed.connect(heard, 0 if holds_hinge() else CONNECT_DEFERRED)
 		else:
-			holder.visibility_changed.disconnect(heard)
+			visibility_changed.disconnect(heard)
 	if holds_hinge():
 		tell_other_faces()
 	elif stands:
@@ -414,6 +414,7 @@ static func hang_all(view: Node3D, room_id: String, catalogue: MapCatalogue, ove
 			holder = Node3D.new()
 			holder.name = HOLDER
 			view.add_child(holder)
+		way.position -= way.basis.z * WholeHouse.set_in(catalogue, room_id, way.direction())
 		holder.add_child(way)
 		if not way.seat_mouth(catalogue, room_id):
 			way.stand_on(Placement.view_ground(view))
@@ -434,6 +435,7 @@ static func hang_listed(view: MapRoomView, room_id: String, catalogue: MapCatalo
 		if way == null:
 			continue
 		way.hung_over = view.room_build.overlay
+		way.position -= way.basis.z * WholeHouse.set_in(catalogue, room_id, way.direction())
 		holder.add_child(way)
 		way.stand_on(Placement.view_ground(view))
 		way.frame_node(Placement.view_ground(view))
@@ -694,9 +696,7 @@ func leaf_thickness() -> float:
 	return thickness_of(row, face)
 
 static func thickness_of(row_in: Dictionary, f: String) -> float:
-	var model: Variant = seated_leaf(row_in, f).get("model")
-	var size: Array = (model as Dictionary).get("size", []) if model is Dictionary and (model as Dictionary).get("size") is Array else []
-	return float(size[2]) if size.size() == 3 and float(size[2]) > 0.0 else LEAF_DEPTH
+	return DoorwayOpenings.thickness(seated_leaf(row_in, f))
 
 func draw_state(open: bool, found: bool) -> void:
 	InsideOnly.blind(self, HouseDoor.work_unseen_from(_catalogue, row, face, open), false)
@@ -921,10 +921,12 @@ func turns_away() -> bool:
 	var seat := hinge_of(row) if standing_in else face
 	var sides := TypedRead.dict(row, "faces")
 	var here := TypedRead.dict(sides, seat)
-	var frame := TypedRead.text(here, "frame")
-	if CaveMouth.knob_of(self, own_face()) != null or not sides.keys().any(func(other: String) -> bool: return other != seat and TypedRead.text(TypedRead.dict(sides, other), "frame") == frame):
+	if CaveMouth.knob_of(self, own_face()) != null or not (backed(sides, seat) or swings_into_open(here, hung_kind())):
 		return false
 	return TypedRead.text(here, "room") == held_from or open_from(here)
+
+static func swings_into_open(side: Dictionary, kind: String) -> bool:
+	return TypedRead.text(side, "wall") in OPEN_BEHIND and not kind in DoorwayOpenings.ROLLED and not kind in DoorwayOpenings.PARTED
 
 func open_from(side: Dictionary) -> bool:
 	if _doors == null or not _doors.has_method(&"is_open") or not _doors.has_method(&"key_of"):
@@ -1037,8 +1039,29 @@ class TowerGate:
 
 const PART_FOLDER: String = "house_parts/tharbad/"
 
+static func part_file(part: String) -> String:
+	return "res://assets/%s%s.glb" % [PART_FOLDER, part]
+
 static func part_mesh(part: String) -> Mesh:
-	return CaveKit.loaded(PART_FOLDER + part, "res://assets/%s%s.glb" % [PART_FOLDER, part])
+	return CaveKit.loaded(PART_FOLDER + part, part_file(part))
+
+const DOOR_MODELS: String = "res://data/door_models.json"
+
+static func leaf_files() -> Array[String]:
+	var files: Array[String] = []
+	for leaf_row: Variant in TypedRead.arr(WallKits.table(), "plain_leaves"):
+		var leaf: WallKits.Leaf = WallKits.leaf_from(leaf_row)
+		if leaf != null:
+			files.append(leaf.path)
+	for door: Variant in TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(DOOR_MODELS)), "doors").values():
+		files.append(TypedRead.text(TypedRead.dict_of(door), "model"))
+	for edge: String in HouseKitCrown.gate_models():
+		var gate: Dictionary = HouseKitCrown.gate_model(edge)
+		var leaves: Dictionary = TypedRead.dict(gate, "leaves")
+		for part: String in [TypedRead.text(leaves, "left"), TypedRead.text(leaves, "right"), TypedRead.text(gate, "gatehouse")]:
+			if not part.is_empty():
+				files.append(part_file(part))
+	return files
 
 static func part_piece(part: String, piece_name: String) -> MeshInstance3D:
 	var mesh := part_mesh(part)
@@ -1311,6 +1334,8 @@ func _on_secrets(_id: String, _direction: String) -> void:
 func refresh() -> void:
 	if not draws_face(row, face):
 		return
+	var face_row: Dictionary = TypedRead.dict(TypedRead.dict(row, "faces"), face)
+	InsideOnly.bury(self, BuriedWays.buried(_catalogue, own_room(), TypedRead.text(face_row, "dir")))
 	if label == null and _catalogue != null and is_found() and room_view() != null:
 		labelled(room_view())
 	draw_state(held_open or is_open(), is_found())
@@ -1357,8 +1382,9 @@ func leaf_kind() -> String:
 
 func leaf_material() -> String:
 	var leaf: Dictionary = seated_leaf(row, face)
-	if (leaf_kind() != str(leaf.get("kind", "")) or wears_timber_leaf()) and not str(leaf.get("found_material", "")).is_empty():
-		return str(leaf["found_material"])
+	var found_material: String = str(leaf.get("found_material", ""))
+	if not found_material.is_empty() and WayLid.FOUND_AS.has(str(leaf.get("found_leaf", ""))) and secret_way() and is_found():
+		return found_material
 	return str(leaf.get("material", ""))
 
 func wears_timber_leaf() -> bool:
@@ -1863,7 +1889,8 @@ func leaf_node(found: bool = false) -> Node3D:
 	var view: MapRoomView = room_view()
 	if mesh == null and view != null and WayLooks.build(view, node, Grid.SIDES.find(direction()), leaf, kind, leaf_material(),
 			Vector2(board.x, board.y), hung_from.family if hung_from != null else wall_family(view), secret_way() and not wears_timber_leaf(), _catalogue, found):
-		pass
+		if knob == null:
+			open_flat(node, seat)
 	elif mesh != null:
 		var box: AABB = mesh.get_aabb()
 		var piece := MeshInstance3D.new()
@@ -1880,9 +1907,8 @@ func leaf_node(found: bool = false) -> Node3D:
 				if piece.mesh.has_meta(LEAF_MODEL) else Palette.shade(null, RoomDoors.GATE_TIMBER, 1.0, 0.0, Palette.DETAIL_NONE)
 		piece.position = Vector3(board.x * 0.5, 0.0, size.z * 0.5)
 		node.add_child(piece)
-	elif kind in ["iron_gate", "portcullis"] and WayLid.bars_leaf() != null:
-		var bars: WallKits.Leaf = WayLid.bars_leaf()
-		var mesh_bars: Mesh = CaveKit.loaded("look/leaf/%s" % bars.path.get_file(), bars.path)
+	elif kind in ["iron_gate", "portcullis"] and WayLid.bars_mesh() != null:
+		var mesh_bars: Mesh = WayLid.bars_mesh()
 		var box_bars: AABB = mesh_bars.get_aabb()
 		var piece := MeshInstance3D.new()
 		piece.name = "LeafPiece"
@@ -1910,6 +1936,31 @@ func leaf_node(found: bool = false) -> Node3D:
 	if knob != null:
 		CaveMouth.knob_seat_leaves(node, knob, Vector2(board.x, board.y), view)
 	return node
+
+func open_flat(node: Node3D, seat: String) -> void:
+	var here := TypedRead.dict(TypedRead.dict(row, "faces"), seat)
+	if not folds_back(row, seat, str(node.get_meta(LEAF_KIND))) or not mouth_of(_catalogue, here).is_empty():
+		return
+	var window := window_transform(here)
+	for leaf: MeshInstance3D in hung_leaves(node):
+		if not Door.of(leaf).fixed:
+			Door.of(leaf).open_angle = flat_angle(window, leaf)
+
+static func folds_back(row_in: Dictionary, seat: String, kind: String) -> bool:
+	var sides := TypedRead.dict(row_in, "faces")
+	return TypedRead.text(TypedRead.dict(sides, seat), "wall") == "kit" and kind in WayLooks.HUNG_BY_THE_JAMB and not backed(sides, seat)
+
+static func flat_angle(window: Transform3D, leaf: MeshInstance3D) -> float:
+	var door: Door = Door.of(leaf)
+	var shut: AABB = WayLid.leaf_bounds(leaf, door.shut_transform())
+	var long: float = maxf(absf(shut.position.x - door.hinge.x), absf(shut.end.x - door.hinge.x))
+	var along: float = absf((window * (door.frame * door.hinge)).dot(window.basis.x))
+	var free: float = OverlaySchema.ROOM_HALF - along - absf(door.hinge.z)
+	return acos(-clampf(free / maxf(long, 0.001), 0.0, 1.0))
+
+static func backed(sides: Dictionary, seat: String) -> bool:
+	var frame := TypedRead.text(TypedRead.dict(sides, seat), "frame")
+	return sides.keys().any(func(other: String) -> bool: return other != seat and TypedRead.text(TypedRead.dict(sides, other), "frame") == frame)
 
 func hang_own_gate(node: Node3D, hung: Dictionary, of_face: String = face) -> void:
 	var mesh: Mesh = own_gate_mesh(hung)

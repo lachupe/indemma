@@ -84,7 +84,7 @@ func check_glows_fade(kind: String, more: Dictionary, windows: bool) -> void:
 	check(not icon.find_children("LampGlow*", "MeshInstance3D", true, false).is_empty(), "A lived-in %s has a lit porch lantern" % kind)
 	var lit: Array[GeometryInstance3D] = []
 	for node: Node in icon.find_children("*", "GeometryInstance3D", true, false):
-		if not node in icon.pieces:
+		if not (node is MeshInstance3D and icon.pieces.has(node as MeshInstance3D)):
 			lit.append(node as GeometryInstance3D)
 	check(not windows or lit.any(func(glow: GeometryInstance3D) -> bool: return glow is MultiMeshInstance3D), "The inn's model has lit windows")
 	icon.set_faded(true)
@@ -366,31 +366,6 @@ func hobbit_hole_models() -> void:
 	check("Turf" in long_names and "Door" in long_names and not "Model" in long_names, "A long one is the hill: %s" % [long_names])
 	long.free()
 	cosy_homes()
-	doors_to_the_green()
-	var hills: int = 0
-	var models: int = 0
-	for village: int in range(6):
-		for part: Array in TownModel.village(16.0, 16.0, {}, "village:test:%d" % village, true):
-			hills += 1 if str(part[2]) == "HillTurf" else 0
-			models += 1 if str(part[2]).begins_with("HillModel_") else 0
-	check(hills == 0 and models > 0, "A Shire village's houses are hobbit-house models, no built hill (the user, 2026-10-10): %d hills, %d models" % [hills, models])
-
-func doors_to_the_green() -> void:
-	var lots_seen: int = 0
-	var turned_away: Array[String] = []
-	var model: Dictionary = SmialModel.choose("house:test", TownModel.HILL_GROUND)
-	var out: Vector3 = model.get("out", Vector3.FORWARD)
-	for village: int in range(12):
-		var rng := RandomNumberGenerator.new()
-		rng.seed = village
-		for lot: Dictionary in TownModel.green_lots(Vector2(8.0, 8.0), rng):
-			var door: Vector3 = TownModel.hill_place(lot).basis * out
-			var facing: float = Vector2(door.x, door.z).normalized().dot((TownModel.GREEN - (lot["at"] as Vector2)).normalized())
-			lots_seen += 1
-			if facing < 0.99:
-				turned_away.append("%d at %s: %.2f" % [village, lot["at"], facing])
-	check(lots_seen >= 36 and turned_away.is_empty(), "Every hobbit hole of a Shire village shows its door to the green: %d of %d do not, %s" % [
-		turned_away.size(), lots_seen, turned_away.slice(0, 3)])
 
 func cosy_homes() -> void:
 	var square := Rect2(-8.0, -8.0, 16.0, 16.0)
@@ -544,24 +519,68 @@ func lighthouses(map: MapCatalogue) -> void:
 			"and at %s it stands as the model, %s tall" % [tower_from, icon.extent.size.y if icon != null else -1.0])
 
 func place_models(map: MapCatalogue) -> void:
-	var surface: GroundHeight.WorldSurfaceScript = map.layout.ground.land.surface if map.layout.ground != null else null
-	for room: String in ["mume:5449420", "mume:15593793", "mume:9580728", "mume:11981661", "mume:1817127", "mume:10673363"]:
-		var id: StringName = space_holding(map.layout, room)
-		var record: Dictionary = map.layout.space(id)
-		var model: String = str(record.get("model", ""))
-		var gem: Dictionary = surface.socket_of_space(str(id)) if surface != null else {}
-		check(((model.ends_with(".glb") and ResourceLoader.exists(model)) or bool(gem.get("drawn", false))) and record.get("display", "") == "portal",
-			"%s \"%s\" is a portal drawn by its own model: %s, %s, gem %s" % [id, record.get("name", ""), model, record.get("display"), gem.get("id", "none")])
-	var havens: Dictionary = map.layout.space(space_holding(map.layout, "mume:10673363"))
-	var outsides: Array = havens.get("hand_ways", [])
-	check(outsides.size() == 1 and str((outsides[0] as Dictionary).get("model", "")) == "res://assets/town/meshy-elven/Grey_Havens_City.glb",
-		"Forlond's outside at the North Gate is the elven city's model too: %s" % [outsides.map(func(each: Variant) -> String: return str((each as Dictionary).get("model", "none")))])
-	var left: PackedStringArray = []
+	var bare: PackedStringArray = []
+	var strayed: PackedStringArray = []
+	var stood: int = 0
+	var spent: PackedStringArray = []
 	for id: StringName in SpaceRead.space_ids(map.layout):
 		var record: Dictionary = map.layout.space(id)
-		if str(record.get("display", "")) == "portal" and str(record.get("icon", "")) in ["town", "village"] and not record.has("model"):
-			left.append("%s %s (%s)" % [id, record.get("name", ""), record.get("icon", "")])
-	print("Towns and villages still drawn by TownModel: %d\n  %s" % [left.size(), "\n  ".join(left)])
+		if str(record.get("display", "")) != "portal" or not str(record.get("icon", "")) in CaveMouth.SETTLEMENTS:
+			continue
+		var model: String = str(record.get("model", ""))
+		if model.ends_with(".glb"):
+			for way: Dictionary in ways_with_the_icon(map, id):
+				stood += 1
+				var drawn: String = model_drawn_at(map, id, way)
+				if drawn != model:
+					strayed.append("%s:%s %s draws %s, not %s" % [way["room"], way["dir"], id, drawn, model])
+			continue
+		if record.has("model"):
+			continue
+		var icon := PortalIcon.new()
+		icon.space = id
+		root.add_child(icon)
+		var row: Dictionary = CampOutside.row_of(record)
+		var asked: int = Time.get_ticks_usec()
+		var parts: Array[MiniatureMeshes.Part] = CampOutside.parts_in(row)
+		var loaded: int = Time.get_ticks_usec()
+		if not parts.is_empty():
+			CampOutside.outside_meshes(str(id), row)
+		var began: int = Time.get_ticks_usec()
+		icon.build(record, {})
+		var made: int = Time.get_ticks_usec()
+		Placement.drape(icon, icon.pieces, func(at: Vector3) -> float: return at.x * 0.1, 0.0, true)
+		spent.append("%s %.1f + %.1f + %.1f + %.1f" % [id, (loaded - asked) / 1000.0, (began - loaded) / 1000.0, (made - began) / 1000.0, (Time.get_ticks_usec() - made) / 1000.0])
+		if not icon.pieces.any(func(piece: MeshInstance3D) -> bool: return str(piece.get_meta("label", "")) == "Camp"):
+			bare.append("%s %s" % [id, icon.pieces.map(func(piece: MeshInstance3D) -> String: return str(piece.get_meta("label", "")))])
+		icon.free()
+	print("ways of towns and villages with a model of their own: %d" % stood)
+	print("small outsides, ms to load + to merge + to pour the houses and build + to lay on the land: %s" % ", ".join(spent))
+	check(stood > 0, "The layout has ways of towns and villages with a model of their own")
+	check(strayed.is_empty(), "Every way with a town's or village's icon draws the model its space has: %s" % [strayed])
+	check(bare.is_empty(), "Every town or village without a model is a small outside or a kit house: %s" % [bare])
+
+func ways_with_the_icon(map: MapCatalogue, id: StringName) -> Array[Dictionary]:
+	var record: Dictionary = map.layout.space(id)
+	var ways: Array[Dictionary] = []
+	for way: Dictionary in map.layout.portals_of(id):
+		if str(way["look"]) != "model" or GemStand.fronted_way(map.layout, str(id), str(way["room"])):
+			continue
+		if bool(way["front"]) and SpaceSchema.front_stair(record).is_empty() or not bool(way["front"]) and str(way["icon"]) == str(record["icon"]):
+			ways.append(way)
+	return ways
+
+func model_drawn_at(map: MapCatalogue, id: StringName, way: Dictionary) -> String:
+	var made := LocalSpaceRoot.new()
+	root.add_child(made)
+	var outer: StringName = map.layout.frame_of(str(way["room"]))
+	if bool(way["front"]):
+		made.configure(map, app.overlay, id, app.window.buildings, Vector3i.ZERO, outer)
+	else:
+		made.configure_portal(map, app.overlay, way, app.window.buildings, Vector3i.ZERO, outer)
+	var drawn: String = str(made.icon.get_meta("model", "none")) if made.icon != null else "nothing"
+	made.queue_free()
+	return drawn
 
 func check_blend(barrow: LocalSpaceRoot, space: StringName) -> void:
 	var layout: MapLayout = app.layout

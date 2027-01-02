@@ -418,10 +418,19 @@ def dark_tower(shape):
     doorway(mesh, door["wide"] / 2, door["tall"], outer, -half + 0.1, 0.62, 0.6, 0.0, slate_grey, "trim")
     mesh.box((-front - 0.1, door["tall"] + 0.6, -outer - 0.08), (front + 0.1, door["tall"] + 0.84, -half + 0.1), grey(0.9), "trim", CORE)
     mesh.box((-front, 0.0, -outer - 0.2), (front, 0.09, -outer + 0.3), grey(0.7), "trim", MIDDLE)
-    at, y = -door["wide"] / 2 - 0.33, 1.55
-    mesh.box((at - 0.19, y - 0.14, -outer - 0.035), (at + 0.19, y + 0.14, -outer + 0.02), grey(1.0), "accent", MIDDLE)
+    plaque(mesh, -door["wide"] / 2 - 0.33, 1.55, -outer)
+    for x, span, reach in ((-0.31, 0.14, 0.11), (-0.12, 0.21, 0.18), (0.25, 0.19, 0.14)):
+        mesh.box((x, 0.083, -outer - reach), (x + span, 0.094, -outer + 0.22), grey(0.95), "trim", FINE)
     rubble(mesh, rng, shape["rubble"])
     return mesh
+
+
+def plaque(mesh, x, y, z):
+    mesh.box((x - 0.19, y - 0.14, z - 0.035), (x + 0.19, y + 0.14, z + 0.02), grey(0.74), "accent", MIDDLE)
+    mesh.box((x - 0.163, y - 0.113, z - 0.042), (x + 0.163, y + 0.113, z - 0.03), (1.38, 1.4, 1.45), "accent", FINE)
+    for dx in (-0.146, 0.146):
+        for dy in (-0.096, 0.096):
+            mesh.box((x + dx - 0.012, y + dy - 0.012, z - 0.054), (x + dx + 0.012, y + dy + 0.012, z - 0.04), grey(0.68), "accent", FINE)
 
 
 def hollow(mesh, frame, at, half, low, high, side, level):

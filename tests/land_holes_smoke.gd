@@ -110,7 +110,31 @@ func run() -> void:
 	check_shell_well()
 	check_shell_wiring()
 	check_floor_rule()
+	check_court_cuts()
+	check_chasm_bridge()
 	end_test(1 if failed else 0)
+
+func check_court_cuts() -> void:
+	var courts := TypedRead.dict_of(JsonFile.fixed(RoomTown.COURTS))
+	for room: String in courts:
+		var view := MapRoomView.new()
+		view.id = room
+		view.surfaced = true
+		view.set_meta(DrawnGround.WALKED_FLOOR, func(_point: Vector3) -> float: return 0.0)
+		root.add_child(view)
+		RoomTown.build_town(view)
+		var court := TypedRead.dict(courts, room)
+		var hole := LandHoles.opening_of(view)
+		check(hole.has_area() and LandHoles.of_views({room: view}).size() == 1, "the surfaced court opens its crossing in the land")
+		var fading := 0
+		for course: Dictionary in TypedRead.arr(court, "courses"):
+			var side := Grid.SIDES.find(TypedRead.text(course, "side"))
+			if side >= 0:
+				var members := TypedRead.arr(view.side_followers, side)
+				check(not members.is_empty(), "each curtain follows the camera fade of its own side")
+				fading += members.size()
+		check(view.get_child_count() > fading, "the crossing stays under the traveller when both curtains fade")
+		view.queue_free()
 
 func cave_land() -> FrameLandFile:
 	var land := FrameLandFile.new()
@@ -183,16 +207,16 @@ func check_window(grid: LandCutGrid) -> void:
 	window.forget_detail()
 	check(window.image.get_pixel(0, 0).r == 0.0 and window.image.get_height() == side + grid.rows_at(side), "a forgotten mask leaves the cuts")
 
-func add_room(map: MapCatalogue, id: String, cell: Vector3i, exits: Dictionary) -> void:
+func add_room(map: MapCatalogue, id: String, cell: Vector3i, exits: Dictionary, server: String = "") -> void:
 	var built: Dictionary = {}
 	for direction: String in exits:
 		var hidden: bool = str(exits[direction]).begins_with("*")
 		built[direction] = {"flags": ["DOOR", "EXIT"] if hidden else ["EXIT"], "outgoing": [str(exits[direction]).trim_prefix("*")],
 			"door_name": "", "door_flags": ["HIDDEN"] if hidden else [], "fields": {}}
-	map.index_room({"room_id": id, "server_id": "", "name": "Room " + id, "attributes": {}, "map_position_enu": [cell.x, cell.y, cell.z],
+	map.index_room({"room_id": id, "server_id": server, "name": "Room " + id, "attributes": {}, "map_position_enu": [cell.x, cell.y, cell.z],
 		"fields": {"terrain": ["TUNNEL"], "description": [""]}, "exits": built})
 
-func cave_map(extra: Dictionary = {}, grounds: Dictionary = {}) -> MapCatalogue:
+func cave_map(extra: Dictionary = {}, grounds: Dictionary = {}, servers: Dictionary[String, String] = {}) -> MapCatalogue:
 	var map := MapCatalogue.new()
 	add_room(map, "1", Vector3i(0, 0, 0), {"east": "d1"})
 	var at: Dictionary = {"d": 2, "u": 6, "s": 10, "w": 14, "b": -1}
@@ -203,7 +227,7 @@ func cave_map(extra: Dictionary = {}, grounds: Dictionary = {}) -> MapCatalogue:
 		var up: String = letter + "1"
 		var down: String = letter + "0"
 		var x: int = int(at[letter])
-		add_room(map, up, Vector3i(10 + x, 0, 1), {"down": ("*" if letter == "s" else "") + down})
+		add_room(map, up, Vector3i(10 + x, 0, 1), {"down": ("*" if letter == "s" else "") + down}, servers.get(up, ""))
 		add_room(map, down, Vector3i(10 + x, 0, 0), {"up": up})
 		for id: String in [up, down]:
 			rooms.append(id)
@@ -352,3 +376,31 @@ func check_floor_rule() -> void:
 	check(surfaced.layout.ground.surfaced("b1"), "the ground reads the b1 record as surfaced")
 	check(LandHoles.room_well(surfaced, "b1", 1, Vector3i.ZERO, {}).is_empty(),
 		"a surfaced room is cut by the world terrain's own pass, not by a frame's well")
+
+func chasm_server() -> String:
+	var rooms: Dictionary = TypedRead.dict_of(TypedRead.dict_of(JsonFile.cached(BridgeCatalogue.PATH)).get("rooms", {}))
+	for key: Variant in rooms:
+		if TypedRead.text(TypedRead.dict_of(rooms[key]), BridgeCatalogue.UNDER) == BridgeCatalogue.CHASM:
+			return str(key).trim_prefix(RoomKey.SERVER_PREFIX)
+	return ""
+
+func land_under(map: MapCatalogue, id: String) -> Dictionary:
+	cave_frame(map, Vector2(-100.0, -100.0))
+	var rect: Rect2 = SurroundMesh.window_rect(map.layout.rect_of(id), Vector3i.ZERO)
+	var land: Dictionary = wired_land(map, true)
+	var made: Dictionary = (land["made"] as Dictionary).get("meshes", {})
+	check(not made.is_empty(), "the surround is made with its land")
+	var wells: Array[Rect2] = land["state"]["wells"]
+	var ground: Array = [made["land"]["ground"]] if not made.is_empty() else []
+	return {"well": wells.any(func(well: Rect2) -> bool: return well.is_equal_approx(rect)), "covered": mesh_over(ground, rect)}
+
+func check_chasm_bridge() -> void:
+	var server: String = chasm_server()
+	check(server != "", "the bridge catalogue names a room over a chasm")
+	var named: Dictionary[String, String] = {"b1": server}
+	var over: Dictionary = land_under(cave_map({"b1": {"bridge": true}}, {}, named), "b1")
+	check(over["well"] and over["covered"] == 0, "a bridge over a chasm has none of its frame's land under the deck: %s" % [over])
+	var other: Dictionary = land_under(cave_map({"b1": {"bridge": true}}), "b1")
+	check(not other["well"] and other["covered"] > 0, "a bridge the catalogue puts over no chasm keeps its frame's land: %s" % [other])
+	var plain: Dictionary = land_under(cave_map({}, {}, named), "b1")
+	check(not plain["well"] and plain["covered"] > 0, "a room that is no bridge keeps its land whatever the catalogue says: %s" % [plain])

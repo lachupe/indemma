@@ -1952,16 +1952,27 @@ class Placement:
 # --- An area of the real maps -------------------------------------------------------------------------------
 
 def load(args):
-    from bake.inputs.pandora_match import load_mmapper, overlay_keys, file_hash
+    from bake.inputs.pandora_match import load_mmapper, overlay_keys
+    from bake.shared import keys as room_keys
     with open(args.match, encoding='utf-8') as handle:
         match = json.load(handle)
     with open(args.areas, encoding='utf-8') as handle:
         configs = {cfg['name']: cfg for cfg in json.load(handle)['areas']}
-    if file_hash(args.map, 'sha1') != match['map']['sha1']:
-        raise SystemExit('%s is not the map %s was matched on: run tools/pandora_match.py again' % (args.map, args.match))
     mm = load_mmapper(args.map)
-    keys = overlay_keys(mm)
-    return match, configs, mm, keys
+    verdict, why = room_keys.lineage(mm, room_keys.read_lineage())
+    if verdict == 'other':
+        raise SystemExit('%s is of another lineage: %s' % (args.map, why))
+    return match, configs, mm, overlay_keys(mm)
+
+
+def match_problem(name, area, by_key):
+    missing = sorted({k for k in area.get('mask', ()) if k not in by_key}
+                     | {row[end] for kind in ('anchors', 'checks') for row in area.get(kind, ())
+                        for end in ('room', 'from') if row.get(end) and row[end] not in by_key})
+    if not missing:
+        return None
+    more = ' (+%d more)' % (len(missing) - 6) if len(missing) > 6 else ''
+    return '%s: match names rooms missing from the map (%s%s): run tools/pandora_match.py again' % (name, ', '.join(missing[:6]), more)
 
 
 def refusal(name, cfg, area, draft=False):
@@ -2132,6 +2143,9 @@ def build(name, cfg, area, match, mm, keys, pieces=None, storeys=None):
     """The area's section of the layer: (spaces, rooms, numbers, placement). `pieces` and `storeys` are the command
     line's, over the area's own: `storeys` "even" leaves the area's table out."""
     by_key = {k: i for i, k in keys.items()}
+    problem = match_problem(name, area, by_key)
+    if problem:
+        raise SystemExit(problem)
     said = cfg.get('place', {})
     # `place.release`: rooms of the area that are NOT of its space: they stand in the world, by a hand's position in a
     # layer over this one (Moria: Durin's Tower and the peak of Zirakzigil). Left out of the mask before anything is placed.

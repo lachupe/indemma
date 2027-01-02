@@ -204,6 +204,7 @@ func _init(holes: Array[Dictionary], look: Dictionary, noise_seed: int) -> void:
 			shell_wide = int(plane["wide"])
 			shell_deep = int(plane["deep"])
 			has_shell_plane = true
+			close_cells(TypedRead.arr(shell, "closed"))
 	sea_y = float(look.get("sea_y", NAN))
 	has_sea = has_sea and not is_nan(sea_y)
 	for wedge: Dictionary in look.get("wedges", []):
@@ -391,6 +392,15 @@ func in_void(at: Vector3) -> bool:
 			return true
 	return false
 
+func close_cells(cells: Array) -> void:
+	shell_points = shell_points.duplicate()
+	for cell: Rect2 in cells:
+		var first := Vector2i(((cell.position - Vector2(shell_x, shell_z)) / shell_step).floor()).max(Vector2i.ZERO)
+		var last := Vector2i(((cell.end - Vector2(shell_x, shell_z)) / shell_step).floor()).min(Vector2i(shell_wide, shell_deep) - Vector2i.ONE)
+		for j: int in range(first.y, last.y + 1):
+			for i: int in range(first.x, last.x + 1):
+				shell_points[j * shell_wide + i] = 1
+
 ## Whether the cave shell's rock owns window point `at` (FrameLandFile.shell_plane()): its plane says so, and in a frame the shell draws
 ## every point past the plane is the shell's too (the bake's plane holds the whole surround where kept rooms share the frame). False
 ## in a frame the shell does not draw.
@@ -402,6 +412,13 @@ func shell_at(at: Vector2) -> bool:
 	if i < 0 or j < 0 or i >= shell_wide or j >= shell_deep:
 		return true
 	return shell_points[j * shell_wide + i] == 1
+
+func rock_stands(at: Vector2) -> bool:
+	if not has_shell_plane:
+		return false
+	var i: int = floori((at.x - shell_x) / shell_step)
+	var j: int = floori((at.y - shell_z) / shell_step)
+	return i >= 0 and j >= 0 and i < shell_wide and j < shell_deep and shell_points[j * shell_wide + i] == 1
 
 ## Whether a point stands inside a hole cut out.
 func covered(at: Vector2) -> bool:

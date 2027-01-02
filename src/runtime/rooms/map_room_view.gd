@@ -8,6 +8,7 @@ const SIZE: float = Grid.SIZE
 var id: String = ""
 var play_zone: Dictionary = {}
 var people_floor: Dictionary = {}
+var on_building: bool = false
 var edge_layer: EdgeLayer = null
 var drawn_view_of: Callable
 var placed_in: StringName = MapLayout.WORLD
@@ -58,6 +59,7 @@ var deck_front: Dictionary = {}
 var roof_walk: RoofWalk = null:
 	set(value):
 		roof_walk = value
+		remove_meta(DrawnGround.WET_FLOOR)
 		if value == null:
 			remove_meta(DrawnGround.WALKED_FLOOR)
 		else:
@@ -226,11 +228,16 @@ func begin_build(catalogue: MapCatalogue, overlay: MapOverlay, room_id: String, 
 	built_facts = BuiltFacts.new()
 	ground_facts.catalogue_read = catalogue_of
 	_build_step = PIECE_GROUND
+	_ways_done = 0
+	way_started = null
+	_climbs = []
+	_climbs_planned = false
 	name = "MapRoom_" + id
 	_catalogue = catalogue
 	_buildings = index
 	play_zone = PlayZone.of(catalogue, id)
 	people_floor = PeopleFloor.of(catalogue, id)
+	on_building = TypedRead.text(TypedRead.dict(BakedRooms.record(catalogue, id, "look"), "stands_on"), "on") == "building"
 	roof_walk = RoofWalk.of(catalogue, id)
 	_side_records.clear()
 	side_standing = SidePieces.standing_in(catalogue, id)
@@ -245,6 +252,9 @@ func begin_build(catalogue: MapCatalogue, overlay: MapOverlay, room_id: String, 
 	terrain = BakedRooms.word(catalogue, id, "floor_terrain")
 	indoor = BakedRooms.indoor(catalogue, id)
 	surfaced = catalogue.layout.ground.surfaced(id)
+	if roof_walk == null and FrameLandFile.beach_floor(catalogue.layout, id):
+		set_meta(DrawnGround.WALKED_FLOOR, DrawnGround.beach_height.bind(catalogue.layout, id))
+		set_meta(DrawnGround.WET_FLOOR, DrawnGround.beach_wet.bind(catalogue.layout, id))
 	if surfaced:
 		Placement.keep_land(self, catalogue.layout)
 	sky = BakedRooms.look_sky(catalogue, id)
@@ -299,6 +309,9 @@ func begin_build(catalogue: MapCatalogue, overlay: MapOverlay, room_id: String, 
 	built_facts.record(self, catalogue, overlay, patch)
 	if phases != null: phases.lap(RoomPhases.FACTS)
 
+func tail_next() -> bool:
+	return _build_step == PIECE_TAIL
+
 func build_next_piece() -> bool:
 	var catalogue: MapCatalogue = _catalogue
 	var overlay: MapOverlay = _overlay
@@ -311,8 +324,7 @@ func build_next_piece() -> bool:
 	elif piece == PIECE_TAIL:
 		build_tail_piece(catalogue, overlay)
 	else:
-		build_ways_piece(catalogue, overlay)
-		return false
+		return build_ways_piece(catalogue, overlay)
 	return true
 
 func build_ground_piece(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
@@ -429,34 +441,80 @@ func build_tail_piece(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	FrameBudget.end(&"room.tail")
 	if phases != null: phases.lap(RoomPhases.TAIL)
 
-func build_ways_piece(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
-	for direction: String in vertical_exits:
-		var beside := roof_walk.way_at(direction) if roof_walk != null else Vector3.INF
+var houses_laid: Dictionary[String, HouseDraft] = {}
+var _ways_done: int = 0
+var way_started: WayBuilder.Started
+var _climbs: Array[PathClimbs.Climb] = []
+var _climbs_planned: bool = false
+
+func way_drafts() -> Array[WayDraft]:
+	var drafts: Array[WayDraft] = []
+	if way_started != null and way_started.draft != null:
+		drafts.append(way_started.draft)
+	for climb: PathClimbs.Climb in _climbs:
+		if climb.draft != null:
+			drafts.append(climb.draft)
+	return drafts
+
+func ways_wait() -> bool:
+	return way_drafts().any(func(draft: WayDraft) -> bool: return draft.waits())
+
+func ways_out_msec() -> int:
+	var longest: int = 0
+	for draft: WayDraft in way_drafts():
+		longest = maxi(longest, draft.out_msec())
+	return longest
+
+func build_ways_piece(catalogue: MapCatalogue, overlay: MapOverlay) -> bool:
+	if _ways_done < vertical_exits.size():
+		var direction: String = vertical_exits[_ways_done]
 		var climb := ModelTop.way_in_room(catalogue, id, direction)
-		if climb.is_finite():
-			beside = RoomGroundFrame.ground_node(self).transform.affine_inverse() * climb
-		var stepped := not climb.is_finite() and (roof_walk == null or (roof_walk.walked() and not beside.is_finite()))
-		if stepped and spiral_share.is_empty() and not RoomExits.in_piece(catalogue, id, direction):
-			var entry: Dictionary = KnownExits.entry(catalogue, id, direction)
-			build_vertical_exit(direction)
-			RoomExits.build_vertical_door(self, catalogue, entry, direction)
-		else:
-			var arrow: Label3D = way_arrow(direction)
-			arrow.position = (beside if beside.is_finite() else WayShape.point(anchors["exit:" + direction])) + Vector3.UP * 0.35
-			RoomGroundFrame.ground_node(self).add_child(arrow)
-		if KnownWays.shown(catalogue, id, direction, DiscoveryPolicy.of(catalogue)):
-			RoomExits.build_exit_marker(self, catalogue, direction, (climb if climb.is_finite() else WayShape.point(anchors["exit:" + direction])) + Vector3.UP)
-		elif anchors.has("exit:" + direction):
-			RoomExits.build_way_out_label(self, catalogue, direction, (climb if climb.is_finite() else WayShape.point(anchors["exit:" + direction])) + Vector3.UP)
-	if roof_walk == null or roof_walk.walked():
-		build_way_fills()
-		RoomWindows.build(self, catalogue)
-		PathClimbs.build(self, catalogue)
+		var stepped := stepped_way(catalogue, direction, climb)
+		if way_started == null and stepped:
+			way_started = begin_vertical_exit(direction)
+			if way_started != null and way_started.draft != null:
+				return true
+		build_way(catalogue, direction, climb, stepped)
+		way_started = null
+		_ways_done += 1
+		return true
+	if not _climbs_planned:
+		_climbs_planned = true
+		if roof_walk == null or roof_walk.walked():
+			build_way_fills()
+			RoomWindows.build(self, catalogue)
+			_climbs = PathClimbs.plan(self, catalogue)
+		if not way_drafts().is_empty():
+			return true
+	PathClimbs.hang(self, _climbs)
+	_climbs.clear()
 	if phases != null: phases.lap(RoomPhases.WAYS)
 	WayObject.hang_all(self, id, catalogue, overlay)
 	if RoomArea.built_interior(self):
 		RoomArea.of(self)
 	end_build()
+	return false
+
+func stepped_way(catalogue: MapCatalogue, direction: String, climb: Vector3) -> bool:
+	return not climb.is_finite() and (roof_walk == null or (roof_walk.walked() and not roof_walk.way_at(direction).is_finite())) \
+		and spiral_share.is_empty() and not RoomExits.in_piece(catalogue, id, direction)
+
+func build_way(catalogue: MapCatalogue, direction: String, climb: Vector3, stepped: bool) -> void:
+	if stepped:
+		if way_started != null:
+			finish_vertical_exit(way_started)
+		RoomExits.build_vertical_door(self, catalogue, KnownExits.entry(catalogue, id, direction), direction)
+	else:
+		var beside := roof_walk.way_at(direction) if roof_walk != null else Vector3.INF
+		if climb.is_finite():
+			beside = RoomGroundFrame.ground_node(self).transform.affine_inverse() * climb
+		var arrow: Label3D = way_arrow(direction)
+		arrow.position = (beside if beside.is_finite() else WayShape.point(anchors["exit:" + direction])) + Vector3.UP * 0.35
+		RoomGroundFrame.ground_node(self).add_child(arrow)
+	if KnownWays.shown(catalogue, id, direction, DiscoveryPolicy.of(catalogue)):
+		RoomExits.build_exit_marker(self, catalogue, direction, (climb if climb.is_finite() else WayShape.point(anchors["exit:" + direction])) + Vector3.UP)
+	elif anchors.has("exit:" + direction):
+		RoomExits.build_way_out_label(self, catalogue, direction, (climb if climb.is_finite() else WayShape.point(anchors["exit:" + direction])) + Vector3.UP)
 
 func reserve_piers(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	if not built_facts.wall_parts.is_empty() and CeilingScript.DwarvenHall.fitted(self, catalogue):
@@ -861,6 +919,13 @@ static func abuts(layout: MapLayout, id: String, side: int, across: String) -> b
 
 const OPENING_SLACK: float = 0.1
 
+static func dug_stair(catalogue: MapCatalogue, lower: String, upper: String) -> bool:
+	var up: Array[String] = ["up"]
+	var end: Dictionary = TypedRead.dict(WayRecords.ends(catalogue, lower, up), "up")
+	var shell: TileStore = TileStore.of(catalogue)
+	var passage: bool = TypedRead.text(end, "branch") == StairRun.PASSAGE
+	return passage and shell != null and shell.owns(lower) and shell.owns(upper)
+
 static func openings_of(catalogue: MapCatalogue, id: String, side: int, owner: String, blind: Array[Vector3] = [], passage: Array[Vector3] = []) -> Array[Vector3]:
 	var found: Array[Vector3] = []
 	var layout: MapLayout = catalogue.layout
@@ -891,7 +956,8 @@ static func openings_of(catalogue: MapCatalogue, id: String, side: int, owner: S
 		var high: float = float(window.get("height", 0.0))
 		var opening := Vector3(centre, float(window["width"]) * 0.5, drop + high)
 		found.append(opening)
-		if stair == "up" and StairRun.seen(catalogue, owner, far):
+		var barred: bool = WayRecords.shuts(row) or TypedRead.flag(face, "secret")
+		if stair == "up" and (StairRun.seen(catalogue, owner, far) or not barred and dug_stair(catalogue, owner, far)):
 			continue
 		if (owner == id or drop < -ElevationRead.SAME) and dark_behind(catalogue, owner, facing, far, high, not stair.is_empty()):
 			blind.append(opening)
@@ -990,7 +1056,7 @@ static func gate_hold(layout: MapLayout, id: String, side: int, gate: Dictionary
 static func way_well_name(direction: String) -> String:
 	return "Ascent" if direction == "up" else "Descent"
 
-func build_vertical_exit(direction: String) -> void:
+func begin_vertical_exit(direction: String) -> WayBuilder.Started:
 	var well := Node3D.new()
 	well.name = way_well_name(direction)
 	var ground: Node3D = RoomGroundFrame.ground_node(self)
@@ -1006,13 +1072,18 @@ func build_vertical_exit(direction: String) -> void:
 	if WayShape.drawn_room_end(anchor) or (anchor.has("ground_way") and not WayShape.arrow_only(anchor)):
 		stair_frames[direction] = stairs
 	if direction == "up" and BankMouth.from_room(room_build.catalogue, id):
-		return
+		return null
+	return WayBuilder.begin(self, well, stairs, direction, anchor)
+
+func finish_vertical_exit(started: WayBuilder.Started) -> void:
+	var direction: String = started.direction
+	var stairs: Node3D = started.stairs
 	var arrow: Label3D = way_arrow(direction)
-	arrow.position = WayBuilder.build(self, well, stairs, direction, anchor)
+	arrow.position = WayBuilder.finish(self, started)
 	var head: MeshInstance3D = WayModel.head_of(self, direction)
 	var mouth: Dictionary = WayModel.mouth(self, head) if head != null else {}
 	if not mouth.is_empty():
-		var into: Transform3D = ground.transform * well.transform * stairs.transform
+		var into: Transform3D = RoomGroundFrame.ground_node(self).transform * started.well.transform * stairs.transform
 		arrow.position = into.affine_inverse() * ((mouth["frame"] as Transform3D).origin + Vector3.UP * WayModel.ARROW_OVER_MOUTH)
 	stairs.add_child(arrow)
 

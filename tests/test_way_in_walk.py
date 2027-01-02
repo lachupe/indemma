@@ -30,6 +30,28 @@ class WallFreed(unittest.TestCase):
         self.assertEqual([q[:2] for q in kept], [("1", "9"), ("9", "1"), ("3", "4")])
 
 
+class TouchingWayIn(unittest.TestCase):
+    """A miniature drawn against the room it is entered from: the height step's own floors stand further apart than a walk."""
+
+    def step(self, land_rooms):
+        from bake.planes import room_planes
+        from bake.surface import surface_bake
+
+        def room(i, y, floor, exits=()):
+            return {"id": i, "x": 5, "y": y, "terrain": "FIELD", "f": floor, "name": "Room " + i, "exits": list(exits)}
+        rooms = [room("1", 6, 38.5), room("2", 5, 36.0, [("north", ["1"], []), ("south", ["3"], [])]), room("3", 4, 30.0)]
+        inputs = surface_bake.synthetic({"west": 0, "east": 12, "south": 0, "north": 12}, rooms, land=30.0)
+        inputs.update(land_rooms=land_rooms, realised=list(land_rooms))
+        planes = room_planes.solve(inputs, {}, {"1", "3"}, {}, say=lambda m: None)
+        return planes["2"][0] - planes["3"][0]
+
+    def test_it_is_a_walk_too(self):
+        self.assertLessEqual(self.step({"3": {"space": "space:made-up", "lift": 0.0, "scale": 0.5}}), WALK_CAP + 0.06)
+
+    def test_two_rooms_of_the_land_keep_the_step_their_heights_state(self):
+        self.assertGreater(self.step({}), WALK_CAP + 0.06)
+
+
 class WayInWalk(unittest.TestCase):
     def faults(self, floors, land=("2",), way="east", flags=()):
         room = SimpleNamespace(id="1", exits=[MapExit(way, ("2",), tuple(flags), (), None)])

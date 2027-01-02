@@ -6,6 +6,7 @@ from bake.shared import words
 
 PLACE_WORDS = {side: (side, side + "ern") for side in ("north", "south", "east", "west")}
 DIRECTION_WORDS = {side: (*place, side + "ward", side + "wards") for side, place in PLACE_WORDS.items()}
+STANDS = re.compile(r"\bmountains?\s+(?:walls?|ris(?:e|es|ing))\b")
 ALL_SIDES = re.compile(r"\b(?:on (?:either|both|all|every) sides?|(?:either|both|all|every) sides? of|all (?:a)?round|on all hands)\b")
 
 
@@ -21,6 +22,14 @@ def side_sentences(text, side, whole=None, without=None, directions=DIRECTION_WO
     if without is not None:
         out = [" ".join(c for c in words.clauses_of(piece) if not without.search(c)) if without.search(piece) else piece for piece in out]
     return " ".join(piece for piece in out if piece)
+
+
+def raised_sentences(text, side):
+    base = side_sentences(text, side, directions=PLACE_WORDS)
+    heading = re.compile(r"\b%swards?\b" % side)
+    stands = [c for sent in re.split(r"(?<=[.!?])\s+", (text or "").lower()) if heading.search(sent) for c in words.clauses_of(sent)
+              if heading.search(c) and STANDS.search(c) and not words.ELSEWHERE.search(c) and c not in base]
+    return " ".join([base] + stands).strip()
 
 
 def near_sentences(text, side):

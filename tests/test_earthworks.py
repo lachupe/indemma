@@ -231,6 +231,7 @@ class Made(unittest.TestCase):
         with mock.patch.object(side_frames.pw, "load_world", return_value={"rooms": {}}), mock.patch.multiple(side_frames.side_hand, **hand), \
                 mock.patch.object(side_frames.landform_field, "hill_and_dry", return_value=(set(), {})), \
                 mock.patch.object(side_frames.way_records, "sides", return_value={}), mock.patch.object(side_frames, "lay_frames", return_value=[]), \
+                mock.patch.object(side_frames.city_ring, "street_plots", return_value=[]), \
                 mock.patch.object(earthworks_spec, "on_map", return_value=stated), \
                 mock.patch.object(fl, "run", side_effect=lambda *_args, works, **_named: given.append(works) or blank):
             side_frames.lay("", table, "", "", town={}, land=("", None, {}), dikes=told)

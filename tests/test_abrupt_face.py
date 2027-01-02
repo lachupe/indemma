@@ -258,7 +258,7 @@ class HillHolds(unittest.TestCase):
         from types import SimpleNamespace
         from bake.planes import canyon_planes
         ctx = SimpleNamespace(canyon_held=np.array([[True, False, False]]), hill_held=np.array([[False, True, True]]),
-                              region=np.array([[True, True, False]]), canyon_part=np.array([[af.WALL, af.FREE, af.FREE]]),
+                              rim_held=np.zeros((1, 3), bool), region=np.array([[True, True, False]]), canyon_part=np.array([[af.WALL, af.FREE, af.FREE]]),
                               h_style=np.array([[4., 7., 8.]]), j0=0, i0=0, report={}, canyon_report={})
         held, _ = canyon_planes.result(ctx)
         guard = af.Guard(ctx.region.shape, held['columns'], held['values'], held['parts'], held['soft'])

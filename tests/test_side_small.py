@@ -359,6 +359,76 @@ class LegendHouse(unittest.TestCase):
         self.assertFalse(sm.under_model(self.face("a", {"face": "b", "doorway": False}), {"blocker": sk.KIT, "entrance": {}}, {}))
         self.assertFalse(sm.legend_house_face(self.EDGE))         # a way laid by its pair's key: both faces, never held whole
 
+    def plot(self, row=(3.5, 5.5, 1, 1), k="a", plots=("home",), door="n200x270", floor=0.0, **more):
+        from bake.side_pieces import side_portals as spo
+        e = spo.one_face({**self.EDGE, "home": {"face": "b", "doorway": True}, **more}, k)
+        return sm.plot_faces([e], self.table(row, plots, door, floor))[0]
+
+    def table(self, row=(3.5, 5.5, 1, 1), plots=("home",), door="n200x270", floor=0.0):
+        ground = [floor, floor, 0, 0, "open"]
+        return {"plots": [{"rooms": list(plots), "design": "house-stone-kept-dunedain-3.2.2.1.0-s1-100x100-0.0.%s" % door}],
+                "frames": {"space:town": {"rooms": {"street": [*row, *ground]}},
+                           "space:home": {"kind": "legendhome", "entrance": "home", "front": {"room": "street", "dir": "south"},
+                                          "rooms": {"home": [0, 0, 1, 1, 0.0, 0.0, 0, 0, "roofed"]}}}}
+
+    def test_the_street_face_before_a_plot_home_is_the_houses(self):
+        made = self.plot()
+        self.assertEqual(made["home"]["house"], "plot")
+        self.assertTrue(sm.legend_house_face(made))
+        self.assertTrue(sm.under_model(made, {"blocker": sk.KIT, "entrance": {}}, {}))
+
+    def test_a_home_on_no_plot_and_the_homes_own_face_keep_their_walls(self):
+        self.assertFalse(sm.legend_house_face(self.plot(plots=("other",))))
+        self.assertFalse(sm.legend_house_face(self.plot(k="b")))
+
+    def test_a_covered_way_to_a_plot_home_keeps_its_wall(self):
+        self.assertFalse(sm.legend_house_face(self.plot(discovery={"covered_a": True})))
+
+    def test_a_plot_home_that_does_not_close_the_face_whole_leaves_its_wall(self):
+        self.assertFalse(sm.legend_house_face(self.plot(row=(3, 5.5, 2, 1))))       # wider than the home
+        self.assertFalse(sm.legend_house_face(self.plot(row=(3.25, 5.5, 1, 1), door="n200x270m400")))
+        self.assertTrue(sm.legend_house_face(self.plot(row=(3.5, 5.5, 1, 0.5))))      # the depth away from the home does not count
+
+    def test_a_half_face_is_the_homes_only_with_the_homes_door_at_its_way(self):
+        self.assertFalse(sm.legend_house_face(self.plot(row=(3.5, 5.5, 0.5, 1))))
+        self.assertTrue(sm.legend_house_face(self.plot(row=(3.5, 5.5, 0.5, 1), door="n200x270m400")))
+        self.assertFalse(sm.legend_house_face(self.plot(row=(3.5, 5.5, 0.5, 1), door="n200x270p400")))
+        self.assertFalse(sm.legend_house_face(self.plot(door="n200x270m400")))
+
+    def test_a_plot_home_on_another_floor_or_with_its_door_elsewhere_leaves_the_wall(self):
+        self.assertTrue(sm.legend_house_face(self.plot(floor=0.0)))
+        self.assertFalse(sm.legend_house_face(self.plot(floor=1.0)))
+        self.assertFalse(sm.legend_house_face(self.plot(door="e200x270")))
+
+    def test_the_side_stage_marks_the_faces_of_plot_homes(self):
+        import json
+        import os
+        import tempfile
+
+        from bake.shared import world_io
+        from bake.side_pieces import side_portals as spo
+        from bake.sockets import gem_fronts
+
+        class Reached(Exception):
+            pass
+
+        face = spo.one_face({**self.EDGE, "home": {"face": "b", "doorway": True}}, "a")
+        stubs = {name: mock.MagicMock() for name in ("drawn_floors", "sk", "pw", "landform_field", "side_open", "way_records", "side_miniature",
+                                                     "sc_city", "plan_of", "portals", "support", "rim")}
+        stubs["pw"].load_world.return_value = {"rooms": {}}
+        stubs["plan_of"].return_value = {"off": [], "sides": {}}
+        stubs["side_miniature"].unbodied.return_value = [face]
+        stubs["rim"].open_sides.side_effect = Reached
+        with tempfile.TemporaryDirectory() as out_dir, mock.patch.multiple(sp, **stubs), mock.patch.object(world_io, "WorldFolder"), \
+                mock.patch.object(world_io, "surface_of"), mock.patch.object(gem_fronts, "after_fit"), \
+                mock.patch.object(sp.sc, "load_plates", return_value={}), \
+                mock.patch.object(world_io, "parse_edges", return_value={**self.table(), "edges": []}):
+            with open(os.path.join(out_dir, "heights.json"), "w", encoding="utf-8") as handle:
+                json.dump({"rooms": {}}, handle)
+            with self.assertRaises(Reached):
+                sp.stage("map", out_dir, "overlays", None)
+        self.assertEqual([e["home"].get("house") for e in stubs["rim"].open_sides.call_args.args[2]], ["plot"])
+
 
 class ModelReach(unittest.TestCase):
     """Decision 9 (batch D4b, MAPEDIT.1144/1145, decided by Fable 2026-11-26), by spans (Fable's houses review, 2026-12-02): a building model's

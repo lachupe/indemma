@@ -3,6 +3,7 @@ extends Node3D
 
 
 const Filler = preload("res://src/runtime/world/map_filler.gd")
+const WaterReachesScript = preload("res://src/runtime/world/water_reaches.gd")
 const GROVE_MODELS: Dictionary[String, String] = {"pine": "trees_1119_pine", "oak": "trees_1119_broad_oak", "beech": "trees_1119_beech"}
 const RoomCeiling = preload("res://src/runtime/rooms/room_ceiling.gd")
 
@@ -576,6 +577,8 @@ static func gather_some(state: Dictionary, until: int) -> bool:
 			var resolved: Dictionary = overlay.resolve(catalogue, id) if overlay != null and known else {}
 			if known and bool(state["land"]):
 				(state["wells"] as Array[Rect2]).append_array(LandHoles.room_well(catalogue, id, int(state["storey"]), origin, resolved))
+				if BridgeCatalogue.over_chasm(catalogue, id):
+					(state["wells"] as Array[Rect2]).append(rect)
 			if overlay != null and known:
 				if resolved.get("ceiling_unseen") == true and not (resolved.get("ceiling_rise") is float or resolved.get("ceiling_rise") is int):
 					hole["dark"] = true
@@ -635,7 +638,7 @@ static func held_in(window: MapWindow, space: StringName) -> Dictionary[String, 
 
 static func land_lays_floor(state: Dictionary, lands: FrameLandFile, id: String, rect: Rect2) -> bool:
 	var space: StringName = state["space"]
-	return TypedRead.dict(state, "left").has(id) or (TypedRead.flag(state, "land") and lands.banked_room(space, id, rect))
+	return TypedRead.dict(state, "left").has(id) or (TypedRead.flag(state, "land") and (lands.banked_room(space, id, rect) or lands.beach_room(space, id)))
 
 static func left_to_land(window: MapWindow, space: StringName) -> Dictionary[String, bool]:
 	var held: Dictionary[String, bool] = held_in(window, space)
@@ -745,7 +748,8 @@ static func gather_end(state: Dictionary) -> Dictionary:
 	if bool(state["land"]):
 		look["land_cap"] = {"file": frame_land, "frame": str(space), "origin": origin, "storey": storey}
 	if SurroundMesh.shelled(frame_land, space, storey):
-		look["shell_plane"] = {"file": frame_land, "frame": str(space), "storey": storey, "origin": origin}
+		look["shell_plane"] = {"file": frame_land, "frame": str(space), "storey": storey, "origin": origin,
+			"closed": closed_cells(catalogue, window, space, storey)}
 	if bool(state["has_sea"]) and not bool(state["land"]):
 		var level: float = SeaRead.sea_level(catalogue.layout, space, storey)
 		if not is_nan(level):
@@ -758,6 +762,8 @@ static func gather_end(state: Dictionary) -> Dictionary:
 				if free:
 					holes.append(seed)
 			look["sea_y"] = level - RectIndex.units(origin).y
+	look["relief"] = layout.ground
+	look["way_land"] = WayLand.of(catalogue, window, space, storey, ways_in_sight(catalogue, window, space, storey, str(state["entered"])))
 	var seed: int = hash(str(space))
 	var job := {"views": views_of(catalogue, window, space, state["wedges"]),
 		"frame_land": state["land"], "grounds": land["grounds"], "storey": storey, "floors": job_floors(state, holes)}
@@ -797,7 +803,10 @@ static func other_ways(known: Dictionary, catalogue: MapCatalogue, window: MapWi
 	other["holes"] = holes
 	other["way_holes"] = way_holes
 	var job: Dictionary = (known["job"] as Dictionary).duplicate()
-	job["cache"] = cache_of(int(known["seed"]), known["look"], holes, known["land"])
+	var look: Dictionary = (known["look"] as Dictionary).duplicate()
+	look["way_land"] = WayLand.of(catalogue, window, space, storey, ways_in_sight(catalogue, window, space, storey))
+	other["look"] = look
+	job["cache"] = cache_of(int(known["seed"]), look, holes, known["land"])
 	other["job"] = job
 	return other
 
@@ -841,7 +850,7 @@ func restore(known: Dictionary, catalogue: MapCatalogue, window: MapWindow) -> v
 
 static func ways_in_sight(catalogue: MapCatalogue, window: MapWindow, space: StringName, storey: int, entered: String = "") -> Array:
 	var land: FrameLandFile = FrameLandFile.of(catalogue)
-	var ways: Array = land.way_out_cells(space)
+	var ways := land.way_out_cells(space).filter(func(way: Array) -> bool: return not CaveSecretFaces.closes(catalogue, str(way[0]), str(way[1])))
 	var layout: MapLayout = catalogue.layout
 	var from: String = seen_from(window, entered)
 	if ways.is_empty() or not layout.room_table.has(from) or layout.frame_of(from) != space or not SurroundMesh.shelled(land, space, storey):
@@ -849,6 +858,15 @@ static func ways_in_sight(catalogue: MapCatalogue, window: MapWindow, space: Str
 	var here: Vector2 = SurroundMesh.window_rect(layout.rect_of(from), window.origin).get_center()
 	return ways.filter(func(way: Array) -> bool:
 		return layout.room_table.has(str(way[0])) and mouth_in_sight(here, SurroundMesh.window_rect(layout.rect_of(str(way[0])), window.origin), str(way[1])))
+
+static func closed_cells(catalogue: MapCatalogue, window: MapWindow, space: StringName, storey: int) -> Array[Rect2]:
+	var none: Array[Dictionary] = []
+	var closed := FrameLandFile.of(catalogue).way_out_cells(space).filter(func(way: Array) -> bool:
+		return CaveSecretFaces.closes(catalogue, str(way[0]), str(way[1])))
+	var cells: Array[Rect2] = []
+	for tile: Dictionary in way_tiles(catalogue, window, space, storey, none, closed):
+		cells.append(tile["rect"])
+	return cells
 
 static func mouth_in_sight(here: Vector2, room: Rect2, side: String) -> bool:
 	if not SIDE_FACING.has(side):
@@ -1120,7 +1138,9 @@ static func keep(made: Dictionary, cache: String) -> Dictionary:
 		"tops": made["tops"], "over": made["over"], "grid_origin": made["grid_origin"], "columns": made["columns"], "rows": made["rows"],
 		"vertices": made["vertices"], "rock_points": made["rock"], "ground_points": made["ground"], "make_ms": made["ms"],
 		"tiles": made["tiles"], "sea": made["meshes"]["sea"], "sea_y": made.get("sea_y", NAN),
-		"field": made.get("field", null), "land": made["meshes"]["land"], "land_key": made["land_key"]}
+		"field": made.get("field", null), "land": made["meshes"]["land"], "land_key": made["land_key"],
+		"way_land": made["meshes"]["way_land"], "way_water": made["meshes"]["way_water"],
+		"way_trees": made["way_trees"]}
 	_made[cache] = kept
 	_made_order.erase(cache)
 	_made_order.append(cache)
@@ -1169,6 +1189,23 @@ func take(made: Dictionary, job: Dictionary) -> void:
 		DrawReach.none(ground)
 		ground.layers = RenderLayers.OUTSIDE_LAYER
 		body.add_child(ground)
+	if kept["way_land"] != null:
+		var beyond := MeshInstance3D.new()
+		beyond.name = "WayLand"
+		beyond.mesh = kept["way_land"]
+		beyond.material_override = frame_material(looks["ground"], true)
+		DrawReach.none(beyond)
+		beyond.layers = RenderLayers.OUTSIDE_LAYER
+		body.add_child(beyond)
+	plant_groves(TypedRead.dict(kept, "way_trees"))
+	if kept["way_water"] != null:
+		var sheet := MeshInstance3D.new()
+		sheet.name = "WayWater"
+		sheet.mesh = kept["way_water"]
+		sheet.material_override = WaterReachesScript.dressed(sheet, MaterialLibrary.fresh())
+		DrawReach.none(sheet)
+		sheet.layers = RenderLayers.OUTSIDE_LAYER
+		body.add_child(sheet)
 	city.follow(frame, map_window.origin, _catalogue, threaded)
 	waters.take(kept, job)
 	tufts.add_cover({} if bool(job.get("frame_land", false)) else kept["cover"])
@@ -1210,7 +1247,7 @@ func plant_groves(trees: Dictionary) -> void:
 			DrawReach.tree(layer)
 			body.add_child(layer)
 
-func frame_material(fallback: ShaderMaterial) -> ShaderMaterial:
+func frame_material(fallback: ShaderMaterial, rocky: bool = false) -> ShaderMaterial:
 	if _catalogue == null or RenderPath.method() == "gl_compatibility":
 		return fallback
 	var maps := TypedRead.dict_of(_catalogue.derived_get(RoomAttach.FLOOR_MAPS, GroundProducer.LAND))
@@ -1237,11 +1274,12 @@ func frame_material(fallback: ShaderMaterial) -> ShaderMaterial:
 		"frame_cover": cover, "cover_scale": scale_uv, "cover_corner": corner,
 		"gravel_sample": RoomAttach.floor_sample(CoverCodecs.LAYER_GRAVEL),
 		"rock_sample": RoomAttach.floor_sample(CoverCodecs.LAYER_ROCK),
+		"sand_sample": RoomAttach.floor_sample(CoverCodecs.LAYER_SAND),
 		"use_texture": false, "gs_albedo_map": maps["gs_albedo_map"],
 		"grass_sample": RoomAttach.floor_sample(CoverCodecs.LAYER_GRASS_SHORT),
 		"soil_sample": RoomAttach.floor_sample(CoverCodecs.LAYER_WORN_GROUND),
 		"soil_origin": Vector2(origin.x, -origin.y) * Grid.SIZE,
-		"way_roads": road_texture(roads), "way_road_count": roads.size(),
+		"way_roads": road_texture(roads), "way_road_count": roads.size(), "rock_by_alpha": rocky,
 	})
 
 static func way_roads(catalogue: MapCatalogue, file: FrameLandFile, space: StringName, origin: Vector3i) -> Array[PackedColorArray]:

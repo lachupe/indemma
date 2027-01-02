@@ -77,13 +77,19 @@ left natural or dug rough stands in hexagonal columns (`bake/cave_shell/field.py
 
 They are not kept alone: they are slices of the cave shell's two texture arrays, which hold every cave surface stacked top to
 bottom, a 1024 slice each in `bake/cave_shell/tone.py` `LAYERS`' order (the land's rock, ice, hewn, earth, mud, wood, bark, web, granite, marble,
-basalt, limestone, chalk, sandstone, slate, obsidian), imported as `2d_array_texture` (16 vertical slices) and read whole by `CaveShellDraw.CAVE_STONES` (each point of the shell takes its room's
+basalt, limestone, chalk, sandstone, slate, obsidian, rust), imported as `2d_array_texture` (17 vertical slices) and read whole by `CaveShellDraw.CAVE_STONES` (each point of the shell takes its room's
 surface, `layers_at()`). Without them the shell is the palette's flat colour.
 
 | File | Made from | Channels |
 | --- | --- | --- |
-| `cave_stones_albedo_height.png` (1024 x 16384) | rock_albedo_height.png, Ice001, Rock050, **Ground103**, **Ground051**, **Wood062**, **WovenBoughs** (Color, Displacement), the drawn web, **Granite005A** (Color) and **Rock028** (Displacement) as a dark neutral grey repeated 2 x 2, **Marble012**, **Rock035**, then the ground pack's Rock051 (limestone, chalk, sandstone, slate) and Rock035 (obsidian) turned to their rocks' colours | rgb colour, a height |
-| `cave_stones_normals.png` (1024 x 16384) | mountain_normals.png, the NormalGL maps (granite's from Rock028, repeated 2 x 2), the web's and the ground pack's | rg normal x, y; b 128, a 255 |
+| `cave_stones_albedo_height.png` (1024 x 17408) | rock_albedo_height.png, Ice001, Rock050, **Ground103**, **Ground051**, **Wood062**, **WovenBoughs** (Color, Displacement), the drawn web, **Granite005A** (Color) and **Rock028** (Displacement) as a dark neutral grey repeated 2 x 2, **Marble012**, **Rock035**, then the ground pack's Rock051 (limestone, chalk, sandstone, slate) and Rock035 (obsidian) turned to their rocks' colours, then **Rust002** | rgb colour, a height |
+| `cave_stones_normals.png` (1024 x 17408) | mountain_normals.png, the NormalGL maps (granite's from Rock028, repeated 2 x 2), the web's, the ground pack's and Rust002's | rg normal x, y; b 128, a 255 |
+
+## Cave surface: rusted metal (MAPEDIT.1837, 2026-12-31)
+
+Picked by look from ambientCG's Rust001 to Rust010 (keep/downloads/cc0-cave-rust-2026-12-31, PROVENANCE.md): **Rust002**, dark, flaking and even,
+with no grid where it repeats. The shell draws it where a room's words make its walls of rusted metal (`bake/cave_shell/tone.py`
+`hollow_of_text()`): the Tube under Tharbad. CC0 1.0 (https://ambientcg.com/view?id=Rust002). Packed by `tools/pack_cave_stone.py` as the stones above.
 
 ## Cave rock: limestone, chalk, sandstone, slate and obsidian (FEAT.453 step 4, 2026-12-17)
 

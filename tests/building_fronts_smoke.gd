@@ -57,6 +57,7 @@ func run() -> void:
 				row["room"], row["dir"], row["space"], row["rise"], row["base_over_floor"], row["land_over_base"]])
 	towns_alone(loaded["catalogue"], loaded["overlay"])
 	kit_homes(loaded["catalogue"], loaded["overlay"], census["rows"])
+	laid_later(loaded["catalogue"], loaded["overlay"])
 	print("building_fronts_smoke: %s" % JSON.stringify(counts, "", true))
 	end_test(1 if failed else 0)
 
@@ -129,6 +130,55 @@ func kit_homes(catalogue: MapCatalogue, overlay: MapOverlay, rows: Array) -> voi
 		plans.erase(str(SMALL_ROOM_HOME))
 	else:
 		plans[str(SMALL_ROOM_HOME)] = own
+
+func stood(made: LocalSpaceRoot, catalogue: MapCatalogue, overlay: MapOverlay, id: StringName, buildings: BuildingIndex) -> LocalSpaceRoot:
+	made.configure(catalogue, overlay, id, buildings, Vector3i.ZERO, MapLayout.WORLD)
+	return made
+
+func marks(made: LocalSpaceRoot) -> Array:
+	return [made.has_meta(ModelFooting.DRAWN_OPENING), made.icon.has_meta(BuildingFront.STRUCTURE_META),
+		made.icon.find_children("*", "", true, false).size()]
+
+func in_tree() -> LocalSpaceRoot:
+	var made := LocalSpaceRoot.new()
+	root.add_child(made)
+	return made
+
+func laid_later(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
+	var buildings := BuildingIndex.new()
+	buildings.configure(catalogue)
+	for id: StringName in SpaceRead.space_ids(catalogue.layout):
+		var record: Dictionary = catalogue.layout.space(id)
+		if not str(record.get("icon", "")) in ModelFooting.SETTLED or str(record.get("display", "portal")) != "portal":
+			continue
+		var at_once: LocalSpaceRoot = stood(in_tree(), catalogue, overlay, id, buildings)
+		if at_once.icon == null or not at_once.has_meta(ModelFooting.DRAWN_OPENING):
+			at_once.free()
+			continue
+		var expected: Array = marks(at_once)
+		at_once.free()
+		var made: LocalSpaceRoot = in_tree()
+		made.icon = PortalIcon.new()
+		made.add_child(made.icon)
+		var placeholder: PortalIcon = made.icon
+		made.lay_later(DrapeJob.new(placeholder, placeholder.pieces, func(_at: Vector3) -> float: return 0.0, 0.0))
+		stood(made, catalogue, overlay, id, buildings)
+		placeholder.free()
+		var waiting: Array[Callable] = made.after_lay.duplicate()
+		made.lay_later(DrapeJob.new(made.icon, made.icon.pieces, func(_at: Vector3) -> float: return 0.0, 0.0))
+		for then: Callable in waiting:
+			made.once_laid(then)
+		check(not made.icon.visible and not marks(made)[0] and not marks(made)[1], "%s is hidden and unmarked until its land is applied: %s" % [id, marks(made)])
+		var frames: int = 0
+		while made.lay != null and frames < 2000:
+			made.lay_on()
+			frames += 1
+			OS.delay_msec(1)
+		check(made.lay == null and made.icon.visible and marks(made) == expected,
+			"%s laid later is shown with its door, opening and structure mark as laid at once: %s, %s" % [id, marks(made), expected])
+		made.free()
+		return
+	check(false, "the map has a village or town drawn with an opening")
 
 func home_stands(row: Dictionary, label: String) -> void:
 	print("  kit home %s: off %s aside %s turned %s" % [label, row.get("off", "-"), row.get("aside", "-"), row.get("facing_error", "-")])

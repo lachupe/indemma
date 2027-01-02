@@ -5,7 +5,7 @@ extends RefCounted
 # data/asset-provenance.json, meshy-community-hobbit-houses-2026-10-10; the four of 2026-10-07 were "too catrooney and
 # bright") -- turf domes and mossy mounds with round doors, a stone cottage under turf, a round house woven with roots,
 # small thatched round houses -- in place of the hill Smial makes where a hobbit's house is drawn as its model
-# (PortalIcon), among a Shire village's houses (TownModel), and over the rooms of one drawn in place (MapRoof's
+# (PortalIcon), and over the rooms of one drawn in place (MapRoof's
 # build_turf_model(), off while the character is inside), where Settlements.is_smial() says a hole, which is in the Shire. Outside the Shire, a
 # home named a hobbit hole or a smial (Settlements.is_home(): two in Bree-land) is one of the two small ones, drawn small
 # on its square (cosy()), since 2026-10-07: "I guess we can lift my rule, but may be pick some very small very cozy

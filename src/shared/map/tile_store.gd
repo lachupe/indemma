@@ -254,6 +254,9 @@ func door_clear(id: String, side: String) -> Vector3:
 	var clear: Array = (doors.get("%s:%s" % [id, side], {}) as Dictionary).get("clear", [1.5, 2.6, 0.8])
 	return Vector3(float(clear[0]), float(clear[1]), float(clear[2]))
 
+func door_tone(id: String, side: String) -> Array:
+	return (doors.get("%s:%s" % [id, side], {}) as Dictionary).get("tone", [])
+
 func owns(id: String) -> bool:
 	return owned.has(id)
 

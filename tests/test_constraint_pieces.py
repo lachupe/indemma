@@ -15,6 +15,7 @@ import re
 import sys
 import tempfile
 import unittest
+from types import SimpleNamespace
 from unittest import mock
 
 import numpy as np
@@ -22,11 +23,12 @@ import numpy as np
 ROOT = os.path.join(os.path.dirname(__file__), "..")
 sys.path.insert(0, ROOT)
 from bake.surface import constraint_pieces as cp  # noqa: E402
-from bake.shared import code_ran, ctx  # noqa: E402
+from bake.planes import join_pieces, room_planes  # noqa: E402
+from bake.shared import code_ran, ctx, surface_resume  # noqa: E402
 from bake.surface import surface_bake as sb  # noqa: E402
 from bake.shared import surface_pieces as sp  # noqa: E402
 from bake.surface.ridge_lips import line_cuts, lip_lines  # noqa: E402
-from bake.shared.store import Store  # noqa: E402
+from bake.shared.store import ENV as STORE_ENV, Store  # noqa: E402
 from bake.surface.surface_corridors import corridor  # noqa: E402
 from bake.surface.surface_cuts import room_cuts  # noqa: E402
 from bake.surface.surface_plates import plate_rule  # noqa: E402
@@ -479,6 +481,65 @@ class OnePath(unittest.TestCase):
                             found += ["%s/%s" % (os.path.relpath(folder, ROOT), name) for line in handle
                                       if re.search(r"(?<!def )\bbuild_constraints\(.*caller=", line) and "\"\"\"" not in line]
         self.assertEqual(found, [])
+
+
+class HandedOn(unittest.TestCase):
+    """The room planes take the constraints the surface was made with (constraint_pieces.handed(), taken()) instead of building them again."""
+
+    @classmethod
+    def setUpClass(cls):
+        side = 6
+        cells = {str(1 + y * side + x): (x + 2, y + 2) for x in range(side) for y in range(side)}
+        terrain = ("HILLS", "FIELD", "MOUNTAINS", "WATER", "CITY")
+        rooms = []
+        for i, (x, y) in cells.items():
+            exits = [(d, [str(j)], []) for d, j, there in (("east", int(i) + 1, x < side + 1), ("west", int(i) - 1, x > 2), ("north", int(i) + side, y < side + 1),
+                                                           ("south", int(i) - side, y > 2)) if there and (int(i) + j) % 5]
+            rooms.append({"id": i, "x": x, "y": y, "terrain": terrain[int(i) % 5], "f": 10.0 + (7 * int(i)) % 11, "name": "A Hill", "exits": exits, "sides": "FSTC"})
+        cls.inputs = sb.synthetic({"west": 0, "east": 12, "south": 0, "north": 12}, rooms, land=10.0)
+        cls.inputs["entrances"] = [{"room": "8", "side": "north", "display": "portal"}]
+
+    def surface(self):
+        sb.solved_surface(self.inputs, "release", 1, lambda m: None, None, None)
+        return ctx.fork_context()
+
+    def solve(self, **more):
+        told = {}
+        planes = room_planes.solve(self.inputs, {}, set(), {}, say=lambda m: None, result=told, **more)
+        return surface_resume.value_bytes([planes, told])
+
+    def test_the_planes_on_the_surfaces_constraints_are_those_on_their_own(self):
+        given = pickle.loads(pickle.dumps(cp.handed(self.surface())))
+        own = self.solve()
+        ctx.fork_context().install({})
+        sb.setup_context(ctx.fork_context(), self.inputs)
+        said = []
+        with mock.patch.object(sb, "build_constraints", side_effect=AssertionError("built again")):
+            handed = self.solve(constraints=cp.taken(given, said.append))
+        self.assertEqual((handed == own, said), (True, []))
+
+    def test_constraints_changed_since_they_were_built_are_not_taken(self):
+        C, said = self.surface(), []
+        C.plate_by_id["1"]["f"] += 1.0
+        self.assertIsNone(cp.taken(cp.handed(C), said.append))
+        self.assertIn("value plate_by_id", said[0])
+        self.assertNotIn("value rooms", said[0])
+
+    def test_nothing_is_handed_without_a_surface(self):
+        C = ctx.SurfaceContext()
+        self.assertIsNone(cp.taken(cp.handed(C)))
+
+    def test_the_kept_solve_is_of_the_constraints_it_was_handed(self):
+        calls = []
+
+        def solve(*_words, constraints=None, result=None, **_more):
+            calls.append(constraints.sum)
+            return {"1": [constraints.sum, 0.0, 0.0]}
+        with tempfile.TemporaryDirectory() as folder, mock.patch.dict(os.environ, {STORE_ENV: os.path.join(folder, "pieces.sqlite")}):
+            Store(os.environ[STORE_ENV]).close()
+            got = [join_pieces.solved_planes(solve, {}, {"store": "planes.land"}, {}, {}, set(), {}, lambda m: None, constraints=SimpleNamespace(sum=name))["1"][0]
+                   for name in ("a", "a", "b")]
+        self.assertEqual((got, calls), (["a", "a", "b"], ["a", "b"]))
 
 
 if __name__ == "__main__":

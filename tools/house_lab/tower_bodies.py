@@ -8,6 +8,7 @@ import struct
 import sys
 from collections import defaultdict
 from dataclasses import dataclass, field, replace
+from functools import partial
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -17,6 +18,7 @@ if not __package__:
 from bake.shared.grid import CELL_UNITS, LEVEL_HEIGHT
 from bake.shared.keys import room_key
 from bake.side_pieces import frame_land_file
+from tools.house_lab import watch_rooms
 
 TABLE_PATH = ROOT / "data" / "house_kit" / "tower_bodies.json"
 MAP_ROOF_PATH = ROOT / "src" / "runtime" / "rooms" / "map_roof.gd"
@@ -133,6 +135,7 @@ class Room:
     opened: bool = False
     rise: float = 0.0
     stairs: frozenset[str] = frozenset()
+    stable: str = ""
 
 
 def hidden_under(room: Room) -> bool:
@@ -486,6 +489,10 @@ def along_side(rows: Rows, part: str, side: str, shift: tuple[float, float], spa
         rows.box(part, (shift[0] + step[0] * out, (low + high) / 2, shift[1] - middle), (thick, high - low, long), *stuff)
 
 
+def place_on(rows, side, shift, part, *args):
+    along_side(rows, part, side, shift, *args)
+
+
 def wall(rows: Rows, side: str, shift: tuple, span: tuple, low: float, high: float, floor: float, gaps: list, stuff: tuple) -> None:
     open_ = [(max(span[0], a), min(span[1], b)) for a, b in gaps if a < span[1] and b > span[0]]
     if not open_:
@@ -582,7 +589,7 @@ def told_by(rooms: dict[int, Room], base: int, high: int, key: str) -> dict[int,
     told = {high: rooms[high]}
     for storey in range(high - 1, base - 1, -1):
         own = rooms.get(storey)
-        told[storey] = own if own is not None and own.roofed and not own.bodied and own.key in ("", key) else told[storey + 1]
+        told[storey] = own if own is not None and own.roofed and not own.bodied and (own.key in ("", key) or own.stable in watch_rooms.profiles()) else told[storey + 1]
     return told
 
 
@@ -591,6 +598,7 @@ def body(part: list[Room], stacks: dict[tuple, list[Room]], bases: dict[tuple, i
     level = anchor.cell[2]
     around = [r for p in part for r in stacks[spot_of(p)]]
     stuff = stuff_of(around, part)
+    stuff = next((tuple(watch_rooms.profiles()[r.stable]["finish"]) for r in around if r.stable in watch_rooms.profiles()), stuff)
     slitted, merloned = fitting(stuff, around, SLIT_WORDS), fitting(stuff, around, MERLON_WORDS)
     rows = Rows()
     told: dict[tuple, dict[int, Room]] = {}
@@ -638,12 +646,23 @@ def body(part: list[Room], stacks: dict[tuple, list[Room]], bases: dict[tuple, i
                 teller, plan, at_side, runs, gaps = laid[storey]
                 floor = (storey - level) * LEVEL_HEIGHT
                 rows.of = f"{spot[0]},{spot[1]},{storey}"
+                profile = watch_rooms.profiles().get(teller.stable)
+                if side == "north" and profile and profile.get("furnishing") and storey == teller.cell[2]:
+                    half_x, half_z = ((plan[i + 2] - plan[i]) * HALF + OUTER - HALF - THICK for i in (0, 1))
+                    watch_rooms.furnish(rows, profile["furnishing"], shift_to(plan, anchor), half_x, half_z, floor)
                 for run in runs:
                     low = footing(side, plan, run, floors.get((room.frame, -1), []), foot, floor) if storey == 0 else floor
                     if side in missing_sides(teller):
                         if floor - low > 0.001:
                             wall(rows, side, at_side, run, low, floor, floor, [], stuff)
                         broken_edge(rows, side, at_side, run, floor, gaps, turn + spot[0] + spot[1], stuff)
+                    elif profile:
+                        windows = profile.get("windows", {})
+                        cuts = watch_rooms.openings(windows, side, run, gaps)
+                        for solid in minus([run], cuts):
+                            wall(rows, side, at_side, solid, low, floor + LEVEL_HEIGHT, floor, gaps, stuff)
+                        for opening in cuts:
+                            watch_rooms.reveal(partial(place_on, rows, side, at_side), opening, low, floor, floor + LEVEL_HEIGHT, windows, OUTER, THICK, stuff)
                     else:
                         wall(rows, side, at_side, run, low, floor + LEVEL_HEIGHT, floor, gaps, stuff)
                         if slitted and side in slit_sides(teller):
@@ -667,7 +686,10 @@ def body(part: list[Room], stacks: dict[tuple, list[Room]], bases: dict[tuple, i
                     continue
                 if stuff[0] not in WOODS:
                     along_side(rows, "tower_corbel", side, at_side, run, head - 0.55, head - 0.05, MIDDLE + 0.3, THICK, stuff)
-                if closed:
+                if not walled and watch_rooms.profiles().get(rooms[high].stable, {}).get("battlements") == "twisted":
+                    for piece in minus([run], gaps):
+                        watch_rooms.battlements(partial(place_on, rows, side, at_side), piece, head, MIDDLE, THICK, stuff)
+                elif closed:
                     for piece in minus([run], gaps):
                         if merloned:
                             merlons(rows, side, at_side, piece, head + CAP, stuff)
@@ -911,7 +933,7 @@ def laid_rooms(world_data: Path) -> dict[tuple[str, int, int, int], Room]:
         ways = open_ways(exits)
         styles = [json.dumps(row.get("edge_styles", [])), json.dumps(look.get("hand", []))]
         shared[(frame, *cell)].append(Room(
-            id=rid, name=catalogue.name(key), text=" ".join(str(row.get("text", "")).split()), area=catalogue.field(key, "area", ""),
+            id=rid, stable=room_key(key, server), name=catalogue.name(key), text=" ".join(str(row.get("text", "")).split()), area=catalogue.field(key, "area", ""),
             cell=cell, roofed=row.get("sky") == "roofed", roof=str(row.get("roof_state", "")), walls=str(materials.get("walls", "")),
             kit=kit, tone=str(materials.get("tone", "")), state=str(materials.get("state", "")), tint=tuple(row.get("wall_tint", (1.0, 1.0, 1.0))[:3]), bed=bed(frame, x, y),
             ways=ways, parapet=any("parapet" in s or "battlement" in s for s in styles),
