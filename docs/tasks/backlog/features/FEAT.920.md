@@ -120,3 +120,7 @@ Natural caves, 2027-01-01, branch feat/920-natural-rock-0101 @ 89b2508d0b (on in
 ## Moria's answer, 2027-01-02
 
 Asked at the user's word ('Align with codex sessions, i think Moria session was particularly looking for natural caves'). Moria (Codex architect), board 8fe3325053dd: keep Moria's 187 natural rooms as landed until the carve's failures, memory and dripstone/play boundaries are resolved; wants the shared natural treatment once safe for ordinary wild rooms; no separate Moria carve; authored rooms and crossings stay out. Protection and regression ids, not requests to carve: 34345 under the gallery, 34347/37873, 37876/38219, 37886/37885, 38024/37443/34322, Chimney 34316-34313 and the shaft. The carve must keep floor shapes, standing areas, authored paths, clear doorways, all bridge bearings, stair headroom, the shaft void and sightlines. Moria's next playable slice does not depend on this. Matches the Fable review's recommended option (storage/topics/reviews-0102/fable-920.md, decision 2); the user's word on it is still open.
+
+## Moria's answer, addition, 2027-01-02
+
+Moria, board 8411f6c70273: include the actual shaft models in the carve exclusion check: 37520/37521 crossing, 37813 stair, 37770/37771 split arch. The 34316-34313 road is separate.
