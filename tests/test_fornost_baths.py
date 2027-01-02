@@ -8,7 +8,7 @@ from pathlib import Path
 import numpy as np
 
 from bake.layout_py import overlay_check
-from tools.house_lab import fornost_baths, part_mesh
+from tools.house_lab import city_crowns, fornost_baths, part_mesh
 
 ROOT = Path(__file__).resolve().parents[1]
 RES = "res://assets/house_parts/fornost_baths/"
@@ -47,18 +47,29 @@ class FornostBathsTest(unittest.TestCase):
         for at, size in zip(basin["at"], (row["width"], row["depth"]), strict=True):
             self.assertLess(abs(at) + size / 2, 7.6)
 
-    def test_the_pool_hall_has_a_low_flat_roof_beside_the_rooms_above_it(self):
+    def test_a_low_hall_is_roofed_over_all_of_it_whatever_stands_above(self):
+        floor = [0, 0, 0, 0, "", "", "", "", "roofed"]
+        placed = {"front": (0, 0, 1, 1, 0), "hall": (0, 1, 1, 1, 0), "beside": (1, 1, 1, 1, 0), "bedroom": (0.5, 1, 0.5, 1, 1)}
+        rooms = {key: [*row, *floor[5:]] for key, row in placed.items()}
+        like = {"shape": "box", "role": "roof", "layer": "roof", "origin": [0, 4.6, 0], "size": [1.0, 1.5, 16.0]}
+        rows = city_crowns._low_hall("front", "hall", rooms, [{**like, "part": "roof_plane"}, {**like, "part": "roof_parapet"}])
+        low = {row["key"].rpartition("/")[2]: row for row in rows}
+        self.assertEqual(sorted(low), ["parapet-north", "parapet-west", "slab"])
+        slab = low["slab"]
+        self.assertEqual([slab["origin"][0], slab["origin"][2], slab["size"][0], slab["size"][2]], [0.0, -16.0, 16.0, 16.0])
+        self.assertLess(slab["origin"][1] + slab["size"][1] / 2, 0.0)
+
+    def test_the_pool_hall_keeps_its_low_roof_under_the_floor_of_the_room_above(self):
         doc = _load("data/house_kit/fornost_crowns.json")
         crown = doc["crowns"]["3914"]
         self.assertEqual(crown["rooms"], ["3914", "3915"])
         self.assertNotIn("3915", doc["crowns"])
         low = {p["key"].rpartition("/")[2]: p for p in crown["placements"] if p["key"].startswith("roof/low-hall/")}
-        slab, main = low["slab"], next(p for p in crown["placements"] if p["part"] == "roof_plane" and p not in low.values())
-        self.assertEqual([slab["origin"][0], slab["origin"][2], slab["size"][0], slab["size"][2]], [-4.0, -16.0, 8.0, 16.0])
-        self.assertLess(slab["origin"][1], main["origin"][1] - 4)
-        for rim in (low["parapet-west"], low["parapet-north"]):
+        slab = low.pop("slab")
+        self.assertLess(slab["origin"][1] + slab["size"][1] / 2, 0.0)
+        self.assertTrue(low)
+        for rim in low.values():
             self.assertGreater(rim["origin"][1] + rim["size"][1] / 2, slab["origin"][1] + 1)
-
 
 
 if __name__ == "__main__":
