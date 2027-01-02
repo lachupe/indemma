@@ -33,7 +33,8 @@ func make_moria_catalogue() -> MapCatalogue:
 		catalogue.layout.frames.frame_of[id] = frame
 	catalogue.layout.rects.centres["111034"] = Vector2(121.375, -207.0)
 	catalogue.layout.rects.sizes["111034"] = Vector2(0.75, 1.0)
-	catalogue.layout.grounds["37770"] = {"mf": true}
+	catalogue.layout.grounds["37770"] = {"mf": true, "f": 2.3}
+	catalogue.layout.grounds["111034"] = {"f": 2.3}
 	return catalogue
 
 func check_wall_fade_lifecycle(holder: Node3D) -> void:
@@ -41,7 +42,7 @@ func check_wall_fade_lifecycle(holder: Node3D) -> void:
 	holder.add_child(window)
 	window.catalogue = make_moria_catalogue()
 	window.active_frame = &"space:moria"
-	window.origin = Vector3i(26, -35, 0) # dx = 26*16 = 416, dz = -35*-16 = 560 -> matches prod18a
+	window.origin = Vector3i(26, -35, 0)
 	window.current = "37521"
 	window.sight_rooms = ["37770", "111034"]
 	window.transparent_walls = true
@@ -86,7 +87,12 @@ func check_wall_fade_lifecycle(holder: Node3D) -> void:
 	camera.global_position = east_eye
 	camera.look_at(east_focus)
 	window.wall_fade.update_foreground_sight(camera, east_focus)
-	check(not window.wall_fade.is_hidden_by_sight("111034"), "111034 stays visible on east (hero not covered)")
+	check(is_equal_approx(v111034.global_position.y, 39.1), "the east road includes its half-storey rise")
+	check(window.wall_fade.is_hidden_by_sight("111034"), "the raised east road covers the lower crossing and must fade")
+	camera.global_position = west_eye
+	camera.look_at(west_focus)
+	window.wall_fade.update_foreground_sight(camera, west_focus)
+	check(v111034.visible, "east road returns on turning west")
 
 	window.set_details_shown(false)
 	check(not v111034.visible, "details off hides view")
