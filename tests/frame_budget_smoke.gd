@@ -722,6 +722,12 @@ func check_attribution() -> void:
 	OS.delay_usec(1000)
 	var inner_began: int = Time.get_ticks_usec()
 	budget.open(&"step.spaces")
+	budget.open(&"step.bounds")
+	var stalled: String = budget.stall_words()
+	check(stalled.contains("scopes open: body_room ") and stalled.contains(" > 1 more > step.bounds "),
+		"another thread is told the outermost and the innermost open scope and how many lie between: %s" % stalled)
+	budget.close()
+	check(budget.stall_words().contains(" > step.spaces "), "and the scope round it once the innermost closes")
 	OS.delay_usec(FrameBudget.SLICE_CAP_USEC)
 	budget.close()
 	var inner: int = Time.get_ticks_usec() - inner_began
@@ -791,7 +797,7 @@ func check_attribution() -> void:
 		FrameBudget.begin(&"worker")
 		FrameBudget.end())
 	worker.wait_to_finish()
-	check(not shared.noted().has(&"worker") and shared._scopes.is_empty(), "a worker's begin() and end() do nothing")
+	check(not shared.noted().has(&"worker") and shared.stall_words().contains("scopes open: none"), "a worker's begin() and end() do nothing")
 	var other: FrameBudget = fresh()
 	other.share()
 	check(FrameBudget.shared() == shared, "a second budget does not take the first one's place")

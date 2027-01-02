@@ -23,6 +23,11 @@ const TOLD_USEC: int = 250000
 const DETAIL_ENV: String = "INDEMMA_FRAME_DETAIL"
 const CLOCKED: Array[StringName] = [&"kit.load"]
 const IO_PATH: String = "/proc/thread-self/io"
+const SCOPE_ID: int = 0
+const SCOPE_STARTED: int = 1
+const SCOPE_INSIDE: int = 2
+const SCOPE_CAPPED: int = 3
+const SCOPE_SIZE: int = 4
 const PIPELINE_MONITORS: Array[Performance.Monitor] = [Performance.PIPELINE_COMPILATIONS_CANVAS,
 	Performance.PIPELINE_COMPILATIONS_MESH, Performance.PIPELINE_COMPILATIONS_SURFACE,
 	Performance.PIPELINE_COMPILATIONS_DRAW, Performance.PIPELINE_COMPILATIONS_SPECIALIZATION]
@@ -73,12 +78,20 @@ var _play_stream: int = 0
 var _play_cap: int = 0
 var _gpu_measured: bool = false
 var _noted: Dictionary[StringName, int] = {}
-var _scopes: Array[StringName] = []
-var _scope_started: PackedInt64Array = []
-var _scope_inside: PackedInt64Array = []
-var _scope_capped: PackedInt64Array = []
-var _scope_what: PackedStringArray = []
-var _scope_clock: Array[PackedInt64Array] = []
+var _stack: PackedInt64Array = []
+var _stack_what: PackedStringArray = []
+var _stack_clock: Array[PackedInt64Array] = []
+var _depth: int = 0
+var _ids: Dictionary[StringName, int] = {}
+var _names: Array[StringName] = [&""]
+var _names_lock: Mutex = Mutex.new()
+var _now_id: int = 0
+var _now_started: int = 0
+var _outer_id: int = 0
+var _outer_started: int = 0
+var _closed_owner: StringName = &""
+var _closed_what: String = ""
+var _closed_uncapped: int = 0
 var _pieces: Dictionary[StringName, Dictionary] = {}
 var _piece_counts: Dictionary[StringName, int] = {}
 var _clocked: Dictionary[StringName, PackedInt64Array] = {}
@@ -109,7 +122,6 @@ var _ran_at_draw: int = -1
 var _queued_at_draw: int = 0
 var main_waits: MainThreadWaits = MainThreadWaits.new()
 var _frame_waits: Dictionary = {}
-var _now_lock: Mutex = Mutex.new()
 var run_report := RunReport.new()
 var long_frames: int = 0
 var longest_usec: int = 0
@@ -164,10 +176,8 @@ func _on_post_draw() -> void:
 func _on_pre_draw() -> void:
 	if draws_early:
 		return
-	_now_lock.lock()
 	_drawn_at = Time.get_ticks_usec()
 	_drawn_frame = Engine.get_process_frames()
-	_now_lock.unlock()
 	var clock: PackedInt64Array = thread_clock()
 	_ran_at_draw = clock[0]
 	_queued_at_draw = clock[1]
@@ -186,56 +196,73 @@ static func tally(name: StringName, count: int) -> void:
 		budget.tallies[name] = count
 
 static func shared() -> FrameBudget:
-	if not Engine.has_meta(SHARED):
-		return null
-	var budget: FrameBudget = Engine.get_meta(SHARED)
+	var budget: FrameBudget = Engine.get_meta(SHARED, null)
 	return budget
 
 static func telling() -> bool:
-	if not Engine.has_meta(SHARED):
-		return false
-	var budget: FrameBudget = Engine.get_meta(SHARED)
-	return budget.detail
+	var budget: FrameBudget = Engine.get_meta(SHARED, null)
+	return budget != null and budget.detail
 
 static func begin(owner: StringName, what: String = "") -> void:
 	Prof.begin(owner, what)
-	if Threads.main() and Engine.has_meta(SHARED):
-		var budget: FrameBudget = Engine.get_meta(SHARED)
-		budget.open(owner, what)
+	if Threads.main():
+		var budget: FrameBudget = Engine.get_meta(SHARED, null)
+		if budget != null:
+			budget.open(owner, what)
 
 static func end(owner: StringName = &"") -> void:
 	Prof.end(owner)
-	if Threads.main() and Engine.has_meta(SHARED):
-		var budget: FrameBudget = Engine.get_meta(SHARED)
-		budget.close(owner)
+	if Threads.main():
+		var budget: FrameBudget = Engine.get_meta(SHARED, null)
+		if budget != null:
+			budget.close(owner)
 
 func open(owner: StringName, what: String = "") -> void:
 	if Engine.get_process_frames() != _frame:
 		roll()
-	_now_lock.lock()
-	_scopes.append(owner)
+	var id: int = _ids.get(owner, 0)
+	if id == 0:
+		id = name_scope(owner)
+	var at: int = _depth
+	var base: int = at * SCOPE_SIZE
+	if base == _stack.size():
+		_stack.resize(base + SCOPE_SIZE)
+		_stack_what.append("")
+		_stack_clock.append(PackedInt64Array())
 	if detail:
-		_scope_what.append(what)
 		var clock := PackedInt64Array()
 		if owner in CLOCKED:
 			var thread: PackedInt64Array = thread_clock()
 			clock = [thread[0], thread[1], disk_reads()[0]]
-		_scope_clock.append(clock)
-	_scope_started.append(Time.get_ticks_usec())
-	_scope_inside.append(0)
-	_scope_capped.append(0)
-	_now_lock.unlock()
+		_stack_what[at] = what
+		_stack_clock[at] = clock
+	var now: int = Time.get_ticks_usec()
+	_stack[base + SCOPE_ID] = id
+	_stack[base + SCOPE_STARTED] = now
+	_stack[base + SCOPE_INSIDE] = 0
+	_stack[base + SCOPE_CAPPED] = 0
+	if at == 0:
+		_outer_id = id
+		_outer_started = now
+	_now_started = now
+	_now_id = id
+	_depth = at + 1
+
+func name_scope(owner: StringName) -> int:
+	_names_lock.lock()
+	var id: int = _names.size()
+	_names.append(owner)
+	_names_lock.unlock()
+	_ids[owner] = id
+	return id
 
 func close(owner: StringName = &"") -> int:
-	_now_lock.lock()
-	var at: int = _scopes.size() - 1
-	if at < 0:
-		_now_lock.unlock()
+	if _depth == 0:
 		return 0
-	var closed: StringName = _scopes[at]
-	if closed != owner and owner != &"":
+	var own: int = _pop(false)
+	var closed: StringName = _closed_owner
+	if owner != &"" and closed != owner:
 		_mismatched += 1
-	var own: int = _close(false)
 	var noted_so_far: int = _noted.get(closed, 0)
 	_noted[closed] = noted_so_far + own
 	var ran_so_far: int = ran.get(closed, 0)
@@ -243,19 +270,12 @@ func close(owner: StringName = &"") -> int:
 	attributed += own
 	if detail:
 		count_piece(closed, _closed_what, own)
-	_now_lock.unlock()
 	return own
 
 func close_spent(forced: bool = false) -> int:
-	_now_lock.lock()
-	var own: int = _close_spent(forced)
-	_now_lock.unlock()
-	return own
-
-func _close_spent(forced: bool) -> int:
-	var own: int = _close(true)
-	if own < 0:
+	if _depth == 0:
 		return 0
+	var own: int = _pop(true)
 	var closed: StringName = _closed_owner
 	var spent_so_far: int = _spent.get(closed, 0)
 	_spent[closed] = spent_so_far + own
@@ -275,33 +295,36 @@ func _close_spent(forced: bool) -> int:
 		_cap_forced += _closed_uncapped
 	return own
 
-var _closed_owner: StringName = &""
-var _closed_what: String = ""
-var _closed_uncapped: int = 0
-
-func _close(capped: bool) -> int:
-	var at: int = _scopes.size() - 1
-	if at < 0:
-		return -1
-	var elapsed: int = Time.get_ticks_usec() - _scope_started[at]
-	var own: int = maxi(0, elapsed - _scope_inside[at])
-	var counted: int = _scope_capped[at]
-	_closed_owner = _scopes[at]
+func _pop(capped: bool) -> int:
+	var at: int = _depth - 1
+	var base: int = at * SCOPE_SIZE
+	var elapsed: int = Time.get_ticks_usec() - _stack[base + SCOPE_STARTED]
+	var own: int = maxi(0, elapsed - _stack[base + SCOPE_INSIDE])
+	var counted: int = _stack[base + SCOPE_CAPPED]
+	_closed_owner = _names[_stack[base + SCOPE_ID]]
 	_closed_uncapped = maxi(0, elapsed - counted)
 	if detail:
-		_closed_what = _scope_what[at]
-		if not _scope_clock[at].is_empty():
-			clock_scope(_closed_owner, _scope_clock[at], elapsed)
-		_scope_what.resize(at)
-		_scope_clock.resize(at)
-	_scopes.resize(at)
-	_scope_started.resize(at)
-	_scope_inside.resize(at)
-	_scope_capped.resize(at)
-	if at > 0:
-		_scope_inside[at - 1] += elapsed
-		_scope_capped[at - 1] += maxi(elapsed, counted) if capped else counted
+		_closed_what = _stack_what[at]
+		var clock: PackedInt64Array = _stack_clock[at]
+		if not clock.is_empty():
+			clock_scope(_closed_owner, clock, elapsed)
+	_depth = at
+	if at == 0:
+		_now_id = 0
+		return own
+	var outer: int = base - SCOPE_SIZE
+	_stack[outer + SCOPE_INSIDE] += elapsed
+	_stack[outer + SCOPE_CAPPED] += maxi(elapsed, counted) if capped else counted
+	_now_started = _stack[outer + SCOPE_STARTED]
+	_now_id = _stack[outer + SCOPE_ID]
 	return own
+
+func _charge_open_scope(own: int, capped: int) -> void:
+	if _depth == 0:
+		return
+	var base: int = (_depth - 1) * SCOPE_SIZE
+	_stack[base + SCOPE_INSIDE] += own
+	_stack[base + SCOPE_CAPPED] += capped
 
 func count_piece(owner: StringName, what: String, usec: int) -> void:
 	var pieces_so_far: int = _piece_counts.get(owner, 0)
@@ -328,36 +351,27 @@ func clock_scope(owner: StringName, at_open: PackedInt64Array, elapsed: int) -> 
 
 func note(owner: StringName, usec: int) -> void:
 	roll()
-	_now_lock.lock()
 	usec = maxi(0, usec)
 	var noted_so_far: int = _noted.get(owner, 0)
 	_noted[owner] = noted_so_far + usec
 	attributed += usec
 	if detail:
 		count_piece(owner, "", usec)
-	if not _scopes.is_empty():
-		_scope_inside[_scopes.size() - 1] += usec
-	_now_lock.unlock()
+	_charge_open_scope(usec, 0)
 
 func mark_flush_begin() -> void:
 	roll()
-	_now_lock.lock()
 	_flush_began = Time.get_ticks_usec()
 	_attributed_flush = attributed
-	_now_lock.unlock()
 
 func mark_nodes_begin() -> void:
 	roll()
-	_now_lock.lock()
 	_nodes_began = Time.get_ticks_usec()
 	_attributed_before = attributed
-	_now_lock.unlock()
 
 func mark_nodes_end() -> void:
-	_now_lock.lock()
 	_nodes_ended = Time.get_ticks_usec()
 	_attributed_nodes = attributed
-	_now_lock.unlock()
 
 func noted() -> Dictionary:
 	return _noted.duplicate()
@@ -441,7 +455,6 @@ static func charge(owner: StringName, usec: int) -> void:
 
 func spent(owner: StringName, usec: int, forced: bool = false) -> void:
 	roll()
-	_now_lock.lock()
 	usec = maxi(0, usec)
 	var spent_so_far: int = _spent.get(owner, 0)
 	_spent[owner] = spent_so_far + usec
@@ -457,14 +470,10 @@ func spent(owner: StringName, usec: int, forced: bool = false) -> void:
 	charged += usec
 	if forced:
 		_cap_forced += usec
-	if not _scopes.is_empty():
-		_scope_inside[_scopes.size() - 1] += usec
-		_scope_capped[_scopes.size() - 1] += usec
-	_now_lock.unlock()
+	_charge_open_scope(usec, usec)
 
 func stretch(owner: StringName, own: int, capped: int, left: int) -> void:
 	roll()
-	_now_lock.lock()
 	own = maxi(0, own)
 	capped = maxi(0, capped)
 	var over: int = maxi(0, capped - maxi(left, 0))
@@ -484,10 +493,7 @@ func stretch(owner: StringName, own: int, capped: int, left: int) -> void:
 	_cap_used += capped
 	charged += capped
 	_cap_forced += over
-	if not _scopes.is_empty():
-		_scope_inside[_scopes.size() - 1] += own
-		_scope_capped[_scopes.size() - 1] += capped
-	_now_lock.unlock()
+	_charge_open_scope(own, capped)
 
 func report() -> Dictionary:
 	return _spent.duplicate()
@@ -500,15 +506,14 @@ func roll() -> void:
 	if frame == _frame:
 		return
 	var now: int = Time.get_ticks_usec()
-	_unclosed = _scopes.size()
-	while not _scopes.is_empty():
+	_unclosed = _depth
+	while _depth > 0:
 		close()
 	_frame_waits = main_waits.take(now) if main_waits.watching() else {}
 	var clock: PackedInt64Array = thread_clock()
 	if _frame >= 0 and frame == _frame + 1:
 		var work: int = _drawn_at - _frame_started if _drawn_frame == _frame and _drawn_at >= _frame_started else -1
 		close_frame(now - _frame_started, work, clock)
-	_now_lock.lock()
 	_frame = frame
 	turns.advance(frame)
 	_frame_started = now
@@ -529,7 +534,6 @@ func roll() -> void:
 	_attributed_flush = 0
 	_attributed_before = 0
 	_attributed_nodes = 0
-	_now_lock.unlock()
 	if detail:
 		_pieces = {}
 		_piece_counts = {}
@@ -541,38 +545,35 @@ func roll() -> void:
 	_ran_at_start = clock[0]
 	_queued_at_start = clock[1]
 
-func stall_words(wait_ms: int = 500) -> String:
-	var until: int = Time.get_ticks_msec() + wait_ms
-	while not _now_lock.try_lock():
-		if Time.get_ticks_msec() >= until or not WorkerPause.usec(10000):
-			return "the frame budget is held by the main thread"
+func stall_words() -> String:
 	var now: int = Time.get_ticks_usec()
-	var phase: String = "before the nodes (process_frame's handlers, the calls deferred from the frame before)"
-	if _drawn_frame == _frame:
-		phase = "drawing (the renderer, the GPU, the display)"
-	elif _nodes_ended >= _frame_started and _nodes_ended > 0:
-		phase = "after the nodes (the calls deferred in this frame, timers, tweens, frees)"
-	elif _nodes_began >= _frame_started and _nodes_began > 0:
-		phase = "the nodes' _process"
-	var scopes: PackedStringArray = []
-	for index: int in range(_scopes.size()):
-		var what: String = _scope_what[index] if detail and index < _scope_what.size() else ""
-		scopes.append("%s %.1f s%s" % [_scopes[index], (now - _scope_started[index]) / 1000000.0,
-			" (%s)" % what if not what.is_empty() else ""])
-	var owners: Array = []
-	for owner: StringName in _spent:
-		owners.append([String(owner), _spent[owner]])
-	for owner: StringName in _noted:
-		owners.append([String(owner), _noted[owner]])
 	var frame: int = _frame
-	var age: float = (now - _frame_started) / 1000000.0
-	_now_lock.unlock()
-	owners.sort_custom(func(a: Array, b: Array) -> bool: return TypedRead.int_val(a[1]) > TypedRead.int_val(b[1]))
-	var top: Array = []
-	for entry: Array in owners.slice(0, TOP_OWNERS):
-		top.append([entry[0], TypedRead.int_val(entry[1]) / 1000.0])
-	var words: String = "frame %d, %.1f s long, in %s; scopes open: %s; owners so far: %s" % [frame, age, phase,
-		" > ".join(scopes) if not scopes.is_empty() else "none", told(top)]
+	var frame_started: int = _frame_started
+	var nodes_began: int = _nodes_began
+	var nodes_ended: int = _nodes_ended
+	var phase: String = "before the nodes (process_frame's handlers, the calls deferred from the frame before)"
+	if _drawn_frame == frame:
+		phase = "drawing (the renderer, the GPU, the display)"
+	elif nodes_ended >= frame_started and nodes_ended > 0:
+		phase = "after the nodes (the calls deferred in this frame, timers, tweens, frees)"
+	elif nodes_began >= frame_started and nodes_began > 0:
+		phase = "the nodes' _process"
+	var depth: int = _depth
+	var inner_id: int = _now_id
+	var inner_started: int = _now_started
+	var outer_id: int = _outer_id
+	var outer_started: int = _outer_started
+	var scopes: PackedStringArray = []
+	if depth > 0 and inner_id > 0:
+		_names_lock.lock()
+		if depth > 1 and outer_id > 0:
+			scopes.append("%s %.1f s" % [_names[outer_id], (now - outer_started) / 1000000.0])
+		if depth > 2:
+			scopes.append("%d more" % (depth - 2))
+		scopes.append("%s %.1f s" % [_names[inner_id], (now - inner_started) / 1000000.0])
+		_names_lock.unlock()
+	var words: String = "frame %d, %.1f s long, in %s; scopes open: %s; %.0f ms in the scopes already closed" % [frame,
+		(now - frame_started) / 1000000.0, phase, " > ".join(scopes) if not scopes.is_empty() else "none", attributed / 1000.0]
 	var waited: Array = MainThreadWaits.longest(main_waits.so_far())
 	if not waited.is_empty():
 		words += "; waiting longest on %s, %.0f ms" % [MainThreadWaits.words(str(waited[0])),
