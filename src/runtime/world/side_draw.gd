@@ -1491,6 +1491,8 @@ static func piece_mesh(key: String, patches: Dictionary = {}) -> Mesh:
 		elif made != null and (SideDial.lines(base_of(mesh_name), "core") or not low_tone(mesh_name).is_empty() \
 				or PlantColours.natural_mesh(made)):
 			made = in_palette(made, low_tone(mesh_name), region, patch)
+		if made != null and streaked(mesh_name):
+			made = in_streaks(made)
 	elif mesh_name == "crown":
 		made = TreeLeaves.crown(0)
 	elif base_of(mesh_name) == "limb":
@@ -1595,6 +1597,17 @@ static func low_tone(drawn: String) -> Array:
 	var looks: Dictionary = LOW_LOOK.get(base_of(drawn), {})
 	var at: int = variant_in(drawn)
 	return [looks[at]] if looks.has(at) else []
+
+static func streaked(drawn: String) -> bool:
+	return TypedRead.num(family(base_of(drawn)), "streaked", -1.0) == float(variant_in(drawn))
+
+static func in_streaks(source: Mesh) -> Mesh:
+	var copy: Mesh = GpuReadback.copy(source)
+	for surface: int in range(copy.get_surface_count()):
+		var own := copy.surface_get_material(surface) as ShaderMaterial
+		if own != null and own.shader == Palette.SHADER:
+			copy.surface_set_material(surface, Palette.streaked(own))
+	return copy
 
 static func fit_of(mesh_name: String, shape: Mesh) -> Vector2:
 	if mesh_name == "limb":

@@ -6,6 +6,7 @@ import numpy as np
 
 from bake.coarse_plan import plan_world as pw
 from bake.inputs import side_words
+from bake.room_rules.room_facts import words
 from bake.shared import side_key, vocab
 from bake.shared.grid import CELL_UNITS as CELL
 from bake.side_pieces import gap_rule, piece_footing
@@ -57,6 +58,9 @@ GOES_ROUND = r"(?:surrounds?|encircles?|encloses?|borders?|separates?)"
 IS_ROUND = r"(?:surrounded|encircled|enclosed|bordered|separated)"
 AWAY = re.compile(r"\b(?:distance|tree-tops|horizon|far (?:north|south|east|west|to|into|below)|can see|can be seen|visible behind|no hedge|beyond)\b")
 SINKS = re.compile(r"\b(?:drops?|descend\w*|falls?)\b[^.;]*\binto\b")
+PALE = r"(?:white|whitish|pale|chalky|milky)"
+STREAKS = re.compile(r"\b%s\s+(?:[a-z-]+\s+)?(?:streaks?|stains?)\b|\b(?:streaks?|stains?)\s+of\s+(?:[a-z-]+\s+)?%s\b|\bstreaked\s+(?:with|in)\s+%s\b" % (PALE, PALE, PALE))
+OF_ROCK = re.compile(r"\b(?:rocks?|stones?|cliffs?|crags?|walls?|rock ?faces?)\b")
 EACH = re.compile(r"\b(?:each|every)\b[^.;]*\b" + IS_ROUND)
 
 
@@ -76,6 +80,16 @@ def says(kind, text, side):
         if SHUTS.search(clause) or round_it.search(clause):
             return True
     return False
+
+
+def streaked_sides(text):
+    meant, found = tuple(pw.SIDES), set()
+    for sentence in re.split(r"(?<=[.!?])\s+", " ".join((text or "").lower().split())):
+        meant = tuple(s for s in pw.SIDES if any(re.search(r"\b%s\b" % n, sentence) for n in side_words.DIRECTION_WORDS[s])) or meant
+        streak = STREAKS.search(sentence)
+        if streak and OF_ROCK.search(sentence) and not words.denied(sentence, streak.start(), streak.end()):
+            found.update(meant)
+    return found
 
 
 def kind_of(world, rec, room, side):

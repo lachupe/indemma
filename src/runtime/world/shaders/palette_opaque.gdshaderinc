@@ -3,6 +3,7 @@
 #include "res://src/shared/world/shaders/rock_parallax.gdshaderinc"
 
 uniform float relief = 0.0;
+uniform float streaks = 0.0;
 #ifdef PALETTE_CUT
 uniform float cut_y = 1.0e6;
 #endif
@@ -122,6 +123,33 @@ vec3 frame_surface(vec3 colour, vec3 world, vec3 face, float away, vec2 masonry)
 }
 #endif
 
+const vec3 STREAK_COLOUR = vec3(0.87, 0.86, 0.81);
+const float STREAK_WRAP = 16.0;
+
+float streak_run(float along, float height, float cells, float fall, float share) {
+	float at = along * cells / STREAK_WRAP + (cover_noise(vec2(height * 0.8, cells)) - 0.5) * 0.5;
+	float column = mod(floor(at), cells);
+	float down = fract(height / fall + cover_hash(vec2(column, cells + 7.0)));
+	float half_width = mix(0.10, 0.46, down) * mix(0.55, 1.0, cover_hash(vec2(column, cells + 3.0)));
+	float across = abs(fract(at) - 0.5);
+	return step(cover_hash(vec2(column, cells)), share) * (1.0 - smoothstep(0.95, 1.0, down)) * smoothstep(0.05, 0.60, down)
+		* (1.0 - smoothstep(half_width * 0.35, half_width, across));
+}
+
+float streak_face(float along, float height, float away) {
+	float broad = streak_run(along, height, 26.0, 5.2, 0.62);
+	float fine = streak_run(along, height, 75.0, 3.9, 0.45) * (1.0 - smoothstep(30.0, 60.0, away));
+	return max(broad, fine * 0.8);
+}
+
+vec3 streaked(vec3 colour, vec3 world, vec3 normal, float away) {
+	float level = dot(normal.xz, normal.xz);
+	float facing = smoothstep(0.3, 0.7, normal.z * normal.z / max(level, 0.0001));
+	float run = mix(streak_face(world.z, world.y, away), streak_face(world.x, world.y, away), facing);
+	float worn = mix(0.55, 1.0, cover_noise(detail_point.xy * 5.0 + detail_point.z * 5.0));
+	return mix(colour, STREAK_COLOUR * mix(0.88, 1.05, worn), clamp(run * worn * streaks * (1.0 - smoothstep(0.55, 0.85, normal.y)), 0.0, 1.0));
+}
+
 void fragment() {
 	vec3 world = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	vec3 face = cover_face(world, INV_VIEW_MATRIX[3].xyz);
@@ -142,7 +170,11 @@ void fragment() {
 	vec2 seen = relief > 0.0 && use_texture ? rock_relief_uv(UV, world, normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz), (eye - world) / max(away, 0.001), source_texture, relief,
 		ground_fine ? rock_parallax_share(away) : 0.0, ground_fine ? rock_parallax_steps(away) : 0) : UV;
 #endif
-	vec3 surface = surface_detail(palette_albedo(seen).rgb, world, face, eye);
+	vec3 stone = palette_albedo(seen).rgb;
+	if (streaks > 0.0) {
+		stone = streaked(stone, world, normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz), away);
+	}
+	vec3 surface = surface_detail(stone, world, face, eye);
 #ifdef PALETTE_SCAN
 	surface = clamp(surface * scan.colour * mix(1.0, scan.occlusion, 0.55), vec3(0.0), vec3(1.0));
 #endif

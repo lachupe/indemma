@@ -1,5 +1,5 @@
 {
- "about": "The side meshes' families (ADR 0331, FIX.963): each mesh of side_pieces.bin, the models its variants draw (the record's variant byte is the index in `models`), whether it is long along its yaw (`linear`), the default variant a closing piece draws (`closed`), its per-kind and hedge-style edge choices (`closed_profiles`), the models eligible for ordinary placement when some are reserved (`place_models`), whether its near level is the model's first lower one (`reduced`), and the rule that chooses the variant in the bake (bake/side_pieces/side_variants.py choose()). `kinds` in a family names the models one piece kind always draws; `kept_hedges` the peoples whose solid hedges are clipped garden hedges (side_bodies.hedge_kind()). The bake, src/runtime/world/side_draw.gd and the censuses read this file; no other list of the meshes' models stands.",
+ "about": "The side meshes' families (ADR 0331, FIX.963): each mesh of side_pieces.bin, the models its variants draw (the record's variant byte is the index in `models`), whether it is long along its yaw (`linear`), the default variant a closing piece draws (`closed`), its per-kind and hedge-style edge choices (`closed_profiles`), the models eligible for ordinary placement when some are reserved (`place_models`), whether its near level is the model's first lower one (`reduced`), and the rule that chooses the variant in the bake (bake/side_pieces/side_variants.py choose()). `kinds` in a family names the models one piece kind always draws; `streaked` in a family is the variant that wears pale mineral streaks, drawn on the sides whose words name them (side_rim.streaked_sides()); `kept_hedges` the peoples whose solid hedges are clipped garden hedges (side_bodies.hedge_kind()). The bake, src/runtime/world/side_draw.gd and the censuses read this file; no other list of the meshes' models stands.",
  "kept_hedges": ["elven", "silvan"],
  "families": {
   "rock": {
@@ -160,8 +160,10 @@
   },
   "lip_crag": {
    "models": [
+    "urgent_crest_overhang_crag",
     "urgent_crest_overhang_crag"
    ],
+   "streaked": 1,
    "linear": false,
    "rule": "place"
   },

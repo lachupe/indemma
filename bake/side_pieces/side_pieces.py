@@ -2793,7 +2793,8 @@ def stage(map_path, out_dir, overlays_dir, shell, frames_to=None, book=None, mem
     sf.table_rooms(world, table, map_path, overlays_dir)
     world["open_world"], world["kit_ways"] = True, sk.named_ways()
     from bake.side_pieces import side_variants
-    world["places"] = side_variants.places_of(world.get("desolation"), people, overlays_dir)
+    world["places"] = side_variants.with_streaks(side_variants.places_of(world.get("desolation"), people, overlays_dir),
+                                                 dict(world.get("plates") or {}, **world["rooms"]))
     side_hand.check_housed_rooms(world["places"]["housed"], set(world["rooms"]) | {rid for f in (table.get("frames") or {}).values() for rid in f["rooms"]})
     off = sf.off_storeys(heights["rooms"])
     ground.under = piece_footing.rooms_under({rid: sf.world_row(world["rooms"][rid], n) for rid, n in off.items() if rid in world["rooms"]}, 0)
