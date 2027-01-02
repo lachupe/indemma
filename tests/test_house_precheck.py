@@ -85,9 +85,8 @@ class Command(unittest.TestCase):
         with (mock.patch.object(sys, "argv", ["precheck", "--no-tests", *given]), mock.patch.object(whole_houses, "from_bake", return_value=site),
               mock.patch.object(whole_plan, "forms", return_value={}), mock.patch.object(precheck, "looked_at", return_value=list(drift)),
               mock.patch.object(whole_houses, "write", return_value=[]) as plans, mock.patch.object(precheck.whole_floors, "write") as floors,
-              contextlib.redirect_stdout(io.StringIO())):
-            with self.assertRaises(SystemExit) as ended:
-                precheck.main()
+              contextlib.redirect_stdout(io.StringIO()), self.assertRaises(SystemExit) as ended):
+            precheck.main()
         return ended.exception.code, plans.called, floors.called
 
     def test_it_writes_only_when_asked_and_fails_on_a_finding(self):
