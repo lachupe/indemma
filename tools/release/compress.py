@@ -83,28 +83,23 @@ def _compress_one(source, offset, size, target, level):
     return len(result.stdout), hashlib.sha256(result.stdout).hexdigest()
 
 
-def compress(out_dir, manifest_path=None, previous=None, level=LEVEL, jobs=None, chunk=CHUNK, say=print):
-    """Writes the chunks of every file the manifest names and the manifest with their `chunks`; returns the manifest."""
-    manifest_path = manifest_path or os.path.join(out_dir, "packs", "manifest.json")
-    with open(manifest_path) as handle:
-        manifest = json.load(handle)
-    folder = os.path.join(out_dir, FOLDER)
+def chunk_files(items, root, folder, old_folder=None, level=LEVEL, jobs=None, chunk=CHUNK):
+    """Cuts the file under `root` of each item ({file, bytes, sha256}) into chunks in `folder` and names them in the
+    item's `chunks`; items of the same bytes name the same chunks. Returns (raw bytes, chunks made)."""
+    items = list(items)
     os.makedirs(folder, exist_ok=True)
-    old_folder = os.path.join(previous, FOLDER) if previous else None
-    work = []  # (record, source, offset, size, target)
+    work = []
     raw_total = 0
-    made = {}  # a whole file's sha256 -> its chunk records: a file of the same bytes names the same chunks
-    for item in files_of(manifest):
-        source = os.path.join(out_dir, item["file"])
+    made = {}
+    for item in items:
+        source = os.path.join(root, item["file"])
         size = os.path.getsize(source)
         if size != item["bytes"]:
             raise SystemExit(f"compress.py: {item['file']} has {size} bytes, the manifest names {item['bytes']}")
         raw_total += size
         if item["sha256"] in made:
-            item["chunks"] = [dict(record) for record in made[item["sha256"]]]
             continue
-        records = []
-        made[item["sha256"]] = records
+        records = made[item["sha256"]] = []
         for index, offset in enumerate(range(0, max(size, 1), chunk)):
             piece = min(chunk, size - offset)
             name = chunk_name(item["file"], item["sha256"], index, chunk)
@@ -117,23 +112,30 @@ def compress(out_dir, manifest_path=None, previous=None, level=LEVEL, jobs=None,
                 record["bytes"], record["sha256"] = os.path.getsize(target), packer.sha256_of(target)
                 continue
             work.append((record, source, offset, piece, target))
-        item["chunks"] = records
     with concurrent.futures.ProcessPoolExecutor(max_workers=jobs or os.cpu_count()) as pool:
         futures = {pool.submit(_compress_one, source, offset, size, target, level): record
                    for record, source, offset, size, target in work}
         for future in concurrent.futures.as_completed(futures):
             futures[future]["bytes"], futures[future]["sha256"] = future.result()
-    for item in files_of(manifest):  # files sharing another's chunks take their sizes and sums, now known
-        first = made[item["sha256"]]
-        if item["chunks"] is not first:
-            item["chunks"] = [dict(record) for record in first]
+    for item in items:
+        item["chunks"] = [dict(record) for record in made[item["sha256"]]]
+    return raw_total, len(work)
+
+
+def compress(out_dir, manifest_path=None, previous=None, level=LEVEL, jobs=None, chunk=CHUNK, say=print):
+    """Writes the chunks of every file the manifest names and the manifest with their `chunks`; returns the manifest."""
+    manifest_path = manifest_path or os.path.join(out_dir, "packs", "manifest.json")
+    with open(manifest_path) as handle:
+        manifest = json.load(handle)
+    raw_total, made = chunk_files(files_of(manifest), out_dir, os.path.join(out_dir, FOLDER),
+                                  os.path.join(previous, FOLDER) if previous else None, level, jobs, chunk)
     unique = {c["file"]: c["bytes"] for item in files_of(manifest) for c in item["chunks"]}
     packed = sum(unique.values())
     with open(manifest_path, "w") as handle:
         json.dump(manifest, handle, indent="\t")
         handle.write("\n")
     say(f"compress.py: {raw_total / 1e6:.1f} MB in {len(unique)} chunks, "
-        f"{packed / 1e6:.1f} MB compressed ({100 * packed / max(raw_total, 1):.0f} %), {len(work)} made")
+        f"{packed / 1e6:.1f} MB compressed ({100 * packed / max(raw_total, 1):.0f} %), {made} made")
     return manifest
 
 

@@ -101,6 +101,23 @@ class PublishTest(ReleaseStandIn, fake.FakeReleases, unittest.TestCase):
         self.assertEqual(self.objects(), names | {c["file"] for c in delta.chunks_of(made3["packs"])})
         self.assertEqual(self.publish(out3), ([], []))
 
+    def test_instructions_are_uploaded_kept_while_named_and_deleted_after(self):
+        old = {f"m/{n}.scn": os.urandom(900) for n in range(8)}
+        self.base_files["world"] = ("world-1", fake.pack_bytes(old))
+        self.base = fake.release(os.path.join(self.tmp, "r1"), "r1", 100, self.base_files)
+        out, made = self.delta_of("r2", {"world": ("world-2", fake.pack_bytes(dict(old, **{"m/3.scn": b"new"})))}, 200)
+        named = {c["file"] for c in made["packs"][0][delta.PATCH]["chunks"]}
+        uploads, _ = self.publish(out)
+        self.assertTrue(named and named <= set(uploads))
+        self.assertEqual(self.publish(out), ([], []))
+        self.assertTrue(named <= self.objects())
+        os.unlink(os.path.join(out, min(named)))
+        with self.assertRaisesRegex(publish.Refused, "missing or not matching"):
+            self.publish(out)
+        out3, _ = self.delta_of("r3", {"props": ("props-3", b"q" * 500)}, 300)
+        _, deletes = self.publish(out3)
+        self.assertTrue(named <= set(deletes))
+
     def test_interrupted_switch_and_cleanup_leave_what_the_next_run_deletes(self):
         old, before = self.delta_of("r2", {"world": ("world-2", b"W" * 3000)}, 200)
         new, after = self.delta_of("r3", {"world": ("world-3", b"V" * 3000)}, 300)

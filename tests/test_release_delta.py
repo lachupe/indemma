@@ -2,6 +2,7 @@
 import hashlib
 import json
 import os
+import random
 import shutil
 import subprocess
 import sys
@@ -15,6 +16,7 @@ sys.path.insert(0, os.path.join(ROOT, "tools/release"))
 import compress  # noqa: E402
 import delta  # noqa: E402
 import packer  # noqa: E402
+import patch  # noqa: E402
 import sign  # noqa: E402
 
 CHUNK = 1000
@@ -55,6 +57,15 @@ def load(path):
 
 def unzstd(path):
     return subprocess.run(["zstd", "-d", "-c", "--long=27", path], check=True, capture_output=True).stdout
+
+
+def pack_bytes(files):
+    """The bytes of a real pack of `files` (path to bytes)."""
+    with tempfile.TemporaryDirectory() as folder:
+        path = os.path.join(folder, "a.pck")
+        packer.write_pck(path, (4, 7, 2), [packer.Entry(p, files[p]) for p in sorted(files)])
+        with open(path, "rb") as handle:
+            return handle.read()
 
 
 def engine(platform, mark):
@@ -232,12 +243,88 @@ class DeltaTest(FakeReleases, unittest.TestCase):
         said = []
         delta.make(self.base, manifest, os.path.join(folder, compress.FOLDER), os.path.join(self.tmp, "delta"),
                    key=self.key, pem=self.pem, share=0.01, say=said.append)
-        self.assertTrue(any("worst case" in line for line in said))
+        self.assertTrue(any("a new base may be due" in line for line in said))
 
     def test_the_packer_sees_chunk_name_clashes(self):
         entry = {"name": "a", "file": "a.pck", "sha256": "1", "chunks": [{"file": "x.zst.0", "sha256": "s1"}]}
         other = {"name": "b", "file": "b.pck", "sha256": "2", "chunks": [{"file": "x.zst.0", "sha256": "s2"}]}
         self.assertEqual(packer.flat_clashes([entry, other]), ["x.zst.0"])
+
+
+@unittest.skipUnless(shutil.which("zstd") and shutil.which("openssl"), "no zstd or openssl")
+class PatchedDeltaTest(FakeReleases, unittest.TestCase):
+    def setUp(self):
+        super().setUp()
+        self.old = {f"m/{n}.scn": os.urandom(900) for n in range(8)}
+        self.base_files["world"] = ("world-1", pack_bytes(self.old))
+        self.base = release(os.path.join(self.tmp, "r1"), "r1", 100, self.base_files)
+        self.now = dict(self.old, **{"m/3.scn": os.urandom(950)})
+        self.folder, self.manifest = self.new({"world": ("world-2", pack_bytes(self.now))})
+        self.out = os.path.join(self.tmp, "delta")
+
+    def said(self, **kw):
+        lines = []
+        made = delta.make(self.base, self.manifest, os.path.join(self.folder, compress.FOLDER), self.out, key=self.key,
+                          pem=self.pem, say=lines.append, chunk=CHUNK, level=3, jobs=2, **kw)
+        return made, lines
+
+    def test_a_changed_pack_names_instructions_that_rebuild_it_beside_its_whole_chunks(self):
+        made, _ = self.said()
+        entry = made["packs"][0]
+        whole = {e["name"]: e for e in load(self.manifest)["packs"]}["world"]
+        self.assertEqual({k: v for k, v in entry.items() if k != delta.PATCH}, whole,
+                         "a launcher that does not know the field reads the entry as before")
+        found = entry[delta.PATCH]
+        raw = b"".join(unzstd(os.path.join(self.out, c["file"])) for c in found["chunks"])
+        self.assertEqual((len(raw), hashlib.sha256(raw).hexdigest()), (found["bytes"], found["sha256"]))
+        self.assertEqual(sum(c["raw_bytes"] for c in found["chunks"]), found["bytes"])
+        instructions, rebuilt = os.path.join(self.tmp, "in.patch"), os.path.join(self.tmp, "world.pck")
+        with open(instructions, "wb") as handle:
+            handle.write(raw)
+        patch.apply(os.path.join(self.tmp, "r1", "packs/world.pck"), instructions, rebuilt, entry["sha256"])
+        self.assertLess(delta.download_bytes(made["packs"], "linux.x86_64"),
+                        delta.download_bytes(made["packs"], "linux.x86_64", rebuilds=False))
+
+    def test_the_upload_list_holds_every_named_chunk_and_the_folder_nothing_else(self):
+        made, _ = self.said()
+        names = {c["file"] for c in delta.chunks_of(made["packs"])}
+        self.assertTrue({c["file"] for c in made["packs"][0][delta.PATCH]["chunks"]} <= names)
+        with open(os.path.join(self.out, delta.UPLOAD_LIST)) as handle:
+            self.assertEqual(set(handle.read().split()), names)
+        manifest = delta.platform_manifest("linux.x86_64")
+        self.assertEqual(set(os.listdir(self.out)),
+                         names | {manifest, manifest + sign.SUFFIX, delta.UPLOAD_LIST, delta.MANIFEST_LIST})
+        self.assertTrue(sign.verify(os.path.join(self.out, manifest), self.pem))
+
+    def test_the_share_counts_what_a_rebuilding_launcher_downloads_and_says_both_sums(self):
+        made, _ = self.said()
+        whole = delta.download_bytes(load(self.base)["packs"], "linux.x86_64")
+        less, more = (delta.download_bytes(made["packs"], "linux.x86_64", rebuilds) for rebuilds in (True, False))
+        between = (less + more) / 2 / whole
+        for share, warned in ((between, False), (less / whole / 2, True)):
+            shutil.rmtree(self.out)
+            _, lines = self.said(share=share)
+            self.assertEqual(any("a new base may be due" in line for line in lines), warned)
+            self.assertTrue(any(f"{less / 1e6:.1f} MB" in line and f"{more / 1e6:.1f} MB" in line for line in lines))
+
+    def test_instructions_that_save_nothing_are_left_out(self):
+        self.folder, self.manifest = self.new(
+            {"world": ("world-3", pack_bytes({f"n/{n}.scn": random.Random(n).randbytes(896) for n in range(8)}))}, name="r3")
+        made, _ = self.said()
+        self.assertNotIn(delta.PATCH, made["packs"][0])
+        self.assertFalse([n for n in os.listdir(self.out) if patch.SUFFIX in n])
+
+    def test_a_pack_the_base_lacks_travels_whole(self):
+        self.folder, self.manifest = self.new({"extra": ("extra-1", pack_bytes(self.old))}, name="r3")
+        made, _ = self.said()
+        self.assertEqual([(e["name"], delta.PATCH in e) for e in made["packs"]], [("extra", False)])
+
+    def test_a_base_pack_that_is_not_the_manifests_is_refused(self):
+        with open(os.path.join(self.tmp, "r1", "packs/world.pck"), "ab") as handle:
+            handle.write(b"!")
+        with self.assertRaisesRegex(delta.Refused, "packs/world.pck"):
+            self.said()
+        self.assertFalse(os.path.exists(self.out))
 
 
 if __name__ == "__main__":

@@ -1,6 +1,6 @@
 ---
 status: current
-checked: 2026-12-27
+checked: 2027-01-02
 ---
 # Releasing Indemma: base releases, updates, bug fixes, rollback
 
@@ -67,7 +67,7 @@ took (rollback protection); a delta made for another base is ignored; a file who
 | build the release, signed | the release owner | test machine | `tools/release/build.sh OUT [--platforms=linux,windows,macos] [--previous=BASE] [--release=X.Y.Z]` |
 | base: attach to the draft | the release owner | test machine | `python3 tools/release/publish_base.py --manifest .. --dir OUT/linux --dir OUT/windows --dir OUT/macos --tag vX.0.0 [--apply]` |
 | base: make it public | **the user** | GitHub | publish the draft (it becomes "latest") |
-| delta: make it | the release owner | test machine | `python3 tools/release/delta.py --base BASE/manifest.json --new NEW/manifest.json --chunks .. --out DELTA` |
+| delta: make it | the release owner | test machine | `python3 tools/release/delta.py --base BASE/packs/manifest.json --new NEW/packs/manifest.json --chunks NEW/chunks --out DELTA` |
 | delta: upload | the release owner, **after the user's go** | test machine | `python3 tools/release/publish.py DELTA [--apply]` (`gh` of the test machine) |
 
 **Same bytes from build to build** (FIX.802): an unchanged file must come out byte-identical, or every update fetches
@@ -178,6 +178,57 @@ Contents/Frameworks) and starts it headless.
 
 Testers open the unsigned app once through System Settings › Privacy & Security › "Open Anyway" ([Installing.md](../../Installing.md#macos)).
 
+## A pack's unpacking instructions
+
+ADR 0221: a delta carries, for each pack that changed since the base, what rebuilds the new pack from an installed older
+one. `tools/release/patch.py` makes them (`make BASE.pck NEW.pck OUT.patch`) and is the reference for reading them
+(`apply INSTALLED.pck IN.patch OUT.pck --sha256 SUM`); delta.py calls it for every changed pack.
+
+**In the manifest**: the pack's entry keeps its fields (`file`, `bytes`, `sha256`: the whole new pack; `chunks`: its
+whole-file download) and gains `patch`, an object of the same shape as a file:
+
+```
+"patch": {"file": "world.pck.patch", "bytes": B, "sha256": S,
+          "chunks": [{"file", "bytes", "sha256", "raw_bytes"}, ...]}
+```
+
+`bytes` and `sha256` are the instructions file's, unpacked; the chunks are fetched, checked and joined as a pack's are.
+An entry without `patch` is fetched whole: an engine, a pack the base lacks, or one whose instructions would not be a
+smaller download. No base sum is named: entries are matched by content, so any installed pack will do that holds them.
+
+**The file**: every number is little-endian and unsigned, nothing is aligned.
+
+| At | Size | What |
+|---|---|---|
+| 0 | 4 | the letters `IPAT` |
+| 4 | u32 | version, 1; refuse any other |
+| 8 | u64 | P, the new pack's size |
+| 16 | u64 | H, the head's size |
+| 24 | u64 | D, the directory's size |
+| 32 | H | the head: the new pack's first H bytes, its header included |
+| 32+H | D | the directory: the new pack's last D bytes |
+| 32+H+D | 8 x N | a u64 per directory entry, in the directory's order: where its bytes start in this file, 0 when they come from the installed pack |
+| then | | the travelling entries' bytes, end to end, in the order they have in the new pack |
+
+The head starts with Godot's pack header: u32 magic `GDPC` (0x43504447), u32 format (3 or 4), u32 major, minor, patch, u32 flags, u64
+file base, u64 directory offset (P - D). The directory, here and in an installed pack, is a u32 count N and then per
+entry: u32 name length, that many bytes of UTF-8 name padded with zero bytes (an optional `res://` in front is not part
+of the name), u64 offset, u64 size, 16 bytes md5, u32 flags (0). An entry's place in its pack is its offset, plus the
+file base when the header's flags hold 2.
+
+**Rebuilding**, always into a new file, never in place:
+1. Read the installed pack's directory; index its entries by (name, size, md5).
+2. Every entry with a size above 0 and a 0 in the table must be in that index. If one is not, fetch the whole pack.
+3. Write the head. Then take the entries with a size above 0 by rising offset in the new pack (the directory of a pack
+   Godot wrote is in another order): write zero bytes up to the entry's place, then its bytes, from the instructions or
+   from the installed pack.
+4. Write zero bytes up to P - D, then the directory. The file now has P bytes.
+5. Its sha256 must be the manifest entry's `sha256`. If it is not (damaged bytes in the installed pack), fetch the whole
+   pack. The entries' md5 are only compared, never computed.
+
+A player on the base can always rebuild; one on an earlier delta can unless an entry went back to the base's bytes after
+that delta had changed or dropped it (the instructions count on the base holding it): step 2 then fetches the whole pack.
+
 ## The release notes ("What's new")
 
 Every named release has a text for players, one markdown file named by its version in `data/release-notes/` (ADR 0296, FEAT.558), shown by the launcher while
@@ -211,9 +262,10 @@ release's), so it is built in, never a separate download.
 1. Promote a newer `main` commit: `promote.py SHA v1.1.0 --apply`.
 2. `build.sh <storage>/releases/v1.1.0 --previous=<storage>/releases/v1.0.0 --release=1.1.0`: unchanged packs and
    engines keep the base's versions and bytes.
-3. `delta.py --base v1.0.0's manifest --new v1.1.0's`: the changed files (or, after the patch-pack slice, only the
-   changed entries of each pack) with a signed delta manifest. It refuses a build not made against this base or a
-   dropped pack.
+3. `delta.py --base v1.0.0's packs/manifest.json --new v1.1.0's`: the changed files, and for each changed pack its
+   unpacking instructions (below), with a signed delta manifest. Both build folders must stand whole: the instructions
+   are made from the packs beside the manifests. It refuses a build not made against this base or a dropped pack, and
+   prints what a launcher that rebuilds packs downloads and what an older one does.
 4. `publish.py DELTA --apply`: the `delta` pre-release made when there is none; chunks first (an upload that broke goes
    on where it stopped), then each signature and manifest (uploaded under `.next` names, then renamed), then the old
    delta's chunks deleted; read back. When it stops half way, run it again with the SAME delta folder before anything
@@ -256,7 +308,7 @@ and the tag's message says the map tier was not run. Run the map tier on that co
 
 ### 3. Another update (v1.2.0)
 The same as 2, still against v1.0.0 (cumulative). It replaces v1.1.0's delta. A player on v1.0.0 or v1.1.0 gets
-v1.2.0 directly. When the delta grows past half of the base (delta.py says so): next MAJOR.
+v1.2.0 directly. When what a rebuilding launcher downloads passes half of the base (delta.py says so): next MAJOR.
 
 ### 4. Bug fix (v1.2.1)
 The fix lands on `main` like any change, then the same as 2 with a PATCH version. `release` only moves forward from
@@ -289,8 +341,8 @@ launcher goes on as usual. A running game refuses the wipe.
 5. From now on deltas are built against v2.0.0.
 
 ## Gaps (to build; each a ticket)
-- **Patch packs** (the user, 2026-12-02: "If we changed one file of the huge assets pack, create a delta only
-  containing this one file?"): the delta holds only the changed entries of a pack, mounted over it. Under review.
+- **The launcher's rebuild** (FEAT.950): the delta carries unpacking instructions; until a launcher reads them, every
+  player fetches the whole packs.
 - **One command for a base**: `tools/release/update.sh` covers an update; a base release still runs its steps one by one.
 - **Rollback to an older commit**: `promote.py` only moves `release` forward; a re-release of an old commit under a new
   version needs a `--rerelease` path (the tag on the old commit's tree, a new serial).
