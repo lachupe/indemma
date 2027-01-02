@@ -221,6 +221,15 @@ static func material_look(spec: Dictionary, said: String, material: String) -> S
 		return material
 	return said
 
+static func pillar_kit(spec: Dictionary, look: String) -> String:
+	return TypedRead.text(TypedRead.dict(TypedRead.dict(spec, "appearances"), look), "pillar_kit")
+
+static func standing_look(spec: Dictionary, name: String, room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverlay) -> String:
+	var said: String = PropNames.appearance_of(name)
+	if said.is_empty() and spec.get("facets") is Dictionary:
+		return facet_appearance(spec, room, catalogue, overlay, OverlayKeys.stable_key(catalogue, room.id) if catalogue != null else "")
+	return culture_appearance(spec, said, room.things_culture)
+
 static func facet_appearance(spec: Dictionary, room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverlay, key: String) -> String:
 	var text: String = ""
 	var state: String = ""
@@ -231,7 +240,10 @@ static func facet_appearance(spec: Dictionary, room: MapRoomView, catalogue: Map
 		if overlay != null:
 			var materials: Variant = overlay.resolve(catalogue, room.id).get("materials")
 			state = str((materials as Dictionary).get("state", "")) if materials is Dictionary else ""
-	return faceted(spec["facets"], spec.get("appearances", {}), key, text, room.culture, state, area)
+	var worded: String = faceted(spec["facets"], spec.get("appearances", {}), key, text, room.culture, state, area)
+	if TypedRead.flag(TypedRead.dict(spec, "facets"), "worked") and (room.cave or worded.is_empty()):
+		return culture_appearance(spec, "", room.things_culture)
+	return worded
 
 ## Which of a kind's `appearances` its `facets` choose (data/props/rules.json; the user, 2026-10-08, of statues: "For
 ## the ones that name nothing in particular - use the culture of the original creators of the area ... for the

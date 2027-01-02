@@ -271,7 +271,7 @@ static func arrange(group: Node3D, room: MapRoomView, catalogue: MapCatalogue, o
 		else PropArrangement.spots(plan, room.normals, walled, open, wide, small, catalogue.layout.dims_of(room.id))
 	if spots.is_empty():
 		return StandingSet.settled(0, before)
-	var appearance: String = "pier" if piled else PropLooks.culture_appearance(spec, PropNames.appearance_of(name), room.things_culture)
+	var appearance: String = "pier" if piled else PropLooks.standing_look(spec, name, room, catalogue, overlay)
 	var radius: float = float(spec.get("footprint", 0.5))
 	var stretch: Vector2 = catalogue.layout.dims_of(room.id)
 	var standing: Array[Dictionary] = standing_at(room, spots, spec, radius, taken, stretch, false)
@@ -448,17 +448,19 @@ static func mark(holder: Node3D, kind: String, name: String, appearance: String,
 
 static func fit_standing(holder: Node3D, room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverlay, kind: String, item: Dictionary) -> bool:
 	var column: DwarvenHall.Column
-	if kind == "column" and not item.has("pieces") and DwarvenHall.fitted(room, catalogue):
+	var spec: Dictionary = PropNames.kind_row(kind)
+	var pillar_kit: String = PropLooks.pillar_kit(spec, PropLooks.standing_look(spec, str(item.get("prop", kind)), room, catalogue, overlay))
+	if kind == "column" and not item.has("pieces") and (not pillar_kit.is_empty() or DwarvenHall.fitted(room, catalogue)):
 		var words := RoomWords.normalize(str(item.get("evidence", "")))
 		if catalogue.room_table.has(room.id):
 			words = str(RoomWords.room_texts(catalogue, room.id)["description"]) + ". " + words
-		column = own_pillar(holder, room, catalogue, words)
-		if not item.has("at"):
+		column = own_pillar(holder, room, catalogue, words, pillar_kit)
+		if column != null and not item.has("at"):
 			room.loose_hall_columns.append(holder.position)
 	reach_ceiling(holder, room, catalogue, overlay, column)
 	return column != null
 
-static func own_pillar(holder: Node3D, room: MapRoomView, catalogue: MapCatalogue, text: String) -> DwarvenHall.Column:
+static func own_pillar(holder: Node3D, room: MapRoomView, catalogue: MapCatalogue, text: String, pillar_kit: String = "") -> DwarvenHall.Column:
 	if room == null:
 		return null
 	if DwarvenHall.fitted(room, catalogue):
@@ -479,7 +481,7 @@ static func own_pillar(holder: Node3D, room: MapRoomView, catalogue: MapCatalogu
 		holder.set_meta("bed", "")
 		seat(holder, room)
 		return column
-	var parts: Array[Mesh] = pillar_parts_of(room, catalogue)
+	var parts: Array[Mesh] = pillar_parts_of(room, catalogue) if pillar_kit.is_empty() else CaveKit.pillar_parts(pillar_kit)
 	if not parts.is_empty():
 		holder.set_meta("pillar_parts", parts)
 		return null

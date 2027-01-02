@@ -1149,7 +1149,22 @@
 					]
 				}
 			],
+			"facets": {
+				"_comment": "FIX.2534: a built column the words call black, basalt or sable is the dark worked pillar (Weathertop's Great Hall: \"a black basalt column of stout girth\"). `worked`: laid over the culture's look only where a word asks for it, and never in a cave, whose rock is its own.",
+				"worked": true,
+				"near": "\\b(?:pillars?|columns?)\\b",
+				"who": [
+					[
+						"basalt",
+						"\\b(?:black|basalt|sable)\\b(?:,? (?!and\\b|or\\b|marble\\b)[a-z'-]+){0,2} (?:pillars?|columns?)\\b(?! of (?:[a-z'-]+ )?marble\\b)"
+					]
+				]
+			},
 			"appearances": {
+				"basalt": {
+					"_comment": "FIX.2534: stacked from that kit's pillar foot, shaft and head to the ceiling, whatever the room's own walls are.",
+					"pillar_kit": "finish_black_stone"
+				},
 				"pier": {
 					"pieces": [
 						{

@@ -54,7 +54,7 @@ func _finish() -> void:
 
 func _stand(slot: Dictionary) -> void:
 	var holder: Node3D = MapProps.place(group, spec, appearance, PropLooks.tagged_slot(slot, item, room), room)
-	var column: DwarvenHall.Column = MapProps.own_pillar(holder, room, catalogue, text) if not piled else null
+	var column: DwarvenHall.Column = MapProps.own_pillar(holder, room, catalogue, text, PropLooks.pillar_kit(spec, appearance)) if not piled else null
 	if column != null:
 		room.loose_hall_columns.append(holder.position)
 	if not piled:

@@ -97,6 +97,7 @@ func run() -> void:
 	check_resolve()
 	check_outer_faces()
 	check_pillar_parts()
+	check_worded_columns()
 	check_cut_rock()
 	check_even_fronts()
 	check_ruin_courses()
@@ -370,6 +371,65 @@ func check_pillar_parts() -> void:
 		check(low.size() == 2 and is_equal_approx(float(low[0][2]), 0.8), "%s's pillar under a low ceiling is its foot and head squeezed" % kit)
 	check(with_parts >= 3 and not WallKits.pillar_parts("dwarven_hall").is_empty(), "The dwarven kits have their pillar in parts: %d kits" % with_parts)
 	check_shaft_joins()
+
+func worded_room(words: String, catalogue: MapCatalogue) -> MapRoomView:
+	LayoutOrder.add_room(catalogue, "1", Vector3i.ZERO, "INDOORS", {}, {"description": words})
+	catalogue.set_meta(BakedEdges.HELD, BakedEdges.new())
+	BakedFixture.room_rows(catalogue, {"1": {"kit": "fornost_blind", "masonry": "worked", "sky": BakedRooms.UNDERGROUND, "look_sky": BakedRooms.UNDERGROUND}})
+	var room := MapRoomView.new()
+	room.id = "1"
+	room.masonry = "worked"
+	room.wall_kit = "fornost_blind"
+	room.sky = BakedRooms.UNDERGROUND
+	room.boundary_styles.assign(["wall", "wall", "wall", "wall"])
+	return room
+
+func check_worded_columns() -> void:
+	var spec: Dictionary = PropNames.kind_row("column")
+	var overlay := MapOverlay.new()
+	for row: Array in [["To the southeast is a black basalt column of stout girth.", "basalt"], ["A pair of sable columns flank the ramp.", "basalt"],
+			["A stone column holds the roof over a black floor.", ""], ["Columns of black marble hold the roof.", ""]]:
+		var said := MapCatalogue.new()
+		var view := worded_room(str(row[0]), said)
+		check(PropLooks.standing_look(spec, "column", view, said, overlay) == str(row[1]), "'%s' draws the look '%s'" % row)
+		view.things_culture = "dwarven"
+		check(PropLooks.standing_look(spec, "column", view, said, overlay) == ("dwarven" if str(row[1]).is_empty() else str(row[1])), "and a people's look stays where no word asks for another")
+		check(PropLooks.standing_look(spec, "column:obsidian", view, said, overlay) == "obsidian", "and a named look wins")
+		view.cave = true
+		check(PropLooks.standing_look(spec, "column", view, said, overlay) == "dwarven", "and a cave's rock takes no worked pillar from the words")
+		view.free()
+	var catalogue := MapCatalogue.new()
+	var room := worded_room("A black basalt column supports the vaulting.", catalogue)
+	var group := Node3D.new()
+	room.add_child(group)
+	var look: String = PropLooks.standing_look(spec, "column", room, catalogue, overlay)
+	var slot: Dictionary = {"position": Vector3(3.0, 0.0, 2.0), "yaw": 0.0}
+	var alone: Node3D = MapProps.place(group, spec, look, slot, room)
+	MapProps.fit_standing(alone, room, catalogue, overlay, "column", {"prop": "column@southeast"})
+	var row_of := StandingSet.new()
+	row_of.room = room
+	row_of.catalogue = catalogue
+	row_of.overlay = overlay
+	row_of.group = group
+	row_of.kind = "column"
+	row_of.name = "column"
+	row_of.item = {"id": "1", "origin": "reading", "authored": false}
+	row_of.spec = spec
+	row_of.held_as = spec
+	row_of.appearance = look
+	row_of.plan = {"kind": "pair"}
+	row_of.seats.assign([slot])
+	check(row_of.run(Time.get_ticks_usec() + 10000000) and group.get_child_count() == 2, "A set stands its column")
+	var parts: Array[Mesh] = CaveKit.pillar_parts("finish_black_stone")
+	for holder: Node3D in [alone, group.get_child(1)]:
+		var box: AABB = holder.transform * MapProps.extent_of(holder)
+		var roof: float = RoomCeiling.height_over(room, catalogue, overlay, holder.position)
+		check(absf(box.position.y - holder.position.y) < 0.02 and absf(box.end.y - roof - MapProps.CEILING_INTO) < 0.02,
+			"The dark column stands on the floor with its head in the ceiling: %s under %.2f" % [box, roof])
+		check(holder.get_child_count() >= 3 and holder.get_children().all(func(node: Node) -> bool:
+			return node is MeshInstance3D and (node as MeshInstance3D).mesh in parts and absf((node as MeshInstance3D).scale.y * holder.scale.y - 1.0) < 0.5),
+			"and is the black stone pillar's own pieces, none stretched by half")
+	room.free()
 
 ## Where a shaft stands on itself it meets itself (FIX.216; the user, 2026-10-15, in A Great Hall, 34276: "little sharp
 ## edges sticking out at the joining"): its outline at its top is its outline at its foot, and no ring of it reaches out
