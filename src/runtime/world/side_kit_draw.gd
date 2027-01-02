@@ -23,6 +23,7 @@ var _meshes: Dictionary[String, Mesh] = {}
 var _materials: Dictionary[String, ShaderMaterial] = {}
 var _even_paths: Dictionary[String, bool] = {}
 var _cuts: Dictionary[String, Dictionary] = {}
+var cut_warm: bool = false
 var here: String = ""
 var standing: String = ""
 var undrawn := Callable()
@@ -138,6 +139,8 @@ func cut_ahead(mesh_name: String, facts: Dictionary, sizes: Array) -> void:
 		var module: Mesh = mesh_of(mesh_name, facts)
 		if not KitLoad.close_scope().is_empty() or module == null or ModelMeshes.is_stand_in(module):
 			return
+		if not cut_warm:
+			cut_warm = warm_cut() != null
 		var out: Array[Mesh] = [null]
 		var task: int = Workers.start(_cut_into.bind(out, module, facts.has("look"), size), null, true, "SideKitDraw.box")
 		Workers.owe(task)
@@ -157,6 +160,24 @@ func _take_cut(key: String) -> void:
 	var cache: Dictionary = cut["cache"]
 	if not cache.has(key):
 		cache[key] = (cut["out"] as Array[Mesh])[0]
+
+static func warm_cut() -> Mesh:
+	var box := BoxMesh.new()
+	box.size = Vector3(2.0, 1.0, 0.2)
+	box.subdivide_width = 2
+	box.subdivide_height = 2
+	var arrays: Array = GpuReadback.arrays(box, 0).duplicate()
+	arrays[Mesh.ARRAY_TEX_UV2] = arrays[Mesh.ARRAY_TEX_UV]
+	var white := PackedColorArray()
+	white.resize((arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array).size())
+	white.fill(Color.WHITE)
+	arrays[Mesh.ARRAY_COLOR] = white
+	var wall := ArrayMesh.new()
+	GpuReadback.add_held(wall, Mesh.PRIMITIVE_TRIANGLES, arrays)
+	wall.set_meta(WallPieces.MODEL_META, true)
+	var out: Array[Mesh] = [null]
+	_cut_into(out, wall, true, Vector3(3.0, 2.5, 0.15))
+	return out[0]
 
 static func _cut_into(out: Array[Mesh], module: Mesh, built: bool, size: Vector3) -> void:
 	out[0] = ModelMeshes.leveled(cut_module(module, built, size))

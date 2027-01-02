@@ -26,6 +26,7 @@ func _initialize() -> void:
 func run() -> void:
 	box_piece_keeps_the_wall_module()
 	neighbouring_pieces_of_a_box_leave_no_gap()
+	cuts_start_warm()
 	box_cut_ahead_is_what_is_drawn()
 	box_a_little_taller_than_the_module_is_stretched()
 	wall_run_of_a_box_spans_the_box()
@@ -93,12 +94,22 @@ func neighbouring_pieces_of_a_box_leave_no_gap() -> void:
 					open.append("%.2f m up: %.3f" % [height, gap])
 			check(open.is_empty(), "No gap between neighbouring pieces of %s in a box %s: %s" % [path.get_file(), size, open])
 
+func cuts_start_warm() -> void:
+	var at: int = Time.get_ticks_usec()
+	var warmed: Mesh = SideKitDraw.warm_cut()
+	print("warm cut: %.1f ms" % ((Time.get_ticks_usec() - at) / 1000.0))
+	check(warmed != null and warmed.get_surface_count() == 1 and warmed.get_aabb().size.is_equal_approx(Vector3(3.0, 2.5, 0.15)),
+		"the cut is run through once before any worker cuts: %s" % [warmed.get_aabb() if warmed != null else AABB()])
+	check(warmed != null and warmed.get_meta(FarLevels.MADE, false) == true and warmed.has_meta(WallPieces.MODEL_META),
+		"the first cut goes through the far levels too, as a worker's does (godot#124010)")
+
 func box_cut_ahead_is_what_is_drawn() -> void:
 	for path: String in RAGGED_ENDS:
 		var facts := {"box": true, "path": path, "width": 1.0, "height": 1.0, "depth": 0.6}
 		var named := "kit:%s:box" % path.get_file().get_basename()
 		var kits := SideKitDraw.new()
 		kits.cut_ahead(named, facts, SIZES)
+		check(kits.cut_warm, "the first cut ahead ran the cut through on the main thread")
 		check(kits.cuts_done(true), "Every cut of %s is taken when waited for" % path.get_file())
 		var module := kits.mesh_of(named, facts)
 		check(module.get_faces().size() / 3 > 12, "The wall of a box kit is its module, never a six-faced block: %s" % path.get_file())
