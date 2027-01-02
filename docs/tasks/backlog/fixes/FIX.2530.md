@@ -5,11 +5,16 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "bugs-towns"
 verification: {"scenario": "No room inside a shell model has a generated body"}
 topic_plan: "self"
 fast_check: "tests/test_tower_bodies.py"
 deep_check: "tests/tower_bodies_smoke.gd"
+implementers: ["bugs-towns"]
+stage: "in-progress"
+branch: "mapedit/towns-bake-0102"
+worktree: "mume3d-bugs-towns-0102"
+assignment: {"session": "bugs-towns", "name": "bugs-towns", "machine": "archalpha", "worktree": "mume3d-bugs-towns-0102", "branch": "mapedit/towns-bake-0102", "started": "2027-01-02T09:17:47Z"}
 ---
 
 # FIX.2530 — Tower room 11586 in Tharbad has gaps in the corners round the round floor; dark slits north of 112397
