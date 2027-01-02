@@ -241,8 +241,15 @@ static func set_hint(control: Control, text: String) -> void:
 	elif str(control.get_meta(META, "")) != text:
 		control.set_meta(META, text)
 
+static func hint_from(control: Control, words: Callable) -> void:
+	control.set_meta(META, words)
+
 static func hint_of(control: Control) -> String:
-	return str(control.get_meta(META, ""))
+	var held: Variant = control.get_meta(META, "")
+	if held is Callable:
+		var words: Callable = held
+		return str(words.call())
+	return str(held)
 
 static func worded(key: String, note: String = "") -> String:
 	return key if note.is_empty() else note if key.is_empty() else "%s · %s" % [key, note]

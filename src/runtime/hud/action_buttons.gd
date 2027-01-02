@@ -582,6 +582,7 @@ func load_entries(list: Array) -> void:
 			make_cell(button, entry)
 		button.size_flags_vertical = Control.SIZE_SHRINK_END
 		button.pressed.connect(func() -> void: use(entry))
+		KeyHints.hint_from(button, describe.bind(entry))
 		button.gui_input.connect(func(event: InputEvent) -> void: on_button_input(event, place))
 		var face := Face.new()
 		button.add_child(face)
@@ -871,7 +872,6 @@ func refresh() -> void:
 		var finish: float = 0.0
 		if not state.is_empty() and state != "holding":
 			finish = clampf(float(ring["ending"]) / ending_seconds(state), 0.0, 1.0)
-		KeyHints.set_hint(button, describe(entry))
 		face.corner = cells
 		if face.hint != hint or face.mark != mark or face.lit != lit or face.state != state or face.progress != progress or face.finish != finish:
 			face.hint = hint
