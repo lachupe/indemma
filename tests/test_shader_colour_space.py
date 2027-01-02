@@ -27,6 +27,25 @@ def bare_decodes(code):
     return [(number, line.strip()) for number, line in enumerate(plain.split("\n"), 1) if "lit_linear(" in line]
 
 
+def scaled_after_encoding(code):
+    plain = stripped(code)
+    found = []
+    for call in re.finditer(r"\b(?:lit_encoded|light_out)\s*\(", plain):
+        depth, end = 1, call.end()
+        while depth and end < len(plain):
+            depth += {"(": 1, ")": -1}.get(plain[end], 0)
+            end += 1
+        if re.match(r"\s*[*/]", plain[end:]) or re.search(r"[*/]\s*$", plain[:call.start()]):
+            found.append((plain.count("\n", 0, call.start()) + 1, plain[call.start():end]))
+    return found
+
+
+def chosen_by_hand(code):
+    plain = stripped(code)
+    return [(number, line.strip()) for number, line in enumerate(plain.split("\n"), 1)
+            if "lit_encoded(" in line and "COLOUR_SPACE_LINEAR" in line]
+
+
 def shaders():
     for base, dirs, files in os.walk(ROOT):
         dirs[:] = [name for name in dirs if name not in SKIP]
@@ -66,6 +85,21 @@ class ShadersUseColourSpaceOwner(unittest.TestCase):
     def test_no_shader_decodes_for_an_output_that_is_srgb(self):
         found = ["%s:%d %s" % (rel, number, line) for rel, code in shaders() for number, line in bare_decodes(code)]
         self.assertEqual(found, [], "lit_linear() alone darkens the Compatibility renderer twice; write to_output()")
+
+    def test_rule_catches_a_share_taken_of_encoded_light(self):
+        self.assertTrue(scaled_after_encoding("void fragment() { EMISSION = light_out(sky * (a + b)) * share; }"))
+        self.assertTrue(scaled_after_encoding("void fragment() { EMISSION = share * lit_encoded(sky); }"))
+        self.assertFalse(scaled_after_encoding("void fragment() { EMISSION = light_out(sky * (a + b) * share); }"))
+        self.assertFalse(scaled_after_encoding("vec3 f() { return lit_encoded(a * b) + lit_encoded(c); }"))
+        self.assertTrue(chosen_by_hand("vec3 f(vec3 sky) { return COLOUR_SPACE_LINEAR ? sky : lit_encoded(sky); }"))
+
+    def test_no_shader_scales_light_after_encoding_it(self):
+        found = ["%s:%d %s" % (rel, number, text) for rel, code in shaders() for number, text in scaled_after_encoding(code)]
+        self.assertEqual(found, [], "a share of encoded light is darker than that share of the light; scale first, then light_out()")
+
+    def test_light_reaches_the_output_through_the_owner(self):
+        found = ["%s:%d %s" % (rel, number, line) for rel, code in shaders() for number, line in chosen_by_hand(code)]
+        self.assertEqual(found, [], "write light_out() on the finished light: a helper that returns encoded light gets scaled by its caller")
 
 
 if __name__ == "__main__":
