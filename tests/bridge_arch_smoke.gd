@@ -654,6 +654,9 @@ func words_raise_the_road() -> void:
 		var arched: bool = TypedRead.text(row, "role") == "span" and TypedRead.text(row, "arch") in ["low", "high", "hump"]
 		raised += int(arched)
 		check(deck.has_meta(BridgeModel.PROFILE) == arched, "%s %s: its words say its road is %s" % [row["map_id"], row["name"], row["arch"]])
+		if arched:
+			var mouth: Array[Plane] = BridgeModel.mouth_volume(aside[0], 0.5, deck.get_meta(BridgeModel.PROFILE, PackedFloat32Array()))
+			check(mouth.all(func(plane: Plane) -> bool: return plane.normal.is_normalized()), "%s %s: the mouth cut for a way aside is measured in metres" % [row["map_id"], row["name"]])
 		check((deck.get_node_or_null(BridgeHalf.NODE) != null) == arched, "%s %s: a way aside of an arched bridge is half of the bridge itself" % [row["map_id"], row["name"]])
 		deck.free()
 	check(raised > 0, "Bridges whose words say they arch are in the catalogue")

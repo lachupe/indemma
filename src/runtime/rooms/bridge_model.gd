@@ -156,7 +156,7 @@ static func make_corner(piece: String, turn: int) -> Node3D:
 
 static func mouth_volume(row: Vector3, limit: float, profile: PackedFloat32Array) -> Array[Plane]:
 	var foot: Vector2 = mouth_foot(row, profile)
-	return [Plane(Vector3.RIGHT, row.x), Plane(Vector3.LEFT, -row.y), Plane(Vector3.BACK * signf(row.z), limit), Plane(Vector3(-foot.x, 1.0, 0.0), foot.y)]
+	return [Plane(Vector3.RIGHT, row.x), Plane(Vector3.LEFT, -row.y), Plane(Vector3.BACK * signf(row.z), limit), Plane(Vector3(-foot.x, 1.0, 0.0), foot.y).normalized()]
 
 static func mouth_foot(row: Vector3, profile: PackedFloat32Array) -> Vector2:
 	if profile.is_empty():
