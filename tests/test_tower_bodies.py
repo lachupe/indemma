@@ -296,6 +296,36 @@ class TowerRule(unittest.TestCase):
         self.assertEqual(towers.stuff_of([room(2, "A Tower", 1, walls="timber")])[0], "timber")
         self.assertEqual(towers.stuff_of([room(2, "A Tower", 1, text="Walls of black stone.")])[1], towers.HUES["black"])
 
+    def test_walls_lent_by_another_room_do_not_dress_an_elven_house(self):
+        def dressed(*rooms):
+            return {row["material"] for row in towers.plans(laid(*rooms))[0]["1"]["placements"]} - {"paint"}
+
+        lent = {"roofed": True, "kit": "havens_house", "walls": "hewn_rock", "lent": True}
+        cellar = room(3, "A Cellar", -1, roofed=True, walls="hewn_rock")
+        self.assertEqual(dressed(room(1, "A Small Tower", 0, **lent), cellar), {"even_plaster"})
+        self.assertEqual(dressed(room(1, "A Small Tower", 0, **{**lent, "walls": "dressed_stone", "lent": False})), {"ashlar"})
+        self.assertEqual(dressed(room(1, "A Small Tower", 0, **{**lent, "walls": "dressed_stone"}), room(2, "A Small Tower", 1, **{**lent, "walls": "dressed_stone", "lent": False})), {"ashlar"})
+
+    def test_plaster_has_battlements_only_when_the_words_say_so(self):
+        for text, held in (("A quiet room.", False), ("It looks out between the battlements.", True)):
+            made = towers.plans(laid(room(1, "A Small Tower", 0, roofed=True, kit="havens_house", text=text)))[0]
+            self.assertEqual("tower_merlon" in parts(made["1"]), held, text)
+
+    def test_a_glass_ceiling_is_glass_outside_too_over_a_closed_floor(self):
+        made = towers.plans(laid(room(1, "A Small Tower", 0, roofed=True), room(2, "A Small Tower", 1, roofed=True, crowned=True, glazed=True)))[0]
+        rows = [row for entry in made.values() for row in entry["placements"]]
+        panes = [row for row in rows if row["part"] == "tower_pane"]
+        decks = [row for row in rows if row["part"] == "tower_roof"]
+        self.assertEqual({row["material"] for row in panes}, {"clear_glass"})
+        self.assertEqual(len(decks), 1)
+        self.assertAlmostEqual(min(row["origin"][1] for row in panes) - decks[0]["origin"][1], LEVEL, delta=0.5)
+
+    def test_rooms_inside_a_shell_model_get_no_second_body(self):
+        at = laid(room(1, "A Tower", 0, roofed=True, stable="mm:1"), room(2, "A Tower", 1, roofed=True), room(3, "A Tower", 3, roofed=True), room(4, "A Tower", 5, roofed=True))
+        held = towers.in_shells(at, {"mm:1": 15.5})
+        self.assertEqual({r.id for r in held.values() if r.bodied}, {"1", "2", "3"})
+        self.assertEqual({r.id for r in towers.in_shells(at, {}).values() if r.bodied}, set())
+
     def spans(self, entry, storey):
         walls = [row for row in entry["placements"] if row["part"] == "tower_wall" and row["origin"][1] - row["size"][1] / 2 < storey * LEVEL + 1 < row["origin"][1] + row["size"][1] / 2]
         return round(max(r["origin"][0] + r["size"][0] / 2 for r in walls) - min(r["origin"][0] - r["size"][0] / 2 for r in walls), 1)
@@ -484,8 +514,13 @@ class TowerTable(unittest.TestCase):
             thickest = float(re.search(r"const THICKEST: float = ([0-9.]+)", source.read()).group(1))
         for anchor, entry in self.table.items():
             for row in entry.get("placements", []) + entry.get("annex", []):
-                flat = row["part"] in ("tower_deck", "tower_roof")
+                flat = row["part"] in ("tower_deck", "tower_roof", "tower_pane")
                 self.assertEqual(min(row["size"][0], row["size"][2]) > thickest, flat, f"{anchor} {row['key']} {row['part']}")
+
+    def test_no_room_of_a_shell_model_has_a_body_in_the_table(self):
+        shelled = {key.partition(":")[2] for key in towers.shells()}
+        self.assertTrue(shelled)
+        self.assertEqual(shelled & {rid for entry in self.table.values() for rid in entry["rooms"]}, set())
 
     def test_a_half_fallen_roof_keeps_its_ceiling(self):
         self.assertNotIn("116457", json.loads(towers.TABLE_PATH.read_text(encoding="utf-8"))["unceiled"])

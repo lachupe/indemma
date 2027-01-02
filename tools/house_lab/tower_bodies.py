@@ -70,12 +70,14 @@ ITS_WALL = re.compile(r"\b(north|south|east|west)(?:ern)? wall\b", re.I)
 NO_SLITS = re.compile(r"\b(?:no (?:arrow[ -]?)?(?:slits|windows)|not a window)\b", re.I)
 ONLY_SLITS = re.compile(r"\bonly\b[^.]*?\bslits (?:in|on) the (north|south|east|west)(?:ern)? wall\b", re.I)
 ROOF_PLANS = ("elven_roofs.json", "shack_roofs.json")
+MATERIALS_PATH = ROOT / "data" / "overlays" / "readings_materials.json"
 HAND_PATH = ROOT / "data" / "overlays" / "layout_hand.json"
 SHELLS = "res://data/house_kit/shells/"
 NEAR = 2
 KITS = (("bree_brick", ("red_brick", "f0dcd0")), ("bree_stone", ("ashlar", "c6bca8")), ("bree_board", ("timber", "b8a48c")), ("bree_blind", ("plaster", "d8ccb4")),
         ("fornost", ("ashlar", "dbd8ce")), ("old_stone", ("ashlar", "d6cfc2")), ("finish_log", ("log", "ffdfb5")), ("havens_timber", ("carved_wood", "e4dfd2")),
-        ("rivendell", ("pale_ashlar", "e8e4da")), ("havens", ("even_plaster", "c7cfcf")), ("orc_logs", ("log", "8a7560")), ("orc_hides", ("plank", "8a6c56")), ("orc_watch", ("timber", "8a6c56")), ("orc_stone", ("rock", "8a847a")))
+        ("rivendell", ("pale_ashlar", "e8e4da")), ("orc_logs", ("log", "8a7560")), ("orc_hides", ("plank", "8a6c56")), ("orc_watch", ("timber", "8a6c56")), ("orc_stone", ("rock", "8a847a")))
+KITS_WITHOUT_TOLD_WALLS = (("havens", ("even_plaster", "c7cfcf")),)
 STUFF = {"dressed_stone": ("ashlar", "b4ab9a"), "ashlar": ("ashlar", "b4ab9a"), "rough_stone": ("rubble", "c2bcae"), "rubble": ("rubble", "c2bcae"),
          "hewn_rock": ("rock", "a8a298"), "brick": ("red_brick", "f0dcd0"), "timber": ("timber", "8a6c56"), "plank": ("plank", "ac9c88"),
          "earth": ("rubble", "9a8466")}
@@ -88,7 +90,7 @@ HUES = {"black": "4c4a48", "white": "eae6dc", "red": "b0705a", "green": "8e9c80"
 HUE_WORDS = re.compile(r"\b(black|white|red|green|grey|gray)(?:[ -](?!and\b|or\b)\w+)?[ -](?:stone|stones|marble|brick|bricks|walls?|tower)\b", re.I)
 WEAR = {"worn": 0.94, "neglected": 0.88, "abandoned": 0.84, "forgotten": 0.82, "ruined": 0.78}
 SLIT = "14110e"
-CAPS = frozenset({"tower_roof", "tower_parapet", "tower_merlon", "glass_frame", "glass_pane", "tower_floor"})
+CAPS = frozenset({"tower_roof", "tower_parapet", "tower_merlon", "tower_frame", "tower_pane"})
 LEG = 0.5
 SET_BACK = 0.04
 OWN_WALLS = frozenset({"tower_wall", "tower_broken"})
@@ -136,6 +138,7 @@ class Room:
     yard: bool = False
     crowned: bool = False
     glazed: bool = False
+    lent: bool = False
     opened: bool = False
     rise: float = 0.0
     stairs: frozenset[str] = frozenset()
@@ -572,7 +575,8 @@ def stuff_of(rooms: list[Room], own: list[Room] | None = None) -> tuple[str, str
     kit = mine or next((r.kit for r in rooms if r.kit), "")
     walls = next((r.walls for r in rooms if r.walls in STUFF), "")
     built = STUFF["timber"] if any(WOODEN.search(f"{r.name} {r.text}") for r in rooms) else STUFF.get(walls, PLAIN)
-    material, colour = next((pair for name, pair in KITS if kit.startswith(name)), built)
+    told = any(r.walls in STUFF and not r.lent for r in rooms if r.cell[2] >= 0)
+    material, colour = next((pair for name, pair in KITS + (() if told else KITS_WITHOUT_TOLD_WALLS) if kit.startswith(name)), built)
     if any(BRICKED.search(r.text) for r in rooms):
         material, colour = STUFF["brick"]
     said = next((m.group(1).lower() for r in rooms for m in [HUE_WORDS.search(r.text)] if m), "")
@@ -722,8 +726,8 @@ def glass_top(rows: Rows, shift: tuple[float, float], head: float, inner: tuple[
     plan = havens_lookouts.glass_roof({"size": [inner[0] / CELL_UNITS, inner[1] / CELL_UNITS], "wall_top": head - 0.1})
     for row in plan["placements"]:
         x, y, z = row["origin"]
-        rows.box(row["part"], (shift[0] + x, y, shift[1] + z), tuple(row["size"]), row["material"], row.get("colour", ""))
-    rows.box("tower_floor", (shift[0], head - LEVEL_HEIGHT - CAP / 2, shift[1]), (inner[0], CAP, inner[1]), *stuff)
+        rows.box(row["part"].replace("glass_", "tower_"), (shift[0] + x, y, shift[1] + z), tuple(row["size"]), row["material"], row.get("colour", ""))
+    rows.box("tower_roof", (shift[0], head - LEVEL_HEIGHT - CAP / 2, shift[1]), (inner[0], CAP, inner[1]), *stuff)
 
 
 def floats(rows: list[dict], part: list[Room], held: dict) -> bool:
@@ -910,13 +914,17 @@ def shells() -> dict[str, float]:
 
 
 def in_shells(at: dict, tall: dict[str, float]) -> dict:
-    tops: dict[tuple, tuple[int, float]] = {}
+    inside: dict[tuple, tuple[int, float]] = {}
     for room in at.values():
         if room.stable in tall and room.cell[2] >= 0:
-            low = tops.get(spot_of(room), (room.cell[2], 0.0))[0]
-            tops[spot_of(room)] = min(low, room.cell[2]), tall[room.stable]
-    return {spot: replace(room, bodied=True) if spot_of(room) in tops and room.cell[2] >= tops[spot_of(room)][0]
-            and (room.cell[2] - tops[spot_of(room)][0]) * LEVEL_HEIGHT < tops[spot_of(room)][1] else room for spot, room in at.items()}
+            foot = min(room.cell[2], inside.get(spot_of(room), (room.cell[2], 0.0))[0])
+            inside[spot_of(room)] = foot, foot + tall[room.stable] / LEVEL_HEIGHT
+
+    def covered(room: Room) -> bool:
+        foot, top = inside.get(spot_of(room), (0, 0.0))
+        return foot <= room.cell[2] < top
+
+    return {spot: replace(room, bodied=True) if covered(room) else room for spot, room in at.items()}
 
 
 def land(world_data: Path):
@@ -949,6 +957,7 @@ def laid_rooms(world_data: Path) -> dict[tuple[str, int, int, int], Room]:
     baked = json.loads(gzip.decompress((world_data / "rooms.json.gz").read_bytes()))["rooms"]
     bodied, crowned, glazed = planned_rooms(), roofed_by_plan(), glazed_by_plan()
     bed = land(world_data)
+    readings = json.loads(MATERIALS_PATH.read_text(encoding="utf-8"))["rooms"]
     skies = json.loads(SKIES_PATH.read_text(encoding="utf-8"))["rooms"]
     floors: dict[str, str] = {}
     keys: dict[str, object] = {}
@@ -982,7 +991,8 @@ def laid_rooms(world_data: Path) -> dict[tuple[str, int, int, int], Room]:
             bodied=rid in bodied, key=str(records["keys"].get(key, "")), frame=frame,
             rect=drawn(centre, map_layout.dims_of(layout, key), cell),
             opened=skies.get(room_key(None, server), {}).get("sky") == "open",
-            air=falls(row), flights=ways & {"up", "down"}, crowned=rid in crowned, glazed=rid in glazed))
+            air=falls(row), flights=ways & {"up", "down"}, crowned=rid in crowned, glazed=rid in glazed,
+            lent=readings.get(room_key(key, server), {}).get("materials", {}).get("how", {}).get("walls") == "building"))
     every = {r.id: r for rooms in shared.values() for r in rooms}
     frames = tuple(sorted({r.frame for r in every.values() if tower_room(r)}))
     marks, beyond = defaultdict(dict), defaultdict(dict)
