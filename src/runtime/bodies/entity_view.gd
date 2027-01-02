@@ -933,6 +933,7 @@ func _process(_delta: float) -> void:
 func process_frame_work(_delta: float) -> void:
 	sizing.hold()
 	actions.drive_speed(Time.get_ticks_msec() / 1000.0)
+	fader.ride_fall(_delta)
 	if saddle.mount != null:
 		saddle.follow_mount()
 		saddle.turn_in_saddle(_delta)
@@ -1199,14 +1200,16 @@ func settle_in_water(pose: String) -> void:
 		_floating.kill()
 	if model == null or not is_instance_valid(model) or not is_inside_tree():
 		float_offset = depth
-		if model != null and is_instance_valid(model):
-			model.position.y = model_y + depth
+		place_height()
 		return
 	_floating = create_tween()
 	_floating.tween_method(func(value: float) -> void:
 		float_offset = value
-		if is_instance_valid(model):
-			model.position.y = model_y + value, float_offset, depth, FLOAT_SECONDS)
+		place_height(), float_offset, depth, FLOAT_SECONDS)
+
+func place_height() -> void:
+	if model != null and is_instance_valid(model):
+		model.position.y = model_y + float_offset + fader.lift
 
 ## Says whether the figure has something to sit on where it is -- a bench, a chair -- so that
 ## sitting uses the library's chair clips instead of sitting on the ground.

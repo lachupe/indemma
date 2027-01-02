@@ -11,6 +11,10 @@ const TOPPLE_ANGLE: float = 1.4
 ## its side reads as dead).
 const FALLEN_POSES: PackedStringArray = ["die", "down", "bashed"]
 const FLESH: float = 0.07
+const FALL_LOWS: StringName = &"fall_lows"
+const FALL_STEPS: int = 8
+const FALL_POINTS: int = 600
+const SETTLE_SPEED: float = 2.0
 
 ## The figure this fades and fells.
 var view: EntityView
@@ -25,6 +29,8 @@ var _toppled: float = 0.0
 var _topple_goal: float = 0.0
 var _toppling: Tween
 var side: float = 1.0
+var lift: float = 0.0
+var _lows := PackedFloat32Array()
 
 func _init(figure: EntityView) -> void:
 	view = figure
@@ -190,6 +196,93 @@ func lie_still() -> void:
 	elif view.animator != null:
 		view.animator.advance(0.0)
 		view.animator.pause()
+
+func ride_fall(delta: float) -> void:
+	if view.animator == null or view.model == null or (view.fall_clip.is_empty() and is_zero_approx(lift)):
+		return
+	if _lows.is_empty() and not view.fall_clip.is_empty() and view.actions.acting.is_empty():
+		learn_fall()
+	var wanted: float = move_toward(lift, 0.0, delta * SETTLE_SPEED)
+	if not _lows.is_empty() and view.animator.assigned_animation == view.fall_clip:
+		var at: float = view.animator.current_animation_position / view.animator.get_animation(view.fall_clip).length * FALL_STEPS
+		var step: int = clampi(floori(at), 0, FALL_STEPS - 1)
+		var low: float = lerpf(_lows[step], _lows[step + 1], clampf(at - step, 0.0, 1.0))
+		wanted = maxf(0.0, -(view.model_y + low * view.model.scale.y))
+	if not is_equal_approx(wanted, lift):
+		lift = wanted
+		view.place_height()
+
+func forget_fall() -> void:
+	lift = 0.0
+	_lows.clear()
+
+func learn_fall() -> void:
+	if not view.is_inside_tree() or not is_instance_valid(view.skeleton):
+		return
+	var parts: Array[MeshInstance3D] = []
+	for node: Node in view.skeleton.find_children("*", "MeshInstance3D", true, false):
+		var mesh := node as MeshInstance3D
+		if mesh.mesh != null and mesh.skin != null:
+			parts.append(mesh)
+	if parts.is_empty():
+		return
+	var kept: Dictionary = parts[0].mesh.get_meta(FALL_LOWS, {})
+	if not kept.has(view.fall_clip):
+		kept[view.fall_clip] = measured_lows(parts)
+		parts[0].mesh.set_meta(FALL_LOWS, kept)
+	_lows = kept[view.fall_clip]
+
+func measured_lows(parts: Array[MeshInstance3D]) -> PackedFloat32Array:
+	var points: Dictionary[int, PackedVector3Array] = {}
+	for mesh: MeshInstance3D in parts:
+		var part := RetargetedBody.SkinPart.new(mesh, view.skeleton)
+		for arrays: Array in part.surfaces:
+			sample_skin(part, arrays, points)
+	var animator: AnimationPlayer = view.animator
+	var was: String = animator.assigned_animation
+	var at: float = animator.current_animation_position if not was.is_empty() else 0.0
+	var going: bool = animator.is_playing()
+	var into: Transform3D = view.model.transform.affine_inverse() * EntityView.BodyProps.view_transform(view.skeleton, view)
+	var length: float = animator.get_animation(view.fall_clip).length
+	var lows := PackedFloat32Array()
+	animator.stop(true)
+	animator.play(view.fall_clip, 0.0)
+	for step: int in range(FALL_STEPS + 1):
+		animator.seek(length * step / FALL_STEPS, true)
+		var low: float = INF
+		for bone: int in points:
+			var pose: Transform3D = into * view.skeleton.get_bone_global_pose(bone)
+			for point: Vector3 in points[bone]:
+				low = minf(low, (pose * point).y)
+		lows.append(low if low != INF else 0.0)
+	animator.stop(true)
+	if not was.is_empty():
+		animator.play(was, 0.0)
+		animator.seek(at, true)
+		if not going:
+			animator.pause()
+	return lows
+
+static func sample_skin(part: RetargetedBody.SkinPart, arrays: Array, points: Dictionary[int, PackedVector3Array]) -> void:
+	if arrays[Mesh.ARRAY_BONES] == null or arrays[Mesh.ARRAY_WEIGHTS] == null:
+		return
+	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var weighted: PackedInt32Array = arrays[Mesh.ARRAY_BONES]
+	var weights: PackedFloat32Array = arrays[Mesh.ARRAY_WEIGHTS]
+	if vertices.is_empty() or weighted.size() != weights.size():
+		return
+	var per: int = floori(float(weighted.size()) / vertices.size())
+	for vertex: int in range(0, vertices.size(), maxi(1, floori(float(vertices.size()) / FALL_POINTS))):
+		var heaviest: int = vertex * per
+		for slot: int in range(vertex * per, vertex * per + per):
+			if weights[slot] > weights[heaviest]:
+				heaviest = slot
+		var bind: int = weighted[heaviest]
+		if bind < part.bones.size() and part.bones[bind] >= 0:
+			var bone: int = part.bones[bind]
+			var found: PackedVector3Array = points.get(bone, PackedVector3Array())
+			found.append(part.binds[bind] * vertices[vertex])
+			points[bone] = found
 
 func lying_box() -> AABB:
 	var box := AABB()

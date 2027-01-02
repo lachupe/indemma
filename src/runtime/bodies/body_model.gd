@@ -294,6 +294,7 @@ static func row_clip(row: Array, available: Dictionary[String, String]) -> Strin
 
 static func fall_by_death(view: EntityView) -> void:
 	view.fall_clip = ""
+	view.fader.forget_fall()
 	if view.animator == null or view.clips.has("down") or view.clips.has("bashed"):
 		return
 	var clip: String = str(view.action_clips.get("die", ""))

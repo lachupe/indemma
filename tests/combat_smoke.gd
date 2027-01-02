@@ -878,7 +878,16 @@ func beast_bash_checks() -> void:
 		"dying halfway down, it falls on rather than starting over: %.2f to %.2f" % [fallen, view.animator.current_animation_position])
 	await until_idle(view)
 	check(view.dead and fallen_still(view), "and lies dead at the end of the fall: %s" % view.shown)
+	await process_frame
+	var lowest: float = view.fader.measured_lows(skinned_parts(view))[BodyFade.FALL_STEPS] * view.model.scale.y + view.model.position.y
+	check(view.fader.lift > 0.05 and absf(lowest) < 0.02, "its body lies on the ground, not in it: lowest %.3f m, lifted %.3f m" % [lowest, view.fader.lift])
+	check(fallen_still(view), "and measuring it leaves it lying")
 	await end_fight(room)
+
+func skinned_parts(view: EntityView) -> Array[MeshInstance3D]:
+	var parts: Array[MeshInstance3D] = []
+	parts.assign(view.skeleton.find_children("*", "MeshInstance3D", true, false).filter(func(node: Node) -> bool: return (node as MeshInstance3D).skin != null))
+	return parts
 
 func fallen_still(view: EntityView) -> bool:
 	return view.animator.assigned_animation == view.fall_clip and not view.animator.is_playing() \
