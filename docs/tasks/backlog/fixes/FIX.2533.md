@@ -65,3 +65,7 @@ The broken path edging at 21967 is the open, unclosed ends of the kerb runs of m
 ## Split 2027-01-02 (towns, second part)
 
 Log in 3914: FIX.2543. 17857: FIX.2544. 3863: FIX.2545.
+
+## Split 2027-01-02 (towns, third part)
+
+3856: FIX.2544. Inlays at 108503, 104201, 3914: no fault in the code; the holes are the stones cut out on purpose as wear (tools/house_lab/inlay_stones.py), so less wear is a choice of look. 38148 north is for bugs-rock: the data asks for the kit_doorway frame, but none is seen; it is either not laid or buried in the cave shell (bake/side_pieces, side_draw.gd; not run). Up to 136 door edges.
