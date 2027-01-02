@@ -50,3 +50,7 @@ Agreed with the reviewer. Before: side_kinds_smoke green, and the cover measurem
 ## Decision of the user on the rest of the coast, 2027-01-02
 
 Asked: "What should the rest of the Valinor coast get instead of the bare pale wall?" The user's answer, relayed by the lead session: "Cliffs, strand later. Cliffs on the south shore now; the strand waits until its words are read".
+
+## South shore added, 2027-01-02
+
+Branch fix/rock-sea-cliff-0102 @ 783fc94972. Three more sides join the hand list: 1818 south, 1820 west and south. No way leaves through them. Words: 1818 and 1820 name nothing against a cliff; 1821 beside them speaks of "sheer shores" and "cliffs". Left out: 1822, whose words say "This narrow strand before the mountains of Aman"; its land also steps down half a cell beyond its west side, not at the room. Land and water of all 617 frames again byte-identical. The cover measurement covers the three sides and the corner of 1820; the pictures owed after the bake include 1818 and 1820.
