@@ -208,6 +208,7 @@ func real_strip() -> void:
 	check(not delays.visible, "the delays hide with the FPS")
 	stats.toggle()
 	check(delays.visible, "and come back with it")
+	stats.set_process(false)
 	await settle(2)
 	var quick := PackedFloat32Array([0.001])
 	var stuck := PackedFloat32Array([5000.0])
