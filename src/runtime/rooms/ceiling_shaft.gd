@@ -6,7 +6,7 @@ const LEAST_RISE: float = 0.3
 const WALKER: float = 2.0
 const WALL_TONE: float = 0.95
 const LID_TONE: float = 0.85
-const TOP_TONE: float = 0.06
+const DIM_TONE: float = 0.35
 const INWARD: Array[Vector3] = [Vector3.RIGHT, Vector3.BACK, Vector3.LEFT, Vector3.FORWARD]
 
 
@@ -16,7 +16,7 @@ static func rise_over(view: MapRoomView, catalogue: MapCatalogue, up: Dictionary
 	return (WayShape.top_of(up, "up") + WALKER) / scale
 
 
-static func into_dark(view: MapRoomView, catalogue: MapCatalogue) -> bool:
+static func into_dim(view: MapRoomView, catalogue: MapCatalogue) -> bool:
 	if catalogue == null or not catalogue.room_table.has(view.id):
 		return false
 	var over: Array[String] = catalogue.known_targets(view.id, "up")
@@ -50,8 +50,8 @@ static func add(surface: SurfaceTool, plan: Dictionary, feet: Array[Array], colo
 	var top: float = highest + RoomCeiling.SHAFT_RISE if cap == INF else maxf(cap, highest + LEAST_RISE)
 	top = maxf(top, TypedRead.num(plan, "shaft_top", 0.0))
 	var lit: Color = colour * WALL_TONE
-	var fades: bool = TypedRead.flag(plan, "shaft_dark")
-	var far: Color = Color(colour * TOP_TONE, colour.a) if fades else lit
+	var fades: bool = TypedRead.flag(plan, "shaft_dim")
+	var far: Color = Color(colour * DIM_TONE, colour.a) if fades else lit
 	var lid: Color = far if fades else colour * LID_TONE
 	var still: Vector2 = Vector2(0.0, lit.clamp().r - far.clamp().r) if grained else Vector2.ZERO
 	var fixed: Array[float] = [hole.position.x, hole.position.y, hole.end.x, hole.end.y]

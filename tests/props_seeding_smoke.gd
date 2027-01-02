@@ -33,12 +33,24 @@ func run() -> void:
 	var seeded_rooms: int = 0
 	var item_count: int = 0
 	var seeded_in_items: int = 0
+	var strewn_inside: Array[String] = []
+	var inside_kept: int = 0
+	var cave_strewn: int = 0
 	for key: Variant in ids:
 		var id: String = str(key)
 		var props: Array[String] = overlay.room_props(catalogue, id)
 		var items: Array[Dictionary] = overlay.room_items(catalogue, id)
 		var seeded: Array[Dictionary] = RoomSeeding.seeded_items(overlay, catalogue, id, overlay.resolve(catalogue, id))
 		item_count += items.size()
+		for item: Dictionary in seeded:
+			if not BakedRooms.indoor(catalogue, id):
+				continue
+			if BakedRooms.flag(catalogue, id, "cave"):
+				cave_strewn += 1
+			elif NatureKit.is_open_air(str(item["prop"])):
+				strewn_inside.append("%s %s" % [id, item["prop"]])
+			else:
+				inside_kept += 1
 		for item: Dictionary in items:
 			if item.get("origin") == "seeded":
 				seeded_in_items += 1
@@ -49,6 +61,9 @@ func run() -> void:
 			seeded_rooms += 1
 	print("props_seeding: %d rooms, %d items, %d rooms with seeded accents, %d ms"
 		% [ids.size(), item_count, seeded_rooms, Time.get_ticks_msec() - started])
+	check(strewn_inside.is_empty(), "No log, stump, stone, plant or fence of the region lies in a built room: %d do, %s" % [strewn_inside.size(), strewn_inside.slice(0, 6)])
+	check(inside_kept > 0, "Built rooms keep the crates and pots of their region")
+	print("accents kept in built rooms: %d, in caves: %d" % [inside_kept, cave_strewn])
 	check(seeded_rooms > 0, "Some rooms hold seeded accents, so the random draws are covered")
 	check(seeded_in_items > 0, "room_items() holds the seeded accents too (%d of them): the overlay has its seeding" % seeded_in_items)
 	if always_dump:
