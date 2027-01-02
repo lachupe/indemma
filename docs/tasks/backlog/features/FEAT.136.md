@@ -86,3 +86,7 @@ Proposed TODO / changelog text: none
 Merged in 2026-10-29: FEAT.68 (PERF.14/25 context; b01eda0fd carries FEAT.63's id by a slip)
 
 Cleanup 2026-12-01: left open. Its drafts were never filed as separate records (the draft names TEST.n, AGT.n and PERF.n are not record IDs; the PERF.n records in docs/tasks/backlog/perf are other tickets that reuse those numbers, PERF.1 being the load test tour), so there is no list to supersede it by. Split the drafts into FIX/FEAT records, or close this record by a decision.
+
+## Triage against main, 2027-01-02
+
+Each draft checked against main c625f2ff3c by a reader (searches and file headers, confidence marked per row): 9 done, 3 stale, 8 held by open tickets, 6 still true (PERF.21, 15 with 27, 26, 18, 29), 4 unsure (PERF.13, 14, 20, 25). Table with evidence and the list of what is still worth filing: <storage>/topics/reviews-0102/old-drafts-triage.md. No ticket filed from it yet; the unsure ones are settled before this umbrella closes.
