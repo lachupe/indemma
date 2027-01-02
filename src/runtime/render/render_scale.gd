@@ -164,8 +164,8 @@ func on_drawn() -> void:
 	if gpu <= 0:
 		return
 	samples.append(gpu / 1000.0)
-	if samples.size() > UP_SAMPLES:
-		samples = samples.slice(samples.size() - UP_SAMPLES)
+	while samples.size() > UP_SAMPLES:
+		samples.remove_at(0)
 	if int(clock.call()) - _changed_at < LEAST_GAP_MSEC:
 		return
 	var next: int = next_step(step, steps, samples, budget_ms(Engine.max_fps, DisplayServer.screen_get_refresh_rate()))
