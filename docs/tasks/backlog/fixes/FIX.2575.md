@@ -10,6 +10,7 @@ verification: {"visual": "No black at the north-east corner of 13361 from the br
 topic_plan: "self"
 fast_check: "tests.test_cave_shell_overhead"
 deep_check: "straight-down scan of the corner in memory"
+track: "Improving visuals"
 ---
 
 # FIX.2575 — Black slits at the north-east corner of the silver bridge 13361, where the rock still drops beside the mended bank
