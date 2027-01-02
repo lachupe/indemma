@@ -70,3 +70,7 @@ The reviewer read the rooms independently and tested the opposite reading: 1815 
 ## Decision of the user on the coast, 2027-01-02
 
 The user, in answer to "How should Valinor's coast be built?", relayed by the lead session: "Follow the words. Beach in the east, mountains in the west; your cliffs stay until that is built". The ten cliffs go on unchanged until FIX.2564 replaces them.
+
+## Merged onto the bake pack, 2027-01-02
+
+fix/rock-sea-cliff-0102 @ bab4fa9a29 holds integration/bugfix-bake-0102 @ e0d97a02b1. readings_sides.json made again: with the pack's own hand list the generator gives the pack's file byte for byte, with ours only the ten cliff sides are added. Land and water of all 628 frames of the landed world identical with and without the cliffs (the pack changed frame_land.py, so this was run again). test_side_pieces, test_hand_layers, test_overlay_check: 225 OK; test_side_compose, test_side_provenance, test_readings_sides, test_sea_cliff_no_waterfront OK. Nothing in Godot yet.
