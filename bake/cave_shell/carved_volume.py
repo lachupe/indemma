@@ -24,6 +24,7 @@ TIGHT = 0.1
 BROAD = 3.5               # units of a hollow's depth over 1.2 from which the rock is carved whole
 LOST_FROM = 2.5           # units under the highest roof near by over which the rock of a roof the words call unseen is lost in darkness
 FOLLOWED = 20             # coarse cells a room's share is followed through its hollow
+FITTED = 1.5              # units off the hollow's edge within which plain rock is its wall, no face that stands behind it
 STOREYS_NEAR, OTHER_NEAR = 3, 6.0
 SHADES = ((0.5, 0.62), (1.2, 0.62), (2.6, 0.62))
 OUT_MOST = 0.6            # units forward a thing comes where the rock stands out before the plain wall
@@ -175,11 +176,12 @@ class Volume:
     def fitted(self, phi, rock):
         """`phi` with the plain surface where the plain mesh stands."""
         off = self.read(phi, rock)
+        rock, off = (a[np.abs(off) < FITTED] for a in (rock, off))
         at = np.rint(rock / COARSE).astype(int) - self.low
         key = np.ravel_multi_index(at.T, self.shape)
         size = int(np.prod(self.shape))
         told = np.bincount(key, minlength=size).astype(float)
-        sums = np.bincount(key, weights=np.clip(off, -2.5, 2.5), minlength=size)
+        sums = np.bincount(key, weights=off, minlength=size)
         told, sums = told.reshape(self.shape), sums.reshape(self.shape)
         known = told > 0
         value = np.where(known, sums / np.maximum(told, 1), 0.0)

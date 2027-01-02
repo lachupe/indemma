@@ -172,13 +172,14 @@ def more_floor(ground, vol, core):
     scale = vol.read(vol.share, at + [0, 0, 1.0])
     near = (plain.ravel() > -3.0) & (plain.ravel() < 6.0) & (scale > KEPT)
     hollow = np.zeros(len(at), bool)
-    for up in (0.1, 0.8, 1.6):
+    for up in (-0.6, 0.1, 0.8, 1.6):
         hollow[near] |= vol.depth(at[near] + [0, 0, up])[0] < 0.1
     hollow = hollow.reshape(X.shape)
     wide = most(hollow.astype(float), step) > 0
     cells = wide[:-1, :-1] | wide[1:, :-1] | wide[:-1, 1:] | wide[1:, 1:]
     laid = covered(ground, vol)
-    cells &= ~(laid[:-1, :-1] & laid[1:, :-1] & laid[:-1, 1:] & laid[1:, 1:])
+    bare = ~(laid[:-1, :-1] & laid[1:, :-1] & laid[:-1, 1:] & laid[1:, 1:])
+    cells &= most(bare.astype(float), step) > 0
     cells &= core_cells(core, vol.x, vol.y, step)
     H = floor - 0.02
     v, tri = mesh.grid_mesh(X, Y, H, np.ones(X.shape, bool), True, cells)
