@@ -58,3 +58,7 @@ Implemented: nothing yet
 Validation: not run
 Next action: Fable records design calls 3 and 4 (and checks `bake.needs` reach for `map_overlay.gd`), then dispatches a fixer.
 Blockers / unverified: none
+
+## Note 2027-01-02
+
+The user, 2027-01-02: "Yes, reduce the amount of locks whenever possible." Measured the same day on the test machine (storage/topics/runtime-cpu-0102/lock_cost_probe.gd, scope_cost_probe.gd): one Mutex lock and unlock from GDScript 30 ns; one FrameBudget begin/end pair 1556 ns with a budget, 455 ns without. The two locks are 4 percent of a pair. FrameBudget.stall_words() reads the scope stack and the owners from the watchdog's thread under that lock; without it those arrays would be read while the main thread may resize them. Fable's decision: fewer scopes (one per group of figures and labels, not one per node) removes the locks and the other 96 percent together; the lock around what the stall report reads stays.
