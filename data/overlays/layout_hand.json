@@ -2220,7 +2220,7 @@
 		},
 		"mume:10943759": {
 			"elevation": 2.3,
-			"local": {"space": "space:moria", "at": [128.25, -208.0, 8.0], "origin": "hand", "evidence": "FEAT.939 exits4 (2027-01-01): move dead-end 37763 south of 37762 on storey 8 at matching elevation 2.3", "was": [121, -167, 0]}
+			"local": {"space": "space:moria", "at": [128.25, -208.0, 8.0], "origin": "hand", "evidence": "FEAT.939 exits4 (2027-01-01): move dead-end 37763 south of 37762 on storey 8 at matching elevation 2.3", "was": [121, -167, -1]}
 		},
 		"mume:10944620": {
 			"materials": {"walls": "earth", "how": {"walls": "stated"}},
@@ -11807,7 +11807,7 @@
 		},
 		"mume:4863710": {
 			"elevation": 2.3,
-			"local": {"space": "space:moria", "at": [114.0, -204.0, 7.0], "origin": "hand", "evidence": "FEAT.939 exits4 (2027-01-01): keep 37807 centered at [114,-204,7] under 37802 (way_columns.stacked=True) and raise to elevation 2.3 so going east or west from 37806 goes upward", "was": [112, -164, 0]},
+			"local": {"space": "space:moria", "at": [114.0, -204.0, 7.0], "origin": "hand", "evidence": "FEAT.939 exits4 (2027-01-01): keep 37807 centered at [114,-204,7] under 37802 (way_columns.stacked=True) and raise to elevation 2.3 so going east or west from 37806 goes upward", "was": [112, -164, -2]},
 			"size": {"cells": [5.25, 1.0], "in": "local", "origin": "hand", "evidence": "FEAT.939 exits4 (2027-01-01): span 37807 symmetrically from [114,-204,7] to x=116.625 against 37806"}
 		},
 		"mume:4864247": {
@@ -16255,7 +16255,7 @@
 		},
 		"mume:9080722": {
 			"elevation": 2.3,
-			"local": {"space": "space:moria", "at": [128.25, -206.5, 8.0], "origin": "hand", "evidence": "FEAT.939 exits4 (2027-01-01): place 37762 east of 37764 on storey 8 spanning under Lore Stairs 37256 at matching elevation 2.3", "was": [121, -166, 0]},
+			"local": {"space": "space:moria", "at": [128.25, -206.5, 8.0], "origin": "hand", "evidence": "FEAT.939 exits4 (2027-01-01): place 37762 east of 37764 on storey 8 spanning under Lore Stairs 37256 at matching elevation 2.3", "was": [121, -166, -1]},
 			"size": {"cells": [2.5, 2.0], "in": "local", "origin": "hand", "evidence": "FEAT.939 exits4 (2027-01-01): span 37762 from x=127.0 against 37764 to x=129.5 under 37256"}
 		},
 		"mume:9081015": {
