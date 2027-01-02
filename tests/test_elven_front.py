@@ -2,13 +2,17 @@
 from __future__ import annotations
 
 import json
+import math
 import unittest
 from pathlib import Path
 
-from tools.house_lab import checks, elven_front, whole_houses, whole_plan, whole_record
+from tools.house_lab import checks, elven_front, parts, whole_houses, whole_plan, whole_record
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = {"west": (0, -1), "east": (3, 1), "north": (2, -1), "south": (5, 1)}
+SMALL, TIDY = "112969", "113220"
+CELL = float(parts.CELL)
+NEAR = 0.01
 
 
 class ElvenFronts(unittest.TestCase):
@@ -18,7 +22,50 @@ class ElvenFronts(unittest.TestCase):
         cls.plans = {row["design"]: whole_houses.plan_of(row) for row in whole_houses.stored()}
 
     def homes(self, field: str) -> list[tuple[str, dict, dict]]:
-        return [(room, form, self.plans[room]) for room, form in self.forms.items() if field in form]
+        found = [(room, form, self.plans[room]) for room, form in self.forms.items() if field in form]
+        self.assertTrue(found, f"no home says {field}")
+        return found
+
+    def slopes(self, room: str) -> list[dict]:
+        return [dict(row, local={"origin": row["origin"]}) for row in self.plans[room]["placements"] if row["part"] == "roof_plane"]
+
+    def test_the_small_and_the_tidy_house_each_have_a_plan_of_their_own(self):
+        for room in (SMALL, TIDY):
+            with self.subTest(room=room):
+                self.assertIn(room, self.forms)
+                self.assertIn(room, self.plans)
+                self.assertLessEqual({"roof_kept", "entrance"}, self.forms[room].keys())
+        self.assertIn("drapes", self.forms[TIDY])
+
+    def test_each_home_under_the_one_roof_has_its_own_entrance_to_the_west(self):
+        drawn = {}
+        for room, party in ((SMALL, "south"), (TIDY, "north")):
+            plan = self.plans[room]
+            ways = {side: held["way"] for side, held in plan["frames"][whole_plan.ROOM].items() if held["way"]}
+            at, sign = OUT[party]
+            line = plan["size"][1] * CELL / 2
+            carved = [row for row in plan["miniature_ground"] if "/entrance/" in row["key"]]
+            with self.subTest(room=room):
+                self.assertEqual(list(ways), ["west"])
+                self.assertTrue(carved)
+                self.assertLess(max(checks.extents(row)[at] * sign for row in carved), line)
+            drawn[room] = {row["key"].split("/entrance/")[1] for row in carved if row["part"] != "front_arch"}
+        self.assertNotEqual(self.forms[SMALL]["entrance"]["is"], self.forms[TIDY]["entrance"]["is"])
+        self.assertTrue(drawn[SMALL] and drawn[TIDY])
+        self.assertFalse(drawn[SMALL] & drawn[TIDY])
+
+    def test_the_roof_runs_on_from_one_home_to_the_next(self):
+        line = self.plans[SMALL]["size"][1] * CELL / 2
+        for x in range(-8, 9):
+            ends = []
+            for room, z in ((SMALL, line), (TIDY, -line)):
+                cuts = [cut for row in self.slopes(room) if (cut := checks.hull_section(row, float(x), z - math.copysign(NEAR, z)))]
+                with self.subTest(room=room, x=x):
+                    self.assertTrue(cuts)
+                ends.append((min(cut[0] for cut in cuts), max(cut[1] for cut in cuts)) if cuts else (0.0, 0.0))
+            with self.subTest(x=x):
+                self.assertAlmostEqual(ends[0][0], ends[1][0], places=2)
+                self.assertAlmostEqual(ends[0][1], ends[1][1], places=2)
 
     def test_the_village_roof_stays_piece_for_piece(self):
         for room, form, plan in self.homes("roof_kept"):
