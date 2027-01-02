@@ -196,26 +196,26 @@ static func tally(name: StringName, count: int) -> void:
 		budget.tallies[name] = count
 
 static func shared() -> FrameBudget:
-	var budget: FrameBudget = Engine.get_meta(SHARED, null)
+	if not Engine.has_meta(SHARED):
+		return null
+	var budget: FrameBudget = Engine.get_meta(SHARED)
 	return budget
 
 static func telling() -> bool:
-	var budget: FrameBudget = Engine.get_meta(SHARED, null)
+	var budget: FrameBudget = shared()
 	return budget != null and budget.detail
 
 static func begin(owner: StringName, what: String = "") -> void:
 	Prof.begin(owner, what)
-	if Threads.main():
-		var budget: FrameBudget = Engine.get_meta(SHARED, null)
-		if budget != null:
-			budget.open(owner, what)
+	if Threads.main() and Engine.has_meta(SHARED):
+		var budget: FrameBudget = Engine.get_meta(SHARED)
+		budget.open(owner, what)
 
 static func end(owner: StringName = &"") -> void:
 	Prof.end(owner)
-	if Threads.main():
-		var budget: FrameBudget = Engine.get_meta(SHARED, null)
-		if budget != null:
-			budget.close(owner)
+	if Threads.main() and Engine.has_meta(SHARED):
+		var budget: FrameBudget = Engine.get_meta(SHARED)
+		budget.close(owner)
 
 func open(owner: StringName, what: String = "") -> void:
 	if Engine.get_process_frames() != _frame:
