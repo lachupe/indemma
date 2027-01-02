@@ -12,36 +12,28 @@ verification: {}
 # FEAT.949 — Lantern warmth in Graphics settings, Natural at 15% by default
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+User, 2027-01-02: “Looks good, implement the setting with 15% as default. Keep the different light sources distinct. Sync with the executor and Moria session, show me the same screenshots again once it lands.”
+Clarification: “Natural at 15% warmth, with a little amber left”.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Expose Lantern warmth in Graphics for the player's ordinary lantern in live play and trials.
+Fact and owner: room.light, src/runtime/render/map_lighting.gd:lantern_need. Keep all need and visibility rules intact.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Neutral 0%, Natural 15% (default), Warm 50%, Classic 100%. Classic matches the previous lantern.
+- Live changes persist across restart. Missing or invalid values select Natural.
+- Mix in linear RGB at equal luminance. Preserve reach, energy, shadows, torch, staff, gem and environmental colours. No material or bake changes.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Capture rooms: 97325 1 36 37246 34285 37521
+
+Run graphics_settings_smoke, carried_light_smoke and lighting_smoke. Repeat the seven Blue Mountains and Moria views after landing, including both directions in 37521. Compare wood, stone and other lights to the original and neutral controls.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+ADR 0623. The neutral control reduced the amber wash but made timber look grey.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+House Kit implementation with independent reviews. Send the gate to the coordinator and return matching screenshots to the user.

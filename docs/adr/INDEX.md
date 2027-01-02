@@ -268,6 +268,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - [0011 — Discovery hides everything not yet discovered](0011-discovery-hides-undiscovered.md) · accepted · discovery, ui
 - [0012 — Muted, earthy Tolkien art that keeps the map readable](0012-muted-tolkien-art.md) · accepted · art
 - [0031 — Mobile on integrated GPUs, Forward+ on discrete; Compatibility is a fallback, not a target](0031-renderer-by-gpu.md) · accepted · rendering, performance
+- [0623 — Lantern warmth keeps source brightness and defaults to Natural](0623-lantern-warmth-keeps-source-brightness-and-defaults-to-natural.md) · accepted · graphics, lighting
 - [0258 — Shadow cascades are a graphics setting; the perf tours run 2](0258-shadow-cascades-are-a-graphics-setting.md) · accepted · perf, rendering
 - [0259 — A ruin with a chosen model stands it](0259-a-ruin-with-a-chosen-model-stands-it.md) · accepted · houses, models, roofs
 - [0069 — A landscape camera and a distance dial, measured from the figure](0069-landscape-camera-and-distance-dial.md) · accepted · camera, scale, dial, rendering
@@ -410,7 +411,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **gates**: 0600, 0602
 - **gems**: 0318
 - **goals**: 0417
-- **graphics**: 0478, 0527, 0536, 0553, 0560, 0575, 0587
+- **graphics**: 0478, 0527, 0536, 0553, 0560, 0575, 0587, 0623
 - **ground**: 0498
 - **growth**: 0498
 - **guide**: 0489
@@ -434,6 +435,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **language**: 0582
 - **launcher**: 0209, 0221, 0296, 0465, 0468, 0537, 0572
 - **layout**: 0002, 0018, 0095, 0108, 0180, 0187, 0203, 0266, 0281, 0300, 0471, 0479, 0491, 0500, 0501, 0502, 0506, 0543, 0559, 0567, 0583, 0586, 0593, 0622
+- **lighting**: 0623
 - **link**: 0463, 0611
 - **log**: 0125, 0213, 0433, 0481, 0554, 0565, 0571, 0595, 0608
 - **lore**: 0124
