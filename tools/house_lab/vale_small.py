@@ -42,6 +42,8 @@ VALE_CELL = (499, -75)
 ROAD_IN = ((-16.9, 1.1, 1.2), (-15.2, 0.5, 1.25), (-12.0, -0.25, 1.15), (-9.4, 0.12, 0.85), (-7.2, 0.0, 0.4), (-6.2, 0.0, 0.3))
 GATE_POST, GATE_HIGH = 0.085, 1.02
 PLOTS = ROOT / "data/house_kit/plots"
+WHOLE = ROOT / "data/house_kit/whole"
+WHOLE_HOUSES = ROOT / "data/house_kit/whole_houses.json"
 LANDMARK_PIECES = {"vale_bear_cage", "vale_fountain_basin", "made_statue_bear", "vale_training_ring",
                    "vale_archery_butts", "vale_washing_line", "vale_flower_bed"}
 STREET_PIECES = {"vale_lane_a", "vale_lane_b", "vale_lane_bear", "vale_square"}
@@ -275,6 +277,14 @@ def ground_below_watchtower(fl: dict, rows: dict, tower_id: str, ground_id: str)
     fl["heights"] = land.at_points(int(fl["west"]), int(fl["north"]), fl["heights"].shape).astype(np.float64)
 
 
+def houses_standing(plots: list[dict], roofed: set[str]) -> list[tuple[dict, dict]]:
+    """Each house of the village with its plan: the fitted plots, and the whole houses on the plots they have taken over."""
+    fitted = [(plot, json.loads((PLOTS / (plot["design"] + ".json")).read_text())) for plot in plots if roofed & set(plot["rooms"])]
+    held = {rid for plot, _plan in fitted for rid in plot["rooms"]}
+    whole = [house for house in json.loads(WHOLE_HOUSES.read_text())["houses"] if set(house["rooms"]) <= roofed - held]
+    return fitted + [(house, json.loads((WHOLE / (house["design"] + ".json")).read_text())) for house in whole]
+
+
 def load_vale_data(world_dir: Path) -> dict:
     edges = json.loads(gzip.decompress((world_dir / "edges.json.gz").read_bytes()))
     rows = edges["frames"]["space:homestead-road"]["rooms"]
@@ -294,11 +304,8 @@ def load_vale_data(world_dir: Path) -> dict:
     roofed = {rid for rid, row in s0.items() if row[8] == "roofed"}
     roofs = log_parts.roofs()
     authored = {rid.strip(): row for row in log_houses.table()["houses"].values() for rid in row["rooms"].split(",")}
-    for plot in edges["plots"]:
+    for plot, plan in houses_standing(edges["plots"], roofed):
         group = [rid for rid in plot["rooms"] if rid in roofed]
-        if not group:
-            continue
-        plan = json.loads((PLOTS / (plot["design"] + ".json")).read_text())
         rows_on_plot = [s0[rid] for rid in group]
         x0, x1 = min(r[0] for r in rows_on_plot), max(r[0] + r[2] for r in rows_on_plot)
         z0, z1 = min(-r[1] - r[3] for r in rows_on_plot), max(-r[1] for r in rows_on_plot)
