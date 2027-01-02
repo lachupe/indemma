@@ -10,11 +10,12 @@ verification: {"visual": "The shore from above at 1714 and 104478 has no square 
 topic_plan: "self"
 fast_check: "tests/frame_shore_smoke.gd"
 deep_check: "tests/instance_floors_smoke.gd, one view of 1714 from above"
-implementers: ["bugs-water"]
 stage: "in-progress"
 branch: "fix/water-nobake2-0102"
 worktree: "mume3d-bugs-water-0102"
 assignment: {"session": "bugs-water", "name": "bugs-water", "machine": "archalpha", "worktree": "mume3d-bugs-water-0102", "branch": "fix/water-nobake2-0102", "started": "2027-01-02T12:13:26Z"}
+implementers: ["bugs-water"]
+review: {"reviewer": "water-nobake-reviewer", "model": "claude-opus-5-6", "day": "2027-01-02", "sha": "7122af11ca", "verdict": "land", "check": ["frame_shore_smoke"], "source": "independent subagent aac00df5b166413c5, read-only, 2027-01-02", "topic": {}, "recorded_by": "unregistered"}
 ---
 
 # FIX.2542 — The sea's shore in the Grey Havens is saw-toothed where its bank is over one unit high
@@ -39,3 +40,14 @@ Fix: one limit, FrameLand.slope_most(), for the land and the shore.
 ## Validation
 
 frame_shore_smoke.gd; one view from above of 1714.
+
+## Independent review 2027-01-02 · 7122af11ca · water-nobake-reviewer
+
+- reviewer: water-nobake-reviewer
+- model: claude-opus-5-6
+- day: 2027-01-02
+- sha: 7122af11ca
+- verdict: land
+- check: frame_shore_smoke
+- source: independent subagent aac00df5b166413c5, read-only, 2027-01-02
+- recorded_by: unregistered
