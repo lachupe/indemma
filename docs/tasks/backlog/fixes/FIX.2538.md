@@ -54,3 +54,7 @@ Blockers / unverified: <explicit, or none>
 ## Where it goes, 2027-01-02
 
 The wall is straight there: piece b at (24.5, 71.93) of data/house_kit/lorien_city.json, turn 0, outward is south. The stream comes down the middle of room 21959, x 24, and the room ends at z 64. Needed: one outlet model (an arched stone mouth with a dark passage and a grate) set into the inner bank on x 24 at the water's level, and the same mouth on the outer side over the fosse, whose water lies at -6.12 m. Placed from CityBatches.wall() by a row of the table, so no bake. It is a new model whose look the user should see first.
+
+## Decision by the user, 2027-01-02
+
+Asked: "How should the Lórien fountain stream leave through the city wall south of 21959?" The user's answer, relayed by the lead session: "Arched stone outlet. Low arch with a dark passage and a grate; you see the look before it is made". So nothing goes into the game's files and nothing is handed over until the user has approved a picture.
