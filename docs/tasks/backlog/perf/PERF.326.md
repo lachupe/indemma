@@ -11,6 +11,7 @@ worker_size: "medium"
 topic_plan: "docs/plan/runtime-cpu-track.md"
 fast_check: "indemma-libs ctest suite and mumecore_godot_smoke"
 deep_check: "Timed replay of a recorded multi-thousand-line MUME combat and shop session through MumeCore before and after"
+track: "Performance track"
 ---
 
 # PERF.326 — Speed up mumetext and mumecore line parsing: PCRE2 JIT, literal hash table, single plainOf pass, and no duplicate VirtualSocket telnet pass

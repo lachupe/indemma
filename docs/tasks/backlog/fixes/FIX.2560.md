@@ -11,6 +11,7 @@ worker_size: "small"
 topic_plan: "docs/plan/runtime-cpu-track.md"
 fast_check: "job_queue_smoke and scripts_compile_smoke"
 deep_check: "Concurrent worker reads of NatureKit.entry_of across light=false and light=true without unlocked Dictionary mutation or unbounded Workers.waited growth"
+track: "Performance track"
 ---
 
 # FIX.2560 — Freeze NatureKit piece entries read-only across workers and bound Workers.waited

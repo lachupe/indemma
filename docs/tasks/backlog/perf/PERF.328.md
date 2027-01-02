@@ -11,6 +11,7 @@ worker_size: "medium"
 topic_plan: "docs/plan/runtime-cpu-track.md"
 fast_check: "frame_budget_smoke, io_queue_smoke, heartbeat_smoke, and layout_pipeline_smoke"
 deep_check: "Idle connected process thread wakeups/sec and per-frame FrameBudget overhead before and after on Linux"
+track: "Performance track"
 ---
 
 # PERF.328 — Quiet idle background threads, freeze read-only MapOverlay looks, and cut FrameBudget and main-thread I/O overhead

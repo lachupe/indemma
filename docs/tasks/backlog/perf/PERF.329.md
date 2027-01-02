@@ -11,6 +11,7 @@ worker_size: "large"
 topic_plan: "docs/plan/runtime-cpu-track.md"
 fast_check: "tile_store_smoke, crowd_smoke, minimap_source_smoke, native_fallback_smoke, and vocab_parity_smoke"
 deep_check: "Paired Bree and forest streaming + blizzard/rain frame CPU measurements with native twin parity verified byte-for-byte"
+track: "Performance track"
 ---
 
 # PERF.329 — Move TileStore instances and placements to NativeBands (-O3 -flto), sample raw GroundHeight buffers in GDScript, and move WeatherView off CPUParticles3D

@@ -11,6 +11,7 @@ worker_size: "medium"
 topic_plan: "docs/plan/runtime-cpu-track.md"
 fast_check: "protocol_decoder_smoke, line_fates_smoke, mumecore_godot_smoke, and indemma-libs ctest"
 deep_check: "Main-thread session.decode and console transcript burst timing over a 2,000-line packet feed at scrollback cap"
+track: "Performance track"
 ---
 
 # PERF.327 — Remove redundant JSON parses, UTF round-trips, and per-line copies across mumeproto, ProtocolDecoder, LineEngineNode, and ConsolePanel

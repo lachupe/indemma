@@ -11,6 +11,7 @@ worker_size: "medium"
 topic_plan: "docs/plan/runtime-cpu-track.md"
 fast_check: "frame_state_smoke, local_spaces_smoke, instance_surround_smoke, and architecture_smoke"
 deep_check: "60 s settled-view frame log at 8778, 6321, and 1607 comparing cave_shell, explorer.camera, explorer.light, and window scopes before and after"
+track: "Performance track"
 ---
 
 # PERF.325 — Eliminate standing-frame 3D world scans, OrbitRig 30-frame spikes, hidden-room processing, and uniform spam

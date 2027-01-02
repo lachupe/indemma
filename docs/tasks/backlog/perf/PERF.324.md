@@ -11,6 +11,7 @@ worker_size: "medium"
 topic_plan: "docs/plan/runtime-cpu-track.md"
 fast_check: "label_kinds_smoke, dial_settled_smoke, and architecture_smoke"
 deep_check: "Settled crowded view frame scopes (bodies.entity_view, bodies.nameplate, bodies.steady_label) before and after on the test machine"
+track: "Performance track"
 ---
 
 # PERF.324 — Stop settled-frame figure, skeleton-modifier, and label CPU churn (BodyHold, BodyLife, GripReach, LabelKinds)
