@@ -46,12 +46,9 @@ var _corners: int = 0
 var _catalogue: MapCatalogue
 var _overlay: MapOverlay
 var _version: int = -1
-var _frame: StringName = &""
-var _origin := Vector3i.ZERO
+var _seen := WindowSeen.new()
 var _current: String = ""
 var _desired: Array[String] = []
-var _desired_seen: Array[String] = []
-var _discovered: int = -1
 var _jumps: Dictionary[String, Array] = {}
 var _wells: Dictionary[String, Vector3] = {}
 var _waiting: bool = false
@@ -96,6 +93,7 @@ func use_map(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 		_jumps.clear()
 		_wells.clear()
 		_version = -1
+		_seen.forget()
 	_catalogue = catalogue
 	_overlay = overlay
 
@@ -113,12 +111,14 @@ func set_use_paths(on: bool) -> void:
 		return
 	use_paths = on
 	_version = -1
+	_seen.forget()
 
 func set_inside_places(on: bool) -> void:
 	if on == inside_places:
 		return
 	inside_places = on
 	_version = -1
+	_seen.forget()
 
 static func inside_place(layout: MapLayout, from: String, to: String) -> bool:
 	var frame: StringName = layout.frame_of(from)
@@ -133,7 +133,7 @@ func process_frame_work(delta: float) -> void:
 	var window: MapWindow = attached
 	if window == null or window.catalogue == null:
 		return
-	if stale(window):
+	if _seen.due(window) and stale(window):
 		_waiting = true
 	if _waiting and not window.budget.yield_scenery():
 		var started: int = Time.get_ticks_usec()
@@ -158,7 +158,7 @@ func at_rest() -> bool:
 	return strength == wanted_strength()
 
 func building() -> bool:
-	return _waiting
+	return _waiting or _seen.behind(self)
 
 static func camera_strength(camera: Camera3D) -> float:
 	if camera == null:
@@ -176,16 +176,7 @@ func apply_strength() -> void:
 	_through.set_shader_parameter("strength", THROUGH * strength)
 
 func stale(window: MapWindow) -> bool:
-	var layout: MapLayout = window.catalogue.layout
-	if not is_same(window.catalogue, _catalogue) or not is_same(window.overlay, _overlay):
-		return true
-	if layout.version != _version or window.active_frame != _frame or window.origin != _origin \
-			or window.current != _current or DiscoveryPolicy.of(window.catalogue).map_revision != _discovered:
-		return true
-	if is_same(window.desired, _desired_seen):
-		return false
-	_desired_seen = window.desired
-	return window.desired != _desired
+	return _seen.differs(window) or (_seen.rooms_moved and (window.current != _current or window.desired != _desired))
 
 func adopt(window: MapWindow) -> void:
 	var layout: MapLayout = window.catalogue.layout
@@ -228,12 +219,9 @@ func rebuild() -> void:
 		return
 	var started: int = Time.get_ticks_usec()
 	adopt(window)
-	_frame = window.active_frame
-	_origin = window.origin
+	_seen.take(window)
 	_current = window.current
-	_desired_seen = window.desired
 	_desired = window.desired.duplicate()
-	_discovered = DiscoveryPolicy.of(window.catalogue).map_revision
 	lines.clear()
 	var inside: Dictionary[String, bool] = {}
 	for id: String in window.desired:

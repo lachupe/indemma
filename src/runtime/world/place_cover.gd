@@ -2,31 +2,6 @@ extends WindowHook
 
 const PlaceRime = preload("res://src/runtime/world/place_rime.gd")
 
-# What lies on a room's ground, as its words say (TODO Y.12; archive: readings-proposals/ambience.md (git tag docs-archive-2026-10-21)): the `ground_cover`
-# {kind, amount} of data/overlays/readings_ground.json (tools/readings_ground.py, from the readings' quoted rows).
-#
-# The kinds are the readers' own words (snow, fallen_leaves, mud, puddles, "moss_on_boulders", "rocks_washed_ashore"
-# ...); the tool sorts each into one of a few drawn FAMILIES and writes it as the entry's `family` (ARCH.26: the words
-# are data/vocab/ground_families.json, read by tools/readings_ground.py alone); a kind on a wall, a cage or a trunk, or
-# a mark (tracks, ruts, cobwebs, scratches), has none and is not drawn. This reads `family` only. Two looks:
-#   - patches: soft flat blobs lying on the drawn ground, tilted with it, their rims fading to nothing and wandering
-#     (no straight line): snow, frost, puddles, mud, slime, ash, earth, dust, blood, moss, filth;
-#   - bits: small things strewn over it: fallen leaves and needles, stones and rubble, bones, twigs, dry grass.
-# Strewn by a hash of the room and the piece (stable, no randomness at run time) over a round area a little past the
-# room's middle, never in rows nor in the square of its cell, and each piece stands on the ground found under it
-# (GroundField.surface(), asked near the room's floor; the room's floor where none is found). The amount scales it, on the one
-# amount scale (PiecePlacer.of_ground(), FEAT.306 step 2b): "thin" half, "patches" fewer, "deep" more. The colours are muted, earthy; nothing glows.
-#
-# The cost (an Intel iGPU): one MultiMesh per family for the whole window, so a dozen draws at most; built only for
-# the window's rooms nearest the player (MOST_ROOMS within REACH, both by the Graphics dialog's small-prop detail,
-# GraphicsSettings.live_prop_detail()), again only when they change (stale(), as the waterfalls), and a room's pieces
-# measured once while the layout stands (_pieces). No shadows. Hidden in the whole-map view with the rooms
-# (MapWindow.details_shown). Discovery mode: nothing for a room not entered. No cover in a room of water.
-#
-# No class_name: MapWindow preloads it, as it does the maze mist.
-
-## The drawn families: "look" patch or bit, the colours (one picked per piece by its hash), the size range in units at
-## full size, how many to a room at the normal amount, and for a patch its material's roughness and opacity.
 const FAMILIES: Dictionary = {
 	"snow": {"look": "patch", "colours": [Color(0.84, 0.85, 0.86), Color(0.80, 0.82, 0.84)], "size": [1.6, 3.2], "count": 9, "rough": 0.9, "alpha": 0.33},
 	"frost": {"look": "rime", "colours": [Color(0.76, 0.80, 0.83), Color(0.72, 0.77, 0.80)], "size": [2.2, 4.2], "count": 7},
@@ -45,31 +20,21 @@ const FAMILIES: Dictionary = {
 	"twigs": {"look": "bit", "shape": "stick", "colours": [Color(0.32, 0.25, 0.17), Color(0.38, 0.30, 0.21)], "size": [0.5, 1.1], "count": 14},
 	"grass": {"look": "bit", "shape": "blade", "colours": [Color(0.58, 0.52, 0.34), Color(0.52, 0.47, 0.31)], "size": [0.4, 0.7], "count": 36},
 }
-## How far from a room's middle its pieces lie, as a share of its half width: a round area a little past the sides'
-## middles and short of the corners, so the cover's outline is neither the cell's square nor a straight line.
 const SPREAD: float = 1.05
-## How far from a room's floor the ground found under a piece may be and still be its ground (a bank, a slope);
-## further, the piece is left out (a cliff's foot, another storey).
 const FLOOR_REACH: float = 1.6
-## By the Graphics dialog's small-prop detail: the most rooms covered, how far from the player, and a share of the
-## pieces. "near" is the Laptop preset's.
 const DETAIL: Dictionary = {
 	"near": {"rooms": 20, "reach": 70.0, "share": 0.6},
 	"normal": {"rooms": 36, "reach": 110.0, "share": 1.0},
 	"far": {"rooms": 60, "reach": 160.0, "share": 1.0},
 }
-## The most pieces of a family in the window, whatever the rooms (the iGPU's cap).
 const MOST_PER_FAMILY: int = 1500
 const RIME_USEC: int = 4000
 const RIME_SPILL: float = 4.0
 const RIME_ON_ICE: float = 0.55
 
 var shown: bool = true
-## A detail word of DETAIL's to use in place of the Graphics dialog's (tests); "" reads the dialog's.
 var detail: String = ""
-## The family drawn, its MultiMeshInstance3D, by family.
 var layers: Dictionary[String, MultiMeshInstance3D] = {}
-## The rooms the last build covered, nearest first, and why the window's others with an entry got none, by room id.
 var covered: Array[String] = []
 var skipped: Dictionary[String, String] = {}
 var build_count: int = 0
@@ -82,12 +47,10 @@ var _rime_pending: bool = false
 var _lacked: Dictionary[String, Array] = {}
 var _outdated: Dictionary[String, bool] = {}
 var _seen := WindowSeen.new()
-var _detail_seen: String = ""
-var _desired_seen: Array[String] = []
+var _word: String = ""
 var _cover_rooms: Array[String] = []
 var _built: int = -1
 var _entries: Dictionary[String, Dictionary] = {}
-## A room's pieces as measured while the layout stands: by id, an Array of [family, Transform3D, Color].
 var _pieces: Dictionary[String, Array] = {}
 
 func _init() -> void:
@@ -103,11 +66,16 @@ func process_frame_work() -> void:
 	if window == null or window.catalogue == null:
 		return
 	drop_outdated_rime(window)
-	if stale(window):
+	if word_now() != _word:
+		_seen.forget()
+	if _seen.due(window) and stale(window):
 		rebuild()
 	elif _rime_pending:
 		lay_rime()
 	visible = shown and window.details_shown
+
+func building() -> bool:
+	return _seen.behind(self)
 
 static func entries_of(map: MapCatalogue, overlay: MapOverlay) -> Dictionary[String, Dictionary]:
 	var found: Dictionary[String, Dictionary] = {}
@@ -127,21 +95,15 @@ static func entry_of(map: MapCatalogue, overlay: MapOverlay, id: String) -> Dict
 		return {}
 	return {"family": family, "amount": str(cover.get("amount", "")), "kind": str(cover.get("kind", ""))}
 
-## The detail in force: the test's, or the Graphics dialog's small-prop detail.
-func detail_now() -> Dictionary:
-	var word: String = detail if DETAIL.has(detail) else GraphicsSettings.live_prop_detail()
-	return DETAIL.get(word, DETAIL["normal"])
+func word_now() -> String:
+	return detail if DETAIL.has(detail) else GraphicsSettings.live_prop_detail()
 
 func stale(window: MapWindow) -> bool:
-	if _seen.differs(window):
+	if _seen.differs(window) or word_now() != _word:
 		return true
-	if var_to_str(detail_now()) != _detail_seen:
+	if _seen.rooms_moved and cover_rooms_of(window) != _cover_rooms:
 		return true
-	if not is_same(window.desired, _desired_seen):
-		_desired_seen = window.desired
-		if cover_rooms_of(window) != _cover_rooms:
-			return true
-	return built_count(window) != _built
+	return _seen.views_moved and built_count(window) != _built
 
 func cover_rooms_of(window: MapWindow) -> Array[String]:
 	var found: Array[String] = []
@@ -169,12 +131,12 @@ func rebuild() -> void:
 	var policy: DiscoveryPolicy = DiscoveryPolicy.of(window.catalogue)
 	if window.catalogue.layout.version != _seen.version or window.active_frame != _seen.frame or window.origin != _seen.origin:
 		forget_pieces()
-	var wanted: Dictionary = detail_now()
-	if var_to_str(wanted) != _detail_seen:
+	var word: String = word_now()
+	var wanted: Dictionary = DETAIL[word]
+	if word != _word:
 		forget_pieces()
 	_seen.take(window)
-	_detail_seen = var_to_str(wanted)
-	_desired_seen = window.desired
+	_word = word
 	_cover_rooms = cover_rooms_of(window)
 	covered.clear()
 	skipped.clear()
@@ -277,6 +239,8 @@ func reached_by(window: MapWindow, id: String) -> Array[String]:
 	return found
 
 func drop_outdated_rime(window: MapWindow) -> void:
+	if _lacked.is_empty():
+		return
 	for id: String in _lacked.keys():
 		if _lacked[id].any(func(other: String) -> bool: return window.standing(other)):
 			_lacked.erase(id)
@@ -293,12 +257,9 @@ func draw_rime(rooms: Array[Array]) -> void:
 	rime.mesh = PlaceRime.mesh_of(rooms)
 	rime.visible = rime.mesh.get_surface_count() > 0
 
-## A whole number hash of a room, a piece and a salt, 0 to 1 (no sine hash).
 static func hashed(id: String, piece: int, salt: int) -> float:
 	return ValueHash.cell(id.hash(), piece, salt)
 
-## A room's pieces: [family, transform in the window's space, colour], strewn over its round area by hashed() and
-## stood on the ground found under each.
 func pieces_of(window: MapWindow, field: GroundField, id: String, entry: Dictionary, share: float) -> Array:
 	var family: String = entry["family"]
 	var spec: Dictionary = FAMILIES[family]
@@ -315,7 +276,6 @@ func pieces_of(window: MapWindow, field: GroundField, id: String, entry: Diction
 	var found: Array = []
 	var half: float = Grid.SIZE * 0.5
 	for n: int in range(count):
-		# Area-even over a disc (the square root), a golden-angle turn with a hashed wobble: no rows, no square.
 		var radius: float = sqrt((float(n) + hashed(id, n, 1)) / float(count)) * half * SPREAD
 		var angle: float = float(n) * 2.39996 + hashed(id, n, 2) * 1.2
 		var local := Vector3(cos(angle) * radius, 0.0, sin(angle) * radius)
@@ -329,7 +289,6 @@ func pieces_of(window: MapWindow, field: GroundField, id: String, entry: Diction
 		var turn: float = hashed(id, n, 4) * TAU
 		var up := Vector3.UP
 		if patch:
-			# Tilted with the ground under it: two more readings, a little east and north.
 			var step: float = maxf(across * 0.5, 0.4)
 			var east: float = ground_at(window, field, at + Vector3(step, 0.0, 0.0), ground)
 			var north: float = ground_at(window, field, at + Vector3(0.0, 0.0, -step), ground)
@@ -362,8 +321,6 @@ func pieces_of(window: MapWindow, field: GroundField, id: String, entry: Diction
 		found.append([family, Transform3D(basis, Vector3(at.x, ground + lift, at.z)), colour])
 	return found
 
-## The drawn ground at a point of the window, asked near `near_y` (a room's floor): NAN where what is found there is
-## further than FLOOR_REACH from it; `near_y` itself where nothing is found (a room not yet shaped).
 func ground_at(window: MapWindow, field: GroundField, at: Vector3, near_y: float) -> float:
 	var world: Vector3 = window.to_global(Vector3(at.x, near_y, at.z))
 	var found: Dictionary = field.surface(world.x, world.z, world.y, false)
@@ -373,7 +330,6 @@ func ground_at(window: MapWindow, field: GroundField, at: Vector3, near_y: float
 	var local: float = window.to_local(Vector3(world.x, y, world.z)).y
 	return local if absf(local - near_y) <= FLOOR_REACH else NAN
 
-## One MultiMesh per family, its pieces as `by_family` holds them; a family with none hidden.
 func draw(by_family: Dictionary[String, Array]) -> void:
 	for family: String in FAMILIES:
 		if str(FAMILIES[family]["look"]) == "rime":
@@ -433,7 +389,6 @@ static func layer_of(family: String) -> MultiMeshInstance3D:
 			MaterialLibrary.VERTEX_COLOURS | MaterialLibrary.CULL_OFF)
 	return layer
 
-## A unit blob (about 1 across) whose rim wanders and fades to nothing: a whole middle, a ring at 0.8, the rim at 0.
 static func patch_mesh() -> ArrayMesh:
 	const RIM: int = 14
 	var points := PackedVector3Array([Vector3.ZERO])
@@ -456,7 +411,6 @@ static func patch_mesh() -> ArrayMesh:
 	normals.fill(Vector3.UP)
 	return mesh_of(points, normals, colours, indices)
 
-## A unit bit: a "leaf" or "blade" a flat four-pointed lozenge, a "stone" a low lump, a "stick" a thin bar along x.
 static func bit_mesh(shape: String) -> Mesh:
 	match shape:
 		"stone":
@@ -483,7 +437,6 @@ static func mesh_of(points: PackedVector3Array, normals: PackedVector3Array, col
 	GpuReadback.add_shown(mesh, Mesh.PRIMITIVE_TRIANGLES, arrays)
 	return mesh
 
-## How many pieces the last build laid, all families.
 func piece_count() -> int:
 	var count: int = 0
 	for layer: MultiMeshInstance3D in layers.values():
@@ -492,6 +445,5 @@ func piece_count() -> int:
 		count += (_pieces.get(id, []) as Array).size()
 	return count
 
-## The pieces the last build laid for a room.
 func pieces_for(id: String) -> Array:
 	return _pieces.get(id, []) if id in covered else []

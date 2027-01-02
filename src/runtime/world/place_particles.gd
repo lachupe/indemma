@@ -1,25 +1,5 @@
 extends WindowHook
 
-# What moves in a room's air, as its words say (TODO Y.12; archive: readings-proposals/ambience.md (git tag docs-archive-2026-10-21)): the `particles`
-# {kind} of data/overlays/readings_ground.json (tools/readings_ground.py, from the readings' quoted rows).
-#
-# The kinds are the readers' words, which the tool sorts into a few drawn FAMILIES and writes as the entry's `family`
-# (ARCH.26; data/vocab/ground_families.json, tools/readings_ground.py; this reads `family` only): drips falling from above, spray low over water, leaves (and blossoms, seeds, feathers) drifting down,
-# embers rising, motes (pollen, spores, dust, glints) hanging in the air, snow and ash falling slowly. Rain is the
-# weather's, smoke waits for a source model (Y.11 left it here), and bubbles, beams of light, auras and falling rocks
-# are not drawn. Each a few soft dots (FireView's spot; its spark material for the embers), small, sparse and muted,
-# so that nothing hides the room at play distance.
-#
-# The cost (an Intel iGPU): one CPUParticles3D per room, only for the MOST nearest the player within REACH, each at most
-# AMOUNT_MOST dots, both by the Graphics dialog's small-prop detail (GraphicsSettings.live_prop_detail()), cut off past
-# DRAWN; built again only when the window's rooms change (stale(), as the waterfalls). Hidden in the whole-map view
-# (MapWindow.details_shown). Discovery mode: nothing for a room not entered.
-#
-# No class_name: MapWindow preloads it, as it does the maze mist.
-
-## The drawn families: the dots' size, colours (start and end of a dot's life, sRGB with alpha), how many to a room,
-## how long a dot lives, where in the room they start (the height, a share of the room's half width), how they move
-## (the velocity's direction and speed, the gravity) and whether they glow (the embers).
 const FAMILIES: Dictionary = {
 	"drips": {"size": 0.07, "colours": [Color(0.70, 0.75, 0.78, 0.55), Color(0.70, 0.75, 0.78, 0.0)], "amount": 10,
 		"life": 0.9, "height": 3.6, "spread": 0.45, "direction": Vector3.DOWN, "speed": [0.2, 0.6], "gravity": -9.0},
@@ -41,30 +21,24 @@ const FAMILIES: Dictionary = {
 		"life": 6.0, "height": 5.0, "spread": 0.55, "direction": Vector3(0.2, -1.0, 0.1), "speed": [0.2, 0.5],
 		"gravity": -0.2},
 }
-## By the Graphics dialog's small-prop detail: the most rooms with particles, how far from the player, and a share of
-## each room's dots.
 const DETAIL: Dictionary = {
 	"near": {"rooms": 4, "reach": 45.0, "share": 0.5},
 	"normal": {"rooms": 8, "reach": 60.0, "share": 1.0},
 	"far": {"rooms": 12, "reach": 80.0, "share": 1.0},
 }
-## The most dots of a room, whatever its family, and how far away they are still drawn, in world units.
 const AMOUNT_MOST: int = 16
 const DRAWN: float = 55.0
 
 var shown: bool = true
 var detail: String = ""
-## The rooms the last build gave particles, nearest first, each its CPUParticles3D; why the window's others got none.
 var emitters: Dictionary[String, CPUParticles3D] = {}
 var skipped: Dictionary[String, String] = {}
 var build_count: int = 0
 
 var _seen := WindowSeen.new()
-var _detail_seen: String = ""
-var _desired_seen: Array[String] = []
+var _word: String = ""
 var _rooms: Array[String] = []
 var _built: int = -1
-## Every room's drawable particles, read once for the map and overlay: {"family", "kind"} by id.
 var _entries: Dictionary[String, Dictionary] = {}
 var _ramps: Dictionary[String, Gradient] = {}
 
@@ -80,9 +54,14 @@ func process_frame_work() -> void:
 	var window: MapWindow = attached
 	if window == null or window.catalogue == null:
 		return
-	if stale(window):
+	if word_now() != _word:
+		_seen.forget()
+	if _seen.due(window) and stale(window):
 		rebuild()
 	visible = shown and window.details_shown
+
+func building() -> bool:
+	return _seen.behind(self)
 
 static func entries_of(map: MapCatalogue, overlay: MapOverlay) -> Dictionary[String, Dictionary]:
 	var found: Dictionary[String, Dictionary] = {}
@@ -102,23 +81,15 @@ static func entries_of(map: MapCatalogue, overlay: MapOverlay) -> Dictionary[Str
 			found[key] = {"family": family, "kind": kind}
 	return found
 
-func detail_now() -> Dictionary:
-	var word: String = detail if DETAIL.has(detail) else GraphicsSettings.live_prop_detail()
-	return DETAIL.get(word, DETAIL["normal"])
+func word_now() -> String:
+	return detail if DETAIL.has(detail) else GraphicsSettings.live_prop_detail()
 
 func stale(window: MapWindow) -> bool:
-	if _seen.differs(window):
+	if _seen.differs(window) or word_now() != _word:
 		return true
-	if var_to_str(detail_now()) != _detail_seen:
+	if _seen.rooms_moved and (rooms_of(window.desired) != _rooms or _rooms.size() > emitters.size()):
 		return true
-	if not is_same(window.desired, _desired_seen):
-		_desired_seen = window.desired
-		if rooms_of(window.desired) != _rooms:
-			return true
-		# The nearest matter where more stand in the window than are drawn.
-		if _rooms.size() > emitters.size():
-			return true
-	return built_count(window) != _built
+	return _seen.views_moved and built_count(window) != _built
 
 func rooms_of(desired: Array[String]) -> Array[String]:
 	var found: Array[String] = []
@@ -143,13 +114,13 @@ func rebuild() -> void:
 	if not is_same(window.catalogue, _seen.catalogue) or not is_same(window.overlay, _seen.overlay):
 		_entries = entries_of(window.catalogue, window.overlay)
 		moved = true
-	var wanted: Dictionary = detail_now()
-	if var_to_str(wanted) != _detail_seen:
+	var word: String = word_now()
+	var wanted: Dictionary = DETAIL[word]
+	if word != _word:
 		moved = true
 	var policy: DiscoveryPolicy = DiscoveryPolicy.of(window.catalogue)
 	_seen.take(window)
-	_detail_seen = var_to_str(wanted)
-	_desired_seen = window.desired
+	_word = word
 	_rooms = rooms_of(window.desired)
 	skipped.clear()
 	var here: Vector3 = window.center(window.current) if window.catalogue.room_table.has(window.current) else Vector3.ZERO
@@ -221,8 +192,6 @@ func emitter_of(window: MapWindow, id: String, entry: Dictionary, share: float) 
 	DrawReach.camera_end(dots, DRAWN)
 	return dots
 
-## A dot comes in from nothing and goes to nothing: its family's colours, faint (half as thick blended in linear space,
-## as FireView's smoke and the waterfalls' spray).
 func ramp_of(family: String) -> Gradient:
 	if _ramps.has(family):
 		return _ramps[family]
@@ -239,7 +208,6 @@ func ramp_of(family: String) -> Gradient:
 	_ramps[family] = ramp
 	return ramp
 
-## How many dots the last build gave the window, all rooms.
 func dot_count() -> int:
 	var count: int = 0
 	for emitter: CPUParticles3D in emitters.values():

@@ -71,7 +71,6 @@ var measured_count: int = 0
 
 var _seen := WindowSeen.new()
 var _fall_rooms: Array[String] = []
-var _desired_seen: Array[String] = []
 var _built: int = -1
 var _rooms: Array[String] = []
 var _partners: Array[String] = []
@@ -94,9 +93,12 @@ func process_frame_work() -> void:
 	var window: MapWindow = attached
 	if window == null or window.catalogue == null:
 		return
-	if stale(window):
+	if _seen.due(window) and stale(window):
 		rebuild()
 	visible = shown and window.details_shown
+
+func building() -> bool:
+	return _seen.behind(self)
 
 static func entries_of(map: MapCatalogue, overlay: MapOverlay) -> Dictionary[String, Dictionary]:
 	var found: Dictionary[String, Dictionary] = {}
@@ -140,11 +142,9 @@ static func cascade_rooms(desired: Array[String], sources: Dictionary[String, St
 func stale(window: MapWindow) -> bool:
 	if _seen.differs(window):
 		return true
-	if not is_same(window.desired, _desired_seen):
-		_desired_seen = window.desired
-		if fall_rooms_of(window.desired) != _fall_rooms or falls.size() > MOST_SPRAYS:
-			return true
-	return built_count(window) != _built
+	if _seen.rooms_moved and (fall_rooms_of(window.desired) != _fall_rooms or falls.size() > MOST_SPRAYS):
+		return true
+	return _seen.views_moved and built_count(window) != _built
 
 func fall_rooms_of(desired: Array[String]) -> Array[String]:
 	var found: Array[String] = []
@@ -174,7 +174,6 @@ func rebuild() -> void:
 		_placed.clear()
 	_seen.take(window)
 	var policy: DiscoveryPolicy = DiscoveryPolicy.of(window.catalogue)
-	_desired_seen = window.desired
 	_fall_rooms = fall_rooms_of(window.desired)
 	var kept: Dictionary[String, Node3D] = {}
 	for fall: Dictionary in falls:

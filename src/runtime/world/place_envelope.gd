@@ -96,15 +96,8 @@ var brows: Dictionary[String, MeshInstance3D] = {}
 var build_count: int = 0
 
 var _jobs := JobQueue.new()
-var _catalogue: MapCatalogue
-var _overlay: MapOverlay
-var _version: int = -1
-var _frame: StringName = &""
-var _origin := Vector3i.ZERO
+var _seen := WindowSeen.new()
 var _storeys := Vector2i(0, 0)
-var _discovered: int = -1
-var _discovery_on: bool = false
-## Every room's envelope, read once for the map and overlay, by room id.
 var _entries: Dictionary[String, Dictionary] = {}
 
 func _init() -> void:
@@ -120,10 +113,9 @@ func process_frame_work() -> void:
 	var window: MapWindow = attached
 	if window == null or window.catalogue == null:
 		return
-	if stale(window):
+	if _seen.due(window) and stale(window):
 		rebuild()
 	visible = shown and window.details_shown
-	# The dark overhead with the ceilings (shown in the eyes' regime, MapWindow.set_view_regime()), never over the orbit camera's view.
 	for place: String in canopies:
 		canopies[place].visible = window.ceilings_shown()
 	for place: String in brows:
@@ -133,9 +125,8 @@ func _exit_tree() -> void:
 	_jobs.drain()
 
 func building() -> bool:
-	return _jobs.busy(JOB_OWNER)
+	return _jobs.busy(JOB_OWNER) or _seen.behind(self)
 
-## Waits for the envelopes being made and takes them up. The tests only.
 func finish() -> void:
 	_jobs.drain()
 	_jobs.poll(1 << 30)
@@ -155,30 +146,17 @@ static func entries_of(map: MapCatalogue, overlay: MapOverlay) -> Dictionary[Str
 	return found
 
 func stale(window: MapWindow) -> bool:
-	if not is_same(window.catalogue, _catalogue) or not is_same(window.overlay, _overlay):
-		return true
-	var policy: DiscoveryPolicy = DiscoveryPolicy.of(window.catalogue)
-	return window.catalogue.layout.version != _version or window.active_frame != _frame or window.origin != _origin \
-		or Vector2i(window.lowest_storey, window.drawn_storey) != _storeys or policy.map_revision != _discovered \
-		or policy.enabled != _discovery_on
+	return _seen.differs(window) or Vector2i(window.lowest_storey, window.drawn_storey) != _storeys
 
-## Gathers the places of the window's frame as it stands, and has their envelopes made.
 func rebuild() -> void:
 	var window: MapWindow = attached
 	if window == null or window.catalogue == null:
 		return
-	if not is_same(window.catalogue, _catalogue) or not is_same(window.overlay, _overlay):
+	if not is_same(window.catalogue, _seen.catalogue) or not is_same(window.overlay, _seen.overlay):
 		_entries = entries_of(window.catalogue, window.overlay)
-	var policy: DiscoveryPolicy = DiscoveryPolicy.of(window.catalogue)
-	_catalogue = window.catalogue
-	_overlay = window.overlay
-	_version = window.catalogue.layout.version
-	_frame = window.active_frame
-	_origin = window.origin
+	_seen.take(window)
 	_storeys = Vector2i(window.lowest_storey, window.drawn_storey)
-	_discovered = policy.map_revision
-	_discovery_on = policy.enabled
-	var wanted: Dictionary[String, Dictionary] = gather(window.catalogue, window.overlay, _entries, _frame, _origin,
+	var wanted: Dictionary[String, Dictionary] = gather(window.catalogue, window.overlay, _entries, _seen.frame, _seen.origin,
 		_storeys.x, _storeys.y)
 	_jobs.bump(JOB_OWNER)
 	clear()

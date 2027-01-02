@@ -1,9 +1,7 @@
 class_name WindowSeen
 extends RefCounted
-## What a window hook (MazeMist, Waterfalls, PlaceCover, PlaceParticles) built its pieces for: the map, the overlay, the
-## layout's version, the frame, the origin and the discovery's state. Each hook asked these seven of the window in its own
-## `stale()`, and kept seven fields of its own to ask them against (ARCH.14); this is that one question, asked in one
-## place. A hook adds what it needs besides (its rooms, its detail, how many rooms stood built).
+
+const WAIT_MOST: int = 30
 
 var catalogue: MapCatalogue
 var overlay: MapOverlay
@@ -12,9 +10,34 @@ var frame: StringName = &""
 var origin := Vector3i.ZERO
 var discovered: int = -1
 var discovery_on: bool = false
+var revision: int = -1
+var views: int = -1
+var rooms_moved: bool = false
+var views_moved: bool = false
 
-## Whether the window is other than the one last taken: another map or overlay, another layout, frame or origin, or what
-## was discovered, or the discovery turned on or off. The window must have a catalogue.
+var _waited: int = 0
+
+func moved(window: MapWindow) -> bool:
+	var policy: DiscoveryPolicy = DiscoveryPolicy.of(window.catalogue)
+	return window.revision != revision or window.views_serial != views or window.catalogue.layout.version != version \
+		or policy.map_revision != discovered or policy.enabled != discovery_on
+
+func due(window: MapWindow) -> bool:
+	if not moved(window):
+		return false
+	if window.budget.yield_scenery() and _waited < WAIT_MOST:
+		_waited += 1
+		return false
+	_waited = 0
+	rooms_moved = window.revision != revision
+	views_moved = window.views_serial != views
+	revision = window.revision
+	views = window.views_serial
+	return true
+
+func behind(hook: WindowHook) -> bool:
+	return hook.is_inside_tree() and hook.attached != null and hook.attached.catalogue != null and moved(hook.attached)
+
 func differs(window: MapWindow) -> bool:
 	if not is_same(window.catalogue, catalogue) or not is_same(window.overlay, overlay):
 		return true
@@ -22,7 +45,6 @@ func differs(window: MapWindow) -> bool:
 	return window.catalogue.layout.version != version or window.active_frame != frame or window.origin != origin \
 		or policy.map_revision != discovered or policy.enabled != discovery_on
 
-## Takes the window as it stands now.
 func take(window: MapWindow) -> void:
 	catalogue = window.catalogue
 	overlay = window.overlay
@@ -32,3 +54,12 @@ func take(window: MapWindow) -> void:
 	var policy: DiscoveryPolicy = DiscoveryPolicy.of(window.catalogue)
 	discovered = policy.map_revision
 	discovery_on = policy.enabled
+	revision = window.revision
+	views = window.views_serial
+	rooms_moved = false
+	views_moved = false
+	_waited = 0
+
+func forget() -> void:
+	revision = -1
+	version = -1

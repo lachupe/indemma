@@ -1,14 +1,6 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
-# WindowSeen (src/runtime/world/window_seen.gd): the one question the window's hooks (MazeMist, Waterfalls, PlaceCover,
-# PlaceParticles) ask of the window to know their pieces are out of date (ARCH.14). A new one differs from any window; after
-# take() it does not; each of the seven things it keeps -- the map, the overlay, the layout's version, the frame, the origin,
-# what was discovered, whether discovery is on -- makes it differ again when the window changes it, and take() makes
-# it the same again.
-#
-#   ./run.sh --headless --script tests/window_seen_smoke.gd
-
 var failed: bool = false
 
 func _initialize() -> void:
@@ -76,6 +68,27 @@ func run() -> void:
 	check(seen.differs(window), "another layout version differs")
 	seen.take(window)
 	check(seen.version == version + 1 and not seen.differs(window), "take() keeps the layout version")
+
+	seen.take(window)
+	check(not seen.moved(window) and not seen.due(window), "taken, no counter moved and nothing is due")
+	window.budget.begin_frame(FrameBudget.Mode.REST)
+	window.views_changed()
+	check(seen.moved(window) and seen.due(window) and seen.views_moved and not seen.rooms_moved,
+		"a room shown or taken away is due, and says it was the views")
+	check(not seen.moved(window), "asked once, the counters are noted")
+	window.refresh("1")
+	check(seen.due(window) and seen.rooms_moved, "a step is due, and says it was the rooms")
+	window.refresh("1")
+	window.budget.begin_frame(FrameBudget.Mode.STEP)
+	check(seen.moved(window) and not seen.due(window), "in a step frame what moved waits")
+	var refused: int = 1
+	while not seen.due(window) and refused <= WindowSeen.WAIT_MOST:
+		refused += 1
+	check(refused == WindowSeen.WAIT_MOST, "and is served after %d frames refused whatever the frame: %d" % [WindowSeen.WAIT_MOST, refused])
+	window.budget.begin_frame(FrameBudget.Mode.REST)
+	seen.take(window)
+	seen.forget()
+	check(seen.moved(window) and seen.differs(window), "forgotten, it differs again")
 
 	window.free()
 	print("window_seen_smoke: ", "FAILED" if failed else "passed")
