@@ -62,6 +62,20 @@ func storeys_drawn() -> Array[int]:
 	out.assign(range(mini(lowest_storey, horizon.level), house_top() + 1))
 	return out
 
+func shown_sight_rooms() -> Array[String]:
+	return wall_fade.shown_sight_rooms(sight_rooms) if wall_fade != null else sight_rooms
+
+func hidden_sight_list() -> Array[String]:
+	return wall_fade.hidden_sight_list() if wall_fade != null else ([] as Array[String])
+
+func hidden_sight_rooms() -> Dictionary[String, bool]:
+	return wall_fade.hidden_sight_rooms if wall_fade != null else ({} as Dictionary[String, bool])
+
+func shown_sight_storeys() -> Array[int]:
+	if wall_fade != null and catalogue != null:
+		return wall_fade.shown_sight_storeys(catalogue.layout, sight_rooms, sight_storeys)
+	return sight_storeys
+
 var surround_level: int = 0
 var _open_grounds: Dictionary[StringName, Dictionary] = {}
 var body_pin: String = ""
@@ -1382,6 +1396,7 @@ func hide_frame() -> FrameState:
 		local_spaces.space_roots[space] = local_spaces.resting_spaces[space]
 	local_spaces.resting_spaces.clear()
 	local_spaces.forget_ahead()
+	wall_fade.clear_hidden_sight()
 	var kept := FrameState.new(active_frame)
 	stash(kept)
 	for id: String in [_labelled, _welcomed, current]:
@@ -2456,7 +2471,7 @@ func set_details_shown(on: bool) -> void:
 	guides.dirty = true
 	surround.visible = on and active_frame != MapLayout.WORLD and surround.body != null
 	for view: MapRoomView in views.values():
-		view.visible = on and not local_spaces.under_shell(view.id)
+		view.visible = on and not local_spaces.under_shell(view.id) and not wall_fade.is_hidden_by_sight(view.id)
 	for root: LocalSpaceRoot in local_spaces.space_roots.values():
 		root.visible = on
 	for mass: Node3D in masses.values():

@@ -162,13 +162,14 @@ func _process(_delta: float) -> void:
 			pieces.use_shells(TileStore.of(window.catalogue))
 			_shell.follow(pieces.shells(), str(window.active_frame), storeys, window.origin, here, window)
 			_shell.cut_holes(window.views, window.to_global(here), window.catalogue, window.views_serial)
-			_shell.follow_cells(window.catalogue, storeys, window.sight_rooms)
+			_shell.follow_cells(window.catalogue, storeys, window.shown_sight_rooms(), window.hidden_sight_list())
 			if window.catalogue.room_table.has(window.current):
 				_shell.clear_to(window.to_global(here) + Vector3.UP)
 			FrameBudget.end(&"side_draw.shell")
 			FrameBudget.begin(&"side_draw.follow")
 			follow_discovery()
 			follow_body(window.current)
+			follow_hidden_sight(window.hidden_sight_rooms())
 			follow_inside(window.inside_room(), window.current, roofing.undrawn if roofing != null else Callable(), roofing.walls_state() if roofing != null else 0)
 			FrameBudget.end(&"side_draw.follow")
 			follow_ring(centre, window.budget)
@@ -200,6 +201,7 @@ func _process(_delta: float) -> void:
 			FrameBudget.end(&"side_draw.fade")
 	FrameBudget.end(&"side_draw")
 
+var _hidden_sight: Dictionary[String, bool] = {}
 var _fade_key: Array = []
 var tiles_version: int = 0
 
@@ -234,7 +236,12 @@ func shown_tile(tile: Vector4i) -> bool:
 	return tile.x == _frame and (tile.y in _storeys or _grade_tiles.has(tile))
 
 func grade_edge(tile: Vector4i, edge: int) -> bool:
-	return not _grade_tiles.has(tile) or pieces.room_a[edge] in _grade_doors or pieces.room_b[edge] in _grade_doors
+	if not _grade_tiles.has(tile):
+		return true
+	for room: String in [pieces.room_a[edge], pieces.room_b[edge]]:
+		if not room.is_empty() and room in _grade_doors and not _hidden_sight.has(room):
+			return true
+	return false
 
 func follow_origin(origin: Vector3i) -> void:
 	if origin == _origin:
@@ -431,7 +438,39 @@ func follow_inside(room: String, standing: String = "", undrawn: Callable = Call
 	_fade_key = []
 	SideKitDraw.follow_inside(built, room, _room_now, undrawn)
 
+func follow_hidden_sight(hidden: Dictionary) -> void:
+	if hidden == _hidden_sight:
+		return
+	var changed: Dictionary[String, bool] = {}
+	for id: String in _hidden_sight:
+		if not hidden.has(id):
+			changed[id] = true
+	var next_hidden: Dictionary[String, bool] = {}
+	for id: Variant in hidden:
+		var key: String = str(id)
+		next_hidden[key] = true
+		if not _hidden_sight.has(key):
+			changed[key] = true
+	_hidden_sight = next_hidden
+	if pieces == null or changed.is_empty():
+		return
+	var affected: Dictionary[Vector4i, bool] = {}
+	for room: String in changed:
+		for tile: Vector4i in pieces.tiles_of_room(room):
+			if built.has(tile):
+				affected[tile] = true
+	remask(affected.keys())
+
+func hidden_by_sight(edge: int) -> bool:
+	var a: String = pieces.room_a[edge]
+	var b: String = pieces.room_b[edge]
+	if a.is_empty() and b.is_empty():
+		return false
+	return (a.is_empty() or _hidden_sight.has(a)) and (b.is_empty() or _hidden_sight.has(b))
+
 func shows(edge: int) -> bool:
+	if not _hidden_sight.is_empty() and hidden_by_sight(edge):
+		return false
 	return pieces.stands(edge, catalogue) and pieces.drawn_with(edge, catalogue, _body)
 
 func mask_of(tile: Vector4i, posed: Dictionary) -> PackedByteArray:

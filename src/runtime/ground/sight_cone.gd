@@ -77,6 +77,10 @@ class Model:
 		var grown: AABB = box.grow(CAP_MARGIN)
 		return grown.has_point(from) or grown.intersects_segment(from, to) != null
 
+class Upper:
+	const ENTER_MARGIN: float = 0.35
+	const EXIT_MARGIN: float = 0.95
+
 class Wall:
 	const HEIGHT: float = 3.2
 	const SCREEN_SHARE: float = 0.055
