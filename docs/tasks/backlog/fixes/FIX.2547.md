@@ -74,3 +74,7 @@ The user, in answer to "How should Valinor's coast be built?", relayed by the le
 ## Merged onto the bake pack, 2027-01-02
 
 fix/rock-sea-cliff-0102 @ bab4fa9a29 holds integration/bugfix-bake-0102 @ e0d97a02b1. readings_sides.json made again: with the pack's own hand list the generator gives the pack's file byte for byte, with ours only the ten cliff sides are added. Land and water of all 628 frames of the landed world identical with and without the cliffs (the pack changed frame_land.py, so this was run again). test_side_pieces, test_hand_layers, test_overlay_check: 225 OK; test_side_compose, test_side_provenance, test_readings_sides, test_sea_cliff_no_waterfront OK. Nothing in Godot yet.
+
+## Cliff depth and ends, 2027-01-02
+
+The cover measurement found two faults in the drawn cliff, both fixed on fix/rock-sea-cliff-0102 (07ab7069f5), not yet measured again. 1: in space:valinor the cliff asked the layout for the sea, which has no level on the meadow's storey, and ended 3 under the grass; the water is drawn at -10.4. It now takes the level from the land file that draws the water. 2: the end columns were shifted up to 0.15 along the side and could leave a slit of bare wall beside a neighbour; they now stand on the seam. Still bare beside the new cliffs and not part of this ticket: 1789 west and 1822 west and south (the strand, FIX.2564) and 1828 west (a city side of Tirion); all three belong in the pictures after the bake.
