@@ -11,6 +11,7 @@ signal place_verb_pressed(role: String)
 signal details_requested
 signal place_card_requested
 signal mode_toggled(modern: bool)
+signal words_changed
 signal exit_clicked(direction: String, door_name: String, is_door: bool, is_open: bool, button_index: int)
 
 const NOTICE_SECONDS: float = 4.0
@@ -125,6 +126,9 @@ var _description_words: String = ""
 var _map_id: String = ""
 var _server_id: String = ""
 var _flag_words: PackedStringArray = []
+var _ink_parts: Array[Control] = []
+var _words := Rect2()
+var _words_stale: bool = true
 
 func _init() -> void:
 	HeldNodes.own(self)
@@ -298,6 +302,28 @@ func _init() -> void:
 	column.add_child(controls)
 	_build_details()
 	set_description_shown(false)
+	watch_words()
+
+func watch_words() -> void:
+	_ink_parts = [title, flags, room_id_label, copy_id, place_mark, details_button, settings_button,
+		peek_badge, description, people_list, undrawn_label, things_list, exits, modern_exits, doors, notes_lines.drawn,
+		notes_lines.missing, notes_lines.read, exit_flags, notice, controls]
+	item_rect_changed.connect(words_touched)
+	visibility_changed.connect(words_touched)
+	controls.minimum_size_changed.connect(words_touched)
+	for part: Control in _ink_parts:
+		part.draw.connect(words_touched)
+		part.visibility_changed.connect(words_touched)
+		var above := part as CanvasItem
+		while above != null and above != self:
+			if not above.item_rect_changed.is_connected(words_touched):
+				above.item_rect_changed.connect(words_touched)
+			above = above.get_parent() as CanvasItem
+
+func words_touched() -> void:
+	if not _words_stale:
+		_words_stale = true
+		words_changed.emit()
 
 func _build_details() -> void:
 	exit_flags.bbcode_enabled = true
@@ -890,14 +916,17 @@ func list_heights() -> float:
 	return rows
 
 func words_rect() -> Rect2:
+	if _words_stale:
+		_words_stale = false
+		_words = measured_words()
+	return _words
+
+func measured_words() -> Rect2:
 	if not is_visible_in_tree():
 		return Rect2()
 	var panel: Rect2 = get_global_rect()
 	var words := Rect2()
-	var parts: Array[Control] = [title, flags, room_id_label, copy_id, place_mark, details_button, settings_button,
-		peek_badge, description, people_list, undrawn_label, things_list, exits, modern_exits, doors, notes_lines.drawn,
-		notes_lines.missing, notes_lines.read, exit_flags, notice, controls]
-	for part: Control in parts:
+	for part: Control in _ink_parts:
 		if not part.is_visible_in_tree():
 			continue
 		var ink: Rect2 = part.get_global_rect()

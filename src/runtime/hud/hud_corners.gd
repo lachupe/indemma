@@ -34,6 +34,9 @@ func _process(_delta: float) -> void:
 	process_frame_work(_delta)
 	FrameBudget.end(&"hud.hud_corners")
 
+func look_soon() -> void:
+	_process.call_deferred(0.0)
+
 func process_frame_work(_delta: float) -> void:
 	if hud == null:
 		return

@@ -302,6 +302,7 @@ func _ready() -> void:
 	stats.own_cycles(bindings.cycles)
 	mode_row = stats.split_modes()
 	grounds.hud = self
+	info.words_changed.connect(grounds.look_soon)
 	for control: Control in [grounds, marker, info, frame, group, messages, bars, crosshair, status_corner, highlight_notice, toolbox]:
 		base.add_child(control)
 	status_corner.hold(system, mode_row, stats, variables, effects, modes, notices, gauges)
