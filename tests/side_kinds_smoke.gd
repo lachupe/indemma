@@ -85,7 +85,7 @@ func sea_cliff_checks() -> void:
 		var sea: float = NAN
 		var frame: StringName = layout.frame_of(id)
 		if frame != MapLayout.WORLD:
-			var level: float = SeaLevel.of_room(app.catalogue, id, app.overlay)
+			var level: float = FrameLandFile.of(app.catalogue).sea_level(frame)
 			if not is_nan(level):
 				sea = level - SpaceRead.floor_in_frame(layout, id, frame)
 		else:
@@ -132,6 +132,15 @@ func sea_corner_checks() -> void:
 			check(false, "sea cliff %s has a view" % id)
 			continue
 		looked += 1
+		var layout: MapLayout = app.catalogue.layout
+		var frame: StringName = layout.frame_of(id)
+		if frame != MapLayout.WORLD:
+			var level: float = FrameLandFile.of(app.catalogue).sea_level(frame) - SpaceRead.floor_in_frame(layout, id, frame)
+			for side: int in [first, second]:
+				var lowest: int = 0
+				for point: Vector3i in face_points(view, side):
+					lowest = mini(lowest, point.y)
+				check(lowest * 0.01 <= level, "sea cliff %s %s: its foot is under the drawn sea (%.2f <= %.2f)" % [id, Grid.SIDES[side], lowest * 0.01, level])
 		var one: Dictionary[Vector3i, bool] = face_points(view, first)
 		var shared: int = 0
 		for point: Vector3i in face_points(view, second):
