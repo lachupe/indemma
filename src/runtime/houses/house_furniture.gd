@@ -28,18 +28,15 @@ const STALL_DEPTH := 3.65
 const SPACING := 0.55
 
 static func barn_stall_spec(room_id: String) -> Dictionary:
-	var doc := JsonFile.fixed(BARN_STALLS_PATH)
-	if not doc is Dictionary:
-		return {}
-	return TypedRead.dict(TypedRead.dict(doc as Dictionary, "rooms"), room_id)
+	return TypedRead.dict(TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(BARN_STALLS_PATH)), "rooms"), room_id)
 
 static func _load_stall_mesh(model_path: String) -> Mesh:
-	if not ResourceLoader.exists(model_path):
+	var res := KitLoad.loaded(model_path)
+	if not res is PackedScene:
+		if not KitLoad.failed(model_path):
+			KitLoad.note_stand_in(model_path)
 		return null
-	var packed := ResourceLoader.load(model_path) as PackedScene
-	if packed == null:
-		return null
-	var root := packed.instantiate()
+	var root := (res as PackedScene).instantiate()
 	var found: Mesh = _first_mesh(root)
 	root.free()
 	return found
@@ -56,6 +53,24 @@ static func _first_mesh(node: Node) -> Mesh:
 static func _stall_bay_mesh(model_path: String) -> Mesh:
 	return ModelMeshes.of("barn_stall:" + model_path, _load_stall_mesh.bind(model_path))
 
+static func _apply_stall_materials(mi: MeshInstance3D, mesh: Mesh) -> void:
+	if ModelMeshes.is_stand_in(mesh):
+		return
+	for surface: int in mesh.get_surface_count():
+		var base := mesh.surface_get_material(surface)
+		var mat_name := base.resource_name if base != null else ""
+		if STALL_FINISH.has(mat_name):
+			mi.set_surface_override_material(surface, HouseScans.shared_for(mat_name, STALL_FINISH[mat_name]))
+
+static func _swap_stall_mesh(mi: MeshInstance3D, real: Resource, model_path: String) -> void:
+	if real == null:
+		return
+	var mesh := _stall_bay_mesh(model_path)
+	if mesh == null:
+		return
+	mi.mesh = mesh
+	_apply_stall_materials(mi, mesh)
+
 static func _attach_stall_bay(group: Node3D, model_path: String) -> bool:
 	var mesh := _stall_bay_mesh(model_path)
 	if mesh == null:
@@ -63,11 +78,9 @@ static func _attach_stall_bay(group: Node3D, model_path: String) -> bool:
 	var mi := MeshInstance3D.new()
 	mi.name = "TimberStallBay"
 	mi.mesh = mesh
-	for surface: int in mesh.get_surface_count():
-		var base := mesh.surface_get_material(surface)
-		var mat_name := base.resource_name if base != null else ""
-		if STALL_FINISH.has(mat_name):
-			mi.set_surface_override_material(surface, HouseScans.shared_for(mat_name, STALL_FINISH[mat_name]))
+	_apply_stall_materials(mi, mesh)
+	if ModelMeshes.is_stand_in(mesh):
+		KitLoad.late_for(mi, model_path, _swap_stall_mesh.bind(model_path))
 	group.add_child(mi)
 	return true
 

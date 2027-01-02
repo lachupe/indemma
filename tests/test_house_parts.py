@@ -190,8 +190,8 @@ class HouseParts(unittest.TestCase):
         self.assertAlmostEqual(float(low[1]), 0.0, places=4)
         self.assertGreaterEqual(float(high[1]), 2.4)
         self.assertLessEqual(float(high[1]), 2.7)
-        self.assertGreaterEqual(float(high[0] - low[0]), 3.6)
-        self.assertLessEqual(float(high[0] - low[0]), 3.85)
+        self.assertAlmostEqual(float(low[0]), -1.825, places=3)
+        self.assertAlmostEqual(float(high[0]), 1.825, places=3)
         self.assertEqual({e["surface"] for e in mesh}, {"timber", "oak", "stone", "wrought_iron"})
 
 

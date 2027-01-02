@@ -10,7 +10,7 @@ OUT = ROOT / "assets/house_parts/barn_stalls/timber-stall-bay.glb"
 
 STALL_DEPTH = 3.65
 HALF_X = STALL_DEPTH * 0.5
-POST_XS = (-1.70, 0.0, 1.70)
+POST_XS = (-1.64, 0.0, 1.66)
 SURFACES = (
     ("timber", (0.376, 0.267, 0.192, 1.0), 0.90, 0.0),
     ("oak", (0.596, 0.443, 0.306, 1.0), 0.85, 0.0),
@@ -228,17 +228,17 @@ def build_parts() -> dict[str, MeshPart]:
         else:
             timber.oct_prism(px, 0.0, 2.38, 2.44, 0.12, 0.12, 0.10, 0.10, 0.02, 0.018)
 
-    timber.x_chamfer_beam(-1.62, 1.78, 0.0, 0.14, 0.085, 0.02)
-    timber.x_chamfer_beam(-1.62, 1.76, 1.30, 1.44, 0.085, 0.022)
-    timber.x_chamfer_beam(-1.62, 1.76, 2.24, 2.38, 0.092, 0.025)
+    timber.x_chamfer_beam(-1.56, 1.76, 0.0, 0.14, 0.085, 0.02)
+    timber.x_chamfer_beam(-1.56, 1.74, 1.30, 1.44, 0.085, 0.022)
+    timber.x_chamfer_beam(-1.56, 1.74, 2.24, 2.38, 0.092, 0.025)
     timber.box(1.74, HALF_X, 0.12, 2.38, -0.12, 0.12)
 
-    timber.knee_brace(-1.62, 1.88, -1.24, 2.26, 0.095, 0.055)
+    timber.knee_brace(-1.56, 1.88, -1.18, 2.26, 0.095, 0.055)
     timber.knee_brace(-0.08, 1.88, -0.46, 2.26, 0.095, 0.055)
     timber.knee_brace(0.08, 1.88, 0.46, 2.26, 0.095, 0.055)
-    timber.knee_brace(1.62, 1.88, 1.24, 2.26, 0.095, 0.055)
+    timber.knee_brace(1.58, 1.88, 1.20, 2.26, 0.095, 0.055)
 
-    for span_x0, span_x1 in ((-1.61, -0.09), (0.09, 1.61)):
+    for span_x0, span_x1 in ((-1.55, -0.09), (0.09, 1.57)):
         for i in range(6):
             py0 = 0.14 + i * 0.193
             py1 = py0 + 0.184
@@ -251,8 +251,8 @@ def build_parts() -> dict[str, MeshPart]:
     for px in POST_XS:
         for band_y in (1.37, 2.31):
             iron.box(px - 0.112, px + 0.112, band_y - 0.025, band_y + 0.025, -0.112, 0.112)
-    iron.box(-1.84, -1.795, 1.06, 1.18, -0.045, 0.045)
-    iron.box(-1.875, -1.835, 1.02, 1.12, -0.04, 0.04)
+    iron.box(-1.785, -1.74, 1.06, 1.18, -0.045, 0.045)
+    iron.box(-HALF_X, -1.78, 1.02, 1.12, -0.04, 0.04)
 
     return parts
 

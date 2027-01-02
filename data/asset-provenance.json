@@ -25,7 +25,7 @@
 				{
 					"path": "assets/house_parts/barn_stalls/timber-stall-bay.glb",
 					"bytes": 110624,
-					"sha256": "502241243abacec53d40d65de624521c644ccec164429fe59b64e55eac453d8d"
+					"sha256": "b88d4b7b73c38bd41e66b1b3a1f332150c49ddf8229ce72206e8ccf1eff30f17"
 				}
 			]
 		},
@@ -272,7 +272,7 @@
 			],
 			"added": "2026-12-26",
 			"notes": [
-				"Original deterministic closed vertex-coloured geometry for Blacksmith\u2019s Home (9552), with bronze, sword and shield plates modelled from the room description."
+				"Original deterministic closed vertex-coloured geometry for Blacksmith’s Home (9552), with bronze, sword and shield plates modelled from the room description."
 			]
 		},
 		{
@@ -306,7 +306,7 @@
 			],
 			"added": "2026-12-26",
 			"notes": [
-				"The original Bree board gate is reshaped with its own timber and texture retained for the stable\u2019s measured 6.05m high by 2.95m wide opening. No new sourced art."
+				"The original Bree board gate is reshaped with its own timber and texture retained for the stable’s measured 6.05m high by 2.95m wide opening. No new sourced art."
 			]
 		},
 		{
@@ -417,7 +417,7 @@
 			"id": "openmoji",
 			"name": "OpenMoji",
 			"version": "17.0.0",
-			"author": "OpenMoji (HfG Schw\u00e4bisch Gm\u00fcnd and contributors)",
+			"author": "OpenMoji (HfG Schwäbisch Gmünd and contributors)",
 			"url": "https://openmoji.org",
 			"license": "CC-BY-SA-4.0",
 			"license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
@@ -1588,7 +1588,7 @@
 		},
 		{
 			"id": "meshy-trial-2026-10-04",
-			"name": "Meshy AI trial: a D\u00fanadan soldier, the backsword, the Axe of Durin, the bejewelled shield and the kraken",
+			"name": "Meshy AI trial: a Dúnadan soldier, the backsword, the Axe of Durin, the bejewelled shield and the kraken",
 			"author": "generated with Meshy AI (meshy.ai) on the user's paid subscription, through its REST API",
 			"url": "https://www.meshy.ai",
 			"license": "Meshy terms: output of a paid plan belongs to the subscriber (the user checks the terms)",
@@ -1667,7 +1667,7 @@
 				}
 			],
 			"notes": [
-				"Soldier: text-to-image (nano-banana-2, T-pose, from MUME's examine text of a D\u00fanadan soldier) -> image-to-3D (3,000 triangles target, A-pose) -> Meshy auto-rig (24 bones, height 1.83 m) -> tools/blender/meshy_finish.py (texture 2048 -> 256 px, flat faces, Meshy's clip dropped). 3,098 triangles.",
+				"Soldier: text-to-image (nano-banana-2, T-pose, from MUME's examine text of a Dúnadan soldier) -> image-to-3D (3,000 triangles target, A-pose) -> Meshy auto-rig (24 bones, height 1.83 m) -> tools/blender/meshy_finish.py (texture 2048 -> 256 px, flat faces, Meshy's clip dropped). 3,098 triangles.",
 				"Backsword: text-to-3D preview + refine from tools/meshy/prompt.py -> tools/blender/normalise_weapon.py --source meshy --kind curved -> meshy_finish.py. 543 triangles.",
 				"Raw downloads, requests and task records are kept outside git in /home/db/mume/storage/meshy (HANDOVER.md there). 106 credits in all, including a first soldier that came out a bust and was dropped.",
 				"Axe of Durin: Meshy image-to-3D (30 credits) of MumeDB's illustration of it (mumedb.org, archived in data/imports/mumedb/images/axe-of-durin.png) -> normalise_weapon.py --source meshy --kind greataxe -> meshy_finish.py. 582 triangles. docs/meshy.md has the route.",
@@ -1982,7 +1982,7 @@
 					"path": "assets/elven_floors/paving.jpg",
 					"bytes": 84716,
 					"sha256": "43f107f528185e7b3a97a4e342ec9e4e03d89d2c62b53b58b708d824ec8b0408",
-					"source": "storage/openai-elven/floor/\u042d\u043b\u044c\u0444\u0438\u0439\u0441\u043a\u0430\u044f \u043c\u0440\u0430\u043c\u043e\u0440\u043d\u0430\u044f \u043c\u043e\u0441\u0442\u043e\u0432\u0430\u044f \u0441 \u043b\u0438\u0441\u0442\u044c\u044f\u043c\u0438.png",
+					"source": "storage/openai-elven/floor/Эльфийская мраморная мостовая с листьями.png",
 					"prompt_source": "Picture prompt, storage/meshy/elven-kit/PROMPTS-2.md, 6 elven-paving-texture (pasted by hand into ChatGPT by the user, 2026-10-05)."
 				}
 			],
@@ -11551,7 +11551,7 @@
 		},
 		{
 			"id": "meshy-player-bodies-2026-10-09",
-			"name": "Meshy AI: the first player bodies, a warrior man and woman for each playable race (Man, Elf, Half-elf, Hobbit, Dwarf, Orc, Troll, Black N\u00famen\u00f3rean); later the same day their caster and scout bodies, the Beorning man and woman and the slender trolls (32 more)",
+			"name": "Meshy AI: the first player bodies, a warrior man and woman for each playable race (Man, Elf, Half-elf, Hobbit, Dwarf, Orc, Troll, Black Númenórean); later the same day their caster and scout bodies, the Beorning man and woman and the slender trolls (32 more)",
 			"author": "generated with Meshy AI (meshy.ai) on the user's paid subscription, through its REST API: pictures by Meshy text-to-image (nano-banana-2) from data/props/prompts/player-character-prompts.json (tools/meshy/prompt.py), models by Meshy image-to-3d (meshy-t2, 3,000 polygons), Meshy's biped rig, finished by tools/blender/meshy_finish.py",
 			"url": "https://www.meshy.ai",
 			"license": "Meshy terms: output of a paid plan belongs to the subscriber (licence: the user checks before publication)",
@@ -11564,7 +11564,7 @@
 			"added": "2026-10-09",
 			"notes": [
 				"The user, 2026-10-09: replace every Standout 7 body (TODO A.18), Meshy with its biped rig, one player body per race and sex first. 16 pictures (6 credits each), 16 models (15), 16 rigs (5): about 416 credits. Pictures in the library (storage/images/<culture>/figures/), jobs in storage/meshy/<culture>-figures-<race>-warrior-<sex>/.",
-				"2026-10-09, the user (\"Ok, add\", TODO A.14): the caster and scout man and woman of Man, Elf, Half-elf, Hobbit, Dwarf, Orc and Black N\u00famen\u00f3rean, the Beorning warrior man and woman, and a slender troll man and woman (no troll scouts or casters: the user, \"There are no scout trolls. Nor wizards\"); 32 bodies, about 830 credits.",
+				"2026-10-09, the user (\"Ok, add\", TODO A.14): the caster and scout man and woman of Man, Elf, Half-elf, Hobbit, Dwarf, Orc and Black Númenórean, the Beorning warrior man and woman, and a slender troll man and woman (no troll scouts or casters: the user, \"There are no scout trolls. Nor wizards\"); 32 bodies, about 830 credits.",
 				"2026-10-11: rebuilt from original rigged downloads with smooth normals and 1024 px textures; matching 256 px variants under players/low. tools/blender/player_texture_variants.py reproduces both, including the fists trial. Character textures defaults to High; previews always use High."
 			],
 			"files": [
@@ -12582,7 +12582,7 @@
 		},
 		{
 			"id": "meshy-shadow-and-dwarf-bodies-2026-10-09",
-			"name": "Meshy AI: sixteen bodies for the kinds still on Standout 7: dwarves, brigands, Easterlings, Black N\u00famen\u00f3reans, a necromancer, a Ringwraith, a barrow-wight, a skeleton, a ghoul, a stone golem",
+			"name": "Meshy AI: sixteen bodies for the kinds still on Standout 7: dwarves, brigands, Easterlings, Black Númenóreans, a necromancer, a Ringwraith, a barrow-wight, a skeleton, a ghoul, a stone golem",
 			"author": "generated with Meshy AI (meshy.ai) on the user's paid subscription, through its REST API: pictures by Meshy text-to-image (nano-banana-2) from data/props/prompts/shadow-bodies-prompts.json (tools/meshy/prompt.py), models by Meshy image-to-3d (meshy-t2, 3,000 polygons), Meshy's biped rig, finished by tools/blender/meshy_finish.py",
 			"url": "https://www.meshy.ai",
 			"license": "Meshy terms: output of a paid plan belongs to the subscriber (licence: the user checks before publication)",
@@ -13392,7 +13392,7 @@
 					"path": "assets/town/meshy-shire/Hobbit_Dome_Hole.glb",
 					"bytes": 470932,
 					"sha256": "e2394bc7eff8aaba87e62d34eede47bde7ef3c52cb797170373fd76f837f47bd",
-					"source": "Meshy_AI_Ein_Haus_welches_f\u00fcr_1010102518_texture.glb"
+					"source": "Meshy_AI_Ein_Haus_welches_für_1010102518_texture.glb"
 				},
 				{
 					"path": "assets/town/meshy-shire/Hobbit_Stone_Cottage.glb",
@@ -25086,7 +25086,7 @@
 		},
 		{
 			"id": "tripo-studio-people-2-2026-10-28",
-			"name": "Tripo Studio: people-2, twenty shared bodies for dwarves, hobbits, elves, Dunlendings, Rohan, the D\u00fanedain, a goblin, farmers and a hermit",
+			"name": "Tripo Studio: people-2, twenty shared bodies for dwarves, hobbits, elves, Dunlendings, Rohan, the Dúnedain, a goblin, farmers and a hermit",
 			"author": "made by the user in Tripo Studio (tripo3d.ai) from ChatGPT pictures (tools/images/model_frames.py, batch people-2); humanoid rig v3 (61 bones) by Tripo; sorted by tools/images/tripo_sort.py, installed by tools/images/tripo_install.py (meshy_finish.py --smooth, character_tiers.py class big)",
 			"url": "https://www.tripo3d.ai",
 			"license": "Tripo terms for the user's paid subscription output (the user checks the terms)",
@@ -28703,7 +28703,7 @@
 		},
 		{
 			"id": "tripo-studio-supermobs-2026-11-19",
-			"name": "Tripo Studio: supermobs-1119, eighteen named and prominent creatures (ents, Old Man Willow, C\u00edrdan, Goldberry, the Balrog, the Moria trolls and orc chieftain, the Naugrim spectyre, Aldereon, Amanrandil, Maranw\u00eb, the Wight Lord, the Necromancer of Nen-i-Sul, the ice-demon, Grinder, the Forsaken Inn's innkeeper, a goose)",
+			"name": "Tripo Studio: supermobs-1119, eighteen named and prominent creatures (ents, Old Man Willow, Círdan, Goldberry, the Balrog, the Moria trolls and orc chieftain, the Naugrim spectyre, Aldereon, Amanrandil, Maranwë, the Wight Lord, the Necromancer of Nen-i-Sul, the ice-demon, Grinder, the Forsaken Inn's innkeeper, a goose)",
 			"author": "made by the user in Tripo Studio (tripo3d.ai) from ChatGPT pictures (docs/image-batches/2026-11-19-supermobs.md); UE5 mannequin rig (80 bones, fingers) by Tripo, the willow a 68-bone tree rig, the goose an avian rig; filed by hand into keep/tripo-studio/supermobs-1119, installed by tools/images/tripo_install.py (meshy_finish.py --smooth, character_tiers.py class big), the goose by tools/blender/tripo_body_clips.py (avian: Idle, Walk, Death)",
 			"url": "https://www.tripo3d.ai",
 			"license": "Tripo terms for the user's paid subscription output (the user checks the terms)",
@@ -34701,7 +34701,7 @@
 			],
 			"added": "2026-12-25",
 			"notes": [
-				"Vertex-coloured GLBs of two surfaces (town, and ground painted like the land) with three authored LOD levels (near < 20000, middle < 5000, far <= 300 tris) built from frame_land.bin, height_fine.bin, the land_place files, edges.json.gz, bree_crowns.json and the layout\u2019s Bree ring courses. Remake: python3 -m tools.house_lab.bree_small --out assets/house_parts/small_towns --name bree --grow 1.5"
+				"Vertex-coloured GLBs of two surfaces (town, and ground painted like the land) with three authored LOD levels (near < 20000, middle < 5000, far <= 300 tris) built from frame_land.bin, height_fine.bin, the land_place files, edges.json.gz, bree_crowns.json and the layout’s Bree ring courses. Remake: python3 -m tools.house_lab.bree_small --out assets/house_parts/small_towns --name bree --grow 1.5"
 			]
 		},
 		{
@@ -38123,7 +38123,7 @@
 			],
 			"added": "2026-12-26",
 			"notes": [
-				"Original deterministic curved oak boards with procedural grain texture, based on the room\u2019s own description."
+				"Original deterministic curved oak boards with procedural grain texture, based on the room’s own description."
 			]
 		},
 		{
@@ -38207,7 +38207,7 @@
 			],
 			"added": "2026-12-27",
 			"notes": [
-				"GPT Image 2.5 via Tripo Studio. Uncropped 960 \u00d7 720 cards. Originals, prompts and selection notes in Indemma Knowledge readings/seven-towns-2026-12-27."
+				"GPT Image 2.5 via Tripo Studio. Uncropped 960 × 720 cards. Originals, prompts and selection notes in Indemma Knowledge readings/seven-towns-2026-12-27."
 			],
 			"imported": "assets/zones/places/towns",
 			"files": [
