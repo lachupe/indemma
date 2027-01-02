@@ -52,10 +52,11 @@ static func measure(job: Dictionary, missing: Dictionary) -> Array:
 	var image: Image = job["classes"]
 	var box: Array = job["surface"]
 	var land: Callable = Callable()
-	var open: Callable = Callable()
+	var classes: Callable = Callable()
 	if ground != null:
 		land = func(p: Vector2) -> float: return ground.at(p.x * Grid.SIZE, -p.y * Grid.SIZE)
-		open = func(p: Vector2) -> bool: return stands_open(ground, image, box, p)
+		if image != null:
+			classes = func(p: Vector2) -> Color: return sample(image, box, p)
 	var foot_of: Callable = func(kind: String, tall: float) -> float:
 		var fact: Dictionary = facts.get(FACT_KIND + kind, {})
 		if fact.is_empty():
@@ -72,8 +73,8 @@ static func measure(job: Dictionary, missing: Dictionary) -> Array:
 		var canopy: bool = bool(spec.get("canopy", false))
 		var tier: Dictionary = (job["tier"] as Dictionary).duplicate()
 		tier["trees"] = row[4]
-		var own: Array = ForestBand.cell_pieces(cell, entry, spec, tier, land, open)
-		var pieces: Array = own + FillerRanks.extras(cell, own, dial, open, land, foot_of, word)
+		var own: Array = ForestBand.cell_pieces(cell, entry, spec, tier, land, classes)
+		var pieces: Array = own + FillerRanks.extras(cell, own, dial, classes, land, foot_of, word)
 		for n: int in range(pieces.size()):
 			var piece: Array = pieces[n]
 			var kind: String = NatureKit.trial_swap(looks, str(piece[0]), cell.x * 7919 + cell.y * 104729 + n)
@@ -133,12 +134,6 @@ static func cells_of(pieces: Array, base: int, on: bool, beyond: bool) -> Array:
 				at += 8
 		made.append([rows, chosen.size(), own, FarLevels.bias_of(poses), poses, beyond, DialLevels.far_of(custom_of)])
 	return made
-
-static func stands_open(ground: GroundHeight, image: Image, box: Array, p: Vector2) -> bool:
-	if image != null and not ForestBand.open_class(sample(image, box, p)):
-		return false
-	var at := Vector2(p.x * Grid.SIZE, -p.y * Grid.SIZE)
-	return not CoverSettle.in_drawn_water(ground, at, ground.at(at.x, at.y))
 
 static func sample(image: Image, box: Array, p: Vector2) -> Color:
 	var per: float = float(image.get_width()) / maxf(float(box[2]), 1.0)

@@ -64,10 +64,7 @@ static func open_on(layout: MapLayout) -> Callable:
 		if not LandRead.cell_land(layout, cell):
 			return false
 		var kind: Color = LandRead.land_kind(layout, cell)
-		return open_class(kind)
-
-static func open_class(kind: Color) -> bool:
-	return kind.b <= WATER_CLASS and kind.a <= ROAD_CLASS
+		return kind.b <= WATER_CLASS and kind.a <= ROAD_CLASS
 
 func reach_of(region: String) -> int:
 	return clampi(int((specs.get(region, {}) as Dictionary).get("band", REACH_MOST)), 0, REACH_MOST)
@@ -203,7 +200,7 @@ static func keep_at(p: Vector2, seed: Vector2i, keep: Array, band: int) -> float
 	return lerpf(float(keep[k - 1]), float(keep[k]), d - k)
 
 static func cell_pieces(cell: Vector2i, entry: Array, spec: Dictionary, tier: Dictionary, land: Callable,
-		open_at: Callable) -> Array:
+		class_at: Callable) -> Array:
 	var found: Array = []
 	var d: int = entry[0]
 	var factor: float = entry[4]
@@ -233,8 +230,10 @@ static func cell_pieces(cell: Vector2i, entry: Array, spec: Dictionary, tier: Di
 		placed.append(best)
 		if hashed(cell.x, cell.y, n * 16 + 11) >= keep_at(best, seed, keep, band) * share:
 			continue
-		if open_at.is_valid() and not open_at.call(best):
-			continue
+		if class_at.is_valid():
+			var kind_here: Color = class_at.call(best)
+			if kind_here.b > WATER_CLASS or kind_here.a > ROAD_CLASS:
+				continue
 		var ground: float = float(land.call(best)) if land.is_valid() else 0.0
 		var pick: float = hashed(cell.x, cell.y, n * 16 + 12)
 		var size: float = lerpf(float(tall[0]), float(tall[1]), hashed(cell.x, cell.y, n * 16 + 13))
