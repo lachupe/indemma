@@ -81,7 +81,7 @@ codesign --verify --verbose=1 "$root/indemma"
 for dylib in "$root"/lib*.dylib; do codesign --verify --verbose=1 "$dylib"; done
 
 start_app again
-! grep -q "^launcher: fetched " "$work/again.log" || { echo "release_check: a second start fetched again" >&2; exit 1; }
+! grep -qE "^launcher: (fetched|rebuilt) " "$work/again.log" || { echo "release_check: a second start fetched again" >&2; exit 1; }
 grep -q "^launcher: step RESTARTING" "$work/again.log" || { echo "release_check: the app did not hand over" >&2; exit 1; }
 
 step "a second release that changes one pack"
@@ -91,11 +91,12 @@ changed="$(python3 tools/release/macapp/change_one_pack.py "$exported/full.pck" 
 publish r2 "$work/exported2" "$work/r1"
 start_app update
 [[ "$(installed)" == "$(release_of r2)" ]] || { echo "release_check: installed $(installed), not $(release_of r2)" >&2; exit 1; }
-fetched="$(grep -c "^launcher: fetched " "$work/update.log" || true)"
-grep -E "^launcher: fetched " "$work/update.log" >&2 || true
-[[ "$fetched" == 1 ]] || { echo "release_check: the update fetched $fetched files, not the one changed pack ($changed)" >&2; exit 1; }
-grep -q "^launcher: fetched packs/$changed.pck" "$work/update.log" \
-  || { echo "release_check: the update did not fetch $changed" >&2; exit 1; }
+updated="$(grep -E "^launcher: (fetched|rebuilt) " "$work/update.log" | grep -vF ".pck.patch (" || true)"
+printf '%s\n' "$updated" >&2
+count="$(grep -c . <<< "$updated" || true)"
+[[ "$count" == 1 ]] || { echo "release_check: the update fetched or rebuilt $count files, not the one changed pack ($changed)" >&2; exit 1; }
+grep -qE "^launcher: (fetched|rebuilt) packs/$changed\.pck " <<< "$updated" \
+  || { echo "release_check: the update did not fetch or rebuild $changed" >&2; exit 1; }
 
 step "start the installed game"
 APPCHECK_LOG="$work/game-arm64.log" tools/release/macapp/appcheck.sh --arch=arm64 --seconds=900 "$root/indemma"

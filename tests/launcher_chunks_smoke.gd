@@ -180,8 +180,12 @@ func update(install: String, delta: String, rebuilt: bool, why: String, what: St
 	check_eq(fetched.any(func(file: String) -> bool: return not file.begins_with("world.pck.patch")), not rebuilt,
 		"%s: the whole pack is fetched only when it cannot be rebuilt: %s" % [what, str(fetched)])
 	var said: String = "; ".join(installer.said)
-	check_eq("cannot be rebuilt" in said, not why.is_empty(), "%s: a pack that cannot be rebuilt is said: %s" % [what, said])
-	check(why in said, "%s: the log says why (%s): %s" % [what, why, said])
+	check_eq("fetching it whole" in said, not why.is_empty(), "%s: a whole download for a rebuild is said: %s" % [
+		what, said])
+	if not why.is_empty():
+		check(why in said, "%s: the log says why (%s): %s" % [what, why, said])
+	check_eq("rebuilt %s (" % WORLD in said, rebuilt, "%s: the log says a rebuilt pack is rebuilt: %s" % [what, said])
+	check_eq("fetched %s (" % WORLD in said, not rebuilt, "%s: the log says a whole one is fetched: %s" % [what, said])
 	check_eq(installer.progress_in_file(), result.plan.download_bytes(), "%s: every byte of the download is counted" % what)
 	check_eq(installer.disk_progress_in_file(), result.plan.disk_bytes(), "%s: every byte of disk work is counted" % what)
 	var work: String = install.path_join(LauncherInstaller.WORK).path_join("packs")
@@ -400,7 +404,8 @@ func resumes_rebuilds(delta: String, instructions: PackedByteArray) -> void:
 
 	install = await base_install("begun")
 	write_bytes(install.path_join(LauncherInstaller.staged(pack)) + LauncherInstaller.PART, PackedByteArray())
-	await update(install, delta, false, "", "a whole download already begun goes on")
+	await update(install, delta, false, "its whole download was already begun",
+		"a whole download already begun goes on")
 
 	install = await base_install("broken")
 	var before: String = LauncherInstaller.sha256_of(install.path_join(WORLD))

@@ -407,6 +407,8 @@ func _keep_whole_downloads(plan: LauncherPlan) -> void:
 	for fetch: LauncherPlan.Fetch in plan.fetches:
 		if fetch.patch != null and FileAccess.file_exists(root.path_join(staged(fetch)) + PART):
 			fetch.patch = null
+			_say("note: %s: its whole download was already begun: fetching it whole, %s" % [fetch.file,
+				String.humanize_size(fetch.download_size())])
 
 
 func clean_work(plan: LauncherPlan) -> void:
@@ -817,7 +819,7 @@ func _fetch_one(fetch: LauncherPlan.Fetch, source: LauncherSource) -> String:
 		_progress_done = fetch.download_size()
 		_disk_done = fetch.disk_size() - fetch.bytes
 		if await hash_of(part, fetch.file) == fetch.sha256:
-			return _rename_checked(fetch, part, done)
+			return _rename_checked(fetch, part, done, "fetched")
 		_progress_done = 0
 		_disk_done = 0
 	if source == null:
@@ -852,7 +854,7 @@ func _fetch_one(fetch: LauncherPlan.Fetch, source: LauncherSource) -> String:
 	if await hash_of(part, fetch.file) != fetch.sha256:
 		DirAccess.remove_absolute(part)
 		return "%s %s: its sha256 is not the one named; deleted" % [fetch.name, fetch.file]
-	return _rename_checked(fetch, part, done)
+	return _rename_checked(fetch, part, done, "fetched")
 
 
 func _rebuild(fetch: LauncherPlan.Fetch, source: LauncherSource, done: String) -> String:
@@ -873,7 +875,7 @@ func _rebuild(fetch: LauncherPlan.Fetch, source: LauncherSource, done: String) -
 		if whole:
 			_disk_done += rebuild.written
 			if await hash_of(pack, fetch.file) == fetch.sha256:
-				refused = _rename_checked(fetch, pack, done)
+				refused = _rename_checked(fetch, pack, done, "rebuilt")
 				if refused.is_empty():
 					_drop(instructions)
 				return refused
@@ -945,7 +947,7 @@ func _fetch_chunks(fetch: LauncherPlan.Fetch, source: LauncherSource, part: Stri
 	if file_size(part) != fetch.bytes or await hash_of(part, fetch.file) != fetch.sha256:
 		DirAccess.remove_absolute(part)
 		return "%s %s: unpacked, its sha256 is not the one named; deleted" % [fetch.name, fetch.file]
-	return _rename_checked(fetch, part, done)
+	return _rename_checked(fetch, part, done, "fetched")
 
 
 func _unpack(fetch: LauncherPlan.Fetch, chunk: ReleaseManifest.Chunk, chunk_path: String, part: String) -> String:
@@ -985,11 +987,11 @@ func _unpack(fetch: LauncherPlan.Fetch, chunk: ReleaseManifest.Chunk, chunk_path
 	return ""
 
 
-func _rename_checked(fetch: LauncherPlan.Fetch, part: String, done: String) -> String:
+func _rename_checked(fetch: LauncherPlan.Fetch, part: String, done: String, how: String) -> String:
 	var err: Error = DirAccess.rename_absolute(part, done)
 	if err != OK:
 		return "%s: could not be kept (%s)" % [fetch.file, error_string(err)]
-	_say("fetched %s (%s)" % [fetch.file, fetch.version])
+	_say("%s %s (%s)" % [how, fetch.file, fetch.version])
 	return _keep(fetch, done)
 
 

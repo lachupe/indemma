@@ -233,8 +233,9 @@ that delta had changed or dropped it (the instructions count on the base holding
 instructions for every pack that carries them and has a file installed. It reads the installed pack's directory before it
 downloads anything, and every entry's place before it writes anything. A pack that cannot be rebuilt (step 2, step 5, an
 installed file that is no Godot pack, another version of the instructions) is said in the log and fetched whole from
-`chunks`; the whole download's `.part` in `.update/` marks that choice, so a later run goes on with it. The new pack is
-written to `.update/<file>.<sha12>.rebuilt`; one left by a killed run is deleted and written again, the instructions kept.
+`chunks`; the whole download's `.part` in `.update/` marks that choice, so a later run goes on with it and says so. The
+new pack is written to `.update/<file>.<sha12>.rebuilt`; one left by a killed run is deleted and written again, the
+instructions kept. The log says `rebuilt` for such a pack and `fetched` for a whole one.
 A disk that fills while it is written, seen by a failed write or a file shorter than P, refuses the update and keeps the
 instructions. Instructions that cannot be had (missing on the server, a wrong chunk sum) refuse it like any other file;
 they do not turn to the whole pack.

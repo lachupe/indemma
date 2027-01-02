@@ -60,7 +60,7 @@ class Instructions:
             raise Unfit(f"{path}: not whole unpacking instructions ({error})") from None
         if end != directory_bytes or self.dir_offset + directory_bytes != self.pack_bytes:
             raise Unfit(f"{path}: the directory is not the end of the pack it describes")
-        if any(at and at + entry.size > len(self.blob) for entry, at in zip(self.files, self.at)):
+        if any(at and at + entry.size > len(self.blob) for entry, at in zip(self.files, self.at, strict=True)):
             raise Unfit(f"{path}: cut short")
 
 
@@ -76,14 +76,14 @@ def blocks(blob, at, size):
 def rebuilt(installed, instructions):
     """The new pack's bytes, block by block, from its first to its last."""
     held = {key(entry): entry for entry in installed.files}
-    missing = [entry.path for entry, at in zip(instructions.files, instructions.at)
+    missing = [entry.path for entry, at in zip(instructions.files, instructions.at, strict=True)
                if entry.size and not at and key(entry) not in held]
     if missing:
         raise Missing(f"{len(missing)} entries are neither in the installed pack nor in the instructions: "
                       f"{', '.join(missing[:5])}")
     written = len(instructions.head)
     yield instructions.head
-    for entry, at in sorted(zip(instructions.files, instructions.at), key=lambda pair: pair[0].offset):
+    for entry, at in sorted(zip(instructions.files, instructions.at, strict=True), key=lambda pair: pair[0].offset):
         if not entry.size:
             continue
         if entry.offset < written:

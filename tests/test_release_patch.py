@@ -56,7 +56,7 @@ class PatchTest(unittest.TestCase):
     def test_only_what_the_base_lacks_travels_in_the_new_packs_order(self):
         patch.make(self.base, self.new, self.instructions)
         read = patch.Instructions(self.instructions)
-        travels = [entry.path for entry, at in zip(read.files, read.at) if at]
+        travels = [entry.path for entry, at in zip(read.files, read.at, strict=True) if at]
         self.assertEqual(travels, [p for p in sorted(NEW) if NEW[p] and NEW[p] != BASE.get(p)])
         places = [at for at in read.at if at]
         self.assertEqual(places, sorted(places))
