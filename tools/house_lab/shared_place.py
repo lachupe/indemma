@@ -8,8 +8,8 @@ from pathlib import Path
 from typing import NamedTuple
 
 from bake.room_rules.side_records import plot_house
-from bake.shared.keys import room_key
 from bake.shared.grid import LEVEL_HEIGHT
+from bake.shared.keys import room_key
 from tools.house_lab import checks, whole_plan
 from tools.house_lab import parts as P
 
