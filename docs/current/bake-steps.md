@@ -489,8 +489,8 @@ Both pieces belong to the step `planes.land`: a changed code file or table that 
 | a neighbour failed | the tile sees the land that stood there, and is solved again if that is another one |
 | a tile vanished, a new one, another colour order | the list of the tiles is an input of every tile: all are solved |
 
-**Rim sides.** Where a hand line stands something on a drop's edge (`side_hand.rim_sides()`), the solve holds the room's points from its
-middle to that side's line at its plane, and with no room across the second and third points past the line at the land's own lower level
+**Rim sides.** Where a hand closes a side on a drop's edge, by a line of `sides_hand.json` or by a room's `boundaries` in `layout_hand.json`
+(rock, hedge, stone; a line speaks first; `side_hand.rim_sides()`), the solve holds the room's points from its middle to that side's line at its plane, and with no room across the second and third points past the line at the land's own lower level
 (`bake/planes/rim_level.py`, FIX.1455). Each tile records the held points of its own cells and their heights; the stage writes them to
 `planes_faces.json` `rim_level`, and the verify judges those points alone.
 

@@ -73,7 +73,7 @@ import numpy as np
 
 from bake.room_rules import model_doors, model_pool
 from bake.inputs import folk
-from bake.shared import outer_crowns, vocab
+from bake.shared import land_mask, outer_crowns, vocab
 from bake.shared.grid import STEP_MAX, east_cells, north_cells
 from bake.edges.door_sites import PAD_IN, approach, level_of
 from bake.planes import building_size
@@ -1027,7 +1027,7 @@ def lay_all(fronts, plates, fine, box, wet, cores, corridors, held, sites=None, 
         if m.get("only"):
             row["only"] = True
         if new is not None:
-            fine[j0:j1, i0:i1] = new
+            land_mask.write(fine, new, win=win, keep=keep | laid | held[j0:j1, i0:i1], own_only=True)
             held[j0:j1, i0:i1] |= ml.ring(laid)
             row["footprint"] = ml.runs_of(laid, j0, i0)
         if space and not row.get("no_ground"):

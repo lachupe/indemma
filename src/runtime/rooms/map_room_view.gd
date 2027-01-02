@@ -419,6 +419,7 @@ func build_tail_piece(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 		RoomTown.build_town(self)
 	build_quay_edges(catalogue)
 	WatchPlatform.build(self, catalogue)
+	RockTop.build(self, catalogue)
 	build_vessel_rails(catalogue)
 	build_lamp()
 	if not miniature:

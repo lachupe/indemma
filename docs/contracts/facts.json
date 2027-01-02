@@ -449,6 +449,7 @@
     "bake/side_pieces/side_bodies.py",
     "bake/inputs/sky.py",
     "tools/found_gd/steps/found_tool.gd",
+    "tools/found_gd/steps/record_sky.gd",
     "src/runtime/rooms/cave_mouth.gd",
     "src/runtime/world/kit_warmer.gd",
     "tools/found_gd/ways/path_rules.gd",
@@ -470,6 +471,11 @@
      "file": "bake/inputs/sky.py",
      "of": "tools/found_gd/rooms/sky_rule.gd",
      "parity": "tests/test_sky_parity.py"
+    },
+    {
+     "file": "bake/room_rules/room_facts/sky.py",
+     "of": "tools/found_gd/rooms/sky_rule.gd",
+     "parity": "tests/test_sky_record.py"
     }
    ],
    "forbid": [
@@ -1745,7 +1751,7 @@
   },
   {
    "id": "land.rim_level",
-   "sees": "on a side where a hand line stands something on a drop's edge, the room's floor holds its level up to the side's line and the land falls beyond it (the user, 2026-12-24, FIX.1455)",
+   "sees": "on a side a hand closes on a drop's edge (a hand line, or the closing its layout states for the room, FIX.2519), the room's floor holds its level up to the side's line and the land falls beyond it (the user, 2026-12-24, FIX.1455)",
    "stage": "3 bake Python",
    "owner": "bake/planes/rim_level.py:held",
    "record": "data/world/height_fine.bin",
@@ -3284,7 +3290,7 @@
   },
   {
    "id": "way.ground_piece",
-   "sees": "which piece draws a way over the ground between two rooms: the hand's kind, a ladder or ledge the pair's words name, else the profile (a face taller than a ladder climbs, ground_piece.ladder_most(), a ledge: the switchback cut up it, never one tall ladder; a sheer face a ladder can climb, or rooms too narrow for a ledge, a ladder; a steep face with room a ledge; no face a path or steps)",
+   "sees": "which piece draws a way over the ground between two rooms: the hand's kind, a ladder or ledge the pair's words name, else the profile (a face taller than a ladder climbs, way_shape.ladder_most(), a ledge, however wide the rooms: the switchback cut up it, never one tall ladder where the face holds a course; a sheer face a ladder can climb, or rooms too narrow for a ledge, a ladder; a steep face with room a ledge; no face a path or steps)",
    "stage": "6w ways on the land",
    "owner": "bake/ways/ground_piece.py:choose",
    "record": "data/world/ways.json.gz (each ground way's piece and chosen_by, exported by bake/ways/way_export.py)",
@@ -3302,11 +3308,11 @@
       "tools/**/*.gd"
      ],
      "allow": [
-      "bake/ways/ground_piece.py",
+      "bake/shared/way_shape.py",
       "src/shared/map/way_shape.gd"
      ],
      "known": [],
-     "removed_by": "FIX.371 (a ladder's tallest face is read through ground_piece.ladder_most() or WayShape.ladder_most(), never again by the number's name)"
+     "removed_by": "FIX.371 (a ladder's tallest face is read through way_shape.ladder_most() or WayShape.ladder_most(), never again by the number's name)"
     }
    ],
    "guards": [
@@ -3914,6 +3920,35 @@
    "drawn_check": "bake/edge_land/transform_edge_land.py pick(): the step stops (UnlistedAnswer) where the land's answers to a record's questions are neither an alternative's nor listed in `base`, and (NoAlternative) where the record they pick has another key",
    "ticket": "the edges port, the land_if slice (land_if and LandAsk in Python: bake/edges/land_if.py, bake/edges/land_ask.py; the Python edge step is the writer)",
    "state": "open"
+  },
+  {
+   "id": "land.settled_ground",
+   "sees": "the ground a camp's, village's or town's model stands on: a cell of its front on the land where no room stands keeps the land as it was laid, never a neighbouring room's wall or drop laid into it (a stated non-walked rise beside such a cell stands in the neighbour's own cell, capped at blade_census.BLADE_DROP, as beside a deck up a tree); a cave, a house, a path or a thicket has no such cell",
+   "stage": "5 land",
+   "owner": "bake/planes/settled_ground.py:cells",
+   "record": "data/world/height_fine.bin (the land of those cells; no row names them)",
+   "readers": [
+    "bake/planes/planes_faces_stage.py",
+    "bake/planes/planes_join.py",
+    "bake/planes/planes_region.py",
+    "bake/planes/word_cliffs.py"
+   ],
+   "mirrors": [
+    {
+     "file": "src/shared/map/settle_read.gd:SETTLED_ICONS",
+     "of": "bake/layout_py/settled_icons.py:SETTLED_ICONS",
+     "parity": "tests/test_settled_ground.py"
+    }
+   ],
+   "forbid": [],
+   "guards": [
+    "tests/test_settled_ground.py",
+    "tests/test_planes_tiles.py",
+    "tests/test_word_cliffs.py"
+   ],
+   "drawn_check": "tests/test_settled_ground.py (which cells are a settlement's own; the game drapes the same icons); tests/test_planes_tiles.py and tests/test_word_cliffs.py (a neighbour's wall in words leaves the land in a settlement's cell as it was and stands in its own room's cell)",
+   "ticket": "FIX.2520",
+   "state": "settled"
   },
   {
    "id": "land.under_aloft",
@@ -10022,6 +10057,51 @@
    "state": "settled"
   },
   {
+   "id": "way.climbed_piece",
+   "state": "settled",
+   "ticket": "FIX.2262",
+   "drawn_check": "tests/way_grounds_smoke.gd (the words: loose rock is rubble, bare rock and silence stay as they are, a named rope stays; a climb over a pile of rubble draws a piece)",
+   "sees": "which installed piece draws a climb or hole that would otherwise hang a rope: the words of both its rooms that speak of the way, loose rock a rubble slope, a named rope, ladder or piton or nothing said unchanged; the piece wears the room's own rock and the way's foot lies before it, and up ways draw it only in a cave with rock behind it and the standing place, the other ways and the open sides clear of it, its footprint slimmed to no less than 0.7 of its width before it is given up, turned a quarter where its back finds no rock the way it faces, moved off its opening by at most half of it, the whole piece inside the room's own box, the floor under it where it lies kept clear and spots moved off it in the game (only what is placed after the ways are built keeps off it: the dressing the same build has already laid, borders, face dressing and late props, is not laid again, and what is baked does not keep off it), and a way down wears a rock wall with ledges in its shaft; with no piece registered nothing changes",
+   "stage": "6 game",
+   "owner": "src/runtime/rooms/way_ground.gd:of",
+   "record": "data/props/way_grounds.json (the words); data/props/ways.json (which sentences speak of the way); data/props/imported_pieces.json (`way` kinds climb_rubble, climb_shaft)",
+   "readers": [
+    "src/runtime/rooms/room_ways_builder.gd:climbed_model"
+   ],
+   "mirrors": [],
+   "guards": [
+    "tests/way_grounds_smoke.gd"
+   ],
+   "forbid": []
+  },
+  {
+   "id": "way.rock_top",
+   "state": "settled",
+   "ticket": "FIX.892",
+   "drawn_check": "tests/way_grounds_smoke.gd (the foot room draws the rock up to the upper floor in the land's rock, the way up is left out only then, both ends of the way lie on the descent)",
+   "sees": "a room on the top of a rock that stands over its foot room and is smaller than it: the foot room draws the rock from below its floor to the upper floor in the land's rock, one stands on it with no floor laid and nothing dressed on top, both ends of the way lie on the rock's own descent, the descent always on the model's west, and the foot room's dressing, floor spots and standing places keep off the floor the rock takes, by the row alone so the bake does the same; with no piece registered nothing changes; with the row there and its model not installed the game draws the old way and the top room's floor, while both ways are still laid along the rock's course and floor spots still keep off its floor",
+   "stage": "6 game",
+   "owner": "src/shared/map/rock_site.gd:foot_of",
+   "record": "data/world/rooms.json.gz (names, sky), the layout's rects and floors; data/props/way_grounds.json `rock_top`; data/props/imported_pieces.json (`way` kind rock_tor, its `ground`)",
+   "readers": [
+    "src/runtime/rooms/rock_top.gd:build",
+    "src/runtime/rooms/rock_top.gd:draws_way",
+    "src/runtime/rooms/rock_top.gd:stands_on_one",
+    "src/shared/map/room_anchors.gd:resolve",
+    "src/shared/map/room_spots.gd:assemble",
+    "src/shared/rooms/kept_clear.gd:of_ways",
+    "src/shared/rooms/active_area.gd:of_room",
+    "src/runtime/rooms/room_ways_builder.gd:plan",
+    "src/runtime/rooms/room_attach.gd:ground",
+    "src/runtime/rooms/map_terrain.gd:build"
+   ],
+   "mirrors": [],
+   "guards": [
+    "tests/way_grounds_smoke.gd"
+   ],
+   "forbid": []
+  },
+  {
    "id": "way.open_air_face",
    "sees": "how a way up with nothing overhead stands: a climb or hole up (way_shapes.json `open_air_faced`) whose room and far room are under the open sky (BakedRooms.look_sky), the far room with none of way_shapes.json `overhead_marks` (a tree, house, bridge, deck, platform, wall top: something drawn above; WayMouth.open_air) and no model of its own is a rock face with its holds, never a rope, frame, slab or railed landing in the air, in the room and on the shaft rim of a way into a local space alike, where the rim is one massive rock from the ground whose top is the landing, rounded at its shoulder, uneven, with worn ledges up its face readable at play distance and drawn in the way pieces' own rock material (FIX.1000 2026-12-20), except a face whose words name timber (FIX.1252), which keeps its timber landing over a timber face; a climb or hole up into a tree (the far room up a tree by its aloft or one_tree mark or by its name: WayMouth.into_tree_of) is never rock-faced: in the room it is a trunk, and its shaft rim, like a tree way's, is a trunk with boughs under the timber landing (FIX.1314); a trapdoor, rope, rope ladder, ladder, tree and any way under a roof keep their own look (ADR 0426)",
    "stage": "6 game",
@@ -13850,6 +13930,26 @@
    "state": "settled"
   },
   {
+   "id": "shell.near_look",
+   "state": "settled",
+   "ticket": "FIX.2262",
+   "drawn_check": "tests/way_grounds_smoke.gd (made-up points give the tone and the overlays; the heap wears its cave's rock with what covers the walls beside it, built at once and by the window's job alike)",
+   "sees": "how a piece standing at a way in a cave takes the look of the walls beside it: the mean tone of the shell's own points near the way, as bright as their open half since the piece brings its own shade, and the overlays over them (wet, moss, organic, mineral, crystal), a piece asked after the looks were ordered staying for the next order; the room's stone stays what the shell says, and with no wall near the plain rock stays",
+   "stage": "6 game",
+   "owner": "src/runtime/rooms/shell_skin.gd:look_of",
+   "record": "cave_shell.bin: each point's tone and layer bytes, as the shell itself is drawn from",
+   "readers": [
+    "src/runtime/rooms/room_ways_builder.gd:dress_climb",
+    "src/runtime/world/room_ladder.gd",
+    "src/runtime/world/shaders/cave_shell_top.gdshader"
+   ],
+   "mirrors": [],
+   "guards": [
+    "tests/way_grounds_smoke.gd"
+   ],
+   "forbid": []
+  },
+  {
    "id": "shell.surface",
    "sees": "what a cave shell room's hollow is made of and how it is shaped, from its own words (a rule over its name and description, no hand list): its surface (the land's rock, ice, hewn, earth, mud, wood, bark, web, granite, marble, basalt, limestone, chalk, sandstone, slate, obsidian, or rust where the words make its walls of rusted metal, not stone stained by rust), the overlays over it (wet, moss, organic, mineral, dirt, crystal), its tool marks (the hewn slice laid over hand-cut named stone by its amount, 0 on unnamed hand-cut rock which stays hewn, on floors, on natural rooms and on earth, mud, ice, wood, bark and web) and its form (natural, rough, finished, burrow, tree, columnar, water-worn, collapsed); a room with no material words keeps the land's rock, and one hollow blends its rooms' surfaces point by point",
    "stage": "3 bake Python",
@@ -14447,7 +14547,7 @@
   },
   {
    "id": "land.masked_write",
-   "sees": "the land a surface or water pass changes over some of its points (the water's reaches, beds and fall beds, the drain, the borders' relief, the rivers' cuts, the gentle banks, the valley cuts, the blades and their water fins, the crags, the tiles' corridor clip): no point left more than a unit over or under all eight round it (a needle, a pit, bake/shared/needles.py) that was not so before",
+   "sees": "the land a surface or water pass changes over some of its points (the water's reaches, beds and fall beds, the drain, the borders' relief, the rivers' cuts, the gentle banks, the valley cuts, the blades and their water fins, the crags, the tiles' corridor clip, the doors' thresholds, the faces put back, the cave mouths, the side pieces, the pits, the gems' beds and channels, the decks, the docks, the banks): no point left more than a unit over or under all of the eight round it that no cut parts from it (a needle, a pit, bake/shared/needles.py) that was not so before; a point its floor, its bank height or a hold keeps may stay one",
    "stage": "3 bake Python",
    "owner": "bake/shared/land_mask.py:write",
    "record": "the land grid (height_fine.bin) as each pass leaves it",
@@ -14462,15 +14562,62 @@
     "bake/surface/surface_blades.py:crag_all",
     "bake/surface/surface_blades.py:unblade_all",
     "bake/land/valleys.py:cut",
-    "bake/surface/surface_tile.py:seat"
+    "bake/surface/surface_tile.py:seat",
+    "bake/edges/door_sites.py:hold",
+    "bake/land/hand.py:hold_summits",
+    "bake/land/horns.py:lay_horns",
+    "bake/land/horns.py:lay_flat",
+    "bake/land/pits.py:fill",
+    "bake/land/valleys.py:carve_sides",
+    "bake/planes/abrupt_face.py:hold",
+    "bake/planes/building_fronts.py:lay_all",
+    "bake/planes/massifs.py:apply_steps",
+    "bake/planes/massifs.py:apply",
+    "bake/planes/mouth_held.py:hold",
+    "bake/planes/mouth_land.py:compute",
+    "bake/planes/mouth_land.py:commit_on",
+    "bake/planes/mouth_patch.py:write",
+    "bake/planes/mouth_patch.py:patch",
+    "bake/planes/planes_join.py:no_lone_tops",
+    "bake/planes/planes_join.py:ease_patch_land",
+    "bake/planes/small_seats.py:lay",
+    "bake/planes/small_seats.py:knob_rows",
+    "bake/planes/tile_laying.py:paste",
+    "bake/planes/word_cliffs.py:apply",
+    "bake/side_pieces/side_land.py:lay",
+    "bake/side_pieces/side_land.py:restore",
+    "bake/sockets/socket_fit.py:hold_beds",
+    "bake/sockets/socket_fit.py:set_in_land",
+    "bake/sockets/waterway.py:hold",
+    "bake/straight_faces.py:wander_off",
+    "bake/surface/surface_blades.py:_blade_band",
+    "bake/surface/surface_blades.py:_fins",
+    "bake/surface/surface_rivers.py:_finish_course",
+    "bake/surface/surface_rivers.py:_drain_network",
+    "bake/water/bank_backs.py:raise_backs",
+    "bake/water/banks.py:_pass",
+    "bake/water/bridges_under.py:clear_under_decks",
+    "bake/water/bridges_under.py:wet_under_decks",
+    "bake/water/bridges_under.py:wet_own_streams",
+    "bake/water/bridges_under.py:rest_ends",
+    "bake/water/bridges_under.py:open_under_decks",
+    "bake/water/dock_root.py:wander",
+    "bake/water/dock_water.py:join",
+    "bake/water/fall_cliff.py:cut_again",
+    "bake/water/outlines.py:_let_go",
+    "bake/water/wade.py:walked_beds",
+    "bake/water/water_bake.py:closed_side_banks",
+    "bake/water/water_verdict.py:dock_decks"
    ],
    "mirrors": [],
    "forbid": [],
    "guards": [
-    "tests/test_land_mask.py"
+    "tests/test_land_mask.py",
+    "tests/test_land_stages.py",
+    "tests/test_step_spikes.py"
    ],
-   "drawn_check": "tests/test_land_mask.py (a ragged mask on steep made-up land written through write() leaves no new needle or pit, the held points and bounds hold, a point with no new height keeps its own; the drain on made-up land under the 1-unit rule; Contract: no raw masked write of the land outside the ratchet tests/land_mask_ratchet.json)",
-   "ticket": "FEAT.517 (needles: the masked writes)",
+   "drawn_check": "tests/test_land_mask.py (a ragged mask on steep made-up land written through write() leaves no new needle or pit, the held points and bounds hold, a point with no new height keeps its own; the drain on made-up land under the 1-unit rule; Contract: no bake module writes the land but through bake/shared/land_mask.py, read from the syntax tree by tests/land_writes.py); tests/test_land_stages.py (each pass on rough made-up land: the raw write leaves a needle or a pit, the pass none, its floor, bed, channel or sheer face kept)",
+   "ticket": "FEAT.643 (one writer of the land)",
    "state": "open"
   },
   {

@@ -33,7 +33,8 @@ Laid (lay()):
     an up wall stands TURN_LEAST or more under its foot the wall is laid as the step down to them, a drop behind a cut (MAPEDIT.107,
     15248 Crevice in the Pass);
   - never in the cell of a deck up a tree (st.decks, bake/land/aloft_deck.py deck_cells()): the land under it is the land round it, so a side
-    with such a cell in its held strip is skipped, a hand's too, and one beside it eases into the cell as into a walk;
+    with such a cell in its held strip is skipped, a hand's too, and one beside it eases into the cell as into a walk; the same for a
+    settlement's own cell (st.settled, bake/planes/settled_ground.py);
   - a cut on every edge the foot line crosses where the land steps CUT_LEAST or more, crossing at the line's own place.
 Writes height_fine.bin, cuts.bin, rock.bin and heights.json (C on a side cut over most of its length) in place, and word_cliffs.json
 (the sides, cut or skipped and why) into the bake's reports (report_path())."""
@@ -49,7 +50,7 @@ from bake.land import aloft_deck
 from bake.planes import blade_census, massifs as ms
 from bake.planes.walked_surface import surface_of, water_surface  # noqa: E402
 from bake.shared.land_samples import load_fine  # noqa: E402
-from bake.shared import exit_rule  # noqa: E402
+from bake.shared import exit_rule, land_mask  # noqa: E402
 from bake.shared.grid import FINE, UNIT, east_cells, north_cells  # noqa: E402,F401
 from bake.shared.common import env  # noqa: E402
 from bake.side_plan import side_facts as words_facts, side_record
@@ -112,9 +113,9 @@ def fin_lift(o, hgt, depth, gap):
     return np.maximum(hgt - ROCK_FALL * np.maximum(o - held, 0.0), 0.0)
 
 
-def candidates(side_facts, inputs, box, massif_rooms=()):
+def candidates(side_facts, inputs, box, massif_rooms=(), settled=()):
     """A window per strong side (global fine points: the side's cells and the land beyond it), the arrays the tiles fill (as
-    massifs.prepare(); massifs.stash() fills them)."""
+    massifs.prepare(); massifs.stash() fills them). `settled`: the settlements' own cells (settled_ground.cells())."""
     if env("PF_WORD_CLIFFS", "on") == "off":
         return []
     rect_of = {str(s["id"]): tuple(s["rect"]) for s in inputs["specs"]}
@@ -159,6 +160,8 @@ def candidates(side_facts, inputs, box, massif_rooms=()):
             st.owner = np.full(shape, "", object)
             st.keep = np.zeros(shape, bool)
             st.decks = np.zeros(shape, bool)
+            jj, ii = np.mgrid[j0:j1, i0:i1]
+            st.settled = cells_mask(settled, east_cells(box, ii), north_cells(box, jj), np.full(shape, -1))
             st.door = np.zeros(shape, bool)        # the portals' door openings (in keep; not a walk for WALK_SHARE)
             st.seen = np.zeros(shape, bool)
             st.planes, st.info = {}, {}
@@ -407,7 +410,10 @@ def lay_on(st, h, share):
     if held.any() and float(st.decks[held].mean()) > WALK_SHARE:
         row["skipped"] = "a deck up a tree beyond"
         return None, None, row
-    st.keep = st.keep | st.decks
+    if held.any() and float(st.settled[held].mean()) > WALK_SHARE:
+        row["skipped"] = "a settlement's own ground beyond"
+        return None, None, row
+    st.keep = st.keep | st.decks | st.settled
     walks = st.keep & ~st.door
     hand_wall = str(st.fact.get("basis", "")).startswith(("set_in", "ledge", "sides_hand"))
     if held.any() and float(walks[held].mean()) > WALK_SHARE and not hand_wall:
@@ -536,17 +542,17 @@ def apply(sides, world, say=print):
         j0, j1, i0, i1 = st.win
         new, bits, row, touched = laid
         if touched is not None:
-            fine[j0:j1, i0:i1] = touched
+            land_mask.lay_window(fine, st.win, touched)
         rows.append(row)
         if new is None or "skipped" in row:
             counts["skipped"] += 1
             return
         counts["across"] += int(bool(row.get("across")))
         counts["turned"] += int(bool(row.get("turned")))
-        fine[j0:j1, i0:i1] = new
         sub = cuts[j0:j1, i0:i1]
         sub[bits > 0] = 0
         sub |= bits
+        land_mask.write(fine, new, win=st.win, keep=st.keep | (st.owner != ""), cuts=cuts, own_only=True)
         ms.rock_texels(fine, rock, st.win)
         counts["cut"] += 1
         counts["edges"] += row["cut_edges"]

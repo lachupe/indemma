@@ -3,7 +3,7 @@ from itertools import pairwise
 
 import numpy as np
 
-from bake.shared import channel, exit_rule, grid
+from bake.shared import channel, exit_rule, grid, land_mask
 
 OPPOSITE = {"north": "south", "south": "north", "east": "west", "west": "east"}
 NORMAL = {"north": (0.0, 1.0), "south": (0.0, -1.0), "east": (1.0, 0.0), "west": (-1.0, 0.0)}
@@ -168,13 +168,15 @@ def flows(course):
     return out
 
 
-def hold(row, fine, west, north, per):
-    """The channel's bed on the final land: no point of it stands over its bed."""
+def hold(row, fine, west, north, per, still=None):
+    """The channel's bed on the final land: no point of it stands over its bed. `still`: the land that may not move beside it (planes_join.py
+    still_mask()); None while that is not known, and then no point beside it moves."""
     course = {"centre": row["centre"], **row["waterway"]}
     win = bounds(course, fine.shape, west, north, per)
     mask, level = window(course, win, west, north, per)
-    part = fine[win[0]:win[1], win[2]:win[3]]
-    part[mask] = np.minimum(part[mask], (level - BED_DEPTH)[mask])
+    beds = np.where(mask, level - BED_DEPTH, np.nan)
+    here = np.s_[win[0]:win[1], win[2]:win[3]]
+    land_mask.write(fine, np.fmin(fine[here], beds), win=win, keep=None if still is None else mask, ceiling=beds, own_only=True, still=still)
 
 
 def mask_of(row, shape, west, north, per):
@@ -220,13 +222,13 @@ class Held:
     def __init__(self, rows, shape, west, north, per):
         self.rows = [row for row in rows if row.get("laid") and row.get("waterway")]
         self.place = (west, north, per)
-        self.mask = np.zeros(shape, bool)
+        self.mask, self.still = np.zeros(shape, bool), None
         for row in self.rows:
             self.mask |= mask_of(row, shape, *self.place)
 
     def hold(self, fine):
         for row in self.rows:
-            hold(row, fine, *self.place)
+            hold(row, fine, *self.place, still=self.still)
 
 
 def bounds(course, shape, west, north, per):

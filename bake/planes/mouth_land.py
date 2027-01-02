@@ -1519,14 +1519,18 @@ class _Laying:
             payload = out["payload"]
         new, bits, row, footprint, others, touched, m_after = payload
         if touched is not None:
-            fine[j0:j1, i0:i1] = touched
+            land_mask.lay_window(fine, win, touched)
         if not out["shut"]:
             m.update(m_after)
         self.rows.append(row)
         if new is None or "skipped" in row or "unlaid" in row:
             return
         row["moved_others"] = int((others & (np.abs(new.astype(np.float64) - before) > 0.05)).sum())
-        fine[j0:j1, i0:i1] = new
+        cut = bits is not None and self.cuts is not None and bits.any()
+        if cut:
+            merge_cuts(self.cuts[j0:j1, i0:i1], bits)
+        keep = self.held[j0:j1, i0:i1] | others
+        land_mask.write(fine, new, win=win, keep=keep if footprint is None else keep | footprint, cuts=self.cuts, own_only=True)
         if footprint is not None:
             self.held[j0:j1, i0:i1] |= ring(footprint)
             row["footprint"] = runs_of(footprint, j0, i0)
@@ -1538,11 +1542,8 @@ class _Laying:
                 row["stood"] = runs_of(stood, j0, i0)
             beside = ring(footprint) & ~footprint & (part_ > 0 if part_ is not None else False)
             row["canyon"] = {str(k): runs_of(beside & (part_ == k), j0, i0) for k in (abrupt_face.BED, abrupt_face.WALL, abrupt_face.LIP) if (beside & (part_ == k)).any()}
-        if bits is not None and self.cuts is not None and bits.any():
-            sub = self.cuts[j0:j1, i0:i1]
-            merge_cuts(sub, bits)
-            if m["value"] in ROCK and self.rock is not None:
-                rock_texels(fine, self.rock, win)
+        if cut and m["value"] in ROCK and self.rock is not None:
+            rock_texels(fine, self.rock, win)
         self.laid += 1
 
 

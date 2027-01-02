@@ -4,7 +4,9 @@ lanes are a rock shelf built out from the face: each tread keeps its planned hei
 that height, farther where a lane turns (ledge_shelf.stand_out). Its two legs are the walk from each room's end of the way to the first and the last tread: they follow the land, leaving
 the way's own line clear of the shelf's rock, no steeper than ground that is no face. The rock is cut clear of the whole walk (ledge_shelf.room);
 a leg it can not be cut clear of comes in from beside the lane's end, or is refused. A course stands only with both (holds()); where the
-first start has none, planned() starts the lanes elsewhere: the other side first, the middle moved along the band, more and shorter lanes."""
+first start has none, planned() starts the lanes elsewhere: the other side first, the middle moved along the band, more and shorter lanes.
+On a face taller than a ladder climbs (way_shape.ladder_most()) where none stands so, the lanes start and end at the land's own height
+beside the way's line (tilted: face_ends(), lane_levels()), for a foot or a rim that slopes along the face."""
 from __future__ import annotations
 
 import itertools
@@ -12,6 +14,7 @@ import math
 
 from bake.room_rules.model_pool import godot_hash
 from bake.shared import vec32 as v
+from bake.shared import way_shape
 from bake.ways import ledge_shelf
 from bake.ways.ground_faces import FACE_GRADE, SAMPLE
 from bake.ways.ledge_shelf import LANE_GRADE
@@ -39,6 +42,8 @@ SHELF_OUT = 1.25
 BESIDE = 1.25
 ON_LAND = 0.01
 NEAR = 0.0001
+FACE_STEP = 0.25
+LEVEL_ROUNDS = 4
 
 
 def clampf(value, low, high):
@@ -85,13 +90,14 @@ def planned(height_at, way):
     if not way.get("faces") or len(way["profile"]) < 2:
         return [], []
     foot, top, up_line, aside, below, above = _frame(way)
-    for side, centre, lanes in starts(height_at, foot, top, up_line, aside):
-        course = lanes_up(height_at, foot, top, up_line, side, centre, lanes)
-        if not ledge_whole(course) or not even(course) or not against_face(height_at, course):
-            continue
-        legs = [leg_of(height_at, course, below, up_line, -1.0), leg_of(height_at, course, above, up_line, 1.0)]
-        if all(legs):
-            return course, legs
+    for tilted in (False, True) if top[1] - foot[1] > way_shape.ladder_most() else (False,):
+        for side, centre, lanes in starts(height_at, foot, top, up_line, aside, tilted):
+            course = lanes_up(height_at, foot, top, up_line, side, centre, lanes, tilted)
+            if not ledge_whole(course) or not even(course) or not against_face(height_at, course):
+                continue
+            legs = [leg_of(height_at, course, below, up_line, -1.0), leg_of(height_at, course, above, up_line, 1.0)]
+            if all(legs):
+                return course, legs
     return [], []
 
 
@@ -117,8 +123,32 @@ def shelf_along(height_at, foot, up_line, aside, span, across, h):
     return NAN
 
 
-def tread(height_at, foot, top, up_line, aside, span, across, h, out=0.0):
-    found = clampf(h, foot[1] + END_IN, top[1] - END_IN)
+def face_ends(height_at, foot, top, up_line, aside, span, across):
+    middle = shelf_along(height_at, foot, up_line, aside, span, across, (foot[1] + top[1]) * 0.5)
+    if math.isnan(middle):
+        return None
+    start = _from(foot, aside, across)
+    ends = []
+    for way in (-FACE_STEP, FACE_STEP):
+        u = middle + way
+        at = v.add(start, v.mul(up_line, u))
+        height = float(height_at(at[0], at[1]))
+        while -BACK <= u <= span + BACK:
+            u += way
+            at = v.add(start, v.mul(up_line, u))
+            beyond = float(height_at(at[0], at[1]))
+            if (beyond - height) / way <= FACE_GRADE:
+                break
+            height = beyond
+        ends.append(height)
+    return tuple(ends)
+
+
+def tread(height_at, foot, top, up_line, aside, span, across, h, out=0.0, tilted=False):
+    ends = face_ends(height_at, foot, top, up_line, aside, span, across) if tilted else (foot[1], top[1])
+    if ends is None:
+        return None
+    found = clampf(h, ends[0] + END_IN, ends[1] - END_IN)
     along = shelf_along(height_at, foot, up_line, aside, span, across, found)
     if math.isnan(along):
         return None
@@ -126,8 +156,9 @@ def tread(height_at, foot, top, up_line, aside, span, across, h, out=0.0):
     return v.v3(at[0], h, at[1])
 
 
-def ledge_band(height_at, foot, top, up_line, aside, span):
-    heights = (foot[1] + END_IN, (foot[1] + top[1]) * 0.5, top[1] - END_IN)
+def ledge_band(height_at, foot, top, up_line, aside, span, tilted=False):
+    middle = (foot[1] + top[1]) * 0.5
+    heights = (middle,) if tilted else (foot[1] + END_IN, middle, top[1] - END_IN)
 
     def whole(across):
         return all(not math.isnan(shelf_along(height_at, foot, up_line, aside, span, across, h)) for h in heights)
@@ -146,12 +177,12 @@ def ledge_band(height_at, foot, top, up_line, aside, span):
     return band[0], band[1]
 
 
-def starts(height_at, foot, top, up_line, aside):
+def starts(height_at, foot, top, up_line, aside, tilted=False):
     rise = top[1] - foot[1]
     span = v.length(v.v2(top[0] - foot[0], top[2] - foot[2]))
     if rise <= 0.0 or span < 0.01:
         return
-    low_band, high_band = ledge_band(height_at, foot, top, up_line, aside, span)
+    low_band, high_band = ledge_band(height_at, foot, top, up_line, aside, span, tilted)
     half = (high_band - low_band) * 0.5 - BAND_MARGIN
     if half < BAND_LEAST:
         return
@@ -165,25 +196,41 @@ def starts(height_at, foot, top, up_line, aside):
                 yield (-aside[0], -aside[1]), -(middle + moved), lanes
 
 
-def lanes_up(height_at, foot, top, up_line, aside, centre, lanes):
+def lane_levels(height_at, foot, top, up_line, aside, span, centre, lanes):
+    low, high = foot[1], top[1]
+    last = -1.0 if lanes % 2 else 1.0
+    for _ in range(LEVEL_ROUNDS):
+        half_lane = (high - low) / lanes / LANE_GRADE * 0.5
+        ends = [face_ends(height_at, foot, top, up_line, aside, span, centre + half_lane * side) for side in (1.0, last)]
+        if None in ends or ends[1][1] - ends[0][0] <= 0.0:
+            return None
+        low, high = ends[0][0], ends[1][1]
+    return low, high
+
+
+def lanes_up(height_at, foot, top, up_line, aside, centre, lanes, tilted=False):
     span = v.length(v.v2(top[0] - foot[0], top[2] - foot[2]))
-    lane_rise = (top[1] - foot[1]) / lanes
+    levels = lane_levels(height_at, foot, top, up_line, aside, span, centre, lanes) if tilted else (foot[1], top[1])
+    if levels is None:
+        return []
+    lowest, highest = levels
+    lane_rise = (highest - lowest) / lanes
     half_lane = lane_rise / LANE_GRADE * 0.5
     pieces = max(int(math.ceil(half_lane * 2.0 / STEP)), 2)
     course = [foot]
-    first = tread(height_at, foot, top, up_line, aside, span, centre + half_lane, foot[1],
-                  ledge_shelf.stand_out(0, lanes, 0.0, half_lane * 2.0))
+    first = tread(height_at, foot, top, up_line, aside, span, centre + half_lane, lowest,
+                  ledge_shelf.stand_out(0, lanes, 0.0, half_lane * 2.0), tilted)
     if first is None:
         return []
     course.append(first)
     side = 1.0
     for lane in range(lanes):
-        low = foot[1] + lane_rise * lane
+        low = lowest + lane_rise * lane
         for k in range(1, pieces + 1):
             t = float(k) / pieces
             a, b = half_lane * side, -half_lane * side
             p = tread(height_at, foot, top, up_line, aside, span, centre + (a + (b - a) * t), low + lane_rise * t,
-                      ledge_shelf.stand_out(lane, lanes, half_lane * 2.0 * t, half_lane * 2.0 * (1.0 - t)))
+                      ledge_shelf.stand_out(lane, lanes, half_lane * 2.0 * t, half_lane * 2.0 * (1.0 - t)), tilted)
             if p is None:
                 return []
             course.append(p)

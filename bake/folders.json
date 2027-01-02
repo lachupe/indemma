@@ -5,6 +5,7 @@
    "modules": [
     "bake.shared",
     "bake.shared.bc3",
+    "bake.shared.boundary_kinds",
     "bake.shared.call_cache",
     "bake.shared.cave_way_size",
     "bake.shared.channel",
@@ -252,6 +253,7 @@
     "bake.layout_py.room_words_size",
     "bake.layout_py.rule_settings",
     "bake.layout_py.rule_views",
+    "bake.layout_py.settled_icons",
     "bake.layout_py.space_doors",
     "bake.layout_py.space_elevation",
     "bake.layout_py.space_entries",
@@ -1015,6 +1017,7 @@
     "bake.planes.planes_region",
     "bake.planes.rim_level",
     "bake.planes.room_planes",
+    "bake.planes.settled_ground",
     "bake.planes.side_angle",
     "bake.planes.side_kinds",
     "bake.planes.sites",

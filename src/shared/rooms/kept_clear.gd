@@ -291,7 +291,7 @@ static func swept(face: Dictionary, box: AABB) -> Rect2:
 	return Rect2(found.position.x, found.position.z, found.size.x, found.size.z)
 
 static func of_ways(vertical_exits: Array[String], anchors: Dictionary) -> Array[Rect2]:
-	var kept: Array[Rect2] = []
+	var kept: Array[Rect2] = RoomSpots.route_kept(TypedRead.dict(anchors, RoomSpots.ROCK_KEPT))
 	for direction: String in vertical_exits:
 		var anchor: Dictionary = anchors.get("exit:" + direction, {})
 		if anchor.is_empty():

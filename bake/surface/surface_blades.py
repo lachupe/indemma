@@ -60,14 +60,14 @@ def unblade(h, keep, drop=BLADE_DROP, width=BLADE_WIDTH, rounds=4, ways=((0, 1),
     m = width
     if H <= 2 * m or W <= 2 * m:
         return h
-    h = h.astype(np.float64).copy()
+    smooth = h.astype(np.float64).copy()
     if isinstance(drop, np.ndarray):
         drop = drop[m:H - m, m:W - m]
-    lib = native.surface() if _native_blades(h, drop, ways, width, m, least, keep) else None
+    lib = native.surface() if _native_blades(smooth, drop, ways, width, m, least, keep) else None
     if lib is not None:
-        return _unblade_native(lib, h, keep, drop, width, rounds, ways, least, threads)
+        return _unblade_native(lib, smooth, keep, drop, width, rounds, ways, least, threads)
     for _ in range(rounds):
-        c = h[m:H - m, m:W - m]
+        c = smooth[m:H - m, m:W - m]
         target = np.full(c.shape, np.inf)
         for way in ways:
             dy, dx = way[0], way[1]
@@ -75,8 +75,8 @@ def unblade(h, keep, drop=BLADE_DROP, width=BLADE_WIDTH, rounds=4, ways=((0, 1),
             left = np.full(c.shape, np.inf)
             right = np.full(c.shape, np.inf)
             for k in range(1, reach + 1):
-                left = np.minimum(left, h[m - k * dy:H - m - k * dy, m - k * dx:W - m - k * dx])
-                right = np.minimum(right, h[m + k * dy:H - m + k * dy, m + k * dx:W - m + k * dx])
+                left = np.minimum(left, smooth[m - k * dy:H - m - k * dy, m - k * dx:W - m - k * dx])
+                right = np.minimum(right, smooth[m + k * dy:H - m + k * dy, m + k * dx:W - m + k * dx])
             blade = (c - left > drop) & (c - right > drop)
             target = np.where(blade, np.minimum(target, np.maximum(left, right) + 0.25), target)
         if least is not None:
@@ -85,7 +85,7 @@ def unblade(h, keep, drop=BLADE_DROP, width=BLADE_WIDTH, rounds=4, ways=((0, 1),
         if not move.any():
             break
         c[move] = target[move]
-    return h
+    return smooth
 
 
 GLOBAL_BLADE_DROP = 4.0

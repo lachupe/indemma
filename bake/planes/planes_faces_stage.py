@@ -36,7 +36,7 @@ import zlib
 
 # One thread for OpenMP before numpy loads it: a forked child's large sort would wait on its parent's OpenMP team (world_bake.py).
 os.environ.setdefault("OMP_NUM_THREADS", "1")
-from bake.planes import abrupt_face, footprint_levels
+from bake.planes import abrupt_face, footprint_levels, settled_ground
 from bake.planes.stage_folder import StageFolder, kept_pass
 from bake.surface import constraint_pieces, surface_plates
 from bake.surface import surface_bake as sb
@@ -524,6 +524,12 @@ def hold_decks(pc, fixed, exits):
     pc.hold.update(aloft_deck.ladder_feet(fixed, exits))
 
 
+def hold_settled(pc, inputs):
+    """The settlements' own cells (settled_ground.cells()), plain land no neighbour's side reaches into, as the decks' (hold_decks())."""
+    pc.settled_cells.update(settled_ground.cells(inputs.get("entrances"), inputs["specs"]))
+    pc.vacated_cells.update(pc.settled_cells)
+
+
 def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, statements=None, keep=None, footprints=None, paired=None, constraints=None):
     """The stage over `block` (cells x0, x1, y0, y1; None: every room's cell) of the world folder `world`, in place. `readings`: the
     reading facts whose orders the rooms' planes hold (the store's; None: none). `statements`: the hand's height
@@ -614,6 +620,7 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
     feat.lap("catalogue")
     inputs = pickle.load(open(inputs_path, "rb"))
     sb.setup_context(sb.ctx.fork_context(), inputs)
+    hold_settled(pc, inputs)
     feat.lap("inputs pickle")
     # the rooms of open water the game wades (MapTerrain.waded() through bake_facts.gd): their bed carved at wading depth, listed in water.json
     pc.waded.update(str(i) for i in inputs.get("waded") or [])
@@ -649,7 +656,7 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
     canyon_walls = landform_field.canyon_pairs(land)     # FEAT.227 R2: the canyons' walls, the same (rim, member, depth)
     pc.hill_exclusions.update({frozenset((i, j)): why for i, j, why in landform_field.hill_boundaries(land) if why})
     pc.hand_slopes.update(side_hand.slopes(side_hand.hand_sides(hand_layer_files.OVERLAYS)))
-    pc.rim_sides.update(side_hand.rim_sides(hand_layer_files.OVERLAYS))
+    pc.rim_sides.update(side_hand.rim_sides(hand_layer_files.OVERLAYS, map_path))
     pc.abrupt_faces.update(abrupt_face.hill_faces(land, pc.hand_slopes))
     pc.abrupt_faces.update(abrupt_face.canyon_faces(land.canyons, canyon_walls))      # (inside a member's cell too: its walls stand there)
     pc.canyons[:] = land.canyons
@@ -697,7 +704,7 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
     # the rooms' strong word cliffs (bake/planes/word_cliffs.py, FEAT.71 step 1; PF_WORD_CLIFFS=off leaves them out): the tiles keep what
     # each side's window needs, and after them (and the massifs) the land beyond is laid at the fact's height behind a cut face
     from bake.planes import word_cliffs
-    cliff_sides = word_cliffs.candidates(pc.side_facts, inputs, inputs["box"], {r for m in massif_states for r in m.rooms})
+    cliff_sides = word_cliffs.candidates(pc.side_facts, inputs, inputs["box"], {r for m in massif_states for r in m.rooms}, pc.settled_cells)
     say("planes and faces: word cliffs: %d strong sides" % len(cliff_sides))
     if block is None:
         block = whole_block(inputs)
@@ -818,6 +825,7 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
         by_pass[name] = {k_: m_[k_] for k_ in ("measured", "met_on_tile", "met_final", "lost", "gained", "word_sides", "word_sides_held")}
         return m_
     measure("tiles")
+    walls_before = abrupt_face.heights_at(load_fine(folder), held_faces)
     report["massifs"] = massifs.apply(massif_states, folder, say, step_states, steps_prep)
     measure("massifs")
     lap("massifs laid")
@@ -829,6 +837,8 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
     probes.extend(p_ for p_ in report["word_cliffs"].pop("probes", []) if (str(p_["room"]), p_["side"]) not in have)
     folder.dump("side_probes.json", {"tool": "bake/planes/planes_faces.py, bake/planes/word_cliffs.py", "facts": probes}, separators=(",", ":"))
     measure("word_cliffs")
+    held_faces, covered = abrupt_face.laid_over(held_faces, walls_before, load_fine(folder))
+    say("planes and faces: %d held wall points keep the land the massifs, steps and word cliffs laid on them" % covered)
     lap("word cliffs laid")
     # (the cave mouths' land, FEAT.224 bake/planes/mouth_land.py, is laid in the join, on the floors the rooms ship at: planes_join.join_tiles())
     snapshots.probe_world("planes.word_cliffs", folder, "the word cliffs laid, before the join")
