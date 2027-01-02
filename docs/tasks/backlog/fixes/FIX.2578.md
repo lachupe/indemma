@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Cause 2027-01-02
+
+Seen at 9557 and 17233 (storage/house-wave3-look/main-c625f2ff3c-b/abode-9557-1-approach.png, store-17233-1-approach.png): a slab with beams at the height of the eaves, wider than the house. Likely cause, from the code: RoomCeiling.build() makes the flat ceiling for the room's whole cell and never asks WholeHouse.stands_on(), as the floor does (HouseInside.floor_within). 38 of the 62 whole houses are small and have a flat ceiling; it shows where the house stands in the same frame as the street. Wanted: the ceiling and its beams end at the house's body; a test over all small houses. No bake.
