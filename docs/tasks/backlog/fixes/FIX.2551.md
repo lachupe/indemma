@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "bugs-rock"
 verification: {"visual": "No black faces in the walls beside the door of 34065"}
 topic_plan: "self"
 fast_check: "pressed_piece_light_smoke"
 deep_check: "picture of room 34065 west"
+implementers: ["75624235-bf03-4a6b-bbab-62597aee6bd6", "bugs-rock"]
+stage: "in-progress"
+branch: "fix/rock-nobake-0102"
+worktree: "mume3d-rock-0102"
+assignment: {"session": "75624235-bf03-4a6b-bbab-62597aee6bd6", "name": "bugs-rock", "machine": "archalpha", "worktree": "mume3d-rock-0102", "branch": "fix/rock-nobake-0102", "started": "2027-01-02T09:41:46Z"}
 ---
 
 # FIX.2551 — Pieces pressed flat are lit with wrong normals: black faces beside the door of 34065
