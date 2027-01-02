@@ -6,8 +6,11 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 track: "House kit"
+verification: {"scenario": "In rooms 79996-79999, 80000, 80002 and 80003 each column the words call black, basalt or sable is the dark stacked pillar, foot on the floor and head in the vault by measurement"}
+topic_plan: "self"
+fast_check: "headless column smoke: a single and a set column of a kit hall use the same stacked parts"
+deep_check: "landing gate; whole-room look after the next package"
 ---
 
 # FIX.2534 — Weathertop's Great Hall: its black basalt columns stand pale and stretched
