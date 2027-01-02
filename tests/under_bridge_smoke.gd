@@ -91,6 +91,12 @@ static func polygon_area(points: Array[Vector3]) -> float:
 		sum += (points[index] - points[0]).cross(points[index + 1] - points[0])
 	return sum.length() * 0.5
 
+## How far the drawn deck reaches to each side of its middle line: what the bake sets the stairs beside (bake/ways/deck_ends.py model_edge(), FIX.2428).
+func drawn_half(id: String) -> float:
+	var row: Dictionary = BridgeCatalogue.room(OverlayKeys.stable_key(app.catalogue, id))
+	var walk: Dictionary = BridgeCatalogue.walk_of(str(row.get("model", "")))
+	return TypedRead.num_of(walk.get("outer", 0.0)) * TypedRead.num_of(row.get(BridgeCatalogue.FIT_SCALE, 1.0)) / 2.0
+
 func ways_checks() -> void:
 	var layout: MapLayout = app.layout
 	var catalogue: MapCatalogue = app.catalogue
@@ -101,7 +107,8 @@ func ways_checks() -> void:
 		and int(down.get("border", -1)) == 2 and bool(up.get("beside_deck", false)),
 		"Its stairs stand beside the deck, both ends: %s" % [down])
 	var rect: Rect2 = WayShape.stairwell_rect("down", down)
-	var half: float = WayShape.deck_width() / 2.0
+	var half: float = drawn_half(BRIDGE)
+	check(half > 1.0 and half <= WayShape.deck_width() / 2.0, "the bridge's drawn model says how wide it is: %.2f to a side" % half)
 	check(rect.position.x >= 0.0 and rect.end.x <= 8.01 and (rect.position.y >= half - 0.01 or rect.end.y <= -half + 0.01)
 		and absf(rect.position.y) <= 8.01 and absf(rect.end.y) <= 8.01,
 		"between the deck's edge and the side of the cell, in the east half: %s" % rect)
