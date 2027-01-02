@@ -339,6 +339,81 @@ class Land(unittest.TestCase):
             self.assertTrue((self.beside_the_tower(3, [], 2.5, 3.5) < -LEVEL_HEIGHT).all())
 
 
+class Streams(unittest.TestCase):
+    FALL = 3.2
+
+    def rooms(self):
+        hill = self.hill()
+        at = {"spring": (0, 4), "upper": (0, 3), "lower": (0, 2), "foot": (0, 1), "end": (0, 0)}
+        rooms = {rid: [x - 0.5, y - 0.5, 1.0, 1.0, 0, float(hill.height(x, y)), 1.0, "----", "open", "WATER", "river", ""] for rid, (x, y) in at.items()}
+        rooms.update({"%s%d" % (side, y): [x - 0.5, y - 0.5, 1.0, 1.0, 0, float(hill.height(x, y)), 1.0, "----", "open", "FIELD", "", ""]
+                      for side, x in (("west", -1), ("east", 1)) for y in range(5)})
+        return rooms
+
+    def hill(self, tilt=0.0):
+        high = lambda x: [[0.5, 0.0], [4.0, self.FALL + tilt * x]]  # noqa: E731
+        named = ["spring", "upper", "lower", "foot", *("%s%d" % (side, y) for side in ("west", "east") for y in range(1, 5))]
+        return hillside_spec.Hillside(statement(area=[-1.5, 0.5, 1.5, 4.5], lines=[{"x": x, "points": high(x)} for x in (-1.5, 1.5)], rooms=named, ramps={}, over=[]))
+
+    def land(self, hill=None, **names):
+        facts = {rid: {"name": names.get(rid, "A Small Stream"), "text": "The stream flows south."} for rid in ("spring", "upper", "lower", "foot", "end")}
+        return fl.make(self.rooms(), facts, hill=hill or self.hill())
+
+    def surface(self, land):
+        levels = np.full(256, np.nan)
+        for body in land.bodies:
+            levels[body["id"]] = body["level"]
+        return levels[land.water]
+
+    def level(self, land, rid):
+        return next(body["level"] for body in land.bodies if rid in body["rooms"])
+
+    def test_the_surface_and_the_bed_fall_with_the_slope(self):
+        hill, land = self.hill(), self.land()
+        px, py = fl.point_axes(land.west, land.north, land.wide, land.deep)
+        x, y = np.meshgrid(px - 0.5, py - 0.5)
+        wet = (land.water > 0) & (y > 0.5) & (y < 4.5)
+        under = (hill.height(x, y) - self.surface(land))[wet]
+        self.assertGreater(float(under.min()), 0.0)
+        self.assertLess(float(under.max()), 1.5)
+        self.assertTrue((land.height[wet] < self.surface(land)[wet]).all())
+        self.assertGreater(self.level(land, "spring") - self.level(land, "end"), self.FALL - 0.2)
+
+    def test_the_water_is_never_higher_than_its_banks(self):
+        for tilt in (0.0, 0.5, -0.5):
+            land = self.land(self.hill(tilt))
+            surface, dry = self.surface(land), land.water == 0
+            for axis, step in ((0, 1), (0, -1), (1, 1), (1, -1)):
+                beside = np.roll(surface, step, axis)
+                shore = dry & np.isfinite(beside) & (land.kind != fl.ROCK)
+                self.assertTrue((land.height[shore] >= beside[shore] - 1e-3).all(), tilt)
+
+    def test_it_falls_in_small_steps_and_never_rises_downstream(self):
+        land = self.land()
+        surface = self.surface(land)
+        px, py = fl.point_axes(land.west, land.north, land.wide, land.deep)
+        rows = [surface[j][np.isfinite(surface[j])] for j in np.nonzero((py > 0.0) & (py < 5.0))[0]]
+        highest = [float(row.max()) for row in rows if len(row)]
+        self.assertTrue(all(a >= b - 1e-6 for a, b in zip(highest, highest[1:])))
+        for axis in (0, 1):
+            steps = np.abs(np.diff(surface, axis=axis))
+            self.assertLess(float(np.nanmax(steps)), 0.5)
+        self.assertEqual(len({body["course"] for body in land.bodies}), 1)
+
+    def test_a_pool_on_the_slope_is_level(self):
+        land = self.land(upper="A Still Pool")
+        here, _px, _py = points(land, self.rooms()["upper"])
+        levels = self.surface(land)[here]
+        self.assertEqual(len(set(levels[np.isfinite(levels)].tolist())), 1)
+
+    def test_a_stream_the_hillside_does_not_name_keeps_its_land(self):
+        table = {"edges": [], "frames": {TOWN: {"rooms": {rid: [*room[:5], 0.0, *room[6:]] for rid, room in self.rooms().items()}}}}
+        before = fl.make_all(copy.deepcopy(table))
+        away = hillside_spec.Hillside(statement(area=[8.0, 0.5, 9.0, 4.5], rooms=["elsewhere"], ramps={}, over=[]))
+        after = fl.make_all(table, hills={TOWN: away})
+        self.assertEqual([body["level"] for body in before[TOWN].bodies], [body["level"] for body in after[TOWN].bodies])
+
+
 class OtherTowns(unittest.TestCase):
     def test_a_town_without_a_hillside_keeps_every_byte(self):
         table = {"edges": [], "frames": {TOWN: {"rooms": rows()}, "space:other": {"rooms": rows()}}}

@@ -59,7 +59,8 @@ floor, sky, terrain, water kind by the words and the world's water the room open
   bank           every body's shore is a bank, not a step (the sea's from lay_sea(), a river's or a lake's from make(), R4): the bed rises from BED under the level BANK points out to just under it at the shore,
                  and the open land past the shore falls to the level over BANK points (bank()), all under one sea sheet.
   hillside       a town whose space states one (bake/inputs/hillside_spec.py) has that slope for its open ground and under the rooms it names
-                 (bake/side_pieces/frame_hill.py)
+                 (bake/side_pieces/frame_hill.py); a stream whose rooms it names runs down it in reaches at most FALL_STEP apart
+                 (frame_course.follow()), a pool on it stays level
   faces          a drop of FACE_DROP or more from a point to its neighbour gives the higher point the face's family (bake/planes/face_kinds.py
                  edge_kind() of the two rooms the points hold or took their height from, with the water beside it); every dry open point
                  with no such drop has the family a face cut there would have (ground_faces(): edge_kind() of the room it took its height
@@ -300,8 +301,9 @@ def is_water(row, fact=None):
     return terrain in common.WATER_TERRAINS and row_field(row, "water") != POOL
 
 
-def _touching_groups(rids, rows):
-    """[[rooms]] of `rids` joined where their rectangles touch at one level (storey * LEVEL_HEIGHT + floor)."""
+def _touching_groups(rids, rows, hill=None):
+    """[[rooms]] of `rids` joined where their rectangles touch at one level (storey * LEVEL_HEIGHT + floor), or along a side where their floors
+    meet on the town's stated hillside (`hill`)."""
     rids = sorted(rids, key=str)
     level = {rid: int(rows[rid][4]) * LEVEL_HEIGHT + float(rows[rid][5]) for rid in rids}
     parent = {rid: rid for rid in rids}
@@ -315,7 +317,8 @@ def _touching_groups(rids, rows):
     for i, a in enumerate(rids):
         ra = lattice_rect(rows[a])
         for b in rids[i + 1:]:
-            if abs(level[a] - level[b]) < 1e-3 and touches(ra, lattice_rect(rows[b])):
+            rb = lattice_rect(rows[b])
+            if (abs(level[a] - level[b]) < 1e-3 and touches(ra, rb)) or (frame_course.side_of(ra, rb) and frame_hill.meet(hill, a, b, {a: ra, b: rb}, level)):
                 parent[find(a)] = find(b)
     groups = defaultdict(list)
     for rid in rids:
@@ -358,9 +361,13 @@ def under_water(rows, members):
 UNDERWATER_TERRAIN = "UNDERWATER"
 
 
-def bodies_of(rows):
-    """[(sorted rooms, level, storey)] of a frame's water bodies: the rooms of water_members() at one level whose rectangles touch."""
-    out = [(m, int(rows[m[0]][4]) * LEVEL_HEIGHT + float(rows[m[0]][5]), int(rows[m[0]][4])) for m in _touching_groups(water_members(rows), rows)]
+def bodies_of(rows, hill=None):
+    """[(sorted rooms, level, storey)] of a frame's water bodies: the rooms of water_members() at one level whose rectangles touch, and those that
+    meet on the town's stated hillside (`hill`), at the level of the lowest."""
+    out = []
+    for m in _touching_groups(water_members(rows), rows, hill):
+        low = min(m, key=lambda rid: int(rows[rid][4]) * LEVEL_HEIGHT + float(rows[rid][5])) if hill is not None and hill.rooms.intersection(m) else m[0]
+        out.append((m, int(rows[low][4]) * LEVEL_HEIGHT + float(rows[low][5]), int(rows[low][4])))
     out.sort(key=lambda b: (b[1], b[0]))
     return out
 
@@ -419,7 +426,7 @@ def make(rows, facts=None, world_kinds=None, fronts=None, shelled=None, mouths=(
     front_sides = (fronts or {}).get("sides") or {}
     order = sorted(rows, key=str)
     coast = (fronts or {}).get("coast")
-    bodies = bodies_of(rows)
+    bodies = bodies_of(rows, hill)
     waters = {rid for m, _, _ in bodies for rid in m}
     beds = under_water(rows, waters)
     footing = [rid for rid in order if (row_field(rows[rid], "sky") != UNDERGROUND or rid in waters) and rid not in beds and rid not in aloft]
@@ -592,7 +599,7 @@ def make(rows, facts=None, world_kinds=None, fronts=None, shelled=None, mouths=(
         decks = [order.index(rid) for rid in footing if rid not in body_of and is_deck_room(facts.get(rid))]
         lay_sea(described, front_rooms, fronts, sea_level, rows, rects, order, source, ring, px, py, kind, water, height, sea_body, decks, plan.rooms)
     grounds = lay_streams(coast, described, rects, source, order, px, py, kind, water, height) if coast else []
-    frame_course.lay(plan, dry_sides, described, rows, rects, tops, facts, parted, frame_course.Field(order, owner, px, py, kind, water, height, OPEN, WATER))
+    frame_course.lay(plan, dry_sides, described, rows, rects, tops, facts, parted, frame_course.Field(order, owner, px, py, kind, water, height, OPEN, WATER, hill, slope))
     lay_decks(described, footing, body_of, rows, rects, facts, owner, order, water, height, plan.over)
     lay_bridge_dikes(footing, body_of, rows, rects, facts, owner, order, water, height, tops)
     beaches = frame_coast.beach_rooms(coast, rects)

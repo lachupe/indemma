@@ -6,11 +6,14 @@ land. A town without one is not read here at all.
                 the lower of floor and slope; every other room keeps the land it has, so nothing is covered
   open ground   the higher of the slope and the land the other rooms spread, with grass on it; where the slope lies below its storey's own
                 floor, the slope
+  streams       a stream whose rooms the slope names runs down it: two of its rooms are one water where their floors meet (meet()), and its surface
+                and bed follow the ground (frame_course.follow()); a pool, a lake and the sea stay level
   storeys       the slope is the land of the storey it is measured from, however high it stands: the game cuts it with that storey"""
 from __future__ import annotations
 
 import numpy as np
 
+from bake.inputs.hillside_spec import FLOORS_MEET
 from bake.shared import grid, surface_rank
 
 CELL_MIDDLE = 0.5
@@ -32,6 +35,21 @@ def floors(hill, rid, px, py):
 def floor_at(hill, rid, point, storey):
     """The floor of a room of the slope at one lattice point, over the level of the frame's storey `storey`."""
     return float(hill.floor(rid, point[0] - CELL_MIDDLE, point[1] - CELL_MIDDLE)) + (hill.storey - storey) * grid.LEVEL_HEIGHT
+
+
+def floor_of(hill, rid, top, x, y):
+    if hill is None or rid not in hill.rooms:
+        return top
+    return float(hill.floor(rid, x - CELL_MIDDLE, y - CELL_MIDDLE)) + hill.storey * grid.LEVEL_HEIGHT
+
+
+def meet(hill, a, b, rects, tops):
+    if hill is None or not hill.rooms.intersection((a, b)):
+        return False
+    low = [max(rects[a][k], rects[b][k]) for k in (0, 1)]
+    high = [min(rects[a][k], rects[b][k]) for k in (2, 3)]
+    x, y = ((low[k] + high[k]) / 2.0 for k in (0, 1))
+    return abs(floor_of(hill, a, tops[a], x, y) - floor_of(hill, b, tops[b], x, y)) <= FLOORS_MEET
 
 
 def area_rect(hill):

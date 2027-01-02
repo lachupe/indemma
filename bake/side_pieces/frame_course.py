@@ -33,6 +33,8 @@ SWAY_IN, SWAY_OUT = 0.6, 1.0
 BEND = 0.55
 DECK_OVER_LEAST = 0.3
 FLUSH = 1e-3
+LEVEL_SLACK = 0.2
+BODIES_MOST = 255
 TIP = water_bake.STREAM_HALF * NARROW * 1.2 + 0.4
 FALL_REACH = 4.0
 FALL_LEAST = 1.0
@@ -182,9 +184,10 @@ def in_a_shadow(groups, rects, tops, facts):
 
 class Line:
     def __init__(self):
-        self.x, self.y, self.half, self.node = [], [], [], []
+        self.x, self.y, self.half, self.node, self.paths = [], [], [], [], []
 
-    def add(self, points, halves, nodes):
+    def add(self, points, halves, nodes, runs=0):
+        self.paths.append((len(self.x), len(self.x) + len(points), runs))
         self.x += [float(p[0]) for p in points]
         self.y += [float(p[1]) for p in points]
         self.half += [float(h) for h in halves]
@@ -274,6 +277,11 @@ class Bodies:
                     todo.append(b)
         return down
 
+    def runs(self, a, b):
+        if self.kinds[a] == BASIN and self.kinds[b] == BASIN:
+            return 0
+        return ((a, b) in self.down) - ((b, a) in self.down)
+
     def stands(self):
         return all(self.kinds[rid] == BASIN for rid in self.nodes)
 
@@ -357,7 +365,7 @@ def drawn(bodies, index):
             axis = 0 if side in ("east", "west") else 1
             edge = bodies.rects[a][{"east": 2, "west": 0, "north": 3, "south": 1}[side]]
             past = (points[:, axis] - edge) * (1.0 if side in ("east", "north") else -1.0) > 0.0
-            line.add(points, half, np.where(past, index[b], index[a]).tolist())
+            line.add(points, half, np.where(past, index[b], index[a]).tolist(), bodies.runs(a, b))
     corners = collections.defaultdict(list)
     for rid in bodies.nodes:
         if bodies.kinds[rid] == BASIN:
@@ -372,18 +380,22 @@ def drawn(bodies, index):
 
 class Field:
 
-    def __init__(self, order, owner, px, py, kind, water, height, open_kind, water_kind):
+    def __init__(self, order, owner, px, py, kind, water, height, open_kind, water_kind, hill=None, slope=None):
         self.order, self.owner, self.px, self.py = order, owner, px, py
         self.kind, self.water, self.height = kind, water, height
         self.open_kind, self.water_kind = open_kind, water_kind
         self.gx, self.gy = np.meshgrid(px, py)
+        self.hill, self.slope = hill, slope
+
+    def sloping(self, group):
+        return self.hill is not None and not self.hill.rooms.isdisjoint(group.water)
 
     def at(self, x, y):
         i, j = int(math.floor((x - self.px[0]) * PER + 0.5)), int(math.floor((self.py[0] - y) * PER + 0.5))
         return (j, i) if 0 <= i < len(self.px) and 0 <= j < len(self.py) else None
 
 
-def run_out(field, bodies, rid, way, level, closed, passed=()):
+def run_out(field, bodies, rid, way, level, closed, passed=(), slope=None):
     rect = bodies.rects[rid]
     start = middle(rect)
     way = np.asarray(way)
@@ -408,7 +420,7 @@ def run_out(field, bodies, rid, way, level, closed, passed=()):
             break
         if any(field.kind[s] != field.open_kind and field.owner[s] not in passed for s in inside):
             break
-        if any(field.height[s] < level - FALL_LEAST * (field.owner[s] in passed) for s in inside):
+        if any(field.height[s] < level - FALL_LEAST * (field.owner[s] in passed) and (slope is None or not slope[s]) for s in inside):
             ended = LAND_FALLS
             break
         far += 1.0 / PER
@@ -473,10 +485,13 @@ def lay(plan, dry_sides, described, rows, rects, tops, facts, parted, field):
         course = len(described) + 1
         index = {rid: course + n for n, rid in enumerate(bodies.nodes)}
         line = drawn(bodies, index)
+        sloping = field.sloping(group)
+        if sloping:
+            bodies.level = {rid: round(level + tops[rid] - bodies.top, 3) for rid, level in bodies.level.items()}
         passed = () if group.water else set(np.unique(field.owner[(field.water > 0) & (field.owner >= 0)]).tolist())
         met, longest, joining, falls = 0, [], [], []
-        for rid, _, ways in bodies.ends() if group.water else deck_ends(bodies, dry_sides):
-            runs = [run for way in ways if (run := run_out(field, bodies, rid, way, bodies.level[rid], closed_rooms(bodies, rid, parted), passed))
+        for rid, role, ways in bodies.ends() if group.water else deck_ends(bodies, dry_sides):
+            runs = [run for way in ways if (run := run_out(field, bodies, rid, way, bodies.level[rid], closed_rooms(bodies, rid, parted), passed, field.slope if sloping and role == "out" else None))
                     and (group.water or run.ended != ROOM_AHEAD)]
             if not runs:
                 continue
@@ -487,13 +502,14 @@ def lay(plan, dry_sides, described, rows, rects, tops, facts, parted, field):
                 longest = points
             if run.met and not met:
                 met, joining = run.met, points
-            line.add(points, halves_at(points, water_bake.STREAM_HALF), [index[rid]] * len(points))
+            line.add(points, halves_at(points, water_bake.STREAM_HALF), [index[rid]] * len(points), -1 if role == "into" else 1)
             if down:
                 falls.append((rid, *down))
         if met and not group.water:
             level = next(b["level"] for b in described if b["id"] == met)
             if all(tops[rid] - level >= DECK_OVER_LEAST for rid in group.decks):
                 bodies.level = dict.fromkeys(bodies.nodes, level)
+        surface = follow(field, bodies, line, index) if sloping else None
         for rid in bodies.nodes:
             level = bodies.level[rid]
             kind = LAKE if rid in plan.still and bodies.kinds[rid] == BASIN else RIVER
@@ -511,8 +527,91 @@ def lay(plan, dry_sides, described, rows, rects, tops, facts, parted, field):
             if current:
                 described[-1]["current"] = current
             line.add(points, halves_at(points, water_bake.STREAM_HALF), [len(described)] * len(points))
+        if sloping:
+            part_reaches(described, bodies, line, index, surface, course)
         carve(field, bodies, line, index, {body["id"]: body["level"] for body in described[course - 1:]})
     shade(plan, described, rects, field)
+
+
+def follow(field, bodies, line, index):
+    points = np.stack([line.x, line.y], 1)
+    room_of = {number: rid for rid, number in index.items()}
+    flat = {rid: level + bodies.top - bodies.tops[rid] for rid, level in bodies.level.items()}
+    dry = field.water == 0
+    wanted = np.full(len(points), np.inf)
+    for first, last, runs in line.paths:
+        ways = np.gradient(points[first:last], axis=0) if last - first > 1 else np.zeros((last - first, 2))
+        for n, way in zip(range(first, last), ways, strict=True):
+            if line.node[n] not in room_of:
+                continue
+            dx, dy = (field.gx - points[n][0]) * CELL, (field.gy - points[n][1]) * CELL
+            size = float(np.hypot(*way))
+            across = np.hypot(dx, dy) <= line.half[n] + BANK_RUN
+            across &= np.abs(dx * way[0] + dy * way[1]) <= UNIT * size if size > 1e-9 else np.hypot(dx, dy) <= line.half[n] + UNIT
+            across &= dry
+            ground = float(field.height[across].min()) if across.any() else bodies.tops[room_of[line.node[n]]]
+            wanted[n] = flat[room_of[line.node[n]]] + FALL_STEP * math.floor((ground - bodies.top) / FALL_STEP + LEVEL_SLACK)
+    surface = settled(points, line, {index[rid] for rid in bodies.nodes if bodies.kinds[rid] == BASIN}, wanted)
+    for rid in bodies.nodes:
+        own = [n for n in range(len(points)) if line.node[n] == index[rid]]
+        at = min(own, key=lambda n: math.dist(points[n], middle(bodies.rects[rid])))
+        bodies.level[rid] = round(float(surface[at]), 3)
+    return surface
+
+
+def settled(points, line, basins, wanted):
+    same = list(range(len(points)))
+
+    def find(n):
+        while same[n] != n:
+            same[n] = same[same[n]]
+            n = same[n]
+        return n
+
+    held = {}
+    for n, point in enumerate(points):
+        for key in [(round(float(point[0]), 6), round(float(point[1]), 6)), *([line.node[n]] if line.node[n] in basins else [])]:
+            same[find(n)] = find(held.setdefault(key, n))
+    steps = []
+    for first, last, runs in line.paths:
+        for n in range(first + 1, last):
+            if runs:
+                steps.append((n - 1, n) if runs > 0 else (n, n - 1))
+            else:
+                same[find(n)] = find(n - 1)
+    heights = {}
+    for n in range(len(points)):
+        heights[find(n)] = min(heights.get(find(n), math.inf), float(wanted[n]))
+    steps = sorted({(find(a), find(b)) for a, b in steps if find(a) != find(b)})
+    sinks = True
+    while sinks:
+        sinks = False
+        for a, b in steps:
+            if heights[b] > heights[a]:
+                heights[b], sinks = heights[a], True
+    return np.array([heights[find(n)] for n in range(len(points))])
+
+
+def part_reaches(described, bodies, line, index, surface, course):
+    room_of, made = {number: rid for rid, number in index.items()}, {}
+    for first, last, runs in line.paths:
+        for n in range(first, last):
+            rid = room_of.get(line.node[n])
+            level = round(float(surface[n]), 3)
+            if rid is None or level == bodies.level[rid]:
+                continue
+            if (rid, level) not in made:
+                if len(described) >= BODIES_MOST:
+                    raise ValueError("a town's water has more than %d reaches" % BODIES_MOST)
+                body = {**next(b for b in described if b["id"] == index[rid]), "id": len(described) + 1, "level": level, "rooms": []}
+                stretch = [k for k in range(first, last) if line.node[k] == index[rid] and round(float(surface[k]), 3) == level]
+                current = heading([(line.x[k], line.y[k]) for k in (stretch if runs >= 0 else stretch[::-1])]) if runs else None
+                if current:
+                    body["current"] = current
+                described.append(body)
+                made[rid, level] = body["id"]
+    nodes = {index[rid]: rid for rid in bodies.nodes}
+    line.node = [made.get((nodes.get(node), round(float(level), 3)), node) for node, level in zip(line.node, surface, strict=True)]
 
 
 def short_of(points):
@@ -563,15 +662,16 @@ def carve(field, bodies, line, index, levels):
         basin |= (near == index[rid]) & (bodies.kinds[rid] == BASIN)
     ragged = value_noise(field.gx * PER / BASIN_SCALE + 11.3, field.gy * PER / BASIN_SCALE + 5.9) - 0.5
     signed = signed + np.where(basin, ragged * 2.0 * BASIN_WANDER, 0.0)
+    on_slope = field.slope if field.sloping(bodies.group) else np.zeros(signed.shape, bool)
     own = np.isin(field.owner, [field.order.index(rid) for rid in bodies.group.water])
     deck = np.isin(field.owner, [field.order.index(rid) for rid in bodies.group.decks])
     for rid in bodies.group.water:
-        held = (field.owner == field.order.index(rid)) & (field.water == 0)
+        held = (field.owner == field.order.index(rid)) & (field.water == 0) & ~on_slope
         field.height[held] = np.maximum(field.height[held], bodies.tops[rid])
     free = (field.owner < 0) & (field.kind == field.open_kind)
     beside = np.min([np.hypot(np.maximum(np.maximum(x0 - field.gx, field.gx - x1), 0.0), np.maximum(np.maximum(y0 - field.gy, field.gy - y1), 0.0))
                      for x0, y0, x1, y1 in (bodies.rects[rid] for rid in bodies.nodes)], axis=0) * CELL
-    slope = free & (field.water == 0) & (field.height > bodies.top) & (beside < SLOPE_RUN)
+    slope = free & (field.water == 0) & (field.height > bodies.top) & (beside < SLOPE_RUN) & ~on_slope
     field.height[slope] = (bodies.top + (field.height - bodies.top) * beside / SLOPE_RUN)[slope]
     wet = (signed < 0.0) & (own | deck | free) & (field.water == 0)
     for kind in (STREAM, BASIN):
