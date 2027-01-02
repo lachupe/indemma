@@ -924,6 +924,11 @@ func fits(players: int) -> Vector2i:
 	return Vector2i(cards, int(grid["columns"]) * int(grid["rows"]))
 
 func refresh() -> void:
+	FrameBudget.begin(&"hud.group_frames")
+	lay_out()
+	FrameBudget.end(&"hud.group_frames")
+
+func lay_out() -> void:
 	watch_room()
 	var following: Array[int] = follower_order()
 	var rows: int = follower_rows(following.size())

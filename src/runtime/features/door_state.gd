@@ -121,6 +121,7 @@ func _dress_later(view: MapRoomView) -> void:
 		Later.deferred(dress_view, [view])
 
 func on_package(package: String, payload: Variant) -> void:
+	FrameBudget.begin(&"session.doors")
 	match package:
 		Protocol.ROOM_INFO:
 			read_room_info(payload)
@@ -128,6 +129,7 @@ func on_package(package: String, payload: Variant) -> void:
 			update_exits(payload)
 		Protocol.MMAPPER_ROOM_DOOR:
 			read_doors(payload)
+	FrameBudget.end(&"session.doors")
 
 ## MUME is not connected: what was known of every room is dropped.
 func on_session_state(payload: Dictionary) -> void:

@@ -385,10 +385,14 @@ func on_command(command: String) -> void:
 		if sent.search(typed) != null:
 			open_window(item, "sent", typed)
 
-## MUME's output as it comes, in pieces: cut into lines, each without its colours.
 func on_output(text: String, source: String, go_ahead: bool) -> void:
 	if not enabled or source != "mud":
 		return
+	FrameBudget.begin(&"session.capture")
+	hear_output(text, go_ahead)
+	FrameBudget.end(&"session.capture")
+
+func hear_output(text: String, go_ahead: bool) -> void:
 	note_output(text, go_ahead)
 	_partial += text
 	var pieces: PackedStringArray = _partial.split("\n")
@@ -417,15 +421,18 @@ func on_line(line: String) -> void:
 func on_package(package: String, payload: Variant) -> void:
 	if not enabled:
 		return
+	FrameBudget.begin(&"session.capture")
+	hear_package(package, payload)
+	FrameBudget.end(&"session.capture")
+
+func hear_package(package: String, payload: Variant) -> void:
 	note_package(package, payload)
 	if not kinds[WORDINGS]:
 		return
 	_last_payloads[package] = payload
-	# Into the windows open for an entry about this package: what MUME sent in the situation asked for.
 	for window: Dictionary in windows:
 		if wants_package(window["item"], package):
 			(window["payloads"] as Array).append({"package": package, "payload": payload})
-	# An entry with no trigger takes the package whenever it comes, a few times a run.
 	for item: Dictionary in package_triggers:
 		if not wants_package(item, package):
 			continue

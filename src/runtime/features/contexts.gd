@@ -354,7 +354,9 @@ class UiContext extends RefCounted:
 		if _present_due:
 			_present_due = false
 			if host_refresh_present.is_valid():
+				FrameBudget.begin(&"session.present")
 				host_refresh_present.call()
+				FrameBudget.end(&"session.present")
 
 	func show_away() -> void:
 		if host_show_away.is_valid():

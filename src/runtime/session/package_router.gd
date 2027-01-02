@@ -20,11 +20,13 @@ extends RefCounted
 
 ## The router of a link is kept on the link under this name: one per link, made by the first reader.
 const META: StringName = &"package_router"
+const OTHER_PACKAGE: StringName = &"pkg other"
 
 ## Package handlers in registration order: {"handler": Callable, "every": bool, "packages": Dictionary[String, bool]}.
 var _entries: Array[Dictionary] = []
 ## Package -> its handlers in order, made from _entries on first use and dropped on any change; known names only.
 var _routes: Dictionary[String, Array] = {}
+var _scopes: Dictionary[String, StringName] = {}
 var _routing: int = 0
 ## MMapper.Session.State as the last one said it (SessionState), applied before the package's handlers run: a handler
 ## of that package, and of any package after it, reads the state it announces. Empty until one has come.
@@ -122,13 +124,17 @@ func route(package: String, payload: Variant) -> void:
 		for entry: Dictionary in _entries:
 			if bool(entry["every"]) or (entry["packages"] as Dictionary).has(package):
 				handlers.append(entry["handler"])
-		# Only a name the link's decoder knows is kept (ADR 0223): any other (a stand-in link without a decoder routes
-		# everything this way) is looked up each time and leaves nothing behind.
 		if decoder != null and decoder.knows(package):
 			_routes[package] = handlers
+			if not _scopes.has(package):
+				_scopes[package] = StringName("pkg " + package)
+	if handlers.is_empty():
+		return
+	var scope: StringName = _scopes.get(package, OTHER_PACKAGE)
 	var freed: bool = false
 	_routing += 1
 	var telling: bool = FrameBudget.telling()
+	FrameBudget.begin(scope)
 	for handler: Callable in handlers:
 		if not handler.is_valid():
 			freed = true
@@ -139,6 +145,7 @@ func route(package: String, payload: Variant) -> void:
 			FrameBudget.end(owner)
 		else:
 			handler.call(package, payload)
+	FrameBudget.end(scope)
 	_routing -= 1
 	if freed:
 		for index: int in range(_entries.size() - 1, -1, -1):
@@ -205,12 +212,13 @@ static func named(handler: Callable, heard: String) -> StringName:
 	var file: String = script.resource_path.get_file().get_basename() if script != null else ""
 	return StringName("reader %s.%s %s" % [file, handler.get_method(), heard])
 
-func _relay(event: StringName, arguments: Array) -> void:
+func _relay(event: StringName, scope: StringName, arguments: Array) -> void:
 	var handlers: Array = _events.get(event, [])
 	if handlers.is_empty():
 		return
 	var freed: bool = false
 	var telling: bool = FrameBudget.telling()
+	FrameBudget.begin(scope)
 	for handler: Callable in handlers.duplicate():
 		if not handler.is_valid():
 			freed = true
@@ -223,32 +231,33 @@ func _relay(event: StringName, arguments: Array) -> void:
 			FrameBudget.end(owner)
 		else:
 			handler.callv(arguments)
+	FrameBudget.end(scope)
 	if freed:
 		_events[event] = (_events[event] as Array).filter(func(handler: Callable) -> bool: return handler.is_valid())
 
 func _link_state(state: String) -> void:
-	_relay(&"link_state_changed", [state])
+	_relay(&"link_state_changed", &"evt link_state_changed", [state])
 
 func _session_state(payload: Dictionary) -> void:
-	_relay(&"session_state_changed", [payload])
+	_relay(&"session_state_changed", &"evt session_state_changed", [payload])
 
 func _position(payload: Dictionary) -> void:
-	_relay(&"position_changed", [payload])
+	_relay(&"position_changed", &"evt position_changed", [payload])
 
 func _terminal(text: String, source: String, go_ahead: bool) -> void:
-	_relay(&"terminal_output", [text, source, go_ahead])
+	_relay(&"terminal_output", &"evt terminal_output", [text, source, go_ahead])
 
 func _error(code: String, message: String) -> void:
-	_relay(&"protocol_error", [code, message])
+	_relay(&"protocol_error", &"evt protocol_error", [code, message])
 
 func _channel_text(payload: Dictionary) -> void:
-	_relay(&"channel_text", [payload])
+	_relay(&"channel_text", &"evt channel_text", [payload])
 
 func _rooms_known(package: String, payload: Variant) -> void:
-	_relay(&"rooms_known", [package, payload])
+	_relay(&"rooms_known", &"evt rooms_known", [package, payload])
 
 func _delivery_began() -> void:
-	_relay(&"delivery_began", [])
+	_relay(&"delivery_began", &"evt delivery_began", [])
 
 func _delivery_ended() -> void:
-	_relay(&"delivery_ended", [])
+	_relay(&"delivery_ended", &"evt delivery_ended", [])
