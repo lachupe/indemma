@@ -61,10 +61,10 @@ const STAGES: Array[Dictionary] = [
 	{"id": "rooms", "name": "Nearby rooms", "part": SETTLING, "unit": "rooms",
 		"short": "Detailed nearby rooms · you can move",
 		"explain": "The rooms near the body built in detail, a few a frame, so that the frames keep coming."},
-	{"id": "tiles", "name": "Room floors", "part": SETTLING, "unit": "floors",
-		"short": "Room floor meshes · background threads",
-		"explain": "Every room tile of the bake read into memory on worker threads, nearest you first, and every room's"
-			+ " floor made from it once and kept, so that no step or relocation reads or builds them while you play."},
+	{"id": "tiles", "name": "Preparing world", "part": SETTLING, "unit": "floors",
+		"short": "Floors, props and room data · background",
+		"explain": "Reads baked room tiles on worker threads and prepares room floors, cave shells, props, doorway"
+			+ " pieces and wall facts once ahead, so walking does not stall."},
 	{"id": "distant", "name": "Drawing the distant map", "part": SETTLING, "unit": "rooms",
 		"short": "Flat level overview · built in slices",
 		"explain": "The flat map of the whole level, out to the edge: thousands of rooms, made a slice a frame."},

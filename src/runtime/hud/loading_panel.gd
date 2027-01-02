@@ -355,11 +355,13 @@ static func row_state_text(step: Dictionary) -> String:
 	var done: int = TypedRead.int_of(step, "done", 0)
 	var total: int = TypedRead.int_of(step, "total", 0)
 	var elapsed: int = TypedRead.int_of(step, "elapsed_ms", 0)
+	var live: String = TypedRead.text(step, "live")
+	var suffix: String = " · " + live if str(step.get("id", "")) == "tiles" and not live.is_empty() else ""
 	if total > 0:
-		return "%s / %s" % [StartupMonitor.grouped(done), StartupMonitor.grouped(total)]
+		return "%s / %s%s" % [StartupMonitor.grouped(done), StartupMonitor.grouped(total), suffix]
 	if done > 0:
-		return "%s · %.1f s" % [StartupMonitor.grouped(done), float(elapsed) / 1000.0]
-	return "%.1f s" % (float(elapsed) / 1000.0)
+		return "%s · %.1f s%s" % [StartupMonitor.grouped(done), float(elapsed) / 1000.0, suffix]
+	return "%.1f s%s" % [float(elapsed) / 1000.0, suffix]
 
 static func bar_words(shot: Dictionary, id: String) -> String:
 	for step: Dictionary in shot.get("stages", []):
@@ -373,8 +375,11 @@ static func bar_words(shot: Dictionary, id: String) -> String:
 		elif done > 0:
 			words += " · %s" % StartupMonitor.grouped(done)
 		var waits: String = TypedRead.text(step, "waits")
+		var live: String = TypedRead.text(step, "live")
 		if not waits.is_empty():
 			words += " · " + waits
+		elif id == "tiles" and not live.is_empty():
+			words += " · " + live
 		elif TypedRead.int_of(step, "elapsed_ms", 0) >= SLOW_STEP_MS:
 			words += " · first start only"
 		return words

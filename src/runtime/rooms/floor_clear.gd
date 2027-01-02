@@ -86,8 +86,12 @@ static func tops(mesh: Mesh) -> PackedFloat32Array:
 	if mesh.has_meta(META):
 		return mesh.get_meta(META)
 	PropPrefabs.held().note_tops()
+	var out: PackedFloat32Array = tops_of_corners(GpuReadback.corners(mesh))
+	mesh.set_meta(META, out)
+	return out
+
+static func tops_of_corners(corners: PackedVector3Array) -> PackedFloat32Array:
 	var found: Dictionary[float, bool] = {}
-	var corners: PackedVector3Array = GpuReadback.corners(mesh)
 	for i: int in range(0, corners.size() - 2, 3):
 		var a: Vector3 = corners[i].snappedf(GRAIN)
 		var b: Vector3 = corners[i + 1].snappedf(GRAIN)
@@ -98,8 +102,36 @@ static func tops(mesh: Mesh) -> PackedFloat32Array:
 		found[snappedf(maxf(a.y, maxf(b.y, c.y)), GRAIN)] = true
 	var out := PackedFloat32Array(found.keys())
 	out.sort()
-	mesh.set_meta(META, out)
 	return out
+
+static func tops_of_arrays(arrays: Array) -> PackedFloat32Array:
+	if arrays.size() <= Mesh.ARRAY_VERTEX or not arrays[Mesh.ARRAY_VERTEX] is PackedVector3Array:
+		return PackedFloat32Array()
+	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	if arrays.size() <= Mesh.ARRAY_INDEX or not arrays[Mesh.ARRAY_INDEX] is PackedInt32Array:
+		return tops_of_corners(points)
+	var order: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+	var corners := PackedVector3Array()
+	corners.resize(order.size())
+	for i: int in order.size():
+		corners[i] = points[order[i]]
+	return tops_of_corners(corners)
+
+static func apply_tops(mesh: Mesh, calculated: PackedFloat32Array) -> void:
+	if mesh == null or mesh.has_meta(META):
+		return
+	PropPrefabs.held().note_tops()
+	mesh.set_meta(META, calculated)
+
+static func collect_meshes(node: Node3D, into: Array[Mesh], seen: Dictionary[int, bool]) -> void:
+	for drawn: MeshInstance3D in drawn_under(node):
+		var mesh: Mesh = drawn.mesh
+		if mesh.has_meta(META):
+			continue
+		var id: int = mesh.get_instance_id()
+		if not seen.has(id):
+			seen[id] = true
+			into.append(mesh)
 
 static func make_ready(node: Node3D) -> void:
 	for drawn: MeshInstance3D in drawn_under(node):

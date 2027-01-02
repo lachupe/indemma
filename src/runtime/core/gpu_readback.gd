@@ -207,6 +207,12 @@ static func add_held(mesh: ArrayMesh, primitive: Mesh.PrimitiveType, arrays: Arr
 	else:
 		_retain(mesh, at, arrays)
 
+static func add_held_owned(mesh: ArrayMesh, primitive: Mesh.PrimitiveType, arrays: Array) -> void:
+	var at: int = mesh.get_surface_count()
+	mesh.add_surface_from_arrays(primitive, arrays)
+	if mesh.get_surface_count() == at + 1:
+		_hold(mesh, at, arrays)
+
 static func shown(tool: SurfaceTool, onto: ArrayMesh = null) -> ArrayMesh:
 	var mesh: ArrayMesh = tool.commit(onto)
 	_lock.lock()
@@ -605,6 +611,12 @@ static func _cpu_arrays(mesh: Mesh, surface: int) -> Array:
 	var read: Array = arrays(mesh, surface)
 	mine = _slot(mesh, KEPT, surface)
 	return mine if _fits(mine, mesh, surface) else read
+
+static func source_arrays(mesh: Mesh, surface: int) -> Array:
+	var read: Array = _held_at(mesh, surface)
+	if not read.is_empty() and _fits(read, mesh, surface):
+		return read
+	return _cpu_arrays(mesh, surface)
 
 static func _current(mesh: Mesh, held: Array[Array]) -> bool:
 	if mesh is PrimitiveMesh:
