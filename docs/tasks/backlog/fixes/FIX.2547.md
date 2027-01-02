@@ -66,3 +66,7 @@ Asked by the lead after the strand reading: does the stony beach of 1815 contrad
 ## Review of the words of 1815, 2027-01-02
 
 The reviewer read the rooms independently and tested the opposite reading: 1815 north and 1816 north stay on the list, no other listed side is contradicted. The coastal side of 1815 is the south: its river forms "the waters of Shadowmere" and 1819, two cells south, is "The Shores of Shadowmere". So the low wall belongs to the south too, and nothing is lost on the north; this replaces the earlier note on a lost low wall. Not checked: whether 1815 south shows its wall and stony beach; that belongs with FIX.2564. HOLD stands until the numbers.
+
+## Decision of the user on the coast, 2027-01-02
+
+The user, in answer to "How should Valinor's coast be built?", relayed by the lead session: "Follow the words. Beach in the east, mountains in the west; your cliffs stay until that is built". The ten cliffs go on unchanged until FIX.2564 replaces them.
