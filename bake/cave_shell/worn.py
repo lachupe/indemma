@@ -15,6 +15,7 @@ from bake.shared.noise import smoothstep
 FORMS = {"natural": 1.0, "collapsed": 1.0, "water-worn": 0.7}
 EVEN = re.compile(r"\b(?:round(?:ed)?(?! (?:opening|hole|boulder|rock)s?\b)|circular|cylindrical|tub(?:e|ular)|bored|smooth(?:ed|ened|ly|ness)?|polished)\b")
 UNEVEN = re.compile(r"\b(?:rough(?:ly)?|uneven(?:ly)?|jagged|craggy|ragged|sharp|protruding)\b")
+ROOM_OVER = 4.0            # units past the middle between a carved room and one that keeps its form over which the form comes in
 CALM_OVER = 2.5
 TOLD_OFF = 3.0             # units into a room that keeps its form from the side to one that is carved
 VAST_OFF = 3.5             # units off a room that keeps its form from which a vast place's own hollow is carved
@@ -69,7 +70,7 @@ def room_share(f, x, y):
     told = shares(f)
     if not told.any():
         return np.zeros(len(x))
-    return np.maximum(blocks.depth_at(f, x, y, told), vast_share(f, x, y, told))
+    return np.maximum(blocks.depth_at(f, x, y, told, ROOM_OVER), vast_share(f, x, y, told))
 
 
 def told_at(f, x, y):
@@ -81,7 +82,7 @@ def told_at(f, x, y):
     def read(px, py):
         apart = f.apart(px, py)
         off = apart[told == 0.0].min(axis=0) - apart[told > 0.0].min(axis=0)
-        return ((off >= blocks.OWN_OVER) | (off <= -TOLD_OFF)).astype(float)
+        return ((off >= ROOM_OVER) | (off <= -TOLD_OFF)).astype(float)
     return (mesh.fields.in_blocks(read, x, y) > 0.5) | (vast_share(f, x, y, told) > 0.0)
 
 

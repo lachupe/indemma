@@ -282,9 +282,9 @@ def solid(f, px, py, way):
     return most
 
 
-def depth_at(f, px, py, told=None):
+def depth_at(f, px, py, told=None, over=OWN_OVER):
     """How deep faces may be cut at plan points: the nearest rooms' strength(), blended over a few units, and none where a room without faces
-    lies as near as one with them, coming in over OWN_OVER from there. `told`: a number a room in place of strength()."""
+    lies as near as one with them, coming in over `over` from there. `told`: a number a room in place of strength()."""
     deep = np.array([strength(r) for r in f.members]) if told is None else told
 
     def share(x, y):
@@ -292,7 +292,7 @@ def depth_at(f, px, py, told=None):
         weights = f.weights(x, y)
         cut = np.min(apart[deep > 0.0], axis=0)
         plain = np.min(apart[deep == 0.0], axis=0) if (deep == 0.0).any() else np.full(len(x), np.inf)
-        return (weights * deep[:, None]).sum(axis=0) / weights.sum(axis=0) * np.clip((plain - cut) / OWN_OVER, 0.0, 1.0)
+        return (weights * deep[:, None]).sum(axis=0) / weights.sum(axis=0) * np.clip((plain - cut) / over, 0.0, 1.0)
     return mesh.fields.in_blocks(share, px, py)
 
 

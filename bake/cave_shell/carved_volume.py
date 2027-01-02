@@ -283,7 +283,7 @@ class Block:
         phi, scale, thick = (finer(a[cut]) for a in (vol.phi, vol.scale, vol.thick))
         self.scale = scale
         free, ground = (finer(a[cut[:2]]) for a in (vol.free, vol.floor))
-        at = np.nonzero((phi > -REACH * scale - 0.5) & (phi < np.minimum(5.0, 0.45 * thick) + 0.5) & (scale > 0.0))
+        at = np.nonzero((phi > -REACH * scale - 0.5) & (phi < np.minimum(5.0, 0.33 * thick) + 0.5) & (scale > 0.0))
         self.depth, self.wet = phi, np.zeros(phi.shape, "f4")
         for k in range(0, len(at[0]), 400000):
             some = tuple(a[k:k + 400000] for a in at)

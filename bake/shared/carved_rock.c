@@ -212,7 +212,7 @@ static double clip01(double v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
 void carved_form(int64_t n, const double *p, const float *phi, const float *scale, const float *thick, float *out, float *wet_out) {
     for (int64_t i = 0; i < n; i++) {
         double x = p[3 * i], y = p[3 * i + 1], z = p[3 * i + 2], a = scale[i];
-        double lim = fmax(0.33 * (1.5 + 7.5 * clip01(a)), 0.2) * 1.25, back = fmin(5.0, fmax(0.45 * thick[i], 0.05));
+        double lim = fmax(0.33 * (1.5 + 7.5 * clip01(a)), 0.2) * 1.25, back = fmin(5.0, fmax(0.33 * thick[i], 0.05));
         double wx = noise(x / 7 + 17.3, y / 7 + 17.3, z / 7 + 17.3, 1) * 2.6, wy = noise(x / 7 + 34.6, y / 7 + 34.6, z / 7 + 34.6, 2) * 2.6,
                wz = noise(x / 7 + 51.9, y / 7 + 51.9, z / 7 + 51.9, 3) * 2.6;
         double qx = x + wx, qy = y + wy, qz = z + wz;

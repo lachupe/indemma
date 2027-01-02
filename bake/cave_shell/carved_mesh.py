@@ -16,6 +16,7 @@ SKIRT = 0.7               # units back into the rock of the strip along a seam's
 RAYS = 128
 BEHIND = 2.0              # units ahead past a triangle's back within which rock still stops the eye
 EYE = 1.7
+EYES_APART, MENDS = 4.0, 3
 WALK_STEP, WALK_HIGH = 1.5, (0.6, 1.2, 2.0)     # units between the points of a way, and over the ground, at which it is looked along
 WALK_STOPS = ("walls", "walls_high", "ceiling", "dark", "rim", "cap")
 WAYS_SEEN = tuple((np.cross(ahead, up), np.array(up), np.array(ahead)) for ahead, up in (
@@ -54,18 +55,87 @@ def open_rays(parts, eye):
     return out
 
 
+def eye_at(f, x, y):
+    x, y = np.array([float(x)]), np.array([float(y)])
+    return np.array([x[0], mesh.floor_field(f, x, y, f(x, y), mesh.seed_of(f))[0] + EYE, -y[0]])
+
+
+def passed(plain, parts, eye):
+    """Which rays of an eye pass through the carved hollow where the plain one stopped them."""
+    return (open_rays(parts, eye) > 0) & (open_rays(plain, eye) == 0)
+
+
 def leaks(f, plain, parts):
     """[(room, rays)]: how many rays from an eye in the middle of each carved room pass through the carved hollow where the plain one stopped them."""
     found = []
     for r in f.members:
-        x, y = (np.array([c]) for c in r.centre)
-        if worn.shares_at(f, x, y)[0] <= 0.0:
-            continue
-        eye = np.array([x[0], mesh.floor_field(f, x, y, f(x, y), mesh.seed_of(f))[0] + EYE, -y[0]])
-        passed = (open_rays(parts, eye) > 0) & (open_rays(plain, eye) == 0)
-        if passed.any():
-            found.append((r.id, int(passed.sum())))
+        if worn.shares_at(f, *(np.array([c]) for c in r.centre))[0] > 0.0:
+            rays = int(passed(plain, parts, eye_at(f, *r.centre)).sum())
+            if rays:
+                found.append((r.id, rays))
     return found
+
+
+def eyes(f):
+    """Where the carved rock is looked at from: each carved room's middle, and along the ways every EYES_APART units."""
+    at = [r.centre for r in f.members]
+    for x0, y0, x1, y1 in [*f.lines, *f.secret_lines]:
+        n = int(np.hypot(x1 - x0, y1 - y0) // EYES_APART)
+        at += [(x0 + (x1 - x0) * k / (n + 1), y0 + (y1 - y0) * k / (n + 1)) for k in range(1, n + 1)]
+    x, y = np.array(at, float).reshape(-1, 2).T
+    return [eye_at(f, px, py) for px, py, share in zip(x, y, worn.shares_at(f, x, y), strict=True) if share > 0.0]
+
+
+def first_met(v, tri, eye, way):
+    """The nearest triangle whose front the ray from `eye` along `way` meets, or -1."""
+    p, e1, e2 = v[tri[:, 0]], v[tri[:, 1]] - v[tri[:, 0]], v[tri[:, 2]] - v[tri[:, 0]]
+    h = np.cross(way, e2)
+    det = (e1 * h).sum(axis=1)
+    front = det < -1e-12
+    det = np.where(front, det, 1.0)
+    s = eye - p
+    q = np.cross(s, e1)
+    u, w, far = (s * h).sum(axis=1) / det, (q @ way) / det, (e2 * q).sum(axis=1) / det
+    far = np.where(front & (u >= 0) & (w >= 0) & (u + w <= 1) & (far > 0), far, np.inf)
+    return int(far.argmin()) if np.isfinite(far).any() else -1
+
+
+def mended(f, plain, parts, gone, laid):
+    """`parts` with the triangles of the plain rock put back through which an eye (eyes()) sees out: toward rock that keeps its form the carved one
+    may run out before it meets the plain. `gone`: {part: which of its triangles gave way}; `laid`(name, points, normals, triangles) adds to parts."""
+    names = [n for n in gone if gone[n].any()]
+    if not names:
+        return parts
+    looks = eyes(f)
+    for _ in range(MENDS):
+        back = {n: np.zeros(len(gone[n]), bool) for n in names}
+        open_ = []
+        for eye in looks:
+            rays = np.argwhere(passed(plain, parts, eye))
+            if not len(rays):
+                continue
+            open_.append(eye)
+            for name in names:
+                v, _n, tri = plain[name]
+                tri = np.asarray(tri).reshape(-1, 3)
+                some = np.flatnonzero(gone[name] & ~back[name])
+                for face, j, i in rays:
+                    right, up, ahead = WAYS_SEEN[face]
+                    k = first_met(v, tri[some], eye, ahead + right * ((i + 0.5) * 2 / RAYS - 1) - up * ((j + 0.5) * 2 / RAYS - 1))
+                    if k >= 0:
+                        back[name][some[k]] = True
+        if not any(b.any() for b in back.values()):
+            break
+        for name in names:
+            v, n, tri = plain[name]
+            tri = np.asarray(tri).reshape(-1, 3)
+            touched = np.zeros(len(v), bool)
+            touched[tri[back[name]]] = True
+            more = gone[name] & touched[tri].any(axis=1)
+            gone[name] &= ~more
+            parts = laid(parts, name, v, n, tri[more])
+        looks = open_
+    return parts
 
 
 def met(v, tri, a, b):

@@ -13,7 +13,7 @@ import numpy as np
 
 from bake.cave_shell import field as fields
 from bake.cave_shell import mesh, pits, surface, ways, worn
-from bake.cave_shell.carved_mesh import borders, joined, pieces, skirt, split_at, thinned
+from bake.cave_shell.carved_mesh import borders, joined, mended, pieces, skirt, split_at, thinned
 from bake.cave_shell.carved_volume import COARSE, MARGIN, OVER, SIDE, UNDER, Block, dripstones, most, sampled, top_at, volume_of
 from bake.cave_shell.distinct import distinct
 from bake.shared.noise import smoothstep
@@ -150,12 +150,13 @@ def carved(f, parts):
     shade = lit(shade) * (1.0 - (1.0 - LOST) * mesh.unseen_share(f, v[:, 0], v[:, 1]) * smoothstep(-FADES, 0.0, v[:, 2] - lost))
     n = n / np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-9)
     shell, normal = (np.stack([a[:, 0], a[:, 2], -a[:, 1]], axis=1) for a in (v, n))
-    out, rest, was = dict(parts), [], []
+    out, rest, was, gone = dict(parts), [], [], {}
     for name in have:
         pv, pn, pt = parts[name]
         pt = np.asarray(pt).reshape(-1, 3)
         was.append((pv, pn, pt))
-        rest.append((pv, pn, pt[~sheet.gone[name][pt].all(axis=1)]))
+        gone[name] = sheet.gone[name][pt].all(axis=1)
+        rest.append((pv, pn, pt[~gone[name]]))
         out[name] = kept(*rest[-1])
     black = pits.in_black(f, shell, low)
     for name, new in (("walls", low[~black]), ("end", low[black]), ("walls_high", high)):
@@ -176,6 +177,8 @@ def carved(f, parts):
             out[name] = sheet.untopped(*parts[name][:2], np.asarray(parts[name][2]).reshape(-1, 3))
     for more in sheet.tops:
         add(out, "cap", *more)
+    out = mended(f, parts, out, gone, lambda parts, *more: add(parts, *more) or parts)
+    say("mended")
     say("parts", {k: len(p[2]) for k, p in out.items()})
     return out
 
