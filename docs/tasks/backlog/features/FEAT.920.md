@@ -6,7 +6,7 @@ priority: "P1"
 area: "feature"
 renamed_from: []
 owner: "High Worker"
-verification: {"visual": "Rough and tool-cut cave walls show flat squarish faces of different sizes; smooth and natural caves and every opening look as before"}
+verification: {"visual": "Rough and tool-cut cave walls show flat squarish faces of different sizes; natural caves are water-worn rock with broken slabs; smooth caves and every opening look as before"}
 topic_plan: "self"
 fast_check: "python3 -m unittest tests.test_cave_blocks"
 deep_check: "all tests.test_cave* modules and the before and after check of every cave with tool-cut rooms"
@@ -21,7 +21,7 @@ assignment: {"session": "4b239d31-938c-5f4c-97ec-74f75b0fed03", "name": "High Wo
 ## Goal and scope
 
 Request: the user, 2026-12-30: "This is nit only about hewn walls. Goal of the house kit was to replace city kit. All types of it. Cave system is supposed to replace caves, caverns and similar." "We need the same surface for the cave system. Swuarish, but still irregular. With walls, but may be big or smaller."
-Outcome: the walls of tool-cut and rough cave rooms are broken into flat, squarish, irregular faces, large and small, on one continuous shell. Natural caves get the same in a softer, larger form if the user picks it from the pictures (a candidate, not switched on).
+Outcome: the walls of tool-cut and rough cave rooms are broken into flat, squarish, irregular faces, large and small, on one continuous shell. Natural caves are carved by water instead (the user's choice, 2027-01-01).
 Not in it: Moria, new uses of a wall kit, ceilings, the rooms whose words make their walls smooth.
 Constraints: bake-rules (cave shell), fact.shell.surface; no way narrows, no hole or fold, raised openings and jambs stay as they are.
 
@@ -30,8 +30,9 @@ Fact and owner: shell.faces (new), bake/cave_shell/blocks.py:strength
 ## Acceptance
 
 - A rough and a tool-cut cave room show flat, squarish faces of different sizes, and their edge steps against the light; no courses, panels, stripes or repeated widths.
-- A room with smooth walls by its words, natural caves and every opening, door, stair and raised gallery look as before.
-- The user has seen the softer natural form beside today's and said which stays.
+- A natural cave room is rock carved by water with broken slabs, as on the accepted picture natural-cavern-edges.jpg; a cave its words call round or smooth keeps its form.
+- Every opening, door, stair and raised gallery stays open and walkable; rooms with smooth walls by their words look as before.
+- The user has chosen the natural form (2027-01-01: "Go for the recomended. And please, roll this out for all natural caves, where this applies or fits") and has agreed to the added download size before the bake.
 
 ## Validation
 
