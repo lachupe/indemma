@@ -77,3 +77,7 @@ Implemented: nothing yet
 Validation: none yet
 Next action: extend the PERF.261 harness to print reads and time by stage for the four places; then item 1
 Blockers / unverified: read counts are from reading, not measured; no laptop figure
+
+## Note 2027-01-02
+
+2027-01-02, corrections after rereading the code at 326bc2c6f6 (Fable's). Part A item 1 is void: room_covers returns after the first mark when the pixel's own texel is no room (land_shell.gdshaderinc, k < 0: mark <= 0.5 returns false), so open country already pays one mark, not five; only pixels on a room texel read the four neighbours. Item 2 cannot be the same picture: the second P_FACTS read is at edge_at, which is moved by the wobble that the first read's sea share scales; the two positions differ. Left of part A: item 3 (spots leave early where their strength is 0) and a marked way whose show is 0 leaving before its grain reads; both wait for the share of pixels they reach, measured by the harness in <storage>/perf/near-terrain-0102/. Item 4 (zone lines) only costs while the zone overlay is shown and would need a texture slot; not started. Expectation, unmeasured: the same-picture savings are small and the larger ones are in part B.
