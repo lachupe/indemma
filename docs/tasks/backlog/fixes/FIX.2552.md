@@ -7,7 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
-review: {"reviewer": "rock-review", "model": "opus", "day": "2027-01-02", "sha": "edbf95698b", "verdict": "land", "check": ["test_side_pieces.py"], "remaining": "Before the bake is released: full side stage before and after, row by row, only the 31 listed sides lose pieces, 18 kit sides and all else identical. After it: views of 105228 and 116915 (does its model draw rails?)", "source": "storage/topics/bugfix-0102/rock/review-0102.md", "topic": {}, "recorded_by": "unregistered"}
+review: {"reviewer": "rock-review", "model": "opus", "day": "2027-01-02", "sha": "edbf95698b", "verdict": "land", "check": ["test_side_pieces.py"], "remaining": "test_fact_owners in the joined tree (the pack's gate); after the bake, views of rooms 105228 and 116915: no growth on the bridge sides, and 116915's model draws its rails. Expected warnings from this rule: side_no_row +5, side_left +27.", "source": "storage/topics/bugfix-0102/rock/review-0102.md", "topic": {}, "recorded_by": "unregistered"}
 ---
 
 # FIX.2552 — Hedges hang in the air beside a bridge that stands in a place of its own
@@ -47,5 +47,17 @@ Branch fix/rock-span-sides-0102 @ edbf95698b, cut from mapedit/rock-bake-0102 @ 
 - verdict: land
 - check: test_side_pieces.py
 - remaining: Before the bake is released: full side stage before and after, row by row, only the 31 listed sides lose pieces, 18 kit sides and all else identical. After it: views of 105228 and 116915 (does its model draw rails?)
+- source: storage/topics/bugfix-0102/rock/review-0102.md
+- recorded_by: unregistered
+
+## Independent review 2027-01-02 · edbf95698b · rock-review
+
+- reviewer: rock-review
+- model: opus
+- day: 2027-01-02
+- sha: edbf95698b
+- verdict: land
+- check: test_side_pieces.py
+- remaining: test_fact_owners in the joined tree (the pack's gate); after the bake, views of rooms 105228 and 116915: no growth on the bridge sides, and 116915's model draws its rails. Expected warnings from this rule: side_no_row +5, side_left +27.
 - source: storage/topics/bugfix-0102/rock/review-0102.md
 - recorded_by: unregistered
