@@ -114,6 +114,34 @@ def bank_slabs(f):
                           under(o, f.storey)) for o in banks]
 
 
+def dry_banks(f):
+    """[((x0, y0, x1, y1), height)] where the mouth of the water under a bridge (rooms.water_past()) opens over a dry cave beside that water: the
+    strip from the rock behind the mouth to BANK_LAP past the bridge's side, and the height of the bank's ground there, BANK_UNDER below the
+    bridge's underside, at which the open cell (slabs_of()) cuts the rock off."""
+    return f.kept("dry_banks", lambda: dry_banks_of(f.place, f.storey))
+
+
+def dry_banks_of(place, storey):
+    out = []
+    for deck, step, side, _room in rooms.water_past(place, storey):
+        back = fields.MOUTH_IN + fields.RIB_HALF
+        for r in place.rooms.values():
+            dry = None if r.storey != storey or r.wet else rooms.on_side(r, step, side)
+            if dry is not None and rooms.overlap(place.rooms[deck], r) is not None:
+                xs = [dry[0] - step[0] * back, dry[0] + step[0] * BANK_LAP, dry[2] - step[0] * back, dry[2] + step[0] * BANK_LAP]
+                ys = [dry[1] - step[1] * back, dry[1] + step[1] * BANK_LAP, dry[3] - step[1] * back, dry[3] + step[1] * BANK_LAP]
+                out.append(((min(xs), min(ys), max(xs), max(ys)), under(place.rooms[deck], storey) - BANK_UNDER))
+    return out
+
+
+def on_dry_banks(f, px, py, ground):
+    """`ground` level at the height of the bank over a dry cave under a bridge (dry_banks()): no water is drawn there, so the water's bed would
+    leave a dry trench between the bridge and the water, and ground over the bridge's underside is cut away."""
+    for (x0, y0, x1, y1), height in dry_banks(f):
+        ground = np.where((px >= x0) & (px <= x1) & (py >= y0) & (py <= y1), height, ground)
+    return ground
+
+
 def open_plane(f, px, py):
     """The height of the rock's top at plan points under the open part of a bridge's cell, its sides included: its ledge beside the water;
     inf elsewhere."""
@@ -298,6 +326,7 @@ def under_lofts(f, px, py, ce):
 CROWN_ROUND = 0.25
 LOFT_SLOPE = 1.0
 DECK_PAST = 2.0 * GRID
+BANK_LAP, BANK_UNDER = 0.3, 0.05
 TUNNEL_SPRING, TUNNEL_CURVE = 0.4, 0.6
 
 
@@ -708,7 +737,7 @@ def floor_field(f, X, Y, CF, seed):
     tunnel, across, bowl = tunnel_section(f, X, Y, CF)
     ground = base + FLOOR_OVER + free * (1.0 - tunnel) * (roll + foot + mounds + aprons.height(f, X, Y)) \
         + level * tunnel * bowl * (1.0 - across) ** 2
-    return pits.sunk(f, X, Y, out_of_water(f, X, Y, water_bed(f, X, Y, ground)), FLOOR_OVER)
+    return pits.sunk(f, X, Y, on_dry_banks(f, X, Y, out_of_water(f, X, Y, water_bed(f, X, Y, ground))), FLOOR_OVER)
 
 
 def out_of_water(f, X, Y, ground):
