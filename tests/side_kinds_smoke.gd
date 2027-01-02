@@ -8,7 +8,7 @@ const FiguresProbe = preload("res://tools/figures_ground_probe.gd")
 
 ## The sea cliffs: room, side.
 const SEA_CLIFFS: Array = [["256", "west"], ["110681", "west"]]
-const SEA_CORNERS: Array[PackedStringArray] = [["255", "west", "north"], ["1831", "north", "west"], ["1831", "west", "south"],
+const SEA_CORNERS: Array[Array] = [["255", "west", "north"], ["1831", "north", "west"], ["1831", "west", "south"],
 	["1820", "west", "south"]]
 const GATE_ROOM: String = "110579"
 const GATE_SIDE: String = "south"
@@ -118,10 +118,10 @@ func face_points(view: MapRoomView, side: int) -> Dictionary[Vector3i, bool]:
 
 func sea_corner_checks() -> void:
 	var looked: int = 0
-	for corner: PackedStringArray in SEA_CORNERS:
-		var id: String = corner[0]
-		var first: int = Grid.SIDES.find(corner[1])
-		var second: int = Grid.SIDES.find(corner[2])
+	for corner: Array in SEA_CORNERS:
+		var id: String = str(corner[0])
+		var first: int = Grid.SIDES.find(str(corner[1]))
+		var second: int = Grid.SIDES.find(str(corner[2]))
 		if not BakedRooms.on_side(app.catalogue, id, "sea_cliff", first) or not BakedRooms.on_side(app.catalogue, id, "sea_cliff", second):
 			print("  NOT LOOKED AT: %s %s and %s are no sea cliffs in this bake" % [id, corner[1], corner[2]])
 			continue
