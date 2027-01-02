@@ -176,6 +176,7 @@ void fragment() {
 	float wet = overlays.x;
 	float smooth_share = 0.0;
 	float crystal = 0.0;
+	bool gone = cut_away(stands, face, looks, lens, lens_pixel) || shell_opened(stands, MODEL_MATRIX[3].xyz);
 	if (rock_textured) {
 		vec3 rock_normal = normalize(turned_shut((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz));
 		float rock_away = length(eye - world);
@@ -185,85 +186,84 @@ void fragment() {
 		float depth = ROCK_RELIEF * stone_relief(two.x);
 		float relief_share = rock_parallax_unfolded(rock_normal, VERTEX, depth, ground_fine ? rock_parallax_share(rock_away) : 0.0);
 		vec3 rock_world = rock_parallax_layer(world, rock_normal, w, (eye - world) / max(rock_away, 0.001), stone_maps, two.x, ROCK_TILE, depth, vec2(1.0, 0.0), false,
-			relief_share, ground_fine ? rock_parallax_steps(rock_away) : 0);
+			gone ? 0.0 : relief_share, ground_fine ? rock_parallax_steps(rock_away) : 0);
 		vec3 rock_x = dFdx(world);
 		vec3 rock_y = dFdy(world);
-		vec4 read = stone_read(rock_world, rock_x, rock_y, w, two.x);
-		vec3 mean = textureLod(stone_maps, vec3(0.5, 0.5, two.x), 12.0).rgb;
-		vec3 tilt = stone_tilt(rock_world, rock_x, rock_y, w, two.x);
-		float own = step(0.001, stone_own(two.x));
-		float icy = float(int(two.x) == ICE_LAYER);
-		if (share < 0.995) {
-			vec4 other = stone_read(rock_world, rock_x, rock_y, w, two.y);
-			float k = smoothstep(-STONE_MEET, STONE_MEET, (other.a + (1.0 - share)) - (read.a + share));
-			read = mix(read, other, k);
-			mean = mix(mean, textureLod(stone_maps, vec3(0.5, 0.5, two.y), 12.0).rgb, k);
-			tilt = mix(tilt, stone_tilt(rock_world, rock_x, rock_y, w, two.y), k);
-			own = mix(own, step(0.001, stone_own(two.y)), k);
-			icy = mix(icy, float(int(two.y) == ICE_LAYER), k);
+		if (!gone) {
+			vec4 read = stone_read(rock_world, rock_x, rock_y, w, two.x);
+			vec3 mean = textureLod(stone_maps, vec3(0.5, 0.5, two.x), 12.0).rgb;
+			vec3 tilt = stone_tilt(rock_world, rock_x, rock_y, w, two.x);
+			float own = step(0.001, stone_own(two.x));
+			float icy = float(int(two.x) == ICE_LAYER);
+			if (share < 0.995) {
+				vec4 other = stone_read(rock_world, rock_x, rock_y, w, two.y);
+				float k = smoothstep(-STONE_MEET, STONE_MEET, (other.a + (1.0 - share)) - (read.a + share));
+				read = mix(read, other, k);
+				mean = mix(mean, textureLod(stone_maps, vec3(0.5, 0.5, two.y), 12.0).rgb, k);
+				tilt = mix(tilt, stone_tilt(rock_world, rock_x, rock_y, w, two.y), k);
+				own = mix(own, step(0.001, stone_own(two.y)), k);
+				icy = mix(icy, float(int(two.y) == ICE_LAYER), k);
+			}
+			albedo = mix(albedo, ICE_BODY, icy);
+			float light = dot(read.rgb, vec3(0.2126, 0.7152, 0.0722)) / max(dot(mean, vec3(0.2126, 0.7152, 0.0722)), 0.05);
+			float grain = mix(stone_grain(two.y), stone_grain(two.x), share);
+			albedo *= mix(1.0, light, ROCK_GRAIN * grain) * ROCK_TONE;
+			albedo = mix(albedo, read.rgb * max(stone_own(two.x), stone_own(two.y)), own);
+			albedo *= mix(1.0, mix(ROCK_HOLLOW, ROCK_CREST, smoothstep(0.12, 0.58, read.a)), ground_fine ? rock_parallax_share(rock_away) : 0.0);
+			vec3 bent = normalize(rock_normal + tilt * ROCK_BUMP * mix(stone_relief(two.y), stone_relief(two.x), share));
+			if (surface_rest.z > 0.0) {
+				vec4 cut = stone_read(rock_world, rock_x, rock_y, w, 2.0);
+				vec3 cut_mean = textureLod(stone_maps, vec3(0.5, 0.5, 2.0), 12.0).rgb;
+				float cut_light = dot(cut.rgb, vec3(0.2126, 0.7152, 0.0722)) / max(dot(cut_mean, vec3(0.2126, 0.7152, 0.0722)), 0.05);
+				albedo *= mix(1.0, cut_light, surface_rest.z);
+				bent = normalize(bent + stone_tilt(rock_world, rock_x, rock_y, w, 2.0) * surface_rest.z * ROCK_BUMP * stone_relief(2.0));
+			}
+			vec3 stain = rock_world * STAIN_SCALE;
+			float n = 0.0;
+			if (dirt_crystal.x != 0.0 || overlays.z != 0.0 || overlays.w != 0.0) {
+				n = detail_noise(stain);
+			}
+			float spot = 0.0;
+			if (overlays.z != 0.0) {
+				spot = detail_noise(stain * 3.1);
+			}
+			float streak = 0.0;
+			if (overlays.w != 0.0) {
+				streak = detail_noise(vec3(rock_world.x * 2.3, rock_world.y * 0.25, rock_world.z * 2.3));
+			}
+			float glint = 0.0;
+			if (dirt_crystal.y != 0.0) {
+				glint = detail_noise(rock_world * CRYSTAL_SCALE * 0.5);
+			}
+			float moss = overlays.y * smoothstep(0.45, 0.8, 0.55 * bent.y + 0.6 * (1.0 - read.a) + 0.25 * light);
+			albedo = mix(albedo, MOSS * (0.7 + 0.6 * light), moss * 0.85);
+			wet *= 1.0 - moss;
+			float hollow = 1.0 - read.a;
+			float dirt = dirt_crystal.x * smoothstep(0.25, 0.75, 0.55 * hollow + 0.45 * n + 0.35 * dirt_crystal.x);
+			albedo = mix(albedo, DIRT * (0.8 + 0.4 * light), dirt * 0.8);
+			float organic = overlays.z;
+			float slime = organic * smoothstep(0.5, 0.8, 0.6 * hollow + 0.5 * n);
+			float fungus = organic * smoothstep(0.72, 0.9, spot + 0.3 * read.a - 0.15);
+			albedo = mix(albedo, SLIME, slime * 0.85);
+			albedo = mix(albedo, FUNGUS * (0.8 + 0.4 * light), fungus * 0.8);
+			float crust = overlays.w * smoothstep(0.55, 0.8, mix(streak, n, clamp(bent.y, 0.0, 1.0)) + 0.2 * read.a);
+			albedo = mix(albedo, CRUST * (0.7 + 0.6 * light), crust * 0.75);
+			crystal = dirt_crystal.y * (1.0 - dirt) * smoothstep(0.58, 0.8, glint + 0.3 * hollow);
+			albedo = mix(albedo, CRYSTAL * (0.8 + 0.5 * light), crystal * 0.8);
+			if (crystal > 0.0) {
+				bent = normalize(mix(bent, crystal_facet(rock_world, bent), crystal * 0.7));
+			}
+			smooth_share = mix(stone_smooth(two.y), stone_smooth(two.x), share);
+			wet = max(wet * (1.0 - dirt * 0.5), slime * 0.7);
+			bent = rock_normal_seen(normalize(mix(bent, rock_normal, dirt * 0.6)), rock_normal, (eye - world) / max(rock_away, 0.001));
+			NORMAL = normalize((VIEW_MATRIX * vec4(turned_open(bent), 0.0)).xyz);
 		}
-		albedo = mix(albedo, ICE_BODY, icy);
-		float light = dot(read.rgb, vec3(0.2126, 0.7152, 0.0722)) / max(dot(mean, vec3(0.2126, 0.7152, 0.0722)), 0.05);
-		float grain = mix(stone_grain(two.y), stone_grain(two.x), share);
-		albedo *= mix(1.0, light, ROCK_GRAIN * grain) * ROCK_TONE;
-		albedo = mix(albedo, read.rgb * max(stone_own(two.x), stone_own(two.y)), own);
-		albedo *= mix(1.0, mix(ROCK_HOLLOW, ROCK_CREST, smoothstep(0.12, 0.58, read.a)), ground_fine ? rock_parallax_share(rock_away) : 0.0);
-		vec3 bent = normalize(rock_normal + tilt * ROCK_BUMP * mix(stone_relief(two.y), stone_relief(two.x), share));
-		if (surface_rest.z > 0.0) {
-			vec4 cut = stone_read(rock_world, rock_x, rock_y, w, 2.0);
-			vec3 cut_mean = textureLod(stone_maps, vec3(0.5, 0.5, 2.0), 12.0).rgb;
-			float cut_light = dot(cut.rgb, vec3(0.2126, 0.7152, 0.0722)) / max(dot(cut_mean, vec3(0.2126, 0.7152, 0.0722)), 0.05);
-			albedo *= mix(1.0, cut_light, surface_rest.z);
-			bent = normalize(bent + stone_tilt(rock_world, rock_x, rock_y, w, 2.0) * surface_rest.z * ROCK_BUMP * stone_relief(2.0));
-		}
-		vec3 stain = rock_world * STAIN_SCALE;
-		float n = 0.0;
-		if (dirt_crystal.x != 0.0 || overlays.z != 0.0 || overlays.w != 0.0) {
-			n = detail_noise(stain);
-		}
-		float spot = 0.0;
-		if (overlays.z != 0.0) {
-			spot = detail_noise(stain * 3.1);
-		}
-		float streak = 0.0;
-		if (overlays.w != 0.0) {
-			streak = detail_noise(vec3(rock_world.x * 2.3, rock_world.y * 0.25, rock_world.z * 2.3));
-		}
-		float glint = 0.0;
-		if (dirt_crystal.y != 0.0) {
-			glint = detail_noise(rock_world * CRYSTAL_SCALE * 0.5);
-		}
-		float moss = overlays.y * smoothstep(0.45, 0.8, 0.55 * bent.y + 0.6 * (1.0 - read.a) + 0.25 * light);
-		albedo = mix(albedo, MOSS * (0.7 + 0.6 * light), moss * 0.85);
-		wet *= 1.0 - moss;
-		float hollow = 1.0 - read.a;
-		float dirt = dirt_crystal.x * smoothstep(0.25, 0.75, 0.55 * hollow + 0.45 * n + 0.35 * dirt_crystal.x);
-		albedo = mix(albedo, DIRT * (0.8 + 0.4 * light), dirt * 0.8);
-		float organic = overlays.z;
-		float slime = organic * smoothstep(0.5, 0.8, 0.6 * hollow + 0.5 * n);
-		float fungus = organic * smoothstep(0.72, 0.9, spot + 0.3 * read.a - 0.15);
-		albedo = mix(albedo, SLIME, slime * 0.85);
-		albedo = mix(albedo, FUNGUS * (0.8 + 0.4 * light), fungus * 0.8);
-		float crust = overlays.w * smoothstep(0.55, 0.8, mix(streak, n, clamp(bent.y, 0.0, 1.0)) + 0.2 * read.a);
-		albedo = mix(albedo, CRUST * (0.7 + 0.6 * light), crust * 0.75);
-		crystal = dirt_crystal.y * (1.0 - dirt) * smoothstep(0.58, 0.8, glint + 0.3 * hollow);
-		albedo = mix(albedo, CRYSTAL * (0.8 + 0.5 * light), crystal * 0.8);
-		if (crystal > 0.0) {
-			bent = normalize(mix(bent, crystal_facet(rock_world, bent), crystal * 0.7));
-		}
-		smooth_share = mix(stone_smooth(two.y), stone_smooth(two.x), share);
-		wet = max(wet * (1.0 - dirt * 0.5), slime * 0.7);
-		bent = rock_normal_seen(normalize(mix(bent, rock_normal, dirt * 0.6)), rock_normal, (eye - world) / max(rock_away, 0.001));
-		NORMAL = normalize((VIEW_MATRIX * vec4(turned_open(bent), 0.0)).xyz);
 	} else {
 		albedo = surface_detail(albedo, world, turned_shut(face), eye);
 	}
 	albedo *= mix(1.0, WET_DARK, wet);
 	ALBEDO = to_output(dusting(albedo, stands, face));
-	if (cut_away(stands, face, looks, lens, lens_pixel)) {
-		discard;
-	}
-	if (shell_opened(stands, MODEL_MATRIX[3].xyz)) {
+	if (gone) {
 		discard;
 	}
 	ROUGHNESS = mix(mix(mix(0.94, SMOOTH_ROUGH, smooth_share), WET_ROUGH, wet), CRYSTAL_ROUGH, crystal);
