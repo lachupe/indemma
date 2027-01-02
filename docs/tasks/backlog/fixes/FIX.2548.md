@@ -5,12 +5,17 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "bugs-water"
 verification: {"visual": "no square grid of foam at 7996 from above"}
 worker_size: "small"
 topic_plan: "self"
 fast_check: "tests/test_water_sheet_look.py"
 deep_check: "one view of 7996 from above and one from the bank"
+implementers: ["bugs-water"]
+stage: "in-progress"
+branch: "fix/water-nobake-0102"
+worktree: "mume3d-bugs-water-0102"
+assignment: {"session": "bugs-water", "name": "bugs-water", "machine": "archalpha", "worktree": "mume3d-bugs-water-0102", "branch": "fix/water-nobake-0102", "started": "2027-01-02T09:41:56Z"}
 ---
 
 # FIX.2548 — White water west of the bridge at 7996 is a lattice of hard white bars
