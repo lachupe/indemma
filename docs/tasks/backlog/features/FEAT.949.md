@@ -11,7 +11,7 @@ topic_plan: "self"
 fast_check: "Settings round trip, missing and invalid default, source palette and linear luminance tests"
 deep_check: "Settings UI change and reload, dynamic source changes, repeat seven underground views on landed main"
 implementers: ["01a2ba4d-b192-75e2-bff2-b749acf4a276"]
-stage: "in-progress"
+stage: "handed-over"
 branch: "feat/lantern-warmth-0102"
 worktree: "mume3d-ered-warmth0102"
 assignment: {"session": "01a2ba4d-b192-75e2-bff2-b749acf4a276", "name": "01a2ba4d-b192-75e2-bff2-b749acf4a276", "machine": "archalpha", "worktree": "mume3d-ered-warmth0102", "branch": "feat/lantern-warmth-0102", "started": "2027-01-02T01:12:00Z"}
