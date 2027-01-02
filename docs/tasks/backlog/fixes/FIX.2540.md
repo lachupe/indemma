@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "bugs-towns"
 verification: {"scenario": "Both flanks and the plaque turn their worked side to the passage"}
 topic_plan: "self"
 fast_check: "tests/test_fornost_round2.py"
 deep_check: "The rule reads the worked side from the model; nothing else uses it"
+implementers: ["bugs-towns"]
+stage: "in-progress"
+branch: "mapedit/towns-bake-0102"
+worktree: "mume3d-bugs-towns-0102"
+assignment: {"session": "bugs-towns", "name": "bugs-towns", "machine": "archalpha", "worktree": "mume3d-bugs-towns-0102", "branch": "mapedit/towns-bake-0102", "started": "2027-01-02T09:23:11Z"}
 ---
 
 # FIX.2540 — Fornost 3855 Under the Wall: both side walls and the bronze plaque turn their back to the passage
