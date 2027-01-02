@@ -1461,6 +1461,54 @@
    "shutters": {"is": "", "ours": "it has drapes"},
    "drapes": {"is": {"colours": ["3f7f86", "b0523c"]}, "words": "colourful drapes adorn the windows, drawn back by ties of the same material"},
    "not_shown": []
+  },
+  "9560": {
+   "kind": {"is": "stable", "ours": "Horses, hay and saddles in the room text support a stable."},
+   "state": {"is": "kept", "ours": "Text calls these the cleanest stables, so the fabric stays sound and tidy."},
+   "wall_material": {"is": "plank", "ours": "Dry light boards suit a well-kept farm building of Men; the words name no material."},
+   "wall_colour": {"is": "a58c68", "ours": "Weathered honey-brown timber, chosen to show mild outdoor ageing."},
+   "lining_colour": {"is": "c9b48c", "ours": "Paler dry boards inside keep the clean room light behind the tack."},
+   "wall_pattern": {"is": "braces", "ours": "A braced frame stiffens walls that carry saddles and a roof full of hooks."},
+   "tall": {"is": 4.2, "ours": "Headroom for horses beneath the hanging buckets and brushes."},
+   "roof_cover": {"is": "shingle", "ours": "Split wood shingles suit a timber-building vale; a design choice, not stated."},
+   "roof_pitch": {"is": 42, "ours": "Steep enough to shed rain and snow, within the shingle range."},
+   "ridge": {"is": "through the door", "ours": "Gable faces the west approach, leaving the sign and existing opening undisturbed."},
+   "door": {"is": "stable", "ours": "An open passage in a stable's frame; the map has no door here."},
+   "beams": {"is": 4, "ours": "Four beams spread the load of many hooked buckets and echo the rafters."},
+   "windows": {"is": {"east": 1}, "ours": "The saddles fill the south wall, a neighbour stands north and the way in is west; east is free."},
+   "key": "mume:11889969",
+   "lining_material": {"is": "plank", "ours": "Carry the structural timber through to the inner face."},
+   "wall_corners": {"is": "wall", "ours": "Continue the frame through each corner."},
+   "roof_form": {"is": "gable", "ours": "Keep a simple rural gable."},
+   "roof_ends": {"is": "gable", "ours": "Return the wall boards into the gable."},
+   "shutters": {"is": "", "ours": "Leave the working sides unobstructed."},
+   "not_shown": [],
+   "body": {"is": {"west": 7.4, "east": 7.4, "north": 6.6, "south": 7.4}, "ours": "Reserve extra space for the eave on the neighbouring side."}
+  },
+  "9565": {
+   "kind": {"is": "house", "ours": "A modest dwelling, with the central table as its focus."},
+   "state": {"is": "old", "ours": "Rot, mildew, rats and webs support an aged, neglected finish."},
+   "wall_material": {"is": "log", "ours": "Old logs, as the room was drawn before; the words name no material."},
+   "wall_colour": {"is": "665d4e", "ours": "Muted weathered grey-brown, chosen to sit quietly beneath the elm shade."},
+   "lining_colour": {"is": "4b4a3a", "ours": "Darker, faintly green-brown lining suggests mould and damp without added ornament."},
+   "wall_pattern": {"is": "logs", "ours": "Log construction takes the matching log pattern; no decorative framing added."},
+   "tall": {"is": 3.6, "ours": "Low walls keep the foul room close."},
+   "roof_cover": {"is": "thatch", "ours": "Design choice: humble, damp-prone covering suits a neglected Vale cottage."},
+   "roof_pitch": {"is": 50, "ours": "As shallow as thatch may be, to keep the house low beside its neighbour."},
+   "ridge": {"is": "through the door", "ours": "Design choice: gable faces the street; eaves shed along the sides."},
+   "door": {"is": "house", "ours": "An open passage in a house's frame; the map has no door here."},
+   "beams": {"is": 3, "ours": "Three beams carry thatch load and offer overhead anchorage for cobwebs."},
+   "windows": {"is": {}, "ours": "The words name no window; a dark room suits the rot and the spiders."},
+   "key": "mume:8079938",
+   "lining_material": {"is": "log", "ours": "Carry the structural timber through to the inner face."},
+   "wall_logs": {"is": "665d4e", "ours": "Muted weathered grey-brown, chosen to sit quietly beneath the elm shade."},
+   "lining_logs": {"is": "4b4a3a", "ours": "Darker, faintly green-brown lining suggests mould and damp without added ornament."},
+   "wall_corners": {"is": "wall", "ours": "Continue the frame through each corner."},
+   "roof_form": {"is": "gable", "ours": "Keep a simple rural gable."},
+   "roof_ends": {"is": "gable", "ours": "Return the wall boards into the gable."},
+   "shutters": {"is": "", "ours": "Leave the working sides unobstructed."},
+   "not_shown": [],
+   "body": {"is": {"west": 5.4, "east": 5.4, "north": 4.8, "south": 4.8}, "ours": "Reserve extra space for the eave on the neighbouring side."}
   }
  },
  "shared": [
@@ -1485,6 +1533,10 @@
   {"rooms": ["mume:4032280"], "frame": "space:centre-of-a-village", "replaces": "elven_roof", "sides": {"south": {"beside": ["mume:7135089"], "stands": "flush"}},
    "source": "the design owner, 2 January 2027: two independent homes under one village roof", "why": "a home of its own, a solid wall between the two and no way through it"},
   {"rooms": ["mume:7135089"], "frame": "space:centre-of-a-village", "replaces": "elven_roof", "sides": {"north": {"beside": ["mume:4032280"], "stands": "flush"}},
-   "source": "the design owner, 2 January 2027: two independent homes under one village roof", "why": "a home of its own, a solid wall between the two and no way through it"}
+   "source": "the design owner, 2 January 2027: two independent homes under one village roof", "why": "a home of its own, a solid wall between the two and no way through it"},
+  {"rooms": ["mume:11889969"], "frame": "space:homestead-road", "replaces": "plot", "sides": {"north": {"beside": ["mume:8902796"], "stands": "clear"}},
+   "source": "House Kit rural building trial, 2 January", "why": "One mapped approach, retain the neighbouring plot and leave the way intact."},
+  {"rooms": ["mume:8079938"], "frame": "space:homestead-road", "replaces": "plot", "sides": {"south": {"beside": ["mume:5627725"], "stands": "clear"}},
+   "source": "House Kit rural building trial, 2 January", "why": "One mapped approach, retain the neighbouring plot and leave the way intact."}
  ]
 }
