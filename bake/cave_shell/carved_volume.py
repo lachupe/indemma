@@ -24,6 +24,7 @@ TIGHT = 0.1
 BROAD = 3.5               # units of a hollow's depth over 1.2 from which the rock is carved whole
 LOST_FROM = 2.5           # units under the highest roof near by over which the rock of a roof the words call unseen is lost in darkness
 FOLLOWED = 20             # coarse cells a room's share is followed through its hollow
+THICKEST, CLIMBS = 8.0, 0.5     # units of rock counted at most, and how fast its depth grows up to its middle at least, a unit of way
 FITTED = 1.5              # units off the hollow's edge within which plain rock is its wall, no face that stands behind it
 STOREYS_NEAR, OTHER_NEAR = 3, 6.0
 SHADES = ((0.5, 0.62), (1.2, 0.62), (2.6, 0.62))
@@ -53,6 +54,26 @@ def most(a, reach):
             wide = np.maximum(wide, np.maximum(shift(a, ax, n, -np.inf), shift(a, ax, -n, -np.inf)))
         a = wide
     return a
+
+
+def deep(a):
+    """Depths `a` of rock as how deep the rock they lie in is: at each place the depth in the middle of it, up the way the depth grows."""
+    at = np.arange(a.size).reshape(a.shape)
+    best, up = np.full(a.shape, CLIMBS), at.copy()
+    for step in np.ndindex(3, 3, 3):
+        step = np.array(step) - 1
+        if not step.any():
+            continue
+        there, where = a, at
+        for ax in np.flatnonzero(step):
+            there, where = shift(there, ax, step[ax], -np.inf), shift(where, ax, step[ax], 0)
+        climb = (there - a) / (np.linalg.norm(step) * COARSE)
+        more = climb > best
+        best, up = np.where(more, climb, best), np.where(more, where, up)
+    up = up.ravel()
+    for _ in range(5):
+        up = up[up]
+    return soft(a.ravel()[up].reshape(a.shape), 1)
 
 
 def soft(a, times):
@@ -164,7 +185,7 @@ class Volume:
             up = (storey - f.storey) * mesh.LEVEL
             F, floor, roof = (np.nan_to_num(np.asarray(a, float), posinf=99.0, neginf=-99.0).reshape(shape)[:, :, None] for a in (F, floor + up, roof + up))
             thick = np.minimum(thick, np.maximum(np.maximum(F, Z - roof - 1.0), floor - Z))
-        return most(thick.clip(0.0), 2.4)
+        return deep(np.minimum(thick, THICKEST)).clip(0.0)
 
     def eased(self, theirs, share):
         """This volume as `theirs` of the same grid where `share` (x, y) is 0, its own where it is 1."""
@@ -283,7 +304,7 @@ class Block:
         phi, scale, thick = (finer(a[cut]) for a in (vol.phi, vol.scale, vol.thick))
         self.scale = scale
         free, ground = (finer(a[cut[:2]]) for a in (vol.free, vol.floor))
-        at = np.nonzero((phi > -REACH * scale - 0.5) & (phi < np.minimum(5.0, 0.33 * thick) + 0.5) & (scale > 0.0))
+        at = np.nonzero((phi > -REACH * scale - 0.5) & (phi < np.minimum(5.0, 0.5 * thick) + 0.5) & (scale > 0.0))
         self.depth, self.wet = phi, np.zeros(phi.shape, "f4")
         for k in range(0, len(at[0]), 400000):
             some = tuple(a[k:k + 400000] for a in at)
