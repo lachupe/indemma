@@ -11,11 +11,12 @@ verification: {"scenario": "In rooms 79996-79999, 80000, 80002 and 80003 each co
 topic_plan: "self"
 fast_check: "headless column smoke: a single and a set column of a kit hall use the same stacked parts"
 deep_check: "landing gate; whole-room look after the next package"
-implementers: ["House Kit Worker", "eb7dd2b7-7266-4e57-be98-6f3921c7e01c"]
 stage: "in-progress"
 branch: "fix/weathertop-columns-0102"
 worktree: "mume3d-hk-columns"
 assignment: {"session": "eb7dd2b7-7266-4e57-be98-6f3921c7e01c", "name": "House Kit Worker", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-hk-columns", "branch": "fix/weathertop-columns-0102", "started": "2027-01-02T03:21:03Z"}
+implementers: ["House Kit Worker", "eb7dd2b7-7266-4e57-be98-6f3921c7e01c"]
+review: {"reviewer": "review-agent-a6f3177c", "model": "claude-opus", "day": "2027-01-02", "sha": "093a395a86", "verdict": "land", "check": ["wall_kits_smoke"], "remaining": "capture of the hall and the landing gate after bake0102; d43a043b2d (two test lines) came after the review", "source": "hand-back report of a fresh Opus agent the implementer started for this review, read-only, 2027-01-02: land once wall_kits_smoke is green; entered by the implementer", "topic": {}, "recorded_by": "eb7dd2b7-7266-4e57-be98-6f3921c7e01c"}
 ---
 
 # FIX.2534 — Weathertop's Great Hall: its black basalt columns stand pale and stretched
@@ -69,3 +70,15 @@ Measured with the finished word rule on the baked world of 2027-01-01 (rooms wit
 Bake: none needed to see the fix. Only `facets` and `appearances` of the column kind changed, which the client reads; the bake's input record of `rules.json#kinds/column` will still read as moved (the reviewer's finding).
 
 Smokes on arch: dwarven_hall_smoke green (806 checks); wall_kits_smoke has every column check green and one failure, hobbit_round_door's doorway, which integration/house-kit-next-0101 mended in 9f71baeec2. Open: one capture of the hall and quick_gate --landing, after bake0102 (House Kit New, dd4c6d4f9595).
+
+## Independent review 2027-01-02 · 093a395a86 · review-agent-a6f3177c
+
+- reviewer: review-agent-a6f3177c
+- model: claude-opus
+- day: 2027-01-02
+- sha: 093a395a86
+- verdict: land
+- check: wall_kits_smoke
+- remaining: capture of the hall and the landing gate after bake0102; d43a043b2d (two test lines) came after the review
+- source: hand-back report of a fresh Opus agent the implementer started for this review, read-only, 2027-01-02: land once wall_kits_smoke is green; entered by the implementer
+- recorded_by: eb7dd2b7-7266-4e57-be98-6f3921c7e01c
