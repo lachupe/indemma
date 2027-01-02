@@ -10,12 +10,13 @@ verification: {"test": "selection_target_smoke: Y and a name select that figure"
 topic_plan: "self"
 fast_check: "tests/selection_target_smoke.gd"
 deep_check: "landing gate"
-stage: "in-progress"
-branch: "fix/death-and-unlisted-0102"
-worktree: "mume3d-bf-session-0102"
-assignment: {"session": "ff9fa78b-5f42-53b0-a09d-bdf550cc413f", "name": "Bugfixes", "machine": "archalpha", "worktree": "mume3d-bf-session-0102", "branch": "fix/death-and-unlisted-0102", "started": "2027-01-02T12:33:27Z"}
-implementers: ["Bugfixes", "ff9fa78b-5f42-53b0-a09d-bdf550cc413f"]
 review: {"reviewer": "indemma-reviewer a2cc5f196b7227df2 (independent, read only)", "model": "opus", "day": "2027-01-02", "sha": "4dae25bd26be", "verdict": "land", "check": ["selection_target_smoke", "last_teller_smoke", "test_default_bindings.py"], "source": "storage/topics/bugfixes-session-0102/review.md", "topic": {}, "recorded_by": "ff9fa78b-5f42-53b0-a09d-bdf550cc413f"}
+implementers: ["Bugfixes", "ff9fa78b-5f42-53b0-a09d-bdf550cc413f"]
+stage: "handed-over"
+branch: "fix/death-and-unlisted-0102@b1ecfca5c729f3eeff51e749abeb1d5a5b36d038"
+worktree: "mume3d-bf-session-0102"
+stage_note: "ready for coordinator, no bake"
+assignment: {"session": "ff9fa78b-5f42-53b0-a09d-bdf550cc413f", "name": "Bugfixes", "machine": "archalpha", "worktree": "mume3d-bf-session-0102", "branch": "fix/death-and-unlisted-0102@b1ecfca5c729f3eeff51e749abeb1d5a5b36d038", "started": "2027-01-02T17:06:22Z"}
 ---
 
 # FIX.2563 — The target key (Y) writes only $target and sets no target
