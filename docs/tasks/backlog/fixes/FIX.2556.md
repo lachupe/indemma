@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Request and cause 2027-01-02
+
+The user pasted the warning for characters/high/creatures/tripo/players/Man_Cleric_Male_Tripo.glb ('Small fix'). Cause: BodyStage draws the High copy, ModelPreload.listed() leaves texture tiers out. Fix: the Loading step also keeps the High copy of each saved character's body (ProfilesController.keep_figures). Not all 74 High copies: about 0.8 GB of video memory. Still read on demand, with the warning: a body first picked in the profile editor or examined on another player. Validation: kit_load_smoke, profiles_smoke, architecture_smoke.
