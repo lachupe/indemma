@@ -225,6 +225,13 @@ static func is_plant(piece: String, light: bool = GraphicsWords.light()) -> bool
 			return true
 	return false
 
+const OPEN_AIR_NAMES: Array[String] = ["log", "stump", "fence"]
+
+static func is_open_air(piece: String, light: bool = GraphicsWords.light()) -> bool:
+	if is_rock(piece, light) or is_plant(piece, light) or is_tree(piece, light):
+		return true
+	return OPEN_AIR_NAMES.any(func(name: String) -> bool: return piece.begins_with(name))
+
 static func pool(name: String) -> Array[String]:
 	var listed: Array[String] = []
 	listed.assign(ROCK_POOLS.get(name, []))
