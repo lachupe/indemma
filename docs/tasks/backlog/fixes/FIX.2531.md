@@ -5,11 +5,16 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "bugs-lorien"
 verification: {"scenario": "21957 has one ladder and the banks at 21965 and 21966 show no plank-like face"}
 topic_plan: "self"
 fast_check: "test_lorien_rooms"
 deep_check: "the pictures at 21957, 21965 and 21966 after the bake"
+implementers: ["5c235dbf-c890-43d7-a356-d05fe72d88a6", "bugs-lorien"]
+stage: "in-progress"
+branch: "mapedit/lorien-bake-0102"
+worktree: "bugs-lorien-0102-56b0e3"
+assignment: {"session": "5c235dbf-c890-43d7-a356-d05fe72d88a6", "name": "bugs-lorien", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "bugs-lorien-0102-56b0e3", "branch": "mapedit/lorien-bake-0102", "started": "2027-01-02T08:13:35Z"}
 ---
 
 # FIX.2531 — A loose ladder stands beside a ladder exit at 21957, wooden planks lie on the Lorien rampart and stream banks
