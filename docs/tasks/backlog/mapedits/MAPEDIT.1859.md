@@ -6,7 +6,10 @@ priority: "P3"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "7131 has no tree in the river and 105228 no bush in the air, after the bake"}
+topic_plan: "self"
+fast_check: "the growth-at-water test named at review"
+deep_check: "pictures of 7131 and 105228 after the bake"
 ---
 
 # MAPEDIT.1859 — Small faults at water: a tree stands in the river at 7131, bushes hang at 105228
