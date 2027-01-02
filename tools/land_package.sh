@@ -353,6 +353,12 @@ regenerate_lists() {
   esac
 }
 state="$log_dir"
+keep_clash() {
+  local found
+  { echo "== $1"; cat "$log_dir/merge.log"; } >> "$log_dir/merge-failed.log"
+  found="$(sed -n 's/^  \(clash\|lost\|spec\): /\1: /p' "$log_dir/merge.log" | head -n 3 | paste -sd'|')"
+  clash_named="${found:+; $found (merge-failed.log)}"
+}
 merge_subject() { echo "Merge remote-tracking branch 'origin/$1' into land/$name"; }
 branches_exist() {
   local b
@@ -370,7 +376,7 @@ merge_main() {
   case "$rc" in
     0) base="$(git merge-base HEAD "$main")"
        step "merged origin/main ($(git rev-parse --short "$main")) into land/$name first${resolved_by:+ (resolved by script: $resolved_by)}" ;;
-    1) "$stop" "resume: origin/main has unresolved conflicts in $conflict_list" ;;
+    1) keep_clash origin/main; "$stop" "resume: origin/main has unresolved conflicts in $conflict_list$clash_named" ;;
     *) "$stop" "merge of origin/main failed without conflicts (merge.log)" ;;
   esac
 }
@@ -391,10 +397,11 @@ merge_branches() {
       { echo "== origin/$b"; cat "$log_dir/merge.log"; } >> "$log_dir/merge-failed.log"
       faults+=("merge of origin/$b failed without conflicts (merge-failed.log)"); continue
     fi
+    keep_clash "origin/$b"
     if (( resume )); then
-      faults+=("resume branch $b has unresolved conflicts in $conflict_list"); continue
+      faults+=("resume branch $b has unresolved conflicts in $conflict_list$clash_named"); continue
     fi
-    step "DROPPED $b: conflicts in $conflict_list"
+    step "DROPPED $b: conflicts in $conflict_list$clash_named"
     echo "$b" >> "$state/dropped"
   done
 }
@@ -701,11 +708,30 @@ phase_publish() {
   esac
   while IFS= read -r line; do step "$line"; done < <(grep -E '^publish: ' "$log_dir/publish.log")
 }
+places_joined() {
+  local code=0 left
+  python3 tools/hand_conflicts.py changed "--base=$base" > "$log_dir/places.log" 2>&1 || code=$?
+  left=$code
+  [ "$code" != 1 ] || grep -qE '^(clash|lost|spec): ' "$log_dir/places.log" || code=crash
+  case "$code" in
+    0) ;;
+    1) faults+=("the joined branches stand a room on another or lose a hand place (places.log): $(grep -E '^(clash|lost|spec): ' "$log_dir/places.log" | head -n 3 | paste -sd'|')") ;;
+    2) step "NOT ASKED whether the joined branches stand a room on another: $(tail -n 1 "$log_dir/places.log"); the preflight asks again" ;;
+    *) faults+=("the check of the joined branches' places crashed with exit $left, no clash is claimed (places.log)") ;;
+  esac
+}
+say_hits() {
+  local line
+  [[ -f tools/hand_conflicts.py ]] || return 0
+  line="$(python3 tools/hand_conflicts.py hits --line 2>/dev/null | grep -m 1 '^placing hits' || true)"
+  [[ -z "$line" ]] || step "$line"
+}
 phase_sync() {
   local code=0
   faults=()
   tools/sync_checkout.sh "--from=$sync_base" > "$log_dir/sync.log" 2>&1 || code=$?
   [[ ! -f tools/hand_ids.py ]] || python3 tools/hand_ids.py check > "$log_dir/hand_ids.log" 2>&1 || faults+=("an id twice (hand_ids.log)")
+  [[ ! -f tools/hand_conflicts.py ]] || places_joined
   (( code != 75 || ${#faults[@]} )) || no_slot "sync_checkout (sync.log)"
   (( code == 0 || code == 75 )) || faults+=("sync_checkout (sync.log)")
   fail_all
@@ -784,6 +810,7 @@ phase_preflight() {
   tools/preflight.sh "--out=$log_dir/preflight" "--map=$map" "--owe=$owed_file" "${since[@]+"${since[@]}"}" "${sides_flag[@]+"${sides_flag[@]}"}" "${checks_flag[@]+"${checks_flag[@]}"}" "${rehearsal_flag[@]+"${rehearsal_flag[@]}"}" "${specs[@]+"${specs[@]}"}" > "$log_dir/preflight.log" 2>&1
   code=$?
   grep '^preflight: ' "$log_dir/preflight.log" >> "$log_dir/steps.log"
+  say_hits
   if grep -q 'SIDES PROBE NOT RUN' "$log_dir/preflight.log"; then
     say "coordinator: package $name: $(grep -m 1 '^preflight: SIDES PROBE NOT RUN' "$log_dir/preflight.log" | sed 's/^preflight: //')"
   fi
@@ -901,6 +928,7 @@ phase_land() {
   code=$?
   grep -E '^preflight: (FAILED|PASSED|NO SLOT|WARN|REHEARSAL|still owed|checks: WARN)' "$log_dir/land.log" >> "$log_dir/steps.log"
   tail -n 5 "$log_dir/land.log" >> "$log_dir/steps.log"
+  say_hits
   [[ "$code $drops" == "1 yes" ]] && drop_red_branches
   if (( code == 7 )); then
     while IFS= read -r line; do step "$line"; say "coordinator: package $name: $line"; done < <(grep -F 'land.sh: RED: ' "$log_dir/land.log")

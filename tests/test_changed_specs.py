@@ -50,7 +50,10 @@ class ChangedSpecs(unittest.TestCase):
             git("add", "-A")
             git("commit", "-qm", "rename and edits")
             changed = place_by_hand.changed_specs(base, "HEAD", root=repo)
+            write("reformatted.json", {"name": "reformatted", "rooms": [{"room": "map:3", "at": [90, 1, 0]}]})
+            working = place_by_hand.changed_specs(base, None, root=repo)
         self.assertEqual(sorted(changed), ["tools/place_by_hand/edited.json", "tools/place_by_hand/new.json"])
+        self.assertEqual(sorted(working), sorted(changed + ["tools/place_by_hand/reformatted.json"]))
 
 
 if __name__ == "__main__":

@@ -11,14 +11,18 @@ entry: a side that left a value as the base had takes the other side's; entries 
 objects; one side's addition or removal is taken; the same entry changed differently on both sides REFUSES (exit 1, the id
 named), as does any other value both sides changed differently. The text of each entry is copied as it stands in the file
 it comes from, and a list or object that changed is joined with the separators the file already uses, so the merge does not
-reformat a hand-formatted file and adds no conflicts with other branches.
+reformat a hand-formatted file and adds no conflicts with other branches. A joined layout_hand.json in which a room stands
+on another, or lost its hand place, where neither did in ours is refused too, with both rooms, who placed each and which
+side changed its line (tools/hand_conflicts.py joined(), FIX.2523).
 """
 from __future__ import annotations
 
 import json
 import subprocess
 import sys
+from pathlib import Path
 
+LAYOUT = "data/overlays/layout_hand.json"
 _decoder = json.JSONDecoder()
 _ws = " \t\n\r"
 
@@ -167,6 +171,19 @@ def _stage(n: int, path: str) -> str:
     return done.stdout if done.returncode == 0 else ""
 
 
+def placed_twice(path: str, base: str, ours: str, theirs: str, merged: str) -> list[str]:
+    if path != LAYOUT:
+        return []
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import hand_conflicts  # noqa: PLC0415
+    try:
+        return hand_conflicts.joined(path, base, ours, theirs, merged)
+    except RuntimeError as why:
+        print(f"hand_merge: {path}: NOT ASKED whether the joined layer stands a room on another: {why}; "
+              "run tools/hand_conflicts.py check once the merge is whole", file=sys.stderr)
+        return []
+
+
 def main(argv: list[str]) -> int:
     if argv[:1] == ["--files"]:
         base, ours, theirs = (open(p, encoding="utf-8").read() for p in argv[1:4])
@@ -177,10 +194,16 @@ def main(argv: list[str]) -> int:
             return 1
         return 0
     for path in argv:
+        sides = [_stage(stage, path) for stage in (1, 2, 3)]
         try:
-            out = merge_text(_stage(1, path), _stage(2, path), _stage(3, path))
+            out = merge_text(*sides)
         except Refused as why:
             print(f"hand_merge: {path}: refused: {why}", file=sys.stderr)
+            return 1
+        clashes = placed_twice(path, *sides, out)
+        if clashes:
+            print(f"hand_merge: {path}: refused, nothing is written: joining the two sides gives {len(clashes)} conflicts:", file=sys.stderr)
+            print("\n".join("  " + line for line in clashes), file=sys.stderr)
             return 1
         with open(path, "w", encoding="utf-8") as f:
             f.write(out)

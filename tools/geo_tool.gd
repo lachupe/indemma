@@ -532,6 +532,12 @@ func apply_script(text: String, areas: PackedStringArray = PackedStringArray(), 
 	shown["written"] = false
 	if not bool(applied["ok"]) or not bool(applied["applied"]):
 		return shown
+	var conflicts: Array = (applied.get("after", {}) as Dictionary).get("conflicts", [])
+	if not conflicts.is_empty():
+		ops.write(applied["diff"], true)
+		shown["ok"] = false
+		shown["error"] = refusal(conflicts)
+		return shown
 	var result: Error = OverlayIO.save_file(overlay, edited)
 	if result != OK:
 		ops.write(applied["diff"], true)
@@ -554,6 +560,10 @@ func apply_script(text: String, areas: PackedStringArray = PackedStringArray(), 
 	shown["written"] = true
 	shown["journal"] = journal.write(entry)
 	return shown
+
+static func refusal(conflicts: Array) -> String:
+	return "Refused, nothing was written: at its end a room stands on another or has lost the place a hand gave it, %d:\n  %s" % [conflicts.size(),
+		"\n  ".join(PackedStringArray(conflicts))]
 
 func shown_plan(planned: Dictionary, entries: Array[Dictionary]) -> Dictionary:
 	var steps: Array = []
@@ -654,6 +664,11 @@ func undo() -> Dictionary:
 		if ops != null and not spent.size() == entry.files.size():
 			step.walk(true, {"heights": func(list: Array) -> void: OpsHeights.store(ops, list)})
 	else:
+		var trial: GeometryOps = ops.copy_on(overlay.snapshot())
+		trial.apply_step(step, true)
+		var conflicts: Array[String] = OpsConflicts.made(ops, OpsConflicts.laid_out(trial))
+		if not conflicts.is_empty():
+			return {"ok": false, "error": refusal(conflicts)}
 		ops.apply_step(step, true)
 		var saved: Error = OverlayIO.save_file(overlay, edited)
 		if saved != OK:
@@ -1024,6 +1039,8 @@ func text_of(words: PackedStringArray, answer: Dictionary) -> String:
 				var after: Dictionary = answer.get("after", {})
 				lines.append("After it: %s jumps, %d stale positions, %s dead, %d layout warnings" % [after.get("jumps", "?"), (after.get("stale", []) as Array).size(),
 					str((after.get("dead", []) as Array).size()) if bool(after.get("dead_measured", false)) else "not measured", (after.get("warnings", []) as Array).size()])
+				if not (after.get("conflicts", []) as Array).is_empty():
+					lines.append("An apply would refuse it:\n  %s" % "\n  ".join(PackedStringArray(after["conflicts"] as Array)))
 			if words[0] == "relax" and answer.has("relax") and bool(answer.get("ok", false)):
 				var relaxed: Dictionary = answer["relax"]
 				lines.append("Relax: %d rooms in the box %s, jumps between them %d before, %s after." % [relaxed["rooms"], " ".join(PackedStringArray(relaxed["box"])),

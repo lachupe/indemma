@@ -1,0 +1,74 @@
+{
+ "rooms": {
+  "1": {"cell": [0, 0, 0], "exits": {"east": "2", "south": "30"}},
+  "2": {"cell": [1, 0, 0], "exits": {"west": "1", "east": "3", "north": "10", "south": "31"}},
+  "3": {"cell": [2, 0, 0], "exits": {"west": "2", "north": "11"}},
+  "10": {"cell": [1, 1, 0], "terrain": "TUNNEL", "exits": {"south": "2", "east": "11"}},
+  "11": {"cell": [2, 1, 0], "terrain": "TUNNEL", "exits": {"south": "3", "west": "10", "east": "12"}},
+  "12": {"cell": [3, 1, 0], "terrain": "TUNNEL", "exits": {"west": "11"}},
+  "30": {"cell": [0, -1, 0], "exits": {"north": "1", "east": "31"}},
+  "31": {"cell": [1, -1, 0], "exits": {"north": "2", "west": "30"}},
+  "50": {"cell": [20, 0, 0], "terrain": "WATER", "exits": {}},
+  "51": {"cell": [25, 0, 0], "terrain": "CITY", "exits": {"down": "50"}},
+  "52": {"cell": [28, 0, 0], "terrain": "CITY", "exits": {}}
+ },
+ "cases": {
+  "no hand line": {"clashes": [], "lost": []},
+  "a room beside another": {
+   "rooms": {"mume:1031": {"position": {"at": [1, -2, 0], "was": [1, -1, 0], "origin": "hand"}}},
+   "clashes": [], "lost": []
+  },
+  "a room on another": {
+   "rooms": {"mume:1031": {"position": {"at": [0, 0, 0], "was": [1, -1, 0], "origin": "hand"}}},
+   "clashes": ["1 31"], "lost": []
+  },
+  "a room of the world raised on another": {
+   "rooms": {"mume:1031": {"elevation": 8, "position": {"at": [0, 0, 0], "was": [1, -1, 0], "origin": "hand"}}},
+   "clashes": ["1 31"], "lost": []
+  },
+  "a room a storey over another": {
+   "rooms": {"mume:1031": {"position": {"at": [0, 0, 1], "was": [1, -1, 0], "origin": "hand"}}},
+   "clashes": [], "lost": []
+  },
+  "a room grown over its neighbour": {
+   "rooms": {"mume:1001": {"size": {"cells": [2, 1], "origin": "hand"}}},
+   "clashes": ["1 2"], "lost": []
+  },
+  "a narrow pier over its own water": {
+   "rooms": {"mume:1051": {"position": {"at": [20, -0.25, 0], "was": [25, 0, 0], "origin": "hand"}, "size": {"cells": [1, 0.5], "origin": "hand"}}},
+   "clashes": [], "lost": []
+  },
+  "a shed on that water": {
+   "rooms": {"mume:1052": {"position": {"at": [20, -0.25, 0], "was": [28, 0, 0], "origin": "hand"}, "size": {"cells": [1, 0.5], "origin": "hand"}}},
+   "clashes": ["50 52"], "lost": []
+  },
+  "a place whose cell moved": {
+   "rooms": {"mume:1031": {"position": {"at": [1, -2, 0], "was": [9, 9, 0], "origin": "hand"}}},
+   "clashes": [], "lost": ["31"]
+  },
+  "a place in a space turned down": {
+   "rooms": {"mume:1031": {"local": {"space": "space:gone", "at": [0, 0, 0], "was": [1, -1, 0], "origin": "hand"}}},
+   "spaces": {"space:gone": {"state": "rejected"}},
+   "clashes": [], "lost": ["31"]
+  },
+  "a place in a space nothing makes": {
+   "rooms": {"mume:1031": {"local": {"space": "space:nowhere", "at": [0, 0, 0], "was": [1, -1, 0], "origin": "hand"}}},
+   "clashes": [], "lost": ["31"]
+  },
+  "two rooms of a space on one cell": {
+   "rooms": {"mume:1012": {"local": {"space": "space:tunnel", "at": [2, 1, 0], "was": [3, 1, 0], "origin": "hand"}}},
+   "spaces": {"space:tunnel": {"rooms": ["mume:1010", "mume:1011", "mume:1012"], "front": "mume:1002 north", "display": "instance", "origin": "hand"}},
+   "clashes": ["11 12"], "lost": []
+  },
+  "one of them raised off it": {
+   "rooms": {"mume:1012": {"elevation": 8, "local": {"space": "space:tunnel", "at": [2, 1, 0], "was": [3, 1, 0], "origin": "hand"}}},
+   "spaces": {"space:tunnel": {"rooms": ["mume:1010", "mume:1011", "mume:1012"], "front": "mume:1002 north", "display": "instance", "origin": "hand"}},
+   "clashes": [], "lost": []
+  },
+  "a world room on a room of a space": {
+   "rooms": {"mume:1031": {"position": {"at": [2, 1, 0], "was": [1, -1, 0], "origin": "hand"}}},
+   "spaces": {"space:tunnel": {"rooms": ["mume:1010", "mume:1011", "mume:1012"], "front": "mume:1002 north", "display": "instance", "origin": "hand"}},
+   "clashes": [], "lost": []
+  }
+ }
+}

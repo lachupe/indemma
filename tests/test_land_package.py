@@ -641,6 +641,51 @@ class LandPackage(unittest.TestCase):
             self.assertIn("an id twice (hand_ids.log)", self.steps(name))
             self.assertEqual("sync_checkout (sync.log)" in self.steps(name), code == "1")
 
+    def test_joined_branches_that_stand_a_room_on_another_stop_before_the_bake(self):
+        self.branch("feat/a", **{"tools/hand_conflicts.py": "import sys\nprint('clash: A Yard and A Barn stand in one place')\nsys.exit(1)\n"})
+        done, calls = self.run_package("pkg-places", "--alone", "feat/a")
+        self.assertEqual((done.returncode, calls), (1, ["sync"]), done.stdout + done.stderr)
+        self.assertIn("(places.log): clash: A Yard and A Barn stand in one place", self.steps("pkg-places"))
+
+    def test_a_crash_of_the_places_check_is_not_called_a_clash(self):
+        self.branch("feat/a", **{"tools/hand_conflicts.py": "import sys\nprint('Traceback')\nsys.exit(3)\n"})
+        done, calls = self.run_package("pkg-places", "--alone", "feat/a")
+        self.assertEqual((done.returncode, calls), (1, ["sync"]), done.stdout + done.stderr)
+        self.assertIn("crashed with exit 3, no clash is claimed (places.log)", self.steps("pkg-places"))
+        self.assertNotIn("stand a room on another or lose", self.steps("pkg-places"))
+
+    def test_a_places_check_that_dies_before_it_answers_is_a_crash_too(self):
+        self.branch("feat/a", **{"tools/hand_conflicts.py": "raise ImportError('a module is gone')\n"})
+        done, calls = self.run_package("pkg-places", "--alone", "feat/a")
+        self.assertEqual((done.returncode, calls), (1, ["sync"]), done.stdout + done.stderr)
+        self.assertIn("crashed with exit 1, no clash is claimed (places.log)", self.steps("pkg-places"))
+        self.assertNotIn("stand a room on another or lose", self.steps("pkg-places"))
+
+    def test_the_open_hits_are_named_in_the_steps(self):
+        self.branch("feat/a", **{"tools/hand_conflicts.py": "import sys\nif sys.argv[1] == 'hits':\n    print('placing hits open: 1: clash mume:1 and mume:2 on land/x')\n"})
+        done, _ = self.run_package("pkg-hits", "--alone", "feat/a")
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.assertIn("placing hits open: 1: clash mume:1 and mume:2", self.steps("pkg-hits"))
+
+    def test_a_clash_hand_merge_refuses_is_named_in_the_steps_and_kept(self):
+        self.put(self.home, "tools/hand_merge.py", "import sys\nprint('  clash: A Yard and A Barn stand in one place', file=sys.stderr)\nsys.exit(1)\n")
+        self.put(self.home, "data/overlays/made_hand.json", "{}\n")
+        self.commit(self.home, "a hand layer and a merge that refuses")
+        git(self.home, "push", "-q", "origin", "main")
+        for name in ("feat/one", "feat/two"):
+            self.branch(name, **{"data/overlays/made_hand.json": f'{{"by": "{name}"}}\n'})
+        done, _ = self.run_package("pkg-clash", "--alone", "feat/one", "feat/two")
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.assertIn("DROPPED feat/two: conflicts in data/overlays/made_hand.json; clash: A Yard and A Barn stand in one place (merge-failed.log)", self.steps("pkg-clash"))
+        self.assertIn("A Yard and A Barn", (self.storage / "packages/pkg-clash/merge-failed.log").read_text())
+
+    def test_joined_branches_whose_places_cannot_be_answered_go_on_and_say_so(self):
+        self.branch("feat/a", **{"tools/hand_conflicts.py": "import sys\nprint('found.json is older')\nsys.exit(2)\n"})
+        done, calls = self.run_package("pkg-places", "--alone", "feat/a")
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.assertIn("land", calls)
+        self.assertIn("NOT ASKED whether the joined branches stand a room on another: found.json is older", self.steps("pkg-places"))
+
     def test_every_refused_spec_is_named_at_once(self):
         self.spec_package("one", "two", "three")
         self.env["STUB_REFUSED"] = "tools/place_by_hand/one.json tools/place_by_hand/two.json"

@@ -13,6 +13,7 @@ var overlay: MapOverlay
 var layout: MapLayout
 var stale: Dictionary = {}
 var massif: Dictionary = {}
+var hits: PackedStringArray = []
 
 func run() -> void:
 	var map_path: String = MapSource.require()
@@ -38,6 +39,7 @@ func run() -> void:
 	sides_and_props()
 	no_clashes()
 	none_lost()
+	list_hits()
 	receipts_answer_hand_lines()
 	print("hand_edits_hold_smoke: %s, %d checks" % ["FAILED" if failed else "passed", checks_run])
 	end_test(1 if failed else 0)
@@ -84,6 +86,11 @@ func no_clashes() -> void:
 	var shown: PackedStringArray = []
 	for clash: Dictionary in found.slice(0, 10):
 		shown.append(OpsClashes.clash_line(GeometryOps.new(catalogue, overlay, layout), clash))
+	for clash: Dictionary in found:
+		var pair: Array[String] = []
+		pair.assign(clash["rooms"] as Array)
+		pair.sort_custom(func(a: String, b: String) -> bool: return int(a) < int(b))
+		hits.append("clash:%s,%s" % [SpaceRead.key_of(layout, pair[0]), SpaceRead.key_of(layout, pair[1])])
 	check(found.is_empty(), "no two rooms stand in the same place by a hand's line (a Clash): %d, %s" % [found.size(), "; ".join(shown)])
 
 func none_lost() -> void:
@@ -98,6 +105,7 @@ func none_lost() -> void:
 		still[room] = true
 		if not known.has(room):
 			fresh.append("%s [%s]" % [OpsWhere.lost_line(ops, item), SpaceRead.key_of(layout, room)])
+			hits.append("lost:%s" % SpaceRead.key_of(layout, room))
 	check(fresh.is_empty(), "no hand position of the shipped layers is newly lost: %d, %s" % [fresh.size(), "; ".join(fresh.slice(0, 10))])
 	var answered: PackedStringArray = []
 	for room: String in known:
@@ -106,6 +114,15 @@ func none_lost() -> void:
 	if not answered.is_empty():
 		print("hand_edits_hold_smoke: %d lost places of data/lost_places_known.json are answered now; take them out of it: %s"
 			% [answered.size(), ", ".join(answered)])
+
+func list_hits() -> void:
+	if hits.is_empty():
+		return
+	var words: PackedStringArray = [ProjectSettings.globalize_path("res://tools/hand_conflicts.py"), "record", "--by=tests/hand_edits_hold_smoke.gd"]
+	words.append_array(hits)
+	var said: Array = []
+	var code: int = OS.execute("python3", words, said, true)
+	print("hand_edits_hold_smoke: %s%s" % ["".join(PackedStringArray(said)), "" if code == 0 else " (the list of hits was not written: exit %d)" % code])
 
 const RECEIPT_FIELDS: Array[String] = [
 	"accents", "add", "baked_props", "biome", "building", "built_floor", "canopy", "ceiling_hall", "ceiling_rise", "ceiling_unseen", "climb",

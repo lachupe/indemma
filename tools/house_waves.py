@@ -16,6 +16,7 @@ Waves: 0 the pilot, 1 whole-cell buildings, 2 in-its-room ones, 3 instances with
 from __future__ import annotations
 
 import argparse
+import copy
 import importlib.util
 import json
 import os
@@ -27,6 +28,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.dirname(HERE), HERE]
 
 import gem_spec  # noqa: E402
+import hand_conflicts  # noqa: E402
 import house_models  # noqa: E402
 import house_spaces  # noqa: E402
 from bake.shared.paths import ROOT
@@ -774,6 +776,7 @@ def kept_answers(rows, path):
 # (a model no hand line names, a room's `house_in_place` flag). Under the hand layer, over the chooser: a hand's line wins field by field.
 # write_census() is the file's one writer; a rule never writes its output into the hand layer.
 CENSUS = os.path.join(ROOT, "data", "overlays", "house_census.json")
+CENSUS_REL = os.path.relpath(CENSUS, ROOT)
 CENSUS_COMMENT = ["FIX.797 H1, FIX.850 (ADR 0232, ADR 0416): what the house rules (tools/house_waves.py, tools/house_spaces.py, FEAT.271) chose "
                   "for buildings: a model no hand line names, kept where the one chooser (DoorLook.building_model()) does not yet reach it, and the "
                   "rooms' `house_in_place` flags of buildings drawn where they stand.",
@@ -866,10 +869,11 @@ def census_move(layer, census, spec, drop=(), apart=()):
 
 
 def run_census_move(drop_file=None):
-    """--census-move: census_move() on the shipped hand layer (through place_by_hand.write_layer()), the census and houses.json."""
+    """--census-move: census_move() on the shipped hand layer (through place_by_hand.write_asked()), the census and houses.json."""
     import place_by_hand as hand
     with open(hand.LAYER, encoding="utf-8") as handle:
         layer = json.load(handle)
+    layer_before = copy.deepcopy(layer)
     spec_path = os.path.join(HERE, "place_by_hand", "houses.json")
     with open(spec_path, encoding="utf-8") as handle:
         spec = json.load(handle)
@@ -882,9 +886,11 @@ def run_census_move(drop_file=None):
         apart = {r["space"] for r in json.load(handle)["rows"] if r.get("status") == "apart" and r.get("model")
                  and ((layer.get("spaces") or {}).get(r["space"]) or {}).get("model") == r["model"]}
     census = read_census()
+    census_before = copy.deepcopy(census)
     done = census_move(layer, census, spec, drop, apart)
     if done["rooms"] or done["spaces"] or done["dropped"]:
-        hand.write_layer(layer)
+        hand.write_asked({hand_conflicts.HAND: layer_before, CENSUS_REL: census_before},
+                         {hand_conflicts.HAND: layer, CENSUS_REL: census})
         write_census(census)
         with open(spec_path, "w", encoding="utf-8") as handle:
             json.dump(spec, handle, indent=1, ensure_ascii=False)

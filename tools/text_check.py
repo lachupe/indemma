@@ -8,7 +8,8 @@ fetched. The checks run side by side and name every fault as `FAULT check: file:
 ruff and gdlint (tools/ruff_check.py, tools/gdlint_check.py against their baselines), uid (tools/uid_check.py), tiers
 (tools/tiers.py --check), facts (tools/facts.py check and handover), paths (no added line with a machine's home or
 temporary folder) and architecture (the layer map and the text counts of tests/architecture_smoke.gd, its patterns,
-owners and allowlist read from that file, on the changed scripts).
+owners and allowlist read from that file, on the changed scripts) and places (where a file that places rooms changed: no room
+stands on another or lost its hand place that did not on the base, tools/hand_conflicts.py, half a minute).
 What it cannot check is named as SKIP and is not a pass.
 Exit 0 no fault, 1 faults, 2 no base to compare with, 3 no fault but a whole check could not run.
 """
@@ -394,6 +395,27 @@ def check_architecture(now: Change) -> Result:
     return arch.result
 
 
+def check_places(now: Change) -> Result:
+    if not any(rel.startswith(("data/", "tools/place_by_hand/")) for rel in now.files):
+        return Result()
+    import hand_conflicts  # noqa: PLC0415
+    asked = sorted(rel for rel in now.files if hand_conflicts.asked_of(rel))
+    if not asked:
+        return Result()
+    look = [f"places, to look at after the bake: {line}" for line in hand_conflicts.left_standing(hand_conflicts.sources_at(now.base, asked), {})]
+    try:
+        new, held = hand_conflicts.since(now.base, asked)
+    except hand_conflicts.NotAnswered as why:
+        return Result(skips=[*look, f"places: whether a room stands on another is not answered: {why}"], ran=False)
+    at = hand_conflicts.HAND if hand_conflicts.HAND in asked else asked[0]
+    return Result([f"{at}:{place_of_room(at, one.rooms)}: {line}; {hand_conflicts.ADVICE}" for one, line in zip(new, hand_conflicts.lines(new), strict=True)],
+                  look + [f"places, on the base already: {line}" for line in hand_conflicts.lines(held)])
+
+
+def place_of_room(rel: str, rooms: tuple[str, ...]) -> int:
+    return next((number for number, text in enumerate(read(rel).split("\n"), 1) if any(f'"{key}": {{' in text for key in rooms)), 1)
+
+
 CHECKS = {
     "ruff": check_ruff,
     "gdlint": check_gdlint,
@@ -403,6 +425,7 @@ CHECKS = {
     "facts": lambda now: check_facts(now, "check"),
     "facts-handover": lambda now: check_facts(now, "handover"),
     "architecture": check_architecture,
+    "places": check_places,
 }
 
 

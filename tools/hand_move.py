@@ -460,7 +460,7 @@ def main(arguments: list[str]) -> int:
             spec = json.load(handle)
         overlay = place_by_hand.empty_overlay()
         try:
-            place_by_hand.apply(spec, overlay, False)
+            place_by_hand.apply(spec, overlay, False, start=layer)
         finally:
             os.unlink(overlay)
     print("applied; run tools/place_by_hand.py check on the spec, and look at the rows listed above")
