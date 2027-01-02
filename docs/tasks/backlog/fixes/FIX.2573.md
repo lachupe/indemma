@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Found by the review of FIX.2437, 2027-01-02
+
+Since FIX.2437 the leaves of ordinary room doors open away from the character and lie folded along the wall. src/shared/rooms/active_area.gd does not keep that strip free of props, so a prop can stand inside an open leaf. No room is known where it shows; found by reading. The repair changes where props are laid, so it wakes bake steps: it goes with a planned bake, never into a running package. Cliff and tree-wall doorways between two frames keep their old swing (not part of this). Source: <storage>/topics/reviews-0102/review-live-six.md, section FIX.2437.
