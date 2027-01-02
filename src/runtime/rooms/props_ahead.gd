@@ -216,7 +216,7 @@ func prepare_some(until: int, fill: RoomFill = null) -> bool:
 	end_workers()
 	began = Time.get_ticks_usec()
 	while _commit_index < _staged_prefabs.size():
-		prefabs.commit_staged(_staged_prefabs[_commit_index])
+		prefabs.commit_staged(_staged_prefabs[_commit_index], FloorClear.apply_tops)
 		_staged_prefabs[_commit_index] = null
 		_commit_index += 1
 		if until >= 0 and Time.get_ticks_usec() >= until:
@@ -343,6 +343,8 @@ func _name_models(value: Variant) -> void:
 				_houses["town|" + str(found[key])] = _ready_town.bind(str(found[key]))
 			elif str(key) == "smial" and found[key] is String:
 				_houses["smial|" + str(found[key])] = _ready_smial.bind(str(found[key]))
+			elif str(key) == "mound" and found[key] is String:
+				_houses["mound|" + str(found[key])] = _ready_mound.bind(str(found[key]))
 			elif str(key) == "any" and found[key] is Array:
 				for model: Variant in TypedRead.arr_of(found[key]):
 					var named: String = PropLooks.model_name(model)
@@ -364,6 +366,14 @@ static func _ready_town(piece: String) -> Array[Mesh]:
 static func _ready_smial(model: String) -> Array[Mesh]:
 	var out: Array[Mesh] = []
 	for part: Array in SmialModel.parts(model):
+		if part[0] is Mesh:
+			var mesh: Mesh = part[0]
+			out.append(mesh)
+	return out
+
+static func _ready_mound(style: String) -> Array[Mesh]:
+	var out: Array[Mesh] = []
+	for part: Array in MoundModel.drawn_of(style, MoundModel.build(style)):
 		if part[0] is Mesh:
 			var mesh: Mesh = part[0]
 			out.append(mesh)

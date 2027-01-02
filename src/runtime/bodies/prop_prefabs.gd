@@ -207,7 +207,7 @@ func stage_fold(key: String, view: RoomObjectView) -> StagedPrefab:
 		prefab.meta[meta_key] = view.get_meta(meta_key)
 	return staged
 
-func commit_staged(staged: StagedPrefab) -> void:
+func commit_staged(staged: StagedPrefab, on_mesh: Callable = Callable()) -> void:
 	if _prefabs.has(staged.key):
 		return
 	var prefab: Prefab = staged.prefab
@@ -216,7 +216,8 @@ func commit_staged(staged: StagedPrefab) -> void:
 	for sp: StagedPart in staged.staged_parts:
 		var mesh := ArrayMesh.new()
 		GpuReadback.add_held_owned(mesh, Mesh.PRIMITIVE_TRIANGLES, sp.built)
-		FloorClear.apply_tops(mesh, sp.tops)
+		if on_mesh.is_valid():
+			on_mesh.call(mesh, sp.tops)
 		var part := Part.new()
 		part.mesh = mesh
 		part.look = sp.look
