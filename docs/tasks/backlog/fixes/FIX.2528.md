@@ -10,12 +10,13 @@ verification: {"visual": "Pictures of 4975 north, 13337 west, 9220 east, 7809 no
 topic_plan: "self"
 fast_check: "scripts_compile_smoke"
 deep_check: "the pictures after landing"
-implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "Pull"]
 stage: "handed-over"
 branch: "integration/mapedit-bake-0102@6d5d9790390caac17fa577817455ec0b6c4cefd3"
 worktree: "mume3d"
 stage_note: "ready for coordinator"
 assignment: {"session": "2e348d3e-1bd7-53f9-a43e-a98404ee970d", "name": "Pull", "machine": "archalpha", "worktree": "mume3d", "branch": "integration/mapedit-bake-0102@6d5d9790390caac17fa577817455ec0b6c4cefd3", "started": "2027-01-02T01:26:06Z"}
+implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "Pull"]
+review: {"reviewer": "indemma-reviewer (review round 0102, fresh read-only agent)", "model": "opus", "day": "2027-01-02", "sha": "c9fdca4fcca8", "verdict": "land", "remaining": "pictures of the iron doors 9220 east and 7809 north with the new tone; no test guards the values (no named check exists)", "source": "<storage>/topics/reviews-0102/review-2528-1063.md", "topic": {}, "recorded_by": "152358c2-323a-54a0-9d6f-df15eb9a95ad"}
 ---
 
 # FIX.2528 — Metal doors of a plated leaf glow almost white in lamplight (4975 north, 13337 west)
@@ -51,3 +52,14 @@ Blockers / unverified: the iron doors have no picture yet
 ## Found 2027-01-02
 
 Pictures of the baked world: 4975 north (silver) is the brightest thing in a dim room and reads as white planks; 13337 west (bronze) is pale peach; 9220 east (iron) cream; 7809 north (iron, 'rusty, sunk into the kiln like an oven door') a clean light grey. The model is right, its tones are too light: METAL_TONES in src/runtime/rooms/way_looks/way_looks.gd. Runtime only, no bake. Pass: in these four rooms the door is darker than or as dark as the wall round it and reads as its metal. Pictures: storage/tmp/after-bake-0101/more2/door2-*.png
+
+## Independent review 2027-01-02 · c9fdca4fcca8 · indemma-reviewer (review round 0102, fresh read-only agent)
+
+- reviewer: indemma-reviewer (review round 0102, fresh read-only agent)
+- model: opus
+- day: 2027-01-02
+- sha: c9fdca4fcca8
+- verdict: land
+- remaining: pictures of the iron doors 9220 east and 7809 north with the new tone; no test guards the values (no named check exists)
+- source: <storage>/topics/reviews-0102/review-2528-1063.md
+- recorded_by: 152358c2-323a-54a0-9d6f-df15eb9a95ad
