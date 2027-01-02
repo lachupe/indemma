@@ -41,3 +41,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## 3856, 2027-01-02
+
+The pale stone slivers above the door of 3856 are probably the same quad seen from the other side (not run yet): the vault ends of the half rooms 116181 and 119654 lie exactly on the shared edge, so they show through the street wall's face. The end must stand inside its own wall, not on the edge. Up to 645 rooms. Findings: storage/topics/bugfix-0102/towns/faults-2533-b.md.
