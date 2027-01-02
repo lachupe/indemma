@@ -10,6 +10,7 @@ verification: {"scenario": "A silver door and the sliding panel open with a meta
 topic_plan: "self"
 fast_check: "a table test: every door leaf and material the bake writes has a sound row"
 deep_check: "heard in the game on a silver door and on the panel"
+track: "Sound"
 ---
 
 # FIX.2582 — Doors of silver or bronze, and the sliding metal panel, open with the sound of a wooden door
