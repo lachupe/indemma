@@ -1365,6 +1365,27 @@
    "door": {"is": "empty", "ours": "an open passage: the way has no leaf"},
    "shutters": {"is": "", "ours": "there are no windows"},
    "not_shown": [{"words": "form a crude circular fireplace", "why": "a ring of stones on the floor of the room, a prop of its own in the middle: it has no chimney, and the smoke leaves through the roof"}, {"words": "a pile of rubble", "why": "a prop of the room"}]
+  },
+  "5772": {
+   "key": "mume:5546695",
+   "kind": {"is": "stable", "words": "the inn's stables"},
+   "state": {"is": "old", "words": "time has taken its toll on this building"},
+   "wall_material": {"is": "plank", "ours": "the words name no wall; boards, as the stables that stand there"},
+   "wall_colour": {"is": "7f705c", "ours": "boards long in the weather"},
+   "wall_pattern": {"is": "braces", "ours": "well made when originally constructed: a braced frame"},
+   "wall_corners": {"is": "wall", "ours": "one covering to the corners"},
+   "lining_material": {"is": "plank", "ours": "the same boards within"},
+   "lining_colour": {"is": "6f6250", "ours": "the same boards out of the light"},
+   "tall": {"is": 3.8, "ours": "room for the doorway and its beam, and lower than the inn beside it"},
+   "roof_form": {"is": "gable", "ours": "a whole roof, unlike the inn's"},
+   "roof_cover": {"is": {"main": "shingle", "patch": "light_shingle", "on": "east"}, "ours": "old shingles with one section laid anew, paler and without moss; the slope to the yard, where one sees it: someone \"has fixed a section of the roof\""},
+   "roof_pitch": {"is": 42, "ours": "steep enough for shingles"},
+   "roof_ends": {"is": "gable", "ours": "boards to the top of both ends"},
+   "ridge": {"is": "along the door", "ours": "so that the mended slope falls to the yard"},
+   "windows": {"is": {}, "ours": "the words name none"},
+   "door": {"is": "stable", "ours": "a beam over the doorway; the way is an open passage"},
+   "shutters": {"is": "", "ours": "there are no windows"},
+   "not_shown": []
   }
  },
  "shared": [
@@ -1381,6 +1402,8 @@
   {"rooms": ["mume:8224734"], "frame": "space:village-square-of-dwaling", "replaces": "old_roof", "sides": {},
    "source": "the site's design, 2 January 2027", "why": "one room with one way, touched by no other roofed room"},
   {"rooms": ["mume:4209506"], "frame": "space:the-inn-at-the-last-bridge", "replaces": "plot", "sides": {},
+   "source": "the site's design, 2 January 2027", "why": "one room with one way, touched by no other roofed room"},
+  {"rooms": ["mume:5546695"], "frame": "space:the-inn-at-the-last-bridge", "replaces": "plot", "sides": {},
    "source": "the site's design, 2 January 2027", "why": "one room with one way, touched by no other roofed room"}
  ]
 }

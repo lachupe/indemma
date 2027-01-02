@@ -52,10 +52,10 @@ def text(value: object) -> bool:
 
 
 def covers(value: object) -> bool:
-    """One covering, or a main one and what it is mended with: one material or several, each named once."""
+    """One covering, or a main one and what it is mended with: one material or several, each named once, and with `on` the side whose slope has one section mended."""
     if not isinstance(value, dict):
         return isinstance(value, str) and value in P.COVERINGS
-    if set(value) != {"main", "patch"} or value["main"] not in mended_roof.MAINS:
+    if set(value) - {"on"} != {"main", "patch"} or ("on" in value and value["on"] not in SIDES) or value["main"] not in mended_roof.MAINS:
         return False
     mends = value["patch"] if isinstance(value["patch"], list) else [value["patch"]]
     return bool(mends) and all(isinstance(mend, str) and mend in mended_roof.MENDS and mend != value["main"] for mend in mends) and len(set(mends)) == len(mends)
@@ -208,6 +208,12 @@ def cover_asked(form: dict) -> tuple[str, tuple[str, ...]]:
     if isinstance(said, str):
         return said, ()
     return said["main"], tuple(said["patch"]) if isinstance(said["patch"], list) else (said["patch"],)
+
+
+def mended_side(form: dict) -> str:
+    """The side whose slope has the one mended section; none where the patches lie on every slope."""
+    said = form["roof_cover"]["is"]
+    return said.get("on", "") if isinstance(said, dict) else ""
 
 
 def windows_asked(form: dict) -> dict[str, Asked]:

@@ -569,7 +569,8 @@ A building seen from open ground takes one of two footings (`plot_house.py`):
   `roof_cover` may name a main covering (shingle, slate or tile) and what it is mended with: `{"is": {"main": "shingle", "patch": ["brick", "plank"]}, "ours": "..."}`.
   The patches are brick, plank or another of the three coverings. They lie flush in the slope, a sunk joint round each: three on each slope, at fixed shares of its length and of its way
   from the ridge to the eave, the far slope mirrored, the materials taking turns, about a sixth of it in all (`tools/house_lab/mended_roof.py`). Eaves, ridge and hipped ends
-  keep the main covering. Plank is no covering of a whole roof, and thatch takes no patches.
+  keep the main covering. Plank is no covering of a whole roof, and thatch takes no patches. `light_shingle` is a patch too, the same shingle paler and without moss. With `"on": "east"` only the
+  slope that falls to that side is mended, in one wide section from near the ridge to near the eave; a side no slope falls to is an error.
   `chimney` names the side of a chimney that stands outside only, for words that show a stack where the room has no fire: a breast against the middle of the wall up to
   the eaves and a stack past the ridge, with lead laid round it where it leaves the roof. Its parts are none of the flues `ChimneySmoke` knows, so it never smokes, and it brings no hearth. Without `windows` its wall has
   none. It is refused on a wall with a doorway, a hearth or the next room, and where a stated window stands in its place. A hearth keeps its own chimney.

@@ -480,6 +480,14 @@
    "key": "mume:4209506",
    "frame": "space:the-inn-at-the-last-bridge",
    "design": "5771"
+  },
+  {
+   "rooms": [
+    "5772"
+   ],
+   "key": "mume:5546695",
+   "frame": "space:the-inn-at-the-last-bridge",
+   "design": "5772"
   }
  ],
  "under": [
