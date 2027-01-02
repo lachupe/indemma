@@ -150,3 +150,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Verification 2026-12-31: failed
 
 The landing a293b5b0093c names it in a `Fixes:` trailer, but its rooms (22031) printed the same before and after the package (tools/room_changes.py show MAPEDIT.1815): an unchanged room cannot pass, so it is open again.
+
+## First review, 2027-01-02
+
+Hold at 9dded3c863 by a fresh agent: crown-ring could not be rebuilt, the far levels check asked for 4 m detail that is only seen from kilometres, rim sides still lay over each other at the corners. All three changed in the next commit; a second look follows.
