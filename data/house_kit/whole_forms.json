@@ -1317,6 +1317,30 @@
    "hearth": {"is": "east", "drawn": "the room draws a stove, which needs a chimney; the wall across from the way in is the last thing one comes to"},
    "shutters": {"is": "dark_brown", "ours": "a stained shutter"},
    "not_shown": [{"words": "a clothes line threatens to decapitate anyone taller than a hobbit", "why": "the line, the table and the chairs are props of the room"}]
+  },
+  "17233": {
+   "key": "mume:8224734",
+   "kind": {"is": "shop", "words": "the shop is small"},
+   "size": {"is": "small", "words": "the shop is small"},
+   "state": {"is": "kept", "ours": "a well stocked shop; no word speaks of wear"},
+   "body": {"is": {"west": 5.5, "east": 5.5, "north": 5.5, "south": 5.5}, "words": "the shop is small", "ours": "9 by 9 m within, the site's design: room for the counter, the shelf and the barrel with a way round them"},
+   "wall_material": {"is": "plaster", "ours": "warm limewash on a low foot of stone, the site's design; the words name no wall"},
+   "wall_colour": {"is": "e6dac2", "ours": "warm whitewash"},
+   "wall_pattern": {"is": "posts", "ours": "dark timber between the plaster"},
+   "wall_corners": {"is": "wall", "ours": "one covering on every wall"},
+   "lining_material": {"is": "plaster", "ours": "the wall seen outside is the wall inside"},
+   "lining_colour": {"is": "dccfb6", "ours": "the same whitewash in the shade"},
+   "tall": {"is": 3.2, "words": "the shop is small"},
+   "roof_form": {"is": "gable", "ours": "a plain steep roof"},
+   "roof_cover": {"is": "thatch", "ours": "straw, as on the houses of these people"},
+   "roof_pitch": {"is": 50, "ours": "straw lies steep"},
+   "roof_ends": {"is": "half", "ours": "the ends cut back a little, a low and friendly roof"},
+   "ridge": {"is": "through the door", "ours": "the gable stands over the open doorway, so that it is seen from the square"},
+   "windows": {"is": {"north": {"count": 1, "shape": "square"}, "south": {"count": 1, "shape": "square"}}, "ours": "one light on each long wall beside the wares; none before the shelves"},
+   "door": {"is": "house", "ours": "an open passage to the square: the way has no leaf"},
+   "shutters": {"is": "sage", "ours": "muted green"},
+   "shelves": {"is": "west", "ours": "a wall for every conceivable item, across from the way in"},
+   "not_shown": [{"words": "a sign has been placed on the counter at the front of the shop", "why": "the sign and the counter are props of the room; no sign hangs outside"}]
   }
  },
  "shared": [
@@ -1329,6 +1353,8 @@
   {"rooms": ["mume:2117307", "mume:12093608"], "frame": "space:elven-village-2", "replaces": "elven_roof", "sides": {},
    "source": "The user, 1 January 2027: 'So 2 rooms gets my ok' (ADR 0621); the architect's design of the same day", "why": "one inn: the bar, and the room from which 'you can hear voices and laughter from the people in the bar' to the north"},
   {"rooms": ["mume:4059881"], "frame": "space:homestead-road", "replaces": "plot", "sides": {},
+   "source": "the site's design, 2 January 2027", "why": "one room with one way, touched by no other roofed room"},
+  {"rooms": ["mume:8224734"], "frame": "space:village-square-of-dwaling", "replaces": "old_roof", "sides": {},
    "source": "the site's design, 2 January 2027", "why": "one room with one way, touched by no other roofed room"}
  ]
 }

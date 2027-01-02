@@ -464,6 +464,14 @@
    "key": "mume:4059881",
    "frame": "space:homestead-road",
    "design": "9557"
+  },
+  {
+   "rooms": [
+    "17233"
+   ],
+   "key": "mume:8224734",
+   "frame": "space:village-square-of-dwaling",
+   "design": "17233"
   }
  ],
  "under": [
