@@ -9,7 +9,6 @@ const FAR_TREE: float = 34.0
 const OUTER: int = 1
 const INNER: int = 2
 const GATE_KIND: String = "a"
-const LEAVES_CLEARED: Array[String] = ["mallorn-crown", "mallorn-sprays"]
 const GATE_FORMS: Array[Array] = [["gate-frame", false], ["gate-landing", false], ["gate-far", true]]
 const TREE_BOX := AABB(Vector3(-22.0, -1.0, -22.0), Vector3(44.0, 52.0, 44.0))
 const GATE_BOX := AABB(Vector3(-34.0, -8.0, -34.0), Vector3(68.0, 15.0, 68.0))
@@ -232,7 +231,7 @@ static func trees(said: Dictionary, out: Array[RefCounted]) -> void:
 			var turned: float = 0.0 if str(form[0]).begins_with("bole-far") else TypedRead.num(row, "turn")
 			var pose := standing(Vector3.ZERO, turned, TypedRead.num(row, "size"))
 			one.add(pose)
-			if row.has("clear") and str(form[0]) in LEAVES_CLEARED:
+			if row.has("clear") and not one.wear.is_empty():
 				one.stood = Transform3D(pose.basis, one.middle)
 				one.clear = boxes(TypedRead.arr(row, "clear"))
 			out.append(one)
