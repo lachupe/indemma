@@ -5,12 +5,17 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "bugs-rock"
 verification: {"visual": "Pale streaks run down the rock wall west of room 107778 and on no wall whose words name none"}
 topic_plan: "self"
 fast_check: "tests.test_side_rim"
 deep_check: "door and side smokes with a picture of room 107778 west"
 requests: ["MAPEDIT.1063"]
+implementers: ["75624235-bf03-4a6b-bbab-62597aee6bd6", "bugs-rock"]
+stage: "in-progress"
+branch: "mapedit/rock-bake-0102"
+worktree: "bugs-rock-0102-8bd7ea"
+assignment: {"session": "75624235-bf03-4a6b-bbab-62597aee6bd6", "name": "bugs-rock", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "bugs-rock-0102-8bd7ea", "branch": "mapedit/rock-bake-0102", "started": "2027-01-02T08:01:10Z"}
 ---
 
 # FIX.2512 — Rock walls: pale mineral streaks where the room's words name them (107778 west)
