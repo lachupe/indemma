@@ -1753,7 +1753,6 @@ static func fade_over_walls(holders: Array[Node3D], subject: Vector3, camera: Ca
 		for child: Node in holder.get_children():
 			if not child.has_meta("fades_over"):
 				continue
-				continue
 			var layer := child as MultiMeshInstance3D
 			var inside: bool = false
 			var under: bool = false
