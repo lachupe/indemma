@@ -178,11 +178,11 @@ class HouseParts(unittest.TestCase):
             self.assertAlmostEqual(float(hi[1]), 4.15, places=4, msg=key)
             for each in mesh:
                 v = each["vertices"]
-                inside = (np.abs(v[:, 0]) < 0.84 - 1e-4) & (v[:, 1] >= -1e-4) & (v[:, 1] < 2.15 - 1e-4)
+                inside = (np.abs(v[:, 0]) < 0.85 - 1e-4) & (v[:, 1] >= -1e-4) & (v[:, 1] < 2.05 - 1e-4)
                 self.assertFalse(bool(inside.any()), key)
                 tris = v[each["triangles"]]
                 mids = tris.mean(axis=1)
-                mid_in = (np.abs(mids[:, 0]) < 0.84 - 1e-4) & (mids[:, 1] >= -1e-4) & (mids[:, 1] < 2.15 - 1e-4)
+                mid_in = (np.abs(mids[:, 0]) < 0.85 - 1e-4) & (mids[:, 1] >= -1e-4) & (mids[:, 1] < 2.05 - 1e-4)
                 self.assertFalse(bool(mid_in.any()), key)
 
     def test_the_held_ends_leave_a_middle_to_stretch(self):

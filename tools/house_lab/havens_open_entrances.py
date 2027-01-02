@@ -202,7 +202,7 @@ class StoneMesh:
 def build_temple_additions() -> StoneMesh:
     m = StoneMesh()
     for sx in (-1.0, 1.0):
-        cx = sx * 1.03
+        cx = sx * 1.06
         for sz in (-1.0, 1.0):
             cz_base = sz * 0.67
             m.oct_prism(cx, cz_base, 0.002, 0.24, 0.19, 0.14, 0.175, 0.13, 0.03, 0.025)
@@ -214,10 +214,11 @@ def build_temple_additions() -> StoneMesh:
             m.oct_prism(cx, cz_base, 2.182, 2.26, 0.155, 0.115, 0.155, 0.115, 0.025, 0.025)
             m.oct_prism(cx, cz_base, 2.262, 2.46, 0.145, 0.11, 0.195, 0.145, 0.025, 0.03)
             m.oct_prism(cx, cz_base, 2.462, 2.54, 0.205, 0.15, 0.195, 0.145, 0.03, 0.028)
-            z_lo, z_hi = sorted((sz * 0.78, sz * 0.835))
-            m.branch_strut(cx, 2.28, cx, 2.66, 0.042, z_lo, z_hi)
-            m.branch_strut(cx, 2.30, cx - sx * 0.13, 2.62, 0.036, z_lo, z_hi)
-            m.branch_strut(cx, 2.30, cx + sx * 0.14, 2.60, 0.036, z_lo, z_hi)
+            z_c0, z_c1 = sorted((sz * 0.788, sz * 0.840))
+            z_f0, z_f1 = sorted((sz * 0.778, sz * 0.826))
+            m.branch_strut(cx, 2.28, cx, 2.66, 0.042, z_c0, z_c1)
+            m.branch_strut(cx - sx * 0.025, 2.30, cx - sx * 0.14, 2.62, 0.036, z_f0, z_f1)
+            m.branch_strut(cx + sx * 0.025, 2.30, cx + sx * 0.14, 2.60, 0.036, z_f0, z_f1)
     for sz in (-1.0, 1.0):
         z_lo, z_hi = sorted((sz * 0.69, sz * 0.80))
         m.oct_prism(0.0, (z_lo + z_hi) * 0.5, 3.54, 3.74, 0.13, 0.055, 0.095, 0.05, 0.025, 0.02)
@@ -249,7 +250,7 @@ def build_library_additions() -> StoneMesh:
             z_e, z_f = sorted((sz * 0.84, sz * 0.91))
             m.box(sx * 1.18 - 0.18, sx * 1.18 + 0.18, 3.58, 3.72, z_e, z_f)
         z_k0, z_k1 = sorted((sz * 0.84, sz * 0.91))
-        m.box(-0.16, 0.16, 3.56, 3.74, z_k0, z_k1)
+        m.box(-0.16, 0.16, 3.56, 3.736, z_k0, z_k1)
     return m
 
 
