@@ -354,8 +354,6 @@ BENT = re.compile(r"\b(?:hedges?|hedgerows?|fences?|palisades?|walls?)\b(?:,?\s+
 
 
 def round_the_corner(text, side, without=None):
-    """What the words say of a barrier that bends from one side to another, for the two sides it stands on: one that bends from west to south goes
-    round the north-eastern corner ("curves around here from east to south, forming the northwestern corner", 109502)."""
     said = []
     for sentence in re.split(r"(?<=[.!?])\s+", " ".join((text or "").lower().split())):
         bend = BENT.search(sentence)

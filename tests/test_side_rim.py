@@ -63,6 +63,20 @@ class Side:
         return sp.prepare(self.world, self.edges, self.doc, land(ground)).rims
 
 
+class PaleStreaks(unittest.TestCase):
+    def test_streaks_on_the_rock_belong_to_the_side_last_spoken_of(self):
+        text = "The view to the west is blocked by a hillside. High up are small cracks, and the rock beneath these is covered in white streaks."
+        self.assertEqual(rim.streaked_sides(text), {"west"})
+        self.assertEqual(rim.streaked_sides("The cliff to the north is streaked with white. A road leads east."), {"north"})
+        self.assertEqual(rim.streaked_sides("The rock walls carry streaks of pale mineral."), set(pw.SIDES))
+
+    def test_no_streaks_where_none_are_named_on_rock(self):
+        for text in ("", "A sheer cliff of white rock rises to the west.", "The cliff to the west bears no white streaks.",
+                     "The fields are spotted with streaks of white flowers.", "The stone wall to the west is streaked with silver.",
+                     "Dark streaks run down the rock to the west."):
+            self.assertEqual(rim.streaked_sides(text), set(), text)
+
+
 class ClosesOverAFloor(unittest.TestCase):
     def rock(self, z, h):
         p = sp.make(side_geo(16.0), random.Random(1), "boulder_field", "core", 8.0, 2.0, 0.0)

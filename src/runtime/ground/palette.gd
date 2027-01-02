@@ -103,10 +103,10 @@ const DETAIL_RUIN_ASHLAR: int = 10
 ## take the rock grain. Everything else -- bark, leaves, timber, cloth -- takes none.
 const ROCK_MATERIALS: Array[String] = ["dirt", "dirtDark", "stone", "stoneDark"]
 const ROCK_PACKS: Array[String] = ["/cavekit/", "/dungeonkit/"]
+const STREAKS: float = 0.85
 
 static var _materials: Dictionary[String, ShaderMaterial] = {}
 ## What a twin (faded(), canopy(), both()) takes over from the palette material it copies.
-const STREAKS: float = 0.85
 const SHARED_PARAMETERS: Array[String] = ["use_texture", "source_texture", "tint", "saturation", "lift", "detail_kind",
 	"use_normal_map", "normal_texture", "normal_depth", "base_roughness", "base_metallic", "course_tile", "course_depth", "stands_free"]
 ## The see-through twins (faded()), by the source material's instance id and the opacity.
