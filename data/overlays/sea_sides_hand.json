@@ -267,6 +267,43 @@
     "south"
    ],
    "evidence": "FEAT.633 (1653 The Pier of the Grey Havens): pier jutting west into the Gulf of Lhun beside 1707 At the End of the Pier, open to sea water on both north and south sides."
+  },
+  "mume:4453225": {
+   "treatment": "sea_cliff",
+   "sides": [
+    "north",
+    "west",
+    "south"
+   ],
+   "evidence": "the user, 2027-01-02 (FIX.2547), of the bare pale wall in the sea at 1831: \"Natural sea cliff. Dress the drop as natural rock; the meadow's shape stays as it is\""
+  },
+  "mume:1649561": {
+   "treatment": "sea_cliff",
+   "sides": [
+    "north"
+   ],
+   "evidence": "the user, 2027-01-02 (FIX.2547), of the bare pale wall in the sea at 1831: \"Natural sea cliff. Dress the drop as natural rock; the meadow's shape stays as it is\""
+  },
+  "mume:14380660": {
+   "treatment": "sea_cliff",
+   "sides": [
+    "north"
+   ],
+   "evidence": "the user, 2027-01-02 (FIX.2547), of the bare pale wall in the sea at 1831: \"Natural sea cliff. Dress the drop as natural rock; the meadow's shape stays as it is\""
+  },
+  "mume:5250534": {
+   "treatment": "sea_cliff",
+   "sides": [
+    "north"
+   ],
+   "evidence": "the user, 2027-01-02 (FIX.2547), of the bare pale wall in the sea at 1831: \"Natural sea cliff. Dress the drop as natural rock; the meadow's shape stays as it is\""
+  },
+  "mume:10909297": {
+   "treatment": "sea_cliff",
+   "sides": [
+    "north"
+   ],
+   "evidence": "the user, 2027-01-02 (FIX.2547), of the bare pale wall in the sea at 1831: \"Natural sea cliff. Dress the drop as natural rock; the meadow's shape stays as it is\""
   }
  }
 }

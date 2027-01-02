@@ -413,21 +413,14 @@ class Shipped(unittest.TestCase):
         for key in ('mume:14441946', 'mume:10249548', 'mume:4489332', 'mume:16425849'):
             self.assertNotIn('side_kinds', self.rooms.get(key, {}), key)
 
-    def test_pinned_sea_cliffs(self):
-        # The user, 2026-10-04 ("Yes, cliff face to the water"): the cliff tops over the sea are sea edges with `cliff`,
-        # still open (boundaries none). Bend in the Cliff Path (255) north and west, Path above the Cliffs (256), Tall
-        # Cliff (110681), High above the Gulf (110680), Rocky Shoreline (110593, "a low cliff ... its base eroded"),
-        # Cliffs (7442, over its lake). Not a beach: Along a Rocky Beach (1367), Sandy Beach (108298).
-        cliffs = sorted((key, side) for key, entry in self.rooms.items() for side, fine in entry.get('side_kinds', {}).items()
-                        if fine.get('cliff'))
-        self.assertEqual(cliffs, sorted([('mume:10194472', 'north'), ('mume:10194472', 'west'), ('mume:11277284', 'west'),
-                                         ('mume:15987590', 'west'), ('mume:4715041', 'west'), ('mume:11574972', 'north'),
-                                         ('mume:10790904', 'south')]))
+    def test_the_sea_cliffs_are_the_hand_lists_own(self):
+        cliffs = {(key, side) for key, entry in self.rooms.items() for side, fine in entry.get('side_kinds', {}).items() if fine.get('cliff')}
+        stated = {(key, side) for key, entry in rs.load_sea_hand().items() if entry.get('treatment') == 'sea_cliff'
+                  for side in entry.get('sides') or rs.SIDE_NAME.values()}
+        self.assertTrue(stated)
+        self.assertEqual(cliffs, stated)
         for key, side in cliffs:
             self.assertEqual(self.rooms[key]['boundaries'][side], 'none', key)
-        for key in ('mume:4796212', 'mume:272826'):
-            for fine in self.rooms.get(key, {}).get('side_kinds', {}).values():
-                self.assertNotIn('cliff', fine, key)
 
     def test_sea_cliff_words(self):
         self.assertTrue(rs.sea_cliff({'name': 'Tall Cliff', 'desc': ''}))

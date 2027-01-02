@@ -663,7 +663,7 @@ def local_boundary(w, rid, side, ignore_exit=False, land=NO_LAND):
     kind = str((patch.get("boundaries") or {}).get(SIDES[side], "fence" if timbered else kind))
     said_kind = p.side_kind(patch, side)
     if said_kind == SEA_EDGE:
-        return {"kind": kind, "opening": opening, "door": door, "sea": True}
+        return {"kind": kind, "opening": opening, "door": door, "sea": True, "cliff": p.sea_cliff(w, rid, side)}
     if said_kind == OPEN_WATER and not door:
         return {"kind": "none", "opening": opening, "door": door}
     if town_edge and SIDES[side] not in (patch.get("boundaries") or {}):
@@ -973,7 +973,7 @@ def boundary(w, rid, side, land=NO_LAND, across=None, own_way=True):
     by = rid if result["kind"] != "none" else ""
     open_said = said_open(w, rid, side, result)
     doorless = ""
-    sea_across = False
+    sea_across = cliff_across = False
     for n in neighbours:
         if not c.drawn(n):
             continue
@@ -1003,6 +1003,7 @@ def boundary(w, rid, side, land=NO_LAND, across=None, own_way=True):
         if other.get("town_edge", False):
             result["town_edge"] = True
         sea_across = sea_across or bool(other.get("sea", False))
+        cliff_across = cliff_across or bool(other.get("cliff", False))
     if not result["door"] and result["kind"] != "none" and flight_beside(w, rid, neighbours):
         result["opening"] = True
     if not result["opening"] and not result["door"] and result["kind"] != "none" and doored_flight(w, rid, neighbours):
@@ -1042,8 +1043,9 @@ def boundary(w, rid, side, land=NO_LAND, across=None, own_way=True):
             result["kind"], by = "rock", rid
     if result.get("sea", False) or sea_across:
         result.pop("sea", None)
+        waterfront = not (result.pop("cliff", False) or cliff_across)
         if not result["door"]:
-            result.update({"kind": "none", "sea": True, "open_by": "sea"})
+            result.update({"kind": "none", "sea": waterfront, "open_by": "sea"})
     if result["kind"] != "none" and by:
         result["by"] = by
         if by != rid and open_said:

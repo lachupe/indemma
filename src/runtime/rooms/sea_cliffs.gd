@@ -76,40 +76,59 @@ static func sea_drop(view: MapRoomView, side: int) -> float:
 		drop = -GroundKinds.SEA_DROP
 	return minf(drop, -LEAST_DROP)
 
-## The face of side `side` into `surface` (RoomSides.build_side()), and the boulders at its foot. On a piece of a side (`segment`, its
-## frame scaled to the piece) the face is the whole side's, in the side's own group (the room's frame), built by the first piece only:
-## one face from corner to corner, its lip and jut wandering by the map's fields, not one straight-ended slab per piece.
+static func column(view: MapRoomView, side: int, along: float, drop: float) -> PackedVector3Array:
+	var normal: Vector3 = view.normals[side]
+	var tangent := Vector3(-normal.z, 0.0, normal.x)
+	var edge: Vector3 = normal * (Grid.SIZE * 0.5 - TUCK) + tangent * along
+	var spot: Vector2 = RoomBands.map_point(view, Vector3.ZERO) + Vector2(edge.x, edge.z)
+	var top: float = DrawnGround.in_room(view, edge)
+	var lip: float = LIP * clampf(RoomHedges.hedge_noise(spot * 0.7 + Vector2(3.1, -7.7)) * 0.9 + 0.3, 0.0, 1.0)
+	var slow: float = RoomHedges.hedge_noise(spot * 0.13 + Vector2(-21.3, 4.9)) * 0.5 + 0.5
+	var points := PackedVector3Array()
+	points.append(edge + Vector3.UP * (top - 0.05))
+	points.append(normal * (Grid.SIZE * 0.5) + tangent * along + Vector3.UP * (top + lip))
+	for row: int in range(1, ROWS + 1):
+		var share: float = float(row) / ROWS
+		var quick: float = RoomHedges.hedge_noise(spot * 0.55 + Vector2(row * 1.7, 11.3)) * 0.5 + 0.5
+		var out: float = JUT * (slow * 0.6 + quick * 0.4) * sin(share * PI * 0.85) + 0.15
+		var height: float = lerpf(top, drop - UNDER_SEA, share) + RoomHedges.hedge_noise(spot * 0.9 + Vector2(row, 2.0)) * 0.25 * (1.0 - share)
+		points.append(normal * (Grid.SIZE * 0.5 + out) + tangent * (along + RoomHedges.hedge_noise(spot + Vector2(row, 5.0)) * 0.15) + Vector3.UP * height)
+	return points
+
+static func side_towards(view: MapRoomView, direction: Vector3) -> int:
+	for side: int in range(view.normals.size()):
+		if view.normals[side].dot(direction) > 0.9:
+			return side
+	return -1
+
+static func corner_column(view: MapRoomView, side: int, along: float, drop: float) -> PackedVector3Array:
+	var own: PackedVector3Array = column(view, side, along, drop)
+	var normal: Vector3 = view.normals[side]
+	var beyond: Vector3 = Vector3(-normal.z, 0.0, normal.x) * signf(along)
+	var next: int = side_towards(view, beyond)
+	if next < 0 or not applies(view, next, false):
+		return own
+	var turned := Vector3(-beyond.z, 0.0, beyond.x)
+	var other: PackedVector3Array = column(view, next, Grid.SIZE * 0.5 * signf(turned.dot(normal)), sea_drop(view, next))
+	var corner: Vector3 = (normal + beyond) * (Grid.SIZE * 0.5)
+	for i: int in range(own.size()):
+		var both: Vector3 = own[i] + other[i]
+		own[i] = Vector3(both.x - corner.x, both.y * 0.5, both.z - corner.z)
+	return own
+
 static func build(view: MapRoomView, surface: Node3D, side: int) -> void:
 	if view.segment != Transform3D.IDENTITY and side < view.wall_groups.size():
 		surface = view.wall_groups[side]
 		if surface.has_node("SeaCliff"):
 			return
 	var normal: Vector3 = view.normals[side]
-	var tangent := Vector3(-normal.z, 0.0, normal.x)
 	var drop: float = sea_drop(view, side)
 	var key: String = view.edge_key(side) + ":seacliff"
-	var origin: Vector2 = RoomBands.map_point(view, Vector3.ZERO)
 	var columns: Array[PackedVector3Array] = []
 	var count: int = int(Grid.SIZE / STEP)
 	for c: int in range(count + 1):
 		var along: float = -Grid.SIZE * 0.5 + c * STEP
-		var edge: Vector3 = normal * (Grid.SIZE * 0.5 - TUCK) + tangent * along
-		var spot: Vector2 = origin + Vector2(edge.x, edge.z)
-		var top: float = DrawnGround.in_room(view, edge)
-		# A ragged lip: the floor's edge standing up a little here and there, by a quick field.
-		var lip: float = LIP * clampf(RoomHedges.hedge_noise(spot * 0.7 + Vector2(3.1, -7.7)) * 0.9 + 0.3, 0.0, 1.0)
-		# How far the face juts out, by a slow field and a quick one, more lower down.
-		var slow: float = RoomHedges.hedge_noise(spot * 0.13 + Vector2(-21.3, 4.9)) * 0.5 + 0.5
-		var column := PackedVector3Array()
-		column.append(edge + Vector3.UP * (top - 0.05))
-		column.append(normal * (Grid.SIZE * 0.5) + tangent * along + Vector3.UP * (top + lip))
-		for row: int in range(1, ROWS + 1):
-			var share: float = float(row) / ROWS
-			var quick: float = RoomHedges.hedge_noise(spot * 0.55 + Vector2(row * 1.7, 11.3)) * 0.5 + 0.5
-			var out: float = JUT * (slow * 0.6 + quick * 0.4) * sin(share * PI * 0.85) + 0.15
-			var height: float = lerpf(top, drop - UNDER_SEA, share) + RoomHedges.hedge_noise(spot * 0.9 + Vector2(row, 2.0)) * 0.25 * (1.0 - share)
-			column.append(normal * (Grid.SIZE * 0.5 + out) + tangent * (along + RoomHedges.hedge_noise(spot + Vector2(row, 5.0)) * 0.15) + Vector3.UP * height)
-		columns.append(column)
+		columns.append(corner_column(view, side, along, drop) if c == 0 or c == count else column(view, side, along, drop))
 	var facets := RandomNumberGenerator.new()
 	facets.seed = key.hash()
 	var tool := SurfaceTool.new()
@@ -127,7 +146,6 @@ static func build(view: MapRoomView, surface: Node3D, side: int) -> void:
 				var p0: Vector3 = triangle[0]
 				var p1: Vector3 = triangle[1]
 				var p2: Vector3 = triangle[2]
-				# Clockwise as seen from the sea (Godot's front face); the lip's top, from above.
 				var seen: Vector3 = Vector3.UP if row == 0 else normal
 				if (p1 - p0).cross(p2 - p0).dot(seen) > 0.0:
 					var swap: Vector3 = p1

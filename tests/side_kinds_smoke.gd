@@ -8,6 +8,7 @@ const FiguresProbe = preload("res://tools/figures_ground_probe.gd")
 
 ## The sea cliffs: room, side.
 const SEA_CLIFFS: Array = [["256", "west"], ["110681", "west"]]
+const SEA_CORNERS: Array[PackedStringArray] = [["255", "west", "north"], ["1831", "north", "west"], ["1831", "west", "south"]]
 const GATE_ROOM: String = "110579"
 const GATE_SIDE: String = "south"
 const GATE_ACROSS: String = "110582"
@@ -35,6 +36,7 @@ func run() -> void:
 	app.window.radius = 1
 	await gate_checks()
 	await sea_cliff_checks()
+	await sea_corner_checks()
 	end_test(1 if failed else 0)
 
 func sea_cliff_checks() -> void:
@@ -100,6 +102,41 @@ func sea_cliff_checks() -> void:
 			floor_y, floor_top])
 		check(box.position.y <= sea + 0.01, "sea cliff %s %s: its foot at or under the sea (%.2f <= %.2f)" % [id, pair[1],
 			box.position.y, sea])
+
+func face_points(view: MapRoomView, side: int) -> Dictionary[Vector3i, bool]:
+	var found: Dictionary[Vector3i, bool] = {}
+	var rock: MeshInstance3D = view.wall_groups[side].find_child("Rock", true, false) as MeshInstance3D
+	if rock == null or rock.mesh == null:
+		return found
+	var placed: Transform3D = view.global_transform.affine_inverse() * rock.global_transform
+	var arrays: Array = GpuReadback.arrays(rock.mesh, 0)
+	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	for point: Vector3 in points:
+		found[Vector3i((placed * point * 100.0).round())] = true
+	return found
+
+func sea_corner_checks() -> void:
+	var looked: int = 0
+	for corner: PackedStringArray in SEA_CORNERS:
+		var id: String = corner[0]
+		var first: int = Grid.SIDES.find(corner[1])
+		var second: int = Grid.SIDES.find(corner[2])
+		if not BakedRooms.on_side(app.catalogue, id, "sea_cliff", first) or not BakedRooms.on_side(app.catalogue, id, "sea_cliff", second):
+			continue
+		app.navigator.confirm_room(id, true)
+		await FiguresProbe.settle(self, app)
+		var view: MapRoomView = app.window.views.get(id)
+		if view == null:
+			check(false, "sea cliff %s has a view" % id)
+			continue
+		looked += 1
+		var one: Dictionary[Vector3i, bool] = face_points(view, first)
+		var shared: int = 0
+		for point: Vector3i in face_points(view, second):
+			shared += int(one.has(point))
+		check(shared >= SeaCliffs.ROWS + 2, "sea cliff %s: its %s and %s faces meet from the top to the foot (%d points of %d)" % [
+			id, corner[1], corner[2], shared, SeaCliffs.ROWS + 2])
+	check(looked > 0, "a cliff top with two sides over the sea was looked at (%d)" % looked)
 
 ## The hedge-and-gate at Grazing Land.
 func gate_checks() -> void:

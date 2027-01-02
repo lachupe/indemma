@@ -4,7 +4,7 @@
   "Only the kinds the client draws today: rock (cliffs, rock, slopes), hedge (hedges, thorns, woods, fences), stone (built walls only). No side with a way through it. A quoted rock or cliff closes its side wherever it is; the land follows the closed side (bake/land/landform_field.py). Each room's `note` is its provenance.",
   "Sea edges (FIX.69(a)): `side_kinds` sea_edge with `boundaries` none, a land room's side onto open water from the reading's water beside it, the room's words of the sea on that side, or a waterfront's water side.",
   "Finer kinds (Y.10): `side_kinds` cliff, crag, scree, ruin_wall, thorns, wood_edge, brush, fence, bank beside the coarse `boundaries` kind of the same side (cliff/crag/scree rock, ruin_wall stone, the rest hedge), with `height` low or high and `along` (a part of the side) only where the words say so; a cliff where the words say cliff, a crag word a cliff too; a bank (a soft earthen rise, no rock, no drop) where they say slope or bank. A door in open country its name or words call a gate, wicket or fence: `side_kinds` fence or hedge with `gate` true and `boundaries` hedge, on both rooms of the door.",
-  "Sides per kind: hedge 1272, rock 2294, sea_edge 84, stone 100.",
+  "Sides per kind: hedge 1272, rock 2294, sea_edge 91, stone 100.",
   "Finer kinds: cliff 1871, wood_edge 450, thorns 391, scree 132, bank 76, brush 75, fence 66, fence with a gate 59, ruin_wall 5, hedge with a gate 2."
  ],
  "areas": {},
@@ -2727,6 +2727,19 @@
      "evidence": "cliff (stated) \"riverbank to the south is high\"",
      "height": "high",
      "kind": "cliff"
+    }
+   }
+  },
+  "mume:10909297": {
+   "boundaries": {
+    "north": "none"
+   },
+   "note": "reading (tools/readings_sides.py, Y.2, Y.10): north sea edge from a cliff top",
+   "side_kinds": {
+    "north": {
+     "cliff": true,
+     "evidence": "hand (sea_cliff): the user, 2027-01-02 (FIX.2547), of the bare pale wall in the sea at 1831: \"Natural sea cliff. Dress the drop as natural rock; the meadow's shape stays as it is\"",
+     "kind": "sea_edge"
     }
    }
   },
@@ -11134,6 +11147,19 @@
    },
    "note": "reading (tools/readings_sides.py, Y.2, Y.10): north hedge from north hedge (stated) \"barring the way north\""
   },
+  "mume:14380660": {
+   "boundaries": {
+    "north": "none"
+   },
+   "note": "reading (tools/readings_sides.py, Y.2, Y.10): north sea edge from a cliff top",
+   "side_kinds": {
+    "north": {
+     "cliff": true,
+     "evidence": "hand (sea_cliff): the user, 2027-01-02 (FIX.2547), of the bare pale wall in the sea at 1831: \"Natural sea cliff. Dress the drop as natural rock; the meadow's shape stays as it is\"",
+     "kind": "sea_edge"
+    }
+   }
+  },
   "mume:14386863": {
    "boundaries": {
     "north": "hedge"
@@ -15709,6 +15735,19 @@
     "east": "rock"
    },
    "note": "reading (tools/readings_sides.py, Y.2, Y.10): east rock from east rubble (stated) \"the passage caves in a few paces\""
+  },
+  "mume:1649561": {
+   "boundaries": {
+    "north": "none"
+   },
+   "note": "reading (tools/readings_sides.py, Y.2, Y.10): north sea edge from a cliff top",
+   "side_kinds": {
+    "north": {
+     "cliff": true,
+     "evidence": "hand (sea_cliff): the user, 2027-01-02 (FIX.2547), of the bare pale wall in the sea at 1831: \"Natural sea cliff. Dress the drop as natural rock; the meadow's shape stays as it is\"",
+     "kind": "sea_edge"
+    }
+   }
   },
   "mume:16498948": {
    "boundaries": {
@@ -22870,6 +22909,31 @@
     }
    }
   },
+  "mume:4453225": {
+   "boundaries": {
+    "north": "none",
+    "south": "none",
+    "west": "none"
+   },
+   "note": "reading (tools/readings_sides.py, Y.2, Y.10): north sea edge from a cliff top | south sea edge from a cliff top | west sea edge from a cliff top",
+   "side_kinds": {
+    "north": {
+     "cliff": true,
+     "evidence": "hand (sea_cliff): the user, 2027-01-02 (FIX.2547), of the bare pale wall in the sea at 1831: \"Natural sea cliff. Dress the drop as natural rock; the meadow's shape stays as it is\"",
+     "kind": "sea_edge"
+    },
+    "south": {
+     "cliff": true,
+     "evidence": "hand (sea_cliff): the user, 2027-01-02 (FIX.2547), of the bare pale wall in the sea at 1831: \"Natural sea cliff. Dress the drop as natural rock; the meadow's shape stays as it is\"",
+     "kind": "sea_edge"
+    },
+    "west": {
+     "cliff": true,
+     "evidence": "hand (sea_cliff): the user, 2027-01-02 (FIX.2547), of the bare pale wall in the sea at 1831: \"Natural sea cliff. Dress the drop as natural rock; the meadow's shape stays as it is\"",
+     "kind": "sea_edge"
+    }
+   }
+  },
   "mume:446329": {
    "boundaries": {
     "north": "rock"
@@ -24983,6 +25047,19 @@
     "north": {
      "evidence": "cliff (stated) \"mountain face rises from the water\"",
      "kind": "cliff"
+    }
+   }
+  },
+  "mume:5250534": {
+   "boundaries": {
+    "north": "none"
+   },
+   "note": "reading (tools/readings_sides.py, Y.2, Y.10): north sea edge from a cliff top",
+   "side_kinds": {
+    "north": {
+     "cliff": true,
+     "evidence": "hand (sea_cliff): the user, 2027-01-02 (FIX.2547), of the bare pale wall in the sea at 1831: \"Natural sea cliff. Dress the drop as natural rock; the meadow's shape stays as it is\"",
+     "kind": "sea_edge"
     }
    }
   },
