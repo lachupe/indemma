@@ -10,12 +10,13 @@ verification: {"visual": "From 13361 looking north and from above the bank reach
 topic_plan: "self"
 fast_check: "tests.test_cave_shell_overhead"
 deep_check: "tests.test_cave_shell_corners"
-implementers: ["Ost-in-Edhil worker", "dc73de77-bf43-56c9-b76a-2f66ea4efb29"]
 stage: "handed-over"
 branch: "feat/edhil-dry-bank-0101@5921236edc"
 worktree: "mume3d-edhil-silver"
 stage_note: "for the next planned bake; gate red only for 101801 (MAPEDIT.1857)"
 assignment: {"session": "dc73de77-bf43-56c9-b76a-2f66ea4efb29", "name": "Ost-in-Edhil worker", "machine": "archalpha", "worktree": "mume3d-edhil-silver", "branch": "feat/edhil-dry-bank-0101@5921236edc", "started": "2027-01-01T20:56:49Z"}
+implementers: ["Ost-in-Edhil worker", "dc73de77-bf43-56c9-b76a-2f66ea4efb29"]
+review: {"reviewer": "independent reviewer of FIX.2522 (fresh read-only agent of 2027-01-01; entered by the review round of 2027-01-02)", "model": "not named in the report", "day": "2027-01-01", "sha": "5921236edc", "verdict": "land", "check": ["test_cave_shell_overhead.py"], "remaining": "the look from 13361 and 13386 after the bake; pits stay where a mouth runs over solid rock or a dry room ends short of the side (none on the map today)", "source": "<storage>/topics/reviews-0102/2522-review.md (copy of <storage>/topics/edhil-1230/2522-review.md, moved to cold storage)", "topic": {}, "recorded_by": "152358c2-323a-54a0-9d6f-df15eb9a95ad"}
 ---
 
 # FIX.2522 — The opening in the rock under a bridge digs a dry trench into the bank beside the water (13361)
@@ -74,3 +75,15 @@ Blockers / unverified: not baked, not seen in the game
 ## Track paused, 2027-01-02
 
 The worker's session is archived. Nobody holds the look after the bake: three views, see docs/plan/ost-in-edhil-handover-0102.md. Merges cleanly with main as of today.
+
+## Independent review 2027-01-01 · 5921236edc · independent reviewer of FIX.2522 (fresh read-only agent of 2027-01-01; entered by the review round of 2027-01-02)
+
+- reviewer: independent reviewer of FIX.2522 (fresh read-only agent of 2027-01-01; entered by the review round of 2027-01-02)
+- model: not named in the report
+- day: 2027-01-01
+- sha: 5921236edc
+- verdict: land
+- check: test_cave_shell_overhead.py
+- remaining: the look from 13361 and 13386 after the bake; pits stay where a mouth runs over solid rock or a dry room ends short of the side (none on the map today)
+- source: <storage>/topics/reviews-0102/2522-review.md (copy of <storage>/topics/edhil-1230/2522-review.md, moved to cold storage)
+- recorded_by: 152358c2-323a-54a0-9d6f-df15eb9a95ad
