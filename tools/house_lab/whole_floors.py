@@ -5,14 +5,14 @@ import os
 import re
 import sys
 
-ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-if ROOT not in sys.path:
-    sys.path.insert(0, ROOT)
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 
 from bake.rooms import room_floors  # noqa: E402
+from bake.shared import paths as store_paths  # noqa: E402
 from bake.shared.mapxml import read_map  # noqa: E402
 from bake.shared.paths import map_path as default_map_path  # noqa: E402
 
+ROOT = store_paths.ROOT
 WHOLE_HOUSES = os.path.join(ROOT, "data", "house_kit", "whole_houses.json")
 WHOLE_DIR = os.path.join(ROOT, "data", "house_kit", "whole")
 OUT = os.path.join(ROOT, "data", "house_kit", "whole_floors.json")
