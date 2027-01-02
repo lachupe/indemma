@@ -95,14 +95,16 @@ func build() -> void:
 	plate.set_title("Orc")
 	exit_word = SteadyLabel.make("north", focus + Vector3(1.5, 0.0, 0.0), Color.WHITE)
 	root.add_child(exit_word)
-	(window.views["2"] as Node3D).add_child(holder)
-	DialRanks.thin(window.views["2"] as Node3D, holder, 1.0)
+	var middle: MapRoomView = window.views["2"]
+	middle.add_child(holder)
+	DialRanks.thin(middle, holder, 1.0)
 	var block := MeshInstance3D.new()
 	block.mesh = BoxMesh.new()
 	landmark.add_child(block)
-	(window.views["2"] as Node3D).add_child(landmark)
+	middle.add_child(landmark)
 	landmark.global_position = focus - FAR_AWAY
-	DialRanks.mark_landmark(window.views["2"] as Node3D, landmark)
+	DialRanks.mark_landmark(middle, landmark)
+	DialFollow.arrive(window, middle)
 	stand_house()
 	window.set_process(false)
 
@@ -221,5 +223,7 @@ func wake_a_room() -> void:
 
 func mark_another() -> void:
 	var prop := Node3D.new()
-	(window.views["1"] as Node3D).add_child(prop)
-	DialRanks.thin(window.views["1"] as Node3D, prop, 1.0)
+	var view: MapRoomView = window.views["1"]
+	view.add_child(prop)
+	DialRanks.thin(view, prop, 1.0)
+	DialFollow.arrive(window, view)

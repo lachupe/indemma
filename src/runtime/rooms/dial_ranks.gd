@@ -8,43 +8,46 @@ const FEET: StringName = &"dial_feet"
 const FIXED: StringName = &"dial_fixed"
 const COUNTED: StringName = &"dial_counted"
 
-const LANDMARK: StringName = &"dial_landmark"
-
-const THINNED: StringName = &"dial_thinned"
-
-static func mark_landmark(room: Node3D, holder: Node3D) -> void:
-	room.remove_meta(LANDMARK)
+static func mark_landmark(room: MapRoomView, holder: Node3D) -> void:
 	LabelKinds.held_changed()
-	if holder != null:
-		room.set_meta(LANDMARK, [weakref(holder), holder.scale, MapProps.extent_of(holder).size.y * holder.scale.y,
-			holder.find_children("*", "MeshInstance3D", true, false)])
-		PropDetail.keep(holder)
+	if room.dial != null:
+		room.dial.landmark = null
+	if holder == null:
+		return
+	var mark := DialRoom.Mark.new()
+	mark.holder = holder
+	mark.scale = holder.scale
+	mark.tall = MapProps.extent_of(holder).size.y * holder.scale.y
+	mark.pieces = holder.find_children("*", "MeshInstance3D", true, false)
+	DialRoom.of(room).landmark = mark
+	PropDetail.keep(holder)
 
-static func thin(room: Node3D, holder: Node3D, end: float) -> void:
-	var kept: Array = room.get_meta(THINNED, [])
-	kept.append([weakref(holder), holder.scale, end])
-	room.set_meta(THINNED, kept)
+static func thin(room: MapRoomView, holder: Node3D, end: float) -> void:
+	var mark := DialRoom.Mark.new()
+	mark.holder = holder
+	mark.scale = holder.scale
+	mark.end = end
+	DialRoom.of(room).thinned.append(mark)
 	LabelKinds.held_changed()
 
-static func size_thinned(room: Node3D, dial: Dictionary, t_of: Callable) -> void:
-	for mark: Array in room.get_meta(THINNED, []):
-		var holder := (mark[0] as WeakRef).get_ref() as Node3D
-		if holder == null or not holder.is_inside_tree():
+static func size_thinned(row: DialRoom, dial: Dictionary, focus: Vector3, zoom: float) -> void:
+	for mark: DialRoom.Mark in row.thinned:
+		var holder: Node3D = mark.holder
+		if not is_instance_valid(holder) or not holder.is_inside_tree():
 			continue
-		var factor: float = DistanceDial.faded_at(dial, float(t_of.call(holder.global_position)), float(mark[2]))
-		var wanted: Vector3 = (mark[1] as Vector3) * maxf(factor, 0.001)
+		var factor: float = DistanceDial.faded_at(dial, DistanceDial.t_at(dial, holder.global_position, focus, zoom), mark.end)
+		var wanted: Vector3 = mark.scale * maxf(factor, 0.001)
 		if not holder.scale.is_equal_approx(wanted):
 			holder.scale = wanted
 		holder.visible = factor > 0.001
 
-static func size_landmark(room: Node3D, factor: float) -> void:
-	var mark: Array = room.get_meta(LANDMARK)
-	var holder := (mark[0] as WeakRef).get_ref() as Node3D
-	var wanted: Vector3 = (mark[1] as Vector3) * factor
-	if holder == null or holder.scale.is_equal_approx(wanted):
+static func size_landmark(row: DialRoom, factor: float) -> void:
+	var mark: DialRoom.Mark = row.landmark
+	var wanted: Vector3 = mark.scale * factor
+	if not is_instance_valid(mark.holder) or mark.holder.scale.is_equal_approx(wanted):
 		return
-	holder.scale = wanted
-	for piece: Variant in mark[3]:
+	mark.holder.scale = wanted
+	for piece: Node in mark.pieces:
 		if is_instance_valid(piece):
 			DrawReach.levels(piece as GeometryInstance3D, maxf(factor, 1.0))
 
@@ -70,9 +73,7 @@ static func keep(room: MapRoomView, batch: MultiMeshInstance3D, custom: PackedCo
 	var far: float = DialLevels.far_of(custom)
 	if ranks.is_empty() and far >= 1.0:
 		return
-	if room.dial == null:
-		room.dial = DialRoom.new(room)
-	room.dial.keep(batch, far, feet, ranks, int(batch.get_meta(BASE, 0)))
+	DialRoom.of(room).keep(batch, far, feet, ranks, int(batch.get_meta(BASE, 0)))
 
 static func feet_of(batch: MultiMeshInstance3D, poses: Array) -> AABB:
 	var custom: PackedColorArray = batch.get_meta(CUSTOM, PackedColorArray())

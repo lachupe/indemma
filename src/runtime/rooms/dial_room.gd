@@ -12,12 +12,27 @@ class Batch:
 	var share: float = 1.0
 	var shown: int = -2
 
+class Mark:
+	extends RefCounted
+	var holder: Node3D
+	var scale := Vector3.ONE
+	var end: float = 0.0
+	var tall: float = 0.0
+	var pieces: Array[Node] = []
+
 var room: Node3D
 var batches: Array[Batch] = []
 var plan := Rect2()
 var sized: bool = false
 var placed: bool = false
 var slot: int = -1
+var landmark: Mark = null
+var thinned: Array[Mark] = []
+
+static func of(view: MapRoomView) -> DialRoom:
+	if view.dial == null:
+		view.dial = DialRoom.new(view)
+	return view.dial
 
 func _init(of_room: Node3D) -> void:
 	room = of_room

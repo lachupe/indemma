@@ -996,9 +996,8 @@ static func redress(room: MapRoomView, id: int, children: Array[int], spec: Dict
 	var known: WeakRef = room.get_meta(CATALOGUE_META) if room.has_meta(CATALOGUE_META) else weakref(null)
 	HungOnRock.hang(holder, room, known.get_ref() as MapCatalogue, FrameBudget.AT_ONCE)
 	RockHeld.hold(holder, room)
-	var landmark: Array = room.get_meta(DialRanks.LANDMARK, [])
-	if not landmark.is_empty() and (landmark[0] as WeakRef).get_ref() == holder:
-		landmark[3] = holder.find_children("*", "MeshInstance3D", true, false)
+	if room.dial != null and room.dial.landmark != null and room.dial.landmark.holder == holder:
+		room.dial.landmark.pieces = holder.find_children("*", "MeshInstance3D", true, false)
 		PropDetail.keep(holder)
 	if room.sky == BakedRooms.UNDERGROUND:
 		RenderLayers.set_rock(holder, true)

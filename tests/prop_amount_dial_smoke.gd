@@ -46,22 +46,17 @@ func run() -> void:
 
 	check_cover(dial)
 
-	# DialRanks draws a thinning prop: whole near, hidden far, whole again near.
-	var room := Node3D.new()
+	var room := MapRoomView.new()
 	root.add_child(room)
 	var holder := Node3D.new()
 	holder.scale = Vector3.ONE * 0.7
 	room.add_child(holder)
 	DialRanks.thin(room, holder, 0.5)
-	var t: Array[float] = [0.0]
-	var t_of: Callable = func(_point: Vector3) -> float: return t[0]
-	DialRanks.size_thinned(room, dial, t_of)
+	DialRanks.size_thinned(room.dial, dial, holder.global_position, 0.0)
 	check(holder.visible and holder.scale.is_equal_approx(Vector3.ONE * 0.7), "near, a thinning prop stands whole: %s" % holder.scale)
-	t[0] = 1.0
-	DialRanks.size_thinned(room, dial, t_of)
+	DialRanks.size_thinned(room.dial, dial, holder.global_position, 1.0)
 	check(not holder.visible, "far, it is gone")
-	t[0] = 0.0
-	DialRanks.size_thinned(room, dial, t_of)
+	DialRanks.size_thinned(room.dial, dial, holder.global_position, 0.0)
 	check(holder.visible and holder.scale.is_equal_approx(Vector3.ONE * 0.7), "near again, whole again: %s" % holder.scale)
 	room.free()
 	print("prop amount dial smoke: %d kinds scatter %s" % [scattering, "FAILED" if failed else "OK"])

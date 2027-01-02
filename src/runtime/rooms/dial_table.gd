@@ -2,6 +2,7 @@ class_name DialTable
 extends RefCounted
 
 var rows: Array[DialRoom] = []
+var marked: Array[DialRoom] = []
 var focus := Vector3(INF, INF, INF)
 var zoom: float = 0.0
 var levels: bool = false
@@ -22,12 +23,15 @@ func add(row: DialRoom) -> void:
 		row.slot = rows.size()
 		rows.append(row)
 	row.placed = false
+	if (row.landmark != null or not row.thinned.is_empty()) and not row in marked:
+		marked.append(row)
 	if _band >= 0:
 		count(row)
 
 func remove(row: DialRoom) -> void:
 	if row == null or row.slot < 0:
 		return
+	marked.erase(row)
 	var last: DialRoom = rows.pop_back()
 	if last != row:
 		rows[row.slot] = last
@@ -38,6 +42,7 @@ func clear() -> void:
 	for row: DialRoom in rows:
 		row.slot = -1
 	rows.clear()
+	marked.clear()
 
 func follow(numbers: Dictionary, at: Vector3, band: int, on: bool, under: Transform3D) -> void:
 	if under != _under:

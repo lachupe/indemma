@@ -74,10 +74,8 @@ static func lay(view: MapRoomView) -> void:
 		if view.dial != null:
 			view.dial.stand(batch, DialRanks.feet_of(batch, poses))
 		batch.set_meta(META, s)
-	# The landmark is drawn by the dial at a share of its size as built (DialRanks.size_landmark()): as built is now the zone's.
-	var mark: Array = view.get_meta(DialRanks.LANDMARK, [])
-	if not mark.is_empty() and (mark[0] as WeakRef).get_ref() != null:
-		DialRanks.mark_landmark(view, (mark[0] as WeakRef).get_ref() as Node3D)
+	if view.dial != null and view.dial.landmark != null and is_instance_valid(view.dial.landmark.holder):
+		DialRanks.mark_landmark(view, view.dial.landmark.holder)
 
 ## Whether a view's batch named `label` is the room's dressing drawn at the zone's scale (not a worked hall's colonnade).
 static func scaled_batch(view: MapRoomView, label: String) -> bool:

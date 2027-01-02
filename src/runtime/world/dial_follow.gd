@@ -48,8 +48,7 @@ func follow(window: MapWindow, focus: Vector3, size: float, first_person: bool, 
 		window.revision if window != null else 0] + LabelKinds.view_of(camera if holding else null)
 	if held != _held:
 		_held = held
-		hold_landmarks(window, dial, focus, zoom, camera if holding else null)
-		hold_thinned(window, dial, focus, zoom)
+		hold_marked(window, dial, focus, zoom, camera if holding else null)
 		if window != null:
 			BuildingFront.hold_structures(window.space_roots_drawn().values(), dial, focus, zoom)
 	if absf(zoom - _zoom_sent) > 0.0005:
@@ -76,27 +75,17 @@ static func held_rule(dial: Dictionary, focus: Vector3, zoom: float) -> Callable
 	return func(point: Vector3, pixels: float) -> float:
 		return DistanceDial.held(dial, DistanceDial.t_at(dial, point, focus, zoom), pixels)
 
-static func hold_landmarks(window: MapWindow, dial: Dictionary, focus: Vector3, zoom: float, camera: Camera3D) -> void:
+static func hold_marked(window: MapWindow, dial: Dictionary, focus: Vector3, zoom: float, camera: Camera3D) -> void:
 	if window == null:
 		return
-	for view: Variant in window.views.values():
-		if not is_instance_valid(view) or not (view as Node).has_meta(DialRanks.LANDMARK):
+	for row: DialRoom in window.dial_table.marked:
+		DialRanks.size_thinned(row, dial, focus, zoom)
+		var mark: DialRoom.Mark = row.landmark
+		if mark == null or not is_instance_valid(mark.holder) or not mark.holder.is_inside_tree():
 			continue
-		var mark: Array = (view as Node).get_meta(DialRanks.LANDMARK)
-		var holder := (mark[0] as WeakRef).get_ref() as Node3D
-		if holder == null or not holder.is_inside_tree():
-			continue
-		var at: Vector3 = holder.global_position
-		DialRanks.size_landmark(view as Node3D, 1.0 if camera == null else
-			DistanceDial.landmark_at(dial, DistanceDial.t_at(dial, at, focus, zoom), ReadableSize.pixels_tall(camera, at, float(mark[2]))))
-
-static func hold_thinned(window: MapWindow, dial: Dictionary, focus: Vector3, zoom: float) -> void:
-	if window == null:
-		return
-	var t_of: Callable = func(point: Vector3) -> float: return DistanceDial.t_at(dial, point, focus, zoom)
-	for view: Variant in window.views.values():
-		if is_instance_valid(view) and (view as Node).has_meta(DialRanks.THINNED):
-			DialRanks.size_thinned(view as Node3D, dial, t_of)
+		var at: Vector3 = mark.holder.global_position
+		DialRanks.size_landmark(row, 1.0 if camera == null else
+			DistanceDial.landmark_at(dial, DistanceDial.t_at(dial, at, focus, zoom), ReadableSize.pixels_tall(camera, at, mark.tall)))
 
 static func holds_here(window: MapWindow) -> bool:
 	if window == null or window.catalogue == null:

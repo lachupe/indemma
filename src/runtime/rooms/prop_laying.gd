@@ -126,7 +126,8 @@ func _gather() -> void:
 	had_columns = not room.loose_hall_columns.is_empty()
 	room.loose_hall_columns.clear()
 	room.set_meta(PropFates.META, fates)
-	room.remove_meta(DialRanks.THINNED)
+	if room.dial != null:
+		room.dial.thinned.clear()
 	room.banned_styles = PropLooks.banned_styles(catalogue.layout.space_of(room.id))
 	var said: Dictionary = RoomWords.room_texts(catalogue, room.id)
 	room.water_runs = WordLists.rx("fountain.RUNS").search("%s. %s" % [said["description"], ". ".join(PackedStringArray(said["contents"]))]) != null

@@ -199,8 +199,7 @@ func check_landmark(dial: Dictionary) -> void:
 			check(size >= floor_ - 1e-6 and size <= most + 1e-6, "a landmark is drawn between its floor and its most (t %.1f, %.1f px)" % [t, seen])
 			if t >= ramp:
 				check(size * seen >= minf(pixels, seen * most) - 1e-3, "a landmark is never under its pixels on screen (t %.1f, %.1f px)" % [t, seen])
-	# Drawn at a size: its scale that size of its own, its meshes' detail for it; drawn as far as its room.
-	var room := Node3D.new()
+	var room := MapRoomView.new()
 	var mesh := statue.get_child(0) as MeshInstance3D
 	mesh.visibility_range_end = 70.0
 	room.add_child(statue)
@@ -208,7 +207,7 @@ func check_landmark(dial: Dictionary) -> void:
 	DialRanks.mark_landmark(room, statue)
 	check_eq(mesh.visibility_range_end, 0.0, "a landmark is drawn as far as its room")
 	for factor: float in [3.0, 0.8, 1.0]:
-		DialRanks.size_landmark(room, factor)
+		DialRanks.size_landmark(room.dial, factor)
 		check(statue.scale.is_equal_approx(Vector3.ONE * 1.2 * factor), "a landmark is drawn at its size (%.1f)" % factor)
 		check(mesh.lod_bias >= factor - 1e-6 and mesh.lod_bias >= 1.0, "a landmark's lod_bias covers its scale (%.1f)" % factor)
 	room.free()
