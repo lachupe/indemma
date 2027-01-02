@@ -58,3 +58,7 @@ Status / next action / blockers: <per-ticket result>
 
 Reuse the batch's deduplicated checks, one gate and one handoff/landing. Keep this
 ticket's evidence, undo and visual status distinct; headless green alone is not done.
+
+## Found 2027-01-02
+
+Seen from outside in the 3919, 119803, 3923 and 3856 overviews; from inside there is a plank ceiling. Left over from MAPEDIT.1843 (closed on the user's word). Needs a bake. Pictures: storage/topics/mapedit-handover-0102/pictures/req2.
