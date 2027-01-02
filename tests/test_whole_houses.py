@@ -16,7 +16,7 @@ from bake.shared import manifest, outer_crowns  # noqa: E402
 from bake.tools import place_walls_census  # noqa: E402
 from bake.ways import way_records  # noqa: E402
 from tools import house_drawers  # noqa: E402
-from tools.house_lab import checks, door_view, floor_water, homes, laid_town, split_boards, whole_houses, whole_plan, whole_record, whole_size  # noqa: E402
+from tools.house_lab import checks, door_view, floor_water, homes, kept_storeys, laid_town, split_boards, whole_houses, whole_plan, whole_record, whole_size  # noqa: E402
 
 STEP, JOINT = 0.1, 0.02
 SIDES = {"north": (0, -1), "south": (0, 1), "east": (1, 1), "west": (1, -1)}
@@ -310,7 +310,9 @@ class WholeHouses(unittest.TestCase):
         return roof_pending(said, self.world.rooms[room]["sky"], self.baked_readings, self.current_readings)
 
     def test_a_house_fills_one_roofed_room_and_nothing_else_draws_it(self):
-        others = [self.world.bree, self.world.fornost, self.world.room_crowns, self.world.towers]
+        kept = {room for room, form in whole_plan.forms().items() if "crown_kept" in form}
+        self.assertLessEqual(kept, {room for room, made in self.shared.items() if made.replaces == "fornost_crown"})
+        others = [self.world.bree, set(self.world.fornost) - kept, self.world.room_crowns, self.world.towers]
         baked = {room for plot in laid_town.baked("edges.json.gz")["plots"] for room in plot["rooms"]} - set(self.shared)
         head, _ = place_walls_census.read_pieces(str(laid_town.WORLD / "side_pieces.bin"))
         inside_only = {room for edge in head["inside_only"] for room in str(edge).replace(":", "|").split("|")}
@@ -485,7 +487,7 @@ class WholeHouses(unittest.TestCase):
     def test_every_wall_meets_the_roof(self):
         for room, plan in self.plans.items():
             roof = [dict(row, local={"origin": row["origin"]}) for row in plan["placements"] if row["part"] in ROOFING and row["shape"] == "hull"]
-            high_walls = boxes(plan["placements"], {"mono_wall"})
+            high_walls = boxes(plan["placements"], {"mono_wall"} | ({"base_course"} if "crown_kept" in whole_plan.forms()[room] else set()))
             for side, (across, sign) in SIDES.items():
                 low, high = whole_plan.Body(*plan["body"]).reach(side)
                 gaps = []
@@ -504,8 +506,12 @@ class WholeHouses(unittest.TestCase):
             stacks = [row for row in plan["placements"] if row["part"] == "chimney"]
             text = self.world.rooms[room]["text"]
             with self.subTest(room=room):
-                self.assertEqual(len(stacks), int("hearth" in plan))
                 form = whole_plan.forms()[room]
+                if "crown_kept" in form:
+                    self.assertNotIn("hearth", plan)
+                    self.assertEqual(stacks, [row for row in kept_storeys.share(room) if row["part"] == "chimney"])
+                    continue
+                self.assertEqual(len(stacks), int("hearth" in plan))
                 if re.search(r"fireplace|hearth|chimney", text):
                     self.assertTrue("hearth" in form or any(re.search(r"fireplace|hearth", said["words"]) for said in form["not_shown"]))
                 if stacks:

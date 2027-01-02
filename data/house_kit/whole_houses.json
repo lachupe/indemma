@@ -499,6 +499,14 @@
   },
   {
    "rooms": [
+    "3882"
+   ],
+   "key": "mume:5248595",
+   "frame": "space:fornost-erain",
+   "design": "3882"
+  },
+  {
+   "rooms": [
     "112969"
    ],
    "key": "mume:4032280",
