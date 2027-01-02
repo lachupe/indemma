@@ -6,8 +6,11 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 track: "Shaders"
+verification: {"scenario": "No sine hash left in any shader; snow, fire, canopy and horizon patterns compared beside today on Vulkan and OpenGL"}
+topic_plan: "docs/plan/shader-track.md"
+fast_check: "Contract test forbidding the sine hash in every shader file"
+deep_check: "Pictures of roof snow, fire, far canopy and horizon on Vulkan and OpenGL"
 ---
 
 # FIX.2570 — Six shaders still use the sine hash beside the shared integer hash: replace them and forbid the old one
