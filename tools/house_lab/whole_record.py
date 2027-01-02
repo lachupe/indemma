@@ -108,6 +108,7 @@ FIELDS: dict[str, tuple[Callable[[object], bool], str]] = {
     "dormers": COUNT,
     "window_limits": (by_side(whole), "a whole number from 0 for each named side"),
     "window_shape": one_of(*SHAPES),
+    "window_frame": one_of("timber"),
     "view": (text, "the name of a view"),
     "plains": (lambda value: isinstance(value, bool), "true or false"),
     "bare_earth": (lambda value: isinstance(value, dict) and set(value) == {"door_depth", "around"}, "a door_depth and the patches around"),
