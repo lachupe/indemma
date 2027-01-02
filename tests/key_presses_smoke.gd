@@ -164,6 +164,12 @@ func rules() -> void:
 	check(commands_of(presses.press(down("X"), play)) == ["north"], "an unbound key pressed over W sends W too")
 	check(commands_of(presses.release(up("W"))).is_empty(), "once")
 	presses.release(up("X"))
+	presses.press(down("W"), play)
+	presses.press(down("E"), play)
+	check(commands_of(presses.press(down("D"), play)) == ["east"], "D pressed over W and E held together: D alone, the pair still makes its combo")
+	check(commands_of(presses.release(up("E"))) == ["wield pounding"], "and E let go runs the combo")
+	presses.release(up("D"))
+	check(commands_of(presses.release(up("W"))).is_empty(), "and W nothing more")
 	var sent: Array[String] = []
 	for key: String in ["W", "A", "W", "D", "W"]:
 		sent.append_array(commands_of(presses.press(down(key), play)))

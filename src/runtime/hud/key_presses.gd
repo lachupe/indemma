@@ -136,13 +136,19 @@ func _overtaken(event: InputEventKey) -> Array[Dictionary]:
 	if InputBindings.Chord.modifier_of(event.keycode) != KEY_NONE:
 		return run
 	for hold: HeldKeys.Hold in held.holds:
-		if not hold.collected or hold.ran or hold.spoiled or not combo_of(hold.press, event).is_empty():
+		if not hold.collected or hold.ran or hold.spoiled or not combo_of(hold.press, event).is_empty() or _joined(hold):
 			continue
 		hold.ran = true
 		var command: String = str(bindings.press_binding(hold.context, hold.press).get("command", ""))
 		if not command.is_empty():
 			run.append({"command": command, "context": hold.context, "hold": null})
 	return run
+
+func _joined(hold: HeldKeys.Hold) -> bool:
+	for other: HeldKeys.Hold in held.holds:
+		if other != hold and other.collected and not combo_of(hold.press, other.press).is_empty():
+			return true
+	return false
 
 func _finish(hold: HeldKeys.Hold, cancelled: bool) -> Array[Dictionary]:
 	var run: Array[Dictionary] = []
