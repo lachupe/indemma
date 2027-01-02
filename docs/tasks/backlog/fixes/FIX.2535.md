@@ -49,3 +49,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## What MAPEDIT.1854 needs from it, 2027-01-02
+
+1. In frame_land.make() a stream room on a stated hillside takes its surface and bed from the slope at each point; no single level per body. 2. frame_hill.lay() stops skipping the water points of such a stream; the pool of 22010 (the fountain) stays level on the crown. 3. It must hold for a crown of about 1.6 m (22013 climbs to 1.05 m): rooms 22009, 22010, 21996 on the crown, the stream 22008, 21972, 21973 from there to the foot. 4. At 22008 the surface meets the crown's height, so 22009 beside it need not fall 1.6 m in half a room (0.2, over the limit 0.175). No hand row is needed from that work: the crown's statement in layout_hand.json and the tree ladders stay with MAPEDIT.1854.
