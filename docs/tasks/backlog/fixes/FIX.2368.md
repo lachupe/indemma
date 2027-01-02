@@ -6,7 +6,6 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "Bugfixing"
-requests: ["MAPEDIT.1580"]
 track: "Bugfixing"
 verification: {"visual": "No black shape stands outside the rock from the capture rooms"}
 topic_plan: "self"
@@ -18,6 +17,7 @@ worktree: "mume3d-bf-2368"
 assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2368", "branch": "fix/2368-openings-bake-1230", "started": "2026-12-30T08:22:59Z"}
 implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing", "Bugfixing worker (Sonnet)", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 review: {"reviewer": "Opus reviewer a9eeff284ee0a5d16 (independent, read only)", "model": "opus", "day": "2026-12-30", "sha": "8b2d89ea30c0", "verdict": "land", "check": ["waterfalls_smoke"], "remaining": "part a: the opening at 1384 north stands before its face; the count of mouths of that kind", "source": "storage/topics/bugfixing-1230/review-302.md", "topic": {}, "recorded_by": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a"}
+requests: ["MAPEDIT.1580", "967c2731a6d4394c7f185790781b400f"]
 ---
 
 # FIX.2368 — A black sheet hangs in the air over the waterfall out of 100528, and its foam line floats above the pool of 104381
