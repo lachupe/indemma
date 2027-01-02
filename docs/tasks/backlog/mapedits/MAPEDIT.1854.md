@@ -6,7 +6,10 @@ priority: "P3"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "the path climbs to a level crown at 21996, 22010 and 22009"}
+topic_plan: "self"
+fast_check: "test_hillside"
+deep_check: "the rooms seen after the bake"
 ---
 
 # MAPEDIT.1854 — Caras Galadhon: the ground sinks back at 22014, 22011, 22009 and 21994 to 21996 where the words climb to the hill's crown
