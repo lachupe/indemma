@@ -119,6 +119,7 @@ PIT_EDGE = 0.5
 STEP_OUT = 0.1              # units out past an edge of the rock's top its step is looked for (a hair: where the cap meets the wall's top at a sharp corner a wider look passed both)
 STEP_DROP = 1.5             # units the top may stand over what lies past its edge (the cap over the rim it covers, a ledge)
 STEP_VOID = 0.35            # units an edge with nothing past it may stand over the rock's foot
+STEP_MEETS = 0.4           # units within which an edge of carved rock's top meets a wall of it
 STEP_NEAR = 8.0             # units round an edge within which a room's floor counts for the rock's foot
 STEP_LEAST = 2              # steps a room needs to count (one may graze a corner)
 END_KEEP = 0.6              # units round a way out's flat end (field.way_end()) where the rock's top may end: the way walks on out there
@@ -1079,11 +1080,11 @@ def rim_steps(place, storey, view, cuts=()):
     key = np.sort(e, axis=1)
     _u, inverse, count = np.unique(key, axis=0, return_inverse=True, return_counts=True)
     lone = (count[inverse.reshape(-1)] == 1) & np.tile(owner != FLOOR, 3)
-    e, third = e[lone], third[lone]
+    e, third, mine = e[lone], third[lone], np.tile(owner, 3)[lone]
     a, b, c = v[e[:, 0]], v[e[:, 1]], v[third]
     rise = np.abs(a[:, 1] - b[:, 1])
     flat = rise < UPRIGHT * np.maximum(np.linalg.norm(a - b, axis=1), 1e-9)
-    a, b, c = a[flat], b[flat], c[flat]
+    a, b, c, mine = a[flat], b[flat], c[flat], mine[flat]
     mid = (a + b) / 2
     ex, ez = b[:, 0] - a[:, 0], b[:, 2] - a[:, 2]
     size = np.maximum(np.hypot(ex, ez), 1e-9)
@@ -1099,7 +1100,7 @@ def rim_steps(place, storey, view, cuts=()):
         along = (mid[:, 0] > lo_x - ON_CUT) & (mid[:, 0] < hi_x + ON_CUT) & (mid[:, 2] > lo_z - ON_CUT) & (mid[:, 2] < hi_z + ON_CUT)
         fine |= along & ((np.abs(mid[:, 0] - lo_x) < ON_CUT) | (np.abs(mid[:, 0] - hi_x) < ON_CUT)
                          | (np.abs(mid[:, 2] - lo_z) < ON_CUT) | (np.abs(mid[:, 2] - hi_z) < ON_CUT))
-    mid, qx, qz = mid[~fine], qx[~fine], qz[~fine]
+    mid, qx, qz, mine = mid[~fine], qx[~fine], qz[~fine], mine[~fine]
     under = highest_under(qx, qz, view, (FLOOR, WALLS, RIM_CAP, END))
     foot = np.full(len(mid), np.inf)
     for r in place.on(storey):
@@ -1109,7 +1110,32 @@ def rim_steps(place, storey, view, cuts=()):
     foot = np.where(np.isfinite(foot), foot, mid[:, 1])
     over = np.where(np.isfinite(under), mid[:, 1] - under, mid[:, 1] - foot)
     bad = np.where(np.isfinite(under), over > STEP_DROP, over > STEP_VOID)
+    bad[bad] = ~at_carved(place, storey, mid[bad], mine[bad], view)
     return [(float(m[0]), float(m[2]), float(m[1]), round(float(o), 2)) for m, o in zip(mid[bad], over[bad])]
+
+
+def at_carved(place, storey, mid, mine, view):
+    """Whether each edge (its middle, its batch) is one of carved rock (bake/cave_shell/carved.py), whose top is cut through it, the two sharing
+    no points: an edge of the top at a wall, within STEP_MEETS, or a wall's that goes on over the top's height."""
+    from bake.cave_shell import carved, worn
+    out = np.zeros(len(mid), bool)
+    f = StoreyField(place, storey)
+    if not len(mid) or not worn.on(f):
+        return out
+    some = np.flatnonzero(worn.shares_at(f, mid[:, 0], -mid[:, 2]) > carved.KEPT)
+    for own, other, reach in ((RIM_CAP, WALLS, STEP_MEETS), (WALLS, HIGH, 2.0 / WELD)):
+        at = some[mine[some] == own]
+        if not len(at) or other not in view or not len(view[other][1]):
+            continue
+        v, t = view[other]
+        low, high = mid[at].min(axis=0) - reach, mid[at].max(axis=0) + reach
+        t = t[((v[t].max(axis=1) >= low) & (v[t].min(axis=1) <= high)).all(axis=1)]
+        pts = surface_points(v, t)
+        pts = pts[np.argsort(pts[:, 0], kind="stable")]
+        for k in at:
+            a, b = np.searchsorted(pts[:, 0], [mid[k, 0] - reach, mid[k, 0] + reach])
+            out[k] = bool((np.linalg.norm(pts[a:b] - mid[k], axis=1) <= reach).any())
+    return out
 
 
 def stray_shards(view):
@@ -1131,6 +1157,7 @@ def seam_gaps(rect, patch, main):
     ends = band_ends(v, t)
     if not len(ends):
         return []
+    ends = ends[~overlapped(v, t, ends)]
     x0, z0, x1, z1 = min(rect[0], rect[2]), min(rect[1], rect[3]), max(rect[0], rect[2]), max(rect[1], rect[3])
     mid = ends.mean(axis=1)
     edge = np.minimum.reduce([np.abs(mid[:, 0] - x0), np.abs(mid[:, 0] - x1), np.abs(mid[:, 2] - z0), np.abs(mid[:, 2] - z1)])
@@ -1147,6 +1174,20 @@ def seam_gaps(rect, patch, main):
         gap = float(np.min(np.linalg.norm(pts - m, axis=1)))
         if gap > SEAM_GAP:
             out.append((float(m[0]), float(m[2]), float(m[1]), round(gap, 2)))
+    return out
+
+
+def overlapped(v, t, ends):
+    """Which ends of the wall band `v`, `t` another piece of it runs past, within SEAM_GAP: carved rock and the plain wall it goes on in share no
+    points."""
+    from bake.cave_shell.carved_mesh import pieces
+    piece = pieces(len(v), t)
+    out = np.zeros(len(ends), bool)
+    at = {tuple(p): k for k, p in enumerate(v.tolist())}
+    for k, (a, b) in enumerate(ends):
+        mid, own = (a + b) / 2, piece[at[tuple(a.tolist())]]
+        near = t[(np.abs(v[t].mean(axis=1) - mid).max(axis=1) < 4.0) & (piece[t[:, 0]] != own)]
+        out[k] = len(near) > 0 and bool((np.linalg.norm(surface_points(v, near) - mid, axis=1) <= SEAM_GAP).any())
     return out
 
 

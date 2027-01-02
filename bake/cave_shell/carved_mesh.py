@@ -5,7 +5,7 @@ import ctypes
 
 import numpy as np
 
-from bake.cave_shell import mesh, worn
+from bake.cave_shell import mesh, ways, worn
 from bake.cave_shell.distinct import distinct
 from bake.shared import native
 
@@ -16,6 +16,8 @@ SKIRT = 0.7               # units back into the rock of the strip along a seam's
 RAYS = 128
 BEHIND = 2.0              # units ahead past a triangle's back within which rock still stops the eye
 EYE = 1.7
+WALK_STEP, WALK_HIGH = 1.5, (0.6, 1.2, 2.0)     # units between the points of a way, and over the ground, at which it is looked along
+WALK_STOPS = ("walls", "walls_high", "ceiling", "dark", "rim", "cap")
 WAYS_SEEN = tuple((np.cross(ahead, up), np.array(up), np.array(ahead)) for ahead, up in (
     ((1.0, 0, 0), (0, 1.0, 0)), ((-1.0, 0, 0), (0, 1.0, 0)), ((0, 0, 1.0), (0, 1.0, 0)), ((0, 0, -1.0), (0, 1.0, 0)), ((0, 1.0, 0), (1.0, 0, 0)), ((0, -1.0, 0), (1.0, 0, 0))))
 
@@ -63,6 +65,55 @@ def leaks(f, plain, parts):
         passed = (open_rays(parts, eye) > 0) & (open_rays(plain, eye) == 0)
         if passed.any():
             found.append((r.id, int(passed.sum())))
+    return found
+
+
+def met(v, tri, a, b):
+    """How many of the triangles the segment from shell point `a` to `b` passes through."""
+    p, e1, e2 = v[tri[:, 0]], v[tri[:, 1]] - v[tri[:, 0]], v[tri[:, 2]] - v[tri[:, 0]]
+    h = np.cross(b - a, e2)
+    det = (e1 * h).sum(axis=1)
+    det = np.where(np.abs(det) > 1e-12, det, np.inf)
+    s = a - p
+    q = np.cross(s, e1)
+    u, w, k = (s * h).sum(axis=1) / det, (q @ (b - a)) / det, (e2 * q).sum(axis=1) / det
+    return int(((u >= 0) & (w >= 0) & (u + w <= 1) & (k > 0) & (k < 1) & np.isfinite(det)).sum())
+
+
+def walked(f):
+    """The storey's ways as lines of shell points at each of WALK_HIGH over the ground, those out of a mouth as far as it goes, and up and down
+    through each opening that shows."""
+    for x0, y0, x1, y1 in [*f.lines, *getattr(f, "cut_lines", []), *(mesh.fields.mouth_line(r, d) for r, d, _outside in f.mouths)]:
+        n = max(int(np.ceil(np.hypot(x1 - x0, y1 - y0) / WALK_STEP)), 1) + 1
+        x, y = np.linspace(x0, x1, n), np.linspace(y0, y1, n)
+        ground = mesh.floor_field(f, x, y, f(x, y), mesh.seed_of(f))
+        for high in WALK_HIGH:
+            yield np.stack([x, ground + high, -y], axis=1)
+    for (x0, y0, x1, y1), up in [(box, -1.0) for _room, box in ways.shaft_boxes(f.place, f.storey)] + [(box, 1.0) for _room, box in ways.up_boxes(f.place, f.storey)]:
+        x, y = np.array([(x0 + x1) / 2.0]), np.array([(y0 + y1) / 2.0])
+        ground, roof = (float(a[0]) for a in mesh.heights(f, x, y))
+        yield np.array([[x[0], h, -y[0]] for h in ((ground + EYE, ground - 1.0) if up < 0 else (ground + EYE, roof + 1.0))])
+
+
+def blocked(f, plain, parts):
+    """[(x, height, z)] of the steps of the ways (walked()) that carved rock stands across where the plain rock does not."""
+    def solid(of):
+        names = [n for n in WALK_STOPS if n in of and len(of[n][2])]
+        at = np.cumsum([0] + [len(of[n][0]) for n in names])
+        return np.concatenate([of[n][0] for n in names]), np.concatenate([np.asarray(of[n][2]).reshape(-1, 3) + k for n, k in zip(names, at, strict=False)])
+
+    def near(v, tri, low, high):
+        x, h, z = (v[:, k][tri] for k in range(3))
+        return tri[(x.max(1) >= low[0]) & (x.min(1) <= high[0]) & (z.max(1) >= low[2]) & (z.min(1) <= high[2]) & (h.max(1) >= low[1]) & (h.min(1) <= high[1])]
+    (v, tri), (pv, pt) = solid(parts), solid(plain)
+    found = []
+    for line in walked(f):
+        low, high = line.min(axis=0), line.max(axis=0)
+        mine = near(v, tri, low, high)
+        if not len(mine):
+            continue
+        was = near(pv, pt, low, high)
+        found += [tuple(np.round((a + b) / 2, 1).tolist()) for a, b in zip(line[:-1], line[1:], strict=True) if met(v, mine, a, b) and not met(pv, was, a, b)]
     return found
 
 

@@ -253,8 +253,9 @@ def noise(p, seed):
 
 
 def off_ways(f, x, y):
-    """Units plan points lie off the storey's walking lines and its rooms' middles, past what each keeps clear."""
-    off = f.near_lines(x, y, f.lines) - WAY_CLEAR if f.lines else np.full(len(x), 99.0)
+    """Units plan points lie off the storey's walking lines, its hidden ways' too, and its rooms' middles, past what each keeps clear."""
+    lines = [*f.lines, *f.secret_lines]
+    off = f.near_lines(x, y, lines) - WAY_CLEAR if lines else np.full(len(x), 99.0)
     for r in f.members:
         off = np.minimum(off, np.hypot(x - r.centre[0], y - r.centre[1]) - MIDDLE_CLEAR)
     return off

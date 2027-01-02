@@ -86,10 +86,12 @@ def told_at(f, x, y):
 
 
 def calm_at(f, x, y):
-    """How much of the form is kept at plan points by an opening, a way's end, a shaft, a pit, the face of the rock round a bridge or one
+    """How much of the form is kept at plan points by an opening, a way's end, a mouth, a shaft, a pit, the face of the rock round a bridge or one
     dressed for wall art: none there."""
     from bake.cave_shell import mesh, ways
     near = ways.openings_field(x, y, f.kept("worn_openings", lambda: openings_of(f)))
+    if f.mouths:
+        near = np.minimum(near, f.near_lines(x, y, [mesh.fields.mouth_line(r, d) for r, d, _outside in f.mouths]))
     faces = f.kept("worn_decks", lambda: mesh.deck_lines(f))
     if faces:
         near = np.minimum(near, f.near_lines(x, y, faces))

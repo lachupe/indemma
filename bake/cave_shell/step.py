@@ -206,6 +206,7 @@ def tiles_task(place_bytes, spots, storey, cuts, aprons):
     parts = carved.carve(f, plain)
     out = {"triangles": sum(len(tri) for _, _, tri in parts.values()), "tiles": []}
     out["leaks"] = carved_mesh.leaks(f, plain, parts) if worn.on(f) else []
+    out["blocked"] = carved_mesh.blocked(f, plain, parts) if worn.on(f) else []
     out["loose"] = [[round(float(c), 1) for c in m] for m in holes]
     out["folds"] = len(folds)
     if f.worked:

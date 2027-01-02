@@ -12,7 +12,7 @@ import time
 import numpy as np
 
 from bake.cave_shell import field as fields
-from bake.cave_shell import mesh, surface, worn
+from bake.cave_shell import mesh, surface, ways, worn
 from bake.cave_shell.carved_mesh import borders, joined, pieces, skirt, split_at, thinned
 from bake.cave_shell.carved_volume import COARSE, MARGIN, OVER, SIDE, UNDER, Block, dripstones, most, sampled, top_at, volume_of
 from bake.cave_shell.distinct import distinct
@@ -27,9 +27,11 @@ DARKEST, LIGHTEST = 0.35, 1.3   # how light the deepest crevice stays, and how m
 LOST, FADES = 0.04, 5.0     # how light a roof the words call unseen stays, and the units under it over which the rock fades
 HOLLOW_FULL, HOLLOW_PAST, ROOF_OVER = 2.0, 4.0, 1.5     # units round a lower hollow within which the rock over it is lifted, and how far over its roof
 TOP_STEP, TOP_PAST, TOP_LAP = 0.3, 7.0, 0.05
-TOP_LONGEST = 1.6
+FOOT_UP, COLUMN, OVERHANG = 0.8, 5, 0.5     # how the rock under a top is looked at: units over the ground from, at how many heights, and how far it may hang over at the plain wall
+TOP_LONGEST, TOP_PARTED = 1.6, 0.4     # units a side of a triangle of the top, and of one across the edge of the carved one
 STANDS = 0.2                # units before the carved rock over which a plain wall near a seam gives way to it
 INTO_ROCK, SUNK = 0.7, 0.3  # units into the rock a seam's strip goes, where it finds as much there
+OPEN_ROUND = 0.9            # units round an opening in the floor to where the plain floor is whole
 LAID = 0.3                  # units within which of a grid's point the plain floor covers it
 
 
@@ -44,13 +46,35 @@ class Sheet:
         self.rows, self.at = [], 0
         self.floors, self.tops = [], []
         self.sunk = {name: np.zeros(len(parts[name][0])) for name in ROCK if name in parts}
-        self.gone = {name: np.zeros(len(parts[name][0]), bool) for name in (*ROCK, "rim", "cap") if name in parts}
+        self.gone = {name: np.zeros(len(parts[name][0]), bool) for name in ROCK if name in parts}
+        self.cut = []
 
     def add(self, vol, blocks):
         for block in blocks:
             v, cell, n, shade, _scale, tri = block.surface()
             self.rows.append((v, cell, n, shade, vol.read(vol.share, v), vol.read_plan(vol.lost, v), tri + self.at))
             self.at += len(v)
+
+    def untopped(self, v, n, tri):
+        """A plain top less what the carved one takes the place of (cut_top()); a triangle across its edge is parted small first."""
+        def within(v):
+            p, out = plan_of(v), np.zeros(len(v), bool)
+            for core, x, y, some in self.cut:
+                mine = np.flatnonzero(in_core(core, p))
+                i, j = (np.clip(np.rint((p[mine, k] - b[0]) / TOP_STEP).astype(int), 0, len(b) - 1) for k, b in enumerate((x, y)))
+                out[mine] = some[j, i]
+            return out
+        whole = []
+        while len(tri):
+            corners = v[tri]
+            long = np.linalg.norm(corners - np.roll(corners, 1, axis=1), axis=2).max(axis=1)
+            gone = within(v)[tri]
+            whole.append((v, n, tri[~gone.any(axis=1) & (long <= TOP_LONGEST) | ~gone.all(axis=1) & (long <= TOP_PARTED)]))
+            v, n, tri = quartered(v, n, tri[(long > TOP_LONGEST) | (long > TOP_PARTED) & gone.any(axis=1) & ~gone.all(axis=1)])
+        out = whole[0]
+        for more in whole[1:]:
+            out = joined(out, more)
+        return kept(*out)
 
     def joined(self):
         """(points, normals, [shade, share, the height over which the rock is lost in darkness], triangles)."""
@@ -135,10 +159,9 @@ def carved(f, parts):
     f.carved_shade = Shade(shell, shade)
     for more in sheet.floors:
         add(out, "floor", *more)
-    for name, rule in (("rim", "any"), ("cap", "all")):
+    for name in ("rim", "cap"):
         if name in parts and len(parts[name][2]):
-            pt = np.asarray(parts[name][2]).reshape(-1, 3)
-            out[name] = kept(*parts[name][:2], pt[~getattr(sheet.gone[name][pt], rule)(axis=1)])
+            out[name] = sheet.untopped(*parts[name][:2], np.asarray(parts[name][2]).reshape(-1, 3))
     for more in sheet.tops:
         add(out, "cap", *more)
     say("parts", {k: len(p[2]) for k, p in out.items()})
@@ -153,6 +176,16 @@ def plan_of(v):
 def in_core(core, p):
     at = p[:, :2] / COARSE
     return (at >= core[:2]).all(axis=1) & (at < core[2:]).all(axis=1)
+
+
+def quartered(v, n, tri):
+    """Triangles parted in four at the middles of their sides."""
+    a, b, c = (tri[:, k] for k in range(3))
+    side = np.sort(np.concatenate([np.stack(ab, axis=1) for ab in ((a, b), (b, c), (c, a))]), axis=1)
+    new, at = np.unique(side, axis=0, return_inverse=True)
+    ab, bc, ca = at.reshape(3, -1) + len(v)
+    tri = np.concatenate([np.stack(row, axis=1) for row in ((a, ab, ca), (ab, b, bc), (ca, bc, c), (ab, bc, ca))])
+    return np.concatenate([v, v[new].mean(axis=1)]), np.concatenate([n, n[new].mean(axis=1)]), tri
 
 
 def kept(v, n, tri):
@@ -187,7 +220,7 @@ def more_floor(ground, vol, core):
     hollow = hollow.reshape(X.shape)
     wide = most(hollow.astype(float), step) > 0
     cells = wide[:-1, :-1] | wide[1:, :-1] | wide[:-1, 1:] | wide[1:, 1:]
-    laid = covered(ground, vol)
+    laid = covered(ground, vol) | open_down(vol.f, X, Y)
     bare = ~(laid[:-1, :-1] & laid[1:, :-1] & laid[:-1, 1:] & laid[1:, 1:])
     cells &= most(bare.astype(float), step) > 0
     cells &= core_cells(core, vol.x, vol.y, step)
@@ -197,6 +230,13 @@ def more_floor(ground, vol, core):
     used, tri = np.unique(tri, return_inverse=True)
     v, tri = v[used], tri.reshape(-1, 3)
     return v, mesh.normals(v, tri), tri
+
+
+def open_down(f, X, Y):
+    """Which plan points a way down's shaft or a void's column leaves without a floor, and the floor's own edge round it."""
+    downs = [box for _room, box in ways.shaft_boxes(f.place, f.storey)]
+    open_ = ways.openings_field(X, Y, downs) < OPEN_ROUND
+    return open_ | (f.shaft(X, Y) < OPEN_ROUND) if f.shaft else open_
 
 
 def covered(ground, vol):
@@ -218,14 +258,15 @@ def cut_top(vol, core, parts, sheet):
     off, top = vol.read_plan(vol.F, flat), vol.read_plan(vol.top, flat)
     flat[:, 2] = top
     some = (off < TOP_PAST) & (off > -TOP_PAST) & (vol.read(vol.share, flat) > KEPT)
-    for name in ("rim", "cap"):
-        if name in parts and len(parts[name][0]):
-            p = plan_of(parts[name][0])
-            mine = np.flatnonzero(in_core(core, p))
-            i, j = (np.clip(np.rint((p[mine, k] - b[0]) / TOP_STEP).astype(int), 0, len(b) - 1) for k, b in enumerate((x, y)))
-            sheet.gone[name][mine] = some.reshape(X.shape)[j, i]
+    sheet.cut.append((core, x, y, some.reshape(X.shape)))
+    some = most(some.reshape(X.shape).astype(float), COARSE).ravel() > 0
     depth = np.full(len(flat), -1.0)
     depth[some] = vol.depth(flat[some])[0]
+    over = np.flatnonzero((depth > -TOP_LAP) & (off < 0.0))      # a roof about as high as the top is no rock to cap: that stands on the ground
+    low = vol.read_plan(vol.floor, flat[over]) + FOOT_UP
+    for share in np.linspace(0.0, 1.0, COLUMN, endpoint=False):
+        at = np.stack([flat[over, 0], flat[over, 1], low + (top[over] - low) * share], axis=1)
+        depth[over] = np.minimum(depth[over], vol.depth(at)[0] + OVERHANG * np.maximum(1.0 + off[over], 0.0))
     depth = np.minimum(depth, vol.read_plan(vol.edge, flat)) + TOP_LAP
     keep = some.reshape(X.shape)
     cells = core_cells(core, x, y, TOP_STEP) & keep[:-1, :-1] & keep[1:, :-1] & keep[:-1, 1:] & keep[1:, 1:]
