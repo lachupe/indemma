@@ -46,3 +46,7 @@ An independent review of fa6e3dbe3b found no code fault and holds the landing fo
 ## Before and after the landing, 2027-01-02
 
 Agreed with the reviewer. Before: side_kinds_smoke green, and the cover measurement (job rock-cliff, storage/topics/bugfix-0102/rock/cover.gd) with no bare face left on the seven sides and the two western corners of 1831, seen straight on, aslant and from above. After the bake, named as remaining in the verdict so the ticket stays open: all seven sides hold sea_cliff in the bake and the smoke looks at both corners of 1831; 1831 from above and from the causeway at eye level, with tone and the meeting at grass and water. Left as a note by the lead, not built: the low stone wall 1815 and 1816 name along the coast.
+
+## Decision of the user on the rest of the coast, 2027-01-02
+
+Asked: "What should the rest of the Valinor coast get instead of the bare pale wall?" The user's answer, relayed by the lead session: "Cliffs, strand later. Cliffs on the south shore now; the strand waits until its words are read".
