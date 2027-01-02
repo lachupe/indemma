@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixes"
 verification: {"test": "rooster_death_smoke: of three black wolves one dies, its twin stands, fights and stays in sight"}
 topic_plan: "self"
 fast_check: "tests/rooster_death_smoke.gd twin_checks"
 deep_check: "landing gate"
+implementers: ["Bugfixes", "ff9fa78b-5f42-53b0-a09d-bdf550cc413f"]
+stage: "in-progress"
+branch: "fix/death-and-unlisted-0102"
+worktree: "mume3d-bf-session-0102"
+assignment: {"session": "ff9fa78b-5f42-53b0-a09d-bdf550cc413f", "name": "Bugfixes", "machine": "archalpha", "worktree": "mume3d-bf-session-0102", "branch": "fix/death-and-unlisted-0102", "started": "2027-01-02T10:59:09Z"}
 ---
 
 # FIX.2557 — One kill felled a living creature of the same name: the death cry and its R.I.P. were played as two deaths
