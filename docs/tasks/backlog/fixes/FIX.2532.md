@@ -6,7 +6,10 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "21967 from above shows the same deep blue on Compatibility (web and mobile) as on Forward+, and Forward+ is unchanged"}
+topic_plan: "self"
+fast_check: "tests/test_shader_colour_space.py"
+deep_check: "tests/shader_compile_smoke.gd, and one view of 21967 from above on each renderer"
 ---
 
 # FIX.2532 — The mirror's water at 21967 reflects too dark from above on web and mobile
