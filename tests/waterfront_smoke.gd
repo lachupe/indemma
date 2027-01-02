@@ -274,6 +274,9 @@ func check_wharves(map: MapCatalogue, overlay: MapOverlay) -> void:
 			check(MapPresentation.wharf(map, overlay, id), "%s has planks in its reading and is a timber wharf" % id)
 	if map.room_table.has("1651"):
 		check(not MapPresentation.wharf(map, overlay, "1651"), "Grand Quay (1651), of flagstones, keeps its stone edge")
+	for id: String in WHARVES:
+		if map.room_table.has(id) and map.layout.water_decked(id):
+			await check_wharf_over_water(map, id)
 	if map.room_table.has("1660"):
 		await check_fish_quay()
 	if map.room_table.has("1662"):
@@ -308,6 +311,17 @@ func drawn_box(node: Node3D) -> AABB:
 		whole = box if first else whole.merge(box)
 		first = false
 	return whole
+
+func check_wharf_over_water(map: MapCatalogue, id: String) -> void:
+	await show(id)
+	var view: MapRoomView = app.window.view_of(id)
+	var planks: Node3D = view.get_node_or_null("WharfFloor") as Node3D if view != null else null
+	check(planks != null, "%s, a wharf over water, has planks" % id)
+	if planks == null:
+		return
+	var water: float = map.layout.deck_water(id)
+	check(planks.global_position.y > water + 0.25, "The planks of %s lie at %.2f, over its water at %.2f" % [id, planks.global_position.y, water])
+	check(absf(view.global_position.y + DrawnGround.in_room(view, Vector3.ZERO) - planks.global_position.y) < 0.01, "%s is walked on its planks" % id)
 
 func check_fish_quay() -> void:
 	await show("1660")

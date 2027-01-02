@@ -16,6 +16,9 @@ static func in_room(room: Node, local: Vector3) -> float:
 	var swum: float = swum_level(room, local)
 	return maxf(drawn, swum) if not is_nan(swum) else drawn
 
+static func deck_height(_local: Vector3) -> float:
+	return 0.0
+
 static func beach_height(local: Vector3, layout: MapLayout, id: String) -> float:
 	var frame: StringName = layout.frame_of(id)
 	var placed: Transform3D = RectIndex.room_transform(layout, id, frame)
