@@ -10,11 +10,12 @@ verification: {"test": "rooster_death_smoke: of three black wolves one dies, its
 topic_plan: "self"
 fast_check: "tests/rooster_death_smoke.gd twin_checks"
 deep_check: "landing gate"
-implementers: ["Bugfixes", "ff9fa78b-5f42-53b0-a09d-bdf550cc413f"]
 stage: "handed-over"
 branch: "fix/death-and-unlisted-0102"
 worktree: "mume3d-bf-session-0102"
 assignment: {"session": "ff9fa78b-5f42-53b0-a09d-bdf550cc413f", "name": "Bugfixes", "machine": "archalpha", "worktree": "mume3d-bf-session-0102", "branch": "fix/death-and-unlisted-0102", "started": "2027-01-02T10:59:09Z"}
+implementers: ["Bugfixes", "ff9fa78b-5f42-53b0-a09d-bdf550cc413f"]
+review: {"reviewer": "indemma-reviewer a2cc5f196b7227df2 (independent, read only)", "model": "opus", "day": "2027-01-02", "sha": "09e4cb487069", "verdict": "land", "check": ["rooster_death_smoke"], "source": "storage/topics/bugfixes-session-0102/review.md", "topic": {}, "recorded_by": "ff9fa78b-5f42-53b0-a09d-bdf550cc413f"}
 ---
 
 # FIX.2557 — One kill felled a living creature of the same name: the death cry and its R.I.P. were played as two deaths
@@ -61,3 +62,14 @@ Blockers / unverified: <explicit, or none>
 ## Note 2027-01-02
 
 The case left open above is FIX.2561.
+
+## Independent review 2027-01-02 · 09e4cb487069 · indemma-reviewer a2cc5f196b7227df2 (independent, read only)
+
+- reviewer: indemma-reviewer a2cc5f196b7227df2 (independent, read only)
+- model: opus
+- day: 2027-01-02
+- sha: 09e4cb487069
+- verdict: land
+- check: rooster_death_smoke
+- source: storage/topics/bugfixes-session-0102/review.md
+- recorded_by: ff9fa78b-5f42-53b0-a09d-bdf550cc413f
