@@ -29,6 +29,7 @@ HOLLOW_FULL, HOLLOW_PAST, ROOF_OVER = 2.0, 4.0, 1.5     # units round a lower ho
 TOP_STEP, TOP_PAST, TOP_LAP = 0.3, 7.0, 0.05
 FOOT_UP, COLUMN, OVERHANG = 0.8, 5, 0.5     # how the rock under a top is looked at: units over the ground from, at how many heights, and how far it may hang over at the plain wall
 TOP_LONGEST, TOP_PARTED = 1.6, 0.4     # units a side of a triangle of the top, and of one across the edge of the carved one
+YIELDS = 0.05               # share of the form from which a plain wall that stands before the carved rock gives way to it
 STANDS = 0.2                # units before the carved rock over which a plain wall near a seam gives way to it
 INTO_ROCK, SUNK = 0.7, 0.3  # units into the rock a seam's strip goes, where it finds as much there
 BED_UNDER, BED_LOOKS, BED_TURNS = 0.5, 6, 3     # units the bed lies under that ground at least, at how many points along a side it is looked at, and how often
@@ -122,7 +123,7 @@ def carved(f, parts):
             p = plan_of(parts[name][0])
             mine = in_core(core, p)
             share, depth = vol.read(vol.share, p[mine]), vol.depth(p[mine])[0]
-            sheet.gone[name][mine] = (share > GONE) | (share > KEPT) & (depth < -STANDS)
+            sheet.gone[name][mine] = (share > GONE) | (share > YIELDS) & (depth < -STANDS)
             sheet.sunk[name][mine] = np.clip(vol.depth(p[mine] - INTO_ROCK * inward[name][mine])[0] / SUNK, 0.0, 1.0)
         sheet.floors.append(more_floor(ground, vol, core))
         cut_top(vol, core, parts, sheet)
