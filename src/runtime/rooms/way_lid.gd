@@ -5,13 +5,6 @@ extends RefCounted
 ## and swings for DoorState. A side way's leaf and cover are WayObject's alone: nothing here hangs one on a side.
 
 
-## How far a door leaf stands open, from shut in its opening.
-##
-## Every door is drawn shut, flush in its opening, until the game says otherwise: MUME closes
-## its doors, and a door is what the player expects to find shut. DoorState opens the leaves
-## of the room the body stands in from MUME's Room.Info, and this is how far they go. Not flat
-## back against the wall, where from the map's height the leaf would vanish into the rock and
-## nothing would say door at all.
 const DOOR_SWING: float = DoorwayOpenings.LEAF_SWING
 
 ## The name of the left leaf of a pair, beside "DoorLeaf", the right (hang_own_leaf()).
@@ -324,6 +317,19 @@ static func hang_own_leaf(view: MapRoomView, surface: Node3D, turn: Transform3D,
 		var hinge := Vector3(-hinge_x if left else hinge_x, 0.0, -clear.z)
 		hang_leaf(view, leaf, turn, Vector3.UP if left else Vector3.DOWN, hinge,
 			Vector3(-scale.x if left else scale.x, scale.y, scale.z), corner, DOOR_SWING)
+		hang_ring(leaf, HouseKitCrown.leaf_ring(own.path), scale)
+
+const RING_MESH: StringName = &"leaf_ring"
+static func hang_ring(leaf: MeshInstance3D, ring: Dictionary, scale: Vector3) -> void:
+	if ring.is_empty():
+		return
+	if not leaf.mesh.has_meta(RING_MESH):
+		leaf.mesh.set_meta(RING_MESH, HouseKitCrown.ring_mesh(ring))
+	var at: Array = TypedRead.arr(ring, "at")
+	var even: float = minf(scale.x, scale.y)
+	var held: MeshInstance3D = HouseKitCrown.add_shared(leaf, "Ring", leaf.mesh.get_meta(RING_MESH) as Mesh, MaterialLibrary.standard(Color("211f20"), 0.54, 0, 0.55))
+	held.transform = Transform3D(Basis.from_scale(Vector3(even / scale.x, even / scale.y, 1.0)), Vector3(float(at[0]), float(at[1]), 0.0))
+	held.set_meta(OUTSIDE_BOUNDS, true)
 
 static func finished(mesh: Mesh, finish: Array) -> ShaderMaterial:
 	return Palette.shade(mesh.surface_get_material(0) as StandardMaterial3D, Color(finish[0], finish[1], finish[2]), 0.0)

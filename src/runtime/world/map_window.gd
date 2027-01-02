@@ -553,7 +553,7 @@ func follow_fill(until: int) -> void:
 		return
 	FrameBudget.begin(FILL_ROOMS)
 	if tiles.stage == RoomFill.IDLE:
-		var available: int = TypedRead.int_of(MemoryBudget.available_bytes(), "bytes", -1)
+		var available: int = TypedRead.int_of(MachineMemory.available_bytes(), "bytes", -1)
 		var shared: bool = MemoryBudget.shares_memory(RenderingServer.get_video_adapter_type())
 		tiles.start(catalogue, overlay, current, buildings, available >> 20, shared)
 	tiles.rooms_waiting = not drawn_whole()
@@ -900,6 +900,8 @@ func _exit_tree() -> void:
 		CaveWebSeats.finish_all(catalogue)
 		plans.queue.drain(false)
 		ladder.drain_faces()
+		ladder.let_houses_go()
+		warmer.drop_shells()
 		QuitClock.mark("the window's plans drained")
 	budget.unshare()
 	budget.unwatch()

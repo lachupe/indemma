@@ -59,6 +59,7 @@ func run() -> void:
 	check_later()
 	check_later_twice()
 	check_later_freed()
+	check_later_out_of_tree()
 	check_later_light()
 	time_standing()
 	end_test(1 if failed else 0)
@@ -491,6 +492,16 @@ func check_later_freed() -> void:
 	read_lay(made)
 	made.free()
 	check(job.task < 0 and done.is_empty(), "A root freed midway lets its lay go and does nothing more: %s" % [done])
+
+func check_later_out_of_tree() -> void:
+	var made: LocalSpaceRoot = later_root()
+	var job: DrapeJob = later_job(made)
+	made.lay_later(job)
+	read_lay(made)
+	check(job.task >= 0, "The lay is out on a worker")
+	root.remove_child(made)
+	check(job.task < 0, "A root that leaves the tree lets its lay go before it is freed")
+	made.free()
 
 const NIGHT_HOUR: float = 23.0
 const DAY_HOUR: float = 13.0

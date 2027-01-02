@@ -89,6 +89,17 @@ static func front_draft(map: MapCatalogue, overlay: MapOverlay, id: StringName) 
 	var src: Dictionary = portal_source(map, id)
 	return HouseDraft.of_portal(str(id), src) if not src.is_empty() else null
 
+static func stands_nothing(map: MapCatalogue, shown: Dictionary, id: StringName) -> bool:
+	return str(shown.get("outside", "")) == "none" and not CaveMouth.worded(map, shown) or GemStand.fronts(map.layout, id)
+
+static func stands_quiet_house(map: MapCatalogue, id: StringName) -> bool:
+	var record: Dictionary = map.layout.space(id)
+	if not str(record.get("icon", "")) in ["town", "village"] or not PortalIcon.named_model(record).is_empty() \
+			or not CampOutside.row_of(record).is_empty() or not portal_source(map, id).is_empty() or stands_nothing(map, record, id):
+		return false
+	var outside: String = str(map.layout.front_way(id).get("room", ""))
+	return not map.room_table.has(outside) or not BakedRooms.flag(map, outside, "shire")
+
 static func model_files(map: MapCatalogue, id: StringName) -> PackedStringArray:
 	var files := PackedStringArray()
 	var record: Dictionary = map.layout.space(id)
@@ -187,7 +198,7 @@ func configure(map: MapCatalogue, visuals: MapOverlay, id: StringName, index: Bu
 			if lid != null:
 				roofs[lid.anchor_id] = lid
 			return
-		if str(record.get("outside", "")) == "none" and not CaveMouth.worded(map, record) or GemStand.fronts(map.layout, id) or BuildingFront.side_drawn(self):
+		if stands_nothing(map, record, id) or BuildingFront.side_drawn(self):
 			return
 		if str(record.get("icon", "")) == "ship":
 			add_icon(record)
@@ -277,7 +288,7 @@ func lay_on() -> void:
 	icon.visible = true
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_PREDELETE and lay != null:
+	if (what == NOTIFICATION_EXIT_TREE or what == NOTIFICATION_PREDELETE) and lay != null:
 		lay.cancel()
 
 func add_icon(shown: Dictionary) -> void:
