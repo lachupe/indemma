@@ -52,3 +52,13 @@ The rule: CeilingShaft.into_dark() (src/runtime/rooms/ceiling_shaft.gd) darkens 
 ## Decision of the user 2027-01-02, every opening
 
 The user, 2027-01-02, asked "Where should stair openings be dim instead of black?": "Everywhere. One rule: every such opening turns dim, caves and mines included". Scope: every opening under CeilingShaft.into_dim(), up to 964 rooms, no list and no exception. Held by ADR 0624.
+
+## State 2027-01-02, 19:40
+
+Branch fix/2545-dim-openings-0102, work in progress, next no-bake pack. tests/ceiling_shaft_smoke.gd passes on the new code at aff4c8c4f8 (16 checks, on the world of release bake0102); its run on the old code is still to come.
+
+Pale strip in 3863, likely cause (read in code and off a picture, not yet run): it is the room's own wall above the ceiling's edge, in even sunlight, and its joints run on into the dark wall below. MapRoomView.build_shade() keeps the sun off a roofed room with one sheet at the height of the ceiling's edge, and RoomCeiling.build() draws the ceiling with no shadow, so all that rises over the sheet takes the sun. Change: where a room has that sheet, its ceiling casts a shadow from both sides. Test: tests/room_shade_smoke.gd, no sun between the shade and the ceiling over it.
+
+Cost to look at: one more shadow caster per ceiling drawn, and a new shadow pass for the warm-up list.
+
+Caves: the lid of a rock shell's opening is baked into the shell with the same black material as its dark sheet (bake/cave_shell/packing.py), so the runtime rule does not reach it. Not yet seen in a picture. If it reads black, that part needs the bake and stays open here.
