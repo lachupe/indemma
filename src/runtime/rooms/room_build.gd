@@ -62,7 +62,7 @@ func inside_only(id: String, side: int) -> PackedStringArray:
 	var ways: BakedEdges = BakedEdges.of(catalogue)
 	var pieces: SidePieces = SidePieces.of(ways) if ways != null and ways.loaded() else null
 	var key: String = pieces.key_of(ways, id, side) if pieces != null else ""
-	return pieces.covered_rooms(catalogue, key) if not key.is_empty() else PackedStringArray()
+	return pieces.covered_rooms(catalogue, key) if not key.is_empty() and pieces.covers(catalogue, key, id) else PackedStringArray()
 
 func wall_rooms(id: String, side: int) -> PackedStringArray:
 	var ways: BakedEdges = BakedEdges.of(catalogue)
@@ -151,7 +151,7 @@ func read_sides(id: String) -> Array[Dictionary]:
 			"own_top": pieces.own_wall_top(id, key, floor) if pieces != null and not wall.is_empty() else 0.0, "foot": pieces.wall_foot(wall, floor) if pieces != null else INF,
 			"runs": pieces.own_wall_runs(layout, id, key, floor) if pieces != null and not wall.is_empty() else [],
 			"stretches": pieces.room_spans(layout, key, id, side, pieces.wall_spans(wall)) if not wall.is_empty() else [],
-			"outside_model": pieces != null and not pieces.covered_rooms(catalogue, key).is_empty()})
+			"outside_model": pieces != null and pieces.covers(catalogue, key, id)})
 		if not kinds.is_empty() and TypedRead.text(TypedRead.dict(kinds, Grid.SIDES[side]), "kind") == "railing":
 			found.back()["railing"] = true
 		var way := TypedRead.dict(WayRecords.sides(catalogue), key)

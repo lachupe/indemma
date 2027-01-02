@@ -562,7 +562,7 @@ static func planned_courses(catalogue: MapCatalogue, sockets: Dictionary) -> Dic
 			var stands := not whole.has(id)
 			for key: String in pieces.keys_along(edges, catalogue.layout, id, side):
 				var planned := whole.has(id) or not pieces.held.has(key) and pieces.wall_layout(key).is_empty()
-				if not pieces.draws(key) or not planned or not pieces.covered_rooms(catalogue, key).is_empty():
+				if not pieces.draws(key) or not planned or pieces.covers(catalogue, key, id):
 					continue
 				if not whole.has(id) and SidePieces.sides_of(key).any(func(face: Array) -> bool: return TypedRead.int_val(face[1]) >= 0 and whole.has(str(face[0]))):
 					continue
@@ -659,7 +659,7 @@ static func frame_edge(pieces: SidePieces, catalogue: MapCatalogue, id: String, 
 	var owners := BuildingIndex.resolved(catalogue, "owners")
 	for key: String in pieces.keys_along(BakedEdges.of(catalogue), catalogue.layout, id, side):
 		var alone := shared or SidePieces.sides_of(key).all(func(face: Array) -> bool: return str(face[0]) == id or not owners.has(face[0]))
-		if alone and pieces.draws(key) and pieces.covered_rooms(catalogue, key).is_empty() \
+		if alone and pieces.draws(key) and not pieces.covers(catalogue, key, id) \
 				and (courses.has(key) or not pieces.wall_spans(pieces.wall_layout(key)).is_empty()):
 			return key
 	return ""
@@ -1362,10 +1362,11 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 		var edge_rooms := PackedStringArray(SidePieces.sides_of(edge).map(func(face: Array) -> String: return str(face[0])))
 		holder.set_meta("rooms", edge_rooms)
 		var split := shared or not SharedSides.besides(catalogue, edge).is_empty()
-		var kit_rooms := HouseKitCrown.owned_in(PackedStringArray([neighbour])) if split else pieces.inside_rooms(catalogue, edge)
+		var kit_rooms := SharedSides.viewers(catalogue, edge, neighbour) if split else pieces.inside_rooms(catalogue, edge)
 		if not kit_rooms.is_empty():
 			holder.set_meta(InsideOnly.META, kit_rooms)
-			mark_wall(holder, edge_rooms)
+			if not shared or neighbour in edge_rooms:
+				mark_wall(holder, edge_rooms)
 			holder.visible = inside_shows(holder, here, "", undrawn)
 		if lines.has(edge):
 			var line: Array = lines[edge]

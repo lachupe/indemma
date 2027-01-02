@@ -230,15 +230,25 @@ func covered_rooms(catalogue: MapCatalogue, edge: String) -> PackedStringArray:
 	var listed: Array = inside_only[edge]
 	var fronts := BuildingIndex.resolved(catalogue, "fronts")
 	var rooms := PackedStringArray()
+	var apart := false
 	for face: Array in sides_of(edge):
 		var id := str(face[0])
 		rooms.append(id)
 		if id in listed and fronts.has(id):
 			return PackedStringArray()
+		apart = apart or stands_apart(edge, id)
+	if apart:
+		return PackedStringArray(listed)
 	return shared_viewers(catalogue, rooms, PackedStringArray(listed))
 
-func inside_rooms(catalogue: MapCatalogue, edge: String) -> PackedStringArray:
-	var covered := covered_rooms(catalogue, edge)
+func stands_apart(edge: String, id: String) -> bool:
+	return inside_only.has(edge) and not id in (inside_only[edge] as Array) and WholeHouse.takes(id)
+
+func covers(catalogue: MapCatalogue, edge: String, id: String) -> bool:
+	return not covered_rooms(catalogue, edge).is_empty() and not stands_apart(edge, id)
+
+func inside_rooms(catalogue: MapCatalogue, edge: String, id: String = "") -> PackedStringArray:
+	var covered := covered_rooms(catalogue, edge) if not stands_apart(edge, id) else PackedStringArray()
 	if not covered.is_empty():
 		return covered
 	var rooms := PackedStringArray(sides_of(edge).map(func(face: Array) -> String: return str(face[0])))

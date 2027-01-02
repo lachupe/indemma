@@ -416,6 +416,9 @@ func check_neighbours() -> void:
 	for room: String in WholeHouse.all_rooms():
 		for pair: Array in roofed_beside(room) if map.room_table.has(room) else []:
 			check_own_walls("room %s beside %s" % [room, pair[1]], chunks, str(pair[0]), room, str(pair[1]))
+			check_poured_on_one_edge("room %s beside %s" % [room, pair[1]], chunks, str(pair[0]), room)
+			if pieces.stands_apart(str(pair[0]), room):
+				check_beside_model("room %s beside the model of %s" % [room, pair[1]], chunks, str(pair[0]), room, str(pair[1]))
 	var shipped := TypedRead.arr(TypedRead.dict_of(JsonFile.fixed(WholeHouse.HOUSES)), "houses")
 	var listed := shipped.size()
 	for kind: String in NEIGHBOURS:
@@ -520,6 +523,63 @@ func check_own_walls(where: String, chunks: SideChunks, edge: String, room: Stri
 		check(beside_it.is_empty(), "%s: two whole houses have no third wall" % where)
 	else:
 		check_kept_wall(where, draw, edge, other, beside_it)
+	draw.free()
+
+func side_in(edge: String, room: String) -> int:
+	for face: Array in SidePieces.sides_of(edge):
+		if str(face[0]) == room:
+			return TypedRead.int_val(face[1])
+	return -1
+
+func check_poured_on_one_edge(where: String, chunks: SideChunks, edge: String, room: String) -> void:
+	var poured := 0
+	for key: String in pieces.keys_along(BakedEdges.of(map), map.layout, room, side_in(edge, room)):
+		if pieces.draws(key):
+			var draw := side_drawn(chunks, key, room)
+			poured += whole_holders(draw).size()
+			draw.free()
+	check(poured == 1, "%s: the whole side is poured on one of its edges, not on %d" % [where, poured])
+
+func check_beside_model(where: String, chunks: SideChunks, edge: String, room: String, other: String) -> void:
+	var listed := PackedStringArray(pieces.inside_only[edge] as Array)
+	check(other in listed and room not in listed, "%s: the wall is the model's" % where)
+	check(pieces.covers(map, edge, other) and not pieces.covers(map, edge, room), "%s: the model covers the side of its own room alone" % where)
+	check_seen_from(where, chunks, edge, room, other)
+	var side := side_in(edge, room)
+	var stretch := pieces.stretch_of(map.layout, edge, room)
+	var middle := pieces.way_middle(map.layout, edge, room, side)
+	var keys := PackedStringArray()
+	for along: int in [side, (side + 1) % 4, (side + 3) % 4]:
+		keys.append_array(pieces.keys_along(BakedEdges.of(map), map.layout, room, along))
+	for next: int in [(side + 1) % 4, (side + 3) % 4]:
+		var joint := middle + RectIndex.side_normal(next) * (stretch.y - stretch.x) * Grid.SIZE * 0.5
+		var posts := 0
+		for key: String in keys:
+			if key != edge and pieces.draws(key):
+				var draw := side_drawn(chunks, key, room)
+				posts += posts_at(draw, joint)
+				draw.free()
+				check_seen_from("%s, on %s" % [where, key], chunks, key, room, other)
+		check(posts == 1, "%s: the %s corner of the model's room keeps one post, not %d" % [where, Grid.SIDES[next], posts])
+
+func posts_at(draw: SideDraw, joint: Vector3) -> int:
+	var found := 0
+	for part: Node in neighbour_holders(draw, whole_holders(draw)):
+		var tile: Vector4i = draw.built.find_key(part.get_parent())
+		var box := box_of(part, part.get_parent() as Node3D, "*corner*")
+		if box.has_volume():
+			box.position += Vector3(tile.z * TILES, 0.0, -tile.w * TILES)
+			found += int(RectIndex.flat(box.get_center() - joint, false).length() <= JoinedWalls.PIER_REACH)
+	return found
+
+func check_seen_from(where: String, chunks: SideChunks, edge: String, room: String, other: String) -> void:
+	var draw := side_drawn(chunks, edge, room)
+	var whole := whole_holders(draw)
+	for part: Node in whole:
+		check(InsideOnly.shows(part, room) and InsideOnly.shows(part, ""), "%s: the wall of the whole house is seen from inside and from the land" % where)
+	for part: Node in neighbour_holders(draw, whole):
+		check(InsideOnly.shows(part, other), "%s: %s sees its own wall and posts" % [where, other])
+		check(not InsideOnly.shows(part, room) and not InsideOnly.shows(part, ""), "%s: nobody outside the model sees the inside of its wall" % where)
 	draw.free()
 
 func check_kept_wall(where: String, draw: SideDraw, edge: String, other: String, holders: Array[Node]) -> void:

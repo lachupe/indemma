@@ -62,6 +62,12 @@ def holes(plan: dict, ground: list[dict], side: str) -> set[tuple[int, int]]:
             if not any(a - JOINT <= along * STEP <= b + JOINT and foot - 1e-3 <= up * STEP <= head + 1e-3 for a, b, foot, head in spans)}
 
 
+def faces_of(edge: str) -> list[tuple[str, str]]:
+    """The (room, side) of each face of an edge; the free rest of a side is named rest:SIDE/ROOM#N."""
+    faces = [face for face in edge.removeprefix("rest:").split("|") if face]
+    return [(face.split("/")[1].split("#")[0], face.split("/")[0]) if "/" in face else tuple(face.split(":")) for face in faces]
+
+
 def split_open(room: str, plan: dict, side: str) -> set[tuple[int, int]]:
     """The points a gap between split boards leaves open, no wider than the widest split."""
     form = whole_plan.forms()[room]
@@ -207,6 +213,62 @@ class SharedSides(unittest.TestCase):
         return max(box[2] * sign, box[5] * sign) if across == 0 else max(box[0] * sign, box[3] * sign)
 
 
+class BesideAModelsWall(unittest.TestCase):
+    """A whole house on a side whose baked wall is a building model's, seen from inside that building alone: the barn 110385 north of the farmhouse room 121575."""
+    BARN, FARMHOUSE, SHARED, REST, WEST = "110385", "121575", "110385:south|121575:north", "rest:south/110385#0", "110311:east|110385:west"
+    PANEL = 2.0
+
+    @classmethod
+    def setUpClass(cls):
+        cls.head, records = place_walls_census.read_pieces(str(laid_town.WORLD / "side_pieces.bin"))
+        edges = {cls.head["edges"].index(key): key for key in (cls.SHARED, cls.REST, cls.WEST)}
+        tile = float(cls.head["tile"])
+        found = [i for i, edge in enumerate(records["edge"].tolist()) if edge in edges]
+        cls.pieces = []
+        for i in found:
+            row = records[i]
+            tx, ty = next((tx, ty) for tx, ty, first, count, _frame, _storey in cls.head["tiles"] if first <= i < first + count)
+            cls.pieces.append({"edge": edges[int(row["edge"])], "role": cls.head["roles"][int(row["role"]) & 0x7F], "mesh": str(cls.head["meshes"][int(row["mesh"])]),
+                "x": tx * tile + float(row["x"]) / 65535 * tile, "y": ty * tile + float(row["y"]) / 65535 * tile, "ahead": math.cos(float(row["yaw"]) / 65535 * math.tau)})
+        cls.rects = house_drawers.Baked(str(laid_town.WORLD.parents[1])).plain_frames["space:large-farmhouse"]["rooms"]
+        cls.plan = whole_houses.plan_of(next(row for row in whole_houses.stored() if row["rooms"] == [cls.BARN]))
+
+    def line(self) -> tuple[float, float, float]:
+        west, south, wide = (float(value) * 2 * CELL_EDGE for value in self.rects[self.BARN][:3])
+        return west, west + wide, south
+
+    def test_the_wall_belongs_to_the_farmhouse_alone(self):
+        listed = self.head["inside_only"][self.SHARED]
+        self.assertIn(self.FARMHOUSE, listed)
+        self.assertNotIn(self.BARN, listed)
+        self.assertNotIn(self.REST, self.head["inside_only"])
+        self.assertNotIn(self.WEST, self.head["inside_only"])
+
+    def test_the_farmhouse_s_own_face_closes_its_whole_stretch(self):
+        west, _east, _south = self.line()
+        own = [piece for piece in self.pieces if piece["edge"] == self.SHARED and piece["role"] in ("kit_wall", "kit_lining") and piece["ahead"] < 0]
+        self.assertTrue(own and all("/stone-" in piece["mesh"] for piece in own))
+        other = [piece for piece in self.pieces if piece["edge"] == self.SHARED and piece["ahead"] > 0]
+        self.assertTrue(other and all("/board-" in piece["mesh"] for piece in other))
+        ends = sorted((round(piece["x"] - west - self.PANEL), round(piece["x"] - west + self.PANEL)) for piece in own)
+        self.assertEqual(ends, [(0, 4), (4, 8), (8, 12), (12, 16)])
+        self.assertEqual(float(self.rects[self.FARMHOUSE][2]) * 2 * CELL_EDGE, 16.0)
+
+    def test_the_farmhouse_s_two_corner_posts_are_baked_on_the_barn_s_other_sides(self):
+        west, _east, south = self.line()
+        posts = {(piece["edge"], round(piece["x"] - west)) for piece in self.pieces if piece["role"] == "kit_post" and abs(piece["y"] - south) < 0.1}
+        self.assertEqual(posts, {(self.WEST, 0), (self.REST, 16)})
+
+    def test_the_barn_s_own_wall_stands_clear_and_closes_past_the_farmhouse(self):
+        body, half = whole_plan.Body(*self.plan["body"]), self.plan["size"][1] * CELL_EDGE
+        self.assertLess(body.line("south") + whole_plan.STANDS_OUT, half)
+        self.assertEqual(holes(self.plan, self.plan["placements"] + self.plan["miniature_ground"], "south"), set())
+
+    def test_the_only_way_out_is_the_west_one(self):
+        sides = [row for row in way_records.read_sides(way_records.path_in(laid_town.WORLD)).values() if any(str(face.get("room")) == self.BARN for face in row["faces"].values())]
+        self.assertEqual({face["dir"] for row in sides for face in row["faces"].values() if str(face.get("room")) == self.BARN and face.get("exit", True)}, {"west"})
+
+
 class WholeHouses(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -313,14 +375,17 @@ class WholeHouses(unittest.TestCase):
         others = [self.world.bree, self.world.fornost, self.world.room_crowns, self.world.towers]
         baked = {room for plot in laid_town.baked("edges.json.gz")["plots"] for room in plot["rooms"]} - set(self.shared)
         head, _ = place_walls_census.read_pieces(str(laid_town.WORLD / "side_pieces.bin"))
-        inside_only = {room for edge in head["inside_only"] for room in str(edge).replace(":", "|").split("|")}
+        under_model = {room for listed in head["inside_only"].values() for room in listed}
+        beside_model = {face for edge in head["inside_only"] for face in faces_of(str(edge))}
         for row in self.rows:
             room = row["rooms"][0]
             with self.subTest(room=room):
                 rect = self.frames[row["frame"]]["rooms"][room]
                 self.assertEqual(rect[2:4], self.plans[room]["size"])
                 self.assertFalse(any(room in table for table in others) or room in baked)
-                self.assertNotIn(room, inside_only)
+                self.assertNotIn(room, under_model)
+                for side in (side for other, side in beside_model if other == room):
+                    self.assertIn(side, self.shared[room].sides, "a wall of a building model stands on this side: the row says how the house meets it")
                 if self.roof_to_come(room):
                     self.skipTest(f"{room}: the hand layer roofs it, the world was baked before (NEEDS BAKE)")
                 self.assertEqual((rect[6], rect[7], rect[8]), (drawn_at(self.plans[room]), "kkkk", "roofed"))

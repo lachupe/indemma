@@ -4,6 +4,7 @@ extends RefCounted
 const BESIDE := HouseDoor.BESIDE
 const SPANS := HouseDoor.SPANS
 const JOINTS := "joints"
+const VIEWERS := "viewers"
 const OWNER_META: StringName = &"side_kit_owner"
 const SHOWN_META: StringName = &"side_kit_shown_by"
 const FACED: Array[String] = ["kit_wall", "kit_lining"]
@@ -25,7 +26,9 @@ static func is_baked(record: Dictionary) -> bool:
 
 static func lays_baked(catalogue: MapCatalogue, edge: String) -> bool:
 	var found := besides(catalogue, edge)
-	return found.keys().any(func(room: String) -> bool: return is_baked(TypedRead.dict(found, room)) and HouseKitCrown.owned_in(PackedStringArray([room])).is_empty())
+	return found.keys().any(func(room: String) -> bool:
+		var record := TypedRead.dict(found, room)
+		return is_baked(record) and not record.has(VIEWERS) and HouseKitCrown.owned_in(PackedStringArray([room])).is_empty())
 
 static func only(facts: Dictionary, room: String) -> Dictionary:
 	return {room: facts[room]} if facts.has(room) else {}
@@ -36,6 +39,8 @@ static func name_on(pieces: SidePieces, catalogue: MapCatalogue, edge: String, s
 		var side := TypedRead.int_val(face[1])
 		if side < 0 or whole.has(room):
 			continue
+		if pieces.covers(catalogue, edge, room):
+			return {room: {VIEWERS: pieces.covered_rooms(catalogue, edge)}}
 		if not sockets.has(room):
 			return {room: {}} if BakedRooms.sky(catalogue, room) == BakedRooms.ROOFED and pieces.kit_edges[pieces.edge_index[edge]] == 1 else {}
 		var laid := pieces.wall_spans(pieces.wall_layout(edge))
@@ -44,6 +49,13 @@ static func name_on(pieces: SidePieces, catalogue: MapCatalogue, edge: String, s
 			laid = SideKitDraw.course_spans(way, room, length, SideKitDraw.stretch_offset(catalogue.layout, room, side, pieces.stretch_of(catalogue.layout, edge, room)))
 		return {room: {} if laid.is_empty() or SideKitDraw.low_side(catalogue, edge) else {SPANS: laid, "way": way}}
 	return {}
+
+static func viewers(catalogue: MapCatalogue, edge: String, owner: String) -> PackedStringArray:
+	var record := TypedRead.dict(besides(catalogue, edge), owner)
+	if record.has(VIEWERS):
+		var seen: PackedStringArray = record[VIEWERS]
+		return seen
+	return HouseKitCrown.owned_in(PackedStringArray([owner]))
 
 static func keep_piers(pieces: SidePieces, catalogue: MapCatalogue, courses: Dictionary, whole: Dictionary) -> void:
 	var layout := catalogue.layout
@@ -64,8 +76,11 @@ static func keep_piers(pieces: SidePieces, catalogue: MapCatalogue, courses: Dic
 			var stretch := pieces.stretch_of(layout, edge, id)
 			var middle := pieces.way_middle(layout, edge, id, side)
 			for next: int in [(side + 1) % 4, (side + 3) % 4]:
-				var street := SideKitDraw.corner_edge(pieces, catalogue, id, side, next)
-				if not courses.has(street) or not SideKitDraw.ends_at(stretch, RectIndex.side_line(layout.rect_of(id), next)):
+				var joint := middle + RectIndex.side_normal(next) * (stretch.y - stretch.x) * Grid.SIZE * 0.5
+				var street := next_along(pieces, catalogue, edge, id, side, next, joint)
+				if street.is_empty() and SideKitDraw.ends_at(stretch, RectIndex.side_line(layout.rect_of(id), next)):
+					street = SideKitDraw.corner_edge(pieces, catalogue, id, side, next)
+				if not courses.has(street):
 					continue
 				var course := TypedRead.dict(courses, street)
 				if not course.has(BESIDE):
@@ -74,7 +89,17 @@ static func keep_piers(pieces: SidePieces, catalogue: MapCatalogue, courses: Dic
 				if not named.has(room):
 					named[room] = {}
 				var record := TypedRead.dict(named, room)
-				record[JOINTS] = TypedRead.arr(record, JOINTS) + [middle + RectIndex.side_normal(next) * (stretch.y - stretch.x) * Grid.SIZE * 0.5]
+				record[JOINTS] = TypedRead.arr(record, JOINTS) + [joint]
+				if pieces.covers(catalogue, edge, room):
+					record[VIEWERS] = pieces.covered_rooms(catalogue, edge)
+
+static func next_along(pieces: SidePieces, catalogue: MapCatalogue, edge: String, id: String, side: int, next: int, joint: Vector3) -> String:
+	for key: String in pieces.keys_along(BakedEdges.of(catalogue), catalogue.layout, id, side):
+		var stretch := pieces.stretch_of(catalogue.layout, key, id)
+		var start := pieces.way_middle(catalogue.layout, key, id, side) - RectIndex.side_normal(next) * (stretch.y - stretch.x) * Grid.SIZE * 0.5
+		if key != edge and pieces.draws(key) and RectIndex.flat(start - joint, false).length() <= JoinedWalls.PIER_REACH:
+			return key
+	return ""
 
 static func keeps(role: String, pose: Transform3D, edge: String, room: String, record: Dictionary, tile: Vector4i) -> bool:
 	for face: Array in SidePieces.sides_of(edge):

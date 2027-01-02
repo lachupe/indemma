@@ -146,6 +146,9 @@ static func all_rooms() -> Dictionary[String, bool]:
 			found[room] = true
 	return found
 
+static func takes(room: String) -> bool:
+	return listed().any(func(row: Dictionary) -> bool: return room in TypedRead.arr(row, "rooms"))
+
 static func spans_on(way: Dictionary, id: String, length: float, offset: Vector2) -> Array:
 	var half := length * 0.5
 	var face := Grid.SIZE * 0.5 - 0.5
