@@ -19,9 +19,8 @@ if not __package__:
 
 from bake.inputs import hillside_spec
 from bake.shared import grid, map_seed
-from tools.house_lab import lorien_city
+from tools.house_lab import lorien_city, small_ground, small_ways
 from tools.house_lab import lorien_guard_parts as guards
-from tools.house_lab import small_ground, small_ways
 from tools.house_lab import small_mallorns as mallorns
 from tools.house_lab import small_rampart as rampart
 
