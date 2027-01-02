@@ -143,9 +143,9 @@ static func pick(camera: Camera3D, views: Dictionary, point: Vector2, extras: Ar
 
 static func pointed_box(holder: Node3D, from_above: bool) -> AABB:
 	var extent: AABB = holder.get_meta("extent")
-	if not holder.has_meta(TreeStand.TRUNK):
-		return extent
 	var scale: float = maxf(absf(holder.scale.x), 0.001)
+	if not holder.has_meta(TreeStand.TRUNK) or extent.size.y * scale <= TRUNK_SHOWN:
+		return extent
 	var reach: float = minf(extent.size.y * TreeStand.TRUNK_SHARE, float(holder.get_meta(TreeStand.TRUNK)) / scale)
 	var tall: float = minf(extent.size.y, TRUNK_SHOWN / scale) if from_above else extent.size.y
 	return AABB(Vector3(-reach, extent.position.y, -reach), Vector3(reach * 2.0, tall, reach * 2.0))

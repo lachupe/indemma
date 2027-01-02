@@ -425,6 +425,10 @@ func _arrived(token: int, to: String) -> void:
 	view.shown = to
 	_next(0.0 if to in ["sleep", "bashed", "down"] else EntityView.SETTLE_SECONDS)
 
+func mid_fall() -> bool:
+	return not view.fall_clip.is_empty() and view.animator.is_playing() and view.animator.current_animation == view.fall_clip \
+		and view.animator.current_animation_position < view.animator.get_animation(view.fall_clip).length - 0.1
+
 ## Back to whatever the figure should be doing now: walking if it is on its way somewhere,
 ## otherwise its pose, reached through a transition where the body has one.
 func resume(blend: float = EntityView.BLEND_SECONDS) -> void:
@@ -437,6 +441,9 @@ func resume(blend: float = EntityView.BLEND_SECONDS) -> void:
 	if view.moving():
 		return
 	var goal: String = view.target()
+	if goal in ["die", "down", "bashed"] and mid_fall():
+		_transit(goal, [view.fall_clip, view.animator.current_animation_position, view.animator.get_animation(view.fall_clip).length])
+		return
 	if goal == "die":
 		var clip: String = str(view.action_clips.get("die", view.clips.get("die", "")))
 		if EntityView.base(view.shown) in EntityView.LYING_POSES or not view.action_clips.has("die"):

@@ -105,6 +105,14 @@ func trees(camera: Camera3D, world: Node3D) -> void:
 	check(not PropTooltip.pick(camera, views, camera.unproject_position(Vector3(0.0, 11.0, 0.0))).is_empty(), "the top of a tree seen from the ground is named")
 	tree.visible = false
 	check(PropTooltip.pick(camera, views, camera.unproject_position(Vector3(0.0, 1.0, 0.0))).is_empty(), "a tree that is not drawn is not named")
+	tree.visible = true
+	tree.scale = Vector3.ONE
+	camera.look_at_from_position(Vector3(0.0, 4.0, 4.0), Vector3.ZERO)
+	tree.set_meta("extent", AABB(Vector3(-0.75, 0.0, -0.75), Vector3(1.5, 0.7, 1.5)))
+	check(not PropTooltip.pick(camera, views, camera.unproject_position(Vector3(0.7, 0.35, 0.0))).is_empty(), "a low wide stump is named to its rim")
+	var extras: Array[Node3D] = [tree]
+	tree.visible = false
+	check(PropTooltip.pick(camera, {}, camera.unproject_position(Vector3(0.0, 0.35, 0.0)), extras).is_empty(), "nor is a hidden thing outside the rooms")
 	camera.global_transform = was
 	view.free()
 

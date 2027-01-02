@@ -870,6 +870,14 @@ func beast_bash_checks() -> void:
 	view.set_pose("standing")
 	await until_idle(view)
 	check(view.shown == "idle" and view.animator.current_animation != view.fall_clip, "well again, it is on its feet: %s" % view.shown)
+	view.set_pose("incapacitated")
+	await create_timer(0.3).timeout
+	var fallen: float = view.animator.current_animation_position
+	view.set_pose("dead")
+	check(view.actions.acting == "transition" and fallen > 0.0 and view.animator.current_animation_position >= fallen - 0.01,
+		"dying halfway down, it falls on rather than starting over: %.2f to %.2f" % [fallen, view.animator.current_animation_position])
+	await until_idle(view)
+	check(view.dead and fallen_still(view), "and lies dead at the end of the fall: %s" % view.shown)
 	await end_fight(room)
 
 func fallen_still(view: EntityView) -> bool:
