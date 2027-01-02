@@ -422,6 +422,12 @@ def far_of(place, way):
     return place.hidden_passages[way][1] if way in place.hidden_passages else place.way_spots[way].get("far", "")
 
 
+def opened(f, whole, storey):
+    """`whole`, the mesh parts of a patch's field `f`, with its ways opened as the tiles' are (ways.opened(), blocks.cut()) and then the sliding
+    panels' (panel.opened()): after the walls' faces, which would break up a shaft's straight stone as well."""
+    return panel.opened(blocks.cut(f, ways.opened(whole, panel.withheld(f.place), storey)), f.place, storey)
+
+
 def patches(place, storey, grown=(), main=None, which=None):
     """[(key, its header row, its raw block)] of a storey's hidden ways: "room:direction" for one way, the ways' keys joined by "+" for a joint
     patch, which its row's `ways` lists. `main`: the storey's own field, whose floor the patch's meets. `which`: only these of wanted() (the cave
@@ -434,7 +440,7 @@ def patches(place, storey, grown=(), main=None, which=None):
         whole = mesh.open_voids(mesh.build(f), f)
         if main is not None and "floor" in whole:
             whole["floor"] = meet_floor(whole["floor"], f, main, box, far)
-        parts = crop(panel.opened(blocks.cut(f, ways.opened(whole, panel.withheld(f.place), storey)), f.place, storey), box, sharp)
+        parts = crop(opened(f, whole, storey), box, sharp)
         if not parts:
             continue
         keys = ["%s:%s" % way for way in some]

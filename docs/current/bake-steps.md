@@ -605,7 +605,8 @@ Which step writes a world file: `recipe.world_file()` (step 5, or the step `TAIL
   (appendix), then the play zones. A frame's header row also says which rooms of other storeys its rooms see through open rock
   (`sights`, fact `cave.sights`), left out where no room does; no other step reads it.
   A door whose leaf is a sliding panel gets its rebate and its square shaft in the two patches of its hidden way, and the way records its leaf
-  (`bake/cave_shell/panel.py`, fact `way.panel`); a panel with too little rock round it stops the step.
+  (`bake/cave_shell/panel.py`, fact `way.panel`); a panel with too little rock round it, or a built bed
+  that comes too near its leaf, stops the step.
 - **Hard part**: these ran in one process with the land; split, each reads only what it declares, and a stop keeps its
   finished keys (the step-7 stop fix of 12-13).
 - **Trap**: `world_bake.py` without `--tile-pieces` still makes the paint, the cover, the sides and the cave shell in its own run (the baseline tiers).

@@ -18,6 +18,7 @@ GAP = 0.01
 OVERLAP = 0.1
 UNDER_BED = 0.02
 HIDDEN_BY = 0.05
+COVER = 0.01
 CLEAR = 0.3
 EDGE_PARTS = 5
 ROUND = 1.1
@@ -65,8 +66,8 @@ def fit(place, edges):
             raise ValueError("%s: its two ends stand apart, %s and %s" % (name, spot, there))
         found = place.found(set(keys))
         rise = (over.storey - under.storey) * grid.LEVEL_HEIGHT
-        half, slid = SIDE / 2.0, travel()
-        swept = (spot[0] - half, spot[1] - half, spot[0] + half + slid, spot[1] + half)
+        slid = travel()
+        swept = sweep(spot, slid)
         side = min(ways.in_own(over, swept[0], swept[1]), ways.in_own(over, swept[2], swept[3]))
         bed = heights_round(field.StoreyField(found, over.storey), swept, bed_at)
         below = field.StoreyField(found, under.storey)
@@ -121,8 +122,31 @@ def opened(parts, place, storey):
     for (k, direction), anchor in sorted(place.way_spots.items()):
         room = place.rooms[k]
         if anchor.get("panel") and not anchor.get("hidden") and room.storey == storey:
-            parts = cut(parts, direction, room.way_frame.in_plan(anchor["at"]), room.floor, anchor["panel"])
+            centre = room.way_frame.in_plan(anchor["at"])
+            if direction == "down":
+                covered("%s:%s" % (k, direction), parts[CUT[direction]], sweep(centre, anchor["panel"]["travel"]), room.floor + anchor["panel"]["top"])
+            parts = cut(parts, direction, centre, room.floor, anchor["panel"])
     return parts
+
+
+def sweep(centre, slid):
+    """The plan box (x0, y0, x1, y1) the leaf covers from shut to `slid` units east."""
+    half = SIDE / 2.0
+    return centre[0] - half, centre[1] - half, centre[0] + half + slid, centre[1] + half
+
+
+def covered(name, bed, swept, top):
+    """Refuses a drawn `bed` that comes closer than COVER to the leaf's upper face `top` anywhere over its whole slide `swept`: a triangle is nowhere
+    lower than its lowest corner. fit() lays the leaf by the bed's field on the mesh's grid; the built bed has points between, at a wall's foot
+    or a sill (mesh.jambs()), which only the mesh itself tells."""
+    v, _n, tri = bed
+    tri = np.asarray(tri).reshape(-1, 3)
+    over = touched(np.stack([v[:, 0], -v[:, 2]], axis=1)[tri], np.array([swept[:2], swept[2:]]))
+    if not over.any():
+        raise ValueError("the sliding panel %s: no bed is drawn over its leaf" % name)
+    left = float(v[tri[over], 1].min()) - top
+    if left < COVER:
+        raise ValueError("the sliding panel %s: the drawn bed leaves %.3f over its leaf, %.3f needed" % (name, left, COVER))
 
 
 def ring(centre, half):

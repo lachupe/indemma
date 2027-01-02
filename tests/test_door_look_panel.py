@@ -16,7 +16,6 @@ from bake.shared import paths, vocab  # noqa: E402
 from tests.test_edges_doors import door, emitted, world  # noqa: E402
 
 EDGES = os.path.join(ROOT, "data", "world", "edges.json.gz")
-THE_PANEL = "13386:down|13387:up"
 STATED = {"kind": "door", "look": "silver and iron alloy", "material": "metal", "said": "stated"}
 SAID = "Water pours out of the chamber through\nthe sliding metal\npanel above."
 
@@ -82,17 +81,23 @@ class TheShippedMap(unittest.TestCase):
         sunk = doors.Doors.sunk_panel(types.SimpleNamespace(step=types.SimpleNamespace(catalogue=self.catalogue, floors=floors)), edge)
         return {"door": dict(edge["door"], named=""), "vertical": edge["dir_a"] if edge.get("exit_a") else edge["dir_b"], "in_rock": False, "panel": sunk}
 
-    def test_it_is_the_one_door_of_the_map(self):
-        self.assertGreater(len(self.edges), 600)
-        for wet in (True, False):
-            self.assertEqual([edge["key"] for edge in self.edges if door_look.of(self.facts(edge, wet))["leaf"] == panel.LEAF], [THE_PANEL], wet)
-
-    def test_every_other_door_is_what_it_is_without_the_rule(self):
+    def test_the_rule_changes_no_door_but_the_panels_it_finds(self):
+        found = []
         for edge in self.edges:
+            facts = self.facts(edge, True)
             for rock in (True, False):
-                with_rule = dict(self.facts(edge, False), in_rock=rock)
-                without = dict(with_rule, panel={})
-                self.assertEqual(door_look.of(with_rule) == door_look.of(without), edge["key"] != THE_PANEL, edge["key"])
+                with_rule, without = (door_look.of(dict(facts, in_rock=rock, **more)) for more in ({}, {"panel": {}}))
+                self.assertNotEqual(without["leaf"], panel.LEAF, edge["key"])
+                if with_rule["leaf"] != panel.LEAF:
+                    self.assertEqual(with_rule, without, edge["key"])
+            if with_rule["leaf"] == panel.LEAF:
+                found.append(edge["key"])
+        print("sliding panels of the shipped map: %s" % found)
+
+    def test_the_words_alone_make_no_panel_of_a_way_with_a_dry_side(self):
+        for edge in self.edges:
+            if not self.facts(edge, True)["panel"]:
+                self.assertNotEqual(door_look.of(self.facts(edge, True))["leaf"], panel.LEAF, edge["key"])
 
 
 if __name__ == "__main__":

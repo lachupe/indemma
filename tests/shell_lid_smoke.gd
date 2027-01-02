@@ -26,6 +26,7 @@ func run() -> void:
 	var told: PackedStringArray = []
 	var bare: PackedStringArray = []
 	var bare_by_leaf: Dictionary = {}
+	var panels: PackedStringArray = []
 	for id: String in map.room_table.ids():
 		for direction: String in WAYS:
 			if not "DOOR" in map.room_table.exit_of(id, direction).get("flags", []):
@@ -42,6 +43,8 @@ func run() -> void:
 					lidded_none.append("%s %s" % [id, direction])
 			elif view.anchors.has("exit:" + direction) and leaves(view, direction) == 0 and not bridged(map, id, direction):
 				open_holes.append("%s %s" % [id, direction])
+			if SlidingPanel.draws(WayLid.lid_of(view, direction)):
+				panels.append("%s %s" % [id, direction])
 			var share: float = uncovered(map, view, id, direction)
 			if share > 0.0:
 				var made: String = str(WayLid.lid_of(view, direction).get("leaf", ""))
@@ -61,6 +64,7 @@ func run() -> void:
 	print("shell_lid_smoke: %d doors up or down through cut rock, %d hidden, %d with no lid by their record; without a door %d, telling %d"
 		% [cut, hidden, lidless, open_holes.size(), told.size()])
 	print("shell_lid_smoke: %d shut lids leave part of their opening uncovered %s: %s" % [bare.size(), bare_by_leaf, bare])
+	print("shell_lid_smoke: %d sliding panels, each held to the square its own record gives its leaf: %s" % [panels.size(), panels])
 	check(bare.is_empty(), "a shut lid covers its opening's outline: %d do not, e.g. %s" % [bare.size(), bare.slice(0, 8)])
 	check(lidded_none.is_empty(), "a way whose record says it has no lid hangs none: %d do" % lidded_none.size())
 	check(cut > 0, "the map has doors up and down through cut rock")
@@ -102,11 +106,12 @@ func uncovered(map: MapCatalogue, view: MapRoomView, id: String, direction: Stri
 	var pieces: Array[Node] = hung(view, direction)
 	var record: Dictionary = (WayRecords.of(map).rooms.get(id, {}) as Dictionary).get(direction, {})
 	var off: Array = record.get("opening_off", [])
-	if pieces.is_empty() or off.size() < 4 or record.has(WayShape.PANEL):
+	if pieces.is_empty() or off.size() < 4:
 		return 0.0
 	for piece: Node in pieces.duplicate():
 		pieces.append_array(piece.find_children("*", "MeshInstance3D", true, false))
-	var open: PackedVector2Array = outline(map, view, id, record["at"], off)
+	var open: PackedVector2Array = outline(map, view, id, record["at"], off) if not record.has(WayShape.PANEL) else \
+		panel_square(map, view, id, record["at"], TypedRead.num(TypedRead.dict(record, WayShape.PANEL), "side"))
 	for piece: Node in pieces:
 		var mesh: MeshInstance3D = piece as MeshInstance3D
 		if mesh == null or mesh.mesh == null or open.is_empty():
@@ -123,6 +128,16 @@ func uncovered(map: MapCatalogue, view: MapRoomView, id: String, direction: Stri
 				if box.has_point(open[n]) and Geometry2D.point_is_inside_triangle(open[n], corners[0], corners[1], corners[2]):
 					open.remove_at(n)
 	return float(open.size()) / OUTLINE_POINTS
+
+func panel_square(map: MapCatalogue, view: MapRoomView, id: String, at: Array, side: float) -> PackedVector2Array:
+	var spot: Vector2 = Vector2(float(at[0]), float(at[1])) * map.layout.dims_of(id)
+	var half: float = side / 2.0 - OUTLINE_SLACK
+	var points := PackedVector2Array()
+	for k: int in range(OUTLINE_POINTS):
+		var way := Vector2.from_angle(TAU * k / OUTLINE_POINTS)
+		var local: Vector2 = spot + way * (half / maxf(absf(way.x), absf(way.y)))
+		points.append(Vector2(view.global_position.x + local.x, view.global_position.z - local.y))
+	return points
 
 func outline(map: MapCatalogue, view: MapRoomView, id: String, at: Array, off: Array) -> PackedVector2Array:
 	var scale: float = clampf(map.layout.scale_of(id), 0.01, 1.0)
