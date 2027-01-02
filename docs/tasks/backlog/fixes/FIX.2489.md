@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Cause 2027-01-02
+
+CityBatches clears only the forms named in LEAVES_CLEARED (near crown and sprays), so the middle and far crowns keep the leaves that stand in the library and the hall. Their meshes fall apart into clumps like the near one (391 and 59), so the same clearing works: 107 and 19 clumps stand in the two rooms. Fix: every form that carries leaves is cleared, no list of names.
