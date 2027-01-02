@@ -10,11 +10,12 @@ verification: {"scenario": "No room inside a shell model has a generated body"}
 topic_plan: "self"
 fast_check: "tests/test_tower_bodies.py"
 deep_check: "tests/tower_bodies_smoke.gd"
-implementers: ["bugs-towns"]
 stage: "in-progress"
 branch: "mapedit/towns-bake-0102"
 worktree: "mume3d-bugs-towns-0102"
 assignment: {"session": "bugs-towns", "name": "bugs-towns", "machine": "archalpha", "worktree": "mume3d-bugs-towns-0102", "branch": "mapedit/towns-bake-0102", "started": "2027-01-02T09:17:47Z"}
+implementers: ["bugs-towns"]
+review: {"reviewer": "indemma-reviewer agent (towns)", "model": "claude-opus-5-6", "day": "2027-01-02", "sha": "643d1fd9ab", "verdict": "land", "check": ["test_tower_bodies.py"], "source": "storage/topics/bugfix-0102/towns/review.md", "topic": {}, "recorded_by": "unregistered"}
 ---
 
 # FIX.2530 — Tower room 11586 in Tharbad has gaps in the corners round the round floor; dark slits north of 112397
@@ -62,3 +63,14 @@ Seen from above: storage/tmp/after-bake-0101/more2/tower-11586.png shows dark op
 ## Cause 2027-01-02
 
 Two writers for one tower: space:the-old-tower has the round shell tharbad-ruined-tower.json, and tower_bodies.py also made square bodies for 11491, 116238 and 11586 round it. The dark corners are the gap between the two. tower_bodies.py now counts every room inside a shell's height as already bodied. The slits north of 112397 are in a rock face in Emyn-nu-Fuin, not in Tharbad: see FIX.2254 (rock, not changed here).
+
+## Independent review 2027-01-02 · 643d1fd9ab · indemma-reviewer agent (towns)
+
+- reviewer: indemma-reviewer agent (towns)
+- model: claude-opus-5-6
+- day: 2027-01-02
+- sha: 643d1fd9ab
+- verdict: land
+- check: test_tower_bodies.py
+- source: storage/topics/bugfix-0102/towns/review.md
+- recorded_by: unregistered
