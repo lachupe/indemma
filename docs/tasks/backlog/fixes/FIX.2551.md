@@ -12,36 +12,31 @@ verification: {}
 # FIX.2551 — Pieces pressed flat are lit with wrong normals: black faces beside the door of 34065
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: a line of FIX.2533, seen in the pictures of 2027-01-02: "34065 west: black torn gaps between the wall rocks beside the door".
+Outcome: every drawn piece that is pressed flat or stretched is lit as its real faces stand; no black faces beside the door of 34065.
+Exclusions: the pieces' models, places and heights stay; the black seams at 5110 have another cause.
+Constraints: one correction in the shared vertex stage, no second path per drawer.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Cause: the gaps are faces, not holes. The walls of 34065 (house_parts/dwarven/hewn-wall) are drawn as instances pressed to half
+their depth. For an instance of a MultiMesh the engine turns the normal with the instance's own matrix instead of its inverse
+transpose, so a piece pressed along its depth gets normals swung sideways, and a face slanting away from the lamp goes black.
+Measured in a project of two nodes, depth pressed to 0.25: alone (0.53, 0, 0.86), as an instance (1.0, 0, -0.05), with the
+correction (0.53, 0, 0.86), in Forward+ and the same pattern in Compatibility.
+
+Fact and owner: none; the vertex stage of src/runtime/world/shaders/palette.gdshaderinc, which every kit and rock piece uses.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- A pressed or stretched piece drawn as one of many is lit as the same piece drawn alone, in the rock and in the palette material.
+- The walls beside the door of 34065 show no black faces; pieces of even scale look as before.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+pressed_piece_light_smoke (capture tier). A picture of 34065 west before and after.
 
-## Decisions and evidence
-
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Capture rooms: 34065
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2027-01-02
+Branch: fix/rock-nobake-0102. No bake.
