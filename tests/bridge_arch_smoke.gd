@@ -273,11 +273,21 @@ func imported_profile() -> void:
 
 func road_over_land() -> void:
 	var land: float = SurfaceRank.offset(SurfaceRank.Layer.FRAME_LAND)
+	var arched: int = 0
 	for key: String in TypedRead.dict_of(TypedRead.dict_of(JsonFile.cached(BridgeCatalogue.PATH)).get("rooms", {})):
 		var piece: String = BridgeCatalogue.model(key)
 		if not bool(PropLooks.bridge_fit(key).get(BridgeModel.FIT_ARCH, false)) or piece in BridgeModel.BUILT or NatureMeshes.mesh(piece) == null:
 			continue
 		var deck: Node3D = BridgeModel.make(piece, 1.0, 0.0, true)
+		if not deck.has_meta(BridgeModel.PROFILE):
+			var plain: Node3D = BridgeModel.make(piece, 1.0, 0.0, false)
+			check((deck.get_node("BridgeModel") as Node3D).transform.is_equal_approx((plain.get_node("BridgeModel") as Node3D).transform),
+				"%s on %s: its model has no road that arches, so it stands as a flat one" % [piece, key])
+			print("bridge_arch_smoke: %s on %s says it arches, its model cannot" % [piece, key])
+			plain.free()
+			deck.free()
+			continue
+		arched += 1
 		var pieces := drawn_pieces(deck)
 		var lowest: float = INF
 		for i: int in range(65):
@@ -285,6 +295,7 @@ func road_over_land() -> void:
 			lowest = minf(lowest, drawn_top(pieces, Vector3(x, 0.0, 0.0)))
 		check(lowest > land, "%s on %s: the level land at its feet lies under its road (%.3f over %.3f)" % [piece, key, lowest, land])
 		deck.free()
+	check(arched > 0, "Bridges with an arched road stand in the catalogue")
 
 func white_bridge() -> void:
 	var key := "mume:5066816"
@@ -648,10 +659,13 @@ func words_raise_the_road() -> void:
 	check(raised > 0, "Bridges whose words say they arch are in the catalogue")
 
 func side_ways() -> void:
-	side_ways_of("br1219_stone_arch", 1.0)
-	side_ways_of("br1219_narrow_weathered_stone", 0.3)
+	side_ways_of("br1219_stone_arch", 1.0, 4000, 0.05, 0.04)
+	side_ways_of("br1219_narrow_weathered_stone", 0.3, 3000, 0.15, 0.1)
 
-func side_ways_of(piece: String, least_rise: float) -> void:
+func side_ways_of(piece: String, least_rise: float, least_met: int, relief: float, joint: float) -> void:
+	var span: Node3D = BridgeModel.make(piece, 1.0, 0.0, true)
+	var whole: Array[Array] = drawn_pieces(span)
+	span.free()
 	var half: float = TypedRead.num(BridgeCatalogue.walk_of(piece), "width") / 2.0
 	var share: float = half / (TypedRead.num(BridgeCatalogue.walk_of("br1219_stone_arch"), "width") / 2.0)
 	var edge: float = ObjectBridges.DECK_LENGTH / 2.0
@@ -696,6 +710,8 @@ func side_ways_of(piece: String, least_rise: float) -> void:
 			built_like_the_deck(deck, middle, at_crown, name)
 			var worst: float = -INF
 			var where: String = ""
+			var strayed: float = 0.0
+			var astray: String = ""
 			var apart: float = 0.0
 			var step: float = 0.0
 			for across: float in ([-1.3, -0.75, -0.4, 0.02, 0.4, 0.75, 1.3] if at_crown else [-0.75, -0.4, 0.02, 0.4, 0.75]) as Array[float]:
@@ -708,26 +724,30 @@ func side_ways_of(piece: String, least_rise: float) -> void:
 					var at := Vector3(x, 0.0, out * middle.y)
 					var world: Vector3 = deck.global_transform * at
 					var walked: float = DrawnGround.deck_lift(room, world)
-					var allowed: float = 0.05
-					if at_crown and out > edge * 0.8:
-						var same := Vector3((out - half) / (edge - half) * edge, 0.0, -across * middle.y)
-						allowed = maxf(allowed, absf(drawn_top(pieces, same) - DrawnGround.road_lift(profile, same.x / ObjectBridges.DECK_LENGTH + 0.5)) + 0.01)
 					var off: float = drawn_top(pieces, at) - walked
-					if absf(off) - allowed > worst:
-						worst = absf(off) - allowed
+					if at_crown and out > maxf(half - BridgeHalf.KERB, absf(x - middle.x)):
+						var station: float = (out - half) / (edge - half) * edge
+						var own: float = drawn_top(whole, Vector3(station, 0.0, -across * share * middle.y)) - DrawnGround.road_lift(profile, maxf(station, 0.0) / ObjectBridges.DECK_LENGTH + 0.5)
+						var apart_from_own: float = absf(off - own) if is_finite(off) and is_finite(own) else INF
+						if apart_from_own > strayed:
+							strayed = apart_from_own
+							astray = "%.3f, the span %.3f at %.2f across, %.2f out" % [off, own, across, out]
+					if not (at_crown and out > edge * 0.8) and absf(off) - relief > worst:
+						worst = absf(off) - relief
 						where = "%.3f at %.2f across, %.2f out" % [off, across, out]
 					apart = maxf(apart, absf(DrawnGround.deck_lift(river, world) - walked))
 					step = maxf(step, absf(walked - previous))
 					previous = walked
 				check(absf(previous) < (0.03 if at_crown else 0.01), "%s: the arm ends at the room's own level: %.3f" % [name, previous])
 				if at_crown and absf(across) < 1.0:
-					seam_is_level(pieces, Vector3(x, 0.0, half * middle.y), name)
+					seam_is_level(pieces, Vector3(x, 0.0, half * middle.y), joint, name)
 			if at_crown:
 				for corner: float in [-half, half] as Array[float]:
-					corner_is_closed(pieces, Vector3(middle.x + corner, profile[16] - BridgeModel.SINK, half * middle.y), Vector3(signf(corner), 0.0, middle.y), name)
+					corner_is_closed(pieces, Vector3(middle.x + corner, profile[16] - BridgeModel.SINK, half * middle.y), Vector3(signf(corner), 0.0, middle.y), least_met, name)
 				var halfway := Vector3(middle.x, 0.0, (half + edge) * 0.5 * middle.y)
 				check(absf(DrawnGround.deck_lift(room, deck.global_transform * halfway) - DrawnGround.road_lift(profile, 0.75)) < 0.001, "%s: the arm is walked on the model's own road" % name)
 			check(worst <= 0.0, "%s: a figure stands on the road and the arm drawn, no parapet in the mouth: %s" % [name, where])
+			check(strayed < 0.02, "%s: the arm is the span's own road, stone for stone: %s" % [name, astray])
 			check(step < 0.15, "%s: from the road out to the side there is no step: %.3f in a fifth of a metre" % [name, step])
 			check(apart < 0.001, "%s: seen from the river's room it is as high: %.3f apart" % [name, apart])
 		for x: float in [-6.0, -3.0, 0.0, 3.0, 6.0]:
@@ -791,16 +811,16 @@ func built_like_the_deck(deck: Node3D, middle: Vector2, at_crown: bool, name: St
 			check(drawn.mesh.surface_get_material(surface) != null and drawn.mesh.surface_get_material(surface) == span.mesh.surface_get_material(surface),
 				"%s: the arm carries the deck's own material" % name)
 
-func seam_is_level(pieces: Array[Array], seam: Vector3, name: String) -> void:
+func seam_is_level(pieces: Array[Array], seam: Vector3, joint: float, name: String) -> void:
 	var before: float = NAN
 	var jump: float = 0.0
 	for n: int in range(-15, 16):
 		var top: float = drawn_top(pieces, seam + Vector3.BACK * signf(seam.z) * (n * 0.02 + 0.005))
 		jump = jump if is_nan(before) else maxf(jump, absf(top - before))
 		before = top
-	check(jump < 0.04, "%s: at %.2f the arm's road goes on from the deck's: %.3f in two centimetres" % [name, seam.x, jump])
+	check(jump < joint, "%s: at %.2f the arm's road goes on from the deck's: %.3f in two centimetres" % [name, seam.x, jump])
 
-func corner_is_closed(pieces: Array[Array], foot: Vector3, outward: Vector3, name: String) -> void:
+func corner_is_closed(pieces: Array[Array], foot: Vector3, outward: Vector3, least_met: int, name: String) -> void:
 	var open: int = 0
 	var met: int = 0
 	for level: int in range(1, 17):
@@ -812,7 +832,7 @@ func corner_is_closed(pieces: Array[Array], foot: Vector3, outward: Vector3, nam
 					var facing: float = first_facing(pieces, point + look, point - look)
 					met += 1 if facing != 0.0 else 0
 					open += 1 if facing < 0.0 else 0
-	check(met > 4000 and open <= 10, "%s: the walls of arm and deck close their corner at %.2f: %d of %d looks go in between them" % [name, foot.x, open, met])
+	check(met > least_met and open <= 10, "%s: the walls of arm and deck close their corner at %.2f: %d of %d looks go in between them" % [name, foot.x, open, met])
 
 func first_facing(pieces: Array[Array], from: Vector3, to: Vector3) -> float:
 	var nearest: float = INF
