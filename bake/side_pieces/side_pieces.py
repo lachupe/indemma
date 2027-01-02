@@ -2364,9 +2364,9 @@ def course_stones(kind, width, top, key, f, beside=None, span=None):
                     q.h = min(q.h, max(p.h for p in ps))
                 ps.append(rubble_of(g, rng, q) if kind in WALL_BOX_KINDS else q)
     if beside and kind in STRAIGHT_KINDS:
-        z, h = footed(beside[0])
+        z, high = footed(beside[0])
         for p in ps:
-            p.z, p.h = z, h
+            p.z, p.h = z, high
     elif beside and natural(kind):
         tall = tall_piece(g, width, beside, -left)
         for p in ps:
