@@ -3,6 +3,12 @@ extends "res://tests/test_support.gd"
 
 const CoverClutterScript = preload("res://src/runtime/world/cover_clutter.gd")
 const REFUSED_SHARE: float = 0.01
+const DECK: String = "res://assets/house_parts/lorien/flet-deck.glb"
+const DECK_HALF: float = 6.0
+const DECK_SPOTS: int = 60
+const DECK_BOARDS_FROM: float = -0.02
+const DECK_OPEN_MOST: float = 0.02
+const DECK_LEVEL_MOST: float = 2.5
 
 
 var failed: bool = false
@@ -14,6 +20,7 @@ func run() -> void:
 	check_imported_level_counts()
 	check_seam_rule()
 	check_long_parts()
+	check_deck_cover()
 	check_bias()
 	check_full_points()
 	check_level_size()
@@ -412,6 +419,37 @@ func check_long_parts() -> void:
 	for path: String in ["res://assets/wallkits/mannish/door-leaf.glb", "res://assets/house_parts/door-leaf-left.glb"]:
 		if ResourceLoader.exists(path):
 			check_parts_kept(path, CaveKit.loaded("far_levels_smoke/parts/" + path, path))
+
+func check_deck_cover() -> void:
+	var mesh := CaveKit.loaded("far_levels_smoke/deck", DECK)
+	var levelled: int = 0
+	for surface: int in range(mesh.get_surface_count()):
+		var levels: Dictionary = FarLevels.own_levels(mesh, surface)
+		var points: PackedVector3Array = GpuReadback.arrays(mesh, surface)[Mesh.ARRAY_VERTEX]
+		for key: float in levels:
+			if key > DECK_LEVEL_MOST:
+				continue
+			levelled += 1
+			var open: int = open_spots(points, levels[key] as PackedInt32Array)
+			check(open <= DECK_SPOTS * DECK_SPOTS * DECK_OPEN_MOST, "a flet's boards close its deck at every level seen from within some 700 m (%d of %d spots open at key %.3f)" % [open, DECK_SPOTS * DECK_SPOTS, key])
+	check(levelled > 0, "the flet's deck has far levels to look at")
+
+func open_spots(points: PackedVector3Array, index: PackedInt32Array) -> int:
+	var covered: Dictionary[Vector2i, bool] = {}
+	for t: int in range(0, index.size(), 3):
+		var corners: Array[Vector3] = [points[index[t]], points[index[t + 1]], points[index[t + 2]]]
+		if minf(minf(corners[0].y, corners[1].y), corners[2].y) < DECK_BOARDS_FROM:
+			continue
+		var flat := PackedVector2Array()
+		for corner: Vector3 in corners:
+			flat.append((Vector2(corner.x, corner.z) + Vector2.ONE * DECK_HALF) / (2.0 * DECK_HALF) * DECK_SPOTS)
+		var low := flat[0].min(flat[1]).min(flat[2]).floor()
+		var high := flat[0].max(flat[1]).max(flat[2]).ceil()
+		for x: int in range(maxi(int(low.x), 0), mini(int(high.x) + 1, DECK_SPOTS)):
+			for z: int in range(maxi(int(low.y), 0), mini(int(high.y) + 1, DECK_SPOTS)):
+				if Geometry2D.point_is_inside_triangle(Vector2(x + 0.5, z + 0.5), flat[0], flat[1], flat[2]):
+					covered[Vector2i(x, z)] = true
+	return DECK_SPOTS * DECK_SPOTS - covered.size()
 
 func add_sheet(points: PackedVector3Array, uvs: PackedVector2Array, index: PackedInt32Array, at: Vector3, size: Vector2, quads: Vector2i, patch: float) -> void:
 	var from: int = points.size()

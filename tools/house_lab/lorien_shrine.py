@@ -205,7 +205,8 @@ def ring(name):
     step = 360.0 / RING_BOARDS
     for i in range(RING_BOARDS):
         a, b = i * step, (i + 1) * step
-        made.board([tuple(around(t, r)[[0, 2]]) for t, r in ((a, RING_IN), (a, RING_OUT), (b, RING_OUT), (b, RING_IN))], pale(rng, 0.92, 0.09), 1.0)
+        near, far = ([tuple(around(t, r)[[0, 2]]) for t, r in side] for side in (((a, RING_IN), (a, RING_OUT)), ((b, RING_OUT), (b, RING_IN))))
+        made.board(near, far, pale(rng, 0.92, 0.09), 1.0)
     rim = [around(i * step, RING_OUT, 0.0) for i in range(RING_BOARDS + 1)]
     for a, b in pairwise(rim):
         made.stick(a, b, 0.045, 0.045, silver(rng), OUTER, 0.4)

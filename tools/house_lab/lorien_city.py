@@ -249,7 +249,7 @@ class Ground:
 
 
 def rooms_of(space, whole=False):
-    """The rooms of the frame: those on its ground by cell, or all of them in rows."""
+    """The rooms of the frame: those on its ground by cell, a room of the town's stated hillside at any height among them, or all of them in rows."""
     with gzip.open("data/world/edges.json.gz") as handle:
         held = json.load(handle)["frames"][space]["rooms"]
     names = {}
@@ -261,7 +261,9 @@ def rooms_of(space, whole=False):
                 names[name] = found[0]
     if whole:
         return [((row[0] + 0.5, round(2 * row[1]) / 2 + 0.5), {"id": names.get(key, key), "floor": row[4] * grid.LEVEL_HEIGHT + row[5]}) for key, row in held.items()]
-    return {(row[0] + 0.5, round(2 * row[1]) / 2 + 0.5): {"id": names.get(key, key), "terrain": row[9]} for key, row in held.items() if row[4] == 0 and row[5] == 0}
+    hill = hillside_spec.on_map("data/map").get(space)
+    return {(row[0] + 0.5, round(2 * row[1]) / 2 + 0.5): {"id": names.get(key, key), "terrain": row[9]} for key, row in held.items()
+            if row[4] == 0 and (row[5] == 0 or (hill is not None and hill.holds(names.get(key, key))))}
 
 
 def kept_cells(ground, rooms):
@@ -552,7 +554,7 @@ def scene():
             "water": {"level": parts.WATER_LEVEL, "half": parts.STREAM_HALF, "lines": stream(ground)},
             "trees": tree_rows(),
             "stair": {"high": parts.HIGH, "steps": parts.STAIR_STEPS, "rise": parts.STEP_RISE, "turn": round(parts.STEP_TURN, 6)},
-            "grown": parts.TREE_SCALE, "near_to": NEAR_TO, "mid_to": MID_TO, "grove": grove(rng, ground, rooms), "lawn": lawn(rng, ground, rooms),
+            "near_to": NEAR_TO, "mid_to": MID_TO, "grove": grove(rng, ground, rooms), "lawn": lawn(rng, ground, rooms),
             "forest": {**forest(line, ground), "sheet": sheet(line), "river": ribbon(line)}}
 
 
