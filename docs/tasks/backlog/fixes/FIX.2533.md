@@ -49,3 +49,7 @@ Blockers / unverified: <explicit, or none>
 ## Found 2027-01-02
 
 About 25 places with room and picture, worst first: storage/topics/mapedit-handover-0102/FAULTS.md. Split it into tickets per cause when taken up.
+
+## Lorien lines, 2027-01-02
+
+Split into FIX.2536 (trunk at 22531), FIX.2537 (banks at 21959, 21966), FIX.2538 (stream at the rampart), FIX.2539 (platform at 22009/22010). The broken path edging at 21967 is under work on the same branch.
