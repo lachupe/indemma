@@ -208,8 +208,10 @@ static func add_held(mesh: ArrayMesh, primitive: Mesh.PrimitiveType, arrays: Arr
 		_retain(mesh, at, arrays)
 
 static func add_held_owned(mesh: ArrayMesh, primitive: Mesh.PrimitiveType, arrays: Array) -> void:
-	if arrays.size() <= Mesh.ARRAY_VERTEX or not arrays[Mesh.ARRAY_VERTEX] is PackedVector3Array \
-			or (arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array).is_empty():
+	if arrays.size() <= Mesh.ARRAY_VERTEX or not arrays[Mesh.ARRAY_VERTEX] is PackedVector3Array:
+		return
+	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	if points.is_empty():
 		return
 	var at: int = mesh.get_surface_count()
 	mesh.add_surface_from_arrays(primitive, arrays)

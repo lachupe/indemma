@@ -193,9 +193,11 @@ func prepare_some(until: int, fill: RoomFill = null) -> bool:
 		var house: Callable = _to_house.pop_back()
 		var raw: Variant = house.call()
 		if raw is Array:
-			for item: Variant in raw as Array:
+			var items: Array = raw
+			for item: Variant in items:
 				if item is Mesh:
-					_queue_tops(item as Mesh)
+					var mesh: Mesh = item
+					_queue_tops(mesh)
 		if until >= 0 and Time.get_ticks_usec() >= until:
 			prefabs.preparing = false
 			house_usec += Time.get_ticks_usec() - began
@@ -363,7 +365,8 @@ static func _ready_smial(model: String) -> Array[Mesh]:
 	var out: Array[Mesh] = []
 	for part: Array in SmialModel.parts(model):
 		if part[0] is Mesh:
-			out.append(part[0] as Mesh)
+			var mesh: Mesh = part[0]
+			out.append(mesh)
 	return out
 
 static func procedural_of(spec: Dictionary, appearance: String) -> Array[String]:
