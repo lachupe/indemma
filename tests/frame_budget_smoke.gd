@@ -538,7 +538,7 @@ func check_step_yields() -> void:
 	offline.begin_frame(FrameBudget.Mode.REST)
 	check(not offline.yield_scenery(), "offline, a frame without a step leaves scenery its time")
 	offline.begin_frame(FrameBudget.Mode.STEP)
-	check(offline.yield_scenery(), "a step frame has scenery wait, offline too")
+	check(not offline.yield_scenery(), "a step frame leaves the window's own streaming its time")
 	var budget: FrameBudget = fresh()
 	for tick: int in 40:
 		budget.pacing.update(100000 * tick, true, false, false, true, budget.delays)
@@ -549,7 +549,7 @@ func check_step_yields() -> void:
 	await process_frame
 	budget.begin_frame(FrameBudget.Mode.STEP)
 	budget.spent(&"body_room", budget.cap(), true)
-	check(budget.yield_scenery() and budget.take(&"far", 2) == 0, "the owner whose turn it is gets no least time in a step frame")
+	check(budget.take(&"far", 2) == 0, "the owner whose turn it is gets no least time in a step frame")
 	await process_frame
 	budget.begin_frame(FrameBudget.Mode.REST)
 	budget.spent(&"fill", budget.cap())

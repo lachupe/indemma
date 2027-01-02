@@ -415,7 +415,7 @@ func turn_due() -> bool:
 	return not _turn_pending and pacing.least_turn() > 0 and turns.due()
 
 func yield_scenery() -> bool:
-	return _turn_pending or mode == Mode.STEP or (pacing.online and remaining() == 0)
+	return _turn_pending or (pacing.online and remaining() == 0)
 
 func stream_slice() -> int:
 	var paced: int = paced_slice()

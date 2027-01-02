@@ -25,7 +25,7 @@ func moved(window: MapWindow) -> bool:
 func due(window: MapWindow) -> bool:
 	if not moved(window):
 		return false
-	if window.budget.yield_scenery() and _waited < WAIT_MOST:
+	if (window.budget.mode == FrameBudget.Mode.STEP or window.budget.yield_scenery()) and _waited < WAIT_MOST:
 		_waited += 1
 		return false
 	_waited = 0
