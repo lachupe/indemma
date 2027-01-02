@@ -44,11 +44,11 @@ PropTooltip.pick() tested the screen rectangle of the whole extent, crown includ
 ## Handoff / resume
 
 Updated: 2027-01-02, CET
-Commit: f7949cca6b on fix/animal-falls-tree-label-0102
+Commit: 7663be286d on fix/animal-falls-tree-label-0102
 <!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
      (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
 Implemented: PropTooltip.pointed_box() and the drawn check
-Validation: eleven smokes green at f7949cca6b, map_smoke and far_ways_smoke among them
+Validation: eleven smokes green at f7949cca6b; the body smokes again after the lift; combat_smoke at 7663be286d; landing gate queued
 Next action: landing gate, then landing
 Blockers / unverified: none
 
