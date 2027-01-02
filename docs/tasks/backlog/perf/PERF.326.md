@@ -59,3 +59,7 @@ Blockers / unverified: none
 ## Note 2027-01-02
 
 Fable, 2027-01-02: optimize() gains nothing per line: Qt 6 JIT-compiles each pattern at first use. Drop that item; the 3x target needs a timed replay of a recorded session before any work (no measurement exists yet).
+
+## Note 2027-01-02
+
+The user, 2027-01-02, on patterns compiling at first use: "First use might happens much later, right? I prefer to be ready". So the patterns are compiled at the core's start (this replaces Fable's note of today that dropped the item): the gain is no compile pause at a pattern's first line in play, not speed per line. The patterns are file-level constants in about 36 files of mumetext and mumeproto; the start pass must reach those tried only in some states (shop, inventory) too.
