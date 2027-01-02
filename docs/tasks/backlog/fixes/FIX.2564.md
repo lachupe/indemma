@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Where it comes from, 2027-01-02
+
+Split from FIX.2547. The user on the rest of the Valinor coast: "Cliffs, strand later. Cliffs on the south shore now; the strand waits until its words are read". The same pale face as at 1831, the land step to the sea at -10.4, along the sea sides of 1782 (north, east, west), 1783 to 1785 (east, west) and 1786 to 1789 (west). Nothing is changed until the user has decided. 1822 ("narrow strand") belongs to the same question.
