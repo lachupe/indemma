@@ -51,6 +51,12 @@ static func opened(map: MapCatalogue, store: TileStore, way: String) -> bool:
 	var lip: String = str((rows.get(way, {}) as Dictionary).get("lip", ""))
 	return lip.is_empty() or DiscoveryPolicy.of(map).mapped(id) or known(map, lip)
 
+static func closes(map: MapCatalogue, room: String, side: String) -> bool:
+	var file: TileStore = TileStore.of(map)
+	if not file.frame_of.has(room):
+		return false
+	return TypedRead.dict(TypedRead.dict(file.frames, file.frame_of[room]), "secrets").has("%s:%s" % [room, side])
+
 static func openings(store: TileStore, catalogue: MapCatalogue, id: String, storey: int) -> Callable:
 	var held := OpenFloors.new()
 	held.file = weakref(store)

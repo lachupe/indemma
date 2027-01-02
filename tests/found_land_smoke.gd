@@ -161,6 +161,16 @@ func run() -> void:
 	house_door.refresh()
 	check(not house_door.visible, "a house door kept from sight stays so when it is refreshed")
 
+	var listed: Array = found.hidden
+	follow()
+	check(listed.size() == 2 and is_same(listed, found.hidden), "a frame in which nothing changed does not list the hidden ways again")
+	var bare := MapCatalogue.new()
+	bare.bake_folder = map.bake_folder.path_join("without_seats")
+	found.follow(bare, surface, null)
+	check(found.hidden.is_empty(), "another map has its own list of hidden ways")
+	follow()
+	check_eq(found.hidden, listed, "and the first map's list is back with that map")
+
 	var land_before: GroundLand = map.layout.ground.land
 	know(["1"])
 	check_eq(told.keys(), [ONE], "found: the one way is told as changed")

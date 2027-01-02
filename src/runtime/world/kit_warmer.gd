@@ -285,9 +285,10 @@ func outside_ready(key: StringName, until: int) -> bool:
 		if str(record.get("display", "")) != "portal":
 			return true
 		var row: Dictionary = CampOutside.row_of(record)
-		if row.is_empty():
+		var quiet: bool = row.is_empty() and LocalSpaceRoot.stands_quiet_house(_catalogue, space)
+		if row.is_empty() and not quiet:
 			return split_ready(space, record)
-		outside_drafts[space] = OutsideDraft.new(str(space), row)
+		outside_drafts[space] = OutsideDraft.of_quiet_house(str(space)) if quiet else OutsideDraft.new(str(space), row)
 	return outside_drafts[space].step(until)
 
 func split_ready(space: StringName, record: Dictionary) -> bool:
@@ -354,8 +355,7 @@ func keep_fronts(awaited: Dictionary[StringName, bool]) -> void:
 
 func drop_shells() -> void:
 	for draft: HouseDraft in shell_drafts.values():
-		if draft.task >= 0:
-			draft.finish_task()
+		draft.let_go()
 	shell_drafts.clear()
 	keep_fronts({})
 	for outside: OutsideDraft in outside_drafts.values():

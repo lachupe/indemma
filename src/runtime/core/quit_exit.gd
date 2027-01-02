@@ -69,7 +69,7 @@ class CacheHeader:
 		if state != CacheState.LONG:
 			return false
 		var size: int = named - CACHE_HEADER_BYTES
-		var available: int = int(TypedRead.num(OS.get_memory_info(), "available", -1.0))
+		var available: int = TypedRead.int_of(MachineMemory.available_bytes(), "bytes", -1)
 		if size > 1 << 30 or (size > 1 << 20 and available < size * 3):
 			return false
 		var payload: PackedByteArray = file.get_buffer(size)

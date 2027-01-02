@@ -106,16 +106,6 @@ static func entries_for(rooms: int) -> int:
 	@warning_ignore("integer_division")
 	return maxi(rooms / ROOMS_PER_ENTRY, ENTRIES_LEAST)
 
-static func meminfo_available(text: String) -> int:
-	return MachineMemory.field_bytes(text, "MemAvailable")
-
-static func available_bytes() -> Dictionary:
-	var from_proc: int = meminfo_available(MachineMemory.text())
-	if from_proc >= 0:
-		return {"bytes": from_proc, "source": "MemAvailable"}
-	var engine: int = int(OS.get_memory_info().get("available", -1))
-	return {"bytes": engine, "source": "OS.get_memory_info"} if engine >= 0 else {"bytes": -1, "source": "unknown"}
-
 static func amount_set() -> Variant:
 	for argument: String in OS.get_cmdline_user_args():
 		if argument.begins_with(ARGUMENT):
@@ -130,7 +120,7 @@ static func ceiling_set() -> Variant:
 
 static func read(held_rooms: int = 0, environment: Dictionary = {}, previous_pool: int = 0) -> Dictionary:
 	var physical: int = int(OS.get_memory_info().get("physical", -1))
-	var available: Dictionary = available_bytes()
+	var available: Dictionary = MachineMemory.available_bytes()
 	var adapter: int = RenderingServer.get_video_adapter_type()
 	var from_env: String = str(environment[CEILING_ENV]) if environment.has(CEILING_ENV) else OS.get_environment(CEILING_ENV)
 	var game: Dictionary = ProcessMemory.read()
