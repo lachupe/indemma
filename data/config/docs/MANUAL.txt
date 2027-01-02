@@ -192,8 +192,8 @@ look in backpack
 
 `#var -core NAME=VALUE` and `#var -char NAME=VALUE` also write the starting value into core.txt or the character's
 file; a plain `#var` is for this session. `$target` is the word your fight commands use: the game sets it from Tab,
-a right click on a figure, the target key (Y) and `#target`. A word nobody in the room answers to is kept in `$target` for
-whoever comes. The game's read-only values are all under `$gmcp.<Package>.<field>` and
+a right click on a figure, the target key (Y) and `#target`. A word nobody in the room answers to is kept in `$target`
+until your target changes. The game's read-only values are all under `$gmcp.<Package>.<field>` and
 `$map.*`; every other name is yours to set. `$tell` is who told you something last: `#alias te=tell $tell $0`.
 `$tellers` lists the players the client has read of this session, those you traded private tells with first and then
 the rest, each latest first (`Ellara, Kili, Aldor`). You may set either with `#var`; the next private tell you get

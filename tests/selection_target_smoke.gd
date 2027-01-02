@@ -92,7 +92,17 @@ func run() -> void:
 	await asked("Y", "")
 	check(targets.selected == WOLF, "Enter on the word as it stands keeps the target")
 	await asked("Y", "troll")
-	check(targets.selected == -1 and commands.engine.vars.get("target", "") == "troll", "nobody here answers: no old target stays, $target keeps the word")
+	check(targets.selected == WOLF and commands.engine.vars.get("target", "") == "troll", "nobody here answers: $target is the word, the figure picked stays")
+	fight("a black wolf", "fighting")
+	await settle(3)
+	link.sent.clear()
+	commands.run_bound("hit $target")
+	check(link.sent == ["hit troll"], "in a fight too the typed word stands: %s" % [link.sent])
+	commands.run("#target orc")
+	commands.run_bound("hit $target")
+	check(link.sent.back() == "hit orc", "until the target changes: %s" % [link.sent])
+	fight(null, "standing")
+	await settle(3)
 	commands.run("#target orc")
 	commands.run("#target clear")
 	check(targets.selected == -1 and targets.shown == WOLF and not commands.engine.vars.has("target"), "#target clear leaves the selection: %d" % targets.shown)
@@ -142,6 +152,9 @@ func run() -> void:
 	if not failed:
 		print("PASS: selection apart from the target; $target, $door the player's; one #examine")
 	end_test(1 if failed else 0)
+
+func fight(opponent: Variant, position: String) -> void:
+	link.feed([[Protocol.CHAR_VITALS, {"hp": 90, "maxhp": 100, "opponent": opponent, "opponent-hits": null if opponent == null else "healthy", "position": position}]])
 
 func asked(key: String, word: String) -> void:
 	app.commands.run(app.hud.bindings.command_for(InputBindings.PLAY, InputBindings.parse_chord(key).event()))
