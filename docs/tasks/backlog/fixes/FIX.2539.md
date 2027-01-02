@@ -58,3 +58,7 @@ Blockers / unverified: <explicit, or none>
 ## Cause, 2027-01-02
 
 No prop: the scene dump names it 22009/Ground/Ascent/Pieces/Way/Timber. It is the way up of 22009 to 22016 (On the Wooden Stairs), drawn by the ground way builder as a timber ladder with a landing in the room's north-east corner. The words say that way is the small stair running up the trunk, and the city already draws that stair round the great tree (CityBatches.trees(), the row with stair). So one way is drawn twice, and the body walks to the wrong one. Fix: a way the city draws gives its foot to the room's anchor and the room draws only the arrow there, as the city's gate already carries its door by the gates row of mallorn_frames.json. ground_piece.choose() has no hand kind for a way another thing draws, so this changes bake/ways and the anchor: bake branch.
+
+## Fix 2027-01-02
+
+A hand place of a way may say drawn_by: city; both ends of that way are then an arrow with no piece and no opening. Rows on 22009 (foot of the stair) and 22016 (head; the city is drawn round its space too, 18 m lower, so its ladder hung beside the stair as well). Owed after the next bake: the two records are arrows, a picture from 22010 and one from 22016, and a walk down from 22016.
