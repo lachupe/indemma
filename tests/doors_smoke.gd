@@ -520,6 +520,7 @@ func check_named_doors(map: MapCatalogue, overlay: MapOverlay) -> String:
 	var said: PackedStringArray = []
 	said.append(await check_wall_door())
 	said.append(check_box_slab())
+	said.append(check_finished_slab())
 	said.append(await check_cloth_door())
 	said.append(await check_furniture_door())
 	said.append(await check_lids(map))
@@ -571,6 +572,48 @@ func check_box_slab() -> String:
 	view.remove_child(holder)
 	holder.free()
 	return "a box wall's slab"
+
+func check_finished_slab() -> String:
+	var view: MapRoomView = app.window.views["80"]
+	var space := "space:ground-floor-of-a-tower"
+	var row := {"key": "117141:north|117249:south", "drawer": "model:" + space,
+		"faces": {"a": {"room": "117141", "dir": "north"}, "b": {"room": "117249", "dir": "south"}}}
+	var finish := HouseKitCrown.slab_finish(row)
+	check(not finish.is_empty(), "A tower whose outside door has its own finish gives it to the leaf inside")
+	check(HouseKitCrown.slab_finish(row.merged({"drawer": "way_object"}, true)).is_empty(), "A way no tower draws has no such finish")
+	check(HouseKitCrown.slab_finish(row.merged({"faces": {"a": {"room": "80", "dir": "east"}}}, true)).is_empty(), "nor has another way of the same tower")
+	if finish.is_empty():
+		return "a tower's slab: no finish"
+	var turn := Transform3D(Basis(Vector3.UP, CaveKit.facing(view.normals[1])), view.normals[1] * Grid.SIZE / 2.0)
+	var size := Vector2(4.0, 4.15)
+	var was := KitLoad.mode
+	KitLoad.mode = KitLoad.Mode.OFFLINE
+	var holder := Node3D.new()
+	view.add_child(holder)
+	var leaf := WayLooks.hang_finished_slab(view, holder, turn, finish, size)
+	KitLoad.mode = was
+	check(leaf.mesh != null and leaf.material_override == HouseScans.shared_for(str(finish["material"]), str(finish["colour"])), "It wears the outside leaf's stone")
+	if leaf.mesh != null:
+		var box: AABB = leaf.rest * leaf.mesh.get_aabb()
+		check(box.size.x <= size.x and box.size.x >= size.x - 0.1 and box.end.y <= size.y and box.end.y >= size.y - 0.1 and absf(box.position.y) < 0.02,
+			"and fills the room's opening: %s" % box)
+	var front: Array[AABB] = []
+	var back: Array[AABB] = []
+	for node: Node in leaf.get_children():
+		var piece := node as MeshInstance3D
+		var reach: AABB = piece.transform * piece.mesh.get_aabb()
+		(front if reach.get_center().z > 0.0 else back).append(reach)
+	check(front.size() == TypedRead.dict(finish, "surfaces").size() and back.size() == front.size(), "Its trim and iron stand on both faces: %s %s" % [front, back])
+	for i: int in mini(front.size(), back.size()):
+		check(absf(front[i].get_center().x - back[i].get_center().x) < 0.01 and absf(front[i].end.z + back[i].position.z) < 0.01,
+			"each at the same hand and as far out: %s %s" % [front[i], back[i]])
+	var thick: float = leaf.near + leaf.far
+	WayLid.turn_leaf(view, WayLooks.SLAB_SWING, leaf)
+	var open: AABB = (turn.affine_inverse() * leaf.transform) * leaf.mesh.get_aabb()
+	check(open.size.x <= thick + 0.01 and open.position.x >= leaf.half - thick - 0.01, "Open, it stands beside the gap: %s" % open)
+	view.remove_child(holder)
+	holder.free()
+	return "a tower's own slab"
 
 ## A tapestry the first hall speaks of: hung over the gap on that hall's face, under a lintel of the wall, lifted
 ## into the hall when the way opens; from the hall across it hangs on the far face.

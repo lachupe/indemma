@@ -15,6 +15,7 @@ const COLOR_CANDLE := Color(1.0, 0.78, 0.44)
 const COLOR_PALE_ROCK := Color(1.0, 0.93, 0.80)
 const COLOR_PORCH := Color(1.0, 0.72, 0.34)
 const PORCH_LAMP: StringName = &"porch_lamp"
+const PORCH_FITTING: StringName = &"porch_fitting"
 const PORCH_ENERGY: float = 1.8
 
 const KIND_SPECS: Dictionary[String, Dictionary] = {
@@ -162,8 +163,13 @@ static func attach_porch(parent: Node3D, at: Vector3) -> MeshInstance3D:
 	if parent == null:
 		return null
 	var orb := add_glow_orb(parent, at, 0.11, COLOR_PORCH, true, 1.0)
+	PieceSurfaces.dress(orb, {&"pale_by_day": 1.0})
 	orb.set_meta(PORCH_LAMP, add_prop_lamp(parent, at + Vector3.DOWN * 0.1, COLOR_PORCH, PORCH_ENERGY, 9.5, 1.65, true))
 	return orb
+
+static func porch_is_out(orb: GeometryInstance3D) -> bool:
+	var lamp: OmniLight3D = orb.get_meta(PORCH_LAMP)
+	return is_zero_approx(float(lamp.get_meta("energy")))
 
 static func put_porch_out(orb: GeometryInstance3D, out: bool) -> void:
 	PieceSurfaces.dress(orb, {&"glow_strength": 0.0 if out else 1.0})
@@ -172,6 +178,9 @@ static func put_porch_out(orb: GeometryInstance3D, out: bool) -> void:
 	if out:
 		lamp.light_energy = 0.0
 		lamp.visible = false
+	if orb.has_meta(PORCH_FITTING):
+		var fitting: MeshInstance3D = orb.get_meta(PORCH_FITTING)
+		fitting.visible = not out
 	MapLighting.lamp_built()
 
 static func warm_drawn() -> Array[Dictionary]:

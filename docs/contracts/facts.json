@@ -12849,6 +12849,46 @@
    "state": "settled"
   },
   {
+   "id": "house.porch_lantern",
+   "sees": "where the lantern by a lived-in house's door hangs: on the wall beside the door at head height, clear of the leaf, the casing, the windows and the eave, away from the hinge where both sides hold it; a house with no such wall shows no fitting and keeps its light",
+   "stage": "6 game",
+   "owner": "tools/house_lab/porch_lanterns.py:spot_on",
+   "record": "data/house_kit/porch_lanterns.json {model, scale, spaces: {space: {at, side}}}",
+   "readers": [
+    "src/runtime/rooms/porch_lantern.gd",
+    "src/runtime/houses/house_kit_crown.gd:build_portal",
+    "src/runtime/rooms/portal_icon.gd:light_home"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_porch_lanterns.py",
+    "tests/lighting_smoke.gd"
+   ],
+   "drawn_check": "tests/lighting_smoke.gd (porch_lantern_checks: the lantern at its place, the glow inside it, no globe without it)",
+   "ticket": "FIX.2496",
+   "state": "settled"
+  },
+  {
+   "id": "way.leaf_finish",
+   "sees": "what the leaf of a slab door wears in the room behind it: the stone, trim and iron of the outside leaf, on both faces and fitted to the room's opening, where the outer plan of the place gives that door a model of its own; any other slab is cut from the wall round it, and so is every secret one",
+   "stage": "6 game",
+   "owner": "src/runtime/houses/house_kit_crown.gd:slab_finish",
+   "record": "data/house_kit/outer/*.json spaces[place].placements (part door_leaf: file, material, colour, surfaces, way)",
+   "readers": [
+    "src/runtime/rooms/way_object.gd:leaf_node",
+    "src/runtime/rooms/way_looks/way_looks.gd:hang_finished_slab"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/doors_smoke.gd"
+   ],
+   "drawn_check": "tests/doors_smoke.gd (check_finished_slab: the outside finish, both faces, fitted, clear when open)",
+   "ticket": "FIX.2496",
+   "state": "settled"
+  },
+  {
    "id": "house.old_kit",
    "sees": "which rooms the older building systems still draw: walls hung side by side by the side kit, older roof lids, hobbit hills, and houses built in code. A room that is not listed gets nothing from them; the list only gets shorter",
    "stage": "6 game",
@@ -24219,9 +24259,68 @@
    "ticket": "FIX.1895",
    "state": "settled"
   },
-  {"id": "wayin.hidden_land", "sees": "the land before a way into a hillside that is hidden on its face and not yet found: the plain hillside, as where no way is (no notch, slot, level threshold or mound); what the mouth's laying, its door's threshold and a knob's cut would change is kept apart as its patch, and a pass that reads a way's seat or drawing leaves the unfound ones out (bake/shared/secret_faces.py shown()), for the game to write in once the way is known (FoundLand)", "stage": "3 bake Python", "owner": "bake/planes/mouth_patch.py:Window", "record": "mouth_seats.json `hidden`, `hidden_patch` {\"room:side\": {h, c, r, f, fw}} (f, fw: the faces read differently on that mouth's found land, bake/planes/mouth_faces.py), `hidden_laid`, `hidden_raised`, `hidden_stood`, `hidden_canyon`", "readers": ["bake/verification/checks.py:verify_mouth_land", "bake/tools/seat_census.py:census", "bake/shared/secret_faces.py:shown", "bake/side_pieces/side_small.py:mouth_knobs_of", "src/runtime/world/found_land.gd:laid_over"], "mirrors": [], "forbid": [], "guards": ["tests/test_mouth_patch.py", "tests/found_land_smoke.gd"], "drawn_check": "tests/test_mouth_patch.py (the bake's state only: plain land unfound, the open mouth's land with the patch written in)", "ticket": "FIX.2069", "state": "open"},
-  {"id": "wayin.hidden_laid", "sees": "which hidden ways into a hillside have their land, face texels and faces words written in: those the player knows the way of (all with discovery off), taken back when no longer known; the mouth, its door, its approach and the bare footprint follow this state", "stage": "8 client load", "owner": "src/runtime/world/found_land.gd:FoundLand", "record": "", "readers": ["src/shared/map/buried_ways.gd:buried", "src/runtime/world/land_place.gd:way_known"], "mirrors": [], "forbid": [], "guards": ["tests/found_land_smoke.gd"], "drawn_check": "tests/found_land_smoke.gd", "ticket": "FIX.2069", "state": "open"},
-  {"id": "wayin.hidden_land_colours", "sees": "the near ground's colours of a way into a hillside hidden on its face: the plain hillside's until the way is known, then those the painter gives the land as found (its cut rock and its apron), drawn a second time by step 8f and kept as that mouth's own patch", "stage": "3 bake Python", "owner": "bake/far/land_place.py:mouth_patches", "record": "land_place.N.bin patch kind 4 keyed \"room:side\", words \"mouths\"", "readers": ["src/runtime/world/land_place_file.gd", "src/runtime/world/land_place.gd"], "mirrors": [], "forbid": [], "guards": ["tests/test_land_place_mouth.py", "tests/land_place_discovery_smoke.gd"], "drawn_check": "tests/land_place_discovery_smoke.gd (a made-up mouth: unfound the plain pictures, found its own, forgotten the plain ones byte for byte)", "ticket": "FIX.2069", "state": "open"}
+  {
+   "id": "wayin.hidden_land",
+   "sees": "the land before a way into a hillside that is hidden on its face and not yet found: the plain hillside, as where no way is (no notch, slot, level threshold or mound); what the mouth's laying, its door's threshold and a knob's cut would change is kept apart as its patch, and a pass that reads a way's seat or drawing leaves the unfound ones out (bake/shared/secret_faces.py shown()), for the game to write in once the way is known (FoundLand)",
+   "stage": "3 bake Python",
+   "owner": "bake/planes/mouth_patch.py:Window",
+   "record": "mouth_seats.json `hidden`, `hidden_patch` {\"room:side\": {h, c, r, f, fw}} (f, fw: the faces read differently on that mouth's found land, bake/planes/mouth_faces.py), `hidden_laid`, `hidden_raised`, `hidden_stood`, `hidden_canyon`",
+   "readers": [
+    "bake/verification/checks.py:verify_mouth_land",
+    "bake/tools/seat_census.py:census",
+    "bake/shared/secret_faces.py:shown",
+    "bake/side_pieces/side_small.py:mouth_knobs_of",
+    "src/runtime/world/found_land.gd:laid_over"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_mouth_patch.py",
+    "tests/found_land_smoke.gd"
+   ],
+   "drawn_check": "tests/test_mouth_patch.py (the bake's state only: plain land unfound, the open mouth's land with the patch written in)",
+   "ticket": "FIX.2069",
+   "state": "open"
+  },
+  {
+   "id": "wayin.hidden_laid",
+   "sees": "which hidden ways into a hillside have their land, face texels and faces words written in: those the player knows the way of (all with discovery off), taken back when no longer known; the mouth, its door, its approach and the bare footprint follow this state",
+   "stage": "8 client load",
+   "owner": "src/runtime/world/found_land.gd:FoundLand",
+   "record": "",
+   "readers": [
+    "src/shared/map/buried_ways.gd:buried",
+    "src/runtime/world/land_place.gd:way_known"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/found_land_smoke.gd"
+   ],
+   "drawn_check": "tests/found_land_smoke.gd",
+   "ticket": "FIX.2069",
+   "state": "open"
+  },
+  {
+   "id": "wayin.hidden_land_colours",
+   "sees": "the near ground's colours of a way into a hillside hidden on its face: the plain hillside's until the way is known, then those the painter gives the land as found (its cut rock and its apron), drawn a second time by step 8f and kept as that mouth's own patch",
+   "stage": "3 bake Python",
+   "owner": "bake/far/land_place.py:mouth_patches",
+   "record": "land_place.N.bin patch kind 4 keyed \"room:side\", words \"mouths\"",
+   "readers": [
+    "src/runtime/world/land_place_file.gd",
+    "src/runtime/world/land_place.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_land_place_mouth.py",
+    "tests/land_place_discovery_smoke.gd"
+   ],
+   "drawn_check": "tests/land_place_discovery_smoke.gd (a made-up mouth: unfound the plain pictures, found its own, forgotten the plain ones byte for byte)",
+   "ticket": "FIX.2069",
+   "state": "open"
+  }
  ],
  "mirror_phrases": {
   "pattern": "(?i)(mirror of|same rule as [A-Z][A-Za-z]+\\.|as the (game|client) (does|reads|draws|stands))",

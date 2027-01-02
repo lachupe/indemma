@@ -233,7 +233,7 @@ func light_home(icon_kind: String, record: Dictionary) -> void:
 	var y: float = clampf(extent.size.y * 0.35, 1.8, 2.8)
 	var door: Array[Vector3] = front_door(self, extent)
 	if not has_meta(HouseKitCrown.NO_LAMP_META):
-		glows.append(PropLights.attach_porch(self, door[0] + Vector3.UP * y + door[1] * 0.35))
+		glows.append(PorchLantern.light(self, door[0] + Vector3.UP * y + door[1] * 0.35))
 	if not model_path.is_empty():
 		var panes: MultiMeshInstance3D = ModelWindows.attach(self, model_path, model_seat, record)
 		if panes != null:

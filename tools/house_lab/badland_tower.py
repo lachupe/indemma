@@ -10,6 +10,7 @@ from tools.house_lab import forts
 from tools.house_lab.watchtowers import CORE, DARK, FINE, MIDDLE, Mesh, courses, grey, wall
 
 TETRA = ((0, 1, 2), (0, 3, 1), (0, 2, 3), (3, 2, 1))
+STEM, BRIAR, THORN = (0.33, 0.21, 0.13), (0.2, 0.14, 0.1), (0.27, 0.2, 0.14)
 
 
 def basalt(rng):
@@ -121,6 +122,21 @@ def branch(mesh, first, last, size, colour, level):
     mesh.solid(ends, colour, "accent", level)
 
 
+def leaves(mesh, skin, spot, size, count, level):
+    """Folded ivy leaves fanned over the wall round one joint of a stem."""
+    s, y, d = spot
+    for i in range(count):
+        turn = (i + mesh.rng.uniform(0.1, 0.9)) * math.tau / count
+        long = mesh.rng.uniform(0.7, 1.0) * size
+        out, up = math.sin(turn), math.cos(turn)
+        foot, tip = 0.02, 0.02 + long
+        points = [(along * out + wide * up, along * up - wide * out, deep) for along, wide, deep in
+                  ((foot, 0.0, 0.03), (foot + 0.38 * long, -0.42 * long, 0.012), (foot + 0.38 * long, 0.42 * long, 0.012), (tip, 0.0, 0.05))]
+        light = mesh.rng.uniform(0.75, 1.15)
+        mesh.solid([skin(s + a, max(0.01, y + b), d + c) for a, b, c in points],
+                   (0.28 * light, 0.38 * light, 0.14 * light), "accent", level, faces=TETRA)
+
+
 def shoots(mesh, shape, face):
     rng = mesh.rng
     for side in (-1, 1):
@@ -132,16 +148,11 @@ def shoots(mesh, shape, face):
                 y = 0.045 + i * 0.17
                 along = 1.91 - max(0, y - 3.8) * 0.31 if not trail else -0.89 + 0.29 * math.sin(i * 0.28)
                 s = side * (along + 0.13 * math.sin(i * 0.63 + trail * 3) + rng.uniform(-0.06, 0.06))
-                line.append(skin(s, y, 0.085 + 0.041 * math.cos(i * 0.72)))
+                line.append((s, y, 0.085 + 0.041 * math.cos(i * 0.72)))
             for i, (start, end) in enumerate(pairwise(line)):
-                branch(mesh, start, end, 0.034, (0.32, 0.3, 0.19), MIDDLE)
-                x, y, z = start
-                for way in (-1, 1):
-                    if rng.random() < 0.12:
-                        continue
-                    a, b = way * rng.uniform(0.06, 0.17), rng.uniform(0.07, 0.19)
-                    tip = ((x + side * 0.07, y + b, z + a) if trail else (x + a, y + b, z - 0.066))
-                    branch(mesh, start, tip, rng.uniform(0.02, 0.051), (0.22, rng.uniform(0.28, 0.45), 0.15), FINE if i % 2 else MIDDLE)
+                share = i / length
+                branch(mesh, skin(*start), skin(*end), 0.042 - 0.024 * share, STEM, MIDDLE)
+                leaves(mesh, skin, end, 0.19 - 0.06 * share, rng.randrange(3, 7), FINE if i % 2 else MIDDLE)
         for depth in (-1.64, -0.42, 0.68, 1.77):
             line = []
             phase = rng.uniform(0.0, math.tau)
@@ -151,12 +162,12 @@ def shoots(mesh, shape, face):
                 x = side * ((1.96 if depth < shape["front"] else 2.24) + r * math.sin(theta))
                 line.append((x, 0.032 + i * 0.044, depth + r * math.cos(theta)))
             for i, (p, q) in enumerate(pairwise(line)):
-                branch(mesh, p, q, 0.032, (0.45, 0.34, 0.19), MIDDLE)
+                branch(mesh, p, q, 0.032, BRIAR, MIDDLE)
                 if i % 2:
                     sign = 1 if i % 4 == 1 else -1
                     points = [(p[0] + dx, p[1] + dy, p[2] + dz) for dx, dy, dz in
                               ((0, 0, -0.025), (0, 0, 0.025), (0, 0.057, 0.0), (sign * 0.092, 0.115, -0.05))]
-                    mesh.solid(points, (0.67, 0.51, 0.29), "accent", FINE, faces=TETRA)
+                    mesh.solid(points, THORN, "accent", FINE, faces=TETRA)
 
 
 def tower(shape):

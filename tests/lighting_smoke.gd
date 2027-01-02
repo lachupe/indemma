@@ -1113,7 +1113,7 @@ func atmosphere_checks(lighting: MapLighting, catalogue: MapCatalogue, overlay: 
 		"PERF.18: the lantern's spot, which lights nothing, is there only on Compatibility")
 	await choice_hold_checks(lighting)
 	await land_hold_checks()
-	warm_lights_checks(lighting, catalogue)
+	await warm_lights_checks(lighting, catalogue)
 	day_strength_checks(lighting, catalogue, overlay)
 
 func choice_hold_checks(lighting: MapLighting) -> void:
@@ -1281,6 +1281,57 @@ func warm_lights_checks(lighting: MapLighting, catalogue: MapCatalogue) -> void:
 	lighting.bind(null, null)
 	clock.free()
 	prop_holder.free()
+	await porch_lantern_checks()
+
+
+func porch_icon(marked: bool, has_lamp: bool) -> PortalIcon:
+	var icon := PortalIcon.new()
+	root.add_child(icon)
+	icon.extent = AABB(Vector3(-4.0, 0.0, -4.0), Vector3(8.0, 6.0, 8.0))
+	if marked:
+		icon.set_meta(PorchLantern.SPOT, Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * 0.55), Vector3(1.2, 1.65, 4.0)))
+	if not has_lamp:
+		icon.set_meta(HouseKitCrown.NO_LAMP_META, true)
+	icon.light_home("house", {"id": "space:made-up"})
+	return icon
+
+
+func porch_glow(icon: PortalIcon) -> MeshInstance3D:
+	for part: Node in icon.find_children("*", "MeshInstance3D", true, false):
+		if part.has_meta(PropLights.PORCH_LAMP):
+			return part as MeshInstance3D
+	return null
+
+
+func porch_lantern_checks() -> void:
+	var bare := porch_icon(false, true)
+	var bare_glow := porch_glow(bare)
+	check(bare_glow != null and bare_glow.mesh.get_surface_count() == 0, "a door with no place for a lantern shows no globe")
+	check(bare.find_children("PropLamp*", "OmniLight3D", true, false).size() == 1, "a door with no place for a lantern keeps its light")
+	bare.free()
+	var dark := porch_icon(true, false)
+	check(porch_glow(dark) == null, "a place without a lamp hangs no lantern")
+	dark.free()
+	var icon := porch_icon(true, true)
+	var glow := porch_glow(icon)
+	check(glow != null, "a marked wall has a lamp")
+	for step: int in range(600):
+		if glow.has_meta(PropLights.PORCH_FITTING):
+			break
+		check(glow.mesh.get_surface_count() == 0, "no globe shows while the lantern loads")
+		await process_frame
+	check(glow.has_meta(PropLights.PORCH_FITTING), "the lantern comes to its wall")
+	if glow.has_meta(PropLights.PORCH_FITTING):
+		var fitting: MeshInstance3D = glow.get_meta(PropLights.PORCH_FITTING)
+		var inside: AABB = glow.transform * glow.mesh.get_aabb()
+		check(fitting.mesh.get_aabb().grow(0.02).encloses(inside), "the glow sits inside the lantern")
+		check(fitting.position.is_equal_approx(Vector3(1.2, 1.65, 4.0)), "the lantern hangs at its place")
+		check(icon.find_children("PropLamp*", "OmniLight3D", true, false).size() == 1, "a lantern has one light")
+		PropLights.put_porch_out(glow, true)
+		check(not fitting.visible and PropLights.porch_is_out(glow), "a lamp put out takes its lantern along")
+		PropLights.put_porch_out(glow, false)
+		check(fitting.visible and not PropLights.porch_is_out(glow), "a lamp lit again shows its lantern")
+	icon.free()
 
 
 func settle_light(lighting: MapLighting) -> void:
