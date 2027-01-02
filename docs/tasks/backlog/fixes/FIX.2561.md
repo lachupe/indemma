@@ -6,8 +6,11 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 track: "Bugfixing"
+verification: {"test": "rooster_death_smoke: a wolf without a figure dies, its drawn look-alike stands"}
+topic_plan: "self"
+fast_check: "tests/rooster_death_smoke.gd"
+deep_check: "landing gate"
 ---
 
 # FIX.2561 — In a big crowd the death of a creature without a drawn figure still fells a living one of its name
