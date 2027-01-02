@@ -12,39 +12,30 @@ verification: {}
 # FIX.2528 — Metal doors of a plated leaf glow almost white in lamplight (4975 north, 13337 west)
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: found by the picture check after the bake of 2027-01-01, not by the user.
+Outcome: the plated metal doors are drawn in darker metal tones; the door model is unchanged.
+Depends on: none
+Constraints: runtime colours only, no bake
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- In rooms 4975 north, 13337 west, 9220 east and 7809 north the door is no brighter than the wall round it and reads as its metal.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Pictures on fix/metal-tones-0102: 4975 north (silver) and 13337 west (bronze) are good. 9220, 7809 and 5581 were not taken, the run was cut off.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Cause: METAL_TONES in src/runtime/rooms/way_looks/way_looks.gd were too light.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2027-01-02
+Commit: c9fdca4fcc, inside integration/mapedit-bake-0102
+Implemented: darker tones
+Next action: land, then pictures of 9220 east, 7809 north and 5581 south
+Blockers / unverified: the iron doors have no picture yet
 
 ## Found 2027-01-02
 
