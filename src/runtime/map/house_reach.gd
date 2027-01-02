@@ -140,10 +140,24 @@ static func rooms_away(map: MapCatalogue) -> Dictionary[String, bool]:
 		return found
 	var plans := BuildingIndex.in_use(map)
 	for house: String in TypedRead.dict(plans, "indoor_ways"):
-		var rooms := TypedRead.arr(TypedRead.dict(plans, "houses"), house)
-		if not rooms.any(map.drawn) and kept_secret(map, plans, house):
-			for room: String in rooms:
+		if house_away(map, plans, house):
+			for room: String in TypedRead.arr(TypedRead.dict(plans, "houses"), house):
 				found[room] = true
+	return found
+
+
+static func house_away(map: MapCatalogue, plans: Dictionary, house: String) -> bool:
+	return not TypedRead.arr(TypedRead.dict(plans, "houses"), house).any(map.drawn) and kept_secret(map, plans, house)
+
+
+static func indoor_houses(plans: Dictionary) -> Dictionary[String, PackedStringArray]:
+	var found: Dictionary[String, PackedStringArray] = {}
+	var houses := TypedRead.dict(plans, "houses")
+	for house: String in TypedRead.dict(plans, "indoor_ways"):
+		for room: String in TypedRead.arr(houses, house):
+			var held: PackedStringArray = found.get(room, PackedStringArray())
+			held.append(house)
+			found[room] = held
 	return found
 
 

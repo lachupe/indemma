@@ -53,6 +53,8 @@ var _lit: PackedByteArray = PackedByteArray()
 var _houses: Dictionary = {}
 var _houses_read: bool = false
 var _away: Dictionary[String, bool] = {}
+var _away_plans: Dictionary = {}
+var _indoor: Dictionary[String, PackedStringArray] = {}
 var entrances: Dictionary = {}
 var ring_faces: Dictionary = {}
 var ring_rows: Dictionary = {}
@@ -762,7 +764,22 @@ func lit(edge: int, map: MapCatalogue) -> bool:
 	return known == 1
 
 func lit_from(map: MapCatalogue, room: String, beyond: String) -> bool:
-	return map.drawn(room) and not (_away.has(beyond) and BakedRooms.sky(map, room) == BakedRooms.OPEN)
+	return map.drawn(room) and not (BakedRooms.sky(map, room) == BakedRooms.OPEN and away(map, beyond))
+
+func away(map: MapCatalogue, room: String) -> bool:
+	if not map.discovering():
+		return false
+	var plans := BuildingIndex.in_use(map)
+	if not _houses_read or not is_same(plans, _away_plans):
+		houses_lit(map)
+	if not _indoor.has(room):
+		return false
+	for house: String in _indoor[room]:
+		if not _away.has(house):
+			_away[house] = HouseReach.house_away(map, plans, house)
+		if _away[house]:
+			return true
+	return false
 
 func stands(edge: int, map: MapCatalogue) -> bool:
 	return closed[edge] == 1 and lit(edge, map)
@@ -780,9 +797,14 @@ func on_storey_of(edge: int, map: MapCatalogue, body: String) -> bool:
 		or (not room_b[edge].is_empty() and StoreyRead.drawn_with(map.layout, room_b[edge], body))
 
 func houses_lit(map: MapCatalogue) -> Dictionary:
+	var plans := BuildingIndex.in_use(map)
+	if not is_same(plans, _away_plans):
+		_away_plans = plans
+		_indoor = HouseReach.indoor_houses(plans)
+		_away.clear()
 	if not _houses_read:
 		_houses = BuildingIndex.standing(map)
-		_away = HouseReach.rooms_away(map)
+		_away.clear()
 		_houses_read = true
 	return _houses
 
