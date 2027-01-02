@@ -311,8 +311,9 @@ func spawned_checks() -> void:
 
 	var point: Vector2 = aim(stone["node"])
 	app.room_menu.show_room_context(point)
-	check(link.sent.back() == "examine 2.chest" and not app.room_context.visible,
-		"a right click on the chest examines it, no menu: " + str(link.sent))
+	var aimed_at: String = str(app.commands.engine.vars.get("target", ""))
+	check(link.sent.is_empty() and aimed_at == "room.2.chest" and not app.room_context.visible,
+		"a right click on the chest targets it, sends nothing and opens no menu: %s, %s" % [aimed_at, str(link.sent)])
 	(app.commands.engine.core as InputProfile).bindings[InputBindings.PLAY + "|Right on item"] = ""
 	app.commands.lay_bindings()
 	check(app.commands.mouse_binding("Right on item") == [true, ""], "Right on item is unbound")
