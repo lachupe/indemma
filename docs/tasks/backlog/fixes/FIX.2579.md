@@ -6,29 +6,31 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "test_launcher_export passes"}
+topic_plan: "self"
+fast_check: "tests/test_launcher_export.py"
+deep_check: "launcher_run_smoke in the FEAT.950 run"
 ---
 
 # FIX.2579 — The launcher's export does not list machine_memory.gd, which start_pick.gd names since FIX.2518: the next release's launcher may not start
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: found 2027-01-02 while building FEAT.950: `python3 -m unittest tests.test_launcher_export` fails on main with
+"scripts the launcher names but its export does not list": src/runtime/core/machine_memory.gd, named in
+src/runtime/render/start_pick.gd since FIX.2518 (75bd90e82e, landed 2027-01-02). No release tag holds that commit yet.
+Outcome: the Launcher preset in export_presets.cfg lists machine_memory.gd, so launcher.pck holds every script it names.
+Depends on: none
+Constraints: the launcher is its own export (tools/release/packs.json, pack `launcher`).
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: none
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- tests/test_launcher_export.py passes; the fix rides on feat/delta-files-950, which edits the same line of the preset.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+tests/test_launcher_export.py; tests/launcher_run_smoke.gd in the FEAT.950 run.
 
 ## Decisions and evidence
 
