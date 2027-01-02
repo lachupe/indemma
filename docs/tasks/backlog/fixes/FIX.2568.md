@@ -77,3 +77,7 @@ Blockers / unverified: cause of the 294 instructions unknown
 - remaining: The reviewer's five findings were answered in fab9ce4900 (refusals, exit 3 on an unwritable cache, reads of every variant gated, loop end by function, tests); that commit is not independently reviewed
 - source: <storage>/shader-gate-0102/review-FIX.2568.md
 - recorded_by: c0168a33-56c9-5e61-bb84-9c5f7681ab7a
+
+## Result 2027-01-02
+
+Acceptance 2: main is not over the gate. With the pinned Mesa 26.2.7: 5,806 at 98484c730e (as PERF.288 recorded), 5,870 at 3ea7e1d927. With the installed 26.3.3 the same two read 6,053 and 6,100: the compiler adds about 247, the source 64 since 12-28. Branch fix/land-gate-0102 @ fab9ce4900: pinned compiler from the Arch archive (sha256 checked, unpacked in the user's cache folder, never installed), exit 3 and a failing test when it cannot judge, reads at most gated at 548. The reads gate is set at today's value by the session, not by the user: a change that adds a read needs the user's word or a saving elsewhere. PERF.333 is what the count found (397 of 548 in the hiding test).
