@@ -52,3 +52,7 @@ Implemented: nothing
 Validation: none
 Next action: after FEAT.633's current lab slice, add the round tower and the castle wall in blocks.
 Blockers / unverified: none
+
+## Study to use, 2027-01-02
+
+The knowledge repository holds a study no ticket cited: indemma-knowledge studies/site-atlas-2027-01-01 (private House kit research on release 0.6.3: 3,324 records of buildings and their country, 15 fort compounds with architectural instructions, 89 settlement briefs, three dark towers with plates; index.html filters by area, family and anchor room). It shows secret links: never a source for player-facing text. Use it when a fort, tower or settlement gets its kit.
