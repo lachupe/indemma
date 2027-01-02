@@ -108,6 +108,21 @@ def laid_shell(folder):
         return {str(room) for room in json.load(handle)["rooms"]}
 
 
+def gate_owner(row, shell):
+    """A worked arch against bare natural rock belongs to the end that supplies the arch."""
+    gate = row.get("doorway") or {}
+    kit = gate.get("kit")
+    if not kit or gate.get("of") != "gate_hewn" or gate.get("family") != "worked":
+        return None
+    if row.get("a") not in shell or row.get("b") not in shell:
+        return None
+    for end, other in (("a", "b"), ("b", "a")):
+        built, rock = row.get("kit_" + end) or {}, row.get("kit_" + other) or {}
+        if built.get("kit") == kit and built.get("family") == "worked" and rock.get("kit") == "" and rock.get("family") == "natural":
+            return row[end]
+    return None
+
+
 class Walls:
     def __init__(self, world, folder):
         head, record = place_walls_census.read_pieces(os.path.join(folder, "side_pieces.bin"))
@@ -118,6 +133,7 @@ class Walls:
         self.edges, roles = head["edges"], head["roles"]
         kit_role = [role in KIT_ROLES for role in roles]
         self.laid = collections.defaultdict(set)
+        gates, others = set(), set()
         for edge, mesh, role in set(zip(record["edge"].tolist(), record["mesh"].tolist(), (record["role"] & 0x7F).tolist(), strict=True)):
             if not self.files[mesh]:
                 continue
@@ -125,10 +141,18 @@ class Walls:
             in_shell = role < len(roles) and kit_role[role] and all(room in self.shell for room in side_key.rooms_of(key))
             if not in_shell:
                 self.laid[key].add(self.files[mesh])
+                if role < len(roles) and roles[role] == "kit_door":
+                    gates.add(key)
+                else:
+                    others.add(key)
+        gates -= others
+        self.gates = {row["key"]: owner for row in world.edges if row["key"] in gates and (owner := gate_owner(row, self.shell))}
 
     def owners(self, edge, whole=frozenset()):
         rooms = [room for room in side_key.rooms_of(edge) if room in self.sky]
         indoors = [room for room in rooms if self.sky[room] != "open" and room not in whole]
+        if len(indoors) == 2 and self.gates.get(edge) in indoors:
+            return [self.gates[edge]]
         return [room for room in indoors if room not in self.shell] or indoors or (rooms if whole.isdisjoint(rooms) else [])
 
     def kinds(self, edge):
