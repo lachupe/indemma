@@ -431,7 +431,7 @@ static func hang_finished_slab(view: MapRoomView, holder: Node3D, turn: Transfor
 		var mesh := part[0] as Mesh
 		var kind := str(part[1])
 		var colour := str(part[2])
-		var material := HouseScans.material_for(kind, colour)
+		var material := HouseScans.shared_for(kind, colour)
 		if kind == TypedRead.text(finish, "material") and colour == TypedRead.text(finish, "colour"):
 			wear(leaf, mesh, material)
 			continue

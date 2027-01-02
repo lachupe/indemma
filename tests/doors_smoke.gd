@@ -592,7 +592,7 @@ func check_finished_slab() -> String:
 	view.add_child(holder)
 	var leaf := WayLooks.hang_finished_slab(view, holder, turn, finish, size)
 	KitLoad.mode = was
-	check(leaf.mesh != null and leaf.material_override == HouseScans.material_for(str(finish["material"]), str(finish["colour"])), "It wears the outside leaf's stone")
+	check(leaf.mesh != null and leaf.material_override == HouseScans.shared_for(str(finish["material"]), str(finish["colour"])), "It wears the outside leaf's stone")
 	if leaf.mesh != null:
 		var box: AABB = leaf.rest * leaf.mesh.get_aabb()
 		check(box.size.x <= size.x and box.size.x >= size.x - 0.1 and box.end.y <= size.y and box.end.y >= size.y - 0.1 and absf(box.position.y) < 0.02,

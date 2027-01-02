@@ -6,6 +6,7 @@ const SPOT: StringName = &"porch_lantern_spot"
 const LABEL: String = "PorchLantern"
 const GLASS_AT := Vector3(0.0, 0.26, 0.265)
 const GLASS_SIZE := Vector3(0.38, 0.26, 0.324)
+const DARK_IRON := Color(0.34, 0.33, 0.32)
 
 static func known() -> Dictionary:
 	return TypedRead.dict_of(JsonFile.fixed(FILE))
@@ -41,7 +42,10 @@ static func fit(glow: MeshInstance3D, icon: PortalIcon, scene: PackedScene, pose
 	var mesh := ModelMeshes.of("porch_lantern", func() -> Mesh: return NatureMeshes.geometry_of_scene(scene))
 	if mesh == null:
 		return
-	var fitting := icon.add_piece(mesh, pose, mesh.surface_get_material(0), LABEL)
+	var metal := mesh.surface_get_material(0)
+	if metal is StandardMaterial3D:
+		metal = MaterialLibrary.darkened(metal as StandardMaterial3D, DARK_IRON)
+	var fitting := icon.add_piece(mesh, pose, metal, LABEL)
 	DrawReach.camera_end(fitting, PropLights.LIGHT_REACH)
 	glow.mesh = MaterialLibrary.shapes().box(GLASS_SIZE)
 	icon.remove_child(glow)
