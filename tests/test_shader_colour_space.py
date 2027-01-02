@@ -43,7 +43,7 @@ def scaled_after_encoding(code):
 def chosen_by_hand(code):
     plain = stripped(code)
     return [(number, line.strip()) for number, line in enumerate(plain.split("\n"), 1)
-            if "lit_encoded(" in line and "COLOUR_SPACE_LINEAR" in line]
+            if ("lit_encoded(" in line and "COLOUR_SPACE_LINEAR" in line) or re.search(r"\breturn\b[^;]*\blight_out\s*\(", line)]
 
 
 def shaders():
@@ -92,6 +92,8 @@ class ShadersUseColourSpaceOwner(unittest.TestCase):
         self.assertFalse(scaled_after_encoding("void fragment() { EMISSION = light_out(sky * (a + b) * share); }"))
         self.assertFalse(scaled_after_encoding("vec3 f() { return lit_encoded(a * b) + lit_encoded(c); }"))
         self.assertTrue(chosen_by_hand("vec3 f(vec3 sky) { return COLOUR_SPACE_LINEAR ? sky : lit_encoded(sky); }"))
+        self.assertTrue(chosen_by_hand("vec3 f(vec3 sky) { return light_out(sky); }"))
+        self.assertFalse(chosen_by_hand("void fragment() { EMISSION += light_out(sky * share); }"))
 
     def test_no_shader_scales_light_after_encoding_it(self):
         found = ["%s:%d %s" % (rel, number, text) for rel, code in shaders() for number, text in scaled_after_encoding(code)]
