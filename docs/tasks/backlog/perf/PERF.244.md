@@ -36,3 +36,7 @@ LabelKinds already skips settled views. Profile projected word placement while m
 ## Handoff / resume
 
 Filed 2026-12-26 CET for later work. No implementation or verification yet. Start by measuring the current owner on the same input as the comparison.
+
+## Runtime CPU audit 2027-01-02
+
+Cross-link with PERF.324 (docs/plan/runtime-cpu-track.md): PERF.324 handles stationary SteadyLabel/Nameplate sleeping, per-frame camera-plane caching in LabelKinds.world_per_pixel (eliminating 150-400x Transform3D.affine_inverse() per frame), and caching unscaled glyph string dimensions per label, keeping PERF.244 scoped cleanly to moving-view spatial box overlap indexing.
