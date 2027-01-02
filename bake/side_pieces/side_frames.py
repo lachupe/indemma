@@ -21,7 +21,7 @@ face alone (bake/side_pieces/side_portals.py, keyed face_key()), as a way of one
 is its own wall or course (rests(), keyed rest_key()). Left to the room's own builders, unlisted: a tree room's ways. A room drawn smaller than its cell (a miniature realised into a frame) is laid on its own rectangle at its scale, as the world's (bake/side_pieces/side_small.py, FEAT.210 step 2). A frame's piece is in the frame's own coordinates (cell X's middle at 16 X), its z off
 its storey's level (floor - storey * LEVEL_HEIGHT), its tile row [tx, ty, first, count, frame, storey] (encode()).
 FIX.418: the flat ground knows the frame's water rooms and undrawn deathtraps (flat_ground(): a hole), so no piece stands in the water or over
-the drop (T9, the footing), and a side with no floor either side (over_drop()), a bridge's edge over its river (over_river()) or along a town's dike (over_dike()) is the drop's (DROP, the header's `held`): nothing is kept
+the drop (T9, the footing), and a side with no floor either side (over_drop()), a bridge's edge over its river (over_river()), a rest of a room floored by a hand model (past_model()) or along a town's dike (over_dike()) is the drop's (DROP, the header's `held`): nothing is kept
 on it, whatever the seeded laying did (drop_keys(), FIX.439).
 
     python3 -m bake.side_pieces.side_frames --map MAP [--edges FILE] [--out FILE]     the report over data/world (with --out, side_pieces.bin with frames)
@@ -751,6 +751,13 @@ def over_river(here, e):
     return False
 
 
+def past_model(here, e):
+    """Whether edge `e` is a rest (rests(): nobody across) whose every face is a room that has a hand model for a floor (side_city.model_floors()):
+    the model ends where it ends and no ground lies past it, so nothing carries a piece there."""
+    rooms = [room for room, _ in faces(e) if room]
+    return side_key.is_rest(e["key"]) and bool(rooms) and all(room in here and here[room].get("model_floor") for room in rooms)
+
+
 def over_dike(here, e, land):
     """Whether a town's dike (Land.dug) runs under half or more of edge `e`'s line: the dike is the edge there, and what is left of a course
     beside it would stand alone and close nothing."""
@@ -780,7 +787,8 @@ def drop_keys(course, sides, edge_of, here, listed=frozenset(), held=None, land=
     for key in course:
         rec = sides.get(key) or {}
         if "blocker" in rec and rec["blocker"] != sk.KIT and not rec.get("plate") and key not in listed and held.get(key) not in ("model", sp.HOUSE_HELD) and key in edge_of \
-                and (over_drop(here, edge_of[key]) or over_river(here, edge_of[key]) or over_dike(here, edge_of[key], land)):
+                and (over_drop(here, edge_of[key]) or over_river(here, edge_of[key]) or past_model(here, edge_of[key])
+                     or over_dike(here, edge_of[key], land)):
             out.add(key)
     return out
 
@@ -1052,8 +1060,8 @@ def lay(map_path, table, overlays_dir, land_dir, city=frozenset(), town=None, ed
     base["street_plots"] = city_ring.street_plots(map_path)
     base["camp_symbols"] = city_ring.camp_symbols()
     from bake.shared import world_io
-    sockets = ((world_io.surface_of(land_dir) or {}).get("sockets") or {}).get("list") or () if land_dir is not None else ()
-    base["gem_walls"] = side_city.gem_walls(sockets)
+    sockets = (world_io.surface_of(land_dir) or {}).get("sockets") or {} if land_dir is not None else {}
+    base["gem_walls"] = side_city.gem_walls(sockets.get("list") or ())
     lands = None
     if land is not None:
         from bake.inputs import earthworks_spec, hillside_spec
@@ -1062,6 +1070,8 @@ def lay(map_path, table, overlays_dir, land_dir, city=frozenset(), town=None, ed
         lands = frame_land.run(table, base["rooms"], land[0], land[2], land[1], overlays_dir, memo, shell, base["ring_courses"], works=works, hills=hills)
         if dikes is not None:
             dikes += frame_land.dike_faults(works, lands, table, base["rooms"])
+    for rid in side_city.model_floors(sockets.get("floor")) & base["rooms"].keys():
+        base["rooms"][rid]["model_floor"] = True
     return lay_frames(base, table, city, edges, lands, memo, reliefs)
 
 
