@@ -12,36 +12,44 @@ verification: {}
 # FIX.2568 — The land shader's size gate is off on the test machine and counts size only: enforce it and add a count of work per pixel
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2027-01-02, after a read-only review of all shaders ("Review shaders code for efficiency compatibility performance and well bullshit. Do they make sense??"): "Files 7 tickets, research deeper on all of them. I am very interested in 1, 2, 4 (?? move not finished to bake?)". This is finding 3 of that review. Reviewed at 3ea7e1d927; nothing was run in Godot.
+Outcome: the size gate of ADR 0553 runs on the test machine again, and a second number beside it says how much work a pixel does.
+Depends on: none.
+Constraints: ADR 0553 ("A land shader stays under 6,000 instructions. This is a hard gate."); FIX.1996 and the shader track ("Keep terrain loops dynamic"); 12-21 review finding L2 (no count of varyings, discards, reads in the gate), plan step 5, no ticket until now.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: the gate's owner is `tools/land_shader_size.py`.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- `tools/land_shader_size.py --gate` fails on a shader over the limit on the test machine as it is installed today, or says loudly that it cannot judge; it never passes silently.
+- It is known whether today's main is over 6,000 on the compiler the gate was set with.
+- The tool also prints, and the gate holds, a worst-case count of texture reads along the longest path (loops multiplied out), per variant.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+`tests/test_land_shader.py` (it must no longer skip on the test machine), `tools/land_shader_size.py --gate`.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Measured 2027-01-02 on the test machine at 3ea7e1d927 (= origin/main), `tools/land_shader_size.py`:
+
+| Variant | Instructions | Static texture instructions |
+|---|---|---|
+| land, Mobile | 6100 | 108 |
+| land_lit, Mobile | 5689 | 108 |
+| land, Compatibility | 5640 | 102 |
+
+The machine's Mesa is 26.3.3; the gate is tied to 26.2.7 (`GATE_MESA`, line 22). With another version `--gate` exits 0 (line 100) and `tests/test_land_shader.py:123` skips. So the hard gate has not judged anything since the update, and the one number it would judge reads 6100. The last figure on 26.2.7 was 5806 (PERF.288, 2026-12-28). Whether the 294 more come from the compiler or from source landed since is not known: compile both revisions with one compiler.
+
+What the number means. It is the size of the compiled text, a fair stand-in for compile time (82,241 before PERF.216, 43 s). It says nothing of the work per pixel: `KEEP_LOOP` (`land_body.gdshaderinc:5`, `int(min(cover_strength, 0.0))`) keeps 13 loops from being unrolled, which makes the text smaller and the work no smaller. That is a recorded choice (FIX.1996: "Preserve dynamic bounds where required for compiler size") and stays. Two consequences to write down: the 108 static reads are not the reads a pixel does (up to about 105 along one path, PERF.331), and the macro is only zero while `cover_strength` is not negative; FIX.1996 cured the same trap for the height.
+
+Proposal (Fable's): pin the gate's compiler (a container or a vendored Mesa build with the version in the tool), or make the gate relative: compile main's merge base and the branch with whatever compiler is there and fail on growth past the limit measured on the base. Add the read count as a second gated number.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2027-01-02
+Commit: none; research only, read at 3ea7e1d927
+Implemented: nothing yet
+Validation: none yet
+Next action: compile 98484c730e (PERF.288) and 3ea7e1d927 with Mesa 26.3.3 to split compiler drift from source growth
+Blockers / unverified: cause of the 294 instructions unknown
