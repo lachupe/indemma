@@ -10,12 +10,13 @@ verification: {"visual": "21967 from above shows the same deep blue on Compatibi
 topic_plan: "self"
 fast_check: "tests/test_shader_colour_space.py"
 deep_check: "tests/shader_compile_smoke.gd, and one view of 21967 from above on each renderer"
-stage: "in-progress"
-branch: "fix/water-nobake2-0102"
-worktree: "mume3d-bugs-water-0102"
-assignment: {"session": "bugs-water", "name": "bugs-water", "machine": "archalpha", "worktree": "mume3d-bugs-water-0102", "branch": "fix/water-nobake2-0102", "started": "2027-01-02T12:13:23Z"}
-implementers: ["bugs-water", "e093e5f8-8aca-458c-b34c-d25e6a3335c5"]
 review: {"reviewer": "water-nobake-reviewer", "model": "claude-opus-5-6", "day": "2027-01-02", "sha": "7122af11ca", "verdict": "land", "check": ["test_shader_colour_space.py"], "source": "independent subagent aac00df5b166413c5, read-only, 2027-01-02", "topic": {}, "recorded_by": "unregistered"}
+implementers: ["bugs-water", "e093e5f8-8aca-458c-b34c-d25e6a3335c5"]
+stage: "handed-over"
+branch: "fix/water-nobake2-0102@7122af11ca"
+worktree: "mume3d-bugs-water-0102"
+stage_note: "No bake. Review LAND on 7122af11ca. Landing gate ran on 4043abe6fe, the same files (git diff empty): 28 Python modules and 8 of 9 smokes pass, red only in old_kit_smoke (room 101801, known: MAPEDIT.1857, red in other branches too). handover_check refuses for the missing gate record of 7122af11ca alone; arch is held for bake0102 since 13:05."
+assignment: {"session": "bugs-water", "name": "bugs-water", "machine": "archalpha", "worktree": "mume3d-bugs-water-0102", "branch": "fix/water-nobake2-0102@7122af11ca", "started": "2027-01-02T12:14:55Z"}
 ---
 
 # FIX.2532 — The mirror's water at 21967 reflects too dark from above on web and mobile
