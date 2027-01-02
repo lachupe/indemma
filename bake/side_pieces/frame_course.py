@@ -12,6 +12,7 @@ from bake.shared import crossing_words, grid, surface_rank
 from bake.shared import words as word_lists
 from bake.shared.common import WATER_TERRAINS
 from bake.shared.noise import value_noise
+from bake.side_pieces import frame_hill
 from bake.water import water_bake
 
 WATER_AND_UNDER = (*WATER_TERRAINS, "UNDERWATER")
@@ -34,6 +35,7 @@ BEND = 0.55
 DECK_OVER_LEAST = 0.3
 FLUSH = 1e-3
 LEVEL_SLACK = 0.2
+STAND = 1.5
 BODIES_MOST = 255
 TIP = water_bake.STREAM_HALF * NARROW * 1.2 + 0.4
 FALL_REACH = 4.0
@@ -114,7 +116,7 @@ def across_its_line(side, dry_sides):
     return side not in dry_sides or BACK[side] not in dry_sides
 
 
-def select(rows, rects, tops, facts, bodies, kinds, footing, ways, spanned):
+def select(rows, rects, tops, facts, bodies, kinds, footing, ways, spanned, hill=None):
     in_body = {rid: n for n, (members, _, _) in enumerate(bodies) for rid in members}
     shaped = [n for n in range(len(bodies)) if kinds[n][0] in SHAPED_KINDS and not kinds[n][2]
               and not (kinds[n][0] == LAKE and any(flooded_hall(rid, facts) for rid in bodies[n][0]))]
@@ -135,21 +137,26 @@ def select(rows, rects, tops, facts, bodies, kinds, footing, ways, spanned):
 
     lowered, joined, taken, over = {}, collections.defaultdict(list), set(), set()
     for rid, beside in decks_beside(rects, in_body, decks).items():
-        near = sorted({in_body[other] for side, others in beside.items() if across_its_line(side, dry_sides[rid]) for other in others
-                       if bodies[in_body[other]][1] <= tops[rid] + FLUSH and kinds[in_body[other]][0] != "sea"})
+        level = {}
+        for other in (other for side, others in beside.items() if across_its_line(side, dry_sides[rid]) for other in others):
+            n = in_body[other]
+            here = bodies[n][1] if hill is None or other not in hill.rooms else frame_hill.floor_of(hill, other, tops[other], *frame_hill.shared(rects[rid], rects[other]))
+            if here <= tops[rid] + FLUSH and kinds[n][0] != "sea":
+                level[n] = min(level.get(n, math.inf), here)
+        near = sorted(level)
         if not near:
             continue
         taken.add(rid)
         own = [n for n in near if n in parent]
         for n in own[1:]:
-            if abs(bodies[n][1] - bodies[own[0]][1]) < FLUSH:
+            if abs(level[n] - level[own[0]]) < FLUSH:
                 parent[find(n)] = find(own[0])
         if own:
             joined[own[0]].append(rid)
         for n in near:
             if n not in parent and kinds[n][0] == "river":
                 over.add(rid)
-            if n not in parent and kinds[n][0] == "river" and tops[rid] - bodies[n][1] < DECK_OVER_LEAST:
+            if n not in parent and kinds[n][0] == "river" and tops[rid] - level[n] < DECK_OVER_LEAST:
                 lowered[n] = min(lowered.get(n, math.inf), tops[rid] - BELOW)
     groups = collections.defaultdict(lambda: Group([]))
     for n in shaped:
@@ -235,7 +242,7 @@ def halves_at(points, half):
 
 class Bodies:
 
-    def __init__(self, group, rows, rects, tops, facts, dry_sides, parted):
+    def __init__(self, group, rows, rects, tops, facts, dry_sides, parted, sloping=False):
         self.group, self.rows, self.rects, self.tops, self.facts = group, rows, rects, tops, facts
         self.nodes = [*group.water, *group.decks]
         self.kinds = {rid: kind_of(rid, rows, facts) for rid in group.water}
@@ -250,7 +257,7 @@ class Bodies:
                 deck = a if a in decks else b if b in decks else None
                 if deck is None or across_its_line(side if deck == a else BACK[side], dry_sides[deck]):
                     self.near[a][b] = side
-        self.down = self.flow()
+        self.down = self.downhill(self.flow()) if sloping else self.flow()
         lands = [tops[rid] for rid in self.nodes]
         self.top = min(lands)
         self.level = self.levels(self.top - BELOW)
@@ -276,6 +283,10 @@ class Bodies:
                     reached.add(b)
                     todo.append(b)
         return down
+
+    def downhill(self, told):
+        falls = {(a, b) for a in self.nodes for b in self.near[a] if self.tops[a] - self.tops[b] > FLUSH}
+        return falls | {(a, b) for a, b in told if (b, a) not in falls}
 
     def runs(self, a, b):
         if self.kinds[a] == BASIN and self.kinds[b] == BASIN:
@@ -481,11 +492,11 @@ def lay(plan, dry_sides, described, rows, rects, tops, facts, parted, field):
     for group in plan.groups:
         if not group.water and any((field.water[field.owner == field.order.index(rid)] > 0).any() for rid in group.decks):
             continue
-        bodies = Bodies(group, rows, rects, tops, facts, dry_sides, parted)
+        sloping = field.sloping(group)
+        bodies = Bodies(group, rows, rects, tops, facts, dry_sides, parted, sloping)
         course = len(described) + 1
         index = {rid: course + n for n, rid in enumerate(bodies.nodes)}
         line = drawn(bodies, index)
-        sloping = field.sloping(group)
         if sloping:
             bodies.level = {rid: round(level + tops[rid] - bodies.top, 3) for rid, level in bodies.level.items()}
         passed = () if group.water else set(np.unique(field.owner[(field.water > 0) & (field.owner >= 0)]).tolist())
@@ -551,7 +562,10 @@ def follow(field, bodies, line, index):
             across &= dry
             ground = float(field.height[across].min()) if across.any() else bodies.tops[room_of[line.node[n]]]
             wanted[n] = flat[room_of[line.node[n]]] + FALL_STEP * math.floor((ground - bodies.top) / FALL_STEP + LEVEL_SLACK)
-    surface = settled(points, line, {index[rid] for rid in bodies.nodes if bodies.kinds[rid] == BASIN}, wanted)
+    places = np.full(len(points), -1)
+    for rid, number in index.items():
+        places[np.hypot(*((points - middle(bodies.rects[rid])) * PER).T) <= STAND] = number
+    surface = settled(points, line, {index[rid] for rid in bodies.nodes if bodies.kinds[rid] == BASIN}, places, wanted)
     for rid in bodies.nodes:
         own = [n for n in range(len(points)) if line.node[n] == index[rid]]
         at = min(own, key=lambda n: math.dist(points[n], middle(bodies.rects[rid])))
@@ -559,7 +573,7 @@ def follow(field, bodies, line, index):
     return surface
 
 
-def settled(points, line, basins, wanted):
+def settled(points, line, basins, places, wanted):
     same = list(range(len(points)))
 
     def find(n):
@@ -570,7 +584,7 @@ def settled(points, line, basins, wanted):
 
     held = {}
     for n, point in enumerate(points):
-        for key in [(round(float(point[0]), 6), round(float(point[1]), 6)), *([line.node[n]] if line.node[n] in basins else [])]:
+        for key in [(round(float(point[0]), 6), round(float(point[1]), 6)), *([line.node[n]] if line.node[n] in basins else []), *([-int(places[n])] if places[n] >= 0 else [])]:
             same[find(n)] = find(held.setdefault(key, n))
     steps = []
     for first, last, runs in line.paths:

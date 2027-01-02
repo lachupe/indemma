@@ -355,8 +355,8 @@ class Streams(unittest.TestCase):
         named = ["spring", "upper", "lower", "foot", *("%s%d" % (side, y) for side in ("west", "east") for y in range(1, 5))]
         return hillside_spec.Hillside(statement(area=[-1.5, 0.5, 1.5, 4.5], lines=[{"x": x, "points": high(x)} for x in (-1.5, 1.5)], rooms=named, ramps={}, over=[]))
 
-    def land(self, hill=None, **names):
-        facts = {rid: {"name": names.get(rid, "A Small Stream"), "text": "The stream flows south."} for rid in ("spring", "upper", "lower", "foot", "end")}
+    def land(self, hill=None, toward="south", **names):
+        facts = {rid: {"name": names.get(rid, "A Small Stream"), "text": "The stream flows %s." % toward} for rid in ("spring", "upper", "lower", "foot", "end")}
         return fl.make(self.rooms(), facts, hill=hill or self.hill())
 
     def surface(self, land):
@@ -399,6 +399,29 @@ class Streams(unittest.TestCase):
             steps = np.abs(np.diff(surface, axis=axis))
             self.assertLess(float(np.nanmax(steps)), 0.5)
         self.assertEqual(len({body["course"] for body in land.bodies}), 1)
+
+    def test_every_room_of_the_stream_stands_in_its_own_water(self):
+        for tilt in (0.0, 0.5, -0.5):
+            for name in ("A Small Stream", "A Still Pool"):
+                land = self.land(self.hill(tilt), lower=name)
+                self.assertFalse({key: found for key, found in fl.water_faults(land, self.rooms()).items() if found}, (tilt, name))
+
+    def test_it_runs_downhill_whatever_way_its_words_are_read(self):
+        land = self.land(toward="north")
+        levels = [self.level(land, rid) for rid in ("spring", "upper", "lower", "foot")]
+        self.assertEqual(levels, sorted(levels, reverse=True))
+        self.assertGreater(levels[0] - levels[-1], self.FALL / 2)
+
+    def test_it_runs_on_under_a_bridge_at_the_foot(self):
+        rooms = self.rooms()
+        rooms["bridge"] = [*rooms.pop("end")[:9], "CITY", "", ""]
+        rooms["end"] = [-0.5, -1.5, 1.0, 1.0, 0, 0.0, 1.0, "----", "open", "WATER", "river", ""]
+        facts = {rid: {"name": "A Small Stream", "text": "The stream flows south."} for rid in ("spring", "upper", "lower", "foot", "end")}
+        land = fl.make(rooms, {**facts, "bridge": {"name": "A White Bridge", "text": ""}}, hill=self.hill())
+        self.assertEqual(len({body["course"] for body in land.bodies}), 1)
+        px, py = fl.point_axes(land.west, land.north, land.wide, land.deep)
+        under = np.ix_(np.abs(py - 0.5) < 0.5, np.abs(px - 0.5) < 0.5)
+        self.assertTrue((land.water[under] > 0).any(axis=1).all())
 
     def test_a_pool_on_the_slope_is_level(self):
         land = self.land(upper="A Still Pool")
@@ -446,7 +469,7 @@ class Shipped(unittest.TestCase):
         rooms = map_rooms()
         members = space_members()
         standing = {key for hill in cls.hills.values() for key in [*hill["rooms"], *hill.get("ramps", {})]}
-        cls.on_map = {room.key: spot(room, None, members) for room in rooms.values() if room.key in standing and room.key not in cls.layer["rooms"]}
+        cls.on_map = {room.key: spot(room, None, members) for room in rooms.values() if room.key in standing and "local" not in cls.layer["rooms"].get(room.key, {})}
         cls.climbs = set()
         for hill in cls.hills.values():
             ramps = hill.get("ramps", {})

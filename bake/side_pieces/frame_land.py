@@ -435,7 +435,7 @@ def make(rows, facts=None, world_kinds=None, fronts=None, shelled=None, mouths=(
     spreads = {rid: spread_of(rows[rid]) for rid in order}
     rects = {rid: lattice_rect(rows[rid]) for rid in order}
     plan, dry_sides = frame_course.select(rows, rects, tops, facts, bodies, [body_kind(rows, m, world_kinds) for m, _, _ in bodies], footing, ways,
-                                          set((works or {}).get("spans", ())))
+                                          set((works or {}).get("spans", ())), hill)
     footing = [rid for rid in footing if rid not in plan.shaded]
     bodies = [(m, plan.lowered.get(n, level), storey) for n, (m, level, storey) in enumerate(bodies) if not plan.rooms.union(plan.shaded).intersection(m)]
     body_of = {rid: n + 1 for n, (m, _, _) in enumerate(bodies) for rid in m}

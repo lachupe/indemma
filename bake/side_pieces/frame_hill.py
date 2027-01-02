@@ -43,12 +43,14 @@ def floor_of(hill, rid, top, x, y):
     return float(hill.floor(rid, x - CELL_MIDDLE, y - CELL_MIDDLE)) + hill.storey * grid.LEVEL_HEIGHT
 
 
+def shared(one, two):
+    return tuple((max(one[k], two[k]) + min(one[k + 2], two[k + 2])) / 2.0 for k in (0, 1))
+
+
 def meet(hill, a, b, rects, tops):
     if hill is None or not hill.rooms.intersection((a, b)):
         return False
-    low = [max(rects[a][k], rects[b][k]) for k in (0, 1)]
-    high = [min(rects[a][k], rects[b][k]) for k in (2, 3)]
-    x, y = ((low[k] + high[k]) / 2.0 for k in (0, 1))
+    x, y = shared(rects[a], rects[b])
     return abs(floor_of(hill, a, tops[a], x, y) - floor_of(hill, b, tops[b], x, y)) <= FLOORS_MEET
 
 
