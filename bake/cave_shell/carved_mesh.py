@@ -18,6 +18,7 @@ BEHIND = 2.0              # units ahead past a triangle's back within which rock
 EYE = 1.7
 EYES_APART, MENDS = 4.0, 3
 WALK_STEP, WALK_HIGH = 1.5, (0.6, 1.2, 2.0)     # units between the points of a way, and over the ground, at which it is looked along
+WALK_STEEP = 2.0          # units up a unit along over which a way's line meets a cliff nobody walks
 WALK_STOPS = ("walls", "walls_high", "ceiling", "dark", "rim", "cap")
 WAYS_SEEN = tuple((np.cross(ahead, up), np.array(up), np.array(ahead)) for ahead, up in (
     ((1.0, 0, 0), (0, 1.0, 0)), ((-1.0, 0, 0), (0, 1.0, 0)), ((0, 0, 1.0), (0, 1.0, 0)), ((0, 0, -1.0), (0, 1.0, 0)), ((0, 1.0, 0), (1.0, 0, 0)), ((0, -1.0, 0), (1.0, 0, 0))))
@@ -194,12 +195,14 @@ def blocked(f, plain, parts):
     (v, tri), (pv, pt) = solid(parts), solid(plain)
     found = []
     for line in walked(f):
+        upright = len(line) == 2 and (line[0] == line[1])[[0, 2]].all()
         low, high = line.min(axis=0), line.max(axis=0)
         mine = near(v, tri, low, high)
         if not len(mine):
             continue
         was = near(pv, pt, low, high)
-        found += [tuple(np.round((a + b) / 2, 1).tolist()) for a, b in zip(line[:-1], line[1:], strict=True) if met(v, mine, a, b) and not met(pv, was, a, b)]
+        found += [tuple(np.round((a + b) / 2, 1).tolist()) for a, b in zip(line[:-1], line[1:], strict=True)
+                  if (upright or abs(b[1] - a[1]) <= WALK_STEEP * np.hypot(b[0] - a[0], b[2] - a[2])) and met(v, mine, a, b) and not met(pv, was, a, b)]
     return found
 
 
