@@ -345,6 +345,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - [0613 — The search in sent lines is one component any field can take, on Ctrl+R](0613-the-search-in-sent-lines-is-one-component-any-field-can-take-on-ctrl-r.md) · accepted · ui, input, hud
 - [0619 — Durin's Chimney has the stair's own pillar on the two storeys the stair joins](0619-durin-s-chimney-has-the-stair-s-own-pillar-on-the-two-storeys-the-stai.md) · proposed · caves, art
 - [0622 — Client settings live in the Settings rail, mouse inputs support global and hold, and Settings and Keymap expand left to the Avatar edge and down to the action bar](0622-client-settings-live-in-the-settings-rail-mouse-inputs-support-global.md) · accepted · hud, ui, windows, layout, settings, input, client
+- [0625 — Only a combo's other key holds a waiting key back; any other key pressed over it sends it at once](0625-only-a-combo-s-other-key-holds-a-waiting-key-back-any-other-key-presse.md) · accepted · ui, input, hud, client
 
 ## Proposals
 
@@ -379,7 +380,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **ceilings**: 0186, 0190
 - **channel**: 0201
 - **cities**: 0128, 0135, 0154, 0167, 0171, 0174, 0375, 0382, 0384, 0385, 0386, 0502, 0505, 0530, 0548
-- **client**: 0223, 0272, 0480, 0481, 0483, 0486, 0534, 0556, 0564, 0598, 0622
+- **client**: 0223, 0272, 0480, 0481, 0483, 0486, 0534, 0556, 0564, 0598, 0622, 0625
 - **combat**: 0264, 0268, 0275, 0463, 0528, 0557, 0612
 - **communication**: 0508
 - **containers**: 0566, 0615
@@ -420,9 +421,9 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **heights**: 0005, 0017, 0018, 0103, 0168, 0180, 0203, 0377, 0443, 0451, 0466, 0471, 0543, 0586
 - **hills**: 0443, 0499
 - **houses**: 0062, 0085, 0128, 0134, 0135, 0146, 0163, 0215, 0216, 0231, 0259, 0382, 0384, 0386, 0425, 0439, 0482, 0487, 0505, 0530, 0531, 0542, 0548, 0568, 0570, 0616, 0621, 0624
-- **hud**: 0116, 0125, 0184, 0191, 0227, 0246, 0276, 0347, 0381, 0393, 0433, 0469, 0470, 0483, 0488, 0489, 0491, 0520, 0554, 0556, 0564, 0565, 0569, 0571, 0574, 0577, 0579, 0580, 0581, 0584, 0592, 0593, 0595, 0598, 0606, 0608, 0609, 0612, 0613, 0622
+- **hud**: 0116, 0125, 0184, 0191, 0227, 0246, 0276, 0347, 0381, 0393, 0433, 0469, 0470, 0483, 0488, 0489, 0491, 0520, 0554, 0556, 0564, 0565, 0569, 0571, 0574, 0577, 0579, 0580, 0581, 0584, 0592, 0593, 0595, 0598, 0606, 0608, 0609, 0612, 0613, 0622, 0625
 - **icons**: 0158, 0167, 0171
-- **input**: 0165, 0213, 0272, 0347, 0463, 0480, 0481, 0483, 0520, 0534, 0554, 0556, 0564, 0574, 0579, 0582, 0598, 0611, 0612, 0613, 0622
+- **input**: 0165, 0213, 0272, 0347, 0463, 0480, 0481, 0483, 0520, 0534, 0554, 0556, 0564, 0574, 0579, 0582, 0598, 0611, 0612, 0613, 0622, 0625
 - **instances**: 0085, 0087, 0093, 0154, 0158, 0167, 0171, 0439, 0494, 0496, 0501, 0502, 0541, 0583, 0591, 0597, 0621
 - **interface**: 0546, 0577
 - **items**: 0606
@@ -515,7 +516,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **transcript**: 0433, 0595
 - **trees**: 0432, 0440, 0503, 0560, 0587
 - **tripo**: 0484
-- **ui**: 0011, 0113, 0116, 0165, 0184, 0191, 0209, 0213, 0227, 0246, 0250, 0276, 0347, 0381, 0393, 0438, 0480, 0481, 0483, 0486, 0488, 0489, 0491, 0539, 0541, 0556, 0564, 0569, 0594, 0595, 0598, 0608, 0609, 0613, 0622
+- **ui**: 0011, 0113, 0116, 0165, 0184, 0191, 0209, 0213, 0227, 0246, 0250, 0276, 0347, 0381, 0393, 0438, 0480, 0481, 0483, 0486, 0488, 0489, 0491, 0539, 0541, 0556, 0564, 0569, 0594, 0595, 0598, 0608, 0609, 0613, 0622, 0625
 - **variety**: 0331
 - **verification**: 0417
 - **verifier**: 0513
