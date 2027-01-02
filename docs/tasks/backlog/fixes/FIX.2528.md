@@ -5,11 +5,17 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Pull"
 verification: {"visual": "Pictures of 4975 north, 13337 west, 9220 east, 7809 north: the door reads as its metal and no brighter than the wall"}
 topic_plan: "self"
 fast_check: "scripts_compile_smoke"
 deep_check: "the pictures after landing"
+implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "Pull"]
+stage: "handed-over"
+branch: "integration/mapedit-bake-0102@6d5d9790390caac17fa577817455ec0b6c4cefd3"
+worktree: "mume3d"
+stage_note: "ready for coordinator"
+assignment: {"session": "2e348d3e-1bd7-53f9-a43e-a98404ee970d", "name": "Pull", "machine": "archalpha", "worktree": "mume3d", "branch": "integration/mapedit-bake-0102@6d5d9790390caac17fa577817455ec0b6c4cefd3", "started": "2027-01-02T01:26:06Z"}
 ---
 
 # FIX.2528 — Metal doors of a plated leaf glow almost white in lamplight (4975 north, 13337 west)
