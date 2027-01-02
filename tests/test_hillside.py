@@ -438,7 +438,7 @@ class Streams(unittest.TestCase):
         px, py = fl.point_axes(land.west, land.north, land.wide, land.deep)
         rows = [surface[j][np.isfinite(surface[j])] for j in np.nonzero((py > 0.0) & (py < 5.0))[0]]
         highest = [float(row.max()) for row in rows if len(row)]
-        self.assertTrue(all(a >= b - 1e-6 for a, b in zip(highest, highest[1:])))
+        self.assertTrue(all(a >= b - 1e-6 for a, b in itertools.pairwise(highest)))
         for axis in (0, 1):
             steps = np.abs(np.diff(surface, axis=axis))
             self.assertLess(float(np.nanmax(steps)), 0.5)
