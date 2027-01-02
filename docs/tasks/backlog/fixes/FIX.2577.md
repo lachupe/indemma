@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Cause 2027-01-02
+
+Seen in two separate captures of main c625f2ff3c (storage/house-wave3-look/main-c625f2ff3c/abode-9557-4-door.png, main-c625f2ff3c-b/abode-9557-3-inside.png). The plan holds the whole north wall. In the baked side_pieces.bin the side 9557:north| has no pieces; the shared line is laid under 9559:south|. SideKitDraw hangs a whole house's wall on its own side record (WholeHouse.faces_on(edge) looks only at the rooms the edge names), so nothing is poured. Census of the 62 whole houses: the only closed side like this. Wanted: the game pours the side also when the line beside it carries the record, with a test that every closed side of every whole house is poured. No bake.
