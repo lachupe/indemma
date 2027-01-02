@@ -362,9 +362,12 @@ func dry_round(p: Vector2, reach: float) -> bool:
 func dry_at(p: Vector2) -> bool:
 	return not wet_at(p, layout.ground.at(p.x, p.y))
 
+static func in_drawn_water(ground: GroundHeight, p: Vector2, y: float) -> bool:
+	var water: float = ground.water_near(p.x, p.y, 0.5)
+	return not is_nan(water) and water > y - WATER_CLEAR
+
 func wet_at(p: Vector2, y: float) -> bool:
-	var water: float = layout.ground.water_near(p.x, p.y, 0.5)
-	if not is_nan(water) and water > y - WATER_CLEAR:
+	if in_drawn_water(layout.ground, p, y):
 		return true
 	return water_refuses(p, west, north, width, classes) and is_nan(layout.ground.water_near(p.x, p.y, Grid.SIZE))
 
@@ -461,8 +464,7 @@ func ground_at(p: Vector2, path_clear: float, path_margin: float, large: bool = 
 		return NAN
 	if large:
 		return NAN if wet_at(p, y) or path_margin < path_clear else y
-	var water: float = layout.ground.water_near(p.x, p.y, 0.5)
-	if not is_nan(water) and water > y - WATER_CLEAR:
+	if in_drawn_water(layout.ground, p, y):
 		return NAN
 	if water_refuses(p, west, north, width, classes) or path_margin < path_clear:
 		return NAN

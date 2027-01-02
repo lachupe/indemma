@@ -145,12 +145,15 @@ func synthetic() -> void:
 	var tier: Dictionary = MapFillerScript.DETAIL["normal"]
 	var road: Callable = func(p: Vector2) -> Color:
 		return Color(0, 0, 0.8, 0) if p.x > 6.75 and p.x < 7.0 else (Color(0, 0, 0, 0.9) if p.y > -1.2 and p.y < -0.9 else Color(1, 0, 0, 0))
+	var open: Callable = func(p: Vector2) -> bool:
+		var kind: Color = road.call(p)
+		return ForestBand.open_class(kind)
 	var flat: Callable = func(_p: Vector2) -> float: return 10.0
 	var on_road: int = 0
 	var pieces_seen: int = 0
 	for cell: Vector2i in band.cells:
-		var first: Array = ForestBand.cell_pieces(cell, band.cells[cell], spec, tier, flat, road)
-		check(first == ForestBand.cell_pieces(cell, band.cells[cell], spec, tier, flat, road), "The pieces of %s are the same twice" % cell)
+		var first: Array = ForestBand.cell_pieces(cell, band.cells[cell], spec, tier, flat, open)
+		check(first == ForestBand.cell_pieces(cell, band.cells[cell], spec, tier, flat, open), "The pieces of %s are the same twice" % cell)
 		for piece: Array in first:
 			pieces_seen += 1
 			var at: Vector3 = piece[1]
@@ -345,7 +348,32 @@ func real_map(map_path: String) -> void:
 				pieces += ForestBand.cell_pieces(cell, band.cells[cell], band.specs[band.cells[cell][1]], MapFillerScript.DETAIL["normal"],
 					Callable(), Callable()).size()
 		check(beside > 0 and pieces >= 12, "At the dark wood's edge (%s) its trees go on past the last room: %d cells, %d trees" % [edge, beside, pieces])
+	dry_feet(catalogue, band)
 	look_at(catalogue, band)
+
+func dry_feet(catalogue: MapCatalogue, band: ForestBand) -> void:
+	var settled: SettledLand = SettledLand.of(catalogue.layout)
+	check(settled != null and settled.surface.loaded, "The map's land is loaded")
+	if settled == null or not settled.surface.loaded:
+		return
+	var ground: GroundHeight = catalogue.layout.ground.frozen()
+	var box: Array = [settled.surface.west, settled.surface.north, settled.surface.width]
+	var open: Callable = func(p: Vector2) -> bool: return FillerPose.stands_open(ground, settled.surface.classes, box, p)
+	var land: Callable = func(p: Vector2) -> float: return ground.at(p.x * Grid.SIZE, -p.y * Grid.SIZE)
+	var wet: Array[String] = []
+	var near_water: int = 0
+	var trees: int = 0
+	for cell: Vector2i in band.cells:
+		if is_nan(ground.water_near(cell.x * Grid.SIZE, -cell.y * Grid.SIZE, Grid.SIZE)):
+			continue
+		near_water += 1
+		for piece: Array in ForestBand.cell_pieces(cell, band.cells[cell], band.specs[band.cells[cell][1]], MapFillerScript.DETAIL["normal"], land, open):
+			trees += 1
+			var at: Vector3 = piece[1]
+			if not is_nan(ground.water_over(at.x * Grid.SIZE, -at.z * Grid.SIZE)):
+				wet.append("%s in %s" % [at, cell])
+	check(near_water > 0 and trees > 0 and wet.is_empty(),
+		"No filler tree of %d in %d cells by water stands in it: %d do, for example %s" % [trees, near_water, wet.size(), wet.slice(0, 6)])
 
 func rule_checks(band: ForestBand) -> void:
 	var wrong: Array[String] = []

@@ -32,10 +32,7 @@ static func trees_of(density: Dictionary, region: String, room_name: String) -> 
 	var span: Array = ((density.get("kinds", {}) as Dictionary).get(kind, {}) as Dictionary).get("trees", [ForestBand.CLOSE_TREES, ForestBand.CLOSE_TREES])
 	return roundi((float(span[0]) + float(span[1])) * 0.5)
 
-## The extra ranks of a band cell whose own trees are `own` (ForestBand.cell_pieces()' pieces): pieces of the same form, a
-## sixth field the t each starts at (rising). `class_at` and `land` as cell_pieces() takes them; `foot_of` (kind, height) ->
-## how far round a tree of that height reaches (units); `tier` the quality tier whose budget caps the count (DistanceDial.budget()).
-static func extras(cell: Vector2i, own: Array, dial: Dictionary, class_at: Callable, land: Callable, foot_of: Callable,
+static func extras(cell: Vector2i, own: Array, dial: Dictionary, open_at: Callable, land: Callable, foot_of: Callable,
 		tier: String = "") -> Array:
 	var found: Array = []
 	if own.is_empty() or not DistanceDial.on(dial):
@@ -55,10 +52,8 @@ static func extras(cell: Vector2i, own: Array, dial: Dictionary, class_at: Calla
 		return [model[0], Vector3(at.x * Grid.SIZE, 0.0, at.y * Grid.SIZE), float(foot_of.call(str(model[0]), tall)), at, tall, k]
 	var take: Callable = func(d: Array, start: float, _foot: float) -> int:
 		var at: Vector2 = d[3]
-		if class_at.is_valid():
-			var kind_here: Color = class_at.call(at)
-			if kind_here.b > ForestBand.WATER_CLASS or kind_here.a > ForestBand.ROAD_CLASS:
-				return PiecePlacer.AGAIN
+		if open_at.is_valid() and not open_at.call(at):
+			return PiecePlacer.AGAIN
 		var ground: float = float(land.call(at)) if land.is_valid() else 0.0
 		found.append([d[0], Vector3(at.x, ground - ForestBand.SINK, at.y), d[4], ForestBand.hashed(cell.x, cell.y, int(d[5]) + 4) * TAU, 0.0, start])
 		return PiecePlacer.TAKEN

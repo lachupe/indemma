@@ -184,6 +184,9 @@ func keep_outs(filler: Node) -> void:
 	var band: ForestBand = filler.band
 	var road: Callable = func(p: Vector2) -> Color:
 		return Color(0, 0, 0.8, 0) if fposmod(p.x, 1.0) > 0.6 and fposmod(p.x, 1.0) < 0.75 else (Color(0, 0, 0, 0.9) if fposmod(p.y, 1.0) < 0.2 else Color(1, 0, 0, 0))
+	var open: Callable = func(p: Vector2) -> bool:
+		var kind: Color = road.call(p)
+		return ForestBand.open_class(kind)
 	var flat: Callable = func(_p: Vector2) -> float: return 4.0
 	var foot: Callable = func(kind: String, tall: float) -> float: return PiecePlacer.footprint(kind, MapFillerScript.rise_of(kind, tall))
 	var bad: Array[String] = []
@@ -192,8 +195,8 @@ func keep_outs(filler: Node) -> void:
 		var region: String = band.cells[cell][1]
 		var tier: Dictionary = MapFillerScript.DETAIL["normal"].duplicate()
 		tier["trees"] = FillerRanks.trees_of(ForestStand.numbers(), region, "")
-		var own: Array = ForestBand.cell_pieces(cell, band.cells[cell], band.specs[region], tier, flat, road)
-		for piece: Array in FillerRanks.extras(cell, own, dial, road, flat, foot):
+		var own: Array = ForestBand.cell_pieces(cell, band.cells[cell], band.specs[region], tier, flat, open)
+		for piece: Array in FillerRanks.extras(cell, own, dial, open, flat, foot):
 			count += 1
 			var at: Vector3 = piece[1]
 			var kind: Color = road.call(Vector2(at.x, at.z))
