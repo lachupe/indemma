@@ -1,13 +1,6 @@
 # tier: fast own
 extends "res://tests/test_support.gd"
 
-# FIX.1667: the roofed sky keeps a residual sun and a lid casts no shadow (and goes away over the body), so the floor of a
-# roofed room took the sun along a wall. One rule: a ray from the floor of a roofed room towards the sun meets a shadow
-# caster of that room, whether it has a roof of its own, a room over it, or neither; the floor of a room under the open
-# sky meets none. Held in the map camera and in first person.
-#
-#   ./run.sh --headless --script tests/room_shade_smoke.gd
-
 const RoomCeiling = preload("res://src/runtime/rooms/room_ceiling.gd")
 const TOWARDS_SUN: Vector3 = Vector3(0.3, 1.0, 0.2)
 
@@ -26,7 +19,9 @@ func joined(id: String, terrain: String, position: Array, exits: Dictionary, sun
 	return entry
 
 func casters_over(view: MapRoomView, catalogue: MapCatalogue) -> int:
-	var from: Vector3 = view.global_transform * Vector3(0.0, 0.1, 0.0)
+	return casters_from(view, catalogue, view.global_transform * Vector3(0.0, 0.1, 0.0))
+
+func casters_from(view: MapRoomView, catalogue: MapCatalogue, from: Vector3) -> int:
 	var way: Vector3 = TOWARDS_SUN.normalized()
 	var top: float = RoomCeiling.edge_of(view, catalogue) + view.global_position.y
 	var found: int = 0
@@ -49,6 +44,31 @@ func check_rooms(window: MapWindow, when: String) -> void:
 		check(view.sky == BakedRooms.ROOFED, "Room %s is roofed (%s)" % [id, when])
 		check(casters_over(view, window.catalogue) > 0, "The sun is kept off the floor of roofed room %s (%s)" % [id, when])
 	check(casters_over(window.views["20"], window.catalogue) == 0, "and not off the floor of the room under the open sky (%s)" % when)
+
+func check_under_ceiling(window: MapWindow) -> void:
+	var looked: int = 0
+	var lit: Array[String] = []
+	for id: String in ["10", "11", "12"]:
+		var view: MapRoomView = window.views[id]
+		var sheet := view.get_node_or_null(MapRoomView.SHADE) as MeshInstance3D
+		if sheet == null or view.ceiling == null or view.ceiling.mesh == null:
+			continue
+		var faces: PackedVector3Array = view.ceiling.global_transform * view.ceiling.mesh.get_faces()
+		for x: float in [-3.0, 0.0, 3.0]:
+			for z: float in [-3.0, 0.0, 3.0]:
+				var foot: Vector3 = view.global_transform * Vector3(x, 0.1, z)
+				var under: float = INF
+				for at: int in range(0, faces.size() - 2, 3):
+					var hit: Variant = Geometry3D.ray_intersects_triangle(foot, Vector3.UP, faces[at], faces[at + 1], faces[at + 2])
+					if hit is Vector3:
+						under = minf(under, (hit as Vector3).y)
+				if under == INF or under < sheet.global_position.y + 0.1:
+					continue
+				looked += 1
+				if casters_from(view, window.catalogue, Vector3(foot.x, (sheet.global_position.y + under) * 0.5, foot.z)) == 0:
+					lit.append("%s at %.0f, %.0f" % [id, x, z])
+	check(looked > 0, "A ceiling rises over its room's shade somewhere: %d points" % looked)
+	check(lit.is_empty(), "No sun falls between the shade and the ceiling over it: %d points, %s" % [lit.size(), lit.slice(0, 6)])
 
 func check_footprint(window: MapWindow) -> void:
 	for id: String in ["10", "11"]:
@@ -138,6 +158,7 @@ func run() -> void:
 	window.roofing.set_ceilings(true)
 	window.roofing.update_roofs(camera, window.views["10"].global_position)
 	check_rooms(window, "first person, body inside")
+	check_under_ceiling(window)
 	window.queue_free()
 	await process_frame
 	check_open_roof(map)

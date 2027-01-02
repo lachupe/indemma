@@ -1322,6 +1322,8 @@ func set_ceiling(on: bool) -> void:
 		const RoomCeiling = preload("res://src/runtime/rooms/room_ceiling.gd")
 		var visuals: MapOverlay = holder.get("overlay") as MapOverlay if holder != null else null
 		ceiling = RoomCeiling.build(self, map, visuals)
+		if has_node(SHADE):
+			DrawReach.cast_both_sides(ceiling)
 		if sky == BakedRooms.UNDERGROUND:
 			RenderLayers.set_rock(ceiling, true)
 		add_child(ceiling)

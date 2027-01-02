@@ -183,6 +183,9 @@ static func none(node: GeometryInstance3D) -> void:
 static func cast(node: GeometryInstance3D) -> void:
 	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 
+static func cast_both_sides(node: GeometryInstance3D) -> void:
+	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED
+
 static func shadow_only(node: GeometryInstance3D) -> void:
 	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
 
