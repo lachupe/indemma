@@ -76,3 +76,7 @@ The hill of MAPEDIT.1828 (commit 3e75ad95d0) ends at 22014 and 22011 on purpose,
 ## Done, 2027-01-02
 
 Commit 77a8e02812: the crown is level at 1.6 m under 21996 (south half), 22010, 22009 and 119481; the path climbs over 22014, 21994, 21995; every outer edge stays at the town's ground. The stream runs from 22008 over 21972 and 21973 under the bridge 21966. No ladder foot moved: 21982, 21986 and 21997 stay at zero. The lowest 1.6 m of the great mallorn's stair is under the ground, so the arrow of 22009 up moved to where the stair leaves it. Pictures of 21996, 22010, 22009, 21994 are owed after the bake.
+
+## After the first review, 2027-01-02
+
+First review at 77a8e02812: hold. The crown buried all 228 plants of the lawn at 22009 and 22010, because the city writer (tools/house_lab/lorien_city.py) knew only flat ground. It now lifts each plant by the stated hillside; the file is rewritten and only those 228 plants moved (a62edac138; test_lorien_rooms, the lawn stands on the hillside of its town). The great mallorns at the corner of 22009 to 22012 and at the south corner of 22009 stand 1.6 m deep in the crown: their trunks carry the flets, so they stay; look at their feet in the pictures.
