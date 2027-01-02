@@ -6,7 +6,10 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "The shore from above at 1714 and 104478 has no square teeth"}
+topic_plan: "self"
+fast_check: "tests/frame_shore_smoke.gd"
+deep_check: "tests/instance_floors_smoke.gd, one view of 1714 from above"
 ---
 
 # FIX.2542 — The sea's shore in the Grey Havens is saw-toothed where its bank is over one unit high
