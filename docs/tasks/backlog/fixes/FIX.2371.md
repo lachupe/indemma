@@ -13,9 +13,9 @@ fast_check: "the named smokes and Python tests"
 deep_check: "nightly run on main"
 landed: "3c6f2b652e24 2027-01-02"
 implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
-review: {"reviewer": "indemma-reviewer-large (review round 0102, fresh read-only agent)", "model": "opus", "day": "2027-01-02", "sha": "3ea7e1d927", "verdict": "hold", "check": ["test_door_fit.py", "test_side_small.py", "test_place_walls.py", "test_fornost_small.py", "props_smoke", "warm_held_smoke", "warm_kinds_smoke", "hand_edits_hold_smoke"], "remaining": "test_fornost_small is red on main since 5e33110f7b (a8f8913c9e added a cloth row to data/house_kit/materials.json, the Fornost model stamp hashes that file); green again or an own ticket lifts the hold", "source": "<storage>/topics/reviews-0102/review-live-six.md", "landed": "3c6f2b652e24 2027-01-02", "holders": ["indemma-reviewer-large (review round 0102, fresh read-only agent)"], "topic": {}, "recorded_by": "152358c2-323a-54a0-9d6f-df15eb9a95ad"}
+review: {"reviewer": "indemma-reviewer-large (review round 0102, fresh read-only agent)", "model": "opus", "day": "2027-01-02", "sha": "c625f2ff3c", "verdict": "land", "check": ["test_door_fit.py", "test_side_small.py", "test_place_walls.py", "test_fornost_small.py", "props_smoke", "warm_held_smoke", "warm_kinds_smoke", "hand_edits_hold_smoke"], "remaining": "none", "source": "<storage>/topics/reviews-0102/review-live-six.md", "landed": "3c6f2b652e24 2027-01-02", "held_by": ["indemma-reviewer-large (review round 0102, fresh read-only agent)"], "answers": "bake0102 landed as c625f2ff3c with the refreshed Fornost stamp (156ca3e58f); tests.test_fornost_small ran green on it, 12 tests, 2027-01-02 17:00", "topic": {}, "recorded_by": "152358c2-323a-54a0-9d6f-df15eb9a95ad"}
 stage: "live"
-stage_note: "Missing to close: the rest of the work: test_fornost_small is red on main since 5e33110f7b (a8f8913c9e added a cloth row to data/house_kit/materials.json, the Fornost model stamp hashes that file); green again or an own ticket lifts the hold; a closing verdict (the review of 2027-01-02 by indemma-reviewer-large (review round 0102, fresh read-only agent) says hold) \u00b7 planned: scenario \u00b7 Every test the ticket names passes on main or has its own ticket"
+stage_note: "Missing to close: the rest of the work: none \u00b7 planned: scenario \u00b7 Every test the ticket names passes on main or has its own ticket"
 ---
 
 # FIX.2371 — Tests landed red with package wide1230
@@ -102,4 +102,18 @@ Per test, from logs (no run of my own). Green in fix-bake-reds-1231-1231-063741 
 - remaining: test_fornost_small is red on main since 5e33110f7b (a8f8913c9e added a cloth row to data/house_kit/materials.json, the Fornost model stamp hashes that file); green again or an own ticket lifts the hold
 - source: <storage>/topics/reviews-0102/review-live-six.md
 - holders: indemma-reviewer-large (review round 0102, fresh read-only agent)
+- recorded_by: 152358c2-323a-54a0-9d6f-df15eb9a95ad
+
+## Independent review 2027-01-02 · c625f2ff3c · indemma-reviewer-large (review round 0102, fresh read-only agent)
+
+- reviewer: indemma-reviewer-large (review round 0102, fresh read-only agent)
+- model: opus
+- day: 2027-01-02
+- sha: c625f2ff3c
+- verdict: land
+- check: test_door_fit.py, test_side_small.py, test_place_walls.py, test_fornost_small.py, props_smoke, warm_held_smoke, warm_kinds_smoke, hand_edits_hold_smoke
+- remaining: none
+- source: <storage>/topics/reviews-0102/review-live-six.md
+- held_by: indemma-reviewer-large (review round 0102, fresh read-only agent)
+- answers: bake0102 landed as c625f2ff3c with the refreshed Fornost stamp (156ca3e58f); tests.test_fornost_small ran green on it, 12 tests, 2027-01-02 17:00
 - recorded_by: 152358c2-323a-54a0-9d6f-df15eb9a95ad
