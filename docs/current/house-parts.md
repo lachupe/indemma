@@ -210,9 +210,8 @@ In the same table `laid` names the rooms whose floor, walls and rails are parts 
 | `lorien_armour_shelf` | south and east edge of the Flet of the Armourers 21983 |
 | `lorien_dye_buckets` | the back of the Tailors' Flet 22028, away from the ladder |
 | `lorien_garden_knot`, `lorien_garden_fields` | the whole floor of Galadriel's Garden, 21958 and 21965: gravel walks edged in marble in a knot, and trodden walks in winding arms. Clumps of elanor and niphredil stand between them (`tools/house_lab/lorien_flowers.py`, kit `lorien-flowers-1230`: cupped stars, nodding bells, buds and leaves, under 500 triangles a clump), each a hand line of the kind `bush` (`flowers` shifts its model aside); `flower_spots()` finds their places. The words' own `flowers` are suppressed, since they would lie on the paths |
+| `lorien_hill_stair`, `lorien_hill_steps` | on the path of 21969 (eight treads) and 21963 (four), only where the `hillside` of `space:lorien` climbs: each tread is level with the ground at its back. Their origin is the front edge of the foot (`foot_at_origin` in `imported_pieces.json`), so a line's `at` names the foot |
 | `lorien_mirror_walk` | At the Mirror of Galadriel 21967: a gravel walk edged in marble, from the foot of the bridge 21966 on its line, into a ring around the basin |
-| `lorien_hill_stair` | The Winding Path 21969: six marble steps up to a railed landing, because the ground inside the ring is level |
-| `lorien_hill_steps` | twice beside Winding Path up the Hill 21963 |
 | `lorien_weapon_rack` | twice by the table of Peleryn of the Guards 21957 |
 | `lorien_round_table` | the Talan of the Council 22019, with eight `m3_elven_chair`; each chair has a line of its own, so each keeps its floor. The table also in 22030 and 22033 |
 | `lorien_reading_table` | the Great Library 22020: three tables among four ranks of `forlond_lore_bookcase`, two cases back to back so books show on both faces |
@@ -637,7 +636,7 @@ both house walls; a spur of its own stone, 6 m high, runs from it to the town wa
 
 Bree's outer line is made of the parts in `assets/house_parts/bree_line/`. `python3 -m tools.house_lab.ring_parts --out assets/house_parts/bree_line` makes
 the stone wall (three lengths), pier, arch, iron leaf, the stone slabs in and before the arch, palisade (two lengths), timber gate and post; `tools.house_lab.hedge_parts` makes the four hedge
-lengths, whose leaves reach over each joint, and two of a garden's low hedge; `blender -b -P tools/blender/bree_line.py` draws the hedge's leaf picture and its normals. The stones have the
+lengths, whose leaves reach over each joint, two of a garden's low hedge and two of the clipped garden hedge of the elves (`GardenHedge`); `blender -b -P tools/blender/bree_line.py` draws the hedge's leaf picture and its normals. The stones have the
 courses and tones of `gate_tower.py`. All but the hedge carry no picture: they wear the scans of the houses (Materials, below).
 `tools/house_lab/ring_view.gd` stands the parts beside Bree's houses in the game's light and ground and takes pictures; `bree_ring_view.json` holds the places.
 
@@ -849,7 +848,7 @@ The middle thatch keeps every course of the near one with the dark line under it
 
 A level is drawn once its error is under a pixel. `hobbit_plans.errors_of` measures it from the files with `tools/level_error.py`: the distance between the surfaces of two levels, both ways, that 95 percent of the area stays within, for the worst surface of the part. The tool writes it to `data/house_kit/level_errors.json` as [middle, far], in metres, by the name of the part without its level. The bake does not read that table: `HouseKitParts.errors_for` looks a part up when its file is laid, and `HouseKitCrown.Sheet` takes the largest among the parts it draws as one. A part the table does not hold, that is every other kit, counts with `HouseKitParts.LEVEL_ERRORS`.
 
-The gardens' hedge is not of this family's stone and straw: `bree_line/low-hedge-a` and `-b`, two metres of the great hedge's leaf cards on a waist-high body with a broken top.
+The gardens' hedge is not of this family's stone and straw: `bree_line/low-hedge-a` and `-b`, two metres of the great hedge's leaf cards on a waist-high body with a broken top. `garden-hedge-a` and `-b` are the same leaves clipped to a flat top 2.2 m high: the solid hedge of the peoples in `kept_hedges` (`data/props/side_families.json`).
 
 The covering's coordinates run down the slope and along the eave, so its material carries `own_grain`.
 

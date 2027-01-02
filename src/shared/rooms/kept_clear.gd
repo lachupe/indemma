@@ -101,13 +101,14 @@ static func flight_plate(piece: String, middle: Vector2, item: Dictionary) -> Ar
 	var grown: float = TypedRead.num(item, "height", native) / native if native > 0.0 else 1.0
 	var size: Vector2 = Vector2(TypedRead.num(row, "width"), TypedRead.num(row, "depth")) * grown + Vector2.ONE * FLIGHT_MARGIN * 2.0
 	var turned := Basis(Vector3.UP, deg_to_rad(180.0 - TypedRead.num(item, "facing")))
+	var back: float = TypedRead.num(row, "depth") * grown * 0.5 if bool(row.get("foot_at_origin", false)) else 0.0
 	var across: int = ceili(size.x / FLIGHT_CELL)
 	var along: int = ceili(size.y / FLIGHT_CELL)
 	var cell := Vector2(size.x / across, size.y / along)
 	var found: Array[Rect2] = []
 	for i: int in range(across):
 		for j: int in range(along):
-			var low: Vector2 = -size * 0.5 + Vector2(i, j) * cell
+			var low: Vector2 = -size * 0.5 - Vector2(0.0, back) + Vector2(i, j) * cell
 			var corner: Vector3 = turned * Vector3(low.x, 0.0, low.y)
 			var rect := Rect2(Vector2(corner.x, corner.z) + middle, Vector2.ZERO)
 			for step: Vector2 in [Vector2(cell.x, 0.0), Vector2(0.0, cell.y), cell]:

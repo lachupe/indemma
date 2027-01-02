@@ -65,7 +65,7 @@ func take_seat(walk: Dictionary, grown: float, yaw: float, arch: bool) -> void:
 	if not profile.is_empty():
 		var factor: float = ObjectBridges.DECK_LENGTH / (BridgeModel.ROAD_SHARE * maxf(box.size.x, box.size.z))
 		size = Vector3(1, 1, factor) if along_z else Vector3(factor, 1, 1)
-		seat = (profile[0] + profile[-1]) * 0.5
+		seat = Array(profile).min()
 		for i: int in range(profile.size()):
 			profile[i] -= seat
 	var turned := Basis.from_euler(Vector3(0.0, (PI / 2 if along_z else 0.0) + yaw, 0.0)) * Basis.from_scale(size)

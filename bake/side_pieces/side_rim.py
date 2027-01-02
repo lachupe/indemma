@@ -1,3 +1,4 @@
+import copy
 import math
 import re
 
@@ -32,6 +33,8 @@ OPEN_BY = "drop"
 WET = frozenset(vocab.table("terrain_kinds")["water_and_under"])
 CLIFF_STANDS = {"up": "crag", "down": "boulder_field"}
 MOVED = "a cliff's rim"
+WALL = {"kind": "lip_crag", "top": 4.5, "sway": 1.0, "step": 1.5, "wide": (4.4, 3.0, 2.0, 1.4), "turn": 0.2}
+WALL_OUT = tuple(0.3 * i for i in range(4, -11, -1))
 WOOD = r"(?!\s+(?:woods?|woodlands?|trees?|forests?|oaks?|gorges?))"
 STANDING = {
     "hedgerow": r"hedges?|hedgerows?",
@@ -88,6 +91,10 @@ def kind_of(world, rec, room, side):
     if rec.get("by") != "words" or not says(rec.get("blocker"), world["rooms"][room].get("text"), side):
         return None
     return rec["blocker"]
+
+
+def meant_to_rise(world, rec, room, side):
+    return (rec.get("by") == sc.HAND_BY or bool(rec.get("rest"))) and (world.get("hand_faces") or {}).get((room, side)) == "up"
 
 
 def climbs(world, edges):
@@ -273,7 +280,8 @@ def wanted(P, world, e, rec, g, ground, lines):
     floor = float(rooms[room]["floor"])
     if kind is None or not falls(g, ground, sign, floor) or crossed(g, lines):
         return None
-    rim = {"room": room, "side": side, "sign": sign, "floor": floor, "kind": kind, "middle": _middle(rooms[room])}
+    rim = {"room": room, "side": side, "sign": sign, "floor": floor, "kind": kind, "middle": _middle(rooms[room]),
+           "wall": meant_to_rise(world, rec, room, side)}
     return rim if reached(P, g, ground, rim) else None
 
 
@@ -371,11 +379,39 @@ def grown(P, g, ps, ground):
                 widen(p, (top - here) * STOUT / 2.0)
         if p.mesh == "log":
             p.yaw = g.dir + LIE * math.remainder(p.yaw - g.dir, 2.0 * math.pi)
-        room = float(np.hypot(p.x - g.middle[0], p.y - g.middle[1])) - AREA - AREA_KEEP
+        room = room_by(g, p)
         if round_ and p.wr > room > 0.0:
             p.h = max(need, p.h * room / p.wr)
             widen(p, room, least=False)
     return ps
+
+
+def walled(P, g, rng, ps, ground, rim, ways):
+    if not rim["wall"]:
+        return ps
+    n = math.ceil(g.L / WALL["step"])
+    wall = [p for i in range(n) for p in _wall_piece(P, g, rng, ground, rim, ways, g.L * (i + 0.5) / n)]
+    return [p for p in ps if p.role == "small"] + wall
+
+
+def _risen(P, g, rng, ground, rim, u, wide, out):
+    p = P.make(g, rng, WALL["kind"], "core", u, wide, rim["sign"] * out)
+    p.yaw = math.atan2(-rim["sign"] * g.ny, -rim["sign"] * g.nx) + math.pi / 2.0 + rng.uniform(-WALL["turn"], WALL["turn"])
+    p.h = (rim["floor"] + WALL["top"] + rng.uniform(0.0, WALL["sway"]) - under(P, ground, p)[0]) / (1.0 - p.blo)
+    return p
+
+
+def _wall_piece(P, g, rng, ground, rim, ways, u):
+    for wide in WALL["wide"]:
+        for out in WALL_OUT:
+            p = _risen(P, g, rng, ground, rim, u, wide, out)
+            if p.wr <= room_by(g, p) and P.stand(ground, [copy.copy(p)])[0] and P.clear_ways([p], ways, ground)[0]:
+                return [p]
+    return []
+
+
+def room_by(g, p):
+    return float(np.hypot(p.x - g.middle[0], p.y - g.middle[1])) - AREA - AREA_KEEP
 
 
 def under(P, ground, p):

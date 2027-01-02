@@ -618,7 +618,7 @@ static func shells_of(view: MapRoomView) -> Array[Node3D]:
 	if props != null:
 		var middle: Vector3 = view.global_position
 		for holder: Node in props.get_children():
-			if not holder is Node3D or holder.name == &"bridge" or holder.has_meta(TreeStand.FOOT):
+			if not holder is Node3D or holder.name == &"bridge" or holder.get_meta("kind", "") == TreeWords.KIND:
 				continue
 			var box := AABB()
 			var first: bool = true

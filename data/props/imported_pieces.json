@@ -15038,6 +15038,26 @@
 			"item": 11,
 			"what": "the squared iron-bound oak post between Bree's west gate and its log wall, 6.1 m high"
 		},
+		"garden_hedge_a": {
+			"path": "res://assets/house_parts/bree_line/garden-hedge-a.glb",
+			"width": 2.239,
+			"depth": 1.003,
+			"height": 2.211,
+			"centre": false,
+			"kit": "bree-line-1223",
+			"item": 17,
+			"what": "two metres of a clipped garden hedge with a flat top, 2.2 m high; its leaves reach over the joint to the next length"
+		},
+		"garden_hedge_b": {
+			"path": "res://assets/house_parts/bree_line/garden-hedge-b.glb",
+			"width": 2.238,
+			"depth": 1.004,
+			"height": 2.211,
+			"centre": false,
+			"kit": "bree-line-1223",
+			"item": 18,
+			"what": "two metres of a clipped garden hedge with a flat top, 2.2 m high; its leaves reach over the joint to the next length"
+		},
 		"bree_palisade": {
 			"path": "res://assets/house_parts/bree_line/palisade-a.glb",
 			"width": 7.9305,
@@ -15189,8 +15209,8 @@
 		"town_mica_floor": {"stand_in": "panel", "path": "res://assets/house_parts/town_finish/tharbad-mica-floor.glb", "width": 14.814, "depth": 14.814, "height": 0.041, "centre": false, "kit": "town-rooms-1226", "item": 56, "what": "smooth grey floor slabs with flecks of mica, a whole room (93833)"},
 		"lorien_garden_knot": {"stand_in": "block", "path": "res://assets/house_parts/lorien_rooms/garden-knot.glb", "width": 14.5, "depth": 14.5, "height": 0.125, "centre": false, "kit": "lorien-rooms-1226", "item": 9, "what": "gravel walks edged in white marble, a six-leaved knot between two rings, open to the north and east (Galadriel's Garden 21958)"},
 		"lorien_garden_fields": {"stand_in": "block", "path": "res://assets/house_parts/lorien_rooms/garden-fields.glb", "width": 15.6, "depth": 15.6, "height": 0.065, "centre": false, "kit": "lorien-rooms-1226", "item": 10, "what": "eight winding trodden walks and a ring that part the flowers into fields (Galadriel's Garden 21965)"},
-		"lorien_hill_stair": {"stand_in": "block", "path": "res://assets/house_parts/lorien_rooms/hill-stair.glb", "width": 2.615, "depth": 3.911, "height": 1.35, "centre": false, "flight": true, "kit": "lorien-rooms-1226", "item": 11, "what": "six steps of white polished marble up to a railed landing, toward +Z (The Winding Path 21969)"},
-		"lorien_hill_steps": {"stand_in": "block", "path": "res://assets/house_parts/lorien_rooms/hill-steps.glb", "width": 2.715, "depth": 2.4195, "height": 0.5438, "centre": false, "flight": true, "kit": "lorien-rooms-1226", "item": 12, "what": "three worn steps of white marble between low walls, up to a small landing, toward +Z (Winding Path up the Hill 21963)"},
+		"lorien_hill_stair": {"stand_in": "block", "path": "res://assets/house_parts/lorien_rooms/hill-stair.glb", "width": 2.837, "depth": 4.037, "height": 0.75, "centre": false, "flight": true, "foot_at_origin": true, "kit": "lorien-rooms-1226", "item": 11, "what": "eight worn treads of white marble let into the slope of the path, a curb stone at either end of each, the foot at the origin (The Winding Path 21969)"},
+		"lorien_hill_steps": {"stand_in": "block", "path": "res://assets/house_parts/lorien_rooms/hill-steps.glb", "width": 2.831, "depth": 2.036, "height": 0.402, "centre": false, "flight": true, "foot_at_origin": true, "kit": "lorien-rooms-1226", "item": 12, "what": "four worn treads of white marble let into the slope of the path, a curb stone at either end of each, the foot at the origin (Winding Path up the Hill 21963)"},
 		"lorien_mirror_walk": {"stand_in": "block", "path": "res://assets/house_parts/lorien_rooms/mirror-walk.glb", "width": 10.088, "depth": 4.58, "height": 0.095, "centre": false, "kit": "lorien-rooms-1226", "item": 24, "what": "a straight gravel walk edged in white marble from the west into a ring around the basin (At the Mirror of Galadriel 21967)"},
 		"lorien_flowers_elanor": {
 			"path": "res://assets/house_parts/lorien_rooms/flowers-elanor.glb",
