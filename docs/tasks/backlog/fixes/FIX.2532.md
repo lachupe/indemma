@@ -49,3 +49,7 @@ Blockers / unverified: <explicit, or none>
 ## Found by the map edit session, 2027-01-02
 
 water_surface_body.gdshaderinc, about line 184; was under MAPEDIT.1822.
+
+## Request and cause 2027-01-02
+
+Capture rooms: 21967 Request: the map edit session's own find while MAPEDIT.1822 was checked. The Mirror's still water must give the sky back as brightly on web and mobile as on the desktop. Cause: web and mobile both run Compatibility (project.godot rendering_method.web and .mobile). There the engine decodes EMISSION from sRGB. still_sky() returned encoded light and fragment() then multiplied it by the share of sky (0.35 from above), so a share of the encoded value was taken, not of the light: about a third of the light is left from above (blue 0.065 instead of 0.215), and nearly all of it at a flat angle, where the share is close to 1. Forward+ and Mobile (the renderer) work in linear and are not touched. Fix: the share is taken first, light_out() in colour_space.gdshaderinc (fact shader.colour_space) encodes the finished light. Guard: tests/test_shader_colour_space.py forbids scaling encoded light in every shader.
