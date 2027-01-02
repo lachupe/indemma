@@ -80,6 +80,7 @@ func run() -> void:
 	var rooms := WholeHouse.all_rooms()
 	check(rooms.size() > 0, "whole houses are shipped")
 	check_walk_can_fail()
+	check_doorway_off_the_middle()
 	check_bare_patches()
 	for room: String in rooms:
 		if not map.room_table.has(room):
@@ -185,7 +186,7 @@ func check_side(room: String, side: int, base: Dictionary, house: PackedVector3A
 		var baked := TypedRead.arr(window, "at") + [window["width"], window["height"]]
 		var near := way.size() == 4 and range(4).all(func(at: int) -> bool: return absf(TypedRead.num_of(way[at]) - TypedRead.num_of(baked[at])) <= CENTIMETRE)
 		check(near, "%s: the doorway of the plan is that of the way, %s against %s" % [where, way, baked])
-		var middle := WayObject.window_transform({"window": window, "dir": Grid.SIDES[side]}).origin.dot(across)
+		var middle := WholeHouse.metres_along({"window": window}, side, WholeHouse.metres_per_unit(map, room))
 		var width := TypedRead.num(window, "width") * BuildingIndex.drawn_at(plan)
 		var tall := TypedRead.num(window, "height") * BuildingIndex.drawn_at(plan)
 		clear = Rect2(middle - width * 0.5, 0.0, width, tall)
@@ -442,6 +443,9 @@ func check_neighbours() -> void:
 	for room: String in WholeHouse.all_rooms():
 		for pair: Array in roofed_beside(room) if map.room_table.has(room) else []:
 			check_own_walls("room %s beside %s" % [room, pair[1]], chunks, str(pair[0]), room, str(pair[1]))
+			check_poured_on_one_edge("room %s beside %s" % [room, pair[1]], chunks, str(pair[0]), room)
+			if pieces.stands_apart(str(pair[0]), room):
+				check_beside_model("room %s beside the model of %s" % [room, pair[1]], chunks, str(pair[0]), room, str(pair[1]))
 	var shipped := TypedRead.arr(TypedRead.dict_of(JsonFile.fixed(WholeHouse.HOUSES)), "houses")
 	var listed := shipped.size()
 	for kind: String in NEIGHBOURS:
@@ -546,6 +550,63 @@ func check_own_walls(where: String, chunks: SideChunks, edge: String, room: Stri
 		check(beside_it.is_empty(), "%s: two whole houses have no third wall" % where)
 	else:
 		check_kept_wall(where, draw, edge, other, beside_it)
+	draw.free()
+
+func side_in(edge: String, room: String) -> int:
+	for face: Array in SidePieces.sides_of(edge):
+		if str(face[0]) == room:
+			return TypedRead.int_val(face[1])
+	return -1
+
+func check_poured_on_one_edge(where: String, chunks: SideChunks, edge: String, room: String) -> void:
+	var poured := 0
+	for key: String in pieces.keys_along(BakedEdges.of(map), map.layout, room, side_in(edge, room)):
+		if pieces.draws(key):
+			var draw := side_drawn(chunks, key, room)
+			poured += whole_holders(draw).size()
+			draw.free()
+	check(poured == 1, "%s: the whole side is poured on one of its edges, not on %d" % [where, poured])
+
+func check_beside_model(where: String, chunks: SideChunks, edge: String, room: String, other: String) -> void:
+	var listed := PackedStringArray(pieces.inside_only[edge] as Array)
+	check(other in listed and room not in listed, "%s: the wall is the model's" % where)
+	check(pieces.covers(map, edge, other) and not pieces.covers(map, edge, room), "%s: the model covers the side of its own room alone" % where)
+	check_seen_from(where, chunks, edge, room, other)
+	var side := side_in(edge, room)
+	var stretch := pieces.stretch_of(map.layout, edge, room)
+	var middle := pieces.way_middle(map.layout, edge, room, side)
+	var keys := PackedStringArray()
+	for along: int in [side, (side + 1) % 4, (side + 3) % 4]:
+		keys.append_array(pieces.keys_along(BakedEdges.of(map), map.layout, room, along))
+	for next: int in [(side + 1) % 4, (side + 3) % 4]:
+		var joint := middle + RectIndex.side_normal(next) * (stretch.y - stretch.x) * Grid.SIZE * 0.5
+		var posts := 0
+		for key: String in keys:
+			if key != edge and pieces.draws(key):
+				var draw := side_drawn(chunks, key, room)
+				posts += posts_at(draw, joint)
+				draw.free()
+				check_seen_from("%s, on %s" % [where, key], chunks, key, room, other)
+		check(posts == 1, "%s: the %s corner of the model's room keeps one post, not %d" % [where, Grid.SIDES[next], posts])
+
+func posts_at(draw: SideDraw, joint: Vector3) -> int:
+	var found := 0
+	for part: Node in neighbour_holders(draw, whole_holders(draw)):
+		var tile: Vector4i = draw.built.find_key(part.get_parent())
+		var box := box_of(part, part.get_parent() as Node3D, "*corner*")
+		if box.has_volume():
+			box.position += Vector3(tile.z * TILES, 0.0, -tile.w * TILES)
+			found += int(RectIndex.flat(box.get_center() - joint, false).length() <= JoinedWalls.PIER_REACH)
+	return found
+
+func check_seen_from(where: String, chunks: SideChunks, edge: String, room: String, other: String) -> void:
+	var draw := side_drawn(chunks, edge, room)
+	var whole := whole_holders(draw)
+	for part: Node in whole:
+		check(InsideOnly.shows(part, room) and InsideOnly.shows(part, ""), "%s: the wall of the whole house is seen from inside and from the land" % where)
+	for part: Node in neighbour_holders(draw, whole):
+		check(InsideOnly.shows(part, other), "%s: %s sees its own wall and posts" % [where, other])
+		check(not InsideOnly.shows(part, room) and not InsideOnly.shows(part, ""), "%s: nobody outside the model sees the inside of its wall" % where)
 	draw.free()
 
 func check_kept_wall(where: String, draw: SideDraw, edge: String, other: String, holders: Array[Node]) -> void:
@@ -705,6 +766,20 @@ func check_fire_under_chimney(room: String, plan: Dictionary, view: MapRoomView)
 	print("chimney: room %s, stove %.2f off, gap %.2f" % [room, offset, gap])
 
 ## The walk measure itself: a bar made up across a room, between its middle and a spot by its wall, must shut the way.
+## A doorway off the middle of a room that is no square cell: its record is in the room's stretched frame, its house in metres.
+func check_doorway_off_the_middle() -> void:
+	var cells := Vector2(1.5, 2.0)
+	for side: int in Grid.SIDES.size():
+		var normal := RectIndex.side_normal(side)
+		var across := Vector3.UP.cross(normal)
+		var spot := normal * Grid.SIZE * 0.5 + across * 2.0
+		var face := {"room": "a", "dir": Grid.SIDES[side], "exit": true, "window": {"at": [spot.x, -spot.z], "width": 2.0, "height": 2.7}}
+		var stretched := 2.0 * (cells.x if absf(across.x) > 0.5 else cells.y)
+		check(is_equal_approx(WholeHouse.metres_along(face, side, cells), stretched), "the %s doorway stands at its place in metres" % Grid.SIDES[side])
+		var spans := WholeHouse.spans_on({"faces": {"a": face}}, "a", Grid.SIZE * (cells.x if absf(across.x) > 0.5 else cells.y), Vector2.ZERO, cells)
+		var gate: Dictionary = spans[1]
+		check(spans.size() == 3 and is_equal_approx((TypedRead.num(gate, "from") + TypedRead.num(gate, "to")) * 0.5, -stretched), "the %s wall opens where its doorway stands" % Grid.SIDES[side])
+
 func check_walk_can_fail() -> void:
 	var inside := Rect2(-4.0, -4.0, 8.0, 8.0)
 	var spots := PackedVector2Array([Vector2.ZERO, Vector2(3.7, 0.0)])
@@ -859,7 +934,7 @@ func check_layout(room: String, plan: Dictionary, view: MapRoomView) -> void:
 		var window := TypedRead.dict(own, "window")
 		var normal := RectIndex.side_normal(side)
 		var across := Vector3.UP.cross(normal)
-		var middle := WayObject.window_transform({"window": window, "dir": Grid.SIDES[side]}).origin.dot(across)
+		var middle := WholeHouse.metres_along(own, side, WholeHouse.metres_per_unit(map, room))
 		var out := BuildingIndex.reach_of(TypedRead.arr(plan, WholeHouse.INSIDE), normal)
 		var doorway := PackedVector2Array()
 		for corner: Vector2 in [Vector2(-0.5, 0.0), Vector2(0.5, 0.0), Vector2(0.5, 1.0), Vector2(-0.5, 1.0)]:
@@ -1007,7 +1082,7 @@ func check_doorway(where: String, room: String, viewer: String, side: int, face:
 		check(not stands, "%s: a wall stands" % where)
 		return
 	var window := TypedRead.dict(face, "window")
-	var at := WayObject.window_transform({"window": window, "dir": Grid.SIDES[side]}).origin.dot(Vector3.UP.cross(normal))
+	var at := WholeHouse.metres_along(face, side, WholeHouse.metres_per_unit(map, room))
 	var plan := WholeHouse.plan_of(map, room)
 	var spot := Vector3.UP.cross(normal) * at + Vector3.UP * TypedRead.num(window, "height") * 0.5 * BuildingIndex.drawn_at(plan)
 	check_eq(not struck(walls, spot, normal, BuildingIndex.reach_of(TypedRead.arr(plan, "body"), normal)), open, "%s: the doorway is open" % where)

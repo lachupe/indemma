@@ -496,6 +496,46 @@
    "key": "mume:12150025",
    "frame": "space:cosy-farmhouse",
    "design": "120949"
+  },
+  {
+   "rooms": [
+    "112969"
+   ],
+   "key": "mume:4032280",
+   "frame": "space:centre-of-a-village",
+   "design": "112969"
+  },
+  {
+   "rooms": [
+    "113220"
+   ],
+   "key": "mume:7135089",
+   "frame": "space:centre-of-a-village",
+   "design": "113220"
+  },
+  {
+   "rooms": [
+    "9560"
+   ],
+   "key": "mume:11889969",
+   "frame": "space:homestead-road",
+   "design": "9560"
+  },
+  {
+   "rooms": [
+    "9565"
+   ],
+   "key": "mume:8079938",
+   "frame": "space:homestead-road",
+   "design": "9565"
+  },
+  {
+   "rooms": [
+    "110385"
+   ],
+   "key": "mume:15142619",
+   "frame": "space:large-farmhouse",
+   "design": "110385"
   }
  ],
  "under": [

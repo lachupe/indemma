@@ -91,6 +91,9 @@ FIELDS: dict[str, tuple[Callable[[object], bool], str]] = {
     "ceiling": one_of(OPEN),
     "gable_light": SIDE,
     "ridge": one_of("along the door", "through the door", "x", "z"),
+    "roof_kept": one_of("elven_roof"),
+    "entrance": one_of("forked", "leafed"),
+    "drapes": (lambda value: isinstance(value, dict) and set(value) == {"colours"} and isinstance(value["colours"], list) and bool(value["colours"]) and all(map(colour, value["colours"])), "the colours its pairs of drapes take in turn"),
     "door": one_of("house", "barn", "stable", "empty", "painted"),
     "sign": (lambda value: isinstance(value, dict) and set(value) == {"side", "emblem"} and value["side"] in SIDES and value["emblem"] in plot_house.table()["signs"], "a side and the emblem of a painted sign"),
     "trunks": (lambda value: isinstance(value, list) and len(value) > 1 and all(map(colour, value)) and len(set(value)) == len(value), "two or more tones, each six hexadecimal digits in lower case"),
@@ -178,6 +181,10 @@ def checked(room: str, form: dict, text_of: Callable[[str], str] | None = None) 
         raise refused(room, "roof_cover", form["roof_cover"]["is"], "the roof of the pasture front is cut for its own entrance and takes no patches")
     if "roof_verge" in form and form.get("roof_ends", {}).get("is") != "gable":
         raise refused(room, "roof_verge", form["roof_verge"]["is"], "roof_ends is no gable")
+    if "roof_kept" in form and (taken := next((field for field in ("roof_broken", "roof_verge", "roof_overhang", "ceiling", "gable_light", "chimney", "sign", "beams") if field in form), "")):
+        raise refused(room, "roof_kept", form["roof_kept"]["is"], f"{taken} belongs to a roof of its own")
+    if "entrance" in form and form.get("door", {}).get("is") != "house":
+        raise refused(room, "entrance", form["entrance"]["is"], "it is carved round a pair of leaves, and door is no house")
     if "splits" in form and (form["wall_material"]["is"], form["lining_material"]["is"]) != ("plank", "plank"):
         raise refused(room, "splits", form["splits"]["is"], "only a wall of boards, within and without, splits")
     if "splits" in form and (taken := next((field for field in ("hearth", "chimney", "shelves", "work_bay", "provisions", "meat_rail", "bare_earth") if field in form), "")):

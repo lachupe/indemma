@@ -17314,7 +17314,7 @@
   },
   {
    "id": "side.inside_rooms",
-   "sees": "which rooms look at a side's edge from inside, so that its wall is laid for them alone: the rooms the side step lists for it (`inside_only`) unless one of those has a house front of its own, else the rooms of the edge a house-kit room group owns; a second room of the same enclosed storey looks in too. Empty: the wall is laid for every view",
+   "sees": "which rooms look at a side's edge from inside, so that its wall is laid for them alone: the rooms the side step lists for it (`inside_only`) unless one of those has a house front of its own, else the rooms of the edge a house-kit room group owns; a second room of the same enclosed storey looks in too, but not a whole house the side step does not list: it stands behind a wall of its own (covers()). Empty: the wall is laid for every view",
    "stage": "6 game",
    "owner": "src/runtime/rooms/side_pieces.gd:inside_rooms",
    "record": "data/world/side_pieces.bin `inside_only`; the room groups of the Fornost record read by HouseKitCrown.owned_in()",
