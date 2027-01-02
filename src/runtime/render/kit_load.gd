@@ -280,10 +280,10 @@ static func _hurry(resolved: String) -> void:
 		_s.urgent[resolved] = true
 		reader.hurry(resolved)
 
-static func keep(path: String) -> bool:
+static func keep(path: String, preview: bool = false) -> bool:
 	if path.is_empty() or not playing():
 		return false
-	var resolved: String = ModelTextures.resolve(path)
+	var resolved: String = ModelTextures.resolve(path, preview)
 	if not _s.kept.has(resolved):
 		_s.kept[resolved] = false
 		if _s.held.has(resolved) or _s.failed.has(resolved):

@@ -845,8 +845,7 @@ func show_body() -> void:
 func body_model(profile: Dictionary) -> String:
 	if _avatars == null:
 		_avatars = AvatarCatalogueScript.new()
-	var body: String = _avatars.body_for(profile)
-	return body if not body.is_empty() else _avatars.stand_in_body()
+	return _avatars.figure_body(profile)
 
 func refresh_if_open() -> void:
 	if window.visible:

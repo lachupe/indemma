@@ -72,6 +72,18 @@ func stand_in_body() -> String:
 	var all: PackedStringArray = bodies()
 	return all[0] if not all.is_empty() else ""
 
+func figure_body(profile: Dictionary) -> String:
+	var body: String = body_for(profile)
+	return body if not body.is_empty() else stand_in_body()
+
+func figure_bodies(store: ProfileStore) -> PackedStringArray:
+	var found := PackedStringArray()
+	for row: Dictionary in store.list() + store.list_offline():
+		var body: String = figure_body(store.load_profile(str(row.get("slug", ""))))
+		if not body.is_empty() and not body in found:
+			found.append(body)
+	return found
+
 func compatible(item: Dictionary, profile: Dictionary) -> bool:
 	var race: String = str(profile.get("race", ""))
 	var artwork_race: String = str(item.get("race", ""))

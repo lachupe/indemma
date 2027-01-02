@@ -243,7 +243,9 @@ The models cache holds every model the world can use, with no size limit (ADR 04
 takes the placed models of the release first (`data/render/placed_models.json`, the read order only, refreshed by hand
 with `tools/asset_list.py placed`), then every model with a stand-in row (`data/render/model_stand_ins.json`), the room
 pictures (`data/places/room_art.json`) and every shipped model file under `assets/` (texture variants and tiers
-excluded, as `ModelTextures` picks them). The "Loading models" step keeps them all (`KitLoad.keep()`, behind every read
+excluded, as `ModelTextures` picks them). The doll and the roster preview draw the High copy of a body, so the step
+also keeps that copy for each saved character (`ProfilesController.keep_figures()`), not for every player body: all of
+them would take about 0.8 GB of video memory. The "Loading models" step keeps them all (`KitLoad.keep()`, behind every read
 a room asks for; the 60 s release passes them over). RigPool takes its bodies from KitLoad (`KitLoad.loaded()`) and
 reads none itself (FIX.1198). The step ends once every one is in, the rooms around the body are built and no stand-in
 waits; Play waits for it, shaders may not (ADR 0242). Its line reports the RAM and video memory the game holds then.

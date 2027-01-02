@@ -196,6 +196,7 @@ func run() -> void:
 	KitLoad.settle(false)
 	idle_polls_repeat_no_work()
 	reads_after_ready_counted()
+	saved_figures_kept()
 	KitLoad.close()
 	land_bound_before_its_pictures()
 	KitLoad.close()
@@ -1087,6 +1088,32 @@ func reads_after_ready_counted() -> void:
 	check_eq(KitLoad.counts()["after_ready"], before + 1.0, "a read under way is counted once")
 	KitLoad.close()
 	check(KitLoad.models_awaited(), "the exit ends the ready state")
+
+func saved_figures_kept() -> void:
+	var store := ProfileStore.new("user://kit-load-figures", false)
+	store.create({"name": "Figure", "sex": "male", "side": "free", "race": "man", "class": "cleric"})
+	var ports := Contexts.new()
+	ports.session.host_profiles = func() -> ProfileStore: return store
+	var controller := ProfilesController.new(ports)
+	var bodies: PackedStringArray = controller.avatars.figure_bodies(store)
+	check_eq(bodies.size(), 1, "a saved character has one body for the doll")
+	if bodies.is_empty():
+		return
+	var drawn: String = ModelTextures.resolve(bodies[0], true)
+	if drawn == ModelTextures.resolve(bodies[0]) or ResourceLoader.has_cached(drawn):
+		skip("no High copy of %s left to read" % bodies[0])
+		return
+	KitLoad.close()
+	KitLoad.reader = CountingReader.new()
+	KitLoad.mode = KitLoad.Mode.PLAY
+	controller.keep_figures()
+	KitLoad.poll()
+	KitLoad.models_ready()
+	var before: float = KitLoad.counts()["after_ready"]
+	KitLoad.loaded(bodies[0], true)
+	check_eq(KitLoad.counts()["after_ready"], before, "the doll's body of a saved character is no read after the Loading step")
+	KitLoad.close()
+	controller.release()
 
 func props_ready_independently() -> void:
 	ModelMeshes.forget("")

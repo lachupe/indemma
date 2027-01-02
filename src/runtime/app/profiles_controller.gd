@@ -221,6 +221,13 @@ func profile_name_for(character: String) -> String:
 		return ""
 	return str(ports.session.profiles().find_character(character).get("name", ""))
 
+func keep_figures() -> void:
+	var store: ProfileStore = ports.session.profiles()
+	if store == null:
+		return
+	for body: String in avatars.figure_bodies(store):
+		KitLoad.keep(body, true)
+
 func preview_for(character: String, row: Dictionary) -> Dictionary:
 	var table: ProfileRacesScript = ports.session.race_table()
 	var store: ProfileStore = ports.session.profiles()
