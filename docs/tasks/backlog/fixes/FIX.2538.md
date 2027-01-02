@@ -5,11 +5,16 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "bugs-lorien"
 verification: {"scenario": "the stream runs into an opening of the wall"}
 topic_plan: "self"
 fast_check: "mallorn_city_smoke"
 deep_check: "the picture at 21959"
+implementers: ["5c235dbf-c890-43d7-a356-d05fe72d88a6", "bugs-lorien"]
+stage: "in-progress"
+branch: "fix/lorien-nobake-0102"
+worktree: "mume3d-bugs-lorien-0102"
+assignment: {"session": "5c235dbf-c890-43d7-a356-d05fe72d88a6", "name": "bugs-lorien", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-bugs-lorien-0102", "branch": "fix/lorien-nobake-0102", "started": "2027-01-02T09:23:29Z"}
 ---
 
 # FIX.2538 — The fountain stream of Caras Galadhon ends straight at the foot of the rampart south of 21959
