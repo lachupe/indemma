@@ -11,11 +11,12 @@ worker_size: "small"
 topic_plan: "self"
 fast_check: "tests/waterfront_smoke.gd"
 deep_check: "one view of 110637"
-implementers: ["bugs-water"]
 stage: "in-progress"
 branch: "fix/water-nobake2-0102"
 worktree: "mume3d-bugs-water-0102"
 assignment: {"session": "bugs-water", "name": "bugs-water", "machine": "archalpha", "worktree": "mume3d-bugs-water-0102", "branch": "fix/water-nobake2-0102", "started": "2027-01-02T12:13:42Z"}
+implementers: ["bugs-water"]
+review: {"reviewer": "water-nobake-reviewer", "model": "claude-opus-5-6", "day": "2027-01-02", "sha": "7122af11ca", "verdict": "land", "check": ["waterfront_smoke"], "source": "independent subagent aac00df5b166413c5, read-only, 2027-01-02", "topic": {}, "recorded_by": "unregistered"}
 ---
 
 # FIX.2554 — The Broad Pier's planks lie under the water
@@ -39,3 +40,14 @@ The small houses are the houses of a miniature village, and are as intended.
 ## Validation
 
 tests/waterfront_smoke.gd: every wharf with a water deck has its planks over its water and is walked there. One view of 110637.
+
+## Independent review 2027-01-02 · 7122af11ca · water-nobake-reviewer
+
+- reviewer: water-nobake-reviewer
+- model: claude-opus-5-6
+- day: 2027-01-02
+- sha: 7122af11ca
+- verdict: land
+- check: waterfront_smoke
+- source: independent subagent aac00df5b166413c5, read-only, 2027-01-02
+- recorded_by: unregistered
