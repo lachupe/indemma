@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+track: "Shaders"
 ---
 
 # FIX.2570 — Six shaders still use the sine hash beside the shared integer hash: replace them and forbid the old one

@@ -10,6 +10,7 @@ verification: {"measurement": "Near-land GPU time down on the 37-tile spread and
 topic_plan: "docs/plan/shader-track.md"
 fast_check: "PERF.261 harness: reads and time by stage, 8-bit outputs equal"
 deep_check: "Three renderer compile draws and the user's look for each part B change"
+track: "Shaders"
 ---
 
 # PERF.331 — Near land reads 45 to 105 textures a pixel: cut the reads that do not change the picture, then the ones that need a look

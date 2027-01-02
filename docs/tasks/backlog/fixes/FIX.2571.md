@@ -10,6 +10,7 @@ verification: {"test": "One dither function and one brightness weighting; no com
 topic_plan: "docs/plan/shader-track.md"
 fast_check: "shader_compile_smoke on three renderers"
 deep_check: "Difference picture of a cut-away, a thinned house and a reflection"
+track: "Shaders"
 ---
 
 # FIX.2571 — Shader housekeeping: one dither function, one brightness weighting, comments out, texture count of the lit land on a 16-unit card

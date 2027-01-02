@@ -10,6 +10,7 @@ verification: {"measurement": "Place pictures and far levels byte-equal before a
 topic_plan: "docs/plan/shader-track.md"
 fast_check: "Contract test: no land geometry function defined twice, no bake-only file under src/shared"
 deep_check: "Byte comparison of land_place.bin and the far levels against the previous bake"
+track: "Shaders"
 ---
 
 # FIX.2569 — The bake's painter still carries the old runtime land vertex file: one shared geometry include, dead runtime code out of the bake

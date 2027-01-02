@@ -10,6 +10,7 @@ verification: {"measurement": "Hidden land pixels read at most the textures the 
 topic_plan: "docs/plan/shader-track.md"
 fast_check: "Counting view of hidden-after-work and sunk land pixels in four views"
 deep_check: "Isolated GPU time with a hidden share; difference pictures along outlines, cuts, cut-away and ring seams on Forward+ and Mobile"
+track: "Shaders"
 ---
 
 # PERF.330 — Land pixels that end up hidden still run the whole land shader: skip the work, keep the edges steady
