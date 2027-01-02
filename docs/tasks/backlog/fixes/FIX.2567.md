@@ -15,7 +15,7 @@ branch: "fix/animal-falls-tree-label-0102"
 worktree: "mume3d-bf-falls-0102"
 assignment: {"session": "ff9fa78b-5f42-53b0-a09d-bdf550cc413f", "name": "Bugfixes", "machine": "archalpha", "worktree": "mume3d-bf-falls-0102", "branch": "fix/animal-falls-tree-label-0102", "started": "2027-01-02T15:04:20Z"}
 implementers: ["Bugfixes", "ff9fa78b-5f42-53b0-a09d-bdf550cc413f"]
-review: {"reviewer": "indemma-reviewer a2cc5f196b7227df2 (independent, read only)", "model": "opus", "day": "2027-01-02", "sha": "f7949cca6bf4", "verdict": "land", "check": ["prop_tooltip_pointer_smoke"], "source": "storage/topics/bugfixes-session-0102/review.md", "topic": {}, "recorded_by": "ff9fa78b-5f42-53b0-a09d-bdf550cc413f"}
+review: {"reviewer": "indemma-reviewer a2cc5f196b7227df2 (independent, read only)", "model": "opus", "day": "2027-01-02", "sha": "7663be286d37", "verdict": "land", "check": ["prop_tooltip_pointer_smoke"], "source": "storage/topics/bugfixes-session-0102/review.md", "topic": {}, "recorded_by": "ff9fa78b-5f42-53b0-a09d-bdf550cc413f"}
 ---
 
 # FIX.2567 — The label under the pointer says Tree over open ground: it tests the box of the whole crown
@@ -58,6 +58,17 @@ Blockers / unverified: none
 - model: opus
 - day: 2027-01-02
 - sha: f7949cca6bf4
+- verdict: land
+- check: prop_tooltip_pointer_smoke
+- source: storage/topics/bugfixes-session-0102/review.md
+- recorded_by: ff9fa78b-5f42-53b0-a09d-bdf550cc413f
+
+## Independent review 2027-01-02 · 7663be286d37 · indemma-reviewer a2cc5f196b7227df2 (independent, read only)
+
+- reviewer: indemma-reviewer a2cc5f196b7227df2 (independent, read only)
+- model: opus
+- day: 2027-01-02
+- sha: 7663be286d37
 - verdict: land
 - check: prop_tooltip_pointer_smoke
 - source: storage/topics/bugfixes-session-0102/review.md
