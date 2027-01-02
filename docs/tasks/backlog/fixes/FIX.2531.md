@@ -6,7 +6,10 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "21957 has one ladder and the banks at 21965 and 21966 show no plank-like face"}
+topic_plan: "self"
+fast_check: "test_lorien_rooms"
+deep_check: "the pictures at 21957, 21965 and 21966 after the bake"
 ---
 
 # FIX.2531 — A loose ladder stands beside a ladder exit at 21957, wooden planks lie on the Lorien rampart and stream banks
