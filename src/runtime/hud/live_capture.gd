@@ -114,6 +114,7 @@ var root: String = DEFAULT_ROOT
 var entries: Array[Dictionary] = []
 var command_triggers: Array[Dictionary] = []
 var line_triggers: Array[Dictionary] = []
+var _any_line: RegEx = null
 var package_triggers: Array[Dictionary] = []
 ## Per entry id: {"status", "count", "last"}; what the shipped list says, then what was captured here.
 var status: Dictionary = {}
@@ -137,6 +138,8 @@ var all_rotate_bytes: int = ALL_ROTATE_BYTES
 var all_cap_bytes: int = ALL_CAP_BYTES
 ## The run's date and time as its files are named ("2026-10-02-103107"); empty until the first line.
 var _all_stamp: String = ""
+var _stamp_second: int = -1
+var _stamp_words: String = ""
 var _all_part: int = 1
 ## Bytes in the file being written, those handed to the writer included.
 var _all_bytes: int = 0
@@ -230,6 +233,15 @@ func load_wishlist(path: String) -> void:
 		if item["sent"] == null and item["line"] == null and str(entry.get("kind", "text")) == "gmcp":
 			package_triggers.append(item)
 		status[id] = {"status": str(entry.get("status", STATUS_WANTED)), "count": 0, "last": 0}
+	_any_line = any_line_of(line_triggers)
+
+func any_line_of(items: Array[Dictionary]) -> RegEx:
+	var parts: PackedStringArray = []
+	for item: Dictionary in items:
+		var wanted_line: RegEx = item["line"]
+		parts.append("(?:%s)" % wanted_line.get_pattern())
+	var made := RegEx.new()
+	return made if made.compile("(?|%s)" % "|".join(parts), false) == OK else null
 
 func pattern(id: String, text: String) -> RegEx:
 	if text.is_empty():
@@ -412,13 +424,12 @@ func hear_output(text: String, go_ahead: bool) -> void:
 func on_line(line: String) -> void:
 	if not kinds[WORDINGS]:
 		return
-	# The lines after a trigger, for every window open; then the triggers this line is itself.
 	for window: Dictionary in windows.duplicate():
 		(window["lines"] as Array).append(line)
 		window["left"] = int(window["left"]) - 1
 		if int(window["left"]) <= 0:
 			close_window(window)
-	if not line.is_empty():
+	if not line.is_empty() and (_any_line == null or _any_line.search(line) != null):
 		for item: Dictionary in line_triggers:
 			var wanted_line: RegEx = item["line"]
 			if wanted_line.search(line) != null:
@@ -564,7 +575,7 @@ func on_vital_request(id: String, verb: String, marked: bool, automatic: bool) -
 ## A package into the all-log, but for the terminal's own (its text is there as lines). One named for a login,
 ## or that carries a command while MUME's echo is off, is written without its payload.
 func note_package(package: String, payload: Variant) -> void:
-	if package == Protocol.MMAPPER_TERMINAL_OUTPUT:
+	if package == Protocol.MMAPPER_TERMINAL_OUTPUT or not kinds[DATA]:
 		return
 	var lower: String = package.to_lower()
 	if lower.contains("login") or lower.contains("auth") or lower.contains("pass") or (_echo_off and lower.contains("command")):
@@ -578,11 +589,13 @@ func note_package(package: String, payload: Variant) -> void:
 		text = "%s… [cut, %d characters]" % [text.left(ALL_PAYLOAD_LIMIT), text.length()]
 	note("gmcp", package + " " + text)
 
-## The time now, local, to the millisecond: "2026-10-02T10:31:07.123".
-static func stamp_now() -> String:
+func stamp_now() -> String:
 	var unix: float = Time.get_unix_time_from_system()
-	var bias: int = int(Time.get_time_zone_from_system().get("bias", 0)) * 60
-	return "%s.%03d" % [Time.get_datetime_string_from_unix_time(int(unix) + bias), int((unix - floor(unix)) * 1000.0)]
+	var second: int = int(unix)
+	if second != _stamp_second:
+		_stamp_second = second
+		_stamp_words = Time.get_datetime_string_from_unix_time(second + int(Time.get_time_zone_from_system().get("bias", 0)) * 60)
+	return "%s.%03d" % [_stamp_words, int((unix - floor(unix)) * 1000.0)]
 
 ## The all-log being written, or another of the run's files.
 func all_file(part: int = -1) -> String:
