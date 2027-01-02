@@ -49,6 +49,7 @@ func run() -> void:
 	await check_text_turn()
 	await check_watched()
 	await check_forced()
+	await check_step_yields()
 	await check_stretch()
 	await check_long_frames()
 	check_held()
@@ -530,6 +531,29 @@ func check_forced() -> void:
 	await process_frame
 	budget.begin_frame(FrameBudget.Mode.REST)
 	check(bool(budget.last_frame["over"]), "budgeted work past the cap makes the frame over")
+
+func check_step_yields() -> void:
+	var offline: FrameBudget = fresh()
+	await process_frame
+	offline.begin_frame(FrameBudget.Mode.REST)
+	check(not offline.yield_scenery(), "offline, a frame without a step leaves scenery its time")
+	offline.begin_frame(FrameBudget.Mode.STEP)
+	check(offline.yield_scenery(), "a step frame has scenery wait, offline too")
+	var budget: FrameBudget = fresh()
+	for tick: int in 40:
+		budget.pacing.update(100000 * tick, true, false, false, true, budget.delays)
+	await process_frame
+	budget.begin_frame(FrameBudget.Mode.REST)
+	budget.spent(&"fill", budget.cap())
+	check(budget.take(&"far", 2) == 0, "a full frame queues the owner")
+	await process_frame
+	budget.begin_frame(FrameBudget.Mode.STEP)
+	budget.spent(&"body_room", budget.cap(), true)
+	check(budget.yield_scenery() and budget.take(&"far", 2) == 0, "the owner whose turn it is gets no least time in a step frame")
+	await process_frame
+	budget.begin_frame(FrameBudget.Mode.REST)
+	budget.spent(&"fill", budget.cap())
+	check(budget.take(&"far", 2) == FrameBudget.PlayPacing.LEAST_TURN_USEC, "and gets it in the frame after, its place in the queue kept")
 
 func check_stretch() -> void:
 	var caps: Array[int] = []

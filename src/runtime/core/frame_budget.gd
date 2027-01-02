@@ -396,7 +396,7 @@ func frame_target() -> int:
 	return pacing.frame_usec(period, base_held_usec, filling)
 
 func take(owner: StringName, priority: int = -1, whole: int = 0) -> int:
-	return turns.offer(owner, priority, remaining(), 0 if _turn_pending else pacing.least_turn(), whole)
+	return turns.offer(owner, priority, remaining(), 0 if _turn_pending or mode == Mode.STEP else pacing.least_turn(), whole)
 
 func queue(owner: StringName, priority: int) -> void:
 	turns.offer(owner, priority, 0)
@@ -415,7 +415,7 @@ func turn_due() -> bool:
 	return not _turn_pending and pacing.least_turn() > 0 and turns.due()
 
 func yield_scenery() -> bool:
-	return _turn_pending or (pacing.online and remaining() == 0)
+	return _turn_pending or mode == Mode.STEP or (pacing.online and remaining() == 0)
 
 func stream_slice() -> int:
 	var paced: int = paced_slice()
