@@ -54,3 +54,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## What the block at 22531 is, 2027-01-02
+
+Not a trunk. 22531 is In the Shadow of a Bridge, and the scene dump finds the bridge model of 21966 at 6384, 1760 straight over the room; the picture is unchanged by the trunk fix. The grey block is most likely the pier of that white stone bridge seen from the water, named by its place, not by hiding it. Bridges are the water session's. What this ticket cures is another real fault found on the way: between 48 and 250 m the six great trees wore an enlarged wood-tree trunk and lost their stair. Proof: mallorn_city_smoke check_trunks, green 2027-01-02. The title is wrong for that fault.
