@@ -14,9 +14,9 @@ stage: "in-progress"
 branch: "mapedit/towns-bake-0102"
 worktree: "mume3d-bugs-towns-0102"
 assignment: {"session": "bugs-towns", "name": "bugs-towns", "machine": "archalpha", "worktree": "mume3d-bugs-towns-0102", "branch": "mapedit/towns-bake-0102", "started": "2027-01-02T09:17:43Z"}
-implementers: ["bugs-towns"]
-review: {"reviewer": "indemma-reviewer agent (towns)", "model": "claude-opus-5-6", "day": "2027-01-02", "sha": "643d1fd9ab", "verdict": "land", "check": ["test_fornost_baths.py"], "source": "storage/topics/bugfix-0102/towns/review.md", "topic": {}, "recorded_by": "unregistered"}
 requests: ["MAPEDIT.1843"]
+implementers: ["bugs-towns"]
+review: {"reviewer": "indemma-reviewer (fresh agent)", "model": "Claude Opus 5.6", "day": "2027-01-02", "sha": "fc4b1e879921", "verdict": "land", "check": ["test_fornost_baths.py"], "remaining": "picture of 3855 after the bake", "source": "review report of the tip to bugs-towns, 2027-01-02", "topic": {}, "recorded_by": "unregistered"}
 ---
 
 # MAPEDIT.1861 — Fornost bath 3915: the roof covers only the west half of the pool
@@ -88,4 +88,16 @@ tools/house_lab/city_crowns.py cut the low hall's roof where the upstairs bedcha
 - verdict: land
 - check: test_fornost_baths.py
 - source: storage/topics/bugfix-0102/towns/review.md
+- recorded_by: unregistered
+
+## Independent review 2027-01-02 · fc4b1e879921 · indemma-reviewer (fresh agent)
+
+- reviewer: indemma-reviewer (fresh agent)
+- model: Claude Opus 5.6
+- day: 2027-01-02
+- sha: fc4b1e879921
+- verdict: land
+- check: test_fornost_baths.py
+- remaining: picture of 3855 after the bake
+- source: review report of the tip to bugs-towns, 2027-01-02
 - recorded_by: unregistered
