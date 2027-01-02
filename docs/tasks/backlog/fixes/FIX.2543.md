@@ -24,9 +24,8 @@ Fact and owner: the seeded accents: src/runtime/rooms/room_seeding.gd
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+- tests/props_seeding_smoke.gd: no open-air piece of the region in a built room, built rooms keep crates and pots. It fails on the code before the fix.
+- A picture of 3914 from above shows no log.
 
 ## Decisions and evidence
 

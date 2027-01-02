@@ -23,13 +23,12 @@ Fact and owner: the ceiling shaft: src/runtime/rooms/ceiling_shaft.gd
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+- tests/ceiling_shaft_smoke.gd: the lid of every opening to a roofed room has between 0.25 and 0.5 of the tone at the foot of its shaft, an opening into the open is not dimmed.
+- Pictures before and after of 3863, one more built room and one cave.
 
 ## Decisions and evidence
 
-Cause (read in code, not yet run): the opening is a shaft 1.3 high whose walls fade to 6 % brightness when every room above is roofed (commit 15c5398433, 2027-01-01, made on purpose), and whose foot is drawn in the ceiling board colour times 1.2, paler than the wall stone. Up to 964 rooms share it. The dark top is a choice of that commit: the foot colour can be fixed alone, the darkness needs the user's word. Runtime only, no bake.
+Cause (read in code; the pale foot is not the cause in 3863, whose ceiling is stone and not boards: seen in a picture on 2027-01-02, its real cause is still open): the opening is a shaft 1.3 high whose walls fade to 6 % brightness when every room above is roofed (commit 15c5398433, 2027-01-01, made on purpose), and whose foot is drawn in the ceiling board colour times 1.2, paler than the wall stone. Up to 964 rooms share it. The dark top is a choice of that commit: the foot colour can be fixed alone, the darkness needs the user's word. Runtime only, no bake.
 
 ## Handoff / resume
 
