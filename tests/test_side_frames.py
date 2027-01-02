@@ -20,6 +20,7 @@ from bake.shared import relief_height, side_key
 from bake.shared.grid import CELL_UNITS as CELL
 from bake.side_pieces import side_compose as sc
 from bake.side_pieces import frame_land, side_frames as sf, side_open
+from bake.side_pieces import side_city
 from bake.side_pieces import side_kits as sk
 from bake.side_pieces import side_pieces as sp, walk_line
 from bake.inputs import gate_assembly, hillside_spec, spaces
@@ -434,6 +435,46 @@ class WaterAndDrops(unittest.TestCase):
         for changed in ({"floor": -3.0}, {"rect": (8.0, 0.0, 11.0, 1.0)}, {"terrain": "CITY"}, {"sky": "roofed"}):
             self.assertFalse(sf.over_river(dict(here, bridge=dict(bridge, **changed)), lone), changed)
         self.assertEqual(sf.drop_keys({lone["key"]}, {lone["key"]: {"blocker": "bramble"}}, {lone["key"]: lone}, here), {lone["key"]})
+
+    def test_a_rest_of_a_room_floored_by_a_model_is_the_drops(self):
+        rects = {"arch": (0.0, -0.25, 1.0, 1.25), "road": (-1.0, 0.0, 0.0, 1.0)}
+        way = {"key": "arch:west|road:east", "a": "arch", "dir_a": "west", "b": "road", "dir_b": "east", "kind": "opening"}
+
+        def dropped(marked, blocker="field_wall", extra=()):
+            here = {rid: dict({"rect": rect, "floor": 0.0}, **({"model_floor": True} if rid in marked else {})) for rid, rect in rects.items()}
+            edge_of = {e["key"]: e for e in [way, *sf.rests(here, rects, [way], 0), *extra] if e["kind"] == "closed"}
+            self.assertLessEqual({"rest:west/arch#0", "rest:west/arch#1"}, set(edge_of))
+            return sf.drop_keys(set(edge_of), {key: {"blocker": blocker} for key in edge_of}, edge_of, here)
+        shared = {"key": side_key.shared_rest_key("arch", "north", "road", "south"), "a": "arch", "dir_a": "north", "b": "road", "dir_b": "south", "kind": "closed"}
+        self.assertEqual(dropped({"arch"}, extra=(closed("arch", "east"), shared)), {"rest:west/arch#0", "rest:west/arch#1"})
+        self.assertEqual(dropped(()), set())
+        self.assertEqual(dropped({"road"}), set())
+        self.assertEqual(dropped({"arch"}, blocker=sk.KIT), set())
+
+    def test_nothing_hangs_past_the_end_of_an_arch_over_a_shaft(self):
+        rests = {"rest:%s/s0r1#%d" % (side, i) for side in ("west", "east") for i in (0, 1)}
+
+        def framed(marked):
+            table, facts = frame_table(n=3, storeys=(0,))
+            table["frames"][FRAME]["rooms"]["s0r1"][1:4] = [50 - 0.75, 1.0, 1.5]
+            table["edges"] += [{"key": "s0r%d:east|s0r%d:west" % (i, i + 1), "a": "s0r%d" % i, "dir_a": "east", "b": "s0r%d" % (i + 1), "dir_b": "west",
+                                "kind": "closed"} for i in (0, 1)]
+            if marked:
+                facts["s0r1"]["model_floor"] = True
+            out = laid(table, facts)
+            self.assertEqual(sf.failures(out), [])
+            return {k for f in out for k, v in f["result"]["pieces"].items() if v}, {k for f in out for k, v in f["result"]["held"].items() if v == sf.DROP}
+        plain, none = framed(False)
+        self.assertLessEqual(rests, plain)
+        self.assertEqual(none, set())
+        pieces, held = framed(True)
+        self.assertEqual(held, rests)
+        self.assertEqual(pieces, plain - rests)
+
+    def test_model_floors_are_the_drawn_floor_sockets(self):
+        rows = [{"drawn": True, "floor_of": ["2", "1"]}, {"drawn": False, "floor_of": ["3"]}, {"drawn": True}]
+        self.assertEqual(side_city.model_floors(rows), {"1", "2"})
+        self.assertEqual(side_city.model_floors(None), set())
 
     def test_a_side_over_the_drop_is_the_drops_with_no_piece_whatever_the_seed(self):
         """FIX.439: the drop is the map's (over_drop()), never the seeded laying's: under two seeds the same sides are DROP, none with a piece."""

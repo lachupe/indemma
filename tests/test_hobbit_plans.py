@@ -3,6 +3,7 @@ from __future__ import annotations
 import gzip
 import json
 import unittest
+from collections import defaultdict
 from itertools import pairwise
 from pathlib import Path
 
@@ -11,7 +12,7 @@ import numpy as np
 from bake.planes import building_size
 from bake.shared import grid, keyed_table
 from tools import level_error
-from tools.house_lab import hobbit_parts, hobbit_plans, part_mesh
+from tools.house_lab import hobbit_parts, hobbit_plans, hobbit_view, part_mesh
 
 ROOT = Path(__file__).resolve().parents[1]
 ROWS = json.loads((ROOT / "tools" / "house_lab" / "hobbit_rows.json").read_text(encoding="utf-8"))
@@ -53,6 +54,17 @@ class HobbitPlans(unittest.TestCase):
             self.assertEqual([row["key"] for row in leaves], plan_of(house)["faces"]["front"]["leaves"], house)
             panes = sum(1 for name, _, _ in hobbit_parts.openings_of(TABLE["houses"][house]) if name.startswith("window"))
             self.assertEqual(sum(row["part"] == "window_pane" for row in rows), panes, house)
+
+    def test_the_metal_of_a_door_wears_the_shared_metals(self):
+        materials = json.loads((ROOT / "data" / "house_kit" / "materials.json").read_text(encoding="utf-8"))["materials"]
+        for house in hobbit_plans.SPANS:
+            plan = json.loads((hobbit_plans.OUT / f"{house}.json").read_text(encoding="utf-8"))
+            door = next(row for row in plan["placements"] if row["part"] == "door_leaf")
+            held = {each["surface"] for each in part_mesh.read(hobbit_parts.FOLDER / f"{house}-leaf.glb")} - {"body"}
+            self.assertEqual(door["surfaces"], {surface: {"material": {"trim": "iron", "accent": "brass"}[surface]} for surface in held}, house)
+            for finish in door["surfaces"].values():
+                self.assertGreater(materials[finish["material"]]["metal"], 0.0)
+                self.assertNotIn("layer", materials[finish["material"]])
 
     def test_the_errors_are_what_the_tool_writes(self):
         self.assertEqual(hobbit_plans.error_table(), json.loads(hobbit_plans.ERRORS.read_text(encoding="utf-8")))
@@ -124,7 +136,7 @@ class HobbitPlans(unittest.TestCase):
             self.assertEqual(row["size"], plan["size"][::-1] if sideways else plan["size"], space)
             self.assertLessEqual(max(row["size"][0], row["size"][2]), grid.CELL_UNITS, space)
             self.assertAlmostEqual(building_size.named_fit(row["size"][0], row["size"][2], row["size"]), 1.0, places=6, msg=space)
-            leaf = next(each for each in row["placements"] if each["part"] == "door_leaf")
+            leaf = next(each for each in row["placements"] if each["part"] == "door_leaf" or each["key"] == "leaf/far")
             axis, sign = {"east": (0, 1.0), "west": (0, -1.0), "south": (2, 1.0), "north": (2, -1.0)}[row["door_side"]]
             self.assertGreater(sign * leaf["origin"][axis], 0.0, space)
             self.assertEqual(row["door_foot"], [leaf["origin"][0], 0.0, leaf["origin"][2]], space)
@@ -144,6 +156,11 @@ class HobbitPlans(unittest.TestCase):
 
     def test_a_house_at_a_front_hangs_on_the_way_the_world_holds(self):
         for space, row in outer_rows().items():
+            if "way" not in row:
+                self.assertEqual(row["leaf_kind"], "none", space)
+                self.assertNotIn("way_opening", row, space)
+                self.assertNotIn("door_leaf", {each["part"] for each in row["placements"]}, space)
+                continue
             held = held_way(row["way"])
             self.assertEqual(held["drawer"], f"model:{space}")
             self.assertEqual(row["leaf_kind"], held["leaf"]["kind"], space)
@@ -152,6 +169,18 @@ class HobbitPlans(unittest.TestCase):
             self.assertEqual(len(faces), 2, space)
             self.assertTrue(set(row["rooms"]) <= set(faces), space)
             self.assertEqual({faces[room] for room in row["rooms"]}, {row["door_side"]}, space)
+
+    def test_the_scene_of_the_hill_homes_stands_each_timber_front_clear_of_the_next(self):
+        held, views = hobbit_view.hill_homes()
+        names = {name for name, spec in hobbit_plans.fronts().items() if TABLE["houses"][spec["plan"]].get("front") == "timber"}
+        self.assertEqual(set(hobbit_view.ROW), names)
+        self.assertEqual({view.split(":")[0] for view in views} & {f"{name}-{end}" for name in names for end in ("ten", "door")}, {f"{name}-{end}" for name in names for end in ("ten", "door")})
+        middles = defaultdict(set)
+        for part in held["parts"]:
+            self.assertTrue((ROOT / "assets" / f"{part['file']}.glb").is_file(), part["file"])
+            middles[part["about"][2]].add(part["about"][0])
+        self.assertEqual(len(middles[hobbit_view.HILL_ROW]), len(names))
+        self.assertGreaterEqual(np.diff(sorted(middles[hobbit_view.HILL_ROW])).min(), max(hobbit_plans.SPANS[hobbit_plans.fronts()[name]["plan"]][0] for name in names))
 
     def test_the_two_great_windows_look_west(self):
         rows = [row for row in plan_of("great-house")["placements"] if row["part"] == "window_pane" and row["size"][0] > 1.3]

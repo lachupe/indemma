@@ -1,7 +1,7 @@
-"""A side between a room the cave shell draws and a built room of the same frame, where the cave's face wears a kit of hewn stone, has two makers: the shell's rock
+"""A side between a room the cave shell draws and a built room of the same frame, where the cave's face wears a kit of hewn stone or of a dwarven hall, has two makers: the shell's rock
 on the cave's side, the built room's own wall, arch, gate and lining on its own (fact side.rock_side, FIX.2246). A cave's face of any other kit stays: the game
-draws the bare rock ones in the cave's own rock already (SideKitDraw.cave_faces(), WallKits.bare_rock(), which leaves hewn stone out), and so does one of a room whose words tell of worked walls (worked()): it keeps the
-worked stone it shows. settle() writes it into the edge table once the shell's rooms are known (release step 7): the
+draws the bare rock ones in the cave's own rock already (SideKitDraw.cave_faces(), WallKits.bare_rock(), which leaves hewn stone out), and so does, in a frame the
+pilot's `hewn_kept` names, one of a room whose words tell of worked walls (worked()). settle() writes it into the edge table once the shell's rooms are known (release step 7): the
 edge's `rock_face` (the face the rock draws: side_kits.record() lays no kit there), the wall's owner, and, where the arch was of hewn rock, the built room's gate
 with its way row. The shell closes its rock round that gate (cave_shell/mesh.py jambs())."""
 from __future__ import annotations
@@ -18,6 +18,7 @@ from bake.ways import way_records
 FIELD = "rock_face"
 BY = "rock"
 HEWN = "hewn"
+HALLS = frozenset(("dwarven_hall", "dwarven_hall_ruined"))
 SIDES = ("north", "east", "south", "west")
 FLOOR_OF = re.compile(r"\b(floors?|ground) of (?:the|this|a|an) \w+")
 ORNAMENT = re.compile(r"\b(?:ornament|decorat)\w*[^.;]{0,40}?\bwalls?\b|\bwalls?\b[^.;]{0,40}?\b(?:ornament|decorat)\w*")
@@ -34,17 +35,13 @@ def worked(fact):
     return made.get("culture") == "dwarven" and ((made.get("how") or {}).get("walls") == "stated" or bool(ORNAMENT.search(text)))
 
 
-def worked_of(facts):
-    return frozenset(str(rid) for rid, fact in (facts or {}).items() if worked(fact))
-
-
 def marked(e, rooms, watery, made):
-    """`e`, with `rock_face` where one of its two walled rooms alone is of `rooms`, the shell's, and wears hewn stone there, and the other stands on no water
-    (`watery`). A cave room of `made` (worked_of()) keeps its face."""
+    """`e`, with `rock_face` where one of its two walled rooms alone is of `rooms`, the shell's, and wears hewn stone or a hall's there, and the other stands on no water
+    (`watery`). A cave room of `made` (`worked` of side_pieces.told_of()) keeps its face."""
     mine = [f for f in ("a", "b") if e.get(f) and str(e[f]) in rooms]
     if len(mine) != 1 or not e.get("b") or e.get("dir_a") not in SIDES or not (e.get("kit_a") and e.get("kit_b")):
         return e
-    if str(e[mine[0]]) in made or not hewn(kit_of(e["kit_" + mine[0]])):
+    if str(e[mine[0]]) in made or not panelled(kit_of(e["kit_" + mine[0]])):
         return e
     built = "b" if mine[0] == "a" else "a"
     return e if str(e[built]) in watery else {**e, FIELD: mine[0]}
@@ -56,6 +53,10 @@ def kit_of(face):
 
 def hewn(kit):
     return wall_kits.row(kit).get("stone") == HEWN
+
+
+def panelled(kit):
+    return hewn(kit) or kit in HALLS
 
 
 def hewn_gates():

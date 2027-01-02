@@ -2308,10 +2308,11 @@ def shell_take(shell_rooms, told):
     return take
 
 
-def told_of(table, facts):
-    """{room: {"frame", "watery", "sky", "undrawn", "worked"}} shell_take() and rock_sides.settle() read, of the baked `facts` {room: record}."""
+def told_of(table, facts, kept=()):
+    """{room: {"frame", "watery", "sky", "undrawn", "worked"}} shell_take() and rock_sides.settle() read, of the baked `facts` {room: record}. `worked`: a room of the
+    frames `kept` (the shell record's `hewn_kept`) whose words tell of worked walls."""
     framed_in = {rid: fid for fid, f in (table.get("frames") or {}).items() for rid in f["rooms"]}
-    return {rid: {"frame": framed_in.get(rid, ""), "watery": r["watery"], "sky": r["sky"], "undrawn": r["undrawn"], "worked": rock_sides.worked(r)} for rid, r in (facts or {}).items()}
+    return {rid: {"frame": framed_in.get(rid, ""), "watery": r["watery"], "sky": r["sky"], "undrawn": r["undrawn"], "worked": framed_in.get(rid) in kept and rock_sides.worked(r)} for rid, r in (facts or {}).items()}
 
 
 def room_mark(fact):
@@ -2679,13 +2680,13 @@ def stage(map_path, out_dir, overlays_dir, shell, frames_to=None, book=None, mem
     result = verify(laid, world, edges, doc, ground)
     clock.lap("rules")
     shelled = {str(r) for name in ("rooms", "isles") for r in (shell or {}).get(name) or ()}
-    rock = {"rooms": sorted(shelled), "watery": sorted(rid for rid, r in (facts or {}).items() if r["watery"]), "worked": sorted(rock_sides.worked_of(facts))}
+    told = told_of(table, facts, (shell or {}).get("hewn_kept") or ())
+    rock = {"rooms": sorted(shelled), "watery": sorted(rid for rid, r in (facts or {}).items() if r["watery"]), "worked": sorted(rid for rid, said in told.items() if said["worked"])}
     framed = sf.lay_all(map_path, table, overlays_dir, result, world, heights["rooms"], edges, (folder, frames_to or out_dir), ground, memo, shell, reliefs, rock)
     clock.lap("frames and storeys")
     result["failures"].setdefault("T10", []).extend(sf.laid_by_two(result, framed))
     sf.stood_open(result, framed, (shell or {}).get("open") or ())
     result["way_through"] = through
-    told = told_of(table, facts)
     gem_doors = [door for socket in way_records.sockets_of(world_io.surface_of(folder)) for door in way_records.gem_doors(socket)]
     result["face_walls"], result["unseated"], unlaid = face_walls(result, framed, world["way_sides"], {e["key"]: e for e in table["edges"]}, through,
                                                                     model_doors.Faces(table, gem_doors), world.get("mini_rooms"), shelled,

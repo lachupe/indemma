@@ -623,6 +623,8 @@ gem_leaves_smoke fast
 gem_panel_smoke fast
 house_door_smoke fast
 play_zone_smoke fast
+open_floor_smoke fast
+open_floor_walk_smoke fast
 capture_console_smoke fast
 keys_capture_smoke fast
 request_picture_smoke fast
@@ -1081,6 +1083,9 @@ stairs_in_sight_smoke map
 stair_trunks_smoke map
 cave_cap_ways_smoke fast
 client_settings_redesign_smoke fast
+model_floor_smoke fast
+chimney_pier_smoke fast
+chimney_stone_smoke fast
 street_row_smoke fast
 prop_filling_words_smoke fast
 prop_filling_smoke map
@@ -1088,3 +1093,5 @@ ceiling_shaft_smoke map
 round_opening_floor_smoke map
 stair_landing_smoke map
 hand_conflict_cases_smoke fast
+cave_laid_floor_smoke fast
+seated_slab_smoke fast

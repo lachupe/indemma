@@ -126,10 +126,10 @@ class Walls:
             if not in_shell:
                 self.laid[key].add(self.files[mesh])
 
-    def owners(self, edge):
+    def owners(self, edge, whole=frozenset()):
         rooms = [room for room in side_key.rooms_of(edge) if room in self.sky]
-        indoors = [room for room in rooms if self.sky[room] != "open"]
-        return [room for room in indoors if room not in self.shell] or indoors or rooms
+        indoors = [room for room in rooms if self.sky[room] != "open" and room not in whole]
+        return [room for room in indoors if room not in self.shell] or indoors or (rooms if whole.isdisjoint(rooms) else [])
 
     def kinds(self, edge):
         found = {family(file) for file in self.laid[edge]} - {""}
@@ -144,12 +144,12 @@ def whole_rooms(root, world):
     with open(os.path.join(kit, "whole_houses.json"), encoding="utf-8") as handle:
         held = json.load(handle)
     stands, bare = set(), set()
-    for name, sky in (("houses", "roofed"), ("under", "underground")):
+    for name in ("houses", "under"):
         for house in held[name]:
             with open(os.path.join(kit, "whole", house["design"] + ".json"), encoding="utf-8") as handle:
                 plan = json.load(handle)
             rooms = [str(room) for room in house["rooms"]]
-            (stands if fits(world, rooms, plan, sky) else bare).update(rooms)
+            (stands if fits(world, rooms, plan, "underground" if plan.get("under") else "roofed") else bare).update(rooms)
     return stands, bare
 
 
@@ -279,9 +279,8 @@ def draws(world, folder, whole, bare=frozenset()):
     found = collections.defaultdict(set)
     walls = Walls(world, folder)
     for edge in walls.laid:
-        if edge.startswith(("lip:", "ring:", "steps:")) or whole.isdisjoint(side_key.rooms_of(edge)):
-            for room in walls.owners(edge):
-                found[room] |= walls.kinds(edge)
+        for room in walls.owners(edge, frozenset() if edge.startswith(("lip:", "ring:", "steps:")) else whole):
+            found[room] |= walls.kinds(edge)
     for room, kind in old_lids(world, bare).items():
         found[room].add(kind)
     for row in house_drawers.icons(world):

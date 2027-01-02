@@ -127,6 +127,12 @@ def record_readers(base, token):
             if kind == per_room.READS and key.startswith(per_room.RECORD_READS) and token in read}
 
 
+def setUpModule():
+    small = mock.patch.object(per_room.plots, "every_look_worn")
+    small.start()
+    unittest.addModuleCleanup(small.stop)
+
+
 class AnEdit(unittest.TestCase):
     def runs(self, spec, change, frames=None, frames_after=None, shape=lambda inputs: inputs, said=None):
         before = shape(inputs_of(spec, frames))
@@ -590,6 +596,15 @@ class OnlyIsWhole(AnEdit):
         self.assertEqual(tool.changed(before, after), per_room.ALL)
         base = per_room.run(tool.step_of(before))
         self.assertEqual(len(per_room.run(tool.step_of(after), base.pieces, per_room.ALL).rooms), len(before.rooms))
+
+
+class AStatedLook(unittest.TestCase):
+    def test_the_step_refuses_a_look_no_house_wears_and_a_small_map_does_not_ask(self):
+        refused = per_room.plots.NoPlot("the look of mume:gone")
+        with mock.patch.object(per_room.plots, "every_look_worn", side_effect=refused), self.assertRaisesRegex(per_room.plots.NoPlot, "mume:gone"):
+            per_room.run(tool.step_of(inputs_of(pocket())))
+        with mock.patch.object(per_room.plots, "every_look_worn", side_effect=refused):
+            per_room.run(tool.step_of(inputs_of(pocket())), lacking=[])
 
 
 class TheUnits(unittest.TestCase):

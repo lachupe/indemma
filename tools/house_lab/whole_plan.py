@@ -4,12 +4,32 @@ import functools
 import json
 from dataclasses import replace
 from fractions import Fraction
+from itertools import pairwise
 from pathlib import Path
 from typing import NamedTuple
 
-from tools.house_lab import bree_crowns, broken_roof, door_iron, door_view, homes, pasture, pasture_dress, pasture_roof, plan, whole_openings
+from tools.house_lab import (
+    bree_crowns,
+    broken_roof,
+    door_iron,
+    door_view,
+    homes,
+    living_wood,
+    open_roof,
+    pasture,
+    pasture_dress,
+    pasture_roof,
+    plan,
+    roof_flashing,
+    split_boards,
+    water_trough,
+    whole_openings,
+    whole_record,
+    whole_sign,
+)
 from tools.house_lab import parts as P
 from tools.house_lab.whole_openings import SIDES, WALL, box, on_side
+from tools.house_lab.whole_record import NoPlan
 
 ROOT = Path(__file__).resolve().parents[2]
 FORMS = ROOT / "data" / "house_kit" / "whole_forms.json"
@@ -32,13 +52,10 @@ APART = 0.32
 LOG_HIGH, LOG_THICK, LOG_LAP = 0.5, 0.56, 1.0
 LOG_BACK, LOG_BACK_INSIDE = 0.27, 0.33
 UPRIGHT_FROM, LOG_LEAST = 0.3, 0.45
+LOG_COLOUR = "c8b08c"
 TIMBER, IRON = "timber", "rust_iron"
 FITTED: dict[str, dict[str, float]] = {}
 FRONTS = {"along the door": lambda side: "x" if side in ("north", "south") else "z", "through the door": lambda side: "z" if side in ("north", "south") else "x"}
-
-
-class NoPlan(ValueError):
-    pass
 
 
 class Glass(NamedTuple):
@@ -50,6 +67,11 @@ class Glass(NamedTuple):
 
 INSIDE_WINDOW = Glass(1.2, 1.2, 2.45, 2.0)
 OUTSIDE_WINDOW = Glass(0.8, 1.05, 1.9, 1.2)
+NARROW = 2 / 3
+BREAST_WIDE, STACK_WIDE, CHIMNEY_OUT, CHIMNEY_BACK = 1.2, 0.8, 0.7, 0.05
+OVER_RIDGE, UNDER_EAVE, SHOULDER_LEAST, CAP_LAP, CAP_HIGH = 1.2, 0.05, 1.0, 0.1, 0.2
+STACKS = ("chimney", "cold_stack")
+BESIDE_MIDDLE = 2
 
 
 class Way(NamedTuple):
@@ -92,6 +114,11 @@ def forms() -> dict[str, dict]:
     return words()["houses"]
 
 
+def shared() -> list[dict]:
+    """The houses inside a place they share with others, one row a building."""
+    return words().get("shared", [])
+
+
 def rule(name: str) -> dict:
     return words()["rules"][name]["is"]
 
@@ -107,7 +134,10 @@ def group(form: dict, name: str) -> dict:
 def span_of(way: Way) -> float:
     if way.compact:
         return way.width + JAMBS
-    return next(span for span in DOOR_SPANS if way.width + JAMBS <= span)
+    found = next((span for span in DOOR_SPANS if way.width + JAMBS <= span), 0.0)
+    if not found:
+        raise NoPlan(f"the {way.side} way is {way.width:.2f} m wide: the widest doorway a wall of a whole house holds is {DOOR_SPANS[-1] - JAMBS:.2f} m, this one is an open passage")
+    return found
 
 
 def small(form: dict) -> bool:
@@ -117,15 +147,51 @@ def small(form: dict) -> bool:
 
 def windows_on(form: dict, side: str, front: str, touch: tuple[str, ...]) -> int:
     """How many windows a wall has, by the one rule for every house: neither a doorway nor a way kept back has a say in it."""
-    asked = rule("windows")
-    if side in (*touch, choice(form, "hearth"), choice(form, "shelves")):
-        return 0
+    asked, held = rule("windows"), taken(form, side, touch)
     if "windows" in form:
-        return form["windows"]["is"].get(side, 0)
+        said = whole_record.windows_asked(form).get(side)
+        if said and said.count and held:
+            raise NoPlan(f"windows.{side} is {said.count}: {held}")
+        return said.count if said else 0
+    if held or choice(form, "chimney") == side:
+        return 0
     if choice(form, "kind") not in asked["kinds"]:
         return 0
     count = asked["under the eaves" if SIDES[side][0] != ridge_of(form, front) else "gable end"]
     return min(count, choice(form, "window_limits", {}).get(side, count))
+
+
+def taken(form: dict, side: str, touch: tuple[str, ...]) -> str:
+    """What keeps windows off a wall."""
+    if side in touch:
+        return "the next room stands against this wall"
+    return next((f"the {field} take{'' if field == 'shelves' else 's'} this wall" for field in ("hearth", "shelves") if choice(form, field) == side), "")
+
+
+def asked_for(room: str, form: dict, touch: tuple[str, ...]) -> None:
+    """Refuses the windows and the chimney a form states where no size of the house could hold them."""
+    if choice(form, "chimney") in touch:
+        raise whole_record.refused(room, "chimney", choice(form, "chimney"), "the next room stands against this wall")
+    if "windows" not in form:
+        return
+    for side, said in whole_record.windows_asked(form).items():
+        why = taken(form, side, touch) if said.count else ""
+        if small(form) and said.count > BESIDE_MIDDLE:
+            why = f"a wall of a small house has at most {BESIDE_MIDDLE}, one on each side of its middle"
+        if why:
+            raise whole_record.refused(room, f"windows.{side}", said.count, why)
+
+
+def shape_of(form: dict, side: str) -> str:
+    said = whole_record.windows_asked(form).get(side) if "windows" in form else None
+    return said.shape if said else choice(form, "window_shape", whole_record.SHAPES[0])
+
+
+def shaped(glass: Glass, shape: str) -> Glass:
+    """A window of this shape on the foot and in the bay of the plain one."""
+    if shape == "narrow":
+        return glass._replace(wide=round(glass.wide * NARROW, 2))
+    return glass._replace(head=round(glass.foot + glass.wide, 2)) if shape == "square" else glass
 
 
 def beside_middle(count: int, side: str, low: float, high: float, glass: Glass) -> list[float]:
@@ -143,11 +209,14 @@ def spots(count: int, body: Body, side: str, ways: list[Way], kept: list[Way], g
     if clear_of([way for way in ways if way.side == side], found, glass):
         if not clear_of([way for way in kept if way.side == side], found, glass):
             raise NoPlan(f"a window of the {side} wall stands where a doorway of the world is: this wall needs another ridge")
+        if min(found, default=0.0) - glass.span / 2 < low - 1e-6 or any(b - a < glass.span - 1e-6 for a, b in pairwise(sorted(found))):
+            raise NoPlan(f"the {side} wall, {high - low:.2f} m between its corner posts, has no room for {count} windows of {glass.span:.2f} m each")
         return found
     clear = beside(low, high, side, ways)
     room = [holds(end - start, glass) for start, end in clear]
     if sum(room) < count:
-        raise NoPlan(f"the {side} wall, {high - low:.1f} m long, has no room for {count} windows beside its doorway")
+        runs = " and ".join(f"{max(0.0, end - start):.2f}" for start, end in clear)
+        raise NoPlan(f"the {side} wall, {high - low:.1f} m long, has no room for {count} windows beside its doorway: a window takes {glass.span:.2f} m, the wall is clear for {runs} m and holds {sum(room)}")
     shares = [0] * len(clear)
     for _ in range(count):
         at = max(range(len(clear)), key=lambda at: (room[at] > shares[at], (clear[at][1] - clear[at][0]) / (shares[at] + 1)))
@@ -180,8 +249,14 @@ def ridge_of(form: dict, front: str) -> str:
     return FRONTS[word](front) if word in FRONTS else word
 
 
+def stated_eave(form: dict) -> float | None:
+    """The eave a record states. The pasture front has none here: its roof is cut anew to its own."""
+    return None if choice(form, "wall_pattern") in ("patched", "squared") else choice(form, "roof_overhang")
+
+
 def reach_of(form: dict) -> float:
-    return float(P.COVERINGS[group(form, "roof")["cover"]].eave_default)
+    """How far the eaves hang out."""
+    return stated_eave(form) or float(P.COVERINGS[whole_record.cover_asked(form)[0]].eave_default)
 
 
 def trimmable(form: dict) -> float:
@@ -192,9 +267,10 @@ def trimmable(form: dict) -> float:
 def fixture_of(name: str, form: dict, body: Body, front: str, ways: list[Way], kept: list[Way], window: Glass, tall: float, touch: tuple[str, ...], entered: bool, cut: float = 0.0, shut: str = "") -> plan.Fixture:
     wide, deep = body.size
     wall, roof = group(form, "wall"), group(form, "roof")
+    cover, mended = whole_record.cover_asked(form)
     openings = [plan.Opening("h", way.side, exact(way.at - body.reach(way.side)[0]), "door", exact(span_of(way)), f"way:{way.side}", opening=P.Opening(exact(way.width), P.q(0), exact(way.height))) for way in ways if not way.compact]
-    glass = P.Opening(*(exact(v) for v in window[:3]))
-    openings += [plan.Opening("h", side, exact(at - body.reach(side)[0]), "window", exact(window.span), f"win:{side}-{i}", opening=glass)
+    glass = {side: P.Opening(*(exact(v) for v in shaped(window, shape_of(form, side))[:3])) for side in SIDES}
+    openings += [plan.Opening("h", side, exact(at - body.reach(side)[0]), "window", exact(window.span), f"win:{side}-{i}", opening=glass[side])
                  for side in SIDES if (count := windows_on(form, side, front, touch)) for i, at in enumerate(spots(count, body, side, ways, kept, window, small(form) and (side != shut or count > 1)))]
     hearth = choice(form, "hearth", "")
     chimney = None
@@ -205,7 +281,8 @@ def fixture_of(name: str, form: dict, body: Body, front: str, ways: list[Way], k
     material = board_of(wall["material"])
     return plan.Fixture(name, f"whole {choice(form, 'kind')}", rooms=(plan.room("h", 0, 0, exact(wide), exact(deep)),), openings=tuple(openings), size=(exact(wide), exact(deep)),
                         roof=axis, roof_form=roof["form"], roof_high=roof.get("high", ""), roof_ends=roof["ends"], roof_bands=(exact(4 * (wide + deep)),),
-                        chimney=chimney, look=plan.Look(pitch=roof["pitch"], covering=roof["cover"], eave=exact(reach_of(form) - cut) if cut else None), broken=roof.get("broken", ""),
+                        chimney=chimney, look=plan.Look(pitch=roof["pitch"], covering=cover, eave=exact(reach_of(form) - cut) if cut or stated_eave(form) else None,
+                                                   verge=exact(form["roof_verge"]["is"]) if "roof_verge" in form and window == OUTSIDE_WINDOW else None), broken=roof.get("broken", ""), mended=mended,
                         dormers=choice(form, "dormers", 0), old=choice(form, "state") != "kept", family=P.COUNTRY_FAMILY, furnished=False, tall=exact(tall), entered=entered, gable_glass=False, hole_scale=exact(min(1.0, min(wide, deep) / CELL)),
                         touch=tuple((side, P.q(0), exact(deep if side in ("east", "west") else wide)) for side in touch),
                         face=plan.Face(pattern="boards" if wall["pattern"] in ("logs", "patched", "squared") else wall["pattern"], infill=material, paint="", windows="shuttered" if choice(form, "shutters") else "plain",
@@ -269,7 +346,7 @@ def board_of(material: str) -> str:
     return "plank" if material == "log" else material
 
 
-def logged(row: dict, side: str, within: bool, small: bool) -> list[dict]:
+def logged(row: dict, side: str, within: bool, small: bool, colour: str) -> list[dict]:
     """The logs of a stretch of wall lie with their backs in the board, their fronts where the board's face was."""
     foot, high = row["origin"][1] - row["size"][1] / 2, row["size"][1]
     count = max(1, round(high / LOG_HIGH))
@@ -290,7 +367,7 @@ def logged(row: dict, side: str, within: bool, small: bool) -> list[dict]:
         origin = [row["origin"][0], round(up, 4), row["origin"][2]]
         origin[at] = round(face + into * LOG_THICK / 2, 4)
         made.append({**row, "key": f"{row['key']}/log-{i}", "part": "vale_log", "shape": "anchor", "origin": origin,
-                     "size": [round(long, 4), round(tall, 4), LOG_THICK], "material": "home_log", "colour": "c8b08c"})
+                     "size": [round(long, 4), round(tall, 4), LOG_THICK], "material": "home_log", "colour": colour})
     return made
 
 
@@ -311,6 +388,43 @@ def thinned(row: dict, side: str, line: float) -> dict | None:
     moved = {**row, "origin": list(row["origin"]), "size": list(row["size"])}
     moved["origin"][at], moved["size"][deep] = round(sign * (near + far) / 2, 4), round(far - near, 4)
     return moved
+
+
+def trimmed(row: dict, side: str, body: Body, touch: tuple[str, ...]) -> dict | None:
+    for shared in touch:
+        axis, sign, _ = SIDES[shared]
+        corner = row["key"].startswith("post/") and row["origin"][0 if axis == "x" else 2] * sign > body.line(shared) - 1.0
+        if shared == side or corner:
+            row = thinned(row, shared, body.line(shared))
+            if row is None:
+                return None
+    return row
+
+
+def cold_chimney(form: dict, body: Body, doc: dict, roof: list[dict], fixture: plan.Fixture, ways: list[Way]) -> tuple[list[dict], list[dict]]:
+    """A chimney that stands outside only: its breast against the middle of the wall up to the eaves, its stack on past the roof with lead round it. No part of it is a flue the game lights or lets smoke from."""
+    side = choice(form, "chimney")
+    if any(way.side == side for way in ways):
+        raise NoPlan(f"chimney is {side!r}: a doorway stands in this wall")
+    low, high = body.reach(side)
+    if high - low < BREAST_WIDE + 2 * POST_WIDE:
+        raise NoPlan(f"chimney is {side!r}: the wall is {high - low:.2f} m long, the breast and two corner posts take {BREAST_WIDE + 2 * POST_WIDE:.2f} m")
+    middle = (low + high) / 2
+    for window in (opening for opening in fixture.openings if opening.kind == "window" and opening.side == side):
+        apart, wanted = abs(float(window.at) + low - middle), (BREAST_WIDE + float(window.span)) / 2
+        if apart < wanted:
+            raise NoPlan(f"chimney is {side!r}: a stated window of this wall stands {apart:.2f} m from its middle, the breast and the window need {wanted:.2f} m")
+    shoulder = round(min(row["origin"][1] - row["size"][1] / 2 for row in roof if row["part"] in ("roof_plane", "thatch_eave")) - UNDER_EAVE, 4)
+    if shoulder < SHOULDER_LEAST:
+        raise NoPlan(f"chimney is {side!r}: the eaves hang {shoulder:.2f} m over the ground, no breast fits below them")
+    top = max(field["ridge_y"] for field in doc["roof"]["fields"]) + OVER_RIDGE
+    out, deep = body.line(side) + (CHIMNEY_OUT - CHIMNEY_BACK) / 2, CHIMNEY_OUT + CHIMNEY_BACK
+    breast = box(side, "chimney/breast", "chimney_breast", middle, (shoulder - FOOT_DEEP) / 2, out, (BREAST_WIDE, shoulder + FOOT_DEEP, deep), "stone", role="exterior")
+    stack = [dict(box(side, name, part, middle, up, out, size, "stone", role="cutaway"), key=f"roof/{name}", layer="roof") for name, part, up, size in (
+        ("cold-stack", "cold_stack", (shoulder + top) / 2, (STACK_WIDE, top - shoulder, deep)),
+        ("cold-stack/cap", "cold_stack_cap", top + CAP_HIGH / 2, (STACK_WIDE + 2 * CAP_LAP, CAP_HIGH, deep + 2 * CAP_LAP)))]
+    stack = [{name: value for name, value in row.items() if name != "ground"} for row in stack]
+    return [breast], stack + roof_flashing.flashed(stack[0], roof)
 
 
 class Laid(NamedTuple):
@@ -350,14 +464,18 @@ def laid(name: str, form: dict, body: Body, front: str, ways: list[Way], kept: l
             sample = sample or row
             if side not in touch:
                 continue
-        if side in touch or (row["key"].startswith("post/") and touch and abs(row["origin"][0]) > body.line(touch[0]) - 1.0 and row["origin"][0] * SIDES[touch[0]][1] > 0):
-            row = thinned(row, side if side in touch else touch[0], body.line(side if side in touch else touch[0]))
-            if row is None:
-                continue
+        if "corners" in wall and "/fill-" in row["key"] and row["part"] in ("wall", "wall_half", "plain_end"):
+            row.update(material=board_of(wall["material"]), colour=wall["colour"])
+        row = trimmed(row, side, body, touch)
+        if row is None:
+            continue
         within = row["role"] == "interior" or "/reveal-" in row["key"]
         skin = lining if within else wall
         skinned = skin["material"] == "log" and side not in touch and (row["part"] in ("wall", "wall_half", "plain_end") or "/reveal-" in row["key"]) and not row["key"].startswith("post/")
-        ground[side] += logged(row, side, within, small(form)) if skinned else [row]
+        if skinned and "trunks" in form:
+            ground[side] += living_wood.upright(row, side, within, choice(form, "trunks"))
+        else:
+            ground[side] += logged(row, side, within, small(form), skin.get("logs", LOG_COLOUR)) if skinned else [row]
     for way in ways:
         if way.compact:
             frame_door(ground, body, way, tall)
@@ -367,8 +485,7 @@ def laid(name: str, form: dict, body: Body, front: str, ways: list[Way], kept: l
     for way in ways:
         if way.side not in touch:
             ground[way.side] += door_rows(form, way.side, way, body.line(way.side))
-    if choice(form, "window_shape") == "round":
-        ground = {side: whole_openings.round_lights(rows, side, body.line(side), window.wide, window.head - window.foot) for side, rows in ground.items()}
+    ground = {side: whole_openings.round_lights(rows, side, body.line(side), window.wide, window.head - window.foot) if shape_of(form, side) == "round" else rows for side, rows in ground.items()}
     if bay := choice(form, "work_bay"):
         if bay != choice(form, "hearth") or bay in touch or any(way.side == bay for way in (*ways, *kept)):
             raise NoPlan("a workshop bay needs a stove on an outside wall without a way")
@@ -384,11 +501,13 @@ def laid(name: str, form: dict, body: Body, front: str, ways: list[Way], kept: l
         for within, skin, thick, at in ((False, wall, SKIN, face - SKIN / 2), (True, lining, WALL - SKIN, face - (WALL + SKIN) / 2)):
             row = box(bay, "bay/lining" if within else "bay/wall", "wall", middle - half - long / 2, tall / 2, at,
                       (long, tall, thick), board_of(skin["material"]), skin["colour"], role="interior" if within else "exterior")
-            rows.extend(logged(row, bay, within, True) if skin["material"] == "log" else [row])
+            rows.extend(logged(row, bay, within, True, skin.get("logs", LOG_COLOUR)) if skin["material"] == "log" else [row])
         over = box(bay, "bay/over-stove", "wall", middle, (whole_openings.HOB + tall) / 2, face - (WALL + SKIN) / 2, (2 * half, tall - whole_openings.HOB, WALL - SKIN),
                    board_of(lining["material"]), lining["colour"], role="interior")
-        rows.extend(logged(over, bay, True, True) if lining["material"] == "log" else [over])
+        rows.extend(logged(over, bay, True, True, lining.get("logs", LOG_COLOUR)) if lining["material"] == "log" else [over])
         ground[bay] = rows + whole_openings.workshop(bay, face, middle, tall, half, long, outside=window == OUTSIDE_WINDOW)
+    if "splits" in form:
+        ground = split_boards.split(form["key"], ground, body, tall, ways, touch, choice(form, "splits"), span_of)
     roof = [row for row in outer if not row.get("ground")]
     for row in roof:
         if row["part"] in ("gable", "mono_wall", "dormer_wall"):
@@ -399,6 +518,18 @@ def laid(name: str, form: dict, body: Body, front: str, ways: list[Way], kept: l
         braced = pattern == "squared"
         pasture.walls(ground, body, PLINTH_TOP, tall, braced)
         roof = pasture_roof.pitched(roof, ways[0], -body.north, choice(form, "roof_overhang"))
+    if "sign" in form:
+        ground[choice(form, "sign")["side"]] += whole_sign.hung(choice(form, "sign"), body, ways, ground[choice(form, "sign")["side"]], roof)
+    if "chimney" in form:
+        breast, stack = cold_chimney(form, body, doc, roof, fixture, [*ways, *kept])
+        ground[choice(form, "chimney")] += breast
+        roof = roof + stack
+    if "gable_light" in form:
+        if choice(form, "gable_light") in touch:
+            raise NoPlan(f"gable_light is {choice(form, 'gable_light')!r}: the next room stands against this wall")
+        roof = open_roof.lit(roof, body, choice(form, "gable_light"), tall, choice(form, "roof_pitch"))
+    if "ceiling" in form:
+        roof = open_roof.opened(form, body, tall, ridge_of(form, front), roof)
     return Laid(doc, roof, ground)
 
 
@@ -410,8 +541,8 @@ def body_of(form: dict, size: tuple[float, float], touch: tuple[str, ...]) -> Bo
     return Body(**{side: line + (0.0 if side in touch else STANDS_OUT) for side, line in half.items()})
 
 
-def inner_line(side: str, body: Body, touch: tuple[str, ...]) -> float:
-    return round(body.line(side) - (SKIN + PARTY_BACK if side in touch else WALL), 4)
+def inner_line(side: str, body: Body, touch: tuple[str, ...], thin: bool = False) -> float:
+    return round(body.line(side) - (SKIN + PARTY_BACK if side in touch else SKIN if thin else WALL), 4)
 
 
 def beams(form: dict, body: Body, tall: float) -> list[dict]:
@@ -432,17 +563,27 @@ def seated(ground: dict[str, list[dict]], ways: list[Way]) -> tuple[list[dict], 
 
 def inside(room: str, size: tuple[float, float], ways: list[Way], kept: list[Way], touch: tuple[str, ...] = ()) -> dict:
     form = forms()[room]
+    whole_record.checked(room, form)
+    asked_for(room, form, touch)
     body, tall = body_of(form, size, touch), float(choice(form, "tall"))
     front = (ways or kept)[0].side
     whole = not small(form)
     made = laid(room, form, body, front, ways, kept, tall, INSIDE_WINDOW, touch, whole)
     if "provisions" in form or "meat_rail" in form:
         pasture_dress.install(made.ground, body, tall, choice(form, "hearth"), choice(form, "provisions"), choice(form, "meat_rail"))
+    within = [inner_line(side, body, touch, "splits" in form) for side in Body._fields]
+    if "trough" in form:
+        made.ground["south"] += water_trough.standing(choice(form, "trough"), within, [*ways, *kept])
+    if "trunk_tables" in form:
+        for side, rows in living_wood.tables(choice(form, "trunk_tables"), within, [*ways, *kept], tall, choice(form, "trunks")).items():
+            made.ground[side] += rows
+    if "mirror" in form:
+        made.ground[choice(form, "mirror")] += living_wood.mirror(choice(form, "mirror"), within, [*ways, *kept], touch)
     ground, sides = seated(made.ground, ways)
     lining, wall = group(form, "lining"), group(form, "wall")
     crown = broken_roof.shut({"placements": made.roof + beams(form, body, tall)})
     found = {"schema": SCHEMA, "key": f"whole-{room}", "family": P.DEFAULT_FAMILY, "whole": True, "old": choice(form, "state") != "kept", "rooms": [ROOM], "size": list(size), "offsets": [[0, 0]],
-             "wall_top": tall, "body": [round(v, 4) for v in body], "inside": [inner_line(side, body, touch) for side in Body._fields], "finish": {"lining": board_of(lining["material"]), "inside_colour": lining["colour"], "material": board_of(wall["material"]),
+             "wall_top": tall, "body": [round(v, 4) for v in body], "inside": within, "finish": {"lining": board_of(lining["material"]), "inside_colour": lining["colour"], "material": board_of(wall["material"]),
                                                                                 "colour": wall["colour"], "framing": []},
              **crown, "frames": {ROOM: sides}, "miniature_ground": ground}
     if view := choice(form, "view"):
@@ -466,6 +607,10 @@ def inside(room: str, size: tuple[float, float], ways: list[Way], kept: list[Way
             edge = sign * inner_line(way.side, body, touch) - (depth if sign > 0 else 0)
             thresholds.append([edge, along, depth, way.width] if axis == "x" else [along, edge, way.width, depth])
         found["bare_earth"] = {"thresholds": thresholds, "around": soil["around"]}
+    if "ceiling" in form:
+        found["clear_ceiling"] = True
+    if "trunk_tables" in form:
+        found["stands"] = living_wood.footprints(ground)
     if not whole:
         found["small"] = True
     if kept:
@@ -700,6 +845,6 @@ def look_of(rows: list[dict], old: bool) -> Look:
     glass = [row["key"] for row in rows if row["part"] == "blind_glass"]
     ground = [next(word for word in key.split("/") if word in SIDES) for key in glass if "roof/" not in key]
     named = {row["key"].split("roof/", 1)[1].split("/")[1] for row in rows if "roof/" in row["key"] and "/hole-" in row["key"]}
-    return Look(tuple((side, ground.count(side)) for side in SIDES), len(glass) - len(ground), len(named), sum(row["part"] == "chimney" for row in rows),
+    return Look(tuple((side, ground.count(side)) for side in SIDES), len(glass) - len(ground), len(named), sum(row["part"] in STACKS for row in rows),
                 sum(row["part"] == "dormer_wall" for row in rows), tuple(sorted({row["material"] for row in rows if row["part"] == "roof_plane"})),
                 sum(row["part"] == "gable" for row in rows), old)

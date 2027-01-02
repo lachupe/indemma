@@ -29,7 +29,7 @@ def run(map_path, out, say=print):
         reader = store.reader()
         cave = shell_members.record_of(reader)
         facts = {record["id"]: record for record in reader.all("room_fact").values()}
-        rock = rock_sides.settle(table, {str(rid) for name in ("rooms", "isles") for rid in cave.get(name) or ()}, side_pieces.told_of(table, facts))
+        rock = rock_sides.settle(table, {str(rid) for name in ("rooms", "isles") for rid in cave.get(name) or ()}, side_pieces.told_of(table, facts, cave.get("hewn_kept") or ()))
         marked = coarse_bodies.lay_marks(table["edges"], marks)
         path = os.path.join(out, world_io.EDGES)
         coarse_bodies.write_marked(table, path)

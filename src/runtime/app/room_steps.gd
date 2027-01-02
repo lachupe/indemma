@@ -150,9 +150,12 @@ func back_in_line() -> void:
 	_strayed = ""
 	var actor: EntityView = ports.body.actor
 	var figure: EntityView = RoomOccupants.mover(actor)
-	var at: Vector3 = RoomOccupants.parent_space(figure, ports.session.occupants.to_global(ports.session.occupants.viewer))
-	if RoomOccupants.flat_distance(at, figure.position) > 0.1:
-		actor.move_to(at, RoomOccupants.WALK_SECONDS)
+	var at: Vector3 = ports.session.occupants.to_global(ports.session.occupants.viewer)
+	if RoomOccupants.flat_distance(at, feet()) > 0.1:
+		var path := PackedVector3Array()
+		for stop: Vector3 in walker.path_on_floor(ports.body_view.body_room, feet(), at):
+			path.append(RoomOccupants.parent_space(figure, stop))
+		actor.move_path(path, RoomOccupants.WALK_SECONDS)
 
 func heading() -> Vector3:
 	var pushed := Vector2.ZERO
@@ -182,9 +185,17 @@ func may_stand(view: MapRoomView, from: Vector3, to: Vector3, length: float) -> 
 	if not clear_of_people(from, to):
 		return false
 	if on_floor(view, to):
-		return not steep_ahead(view, from, to)
-	var stand: Vector3 = view.to_global(RoomArea.of(view).stand)
-	return not on_floor(view, from) and RoomOccupants.flat_distance(to, stand) < RoomOccupants.flat_distance(from, stand)
+		return stays_on_floor(view, from, to) and not steep_ahead(view, from, to)
+	if on_floor(view, from):
+		return false
+	var off: float = PeopleFloor.off_open(view, view.to_local(to))
+	if off > 0.0:
+		return off < PeopleFloor.off_open(view, view.to_local(from))
+	var stand: Vector3 = view.to_global(PeopleFloor.stand_in(view))
+	return RoomOccupants.flat_distance(to, stand) < RoomOccupants.flat_distance(from, stand)
+
+func stays_on_floor(view: MapRoomView, from: Vector3, to: Vector3) -> bool:
+	return walker.top_of(_room) != null or PeopleFloor.straight(view, view.to_local(from), view.to_local(to))
 
 func steep_ahead(view: MapRoomView, from: Vector3, to: Vector3) -> bool:
 	var reach: float = LOOK_AHEAD * view.scale.y
@@ -199,7 +210,7 @@ func on_floor(view: MapRoomView, at: Vector3) -> bool:
 
 static func in_room(view: MapRoomView, local: Vector3) -> bool:
 	var area: ActiveArea = RoomArea.of(view)
-	var deck: Node3D = FigureFloor.deck_of(view) if area.zone.is_empty() else null
+	var deck: Node3D = DeckShape.deck_of(view) if area.zone.is_empty() else null
 	if deck != null:
 		return FigureFloor.on_deck(deck, view.to_global(local), DECK_MARGIN * view.global_basis.get_scale().x)
 	var measured: ActiveArea = PeopleFloor.measured(view)

@@ -321,6 +321,33 @@ static func in_stage(occ: RoomOccupants, point: Vector3) -> bool:
 	var view: MapRoomView = built_view(occ)
 	return occ.crowd_wide or view == null or PeopleFloor.measured(view) == null or RoomArea.of(view).takes(view.to_local(point))
 
+static func walk(occ: RoomOccupants, view: EntityView, to: Vector3, seconds: float) -> float:
+	var room: MapRoomView = built_view(occ)
+	if room == null or not occ.is_inside_tree() or PeopleFloor.opened_here(room).is_empty():
+		view.move_to(to, seconds)
+		return seconds
+	var points := PackedVector3Array()
+	for stop: Vector3 in PeopleFloor.way(room, occ.to_global(view.position), occ.to_global(to)):
+		points.append(occ.grounded(occ.to_local(stop)))
+	points[-1] = to
+	var reached: Array[float] = [0.0]
+	var last: Vector3 = view.position
+	for point: Vector3 in points:
+		reached.append(reached[-1] + RoomOccupants.flat_distance(last, point))
+		last = point
+	var straight: float = maxf(RoomOccupants.flat_distance(view.position, to), 0.01)
+	var whole: float = seconds * maxf(reached[-1] / straight, 1.0) if points.size() > 1 else seconds
+	whole = minf(whole, maxf(seconds, RoomOccupants.ENTRANCE_MOST))
+	if points.size() > 1:
+		RoomOccupants.face(view, points[0] - view.position)
+	view.move_path(points, whole)
+	for k: int in range(1, points.size()):
+		var heading: Vector3 = points[k] - points[k - 1]
+		Later.after(view, whole * reached[k] / maxf(reached[-1], 0.01), func() -> void:
+			if view.target_position == to and view.moving():
+				RoomOccupants.face(view, heading))
+	return whole
+
 static func body_radius(occ: RoomOccupants) -> float:
 	return RoomOccupants.PROP_CLEARANCE * occ.unit()
 

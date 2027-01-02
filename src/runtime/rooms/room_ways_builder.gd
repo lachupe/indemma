@@ -171,8 +171,12 @@ static func hang(view: MapRoomView, parent: Node3D, plan: RoomWayPlan, drafted: 
 		var stair: MeshInstance3D = way_model(str(meshes[3]), plan.direction == "up", plan.reach, plan.size)
 		if plan.walled and plan.material in ROCK_MATERIALS and cut_from_rock(str(meshes[3])):
 			for surface: int in range(stair.mesh.get_surface_count()):
-				stair.set_surface_override_material(surface, view.wall_rock_material(stair.mesh, surface, plan.walls))
+				stair.set_surface_override_material(surface, stair_stone(view, stair.mesh, surface, plan.walls))
 		parent.add_child(stair)
+
+static func stair_stone(view: MapRoomView, mesh: Mesh, surface: int, walls: String) -> ShaderMaterial:
+	var shell: ShaderMaterial = view.built_facts.shell_face if view.masonry == "worked" else null
+	return shell if shell != null else view.wall_rock_material(mesh, surface, walls)
 
 static func cut_from_rock(piece: String) -> bool:
 	return TypedRead.text(TypedRead.dict(NatureKit.entry_of(piece), "way"), "made_of", "rock") in ROCK_MATERIALS

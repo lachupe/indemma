@@ -19,6 +19,7 @@ class FortCourts(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.courts = json.loads(f.OUT.read_text())
+        cls.crossings = {room: court for room, court in cls.courts.items() if "cut" in court}
         cls.patches = {patch["id"]: patch for patch in hand_readers.read_ground_patches()}
 
     def test_drawn_courses_are_the_current_design(self):
@@ -34,7 +35,7 @@ class FortCourts(unittest.TestCase):
     def test_no_course_closes_a_way_and_no_other_wall_owns_a_flank(self):
         rooms = room_reading.load(str(f.OUT.parents[1] / "map"))
         held = side_hand.held_sides(str(f.OUT.parents[1] / "overlays"))
-        for room, court in self.courts.items():
+        for room, court in self.crossings.items():
             row = rooms[int(room)]
             patch = self.patches[court["ground"]]
             self.assertEqual(row["at"][:2], patch["at"]["cell"])
@@ -55,7 +56,7 @@ class FortCourts(unittest.TestCase):
                 self.assertTrue(all(a[1] >= b[0] for a, b in pairwise(intervals)))
 
     def test_walk_matches_the_tread_across_the_lined_cut(self):
-        for court in self.courts.values():
+        for court in self.crossings.values():
             height = f.paving(self.patches[court["ground"]])
             base = height(0, court["seat"][2])
             x, z, width, length = court["cut"]

@@ -904,11 +904,6 @@
 			"house_model": "res://assets/props/meshy-ks2/Tower_Small_Mannish.glb",
 			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Stonewatch_Tower here"
 		},
-		"mume:6081244": {
-			"house_in_place": {"icon": "house", "with": "mume:6081244"},
-			"house_model": "res://assets/props/meshy-houses/Hobbit_Hole.glb",
-			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Hobbit_Low_Thatch here"
-		},
 		"mume:6439346": {
 			"house_in_place": {"icon": "hut", "with": "mume:6439346"},
 			"house_model": "res://assets/props/meshy-houses/Small_Cabin.glb",

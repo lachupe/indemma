@@ -108,8 +108,16 @@
 		"mume:8956755": {"house_words": {"from": "mume:16682965", "walls": "dressed_stone", "walls_quote": "a whitewashed stone-building"}},
 		"mume:4985331": {"house_words": {"from": "mume:4502522", "walls": "brick", "walls_quote": "a large brick building"}},
 		"mume:11583915": {
-			"add": [{"prop": "pottery", "origin": "hand", "evidence": "by hand, MAPEDIT.1584 (the user 2026-12-28: \"this model has to go\"); room text: Jars for herbs and spices line the shelf over a stove."}],
-			"suppress": ["drying_herbs"]
+			"add": [{"prop": "stove@east", "origin": "hand", "evidence": "FEAT.933 by hand: Jars for herbs and spices line the shelf over a stove. The east wall is opposite the only light."}],
+			"suppress": ["drying_herbs", "pottery", "rug", "shelf"],
+			"hand": [
+				{"prop": "pot", "pieces": ["decor_jar_speckled_cream"], "anchor": "wall", "side": "east", "along": 0.378, "off": 0.8, "up": 2.03, "facing": 25, "height": 0.25, "tint": "none", "evidence": "FEAT.933 by hand, MAPEDIT.1584: Jars for herbs and spices line the shelf over a stove."},
+				{"prop": "pot", "pieces": ["decor_jar_speckled_grey"], "anchor": "wall", "side": "east", "along": 0.42, "off": 0.8, "up": 2.03, "facing": 0, "height": 0.21, "tint": "none", "evidence": "FEAT.933 by hand, MAPEDIT.1584: Jars for herbs and spices line the shelf over a stove."},
+				{"prop": "pot", "pieces": ["decor_jar_speckled_grey"], "anchor": "wall", "side": "east", "along": 0.58, "off": 0.8, "up": 2.03, "facing": 15, "height": 0.24, "tint": "none", "evidence": "FEAT.933 by hand, MAPEDIT.1584: Jars for herbs and spices line the shelf over a stove."},
+				{"prop": "pot", "pieces": ["decor_jar_speckled_cream"], "anchor": "wall", "side": "east", "along": 0.622, "off": 0.8, "up": 2.03, "facing": 0, "height": 0.22, "tint": "none", "evidence": "FEAT.933 by hand, MAPEDIT.1584: Jars for herbs and spices line the shelf over a stove."},
+				{"prop": "rug", "pieces": ["vis612_woven_rug_floor"], "anchor": "floor", "at": [-4.8, 2.4], "facing": 90.0, "height": 0.032, "tint": "none", "evidence": "FEAT.933 by hand: Some faded, threadbare rugs cover the floor."},
+				{"prop": "rug", "pieces": ["vis612_woven_rug_floor"], "anchor": "floor", "at": [4.4, -5.3], "facing": 90.0, "height": 0.032, "tint": "none", "evidence": "FEAT.933 by hand: Some faded, threadbare rugs cover the floor."}
+			]
 		},
 		"mume:11894622": {
 			"suppress": ["drying_herbs"]
@@ -1766,6 +1774,7 @@
 		},
 		"mume:7260918": {
 			"hand": [{"prop": "wall_lantern", "n": 2, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: lanterns over the miniatures"}, {"prop": "shelf", "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: more miniatures on a shelf"}],
+			"suppress": ["mine_cart"],
 			"curated": true
 		},
 		"mume:1007607": {
@@ -1776,7 +1785,8 @@
 			"hand": [{"prop": "wall_lantern", "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: a builder's lantern"}],
 			"curated": true,
 			"masonry": "hewn",
-			"note": "FEAT.844 (Blue Mountains study, 2026-12-23): Cut rock at the rocky landing with a smooth stony floor and wall reinforcements (ADR 0490)."
+			"note": "FEAT.844 (Blue Mountains study, 2026-12-23): Cut rock at the rocky landing with a smooth stony floor and wall reinforcements (ADR 0490).",
+			"materials": {"culture": "dwarven", "evidence": "by hand: FEAT.932 (An Excavated Landing 97404, 2027-01-01): the floor is the smooth stone of the rock, no flagstones and no tiles; the words: \"This rocky landing has a smooth stony floor\" and \"The rest lies bare\". Walls and roof as read before (Y.21). Undo: drop this field", "family": "worked", "floor": "rock", "how": {"culture": "stated", "floor": "stated", "roof": "building", "walls": "stated"}, "roof": "stone", "walls": "hewn_rock"}
 		},
 		"mume:6039312": {
 			"hand": [
@@ -2185,8 +2195,8 @@
 		"mume:14220688": {
 			"suppress": ["fence_run", "timber_outlook"],
 			"hand": [
-				{"prop": "shaft_fence", "pieces": ["mine_shaft_fence"], "anchor": "floor", "at": [-6.25, 0.0], "facing": 270.0, "height": 1.1672, "tint": "none", "evidence": "by hand: FEAT.912, Entrance to the Mines (36): \"A sturdy wooden fence encircles the shaft to prevent accidents. On the eastern side is an opening in the fence\". Undo: drop this line and fence_run from suppress"},
-				{"prop": "hoist_platform", "pieces": ["mine_hoist_platform"], "anchor": "floor", "at": [-6.25, 0.0], "facing": 270.0, "height": 2.6737, "tint": "none", "evidence": "by hand: FEAT.912, Entrance to the Mines (36): \"a wooden platform leaning over the shaft. The platform is used to haul ore out of the mines with ropes\"; the ladder and the walk to it stay free. Undo: drop this line and timber_outlook from suppress"},
+				{"prop": "shaft_fence", "pieces": ["mine_shaft_fence"], "anchor": "floor", "at": [-6.55, 0.0], "facing": 270.0, "height": 1.1672, "tint": "none", "evidence": "by hand: FEAT.912, Entrance to the Mines (36): \"A sturdy wooden fence encircles the shaft to prevent accidents. On the eastern side is an opening in the fence\". Undo: drop this line and fence_run from suppress"},
+				{"prop": "hoist_platform", "pieces": ["mine_hoist_platform"], "anchor": "floor", "at": [-6.55, 0.0], "facing": 270.0, "height": 2.6737, "tint": "none", "evidence": "by hand: FEAT.912, Entrance to the Mines (36): \"a wooden platform leaning over the shaft. The platform is used to haul ore out of the mines with ropes\"; the ladder and the walk to it stay free. Undo: drop this line and timber_outlook from suppress"},
 				{"prop": "ore_buckets", "pieces": ["mine_ore_buckets"], "anchor": "floor", "at": [-7.0, -13.0], "facing": 0.0, "height": 0.815, "tint": "none", "evidence": "by hand: FEAT.912, Entrance to the Mines (36): \"empty metal buckets used for this purpose have been stacked in the southern end of the cavern\". Undo: drop this line"},
 				{"prop": "ore_buckets", "pieces": ["mine_ore_buckets"], "anchor": "floor", "at": [-9.4, -12.6], "facing": 200.0, "height": 0.815, "tint": "none", "evidence": "by hand: FEAT.912, Entrance to the Mines (36): \"empty metal buckets used for this purpose have been stacked in the southern end of the cavern\": a second lot. Undo: drop this line"},
 				{"prop": "torch", "pieces": ["night_torch_post"], "anchor": "floor", "at": [-9.0, 2.7], "facing": 0.0, "height": 1.9, "tint": "none", "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); FEAT.912: ours: a torch on a post at the shaft's head, clear of the rock and the ways. Undo: drop this line"},
@@ -2687,7 +2697,8 @@
 			"curated": true
 		},
 		"mm:119451": {
-			"hand": [{"prop": "tool_rack:smith", "n": 2, "evidence": "by hand, FEAT.285 curator pass (the set-2 models, the user 2026-11-30: \"Do all models you need\"); the words: \"Tool racks along the eastern wall are neatly kept and well organized\""}],
+			"hand": [{"prop": "tool_rack:smith@east", "n": 2, "evidence": "by hand, FEAT.285 curator pass (the set-2 models, the user 2026-11-30: \"Do all models you need\"); the words: \"Tool racks along the eastern wall are neatly kept and well organized\""}, {"prop": "smithy:vented@west", "evidence": "by hand, FEAT.932 (the forge with its flue over the derived one); the words: \"A large forge stands along the western wall, ablaze and venting through the ceiling above\""}],
+			"suppress": ["smithy", "tool_rack"],
 			"curated": true
 		},
 		"mume:11976926": {
@@ -5603,9 +5614,8 @@
 		},
 		"mume:4419893": {
 			"ceiling_unseen": true,
-			"add": ["bridge:stone@east"],
 			"curated": true,
-			"note": "read from the room's words: a stone bridge, west-east, over a chasm. Mid-span of a wide arched bridge that splits around a central pillar; a surviving spiral stair descends from here. | ceiling_unseen by hand, 2026-10-09 (the user: \"The darkness of the ceiling near durins chimney is very cool, when you know about it. May be we should render some shadows up there, to make it certain - this is planned this way.\"): Durin's Chimney (37771) is a room of the shaft, which the cloud's reading of ceilings did not list; evidence, its text: \"A wide stone bridge crosses this chasm in a majestic arch\"; so the dark is over it as over the shaft's nine rooms the reading found out of sight (readings_ceilings.json). | 2026-10-15 (MAPEDIT.22, batch chimney-stair; the user: the tower \"drawn ONCE in the shaft's middle, seen from every level\"): this room's hand chimney_tower is gone; the tower stands once in the shaft (src/world/chimney_shaft.gd)."
+			"note": "read from the room's words: a stone bridge, west-east, over a chasm. Mid-span of a wide arched bridge that splits around a central pillar; a surviving spiral stair descends from here. | ceiling_unseen by hand, 2026-10-09 (the user: \"The darkness of the ceiling near durins chimney is very cool, when you know about it. May be we should render some shadows up there, to make it certain - this is planned this way.\"): Durin's Chimney (37771) is a room of the shaft, which the cloud's reading of ceilings did not list; evidence, its text: \"A wide stone bridge crosses this chasm in a majestic arch\"; so the dark is over it as over the shaft's nine rooms the reading found out of sight (readings_ceilings.json). | 2026-10-15 (MAPEDIT.22, batch chimney-stair; the user: the tower \"drawn ONCE in the shaft's middle, seen from every level\"): this room's hand chimney_tower is gone; the tower stands once in the shaft (src/world/chimney_shaft.gd). | FEAT.939, 2027-01-01: no deck of its own any more; the road is gem.durins-chimney-arch and the walked floor OF.durins-chimney-arch. Undo: put \"add\": [\"bridge:stone@east\"] back."
 		},
 		"mume:442926": {
 			"add": ["bridge@north"],
@@ -5837,9 +5847,8 @@
 		},
 		"mume:6868746": {
 			"ceiling_unseen": true,
-			"add": ["bridge@east"],
 			"curated": true,
-			"note": "read from the room's words: a wooden bridge, west-east, over a chasm. Makeshift plank span replacing a fallen stone bridge, running from the western edge to a central pillar and on east; stone bridge stump remains at the west edge. | ceiling_unseen by hand, 2026-10-09 (the user: \"The darkness of the ceiling near durins chimney is very cool, when you know about it. May be we should render some shadows up there, to make it certain - this is planned this way.\"): Durin's Chimney (37521) is a room of the shaft, which the cloud's reading of ceilings did not list; evidence, its text: \"this mighty cleft in the heart of the mountains is reputed to stretch from the deepest delvings of the dwarves to the highest peak of Zirakzigil\"; so the dark is over it as over the shaft's nine rooms the reading found out of sight (readings_ceilings.json). | 2026-10-15 (MAPEDIT.22, batch chimney-stair; the user: the tower \"drawn ONCE in the shaft's middle, seen from every level\"): this room's hand chimney_tower is gone; the tower stands once in the shaft (src/world/chimney_shaft.gd)."
+			"note": "read from the room's words: a wooden bridge, west-east, over a chasm. Makeshift plank span replacing a fallen stone bridge, running from the western edge to a central pillar and on east; stone bridge stump remains at the west edge. | ceiling_unseen by hand, 2026-10-09 (the user: \"The darkness of the ceiling near durins chimney is very cool, when you know about it. May be we should render some shadows up there, to make it certain - this is planned this way.\"): Durin's Chimney (37521) is a room of the shaft, which the cloud's reading of ceilings did not list; evidence, its text: \"this mighty cleft in the heart of the mountains is reputed to stretch from the deepest delvings of the dwarves to the highest peak of Zirakzigil\"; so the dark is over it as over the shaft's nine rooms the reading found out of sight (readings_ceilings.json). | 2026-10-15 (MAPEDIT.22, batch chimney-stair; the user: the tower \"drawn ONCE in the shaft's middle, seen from every level\"): this room's hand chimney_tower is gone; the tower stands once in the shaft (src/world/chimney_shaft.gd). | FEAT.939, 2027-01-01: no deck of its own any more; the planks are gem.durins-chimney-crossing and the walked floor OF.durins-chimney. Undo: put \"add\": [\"bridge@east\"] back."
 		},
 		"mume:6903423": {
 			"curated": true,
@@ -6057,9 +6066,8 @@
 		},
 		"mume:8649321": {
 			"ceiling_unseen": true,
-			"add": ["bridge:stone@east"],
 			"curated": true,
-			"note": "read from the room's words: a stone bridge, west-east, over a chasm. Stone arch bridge; the Chimney's central column intersects it at midpoint with a surviving stair fragment. | ceiling_unseen by hand, 2026-10-09 (the user: \"The darkness of the ceiling near durins chimney is very cool, when you know about it. May be we should render some shadows up there, to make it certain - this is planned this way.\"): Durin's Chimney (37770) is a room of the shaft, which the cloud's reading of ceilings did not list; evidence, its text: \"The wide road leaps in a majestic arch over the chasm of Durin's Chimney\"; so the dark is over it as over the shaft's nine rooms the reading found out of sight (readings_ceilings.json)."
+			"note": "read from the room's words: a stone bridge, west-east, over a chasm. Stone arch bridge; the Chimney's central column intersects it at midpoint with a surviving stair fragment. | ceiling_unseen by hand, 2026-10-09 (the user: \"The darkness of the ceiling near durins chimney is very cool, when you know about it. May be we should render some shadows up there, to make it certain - this is planned this way.\"): Durin's Chimney (37770) is a room of the shaft, which the cloud's reading of ceilings did not list; evidence, its text: \"The wide road leaps in a majestic arch over the chasm of Durin's Chimney\"; so the dark is over it as over the shaft's nine rooms the reading found out of sight (readings_ceilings.json). | FEAT.939, 2027-01-01: no deck of its own any more; the road is gem.durins-chimney-arch and the walked floor OF.durins-chimney-arch. Undo: put \"add\": [\"bridge:stone@east\"] back."
 		},
 		"mume:8682859": {
 			"environment": "interior",
@@ -6214,9 +6222,8 @@
 		},
 		"mume:9886591": {
 			"ceiling_unseen": true,
-			"add": ["bridge@east"],
 			"curated": true,
-			"note": "read from the room's words: a wooden bridge, west-east, over a chasm. Room joins the central column (west) to the east side of the chasm, so it is the makeshift plank span itself; remains of an older stone bridge are visible. | ceiling_unseen by hand, 2026-10-09 (the user: \"The darkness of the ceiling near durins chimney is very cool, when you know about it. May be we should render some shadows up there, to make it certain - this is planned this way.\"): Durin's Chimney (37520) is a room of the shaft, which the cloud's reading of ceilings did not list; evidence, its text: \"The slender column in the centre of Durin's Chimney\"; so the dark is over it as over the shaft's nine rooms the reading found out of sight (readings_ceilings.json)."
+			"note": "read from the room's words: a wooden bridge, west-east, over a chasm. Room joins the central column (west) to the east side of the chasm, so it is the makeshift plank span itself; remains of an older stone bridge are visible. | ceiling_unseen by hand, 2026-10-09 (the user: \"The darkness of the ceiling near durins chimney is very cool, when you know about it. May be we should render some shadows up there, to make it certain - this is planned this way.\"): Durin's Chimney (37520) is a room of the shaft, which the cloud's reading of ceilings did not list; evidence, its text: \"The slender column in the centre of Durin's Chimney\"; so the dark is over it as over the shaft's nine rooms the reading found out of sight (readings_ceilings.json). | FEAT.939, 2027-01-01: no deck of its own any more; the planks are gem.durins-chimney-crossing and the walked floor OF.durins-chimney. Undo: put \"add\": [\"bridge@east\"] back."
 		},
 		"mume:9889646": {
 			"add": ["bridge:stone"],
@@ -9866,6 +9873,18 @@
 			],
 			"note": "FEAT.633 Ingrove I4: Rotund Couple kitchen (9554) lit south bread stove and four flour-whitened clay-jar counters (below 1.17 m window sill) clearing west and east doors."
 		},
+		"mume:11453381": {
+			"suppress": ["trough"],
+			"note": "FEAT.944, 21419 a tiny stable: the whole house draws the large and rusty trough with its green water in the middle of the stable (data/house_kit/whole_forms.json, `trough`); the wooden one of the kit would stand beside it. Undo with that field."
+		},
+		"mume:3825296": {
+			"suppress": ["workbench", "bed"],
+			"hand": [
+				{"prop": "workbench", "pieces": ["bmh_workbench"], "anchor": "floor", "at": [6.9, 3.4], "facing": 270.0, "height": 0.95, "tint": "none", "evidence": "by hand: FEAT.944, 21421: \"a small workbench with various tools\" under the open-air shelter attached to the stable (data/house_kit/fort_courts.json). Undo: drop this line"},
+				{"prop": "bed", "pieces": ["made_bed_box"], "anchor": "floor", "at": [6.4, 6.3], "facing": 0.0, "height": 1.04, "tint": "none", "evidence": "by hand: FEAT.944, 21421: \"a modest bed with linen blankets sits close to the bench\", under the same shelter. Undo: drop this line"}
+			],
+			"note": "FEAT.944, 21421: bench and bed stand under the lean-to against the stable's west wall, clear of the passage in the middle of that side."
+		},
 		"mume:4059881": {
 			"suppress": ["table", "clothesline", "stove"],
 			"hand": [
@@ -10788,6 +10807,64 @@
 				{"prop": "pottery", "pieces": ["smial_wine_glasses"], "anchor": "floor", "at": [-3.8, -2.25], "facing": 180.0, "height": 0.178, "tint": "none", "evidence": "by hand: FEAT.927, the smial's cellar (118125): \"A questionably large amount of empty wine glasses lay adjacent to the board\": the empty glasses. Undo: drop this line"},
 				{"prop": "rug", "pieces": ["smial_scarlet_blanket"], "anchor": "floor", "at": [-5.75, -2.1], "facing": 20.0, "height": 0.1208, "tint": "none", "evidence": "by hand: FEAT.927, the smial's cellar (118125): \"along with a large scarlet wool blanket\": the blanket, thrown down beside the board. Undo: drop this line"},
 				{"prop": "shelf", "pieces": ["smial_wine_rack"], "anchor": "floor", "at": [-4.6, -7.0], "facing": 180.0, "height": 1.71, "tint": "none", "evidence": "by hand: FEAT.927, the smial's cellar (118125): \"An oaken wine rack stands here\": the rack with its bottles. Undo: drop this line"}
+			]
+		},
+		"mume:6081244": {
+			"suppress": ["chair", "rug"],
+			"hand": [
+				{"prop": "rug", "pieces": ["single_carpet_ornate"], "anchor": "floor", "at": [0.0, 0.78], "facing": 90.0, "height": 0.073, "tint": "none", "evidence": "by hand: FEAT.943, A Large Smial (2461): \"Comfortable furniture rests on soft carpeting\": the soft carpet before the door. Undo: drop this line"},
+				{"prop": "chair", "pieces": ["bmh_fur_armchair"], "anchor": "floor", "at": [-2.21, 3.38], "facing": 135.0, "height": 1.0, "tint": "none", "evidence": "by hand: FEAT.943, A Large Smial (2461): \"Comfortable furniture rests on soft carpeting\": an easy chair on the far side of the carpet. Undo: drop this line"},
+				{"prop": "chair", "pieces": ["bmh_fur_armchair"], "anchor": "floor", "at": [2.21, 3.38], "facing": 225.0, "height": 1.0, "tint": "none", "evidence": "by hand: FEAT.943, A Large Smial (2461): \"Comfortable furniture rests on soft carpeting\": the other easy chair. Undo: drop this line"},
+				{"prop": "table", "pieces": ["ingrove_simple_table"], "anchor": "floor", "at": [0.0, 4.68], "facing": 0.0, "height": 0.62, "tint": "none", "evidence": "by hand: FEAT.943, A Large Smial (2461): \"Comfortable furniture rests on soft carpeting\": a low table between the two. Undo: drop this line"},
+				{"prop": "bench", "pieces": ["made_settle"], "anchor": "floor", "at": [-7.12, 0.78], "facing": 90.0, "height": 1.15, "tint": "none", "evidence": "by hand: FEAT.943, A Large Smial (2461): \"Comfortable furniture rests on soft carpeting\": a high-backed settle against the wall. Undo: drop this line"},
+				{"prop": "bench", "pieces": ["made_settle"], "anchor": "floor", "at": [7.12, 0.78], "facing": 270.0, "height": 1.15, "tint": "none", "evidence": "by hand: FEAT.943, A Large Smial (2461): \"Comfortable furniture rests on soft carpeting\": its twin across the room. Undo: drop this line"}
+			]
+		},
+		"mume:4657997": {
+			"suppress": ["hearth", "shelf"],
+			"hand": [
+				{"prop": "hearth", "pieces": ["single_hearth_stone"], "anchor": "floor", "at": [0.0, 7.06], "facing": 180.0, "height": 1.6, "tint": "none", "evidence": "by hand: FEAT.943, A Comfortable Smial (2431): \"A stone fireplace against a wall is ready to provide warmth in the winter when needed\": the fireplace, laid but not lit, under the chimney of the hill. Undo: drop this line"},
+				{"prop": "chair", "pieces": ["bmh_fur_armchair"], "anchor": "floor", "at": [2.47, 3.53], "facing": 305.0, "height": 1.0, "tint": "none", "evidence": "by hand: FEAT.943, A Comfortable Smial (2431): \"a comfortable hobbit hole\": an easy chair beside the fireplace. Undo: drop this line"},
+				{"prop": "shelf", "pieces": ["single_shelf_weathered_timber"], "anchor": "floor", "at": [-5.23, 7.15], "facing": 180.0, "height": 1.75, "tint": "none", "evidence": "by hand: FEAT.943, A Comfortable Smial (2431): \"A large pantry is visible, and, in classic hobbit tradition, very well stocked\": the pantry: a shelf of crocks. Undo: drop this line"},
+				{"prop": "shelf", "pieces": ["single_shelf_weathered_timber"], "anchor": "floor", "at": [-7.15, 2.26], "facing": 90.0, "height": 1.75, "tint": "none", "evidence": "by hand: FEAT.943, A Comfortable Smial (2431): \"A large pantry is visible, and, in classic hobbit tradition, very well stocked\": the pantry: its second shelf round the corner. Undo: drop this line"},
+				{"prop": "barrel", "pieces": ["rustic_barrel"], "anchor": "floor", "at": [-7.09, 0.14], "facing": 90.0, "height": 0.8, "tint": "none", "evidence": "by hand: FEAT.943, A Comfortable Smial (2431): \"A large pantry is visible, and, in classic hobbit tradition, very well stocked\": the pantry: a barrel. Undo: drop this line"}
+			]
+		},
+		"mume:9558621": {
+			"suppress": ["table", "shelf"],
+			"hand": [
+				{"prop": "table", "pieces": ["made_table_trestle"], "anchor": "floor", "at": [-3.56, 0.0], "facing": 0.0, "height": 0.88, "tint": "none", "evidence": "by hand: FEAT.943, Twofoot's House (2444): \"large table, comfortable chairs, large kitchen, huge cupboards\": the large table. Undo: drop this line"},
+				{"prop": "chair", "pieces": ["ingrove_simple_chair"], "anchor": "floor", "at": [-5.03, 0.85], "facing": 90.0, "height": 0.9, "tint": "none", "evidence": "by hand: FEAT.943, Twofoot's House (2444): \"large table, comfortable chairs, large kitchen, huge cupboards\": a chair at the table. Undo: drop this line"},
+				{"prop": "chair", "pieces": ["ingrove_simple_chair"], "anchor": "floor", "at": [-5.03, -0.85], "facing": 90.0, "height": 0.9, "tint": "none", "evidence": "by hand: FEAT.943, Twofoot's House (2444): \"large table, comfortable chairs, large kitchen, huge cupboards\": a chair at the table. Undo: drop this line"},
+				{"prop": "chair", "pieces": ["ingrove_simple_chair"], "anchor": "floor", "at": [-2.09, 0.85], "facing": 270.0, "height": 0.9, "tint": "none", "evidence": "by hand: FEAT.943, Twofoot's House (2444): \"large table, comfortable chairs, large kitchen, huge cupboards\": a chair at the table. Undo: drop this line"},
+				{"prop": "chair", "pieces": ["ingrove_simple_chair"], "anchor": "floor", "at": [-2.09, -0.85], "facing": 270.0, "height": 0.9, "tint": "none", "evidence": "by hand: FEAT.943, Twofoot's House (2444): \"large table, comfortable chairs, large kitchen, huge cupboards\": a chair at the table. Undo: drop this line"},
+				{"prop": "counter", "pieces": ["ingrove_flour_kitchen_counter"], "anchor": "floor", "at": [1.86, 7.05], "facing": 180.0, "height": 0.85, "tint": "none", "evidence": "by hand: FEAT.943, Twofoot's House (2444): \"large table, comfortable chairs, large kitchen, huge cupboards\": the kitchen: a long worktop along the far wall. Undo: drop this line"},
+				{"prop": "shelf", "pieces": ["single_shelf_weathered_timber"], "anchor": "floor", "at": [7.13, 1.55], "facing": 270.0, "height": 1.9, "tint": "none", "evidence": "by hand: FEAT.943, Twofoot's House (2444): \"large table, comfortable chairs, large kitchen, huge cupboards\": one of the two cupboards. Undo: drop this line"},
+				{"prop": "shelf", "pieces": ["single_shelf_weathered_timber"], "anchor": "floor", "at": [-3.1, 7.13], "facing": 180.0, "height": 1.9, "tint": "none", "evidence": "by hand: FEAT.943, Twofoot's House (2444): \"large table, comfortable chairs, large kitchen, huge cupboards\": the other cupboard. Undo: drop this line"}
+			]
+		},
+		"mume:3814744": {
+			"hand": [
+				{"prop": "rug", "pieces": ["vis612_woven_rug_floor"], "anchor": "floor", "at": [0.0, 0.0], "facing": 90.0, "height": 0.04, "tint": "none", "evidence": "by hand: FEAT.943, Demure Hobbit Home (123205): \"Rather mundane by hobbit standards, it is clean and cozy\": a plain woven rug. Undo: drop this line"},
+				{"prop": "bed", "pieces": ["made_bed_box"], "anchor": "floor", "at": [-6.72, -4.11], "facing": 90.0, "height": 0.75, "tint": "none", "evidence": "by hand: FEAT.943, Demure Hobbit Home (123205): \"Rather mundane by hobbit standards, it is clean and cozy\": a made bed against the wall, as in any hobbit home. Undo: drop this line"},
+				{"prop": "table", "pieces": ["ingrove_simple_table"], "anchor": "floor", "at": [4.45, -2.05], "facing": 90.0, "height": 0.72, "tint": "none", "evidence": "by hand: FEAT.943, Demure Hobbit Home (123205): \"Rather mundane by hobbit standards, it is clean and cozy\": a small table. Undo: drop this line"},
+				{"prop": "chair", "pieces": ["ingrove_simple_chair"], "anchor": "floor", "at": [2.99, -2.05], "facing": 90.0, "height": 0.9, "tint": "none", "evidence": "by hand: FEAT.943, Demure Hobbit Home (123205): \"Rather mundane by hobbit standards, it is clean and cozy\": its chair. Undo: drop this line"}
+			]
+		},
+		"mume:15223154": {
+			"suppress": ["table"],
+			"hand": [
+				{"prop": "table", "pieces": ["ingrove_simple_table"], "anchor": "floor", "at": [4.18, 0.0], "facing": 90.0, "height": 0.74, "tint": "none", "evidence": "by hand: FEAT.943, The Home of Baradoc (104066): \"Teacups and biscuits lie strewn on the modest table\": the modest table, before the large window. Undo: drop this line"},
+				{"prop": "chair", "pieces": ["ingrove_simple_chair"], "anchor": "floor", "at": [2.94, 0.0], "facing": 90.0, "height": 0.9, "tint": "none", "evidence": "by hand: FEAT.943, The Home of Baradoc (104066): \"Teacups and biscuits lie strewn on the modest table\": a chair at the table, turned to the garden. Undo: drop this line"},
+				{"prop": "hearth", "pieces": ["single_hearth_stone"], "anchor": "floor", "at": [0.0, 7.06], "facing": 180.0, "height": 1.6, "tint": "none", "evidence": "by hand: FEAT.943, The Home of Baradoc (104066): \"one can hear the kettle steeping more tea\": the fireplace for the kettle. Undo: drop this line"}
+			]
+		},
+		"mume:574955": {
+			"suppress": ["bed", "shelf"],
+			"hand": [
+				{"prop": "bed", "pieces": ["made_bed_box"], "anchor": "floor", "at": [-6.35, -4.3], "facing": 90.0, "height": 0.75, "tint": "none", "evidence": "by hand: FEAT.943, Pintsize's Modest Hobbit Home (114933): \"The hovel has a small kitchenette, bed, and a small cupboard\": a hobbit's bed against the wall farthest from the door. Undo: drop this line"},
+				{"prop": "counter", "pieces": ["ingrove_flour_kitchen_counter"], "anchor": "floor", "at": [0.9, 7.05], "facing": 180.0, "height": 0.8, "tint": "none", "evidence": "by hand: FEAT.943, Pintsize's Modest Hobbit Home (114933): \"a small kitchenette\": a worktop along the north wall, near the light of the one window. Undo: drop this line"},
+				{"prop": "shelf", "pieces": ["single_shelf_weathered_timber"], "anchor": "floor", "at": [0.9, -7.2], "facing": 0.0, "height": 1.35, "tint": "none", "evidence": "by hand: FEAT.943, Pintsize's Modest Hobbit Home (114933): \"a small cupboard for household essentials\": a low cupboard on the south wall. Undo: drop this line"}
 			]
 		}
 	},

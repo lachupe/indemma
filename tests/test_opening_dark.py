@@ -20,7 +20,7 @@ OWN = {RUNTIME / "render" / "opening_dark.gd"}
 # Unlit near-black fills that are no opening, each with its reason.
 NOT_AN_OPENING = {
     # Durin's Chimney's plate far down its shaft, under the level: "dark only" by design (MAPEDIT.22), never seen as an opening
-    ("src/runtime/world/chimney_shaft.gd", "Color.BLACK"),
+    ("src/runtime/world/chimney_chasm.gd", "Color.BLACK"),
     # a ceiling lost in darkness and the veil under it: the dark under rock (facts.json light.cave_dark, CaveLight's own), no way in
     ("src/runtime/render/cave_light.gd", "UNSEEN"),
 }

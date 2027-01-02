@@ -8,13 +8,14 @@ from collections import Counter
 from dataclasses import replace
 from fractions import Fraction
 from pathlib import Path
+from typing import NamedTuple
 
 ROOT = Path(__file__).resolve().parents[2]
 if not __package__:
     sys.path.insert(0, str(ROOT))
 
 from bake.room_rules.side_records import kit_house
-from tools.house_lab import bree_crowns, burnt, elven_fitted, plan, rough, rough_houses, ruins, shut_bays
+from tools.house_lab import bree_crowns, burnt, door_iron, door_view, elven_fitted, plan, rough, rough_houses, ruins, shut_bays
 from tools.house_lab import parts as P
 from tools.house_lab.plan import Face, Look, Opening, Shared, room
 
@@ -37,6 +38,15 @@ PLINTH_TUCK = 0.3
 JAMB = P.q("0.45")
 BRACE_NEAR = 0.5
 q = P.q
+
+
+class Eaves(NamedTuple):
+    """What the eaves of a house are cut back by, and how much higher its walls stand."""
+    cut: float = 0.0
+    lift: float = 0.0
+
+
+AS_MADE = Eaves()
 
 
 def snapped(value: Fraction) -> Fraction:
@@ -106,6 +116,16 @@ def kind_of(design: kit_house.Design) -> dict:
     return kind | kind.get(design.wall, {})
 
 
+def form_of(design: kit_house.Design) -> str:
+    return "ramshackle" if design.state == "ramshackle" else kind_of(design).get("form", "")
+
+
+def reach_of(design: kit_house.Design) -> float:
+    """How far the eaves of a design stand out from its walls."""
+    form = form_of(design)
+    return rough_houses.EAVES.get(form, 0.0) if form else float(P.COVERINGS[kind_of(design)["roof"][0]].eave_default)
+
+
 def chimney_at_end(rooms, ridge: str) -> tuple[Fraction, Fraction]:
     end = max(rooms, key=lambda r: r.x1 if ridge == "x" else r.z1)
     along = (end.x1 if ridge == "x" else end.z1) - q("2.2")
@@ -113,7 +133,7 @@ def chimney_at_end(rooms, ridge: str) -> tuple[Fraction, Fraction]:
     return (along, across) if ridge == "x" else (across, along)
 
 
-def fixture_of(design: kit_house.Design) -> plan.Fixture:
+def fixture_of(design: kit_house.Design, eaves: Eaves = AS_MADE) -> plan.Fixture:
     kind, dress = kind_of(design), kit_house.kinds()["walls"][design.wall]
     wide, deep = design.spread()
     body = tuple(q(str(v)) for v in (sorted(kind["body"], reverse=wide > deep) if wide != deep else kind["body"]))
@@ -138,7 +158,7 @@ def fixture_of(design: kit_house.Design) -> plan.Fixture:
         design.name, f"plain {design.kind}", (), (*rooms.values(), *upper), shared,
         (*bays, *lookouts(tuple(r for r in upper if r.key not in blind), rooms)), size, ridge,
         chimney=spot if kind["chimney"] or design.hearth else None,
-        family=P.COUNTRY_FAMILY, roof_ends=ends, look=Look(pitch=pitch, covering=covering),
+        family=P.COUNTRY_FAMILY, roof_ends=ends, look=Look(pitch=pitch, covering=covering, eave=q(f"{reach_of(design) - eaves.cut:.2f}") if eaves.cut else None), tall=P.STOREY + q(f"{eaves.lift:.2f}"),
         face=Face(pattern="" if dress["infill"] == "stone" else kind["pattern"], infill=dress["infill"], paint=dress["paint"],
                   windows=kind["shutters"], accent=kind["accent"]),
         stone_to=q(str(dress.get("stone_to", 0))), old=design.old, furnished=False)
@@ -236,9 +256,9 @@ def fallen_of(design: kit_house.Design, body: rough_houses.Body, fixture: plan.F
     return tuple(out)
 
 
-def hand_built(design: kit_house.Design, kind: dict, fixture: plan.Fixture, middle: tuple[float, float], leaves: list[dict]) -> list[dict]:
+def hand_built(design: kit_house.Design, kind: dict, fixture: plan.Fixture, middle: tuple[float, float], leaves: list[dict], eaves: Eaves) -> list[dict]:
     dress = kit_house.kinds()["walls"][design.wall]
-    form = "ramshackle" if design.state == "ramshackle" else kind.get("form", "")
+    form = form_of(design)
     if not form:
         return []
     body = rough_houses.body_of(fixture, middle, leaves, {f"{face}/{x}{z}" for (x, z), face in design.gaps})
@@ -246,21 +266,21 @@ def hand_built(design: kit_house.Design, kind: dict, fixture: plan.Fixture, midd
     if form == "ramshackle":
         wall = design.wall if design.wall in ("sod", "plank") else "daub"
         return rough_houses.ramshackle(design.name, body, wall, rough.SOD if wall == "sod" else colour, infill,
-                                       {"sod": "sod", "plank": "boards"}.get(wall, "thatch"), kind["chimney"])
+                                       {"sod": "sod", "plank": "boards"}.get(wall, "thatch"), kind["chimney"], *eaves)
     if form == "ruin" and design.wall == "plank":
         return burnt.house(design.name, body)
     if form == "ruin":
         return ruins.ruin(design.name, body, infill, RUIN_TONE, design.state == "roofed", design.state == COTTAGE, fallen_of(design, body, fixture, middle))
     if form == "hall":
-        return rough_houses.hall(design.name, body, design.wall, colour or DAUB, infill, design.kind == "hall")
+        return rough_houses.hall(design.name, body, design.wall, colour or DAUB, infill, design.kind == "hall", *eaves)
     if form == "roundhouse":
-        return rough_houses.roundhouse(design.name, body, colour or DAUB, infill)
+        return rough_houses.roundhouse(design.name, body, colour or DAUB, infill, *eaves)
     spans = []
     for held in fixture.rooms:
         if (int(held.key[1]), int(held.key[2])) in design.airy:
             ends = (held.z0, held.z1) if body.turned else (held.x0, held.x1)
             spans.append(tuple(float(v) - middle[1 if body.turned else 0] for v in ends))
-    return rough_houses.shed(design.name, body, spans, float(fixture.look.pitch))
+    return rough_houses.shed(design.name, body, spans, float(fixture.look.pitch), *eaves)
 
 
 def on_front(key: str) -> bool:
@@ -301,9 +321,9 @@ def ground_across(name: str, fixture: plan.Fixture, middle: tuple[float, float],
     return drops, level + [row for row in stands if shape_of(row) not in before]
 
 
-def outside_rows(design: kit_house.Design, fixture: plan.Fixture, doc: dict, middle: tuple[float, float], leaves: list[dict]) -> list[dict]:
+def outside_rows(design: kit_house.Design, fixture: plan.Fixture, doc: dict, middle: tuple[float, float], leaves: list[dict], eaves: Eaves) -> list[dict]:
     kind = kind_of(design)
-    rows = hand_built(design, kind, fixture, middle, leaves) or framed(design, doc, fixture, middle, leaves)
+    rows = hand_built(design, kind, fixture, middle, leaves, eaves) or framed(design, doc, fixture, middle, leaves)
     elven = kit_house.kinds()["walls"][design.wall].get("elven")
     return elven_fitted.dress(design.name, fixture.size, elven, rows) if elven else rows
 
@@ -335,12 +355,12 @@ def at_the_rail(row: dict, stood: list[dict]) -> dict:
     return row | {"origin": [row["origin"][0], min(heights, key=lambda y: abs(y - row["origin"][1])), row["origin"][2]]}
 
 
-def frame_across(design: kit_house.Design, fixture: plan.Fixture, middle: tuple[float, float], leaves: list[dict], rows: list[dict]) -> tuple[list[str], list[dict]]:
+def frame_across(design: kit_house.Design, fixture: plan.Fixture, middle: tuple[float, float], leaves: list[dict], rows: list[dict], eaves: Eaves) -> tuple[list[str], list[dict]]:
     stood = front_frame(rows)
     if not stood:
         return [], []
     walled = replace(fixture, openings=tuple(o for o in fixture.openings if (o.side, o.kind) != (WALL_OF["front"], "door")))
-    stands = front_frame(outside_rows(design, walled, planned(design, walled), middle, leaves))
+    stands = front_frame(outside_rows(design, walled, planned(design, walled), middle, leaves, eaves))
     before = {standing(row) for row in stood}
     stands = [at_the_rail(row, stood) for row in stands if standing(row) in before or row["part"] != "brace" or braced_near(row, stood)]
     after = {standing(row) for row in stands}
@@ -362,23 +382,55 @@ def shut_front(rows: list[dict], leaves: list[dict], changes: dict[str, tuple[li
     return made
 
 
+class Shell(NamedTuple):
+    fixture: plan.Fixture
+    doc: dict
+    leaves: list[dict]
+    rows: list[dict]
+
+
+def built_from(design: kit_house.Design, middle: tuple[float, float], eaves: Eaves) -> Shell:
+    fixture = fixture_of(design, AS_MADE if form_of(design) else eaves)
+    doc = planned(design, fixture)
+    leaves = leaf_rows(doc, middle, "ruined" if design.state == COTTAGE else "")
+    return Shell(fixture, doc, leaves, outside_rows(design, fixture, doc, middle, leaves, eaves))
+
+
+def doorways(rows: list[dict], leaves: list[dict]) -> list[door_view.Doorway]:
+    """Every way into the house with the frame round it, whether a leaf hangs there or not."""
+    found = []
+    for leaf in leaves:
+        side = WALL_OF[leaf["face"]]
+        along = 0 if side in ("north", "south") else 2
+        wide, high, thick = leaf["size"]
+        face = leaf["origin"][2 - along] + sum(OUTWARD[side]) * (LEAF_BACK + thick / 2)
+        found.append(door_view.cased(rows, side, leaf["origin"][along], wide, high, face))
+    return found
+
+
+def ground_bounds(rows: list[dict]) -> list[tuple[float, float]]:
+    held = [at for row in rows if row["shape"] != "anchor" and row["part"] not in OVERHANG for at in corners_of(row)]
+    return [(min(at[k] for at in held), max(at[k] for at in held)) for k in range(3)]
+
+
 def built(name: str) -> dict:
     design = kit_house.Design.read(name)
     kind = kind_of(design)
-    fixture = fixture_of(design)
-    middle = tuple(float(v) / 2 for v in fixture.size)
-    doc = planned(design, fixture)
-    leaves = leaf_rows(doc, middle, "ruined" if design.state == COTTAGE else "")
-    rows = outside_rows(design, fixture, doc, middle, leaves)
-    changes = {"ground": ground_across(name, fixture, middle, leaves, rows), "frame": frame_across(design, fixture, middle, leaves, rows)}
-    leaves = [leaf for leaf in leaves if (leaf_cell(leaf), leaf["face"]) not in design.gaps]
+    middle = tuple(float(v) / 2 for v in fixture_of(design).size)
+    plot = built_from(design, middle, AS_MADE)
+    shell, *settled = door_view.cleared(lambda cut, lift: built_from(design, middle, Eaves(cut, lift)), lambda made: door_view.lacking(made.rows, doorways(made.rows, made.leaves)), reach_of(design))
+    fixture, doc, leaves, rows = shell
+    eaves = Eaves(*settled)
+    changes = {"ground": ground_across(name, fixture, middle, leaves, rows), "frame": frame_across(design, fixture, middle, leaves, rows, eaves)}
+    style = door_iron.style_of(design.wall, design.state == "ramshackle")
+    leaves = [door_iron.mounted(leaf, style, kicked=leaf["face"] != "front") for leaf in leaves if (leaf_cell(leaf), leaf["face"]) not in design.gaps]
     solid = [row for row in rows + leaves if row["shape"] != "anchor"]
-    held = [at for row in solid if row["part"] not in OVERHANG for at in corners_of(row)]
+    bounds = ground_bounds([*plot.rows, *leaves])
     crest = max(at[1] for row in solid for at in corners_of(row))
     rows += leaves
     yard = (kit_house.kinds()["yard"], 0.0, kit_house.kinds()["yard"])
-    low = [round(min(at[k] for at in held) - yard[k], 3) if yard[k] else 0.0 for k in range(3)]
-    size = [round((max(at[k] for at in held) if yard[k] else crest) + yard[k] - low[k], 3) for k in range(3)]
+    low = [round(bounds[k][0] - yard[k], 3) if yard[k] else 0.0 for k in range(3)]
+    size = [round((bounds[k][1] if yard[k] else crest) + yard[k] - low[k], 3) for k in range(3)]
     if "plot" in kind:
         for axis, side in zip((0, 2), kind["plot"], strict=True):
             if low[axis] + yard[axis] < -side / 2 or low[axis] + size[axis] - yard[axis] > side / 2:

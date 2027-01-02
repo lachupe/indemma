@@ -617,7 +617,7 @@
   },
   {
    "wave": 7,
-   "note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): the frames with rock rooms that no wave held. Rooms of built masonry in them keep their walls; data/cave_shell_pilot.json finish says which rooms are rock and which are held to their kit.",
+   "note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): the frames with rock rooms that no wave held. Rooms of built masonry in them keep their walls; data/cave_shell_pilot.json finish says which rooms are rock and which are held to their kit. FEAT.932 (the user, 2027-01-01: \"Cave system is supposed to replace caves, caverns and similar.\") adds two places that are caves by their words: pitch-black-squalor (10364 \"small ridges along the cave wall\", 10365 \"the cold stone walls of this solid chamber\") and underwater-in-the-festering-lake (103988 \"this drifting tunnel\", 103989 \"the sharp and sedimented walls of the cavity\"). Undo: drop the two frames and this line.",
    "frames": [
     "space:a-chamber-hollowed-out-of-the-earth",
     "space:a-prison-cell",
@@ -633,13 +633,15 @@
     "space:gabildum-home",
     "space:in-the-rejuvenated-bruinen",
     "space:large-smooth-cavern-2",
+    "space:pitch-black-squalor",
     "space:savage-garden",
     "space:secluded-village",
     "space:stone-cottage",
     "space:stone-hallway",
     "space:the-catacombs",
     "space:the-chamber-of-secrets",
-    "space:the-old-castle"
+    "space:the-old-castle",
+    "space:underwater-in-the-festering-lake"
    ]
   },
   {

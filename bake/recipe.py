@@ -28,6 +28,7 @@ import shlex
 import sys
 from typing import NamedTuple
 
+from bake import play_zones
 from bake.edges import edge_pieces, transform_edges
 from bake.facts import transform_facts
 from bake.far import land_drawn, land_place_file
@@ -221,7 +222,7 @@ RELEASE_STEPS = {
     "3l": Code(sources=True, data=("data/world/rule_settings.json", way_shape.TABLE, "data/props/ways.json",
                                     "data/vocab/ground_colours.json", "data/vocab/space_kinds.json", "data/house_kit/plot_houses.json",
                                     "data/vocab/room_sizes.json", "data/house_kit/elven_roofs.json", "data/house_kit/mallorn_frames.json", "data/house_kit/beorn_crowns.json",
-                                    "data/house_kit/roof_crowns.json", "data/house_kit/bree_crowns.json", "data/house_kit/fornost_crowns.json", "data/house_kit/outer_crowns.json"), entry="bake.layout_rooms.transform_layout_rooms",
+                                    "data/house_kit/roof_crowns.json", "data/house_kit/bree_crowns.json", "data/house_kit/fornost_crowns.json", "data/house_kit/outer_crowns.json", "data/house_kit/land_plots.json"), entry="bake.layout_rooms.transform_layout_rooms",
                reads=store_reads(transform_layout_rooms.STEP),
                writes=("front_stairs.json", "front_stairs.var", ("store", "layout_room"), ("store", "layout_space"), ("store", "layout_stair"),
                        ("store", transform_layout_rooms.STAIR_FILE), ("store", "layout_storey"), ("store", "layout_land"), ("store", "layout_elevation"), ("store", "layout_rooms.code"))),
@@ -276,8 +277,9 @@ RELEASE_STEPS = {
                writes=TAIL_FILES["7s"] + tuple(("store", kind) for kind in SIDE_KINDS + (wall_pieces.KIND, hand_receipts.book_kind(hand_receipts.SIDES)))),
     "7sy": Code(sources=MAP, data=VERIFY_DATA, entry="bake.tools.verify", reads=world_files(SIDES_VERIFY_FILES) + (("3r", "rooms.json.gz"),), writes=verdicts("sides")),
     "7k": Code(sources=PLACEMENT + (found_layer.REL,), rows=("cave_shell_ways",), entry="bake.cave_shell.step",
+               data=("data/floor_kinds.json", "data/culture_floors.json", "data/render/floor_tiles.json"),
                reads=(WORLD_EDGES,) + tuple(("store", kind) for kind in (way_pieces.END, side_way_pieces.KIND, gate_pieces.KIND, wall_pieces.KIND, shell_pieces.PEOPLE, "room_fact")),
-               writes=TAIL_FILES["7k"] + tuple(("store", kind) for kind in shell_pieces.KINDS)),
+               writes=TAIL_FILES["7k"] + tuple(("store", kind) for kind in (*shell_pieces.KINDS, play_zones.KIND))),
     "7ky": Code(sources=MASONRY, data=VERIFY_DATA, entry="bake.tools.verify", reads=world_files(("cave_shell.bin", "edges.json.gz")), writes=verdicts("caves")),
     "8s": Code(sources=MAP, rows=("way_seat",), entry="bake.ways.seat_pieces", queued=True,
                reads=world_files(land_ways.LAND_FILES) + tuple(("store", kind) for kind in seat_pieces.inputs()),
@@ -296,7 +298,7 @@ RELEASE_STEPS = {
               writes=("overlay.var",) + tuple(("store", kind) for kind in LAYOUT_KINDS)),
     "8p": Code(entry="bake.people_floor", data=tuple(os.path.relpath(hand_layer_files.path_of(layer), PROJECT) for layer in ("layout", "play_zones")),
                reads=tuple(("store", kind) for kind in (land_surface_pieces.kind("land"), "room_fact", "room.pm", "entry",
-                                                     *LAYOUT_KINDS)),
+                                                     play_zones.KIND, *LAYOUT_KINDS)),
                writes=("people_floors.json", "people_floors.var")),
     "8o": Code(
         entry="bake.ground_owners.ground_owners",

@@ -1,0 +1,50 @@
+{
+ "name": "laughing-elf",
+ "who": "the user, 2027-01-01",
+ "rooms": [
+  {
+   "room": "map:1592",
+   "frame": "space:elven-village-2",
+   "at": [
+    101.0,
+    -83.703125,
+    0
+   ],
+   "size": [
+    0.446875,
+    0.40625
+   ],
+   "fields": {
+    "scale": 0.65
+   },
+   "evidence": "FEAT.944, ADR 0621: the two rooms of the Laughing Elf are one house under one roof, 11 x 20 m inside and, both drawn at 0.65, 7.15 x 13 m in the village street. The user, 2027-01-01: \"We fix this with scaling. Khuzur experience showed, that this is required some times when standing still. So 2 rooms gets my ok.\" 1593: \"from the north, you can hear voices and laughter from the people in the bar\". It keeps its north side on the street 1591 and the middle of it. Undo: drop this line, its size and its scale"
+  },
+  {
+   "room": "map:1593",
+   "frame": "space:elven-village-2",
+   "at": [
+    101.0,
+    -84.109375,
+    0
+   ],
+   "size": [
+    0.446875,
+    0.40625
+   ],
+   "fields": {
+    "scale": 0.65
+   },
+   "evidence": "FEAT.944, ADR 0621: the two rooms of the Laughing Elf are one house under one roof, 11 x 20 m inside and, both drawn at 0.65, 7.15 x 13 m in the village street. The user, 2027-01-01: \"We fix this with scaling. Khuzur experience showed, that this is required some times when standing still. So 2 rooms gets my ok.\" 1593: \"from the north, you can hear voices and laughter from the people in the bar\". It stands against the south side of 1592. Undo: drop this line, its size and its scale"
+  },
+  {
+   "room": "map:1588",
+   "frame": "space:elven-village-2",
+   "at": [
+    100.0,
+    -84.0,
+    0
+   ],
+   "evidence": "FEAT.944: the Sleeping Tent keeps its own cell. Without this line it would grow 4.4 m east to the smaller Laughing Elf (1592), which no longer touches it. Undo: drop this line with those of 1592 and 1593"
+  }
+ ]
+}

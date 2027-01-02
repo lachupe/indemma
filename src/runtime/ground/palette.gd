@@ -402,6 +402,16 @@ static func with_values(material: ShaderMaterial, values: Dictionary[StringName,
 	twins.copies[key] = weakref(copy)
 	return copy
 
+static func own_copy(material: ShaderMaterial) -> ShaderMaterial:
+	var values: Dictionary[StringName, Variant] = {}
+	if material.has_meta(TWIN_VALUES):
+		values = values_of(material)
+	var copy := material.duplicate() as ShaderMaterial
+	copy.set_meta(TWINS, null)
+	copy.set_meta(TWIN_OF, root_of(material))
+	copy.set_meta(TWIN_VALUES, values)
+	return copy
+
 static func twins_of(root: ShaderMaterial) -> Twins:
 	if root.has_meta(TWINS):
 		var held: Twins = root.get_meta(TWINS)

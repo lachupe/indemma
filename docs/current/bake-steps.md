@@ -198,7 +198,7 @@ from the cold proof of their split on 12-13; steps ported off Godot on 12-13 fro
 | 8s | ways seated | Python (`bake/layout_py`) | ~75 s, every room decided (author's measurement outside a bake, 2 workers) | the final world files; store `land_answer`, `people`, `layout_stair`, rooms, shell, props, `way_end`, `way_shell_seat` | store `seat.baked_*`, `way_ground_seat`, `way_height` |
 | 8w | way records | Python | 6-10 s | store way kinds, `room_fact`, seat layout, `door`, `edge`, `props_room`, `heights_report`, 7s's receipt book, the surface piece | `ways.json.gz`/`.var`, `hand_receipts.json` **E** |
 | 8 | found land, layout | Python (`bake/layout_py`) | ~125 s | every world file but 7k's and `ground.bin`, 8w, 2p/3l files; props, `shell_room` | `overlay.var` **E**; store `baked_layout`, `baked_ground`, `baked_room`, `baked_space` |
-| 8p | people's floor | Python | 90 s on a loaded machine | store `land_surface.land`, `room_fact`, `room.pm`, `entry`, baked layout and ground; the layout and play zone hand files | `people_floors.json`/`.var` **E** |
+| 8p | people's floor | Python | 90 s on a loaded machine | store `land_surface.land`, `room_fact`, `room.pm`, `entry`, baked layout and ground; the layout and play zone hand files; `play_zones.json` | `people_floors.json`/`.var` **E** |
 | 8o | ground owners | Python | 5 s | world files; store `world_edges.world`, baked layout | `ground_owners.json.gz` **E** |
 | 8i | land inputs | Python | 10-13 s | world files; store baked layout | `land_inputs.bin` **E**; store tiles |
 | 8x | layout export | Python | 8-10 s | store baked layout | `layout.var`, `room_rows.bin` **E**; store `baked_export` |
@@ -649,6 +649,12 @@ Which step writes a world file: `recipe.world_file()` (step 5, or the step `TAIL
   room with a play zone, a room with a bridge deck, a water room and an indoor room get none; nor does a room whose stand
   point is off the floor, under deep water or too steep (the step prints how many). The game keeps such a room's people in
   today's area.
+- **The hand's floors**: a room in `open_floors` of `play_zones_hand.json` gets that row's outline and `"open": true` in place of a
+  measured one, indoor rooms too (`bake/open_floors.py`, FEAT.924). The outline is the line a body's centre may reach. `body` is the
+  radius in map units it was drawn for, at least 0.6, the largest the game stands there. The step stops, with each row, room and
+  reason, when such a room has a play zone or a bridge deck, when its stand point (the hand's player spot, else the middle; a row
+  names none) is off the floor, or when the openings of two open floors joined by an exit do not meet in map units. What a row says alone
+  (a list or a key nothing reads, an outline that crosses itself, has no area or leaves the room) is refused before the bake too (`tools/input_guards.py`).
 - **When**: after 8, which decides where each room is drawn and how large; the land's heights are final since 5. It reads
   pieces alone, so it can run again without the land.
 

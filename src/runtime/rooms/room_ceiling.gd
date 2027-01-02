@@ -178,6 +178,8 @@ static func plan_for(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOve
 		else outline_of_view(view)
 	var kind: String = outline["kind"]
 	var edge: float = outline["edge"]
+	if mapped and WholeHouse.is_open(catalogue, view.id):
+		edge = TypedRead.num(WholeHouse.plan_of(catalogue, view.id), "wall_top") / scale
 	var rise: float = outline["rise"]
 	var room_sides: Array = outline["sides"]
 	var seed: int = absi(view.id.hash())

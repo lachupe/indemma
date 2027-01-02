@@ -55,6 +55,7 @@ var has_away_hinge: bool = false
 var seconds: float = 0.0
 ## The swing under way, or null.
 var tween: Tween = null
+var stones: Array[ShaderMaterial] = []
 
 ## The Door a leaf was hung with, or null for a node that is not a hung leaf.
 static func of(node: Node) -> Door:
@@ -78,3 +79,7 @@ func swung_at(at: float) -> Transform3D:
 	if away:
 		return frame * Transform3D(Basis(-axis, at), away_hinge) * Transform3D(Basis(), -away_hinge) * shut_transform()
 	return frame * Transform3D(Basis(axis, at) * Basis.from_scale(stretch), hinge) * offset
+
+func stone_turn() -> Vector4:
+	var pivot: Vector3 = shut_transform().affine_inverse() * hinge
+	return Vector4(pivot.x, pivot.z, cos(angle), -sin(angle) * axis.y)

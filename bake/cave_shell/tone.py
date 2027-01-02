@@ -9,6 +9,7 @@ from collections import Counter, deque
 
 import numpy as np
 
+from bake.cave_shell import worked
 from bake.room_rules.trunks import TRUNK_INSIDE, tree_words
 
 TONES = {"": (1.0, 1.0, 1.0), "soot": (0.62, 0.59, 0.58), "damp": (0.80, 0.87, 0.92), "rust": (1.14, 0.90, 0.76), "pale": (1.22, 1.19, 1.13)}
@@ -39,7 +40,7 @@ ICE_NOT = re.compile(
     r"|\b(?:shattered|cracked|split|broken|melted)\b[^.;]{0,20}?\bice\b"
     r"|\bice\b[^.;]{0,20}?\b(?:melted|melts|has melted)\b"
 )
-HEWN_FINISHES = ("rough", "finished")
+HEWN_FINISHES = ("rough", "finished", worked.FORM)
 
 
 def stone_of_text(text):
@@ -73,13 +74,7 @@ def weights(f, px, py):
             dx, dy = np.abs(px - cx) - hx, np.abs(py - cy) - hy
             past = np.hypot(np.maximum(dx, 0), np.maximum(dy, 0)) + np.minimum(np.maximum(dx, dy), 0)
             clear = np.minimum(clear, np.clip((past + ICE_IN) / ICE_REACH, 0, 1))
-    out = []
-    for r in f.members:
-        (cx, cy), (hx, hy) = r.centre, r.half
-        away = np.hypot(np.maximum(np.abs(px - cx) - hx * 0.6, 0), np.maximum(np.abs(py - cy) - hy * 0.6, 0))
-        w = 1.0 / (away * away + 1.0) ** 2
-        out.append((r, w if r.stone == "ice" else w * clear))
-    return out
+    return [(r, w if r.stone == "ice" else w * clear) for r, w in zip(f.members, f.stone_weights(px, py), strict=True)]
 
 
 def ice_share(f, px, py):
@@ -97,7 +92,7 @@ def at(f, px, py):
     total, out = np.zeros(px.shape), np.zeros(px.shape + (3,))
     for r, w in weights(f, px, py):
         total += w
-        out += w[..., None] * np.asarray(TONES[r.tone], float) * np.asarray(getattr(r, "tint", (1.0, 1.0, 1.0)), float)
+        out += w[..., None] * np.asarray(TONES["" if worked.is_worked(r) and surface_of(r) != "marble" else r.tone], float) * np.asarray(getattr(r, "tint", (1.0, 1.0, 1.0)), float)
     return out / total[..., None]
 
 
@@ -513,7 +508,7 @@ def dirt_of(room):
     dirt = DIRT
     if getattr(room, "folk", "") or LAIR_WORDS.search(room.name or ""):
         dirt += DIRT_LAIR
-    if room.owner == "finished":
+    if room.owner in ("finished", worked.FORM):
         dirt += DIRT_KEPT
     return float(np.clip(dirt, 0.0, 1.0))
 

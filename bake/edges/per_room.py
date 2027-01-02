@@ -337,11 +337,14 @@ def sums(step, held, pieces, kit_table, lacking=None):
     stood = houses.joined(parts)
     standing = houses.models(stood)
     drawn = {key: value for (kind, key), value in pieces.items() if kind == FRAME}
+    stood_plots = houses.plots(parts)
+    if lacking is None:
+        plots.every_look_worn(stood_plots)
     out = {(edge_pieces.TABLE, "order"): [edge_key(step, made) for made in held.paired()],
            (edge_pieces.TABLE, "kit_table"): kit_table,
            (edge_pieces.TABLE, "unplaced"): exits.unplaced_joined({rid: found["unplaced"] for rid, found in rooms.items()}),
            (edge_pieces.TABLE, "houses"): stood,
-           (edge_pieces.TABLE, "plots"): plots.built(plots.table(houses.plots(parts), drawn, [value for (kind, _key), value in sorted(pieces.items(), key=lambda at: at[0]) if kind == "side_row"],
+           (edge_pieces.TABLE, "plots"): plots.built(plots.table(stood_plots, drawn, [value for (kind, _key), value in sorted(pieces.items(), key=lambda at: at[0]) if kind == "side_row"],
                                                                  plots.sight_of(c, step.overlay, drawn, [value for (kind, _key), value in sorted(pieces.items(), key=lambda at: at[0]) if kind == "edge"])),
                                                      lacking=lacking),
            (edge_pieces.TABLE, "models_inside"): houses.models_inside(parts, standing),

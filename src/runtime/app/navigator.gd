@@ -372,7 +372,9 @@ func step_clear(id: String) -> bool:
 	var actor: EntityView = ports.body.actor
 	if view == null or view.bridge or walker.top_of(id) != null or StandClear.is_free(StandClear.solids(view), actor.bound_for()):
 		return false
-	actor.move_to(walker.player_spot(id, ports.body.came_from()), RoomOccupants.WALK_SECONDS)
+	var towards: Vector3 = walker.aim_again(actor, id, walker.player_spot(id, ports.body.came_from()), RoomOccupants.WALK_SECONDS)
+	if not towards.is_zero_approx():
+		ports.body.set_facing(camera_controller.fps_forward() if ports.body.first_person() else towards)
 	place_people(id)
 	return true
 

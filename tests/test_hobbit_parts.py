@@ -13,7 +13,7 @@ from tools.house_lab import hobbit_parts, hobbit_view, part_mesh
 ROOT = Path(__file__).resolve().parents[1]
 TABLE = json.loads(hobbit_parts.TABLE.read_text(encoding="utf-8"))
 MATERIALS = json.loads((ROOT / "data" / "house_kit" / "materials.json").read_text(encoding="utf-8"))["materials"]
-WHOLE, SHARES = 16000, {"near": 1.0, "middle": 0.5, "far": 0.17}
+WHOLE, SHARES = 19000, {"near": 1.0, "middle": 0.5, "far": 0.17}
 
 
 class HobbitParts(unittest.TestCase):
@@ -99,13 +99,14 @@ class HobbitParts(unittest.TestCase):
             combed = [any(each["surface"] == "trim" for each in self.meshes[f"{house}-roof-{level}"]) for level in SHARES]
             self.assertEqual(combed, [TABLE["looks"][spec["look"]]["roof"][0] != "turf"] * len(combed), house)
 
-    def test_a_door_is_one_surface_with_its_knob_in_the_middle(self):
+    def test_a_door_has_its_metal_apart_and_its_knob_in_the_middle(self):
         for house in TABLE["houses"]:
-            leaf = self.meshes[house + "-leaf"]
-            self.assertEqual([each["surface"] for each in leaf], ["body"], house)
-            points = leaf[0]["vertices"]
-            knob = points[points[:, 2] > points[:, 2].max() - 0.01]
-            self.assertTrue(np.allclose(knob[:, :2].mean(axis=0), 0.0, atol=0.01), house)
+            leaf = {each["surface"]: each for each in self.meshes[house + "-leaf"]}
+            self.assertEqual(set(leaf), {"body", "accent"} if house == "great-house" else {"body", "trim", "accent"}, house)
+            self.assertTrue(np.allclose(leaf["accent"]["vertices"][:, :2].mean(axis=0), 0.0, atol=0.01), house)
+            self.assertLess(np.abs(leaf["accent"]["vertices"][:, :2]).max(), 0.11, house)
+            tops = {surface: each["vertices"][:, 2].max() for surface, each in leaf.items()}
+            self.assertEqual(max(tops, key=tops.get), "accent", house)
 
     def test_a_house_floor_and_its_openings_fit_the_wall(self):
         for house, spec in TABLE["houses"].items():

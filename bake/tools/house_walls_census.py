@@ -13,7 +13,7 @@ from bake.shared import keys, side_key
 from bake.shared.paths import ROOT
 from bake.side_pieces import side_pieces_file, street_rows, wall_owners
 
-EXEMPT = re.compile(r"kit:props/|earth_walls|balustrade|garden-wall|trellis|fence|rail|battlement|cave|hewn|cut-rock")
+EXEMPT = re.compile(r"kit:props/|earth_walls|look/earth|balustrade|garden-wall|trellis|fence|rail|battlement|cave|hewn|cut-rock")
 NATURAL = frozenset(("thicket", "rock", "tuft", "stone", "tree", "reed", "scree", "crown", "mound", "log", "rubble", "ice", "limb",
                      "lip_crag", "snow", "mouth", "step", "cobble"))
 ROLES = ("kit_wall", "kit_door")

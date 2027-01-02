@@ -76,6 +76,8 @@ INPUTS = {
     keyed_table.WALL_ART: "planes",
     "data/world/features.json.gz": "planes",               # land_features.py
     "data/floor_kinds.json": "planes",                     # bake/rooms/room_floors.py: the table of the floors the game has a texture for
+    "data/culture_floors.json": "planes",
+    "data/render/floor_tiles.json": "planes",
     "data/overlays/readings_water.json": "solve",
     "data/overlays/rock_hand.json": "planes",
     "data/overlays/frame_sides_hand.json": "planes",
@@ -86,6 +88,7 @@ INPUTS = {
     "data/house_kit/house_types.json": "planes",
     "data/house_kit/plain_houses.json": "planes",
     "data/house_kit/plot_houses.json": "planes",
+    "data/house_kit/whole_floors.json": "planes",
     "data/house_kit/outer/forts.json": "planes",
     "data/house_kit/outer/homes.json": "planes",
     "data/house_kit/outer/hobbit.json": "planes",
@@ -96,6 +99,7 @@ INPUTS = {
     "data/render/camp_outsides.json": "planes",
     "data/house_kit/street_widths.json": "planes",
     "data/house_kit/outer_crowns.json": "read",
+    "data/house_kit/land_plots.json": "read",
     "data/vocab/room_sizes.json": "read",
     "data/house_kit/elven_roofs.json": "read",
     "data/house_kit/beorn_crowns.json": "read",
