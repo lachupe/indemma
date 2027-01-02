@@ -162,8 +162,10 @@ class Windows(unittest.TestCase):
                     for found, asked in zip(openings(made)[side], wanted, strict=True):
                         self.assertAlmostEqual(found, asked, places=3)
 
-    def test_a_shape_changes_no_place_of_a_window(self):
-        places = [[row["origin"][0] for row in panes(inside(form(windows=windows({"north": 2}, shape=shape))))["north"]] for shape in whole_record.SHAPES]
+    def test_a_shape_changes_no_place_of_a_window_but_those_of_another_bay(self):
+        kept = [shape for shape in whole_record.SHAPES if not whole_plan.RESIZED.get(shape, (1, 0))[1]]
+        self.assertGreater(len(kept), 2)
+        places = [[row["origin"][0] for row in panes(inside(form(windows=windows({"north": 2}, shape=shape))))["north"]] for shape in kept]
         self.assertTrue(all(found == places[0] for found in places))
 
     def test_a_stated_window_on_a_wall_already_taken_is_an_error_and_zero_is_not(self):
@@ -240,6 +242,10 @@ def mix(main: str, patch: object, **more) -> dict:
     return form(roof_cover={"is": {"main": main, "patch": patch}, "ours": "made up"}, **more)
 
 
+def mix_on(side: str, ridge: str) -> dict:
+    return form(roof_cover={"is": {"main": "shingle", "patch": "light_shingle", "on": side}, "ours": "made up"}, ridge=ridge)
+
+
 class Roofs(unittest.TestCase):
     def area(self, pieces: list, *materials: str) -> float:
         return sum(hull.area(plan) for material, plan, _, _ in pieces if not materials or material in materials)
@@ -276,6 +282,19 @@ class Roofs(unittest.TestCase):
         joint = mended_roof.JOINT
         self.assertAlmostEqual(self.area(pieces, "red_brick"), 2 * sum((wide - 2 * joint) * (deep - 2 * joint) for wide, deep in sides), places=2)
         self.assertAlmostEqual(self.area(pieces, mended_roof.JOINT_MATERIAL), 2 * sum(2 * joint * (wide + deep - 2 * joint) for wide, deep in sides), places=2)
+
+    def test_one_section_of_one_slope_is_mended_in_a_lighter_shingle_and_no_other(self):
+        for lay in (inside, outside):
+            pieces = slopes(lay(mix_on("east", ridge="z")))
+            new = [plan for material, plan, _, _ in pieces if material == "weathered_shingle"]
+            self.assertEqual({row[0] for row in pieces}, {"shingle", "weathered_shingle", mended_roof.JOINT_MATERIAL})
+            self.assertGreater(min(point[0] for plan in new for point in plan), 0.0)
+            a, b, near, far = mended_roof.SECTION
+            self.assertAlmostEqual(self.area(pieces, "weathered_shingle", mended_roof.JOINT_MATERIAL) / self.area(pieces), (b - a) * (far - near) / 2, places=3)
+
+    def test_a_section_on_a_side_no_slope_falls_to_is_refused(self):
+        with self.assertRaisesRegex(ValueError, "north"):
+            inside(mix_on("north", ridge="z"))
 
     def test_the_eaves_and_the_ridge_stay_in_the_main_covering(self):
         made = inside(mix("tile", "plank"))

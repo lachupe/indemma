@@ -201,7 +201,90 @@ static func cut(mesh: Mesh, frame: Transform3D, both_ways: bool = false) -> Mesh
 		var copy := cylinder.duplicate() as CylinderMesh
 		copy.rings = maxi(cylinder.rings, ceili(run / SEGMENT) - 1)
 		return copy
-	return mesh
+	return parted(mesh, frame, both_ways)
+
+static func parted(mesh: Mesh, frame: Transform3D, both_ways: bool) -> Mesh:
+	var result := ArrayMesh.new()
+	var changed: bool = false
+	for surface: int in range(mesh.get_surface_count()):
+		if mesh is ArrayMesh and (mesh as ArrayMesh).surface_get_primitive_type(surface) != Mesh.PRIMITIVE_TRIANGLES:
+			return mesh
+		var arrays: Array = GpuReadback.arrays(mesh, surface)
+		if arrays.is_empty() or arrays[Mesh.ARRAY_VERTEX] == null:
+			return mesh
+		var pairs: PackedInt32Array = part_long_edges(arrays, frame, both_ways)
+		for kind: int in [Mesh.ARRAY_VERTEX, Mesh.ARRAY_NORMAL, Mesh.ARRAY_TANGENT, Mesh.ARRAY_COLOR, Mesh.ARRAY_TEX_UV, Mesh.ARRAY_TEX_UV2] as Array[int]:
+			arrays[kind] = with_middles(arrays[kind], pairs)
+		changed = changed or not pairs.is_empty()
+		GpuReadback.add_held(result, Mesh.PRIMITIVE_TRIANGLES, arrays)
+		var material: Material = mesh.surface_get_material(surface)
+		if material != null:
+			result.surface_set_material(result.get_surface_count() - 1, material)
+	return result if changed else mesh
+
+static func part_long_edges(arrays: Array, frame: Transform3D, both_ways: bool) -> PackedInt32Array:
+	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var spots := PackedVector2Array()
+	for vertex: Vector3 in vertices:
+		var at: Vector3 = frame * vertex
+		spots.append(Vector2(at.x, at.z if both_ways else 0.0))
+	var waiting := PackedInt32Array()
+	if arrays[Mesh.ARRAY_INDEX] is PackedInt32Array:
+		waiting = arrays[Mesh.ARRAY_INDEX]
+	if waiting.is_empty():
+		waiting = PackedInt32Array(range(vertices.size()))
+	var pairs := PackedInt32Array()
+	var done := PackedInt32Array()
+	var middles: Dictionary[Vector2i, int] = {}
+	while not waiting.is_empty():
+		var next := PackedInt32Array()
+		for t: int in range(0, waiting.size(), 3):
+			var longest: int = 0
+			var most: float = 0.0
+			for side: int in range(3):
+				var across: Vector2 = (spots[waiting[t + side]] - spots[waiting[t + (side + 1) % 3]]).abs()
+				if maxf(across.x, across.y) > most:
+					most = maxf(across.x, across.y)
+					longest = side
+			var a: int = waiting[t + longest]
+			var b: int = waiting[t + (longest + 1) % 3]
+			var c: int = waiting[t + (longest + 2) % 3]
+			if most <= SEGMENT:
+				done.append_array([a, b, c])
+				continue
+			var edge := Vector2i(mini(a, b), maxi(a, b))
+			if not middles.has(edge):
+				middles[edge] = spots.size()
+				spots.append((spots[a] + spots[b]) * 0.5)
+				pairs.append_array([a, b])
+			next.append_array([a, middles[edge], c, middles[edge], b, c])
+		waiting = next
+	arrays[Mesh.ARRAY_INDEX] = done
+	return pairs
+
+static func with_middles(values: Variant, pairs: PackedInt32Array) -> Variant:
+	if values is PackedVector3Array:
+		var points: PackedVector3Array = values
+		for k: int in range(0, pairs.size(), 2):
+			points.append((points[pairs[k]] + points[pairs[k + 1]]) * 0.5)
+		return points
+	if values is PackedVector2Array:
+		var spots: PackedVector2Array = values
+		for k: int in range(0, pairs.size(), 2):
+			spots.append((spots[pairs[k]] + spots[pairs[k + 1]]) * 0.5)
+		return spots
+	if values is PackedColorArray:
+		var colours: PackedColorArray = values
+		for k: int in range(0, pairs.size(), 2):
+			colours.append(colours[pairs[k]].lerp(colours[pairs[k + 1]], 0.5))
+		return colours
+	if values is PackedFloat32Array:
+		var tangents: PackedFloat32Array = values
+		for k: int in range(0, pairs.size(), 2):
+			for part: int in range(4):
+				tangents.append(tangents[pairs[k] * 4 + part])
+		return tangents
+	return values
 
 static func used_vertices(arrays: Array, count: int) -> PackedByteArray:
 	var used := PackedByteArray()

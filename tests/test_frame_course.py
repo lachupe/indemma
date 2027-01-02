@@ -101,6 +101,19 @@ class Course(unittest.TestCase):
             self.assertTrue(np.all(self.land.water[here] == 0), rid)
             self.assertTrue(np.allclose(self.land.height[here], 0.0, atol=0.05), rid)
 
+    def test_a_bank_reaches_the_floor_beside_it_before_its_edge(self):
+        for east in range(0, 12, 2):
+            rows = {rid: [room[0] + east, *room[1:]] for rid, room in self.rows.items()}
+            land = fl.make(rows, self.facts)
+            floor = np.zeros(land.height.shape, bool)
+            for rid in map(str, range(10, 18)):
+                floor |= mask(land, rows[rid])
+            bank = (land.kind == fl.OPEN) & (land.water == 0) & ~floor
+            for axis, step in ((0, 1), (0, -1), (1, 1), (1, -1)):
+                edge = bank & np.roll(floor, step, axis)
+                self.assertTrue(edge.any())
+                self.assertGreater(float(land.height[edge].min()), -0.05, (east, axis, step))
+
     def test_the_bakes_own_check_finds_no_fault(self):
         self.assertFalse({key: found for key, found in fl.water_faults(self.land, self.rows).items() if found})
 

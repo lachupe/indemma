@@ -70,6 +70,7 @@ func run() -> void:
 	check_meeting_waters()
 	check_smooth_bank()
 	check_shallow_bend()
+	check_bank_heights()
 	check_own_ground()
 	end_test()
 
@@ -122,7 +123,7 @@ func check_smooth_bank() -> void:
 		met[at] = normals[i]
 	check_eq(met.size(), 4, "The four bank points round the bend are compared")
 
-func check_shallow_bend() -> void:
+func slanting_shore(rise: float, spacing: float) -> Dictionary:
 	var wide := 14
 	var deep := 12
 	var waters := PackedByteArray()
@@ -138,8 +139,12 @@ func check_shallow_bend() -> void:
 			var wet := i < 4 + (j >> 1)
 			waters.append(1 if wet else 0)
 			kinds.append(FrameLand.WATER if wet else FrameLand.OPEN)
-			heights.append(-1.0 if wet else 0.2)
-	var offsets := Shore.contour(corners, heights, kinds, waters, wide, deep, 1.0, {1: 0.0}, gradients)
+			heights.append(-1.0 if wet else rise)
+	return Shore.contour(corners, heights, kinds, waters, wide, deep, spacing, {1: 0.0}, gradients)
+
+func check_shallow_bend() -> void:
+	var offsets := slanting_shore(0.2, 1.0)
+	var wide := 14
 	var line: Array[Vector2] = []
 	for j: int in range(4, 9):
 		for i: int in range(1, wide):
@@ -151,6 +156,14 @@ func check_shallow_bend() -> void:
 	for n: int in range(1, line.size() - 1):
 		var turn := absf((line[n] - line[n - 1]).angle_to(line[n + 1] - line[n]))
 		check(turn < deg_to_rad(25.0), "A slanting bank has no steps at %s: %.0f degrees" % [line[n], rad_to_deg(turn)])
+
+func check_bank_heights() -> void:
+	for spacing: float in [1.0, 2.0] as Array[float]:
+		var followed := slanting_shore(0.2, spacing).size()
+		for share: float in [0.3, 0.6, 1.0] as Array[float]:
+			var rise := FrameLand.slope_most(spacing) * share
+			check_eq(slanting_shore(rise, spacing).size(), followed, "A bank the land would slope to has a round shore, %.2f over the water" % rise)
+		check(slanting_shore(FrameLand.slope_most(spacing) + 0.1, spacing).is_empty(), "A cliff over the water keeps its face")
 
 func check_own_ground() -> void:
 	var own := [[Rect2(8.0, -32.0, 16.0, 64.0), Color(0.4, 0.4, 0.3)]]

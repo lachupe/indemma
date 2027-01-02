@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import base64
 import json
 import math
 import re
@@ -15,6 +16,8 @@ sys.path[:0] = [str(ROOT)]
 
 import numpy as np  # noqa: E402
 
+from bake.inputs import hillside_spec  # noqa: E402
+from bake.layout_py import overlay_check  # noqa: E402
 from bake.shared import way_shape  # noqa: E402
 from tests.hill_ground import grounds  # noqa: E402
 from tools.house_lab import lorien_city as city  # noqa: E402
@@ -397,6 +400,38 @@ class LorienRooms(unittest.TestCase):
     def test_a_ladder_that_is_the_way_up_stands_only_once(self):
         self.assertIn("exit up", texts()["mume:10019152"])
         self.assertIn("ladder", read("data/overlays/readings.json")["rooms"]["mume:10019152"]["suppress"])
+
+    def test_the_lawn_stands_on_the_hillside_of_its_town(self):
+        hill = hillside_spec.Hillside(hillside_spec.read()["space:lorien"])
+        west, south, east, north = hill.area
+        centre = read("data/house_kit/mallorn_frames.json")["frames"]["space:lorien"]["centre"]
+        found = 0
+        for group in read("data/house_kit/lorien_city.json")["lawn"]:
+            plants = np.frombuffer(base64.b64decode(group["rows"]), "<i2").reshape(-1, 6)
+            x, y = centre[0] + plants[:, 0] / 20.0 / (2 * HALF), centre[1] - plants[:, 2] / 20.0 / (2 * HALF)
+            on = (x > west) & (x < east) & (y > south) & (y < north)
+            found += int(on.sum())
+            self.assertLess(float(np.abs(plants[on, 1] / 100.0 - hill.height(x[on], y[on])).max(initial=0.0)), 0.1, group["file"])
+        self.assertGreater(found, 0)
+
+    def test_a_way_the_city_draws_keeps_its_arrows_at_the_foot_and_the_head_of_the_stair(self):
+        placed = {"at": [1.0, 2.0], "facing": 90.0, "drawn_by": "city"}
+        self.assertTrue(overlay_check.valid_placement(placed, overlay_check.WAY_PLACEMENT_KEYS))
+        self.assertFalse(overlay_check.valid_placement({**placed, "drawn_by": "nobody"}, overlay_check.WAY_PLACEMENT_KEYS))
+        tree = next(np.array(row["at"]) for row in read("data/house_kit/lorien_city.json")["trees"] if row.get("stair"))
+        frames = read("data/house_kit/mallorn_frames.json")["frames"]
+        foot = re.search(r"\ncoord (-?\d+) (-?\d+)", texts()["mume:4637073"])
+        buried = float(hillside_spec.Hillside(hillside_spec.read()["space:lorien"]).height(int(foot[1]), int(foot[2]))) / parts.STEP_RISE
+        for key, direction, space, step in (("mume:4637073", "up", "space:lorien", parts.STAIR_STEPS - 0.5 - buried), ("mume:4805400", "down", "space:on-a-great-talan", 0.5)):
+            room = re.search(r"\ncoord (-?\d+) (-?\d+)", texts()[key])
+            centre = frames[space]["centre"]
+            way = read("data/overlays/layout_hand.json")["rooms"][key]["place"]["exit:" + direction]
+            self.assertEqual(way["drawn_by"], "city")
+            arrow = np.array((int(room[1]) - centre[0], centre[1] - int(room[2]))) * 2 * HALF + np.array((way["at"][0], -way["at"][1]))
+            turn = -step * parts.STEP_TURN
+            end = tree + np.array((math.cos(turn), -math.sin(turn))) * (parts.STEP_IN + parts.STEP_OUT) / 2
+            self.assertLess(float(np.linalg.norm(arrow - end)), 2.0, key)
+            self.assertGreaterEqual(float(np.linalg.norm(arrow - tree)), parts.STEP_OUT, key)
 
     def test_every_run_of_kerb_stones_is_closed(self):
         for name, paths in (("knot", lorien_grounds.knot_paths()), ("fields", lorien_grounds.field_paths()), ("mirror", lorien_grounds.mirror_paths())):

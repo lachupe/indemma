@@ -5,7 +5,7 @@
   "Sea edges (FIX.69(a)): `side_kinds` sea_edge with `boundaries` none, a land room's side onto open water from the reading's water beside it, the room's words of the sea on that side, or a waterfront's water side.",
   "Finer kinds (Y.10): `side_kinds` cliff, crag, scree, ruin_wall, thorns, wood_edge, brush, fence, bank beside the coarse `boundaries` kind of the same side (cliff/crag/scree rock, ruin_wall stone, the rest hedge), with `height` low or high and `along` (a part of the side) only where the words say so; a cliff where the words say cliff, a crag word a cliff too; a bank (a soft earthen rise, no rock, no drop) where they say slope or bank. A door in open country its name or words call a gate, wicket or fence: `side_kinds` fence or hedge with `gate` true and `boundaries` hedge, on both rooms of the door.",
   "Sides per kind: hedge 1272, rock 2294, sea_edge 94, stone 100.",
-  "Finer kinds: cliff 1871, wood_edge 450, thorns 391, scree 132, bank 76, brush 75, fence 66, fence with a gate 59, ruin_wall 5, hedge with a gate 2."
+  "Finer kinds: cliff 1877, wood_edge 450, thorns 391, scree 132, bank 76, brush 75, fence 66, fence with a gate 59, ruin_wall 5, hedge with a gate 2."
  ],
  "areas": {},
  "regions": {},
@@ -8076,7 +8076,13 @@
    "boundaries": {
     "west": "rock"
    },
-   "note": "reading (tools/readings_sides.py, Y.2, Y.10): west rock from west cliff (stated) \"relief cliff west, above: wall rises on the west\""
+   "note": "reading (tools/readings_sides.py, Y.2, Y.10): west rock from west cliff (stated) \"relief cliff west, above: wall rises on the west\"",
+   "side_kinds": {
+    "west": {
+     "evidence": "cliff (stated) \"relief cliff west, above: wall rises on the west\"",
+     "kind": "cliff"
+    }
+   }
   },
   "mume:13174015": {
    "boundaries": {
@@ -20903,7 +20909,19 @@
     "east": "rock",
     "north": "rock"
    },
-   "note": "reading (tools/readings_sides.py, Y.2, Y.10): east rock from east cliff (stated) \"sheer sides of the Misty\" | north rock from north cliff (stated) \"relief drop sheer drop north into the valley: which lies several thousand\""
+   "note": "reading (tools/readings_sides.py, Y.2, Y.10): east rock from east cliff (stated) \"sheer sides of the Misty\" | north rock from north cliff (stated) \"relief drop sheer drop north into the valley: which lies several thousand\"",
+   "side_kinds": {
+    "east": {
+     "evidence": "cliff (stated) \"sheer sides of the Misty\"",
+     "height": "high",
+     "kind": "cliff"
+    },
+    "north": {
+     "evidence": "cliff (stated) \"relief drop sheer drop north into the valley: which lies several thousand\"",
+     "height": "high",
+     "kind": "cliff"
+    }
+   }
   },
   "mume:3582918": {
    "boundaries": {
@@ -28220,7 +28238,24 @@
     "south": "rock",
     "west": "rock"
    },
-   "note": "reading (tools/readings_sides.py, Y.2, Y.10): east rock from east cliff (stated) \"towering walls surround you\" | south rock from south cliff (stated) \"towering walls surround you\" | west rock from west cliff (stated) \"towering walls surround you\""
+   "note": "reading (tools/readings_sides.py, Y.2, Y.10): east rock from east cliff (stated) \"towering walls surround you\" | south rock from south cliff (stated) \"towering walls surround you\" | west rock from west cliff (stated) \"towering walls surround you\"",
+   "side_kinds": {
+    "east": {
+     "evidence": "cliff (stated) \"towering walls surround you\"",
+     "height": "high",
+     "kind": "cliff"
+    },
+    "south": {
+     "evidence": "cliff (stated) \"towering walls surround you\"",
+     "height": "high",
+     "kind": "cliff"
+    },
+    "west": {
+     "evidence": "cliff (stated) \"towering walls surround you\"",
+     "height": "high",
+     "kind": "cliff"
+    }
+   }
   },
   "mume:6535397": {
    "boundaries": {

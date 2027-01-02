@@ -579,7 +579,7 @@ class Placed(unittest.TestCase):
 
 
 class DeathtrapWays(unittest.TestCase):
-    def _ways(self, rooms, exits, deathtraps, indoor_rooms, held=(), plate_result="kept"):
+    def _ways(self, rooms, exits, deathtraps, indoor_rooms, held=(), plate_result="kept", places=None):
         class Cat:
             def __init__(self):
                 self.rooms = {rid: {"exits": exits.get(rid, {})} for rid in rooms}
@@ -609,7 +609,7 @@ class DeathtrapWays(unittest.TestCase):
                 self.sky = Sky()
 
             def resolve(self, rid):
-                return {}
+                return {"place": (places or {}).get(rid, {})}
 
         class GroundStub:
             def __init__(self):
@@ -677,6 +677,23 @@ class DeathtrapWays(unittest.TestCase):
             safe = safe_ways.placed_ways("1")["down"]
         self.assertTrue(ws.drawn_room_end(safe))
         self.assertFalse(ws.arrow_only(safe))
+
+    def test_a_way_drawn_by_something_else_is_an_arrow_at_both_ends(self):
+        rooms = {"1": {"cell": (0, 0, 0)}, "2": {"cell": (1, 0, 0)}}
+        exits = {"1": {"up": {"to": ["2"], "flags": ["EXIT"]}}, "2": {"down": {"to": ["1"], "flags": ["EXIT"]}}}
+        place = {"at": [3.0, 1.0], "facing": 90.0}
+        for said, arrows in ((place, False), (dict(place, drawn_by="city"), True)):
+            for rid, direction in (("1", "up"), ("2", "down")):
+                made, _ = self._ways(rooms, exits, deathtraps=set(), indoor_rooms=set(), places={rid: {"exit:" + direction: said}})
+                with mock.patch.object(placed_ways.deck_ends, "deck_of", return_value=""), \
+                        mock.patch.object(placed_ways.way_lean, "lean"):
+                    ends = [made.placed_ways("1")["up"], made.placed_ways("2")["down"]]
+                self.assertEqual(all(ws.arrow_only(end) and not ws.drawn_room_end(end) for end in ends), arrows, (rid, said))
+                if arrows:
+                    for end, toward in zip(ends, ("up", "down"), strict=True):
+                        row = way_encode.encode(toward, end)
+                        self.assertTrue(row["arrow"] and "opening_off" not in row and "footprint_off" not in row, row)
+                    self.assertEqual(ends[("1", "2").index(rid)]["at"][:2], place["at"])
 
     def test_indoor_deathtrap_exit_off_plate_draws_no_solid_piece(self):
         rooms = {"1": {"cell": (0, 0, 0)}, "2": {"cell": (0, 0, -1)}}

@@ -484,6 +484,29 @@ def square_taken(decided, carried):
     return was, now, taken
 
 
+def shell_hung(carried, shells):
+    """`carried` less what the cave shell hangs a worked room's leaf by (way_records.set_shell_slabs(), FEAT.932), only where it is that writer's: on
+    a hinge face in a shell's frame, a slab's `seat` of that face with its outline and the opening's one size, any other leaf's `fixed` (and its
+    `cut`) with that face's `near`. Anything else stays and counts as drift."""
+    leaf, faces = carried.get("leaf") or {}, carried.get("faces") or {}
+    hinge = faces.get(leaf.get("hinge")) or {}
+    if not {"seat", "fixed", "cut"} & leaf.keys() or hinge.get("frame") not in shells:
+        return carried
+    seat, opening = leaf.get("seat"), carried.get("opening") or {}
+    if leaf.get("kind") == "slab":
+        size = [opening.get("width"), opening.get("height")]
+        own = (isinstance(seat, dict) and seat.get("face") == leaf["hinge"] and bool(seat.get("rim")) and None not in size and leaf.get("size") == size
+               and not {"fixed", "cut"} & leaf.keys())
+    else:
+        own = seat is None and leaf.get("fixed") is True and "near" in (hinge.get("window") or {})
+    if not own:
+        return carried
+    out = _copy(carried)
+    for field in ("seat", "fixed", "cut"):
+        out["leaf"].pop(field, None)
+    return out
+
+
 def drifted(decided, carried, shells=()):
     """The side ways whose row the edge step decided and the ways file carries otherwise, or that only one of the two files holds."""
     a, b = way_records.sides({"sides": decided}), way_records.sides({"sides": carried})
@@ -491,7 +514,7 @@ def drifted(decided, carried, shells=()):
     for key in a.keys() & b.keys():
         if a[key] == b[key]:
             continue
-        edge, side, taken = square_taken(a[key], b[key])
+        edge, side, taken = square_taken(a[key], shell_hung(b[key], shells))
         cut, free = cut_of(edge) or house_cut(side) or taken, free_framed(side)
         was, now = unstaged(edge, cut, shells, free), unstaged(ring_restored(edge, side), cut, shells, free)
         if plain(was) != plain(now) and not gem_drawn(was, now) and not yard_gated(was, now):

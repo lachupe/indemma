@@ -9,7 +9,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT, os.path.join(ROOT, "tools")]
 import edges_parity  # noqa: E402
 from bake.edges import step as edges  # noqa: E402
-from bake.edges import checks, kinds, records as records_mod  # noqa: E402
+from bake.edges import checks, kinds, per_room, records as records_mod  # noqa: E402
 from bake.shared import gate_tower  # noqa: E402
 from tests.test_edges_land_if import MAPS, NOWHERE, ONE_WAY, ROAD, made_up  # noqa: E402
 
@@ -51,6 +51,16 @@ def found_on(rooms, change, elevation=True):
 
 def lines_of(found, words):
     return [line for line in found if words in line]
+
+SMALL = mock.patch.object(per_room.plots, "every_look_worn")
+
+
+def setUpModule():
+    SMALL.start()
+
+
+def tearDownModule():
+    SMALL.stop()
 
 
 class GateTowers(unittest.TestCase):

@@ -12,6 +12,7 @@ from bake.inputs import open_air
 from bake.shared import world_io
 from bake.shared.grid import CELL_UNITS, LEVEL_HEIGHT
 from bake.side_pieces import side_pieces_file
+from bake.side_pieces.home_clear import EAVE, VERGE
 from tools import see_through
 from tools.house_lab import homes, parts
 
@@ -19,7 +20,6 @@ OUTWARD = {"north": (0.0, 1.0), "south": (0.0, -1.0), "east": (1.0, 0.0), "west"
 FALL = homes.FOOT_DEEP - 0.2
 RISE = homes.FOOT
 DOORSTEP = 0.2
-EAVE, VERGE = 0.45, 0.6
 PATH_WIDE = 2.2
 FAR = 16.0
 PORCH = (1.5, 1.7)

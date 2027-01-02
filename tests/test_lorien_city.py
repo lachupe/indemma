@@ -10,6 +10,7 @@ from itertools import pairwise
 
 import numpy as np
 
+from bake.inputs import hillside_spec
 from tools.house_lab import lorien_city as city
 from tools.house_lab import lorien_parts as parts
 from tools.house_lab import part_mesh
@@ -93,6 +94,16 @@ class TheWall(unittest.TestCase):
                 continue
             here = float(city.off_line(*(np.array([v]) for v in city.spot(cell)), self.ground.line)[0][0])
             self.assertFalse(-7.9 < here < 10.0, (row["id"], here))
+
+    def test_a_room_of_the_hillside_is_ground_however_high_it_stands(self):
+        ground = {row["id"] for row in city.rooms_of("space:lorien").values()}
+        self.assertEqual(hillside_spec.on_map("data/map")["space:lorien"].rooms - ground, set())
+
+    def test_no_tree_of_the_grove_stands_in_a_room_of_the_ground(self):
+        rooms = {row["id"]: city.spot(cell) for cell, row in city.rooms_of("space:lorien").items()}
+        for x, z, *_ in scene()["grove"]:
+            for room, (east, south) in rooms.items():
+                self.assertGreater(max(abs(x - east), abs(z - south)), city.CELL / 2, (room, x, z))
 
     def test_the_bridge_goes_due_south_from_its_room_to_the_road(self):
         for south in (0.0, parts.SPAN_TO):

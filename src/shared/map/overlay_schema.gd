@@ -39,7 +39,8 @@ const GROUPS: Array[String] = ["terrain", "regions", "areas", "rooms", "spaces"]
 
 const ROOM_HALF: float = 8.0
 const PLACEMENT_KEYS: Array[String] = ["at", "facing", "scale"]
-const WAY_PLACEMENT_KEYS: Array[String] = ["at", "facing", "scale", "reach", "size"]
+const WAY_PLACEMENT_KEYS: Array[String] = ["at", "facing", "scale", "reach", "size", "drawn_by"]
+const WAY_DRAWERS: Array[String] = ["city"]
 const PLACED_KEYS: Array[String] = ["prop", "at", "facing", "scale", "origin", "evidence", "n", "where", "amount"]
 const ORIGINS: Array[String] = ["words", "reading", "hand", "seeded", "flag"]
 const DOOR_LOOK_INLAY: String = "inlay"
@@ -1287,6 +1288,8 @@ static func valid_placement(placed: Dictionary, allowed: Array[String]) -> bool:
 			if not finite_number(axis) or absf(float(axis)) > ROOM_HALF:
 				return false
 	if placed.has("facing") and not finite_number(placed["facing"]):
+		return false
+	if placed.has("drawn_by") and not placed["drawn_by"] in WAY_DRAWERS:
 		return false
 	if placed.has("scale"):
 		if not finite_number(placed["scale"]) or float(placed["scale"]) <= 0.0 or float(placed["scale"]) > 4.0:

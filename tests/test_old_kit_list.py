@@ -97,12 +97,36 @@ class OldPlacesList(unittest.TestCase):
 
     def test_a_neighbour_of_a_whole_house_keeps_his_own_wall_on_the_list(self):
         walls = object.__new__(old_kit.Walls)
+        walls.gates = {}
         walls.sky = {"1": "roofed", "2": "roofed", "3": "open"}
         for shell, whole, edge, want in ((set(), {"1"}, "1:east|2:west", ["2"]), ({"2"}, {"1"}, "1:east|2:west", ["2"]), (set(), {"1"}, "1:south|3:north", []),
                                          (set(), {"1", "2"}, "1:east|2:west", []), (set(), set(), "1:east|2:west", ["1", "2"]), ({"2"}, set(), "1:east|2:west", ["1"])):
             walls.shell = shell
             with self.subTest(shell=shell, whole=whole, edge=edge):
                 self.assertEqual(walls.owners(edge, whole), want)
+
+    def test_a_gate_between_shell_rooms_belongs_to_the_end_that_supplies_it(self):
+        edge = "1:east|2:west"
+        import numpy as np
+
+        hall = {"kit": "dwarven_hall", "family": "worked"}
+        rock = {"kit": "", "family": "natural"}
+        row = {"a": "1", "b": "2", "key": edge, "doorway": dict(hall, of="gate_hewn"), "kit_a": rock, "kit_b": hall}
+        head = {"kits": {"meshes": {}}, "meshes": ["kit:arch", "kit:panel"], "roles": ["kit_door", "kit_wall", "kit_mouth"], "edges": [edge]}
+
+        def owners(side, roles=(0, 1), shell=frozenset("12")):
+            record = {"role": np.array(roles), "mesh": np.minimum(roles, 1), "edge": np.zeros(len(roles), dtype=int)}
+            world = types.SimpleNamespace(rooms={key: {"sky": "underground"} for key in "12"}, edges=[side])
+            with patch.object(old_kit.place_walls_census, "read_pieces", return_value=(head, record)), patch.object(old_kit, "laid_shell", return_value=shell):
+                return old_kit.Walls(world, "").owners(edge)
+
+        self.assertEqual(owners(row), ["2"])
+        self.assertEqual(owners(dict(row, kit_a=hall, kit_b=rock)), ["1"])
+        self.assertEqual(owners(row, shell={"2"}), ["1"])
+        self.assertEqual(owners(row, roles=(0, 1, 2)), ["1", "2"])
+        for side in (dict(row, kit_a=hall), dict(row, kit_b=rock), dict(row, kit_a=dict(rock, kit="hewn")),
+                     dict(row, doorway=dict(hall, of="gate")), dict(row, kit_a=None)):
+            self.assertEqual(owners(side), ["1", "2"])
 
     def test_a_lower_storey_is_roofed_old_when_the_one_above_is_not_shown(self):
         rooms = {room: {"look": {}, "culture": "elven", "people": "", "sky": "roofed", "exits": {}} for room in "123"}
@@ -114,9 +138,11 @@ class OldPlacesList(unittest.TestCase):
         with patch.object(old_kit.house_drawers, "roof_reason", return_value=""):
             for clusters, towers, lids, want in ((house, {}, {"2": {}}, {"1": "roof_older"}), (house, {}, {"1": {}, "2": {}}, {}), (lone, {}, {}, {"3": "roof_older"}),
                                                  (lone, {"3": {"placements": [1]}}, {}, {}), (modelled, {}, {}, {})):
-                world = types.SimpleNamespace(rooms=rooms, clusters={"a": clusters}, towers=towers, lids=lids, homes={}, fornost={}, bree={}, plot_rooms=set(), **BARE_LIDS)
+                world = types.SimpleNamespace(rooms=rooms, clusters={"a": clusters}, towers=towers, shelled=set(), lids=lids, homes={}, fornost={}, bree={}, plot_rooms=set(), **BARE_LIDS)
                 with self.subTest(rooms=clusters["rooms"], lids=lids, towers=towers):
                     self.assertEqual(old_kit.old_lids(world), want)
+            world = types.SimpleNamespace(rooms=rooms, clusters={"a": lone}, towers={}, shelled={"3"}, lids={}, homes={}, fornost={}, bree={}, plot_rooms=set(), **BARE_LIDS)
+            self.assertEqual(old_kit.old_lids(world), {}, "the shell model roofs the rooms inside it")
 
     def test_a_whole_house_that_does_not_fit_its_rooms_is_no_house(self):
         plan = {"size": [1, 1], "offsets": [[0, 0], [1, 0]]}
@@ -139,7 +165,7 @@ class OldPlacesList(unittest.TestCase):
         lid = {"frame": "f", "block": "2", "at": {"2": [0, 0, 1, 1]}, "bare": ["1"]}
         with patch.object(old_kit.house_drawers, "roof_reason", return_value=""):
             for lids, want in (({"1": {}}, {}), ({}, {"1": "roof_older", "2": "roof_older"})):
-                world = types.SimpleNamespace(rooms=rooms, clusters={"a": house}, towers={}, lids=lids, homes={}, fornost={}, bree={}, plot_rooms=set(), room_crowns={},
+                world = types.SimpleNamespace(rooms=rooms, clusters={"a": house}, towers={}, shelled=set(), lids=lids, homes={}, fornost={}, bree={}, plot_rooms=set(), room_crowns={},
                                               plain_lids={"of": {"2": "k"}, "roofs": {"k": lid}}, plain_frames=frames)
                 self.assertEqual(old_kit.old_lids(world), want)
 
