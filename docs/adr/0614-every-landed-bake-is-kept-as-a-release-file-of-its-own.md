@@ -40,3 +40,5 @@ The record's world entry names the commit and no branch; the store's address is 
 
 ## Sources
 FEAT.915 (measurements, plan), FIX.2397 (the store's size), FIX.791 and FIX.853 (why two bakes were kept).
+
+Carried out 2027-01-02: the store is the private repository `indemma-release-kit`; `indemma-store` is archived with its history and is never deleted (FIX.2397).
