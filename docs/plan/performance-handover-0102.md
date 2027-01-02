@@ -29,8 +29,8 @@ hands over to a new session under another subscription, because the user archive
 2. After the bake of 2 January, if it ran through without a break: compare its total with bake1231b (2,252 s) and tell the user. Write it into BAKE.107, 200, 248 and 249. bake0101b cannot be used, it ran in parts.
    Look at 8f first (the far view): 642 s on one worker in bake0101b, because 8t ran beside it; 263 s on twelve workers in bake1231b, for 1,088 tiles instead of 1,203. Since 1 January 8f waits for 8t (`AFTER` in `bake/step_schedule.py`, `BAKE_STEPS=2` in arch's machine.conf).
 3. Then plan and price BAKE.121, "A normal bake redoes only the changed tiles". The user agreed to cut it down and to drop its trial bakes. Tell them the price before building.
-4. When a release after 0.6.0 is out that holds the quit window (PERF.320) and the Report button's frame records (FEAT.921), tell the user. They agreed to none of this as a fixed date; ask them to
-   try quitting on the laptop and on Windows, and to send the `frames*` files and the name of the Windows graphics card. Then find the slowdown they saw: "ran around in noc (goto in), went out and FPS went to about 10, for a while."
+4. When a release after 0.6.2 is out, tell the user and ask them to try quitting on the laptop and on Windows (PERF.320), and to send the `frames*` files with the Report button (FEAT.921) and the name of the Windows
+   graphics card. Then find the slowdown they saw: "ran around in noc (goto in), went out and FPS went to about 10, for a while."
 
 ## Where each ticket stands
 
