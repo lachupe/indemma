@@ -122,6 +122,26 @@ static func shown_by(catalogue: MapCatalogue, edge: String, own: int) -> int:
 			shown |= bit_of(catalogue, edge, room)
 	return shown
 
+static func guests_on(catalogue: MapCatalogue, edge: String) -> PackedStringArray:
+	var ends := SidePieces.rooms_of(edge)
+	return PackedStringArray(besides(catalogue, edge).keys().filter(func(room: String) -> bool: return not room in ends))
+
+static func lent_by(catalogue: MapCatalogue, edge: String) -> int:
+	var shown := 0
+	for room: String in guests_on(catalogue, edge):
+		if known(catalogue, room):
+			shown |= bit_of(catalogue, edge, room)
+	return shown
+
+static func hosts_of(catalogue: MapCatalogue, rooms: Array) -> Array[String]:
+	var found: Array[String] = []
+	for edge: String in BuildingIndex.resolved(catalogue, "courses"):
+		for room: String in guests_on(catalogue, edge):
+			if room in rooms:
+				found.append(SidePieces.rooms_of(edge)[0])
+				break
+	return found
+
 static func bit_of(catalogue: MapCatalogue, edge: String, room: String) -> int:
 	return FIRST_BIT << besides(catalogue, edge).keys().find(room)
 

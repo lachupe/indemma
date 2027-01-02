@@ -558,8 +558,11 @@ func check_beside_model(where: String, chunks: SideChunks, edge: String, room: S
 		for key: String in keys:
 			if key != edge and pieces.draws(key):
 				var draw := side_drawn(chunks, key, room)
-				posts += posts_at(draw, joint)
+				var here := posts_at(draw, joint)
+				posts += here
 				draw.free()
+				if here > 0:
+					check_posts_told("%s, on %s" % [where, key], chunks, key, room, other)
 				check_seen_from("%s, on %s" % [where, key], chunks, key, room, other)
 		check(posts == 1, "%s: the %s corner of the model's room keeps one post, not %d" % [where, Grid.SIDES[next], posts])
 
@@ -581,7 +584,31 @@ func check_seen_from(where: String, chunks: SideChunks, edge: String, room: Stri
 	for part: Node in neighbour_holders(draw, whole):
 		check(InsideOnly.shows(part, other), "%s: %s sees its own wall and posts" % [where, other])
 		check(not InsideOnly.shows(part, room) and not InsideOnly.shows(part, ""), "%s: nobody outside the model sees the inside of its wall" % where)
+		var owner := PackedStringArray([other])
+		check_eq(part.get_meta("rooms"), owner, "%s: what is cut away with %s is its own wall and posts" % [where, other])
+		check_eq(part.get_meta(InsideOnly.WALL, PackedStringArray()), owner, "%s: wall and posts ask the roof of %s alone" % [where, other])
+		for off: bool in [true, false]:
+			check_eq(InsideOnly.shows(part, "", "", func(rooms: PackedStringArray) -> bool: return off and rooms == owner), off, "%s: wall and posts show together, the model of %s %s" % [where, other, "cut open" if off else "closed"])
 	draw.free()
+
+func check_posts_told(where: String, chunks: SideChunks, edge: String, room: String, other: String) -> void:
+	var policy := DiscoveryPolicy.of(map)
+	policy.configure(map, {}, true)
+	var draw := side_drawn(chunks, edge, room)
+	var hidden := func(part: Node) -> bool: return TypedRead.flag_of(part.get_meta(SideKitDraw.MASKED_META, false))
+	for told: String in ["", other]:
+		if not told.is_empty():
+			policy.visit(told)
+			draw.follow_discovery()
+		var whole := whole_holders(draw)
+		var posts := neighbour_holders(draw, whole)
+		var known := SharedSides.known(map, other)
+		var said := "%s, %s known" % [where, "nothing" if told.is_empty() else told]
+		check(known or told.is_empty(), "%s: the model's room is known after a visit" % said)
+		check(not posts.is_empty() and posts.all(func(part: Node) -> bool: return hidden.call(part) != known), "%s: the posts of %s are %s" % [said, other, "drawn" if known else "not drawn"])
+		check(whole.all(func(part: Node) -> bool: return hidden.call(part) != pieces.lit(pieces.edge_index[edge], map)), "%s: the wall of %s is drawn only where the player knows it" % [said, room])
+	draw.free()
+	policy.configure(map, {}, false)
 
 func check_kept_wall(where: String, draw: SideDraw, edge: String, other: String, holders: Array[Node]) -> void:
 	var tiles := holders.map(func(part: Node) -> Node: return part.get_parent())
