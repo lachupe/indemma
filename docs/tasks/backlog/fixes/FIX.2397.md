@@ -183,13 +183,16 @@ a trial against a local bare repository made from the real store, before anythin
 
 ### TAKE OVER HERE (2027-01-02, written in case the session "Repository size review" runs out of tokens)
 
-**State.** All code for the move is on main (0821cb0411). Nothing of the move itself is done: `indemma-release-kit` does not exist, the store is still `indemma-store`.
-Waiting for release 0.6.3.
+**State, 2027-01-02 09:20.** The move runs, in two parts agreed with the landing session (board 5b44a28c7dab, 5af523dfbeca). Part 1, steps 3 to 7, now: the private repository exists, the
+history is built (`$S/built`, newest 8eff8f8e444e from the old store's 387258b7e3e9), `push` runs as job `store-fill`. Part 2, steps 8 to 13, only after package bake0102 is on main; the landing
+session says when. Before step 8 then: run `files` again (bake0102 brings a new bundle), `git fetch`, and run `check_new.py` again against the new main (bake0102's props are the newest content, looked up).
+A model push in between makes `clone` refuse: see the traps.
 
 **What the user said.**
 - 2026-12-30: private repository, name `indemma-release-kit`; the general plan is agreed.
 - 2027-01-01: "Land the code, finish the move?", after a list of the steps left (repository made, filled, arch changed over, record landed, old one archived). Taken as the go for them.
-- 2027-01-02: asked whether to go before 0.6.3, with landings and model pushes paused: "Ok, wait." So the move starts after 0.6.3 is published, not before.
+- 2027-01-02: asked whether to go before 0.6.3, with landings and model pushes paused: "Ok, wait."
+- 2027-01-02 about 09:05, which replaces that: "Align with Orga session, when we do this. I think right after current bake, or even right now", "It is quiet right now. Not much can land, bake is running".
 - Standing: no bake for this work, never delete the old repository or anything in `keep/`, no whole-disk searches, only the landing session lands.
 
 **When to start.** The landing session (927ad807-151c-5fc8-8bcf-b5815dc2ebac) promised a board message when 0.6.3 is out (4c3b19c0d665, 2e0ac049ac2d). Or look: `git ls-remote --tags
