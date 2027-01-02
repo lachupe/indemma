@@ -834,8 +834,10 @@ func advance(delta: float) -> void:
 	if not _current_settled:
 		ease_current(wanted, weight)
 	if not _sky_settled:
-		_sky_settled = ease_toward(_sky_current, sky_goal(open_now, wanted), weight)
-		_light_inputs += 1
+		var eased_sky: int = ease_toward(_sky_current, sky_goal(open_now, wanted), weight)
+		_sky_settled = (eased_sky & EASE_MOVING) == 0
+		if (eased_sky & EASE_CHANGED) != 0:
+			_light_inputs += 1
 	follow_light_direction(delta)
 	_lamp_weight = clampf(1.0 - exp(-LAMP_RESPONSE * delta), 0.0, 1.0)
 	if _warm_view != null or _time - _applied_at >= REFRESH or (unlike_applied() and _moved()):
@@ -847,30 +849,42 @@ static func eased(from: float, to: float, weight: float) -> float:
 	var next: float = lerpf(from, to, weight)
 	return to if absf(next - to) <= SETTLED else next
 
-func ease_current(wanted: Dictionary, weight: float) -> void:
-	var settled: bool = ease_toward(current, wanted, weight)
-	_light_inputs += 1
-	_current_settled = settled
+const EASE_CHANGED: int = 1
+const EASE_MOVING: int = 2
 
-static func ease_toward(held: Dictionary, wanted: Dictionary, weight: float) -> bool:
-	var settled: bool = true
+func ease_current(wanted: Dictionary, weight: float) -> void:
+	var state: int = ease_toward(current, wanted, weight)
+	_current_settled = (state & EASE_MOVING) == 0
+	if (state & EASE_CHANGED) != 0:
+		_light_inputs += 1
+
+static func ease_toward(held: Dictionary, wanted: Dictionary, weight: float) -> int:
+	var state: int = 0 if held.size() == wanted.size() else EASE_MOVING
 	for key: String in wanted:
 		if not held.has(key):
 			held[key] = wanted[key]
+			state |= EASE_CHANGED
 		elif held[key] is Color:
+			var before: Color = held[key]
 			var goal: Color = wanted[key]
-			var next: Color = (held[key] as Color).lerp(goal, weight)
+			var next: Color = before.lerp(goal, weight)
 			if next.is_equal_approx(goal):
-				held[key] = goal
+				next = goal
 			else:
+				state |= EASE_MOVING
+			if next != before:
 				held[key] = next
-				settled = false
+				state |= EASE_CHANGED
 		else:
+			var before: float = float(held[key])
 			var to: float = float(wanted[key])
-			var value: float = eased(float(held[key]), to, weight)
-			held[key] = value
-			settled = settled and value == to
-	return settled and held.size() == wanted.size()
+			var next: float = eased(before, to, weight)
+			if next != to:
+				state |= EASE_MOVING
+			if next != before:
+				held[key] = next
+				state |= EASE_CHANGED
+	return state
 
 const STEADY: float = 0.001
 const STEADY_FLOOR: float = 0.0001
