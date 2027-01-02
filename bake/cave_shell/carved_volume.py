@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from bake.cave_shell import mesh, worn
+from bake.cave_shell import mesh, ways, worn
 from bake.cave_shell.carved_mesh import kernel
 from bake.shared import native
 from bake.shared.noise import cell_hash, smoothstep
@@ -33,6 +33,7 @@ ROOF_LOOK = 2.2           # units over the ground from which the roof is looked 
 DRIPS = 0.064             # share of the spots 0.4 units apart where one may hang
 WAY_CLEAR, MIDDLE_CLEAR = 1.3, 1.9     # units off a walking line and a room's middle where no rock comes in lower than HEAD over the ground
 HEAD, CLEAR_EASE = 3.0, 0.6
+OPENED_BY = (1.0, 2.5)     # units off an opening up to which a hidden way's patch has its own rock, and from which the tiles'
 FIGURE = (0.4, 1.2, 2.0)   # units over the ground at which rock stops a figure
 
 
@@ -424,7 +425,8 @@ def dripstones(vol):
 
 
 def volume_of(f, window, rock=None):
-    """The Volume of a storey in a window; of a hidden way's patch, that of the tiles at the patch's edges, so that its rock meets theirs."""
+    """The Volume of a storey in a window; of a hidden way's patch, that of the tiles at the patch's edges, so that its rock meets theirs, but by
+    the opening the patch shows."""
     vol = Volume(f, window, rock)
     if f.tiles is None or not vol.any:
         return vol
@@ -433,7 +435,8 @@ def volume_of(f, window, rock=None):
 
     def within(x, y):
         inside = [off for k, off in enumerate((x - x0, y - y0, x1 - x, y1 - y)) if k not in f.cut_far]
-        return smoothstep(*worn.PATCH_IN, np.minimum.reduce([np.full(np.shape(x), np.inf), *inside]))
+        opened = 1.0 - smoothstep(*OPENED_BY, ways.openings_field(x, y, worn.openings_of(f)))
+        return np.maximum(smoothstep(*worn.PATCH_IN, np.minimum.reduce([np.full(np.shape(x), np.inf), *inside])), opened)
     theirs = Volume(f.tiles, window, None if rock is None else rock[within(rock[:, 0], rock[:, 1]) < 1.0], vol.span)
     return vol.eased(theirs, within(X, Y)) if theirs.any else vol
 

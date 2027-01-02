@@ -23,6 +23,7 @@ from bake.shared import surface_rank, way_shape  # noqa: E402
 from bake.tiles import pack  # noqa: E402
 from bake.tools import cave_shell_census as census  # noqa: E402
 from bake.ways import room_slots, way_columns, way_lean, way_records  # noqa: E402
+from tests.cave_whole import WHOLE, broken  # noqa: E402
 
 
 SIZE = {"hole": [2.0, 2.0], "stairs": [1.8, 5.0], "climb": [2.2, 1.3], "tree": [2.2, 2.2], "ladder": [1.4, 1.3]}
@@ -71,13 +72,14 @@ def middle(box):
 
 
 def ceiling_over(parts, x, z):
-    """The lowest face of the ceiling, its dark sheet or the lid over plan point (x east, z south), None where none covers it."""
+    """The lowest face of the ceiling, its dark sheet or the lid, or of the carved roof, over plan point (x east, z south), None where none covers it."""
     best = None
-    for name in ways.CEILING_PARTS:
+    for name in (*ways.CEILING_PARTS, "walls_high"):
         if name not in parts:
             continue
         v, _n, tri = parts[name]
-        for t in tri:
+        px, pz = v[tri][:, :, 0], v[tri][:, :, 2]
+        for t in tri[(px.min(1) <= x) & (px.max(1) >= x) & (pz.min(1) <= z) & (pz.max(1) >= z)]:
             a, b, c = v[t][:, [0, 2]]
             d = (b[1] - c[1]) * (a[0] - c[0]) + (c[0] - b[0]) * (a[1] - c[1])
             if abs(d) < 1e-9:
@@ -573,7 +575,7 @@ class Cut(unittest.TestCase):
             f = StoreyField(p, 0)
             parts = step.storey_parts(f, p, 0)
             self.assertNotIn("lid", parts, kind)
-            self.assertEqual([len(e) for e in mesh.loose_edges(f, parts)], [0, 0], kind)
+            self.assertEqual(broken(f, p), WHOLE, kind)
             e, n = p.rooms["1"].way_frame.in_plan(p.way_spots[("1", "up")]["at"])
             open_ = packing.one_block(parts)
             self.assertEqual(batches_over(open_, e, -n), [], kind)
@@ -635,7 +637,8 @@ class Cut(unittest.TestCase):
             box = ways.shaft_boxes(p, 0)[0][1]
             chains = ways.rim_loops(whole, ways.cut_shafts(whole, [box]), ways.RIMMED["down"], [box])[0]
             self.assertTrue(any(not closed for _points, closed in chains), "at %s the opening reaches the void" % x)
-            self.assertEqual(len(mesh.loose_edges(f, step.storey_parts(StoreyField(p, 0), p, 0))[0]), 0, "at %s" % x)
+            holes, _folds, *seen = broken(StoreyField(p, 0), p)
+            self.assertEqual([holes, *seen], [0, [], []], "at %s" % x)
 
     def lined_across(self, storeys, voids=()):
         """How many triangles of the lining of a way down close its shaft from end to end on the side where its cut stops, the room's open east
