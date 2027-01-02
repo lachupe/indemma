@@ -6,7 +6,10 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "tests/props_seeding_smoke.gd: no open-air piece of the region lies in a built room, and crates and pots stay"}
+topic_plan: "self"
+fast_check: "tests/props_seeding_smoke.gd"
+deep_check: "landing gate"
 ---
 
 # FIX.2543 — Logs, stumps and stones of the region lie on the floors of built rooms (3914 and about 2900 more)
