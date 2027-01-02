@@ -32,7 +32,11 @@ var mesh_instance := MeshInstance3D.new()
 var _mesh := ArrayMesh.new()
 var _material := ShaderMaterial.new()
 var _seen := WindowSeen.new()
-var _desired: Array[String] = []
+const MAZE: int = 1
+const MIST: int = 2
+
+var _misted: Array[String] = []
+var _kinds: Dictionary[String, int] = {}
 var _rooms: Array[String] = []
 var _built: int = -1
 var _maze: Dictionary[String, Array] = {}
@@ -182,9 +186,24 @@ func building() -> bool:
 func stale(window: MapWindow) -> bool:
 	if _seen.differs(window) or place_allowed() != _place_on:
 		return true
-	if _seen.rooms_moved and window.desired != _desired:
+	if _seen.rooms_moved and misted_of(window) != _misted:
 		return true
 	return _seen.views_moved and built_count(window) != _built
+
+func kind_of(id: String) -> int:
+	var kind: int = _kinds.get(id, -1)
+	if kind < 0:
+		kind = (MAZE if is_maze(id) else 0) | (0 if place_mist(id).is_empty() else MIST)
+		_kinds[id] = kind
+	return kind
+
+func misted_of(window: MapWindow) -> Array[String]:
+	var policy: DiscoveryPolicy = DiscoveryPolicy.of(window.catalogue)
+	var found: Array[String] = []
+	for id: String in window.desired:
+		if kind_of(id) != 0 and policy.mapped(id):
+			found.append(id)
+	return found
 
 func built_count(window: MapWindow) -> int:
 	var count: int = 0
@@ -204,18 +223,16 @@ func rebuild() -> void:
 		_maze.clear()
 	if not is_same(window.catalogue, _seen.catalogue) or not is_same(window.overlay, _seen.overlay):
 		_mist.clear()
+		_kinds.clear()
 	_seen.take(window)
-	_desired = window.desired.duplicate()
-	var policy: DiscoveryPolicy = DiscoveryPolicy.of(window.catalogue)
+	_misted = misted_of(window)
 	_rooms.clear()
 	_place_rooms.clear()
 	_place_on = place_allowed()
-	for id: String in window.desired:
-		if not policy.mapped(id):
-			continue
-		if is_maze(id):
+	for id: String in _misted:
+		if (_kinds[id] & MAZE) != 0:
 			_rooms.append(id)
-		if _place_on and not place_mist(id).is_empty():
+		if _place_on and (_kinds[id] & MIST) != 0:
 			_place_rooms.append(id)
 	_built = built_count(window)
 	sides.clear()
