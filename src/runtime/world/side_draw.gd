@@ -162,16 +162,14 @@ func _process(_delta: float) -> void:
 			pieces.use_shells(TileStore.of(window.catalogue))
 			_shell.follow(pieces.shells(), str(window.active_frame), storeys, window.origin, here, window)
 			_shell.cut_holes(window.views, window.to_global(here), window.catalogue, window.views_serial)
-			var shown_sight: Array[String] = window.wall_fade.shown_sight_rooms(window.sight_rooms) if window.wall_fade != null else window.sight_rooms
-			var hidden_sight: Array[String] = window.wall_fade.hidden_sight_list() if window.wall_fade != null else [] as Array[String]
-			_shell.follow_cells(window.catalogue, storeys, shown_sight, hidden_sight)
+			_shell.follow_cells(window.catalogue, storeys, window.shown_sight_rooms(), window.hidden_sight_list())
 			if window.catalogue.room_table.has(window.current):
 				_shell.clear_to(window.to_global(here) + Vector3.UP)
 			FrameBudget.end(&"side_draw.shell")
 			FrameBudget.begin(&"side_draw.follow")
 			follow_discovery()
 			follow_body(window.current)
-			follow_hidden_sight(window.wall_fade.hidden_sight_rooms if window.wall_fade != null else {})
+			follow_hidden_sight(window.hidden_sight_rooms())
 			follow_inside(window.inside_room(), window.current, roofing.undrawn if roofing != null else Callable(), roofing.walls_state() if roofing != null else 0)
 			FrameBudget.end(&"side_draw.follow")
 			follow_ring(centre, window.budget)

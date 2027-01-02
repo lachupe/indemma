@@ -62,6 +62,20 @@ func storeys_drawn() -> Array[int]:
 	out.assign(range(mini(lowest_storey, horizon.level), house_top() + 1))
 	return out
 
+func shown_sight_rooms() -> Array[String]:
+	return wall_fade.shown_sight_rooms(sight_rooms) if wall_fade != null else sight_rooms
+
+func hidden_sight_list() -> Array[String]:
+	return wall_fade.hidden_sight_list() if wall_fade != null else ([] as Array[String])
+
+func hidden_sight_rooms() -> Dictionary[String, bool]:
+	return wall_fade.hidden_sight_rooms if wall_fade != null else ({} as Dictionary[String, bool])
+
+func shown_sight_storeys() -> Array[int]:
+	if wall_fade != null and catalogue != null:
+		return wall_fade.shown_sight_storeys(catalogue.layout, sight_rooms, sight_storeys)
+	return sight_storeys
+
 var surround_level: int = 0
 var _open_grounds: Dictionary[StringName, Dictionary] = {}
 var body_pin: String = ""

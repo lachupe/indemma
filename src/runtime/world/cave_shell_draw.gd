@@ -50,10 +50,7 @@ func follow(shells: TileStore, frame: String, own: Array[int], origin: Vector3i,
 	FrameBudget.begin(&"cave_shell")
 	var storeys: Array[int] = own
 	if window != null and not window.sight_storeys.is_empty():
-		var extra_storeys: Array[int] = window.sight_storeys
-		if window.wall_fade != null and window.catalogue != null:
-			extra_storeys = window.wall_fade.shown_sight_storeys(window.catalogue.layout, window.sight_rooms, window.sight_storeys)
-		storeys = own + extra_storeys
+		storeys = own + window.shown_sight_storeys()
 	regime = window.view_regime() if window != null else ViewRegime.MAP
 	var inside: bool = regime != ViewRegime.MAP
 	_jobs.poll(TAKEN_A_FRAME)

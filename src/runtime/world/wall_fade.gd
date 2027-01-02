@@ -32,8 +32,6 @@ var _tree_inside: int = 0
 var _shared_for: Array[int] = []
 var _sharing: Array[int] = []
 var _trunk_inside: int = 0
-const SIGHT_ENTER_MARGIN: float = 0.35
-const SIGHT_EXIT_MARGIN: float = 0.95
 
 var over_rooms: Dictionary[String, bool] = {}
 var hidden_sight_rooms: Dictionary[String, bool] = {}
@@ -391,12 +389,12 @@ static func foreground_upper_sight(layout: MapLayout, views: Dictionary, current
 		var rect: Rect2 = layout.rect_of(id)
 		var size := Vector3(rect.size.x * Grid.SIZE, Grid.LEVEL_HEIGHT, rect.size.y * Grid.SIZE)
 		var box := AABB(pos - Vector3(size.x * 0.5, 0.0, size.z * 0.5), size)
-		var margin: float = SIGHT_EXIT_MARGIN if already_hidden.has(id) else SIGHT_ENTER_MARGIN
+		var margin: float = SightCone.Upper.EXIT_MARGIN if already_hidden.has(id) else SightCone.Upper.ENTER_MARGIN
 		if foreground_upper_box(box, camera, focus, margin):
 			found.append(id)
 	return found
 
-static func foreground_upper_box(box: AABB, camera: Camera3D, focus: Vector3, margin: float = SIGHT_ENTER_MARGIN) -> bool:
+static func foreground_upper_box(box: AABB, camera: Camera3D, focus: Vector3, margin: float = SightCone.Upper.ENTER_MARGIN) -> bool:
 	var eye: Vector3 = camera.get_camera_transform().origin
 	if eye.distance_to(focus) <= 0.001:
 		return false
