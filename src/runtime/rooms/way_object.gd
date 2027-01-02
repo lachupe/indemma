@@ -194,12 +194,39 @@ func reseat() -> void:
 	if view != null:
 		frame_node(Placement.view_ground(view))
 
+func house_inset(catalogue: MapCatalogue, seat: String) -> float:
+	var faces := TypedRead.dict(row, "faces")
+	var here := TypedRead.dict(faces, seat)
+	var room := TypedRead.text(here, "room")
+	var facing := TypedRead.text(here, "dir")
+	var own := WholeHouse.set_in(catalogue, room, facing)
+	var side := Grid.SIDES.find(facing)
+	if own > 0.0 or side < 0 or faces.size() != 2 or seat != hinge_of(row) or not shares_leaf() or catalogue.layout == null:
+		return own
+	for other: String in faces:
+		if other == seat:
+			continue
+		var opposite := TypedRead.dict(faces, other)
+		var room_across := TypedRead.text(opposite, "room")
+		var back := TypedRead.text(opposite, "dir")
+		var inset := WholeHouse.set_in(catalogue, room_across, back)
+		if inset <= 0.0 or Grid.SIDES.find(back) != (side + 2) % Grid.SIDES.size():
+			continue
+		var layout := catalogue.layout
+		if layout.frame_of(room) != layout.frame_of(room_across) or not layout.beside(room, side).has(room_across):
+			continue
+		var normal := RectIndex.side_normal(side)
+		var metres := RectIndex.size_basis(layout, room_across) * (normal * inset)
+		return -metres.dot(normal) / (RectIndex.size_basis(layout, room) * normal).dot(normal)
+	return own
+
 func hinge_frame() -> Transform3D:
 	var seat := hinge_of(row)
 	var hinge := TypedRead.dict(TypedRead.dict(row, "faces"), seat)
 	var layout := _catalogue.layout
 	var room := TypedRead.text(hinge, "room")
 	var there := window_transform(hinge, MapLayout.room_scale(layout, room)) * placed_in_city(MallornFrames.gate_of(TypedRead.text(row, "key")), seat)
+	there.origin -= there.basis.z * house_inset(_catalogue, seat)
 	var level := level_of(RectIndex.shape_back_of(layout, room))
 	var mouthed := mouth_seated(there.origin, hinge, mouth_of(_catalogue, hinge), layout.dims_of(room))
 	there.origin = mouthed if mouthed.is_finite() else Vector3(there.origin.x, unbuilt_floor(_catalogue, room, there.origin), there.origin.z)
@@ -406,7 +433,8 @@ static func hang_all(view: Node3D, room_id: String, catalogue: MapCatalogue, ove
 	var holder: Node3D = null
 	var walls: Dictionary = over_walls(catalogue, overlay)
 	for pair: Array in WayRecords.sides_of(catalogue, room_id):
-		var way: WayObject = make(placed(catalogue, TypedRead.dict(WayRecords.sides(catalogue), str(pair[0]))), str(pair[1]), MapLayout.room_scale(catalogue.layout, room_id) if catalogue.layout != null else 1.0)
+		var tall := MapLayout.room_scale(catalogue.layout, room_id) if catalogue.layout != null else 1.0
+		var way := make(placed(catalogue, TypedRead.dict(WayRecords.sides(catalogue), str(pair[0]))), str(pair[1]), tall)
 		if way == null:
 			continue
 		way.over_wall = str(walls.get(str(pair[0]), ""))
@@ -415,7 +443,7 @@ static func hang_all(view: Node3D, room_id: String, catalogue: MapCatalogue, ove
 			holder = Node3D.new()
 			holder.name = HOLDER
 			view.add_child(holder)
-		way.position -= way.basis.z * WholeHouse.set_in(catalogue, room_id, way.direction())
+		way.position -= way.basis.z * way.house_inset(catalogue, way.face)
 		holder.add_child(way)
 		if not way.seat_mouth(catalogue, room_id):
 			way.stand_on(Placement.view_ground(view))
@@ -436,7 +464,7 @@ static func hang_listed(view: MapRoomView, room_id: String, catalogue: MapCatalo
 		if way == null:
 			continue
 		way.hung_over = view.room_build.overlay
-		way.position -= way.basis.z * WholeHouse.set_in(catalogue, room_id, way.direction())
+		way.position -= way.basis.z * way.house_inset(catalogue, way.face)
 		holder.add_child(way)
 		way.stand_on(Placement.view_ground(view))
 		way.frame_node(Placement.view_ground(view))
