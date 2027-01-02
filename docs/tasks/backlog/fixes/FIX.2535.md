@@ -62,3 +62,7 @@ Blockers / unverified: <explicit, or none>
 ## Done, 2027-01-02
 
 Commits 7ae4db6e2f and c4630074ed on mapedit/lorien-bake-0102. Stream rooms the hillside names are one water where their floors meet (frame_hill.meet), the surface and bed follow the lowest ground across the stream in reaches 0.15 apart (frame_course.follow), downhill whatever the words say, level where a room stands and on a pool. Whole map before and after: 617 of 617 spaces byte-identical without the crown. Tests: test_hillside.Streams. No file format change, so the game needs no change; not seen in the game yet, that needs the next bake.
+
+## After the first review, 2027-01-02
+
+First review at 77a8e02812: hold. Four faults, all fixed in 1e26d0e9a8 with a test each in test_hillside.Streams: a stream ending in a waterfall stopped the bake; water stood up to 0.19 over its bank at two points of Lorien (a bank started from its own reach's level, not from the highest water beside it); the top of a raised deck was taken for ground, so the water rose under it; a bridge in the middle of the slope parted the stream. Whole map again: only Lorien's land changes, no water over a bank there. Second review at 70083b157c is running.
