@@ -54,3 +54,7 @@ Found by the reviewer of MAPEDIT.679, from the baked pieces, no picture yet. Roo
 ## Views
 
 Capture rooms: 104165
+
+## Cause and work, 2027-01-02
+
+Laid offline over the whole map: the east side of 104165 now has 14 hedge pieces with tops 1013 to 1060 (raw), the north side 1016 to 1054; before, the east stood at 585 to 861. 103415 south became hedge where it was bramble and rock. Check: tests.test_side_pieces.HedgeRoundACorner.
