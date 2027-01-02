@@ -208,6 +208,9 @@ static func add_held(mesh: ArrayMesh, primitive: Mesh.PrimitiveType, arrays: Arr
 		_retain(mesh, at, arrays)
 
 static func add_held_owned(mesh: ArrayMesh, primitive: Mesh.PrimitiveType, arrays: Array) -> void:
+	if arrays.size() <= Mesh.ARRAY_VERTEX or not arrays[Mesh.ARRAY_VERTEX] is PackedVector3Array \
+			or (arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array).is_empty():
+		return
 	var at: int = mesh.get_surface_count()
 	mesh.add_surface_from_arrays(primitive, arrays)
 	if mesh.get_surface_count() == at + 1:
@@ -617,6 +620,19 @@ static func source_arrays(mesh: Mesh, surface: int) -> Array:
 	if not read.is_empty() and _fits(read, mesh, surface):
 		return read
 	return _cpu_arrays(mesh, surface)
+
+static func surface_triangles(mesh: Mesh) -> Array[Array]:
+	var found: Array[Array] = []
+	for surface: int in range(mesh.get_surface_count()):
+		if surface_primitive(mesh, surface) != Mesh.PRIMITIVE_TRIANGLES:
+			continue
+		var read: Array = source_arrays(mesh, surface)
+		if read.size() <= Mesh.ARRAY_VERTEX or not read[Mesh.ARRAY_VERTEX] is PackedVector3Array:
+			continue
+		var points: PackedVector3Array = read[Mesh.ARRAY_VERTEX]
+		var order: PackedInt32Array = read[Mesh.ARRAY_INDEX] if read.size() > Mesh.ARRAY_INDEX and read[Mesh.ARRAY_INDEX] is PackedInt32Array else PackedInt32Array()
+		found.append([points, order])
+	return found
 
 static func _current(mesh: Mesh, held: Array[Array]) -> bool:
 	if mesh is PrimitiveMesh:

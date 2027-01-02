@@ -28,6 +28,7 @@ var _staged_prefabs: Array[PropPrefabs.StagedPrefab] = []
 var _staged_keys: Dictionary[String, bool] = {}
 var _merge_parts: Array[PropPrefabs.StagedPart] = []
 var _tops_meshes: Array[Mesh] = []
+var _tops_surfaces: Array[Array] = []
 var _tops_seen: Dictionary[int, bool] = {}
 var _tops_results: Array[PackedFloat32Array] = []
 var _merge_task: int = -1
@@ -229,6 +230,7 @@ func prepare_some(until: int, fill: RoomFill = null) -> bool:
 	_staged_keys.clear()
 	_merge_parts.clear()
 	_tops_meshes.clear()
+	_tops_surfaces.clear()
 	_tops_seen.clear()
 	_tops_results.clear()
 	_commit_index = 0
@@ -244,13 +246,11 @@ func _queue_view_tops(view: Node3D) -> void:
 func _queue_tops(mesh: Mesh) -> void:
 	if mesh == null or mesh.has_meta(FloorClear.META):
 		return
-	if not GpuReadback.at_hand(mesh):
-		FloorClear.tops(mesh)
-		return
 	var id: int = mesh.get_instance_id()
 	if not _tops_seen.has(id):
 		_tops_seen[id] = true
 		_tops_meshes.append(mesh)
+		_tops_surfaces.append(GpuReadback.surface_triangles(mesh))
 
 func _run_merge(index: int) -> void:
 	var sp: PropPrefabs.StagedPart = _merge_parts[index]
@@ -259,7 +259,8 @@ func _run_merge(index: int) -> void:
 	sp.entries = []
 
 func _run_tops(index: int) -> void:
-	_tops_results[index] = FloorClear.tops_of_corners(GpuReadback.corners(_tops_meshes[index]))
+	_tops_results[index] = FloorClear.tops_of_surfaces(_tops_surfaces[index])
+	_tops_surfaces[index] = []
 
 func wanted() -> int:
 	return _wanted.size()
@@ -352,8 +353,11 @@ func _name_models(value: Variant) -> void:
 			_name_models(each)
 
 static func _ready_town(piece: String) -> Array[Mesh]:
+	var out: Array[Mesh] = []
 	var mesh: Mesh = TownKit.mesh(piece)
-	return [mesh] if mesh != null else []
+	if mesh != null:
+		out.append(mesh)
+	return out
 
 static func _ready_smial(model: String) -> Array[Mesh]:
 	var out: Array[Mesh] = []

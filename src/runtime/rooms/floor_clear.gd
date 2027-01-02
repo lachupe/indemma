@@ -117,21 +117,26 @@ static func tops_of_arrays(arrays: Array) -> PackedFloat32Array:
 		corners[i] = points[order[i]]
 	return tops_of_corners(corners)
 
+static func tops_of_surfaces(surfaces: Array) -> PackedFloat32Array:
+	var corners := PackedVector3Array()
+	for entry: Variant in surfaces:
+		var surface: Array = entry
+		var points: PackedVector3Array = surface[0]
+		var order: PackedInt32Array = surface[1]
+		if order.is_empty():
+			corners.append_array(points)
+			continue
+		var at: int = corners.size()
+		corners.resize(at + order.size())
+		for i: int in order.size():
+			corners[at + i] = points[order[i]]
+	return tops_of_corners(corners)
+
 static func apply_tops(mesh: Mesh, calculated: PackedFloat32Array) -> void:
 	if mesh == null or mesh.has_meta(META):
 		return
 	PropPrefabs.held().note_tops()
 	mesh.set_meta(META, calculated)
-
-static func collect_meshes(node: Node3D, into: Array[Mesh], seen: Dictionary[int, bool]) -> void:
-	for drawn: MeshInstance3D in drawn_under(node):
-		var mesh: Mesh = drawn.mesh
-		if mesh.has_meta(META):
-			continue
-		var id: int = mesh.get_instance_id()
-		if not seen.has(id):
-			seen[id] = true
-			into.append(mesh)
 
 static func make_ready(node: Node3D) -> void:
 	for drawn: MeshInstance3D in drawn_under(node):

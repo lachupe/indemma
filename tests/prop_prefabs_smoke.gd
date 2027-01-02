@@ -12,6 +12,7 @@ func run() -> void:
 	check_glows()
 	check_tints()
 	check_models_arriving()
+	check_incremental_workers()
 	PropPrefabs.choose(false)
 	end_test(0)
 
@@ -298,6 +299,27 @@ func check_glows() -> void:
 	check((orbs[0].get_child(0) as MeshInstance3D).mesh == (orbs[1].get_child(0) as MeshInstance3D).mesh, "two lamps' glows of a size share one mesh")
 	for node: Node in fires + orbs:
 		node.free()
+
+func check_incremental_workers() -> void:
+	var held := PropPrefabs.new()
+	held.enabled = 1
+	MaterialLibrary.hold(PropPrefabs.HELD, held)
+	var catalogue := MapCatalogue.new()
+	catalogue.index_room({"room_id": "1", "server_id": "", "name": "Room", "attributes": {}, "map_position_enu": [0, 0, 0],
+		"fields": {"terrain": ["FIELD"]}, "exits": {}})
+	var overlay := MapOverlay.new()
+	overlay.look_rule = func(_overlay: MapOverlay, _map: MapCatalogue, _id: String) -> Dictionary:
+		return {"props": ["cauldron:fire", "anvil"]}
+	var ahead := PropsAhead.new()
+	ahead.plan(catalogue, overlay)
+	var steps: int = 0
+	var done: bool = false
+	while not done and steps < 2000:
+		done = ahead.prepare_some(Time.get_ticks_usec())
+		steps += 1
+	ahead.end_workers()
+	check(done and not ahead.planning() and held.size() > 0 and held.tops_made > 0 and held.tops_late == 0,
+		"incremental prepare_some completes with workers and sets tops (%d steps, %d prefabs, %d tops)" % [steps, held.size(), held.tops_made])
 
 func drawn(view: Node) -> Array[MeshInstance3D]:
 	var found: Array[MeshInstance3D] = []

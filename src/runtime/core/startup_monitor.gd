@@ -61,7 +61,7 @@ const STAGES: Array[Dictionary] = [
 	{"id": "rooms", "name": "Nearby rooms", "part": SETTLING, "unit": "rooms",
 		"short": "Detailed nearby rooms · you can move",
 		"explain": "The rooms near the body built in detail, a few a frame, so that the frames keep coming."},
-	{"id": "tiles", "name": "Preparing world", "part": SETTLING, "unit": "floors",
+	{"id": "tiles", "name": "Preparing world", "part": SETTLING, "unit": "",
 		"short": "Floors, props and room data · background",
 		"explain": "Reads baked room tiles on worker threads and prepares room floors, cave shells, props, doorway"
 			+ " pieces and wall facts once ahead, so walking does not stall."},
