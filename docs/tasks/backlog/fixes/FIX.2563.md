@@ -42,3 +42,7 @@ selection_target_smoke, last_teller_smoke, test_default_bindings.py
 ## The door key checked 2027-01-02
 
 The user asked whether the door key sets the right variable. It does: X is '#prompt -value=$door door: #var door=$0'; the open and close keys (Ctrl/Alt+Keypad 5), slots F5-F8, the door row (DoorRow.explicit_word) and the selection all read $door. $door stays when the player changes rooms until Shift+X or another door; that is the recorded behaviour and was not changed. selection_target_smoke now proves it from the key to the sent line.
+
+## Low finding of the review, left open 2027-01-02
+
+T8: the pick is known by a label or is a thing, $target holds another typed word: typing the pick's own word again changes nothing and says nothing. Names and 2.wolf are not affected. No test covers it.
