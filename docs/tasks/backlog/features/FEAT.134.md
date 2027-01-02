@@ -73,3 +73,7 @@ Blockers / unverified: none
 Proposed TODO / changelog text: none
 
 Cleanup 2026-12-01: left open. Its drafts were never filed as separate records (the draft names TEST.n, AGT.n and PERF.n are not record IDs; the PERF.n records in docs/tasks/backlog/perf are other tickets that reuse those numbers, PERF.1 being the load test tour), so there is no list to supersede it by. Split the drafts into FIX/FEAT records, or close this record by a decision.
+
+## Triage against main, 2027-01-02
+
+Each draft checked against main c625f2ff3c by a reader (searches and file headers, confidence marked per row): 9 done, 1 stale, 7 still true (TEST.13 with 15 and 16, 6, 8, 9, 11 and more), 1 unsure (TEST.4). Table with evidence and the list of what is still worth filing: <storage>/topics/reviews-0102/old-drafts-triage.md. No ticket filed from it yet; the unsure ones are settled before this umbrella closes.
