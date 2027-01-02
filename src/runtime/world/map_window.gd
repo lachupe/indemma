@@ -758,7 +758,6 @@ func stream(delta: float) -> void:
 	local_spaces.apply_shells()
 	local_spaces.drop_unawaited_fronts()
 	barrier_preload.poll()
-	edges.sync()
 	_budget_wait -= delta
 	if _budget_wait <= 0.0 and follow_memory and catalogue != null:
 		follow_budget()

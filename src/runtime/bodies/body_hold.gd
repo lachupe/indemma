@@ -26,26 +26,40 @@ func hold() -> void:
 		return
 	to(1.0 if view.first_person else ReadableSize.factor(view.get_viewport().get_camera_3d(), view.global_position))
 
-## Draws the figure's children at `factor`.
 func to(factor: float) -> void:
 	held = factor
-	var written: Dictionary[int, Array] = {}
+	var standing: int = 0
 	for child: Node in view.get_children():
 		var node := child as Node3D
 		if node == null:
 			continue
-		var last: Array = _written.get(node.get_instance_id(), [1.0, node.scale, node.position])
-		var was: float = TypedRead.num_of(last[0])
-		# What the owner gave it: this part's own write undone, or the owner's newer one as it stands.
-		var last_scale: Vector3 = last[1]
-		var last_place: Vector3 = last[2]
-		var own_scale: Vector3 = given(node.scale, last_scale, was)
-		var own_place: Vector3 = given(node.position, last_place, was)
-		if node != view.plate:
-			node.scale = own_scale * factor
-		node.position = own_place * factor
-		written[node.get_instance_id()] = [factor, node.scale, node.position]
-	_written = written
+		standing += 1
+		var id: int = node.get_instance_id()
+		var was: float = 1.0
+		var last_scale: Vector3 = node.scale
+		var last_place: Vector3 = node.position
+		if _written.has(id):
+			var last: Array = _written[id]
+			was = TypedRead.num_of(last[0])
+			last_scale = last[1]
+			last_place = last[2]
+		var scaled: Vector3 = node.scale if node == view.plate else given(node.scale, last_scale, was) * factor
+		var placed: Vector3 = given(node.position, last_place, was) * factor
+		if _written.has(id) and node.scale.is_equal_approx(scaled) and node.position.is_equal_approx(placed):
+			continue
+		node.scale = scaled
+		node.position = placed
+		_written[id] = [factor, node.scale, node.position]
+	if _written.size() > standing:
+		forget_gone()
+
+func forget_gone() -> void:
+	var here: Dictionary[int, bool] = {}
+	for child: Node in view.get_children():
+		here[child.get_instance_id()] = true
+	for id: int in _written.keys():
+		if not here.has(id):
+			_written.erase(id)
 
 ## What an owner gave a child, axis by axis: `now` where it differs from what this part wrote (`written`, at factor `was`),
 ## else that write undone. By axis, since an owner may write one and leave the others (place_model() the body's x and z).

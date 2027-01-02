@@ -264,7 +264,8 @@ static func world_per_pixel(camera: Camera3D, point: Vector3) -> float:
 		return 0.0
 	if camera.projection == Camera3D.PROJECTION_ORTHOGONAL:
 		return camera.size / height
-	var depth: float = maxf(-(camera.global_transform.affine_inverse() * point).z, camera.near)
+	var eye: Transform3D = camera.global_transform
+	var depth: float = maxf(eye.basis.z.dot(eye.origin - point) / eye.basis.z.length_squared(), camera.near)
 	return 2.0 * tan(deg_to_rad(camera.fov) * 0.5) * depth / height
 
 static func pixels_per_unit(camera: Camera3D, label: Label3D) -> float:
