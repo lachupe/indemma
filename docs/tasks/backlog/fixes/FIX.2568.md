@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "test_land_shader.py no longer skips on the test machine and holds size and worst-case reads"}
+topic_plan: "docs/plan/shader-track.md"
+fast_check: "tools/land_shader_size.py --gate fails or refuses loudly on the installed compiler"
+deep_check: "Compile the PERF.288 revision and main with one compiler"
 ---
 
 # FIX.2568 — The land shader's size gate is off on the test machine and counts size only: enforce it and add a count of work per pixel
