@@ -37,6 +37,7 @@ WAY_CLEAR, MIDDLE_CLEAR = 1.3, 1.9     # units off a walking line and a room's m
 HEAD, CLEAR_EASE = 3.0, 0.6
 LOW_OUT, OUT_RISES = 0.9, 1.5     # units rock comes in before the plain wall under HEAD, and how much more a unit of height over it
 OPENED_BY = (1.0, 2.5)     # units off an opening up to which a hidden way's patch has its own rock, and from which the tiles'
+DUG_BY = (0.3, 1.0)        # units a patch's hollow differs from the tiles' from which its own rock begins to be taken, and has
 FIGURE = (0.4, 1.2, 2.0)   # units over the ground at which rock stops a figure
 
 
@@ -455,7 +456,7 @@ def dripstones(vol):
 
 def volume_of(f, window, rock=None):
     """The Volume of a storey in a window; of a hidden way's patch, that of the tiles at the patch's edges, so that its rock meets theirs, but by
-    the opening the patch shows."""
+    the opening the patch shows and where it digs a passage they do not have."""
     vol = Volume(f, window, rock)
     if f.tiles is None or not vol.any:
         return vol
@@ -465,7 +466,9 @@ def volume_of(f, window, rock=None):
     def within(x, y):
         inside = [off for k, off in enumerate((x - x0, y - y0, x1 - x, y1 - y)) if k not in f.cut_far]
         opened = 1.0 - smoothstep(*OPENED_BY, ways.openings_field(x, y, worn.openings_of(f)))
-        return np.maximum(smoothstep(*worn.PATCH_IN, np.minimum.reduce([np.full(np.shape(x), np.inf), *inside])), opened)
+        flat = np.ravel(x), np.ravel(y)
+        dug = smoothstep(*DUG_BY, np.nan_to_num(np.abs(f(*flat) - f.tiles(*flat)), nan=0.0, posinf=0.0).reshape(np.shape(x)))
+        return np.maximum.reduce([smoothstep(*worn.PATCH_IN, np.minimum.reduce([np.full(np.shape(x), np.inf), *inside])), opened, dug])
     theirs = Volume(f.tiles, window, None if rock is None else rock[within(rock[:, 0], rock[:, 1]) < 1.0], vol.span)
     return vol.eased(theirs, within(X, Y)) if theirs.any else vol
 

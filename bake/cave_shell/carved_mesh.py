@@ -10,9 +10,9 @@ from bake.cave_shell import mesh, ways, worn
 from bake.cave_shell.distinct import distinct
 from bake.shared import native
 
-ERROR = 0.05              # units the thinned surface may leave the fine one
-LONGEST = 3.0             # units of its longest side
-TONE_COST = 0.04          # units of error a whole step of shade counts as
+ERROR = 0.1               # units the thinned surface may leave the fine one
+LONGEST = 4.0             # units of its longest side
+TONE_COST = 0.08          # units of error a whole step of shade counts as
 SKIRT = 0.7               # units back into the rock of the strip along a seam's edges
 RAYS = 128
 BEHIND = 2.0              # units ahead past a triangle's back within which rock still stops the eye
@@ -20,6 +20,7 @@ EYE = 1.7
 EYES_APART, MENDS = 4.0, 3
 CUT_CLEAR = 1.5           # units off the cut of a hidden way's patch within which no plain rock is put back
 WALK_STEP, WALK_HIGH = 1.5, (0.6, 1.2, 2.0)     # units between the points of a way, and over the ground, at which it is looked along
+WALK_SLACK, WALK_ROOF = 0.2, 0.5     # units over a look and under it between which a plain roof that hangs there bars the way already
 WALK_STEEP = 2.0          # units up a unit along over which a way's line meets a cliff nobody walks
 WALK_STOPS = ("walls", "walls_high", "ceiling", "dark", "rim", "cap")
 WAYS_SEEN = tuple((np.cross(ahead, up), np.array(up), np.array(ahead)) for ahead, up in (
@@ -213,9 +214,10 @@ def blocked(f, plain, parts):
         mine = near(v, tri, low, high)
         if not len(mine):
             continue
-        was = near(pv, pt, low, high)
+        was = near(pv, pt, low - [0, WALK_ROOF, 0], high + [0, WALK_SLACK, 0])
         found += [tuple(np.round((a + b) / 2, 1).tolist()) for a, b in itertools.pairwise(line)
-                  if (upright or abs(b[1] - a[1]) <= WALK_STEEP * np.hypot(b[0] - a[0], b[2] - a[2])) and met(v, mine, a, b) and not met(pv, was, a, b)]
+                  if (upright or abs(b[1] - a[1]) <= WALK_STEEP * np.hypot(b[0] - a[0], b[2] - a[2])) and met(v, mine, a, b) and not met(pv, was, a, b)
+                  and not any(met(pv, was, p - [0, WALK_ROOF, 0], p + [0, WALK_SLACK, 0]) for p in (a, (a + b) / 2, b))]
     return found
 
 
