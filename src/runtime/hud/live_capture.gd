@@ -240,17 +240,19 @@ func any_line_of(items: Array[Dictionary]) -> RegEx:
 	for item: Dictionary in items:
 		var wanted_line: RegEx = item["line"]
 		parts.append("(?:%s)" % wanted_line.get_pattern())
-	var made := RegEx.new()
-	return made if made.compile("(?|%s)" % "|".join(parts), false) == OK else null
+	return compiled("(?|%s)" % "|".join(parts))
 
 func pattern(id: String, text: String) -> RegEx:
 	if text.is_empty():
 		return null
-	var made := RegEx.new()
-	if made.compile(text, false) != OK:
+	var made: RegEx = compiled(text)
+	if made == null:
 		problems.append("%s: the pattern '%s' does not compile" % [id, text])
-		return null
 	return made
+
+func compiled(text: String) -> RegEx:
+	var made := RegEx.new()
+	return made if made.compile(text, false) == OK else null
 
 func load_status() -> void:
 	var path: String = root.path_join(STATUS_FILE)
