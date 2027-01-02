@@ -1562,6 +1562,16 @@ def framed_side(f, side, built):
     return side_window(f, side, built)[0] is not None
 
 
+def worked_side(f, side, step, built):
+    """Whether the shell room behind `side` (`step` the way into it) is worked stone (f.worked) opening onto a room floored by a drawn model (place.model_floors):
+    its mouth stays straight and takes no natural cave lip."""
+    if not f.worked or built.id not in f.place.model_floors:
+        return False
+    x = ((side[0] + side[2]) / 2.0 + step[0] * GRID) / fields.CELL
+    y = ((side[1] + side[3]) / 2.0 + step[1] * GRID) / fields.CELL
+    return any(r.west <= x <= r.west + r.width and r.south <= y <= r.south + r.height for r in f.worked)
+
+
 def arch_of(f, side, built):
     """(half its width, the height of its head) in plan units of the built room's arch in the middle of `side`, which the rock closes round (rock_round_arch()); None
     where the built room keeps no wall of its own there or nothing stands in its way. The head is measured from the cave's floor, where the way is walked
@@ -1826,7 +1836,7 @@ def jambs(f, seed=SEED, wall=None, cuts=(), rows=None):
 
     shafts = [box for _k, box in shaft_boxes(f.place, f.storey)]
     if rows is None:
-        rows = [(step, side, built.floor, ways, framed_side(f, side, built), bool(ways), along_a_deck(f, side, step),
+        rows = [(step, side, built.floor, ways, framed_side(f, side, built) or worked_side(f, side, step, built), bool(ways), along_a_deck(f, side, step),
                  0.0 if built.id in f.place.banks else joins.PROUD, True, arch_of(f, side, built)) for step, side, built, ways in fields.closing_rows(f.place, f.storey)]
     for step, side, ground, ways, framed, rough, thin, proud, lined, arch in rows:
         if f.window is not None and not (side[0] <= f.window[2] and side[2] >= f.window[0] and side[1] <= f.window[3] and side[3] >= f.window[1]):

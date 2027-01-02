@@ -257,6 +257,8 @@ func begin_build(catalogue: MapCatalogue, overlay: MapOverlay, room_id: String, 
 		set_meta(DrawnGround.WET_FLOOR, DrawnGround.beach_wet.bind(catalogue.layout, id))
 	if surfaced:
 		Placement.keep_land(self, catalogue.layout)
+		if roof_walk == null and BakedRooms.flag(catalogue, id, "wharf") and DrawnGround.water_decked(catalogue.layout, id):
+			set_meta(DrawnGround.WALKED_FLOOR, DrawnGround.deck_height)
 	sky = BakedRooms.look_sky(catalogue, id)
 	ceiled = BuildingIndex.sky_over(catalogue, id) != BakedRooms.OPEN
 	lidded = index != null and not index.key_of(id).is_empty()

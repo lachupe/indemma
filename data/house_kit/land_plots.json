@@ -1,7 +1,9 @@
 {
-  "evidence": "FEAT.933, House Kit 2027-01-01. Two single-room pasture houses retain their surveyed 7 m square at the south end of the field. Enter through the north wall. The abandoned cottage (FEAT.944, 2027-01-01) keeps its 7 m square at the west edge of its clearing. Enter through the east wall. Remove a row with its whole-house plans to restore the miniature.",
+  "evidence": "FEAT.933, House Kit 2027-01-01. Two single-room pasture houses retain their surveyed 7 m square at the south end of the field. Enter through the north wall. The abandoned cottage (FEAT.944, 2027-01-01) keeps its 7 m square at the west edge of its clearing. Enter through the east wall. The lumberjack's hut and the abandoned hut (FEAT.944, 2027-01-02) keep their 7 m squares north of the road. Enter both through the south wall. Remove a row with its whole-house plans to restore the miniature.",
   "spaces": {
     "space:inside-a-cottage": {"room": "104543", "front": "104542", "way": "west", "plot": [492.5, -82.21875, 0.4375, 0.4375, 0], "replaces": ["res://data/house_kit/plain/cottage-stone-old-0.0.front.json"]},
+    "space:lumberjack-s-hut-2": {"room": "118007", "front": "118003", "way": "north", "plot": [216.78125, -78.9375, 0.4375, 0.4375, 0], "replaces": ["res://data/house_kit/plain/hut-plank-kept-0.0.hearth.front.json"]},
+    "space:an-abandoned-hut-2": {"room": "105513", "front": "105461", "way": "north", "plot": [479.78125, -126.9375, 0.4375, 0.4375, 0], "replaces": ["res://data/house_kit/plain/hut-plank-ramshackle-0.0.front.json"]},
     "space:herder-s-lodge": {"room": "104817", "front": "104575", "way": "south", "plot": [495.78125, -78.5, 0.4375, 0.4375, 0], "replaces": ["res://data/house_kit/plain/cabin-plank-kept-0.0.front.json"]},
     "space:shepherd-s-home": {"room": "110528", "front": "110492", "way": "south", "plot": [66.78125, -89.5, 0.4375, 0.4375, 0], "replaces": ["res://assets/props/meshy-houses/Village_Timber.glb", "res://data/house_kit/plain/hut-elven_timber-old-0.0.front.json"]}
   }

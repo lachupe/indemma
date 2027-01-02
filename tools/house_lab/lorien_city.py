@@ -552,7 +552,7 @@ def scene():
             "water": {"level": parts.WATER_LEVEL, "half": parts.STREAM_HALF, "lines": stream(ground)},
             "trees": tree_rows(),
             "stair": {"high": parts.HIGH, "steps": parts.STAIR_STEPS, "rise": parts.STEP_RISE, "turn": round(parts.STEP_TURN, 6)},
-            "grown": parts.TREE_SCALE, "near_to": NEAR_TO, "mid_to": MID_TO, "grove": grove(rng, ground, rooms), "lawn": lawn(rng, ground, rooms),
+            "near_to": NEAR_TO, "mid_to": MID_TO, "grove": grove(rng, ground, rooms), "lawn": lawn(rng, ground, rooms),
             "forest": {**forest(line, ground), "sheet": sheet(line), "river": ribbon(line)}}
 
 

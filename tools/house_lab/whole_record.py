@@ -11,7 +11,7 @@ from tools.house_lab.whole_openings import SIDES
 
 SOURCES = ("words", "ours", "drawn", "elsewhere")
 UNSOURCED = ("key", "not_shown")
-SHAPES = ("rectangular", "round", "narrow", "square")
+SHAPES = ("rectangular", "round", "narrow", "square", "broad", "tiny")
 OPEN = "open"
 KINDS = ("barn", "building", "cabin", "cottage", "farmhouse", "hideaway", "home", "house", "hut", "pigsty", "shack", "shed", "shelter", "shop", "stable", "tavern")
 WALLS = ("log", *(infill for infill in P.INFILLS if infill))
@@ -52,10 +52,10 @@ def text(value: object) -> bool:
 
 
 def covers(value: object) -> bool:
-    """One covering, or a main one and what it is mended with: one material or several, each named once."""
+    """One covering, or a main one and what it is mended with: one material or several, each named once, and with `on` the side whose slope has one section mended."""
     if not isinstance(value, dict):
         return isinstance(value, str) and value in P.COVERINGS
-    if set(value) != {"main", "patch"} or value["main"] not in mended_roof.MAINS:
+    if set(value) - {"on"} != {"main", "patch"} or ("on" in value and value["on"] not in SIDES) or value["main"] not in mended_roof.MAINS:
         return False
     mends = value["patch"] if isinstance(value["patch"], list) else [value["patch"]]
     return bool(mends) and all(isinstance(mend, str) and mend in mended_roof.MENDS and mend != value["main"] for mend in mends) and len(set(mends)) == len(mends)
@@ -96,9 +96,11 @@ FIELDS: dict[str, tuple[Callable[[object], bool], str]] = {
     "trunks": (lambda value: isinstance(value, list) and len(value) > 1 and all(map(colour, value)) and len(set(value)) == len(value), "two or more tones, each six hexadecimal digits in lower case"),
     "trunk_tables": (lambda value: bool(value) and by_side(lambda count: whole(count) and count > 0)(value), "a whole number from 1 for each named side"),
     "mirror": SIDE,
+    "puddle": (lambda value: isinstance(value, dict) and set(value) == {"at", "wide"} and isinstance(value["at"], list) and len(value["at"]) == 2 and all(map(number, value["at"])) and number(value["wide"]) and value["wide"] > 0, "a place `at` and how `wide` it is"),
     "trough": (lambda value: isinstance(value, dict) and set(value) == {"at", "long"} and isinstance(value["at"], list) and len(value["at"]) == 2 and all(map(number, value["at"])) and number(value["long"]) and value["long"] > 0, "a place `at` and how `long` it is"),
     "shutters": one_of("", *P.PAINTS),
     "hearth": SIDE,
+    "stove_depth": METRES,
     "chimney": SIDE,
     "shelves": SIDE,
     "work_bay": SIDE,
@@ -168,6 +170,8 @@ def checked(room: str, form: dict, text_of: Callable[[str], str] | None = None) 
         raise refused(room, "trunk_tables", form["trunk_tables"]["is"], "no trunk stands in the wall to cut them from")
     if "windows" in form and "window_shape" in form and ("shape" in form["windows"] or any(isinstance(said, dict) and "shape" in said for said in form["windows"]["is"].values())):
         raise refused(room, "window_shape", form["window_shape"]["is"], "windows already says the shape")
+    if "stove_depth" in form and "hearth" not in form:
+        raise refused(room, "stove_depth", form["stove_depth"]["is"], "the stove needs a hearth")
     if "chimney" in form and form["chimney"]["is"] == form.get("hearth", {}).get("is"):
         raise refused(room, "chimney", form["chimney"]["is"], "the hearth of this wall has its own")
     if isinstance(form.get("roof_cover", {}).get("is"), dict) and form.get("wall_pattern", {}).get("is") in ("patched", "squared"):
@@ -207,6 +211,12 @@ def cover_asked(form: dict) -> tuple[str, tuple[str, ...]]:
     if isinstance(said, str):
         return said, ()
     return said["main"], tuple(said["patch"]) if isinstance(said["patch"], list) else (said["patch"],)
+
+
+def mended_side(form: dict) -> str:
+    """The side whose slope has the one mended section; none where the patches lie on every slope."""
+    said = form["roof_cover"]["is"]
+    return said.get("on", "") if isinstance(said, dict) else ""
 
 
 def windows_asked(form: dict) -> dict[str, Asked]:

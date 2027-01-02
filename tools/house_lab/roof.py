@@ -177,7 +177,7 @@ class RoofBuilder:
             self.lay_fields(r)
         self.find_valleys()
         self.broken = broken_roof.BrokenRoof(self, fixture.broken) if fixture.broken else None
-        self.mended = mended_roof.MendedRoof(self, fixture.mended) if fixture.mended else None
+        self.mended = mended_roof.MendedRoof(self, fixture.mended, fixture.mended_on) if fixture.mended else None
         if self.step and not any(self.gable_step(r, idx) for r in self.ranges for idx in (0, 1)):
             self.wrong.append(Diagnostic("gable_jetty_no_end", fixture.key, P.q(0), P.q(0), "jetty",
                                          "no gable ends on a side the house may step out on"))

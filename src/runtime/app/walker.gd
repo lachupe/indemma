@@ -446,9 +446,10 @@ func turn_along(figure: EntityView, headings: Array[Vector3], reached: Array[flo
 		var heading: Vector3 = headings[k]
 		if heading.length() < 0.01:
 			continue
+		var leg: float = seconds * (reached[k] - reached[k - 1]) / maxf(reached[-1], 0.001)
 		Later.after(figure, seconds * reached[k - 1] / maxf(reached[-1], 0.001), func() -> void:
 			if RoomOccupants.mover(figure).target_position == goal and TypedRead.int_val(figure.get_meta(TURN_STEP, 0)) == step:
-				figure.face_towards(heading))
+				figure.face_towards(heading, minf(leg, EntityView.TURN_SECONDS)))
 
 func walk_into(figure: EntityView, from: String, to: String, duration: float, walked: String = "") -> Vector3:
 	settle_size(figure)

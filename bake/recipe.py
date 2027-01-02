@@ -275,7 +275,7 @@ RELEASE_STEPS = {
                reads=world_files(("heights.json", "planes_faces.json")) + (WORLD_META,)
                + tuple(("store", kind) for kind in ("props_room", paint_files.ENTRY % "world") + COVER_KINDS),
                writes=TAIL_FILES["7c"] + tuple(("store", kind) for kind in COVER_KINDS)),
-    "7y": Code(sources=MASONRY, data=VERIFY_DATA, entry="bake.tools.verify", reads=world_files(LAND_VERIFY_FILES),
+    "7y": Code(sources=MASONRY, data=VERIFY_DATA + ("data/house_kit/land_plots.json",), entry="bake.tools.verify", reads=world_files(LAND_VERIFY_FILES),
                writes=verdicts("land") + (("store", "verify.sheet.code"), ("store", "verify.sheet.window"))),
     "7s": Code(sources=PLACEMENT + (found_layer.REL,), rows=("side_view",), entry="bake.side_pieces.side_pieces", data=(side_pieces.SEAT_RATCHET, "data/props/side_families.json", split_way.ROOF_WALKS, outer_crowns.TABLE, "data/house_kit/street_plots.json", city_ring.CAMP_OUTSIDES, "data/model_doors.json", keyed_table.PIECES, "data/overlays/fillers_hand.json"),
                reads=world_files(SIDE_READS) + (WORLD_META, WORLD_SURFACE, WORLD_EDGES, ("store", "people"))

@@ -290,18 +290,27 @@ def heights_at(fine, held_faces):
     return [np.array(fine[h["rows"], h["columns"]], np.float32) for h in held_faces]
 
 
-def laid_over(held_faces, before, fine):
+def laid_over(held_faces, before, fine, rim=None):
     """(the rows of `held_faces` as the join holds them, how many points changed): a wall or lip point that the massifs, the up/down steps or
     the word cliffs laid other land on since the tiles (`before`, heights_at()) is held at that land, which is meant there; put back at the
     tile's height it stood through the new cliff point by point (FEAT.643). A crest's top strip (`crest`) goes
-    with its flanks; a canyon's bed and the hand's ground stay held as laid."""
+    with its flanks; a canyon's bed and the hand's ground stay held as laid. So does a point the rim rule held (`rim`: rim_level.gather(),
+    FIX.1455): the room stays level up to a rim the hand placed, whatever cliff is laid beyond it. A point that took other land is no
+    canyon's wall any more, so it yields to the pits' rule (`soft`, Guard.pit_keep()): held hard it drained the hollow a cliff dug beside it,
+    and the fill left that hollow open (107788 west)."""
+    level = np.zeros(fine.shape, bool)
+    for rows in (rim or {}).values():
+        at = np.asarray(rows, np.float64).reshape(-1, 3)[:, :2].astype(int)
+        level[at[:, 0], at[:, 1]] = True
     out, changed = [], 0
     for held, was in zip(held_faces, before, strict=True):
         now = np.array(fine[held["rows"], held["columns"]], np.float32)
         part = np.asarray(held["parts"])
         over = (np.abs(now - was) > LAID_OVER) & ((part == WALL) | (part == LIP) | np.asarray(held["crest"], bool))
+        over &= ~level[held["rows"], held["columns"]]
         changed += int(over.sum())
-        out.append(dict(held, values=np.where(over, now, held["values"]).astype(np.float32)))
+        soft = np.asarray(held.get("soft", np.zeros(len(part), bool)), bool) | over
+        out.append(dict(held, values=np.where(over, now, held["values"]).astype(np.float32), soft=soft))
     return out, changed
 
 

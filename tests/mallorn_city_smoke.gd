@@ -1,6 +1,10 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
+const TRUNK: String = "mallorn-bole"
+const TRUNK_FAR: String = "bole-far"
+const TRUNK_FAR_STAIR: String = "bole-far-stair"
+const STAIR_STEP: String = "flet-step"
 const HOLE := Rect2(1.0, -2.0, 2.4, 3.6)
 
 
@@ -11,6 +15,7 @@ func run() -> void:
 	check_walked_decks()
 	check_table()
 	check_city()
+	check_trunks()
 	check_gate()
 	end_test(0)
 
@@ -200,13 +205,40 @@ func inside_rooms(points: PackedVector3Array, order: PackedInt32Array, batch: Ci
 	return found
 
 
+func check_trunks() -> void:
+	var said := TypedRead.dict_of(JsonFile.read(TypedRead.text(MallornFrames.row_of(&"space:lorien"), MallornFrames.CITY)))
+	var made: Array[CityBatches.Batch] = []
+	for part: RefCounted in CityBatches.make(TypedRead.text(MallornFrames.row_of(&"space:lorien"), MallornFrames.CITY)):
+		var batch := part as CityBatches.Batch
+		if batch != null and batch.file.get_file() in [TRUNK, TRUNK_FAR, TRUNK_FAR_STAIR, STAIR_STEP]:
+			made.append(batch)
+	var mid := TypedRead.num(said, "mid_to")
+	for value: Variant in TypedRead.arr(said, "trees"):
+		var row := TypedRead.dict_of(value)
+		var spot := MallornFrames.pair(row["at"])
+		var hearts: Dictionary[Vector3, bool] = {}
+		for batch: CityBatches.Batch in made:
+			if Vector2(batch.middle.x, batch.middle.z).is_equal_approx(spot):
+				hearts[(batch.middle + batch.box.get_center()).snappedf(0.01)] = true
+		check(hearts.size() == 1, "every form of the great tree at %s measures its distance from one point: %s" % [spot, hearts.keys()])
+		for far_off: float in [1.0, TypedRead.num(said, "near_to") + 1.0, mid - 1.0, mid + 1.0, mid * 4.0]:
+			var drawn := PackedStringArray()
+			for batch: CityBatches.Batch in made:
+				if Vector2(batch.middle.x, batch.middle.z).is_equal_approx(spot) and far_off >= batch.from and (batch.until == 0.0 or far_off < batch.until):
+					drawn.append(batch.file.get_file())
+			var wanted := PackedStringArray([TRUNK] if far_off < mid else [TRUNK_FAR])
+			if TypedRead.flag(row, "stair"):
+				wanted = PackedStringArray([TRUNK, STAIR_STEP] if far_off < mid else [TRUNK_FAR_STAIR])
+			check(drawn == wanted, "the great tree at %s seen from %.0f m has the trunk and the stair of that distance once: %s" % [spot, far_off, ", ".join(drawn)])
+
+
 func check_city() -> void:
 	for space: String in TypedRead.dict(MallornFrames.table(), "frames"):
 		var made := CityBatches.make(TypedRead.text(MallornFrames.row_of(StringName(space)), MallornFrames.CITY))
 		check(made.size() > 20, "%s: the city has its parts" % space)
 		var ends: Dictionary[float, bool] = {}
 		var begins: Dictionary[float, bool] = {}
-		var cleared_leaves: int = 0
+		var cleared_leaves := PackedStringArray()
 		check(made.any(func(part: RefCounted) -> bool: return part is CityBatches.Sheet and (part as CityBatches.Sheet).inner), "%s: ground under the rooms for one who looks down" % space)
 		for part: RefCounted in made:
 			var batch := part as CityBatches.Batch
@@ -215,7 +247,7 @@ func check_city() -> void:
 			check(batch.count() > 0, "%s stands somewhere" % batch.file)
 			check(batch.wear == "picture" or TreeDeck.mesh_of(MallornFlet.FOLDER + batch.file.get_file()) != null, "%s is a model of the kit" % batch.file)
 			if not batch.clear.is_empty():
-				cleared_leaves += 1
+				cleared_leaves.append(batch.file.get_file())
 				var leaves := TreeDeck.mesh_of(MallornFlet.FOLDER + batch.file.get_file())
 				var whole: PackedInt32Array = GpuReadback.arrays(leaves, 0)[Mesh.ARRAY_INDEX]
 				var thin: Array = GpuReadback.arrays(CityBatches.cleared(leaves, batch.stood, batch.clear), 0)
@@ -223,12 +255,12 @@ func check_city() -> void:
 				var points: PackedVector3Array = thin[Mesh.ARRAY_VERTEX]
 				check(inside_rooms(points, whole, batch) > 0, "%s: the whole tree reaches into the rooms" % batch.file)
 				check(inside_rooms(points, kept, batch) == 0, "%s: no leaf is left in the rooms" % batch.file)
-				check(kept.size() < whole.size() and kept.size() > whole.size() * 0.7, "%s: only the clumps inside the rooms go: %d of %d" % [batch.file, kept.size(), whole.size()])
+				check(kept.size() < whole.size() and kept.size() > whole.size() * 0.6, "%s: only the clumps inside the rooms go: %d of %d" % [batch.file, kept.size(), whole.size()])
 			if batch.from > 0.0:
 				begins[batch.from] = true
 			if batch.until > 0.0:
 				ends[batch.until] = true
-		check(cleared_leaves == 2, "%s: the crown and the sprays of the one trunk tree keep out of the library and the hall: %d" % [space, cleared_leaves])
+		check(cleared_leaves == PackedStringArray(["mallorn-crown", "mallorn-sprays", "mallorn-crown-mid", "mallorn-crown-far"]), "%s: every leaf form of the one trunk tree keeps out of the library and the hall: %s" % [space, ", ".join(cleared_leaves)])
 		for from: float in begins:
 			check(ends.has(from), "%s: a far form begins at %.0f m, where a nearer one ends" % [space, from])
 	var city := MallornCity.new()
@@ -260,9 +292,10 @@ func check_city() -> void:
 	var walked := MallornCity.new()
 	root.add_child(walked)
 	walked.take(CityBatches.make(TypedRead.text(MallornFrames.row_of(&"space:lorien"), MallornFrames.CITY)))
+	var cut: int = parts.filter(func(part: RefCounted) -> bool: return part is CityBatches.Batch and not (part as CityBatches.Batch).clear.is_empty()).size()
 	for turn: int in wanted:
 		walked.stand_some(0)
-	check(walked.waiting() and walked.parts().get_child_count() == wanted - 2, "the leaves are cut beside the game: %d of %d stand" % [walked.parts().get_child_count(), wanted])
+	check(walked.waiting() and walked.parts().get_child_count() == wanted - cut, "the leaves are cut beside the game: %d of %d stand" % [walked.parts().get_child_count(), wanted])
 	walked.finish()
 	check(not walked.waiting() and walked.parts().get_child_count() == wanted, "and then every part stands: %d of %d" % [walked.parts().get_child_count(), wanted])
 	walked.free()
