@@ -252,8 +252,7 @@ func fade_walls(camera: Camera3D, focus: Vector3) -> void:
 		_fade_fresh.clear()
 	update_bridge()
 	update_storey_cuts()
-	var standing: Array[Node] = camera.get_tree().get_nodes_in_group(MapRoof.STANDING_HOUSE)
-	var lids_for := [_fade_pass, window.current, roofing.roof_changes, kit_fades, roofing.roofs.size(), over_serial, standing.hash()]
+	var lids_for := [_fade_pass, window.current, roofing.roof_changes, kit_fades, roofing.roofs.size(), over_serial, MapRoof.standing_serial]
 	window.budget.open(MapWindow.WALLS_LIDS)
 	if lids_for != _roofs_for:
 		_roofs_for = lids_for
@@ -266,15 +265,14 @@ func fade_walls(camera: Camera3D, focus: Vector3) -> void:
 	share_tree()
 	update_trunk()
 	var spaces_for: Array[int] = [_fade_pass, window.current.hash(), over_serial]
-	var holding: bool = false
 	for root: LocalSpaceRoot in local_spaces.space_roots.values():
 		spaces_for.append(root.get_instance_id())
 		spaces_for.append_array(root.lids_key())
 		spaces_for.append(root.body_room.hash())
-		holding = holding or root.cap_faded
-	if holding or spaces_for != _spaces_for:
-		_spaces_for = spaces_for
-		for root: LocalSpaceRoot in local_spaces.space_roots.values():
+	var every: bool = spaces_for != _spaces_for
+	_spaces_for = spaces_for
+	for root: LocalSpaceRoot in local_spaces.space_roots.values():
+		if every or root.cap_faded:
 			root.update_lids(camera, focus, window.transparent_walls, window.current, over_rooms)
 	window.budget.close()
 	window.budget.open(MapWindow.WALLS_SURROUND)
@@ -340,6 +338,9 @@ func fade_reach(camera: Camera3D) -> float:
 func crowned_rooms() -> Dictionary[String, bool]:
 	var none: Dictionary[String, bool] = {}
 	return roofing.crowned_rooms() if roofing != null else none
+
+func crowned_serial() -> int:
+	return roofing.crowned_serial if roofing != null else 0
 
 ## Looks at one room's walls for the fade pass, unless it has been (update_walls()).
 func fade_room(id: String, view: MapRoomView, camera: Camera3D, focus: Vector3) -> void:

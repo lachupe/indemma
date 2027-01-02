@@ -169,7 +169,7 @@ static func stand(holder: Node3D, name: String, centre: Vector3, tiled: bool = f
 		house.name = "RowHouse_" + TypedRead.text(plan, "name")
 		house.position = centre
 		holder.add_child(house)
-		house.add_to_group(MapRoof.STANDING_HOUSE)
+		MapRoof.stand_apart(house)
 		HouseKitCrown.draw_plans(house, "%s/%s" % [name, TypedRead.text(plan, "name")], [{"crown": plan, "shift": Vector3.ZERO}])
 		count += house.pieces.size()
 	return count

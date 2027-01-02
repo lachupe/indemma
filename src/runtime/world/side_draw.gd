@@ -225,7 +225,7 @@ func follow_fade(window: MapWindow, here: Vector3) -> void:
 	var crowned: Dictionary[String, bool] = {}
 	if fade != null:
 		crowned = fade.crowned_rooms()
-	var crowned_key: int = crowned.hash()
+	var crowned_key: int = fade.crowned_serial() if fade != null else 0
 	var moved: bool = focus != _fade_focus or (camera != null and (camera.global_transform != _fade_lens or camera.projection != _fade_projection
 			or camera.size != _fade_size or camera.fov != _fade_fov))
 	var changed: bool = (_fade_again or camera_id != _fade_camera or window.transparent_walls != _fade_transparent or here != _fade_here

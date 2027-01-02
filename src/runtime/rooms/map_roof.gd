@@ -694,6 +694,15 @@ const MODEL_FOOT: String = "model_foot"
 const STANDS_WALL: StringName = &"stands_wall"
 const STANDING_HOUSE: StringName = &"standing_house"
 
+static var standing_serial: int = 0
+
+static func stand_apart(house: MapRoof) -> void:
+	house.add_to_group(STANDING_HOUSE)
+	var changed := func() -> void: standing_serial += 1
+	house.tree_entered.connect(changed)
+	house.tree_exited.connect(changed)
+	standing_serial += 1
+
 var named_model: String = ""
 var house: Dictionary = {}
 var keeps_inside: bool = false

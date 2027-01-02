@@ -658,12 +658,27 @@ static func open_lid(roof: MapRoof, over: bool, inside: bool, see_through: bool,
 		fade = roof.front_blocks(eye, focus) or roof.walls_stand() and roof.blocks(eye, focus)
 	roof.set_faded(see_through and fade)
 
+var crowned_serial: int = 0
+var _crowned: Dictionary[String, bool] = {}
+var _crowned_changes: int = -1
+var _crowned_lids: int = 0
+
 func crowned_rooms() -> Dictionary[String, bool]:
+	var lids: int = roofs.size()
+	for key: String in roofs:
+		lids = lids * 31 + roofs[key].get_instance_id()
+	if roof_changes == _crowned_changes and lids == _crowned_lids:
+		return _crowned
+	_crowned_changes = roof_changes
+	_crowned_lids = lids
 	var found: Dictionary[String, bool] = {}
 	for roof: MapRoof in roofs.values():
 		for id: String in roof.rooms if roof.walls_room else roof.walled_rooms:
 			found[id] = true
-	return found
+	if found != _crowned:
+		_crowned = found
+		crowned_serial += 1
+	return _crowned
 
 func undrawn(rooms: PackedStringArray) -> bool:
 	var housed := false
