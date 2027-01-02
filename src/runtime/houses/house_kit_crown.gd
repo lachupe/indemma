@@ -424,6 +424,33 @@ const LEAF_RINGS: String = "res://data/house_kit/leaf_rings.json"
 static func leaf_ring(path: String) -> Dictionary:
 	return TypedRead.dict(TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(LEAF_RINGS)), "leaves"), path)
 
+const LEAF_METALS: Array[String] = ["iron", "brass"]
+const BOARDS: String = "boards"
+const METALS_MESH: StringName = &"leaf_metals"
+static func leaf_metals(mesh: Mesh) -> Dictionary[String, Mesh]:
+	var made: Dictionary[String, Mesh] = {}
+	if mesh.has_meta(METALS_MESH):
+		made.assign(TypedRead.dict_of(mesh.get_meta(METALS_MESH)))
+		return made
+	var kinds: Array[String] = []
+	for surface: int in mesh.get_surface_count():
+		var said := mesh.surface_get_material(surface)
+		kinds.append(said.resource_name if said != null else "")
+	if not kinds.any(func(said: String) -> bool: return said in LEAF_METALS):
+		return made
+	var boards := ArrayMesh.new()
+	for surface: int in mesh.get_surface_count():
+		var kind := kinds[surface]
+		var part := ArrayMesh.new() if kind in LEAF_METALS else boards
+		GpuReadback.add_held(part, Mesh.PRIMITIVE_TRIANGLES, GpuReadback.arrays(mesh, surface))
+		part.surface_set_material(part.get_surface_count() - 1, mesh.surface_get_material(surface))
+		if part != boards:
+			made[kind] = part
+	made[BOARDS] = boards
+	mesh.set_meta(METALS_MESH, made)
+	return made
+
+
 static func ring_mesh(ring: Dictionary) -> ArrayMesh:
 	var out := _as_vec3(ring.get("at")).z
 	var beams: Array[Transform3D] = []
@@ -1305,6 +1332,7 @@ static func roofs_over(roof: MapRoof, anchor_id: String) -> Array[Dictionary]:
 static func build(roof: MapRoof, anchor_id: String) -> bool:
 	var over := roofs_over(roof, anchor_id)
 	var targets := plans_on(roof, anchor_id, over)
+	roof.is_ceiling = over.is_empty() and not targets.is_empty() and TypedRead.flag(TypedRead.dict(targets[0], "crown"), WholeHouse.OPEN_ROOF)
 	var drawn := not targets.is_empty() and draw_plans(roof, HouseKitRoofs.block_of(over, anchor_id), targets)
 	HouseKitRoofs.keep_true(roof, over)
 	return drawn and not leaves_cells(roof, targets)
@@ -1777,6 +1805,11 @@ static func _leaf_meshes(src: Dictionary, piece: Dictionary, size: Vector3, hing
 		_append_box(pour.tool_of(kind, colour), size, pose)
 		keys.append(pour.key_of(kind, colour))
 	else:
+		var disc := HouseKitParts.disc(laid)
+		if disc != null:
+			disc.material = kind
+			disc.colour = colour
+			laid.append(disc)
 		for each: HouseKitParts.Laid in laid:
 			each.vertices = pose * each.vertices
 			each.normals = Transform3D(pose.basis, Vector3.ZERO) * each.normals
@@ -1784,7 +1817,8 @@ static func _leaf_meshes(src: Dictionary, piece: Dictionary, size: Vector3, hing
 			var key := pour.key_of(each.material, each.colour)
 			if not keys.has(key):
 				keys.append(key)
-		_append_box(pour.tool_of(kind, colour, pour.far), size, pose)
+		if disc == null:
+			_append_box(pour.tool_of(kind, colour, pour.far), size, pose)
 		if not keys.has(pour.key_of(kind, colour)):
 			keys.append(pour.key_of(kind, colour))
 	for key: String in _mount_fittings(pour, piece, size, hinge_left, pose):

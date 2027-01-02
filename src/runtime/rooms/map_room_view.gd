@@ -49,6 +49,7 @@ var door_entries: Array[Dictionary] = []
 var door_faces: Array[int] = []
 var climb_sides: Array[bool] = []
 static var listed_openings: Dictionary[String, bool] = {}
+var _buildings: BuildingIndex = null
 var exit_labels: Array[Label3D] = []
 var surfaced: bool = false
 var bridge: bool = false
@@ -233,6 +234,7 @@ func begin_build(catalogue: MapCatalogue, overlay: MapOverlay, room_id: String, 
 	_climbs_planned = false
 	name = "MapRoom_" + id
 	_catalogue = catalogue
+	_buildings = index
 	play_zone = PlayZone.of(catalogue, id)
 	people_floor = PeopleFloor.of(catalogue, id)
 	on_building = TypedRead.text(TypedRead.dict(BakedRooms.record(catalogue, id, "look"), "stands_on"), "on") == "building"
@@ -301,7 +303,7 @@ func begin_build(catalogue: MapCatalogue, overlay: MapOverlay, room_id: String, 
 	if aloft:
 		set_meta("canopy", true)
 		set_meta("aloft", true)
-	shell_facts = RoomFill.of(catalogue).shell_facts(catalogue, overlay, id, index)
+	shell_facts = RoomFill.of(catalogue).shell_facts(catalogue, overlay, id)
 	if has_meta(CaveRoomField.SHELL):
 		CaveWebSeats.start(self, CaveRoomField.of(self), catalogue, id, overlay.room_props(catalogue, id), HungOnRock.wanted(catalogue, overlay, id))
 	built_facts.record(self, catalogue, overlay, patch)
@@ -363,6 +365,12 @@ func build_ground_piece(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 
 const MARKER_REACH: float = 6.5
 
+static func listed_sides(room_id: String) -> Array[bool]:
+	var out: Array[bool] = []
+	for side: int in range(4):
+		out.append(listed_openings.has(room_id + ":" + str(side)))
+	return out
+
 func build_side_piece(catalogue: MapCatalogue, side: int) -> void:
 	var closed: Dictionary = shell_facts.sides[side]
 	if roof_walk == null and bool(closed[ShellFacts.SEGMENTED]):
@@ -397,12 +405,17 @@ func take_side(side: int, closed: Dictionary) -> void:
 	side_kits.append(str(closed[ShellFacts.KIT]))
 	open_sides.append(bool(closed[ShellFacts.OPENING]))
 	mouth_sides.append(bool(closed[ShellFacts.MOUTH]))
-	building_sides.append(bool(closed[ShellFacts.BUILDING]))
+	building_sides.append(building_beside(side, closed.get(ShellFacts.ROOMS)))
 	wide_sides.append(bool(closed[ShellFacts.WIDE]))
 	if bool(closed[ShellFacts.DOOR]): doors.append(Grid.SIDES[side])
 	door_entries.append(closed[ShellFacts.ENTRY] as Dictionary)
 	door_faces.append(int(closed[ShellFacts.FACES]))
 	doors_away.append(bool(closed[ShellFacts.AWAY]))
+
+func building_beside(side: int, across: Variant) -> bool:
+	if _buildings == null:
+		return false
+	return _buildings.beside(id, side, across if across is Array else _catalogue.layout.beside(id, side))
 
 func build_tail_piece(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	if roof_walk != null:
@@ -419,6 +432,7 @@ func build_tail_piece(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 		RoomTown.build_town(self)
 	build_quay_edges(catalogue)
 	WatchPlatform.build(self, catalogue)
+	RockTop.build(self, catalogue)
 	build_vessel_rails(catalogue)
 	build_lamp()
 	if not miniature:
@@ -767,10 +781,6 @@ func build_vault_fill(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 func mark_rock() -> void:
 	if sky == BakedRooms.UNDERGROUND:
 		RenderLayers.set_rock(self, true)
-
-static func envelope_place(catalogue: MapCatalogue, overlay: MapOverlay, room: String) -> String:
-	var envelope: Variant = overlay.resolve(catalogue, room).get("envelope")
-	return str((envelope as Dictionary).get("place", "")) if envelope is Dictionary else ""
 
 static func steps_of(catalogue: MapCatalogue, overlay: MapOverlay, id: String, miniature: bool, aloft: bool) -> Array:
 	var layout: MapLayout = catalogue.layout
@@ -1243,71 +1253,6 @@ func build_boundary(side: int, opening: bool, door: bool, across: Dictionary, no
 
 var soil: Dictionary = {}
 
-static func side_pieces(catalogue: MapCatalogue, room_id: String, side: int, targets: Array, present: bool,
-		facts: Dictionary = {}) -> Array[Dictionary]:
-	var layout: MapLayout = catalogue.layout
-	var others: Array = []
-	var opens: Array[String] = []
-	var back: String = Grid.SIDES[(side + 2) % 4]
-	for other: Variant in (facts["beside"] as Array if not facts.is_empty() else layout.beside(room_id, side)):
-		var key: String = str(other)
-		others.append([key, RectIndex.overlap(layout, room_id, key, side)])
-		if targets.has(key):
-			opens.append(key)
-		elif room_id in catalogue.known_outgoing(key, back):
-			opens.append(key)
-	var way: float = NAN
-	if present:
-		way = float((facts if not facts.is_empty() else KnownWays.side_facts(catalogue, room_id, DiscoveryPolicy.of(catalogue))[side])["along"])
-	var pieces: Array[Dictionary] = plan_side(RoomSpots.side_span(layout.rect_of(room_id), side), others, opens, way, MapLayout.room_scale(layout, room_id))
-	if catalogue.field(room_id, "terrain", "") == "CITY":
-		return SideGaps.mark(pieces, SideGaps.runs(layout, room_id, side, catalogue.drawn))
-	return pieces
-
-static func plan_side(span: Vector2, others: Array, opens: Array[String], way: float, scale: float) -> Array[Dictionary]:
-	var segments: Array[Dictionary] = RoomSpots.side_runs(span, others)
-	var pieces: Array[Dictionary] = []
-	var way_taken: bool = is_nan(way)
-	for run: Dictionary in segments:
-		var from: float = run["from"]
-		var to: float = run["to"]
-		var rooms: Array[String] = run["rooms"]
-		var joined: bool = false
-		var centre: float = NAN
-		for entry: Array in others:
-			if not opens.has(str(entry[0])) or not rooms.has(str(entry[0])):
-				continue
-			joined = true
-			var shared: Vector2 = entry[1]
-			var middle: float = (shared.x + shared.y) * 0.5
-			if middle >= from - RoomSpots.ALONG_EPSILON and middle <= to + RoomSpots.ALONG_EPSILON:
-				centre = middle
-				break
-		var holds_way: bool = not way_taken and way >= from - RoomSpots.ALONG_EPSILON and way <= to + RoomSpots.ALONG_EPSILON
-		if is_nan(centre) and holds_way and not joined:
-			centre = way
-		if is_nan(centre):
-			split_run(pieces, from, to, rooms, scale, joined)
-			continue
-		var wide: float = minf(to - from, scale)
-		centre = clampf(centre, from + wide * 0.5, to - wide * 0.5)
-		split_run(pieces, from, centre - wide * 0.5, rooms, scale, joined)
-		pieces.append({"from": centre - wide * 0.5, "to": centre + wide * 0.5, "rooms": rooms, "way": holds_way,
-			"open": joined, "closed": false})
-		split_run(pieces, centre + wide * 0.5, to, rooms, scale, joined)
-		way_taken = way_taken or holds_way
-	return pieces
-
-static func split_run(pieces: Array[Dictionary], from: float, to: float, rooms: Array[String], scale: float,
-		closed: bool) -> void:
-	if to - from <= RoomSpots.ALONG_EPSILON:
-		return
-	var count: int = maxi(1, ceili((to - from) / maxf(scale, 0.01) - RoomSpots.ALONG_EPSILON))
-	var step: float = (to - from) / count
-	for k: int in range(count):
-		pieces.append({"from": from + step * k, "to": from + step * (k + 1) if k < count - 1 else to, "rooms": rooms,
-			"way": false, "open": false, "closed": closed})
-
 const DOOR_POST: float = 1.25
 const DOOR_POST_WIDTH: float = 0.32
 
@@ -1350,6 +1295,10 @@ func build_shade() -> void:
 	sheet.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
 	DrawReach.shadow_only(sheet)
 	sheet.transform = Transform3D(Basis.IDENTITY, Vector3(0.0, CeilingScript.standard_edge() * wall_scale, 0.0))
+	var walls := WholeHouse.shade_over(_catalogue, id)
+	if walls.size != Vector3.ZERO:
+		sheet.scale = Vector3(walls.size.x / Grid.SIZE, 1.0, walls.size.z / Grid.SIZE)
+		sheet.position = walls.get_center()
 	add_child(sheet)
 
 func show_shade(on: bool) -> void:

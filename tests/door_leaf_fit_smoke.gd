@@ -344,6 +344,44 @@ func check_out_of_gap(holder: Node3D, leaf: MeshInstance3D, wide: float, label: 
 			var box: AABB = into * stone.transform * stone.mesh.get_aabb()
 			check(box.position.x >= wide * 0.5 - 0.02 or box.end.x <= -wide * 0.5 + 0.02, "%s, %.1f wide: a shoulder stone stands beside the gap (%s)" % [label, wide, box])
 
+func check_no_way_round(holder: Node3D, leaf: MeshInstance3D, size: Vector2, label: String) -> void:
+	WayLid.turn_leaf(null, 0.0, leaf)
+	var into: Transform3D = Door.of(leaf).frame.affine_inverse()
+	var stood: Array[PackedVector3Array] = []
+	for child: Node in holder.get_children():
+		var stone := child as MeshInstance3D
+		if stone != null and (stone == leaf or stone.name.begins_with("DoorShoulder")):
+			stood.append(into * stone.transform * stone.mesh.get_faces())
+			for part: Node in stone.get_children():
+				var rock := part as MeshInstance3D
+				if rock != null and rock.visible:
+					stood.append(into * stone.transform * rock.transform * rock.mesh.get_faces())
+	for share: float in [0.15, 0.3, 0.45, 0.6, 0.75]:
+		var seen: Array[Vector2] = []
+		for faces: PackedVector3Array in stood:
+			var span: Vector2 = span_at(faces, size.y * share)
+			if span.x < span.y:
+				seen.append(span)
+		seen.sort_custom(func(a: Vector2, b: Vector2) -> bool: return a.x < b.x)
+		var reach: float = seen[0].y
+		var open: float = 0.0
+		for span: Vector2 in seen:
+			open = maxf(open, span.x - reach)
+			reach = maxf(reach, span.y)
+		check(open <= 0.02, "%s, %.1f wide: no light between the shut rock and its shoulders %.2f up (%.2f open)" % [label, size.x, size.y * share, open])
+		check(seen[0].x <= -size.x * 0.5 - 1.0 and reach >= size.x * 0.5 + 1.0,
+			"%s, %.1f wide: rock stands a stride beyond the way on both sides %.2f up (%.2f to %.2f)" % [label, size.x, size.y * share, seen[0].x, reach])
+
+func span_at(faces: PackedVector3Array, height: float) -> Vector2:
+	var span := Vector2(INF, -INF)
+	for i: int in range(faces.size()):
+		var a: Vector3 = faces[i]
+		var b: Vector3 = faces[i + 1 if i % 3 < 2 else i - 2]
+		if (a.y < height) != (b.y < height):
+			var x: float = lerpf(a.x, b.x, (height - a.y) / (b.y - a.y))
+			span = Vector2(minf(span.x, x), maxf(span.y, x))
+	return span
+
 func leaf_in(holder: Node3D) -> MeshInstance3D:
 	for child: Node in holder.get_children():
 		if Door.of(child) != null:
@@ -375,10 +413,50 @@ func check_rolled_clear() -> void:
 				check(leaf != null, "%s, %.1f wide: a leaf hangs" % [look, wide])
 				if leaf != null:
 					check_out_of_gap(holder, leaf, wide, look)
+					if look in ["boulder", "heap"]:
+						check_no_way_round(holder, leaf, Vector2(wide, 2.6), "%s in room %s" % [look, id])
 				view.remove_child(holder)
 				holder.free()
 		root.remove_child(view)
 		view.free()
+
+func check_worked_door() -> void:
+	if not NatureKit.available():
+		return
+	var turn := Transform3D(Basis(Vector3.UP, PI / 2.0), Vector3(-8.0, 0.0, 0.0))
+	var view := MapRoomView.new()
+	view.id = "1"
+	root.add_child(view)
+	for shape: String in ["square", "open", "arch"]:
+		for hidden: bool in [false, true]:
+			var size := Vector2(1.2, 2.2) if shape == "square" else Vector2(2.7, 3.4)
+			var label: String = "a %s rock door in a %s opening" % ["hidden" if hidden else "known", shape]
+			var holder := Node3D.new()
+			view.add_child(holder)
+			WayLooks.build(view, holder, 1, {"kind": "boulder", "opening": {"shape": shape}}, "boulder", "rock", size, "", hidden)
+			var leaf: MeshInstance3D = leaf_in(holder)
+			check((leaf.mesh is BoxMesh) != hidden, "%s: a cut slab when known, bare rock when hidden" % label)
+			var framed: bool = holder.get_children().any(func(stone: Node) -> bool: return (stone as MeshInstance3D).mesh is BoxMesh and stone != leaf)
+			check(framed == (shape != "arch" and not hidden), "%s: hewn jambs only where nothing else frames it" % label)
+			check_out_of_gap(holder, leaf, size.x, label)
+			if shape != "arch":
+				check_no_way_round(holder, leaf, size, label)
+			if framed:
+				check_closed_above(holder, size, label)
+			view.remove_child(holder)
+			holder.free()
+	root.remove_child(view)
+	view.free()
+
+func check_closed_above(holder: Node3D, size: Vector2, label: String) -> void:
+	var span := AABB()
+	for named: String in ["DoorLintel", "DoorBrow"]:
+		var over := holder.get_node(named) as MeshInstance3D
+		var frame: Transform3D = Door.of(leaf_in(holder)).frame.affine_inverse()
+		var box: AABB = frame * over.transform * over.mesh.get_aabb()
+		check(box.position.x <= -size.x * 0.5 and box.end.x >= size.x * 0.5, "%s: %s spans the gap (%s)" % [label, named, box])
+		span = box if not span.has_volume() else span.merge(box)
+	check(absf(span.position.y - size.y) <= 0.02 and span.end.y >= size.y + 1.0, "%s: rock closes it from the top of the slab up (%s)" % [label, span])
 
 func hung_boulder(view: MapRoomView, covering: Array) -> Dictionary:
 	var holder := Node3D.new()
@@ -658,6 +736,7 @@ func run() -> void:
 	check_knob_leaves()
 	check_boulder_fits()
 	check_rolled_clear()
+	check_worked_door()
 	check_vine_cover()
 	check_shell_arch_filled()
 	check_field_wall_gate()

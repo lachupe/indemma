@@ -1,0 +1,92 @@
+class_name KnownExits
+extends RefCounted
+
+static func _unknown(catalogue: MapCatalogue, id: String, direction: String) -> bool:
+	return catalogue.knowledge().way_unknown(catalogue, id, direction)
+
+static func covered(catalogue: MapCatalogue, id: String, direction: String) -> bool:
+	return BakedRooms.visible(catalogue, id, direction) and _unknown(catalogue, id, direction)
+
+static func drawn(catalogue: MapCatalogue, id: String, direction: String) -> bool:
+	return BakedRooms.visible(catalogue, id, direction) and not catalogue.knowledge().vertical_way_hidden(catalogue, id, direction)
+
+static func entry(catalogue: MapCatalogue, id: String, direction: String) -> Dictionary:
+	if covered(catalogue, id, direction):
+		return catalogue.room_table.exit_of(id, direction)
+	return named(catalogue, id, direction, TypedRead.dict(catalogue.exits_of(id), direction))
+
+static func target(catalogue: MapCatalogue, id: String, direction: String) -> String:
+	return "" if _unknown(catalogue, id, direction) else BakedRooms.exit_word(catalogue, id, direction, "target")
+
+static func _told(catalogue: MapCatalogue, said: Variant) -> bool:
+	var pair: Array = TypedRead.arr_of(said)
+	return pair.size() != 2 or not _unknown(catalogue, str(pair[0]), str(pair[1]))
+
+static func door_name(catalogue: MapCatalogue, id: String, direction: String) -> String:
+	if _unknown(catalogue, id, direction) or not _told(catalogue, BakedRooms.exit_value(catalogue, id, direction, "name_from")):
+		return ""
+	return BakedRooms.exit_word(catalogue, id, direction, "door_name")
+
+static func label(catalogue: MapCatalogue, id: String, direction: String) -> String:
+	if _unknown(catalogue, id, direction) or not _told(catalogue, BakedEdges.exit_door_named_from(catalogue, id, direction)):
+		return ""
+	return BakedEdges.label(catalogue, id, direction)
+
+static func course_shown(catalogue: MapCatalogue, from: String, to: String, direction: String) -> bool:
+	return catalogue.knowledge().way_shown(catalogue, from, to, direction)
+
+static func road(catalogue: MapCatalogue, id: String, direction: String) -> Dictionary:
+	return {} if _unknown(catalogue, id, direction) else BakedRooms.exit_record(catalogue, id, direction, "road")
+
+static func named(catalogue: MapCatalogue, id: String, direction: String, entry: Dictionary) -> Dictionary:
+	var name: String = door_name(catalogue, id, direction)
+	if entry.is_empty() or not str(entry.get("door_name", "")).is_empty() or name.is_empty():
+		return entry
+	var copy: Dictionary = entry.duplicate()
+	copy["door_name"] = name
+	return copy
+
+static func secret_known(catalogue: MapCatalogue, id: String, direction: String) -> bool:
+	return KnownWays.secret_of(catalogue, id, direction) and not _unknown(catalogue, id, direction)
+
+static func entry_on(catalogue: MapCatalogue, id: String, side: int) -> Dictionary:
+	var entry: Dictionary = BakedEdges.entry_on(catalogue, id, side)
+	if entry.is_empty():
+		return entry
+	if _unknown(catalogue, id, BakedEdges.SIDE_DIRS[side]) or not _told(catalogue, entry.get("said_by", [])):
+		return {}
+	if _told(catalogue, entry.get("name_from", [])):
+		return entry
+	var unnamed: Dictionary = entry.duplicate()
+	unnamed["door_name"] = ""
+	unnamed["label"] = ""
+	return unnamed
+
+static func sides_baked(catalogue: MapCatalogue, id: String) -> bool:
+	var ways: BakedEdges = BakedEdges.of(catalogue)
+	return ways != null and ways.rows != null and BakedRooms.holds(catalogue, id)
+
+static func closure_on(catalogue: MapCatalogue, id: String, side: int) -> Dictionary:
+	var ways: BakedEdges = BakedEdges.of(catalogue)
+	var edge: EdgeWay = ways.record_at(id, side) if ways != null else null
+	if edge == null:
+		return BakedEdges.OPEN_SIDE.duplicate()
+	var said: Dictionary = edge.closure_of(id)
+	var whole: Dictionary = TypedRead.dict(edge.runs_of(id, BakedEdges.SIDE_DIRS[side]), BakedEdges.WHOLE_SIDE)
+	var unfound: Dictionary = TypedRead.dict(whole, "hidden")
+	if not unfound.is_empty() and _side_unknown(catalogue, id, side, catalogue.layout.beside(id, side)):
+		said = unfound
+	return BakedEdges.OPEN_SIDE.merged(said, true)
+
+static func run_closure_on(catalogue: MapCatalogue, id: String, side: int, rooms: Array, own_way: bool) -> Dictionary:
+	var ways: BakedEdges = BakedEdges.of(catalogue)
+	var run: Dictionary = ways.run_of(id, side, rooms) if ways != null else {}
+	if run.is_empty():
+		return closure_on(catalogue, id, side)
+	var said: Dictionary = TypedRead.dict(run, "way") if own_way else TypedRead.dict_of(run.get("still", run["way"]))
+	if _side_unknown(catalogue, id, side, rooms):
+		said = TypedRead.dict_of(run.get("hidden" if own_way else "hidden_still", said))
+	return BakedEdges.OPEN_SIDE.merged(said, true)
+
+static func _side_unknown(catalogue: MapCatalogue, id: String, side: int, rooms: Array) -> bool:
+	return catalogue.knowledge().side_unknown(catalogue, id, side, rooms)

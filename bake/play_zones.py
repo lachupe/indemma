@@ -14,7 +14,7 @@ The sources, in order; the first that names a room wins (the others' rows for it
                {"disc": {"at": [x, z], "radius": r}}           radius default DISC_RADIUS * scale (FEAT.303's disc at the figure's size)
                {"rect": {"at": [x, z], "size": [w, d], "turn": degrees}}
                {"polygon": [[x, z], ...]}                     a simple outline, either winding
-             A tower room's zone is a stated point in its own frame (the towers have no model yet: repoint the row when they come).
+             Any other key in a row, a room or a zone stops the bake. A tower room's zone is a stated point in its own frame (the towers have no model yet: repoint the row when they come).
   2. cave    the cave shell's hook (FEAT.212, bake/cave_shell/): OUT/play_zones_cave.json, written by the cave step into the same
              bake folder BEFORE this one runs: {"rooms": {room id: {"scale": s, "zone": ZONE, "stand": [x, z]?, "why": text}}}, ZONE
              any of the forms above or a floor mask {"mask": {"origin": [x, z], "cell": units, "rows": ["0110", ...]}} (row 0 the
@@ -44,8 +44,10 @@ import os
 from bake.shared import keys
 from bake.inputs import hand_layers
 
+KIND = "play_zone_room"         # the rooms with a play zone as pieces, {room id: its source}, for the steps after 7k
 FILE = "play_zones.json"
 CAVE_FILE = "play_zones_cave.json"
+BY = "play_zones"
 SMALLEST = 0.3                  # the user, 2026-11-13: the smallest figure scale
 HALF = 8.0                      # half a room of one cell (Grid.SIZE 16)
 DISC_RADIUS = 4.0               # ActiveArea.RADIUS: the outdoor disc at full size
@@ -53,6 +55,37 @@ DISC_SIDES = 24
 FIGURE_ROOM = 0.35              # the floor one figure keeps round its feet at full size
 SOURCES = ("hand", "cave")
 DRESSINGS = ("scaled", "none")  # the first the default
+FILE_KEYS = ("schema", "_comment", "play_zones", "open_floors")
+ROW_KEYS = ("id", "place", "scale", "zone", "dressing", "rooms", "reason", "author", "made")
+ROOM_KEYS = ("zone", "scale", "dressing", "stand", "note")
+ZONE_KEYS = {"disc": ("at", "radius"), "rect": ("at", "size", "turn")}
+
+
+def refuse_unknown(where, given, known):
+    """Stops the bake on a key of a hand row nothing reads: what it says would otherwise be lost without a word."""
+    unknown = sorted(set(given) - set(known))
+    if unknown:
+        raise hand_layers.HandLayerError("%s: unknown key %s (known: %s)" % (where, ", ".join(map(repr, unknown)), ", ".join(known)))
+
+
+def hand_rows(name, hand=None):
+    """The rows of the list `name` in the hand's file (`hand`, else the shipped one); a key at its top that is none of FILE_KEYS stops the bake."""
+    held = hand_layers.read(hand or "play_zones")
+    refuse_unknown("hand layer %s" % os.path.basename(hand_layers.path_of("play_zones") if hand in (None, "play_zones") else hand), held, FILE_KEYS)
+    return list(held.get(name) or ())
+
+
+def _known_zone(where, zone):
+    """Stops the bake on a hand zone that is not exactly one of the forms of the module's head, with keys something reads."""
+    forms = (*ZONE_KEYS, "polygon")
+    refuse_unknown(where, zone, forms)
+    if len(zone) != 1:
+        raise hand_layers.HandLayerError("%s: says %s, a zone is one of %s" % (where, ", ".join(sorted(zone)) or "nothing", ", ".join(forms)))
+    for form, said in zone.items():
+        if not isinstance(said, dict if form in ZONE_KEYS else list):
+            raise hand_layers.HandLayerError("%s: %s says %r" % (where, form, said))
+        if form in ZONE_KEYS:
+            refuse_unknown("%s: %s" % (where, form), said, ZONE_KEYS[form])
 
 
 def _points(raw):
@@ -183,6 +216,18 @@ def record(scale, zone, stand=None, source="hand", row="", dressing=DRESSINGS[0]
     return out
 
 
+def outline_fault(pts, half):
+    """Why an outline cannot be a zone in a room of that half width and depth, or ""."""
+    if len(pts) < 3 or abs(area2(pts)) < 1e-6:
+        return "the zone has no area"
+    if not simple(pts):
+        return "the zone's outline crosses itself"
+    hx, hz = half
+    if any(abs(x) > hx + 1e-6 or abs(z) > hz + 1e-6 for x, z in pts):
+        return "the zone reaches out of the room (|x| > %.0f or |z| > %.0f)" % (hx, hz)
+    return ""
+
+
 def fault(rec):
     """Why a room's record cannot stand, or "" (the checks of the module's head)."""
     s, pts, at = rec["scale"], _points(rec["zone"]), tuple(rec["stand"])
@@ -190,13 +235,9 @@ def fault(rec):
         return "scale %.3f outside %.1f..1" % (s, SMALLEST)
     if rec.get("dressing", DRESSINGS[0]) not in DRESSINGS:
         return "dressing %r is none of %s" % (rec.get("dressing"), ", ".join(DRESSINGS))
-    if len(pts) < 3 or abs(area2(pts)) < 1e-6:
-        return "the zone has no area"
-    if not simple(pts):
-        return "the zone's outline crosses itself"
-    hx, hz = rec.get("half") or (HALF, HALF)
-    if any(abs(x) > hx + 1e-6 or abs(z) > hz + 1e-6 for x, z in pts):
-        return "the zone reaches out of the room (|x| > %.0f or |z| > %.0f)" % (hx, hz)
+    why = outline_fault(pts, rec.get("half") or (HALF, HALF))
+    if why:
+        return why
     if not inside(pts, at):
         return "the stand point %s is outside the zone" % (list(at),)
     if edge_distance(pts, at) < FIGURE_ROOM * s - 1e-6:
@@ -209,10 +250,17 @@ def hand_records(rows):
     out = {}
     for row in rows:
         ident = row["id"]
+        refuse_unknown("play zone %s" % ident, row, ROW_KEYS)
+        if "zone" in row:
+            _known_zone("play zone %s: zone" % ident, row["zone"])
         if not hand_layers.provenance_ok(row):
             raise hand_layers.HandLayerError("play zone %s: no reason, author or made" % ident)
         for room, own in hand_layers.room_rows(ident, row.get("rooms") or {}).items():
             own = own or {}
+            where = "play zone %s: room %s" % (ident, room)
+            refuse_unknown(where, own, ROOM_KEYS)
+            if "zone" in own:
+                _known_zone(where + ": zone", own["zone"])
             zone = own.get("zone") or row.get("zone")
             if zone is None:
                 raise hand_layers.HandLayerError("play zone %s: room %s has no zone (nor the row)" % (ident, room))
@@ -259,8 +307,22 @@ def cave_records(out_dir):
     return kept, refused
 
 
-def build(hand_rows, out_dir=None, *, resolve):
-    """The document: each source's rooms, the first source that names a room winning (SOURCES' order)."""
+def _open_floor_rooms(rows, resolve):
+    """Room ids bound by the hand's `open_floors` rows; only generated cave play zones yield to them."""
+    out = set()
+    for row in rows or ():
+        ident = row["id"]
+        for key in hand_layers.room_rows(ident, row.get("rooms") or {}):
+            room = resolve(key)
+            if room is not None:
+                out.add(str(room))
+    return out
+
+
+def build(hand_rows, out_dir=None, *, resolve, open_floor_rows=()):
+    """The document: each source's rooms, the first source that names a room winning (SOURCES' order).
+    Generated cave rows yield to hand `open_floors` (listed under `shadowed` as by `open_floor`); hand play zones do not,
+    so a hand play zone / hand open floor conflict still stops step 8p."""
     hand = {}
     cave, refused = cave_records(out_dir) if out_dir else ({}, [])
     for key, rec in hand_records(hand_rows).items():
@@ -271,12 +333,15 @@ def build(hand_rows, out_dir=None, *, resolve):
             raise hand_layers.HandLayerError("play zone %s: room %s is in row %s too" % (rec["row"], key, hand[str(room)]["row"]))
         else:
             hand[str(room)] = rec
+    opened = _open_floor_rooms(open_floor_rows, resolve)
     layers = {"hand": hand, "cave": cave}
     rooms, shadowed = {}, []
     for source in SOURCES:
         for room, rec in sorted(layers[source].items(), key=lambda kv: int(kv[0]) if kv[0].isdigit() else kv[0]):
             if room in rooms:
                 shadowed.append({"room": room, "source": source, "by": rooms[room]["source"]})
+            elif source == "cave" and room in opened:
+                shadowed.append({"room": room, "source": source, "by": "open_floor"})
             else:
                 rooms[room] = rec
     return {"schema": 1, "tool": "bake/play_zones.py", "rooms": rooms, "shadowed": shadowed, "refused": refused,
@@ -285,9 +350,10 @@ def build(hand_rows, out_dir=None, *, resolve):
 
 def write(out, say=print, hand=None, map_path=None):
     """OUT/play_zones.json from the hand layer (`hand`, a file, else the shipped one) and OUT's cave file."""
-    rows = list(hand_layers.read(hand or "play_zones").get("play_zones") or [])
+    rows = hand_rows("play_zones", hand)
+    open_rows = hand_rows("open_floors", hand)
     own = bool(hand and hand != "play_zones" and os.path.realpath(hand) != os.path.realpath(hand_layers.path_of("play_zones")))
-    document = build(rows, out, resolve=keys.map_resolver(map_path, own=own))
+    document = build(rows, out, resolve=keys.map_resolver(map_path, own=own), open_floor_rows=open_rows)
     with open(os.path.join(out, FILE), "w", encoding="utf-8") as handle:
         json.dump(document, handle, ensure_ascii=False, separators=(",", ":"))
         handle.write("\n")
@@ -295,6 +361,21 @@ def write(out, say=print, hand=None, map_path=None):
         len(document["rooms"]), ", ".join("%s %d" % kv for kv in document["census"].items()), len(document["shadowed"]),
         len(document["refused"])))
     return document
+
+
+def put(store_path, document):
+    """The rooms of `document` as pieces of KIND, one a room; a room that lost its zone loses its piece."""
+    from bake.shared.store import Store
+    store = Store(store_path)
+    try:
+        with store.tx() as tx:
+            for room, rec in document["rooms"].items():
+                tx.put(KIND, room, rec["source"], BY)
+            for room in tx.keys(KIND):
+                if room not in document["rooms"]:
+                    tx.remove(KIND, room, BY)
+    finally:
+        store.close()
 
 
 def main(argv=None):

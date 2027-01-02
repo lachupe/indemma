@@ -95,6 +95,27 @@ class Building(unittest.TestCase):
         self.assertFalse(self.rows(flat, {"piece": "house", "width": 6.0, "depth": 3.5, "gap": bf.GAPS[1]})["door"]["flag"])
         self.assertFalse(self.rows(flat, {"piece": "hut", "width": 7.0, "depth": 6.0, "gap": bf.COURSE_GAP})["door"]["flag"])
 
+    def test_a_house_on_a_surveyed_plot_has_its_door_where_the_plot_puts_it_and_nowhere_else(self):
+        from bake.planes import mouth_land as ml
+        from bake.shared import outer_crowns
+        over, out, along = grid(lambda o, a: np.zeros_like(o))
+
+        def flagged(key, **change):
+            row = {"piece": "hut", "width": 6.0, "depth": 5.0, "along": 0.0, "back": 2.0, "inside": True, **change}
+            return sc.building_rows(key, "hut", sc.measure_building(over, out, along, row), row)[0]["flag"]
+
+        sites = outer_crowns.land_plots().values()
+        self.assertTrue(sites)
+        for site in sites:
+            key, deep = "%s:%s" % (site["front"], site["way"]), outer_crowns.plot_deep(site) * ml.CELL
+            with self.subTest(key=key):
+                self.assertFalse(flagged(key, back=deep - 5.0))
+                self.assertTrue(flagged(key, back=deep - 5.0 + 0.1), "a step further in")
+                self.assertTrue(flagged(key, back=deep - 5.0 - 0.1), "a step further out")
+                self.assertTrue(flagged(key, back=deep - 5.0, along=0.5), "off the middle of its side")
+                self.assertTrue(flagged(site["front"] + ":up", back=deep - 5.0), "another way of the same room")
+        self.assertTrue(flagged("1:north"), "a house with no plot of its own")
+
     def test_land_over_the_door_buries_it(self):
         got = self.rows(lambda o, a: np.full_like(o, 1.7), {"piece": "hut", "width": 6.0, "depth": 6.0, "back": 0.25, "inside": True})
         self.assertTrue(got["under"]["flag"])

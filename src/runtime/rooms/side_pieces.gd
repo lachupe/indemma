@@ -3,7 +3,6 @@ extends RefCounted
 
 const FILE: String = BakeFolder.SIDE_PIECES
 const RECORD: int = 23
-const SCHEMA: int = 4
 const MESH_AT: int = 21
 const CLOSES_BIT: int = 0x80
 const ROLE_MASK: int = 0x7f
@@ -29,10 +28,6 @@ var interface_edges: Dictionary[String, bool] = {}
 var edge_index: Dictionary[String, int] = {}
 var closed: PackedByteArray = PackedByteArray()
 var joined: PackedByteArray = PackedByteArray()
-const CLOSED: int = 1
-const JOINED: int = 2
-const KIT: int = 4
-const PLAIN: int = 8
 var _shells: TileStore = null
 const TAKEN_SHELL: int = 1
 const TAKEN_ROCK_WALL: int = 2
@@ -102,7 +97,7 @@ static func of(ways: BakedEdges, on_layout: MapLayout = null) -> SidePieces:
 			continue
 		var first: String = key.get_slice("|", 0)
 		var kind: String = ways.kind_of(first.get_slice(":", 0), first.get_slice(":", 1))
-		if kind.is_empty() or not (kind in DRAWN_KINDS or made.kit_edges[made.edge_index[key]] == 1 or made.entrances.has(key)):
+		if kind.is_empty() or not (kind in SidePiecesFile.DRAWN_KINDS or made.kit_edges[made.edge_index[key]] == 1 or made.entrances.has(key)):
 			made.exclude(key)
 		elif catalogue != null and not kind in [EdgeWay.OPENING, EdgeWay.DRAWN] and not made.interface_edges.has(key) \
 				and made.closed[made.edge_index[key]] != 1 \
@@ -116,8 +111,6 @@ static func of(ways: BakedEdges, on_layout: MapLayout = null) -> SidePieces:
 
 static func off_land(catalogue: MapCatalogue, id: String, layout: MapLayout = null) -> bool:
 	return not id.is_empty() and catalogue.room_table.has(id) and place_of(catalogue, id, layout) == "local"
-
-const DRAWN_KINDS: PackedStringArray = [EdgeWay.CLOSED, EdgeWay.VOID, EdgeWay.OPENING, EdgeWay.DRAWN]
 
 static func framed_here(catalogue: MapCatalogue, key: String, layout: MapLayout = null) -> bool:
 	var laid: MapLayout = layout if layout != null else catalogue.layout
@@ -177,15 +170,6 @@ static func drawn_in(catalogue: MapCatalogue, id: String, side: int) -> bool:
 	var ways: BakedEdges = BakedEdges.of(catalogue)
 	var pieces: SidePieces = SidePieces.of(ways) if ways != null and ways.loaded() else null
 	return pieces != null and pieces.drawn_side(ways, id, side)
-
-static func closed_arrival(catalogue: MapCatalogue, id: String, side: int) -> bool:
-	var ways: BakedEdges = BakedEdges.of(catalogue)
-	var edge: EdgeWay = ways.record_at(id, side) if ways != null and ways.loaded() else null
-	if edge == null or not edge.one_way or not edge.far_of(id).is_empty():
-		return false
-	var pieces: SidePieces = SidePieces.of(ways)
-	var key: String = "%s:%s|" % [id, Grid.SIDES[side]]
-	return pieces != null and not pieces.entrances.has(key) and not pieces.wall_layout(key).is_empty()
 
 static func in_interface(catalogue: MapCatalogue, id: String, side: int) -> bool:
 	var ways: BakedEdges = BakedEdges.of(catalogue)
@@ -315,7 +299,7 @@ func shells() -> TileStore:
 	return _shells if _shells != null else TileStore.new()
 
 func shell_wall_of(edge: int, role: int) -> bool:
-	if role < 0 or (_role_flags[role] & KIT) == 0 or _shells == null or _shells.owned.is_empty():
+	if role < 0 or (_role_flags[role] & SidePiecesFile.KIT) == 0 or _shells == null or _shells.owned.is_empty():
 		return false
 	return (room_a[edge].is_empty() or _shells.owns(room_a[edge])) and (room_b[edge].is_empty() or _shells.owns(room_b[edge]))
 
@@ -444,7 +428,7 @@ func own_wall_top(id: String, key: String, floor: float) -> float:
 				break
 			var role: int = data[row * RECORD + 1] & ROLE_MASK
 			var base: float = tile_key.y * Grid.LEVEL_HEIGHT + foot_of_row(row)
-			if role != post and _role_flags[role] & (KIT | PLAIN) and base <= floor + STANDS_FROM:
+			if role != post and _role_flags[role] & (SidePiecesFile.KIT | SidePiecesFile.PLAIN) and base <= floor + STANDS_FROM:
 				top = maxf(top, tile_key.y * Grid.LEVEL_HEIGHT + top_of_row(row) - floor)
 	return top
 
@@ -476,7 +460,7 @@ func own_wall_runs(layout: MapLayout, id: String, key: String, floor: float, cov
 			if data.decode_u32(row * RECORD + 17) != edge:
 				break
 			var role: int = data[row * RECORD + 1] & ROLE_MASK
-			if role == post or (role != door and _role_flags[role] & (KIT | PLAIN) == 0):
+			if role == post or (role != door and _role_flags[role] & (SidePiecesFile.KIT | SidePiecesFile.PLAIN) == 0):
 				continue
 			var at := Vector3(tile_key.z * TILE + data.decode_u16(row * RECORD + 2) / 65535.0 * TILE, 0.0,
 				-tile_key.w * TILE - data.decode_u16(row * RECORD + 4) / 65535.0 * TILE)
@@ -565,40 +549,17 @@ static func ring_boundaries(ring: Dictionary) -> Dictionary:
 
 func read(path: String) -> bool:
 	var began: int = Time.get_ticks_msec()
-	loaded = false
-	var packed: PackedByteArray = FileAccess.get_file_as_bytes(path)
-	if packed.size() < 9:
-		reason = "cannot read " + path
-		return false
-	var raw: PackedByteArray
-	match char(packed[0]):
-		"Z":
-			var frame: PackedByteArray = packed.slice(1)
-			var size: int = FrameLandFile.zstd_size(frame)
-			if size <= 0:
-				reason = path + ": the zstd frame does not say its size"
-				return false
-			raw = frame.decompress(size, FileAccess.COMPRESSION_ZSTD)
-		"D": raw = packed.slice(1).decompress_dynamic(-1, FileAccess.COMPRESSION_DEFLATE)
-		_:
-			reason = path + ": unknown codec " + char(packed[0])
-			return false
-	return from_raw(raw, began)
+	return take(SidePiecesFile.read(path), began)
 
+func from_raw(raw: PackedByteArray) -> bool:
+	return take(SidePiecesFile.of_raw(raw), Time.get_ticks_msec())
 
-func from_raw(raw: PackedByteArray, began: int = -1) -> bool:
+func take(file: SidePiecesFile, began: int) -> bool:
 	loaded = false
-	if began < 0:
-		began = Time.get_ticks_msec()
-	if raw.size() < 8 or raw.slice(0, 4).get_string_from_ascii() != "SIDP":
-		reason = "not a side pieces file"
+	if not file.reason.is_empty():
+		reason = file.reason
 		return false
-	var head_size: int = raw.decode_u32(4)
-	var head: Variant = JSON.parse_string(raw.slice(8, 8 + head_size).get_string_from_utf8())
-	if not head is Dictionary or int((head as Dictionary).get("schema", 0)) != SCHEMA:
-		reason = "unknown header or schema"
-		return false
-	var header: Dictionary = head
+	var header: Dictionary = file.header
 	if not header.get("inside_only") is Dictionary:
 		reason = "the header has no `inside_only` table (MAPEDIT.971 added it): rebake it"
 		return false
@@ -606,8 +567,7 @@ func from_raw(raw: PackedByteArray, began: int = -1) -> bool:
 	roles = PackedStringArray(header.get("roles", []))
 	edges = PackedStringArray(header.get("edges", []))
 	count = int(header.get("count", 0))
-	var end: int = 8 + head_size + count * RECORD
-	data = raw.slice(8 + head_size, end)
+	data = file.raw.slice(file.records_at, file.records_at + count * RECORD)
 	if data.size() != count * RECORD:
 		reason = "records are %d bytes, the header says %d pieces" % [data.size(), count]
 		return false
@@ -701,11 +661,11 @@ func _read_index(index: Dictionary, rows: Array) -> bool:
 	_lit.resize(edges.size())
 	_lit.fill(0)
 	for i: int in range(edges.size()):
-		closed[i] = int(bool(flags[i] & CLOSED))
-		joined[i] = int(bool(flags[i] & JOINED))
-		kit_edges[i] = int(bool(flags[i] & KIT))
-		plain_edges[i] = int(bool(flags[i] & PLAIN))
-		if _walls[i] < -1 or _walls[i] >= _layouts.size() or (_walls[i] >= 0) != bool(flags[i] & (KIT | PLAIN)):
+		closed[i] = int(bool(flags[i] & SidePiecesFile.CLOSED))
+		joined[i] = int(bool(flags[i] & SidePiecesFile.JOINED))
+		kit_edges[i] = int(bool(flags[i] & SidePiecesFile.KIT))
+		plain_edges[i] = int(bool(flags[i] & SidePiecesFile.PLAIN))
+		if _walls[i] < -1 or _walls[i] >= _layouts.size() or (_walls[i] >= 0) != bool(flags[i] & (SidePiecesFile.KIT | SidePiecesFile.PLAIN)):
 			reason = "invalid wall index"
 			return false
 		edge_index[edges[i]] = i

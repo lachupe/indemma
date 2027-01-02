@@ -9,7 +9,7 @@ from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import NamedTuple
 
-from tools.house_lab import rough, rough_houses
+from tools.house_lab import door_iron, door_view, rough, rough_houses
 
 ROOT = Path(__file__).resolve().parents[2]
 FAMILY = "home"
@@ -27,6 +27,9 @@ INNER = 1.0
 WINDOW = (1.0, 1.95)
 WINDOW_AT = 1.5
 DORMER = 1.3
+CASING = {"home": 0.28, "barn": 0.322, "barn_gate": 0.322, "barn_slim": 0.322}
+EAVE_OUT, EAVE_DOWN = 0.75, 0.505
+ROUGH_SIDES = {"zp": "south", "xp": "east", "zn": "north", "xn": "west"}
 PATCH_TONES = ("958672", "74695a", "635648", "a3947d", "52463a")
 
 
@@ -93,10 +96,17 @@ class Look:
         return cls(**fields)
 
 
-def fitted(look: Look, opening: list[float]) -> Look:
-    if look.door.startswith("barn"):
-        return replace(look, door="barn" if table()["doors"]["barn"][0] <= opening[0] else "barn_slim")
-    return look
+def fitted(look: Look, opening: list[float], kind: str) -> Look:
+    """The barn door as wide as the way lets it be: a pair where the game hangs that kind of leaf as a pair, else one leaf."""
+    if not look.door.startswith("barn"):
+        return look
+    if opening[0] < table()["doors"]["barn"][0]:
+        return replace(look, door="barn_slim")
+    return replace(look, door="barn" if kind == door_iron.PAIRED else "barn_gate")
+
+
+def leaves_of(door: str) -> int:
+    return 1 if table()["doors"][door][0] <= table()["one_leaf"] or door in table()["whole_leaves"] else 2
 
 
 def spec_of(kind: str, text: str) -> dict:
@@ -258,6 +268,36 @@ def wall_of(look: Look, word: str) -> str:
     return next(side for side, held in sides_of(look).items() if held == word)
 
 
+def is_rough(look: Look) -> bool:
+    return "roof_holes" in look.wear or look.wall == "patch" or "sag" in look.wear
+
+
+class Eaves(NamedTuple):
+    """What the eaves of a home are cut back by, and the height of its wall plate."""
+    cut: float
+    plate: float
+
+
+def eaves_of(look: Look, seed: str) -> Eaves:
+    """Where the eaves would hang before the casing of a doorway on a long side they are cut back first, a fifth of their reach at most, and the wall plate rises by what is still lacking."""
+    doors = [(front_of(look), look.door), *((wall_of(look, word), look.door) for word, _ in look.doorways), *((wall_of(look, word), "home") for word in look.extra_doors)]
+    if is_rough(look):
+        wide, high = table()["doors"][look.door]
+        side = ROUGH_SIDES[front_of(look)]
+        middle, face = -look.shift if front_of(look) == "xp" else look.shift, halves(look)[front_of(look)] * door_view.SIDES[side][1]
+        lay = lambda cut, lift: Build(replace(look, high=look.high + lift), seed, cut=cut).made()
+        _, cut, lift = door_view.cleared(lay, lambda rows: door_view.lacking(rows, [door_view.cased(rows, side, middle, wide, high, face)]), rough_houses.EAVES["ramshackle"])
+        return Eaves(cut, round(look.high + lift, 2))
+    scale = look.depth / table()["spans"]["narrow" if look.depth <= 5.0 else "wide"]
+    half, rise, down = look.depth / 2, look.depth / 2 * PITCH, EAVE_DOWN * scale
+    lacking = max((table()["doors"][door][1] + CASING[door] + down - look.high for side, door in doors if side in ("zp", "zn")), default=0.0)
+    if lacking <= 0:
+        return Eaves(0.0, look.high)
+    gain = (rise + down) / (half + EAVE_OUT * scale)
+    cut = min(door_view.most_cut(EAVE_OUT * scale), math.ceil(lacking / gain * 100 - 1e-6) / 100)
+    return Eaves(cut, round(look.high + max(0.0, math.ceil((lacking - cut * gain) * 100 - 1e-6) / 100), 2))
+
+
 def doorway_at(look: Look, word: str, along: float, out: float) -> float:
     front, side = front_of(look), wall_of(look, word)
     point = turned((look.shift + along, 0.0, halves(look)[front] + out), SIDES[front])
@@ -279,6 +319,7 @@ class Build:
     rows: list[dict] = field(default_factory=list)
     opened: bool = False
     rough: tuple | None = None
+    cut: float = 0.0
 
     def __post_init__(self) -> None:
         self.half = halves(self.look)
@@ -286,6 +327,7 @@ class Build:
         self.span = "narrow" if self.look.depth <= 5.0 else "wide"
         self.scale = self.look.depth / table()["spans"][self.span]
         self.rise = self.look.depth / 2 * PITCH
+        self.kept = 1 - self.cut / (self.look.depth / 2 + EAVE_OUT * self.scale)
         self.front = front_of(self.look)
         self.fallen = fallen_of(self.look)
         if self.fallen and (self.fallen[0] != "z" or self.span != "wide"):
@@ -443,20 +485,20 @@ class Build:
         self.opening("door", side, at)
         hinge = turned((at - wide / 2, high / 2, self.half[side]), SIDES[side])
         self.lay("door/leaf", "door_leaf", self.on(side, at, high / 2), SIDES[side], (wide, high, 0.09), "oak", look.shutter if look.door == "home" and (look.paint or look.elven) else "6b5138", shape="box")
-        self.rows[-1] |= {"pivot": list(hinge), "axis": 1}
+        self.rows[-1] = door_iron.mounted(self.rows[-1] | {"pivot": list(hinge), "axis": 1}, door_iron.style_of(look.wall, is_rough(look)), door_iron.PAIRED if leaves_of(look.door) == 2 else "")
         if "broken_door" in look.wear:
             self.lay("door/broken", "home_broken_door", self.on(side, at - 0.14, high / 2 - 0.08, 0.18), (SIDES[side] + 24.0) % 360.0, (wide * 0.92, high * 0.88, 0.09), "oak", "584534", roll=12.0, shape="box")
-        self.hall(side, at, wide, high)
+        self.hall(side, at, look.door)
         if look.porch:
             self.lay("door/porch", "home_porch", self.on(side, at, 0.0, SKIN[look.wall]), SIDES[side], material="home_stone")
         elif look.door == "home" and look.kind in ("hut", "cabin"):
             self.beam("door-hood", side, (at - wide * 0.72, high + 0.14), (at + wide * 0.72, high + 0.14), 0.24, 0.28, SKIN[look.wall] + 0.14)
 
-    def opening(self, key: str, side: str, at: float) -> None:
-        look = self.look
-        wide, high = table()["doors"][look.door]
-        frame = BARN_FRAME * wide / table()["doors"]["barn"][0] if look.door == "barn_slim" else 0.0
-        part = "home_door_frame" if look.door == "home" else "barn_door_frame"
+    def opening(self, key: str, side: str, at: float, door: str = "") -> None:
+        look, door = self.look, door or self.look.door
+        wide, high = table()["doors"][door]
+        frame = BARN_FRAME * wide / table()["doors"]["barn"][0] if door == "barn_slim" else 0.0
+        part = "home_door_frame" if door == "home" else "barn_door_frame"
         self.lay(f"{key}/frame", part, self.on(side, at, high / 2, SKIN[look.wall]), SIDES[side], (frame, 0.0, 0.0), "home_timber", look.trim)
         half = wide / 2 + 0.12
         self.wall(side, -self.wide[side] / 2, at - half)
@@ -465,9 +507,12 @@ class Build:
         self.footing(side, at + half + 0.08, self.wide[side] / 2)
         self.footing(side, at - half - 0.08, at + half + 0.08, -0.47)
 
-    def hall(self, side: str, at: float, wide: float, high: float, key: str = "door") -> None:
-        leaf = wide if wide <= table()["one_leaf"] else wide / 2
-        deep, across = leaf + 0.5, wide + 0.6
+    def hall(self, side: str, at: float, door: str, key: str = "door") -> None:
+        wide, high = table()["doors"][door]
+        deep, across = wide / leaves_of(door) + 0.5, wide + 0.6
+        through = self.look.depth if side in ("zp", "zn") else self.look.length
+        if leaves_of(door) == 1 and 0.12 + deep > through:
+            raise ValueError(f"{self.seed}: a door of one leaf {wide:.2f} m wide needs {0.12 + deep:.2f} m behind it to swing, the house is {through:.2f} m deep there")
         spots = {"back": ((at, high / 2, -0.12 - deep), (across, high, 0.1)), "roof": ((at, high + 0.06, -0.12 - deep / 2), (across, 0.1, deep)),
                  "left": ((at - across / 2, high / 2, -0.12 - deep / 2), (0.1, high, deep)), "right": ((at + across / 2, high / 2, -0.12 - deep / 2), (0.1, high, deep))}
         for name, ((x, y, out), size) in spots.items():
@@ -539,21 +584,12 @@ class Build:
                 self.collapsed(side)
                 continue
             if word in further:
-                wide, high = table()["doors"][look.door]
                 self.opening(f"doorway/{word}", side, further[word])
-                self.hall(side, further[word], wide, high, f"doorway/{word}")
+                self.hall(side, further[word], look.door, f"doorway/{word}")
                 continue
             if word in look.extra_doors:
-                wide, high = table()["doors"]["home"]
-                half = wide / 2 + 0.12
-                self.lay(f"edoor/{side}/frame", "home_door_frame", self.on(side, 0.0, high / 2, SKIN[look.wall]), SIDES[side], (0.0, 0.0, 0.0), "home_timber", look.trim)
-                self.lay(f"edoor/{side}/leaf", "home_edoor_leaf", self.on(side, 0.0, high / 2, 0.01), SIDES[side], (wide, high, 0.1), "oak", "5e4a38", shape="box")
-                for b_idx, by in enumerate((0.45, high - 0.45)):
-                    self.lay(f"edoor/{side}/bar{b_idx}", "home_edoor_bar", self.on(side, 0.0, by, 0.07), SIDES[side], (wide * 0.88, 0.14, 0.05), "home_timber", look.trim, shape="box")
-                self.wall(side, -self.wide[side] / 2, -half)
-                self.wall(side, half, self.wide[side] / 2)
-                self.footing(side, -self.wide[side] / 2, -half - 0.08)
-                self.footing(side, half + 0.08, self.wide[side] / 2)
+                self.opening(f"doorway/{word}", side, 0.0, "home")
+                self.hall(side, 0.0, "home", f"doorway/{word}")
                 continue
             self.wall(side, -self.wide[side] / 2, self.wide[side] / 2)
             self.footing(side, -self.wide[side] / 2, self.wide[side] / 2)
@@ -652,7 +688,7 @@ class Build:
                 self.beam(f"brace{hand}", side, (hand * (look.length / 2 - 0.1), 1.2), (hand * (look.length / 2 - step + 0.2), look.high - 0.15), 0.15, 0.13)
 
     def leaf_crest(self, lo: float, hi: float) -> None:
-        seat = self.look.high + self.rise + 0.45 * self.scale
+        seat = self.look.high + self.rise + 0.45 * self.scale * self.kept
         runs = [(lo, hi)]
         if self.look.chimney == "ridge":
             stack = self.stack_position()
@@ -671,17 +707,18 @@ class Build:
 
     def roof(self) -> None:
         look, span = self.look, self.span
-        tall, deep = 8.0 * self.scale, 8.0 * self.scale
+        tall, deep = 8.0 * self.scale * self.kept, 8.0 * self.scale * self.kept
+        seat = look.high + (1 - self.kept) * self.rise
         lo, hi = -look.length / 2 + INNER, look.length / 2 - INNER
         count = max(1, round((hi - lo) / 2.3))
         step = (hi - lo) / count
         sign = {"zp": 1, "zn": -1}.get(self.fallen, 0)
         for i in range(count):
             turn = (0.0 if sign > 0 else 180.0) if sign else pick([0.0, 180.0], self.seed, "run", i)
-            self.lay(f"roof/run{i}", f"home_thatch_run_{span}{'_torn' if sign else ''}", (lo + (i + 0.5) * step, look.high, 0.0), turn, (step, tall, deep), "home_thatch", look.straw)
+            self.lay(f"roof/run{i}", f"home_thatch_run_{span}{'_torn' if sign else ''}", (lo + (i + 0.5) * step, seat, 0.0), turn, (step, tall, deep), "home_thatch", look.straw)
         for hand, end in ((-1, look.ends[0]), (1, look.ends[1])):
             torn = "" if not sign else "_torn" if sign * hand > 0 else "_torn_far"
-            self.lay(f"roof/end{hand}", f"home_thatch_{end}_{span}{torn}", (hand * look.length / 2, look.high, 0.0), 0.0 if hand > 0 else 180.0, (0.0, tall, deep), "home_thatch", look.straw)
+            self.lay(f"roof/end{hand}", f"home_thatch_{end}_{span}{torn}", (hand * look.length / 2, seat, 0.0), 0.0 if hand > 0 else 180.0, (0.0, tall, deep), "home_thatch", look.straw)
         if look.elven:
             self.leaf_crest(lo, hi)
         if "roof_patch" in look.wear:
@@ -714,7 +751,7 @@ class Build:
         self.lay("wood", "home_wood_stack", self.on(side, pick([-0.5, 0.5], self.seed, "wood at"), 0.0, 0.42), SIDES[side], material="home_log")
 
     def made(self) -> list[dict]:
-        if "roof_holes" in self.look.wear or self.look.wall == "patch" or "sag" in self.look.wear:
+        if is_rough(self.look):
             if self.look.doorways:
                 raise ValueError(f"{self.seed}: the broken house has no further doorway")
             return self._ramshackle()
@@ -728,8 +765,7 @@ class Build:
 
     def rough_windows(self, body: rough_houses.Body, wide: float) -> dict[str, list[rough_houses.Hole]]:
         look = self.look
-        rough_sides = {"zp": "south", "xp": "east", "zn": "north", "xn": "west"}
-        sides = {word: rough_sides[side] for side, word in sides_of(look).items()}
+        sides = {word: ROUGH_SIDES[side] for side, word in sides_of(look).items()}
         door_t = -look.shift if self.front == "xp" else look.shift
         upper: dict[str, list[rough_houses.Hole]] = {side: [] for side in rough_houses.SIDES}
         for group in look.window_groups:
@@ -760,9 +796,8 @@ class Build:
     def _ramshackle(self) -> list[dict]:
         look = self.look
         front = self.front
-        rough_sides = {"zp": "south", "xp": "east", "zn": "north", "xn": "west"}
-        word_to_side = {word: rough_sides[s] for s, word in sides_of(look).items()}
-        front_side = rough_sides[front]
+        word_to_side = {word: ROUGH_SIDES[s] for s, word in sides_of(look).items()}
+        front_side = ROUGH_SIDES[front]
         door_t = -look.shift if front == "xp" else look.shift
         wide, high = table()["doors"][look.door]
         holes: dict[str, list[rough_houses.Hole]] = {s: [] for s in rough_houses.SIDES}
@@ -802,7 +837,7 @@ class Build:
             for c in (-1, 1):
                 foot = body.put(a * (body.along + 0.02), -0.3, c * (body.across + 0.02))
                 site.pole("corner", foot, (foot[0] + site.rng.uniform(-0.1, 0.1), build.high + site.rng.uniform(0.0, 0.2), foot[2] + site.rng.uniform(-0.1, 0.1)), 0.17, 0.13)
-        roof = rough_houses.Roof(build, 38.0, 0.68 if "sag" in look.wear else 0.55)
+        roof = rough_houses.Roof(build, 38.0, 0.68 if "sag" in look.wear else 0.55, eave=rough_houses.EAVES["ramshackle"] - self.cut)
         roof.rafters(stick=0.05)
         if "burned" in look.wear:
             deck_a = [body.put(-body.along, build.high - 0.12, -body.across), body.put(body.along, build.high - 0.12, -body.across),
@@ -852,8 +887,8 @@ class Build:
                 self.lay(f"char_stick/{k}", "home_char_stick", (ax, 0.05, az), yaw_a, (sw, 0.11, sd), "oak", tone, shape="box")
         hinge = turned((look.shift - wide / 2, high / 2, self.half[front]), SIDES[front])
         self.lay("door/leaf", "door_leaf", self.on(front, look.shift, high / 2), SIDES[front], (wide, high, 0.09), "oak", "241e19" if "burned" in look.wear else "6b5138", shape="box")
-        self.rows[-1] |= {"pivot": list(hinge), "axis": 1}
-        self.hall(front, look.shift, wide, high)
+        self.rows[-1] = door_iron.mounted(self.rows[-1] | {"pivot": list(hinge), "axis": 1}, door_iron.style_of(look.wall, is_rough(look)), door_iron.PAIRED if leaves_of(look.door) == 2 else "")
+        self.hall(front, look.shift, look.door)
         return self.rows
 
     def char(self, row: dict, idx: int) -> None:
@@ -930,7 +965,8 @@ def shut_front(build: Build, way: list[str], rows: list[dict]) -> list[dict]:
 
 def laid(look: Look, seed: str, side: str, way: list[str] | None = None) -> dict:
     name = seed.rpartition(":")[2]
-    build = Build(look, name)
+    eaves = eaves_of(look, name)
+    build = Build(replace(look, high=eaves.plate), name, cut=eaves.cut)
     rows = build.made()
     shut = shut_front(build, way, rows) if way else []
     yaw = FACING[side] - SIDES[build.front]

@@ -112,7 +112,7 @@ class FixtureMissingPlotDesigns(unittest.TestCase):
                 self.assertIn("no_such_design_1144", handle.read())
             self.assertIn("1 plot house designs missing", said.getvalue())
             self.assertIn("no_such_design_1144", said.getvalue())
-            with mock.patch.object(plots, "table", return_value=[row, kept]), self.assertRaises(plots.NoPlot) as raised:
+            with mock.patch.object(plots, "every_look_worn"), mock.patch.object(plots, "table", return_value=[row, kept]), self.assertRaises(plots.NoPlot) as raised:
                 real(steps[0])
             self.assertIn("no_such_design_1144", str(raised.exception))
 

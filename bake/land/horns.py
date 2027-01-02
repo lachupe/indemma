@@ -35,7 +35,8 @@ import numpy as np
 
 from bake.land import horn_rule
 from bake.inputs import hand_layers
-from bake.shared.grid import east_cells, north_cells
+from bake.shared import land_mask
+from bake.shared.grid import FINE, east_cells, north_cells
 from bake.shared.noise import smoothstep
 from bake.shared.surface_math import box_blur
 
@@ -347,10 +348,12 @@ def _window(box, per_cell, shape, at, cells):
     return j0, j1, i0, i1
 
 
-def lay_horns(grid, box, per_cell, horns, floors=None, room_cells=(), keep=None, clear=None, walks=None, places=None):
+def lay_horns(grid, box, per_cell, horns, floors=None, room_cells=(), keep=None, clear=None, walks=None, places=None, cuts=None):
     """Every horn laid on `grid` (rows north to south, `per_cell` points a cell; in place): (held flat indices, their values, parts,
     report {horn id: points laid, held}). `floors` {room id: floor} (an arete's end on a room), `room_cells` {(x, y)} the rooms' cells
-    the horn eases out round, `keep` (bool, the grid's shape) the points never moved (a plate's), `clear` the rooms' ease and `walks` the rooms' walks (_weights()), `places` {room id: (x, y)} the rooms' middles (with_spurs())."""
+    the horn eases out round, `keep` (bool, the grid's shape) the points never moved (a plate's), `clear` the rooms' ease and `walks` the rooms' walks (_weights()), `places` {room id: (x, y)} the rooms' middles (with_spurs()).
+    On the fine grid a lone needle or pit of the horn settles (land_mask.write(), `cuts` the land's cut bits), its summit never; on a coarser one
+    the horn is laid as it is, where such a step between two points is a slope."""
     flat, values, parts, report = [], [], [], {}
     for row in horns:
         row = with_spurs(row, floors, places)
@@ -361,11 +364,17 @@ def lay_horns(grid, box, per_cell, horns, floors=None, room_cells=(), keep=None,
         east = east_cells(box, np.arange(i0, i1), per_cell)
         north = north_cells(box, np.arange(j0, j1), per_cell)
         old = grid[j0:j1, i0:i1].astype(np.float64)
-        new, held, part = lay(old, east, north, row, floors, rooms, None if keep is None else keep[j0:j1, i0:i1], clear, walks)
-        grid[j0:j1, i0:i1] = new.astype(grid.dtype)
+        kept = None if keep is None else keep[j0:j1, i0:i1]
+        new, held, part = lay(old, east, north, row, floors, rooms, kept, clear, walks)
+        if per_cell < FINE:
+            land_mask.lay_window(grid, (j0, j1, i0, i1), new)
+        else:
+            still = np.zeros(held.shape, bool) if kept is None else kept.copy()
+            still[_nearest_point(*np.meshgrid(east, north), row)] = True
+            land_mask.write(grid, new, win=(j0, j1, i0, i1), keep=still, cuts=cuts, own_only=True)
         jj, ii = np.nonzero(held)
         flat.append((jj + j0) * grid.shape[1] + (ii + i0))
-        values.append(new[jj, ii])
+        values.append(grid[jj + j0, ii + i0])
         parts.append(part[jj, ii])
         report[row["id"]] = {"moved": int((np.abs(new - old) > 1e-3).sum()), "held": int(held.sum())}
     cat = (lambda xs, t: np.concatenate(xs).astype(t) if xs else np.zeros(0, t))
@@ -390,10 +399,7 @@ def lay_flat(grid, rows, width, box, per_cell, horns, floors, room_cells, places
     floors = {str(k): float(v["floor"] if isinstance(v, dict) else v) for k, v in (floors or {}).items()
               if not isinstance(v, dict) or "floor" in v}
     report = lay_horns(land, box, per_cell, horns, floors, room_cells, clear=ROOM_EARLY, places=places)[3]
-    if isinstance(grid, list):
-        grid[:] = land.reshape(-1).tolist()
-    else:
-        grid[...] = land.reshape(grid.shape).astype(grid.dtype)
+    land_mask.lay_window(grid, None, land)
     return report
 
 

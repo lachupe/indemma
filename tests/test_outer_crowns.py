@@ -1,3 +1,4 @@
+# reads: world
 from __future__ import annotations
 
 import json
@@ -13,7 +14,7 @@ from bake.edges import way_sides
 from bake.shared import outer_crowns
 from bake.ways import way_records
 from tools import house_drawers
-from tools.house_lab import hobbit_plans, home_site, homes, outer_homes, outer_ruins, refit_ways
+from tools.house_lab import alkarambar, hobbit_plans, home_site, homes, outer_homes, outer_ruins, refit_ways
 from tools.house_lab import outer_crowns as outer
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -149,6 +150,17 @@ class OuterCrownsTest(unittest.TestCase):
             if p["shape"] == "hull":
                 self.assertIn("points", p)
                 self.assertIn("faces", p)
+
+    def test_the_houses_with_fittings_of_their_own_are_stored_as_their_builders_lay_them(self) -> None:
+        rows = way_records.read_sides(way_records.path_in(outer.EDGES_PATH.parent))
+        made = {outer.KHUZUR: outer.khuzur_plan(rows), alkarambar.SPACE: alkarambar.plan()}
+        with open(OUTER_PATH, encoding="utf-8") as handle:
+            stored = json.load(handle)["spaces"]
+        for space, plan in made.items():
+            with self.subTest(space=space):
+                self.assertEqual(json.loads(json.dumps(plan)), stored[space])
+                leaf = next(row for row in plan["placements"] if row["part"] == "door_leaf")
+                self.assertTrue(leaf["fittings"])
 
     def _yard(self) -> dict:
         with open(OUTER_PATH, encoding="utf-8") as handle:

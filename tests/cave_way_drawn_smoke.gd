@@ -132,6 +132,23 @@ func cave_kit_faces(spur_path: String) -> void:
 func painted(material: ShaderMaterial) -> Array:
 	return [material.get_shader_parameter(&"tint"), material.get_shader_parameter(&"saturation")]
 
+func worked_stair_stone() -> void:
+	var stone := StandardMaterial3D.new()
+	stone.albedo_color = Color(0.9, 0.85, 0.7)
+	var flight := BoxMesh.new()
+	flight.material = stone
+	var view := MapRoomView.new()
+	view.wall_kit = "dwarven_hall"
+	view.built_facts.shell_face = RockMass.shell_rock(Color.html(CAVE_ROCK), [])
+	view.masonry = "worked"
+	check(RoomWaysBuilder.stair_stone(view, flight, 0, "worked") == view.built_facts.shell_face, "a flight in a worked room the shell draws is of its walls' stone")
+	view.masonry = "natural"
+	check(RoomWaysBuilder.stair_stone(view, flight, 0, "natural") != view.built_facts.shell_face, "a flight in a natural cave keeps the stone it had")
+	view.masonry = "worked"
+	view.built_facts.shell_face = null
+	check(RoomWaysBuilder.stair_stone(view, flight, 0, "worked") != null, "and so does one in a room no shell draws")
+	view.free()
+
 func cave_rock_paint() -> void:
 	var stone := StandardMaterial3D.new()
 	stone.albedo_color = Color(0.5, 0.5, 0.5)
@@ -223,6 +240,7 @@ func run() -> void:
 	cave_kit_faces(WallKits.ROOT % "cavekit/template-detail")
 	cave_kit_faces(WallKits.path_of(WallKits.stand_in(WallKits.DEFAULT_FAMILY), "spur"))
 	cave_rock_paint()
+	worked_stair_stone()
 	scanned_cave_paint()
 	cave_corner_faces()
 	cave_post_faces()

@@ -86,6 +86,19 @@ rooms'. In its own room and in those, the crowd's places and the player's spot k
 any height: the piece's `gem.solid` boxes, else its size. A keeper's own spot is not tested. Only its own room draws it,
 and walks still cross it.
 
+A model that also reaches cells where the map has no room, such as an arch over a chasm, names each of them in `past`, a
+list of [east, north] steps from its own room's cell: `"past": [[0, 1], [0, -1]]`. It goes only with `over`. R2 refuses
+a reached cell that neither list names, a `past` cell that holds a room of the same storey or that the model does not
+reach, and a model with `past` that does not reach its own room's cell. A cell is one step of the map's own grid, 16
+units, whatever size or place the layout gives the rooms: look at the laid rooms as well.
+
+A row with `floor_of`, a list of rooms, says the model is the whole floor of each of them: a stair's landing, a crossing
+of stone. The game lays no floor of its own there, strews nothing and makes up no furniture; only props the hand stands
+remain. Name a room only where the model covers all a body may walk on; nothing measures that. In a room that is a bridge
+it replaces the props, while the bed far under the crossing (water, lava, a dark drop) stays, so take the old bridge's
+reading out in the same change. A room whose floor the cave's rock draws or whose ground the land draws stops the
+bake. A model that fails its fit is not drawn and its rooms keep their floors.
+
 ## Where the files live
 
 - **In git**: `assets/cavekit` (Kenney's Modular Cave Kit, GLB only), `assets/dungeonkit` (worked stone, the same

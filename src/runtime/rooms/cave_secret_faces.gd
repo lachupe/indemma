@@ -121,6 +121,6 @@ static func shown_floors(held: OpenFloors) -> Array[Array]:
 static func floor_faces(store: TileStore, block: Array) -> TriangleMesh:
 	var batches: Array[Array] = []
 	for batch: Array in CaveShellMeshes.batches_of(store, block):
-		if int(batch[0]) == CaveShellMeshes.FLOOR:
+		if CaveShellMeshes.is_floor(int(batch[0])):
 			batches.append(batch[1])
 	return GpuReadback.triangles_of(batches)

@@ -329,11 +329,11 @@ face allows, and what is still too deep is pressed flat at the line. From its ow
 Discovery off it is the whole leaf again (FIX.1513).
 
 A cover of growth or rock stands as high as the course beside the way: of the tallest closing piece on either side (never a tree) the lower one's
-size is laid once more in the window (`tall_piece()` in `bake/side_pieces/side_pieces.py`). While the way is shut and unfound, a leaf built
-higher than that cover (measured as drawn, with a tolerance of 0.05: `WayObject.cover_height()`) or behind a cover one can see through (a fence:
-`WayObject.seen_through()`) is not drawn while the player stands in the room it is secret from nor in a third room; it is tagged to its own room
+size is laid once more in the window (`tall_piece()` in `bake/side_pieces/side_pieces.py`). While the way is shut and unfound, a leaf any piece of
+which stands higher or wider than what covers it, be that a course, a kit's wall or a model's (measured as drawn, with a tolerance of 0.05:
+`WayObject.cover_reach()`), or behind a cover one can see through (a fence: `WayObject.seen_through()`) is not drawn while the player stands in the room it is secret from nor in a third room; it is tagged to its own room
 (`InsideOnly.tag()`, read against the player's room `MapWindow.current`) and is drawn whole at its own height from its own room, its meshes never
-changed in height. A leaf not higher than its cover is drawn for every room. The leaf's collider stays where it is. Found, open or with Discovery
+changed in height. A leaf wholly within its cover is drawn for every room. The leaf's collider stays where it is. Found, open or with Discovery
 off the leaf is as before (FIX.1517).
 
 Whether a tagged, blinded or facing node shows is judged by `InsideOnly.follow()`: all of them when the player's room, the place stood in

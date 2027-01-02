@@ -145,6 +145,7 @@ var pieces: Array[MeshInstance3D] = []
 var labels: Array[String] = []
 var faded: bool = false
 var taken_inside: bool = false
+var is_ceiling: bool = false
 var window_panes: MultiMeshInstance3D = null
 var glows: Array[MeshInstance3D] = []
 var roof_facts: Dictionary = {}

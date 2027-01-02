@@ -682,7 +682,8 @@ def closed_side_banks(fine, final, doc, inputs, box, plates, stands, say=print, 
         out["raised"] += int(m.sum())
         out["lip"] += int(lip.sum())
         final[j0:j1, i0:i1] = lab
-        fine[j0:j1, i0:i1] = land
+        shore = (m | lip) & (away > 0) & (away <= CLOSED_LIP_REACH)
+        land_mask.write(fine, land, win=(j0, j1, i0, i1), keep=~free, floor=np.where(shore, f16_up(level + CLOSED_LIP), np.nan), cuts=cuts)
     out["banked"] = sorted(banked, key=lambda rs: (int(rs[0]), rs[1]))
     back_keep = held if keep is None else (keep if held is None else (held | keep))
     out["backs"] = bank_backs.raise_backs(fine, box, plates, dict(doc, closed_sides=out["closed"], open_corners=out["open_corners"], open_ways=out["open_ways"]), levels,
@@ -1315,7 +1316,7 @@ def water_reaches(C, h, say=print, pieces=None):
             land_c, lab_c, apron_c = out
             a0, a1 = ty * WIN, min((ty + 1) * WIN, rows)
             b0, b1 = tx * WIN, min((tx + 1) * WIN, columns)
-            h[a0:a1, b0:b1] = land_c
+            land_mask.lay_window(h, (a0, a1, b0, b1), land_c)
             final[a0:a1, b0:b1] = lab_c
             P["open_apron"][a0:a1, b0:b1] |= apron_c
     if kept is not None:

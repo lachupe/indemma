@@ -125,7 +125,8 @@ def edge_rows(cat, frames):
     views = {room: view_of(cat, frames, name, room) for name, frame in frames.items() for room in frame["rooms"]}
     made = step.Step(keep, overlay, people, Layout(views))
     made.prepare()
-    return per_room.table(made)
+    with mock.patch.object(per_room.plots, "every_look_worn"):
+        return per_room.table(made)
 
 
 def laid(cat, frames):

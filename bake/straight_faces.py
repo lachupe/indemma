@@ -36,6 +36,7 @@ PROJECT = os.path.dirname(HERE)
 if PROJECT not in sys.path:
     sys.path.insert(0, PROJECT)
 from bake.planes.face_crease import KINK, RUN_FAIL, SHEER  # noqa: E402
+from bake.shared import land_mask  # noqa: E402
 from bake.shared.grid import FINE  # noqa: E402
 from bake.water.cell_classes import cell_classes  # noqa: E402
 HALF = 4                    # points: a run of half a cell's side is listed
@@ -121,16 +122,20 @@ def kept_points(box, plates, doors=()):
     return keep
 
 
-def wander_off(fine, box, plates, owned, least=HALF, doors=(), hold=None):
+def wander_off(fine, box, plates, owned, least=HALF, doors=(), hold=None, cuts=None):
     """Moves every natural face that runs `least` points or more on a cell line off it, in place: along the run the face steps one point
     into one cell for NUDGE_RUN points, then one point into the other, the edge point taking the height across (a bay a point deep each
     way), so it crosses the line at a slope and keeps its two points for NUDGE_RUN at the most, never a cell's side. Whatever stage
     made it (a cut, a band, a held floor's rect, a summit's shelf, a water hold): one rule after all of them (the user's rule, nothing
     natural on a cell line; FEAT.91, the combined trial of 2026-10-25, four room-pair faces from four stages). Runs toward a built room
     or water are left alone (their straight edges are theirs). `hold` (a bool mask of the fine grid, or None): points never written, so a
-    platform's edge wanders only outward, over the drop (FIX.619). Returns {"runs", "points"}."""
+    platform's edge wanders only outward, over the drop (FIX.619). `cuts`: the land's cut bits (land_mask.write()). Returns {"runs", "points"}."""
     built, water, _room = cell_classes(box, plates)
-    keep = kept_points(box, plates, doors)
+    alone = np.zeros(fine.shape, bool)
+    for j, i in kept_points(box, plates, doors):
+        if 0 <= j < fine.shape[0] and 0 <= i < fine.shape[1]:
+            alone[j, i] = True
+    keep = alone if hold is None else alone | hold
     cr = creases(fine)
     runs = points = 0
     for axis in ("v", "h"):
@@ -145,26 +150,28 @@ def wander_off(fine, box, plates, owned, least=HALF, doors=(), hold=None):
                 continue
             runs += 1
             phase = (line * 7 + a) % (2 * NUDGE_RUN)
+            targets, heights = [], []
             for k in range(a, b):
                 into_b = ((k + phase) // NUDGE_RUN) % 2 == 0
                 pair = [(k, line), (k, line + 1)] if axis == "v" else [(line, k), (line + 1, k)]
-                if any(q in keep for q in pair):
-                    continue
                 source, target = (pair[0], pair[1]) if into_b else (pair[1], pair[0])
-                if hold is not None and hold[target]:
+                if alone[source] or keep[target]:
                     continue
-                fine[target] = fine[source]
-                points += 1
+                targets.append(target)
+                heights.append(fine[source])
+            if targets:
+                land_mask.write_points(fine, *np.transpose(targets), heights, keep=keep, cuts=cuts)
+                points += len(targets)
     return {"runs": runs, "points": points}
 
 
-def wander_held(fine, box, plates, owned, faces, doors=(), hold=None):
+def wander_held(fine, box, plates, owned, faces, doors=(), hold=None, cuts=None):
     """wander_off() for the held sharp faces (`faces`: abrupt_face.Guard) that run a cell's whole side (RUN_FAIL) on its line: two rooms'
     rims that meet there, each at its own height (111448 | 111654). Only walls and lips move, never a held bed or the points of `hold`,
     and the guard holds them where they then stand, or it would put the straight face back."""
     fixed = faces.mask & ~faces.walls()
     before = fine.copy()
-    moved = wander_off(fine, box, plates, owned, least=RUN_FAIL, doors=doors, hold=fixed if hold is None else fixed | hold)
+    moved = wander_off(fine, box, plates, owned, least=RUN_FAIL, doors=doors, hold=fixed if hold is None else fixed | hold, cuts=cuts)
     faces.follow(fine, fine != before)
     return moved
 

@@ -105,6 +105,16 @@ def solid(spaces: list, box: tuple) -> tuple[list, list]:
     return _index(faces)
 
 
+def cut(points: list, faces: list, spaces: list) -> tuple[list, list]:
+    """What is left of a closed shape on the near side of every plane (x, y, z, distance)."""
+    left = [[tuple(points[at]) for at in face] for face in faces]
+    for n in spaces:
+        left = _cut(left, n)
+        if not left:
+            return [], []
+    return _index(left)
+
+
 def _cut(faces: list, n: tuple) -> list:
     out, cap, flat = [], [], False
     for face in faces:

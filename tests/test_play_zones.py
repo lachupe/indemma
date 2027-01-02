@@ -68,6 +68,37 @@ class Sources(unittest.TestCase):
             with self.assertRaises(hand_layers.HandLayerError):
                 play_zones.hand_records([row])
 
+    def test_a_key_nothing_reads_stops_the_bake(self):
+        disc = {"disc": {"at": [0, 0]}}
+        for row, key in ((dict(ROW, zone=disc, stnad=[0, 0], rooms={"mume:101": {}}), "stnad"),
+                         (dict(ROW, rooms={"mume:101": {"zone": disc, "open": True}}), "open"),
+                         (dict(ROW, rooms={"mume:101": {"zone": dict(disc, turn=30)}}), "turn"),
+                         (dict(ROW, rooms={"mume:101": {"zone": {"disc": {"at": [0, 0], "size": [1, 1]}}}}), "size")):
+            with self.subTest(key=key), self.assertRaisesRegex(hand_layers.HandLayerError, "PZ.t.*unknown key '%s'" % key):
+                play_zones.hand_records([row])
+
+    def test_a_zone_that_is_not_one_readable_form_stops_the_bake(self):
+        disc = {"at": [0, 0]}
+        for zone in ({}, {"disc": None}, {"polygon": {"at": [0, 0]}}, {"disc": disc, "polygon": [[-2, -2], [-2, 2], [2, 2]]},
+                     {"mask": {"rows": ["11", "11"]}}):
+            with self.subTest(zone=zone), self.assertRaisesRegex(hand_layers.HandLayerError, "PZ.t.*mume:101"):
+                play_zones.hand_records([dict(ROW, rooms={"mume:101": {"zone": zone}})])
+
+    def test_a_list_nothing_reads_at_the_top_of_the_file_stops_the_bake(self):
+        with tempfile.TemporaryDirectory() as folder:
+            for name in ("play_zones_hand.json", "trial.json"):
+                path = os.path.join(folder, name)
+                held = {"schema": 1, "_comment": "why", "play_zones": [], "open_floors": []}
+                with open(path, "w", encoding="utf-8") as handle:
+                    json.dump(held, handle)
+                self.assertEqual([play_zones.hand_rows(field, path) for field in ("play_zones", "open_floors")], [[], []])
+                with open(path, "w", encoding="utf-8") as handle:
+                    json.dump(held | {"open_floor": []}, handle)
+                for read in (lambda path=path: play_zones.hand_rows("play_zones", path), lambda path=path: play_zones.hand_rows("open_floors", path),
+                             lambda path=path: play_zones.write(folder, hand=path)):
+                    with self.subTest(name=name), self.assertRaisesRegex(hand_layers.HandLayerError, "%s.*unknown key 'open_floor'" % name):
+                        read()
+
     def test_the_hand_wins_over_the_cave_and_a_bad_cave_row_is_listed_not_fatal(self):
         with tempfile.TemporaryDirectory() as out:
             with open(os.path.join(out, play_zones.CAVE_FILE), "w") as handle:
@@ -82,8 +113,45 @@ class Sources(unittest.TestCase):
         self.assertEqual([r["room"] for r in doc["refused"]], ["3"])
         self.assertEqual(doc["shadowed"], [{"room": "1", "source": "cave", "by": "hand"}])
 
+    def test_open_floors_shadow_cave_only_not_hand_and_put_clears_stale_rows(self):
+        from bake.shared.store import Store
+
+        with tempfile.TemporaryDirectory() as out:
+            with open(os.path.join(out, play_zones.CAVE_FILE), "w", encoding="utf-8") as handle:
+                json.dump({"rooms": {"1": play_zones.cave_row(1.0, {"rect": {"at": [0, 0], "size": [14, 14]}}),
+                                     "2": play_zones.cave_row(1.0, {"rect": {"at": [0, 0], "size": [14, 14]}}),
+                                     "3": play_zones.cave_row(1.0, {"rect": {"at": [0, 0], "size": [14, 14]}})}}, handle)
+            resolve = keys.resolver({1: {"server": "101"}, 2: {"server": "102"}, 3: {"server": "103"}}, own=True)
+            hand_row = dict(ROW, rooms={"mume:101": {"zone": {"disc": {"at": [0, 0]}}}})
+            open_row = {"id": "OF.t", "rooms": {"mume:101": {}, "mume:102": {}}}
+
+            store_file = os.path.join(out, "pieces.sqlite")
+            first = play_zones.build([hand_row], out, resolve=resolve)
+            play_zones.put(store_file, first)
+            store = Store(store_file, create=False)
+            try:
+                self.assertEqual(store.reader().all(play_zones.KIND), {"1": "hand", "2": "cave", "3": "cave"})
+            finally:
+                store.close()
+
+            doc = play_zones.build([hand_row], out, resolve=resolve, open_floor_rows=[open_row])
+            self.assertEqual(sorted(doc["rooms"]), ["1", "3"])
+            self.assertEqual(doc["rooms"]["1"]["source"], "hand")
+            self.assertEqual(doc["rooms"]["3"]["source"], "cave")
+            self.assertEqual(doc["shadowed"], [
+                {"room": "1", "source": "cave", "by": "hand"},
+                {"room": "2", "source": "cave", "by": "open_floor"},
+            ])
+
+            play_zones.put(store_file, doc)
+            store = Store(store_file, create=False)
+            try:
+                self.assertEqual(store.reader().all(play_zones.KIND), {"1": "hand", "3": "cave"})
+            finally:
+                store.close()
+
     def test_the_shipped_rows_all_compile(self):
-        rows = hand_layers.read("play_zones").get("play_zones") or []
+        rows = play_zones.hand_rows("play_zones")
         for room, rec in play_zones.hand_records(rows).items():
             self.assertEqual(play_zones.fault(rec), "", room)
             self.assertTrue(keys.is_room_key(room), room)

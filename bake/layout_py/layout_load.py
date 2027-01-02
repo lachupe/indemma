@@ -5,6 +5,7 @@ from __future__ import annotations
 
 from bake.inputs import reading_rows
 from bake.layout_py import layout_found, layout_land, map_catalogue, map_layout, overlay_load, rule_settings, rule_views, space_rules_load, world_surface
+from bake.shared import outer_crowns
 
 NOT_LAYOUT = (
     "catalogue.source_path", "catalogue.bake_folder", "catalogue.load_ms", "rules.elapsed_ms", "overlay._resolved_for",
@@ -49,8 +50,24 @@ def load(map_path, project, people, props=None, props_path="", bake_folder="", l
     rules = space_rules_load.for_load(catalogue, overlay, settings, project)
     moves = layout_found.stored_moves(catalogue, overlay.props["found"], str(rules.props["found_state"].get("state", "")))
     layout.props["found_moves"] = {"detached": moves["detached"], "under": moves["under"]} if moves["state"] == "stored" else {}
-    extra = {"moves": moves, "spaces": data["spaces"], "positions": layout_found.room_positions(data)}
+    extra = {"moves": moves, "spaces": playable_spaces(data["spaces"], rules.entries), "positions": layout_found.room_positions(data)}
     return State(layout, made, overlay, rules, extra, reading_rows.space_types(reading_rows.instance_readings(project)))
+
+
+def playable_spaces(hand, entries):
+    """Found owns the land layout. Only the playable layout takes these houses off their stamps."""
+    spaces = dict(hand)
+    for key, site in outer_crowns.land_plots().items():
+        if key not in entries:
+            continue
+        entry = entries[key]
+        if entry["members"] != [site["room"]] or entry["front"] != site["front"] + " " + site["way"]:
+            raise ValueError(f"{key}: the surveyed single-room house or its way in changed")
+        x, y, width, depth, _ = site["plot"]
+        portal = {"at": [x + width / 2, y + depth / 2], "size": [width, depth], "claim": True}
+        spaces[key] = dict(hand.get(key, {}), display="instance", house_model=True, house_apart=True,
+                           portals={entry["front"]: portal})
+    return spaces
 
 
 def set_decks(layout, catalogue, overlay):

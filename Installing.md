@@ -201,7 +201,7 @@ You do not need this to play.
 | [indemma](https://github.com/lachupe/indemma) | The game, the launcher, the text map and the tools | Public |
 | [indemma-libs](https://github.com/lachupe/indemma-libs) | The C++ core shared by Indemma and the MMapper fork | Public |
 | [MMapper, branch `mume3d`](https://github.com/lachupe/MMapper/tree/mume3d) | The separate mapper | Public |
-| `indemma-store` | Models, textures and the prepared 3D world | Private |
+| `indemma-release-kit` | Models, textures and the prepared 3D world | Private |
 
 The store is private because some of its art may be shipped only inside the game. Without it you can read and change
 the code, but you cannot build the complete game.

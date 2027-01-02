@@ -223,6 +223,8 @@ func ground() -> void:
 		if layout.ground.ground_type(id) in GroundKinds.WATER_TYPES and overlay != null and not ground_across.is_empty() else null
 	var pool: Vector4 = BakedRooms.vector(catalogue, id, "pool") if overlay != null and not ground_across.is_empty() else Vector4.ZERO
 	metas["pool"] = null if pool == Vector4.ZERO else pool
+	if layout.model_floor(id):
+		return
 	deferring = true
 	dressed = true
 	lay(tint, layout.ground.ground_type(id), 0.0, true)

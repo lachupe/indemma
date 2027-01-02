@@ -9,6 +9,7 @@ const ROOF_GONE: String = "gone"
 const WHOLE_PLAN: String = "whole"
 const SMALL: String = "small"
 const UNDER: String = "under"
+const DRAWN_AT: String = "scale"
 const OPENINGS: Array[String] = ["blind_glass", "bay_light"]
 
 var catalogue: MapCatalogue
@@ -246,12 +247,15 @@ func compatible_plans(plans: Dictionary) -> Dictionary:
 		var rooms := TypedRead.arr(plan, "rooms")
 		if rooms.any(func(id: String) -> bool: return counts[id] != 1):
 			continue
-		if fits(anchor, rooms, TypedRead.arr(plan, "offsets"), plot_of(plan), TypedRead.arr(plan, "spans"), sky_of(plan)) and not TypedRead.dict(plan, "finish").is_empty():
+		if fits(anchor, rooms, TypedRead.arr(plan, "offsets"), plot_of(plan), TypedRead.arr(plan, "spans"), sky_of(plan), drawn_at(plan)) and not TypedRead.dict(plan, "finish").is_empty():
 			candidates[anchor] = plan
 	return candidates
 
 static func sky_of(plan: Dictionary) -> String:
 	return BakedRooms.UNDERGROUND if TypedRead.flag(plan, UNDER) else BakedRooms.ROOFED
+
+static func drawn_at(plan: Dictionary) -> float:
+	return TypedRead.num(plan, DRAWN_AT, 1.0)
 
 static func plot_of(plan: Dictionary) -> Vector2:
 	var size := TypedRead.arr(plan, "size")
@@ -277,7 +281,7 @@ static func room_beyond(plan: Dictionary, room: String, side: int) -> bool:
 	var beyond := Rect2(own.position + Vector2(step.x, step.y) * own.size, own.size).grow(-0.01)
 	return TypedRead.arr(plan, "rooms").any(func(other: String) -> bool: return other != room and room_rect(plan, other).intersects(beyond))
 
-func fits(anchor: String, rooms: Array, offsets: Array, plot: Vector2, spans: Array = [], sky: String = BakedRooms.ROOFED) -> bool:
+func fits(anchor: String, rooms: Array, offsets: Array, plot: Vector2, spans: Array = [], sky: String = BakedRooms.ROOFED, scale: float = 1.0) -> bool:
 	if catalogue == null or catalogue.layout == null or rooms.is_empty() or rooms.front() != anchor or offsets.size() != rooms.size():
 		return false
 	if not spans.is_empty() and spans.size() != rooms.size():
@@ -293,7 +297,7 @@ func fits(anchor: String, rooms: Array, offsets: Array, plot: Vector2, spans: Ar
 		var dx: float = offset[0]
 		var dy: float = offset[1]
 		var rect := layout.rect_of(id)
-		if not rect.size.is_equal_approx(plot * span_in(spans, i)) or not is_equal_approx(layout.scale_of(id), 1.0) or not (rect.get_center() - layout.centre_of(anchor)).is_equal_approx(Vector2(dx, dy) * plot):
+		if not rect.size.is_equal_approx(plot * span_in(spans, i)) or not is_equal_approx(layout.scale_of(id), scale) or not (rect.get_center() - layout.centre_of(anchor)).is_equal_approx(Vector2(dx, dy) * plot):
 			return false
 		if not is_equal_approx(layout.ground.room_floor(id), layout.ground.room_floor(anchor)):
 			return false
@@ -676,6 +680,16 @@ func key_of(id: String) -> String:
 
 func key_held(id: String) -> String:
 	return _key(id) if catalogue != null and catalogue.placed(id) else ""
+
+func beside(id: String, side: int, across: Array) -> bool:
+	if catalogue == null:
+		return false
+	for neighbour: Variant in across:
+		if not key_of(str(neighbour)).is_empty():
+			return true
+	var layout: MapLayout = catalogue.layout
+	return SpaceRead.building_beside(layout, id, side) \
+		and catalogue.knowledge().building_drawn(catalogue, layout.frame_of(id), layout.cell_of(id) + Grid.OFFSETS[side])
 
 func belongs(id: String, key: String) -> bool:
 	return _key(id) == key

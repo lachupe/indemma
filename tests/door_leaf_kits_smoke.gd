@@ -273,6 +273,17 @@ func check_leaves() -> void:
 			var drawn: Basis = (leaf.transform * ring.transform).basis
 			check(absf(drawn.x.length() - drawn.y.length()) < 0.001, "%s: round whatever the leaf is stretched to: %s" % [leaf.name, drawn.get_scale()])
 		unhang(way)
+	var round_kind := WallKits.leaf_from({"file": "../house_parts/hobbit_way/door-leaf", "size": [1.98, 1.99, 0.37], "pair": false})
+	var round_mesh: Mesh = CaveKit.loaded("hobbit_way/leaf/door-leaf", round_kind.path)
+	if round_mesh != null:
+		WayLid.hang_own_leaf(hall, surface, turn, false, Vector3(1.0, 2.0, 0.0), round_kind, round_mesh)
+		for leaf: MeshInstance3D in leaves_of(way):
+			check_eq(leaf.mesh.get_surface_count(), 1, "the boards of a round leaf are one surface")
+			for said: String in ["Iron", "Brass"]:
+				var held := leaf.get_node_or_null(said) as MeshInstance3D
+				var worn := held.material_override as StandardMaterial3D if held != null else null
+				check(worn != null and worn.metallic > 0.0, "%s: its %s turns with it and is metal" % [leaf.name, said])
+		unhang(way)
 	var bronze: Array = [0.5, 0.4, 0.3]
 	var tints: Array[Color] = []
 	for hung: Array in [[false, bronze], [true, bronze], [true, []], [false, []]]:

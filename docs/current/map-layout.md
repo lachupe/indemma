@@ -32,7 +32,7 @@ looks like is in [room-rendering.md](room-rendering.md); the ground under it in 
 | `src/runtime/rooms/portal_icon.gd` | `PortalIcon`: the model a space is drawn as from outside |
 | `tools/found_gd/layout/room_layout.gd` | `RoomLayout`: the places in a room that are not props: stairwells, people's spots, prop slots |
 | `src/runtime/world/exit_lines.gd`, `src/runtime/features/far_ways.gd` | Lines for exits that jump across the map; stairs and doorways instead of lines inside places |
-| `src/runtime/world/chimney_shaft.gd`, `src/runtime/map/chimney_levels.gd`, `tools/found_gd/ways/spiral_stair.gd`, `src/runtime/rooms/spiral_stair_steps.gd` | Durin's Chimney and the Endless Stair, built in code; `holes_for()` cuts the surround over them and over an open shaft (`StoreyRead.shaft_cells()`) |
+| `src/runtime/world/chimney_shaft.gd`, `src/runtime/world/chimney_chasm.gd`, `src/runtime/map/chimney_levels.gd`, `tools/found_gd/ways/spiral_stair.gd`, `src/runtime/rooms/spiral_stair_steps.gd` | Durin's Chimney and the Endless Stair, built in code; `holes_for()` cuts the surround over them and over an open shaft (`StoreyRead.shaft_cells()`) |
 | `tools/found_gd/layout/rule_settings.gd`, `data/world/rule_settings.json` | The tunable numbers: `miniature_floor`, `max_stretch`, `inside_rooms`, `house_max_rooms` ... |
 | `data/overlays/regions.json` | Shipped: 21 regions and the 43 areas assigned to them |
 | `data/overlays/layout_hand.json` | Shipped: hand spaces and corrections of the rules' spaces; hand `way_models` |
@@ -382,10 +382,25 @@ the ground under its footprint. The rooms of a compact space stand level in thei
 - **Durin's Tower** (`tower:hand:durins-tower`): a portal of one room (38004), entered south from Upon the Peak of
   Zirakzigil (38005), drawn as `Durins_Tower.glb`; its way down is Moria's top room, Beneath the Tower (38942).
 - **Durin's Chimney**: `ChimneyLevels` names Moria's storeys that are the Chimney's and the tower's one point, the same
-  on every level (`AXIS_ROOM`, `AXIS_FROM`: three cells south of the Endless Stair's column); `ChimneyShaft` draws (with `ChimneyDepths`: the shaft's two cliffs and their layers of ledges, broken bridge stubs,
-  tunnel mouths and stair runs above and below the level, one warm light below; matte stone), for the body's storey, the pocket cut out of the instance's
-  rock, wandering walls hanging into the dark, and the one tower (`moria_durins_chimney_tower` sections) rising through
-  it. `tests/chimney_shaft_smoke.gd`.
+  on every level (`AXIS_ROOM`, `AXIS_FROM`: three cells south of the Endless Stair's column, half a cell clear of every room
+  of every level). `ChimneyShaft` draws for the body's storey alone, since the window shows an instance one storey at a time:
+  - the pocket, the free cells within `REACH` of the column, cut out of the instance's rock;
+  - wandering walls hanging from just under the floors into the dark. Their foot lies over the land that a look-out room of
+    Azaghal's Way sees, 32 m down;
+  - the one tower (`moria_durins_chimney_tower` sections), its joins at fixed heights of the frame, darker further off;
+  - with `ChimneyDepths`, the shaft's two cliffs, each just inside the level's own shaft wall, with layers of ledges, broken
+    bridge stubs, tunnel mouths and stair runs above and below the level, and one warm light below; matte stone. The cliffs
+    begin over the play camera and stay open where a room meets them, so that none stands between camera and body.
+
+  Where 37521's floor carries a model whose `gem` block names a `pillar` (`moria_chimney_stair`), its level and 37813's draw
+  that pillar instead (`ChimneyLevels.core_of()`, `ChimneyPier`): one angular column from the dark to the dark, at the
+  model's own place, turn, size and courses, a little slimmer where the model has its own. The arch (37770, 37771) joins them once its road's own model, which
+  splits round the pillar, is its floor (`MapLayout.model_floor()`). That road is wider than a cell, so the shaft there also
+  opens the part of each cell beside it that no room covers (`ChimneyLevels.beside_road()`), up to both parapets; a cell with
+  any other room in it stays closed. Under these levels' floors `ChimneyChasm` stands instead of the stubs, mouths and the warm
+  light: from the shaft's own rim, with no wall under it, broken rock goes down, leaning blocks of uneven size with clefts between them that fall
+  back with depth, never a shelf all the way round, the pillar going on inside it, both cooler and darker with depth
+  (`ChimneyChasm.light()`) to the black at 160 m. Nothing down there is lit or looks like a way, and no ledges hang over the floor. Every other level keeps the one point and opens whole free cells alone (ADR 0619). `tests/chimney_pier_smoke.gd` needs no bake, `tests/chimney_shaft_smoke.gd` reads the shipped map.
 - **Spiral stairs** (`SpiralStair`, `SpiralStairSteps`; the Endless Stair, MAPEDIT.17): a room whose name calls it a
   stair, whose words say it spirals or winds, with a way up and down and at most one along the ground, is a quarter turn
   round a newel in one corner of its cell (the user's sketch, 2026-10-25): a few wedge steps with a small rise filling

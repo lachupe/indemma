@@ -5,6 +5,7 @@
    "modules": [
     "bake.shared",
     "bake.shared.bc3",
+    "bake.shared.boundary_kinds",
     "bake.shared.call_cache",
     "bake.shared.cave_way_size",
     "bake.shared.channel",
@@ -252,6 +253,7 @@
     "bake.layout_py.room_words_size",
     "bake.layout_py.rule_settings",
     "bake.layout_py.rule_views",
+    "bake.layout_py.settled_icons",
     "bake.layout_py.space_doors",
     "bake.layout_py.space_elevation",
     "bake.layout_py.space_entries",
@@ -1015,6 +1017,7 @@
     "bake.planes.planes_region",
     "bake.planes.rim_level",
     "bake.planes.room_planes",
+    "bake.planes.settled_ground",
     "bake.planes.side_angle",
     "bake.planes.side_kinds",
     "bake.planes.sites",
@@ -1267,22 +1270,26 @@
   },
   "people_floor": {
    "modules": [
+    "bake.open_floors",
     "bake.people_floor"
    ],
    "imports": {
     "bake.layout.baked_layout": "the layout step's interface: the people's floor reads where each room is drawn and its relief scale",
     "bake.layout.drawn_rooms": "the layout's one answer to the rectangle a room is drawn on (Laid), read by the people's floor",
-    "bake.play_zones": "the zone outline geometry, the reading of the hand's records and FIGURE_ROOM, shared with the play zones"
+    "bake.play_zones": "the zone outline geometry and its checks, the reading of the hand's records and FIGURE_ROOM, shared with the play zones"
    }
   },
   "cave_shell": {
    "modules": [
     "bake.cave_shell",
     "bake.cave_shell.aprons",
+    "bake.cave_shell.blocks",
+    "bake.cave_shell.brickwork",
     "bake.cave_shell.brows",
     "bake.cave_shell.chasms",
     "bake.cave_shell.checks",
     "bake.cave_shell.distinct",
+    "bake.cave_shell.dressing",
     "bake.cave_shell.field",
     "bake.cave_shell.formations",
     "bake.cave_shell.frame_rule",
@@ -1290,6 +1297,7 @@
     "bake.cave_shell.hall_owner",
     "bake.cave_shell.isles",
     "bake.cave_shell.joins",
+    "bake.cave_shell.laid_floors",
     "bake.cave_shell.masonry",
     "bake.cave_shell.mesh",
     "bake.cave_shell.mouths",
@@ -1306,16 +1314,24 @@
     "bake.cave_shell.space",
     "bake.cave_shell.step",
     "bake.cave_shell.surface",
+    "bake.cave_shell.thinning",
     "bake.cave_shell.tight_ways",
     "bake.cave_shell.tone",
     "bake.cave_shell.trunk_hollow",
     "bake.cave_shell.untangle",
     "bake.cave_shell.ways",
+    "bake.cave_shell.worked",
+    "bake.cave_shell.worked_doors",
+    "bake.cave_shell.worked_leaves",
+    "bake.cave_shell.worked_slabs",
+    "bake.cave_shell.worked_vaults",
+    "bake.cave_shell.worked_walls",
     "bake.cave_shell.zones",
     "bake.play_zones"
    ],
    "imports": {
     "bake.edges.edge_index": "the edge table's index by room (edges_by_room, edges_of_rows): the edges step's one indexing of its table, read by the shell's rooms and by the frames' ways out",
+    "bake.floor_pictures.materials": "the floor material a look is drawn with (Look, Table): the shell lays a worked room's floor in the material the game's own floors take",
     "bake.land.face_line": "the one natural face line: the shell's wander follows it",
     "bake.side_pieces.ruined_kits": "the kit a ruined room wears: the shell keeps a ruined kit's broken walls",
     "bake.side_pieces.shell_rock": "the frame land's rule of the shell's rock (shell_rock, FIX.652): the shell's surround plane and the frame's land are one rule, and the ways out of a frame (frame_ways_out, outside_box), and the width of rock the mesh draws round a room (MASSIF_GROW, EDGE_OUT)",
@@ -1357,6 +1373,7 @@
     "bake.side_pieces.frame_land_file",
     "bake.side_pieces.gap_rule",
     "bake.side_pieces.hold_proofs",
+    "bake.side_pieces.home_clear",
     "bake.side_pieces.kit_batches",
     "bake.side_pieces.land_sides",
     "bake.side_pieces.leaf_frame",
@@ -1983,6 +2000,33 @@
     },
     "room_tiles_export": {
      "code": "room_tiles_export"
+    }
+   }
+  },
+  "wall_facts": {
+   "modules": [
+    "bake.wall_facts",
+    "bake.wall_facts.produce"
+   ],
+   "imports": {},
+   "code": {
+    "wall_facts": {
+     "python": [
+      "bake.wall_facts.produce"
+     ]
+    }
+   },
+   "rows": {
+    "wall_facts": {
+     "code": "wall_facts",
+     "godot": [
+      "bake/wall_facts/produce.gd"
+     ],
+     "data": [
+      "data/world/bake.json",
+      "data/world/map_lineage.json",
+      "data/world/rule_settings.json"
+     ]
     }
    }
   },

@@ -44,6 +44,7 @@ class Look:
     eave: Fraction | None = None
     tint: float = 0.0
     covering: str = P.DEFAULT_COVERING
+    verge: Fraction | None = None
 
 
 @dataclass(frozen=True)
@@ -127,6 +128,8 @@ class Fixture:
     hole_scale: Fraction = Fraction(1)
     entered: bool = True
     gable_glass: bool = True
+    mended: tuple[str, ...] = ()
+    mended_on: str = ""
 
     @property
     def abut(self) -> tuple[str, ...]:
@@ -2146,6 +2149,7 @@ class RoofLook:
     eave: Fraction
     high: int
     range: tuple[float, float] | None
+    verge: Fraction
 
 
 def default_pitch(form: str, covering: P.Covering, span: tuple[float, float] | None) -> float:
@@ -2166,11 +2170,12 @@ def roof_look(fixture: Fixture) -> tuple[RoofLook, list[Diagnostic]]:
     span = P.pitch_range(form, look.covering)
     pitch = look.pitch if look.pitch is not None else default_pitch(form, covering, span)
     eave = look.eave if look.eave is not None else covering.eave_default
+    verge = look.verge if look.verge is not None else P.ROOF_STAND_IN.verge
     axis = ridge_axis(fixture)
     high = HIGH_SIDES.get(axis, {}).get(fixture.roof_high, 0)
     wrong = []
     if not fixture.roof or fixture.roof == BATTLEMENTS:
-        return RoofLook(form, covering, pitch, eave, high, span), wrong
+        return RoofLook(form, covering, pitch, eave, high, span, verge), wrong
     if span is None:
         wrong.append(Diagnostic("covering_cannot_lie_at_this_form", "roof", P.q(0), P.q(0), "roof",
                                 f"{look.covering} lies at {covering.pitch[0]:g} to {covering.pitch[1]:g} degrees, "
@@ -2190,7 +2195,7 @@ def roof_look(fixture: Fixture) -> tuple[RoofLook, list[Diagnostic]]:
         wrong.append(Diagnostic("roof_not_of_family", "roof", P.q(0), P.q(0), "roof",
                                 f"a {fixture.family} wears none of {P.ROOF_LOOKS[fixture.family]}, "
                                 f"not a {form} {look.covering} roof with {fixture.roof_ends or P.ROOF_ENDS[0]} ends"))
-    return RoofLook(form, covering, pitch, eave, high or -1, span), wrong
+    return RoofLook(form, covering, pitch, eave, high or -1, span, verge), wrong
 
 
 def roof_layout(fixture: Fixture) -> RoofBuilder | None:
@@ -2199,7 +2204,7 @@ def roof_layout(fixture: Fixture) -> RoofBuilder | None:
         return None
     roofing, _ = roof_look(fixture)
     return RoofBuilder(fixture, P.MEASURES[fixture.family], rooms, ridge_axis(fixture), fixture.roof_span, fixture.chimney,
-                       roofing.form, roofing.high, roofing.pitch, roofing.eave, roofing.covering)
+                       roofing.form, roofing.high, roofing.pitch, roofing.eave, roofing.covering, roofing.verge)
 
 
 def reach(fixture: Fixture, roof: RoofBuilder | None, detail: bool = True) -> dict[str, float]:
@@ -2344,7 +2349,7 @@ def build(fixture: Fixture, heading: int = 0, variants: dict[str, str] | None = 
                    "face": {"pattern": fixture.face.pattern, "infill": fixture.face.infill, "paint": fixture.face.paint,
                             "frame_paint": fixture.face.frame_paint, "windows": fixture.face.windows, "accent": fixture.face.accent},
                    "wall_depth": float(b.m.wall_depth), "corner": float(b.m.corner), "column": float(b.m.column), "proud": float(b.m.proud), "folk": P.FOLK["folk"],
-                   "floor": floor, "stone_to": float(fixture.stone_to), "touch": [[side, float(lo), float(hi)] for side, lo, hi in fixture.touch], "shown": [[n, float(x), float(z)] for n, x, z in fixture.shown], "slope": float(fixture.slope), "family": fixture.family, "setting": fixture.setting, "stand_ins": {"roof": dict(P.ROOF_STAND_IN.row(), eave=float(roofing.eave), thick=float(roofing.covering.thick))}},
+                   "floor": floor, "stone_to": float(fixture.stone_to), "touch": [[side, float(lo), float(hi)] for side, lo, hi in fixture.touch], "shown": [[n, float(x), float(z)] for n, x, z in fixture.shown], "slope": float(fixture.slope), "family": fixture.family, "setting": fixture.setting, "stand_ins": {"roof": dict(P.ROOF_STAND_IN.row(), verge=float(roofing.verge), eave=float(roofing.eave), thick=float(roofing.covering.thick))}},
         "rooms": [{"key": r.key, "rect": [float(r.x0), float(r.z0), float(r.x1), float(r.z1)], "storey": r.storey,
                    "decorative": r.decorative, "hall": r.hall, "levels": r.levels, "top": r.key in tops,
                    "columns": r.columns, "vault": r.vault, "drop": float(r.drop), "floor": b.floor(r.key)} for r in rooms],

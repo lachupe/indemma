@@ -10,6 +10,8 @@ const LEDGE_SHELF_OUT: float = 1.25
 const LEDGE_BESIDE: float = 1.25
 const LEDGE_ON_LAND: float = 0.01
 const LEDGE_NEAR: float = 0.0001
+const LEDGE_FACE_STEP: float = 0.25
+const LEDGE_LEVEL_ROUNDS: int = 4
 
 static func frame_of(way: Dictionary) -> Dictionary:
 	var section: PackedVector3Array = way["profile"]
@@ -35,14 +37,18 @@ static func planned(height_at: Callable, way: Dictionary) -> Dictionary:
 		return {}
 	var frame: Dictionary = frame_of(way)
 	var up_line: Vector2 = frame["up_line"]
-	for start: Array in starts(height_at, frame["foot"], frame["top"], up_line, frame["aside"]):
-		var course: PackedVector3Array = lanes_up(height_at, frame["foot"], frame["top"], up_line, start[0], start[1], start[2])
-		if not ledge_whole(course) or not even(course) or not against_face(height_at, course):
-			continue
-		var foot_leg: PackedVector3Array = leg_of(height_at, course, frame["below"], up_line, -1.0)
-		var top_leg: PackedVector3Array = leg_of(height_at, course, frame["above"], up_line, 1.0)
-		if not foot_leg.is_empty() and not top_leg.is_empty():
-			return {"course": course, "legs": [foot_leg, top_leg]}
+	var foot: Vector3 = frame["foot"]
+	var top: Vector3 = frame["top"]
+	var tall: bool = top.y - foot.y > WayShape.ladder_most()
+	for tilted: bool in ([false, true] if tall else [false]):
+		for start: Array in starts(height_at, foot, top, up_line, frame["aside"], tilted):
+			var course: PackedVector3Array = lanes_up(height_at, foot, top, up_line, start[0], start[1], start[2], tilted)
+			if not ledge_whole(course) or not even(course) or not against_face(height_at, course):
+				continue
+			var foot_leg: PackedVector3Array = leg_of(height_at, course, frame["below"], up_line, -1.0)
+			var top_leg: PackedVector3Array = leg_of(height_at, course, frame["above"], up_line, 1.0)
+			if not foot_leg.is_empty() and not top_leg.is_empty():
+				return {"course": course, "legs": [foot_leg, top_leg]}
 	return {}
 
 const LEDGE_STRETCH_MOST: float = 0.8
@@ -110,13 +116,13 @@ const LEDGE_LANES_MOST: int = 8
 const LEDGE_END_IN: float = 0.3
 const LEDGE_BACK: float = 6.0
 
-static func starts(height_at: Callable, foot: Vector3, top: Vector3, up_line: Vector2, aside: Vector2) -> Array:
+static func starts(height_at: Callable, foot: Vector3, top: Vector3, up_line: Vector2, aside: Vector2, tilted: bool = false) -> Array:
 	var found: Array = []
 	var rise: float = top.y - foot.y
 	var span: float = Vector2(top.x - foot.x, top.z - foot.z).length()
 	if rise <= 0.0 or span < 0.01:
 		return found
-	var band: Vector2 = ledge_band(height_at, foot, top, up_line, aside, span)
+	var band: Vector2 = ledge_band(height_at, foot, top, up_line, aside, span, tilted)
 	var half: float = (band.y - band.x) * 0.5 - LEDGE_BAND_MARGIN
 	if half < LEDGE_BAND_LEAST:
 		return found
@@ -136,25 +142,64 @@ static func zigzag(height_at: Callable, foot: Vector3, top: Vector3, up_line: Ve
 		return PackedVector3Array()
 	return lanes_up(height_at, foot, top, up_line, found[0][0], found[0][1], found[0][2])
 
-static func lanes_up(height_at: Callable, foot: Vector3, top: Vector3, up_line: Vector2, aside: Vector2, centre: float, lanes: int) -> PackedVector3Array:
+static func face_ends(height_at: Callable, foot: Vector3, top: Vector3, up_line: Vector2, aside: Vector2, span: float, across: float) -> PackedFloat64Array:
+	var middle: float = shelf_along(height_at, foot, up_line, aside, span, across, (foot.y + top.y) * 0.5)
+	var ends := PackedFloat64Array()
+	if is_nan(middle):
+		return ends
+	var start: Vector2 = Vector2(foot.x, foot.z) + aside * across
+	for way: float in [-LEDGE_FACE_STEP, LEDGE_FACE_STEP]:
+		var u: float = middle + way
+		var at: Vector2 = start + up_line * u
+		var height: float = float(height_at.call(at.x, at.y))
+		while u >= -LEDGE_BACK and u <= span + LEDGE_BACK:
+			u += way
+			at = start + up_line * u
+			var beyond: float = float(height_at.call(at.x, at.y))
+			if (beyond - height) / way <= GroundWays.FACE_GRADE:
+				break
+			height = beyond
+		ends.append(height)
+	return ends
+
+static func lane_levels(height_at: Callable, foot: Vector3, top: Vector3, up_line: Vector2, aside: Vector2, span: float, centre: float, lanes: int) -> PackedFloat64Array:
+	var low: float = foot.y
+	var high: float = top.y
+	var last: float = -1.0 if lanes % 2 == 1 else 1.0
+	for _round: int in range(LEDGE_LEVEL_ROUNDS):
+		var half_lane: float = (high - low) / lanes / LedgeShelf.LANE_GRADE * 0.5
+		var first_ends: PackedFloat64Array = face_ends(height_at, foot, top, up_line, aside, span, centre + half_lane)
+		var last_ends: PackedFloat64Array = face_ends(height_at, foot, top, up_line, aside, span, centre + half_lane * last)
+		if first_ends.is_empty() or last_ends.is_empty() or last_ends[1] - first_ends[0] <= 0.0:
+			return PackedFloat64Array()
+		low = first_ends[0]
+		high = last_ends[1]
+	return PackedFloat64Array([low, high])
+
+static func lanes_up(height_at: Callable, foot: Vector3, top: Vector3, up_line: Vector2, aside: Vector2, centre: float, lanes: int, tilted: bool = false) -> PackedVector3Array:
 	var course := PackedVector3Array()
 	var span: float = Vector2(top.x - foot.x, top.z - foot.z).length()
-	var lane_rise: float = (top.y - foot.y) / lanes
+	var levels := PackedFloat64Array([foot.y, top.y])
+	if tilted:
+		levels = lane_levels(height_at, foot, top, up_line, aside, span, centre, lanes)
+	if levels.is_empty():
+		return course
+	var lane_rise: float = (levels[1] - levels[0]) / lanes
 	var half_lane: float = lane_rise / LedgeShelf.LANE_GRADE * 0.5
 	var pieces: int = maxi(int(ceilf(half_lane * 2.0 / LEDGE_STEP)), 2)
 	course.append(foot)
 	var side: float = 1.0
-	var first: Vector3 = tread(height_at, foot, top, up_line, aside, span, centre + half_lane, foot.y,
-		LedgeShelf.stand_out(0, lanes, 0.0, half_lane * 2.0))
+	var first: Vector3 = tread(height_at, foot, top, up_line, aside, span, centre + half_lane, levels[0],
+		LedgeShelf.stand_out(0, lanes, 0.0, half_lane * 2.0), tilted)
 	if is_nan(first.y):
 		return PackedVector3Array()
 	course.append(first)
 	for lane: int in range(lanes):
-		var low: float = foot.y + lane_rise * lane
+		var low: float = levels[0] + lane_rise * lane
 		for k: int in range(1, pieces + 1):
 			var t: float = float(k) / pieces
 			var p: Vector3 = tread(height_at, foot, top, up_line, aside, span, centre + lerpf(half_lane * side, -half_lane * side, t), low + lane_rise * t,
-				LedgeShelf.stand_out(lane, lanes, half_lane * 2.0 * t, half_lane * 2.0 * (1.0 - t)))
+				LedgeShelf.stand_out(lane, lanes, half_lane * 2.0 * t, half_lane * 2.0 * (1.0 - t)), tilted)
 			if is_nan(p.y):
 				return PackedVector3Array()
 			course.append(p)
@@ -162,8 +207,12 @@ static func lanes_up(height_at: Callable, foot: Vector3, top: Vector3, up_line: 
 	course.append(top)
 	return course
 
-static func tread(height_at: Callable, foot: Vector3, top: Vector3, up_line: Vector2, aside: Vector2, span: float, across: float, h: float, out: float = 0.0) -> Vector3:
-	var found: float = clampf(h, foot.y + LEDGE_END_IN, top.y - LEDGE_END_IN)
+static func tread(height_at: Callable, foot: Vector3, top: Vector3, up_line: Vector2, aside: Vector2, span: float, across: float, h: float, out: float = 0.0,
+		tilted: bool = false) -> Vector3:
+	var ends: PackedFloat64Array = face_ends(height_at, foot, top, up_line, aside, span, across) if tilted else PackedFloat64Array([foot.y, top.y])
+	if ends.is_empty():
+		return Vector3(0.0, NAN, 0.0)
+	var found: float = clampf(h, ends[0] + LEDGE_END_IN, ends[1] - LEDGE_END_IN)
 	var along: float = shelf_along(height_at, foot, up_line, aside, span, across, found)
 	if is_nan(along):
 		return Vector3(0.0, NAN, 0.0)
@@ -187,8 +236,12 @@ static func shelf_along(height_at: Callable, foot: Vector3, up_line: Vector2, as
 		u = next
 	return NAN
 
-static func ledge_band(height_at: Callable, foot: Vector3, top: Vector3, up_line: Vector2, aside: Vector2, span: float) -> Vector2:
-	var heights: Array[float] = [foot.y + LEDGE_END_IN, (foot.y + top.y) * 0.5, top.y - LEDGE_END_IN]
+static func ledge_band(height_at: Callable, foot: Vector3, top: Vector3, up_line: Vector2, aside: Vector2, span: float,
+		tilted: bool = false) -> Vector2:
+	var middle: float = (foot.y + top.y) * 0.5
+	var heights: Array[float] = [foot.y + LEDGE_END_IN, middle, top.y - LEDGE_END_IN]
+	if tilted:
+		heights = [middle]
 	var whole := func(across: float) -> bool:
 		for h: float in heights:
 			if is_nan(shelf_along(height_at, foot, up_line, aside, span, across, h)):

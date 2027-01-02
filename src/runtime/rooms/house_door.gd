@@ -6,6 +6,8 @@ const AXIS: StringName = &"house_axis"
 const OUT: StringName = &"house_out"
 const WAY: StringName = &"house_way"
 const OPEN_DEGREES: float = 80.0
+const BESIDE := "beside"
+const SPANS := "spans"
 
 static func group_of(room: String, direction: String) -> StringName:
 	return StringName("house_door:%s:%s" % [room, direction])
@@ -86,10 +88,18 @@ static func wall_laid(catalogue: MapCatalogue, way: String, id: String, side: in
 		return false
 	if not catalogue.layout.ground.building_sockets.has(id) and not pieces.entrances.has(key):
 		return false
-	return laid_spans(catalogue, pieces, key).any(func(span: Dictionary) -> bool: return span["kind"] == "wall")
+	return laid_spans(catalogue, pieces, key, id).any(func(span: Dictionary) -> bool: return span["kind"] == "wall")
 
-static func laid_spans(catalogue: MapCatalogue, pieces: SidePieces, edge: String) -> Array:
+static func course_of(catalogue: MapCatalogue, edge: String, room: String = "") -> Dictionary:
 	var course := TypedRead.dict(BuildingIndex.resolved(catalogue, "courses"), edge)
+	var named := TypedRead.dict(course, BESIDE)
+	if not named.has(room):
+		return course
+	var own := TypedRead.dict(named, room)
+	return own if own.has(SPANS) else {}
+
+static func laid_spans(catalogue: MapCatalogue, pieces: SidePieces, edge: String, room: String = "") -> Array:
+	var course := course_of(catalogue, edge, room)
 	return pieces.wall_spans(pieces.wall_layout(edge)) if course.is_empty() else TypedRead.arr(course, "spans")
 
 static func walled_up(catalogue: MapCatalogue, row: Dictionary, room: String) -> bool:

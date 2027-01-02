@@ -25,21 +25,7 @@ const SIDE_PIECE_SKIP: PackedStringArray = ["crown", "limb", "tuft", "reed", "st
 const DOOR_CLEARANCE: float = 1.5
 
 const HALF_SHARE: float = 0.5
-const DECKS: Array[NodePath] = [^"Props/bridge", ^"Props/drawbridge"]
 const EDGE_SLACK: float = 0.001
-
-static func deck_of(view: MapRoomView) -> Node3D:
-	if view == null or not is_instance_valid(view):
-		return null
-	for path: NodePath in DECKS:
-		var deck := view.get_node_or_null(path) as Node3D
-		if deck == null or not deck.is_inside_tree():
-			continue
-		for child: Node in deck.get_children():
-			if child is RoomObjectView:
-				return child as Node3D
-		return deck
-	return null
 
 static func on_deck(deck: Node3D, point: Vector3, margin: float) -> bool:
 	var rect: Rect2 = ObjectBridges.deck_rect(deck)
@@ -52,12 +38,12 @@ static func on_floor(view: MapRoomView, local: Vector3, radius: float, room_radi
 	var area: ActiveArea = RoomArea.of(view)
 	if not area.zone.is_empty():
 		return area.takes(local, room_radius * HALF_SHARE)
-	var deck: Node3D = deck_of(view)
+	var deck: Node3D = DeckArms.deck_of(view)
 	return on_deck(deck, view.global_transform * local, radius * HALF_SHARE) if deck != null else PeopleFloor.takes(view, local)
 
 static func in_middle(view: MapRoomView, local: Vector3) -> bool:
 	var area: ActiveArea = RoomArea.of(view)
-	return on_floor(view, local, 0.0, 0.0) and (area.holds(local) or (area.zone.is_empty() and deck_of(view) != null))
+	return on_floor(view, local, 0.0, 0.0) and (area.holds(local) or (area.zone.is_empty() and DeckArms.deck_of(view) != null))
 
 static func allows(view: MapRoomView, point: Vector3, radius: float, taken: Array[Vector3], doors: Array[Vector3],
 		to_view: Transform3D = Transform3D.IDENTITY, on_area: bool = true, scale: float = 1.0) -> bool:
