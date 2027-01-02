@@ -11,6 +11,7 @@ from tools.house_lab import checks, elven_front, parts, whole_houses, whole_plan
 ROOT = Path(__file__).resolve().parents[1]
 OUT = {"west": (0, -1), "east": (3, 1), "north": (2, -1), "south": (5, 1)}
 SMALL, TIDY = "112969", "113220"
+SUPPORT = {elven_front.FORKED: "post", elven_front.LEAFED: "stem"}
 CELL = float(parts.CELL)
 NEAR = 0.01
 
@@ -49,10 +50,30 @@ class ElvenFronts(unittest.TestCase):
                 self.assertEqual(list(ways), ["west"])
                 self.assertTrue(carved)
                 self.assertLess(max(checks.extents(row)[at] * sign for row in carved), line)
+                wall = plan["body"][whole_plan.Body._fields.index("west")]
+                self.assertLess(max(checks.extents(row)[0] for row in carved if row["part"] != "front_arch"), -wall + 0.01)
+                _, along, wide, _ = ways["west"]
+                beside = {hand: next(checks.extents(row) for row in carved if row["key"].endswith(f"/{SUPPORT[self.forms[room]['entrance']['is']]}-{hand}")) for hand in ("left", "right")}
+                self.assertLess(beside["left"][5], along - wide / 2)
+                self.assertGreater(beside["right"][2], along + wide / 2)
             drawn[room] = {row["key"].split("/entrance/")[1] for row in carved if row["part"] != "front_arch"}
         self.assertNotEqual(self.forms[SMALL]["entrance"]["is"], self.forms[TIDY]["entrance"]["is"])
         self.assertTrue(drawn[SMALL] and drawn[TIDY])
         self.assertFalse(drawn[SMALL] & drawn[TIDY])
+
+    def test_a_solid_wall_parts_the_two_homes(self):
+        for room, party in ((SMALL, "south"), (TIDY, "north")):
+            plan = self.plans[room]
+            at, sign = OUT[party]
+            low, high = whole_plan.Body(*plan["body"]).reach(party)
+            line = plan["size"][1] * CELL / 2 - NEAR
+            boxes = [checks.extents(row) for row in plan["miniature_ground"] if row["role"] in ("exterior", "solid")]
+            reached = low
+            for box in sorted(box for box in boxes if box[at] * sign > line and box[1] < NEAR and box[4] > plan["wall_top"] - NEAR):
+                if box[0] <= reached + NEAR:
+                    reached = max(reached, box[3])
+            with self.subTest(room=room):
+                self.assertGreaterEqual(reached, high - NEAR)
 
     def test_the_roof_runs_on_from_one_home_to_the_next(self):
         line = self.plans[SMALL]["size"][1] * CELL / 2
@@ -112,6 +133,11 @@ class ElvenFronts(unittest.TestCase):
             with self.subTest(room=room):
                 self.assertTrue(panes)
                 self.assertEqual(len(ties), 2 * len(panes))
+                for tie in ties:
+                    cloth = [checks.extents(row) for row in plan["miniature_ground"] if row["key"].startswith(tie["key"].removesuffix("tie") + "fold-")]
+                    self.assertTrue(cloth, tie["key"])
+                    self.assertLess(min(box[1] for box in cloth), checks.extents(tie)[1])
+                    self.assertGreater(max(box[4] for box in cloth), checks.extents(tie)[4])
                 self.assertEqual({row["colour"] for row in ties}, set(form["drapes"]["is"]["colours"]))
 
     def test_a_kept_roof_takes_no_roof_work_of_its_own(self):
