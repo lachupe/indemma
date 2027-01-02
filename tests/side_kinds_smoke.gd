@@ -8,7 +8,8 @@ const FiguresProbe = preload("res://tools/figures_ground_probe.gd")
 
 ## The sea cliffs: room, side.
 const SEA_CLIFFS: Array = [["256", "west"], ["110681", "west"]]
-const SEA_CORNERS: Array[PackedStringArray] = [["255", "west", "north"], ["1831", "north", "west"], ["1831", "west", "south"]]
+const SEA_CORNERS: Array[PackedStringArray] = [["255", "west", "north"], ["1831", "north", "west"], ["1831", "west", "south"],
+	["1820", "west", "south"]]
 const GATE_ROOM: String = "110579"
 const GATE_SIDE: String = "south"
 const GATE_ACROSS: String = "110582"

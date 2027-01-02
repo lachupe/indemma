@@ -304,6 +304,21 @@
     "north"
    ],
    "evidence": "the user, 2027-01-02 (FIX.2547), of the bare pale wall in the sea at 1831: \"Natural sea cliff. Dress the drop as natural rock; the meadow's shape stays as it is\""
+  },
+  "mume:11824931": {
+   "treatment": "sea_cliff",
+   "sides": [
+    "south"
+   ],
+   "evidence": "the user, 2027-01-02 (FIX.2547), of the rest of the Valinor coast: \"Cliffs, strand later. Cliffs on the south shore now; the strand waits until its words are read\""
+  },
+  "mume:7921051": {
+   "treatment": "sea_cliff",
+   "sides": [
+    "west",
+    "south"
+   ],
+   "evidence": "the user, 2027-01-02 (FIX.2547), of the rest of the Valinor coast: \"Cliffs, strand later. Cliffs on the south shore now; the strand waits until its words are read\""
   }
  }
 }
