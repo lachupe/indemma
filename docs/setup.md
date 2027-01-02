@@ -17,7 +17,7 @@ archives are only needed for authoring.
 
 The [map seed](current/map-seed.md) lives in this repository at `data/map/`. Both the game and bake use it.
 `python3 tools/store_paths.py map` shows the selected folder. `MUME_MAP` can override it with another seed.
-The private [store](https://github.com/lachupe/indemma-store) holds the original XML exports used by
+The private [store](https://github.com/lachupe/indemma-release-kit) holds the original XML exports used by
 [map intake](manual/new-map-intake.md), the Arda inputs, bake inputs and packs. `data/store.json` pins the inputs.
 
 - `tools/store.sh check` reports missing or differing files. Use `--full` for the complete listing and `--json` for a report.
@@ -103,7 +103,7 @@ The desktop: `GODOT_SLOTS=12`, `NICE=0`, `STAGGER=0`, `SCRATCH=<storage>/tmp`. T
    ```sh
    git clone https://github.com/lachupe/indemma.git
    git clone https://github.com/lachupe/indemma-libs.git
-   git clone https://github.com/lachupe/indemma-store.git
+   git clone https://github.com/lachupe/indemma-release-kit.git indemma-store
    cd indemma
    ```
 
