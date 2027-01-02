@@ -207,6 +207,29 @@ func progress() -> Vector2i:
 		return Vector2i(done, done + _grouped.size() - _next_row + _to_shell.size() + _to_close.size() + _facts_left() + _to_piece.size())
 	return Vector2i(done, done)
 
+func phase_label() -> String:
+	if stage == READING:
+		return "reading tiles"
+	if stage != MAKING:
+		return ""
+	if _next_row < _ground_end:
+		return "floors"
+	if not _to_shell.is_empty():
+		return "cave shells"
+	if (_next_row < _grouped.size() or not _to_piece.is_empty()) and KitLoad.models_awaited():
+		return "waiting for models"
+	if _next_row < _grouped.size():
+		return "dressing"
+	if not _to_piece.is_empty():
+		return "doorway pieces"
+	if props_ahead != null and props_ahead.planning():
+		return "waiting for models" if KitLoad.models_awaited() else "props"
+	if not _to_close.is_empty() or _facts != null or _closing != null:
+		return "wall facts"
+	if face_batch != null:
+		return "wall faces"
+	return ""
+
 func start(catalogue: MapCatalogue, overlay: MapOverlay, near: String, buildings: BuildingIndex = null, available_mb: int = -1, shared: bool = false) -> void:
 	if stage != IDLE:
 		return
@@ -571,6 +594,8 @@ func _facts_left() -> int:
 
 func halt_batches() -> void:
 	_join_reads()
+	if props_ahead != null:
+		props_ahead.end_workers()
 	halt_knowledge()
 
 func halt_knowledge() -> void:
