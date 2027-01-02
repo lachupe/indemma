@@ -941,6 +941,7 @@ func upload_steps(tile: Vector4i) -> Array[Callable]:
 	if facts_stale(posed):
 		_fill.again(tile)
 		return []
+	take_untiled(tile, posed)
 	var node := Node3D.new()
 	node.name = "Tile_%d_%d_%d_%d" % [tile.x, tile.y, tile.z, tile.w]
 	node.position = tile_position(tile)
@@ -964,6 +965,16 @@ func upload_steps(tile: Vector4i) -> Array[Callable]:
 			steps.append(_add_kits.bind(node, kits_of(tile, edge, prepared, owner)))
 	steps.append(_finish_upload.bind(tile, node))
 	return steps
+
+func take_untiled(tile: Vector4i, posed: Dictionary) -> void:
+	var listed: Dictionary = BuildingIndex.resolved(catalogue, SideKitDraw.UNTILED)
+	if not listed.has(tile) or posed.is_read_only():
+		return
+	var edges := PackedInt32Array(posed["edges"])
+	for key: String in listed[tile] as PackedStringArray:
+		if not edges.has(pieces.edge_index[key]):
+			edges.append(pieces.edge_index[key])
+	posed["edges"] = edges
 
 func prepared_of(posed: Dictionary) -> Dictionary:
 	var prepared: Dictionary = kit_prepared(posed)

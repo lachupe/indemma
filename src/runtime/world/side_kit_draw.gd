@@ -541,7 +541,41 @@ static func site_facts(catalogue: MapCatalogue, sockets: Dictionary) -> Dictiona
 	for id: String in sockets:
 		var socket: Vector2 = sockets[id]
 		beds[id] = ModelFooting.storey_bed(catalogue, id, socket.x)
-	return {"beds": beds, "courses": planned_courses(catalogue, sockets)}
+	var courses := planned_courses(catalogue, sockets)
+	return {"beds": beds, "courses": courses, UNTILED: untiled_sides(catalogue, courses)}
+
+const UNTILED := "untiled"
+
+static func untiled_sides(catalogue: MapCatalogue, courses: Dictionary) -> Dictionary[Vector4i, PackedStringArray]:
+	var found: Dictionary[Vector4i, PackedStringArray] = {}
+	if courses.is_empty():
+		return found
+	var pieces := SidePieces.of(BakedEdges.of(catalogue))
+	var whole := WholeHouse.all_rooms()
+	for edge: String in courses:
+		if pieces.in_tile(edge):
+			continue
+		for face: Array in SidePieces.sides_of(edge):
+			var id := str(face[0])
+			var side := TypedRead.int_val(face[1])
+			if side < 0 or not whole.has(id):
+				continue
+			var tile: Variant = tile_under(pieces, pieces.way_middle(catalogue.layout, edge, id, side), id)
+			if tile == null:
+				push_error("no tile of sides holds the %s wall of the whole house of %s" % [Grid.SIDES[side], id])
+				continue
+			var key: Vector4i = tile
+			var listed: PackedStringArray = found.get(key, PackedStringArray())
+			if not listed.has(edge):
+				listed.append(edge)
+			found[key] = listed
+	return found
+
+static func tile_under(pieces: SidePieces, middle: Vector3, id: String) -> Variant:
+	for tile: Vector4i in pieces.tiles_of_room(id):
+		if tile.z == floori(middle.x / SidePieces.TILE) and tile.w == floori(-middle.z / SidePieces.TILE):
+			return tile
+	return null
 
 static func planned_courses(catalogue: MapCatalogue, sockets: Dictionary) -> Dictionary:
 	var result := {}

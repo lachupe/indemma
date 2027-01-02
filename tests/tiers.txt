@@ -899,6 +899,7 @@ crowd_wells_smoke fast
 fight_wells_smoke fast
 log_house_inside_smoke map timeout=900
 whole_house_smoke map timeout=900
+whole_house_closed_smoke map timeout=600
 old_kit_smoke map timeout=900
 plot_house_smoke fast
 village_lids_smoke fast

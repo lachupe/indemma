@@ -20,6 +20,7 @@ const STANDING := "stands"
 const HEARTH_ROOM: float = 1.6
 const INNER: float = 7.5
 const WALL_THICK: float = 1.0
+const IN_WALL: float = 0.05
 const AT_WALL: float = 1.0
 const GLASS_NEAR: float = 1.2
 const JAMB: float = 0.3
@@ -241,7 +242,7 @@ static func stands_on(catalogue: MapCatalogue, room: String) -> Rect2:
 		return Rect2()
 	var body := TypedRead.arr(plan, "body")
 	var low := -Vector2(TypedRead.num_of(body[0]), TypedRead.num_of(body[2]))
-	return Rect2(low, Vector2(TypedRead.num_of(body[1]), TypedRead.num_of(body[3])) - low).grow(-WALL_THICK * 0.5)
+	return Rect2(low, Vector2(TypedRead.num_of(body[1]), TypedRead.num_of(body[3])) - low).grow(-WALL_THICK * 0.5).merge(inside_of(plan).grow(IN_WALL))
 
 static func set_in(catalogue: MapCatalogue, room: String, facing: String) -> float:
 	var plan := plan_of(catalogue, room)

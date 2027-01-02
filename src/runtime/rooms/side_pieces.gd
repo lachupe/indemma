@@ -59,6 +59,7 @@ var together: Dictionary[String, PackedStringArray] = {}
 var tiles: Dictionary[Vector2i, Vector2i] = {}
 var frame_tiles: Dictionary[Vector4i, Vector2i] = {}
 var _room_tiles: Dictionary[String, Dictionary] = {}
+var _tiled := PackedByteArray()
 var _posts: Dictionary[Vector4i, PackedInt32Array] = {}
 var frames: PackedStringArray = [""]
 var count: int = 0
@@ -678,6 +679,8 @@ func _read_tiles(rows: Array, tile_edges: Array) -> bool:
 	tiles.clear()
 	frame_tiles.clear()
 	_room_tiles.clear()
+	_tiled.resize(edges.size())
+	_tiled.fill(0)
 	_posts.clear()
 	for i: int in range(rows.size()):
 		if not rows[i] is Array or rows[i].size() < 4 or not tile_edges[i] is Array:
@@ -695,9 +698,13 @@ func _read_tiles(rows: Array, tile_edges: Array) -> bool:
 			if edge < 0 or edge >= edges.size():
 				reason = "invalid tile edge"
 				return false
+			_tiled[edge] = 1
 			add_room_tile(room_a[edge], key)
 			add_room_tile(room_b[edge], key)
 	return true
+
+func in_tile(key: String) -> bool:
+	return _tiled[edge_index[key]] == 1
 
 func tiles_of_room(room: String) -> Dictionary:
 	return _room_tiles.get(room, {})

@@ -160,6 +160,9 @@ static func height_of_plan(view: MapRoomView, plan: Dictionary, point: Vector3, 
 	var height: float = float(plan["edge"])
 	if not bool(plan.get("unseen", false)):
 		var kind: String = str(plan["kind"])
+		var within: Rect2 = plan.get("within", Rect2())
+		if within.has_area() and kind != TIMBER:
+			own = (own - Vector3(within.get_center().x, 0.0, within.get_center().y)) * Vector3(Grid.SIZE / within.size.x, 1.0, Grid.SIZE / within.size.y)
 		match ROCK if ROCKY.has(kind) else kind:
 			ROCK:
 				height = rock_drawn(view, plan, own)
@@ -180,6 +183,9 @@ static func plan_for(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOve
 	var edge: float = outline["edge"]
 	if mapped and WholeHouse.is_open(catalogue, view.id):
 		edge = TypedRead.num(WholeHouse.plan_of(catalogue, view.id), "wall_top") / scale
+	elif mapped and WholeHouse.is_small(catalogue, view.id):
+		edge = minf(edge, TypedRead.num(WholeHouse.plan_of(catalogue, view.id), "wall_top") / scale)
+		outline = outline.merged({"tops": (outline["tops"] as Array).map(func(top: float) -> float: return minf(top, edge))}, true)
 	var rise: float = outline["rise"]
 	var room_sides: Array = outline["sides"]
 	var seed: int = absi(view.id.hash())
@@ -309,6 +315,7 @@ static func plan_for(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOve
 		"variant": seed % (VARIANTS if ROCKY.has(kind) else BUILT_VARIANTS), "turn": turn,
 		"family": family, "look": look, "picture": "" if bool(outline.get("unseen", false)) else stone_picture(view, catalogue, overlay, kind, look, bool(outline.get("domed", false))), "board": look_colour(look, "board", BOARD), "beam": look_colour(look, "beam", BEAM),
 		"hole": turn_rect(room_hole, -turn), "room_hole": room_hole,
+		"within": turn_rect(HouseInside.body_in(catalogue, view.id), -turn) if mapped else Rect2(),
 		"shaft_top": CeilingShaft.rise_over(view, catalogue, up, scale) if room_hole.has_area() else 0.0,
 		"shaft_dark": room_hole.has_area() and CeilingShaft.into_dark(view, catalogue),
 		"large": outline["large"], "cap": outline["cap"],
@@ -1331,6 +1338,16 @@ static func turn_rect(rect: Rect2, quarters: int) -> Rect2:
 	return result
 
 static func mesh_for(plan: Dictionary) -> ArrayMesh:
+	var within: Rect2 = plan.get("within", Rect2())
+	if within.has_area():
+		var whole := mesh_for(plan.merged({"within": Rect2()}, true))
+		var ended: Callable = ends_at if str(plan["kind"]) == TIMBER or bool(plan.get("unseen", false)) else fitted_to
+		if (plan["hole"] as Rect2).has_area():
+			return ended.call(whole, within)
+		var cut_key := "cut|%d|%s" % [whole.get_instance_id(), within]
+		if not _meshes.has(cut_key):
+			_meshes[cut_key] = ended.call(whole, within)
+		return _meshes[cut_key]
 	var hole: Rect2 = plan["hole"]
 	var skirted: bool = false
 	for skirt: float in plan.get("skirts", []):
@@ -1433,6 +1450,67 @@ static func mesh_for(plan: Dictionary) -> ArrayMesh:
 	if not hole.has_area():
 		_meshes[key] = mesh
 	return mesh
+
+static func ends_at(mesh: ArrayMesh, within: Rect2) -> ArrayMesh:
+	var cell := Rect2(Vector2.ONE * Grid.SIZE * -0.5, Vector2.ONE * Grid.SIZE)
+	return cut_to(mesh if cell.encloses(within) else fitted_to(mesh, cell.merge(within)), within)
+
+static func fitted_to(mesh: ArrayMesh, within: Rect2) -> ArrayMesh:
+	var made := ArrayMesh.new()
+	var middle := within.get_center()
+	var fit := Transform3D(Basis.from_scale(Vector3(within.size.x / Grid.SIZE, 1.0, within.size.y / Grid.SIZE)), Vector3(middle.x, 0.0, middle.y))
+	var turned := fit.basis.inverse().transposed()
+	for at: int in mesh.get_surface_count():
+		var arrays := GpuReadback.arrays(mesh, at).duplicate()
+		arrays[Mesh.ARRAY_VERTEX] = fit * (arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array)
+		var normals := PackedVector3Array()
+		for normal: Vector3 in arrays[Mesh.ARRAY_NORMAL] as PackedVector3Array:
+			normals.append((turned * normal).normalized())
+		arrays[Mesh.ARRAY_NORMAL] = normals
+		GpuReadback.add_held(made, Mesh.PRIMITIVE_TRIANGLES, arrays)
+	return made
+
+static func cut_to(mesh: ArrayMesh, within: Rect2) -> ArrayMesh:
+	var sides: Array[Plane] = [Plane(Vector3.LEFT, -within.position.x), Plane(Vector3.RIGHT, within.end.x), Plane(Vector3.FORWARD, -within.position.y), Plane(Vector3.BACK, within.end.y)]
+	var made := ArrayMesh.new()
+	for at: int in mesh.get_surface_count():
+		var arrays := GpuReadback.arrays(mesh, at)
+		var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+		var colours: PackedColorArray = arrays[Mesh.ARRAY_COLOR]
+		var uvs: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
+		var order: PackedInt32Array = arrays[Mesh.ARRAY_INDEX] if arrays[Mesh.ARRAY_INDEX] is PackedInt32Array else PackedInt32Array(range(points.size()))
+		var surface := SurfaceTool.new()
+		surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+		for t: int in range(0, order.size(), 3):
+			var corners: Array[Array] = []
+			for k: int in 3:
+				var i := order[t + k]
+				corners.append([points[i], colours[i], uvs[i]])
+			for side: Plane in sides:
+				corners = kept_behind(corners, side)
+			for k: int in range(1, corners.size() - 1):
+				for corner: Array in [corners[0], corners[k], corners[k + 1]]:
+					surface.set_normal(normals[order[t]])
+					surface.set_color(corner[1])
+					surface.set_uv(corner[2])
+					surface.add_vertex(corner[0])
+		GpuReadback.made(surface, made)
+	return made
+
+static func kept_behind(corners: Array[Array], side: Plane) -> Array[Array]:
+	var kept: Array[Array] = []
+	for k: int in corners.size():
+		var from: Array = corners[k]
+		var to: Array = corners[(k + 1) % corners.size()]
+		var near := side.distance_to(from[0] as Vector3)
+		var far := side.distance_to(to[0] as Vector3)
+		if near <= 0.0:
+			kept.append(from)
+		if (near < 0.0 and far > 0.0) or (near > 0.0 and far < 0.0):
+			var share := near / (near - far)
+			kept.append([(from[0] as Vector3).lerp(to[0] as Vector3, share), (from[1] as Color).lerp(to[1] as Color, share), (from[2] as Vector2).lerp(to[2] as Vector2, share)])
+	return kept
 
 const MURALS: JSON = preload("res://data/props/murals.json")
 

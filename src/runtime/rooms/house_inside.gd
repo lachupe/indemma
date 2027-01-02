@@ -23,12 +23,18 @@ static func wanted(view: MapRoomView, catalogue: MapCatalogue) -> bool:
 static func floor_within(catalogue: MapCatalogue, id: String) -> ArrayMesh:
 	if catalogue == null:
 		return null
-	var house := WholeHouse.stands_on(catalogue, id)
+	var house := body_in(catalogue, id)
 	var layout: MapLayout = catalogue.layout
 	if not house.has_area() or not FrameLandFile.has(catalogue, layout.drawn_frame(layout.frame_of(id))):
 		return null
-	var dims: Vector2 = layout.dims_of(id)
-	return flat_mesh([Rect2(house.position / dims, house.size / dims)])
+	return flat_mesh([house])
+
+static func body_in(catalogue: MapCatalogue, id: String) -> Rect2:
+	var house := WholeHouse.stands_on(catalogue, id)
+	if not house.has_area():
+		return house
+	var dims: Vector2 = catalogue.layout.dims_of(id)
+	return Rect2(house.position / dims, house.size / dims)
 
 static func bare_patches(plan: Dictionary, dims: Vector2, records: Array) -> Array[Rect2]:
 	var soil := TypedRead.dict(plan, "bare_earth")

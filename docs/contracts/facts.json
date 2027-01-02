@@ -24107,17 +24107,20 @@
   },
   {
    "id": "house.ground_around",
-   "sees": "where a room's floor ends round a house smaller than its room: at the house's walls, so that the frame's own land, baked under the whole room, is the one ground up to them",
+   "sees": "where a room's floor and its flat ceiling end round a house smaller than its room: at the house's walls, so that the frame's own land, baked under the whole room, is the one ground up to them, and no plank or beam stands out over it",
    "stage": "client",
-   "owner": "src/runtime/rooms/house_inside.gd:floor_within",
+   "owner": "src/runtime/rooms/house_inside.gd:body_in",
    "record": "the house plan's body (WholeHouse.stands_on), data/world/frame_land.bin",
-   "readers": [],
+   "readers": [
+    "src/runtime/rooms/room_ceiling.gd:plan_for"
+   ],
    "mirrors": [],
    "forbid": [],
    "guards": [
+    "tests/whole_house_closed_smoke.gd",
     "tests/whole_house_smoke.gd"
    ],
-   "drawn_check": "tests/whole_house_smoke.gd",
+   "drawn_check": "tests/whole_house_smoke.gd (the floor); tests/whole_house_closed_smoke.gd (the ceiling of every small house)",
    "ticket": "FIX.1292",
    "state": "settled"
   },
