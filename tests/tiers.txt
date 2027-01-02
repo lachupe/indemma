@@ -1088,3 +1088,4 @@ ceiling_shaft_smoke map
 round_opening_floor_smoke map
 stair_landing_smoke map
 hand_conflict_cases_smoke fast
+shown_people_smoke fast
