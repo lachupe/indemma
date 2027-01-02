@@ -16,6 +16,7 @@ const THRESHOLD: int = 64
 const SETTLE_FRAMES: int = 150
 const WARM_FRAMES: int = 30
 const RENDER_FRAMES: int = 6
+const TIMED_FRAMES: int = 120
 const TOP_PRIORITY: int = 127
 
 const FRAGMENT: String = """void fragment() {
@@ -62,6 +63,7 @@ var app: MapExplorer
 var console: CaptureConsole
 var shaders: Dictionary[String, Shader] = {}
 var out: String = ""
+var views_only: bool = false
 
 func _initialize() -> void:
 	OS.delta_smoothing = false
@@ -81,6 +83,7 @@ func run() -> void:
 		fail("give --out=DIR")
 		return
 	DirAccess.make_dir_recursive_absolute(out)
+	views_only = HeadlessWorld.argument("only") == "views"
 	var size: PackedStringArray = HeadlessWorld.argument("size", "1920x1080").split("x")
 	root.size = Vector2i(int(size[0]), int(size[1])) if size.size() == 2 else Vector2i(1920, 1080)
 	app = HeadlessWorld.open_world(self, "land_hidden_probe")
@@ -126,8 +129,7 @@ func run() -> void:
 		results.append(result)
 		var classes: Dictionary = result["classes"]
 		for wanted: String in MUST_SHOW:
-			var counted: Dictionary = classes[wanted]
-			if int(counted["pixels"]) == 0:
+			if classes.has(wanted) and int((classes[wanted] as Dictionary)["pixels"]) == 0:
 				wrong.append("%s/%s" % [name, wanted])
 	report(results)
 	if not wrong.is_empty():
@@ -206,9 +208,15 @@ func measure(name: String, spec: String) -> Dictionary:
 	var result: Dictionary = {"view": name, "spec": spec, "camera_mode": str(app.camera_controller.mode()), "cutaway": cutaway, "land_cut_count": cuts,
 		"cut_forced": app.camera_controller.cut_forced, "width": first.get_width(), "height": first.get_height(), "materials": materials.size(),
 		"threshold": THRESHOLD, "noise_pixels": differing(first, again)}
+	var times: PackedFloat32Array = await gpu_times()
+	result["gpu_ms"] = {"median": times[times.size() / 2], "tenth": times[times.size() / 10], "ninetieth": times[times.size() * 9 / 10], "frames": times.size()}
+	result["cut_grid"] = cut_grid()
 	var classes: Dictionary = {}
 	var warmed: PackedStringArray = []
-	for entry: Array in CLASSES:
+	var wanted: Array[Array] = []
+	if not views_only:
+		wanted = CLASSES
+	for entry: Array in wanted:
 		var label: String = entry[0]
 		var variant: String = entry[1]
 		var number: int = entry[2]
@@ -218,6 +226,30 @@ func measure(name: String, spec: String) -> Dictionary:
 		classes[label] = {"pixels": pixels, "percent": 100.0 * float(pixels) / float(total)}
 	result["classes"] = classes
 	return result
+
+func gpu_times() -> PackedFloat32Array:
+	var target: RID = root.get_viewport_rid()
+	RenderingServer.viewport_set_measure_render_time(target, true)
+	await console.draw_frames(WARM_FRAMES)
+	var times := PackedFloat32Array()
+	for _frame: int in TIMED_FRAMES:
+		await console.draw_frames(1)
+		times.append(RenderingServer.viewport_get_measured_render_time_gpu(target))
+	RenderingServer.viewport_set_measure_render_time(target, false)
+	times.sort()
+	return times
+
+func cut_grid() -> Dictionary:
+	var grid: LandCutGrid = app.world_terrain.cuts_for_shader()
+	var filled: int = 0
+	var most: int = 0
+	var held: int = 0
+	for told: float in grid.buckets:
+		var here: int = roundi(told) & LandCutGrid.HELD_MOST
+		filled += 1 if here > 0 else 0
+		most = maxi(most, here)
+		held += here
+	return {"cuts": grid.count, "bucket": LandCutGrid.BUCKET, "buckets": grid.buckets.size(), "filled": filled, "most_in_one": most, "held_in_all": held}
 
 func quiet_screen() -> void:
 	var environment: Environment = app.lighting.environment
@@ -293,6 +325,11 @@ func report(results: Array[Dictionary]) -> void:
 		print("%s %s: %dx%d, camera %s, cutaway %.3f (%s%s), land cuts %d, noise pixels %d" % [str(result["view"]), str(result["spec"]), int(result["width"]),
 			int(result["height"]), str(result["camera_mode"]), float(result["cutaway"]), "active" if on else "NOT active",
 			", forced" if bool(result["cut_forced"]) else "", int(result["land_cut_count"]), int(result["noise_pixels"])])
+		var gpu: Dictionary = result["gpu_ms"]
+		var grid: Dictionary = result["cut_grid"]
+		print("%s: GPU ms a frame, median %.3f (tenth %.3f, ninetieth %.3f, %d frames); cut grid: %d cuts, %d of %d buckets of %d units filled, most in one %d, mean %.2f" % [
+			str(result["view"]), float(gpu["median"]), float(gpu["tenth"]), float(gpu["ninetieth"]), int(gpu["frames"]), int(grid["cuts"]), int(grid["filled"]),
+			int(grid["buckets"]), int(grid["bucket"]), int(grid["most_in_one"]), float(grid["held_in_all"]) / maxf(float(grid["filled"]), 1.0)])
 	var header: String = "%-20s" % "class"
 	for result: Dictionary in results:
 		header += "%22s" % str(result["view"])
@@ -302,9 +339,11 @@ func report(results: Array[Dictionary]) -> void:
 		var row: String = "%-20s" % label
 		for result: Dictionary in results:
 			var classes: Dictionary = result["classes"]
-			var counted: Dictionary = classes[label]
-			row += "%13d %7.2f%%" % [int(counted["pixels"]), float(counted["percent"])]
-		print(row)
+			if classes.has(label):
+				var counted: Dictionary = classes[label]
+				row += "%13d %7.2f%%" % [int(counted["pixels"]), float(counted["percent"])]
+		if not views_only:
+			print(row)
 	var file: FileAccess = FileAccess.open("%s/land_hidden.json" % out, FileAccess.WRITE)
 	file.store_string(JSON.stringify({"renderer": method, "views": results}, "\t"))
 	file.close()

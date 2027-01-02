@@ -6,7 +6,7 @@ cd "$root"
 usage() {
   cat <<'TEXT'
 tools/land_hidden_probe.sh --method=forward_plus|mobile [--label=NAME] [--size=1920x1080]
-    [--open=ROOM:CAMERA] [--open-far=ROOM:CAMERA] [--bree=ROOM:CAMERA] [--cave-mouth=ROOM:CAMERA] [--cut-away=ROOM:CAMERA] [--timeout=SECONDS]
+    [--open=ROOM:CAMERA] [--open-far=ROOM:CAMERA] [--bree=ROOM:CAMERA] [--cave-mouth=ROOM:CAMERA] [--cut-away=ROOM:CAMERA] [--only=views] [--timeout=SECONDS]
 
 Counts, per view, the screen pixels where the near-land shader runs and the pixel is not shown. One Godot, off screen.
 CAMERA is the words of #cam joined by commas, several joined by +, for example third+orbit,90,0.27,36.
@@ -18,6 +18,9 @@ Default views:
   --cave-mouth  8604:third+orbit,90,0.27,36   High Ledge: a cave mouth to the east (tools/land_mask_probe.gd's room)
   --cut-away    105888:high                   Hidden Cave above the Cavern: under the land, so the cut-away should open
 The output says whether the cut-away was active in each view. "+cut,on" in a CAMERA forces it and is reported as forced.
+
+Each view also gets the GPU time of a frame (median of 120) and how full the land's cut grid is. --only=views takes the
+pictures and those numbers and skips the counting.
 
 Results: <storage>/perf/land-hidden/<label>/<method>/ (land_hidden.json, godot.log, one folder of pictures per view).
 TEXT
@@ -31,7 +34,7 @@ for arg in "$@"; do
     --label=*) label="${arg#*=}" ;;
     --size=*) size="${arg#*=}" ;;
     --timeout=*) limit="${arg#*=}" ;;
-    --open=*|--open-far=*|--bree=*|--cave-mouth=*|--cut-away=*) views+=("$arg") ;;
+    --only=views|--open=*|--open-far=*|--bree=*|--cave-mouth=*|--cut-away=*) views+=("$arg") ;;
     -h|--help) usage; exit 0 ;;
     *) echo "land_hidden_probe: unknown $arg" >&2; usage >&2; exit 2 ;;
   esac
