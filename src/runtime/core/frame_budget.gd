@@ -206,13 +206,15 @@ static func telling() -> bool:
 	return budget != null and budget.detail
 
 static func begin(owner: StringName, what: String = "") -> void:
-	Prof.begin(owner, what)
+	if Prof.on():
+		Prof.begin(owner, what)
 	if Threads.main() and Engine.has_meta(SHARED):
 		var budget: FrameBudget = Engine.get_meta(SHARED)
 		budget.open(owner, what)
 
 static func end(owner: StringName = &"") -> void:
-	Prof.end(owner)
+	if Prof.on():
+		Prof.end(owner)
 	if Threads.main() and Engine.has_meta(SHARED):
 		var budget: FrameBudget = Engine.get_meta(SHARED)
 		budget.close(owner)

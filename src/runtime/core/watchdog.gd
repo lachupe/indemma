@@ -10,7 +10,7 @@ const FLUSH_MOST_MS: int = 3000
 const ENV: String = "INDEMMA_WATCHDOG"
 const DEADLINE_ENV: String = "INDEMMA_WATCHDOG_S"
 const PERIOD_MS: int = 100
-const SLICE_MS: int = 2
+const SLICE_MS: int = 10
 const SUSPEND_GAP_MS: int = 5000
 const STATES: Dictionary[String, String] = {"R": "running", "S": "asleep", "D": "waiting on the disk or a driver",
 	"T": "stopped", "t": "stopped by a tracer", "Z": "a zombie"}
