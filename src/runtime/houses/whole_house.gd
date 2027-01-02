@@ -303,11 +303,19 @@ static func raise_pipe(catalogue: MapCatalogue, room: String, group: Node3D, ite
 			if top > bottom and not stove.has_node("Flue"):
 				var half := 0.26 / stove.scale.x
 				var flue := AABB(Vector3(-half, bottom, -half), Vector3(half * 2.0, top - bottom, half * 2.0))
-				HouseKitCrown.add_course(stove, "Flue", [flue], MaterialLibrary.standard(Color("593a2e"), 0.9))
+				_add_flue(stove, flue)
 			continue
 		for view: Node in stove.get_children():
 			if view is RoomObjectView:
 				ObjectVariety.raise_stove_pipe(view as RoomObjectView, (chimney.position.y + PIPE_IN - stove.position.y) / stove.scale.y)
+
+static func _add_flue(stove: Node3D, flue: AABB) -> void:
+	HouseKitCrown.add_course(stove, "Flue", [flue], MaterialLibrary.standard(Color("593a2e"), 0.9))
+
+static func warm_drawn() -> Array[Dictionary]:
+	var stove := Node3D.new()
+	_add_flue(stove, AABB(Vector3.ZERO, Vector3.ONE))
+	return [{"piece": stove, "bare": true}]
 
 static func glazed(room: MapRoomView) -> bool:
 	return range(Grid.SIDES.size()).any(func(side: int) -> bool: return not TypedRead.arr(RoomBuild.side(room, side), "glass").is_empty())
