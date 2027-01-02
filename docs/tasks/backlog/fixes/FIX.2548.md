@@ -11,11 +11,12 @@ worker_size: "small"
 topic_plan: "self"
 fast_check: "tests/test_water_sheet_look.py"
 deep_check: "one view of 7996 from above and one from the bank"
-implementers: ["bugs-water"]
 stage: "in-progress"
 branch: "fix/water-nobake2-0102"
 worktree: "mume3d-bugs-water-0102"
 assignment: {"session": "bugs-water", "name": "bugs-water", "machine": "archalpha", "worktree": "mume3d-bugs-water-0102", "branch": "fix/water-nobake2-0102", "started": "2027-01-02T12:13:32Z"}
+implementers: ["bugs-water"]
+review: {"reviewer": "water-nobake-reviewer", "model": "claude-opus-5-6", "day": "2027-01-02", "sha": "7122af11ca", "verdict": "land", "check": ["test_water_sheet_look.py"], "source": "independent subagent aac00df5b166413c5, read-only, 2027-01-02", "topic": {}, "recorded_by": "unregistered"}
 ---
 
 # FIX.2548 — White water west of the bridge at 7996 is a lattice of hard white bars
@@ -39,3 +40,14 @@ Seen from above west of the bridge. In the shader two stretched noises lie at ri
 ## Validation
 
 One view from above and one from the bank, before and after.
+
+## Independent review 2027-01-02 · 7122af11ca · water-nobake-reviewer
+
+- reviewer: water-nobake-reviewer
+- model: claude-opus-5-6
+- day: 2027-01-02
+- sha: 7122af11ca
+- verdict: land
+- check: test_water_sheet_look.py
+- source: independent subagent aac00df5b166413c5, read-only, 2027-01-02
+- recorded_by: unregistered
