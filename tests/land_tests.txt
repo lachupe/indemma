@@ -43,7 +43,7 @@ test_store_reads.py             data,bake
 test_barrier_words.py           data,bake
 test_readings_places.py         data,bake
 test_vocab_parity.py            data,bake
-test_hand_layers.py             overlay,bake
+test_hand_layers.py             overlay,bake,readings
 test_overlay_check.py           overlay,bake
 test_overlay_layer.py           overlay,bake
 test_bake_layering.py           bake

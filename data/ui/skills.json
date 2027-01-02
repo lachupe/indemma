@@ -17,7 +17,7 @@
     "charge": {"kind": "skill", "usable": true, "short": "Charge", "target": "foe", "aim": "foe", "fight": true},
     "backstab": {"kind": "skill", "usable": true, "short": "Bstab", "target": "foe", "aim": "foe", "fight": true},
     "escape": {"kind": "skill", "usable": true, "short": "Escape", "target": "none", "aim": "effort_or_dir", "fight": true},
-    "bandage": {"kind": "skill", "usable": true, "short": "Bandage", "target": "ally", "aim": "ally_only", "fight": false},
+    "bandage": {"kind": "skill", "usable": true, "short": "Bandage", "target": "ally", "aim": "ally_or_self", "fight": false},
     "track": {"kind": "skill", "usable": true, "short": "Track", "target": "none", "aim": "prompted", "prompt": "who:", "fight": false},
     "hide": {"kind": "skill", "usable": true, "short": "Hide", "target": "none", "aim": "effort_or_dir", "fight": false},
     "sneak": {"kind": "skill", "usable": true, "short": "Sneak", "target": "none", "aim": "self", "fight": false},

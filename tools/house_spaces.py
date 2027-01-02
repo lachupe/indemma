@@ -9,6 +9,7 @@ the pad at that way's floor, never a height-solve node. The model is picked by k
 from __future__ import annotations
 
 import argparse
+import copy
 import gzip
 import json
 import os
@@ -18,6 +19,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.dirname(HERE), HERE]
 
 import gem_spec  # noqa: E402
+import hand_conflicts  # noqa: E402
 from bake.shared.paths import ROOT
 from bake.shared import keys
 from bake.props import released as props_released  # noqa: E402
@@ -242,8 +244,12 @@ def write_in_place():
                 changed += 1
     changed += place_in_place(census, in_place_rows(), key_of, layer["rooms"])
     if changed:
+        was = {hand_conflicts.HAND: json.loads(hand_before), house_waves.CENSUS_REL: json.loads(before)}
+        now = {hand_conflicts.HAND: layer, house_waves.CENSUS_REL: census}
         if json.dumps(layer, sort_keys=True) != hand_before:
-            hand.write_layer(layer)
+            hand.write_asked(was, now)
+        else:
+            hand_conflicts.refuse(was, now, "house_spaces")
         if json.dumps(census, sort_keys=True) != before:
             house_waves.write_census(census)
     print("house_spaces: %d rooms took their building's model where they stand" % changed)
@@ -282,6 +288,7 @@ def drop_outside_copies(spec):
     props = props_released.rooms()
     with open(hand.LAYER, encoding="utf-8") as handle:
         layer = json.load(handle)
+    layer_before = copy.deepcopy(layer)
     changed = 0
     for line in spec["spaces"].values():
         room, direction = line["front"].removeprefix("map:").split()
@@ -298,7 +305,7 @@ def drop_outside_copies(spec):
                 entry["note"] = "FEAT.271: the building's model stands on this side; the reading's row is kept in the props layer"
                 changed += 1
     if changed:
-        hand.write_layer(layer)
+        hand.write_asked({hand_conflicts.HAND: layer_before}, {hand_conflicts.HAND: layer})
     print("house_spaces: %d outside copies taken out" % changed)
 
 

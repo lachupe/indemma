@@ -663,7 +663,7 @@ func plan(lines: Array[String], sel: EditSelection, allow_bare_ids: bool = false
 		trial.settle_after(line, result)
 		merge_diff(merged, result.diff)
 		chosen = result.selection
-	return {"ok": ok, "steps": steps, "diff": merged, "selection": chosen, "laid_out": relaid, "after": trial.measure_after(areas) if ok else {}}
+	return {"ok": ok, "steps": steps, "diff": merged, "selection": chosen, "laid_out": relaid, "after": trial.measure_after(areas, self) if ok else {}}
 
 func hold_for(line: String) -> bool:
 	return settling or (pending() and verb_of(canonical(line)) in READS_LAYOUT)
@@ -704,7 +704,7 @@ func apply(lines: Array[String], sel: EditSelection, allow_bare_ids: bool = fals
 	planned["applied"] = not diff_empty(merged)
 	return planned
 
-func measure_after(areas: PackedStringArray = PackedStringArray()) -> Dictionary:
+func measure_after(areas: PackedStringArray = PackedStringArray(), before: GeometryOps = null) -> Dictionary:
 	var fresh: MapLayout = fresh_layout()
 	var after: Dictionary = {"warnings": Array(fresh.warnings), "stale": [], "dead": [], "dead_measured": false, "jumps": -1, "report": {}}
 	for item: Dictionary in fresh.places.stale:
@@ -717,6 +717,8 @@ func measure_after(areas: PackedStringArray = PackedStringArray()) -> Dictionary
 	after["dead"] = report.get("dead", [])
 	after["dead_measured"] = bool(report.get("dead_measured", false))
 	after["jumps"] = int((report.get("totals", {}) as Dictionary).get("jumps", -1))
+	if before != null:
+		after["conflicts"] = OpsConflicts.made(before, GeometryOps.new(catalogue, overlay, fresh, land))
 	return after
 
 

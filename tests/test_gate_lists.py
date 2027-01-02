@@ -25,6 +25,10 @@ class RealGateLists(unittest.TestCase):
             picked, _ = gate_lists.select([path], "quick", "python", REAL)
             self.assertIn("tests.test_readings_stale", picked, path)
 
+    def test_a_map_edit_alone_wakes_the_places_test_at_landing(self):
+        picked, _ = gate_lists.select(["data/map/rooms/000.txt"], "land", "python", REAL)
+        self.assertIn("tests.test_hand_layers", picked)
+
     def test_quick_gate_never_calls_pick_tests(self):
         script = (REAL / "tools/quick_gate.sh").read_text(encoding="utf-8")
         self.assertNotIn("pick_tests", script)

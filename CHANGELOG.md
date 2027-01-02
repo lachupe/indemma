@@ -6,6 +6,12 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2027-01-02 — Action-bar slots, targeting and War window
+
+- New: action-bar slots are edited in a popover where you play, with drag and drop across all 24, and a Slots & Quick page with editable quick actions.
+- New: one blue selection across yourself, figures, objects, inventory and doors; red targeting also on room objects and doors; casting speed can be set per spell.
+- Fixed: the War window no longer pulls you back to an old tab when its late reply arrives, and a second empty tab now loads by itself.
+
 ## 2027-01-02 — Windows memory, open doors, house eaves and fewer stutters
 
 - Fixed: on Windows the game now notices when the PC runs low on memory and gives some back.
@@ -290,9 +296,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2027-01-01 — The check of house walls tells town walls, open-air buildings and planned houses apart.
 
 ## 2027-01-01 — The yard of the Warriors' Guild in the Grey Havens is fenced toward the main road.
-
-## 2027-01-01 — Tharbad: low field walls no longer stand in front of the houses at Shadows' Street, Main Street and the South Gate.
-
-## 2027-01-01 — At Starlight Square in the Grey Havens a low railing leaves the garden to the west in sight.
-
-## 2027-01-01 — In the Grey Havens fences close the spring, the vineyard, the yards and the small beach where loose house walls stood.

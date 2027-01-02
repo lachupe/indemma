@@ -1292,6 +1292,55 @@
    "state": "settled"
   },
   {
+   "id": "room.hand_place_conflict",
+   "sees": "whether a change stands a room on another (a hand's rectangle over another room's, one frame, storey and band, not by design) or loses a place a hand gave (its base moved, or its frame is turned down, gone or no longer the room's), on the whole map, naming both rooms, their cells and the spec or line that placed each; asked before every write, join and hand-over, and once more late as a net that lists each hit",
+   "stage": "1 hand",
+   "owner": "tools/hand_conflicts.py:answer",
+   "record": "",
+   "readers": [
+    "tools/place_by_hand.py:guard",
+    "tools/place_by_hand.py:write_asked",
+    "tools/hand_merge.py:placed_twice",
+    "tools/text_check.py:check_places",
+    "tools/land_package.sh",
+    "tests/test_hand_layers.py"
+   ],
+   "mirrors": [
+    {
+     "file": "tools/edit/ops_clashes.gd:find",
+     "of": "tools/hand_conflicts.py:clashing",
+     "parity": "tests/hand_conflict_cases_smoke.gd"
+    },
+    {
+     "file": "tools/edit/ops_where.gd:lost",
+     "of": "tools/hand_conflicts.py:lost",
+     "parity": "tests/hand_conflict_cases_smoke.gd"
+    }
+   ],
+   "forbid": [
+    {
+     "pattern": "\\b(?:hand|pbh|place_by_hand)\\.write_layer\\(",
+     "paths": [
+      "tools/*.py"
+     ],
+     "allow": [
+      "tools/hand_move.py"
+     ],
+     "known": [],
+     "removed_by": "FIX.2523: a tool writes the hand layer through place_by_hand.write_asked(), which refuses a conflict, or as a spec through its apply; hand_move.py writes the carried portals and its apply asks for the whole move"
+    }
+   ],
+   "guards": [
+    "tests/test_hand_conflicts.py",
+    "tests/hand_conflict_cases_smoke.gd",
+    "tests/test_hand_layers.py",
+    "tests/hand_edits_hold_smoke.gd"
+   ],
+   "drawn_check": "tests/hand_edits_hold_smoke.gd",
+   "ticket": "FIX.2523",
+   "state": "settled"
+  },
+  {
    "id": "river.course_points",
    "sees": "where a river's course runs (the hand's course points)",
    "stage": "1 hand",
