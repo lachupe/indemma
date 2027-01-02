@@ -1178,7 +1178,7 @@
    "wall_pattern": {"is": "", "ours": "rough stone without a frame"},
    "lining_material": {"is": "stone", "words": "rough stones forming the walls"},
    "lining_colour": {"is": "686b5e", "ours": "the same stones and moss out of the weather"},
-   "tall": {"is": 3.55, "ours": "room for the doorway under the eave, the architect's design, 1 January 2027"},
+   "tall": {"is": 3.7, "ours": "the slate eave clears the 3.4 m east doorway and the lintel spans it at full depth"},
    "roof_form": {"is": "gable", "ours": "the architect's design, 1 January 2027"},
    "roof_cover": {"is": "slate", "ours": "the architect's design, 1 January 2027: stone on a house the words make completely of rough stone"},
    "roof_pitch": {"is": 38, "ours": "the architect's design, 1 January 2027"},
