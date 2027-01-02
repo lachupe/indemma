@@ -48,7 +48,8 @@ var _wet_before: Dictionary = {}
 var _weather_previewed: bool = false
 var _map_image: Image = Image.create(MAP_SIZE, MAP_SIZE, false, Image.FORMAT_RGBA8)
 var _map_texture: ImageTexture = null
-var _map_made_from: int = 0
+var _map_stale: bool = true
+var _map_known: bool = false
 var _land_image: Image = Image.create(MAP_SIZE, MAP_SIZE, false, Image.FORMAT_RGBA8)
 var _land_texture: ImageTexture = null
 var map_origin: Vector2 = Vector2.ZERO
@@ -59,6 +60,8 @@ var _refresh_left: float = 0.0
 var _stale: bool = true
 var _reckoned_frame: StringName = MapLayout.WORLD
 var _reckoned_storey: int = 0
+var _moving: Dictionary[String, bool] = {}
+var _seen: Dictionary[String, int] = {}
 
 func _init(matcher: MapMatch = null) -> void:
 	if matcher != null:
@@ -77,8 +80,10 @@ func set_catalogue(map_catalogue: MapCatalogue) -> void:
 	wet.clear()
 	believed.clear()
 	shown.clear()
+	_seen.clear()
 	_climate.clear()
 	_stale = true
+	_map_stale = true
 
 func forget() -> void:
 	observed.clear()
@@ -184,19 +189,46 @@ func soak(delta: float) -> void:
 func reckon() -> void:
 	_stale = false
 	_refresh_left = REFRESH
+	var climatic_before: Dictionary[String, bool] = climatic
+	climatic = {}
 	believed.clear()
 	roof_believed.clear()
-	climatic.clear()
-	if window == null or catalogue == null:
+	if window == null:
 		return
+	if catalogue != null:
+		believe()
+	if climatic != climatic_before:
+		_map_stale = true
+	unsettle(shown, believed)
+	unsettle(roof_shown, roof_believed)
+
+func unsettle(held: Dictionary, wanted: Dictionary) -> void:
+	for id: String in held.keys():
+		if window.views.get(id) == null:
+			held.erase(id)
+			_map_stale = true
+		elif not wanted.has(id) or held[id] != wanted[id]:
+			_moving[id] = true
+	for id: String in wanted:
+		if not held.has(id):
+			_moving[id] = true
+
+func believe() -> void:
 	var open: Dictionary = {}
 	var roofed: Dictionary = {}
 	var cells: Dictionary[StringName, Dictionary] = {}
+	var cold: Dictionary[StringName, Dictionary] = {}
+	var seen: Dictionary[String, int] = {}
 	var low := Vector3i(1 << 30, 1 << 30, 1 << 30)
 	var high := -low
 	for id: String in window.views:
 		var view: MapRoomView = window.views[id]
-		if view == null or not view.sky in [BakedRooms.OPEN, BakedRooms.ROOFED]:
+		if view == null:
+			continue
+		seen[id] = view.get_instance_id()
+		if _seen.get(id, 0) != seen[id]:
+			take_up(id, view)
+		if view.sky != BakedRooms.OPEN and view.sky != BakedRooms.ROOFED:
 			continue
 		var cell: Vector3i = catalogue.layout.cell_of(id)
 		if view.sky == BakedRooms.OPEN:
@@ -206,9 +238,13 @@ func reckon() -> void:
 		var frame: StringName = catalogue.layout.frame_of(id)
 		if not cells.has(frame):
 			cells[frame] = {}
+			cold[frame] = {}
 		cells[frame][cell] = id
+		if climate_snow(id) > 0.0:
+			cold[frame][cell] = id
 		low = Vector3i(mini(low.x, cell.x), mini(low.y, cell.y), mini(low.z, cell.z))
 		high = Vector3i(maxi(high.x, cell.x), maxi(high.y, cell.y), maxi(high.z, cell.z))
+	_seen = seen
 	if previewing():
 		for id: String in open:
 			believed[id] = preview
@@ -259,7 +295,7 @@ func reckon() -> void:
 			var entry: Array = lent[id]
 			cover = Vector4(entry[0], entry[1], entry[2], 0.0)
 		if not lent.has(id) or float(lent[id][3]) <= 0.0:
-			var unreported: float = unreported_snow(id, open[id], body, body_frame, falling, cells)
+			var unreported: float = unreported_snow(id, open[id], body, body_frame, falling, cold)
 			if unreported > cover.x and unreported > falling * FALLING_SNOW:
 				climatic[id] = true
 			cover.x = maxf(cover.x, unreported)
@@ -269,28 +305,29 @@ func reckon() -> void:
 	for id: String in roofed:
 		var snow: float = float(lent[id][0]) if lent.has(id) else 0.0
 		if not lent.has(id) or float(lent[id][3]) <= 0.0:
-			snow = maxf(snow, unreported_snow(id, roofed[id], body, body_frame, falling, cells))
+			snow = maxf(snow, unreported_snow(id, roofed[id], body, body_frame, falling, cold))
 		if snow > 0.0:
 			roof_believed[id] = snow
 
 func unreported_snow(id: String, cell: Vector3i, body: Vector3i, body_frame: StringName, falling: float,
-		built: Dictionary[StringName, Dictionary] = {}) -> float:
+		cold_rooms: Dictionary[StringName, Dictionary] = {}) -> float:
 	var snow: float = climate_snow(id)
 	var frame: StringName = catalogue.layout.frame_of(id)
-	var around: Dictionary = built.get(frame, {})
+	var around: Dictionary = cold_rooms.get(frame, {})
 	var area: String = catalogue.field(id, "area", "")
-	for dx: int in range(-SPREAD, SPREAD + 1):
-		for dy: int in range(-SPREAD, SPREAD + 1):
-			var other: String = around.get(cell + Vector3i(dx, dy, 0), "")
-			if other.is_empty() or other == id:
-				continue
-			var cold: float = climate_snow(other)
-			if cold <= snow:
-				continue
-			var weight: float = clampf(1.0 - float(maxi(absi(dx), absi(dy)) - 1) / float(SPREAD), 0.0, 1.0)
-			if catalogue.field(other, "area", "") != area:
-				weight *= OTHER_AREA
-			snow = maxf(snow, cold * weight)
+	if not around.is_empty():
+		for dx: int in range(-SPREAD, SPREAD + 1):
+			for dy: int in range(-SPREAD, SPREAD + 1):
+				var other: String = around.get(cell + Vector3i(dx, dy, 0), "")
+				if other.is_empty() or other == id:
+					continue
+				var cold: float = climate_snow(other)
+				if cold <= snow:
+					continue
+				var weight: float = clampf(1.0 - float(maxi(absi(dx), absi(dy)) - 1) / float(SPREAD), 0.0, 1.0)
+				if catalogue.field(other, "area", "") != area:
+					weight *= OTHER_AREA
+				snow = maxf(snow, cold * weight)
 	if snow > 0.0:
 		snow *= lying_share(id)
 	if falling > 0.0 and catalogue.room_table.has(body_room) and frame == body_frame and absi(cell.z - body.z) <= 1 \
@@ -339,42 +376,65 @@ func trust(at: float) -> float:
 	var age: float = _time - at
 	return 1.0 - clampf((age - TRUSTED_SECONDS) / FORGET_SECONDS, 0.0, 1.0)
 
+func take_up(id: String, view: MapRoomView) -> void:
+	_moving[id] = true
+	var material: ShaderMaterial = floor_material(view)
+	if material != null:
+		var applied: Variant = material.get_shader_parameter("cover")
+		var lying: Vector4 = applied if applied is Vector4 else Vector4.ZERO
+		if lying != shown.get(id, Vector4.ZERO):
+			_map_stale = true
+		if lying != Vector4.ZERO:
+			shown[id] = lying
+		else:
+			shown.erase(id)
+	var sheet: ShaderMaterial = sheet_material(view)
+	if sheet != null and sheet.get_shader_parameter("cover") != shown.get(id, Vector4.ZERO):
+		sheet.set_shader_parameter("cover", shown.get(id, Vector4.ZERO))
+
 func ease_floors(delta: float) -> void:
 	if window == null:
 		return
 	var rate: float = RESPONSE * (4.0 if previewing() else 1.0)
 	var weight: float = clampf(1.0 - exp(-rate * delta), 0.0, 1.0)
-	var roofs: Dictionary = {}
-	for id: String in window.views:
-		var now_roof: float = float(roof_shown.get(id, 0.0))
-		var next_roof: float = lerpf(now_roof, float(roof_believed.get(id, 0.0)), weight)
-		if absf(next_roof - float(roof_believed.get(id, 0.0))) < 0.004:
-			next_roof = float(roof_believed.get(id, 0.0))
-		if next_roof > 0.0:
-			roofs[id] = next_roof
-	roof_shown = roofs
-	var before: Dictionary = shown
-	shown = {}
-	for id: String in window.views:
-		var view: MapRoomView = window.views[id]
-		var material: ShaderMaterial = floor_material(view)
-		var now: Vector4 = before.get(id, Vector4.ZERO)
-		if material != null:
-			var applied: Variant = material.get_shader_parameter("cover")
-			now = applied if applied is Vector4 else Vector4.ZERO
-		elif view == null or not (land_holds(id) or view.floor_laid):
+	for id: String in _moving.keys():
+		var view: MapRoomView = window.views.get(id)
+		if view == null:
+			_moving.erase(id)
 			continue
-		var target: Vector4 = believed.get(id, Vector4.ZERO)
-		var next: Vector4 = now.lerp(target, weight)
-		if (next - target).length() < 0.004:
-			next = target
-		if material != null and next != now:
-			material.set_shader_parameter("cover", next)
-		var sheet: ShaderMaterial = sheet_material(view)
-		if sheet != null and sheet.get_shader_parameter("cover") != next:
-			sheet.set_shader_parameter("cover", next)
-		if next.length_squared() > 0.0:
-			shown[id] = next
+		var roof_target: float = roof_believed.get(id, 0.0)
+		var roof_now: float = roof_shown.get(id, 0.0)
+		var roof: float = lerpf(roof_now, roof_target, weight)
+		if absf(roof - roof_target) < 0.004:
+			roof = roof_target
+		if roof != roof_now:
+			_map_stale = true
+			if roof > 0.0:
+				roof_shown[id] = roof
+			else:
+				roof_shown.erase(id)
+		var material: ShaderMaterial = floor_material(view)
+		var now: Vector4 = shown.get(id, Vector4.ZERO)
+		var target := Vector4.ZERO
+		var next := Vector4.ZERO
+		if material != null or view.floor_laid or land_holds(id):
+			target = believed.get(id, Vector4.ZERO)
+			next = now.lerp(target, weight)
+			if (next - target).length() < 0.004:
+				next = target
+		if next != now:
+			_map_stale = true
+			if material != null:
+				material.set_shader_parameter("cover", next)
+			var sheet: ShaderMaterial = sheet_material(view)
+			if sheet != null:
+				sheet.set_shader_parameter("cover", next)
+			if next != Vector4.ZERO:
+				shown[id] = next
+			else:
+				shown.erase(id)
+		if roof == roof_target and next == target:
+			_moving.erase(id)
 	publish_map()
 
 func publish_map() -> void:
@@ -382,10 +442,10 @@ func publish_map() -> void:
 	var known: bool = catalogue != null and catalogue.room_table.has(body_room)
 	if known:
 		centre = catalogue.layout.cell_of(body_room)
-	var made_from: int = hash([centre, shown, roof_shown, known, climatic])
-	if made_from == _map_made_from and _map_texture != null:
+	if not _map_stale and centre == map_centre and known == _map_known and _map_texture != null:
 		return
-	_map_made_from = made_from
+	_map_stale = false
+	_map_known = known
 	_map_image.fill(Color(0.0, 0.5, 0.0, 0.0))
 	_land_image.fill(Color(0.0, 0.0, 0.0, 0.0))
 	var nearest: Dictionary = {}

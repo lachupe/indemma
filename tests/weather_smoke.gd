@@ -681,6 +681,7 @@ func make_ground(overlay: MapOverlay = MapOverlay.new(), roof_area: String = "Th
 		surface.name = "TerrainSurface"
 		surface.material_override = RoomAttach.ground_material(null, {})
 		RoomGroundFrame.ground_node(view).add_child(surface)
+		view.floor_surface = surface
 		window.views[id] = view
 	catalogue.index_room({"room_id": "200", "server_id": "9200", "map_position_enu": roof_at, "fields": {"area": [roof_area], "terrain": ["INDOORS"]}, "exits": {}})
 	var roofed := MapRoomView.new()
@@ -690,6 +691,7 @@ func make_ground(overlay: MapOverlay = MapOverlay.new(), roof_area: String = "Th
 	roof_surface.name = "TerrainSurface"
 	roof_surface.material_override = ShaderMaterial.new()
 	RoomGroundFrame.ground_node(roofed).add_child(roof_surface)
+	roofed.floor_surface = roof_surface
 	window.views["200"] = roofed
 	check_eq(BakedFixture.layout(catalogue, overlay), "", "the made-up ground's layout is baked")
 	return [catalogue, window]

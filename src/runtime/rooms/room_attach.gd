@@ -379,14 +379,14 @@ static func ground(view: MapRoomView, sink: RoomSink, plans: RoomPlans, picture:
 	node.mesh = mesh
 	view.floor_look = ground_material(catalogue, params, yard, picture)
 	node.material_override = view.floor_look
+	view.floor_surface = node
 	DrawReach.none(node)
 	for told: Signal in [node.visibility_changed, node.tree_entered, node.tree_exited]:
 		told.connect(view.floor_changed.emit)
 	RoomGroundFrame.ground_node(view).add_child(node)
 
 static func floor_material(view: MapRoomView) -> ShaderMaterial:
-	var surface: MeshInstance3D = view.get_node_or_null("Ground/" + GROUND_NODE) as MeshInstance3D
-	return PieceSurfaces.own_override(surface) as ShaderMaterial if surface != null else null
+	return PieceSurfaces.own_override(view.floor_surface) as ShaderMaterial if is_instance_valid(view.floor_surface) else null
 
 static func floor_look(view: MapRoomView) -> ShaderMaterial:
 	if view.floor_look == null and view.floor_laid:
