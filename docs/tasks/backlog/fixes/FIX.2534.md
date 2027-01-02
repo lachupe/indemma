@@ -60,4 +60,12 @@ Blockers / unverified: <explicit, or none>
 
 ## Cause, 2027-01-02
 
-Assigned by House Kit New (board d585a83afb4c). 80001's words and baked props hold no column; the pillar seen there belongs to a neighbour. A set of columns is stacked from the kit's foot, shaft and head (StandingSet); a single one goes through MapProps.fit_standing(), which takes own_pillar() only in a fitted dwarven hall (since 56a0915e99), so elsewhere reach_ceiling() stretches one 3.6 m model to the vault. No rule gives basalt a look. Proposed: a basalt look from the stock town_finish black-stone pillar parts, used by both paths. Waiting for House Kit New's answer on touching map_props.gd, standing_set.gd and prop_looks.gd (question 22d8331a9ce7). Open and not in scope: the hall's words mean four black pillars, each room draws its own.
+Assigned by House Kit New (board d585a83afb4c). 80001's words and baked props hold no column; the pillar seen there belongs to a neighbour. A set of columns is stacked from the kit's foot, shaft and head (StandingSet); a single one goes through MapProps.fit_standing(), which takes own_pillar() only in a fitted dwarven hall (since 56a0915e99), so elsewhere reach_ceiling() stretches one 3.6 m model to the vault. No rule gives basalt a look. Proposed: a basalt look from the stock town_finish black-stone pillar parts, used by both paths. The user, House Kit New and House Kit Rivendell allowed map_props.gd, standing_set.gd, prop_looks.gd and one smoke (2027-01-02). Open and not in scope: the hall's words mean four black pillars, each room draws its own.
+
+## Rooms reached, 2027-01-02
+
+Measured with the finished word rule on the baked world of 2027-01-01 (rooms with a column prop, not a cave): 79996, 79997, 79998, 79999, 80000, 80002, 80003 (the Great Hall), 79981 ("stout black pillars") and 79982 ("great black pillars") beside it. Caves the words match but the rule refuses: 109768, 109774, 109828, 115893, 115911, 119278. Matching words but no column prop: 8278, 8292, 12243, 109782, 109783. Fitted dwarven halls and the hand-set obsidian columns of the Hall of Lore (37246, 37250, 37252) are untouched.
+
+Bake: none needed to see the fix. Only `facets` and `appearances` of the column kind changed, which the client reads; the bake's input record of `rules.json#kinds/column` will still read as moved (the reviewer's finding).
+
+Smokes on arch: dwarven_hall_smoke green (806 checks); wall_kits_smoke has every column check green and one failure, hobbit_round_door's doorway, which integration/house-kit-next-0101 mended in 9f71baeec2. Open: one capture of the hall and quick_gate --landing, after bake0102 (House Kit New, dd4c6d4f9595).
