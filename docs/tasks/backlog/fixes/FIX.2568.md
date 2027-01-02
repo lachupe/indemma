@@ -11,13 +11,13 @@ topic_plan: "docs/plan/shader-track.md"
 fast_check: "tools/land_shader_size.py --gate fails or refuses loudly on the installed compiler"
 deep_check: "Compile the PERF.288 revision and main with one compiler"
 track: "Shaders"
-stage: "in-progress"
-branch: "fix/land-gate-0102"
-worktree: "shader-review"
-stage_note: "Gate counts with a pinned compiler; worst-case reads beside it"
-assignment: {"session": "c0168a33-56c9-5e61-bb84-9c5f7681ab7a", "name": "Shader review", "machine": "archalpha", "worktree": "shader-review", "branch": "fix/land-gate-0102", "started": "2027-01-02T15:19:52Z"}
 implementers: ["Shader review", "c0168a33-56c9-5e61-bb84-9c5f7681ab7a"]
 review: {"reviewer": "Independent Claude Sonnet reviewer ac094d1f (read only)", "model": "Claude Sonnet", "day": "2027-01-02", "sha": "748abc9b97", "verdict": "land", "check": ["test_land_shader.py"], "measured": "5,806 at 98484c730e and 5,870 on main with pinned Mesa 26.2.7; 6,100 with the installed 26.3.3; reads at most 548/548/538", "remaining": "The reviewer's five findings were answered in fab9ce4900 (refusals, exit 3 on an unwritable cache, reads of every variant gated, loop end by function, tests); that commit is not independently reviewed", "source": "<storage>/shader-gate-0102/review-FIX.2568.md", "topic": {}, "recorded_by": "c0168a33-56c9-5e61-bb84-9c5f7681ab7a"}
+stage: "baking"
+branch: "fix/land-gate-0102"
+worktree: "shader-review"
+stage_note: "package nobake0102d"
+assignment: {"session": "c0168a33-56c9-5e61-bb84-9c5f7681ab7a", "name": "Shader review", "machine": "archalpha", "worktree": "shader-review", "branch": "fix/land-gate-0102", "started": "2027-01-02T15:19:52Z"}
 ---
 
 # FIX.2568 — The land shader's size gate is off on the test machine and counts size only: enforce it and add a count of work per pixel

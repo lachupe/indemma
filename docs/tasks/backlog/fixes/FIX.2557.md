@@ -10,12 +10,13 @@ verification: {"test": "rooster_death_smoke: of three black wolves one dies, its
 topic_plan: "self"
 fast_check: "tests/rooster_death_smoke.gd twin_checks"
 deep_check: "landing gate"
-stage: "handed-over"
-branch: "fix/death-and-unlisted-0102"
-worktree: "mume3d-bf-session-0102"
-assignment: {"session": "ff9fa78b-5f42-53b0-a09d-bdf550cc413f", "name": "Bugfixes", "machine": "archalpha", "worktree": "mume3d-bf-session-0102", "branch": "fix/death-and-unlisted-0102", "started": "2027-01-02T10:59:09Z"}
 implementers: ["Bugfixes", "ff9fa78b-5f42-53b0-a09d-bdf550cc413f"]
 review: {"reviewer": "indemma-reviewer a2cc5f196b7227df2 (independent, read only)", "model": "opus", "day": "2027-01-02", "sha": "4dae25bd26be", "verdict": "land", "check": ["rooster_death_smoke"], "source": "storage/topics/bugfixes-session-0102/review.md", "topic": {}, "recorded_by": "ff9fa78b-5f42-53b0-a09d-bdf550cc413f"}
+stage: "baking"
+branch: "fix/death-and-unlisted-0102"
+worktree: "mume3d-bf-session-0102"
+stage_note: "package nobake0102d"
+assignment: {"session": "ff9fa78b-5f42-53b0-a09d-bdf550cc413f", "name": "Bugfixes", "machine": "archalpha", "worktree": "mume3d-bf-session-0102", "branch": "fix/death-and-unlisted-0102", "started": "2027-01-02T10:59:09Z"}
 ---
 
 # FIX.2557 — One kill felled a living creature of the same name: the death cry and its R.I.P. were played as two deaths
