@@ -112,3 +112,7 @@ Natural caves, 2027-01-01, branch feat/920-natural-rock-0101 @ 89b2508d0b (on in
 - source: <storage>/topics/reviews-0102/fable-920.md
 - holders: Fable review of the review round 0102 (fresh read-only agent)
 - recorded_by: 152358c2-323a-54a0-9d6f-df15eb9a95ad
+
+## Note 2027-01-02
+
+2027-01-02, High Worker, @ 201a2268dc: on the review's HOLD at bfe452644c. Finding 2 was real and larger: standing dripstones were mostly dropped from the drawing as loose crumbs, and the drawn ones stood in the standing floor; one shape now draws them and keeps figures and formations out (test_nobody_stands_in_a_dripstone_that_is_drawn). Debug switch removed, pool floor of the step 3000 MB. The crash of the six large places (empty patch) is fixed, Black Forest ran through. Queued on the free machine as job cave-final: all 389 places and the 49 cave modules at one SHA, with CPU seconds. Still open: that run, true size and bake minutes, frame cost on the low bar, more places pictured in the game, seam marks seen in thin.jpg, the three lists of bake rules part 8, and the user's word on size, pilot and Moria.
