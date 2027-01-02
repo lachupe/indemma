@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "No black faces in the walls beside the door of 34065"}
+topic_plan: "self"
+fast_check: "pressed_piece_light_smoke"
+deep_check: "picture of room 34065 west"
 ---
 
 # FIX.2551 — Pieces pressed flat are lit with wrong normals: black faces beside the door of 34065
