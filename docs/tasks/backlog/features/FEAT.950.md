@@ -70,12 +70,39 @@ privately (releasing.md, "A private test release").
   2. Matching uses the md5 the pack's directory already holds per entry (path, size, md5); the installed pack is not
      hashed entry by entry, the whole-file sha256 at the end is the proof.
   3. The instructions travel as one file per pack, cut and compressed like any other file (compress.py's chunks).
+- 2027-01-02, part 1 (release tools) built: `tools/release/patch.py`, the entry field `patch` in delta.py, the format in
+  docs/manual/releasing.md ("A pack's unpacking instructions"). Measured v0.6.0 to v0.6.2, each pack rebuilt from the
+  v0.6.0 pack (all but the launcher through the delta's own unpacked chunks), zstd as compress.py (level 19, long 27):
+
+| Pack | Entries changed or added | Whole pack today, MB | Instructions raw, MB | Instructions zstd, MB | sha256 equals v0.6.2's |
+|---|---|---|---|---|---|
+| launcher | 8 of 105 | 1.24 | 0.07 | 0.02 | yes |
+| code | 520 of 12759 | 282.11 | 70.10 | 36.12 | yes |
+| playdata | 3 of 3 | 0.23 | 1.91 | 0.23 | yes |
+| world | 57 of 765 | 518.06 | 524.36 | 499.86 | yes |
+| items | 0 of 3136 | 75.53 | 0.34 | 0.12 | yes |
+| nature | 0 of 200 | 0.70 | 0.02 | 0.01 | yes |
+| props | 140 of 4548 | 769.95 | 97.69 | 57.81 | yes |
+| texture_variants | 0 of 4356 | 1315.72 | 0.61 | 0.17 | yes |
+| town | 0 of 122 | 33.85 | 0.01 | 0.01 | yes |
+| wallkits | 0 of 416 | 61.96 | 0.05 | 0.02 | yes |
+| weapons | 0 of 144 | 11.26 | 0.02 | 0.01 | yes |
+| all packs | 728 of 26554 | 3070.61 | 695.17 | 594.37 | yes |
+
+  With the engines a player downloads about 594 MB instead of 3071 MB (the 0.6.0 base: 4211 to 4232 MB by platform).
+  World is 500 MB of it: 57 per-bake files changed (land_place.0.bin 95 MB, cave_shell.bin 70, height_fine.bin 52,
+  far_levels.0.bin 43, rooms.var 41, all raw). Items, nature, texture_variants, town, wallkits and weapons only lost
+  entries: nothing but their directory travels.
+- Fable's three choices kept. Two additions: the rebuild goes by rising offset, because the launcher's pack (written by
+  Godot, not by packer.py) lists its directory in another order; an entry has no `patch` when the instructions would not
+  be a smaller download. Known limit: an entry back at the base's bytes after an earlier delta changed or dropped it is
+  not in that delta's install, so that pack is fetched whole.
 
 ## Handoff / resume
 
 Updated: 2027-01-02 CET
-Commit: none yet
-Implemented: nothing
-Validation: none
-Next action: build on feat/delta-files-950
-Blockers / unverified: none
+Commit: part 1 on feat/delta-files-950 (not pushed)
+Implemented: the release tools (patch.py, delta.py, publish.py's checks through the shared chunk list)
+Validation: tests.test_release_patch, _delta, _publish, _packer; the two-build measurement above
+Next action: part 2, the launcher's rebuild, from releasing.md's format section
+Blockers / unverified: no Godot run yet; that today's launcher ignores `patch` is read from ReleaseManifest and LauncherPlan
