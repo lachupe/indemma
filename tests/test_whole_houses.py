@@ -21,7 +21,7 @@ from tools.house_lab import checks, door_view, floor_water, homes, kept_storeys,
 STEP, JOINT = 0.1, 0.02
 SIDES = {"north": (0, -1), "south": (0, 1), "east": (1, 1), "west": (1, -1)}
 OPPOSITE = {"west": "east", "east": "west", "north": "south", "south": "north"}
-CLOSING = {"bay_recess", "wall", "wall_half", "plain_end", "window", "blind_glass", "window_pane", "post_outside", "post", "door", "gate", "plinth", "sill_beam"}
+CLOSING = {"bay_recess", "wall", "wall_half", "plain_end", "window", "blind_glass", "window_pane", "post_outside", "post", "door", "gate", "plinth", "sill_beam", "base_course", "storey_course", "quoin"}
 ROOFING = {"roof_plane", "gable", "thatch_eave", "mono_wall"}
 GLASS = "glass"
 CENTIMETRE = 0.01

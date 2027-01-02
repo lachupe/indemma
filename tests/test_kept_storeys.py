@@ -49,19 +49,20 @@ class KeptStoreys(unittest.TestCase):
         self.assertFalse([row["key"] for row in self.plan["placements"] if checks.extents(row)[1] < LEVEL_HEIGHT - NEAR and not row["key"].startswith("roof/")])
 
     def test_the_two_storeys_meet_on_one_line_and_one_height(self):
-        ground = [checks.extents(row) for row in self.plan["miniature_ground"] if row["part"] in ("wall", "wall_half") and row["role"] == "exterior"]
+        ground = [checks.extents(row) for row in self.plan["miniature_ground"] if row["part"] in ("wall", "base_course", "storey_course", "quoin") and row["role"] not in ("interior", "detail")]
         upper = [checks.extents(row) for row in self.plan["placements"] if row["part"] == "base_course" and row["role"] == "exterior"]
         for side, (at, sign) in SIDES.items():
             with self.subTest(side=side):
                 self.assertAlmostEqual(max(box[at] * sign for box in ground), max(box[at] * sign for box in upper), places=2)
-        self.assertAlmostEqual(max(box[4] for box in ground), min(box[1] for box in upper), places=2)
+        self.assertAlmostEqual(max(checks.extents(row)[4] for row in self.plan["miniature_ground"]), min(box[1] for box in upper), places=2)
 
     def test_it_is_one_stone_from_the_street_to_the_eaves(self):
         tone = {row["colour"] for row in self.above if row["part"] in ("base_course", "quoin")}
         self.assertEqual(len(tone), 1)
-        outside = [row for row in self.plan["miniature_ground"] if row["part"] in ("wall", "wall_half", "post_outside") and row["role"] != "interior"]
+        outside = [row for row in self.plan["miniature_ground"] if row["part"] in ("wall", "wall_half", "base_course", "storey_course", "quoin") and row["role"] != "interior" and "/reveal-" not in row["key"]]
         framed = [row for row in self.plan["miniature_ground"] if row["part"] == "gate" and "/reveal-" not in row["key"]]
-        self.assertEqual((len([row for row in outside if row["part"] == "post_outside"]), len(framed)), (4, 3))
+        self.assertEqual(len(framed), 3)
+        self.assertFalse([row["key"] for row in self.plan["miniature_ground"] if row["part"] == "post_outside"])
         self.assertEqual({(row["material"], row["colour"]) for row in outside + framed}, {("stone", *tone)})
 
     def test_a_party_wall_is_flush_and_has_no_window(self):
@@ -73,7 +74,7 @@ class KeptStoreys(unittest.TestCase):
 
     def test_the_corner_of_two_party_walls_leaves_no_stub_and_no_gap_in_the_room(self):
         west, north = self.plan["inside"][0], self.plan["inside"][2]
-        corner = [checks.extents(row) for row in self.plan["miniature_ground"] if row["part"] in ("wall", "wall_half", "plain_end", "post_outside")]
+        corner = [checks.extents(row) for row in self.plan["miniature_ground"] if row["part"] in ("wall", "wall_half", "plain_end", "base_course")]
         self.assertFalse([box for box in corner if box[0] < -7.0 and box[2] < -7.0 and box[3] > -west + NEAR and box[5] > -north + NEAR and box[3] < 0 and box[5] < 0])
         for step in range(20):
             along = 7.02 + step * 0.048

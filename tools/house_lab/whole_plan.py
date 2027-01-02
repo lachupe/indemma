@@ -557,7 +557,7 @@ def laid(name: str, form: dict, body: Body, front: str, ways: list[Way], kept: l
         roof = elven_front.covered(name, body, tall, ridge_of(form, front), {"material": board_of(wall["material"]), "colour": wall["colour"]}, roof)
     if "crown_kept" in form:
         roof = kept_storeys.covered(name, body, tall)
-        kept_storeys.dressed(ground, board_of(wall["material"]), wall["colour"])
+        kept_storeys.faced(name, ground, body, touch, ways, board_of(wall["material"]), wall["colour"])
     if "entrance" in form:
         elven_front.joinery(choice(form, "entrance"), ground)
         for way in ways:

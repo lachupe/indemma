@@ -1415,10 +1415,10 @@
   "3882": {
    "key": "mume:5248595",
    "kind": {"is": "shop", "ours": "a small bakery, which sells its bread from its shelves"},
-   "state": {"is": "kept", "ours": "its crown has no worn face, and the words tell of a tidy shop"},
+   "state": {"is": "kept", "ours": "its crown has no worn face"},
    "wall_material": {"is": "stone", "ours": "the storey over it is stone, one house from the street to the eaves"},
    "wall_colour": {"is": "c8c4ba", "ours": "the stone of the storey over it"},
-   "lining_material": {"is": "plaster", "ours": "a clean shop of a stone town is plastered within"},
+   "lining_material": {"is": "plaster", "ours": "a shop of a stone town is plastered within"},
    "lining_colour": {"is": "d8cfbb", "ours": "warm lime plaster, lighter than the stone outside"},
    "body": {"is": {"west": 8.0, "east": 8.0, "north": 8.0, "south": 8.0}, "ours": "on the line of the storey it carries, which fills the cell"},
    "crown_kept": {"is": "fornost_crown", "ours": "the architect, 2 January 2027: the storey over it, its windows, roof and chimney stay as they are"},
