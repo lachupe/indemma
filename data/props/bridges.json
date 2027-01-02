@@ -528,7 +528,9 @@
    ],
    "said": "The River Brandywine and the Brandywine Bridge define the eastern border of the Shire, home of the Hobbits.",
    "today": "bridge:stone@east",
-   "note": "the Brandywine Bridge: arched stone, well kept (the Bridge of Stonebows)"
+   "note": "the Brandywine Bridge: arched stone, well kept (the Bridge of Stonebows)",
+   "model": "br1219_stone_arch",
+   "model_origin": "the room's words: a solid and well-maintained arched stone bridge built by the kings of Arnor (MAPEDIT.1858); undo: drop model and model_origin"
   },
   "mume:7505170": {
    "map_id": 3473,
@@ -1653,7 +1655,6 @@
    "today": "bridge:marble@east",
    "note": "A Graceful Bridge",
    "model": "br1219_elven_ornate",
-   "arch_span": true,
    "model_origin": "the room's words: \"A narrow, gracefully arched bridge\", \"cut out of white stone, polished and inlaid with silver strands\": the carved elven bridge of white stone with silver lines in its roadway (MAPEDIT.1821); its ends rest on the banks",
    "model_swapped_out": "lorien_stone_bridge",
    "dropped_by_user": "\"the bridge also lacks the textures, and some real surface\" (the user, 2026-12-30, MAPEDIT.1821, of the plain white stone bridge that stood here since 2026-12-25)"
@@ -2300,8 +2301,7 @@
    "today": "bridge:marble@east",
    "note": "A High, White Bridge",
    "model": "br1219_elven_ornate",
-   "model_origin": "the room's words: a graceful arched elven bridge, carved, silver inlay (FEAT.124; bridge batch 2026-12-19)",
-   "arch_span": true
+   "model_origin": "the room's words: a graceful arched elven bridge, carved, silver inlay (FEAT.124; bridge batch 2026-12-19)"
   },
   "mume:243347": {
    "map_id": 105229,

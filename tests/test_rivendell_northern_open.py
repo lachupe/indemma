@@ -190,7 +190,7 @@ class RivendellNorthernOpenTest(unittest.TestCase):
             self.assertAlmostEqual(entrance[1], elbow[1])
             self.assertAlmostEqual(elbow[0], landing[0])
             self.assertTrue(any(np.allclose(point, landing, rtol=0, atol=0.001) for point in stairs))
-            spans = [v for k, v in nearby.items() if bridges.get(k, {}).get("arch_span")
+            spans = [v for k, v in nearby.items() if bridges.get(k, {}).get("arch") == "high"
                      and np.allclose(center(v) + dims(v) * [8, 0], entrance, rtol=0, atol=0.001)]
             self.assertEqual(len(spans), 1)
             start = center(spans[0]) - dims(spans[0]) * [8, 0]

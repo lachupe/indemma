@@ -28,13 +28,15 @@ class BridgeHandModels(unittest.TestCase):
         rooms = lambda model: {v["map_id"] for v in self.rows.values() if v.get("model") == model}
         self.assertEqual(rooms("br1219_elven_ornate"), {21954, 21966, 105228})
         self.assertEqual(rooms("lorien_stone_bridge"), set())
-        self.assertEqual({v["map_id"] for v in self.rows.values() if v.get("arch_span")}, {21966, 105228})
+
+    def test_the_words_of_a_row_say_whether_it_arches_and_no_flag_beside_them(self):
+        self.assertEqual([k for k, v in self.rows.items() if "arch_span" in v], [])
 
     def test_a_model_said_to_arch_meets_both_banks_and_rises_between(self):
         with open(os.path.join(ROOT, "data/props/imported_pieces.json"), encoding="utf-8") as handle:
             pieces = json.load(handle)["pieces"]
         for key, row in self.rows.items():
-            if row.get("arch_span"):
+            if row.get("model") == "br1219_elven_ornate":
                 profile = pieces[row["model"]]["walk"]["profile"]
                 self.assertAlmostEqual(profile[0], profile[-1], delta=0.03, msg=key)
                 self.assertGreater(max(profile), profile[0] + 0.3, key)

@@ -168,7 +168,7 @@ static func catalogue_look(key: String, said: String, slot: Dictionary = {}) -> 
 static func bridge_fit(key: String) -> Dictionary:
 	var room: Dictionary = bridge_room(key)
 	var fit: Dictionary = {}
-	if (room.get("kind") == "stone_arch" and room.get("role") == "span") or bool(room.get(BridgeModel.FIT_ARCH, false)):
+	if BridgeCatalogue.arches(key):
 		fit[BridgeModel.FIT_ARCH] = true
 	for name: String in [BridgeCatalogue.FIT_SCALE, BridgeCatalogue.FIT_YAW]:
 		if room.has(name):

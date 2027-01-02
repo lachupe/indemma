@@ -22,6 +22,7 @@ func run() -> void:
 	arch_checks()
 	imported_profile()
 	road_over_land()
+	words_raise_the_road()
 	white_bridge()
 	garden_span()
 	high_span()
@@ -629,16 +630,37 @@ func first_shade(pieces: Array[Array], shades: Array[PackedVector3Array], from: 
 		shade = (back.basis.transposed() * out).normalized() * signf(facing.dot(back.basis * (from - to)))
 	return shade
 
+func words_raise_the_road() -> void:
+	var raised: int = 0
+	for key: String in TypedRead.dict_of(TypedRead.dict_of(JsonFile.cached(BridgeCatalogue.PATH)).get("rooms", {})):
+		var row: Dictionary = BridgeCatalogue.room(key)
+		var mesh: Mesh = NatureMeshes.mesh(BridgeCatalogue.model(key)) if row.has("model") and not row.has(BridgeCatalogue.FIT_SCALE) else null
+		if mesh == null or BridgeModel.road_profile(mesh).is_empty():
+			continue
+		var fit: Dictionary = PropLooks.bridge_fit(key)
+		var aside: Array[Vector3] = [Vector3(-0.9, 0.9, ObjectBridges.DECK_LENGTH / 2.0)]
+		var deck: Node3D = BridgeModel.make(BridgeCatalogue.model(key), 1.0, 0.0, bool(fit.get(BridgeModel.FIT_ARCH, false)), 0.0, aside)
+		var arched: bool = TypedRead.text(row, "role") == "span" and TypedRead.text(row, "arch") in ["low", "high", "hump"]
+		raised += int(arched)
+		check(deck.has_meta(BridgeModel.PROFILE) == arched, "%s %s: its words say its road is %s" % [row["map_id"], row["name"], row["arch"]])
+		check((deck.get_node_or_null(BridgeHalf.NODE) != null) == arched, "%s %s: a way aside of an arched bridge is half of the bridge itself" % [row["map_id"], row["name"]])
+		deck.free()
+	check(raised > 0, "Bridges whose words say they arch are in the catalogue")
+
 func side_ways() -> void:
-	const PIECE: String = "br1219_stone_arch"
-	var half: float = TypedRead.num(BridgeCatalogue.walk_of(PIECE), "width") / 2.0
+	for piece: String in ["br1219_stone_arch", "br1219_narrow_weathered_stone"] as Array[String]:
+		side_ways_of(piece)
+
+func side_ways_of(piece: String) -> void:
+	var half: float = TypedRead.num(BridgeCatalogue.walk_of(piece), "width") / 2.0
+	var share: float = half / (TypedRead.num(BridgeCatalogue.walk_of("br1219_stone_arch"), "width") / 2.0)
 	var edge: float = ObjectBridges.DECK_LENGTH / 2.0
 	for middles: PackedVector2Array in [PackedVector2Array([Vector2(0.0, 1.0)]),
 			PackedVector2Array([Vector2(0.0, 1.0), Vector2(0.0, -1.0)]), PackedVector2Array([Vector2(3.5, -1.0)])] as Array[PackedVector2Array]:
 		var openings: Array[Vector3] = []
 		for middle: Vector2 in middles:
 			openings.append(Vector3(middle.x - half, middle.x + half, middle.y * edge))
-		var name: String = "An arched deck with ways aside at %s" % [middles]
+		var name: String = "%s with ways aside at %s" % [piece, middles]
 		var map: MapCatalogue = made_up_catalogue({"1": {"terrain": "ROAD"}})
 		map.layout = MapLayout.new(map)
 		var room := MapRoomView.new()
@@ -652,8 +674,8 @@ func side_ways() -> void:
 		holder.name = "bridge"
 		holder.rotation.y = PI / 2.0
 		props.add_child(holder)
-		var deck: Node3D = BridgeModel.make(PIECE, 1.0, 0.0, true, 0.0, openings)
-		carved_once(PIECE, openings, deck, name)
+		var deck: Node3D = BridgeModel.make(piece, 1.0, 0.0, true, 0.0, openings)
+		carved_once(piece, openings, deck, name)
 		holder.add_child(deck)
 		BridgeArch.settle(room, map)
 		var river := MapRoomView.new()
@@ -662,7 +684,7 @@ func side_ways() -> void:
 		river.scale = Vector3(1.25, 1.0, 0.8)
 		BridgeArch.link(room, river)
 		var profile: PackedFloat32Array = deck.get_meta(BridgeModel.PROFILE, PackedFloat32Array())
-		check(deck.get_child_count() == 1 + middles.size() and profile.size() == BridgeModel.INTERVALS + 1 and profile[16] > 1.0,
+		check(deck.get_child_count() == 1 + middles.size() and profile.size() == BridgeModel.INTERVALS + 1 and profile[16] > 0.3,
 			"%s: has its arms and its arched road" % name)
 		if profile.is_empty():
 			room.free()
@@ -677,7 +699,7 @@ func side_ways() -> void:
 			var apart: float = 0.0
 			var step: float = 0.0
 			for across: float in ([-1.3, -0.75, -0.4, 0.02, 0.4, 0.75, 1.3] if at_crown else [-0.75, -0.4, 0.02, 0.4, 0.75]) as Array[float]:
-				var x: float = middle.x + across
+				var x: float = middle.x + across * share
 				var previous: float = DrawnGround.road_lift(profile, x / ObjectBridges.DECK_LENGTH + 0.5)
 				for n: int in range(33):
 					var out: float = lerpf(half - 0.4, edge - 0.05, n / 32.0)
