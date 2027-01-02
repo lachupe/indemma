@@ -54,3 +54,7 @@ Blockers / unverified: <explicit, or none>
 - Y was `#prompt -value=$target target: #var target=$0`: it wrote only the variable `$target`; TargetState was never told.
 - Now `#target $0`. `#target WORD` with nobody here by that word drops the old pick and keeps the word in `$target`.
 - The session log holds no client commands, so the press itself cannot be seen there.
+
+## The door key checked 2027-01-02
+
+The user asked whether the door key sets the right variable. It does: X is '#prompt -value=$door door: #var door=$0'; the open and close keys (Ctrl/Alt+Keypad 5), slots F5-F8, the door row (DoorRow.explicit_word) and the selection all read $door. $door stays when the player changes rooms until Shift+X or another door; that is the recorded behaviour and was not changed. selection_target_smoke now proves it from the key to the sent line.
