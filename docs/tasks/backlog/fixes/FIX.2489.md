@@ -5,17 +5,17 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "bugs-lorien"
+owner: "Bugfixing subsessions for MAPEDIT and FIX items"
 verification: {"scenario": "No leaf of any crown form, near, middle or far, stands in the library or the hall"}
 topic_plan: "self"
 fast_check: "mallorn_city_smoke"
 deep_check: "a picture of the library from 60 m with the roofs open"
-stage: "in-progress"
-branch: "fix/lorien-nobake-0102"
-worktree: "mume3d-bugs-lorien-0102"
-assignment: {"session": "5c235dbf-c890-43d7-a356-d05fe72d88a6", "name": "bugs-lorien", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-bugs-lorien-0102", "branch": "fix/lorien-nobake-0102", "started": "2027-01-02T11:12:19Z"}
-implementers: ["5c235dbf-c890-43d7-a356-d05fe72d88a6", "bugs-lorien"]
 review: {"reviewer": "lorien-reviewer-4", "model": "opus", "day": "2027-01-02", "sha": "ba70ad046b13", "verdict": "land", "check": ["mallorn_city_smoke"], "source": "fresh agent at the tip; clump cut redone on the committed models, none left in a room in any form; picture from 60 m not taken", "topic": {}, "recorded_by": "5c235dbf-c890-43d7-a356-d05fe72d88a6"}
+implementers: ["2392d792-fd59-4689-aa26-6a0675bd46d3", "5c235dbf-c890-43d7-a356-d05fe72d88a6", "Bugfixing subsessions for MAPEDIT and FIX items", "bugs-lorien"]
+stage: "handed-over"
+branch: "fix/lorien-nobake-0102"
+worktree: "mume3d"
+assignment: {"session": "2392d792-fd59-4689-aa26-6a0675bd46d3", "name": "Bugfixing subsessions for MAPEDIT and FIX items", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d", "branch": "fix/lorien-nobake-0102", "started": "2027-01-02T17:40:21Z"}
 ---
 
 # FIX.2489 — Lórien: beyond 48 m the simpler mallorn crown reaches into the library and the hall again
