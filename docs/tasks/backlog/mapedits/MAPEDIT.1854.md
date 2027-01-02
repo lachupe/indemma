@@ -5,11 +5,16 @@ status: "open"
 priority: "P3"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "bugs-lorien"
 verification: {"visual": "the path climbs to a level crown at 21996, 22010 and 22009"}
 topic_plan: "self"
 fast_check: "test_hillside"
 deep_check: "the rooms seen after the bake"
+implementers: ["5c235dbf-c890-43d7-a356-d05fe72d88a6", "bugs-lorien"]
+stage: "in-progress"
+branch: "mapedit/lorien-bake-0102"
+worktree: "mume3d-bugs-lorien-0102"
+assignment: {"session": "5c235dbf-c890-43d7-a356-d05fe72d88a6", "name": "bugs-lorien", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-bugs-lorien-0102", "branch": "mapedit/lorien-bake-0102", "started": "2027-01-02T12:47:18Z"}
 ---
 
 # MAPEDIT.1854 — Caras Galadhon: the ground sinks back at 22014, 22011, 22009 and 21994 to 21996 where the words climb to the hill's crown
