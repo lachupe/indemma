@@ -2218,6 +2218,10 @@
 			"place": {"exit:up": {"at": [-3.0, 4.3], "facing": 180.0, "size": [2.4, 5.6]}},
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.786 (the user, 2026-11-14, at the Entrance to the Last Homely Home 8037; the size its position's evidence gives (tools/place_by_hand.py, hand-20261115-rivendell)", "in": "local", "origin": "hand"}
 		},
+		"mume:10943759": {
+			"elevation": 2.3,
+			"local": {"space": "space:moria", "at": [128.25, -208.0, 8.0], "origin": "hand", "evidence": "FEAT.939 exits4 (2027-01-01): move dead-end 37763 south of 37762 on storey 8 at matching elevation 2.3", "was": [121, -167, 0]}
+		},
 		"mume:10944620": {
 			"materials": {"walls": "earth", "how": {"walls": "stated"}},
 			"wall_kits_by_side": {"east": "elven_living_wood"},
@@ -6055,7 +6059,7 @@
 		},
 		"mume:14526049": {
 			"elevation": null,
-			"local": {"space": "space:moria", "at": [125.0, -210.0, 2.0], "origin": "hand", "evidence": "FEAT.939 study fit11 (2027-01-01) | before (origin reading): from ways reading U045 (readings_ways.json, retired 2026-10-24): readings:moria-ways: U045 (mume:9253225 up mume:968610): The text is plain: the ramp to Bottom of Ramp starts at a hole in Lore Stairs' southern wall and slopes gently, so Bottom of Ramp lies south of Lore Stairs and below, not stacked in its cell 2 storeys under as Pandora and the game have it (the fault: the way down from Lore Stairs does not come out under it). Fix: Move Bottom of Ramp from Pandora (327,-79,-94) to about (327,-82,-94), three cells south of Lore Stairs and still 2 storeys under it, so the ramp runs south and gently; its west way to Accessway comes along. [from (123, -207) at +9.2 to (123, -210) at +9.2, units over the main floor; Pandora's line: pandora:mume2015:16312]", "was": [124, -181, -1]},
+			"local": {"space": "space:moria", "at": [125.0, -207.5, 2.0], "origin": "hand", "evidence": "FEAT.939 study fit11 (2027-01-01) | before (origin reading): from ways reading U045 (readings_ways.json, retired 2026-10-24): readings:moria-ways: U045 (mume:9253225 up mume:968610): The text is plain: the ramp to Bottom of Ramp starts at a hole in Lore Stairs' southern wall and slopes gently, so Bottom of Ramp lies south of Lore Stairs and below, not stacked in its cell 2 storeys under as Pandora and the game have it (the fault: the way down from Lore Stairs does not come out under it). Fix: Move Bottom of Ramp from Pandora (327,-79,-94) to about (327,-82,-94), three cells south of Lore Stairs and still 2 storeys under it, so the ramp runs south and gently; its west way to Accessway comes along. [from (123, -207) at +9.2 to (123, -210) at +9.2, units over the main floor; Pandora's line: pandora:mume2015:16312]", "was": [124, -181, -1]},
 			"note": "from ways reading U045 (readings_ways.json, retired 2026-10-24): elevation",
 			"size": {"cells": [5.0, 1.0], "in": "local", "origin": "hand", "evidence": "FEAT.939 study fit11 (2027-01-01)"}
 		},
@@ -11785,6 +11789,11 @@
 		"mume:4854282": {
 			"local": {"at": [355.0, -30.5, -4.0], "evidence": "MAPEDIT.1213 (the user, 2026-11-25, at Unfinished Troll Burrow 109749: \"place this rooms above the down exit\"): the unfinished burrow runs north from 109749, which stands over its way down 109685, to 109754 beside the shaft 109755; 109750 and 109751 are half a cell deep each so that both ends of the strip stack. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone. (the user, 2026-11-25) (tools/place_by_hand.py, mapedit-20261221-trolls)", "origin": "hand", "space": "space:the-troll-warrens", "was": [362.0, -19.0, -4.0]}
 		},
+		"mume:4863710": {
+			"elevation": 2.3,
+			"local": {"space": "space:moria", "at": [114.0, -204.0, 7.0], "origin": "hand", "evidence": "FEAT.939 exits4 (2027-01-01): keep 37807 centered at [114,-204,7] under 37802 (way_columns.stacked=True) and raise to elevation 2.3 so going east or west from 37806 goes upward", "was": [112, -164, 0]},
+			"size": {"cells": [5.25, 1.0], "in": "local", "origin": "hand", "evidence": "FEAT.939 exits4 (2027-01-01): span 37807 symmetrically from [114,-204,7] to x=116.625 against 37806"}
+		},
 		"mume:4864247": {
 			"local": {"at": [17.75, -42.5, -2.0], "evidence": "the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285: Dum Khazdul 97328 from storey -1 to -2: the great cavern one storey under the homes street, as its words have it (from 63: \"fifty feet or so above you there is a large opening in the south wall\"; street 97310/97311: \"no wall to the north, only an opening into an enormous cavern\"); the grand hall and west quarter on the cavern floor, the lower city and Felak-Azan one storey further down under it (readings/blue-mountains-halls-2026-11-15/levels-and-room-size-2026-11-24.md); its place one row north (MAPEDIT.798, the user, 2026-11-14) kept, only the storey changes; then Dum Khazdul, the grand apartment hall, grown to 4 x 4 cells (each room 2 x 2) by tools/cavern_space.py, the cavern storey only (rows and columns inserted on storey -2 alone: no upper room links into the moved part): \"a large, grand hall with a curved ceiling rising far above your head. All along the walls extend hundreds of Dwarven apartments ... rising into the darkness\"; the user, 2026-11-24: \"I'd prefer it to be the other way around - bigger rooms\"; then Gabil Felak at its size (the user, 2026-11-28: \"we should always try to solve size with well size. Scale is last resort\", ADR 0089): the cavern's 4 x 3 rooms at 2 x 2 cells each, the space round it stretched evenly (west 2, east 2, north 3 cells; rooms across the stretch widen), on the cavern storey and every storey under it, the mountains' upper floors and the spiral's base with their rooms; every way still meets (the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285) (tools/place_by_hand.py, bm-halls-levels)", "origin": "hand", "space": "space:the-dwarven-halls-of-the-blue-mountains", "was": [21.0, -43.0, -1.0]},
 			"size": {"cells": [2.5, 2.0], "evidence": "the user, 2026-11-24 (via the Coordinator); the size its position's evidence gives (tools/place_by_hand.py, bm-halls-levels)", "in": "local", "origin": "hand"}
@@ -14854,6 +14863,10 @@
 		"mume:7842652": {
 			"position": {"at": [75.0, -64.0, 1.0], "evidence": "arrow census A022 (2026-10-10): the part shifted by [1, -5, 1] into free cells [arrow:A022, move; removes 3 arrows (1055 up->17221, 17221 down->1055, 17804 down->1054); undo: take the lines tagged arrow:A022 out of tools/place_by_hand/arrows.json and run tools/place_by_hand.py apply tools/place_by_hand/arrows.json] (the user, 2026-10-10: \"Ship the fix, skip the doubtful for now\"; \"this is very much desired movement\") (tools/place_by_hand.py, arrows)", "origin": "hand", "was": [74.0, -59.0, 0.0]}
 		},
+		"mume:784501": {
+			"local": {"space": "space:moria", "at": [127.0, -204.0, 14.0], "origin": "hand", "evidence": "FEAT.939 exits4 (2027-01-01): stretch 37248 north to meet 37255 on storey 14 without shifting 37255's exit:down column", "was": [125, -155, 0]},
+			"size": {"cells": [1.0, 3.0], "in": "local", "origin": "hand", "evidence": "FEAT.939 exits4 (2027-01-01): stretch 37248 north to meet 37255 on storey 14"}
+		},
 		"mume:7845523": {
 			"position": {"at": [399.0, -58.0, 0.0], "evidence": "Cliff (7612) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\") (the user, 2026-10-08) (tools/place_by_hand.py, bruinen-shift)", "origin": "hand", "was": [400.0, -58.0, 0.0]}
 		},
@@ -16216,6 +16229,11 @@
 			"position": {"at": [250.0, -65.75, 0.0], "evidence": "MAPEDIT.314 (the user, 2026-11-01, \"User layout for 314/316\"): On a Ridge 17763 stays in its cell (250,-66), the north half, 17764 in the south half. Undo: drop this line (spec hand-20261101-east-road) (the user, 2026-11-01 (mapedit batch 2026-11-01, group D)) (tools/place_by_hand.py, hand-20261101-east-road)", "origin": "hand", "was": [253.0, -63.0, 0.0]},
 			"size": {"cells": [1.0, 0.5], "evidence": "MAPEDIT.314 (the user, 2026-11-01, \"User layout for 314/316\"); the size its position's evidence gives (tools/place_by_hand.py, hand-20261101-east-road)", "origin": "hand"}
 		},
+		"mume:9080722": {
+			"elevation": 2.3,
+			"local": {"space": "space:moria", "at": [128.25, -206.5, 8.0], "origin": "hand", "evidence": "FEAT.939 exits4 (2027-01-01): place 37762 east of 37764 on storey 8 spanning under Lore Stairs 37256 at matching elevation 2.3", "was": [121, -166, 0]},
+			"size": {"cells": [2.5, 2.0], "in": "local", "origin": "hand", "evidence": "FEAT.939 exits4 (2027-01-01): span 37762 from x=127.0 against 37764 to x=129.5 under 37256"}
+		},
 		"mume:9081015": {
 			"position": {"at": [405.0, -53.0, 0.0], "evidence": "Branch of the Bruinen (7606) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\") (the user, 2026-10-08) (tools/place_by_hand.py, bruinen-shift)", "origin": "hand", "was": [406.0, -53.0, 0.0]}
 		},
@@ -17247,7 +17265,7 @@
 			"local": {"space": "space:moria", "at": [134.5, -202.0, 0.0], "origin": "hand", "evidence": "FEAT.939 study layout11 (2027-01-01)", "was": [131, -203, 0]}
 		},
 		"mume:13213970": {
-			"local": {"space": "space:moria", "at": [135.5, -207.0, -1.0], "origin": "hand", "evidence": "FEAT.939 study layout11 (2027-01-01)", "was": [132, -206, 0]}
+			"local": {"space": "space:moria", "at": [135.5, -206.0, 0.0], "origin": "hand", "evidence": "FEAT.939 study layout11 (2027-01-01)", "was": [132, -206, 0]}
 		},
 		"mm:34446": {
 			"local": {"space": "space:moria", "at": [135.5, -208.0, 0.0], "origin": "hand", "evidence": "FEAT.939 study layout11 (2027-01-01)", "was": [132, -208, 0]}
@@ -17495,7 +17513,7 @@
 			"local": {"space": "space:moria", "at": [126.5, -206.0, 8.0], "origin": "hand", "evidence": "FEAT.939 study layout11 (2027-01-01)", "was": [120, -165, -1]}
 		},
 		"mume:13239173": {
-			"local": {"space": "space:moria", "at": [122.9375, -205.5, 5.0], "origin": "hand", "evidence": "FEAT.939 assemble12/clear (2027-01-01): out from under the crossing of Durin's Chimney, round the shaft's north side", "was": [114, -164, -2]},
+			"local": {"space": "space:moria", "at": [122.9375, -205.5, 7.0], "origin": "hand", "evidence": "FEAT.939 assemble12/clear (2027-01-01): out from under the crossing of Durin's Chimney, round the shaft's north side", "was": [114, -164, -2]},
 			"size": {"cells": [0.625, 4.0], "in": "local", "origin": "hand", "evidence": "FEAT.939 assemble12/clear (2027-01-01): out from under the crossing of Durin's Chimney, round the shaft's north side"},
 			"place": {"exit:up": {"at": [-2.88, -4.375], "facing": 270.0}},
 			"note": "FEAT.939 assemble12/clear (2027-01-01): the slope between 37805 and 37768 in one column, in the corner over 37805. Undo: drop `place` and this note."
@@ -17558,8 +17576,8 @@
 			"local": {"space": "space:moria", "at": [132.5, -200.5, 0.0], "origin": "hand", "evidence": "FEAT.939 study fit11/close (2027-01-01)", "was": [129, -202, 0]}
 		},
 		"mume:6124745": {
-			"local": {"space": "space:moria", "at": [120.0625, -204.0, 5.0], "origin": "hand", "evidence": "FEAT.939 assemble12/clear (2027-01-01): out from under the crossing of Durin's Chimney, round the shaft's north side", "was": [113, -164, -2]},
-			"size": {"cells": [5.125, 1.0], "in": "local", "origin": "hand", "evidence": "FEAT.939 assemble12/clear (2027-01-01): out from under the crossing of Durin's Chimney, round the shaft's north side"}
+			"local": {"space": "space:moria", "at": [119.625, -204.0, 7.0], "origin": "hand", "evidence": "FEAT.939 assemble12/clear (2027-01-01): out from under the crossing of Durin's Chimney, round the shaft's north side", "was": [113, -164, -2]},
+			"size": {"cells": [6.0, 1.0], "in": "local", "origin": "hand", "evidence": "FEAT.939 assemble12/clear (2027-01-01): out from under the crossing of Durin's Chimney, round the shaft's north side"}
 		},
 		"mume:15608127": {
 			"local": {"space": "space:moria", "at": [117.875, -204.0, 8.0], "origin": "hand", "evidence": "FEAT.939 study fit11/close (2027-01-01)", "was": [114, -163, -1]},
@@ -17580,7 +17598,8 @@
 			"local": {"space": "space:moria", "at": [126.5, -209.0, 4.0], "origin": "hand", "evidence": "FEAT.939 study fit11/close (2027-01-01)", "was": [130, -177, 0]}
 		},
 		"mume:15987990": {
-			"local": {"space": "space:moria", "at": [126.25, -211.0, 4.0], "origin": "hand", "evidence": "FEAT.939 study fit11/close (2027-01-01)", "was": [130, -178, 0]}
+			"local": {"space": "space:moria", "at": [126.5, -211.0, 4.0], "origin": "hand", "evidence": "FEAT.939 study fit11/close (2027-01-01)", "was": [130, -178, 0]},
+			"size": {"cells": [1.0, 3.0], "in": "local", "origin": "hand", "evidence": "FEAT.939 exits4 (2027-01-01): extend Odious Chamber east to x=127.0 against Narrow Access (37475) while keeping 37475 and its ground_reach climb to 37786 untouched"}
 		},
 		"mume:1157437": {
 			"local": {"space": "space:moria", "at": [123.75, -210.0, 4.0], "origin": "hand", "evidence": "FEAT.939 study fit11/close (2027-01-01)", "was": [129, -178, 0]},
