@@ -16,6 +16,7 @@ worktree: "mume3d-bugs-towns-0102"
 assignment: {"session": "bugs-towns", "name": "bugs-towns", "machine": "archalpha", "worktree": "mume3d-bugs-towns-0102", "branch": "mapedit/towns-bake-0102", "started": "2027-01-02T09:17:43Z"}
 implementers: ["bugs-towns"]
 review: {"reviewer": "indemma-reviewer agent (towns)", "model": "claude-opus-5-6", "day": "2027-01-02", "sha": "643d1fd9ab", "verdict": "land", "check": ["test_fornost_baths.py"], "source": "storage/topics/bugfix-0102/towns/review.md", "topic": {}, "recorded_by": "unregistered"}
+requests: ["MAPEDIT.1843"]
 ---
 
 # MAPEDIT.1861 — Fornost bath 3915: the roof covers only the west half of the pool
