@@ -304,6 +304,7 @@ class TowerRule(unittest.TestCase):
         cellar = room(3, "A Cellar", -1, roofed=True, walls="hewn_rock")
         self.assertEqual(dressed(room(1, "A Small Tower", 0, **lent), cellar), {"even_plaster"})
         self.assertEqual(dressed(room(1, "A Small Tower", 0, **{**lent, "walls": "dressed_stone", "lent": False})), {"ashlar"})
+        self.assertEqual(towers.stuff_of([room(1, "A Wooden Tower", 0, text="You stand in a wooden tower.", **lent)])[0], "timber")
         self.assertEqual(dressed(room(1, "A Small Tower", 0, **{**lent, "walls": "dressed_stone"}), room(2, "A Small Tower", 1, **{**lent, "walls": "dressed_stone", "lent": False})), {"ashlar"})
 
     def test_plaster_has_battlements_only_when_the_words_say_so(self):
@@ -318,6 +319,7 @@ class TowerRule(unittest.TestCase):
         decks = [row for row in rows if row["part"] == "tower_roof"]
         self.assertEqual({row["material"] for row in panes}, {"clear_glass"})
         self.assertEqual(len(decks), 1)
+        self.assertLess(towers.extent(decks[0])[1][1], LEVEL)
         self.assertAlmostEqual(min(row["origin"][1] for row in panes) - decks[0]["origin"][1], LEVEL, delta=0.5)
 
     def test_rooms_inside_a_shell_model_get_no_second_body(self):

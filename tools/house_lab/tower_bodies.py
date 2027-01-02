@@ -95,6 +95,7 @@ LEG = 0.5
 SET_BACK = 0.04
 OWN_WALLS = frozenset({"tower_wall", "tower_broken"})
 TRIM = frozenset({"tower_course", "tower_corbel", "tower_roof"})
+UNDER_FLOOR = 0.05
 UNFORTIFIED = frozenset({"even_plaster"})
 SKIES_PATH = ROOT / "data" / "overlays" / "readings_skies.json"
 HIDE_WORDS = re.compile(r"\b(?:leather|hides?) (?:canopy|roof)\b|\broof (?:of|made of)\b[^.]{0,40}\b(?:leather|hides)\b", re.I)
@@ -574,8 +575,9 @@ def stuff_of(rooms: list[Room], own: list[Room] | None = None) -> tuple[str, str
     mine = next((r.kit for r in own or [] if known_kit(r.kit)), "")
     kit = mine or next((r.kit for r in rooms if r.kit), "")
     walls = next((r.walls for r in rooms if r.walls in STUFF), "")
-    built = STUFF["timber"] if any(WOODEN.search(f"{r.name} {r.text}") for r in rooms) else STUFF.get(walls, PLAIN)
-    told = any(r.walls in STUFF and not r.lent for r in rooms if r.cell[2] >= 0)
+    wooden = any(WOODEN.search(f"{r.name} {r.text}") for r in rooms)
+    built = STUFF["timber"] if wooden else STUFF.get(walls, PLAIN)
+    told = wooden or any(r.walls in STUFF and not r.lent for r in rooms if r.cell[2] >= 0)
     material, colour = next((pair for name, pair in KITS + (() if told else KITS_WITHOUT_TOLD_WALLS) if kit.startswith(name)), built)
     if any(BRICKED.search(r.text) for r in rooms):
         material, colour = STUFF["brick"]
@@ -727,7 +729,7 @@ def glass_top(rows: Rows, shift: tuple[float, float], head: float, inner: tuple[
     for row in plan["placements"]:
         x, y, z = row["origin"]
         rows.box(row["part"].replace("glass_", "tower_"), (shift[0] + x, y, shift[1] + z), tuple(row["size"]), row["material"], row.get("colour", ""))
-    rows.box("tower_roof", (shift[0], head - LEVEL_HEIGHT - CAP / 2, shift[1]), (inner[0], CAP, inner[1]), *stuff)
+    rows.box("tower_roof", (shift[0], head - LEVEL_HEIGHT - CAP / 2 - UNDER_FLOOR, shift[1]), (inner[0], CAP, inner[1]), *stuff)
 
 
 def floats(rows: list[dict], part: list[Room], held: dict) -> bool:
