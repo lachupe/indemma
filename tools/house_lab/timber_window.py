@@ -12,7 +12,9 @@ from tools.house_lab.log_parts import packed
 
 ROOT = Path(__file__).resolve().parents[2]
 FOLDER = ROOT / "assets" / "house_parts"
-NAME = "timber-window"
+NAME, INNER = "timber-window", "timber-window-inner"
+INNER_HALF_WIDE, INNER_HALF_HIGH, INNER_SIDE, INNER_UNDER = 0.6, 0.625, 0.3, 0.3
+ROOM_FACE = -1.0
 HALF_WIDE, HALF_HIGH = 0.4, 0.425
 FRAME_WIDE, CASING_WIDE = 0.09, 0.11
 BACK, FRAME_FRONT, CASING_FRONT, LINTEL_FRONT, APRON_FRONT = -0.3, 0.04, 0.085, 0.075, 0.06
@@ -24,6 +26,7 @@ LONG = {"x": 0, "y": 1, "z": 2}
 
 class Part:
     def __init__(self, seed: str):
+        self.name = seed
         self.rng = random.Random(seed)
         self.rows: list[tuple] = []
         self.faces: list[tuple[int, int, int]] = []
@@ -64,7 +67,7 @@ class Part:
         blocks = [("POSITION", pos, 5126, "VEC3", {"min": pos.min(0).tolist(), "max": pos.max(0).tolist()}),
                   ("NORMAL", rows[:, 3:6].astype("<f4"), 5126, "VEC3", {}), ("COLOR_0", np.round(rows[:, 6:10] * 255).astype("u1"), 5121, "VEC4", {"normalized": True}),
                   ("TEXCOORD_0", rows[:, 10:12].astype("<f4"), 5126, "VEC2", {}), ("", np.array(self.faces, "<u4").reshape(-1), 5125, "SCALAR", {})]
-        return packed(NAME, blocks, {"name": "body", "pbrMetallicRoughness": {"baseColorFactor": [0.42, 0.32, 0.22, 1.0], "metallicFactor": 0.0, "roughnessFactor": 0.9}}, {})
+        return packed(self.name, blocks, {"name": "body", "pbrMetallicRoughness": {"baseColorFactor": [0.42, 0.32, 0.22, 1.0], "metallicFactor": 0.0, "roughnessFactor": 0.9}}, {})
 
 
 def chamfered(left: float, right: float, back: float, front: float, cut: float) -> list[tuple[float, float]]:
@@ -95,12 +98,40 @@ def window() -> Part:
     return made
 
 
+def inner_window() -> Part:
+    made = Part(INNER)
+    wide, high = INNER_HALF_WIDE, INNER_HALF_HIGH
+    low, top = -high - INNER_UNDER, high + LINTEL_HIGH
+    for side in (-1.0, 1.0):
+        made.prism(chamfered(*sorted((side * wide, side * (wide + INNER_SIDE))), BACK, 0.1, 0.02), low, top, "y")
+    made.prism(chamfered(high, top, BACK, 0.1, 0.02), -wide, wide, "x")
+    made.prism(chamfered(low, -high, BACK, 0.1, 0.02), -wide, wide, "x")
+    face = ROOM_FACE
+    for side in (-1.0, 1.0):
+        made.prism(roomward(*sorted((side * wide, side * (wide + 0.1))), face + 0.01, face - 0.035, 0.012), -high, high, "y")
+    made.prism(roomward(high, high + 0.11, face + 0.01, face - 0.04, 0.012), -wide - 0.1, wide + 0.1, "x")
+    made.prism(roomward(-high - 0.045, -high + 0.012, GLASS - 0.1, face - 0.07, 0.012), -wide, wide, "x")
+    for side in (-1.0, 1.0):
+        made.prism(roomward(-high - 0.045, -high + 0.012, face + 0.01, face - 0.07, 0.012), *sorted((side * wide, side * (wide + 0.13))), "x", fine=True)
+    made.prism(roomward(-high - 0.14, -high - 0.045, face + 0.01, face - 0.025, 0.01), -wide - 0.08, wide + 0.08, "x", 0.9, fine=True)
+    made.prism(chamfered(-0.02, 0.02, GLASS - 0.135, GLASS - 0.08, 0.01), -high, high, "y", 0.85)
+    for x in (-wide - 0.05, wide + 0.05):
+        peg = [(x + 0.016 * math.cos(math.tau * i / 5), high + 0.055 + 0.016 * math.sin(math.tau * i / 5)) for i in range(5)]
+        made.prism(peg, face - 0.052, face - 0.03, "z", 0.55, fine=True)
+    return made
+
+
+def roomward(left: float, right: float, wall: float, front: float, cut: float) -> list[tuple[float, float]]:
+    return [(left, wall), (right, wall), (right, front + cut), (right - cut, front), (left + cut, front), (left, front + cut)]
+
+
 def main() -> None:
     ask = argparse.ArgumentParser(description="Model the deep timber window of the ordinary whole houses")
     ask.add_argument("--out", default=str(FOLDER))
     out = Path(ask.parse_args().out)
     out.mkdir(parents=True, exist_ok=True)
-    (out / f"{NAME}.glb").write_bytes(window().glb())
+    for made in (window(), inner_window()):
+        (out / f"{made.name}.glb").write_bytes(made.glb())
 
 
 if __name__ == "__main__":

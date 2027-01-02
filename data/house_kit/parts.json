@@ -14,6 +14,11 @@
     "sill": "sill", "glass": -0.14, "takes": ["jamb-left", "jamb-right", "lintel", "sill", "sill-ledge", "hood"],
     "far": ["body"], "surfaces": {"body": {"material": "home_timber"}}
    },
+   "timber_inner_window": {
+    "files": ["timber-window-inner"], "made": [1.2, 1.25], "hold": [0.02, 0.02], "clear": [[1.0, 1.4], [1.1, 1.4]],
+    "sill": "sill", "glass": -0.14, "takes": ["jamb-left", "jamb-right", "lintel", "sill", "sill-ledge", "hood"],
+    "far": ["body"], "surfaces": {"body": {"material": "home_timber"}}
+   },
    "door": {
     "files": ["door-frame"], "made": [2.0, 3.0], "hold": [0.1, 0.15], "clear": [[1.2, 2.0], [3.4, 4.0]],
     "takes": ["jamb-left", "jamb-right", "lintel"],
