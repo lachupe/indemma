@@ -108,7 +108,7 @@ class Fine(Part):
         self.turned([self.vertex((x, low, z), (0.0, -1.0, 0.0), tone, TURNED, seed) for x, z in corners], np.array((0.0, -1.0, 0.0)))
 
 
-BED_LOW, BED_TONE, JOINT_APART = -0.03, (0.56, 0.55, 0.52), 0.25
+BED_LOW, BED_TONE, JOINT_APART, DECK_SIDES = -0.03, (0.56, 0.55, 0.52), 0.25, 8
 
 
 def joints(rng, long, beside):
@@ -149,6 +149,15 @@ def deck_outline():
     return [(b, -a), (a, -b), (a, b), (b, a), (-b, a), (-a, b), (-a, -b), (-b, -a)]
 
 
+def mitred(made, first, a, b, way, out):
+    """Cuts the ends of the beams laid since row `first` on the line that halves the corner, so that two sides of the deck meet and never lie over each other."""
+    for i in range(first, len(made.rows)):
+        at = np.array(made.rows[i][:3])
+        over = float(np.dot(at - a, out)) * math.tan(math.pi / DECK_SIDES)
+        end = -1.0 if np.dot(at - (a + b) / 2, way) < 0 else 1.0
+        made.rows[i] = (*(at + way * end * over), *made.rows[i][3:])
+
+
 def fascia(made, p, q, face=0.3):
     rng = made.rng
     a, b = np.array((p[0], 0.0, p[1])), np.array((q[0], 0.0, q[1]))
@@ -156,9 +165,10 @@ def fascia(made, p, q, face=0.3):
     out = unit((a + b) / 2 * np.array((1.0, 0.0, 1.0)))
     slot = TURNED
     tone = pale(rng, 0.98, 0.03)
-    grown = way * 0.06
-    made.beam(a - grown + (0.0, 0.03 - face / 2, 0.0), b + grown + (0.0, 0.03 - face / 2, 0.0), out, (0.0, 1.0, 0.0), 0.13, face / 2, tone, slot, rng.uniform(0, 9), 3, 0.03, 0.004)
-    made.beam(a - grown + out * 0.05 + (0.0, -face - 0.0, 0.0), b + grown + out * 0.05 + (0.0, -face, 0.0), out, (0.0, 1.0, 0.0), 0.1, 0.05, pale(rng, 0.86, 0.03), slot, rng.uniform(0, 9), 2, 0.025, 0.002)
+    first = len(made.rows)
+    made.beam(a + (0.0, 0.03 - face / 2, 0.0), b + (0.0, 0.03 - face / 2, 0.0), out, (0.0, 1.0, 0.0), 0.13, face / 2, tone, slot, rng.uniform(0, 9), 3, 0.03, 0.004)
+    made.beam(a + out * 0.05 + (0.0, -face, 0.0), b + out * 0.05 + (0.0, -face, 0.0), out, (0.0, 1.0, 0.0), 0.1, 0.05, pale(rng, 0.86, 0.03), slot, rng.uniform(0, 9), 2, 0.025, 0.002)
+    mitred(made, first, a, b, way, out)
     for low in (-0.035, -0.205):
         made.stick(a + out * 0.133 + (0.0, low, 0.0), b + out * 0.133 + (0.0, low, 0.0), 0.006, 0.009, silver(rng), OUTER, 0.4)
     long = float(np.linalg.norm(b - a))
@@ -878,7 +888,7 @@ def deck_whole(name):
 
 
 def bole_whole(name):
-    """The bole of the great mallorn with its stair, seen from 48 m."""
+    """The bole of the great mallorn with its stair, seen from beyond the reach of the mallorn-bole part."""
     made = Fine(name)
     wood, bark, up = (0.93, 0.92, 0.9), (0.95, 0.95, 0.94), np.array((0.0, 1.0, 0.0))
     levels = (0.0, 1.6, 3.5, 6.0, 12.0, 18.0, 24.0, 30.0)

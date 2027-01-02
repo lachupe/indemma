@@ -12,7 +12,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from tools.house_lab import part_mesh  # noqa: E402
+from tools.house_lab import lorien_parts, part_mesh  # noqa: E402
 
 LORIEN = ROOT / "assets" / "house_parts" / "lorien"
 CELL = 16.0
@@ -44,6 +44,18 @@ class FletDeck(unittest.TestCase):
                 a, b = (np.array(corner) for corner in edge)
                 rim = all(abs(abs(p[2]) - reach) < 0.001 for p in (a, b)) or abs(a[2] - b[2]) > 0.001
                 self.assertTrue(rim, (a.tolist(), b.tolist()))
+
+    def test_the_sides_of_the_rim_meet_and_do_not_lie_over_each_other(self) -> None:
+        made = lorien_parts.Fine("rim")
+        ring = lorien_parts.deck_outline()
+        for i, corner in enumerate(ring):
+            first = len(made.rows)
+            lorien_parts.fascia(made, corner, ring[(i + 1) % len(ring)])
+            end = np.array(ring[(i + 1) % len(ring)])
+            ways = np.array(corner) - end, np.array(ring[(i + 2) % len(ring)]) - end
+            halved = ways[0] / np.linalg.norm(ways[0]) - ways[1] / np.linalg.norm(ways[1])
+            crossed = -min(float(np.dot(np.array(row)[[0, 2]] - end, halved)) for row in made.rows[first:])
+            self.assertLessEqual(crossed, 0.001, i)
 
     def test_decks_side_by_side_do_not_lie_over_each_other(self) -> None:
         for name in ("flet-deck", "deck-far"):

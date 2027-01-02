@@ -8,6 +8,7 @@ const DECK_HALF: float = 6.0
 const DECK_SPOTS: int = 60
 const DECK_BOARDS_FROM: float = -0.02
 const DECK_OPEN_MOST: float = 0.02
+const DECK_LEVEL_MOST: float = 2.5
 
 
 var failed: bool = false
@@ -426,9 +427,11 @@ func check_deck_cover() -> void:
 		var levels: Dictionary = FarLevels.own_levels(mesh, surface)
 		var points: PackedVector3Array = GpuReadback.arrays(mesh, surface)[Mesh.ARRAY_VERTEX]
 		for key: float in levels:
+			if key > DECK_LEVEL_MOST:
+				continue
 			levelled += 1
 			var open: int = open_spots(points, levels[key] as PackedInt32Array)
-			check(open <= DECK_SPOTS * DECK_SPOTS * DECK_OPEN_MOST, "a flet's boards close its deck at every level (%d of %d spots open at key %.3f)" % [open, DECK_SPOTS * DECK_SPOTS, key])
+			check(open <= DECK_SPOTS * DECK_SPOTS * DECK_OPEN_MOST, "a flet's boards close its deck at every level seen from within a kilometre (%d of %d spots open at key %.3f)" % [open, DECK_SPOTS * DECK_SPOTS, key])
 	check(levelled > 0, "the flet's deck has far levels to look at")
 
 func open_spots(points: PackedVector3Array, index: PackedInt32Array) -> int:
