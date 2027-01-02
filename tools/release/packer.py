@@ -70,15 +70,21 @@ TARGET = re.compile(r'^\s*(?:path(?:\.[a-z0-9_]+)?|dest_files)\s*=\s*(.+)$', re.
 RES = re.compile(r'"res://([^"]+)"')
 
 
-class Entry:
-    """One file of a pack: its bytes given, or a slice of a mapped pack read when asked for."""
+class NotAPack(SystemExit):
+    pass
 
-    def __init__(self, path, data=None, source=None, offset=0, size=0):
+
+class Entry:
+    """One file of a pack: its bytes given, or a slice of a mapped pack read when asked for; `md5` as a pack's
+    directory holds it."""
+
+    def __init__(self, path, data=None, source=None, offset=0, size=0, md5=None):
         self.path = path
         self._data = data
         self.source = source
         self.offset = offset
         self.size = len(data) if data is not None else size
+        self.md5 = md5
 
     @property
     def data(self):
@@ -90,21 +96,34 @@ class Entry:
     def data(self, value):
         self._data = value
         self.size = len(value)
+        self.md5 = None
 
 
-def read_pck(path):
-    """The files of a Godot 4 pack (format 3 or 4, directory at the end), path without res:// to bytes."""
-    with open(path, "rb") as handle:
-        blob = mmap.mmap(handle.fileno(), 0, access=mmap.ACCESS_READ)
-    magic, version, major, minor, patch, flags, file_base, dir_offset = struct.unpack_from("<6I2Q", blob, 0)
+class Pack:
+    """A mapped pack: `blob`, the `godot` version, its `files` (Entry) and where its directory starts and ends."""
+
+    def __init__(self, blob, godot, files, dir_offset, dir_end):
+        self.blob = blob
+        self.godot = godot
+        self.files = files
+        self.dir_offset = dir_offset
+        self.dir_end = dir_end
+
+
+def read_header(blob, where, at=0):
+    """The Godot version, the offset the entries count from and the directory's offset of the pack header at `at`."""
+    magic, version, major, minor, patch, flags, file_base, dir_offset = struct.unpack_from("<6I2Q", blob, at)
     if magic != MAGIC:
-        raise SystemExit(f"{path}: not a Godot pack")
+        raise NotAPack(f"{where}: not a Godot pack")
     if version not in FORMATS:
-        raise SystemExit(f"{path}: pack format {version}, this reads {FORMATS}")
+        raise NotAPack(f"{where}: pack format {version}, this reads {FORMATS}")
     if flags & 1:
-        raise SystemExit(f"{path}: encrypted directory")
-    base = file_base if flags & REL_FILEBASE else 0
-    at = dir_offset
+        raise NotAPack(f"{where}: encrypted directory")
+    return (major, minor, patch), file_base if flags & REL_FILEBASE else 0, dir_offset
+
+
+def read_directory(blob, at, base, where, source=None):
+    """The entries of the directory at `at`, their offsets counted from the pack's start, and the directory's end."""
     (count,) = struct.unpack_from("<I", blob, at)
     at += 4
     files = []
@@ -113,14 +132,33 @@ def read_pck(path):
         at += 4
         name = blob[at:at + length].rstrip(b"\0").decode()
         at += length
-        offset, size = struct.unpack_from("<2Q", blob, at)
-        at += 16 + 16
-        (file_flags,) = struct.unpack_from("<I", blob, at)
-        at += 4
+        offset, size, md5, file_flags = struct.unpack_from("<2Q16sI", blob, at)
+        at += 36
         if file_flags:
-            raise SystemExit(f"{path}: {name} has flags {file_flags} (encrypted or a removal)")
-        files.append(Entry(name.removeprefix("res://"), source=blob, offset=base + offset, size=size))
-    return (major, minor, patch), files
+            raise NotAPack(f"{where}: {name} has flags {file_flags} (encrypted or a removal)")
+        files.append(Entry(name.removeprefix("res://"), source=source, offset=base + offset, size=size, md5=md5))
+    return files, at
+
+
+def open_pck(path):
+    """The Pack at `path` (Godot 4, format 3 or 4, directory at the end), or NotAPack naming why it is not one."""
+    try:
+        with open(path, "rb") as handle:
+            blob = mmap.mmap(handle.fileno(), 0, access=mmap.ACCESS_READ)
+        godot, base, dir_offset = read_header(blob, path)
+        files, dir_end = read_directory(blob, dir_offset, base, path, blob)
+    except (struct.error, ValueError) as error:
+        raise NotAPack(f"{path}: not a whole Godot pack ({error})") from None
+    cut = next((entry.path for entry in files if entry.offset + entry.size > len(blob)), None)
+    if cut is not None:
+        raise NotAPack(f"{path}: {cut} lies past the pack's end")
+    return Pack(blob, godot, files, dir_offset, dir_end)
+
+
+def read_pck(path):
+    """The Godot version and the files of the pack at `path`, paths without res://."""
+    pack = open_pck(path)
+    return pack.godot, pack.files
 
 
 def write_pck(path, godot, files):
