@@ -15,7 +15,7 @@ branch: "fix/death-and-unlisted-0102"
 worktree: "mume3d-bf-session-0102"
 assignment: {"session": "ff9fa78b-5f42-53b0-a09d-bdf550cc413f", "name": "Bugfixes", "machine": "archalpha", "worktree": "mume3d-bf-session-0102", "branch": "fix/death-and-unlisted-0102", "started": "2027-01-02T10:59:14Z"}
 implementers: ["Bugfixes", "ff9fa78b-5f42-53b0-a09d-bdf550cc413f"]
-review: {"reviewer": "indemma-reviewer a2cc5f196b7227df2 (independent, read only)", "model": "opus", "day": "2027-01-02", "sha": "09e4cb487069", "verdict": "land", "check": ["shown_people_smoke"], "source": "storage/topics/bugfixes-session-0102/review.md", "topic": {}, "recorded_by": "ff9fa78b-5f42-53b0-a09d-bdf550cc413f"}
+review: {"reviewer": "indemma-reviewer a2cc5f196b7227df2 (independent, read only)", "model": "opus", "day": "2027-01-02", "sha": "89c02d134e34", "verdict": "land", "check": ["shown_people_smoke"], "source": "storage/topics/bugfixes-session-0102/review.md", "topic": {}, "recorded_by": "ff9fa78b-5f42-53b0-a09d-bdf550cc413f"}
 ---
 
 # FIX.2558 — Roots that snare the player are missing from the room panel: a creature the room shows but Room.Chars leaves out is nowhere in the client
@@ -70,3 +70,14 @@ Blockers / unverified: <explicit, or none>
 ## Low findings of the review, left open 2027-01-02
 
 None seen in a log: an unlisted creature stays until the next display if a listed look-alike was removed without a line; a line before the Remove takes the unlisted twin; a flee with both an escaped event and a move_out would take two; on walking into an empty room the roots' figure fades instead of vanishing at once; no smoke checks the SessionReaders wiring of RoomChars.watch.
+
+## Independent review 2027-01-02 · 89c02d134e34 · indemma-reviewer a2cc5f196b7227df2 (independent, read only)
+
+- reviewer: indemma-reviewer a2cc5f196b7227df2 (independent, read only)
+- model: opus
+- day: 2027-01-02
+- sha: 89c02d134e34
+- verdict: land
+- check: shown_people_smoke
+- source: storage/topics/bugfixes-session-0102/review.md
+- recorded_by: ff9fa78b-5f42-53b0-a09d-bdf550cc413f
