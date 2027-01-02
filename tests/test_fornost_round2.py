@@ -12,6 +12,7 @@ import numpy as np
 
 from bake.layout_py import overlay_check
 from bake.shared.grid import CELL_UNITS
+from tests.test_art_walls import glb_triangles
 from tools.house_lab import fornost_round2, part_mesh, textured_props
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -181,25 +182,34 @@ class FornostRound2Test(unittest.TestCase):
                 np.testing.assert_allclose(si[2], high - low, atol=0.001, err_msg=name)
                 self.assertEqual(si[3], hashlib.sha256(raw).hexdigest()[:16], name)
 
-    def test_passage_masonry_frames_the_grille_and_the_plaque_faces_inward(self):
+    def test_passage_masonry_frames_the_grille_and_every_worked_face_looks_inward(self):
         readings = json.loads((ROOT / "data/overlays/readings.json").read_text(encoding="utf-8"))["rooms"]
         catalogue = json.loads((ROOT / "data/props/imported_pieces.json").read_text(encoding="utf-8"))["pieces"]
+
+        def worked_side(piece: str) -> float:
+            triangles = glb_triangles(str(ROOT / catalogue[piece]["path"].removeprefix("res://")))
+            x = triangles[:, :, 0].mean(axis=1)
+            outer = np.abs(x) > 0.8 * np.abs(x).max()
+            return 1.0 if (x[outer] > 0).sum() > (x[outer] < 0).sum() else -1.0
+
+        seen = 0
         for entry in readings.values():
             hand = entry.get("hand", [])
             flanks = [row for row in hand if row.get("pieces") == ["fornost_passage_flank"]]
             if not flanks:
                 continue
+            seen += 1
             self.assertEqual(len(flanks), 2)
             grille = next(row for row in hand if row.get("pieces") == ["fornost_overhead_machicolations"])
+            plaque = next(row for row in hand if row.get("pieces") == ["fornost_wall_bronze_plaque"])
             width = catalogue[grille["pieces"][0]]["width"]
             middle = grille["at"][0]
             for row in flanks:
-                x = row["at"][0] - middle
-                inward = -math.cos(math.radians(row["facing"]))
-                self.assertLess(x * inward, 0)
-                self.assertGreater(abs(x) - catalogue[row["pieces"][0]]["width"] / 2, width / 2)
-            plaque = next(row for row in hand if row.get("pieces") == ["fornost_wall_bronze_plaque"])
-            self.assertGreater((plaque["at"][0] - middle) * math.cos(math.radians(plaque["facing"])), 0)
+                self.assertGreater(abs(row["at"][0] - middle) - catalogue[row["pieces"][0]]["width"] / 2, width / 2)
+            for row in (*flanks, plaque):
+                turn = math.cos(math.radians(180.0 - row["facing"]))
+                self.assertLess((row["at"][0] - middle) * worked_side(row["pieces"][0]) * turn, 0, row)
+        self.assertGreater(seen, 0)
 
     def test_f6_street_and_square_icons(self):
         keys = _room_keys({"3874", "3877", "119803", "3930"})
