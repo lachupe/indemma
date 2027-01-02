@@ -265,6 +265,7 @@ func build_rings() -> void:
 	Prof.begin("terrain.build_rings")
 	var started: int = Time.get_ticks_msec()
 	var vertices: int = 0
+	_put.clear()
 	_ground_maps = ground_surface_maps()
 	_ring0_sub = ring0_sub_of(GraphicsSettings.live_land_mesh())
 	_land_lit = GraphicsSettings.effective_land_light() == "natural"
