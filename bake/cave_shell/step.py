@@ -168,15 +168,22 @@ def hidden_sets(place, storey):
     return secrets.wanted(place, storey, StoreyField(place, storey) if both else None)
 
 
-def storey_field(place, storey, cuts, aprons=()):
+def storey_field(place, storey, brows, aprons=()):
     f = StoreyField(place, storey)
     f.aprons = aprons
+    cuts, rock = brows
     mesh.give_brow_cuts(f, cuts)
+    if rock is not None:
+        carved_volume.give_rock(f, rock)
     return f
 
 
 def brows_task(place_bytes, spots, storey):
-    return mesh.brow_cuts(StoreyField(placed(place_bytes, spots), storey))
+    """(the storey's brow cuts, the points of its plain rock where that is carved): what every later task of the storey would else make again."""
+    f = StoreyField(placed(place_bytes, spots), storey)
+    cuts = mesh.brow_cuts(f)
+    mesh.give_brow_cuts(f, cuts)
+    return cuts, carved_volume.rock_points(f) if worn.on(f) else None
 
 
 def plan_part(place_bytes, spots, storey, cuts, lo, hi):

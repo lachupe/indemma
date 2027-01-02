@@ -20,6 +20,7 @@ from bake.shared.noise import smoothstep
 
 TOP = ("rim", "cap", "bed", "hill")
 CORE = 16 * SIDE            # coarse cells a side of a window
+PATCH_ROUND = 6.0           # units round a hidden way's patch as far as which its rock is carved
 LEAST_PART = 80.0           # square units of a piece of rock that hangs free, under which it is left out
 GONE, KEPT = 0.12, 0.02     # shares of the form over which a plain wall gives way to the carved rock, and over which that is laid
 DARKEST, LIGHTEST = 0.35, 1.3   # how light the deepest crevice stays, and how much lighter than the plain wall rock that stands out is
@@ -124,13 +125,13 @@ def carved(f, parts):
         say("volume", vol.shape)
         drips = dripstones(vol)
         sheet.add(vol, (Block(vol, i, j, drips) for i in range(core[0] // SIDE, core[2] // SIDE) for j in range(core[1] // SIDE, core[3] // SIDE)
-                        if block_lies(vol, i, j)))
+                        if block_lies(vol, i, j) and in_reach(f, [(i, j)])[0]))
         say("blocks", len(sheet.rows), "dripstones", len(drips))
         for name in have:
             p = plan_of(parts[name][0])
             mine = in_core(core, p)
             share, depth = vol.read(vol.share, p[mine]), vol.depth(p[mine])[0]
-            gone = (share > GONE) | (share > YIELDS) & (depth < -STANDS)
+            gone = ((share > GONE) | (share > YIELDS) & (depth < -STANDS)) & in_reach(f, np.floor(p[mine][:, :2] / (SIDE * COARSE)))
             before = np.flatnonzero(gone & (depth < -STANDS) & (share < WHOLLY))
             gone[before] = backed(vol, p[mine][before], inward[name][mine][before])
             sheet.gone[name][mine] = gone
@@ -354,6 +355,15 @@ def cut_top(vol, core, parts, sheet):
 def block_lies(vol, i, j):
     a, b = (np.maximum(np.array([i, j]) * SIDE - vol.low[:2], 0), np.minimum((np.array([i, j]) + 1) * SIDE - vol.low[:2] + 1, vol.shape[:2]))
     return (b > a).all() and bool((vol.share[a[0]:b[0], a[1]:b[1]] > KEPT).any())
+
+
+def in_reach(f, blocks):
+    """Which blocks (n, 2) a hidden way's patch has use for: one PATCH_ROUND or more off its box is cut away with all that leans on it, and its
+    plain rock stays."""
+    if f.tiles is None:
+        return np.ones(len(blocks), bool)
+    low = np.asarray(blocks) * (SIDE * COARSE)
+    return (low + SIDE * COARSE > np.array(f.cut_box[:2]) - PATCH_ROUND).all(axis=1) & (low < np.array(f.cut_box[2:]) + PATCH_ROUND).all(axis=1)
 
 
 class Shade:

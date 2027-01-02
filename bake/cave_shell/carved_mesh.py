@@ -18,6 +18,7 @@ RAYS = 128
 BEHIND = 2.0              # units ahead past a triangle's back within which rock still stops the eye
 EYE = 1.7
 EYES_APART, MENDS = 4.0, 3
+RAYS_AT_ONCE = 64
 CUT_CLEAR = 1.5           # units off the cut of a hidden way's patch within which no plain rock is put back
 WALK_STEP, WALK_HIGH = 1.5, (0.6, 1.2, 2.0)     # units between the points of a way, and over the ground, at which it is looked along
 WALK_SLACK, WALK_ROOF = 0.2, 0.5     # units over a look and under it between which a plain roof that hangs there bars the way already
@@ -103,18 +104,25 @@ def eyes(f):
     return [eye_at(f, px, py) for px, py, share in zip(x, y, worn.shares_at(f, x, y), strict=True) if share > 0.0]
 
 
-def first_met(v, tri, eye, way):
-    """The nearest triangle whose front the ray from `eye` along `way` meets, or -1."""
+def first_met(v, tri, eye, looks):
+    """The nearest triangle whose front each ray from `eye` along `looks` (n, 3) meets, or -1."""
+    out = np.full(len(looks), -1)
+    if not len(tri):
+        return out
     p, e1, e2 = v[tri[:, 0]], v[tri[:, 1]] - v[tri[:, 0]], v[tri[:, 2]] - v[tri[:, 0]]
-    h = np.cross(way, e2)
-    det = (e1 * h).sum(axis=1)
-    front = det < -1e-12
-    det = np.where(front, det, 1.0)
     s = eye - p
     q = np.cross(s, e1)
-    u, w, far = (s * h).sum(axis=1) / det, (q @ way) / det, (e2 * q).sum(axis=1) / det
-    far = np.where(front & (u >= 0) & (w >= 0) & (u + w <= 1) & (far > 0), far, np.inf)
-    return int(far.argmin()) if np.isfinite(far).any() else -1
+    flat, over, off = np.cross(e2, e1).T, np.cross(e2, s).T, (e2 * q).sum(axis=1)
+    for k in range(0, len(looks), RAYS_AT_ONCE):
+        way = looks[k:k + RAYS_AT_ONCE]
+        det = way @ flat
+        front = det < -1e-12
+        det = np.where(front, det, 1.0)
+        u, w, far = way @ over / det, way @ q.T / det, off / det
+        far = np.where(front & (u >= 0) & (w >= 0) & (u + w <= 1) & (far > 0), far, np.inf)
+        near = far.argmin(axis=1)
+        out[k:k + RAYS_AT_ONCE] = np.where(np.isfinite(far[np.arange(len(way)), near]), near, -1)
+    return out
 
 
 def off_cut(f, v, tri):
@@ -144,15 +152,14 @@ def mended(f, plain, parts, gone, laid):
             if not len(rays):
                 continue
             open_.append(eye)
+            right, up, ahead = (np.array(axis)[rays[:, 0]] for axis in zip(*WAYS_SEEN, strict=True))
+            along = ahead + right * ((rays[:, 2:] + 0.5) * 2 / RAYS - 1) - up * ((rays[:, 1:2] + 0.5) * 2 / RAYS - 1)
             for name in names:
                 v, _n, tri = plain[name]
                 tri = np.asarray(tri).reshape(-1, 3)
                 some = np.flatnonzero(gone[name] & ~back[name] & free[name])
-                for face, j, i in rays:
-                    right, up, ahead = WAYS_SEEN[face]
-                    k = first_met(v, tri[some], eye, ahead + right * ((i + 0.5) * 2 / RAYS - 1) - up * ((j + 0.5) * 2 / RAYS - 1))
-                    if k >= 0:
-                        back[name][some[k]] = True
+                first = first_met(v, tri[some], eye, along)
+                back[name][some[first[first >= 0]]] = True
         if not any(b.any() for b in back.values()):
             break
         for name in names:

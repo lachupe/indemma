@@ -127,7 +127,7 @@ class Volume:
     def __init__(self, f, window, rock=None, span=None):
         """`window`: (low x, low y, high x, high y) in coarse cells. `rock`: points (x, y, height) of the plain walls and roof, which the
         depths meet where little of the form is taken. `span`: the lowest and the highest coarse cell, else by the hollow."""
-        self.f, self.level = f, f.storey * mesh.LEVEL
+        self.f, self.level, self.squares = f, f.storey * mesh.LEVEL, {}
         low, high = np.array(window[:2]), np.array(window[2:])
         self.x, self.y = (np.arange(low[k], high[k] + 1) * COARSE for k in (0, 1))
         X, Y = np.meshgrid(self.x, self.y, indexing="ij")
@@ -233,6 +233,33 @@ class Volume:
         scale = np.clip(soft(np.clip((openness - 1.2) / BROAD, 0, 1), 6), 0, 1) * fade
         return np.maximum(scale, TIGHT) * np.clip((self.share - CALM) / RISES, 0.0, 1.0)
 
+    def square(self, i, j):
+        """(the first fine column, depths, wetness, scale) of one SIDE x SIDE square of the window before the dripstones, carved once for all the
+        blocks that reach into it; the last column of the window goes with the square before it. Nothing after the column where none is left."""
+        if (i, j) not in self.squares:
+            for far in [key for key in self.squares if key[0] < i - 2]:
+                del self.squares[far]
+            self.squares[(i, j)] = self.carve_square(np.array([i, j]) * SIDE)
+        return self.squares[(i, j)]
+
+    def carve_square(self, at):
+        end = self.low[:2] + self.shape[:2] - 1
+        lo, hi = np.maximum(at, self.low[:2]), np.minimum(at + SIDE, end)
+        if (hi <= lo).any():
+            return (lo * TIMES,)
+        size = (hi - lo) * TIMES + (hi == end)
+        cut = tuple(slice(a, b + 1) for a, b in zip(lo - self.low[:2], hi - self.low[:2], strict=True))
+        phi, scale, thick, free, ground = (finer(a[cut])[:size[0], :size[1]] for a in (self.phi, self.scale, self.thick, self.free, self.floor))
+        first = np.array([*lo, self.low[2]]) * TIMES
+        near = np.nonzero((phi > -REACH * scale - 0.5) & (phi < np.minimum(5.0, 0.5 * thick) + 0.5) & (scale > 0.0))
+        out, wet = phi.copy(), np.zeros(phi.shape, "f4")
+        for k in range(0, len(near[0]), 400000):
+            some = tuple(a[k:k + 400000] for a in near)
+            p = (np.stack(some, axis=1) + first) * FINE
+            depth, wet[some] = carve_depth(p + [0, 0, self.level], phi[some], scale[some], thick[some])
+            out[some] = cleared(depth, phi[some], free[some[:2]], p[:, 2] - ground[some[:2]])
+        return first[:2], out, wet, scale
+
     def read(self, field, at):
         """`field` between the grid's points, at points (n, 3)."""
         g = at / COARSE - self.low
@@ -313,17 +340,18 @@ class Block:
         lo, hi = np.maximum(lo, vol.low), np.minimum(hi, vol.low + vol.shape - 1)
         self.first, self.i, self.j = lo * TIMES, i, j
         self.size = tuple((hi - lo) * TIMES + 1)
-        cut = tuple(slice(a - b, c - b + 1) for a, b, c in zip(lo, vol.low, hi, strict=True))
-        phi, scale, thick = (finer(a[cut]) for a in (vol.phi, vol.scale, vol.thick))
-        self.scale = scale
-        free, ground = (finer(a[cut[:2]]) for a in (vol.free, vol.floor))
-        at = np.nonzero((phi > -REACH * scale - 0.5) & (phi < np.minimum(5.0, 0.5 * thick) + 0.5) & (scale > 0.0))
-        self.depth, self.wet = phi, np.zeros(phi.shape, "f4")
-        for k in range(0, len(at[0]), 400000):
-            some = tuple(a[k:k + 400000] for a in at)
-            p = (np.stack(some, axis=1) + self.first) * FINE
-            depth, self.wet[some] = carve_depth(p + [0, 0, vol.level], phi[some], scale[some], thick[some])
-            self.depth[some] = cleared(depth, phi[some], free[some[:2]], p[:, 2] - ground[some[:2]])
+        self.depth, self.wet, self.scale = (np.empty(self.size, "f4") for _ in range(3))
+        for a in range(lo[0] // SIDE, hi[0] // SIDE + 1):
+            for b in range(lo[1] // SIDE, hi[1] // SIDE + 1):
+                first, *fields = vol.square(a, b)
+                if not fields:
+                    continue
+                low = np.maximum(first, self.first[:2])
+                high = np.minimum(first + fields[0].shape[:2], self.first[:2] + self.size[:2])
+                if (high > low).all():
+                    mine, theirs = (tuple(slice(*ends) for ends in zip(low - at, high - at, strict=True)) for at in (self.first[:2], first))
+                    for whole, part in zip((self.depth, self.wet, self.scale), fields, strict=True):
+                        whole[mine] = part[theirs]
         for drip in drips:
             self.hang(*drip)
 
@@ -470,6 +498,10 @@ def points_of(parts):
 def rock_points(f):
     """points_of() of the storey's plain mesh, made where carve() has not met it: whoever reads the carved rock reads the rock that is drawn."""
     return f.kept("rock_points", lambda: points_of(blocks.cut(f, ways.opened(mesh.open_voids(mesh.build(f), f), f.place, f.storey))))
+
+
+def give_rock(f, rock):
+    f.kept("rock_points", lambda: rock)
 
 
 def span_of(*rocks):
