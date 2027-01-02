@@ -11,6 +11,7 @@ topic_plan: "self"
 fast_check: "named by the worker"
 deep_check: "landing gate and pictures from 184 and 202"
 requests: ["4c49142f365f308a8f25920c22edc152", "047f64875a1c61be573736088b9108a4"]
+track: "Bugfixing"
 ---
 
 # FIX.2559 — Trees stand in the middle of a road: south of the Old Sturdy Bridge (184) and on the trail north of 202
