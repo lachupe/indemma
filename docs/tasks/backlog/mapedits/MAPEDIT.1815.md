@@ -5,7 +5,7 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "bugs-lorien"
 request_id: "d27a74c8c2dcb20f36bcd8fa9c5fbde0"
 requested_at: "2026-12-30T21:46:08Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
@@ -13,8 +13,12 @@ topic_plan: "self"
 fast_check: "the focused tests on the branch"
 deep_check: "the request camera after the bake"
 reporter: "86c4c606"
-implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "Mapedit and map fixes"]
 landed: "bfc1280a2243 2026-12-31"
+implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "5c235dbf-c890-43d7-a356-d05fe72d88a6", "Mapedit and map fixes", "bugs-lorien"]
+stage: "in-progress"
+branch: "mapedit/lorien-bake-0102"
+worktree: "bugs-lorien-0102-56b0e3"
+assignment: {"session": "5c235dbf-c890-43d7-a356-d05fe72d88a6", "name": "bugs-lorien", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "bugs-lorien-0102-56b0e3", "branch": "mapedit/lorien-bake-0102", "started": "2027-01-02T08:00:08Z"}
 ---
 
 # MAPEDIT.1815 — here the platforms flicker
