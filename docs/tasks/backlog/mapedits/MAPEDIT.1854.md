@@ -10,11 +10,12 @@ verification: {"visual": "the path climbs to a level crown at 21996, 22010 and 2
 topic_plan: "self"
 fast_check: "test_hillside"
 deep_check: "the rooms seen after the bake"
-implementers: ["5c235dbf-c890-43d7-a356-d05fe72d88a6", "bugs-lorien"]
 stage: "in-progress"
 branch: "mapedit/lorien-bake-0102"
 worktree: "mume3d-bugs-lorien-0102"
 assignment: {"session": "5c235dbf-c890-43d7-a356-d05fe72d88a6", "name": "bugs-lorien", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-bugs-lorien-0102", "branch": "mapedit/lorien-bake-0102", "started": "2027-01-02T12:47:18Z"}
+implementers: ["5c235dbf-c890-43d7-a356-d05fe72d88a6", "bugs-lorien"]
+review: {"reviewer": "lorien-reviewer-6", "model": "opus", "day": "2027-01-02", "sha": "70083b157cb5", "verdict": "land", "check": ["test_lorien_rooms.py"], "source": "fresh read-only agent started by bugs-lorien, wrote none of the code; range 5eef7dc514..70083b157c, after lorien-reviewer-5 held 77a8e02812", "topic": {}, "recorded_by": "5c235dbf-c890-43d7-a356-d05fe72d88a6"}
 ---
 
 # MAPEDIT.1854 — Caras Galadhon: the ground sinks back at 22014, 22011, 22009 and 21994 to 21996 where the words climb to the hill's crown
@@ -80,3 +81,14 @@ Commit 77a8e02812: the crown is level at 1.6 m under 21996 (south half), 22010, 
 ## After the first review, 2027-01-02
 
 First review at 77a8e02812: hold. The crown buried all 228 plants of the lawn at 22009 and 22010, because the city writer (tools/house_lab/lorien_city.py) knew only flat ground. It now lifts each plant by the stated hillside; the file is rewritten and only those 228 plants moved (a62edac138; test_lorien_rooms, the lawn stands on the hillside of its town). The great mallorns at the corner of 22009 to 22012 and at the south corner of 22009 stand 1.6 m deep in the crown: their trunks carry the flets, so they stay; look at their feet in the pictures.
+
+## Independent review 2027-01-02 · 70083b157cb5 · lorien-reviewer-6
+
+- reviewer: lorien-reviewer-6
+- model: opus
+- day: 2027-01-02
+- sha: 70083b157cb5
+- verdict: land
+- check: test_lorien_rooms.py
+- source: fresh read-only agent started by bugs-lorien, wrote none of the code; range 5eef7dc514..70083b157c, after lorien-reviewer-5 held 77a8e02812
+- recorded_by: 5c235dbf-c890-43d7-a356-d05fe72d88a6
