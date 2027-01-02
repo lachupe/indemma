@@ -32,8 +32,18 @@ var _tree_inside: int = 0
 var _shared_for: Array[int] = []
 var _sharing: Array[int] = []
 var _trunk_inside: int = 0
-var over_rooms: Dictionary[String, bool] = {}
-var cut_rooms: Dictionary[String, float] = {}
+var over_serial: int = 0
+var cuts_serial: int = 0
+var over_rooms: Dictionary[String, bool] = {}:
+	set(value):
+		if value != over_rooms:
+			over_serial += 1
+		over_rooms = value
+var cut_rooms: Dictionary[String, float] = {}:
+	set(value):
+		if value != cut_rooms:
+			cuts_serial += 1
+		cut_rooms = value
 var clear_volume := AABB()
 var _cut_views: Dictionary[int, Vector2] = {}
 var _cut_spaces: Dictionary[int, Array] = {}
@@ -243,7 +253,7 @@ func fade_walls(camera: Camera3D, focus: Vector3) -> void:
 	update_bridge()
 	update_storey_cuts()
 	var standing: Array[Node] = camera.get_tree().get_nodes_in_group(MapRoof.STANDING_HOUSE)
-	var lids_for := [_fade_pass, window.current, roofing.roof_changes, kit_fades, roofing.roofs.size(), over_rooms.hash(), standing.hash()]
+	var lids_for := [_fade_pass, window.current, roofing.roof_changes, kit_fades, roofing.roofs.size(), over_serial, standing.hash()]
 	window.budget.open(MapWindow.WALLS_LIDS)
 	if lids_for != _roofs_for:
 		_roofs_for = lids_for
@@ -255,7 +265,7 @@ func fade_walls(camera: Camera3D, focus: Vector3) -> void:
 	update_tree()
 	share_tree()
 	update_trunk()
-	var spaces_for: Array[int] = [_fade_pass, window.current.hash(), over_rooms.hash()]
+	var spaces_for: Array[int] = [_fade_pass, window.current.hash(), over_serial]
 	var holding: bool = false
 	for root: LocalSpaceRoot in local_spaces.space_roots.values():
 		spaces_for.append(root.get_instance_id())

@@ -194,7 +194,8 @@ func _process(_delta: float) -> void:
 			var crowned: Dictionary[String, bool] = {}
 			if fade != null:
 				crowned = fade.crowned_rooms()
-			var key: Array = fade_key(camera, fade.last_focus if camera != null else Vector3.ZERO, window.transparent_walls, here, window.current, over_rooms, cut_rooms)
+			var key: Array = fade_key(camera, fade.last_focus if camera != null else Vector3.ZERO, window.transparent_walls, here, window.current,
+					fade.over_serial if fade != null else 0, fade.cuts_serial if fade != null else 0)
 			key.append(crowned.hash())
 			if key != _fade_key:
 				_fade_key = key
@@ -209,9 +210,9 @@ func _process(_delta: float) -> void:
 var _fade_key: Array = []
 var tiles_version: int = 0
 
-func fade_key(camera: Camera3D, focus: Vector3, transparent: bool, here: Vector3, room: String, over_rooms: Dictionary = {}, cut_rooms: Dictionary = {}) -> Array:
+func fade_key(camera: Camera3D, focus: Vector3, transparent: bool, here: Vector3, room: String, over: int = 0, cuts: int = 0) -> Array:
 	var lens: Array = [camera.global_transform, camera.projection, camera.size, camera.fov] if camera != null else []
-	return [lens, focus, transparent, here, room, _frame, _storeys, _origin, tiles_version, over_rooms.hash(), cut_rooms.hash()]
+	return [lens, focus, transparent, here, room, _frame, _storeys, _origin, tiles_version, over, cuts]
 
 func follow_frame(frame: int, storeys: Array[int], doors: Array[String] = []) -> void:
 	if frame == _frame and storeys == _storeys and doors == _grade_doors:
