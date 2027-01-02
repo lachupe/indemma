@@ -5,12 +5,17 @@ status: "open"
 priority: "P1"
 area: "perf"
 renamed_from: []
-owner: "unassigned"
+owner: "c0168a33-56c9-5e61-bb84-9c5f7681ab7a"
 verification: {"measurement": "Hidden land pixels read at most the textures the hiding test and edge derivatives need; shown pixels unchanged"}
 topic_plan: "docs/plan/shader-track.md"
 fast_check: "Counting view of hidden-after-work and sunk land pixels in four views"
 deep_check: "Isolated GPU time with a hidden share; difference pictures along outlines, cuts, cut-away and ring seams on Forward+ and Mobile"
 track: "Shaders"
+implementers: ["c0168a33-56c9-5e61-bb84-9c5f7681ab7a"]
+stage: "in-progress"
+branch: "perf/land-hidden-0102"
+worktree: "land-hidden"
+assignment: {"session": "c0168a33-56c9-5e61-bb84-9c5f7681ab7a", "name": "c0168a33-56c9-5e61-bb84-9c5f7681ab7a", "machine": "archalpha", "worktree": "land-hidden", "branch": "perf/land-hidden-0102", "started": "2027-01-02T17:39:20Z"}
 ---
 
 # PERF.330 — Land pixels that end up hidden still run the whole land shader: skip the work, keep the edges steady
