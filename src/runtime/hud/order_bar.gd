@@ -181,12 +181,15 @@ var _nobody: bool = false
 var _nobody_key: String = ""
 var _nobody_stood: bool = false
 var _shown: String = ""
+var inputs: HudInputs
 var _feed: CombatFeed
 var _chars: RoomChars
 var _mode_styles: Dictionary = {}
 
 func _init() -> void:
 	name = "OrderBar"
+	inputs = HudInputs.on(self, &"hud.order_bar", refresh)
+	inputs.fact(playing)
 	add_theme_stylebox_override("panel", HudStyle.soft_panel(&"surface_soft", HudStyle.ROUND, 4.0, 2.0))
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_theme_constant_override("separation", 6)
@@ -219,6 +222,7 @@ func _init() -> void:
 
 func bind(source: TargetState, sender: Callable, session_gate: SessionGate, group_state: GroupState = null,
 		column: GroupFrames = null) -> void:
+	hear(false)
 	targets = source
 	send = sender
 	gate = session_gate
@@ -227,16 +231,38 @@ func bind(source: TargetState, sender: Callable, session_gate: SessionGate, grou
 	following = group.following if group != null else null
 	if following != null and not following.reply.is_connected(on_reply):
 		following.reply.connect(on_reply)
+	hear(true)
 	refresh()
 
-## The action model the orders ask before they are sent, and are dimmed by (see the head of the file).
+func hear(on: bool) -> void:
+	var told: Array[Signal] = []
+	if targets != null:
+		told.append(targets.fight_changed)
+	if is_instance_valid(group):
+		told.append(group.member_joined)
+		told.append(group.member_updated)
+		told.append(group.member_left)
+		told.append(group.group_reset)
+	if following != null:
+		told.append(following.changed)
+	if is_instance_valid(frames):
+		told.append(frames.follower_picked)
+	for heard: Signal in told:
+		if on:
+			inputs.hear(heard)
+		else:
+			inputs.forget(heard)
+
 func bind_actions(source: ActionModel) -> void:
 	if model != null and model.noticed.is_connected(on_noticed):
 		model.noticed.disconnect(on_noticed)
+		inputs.forget(model.revised)
 	model = source
 	if model != null:
 		model.noticed.connect(on_noticed)
+		inputs.hear(model.revised)
 	_shown = ""
+	inputs.touch()
 
 ## The model's answer for an order now (they share one: the rules speak of `order`), or {} with no model.
 func order_answer() -> Dictionary:
@@ -252,6 +278,7 @@ func on_noticed(action: StringName, answer: Dictionary) -> void:
 func bind_keys(table: InputBindings) -> void:
 	bindings = table
 	_shown = ""
+	inputs.touch()
 
 ## On a HUD the buttons show the HUD's keys from the moment the bar stands on it.
 func _enter_tree() -> void:
@@ -626,21 +653,20 @@ func whom_text() -> String:
 		return ONE_TEXT % label
 	return (UNGROUPED_TEXT if needs_group() else UNLABELLED_TEXT) % GroupFrames.follower_name(member)
 
-## Read afresh every frame, as the fight line: the target's word changes with whoever comes and goes.
-## Its frame's work, named in the long-frame log (FrameBudget.begin()).
-func _process(_delta: float) -> void:
-	FrameBudget.begin(&"hud.order_bar")
-	process_frame_work(_delta)
-	FrameBudget.end(&"hud.order_bar")
-
 func process_frame_work(_delta: float) -> void:
 	refresh()
+
+func shown_step(_delta: float) -> bool:
+	refresh()
+	return visible
 
 func refresh() -> void:
 	var show: bool = wanted()
 	if show != visible:
 		visible = show
 		shown_changed.emit(show)
+	if show:
+		inputs.animate(shown_step)
 	if not show:
 		if _shown != "" or not notice.is_empty():
 			notice = ""

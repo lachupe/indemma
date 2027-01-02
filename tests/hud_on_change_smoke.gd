@@ -59,7 +59,7 @@ func build() -> void:
 	hud.bind_actions(model, gate)
 
 func pieces() -> Array[HudInputs]:
-	return [hud.target.inputs, hud.skill_buttons.inputs, hud.spell_buttons.inputs, hud.extra_buttons.inputs]
+	return [hud.target.inputs, hud.skill_buttons.inputs, hud.spell_buttons.inputs, hud.extra_buttons.inputs, hud.orders.inputs]
 
 func counts() -> Array[int]:
 	var found: Array[int] = []
