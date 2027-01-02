@@ -12,36 +12,21 @@ verification: {}
 # FIX.2554 — The Broad Pier's planks lie under the water
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Outcome: the planks of a wharf that stands over water lie on its deck, over the water, and are walked on there.
+Fact and owner: the drawn floor of a room, src/runtime/ground/drawn_ground.gd
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+## Request and cause 2027-01-02
+
+Capture rooms: 110637, 110561
+
+Request: FIX.2533, "110561: square patches of other water, toy-sized houses on the shore".
+Cause: the striped patch is the plank floor of 110637 Broad Pier. The water step gives this wharf a deck at 0.5 over water at 0 (water.json `decks`). The client laid its planks at DrawnGround.in_room(), which for a room on the land reads the land at the room's middle. For a wharf over water that land is the bed, so the planks and everybody on them stood on the bottom. 110637 is the only wharf of today's map that stands over water; the other twelve stand on land.
+The small houses are the houses of a miniature village, and are as intended.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- At 110637 the planks are over the water, and a player stands on them.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
-
-## Decisions and evidence
-
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
-
-## Handoff / resume
-
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+tests/waterfront_smoke.gd: every wharf with a water deck has its planks over its water and is walked there. One view of 110637.
