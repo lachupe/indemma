@@ -66,3 +66,7 @@ Blockers / unverified: <explicit, or none>
 - check: shown_people_smoke
 - source: storage/topics/bugfixes-session-0102/review.md
 - recorded_by: ff9fa78b-5f42-53b0-a09d-bdf550cc413f
+
+## Low findings of the review, left open 2027-01-02
+
+None seen in a log: an unlisted creature stays until the next display if a listed look-alike was removed without a line; a line before the Remove takes the unlisted twin; a flee with both an escaped event and a move_out would take two; on walking into an empty room the roots' figure fades instead of vanishing at once; no smoke checks the SessionReaders wiring of RoomChars.watch.
