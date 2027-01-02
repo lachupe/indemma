@@ -55,7 +55,7 @@ func light_on(piece: GeometryInstance3D, look: ShaderMaterial) -> float:
 	viewport.own_world_3d = true
 	viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	var lamp := DirectionalLight3D.new()
-	lamp.rotation_degrees = Vector3(0.0, -25.0, 0.0)
+	lamp.rotation_degrees = Vector3(0.0, 25.0, 0.0)
 	viewport.add_child(lamp)
 	var camera := Camera3D.new()
 	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
