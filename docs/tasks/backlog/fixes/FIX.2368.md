@@ -90,3 +90,9 @@ fix/2368-hole-fall-1230 @ 8b2d89ea30 is on main (6e3ff35f04): the water from a h
 ## Decision 2026-12-30 (Bugfixing, part a)
 
 30 Dec, Bugfixing decides part a from the reading; the user is not asked about this single place. 1384 (Beneath a Large Bridge): 'The river flows through here at high speed and plummets towards the north into darkness.' 100528 behind it (Within a Rocky Passage): 'The entire passage consists of smooth rock, undoubtedly molded by water.' So the way north is a mouth in rock that the river runs into: rock stands round the opening on both sides and above, the water goes in, and the road's end over it keeps its height (lowering the ground by about 4 is ruled out). The flat stone frame tried before stays out; the neighbour 7349, whose door is right, must not change. Not started.
+
+## Player request held here 2027-01-02
+
+Request 967c2731a6d4394c7f185790781b400f, the user's own report from room 1384 (Beneath a Large Bridge): "The entrance does not look right".
+Picture: `<keep>/finds/request-pictures/967c2731a6d4394c7f185790781b400f.webp`. Looking north: a tall black brick sheet stands free in the
+air over the pool, before the rock, at the way down. It is part a of this ticket (the opening at 1384 north stands before its face).

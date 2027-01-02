@@ -15,17 +15,14 @@ deep_check: "landing gate"
 # FIX.2558 — Roots that snare the player are missing from the room panel: a creature the room shows but Room.Chars leaves out is nowhere in the client
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: the user, 2027-01-02, in chat: "There was at least one case when I was in a room with the roots and couldn't see them in the room info. I had to check the transcript and hit them directly."
+Outcome: whoever MUME's room display names is in the room panel, drawn and can be targeted, also when Room.Chars leaves them out.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- In Dense, Tangled Bushes (server id 16765941) the snaring roots are listed and drawn from the first look on.
+- Once MUME lists them (they fight) they stay the same figure; they go when they die, leave or the player walks on.
+- Nobody MUME lists is shown twice.
 
 ## Validation
 
@@ -48,3 +45,9 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Facts found 2027-01-02
+
+- Session log 11:25:26-11:26:14: "A small tangle of roots is here, snaring YOU." with `Room.Chars.Set []`; the roots came into Room.Chars
+  only after "k roots". The room's MMapper.Xml.Element names them in a `character` child.
+- All recorded sessions: 1178 creatures in room displays, 14 not in Room.Chars: 5 are roots, 9 left in the same moment.

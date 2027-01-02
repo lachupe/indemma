@@ -15,17 +15,13 @@ deep_check: "landing gate"
 # FIX.2557 — One kill felled a living creature of the same name: the death cry and its R.I.P. were played as two deaths
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: the user, 2027-01-02, in chat: "And ones i fought a pack of wolves, the last one was invisible on the screen, i right fought with a corpse and then later fought with invisible wolf."
+Outcome: a kill fells the creature that died and no other; its look-alikes stand and fight on.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Of several creatures with one name, the one that died lies dead and the others stay standing and visible.
+- One kill gives one death: one notice, one sound, one corpse.
 
 ## Validation
 
@@ -48,3 +44,13 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Facts found 2027-01-02
+
+- Session log of 2027-01-02, 11:20:43-11:23:03: five wolves, two of them "black wolf" (ids 5 and 3). At 11:22:18 MUME removes 5, then two
+  death events follow: "You hear a black wolf's death cry as it collapses." and "A black wolf is dead! R.I.P."
+- The first took the wolf that was leaving (die_leaving). The second found none leaving and fell on the living wolf 3 by name: it lay as a
+  corpse while it fought, then faded.
+- All recorded sessions: 19 kills have both lines, always cry then R.I.P. with nothing between; 6 had a living twin. MUME always took the
+  dead out of Room.Chars before the lines.
+- Left open: a dead creature that had no drawn figure (a big crowd) still falls back to a living one of its name in CombatStates.on_death().
