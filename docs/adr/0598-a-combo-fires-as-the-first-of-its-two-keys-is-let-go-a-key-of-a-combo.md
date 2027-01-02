@@ -23,5 +23,8 @@ Waiting for both keys up made a held W useless: the combo could not be repeated,
 - Replaces the second half of ADR 0483 item 1 (the combo once all its keys are up; an unbound set running each key's own binding). The rest of 0483 stands.
 - `press:W` still walks at once, and the combo still runs.
 
+## Superseded in part
+ADR 0625 (2027-01-02) replaces item 1's "only if no other key was pressed while it was down" and item 4: another key that is not the combo's other key sends the waiting key at once.
+
 ## Sources
 FEAT.901; src/runtime/hud/key_presses.gd.
