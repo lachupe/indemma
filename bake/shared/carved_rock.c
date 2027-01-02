@@ -208,7 +208,7 @@ static double cells(double x, double y, double z, uint32_t seed, int soft) {
 static double clip01(double v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
 
 /* Units the form bites into deep rock where it bites most; rock too thin for that stands forward by what it lacks, so that it keeps its form. */
-static const double BITES = 2.0;
+static const double BITES = 1.6;
 
 /* n points (x, y, height) whose depth in the plain rock is phi (under 0: in the hollow), in places of `scale` 0 to 1 behind rock `thick` units deep:
    the carved depth and how wet the rock is. */

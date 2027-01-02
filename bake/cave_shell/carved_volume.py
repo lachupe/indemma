@@ -29,7 +29,7 @@ THINS, THINS_SOFT = 2.4, 8     # units round thin rock from which deep rock coun
 FITTED = 1.5              # units off the hollow's edge within which plain rock is its wall, no face that stands behind it
 STOREYS_NEAR, OTHER_NEAR = 3, 6.0
 SHADES = ((0.5, 0.62), (1.2, 0.62), (2.6, 0.62))
-OUT_MOST = 0.6            # units forward a thing comes where the rock stands out before the plain wall
+OUT_MOST = 1.5            # units forward at most a thing comes where the rock stands out before the plain wall
 WALL_REACH = 4.0          # units the carved wall is looked for behind the plain one
 ROOF_LOOK = 2.2           # units over the ground from which the roof is looked for
 DRIPS = 0.064             # share of the spots 0.4 units apart where one may hang
@@ -505,10 +505,14 @@ class Around:
     def back(self, x, y, into, heights):
         """Units a thing set against the plain wall at (x, y) goes back to stand at the carved one, `into` the way into the hollow."""
         ground = float(self.vol.read_plan(self.vol.floor, np.array([[x, y]]))[0])
-        far = np.arange(-1.0, WALL_REACH, 0.1)
+        out, behind = np.arange(0.0, OUT_MOST, 0.1), np.arange(0.0, WALL_REACH, 0.1)
+        far = np.concatenate([-out, behind])
         at = np.stack([np.stack([x - into[0] * far, y - into[1] * far, np.full(len(far), ground + h)], axis=1) for h in heights])
         rock = self.vol.depth(at.reshape(-1, 3))[0].reshape(len(heights), -1) >= 0.0
-        return max(float(np.median(np.where(rock.any(axis=1), far[rock.argmax(axis=1)], 0.0))), -OUT_MOST)
+        front, back = rock[:, :len(out)], rock[:, len(out):]
+        comes = np.where(front.all(axis=1), -OUT_MOST, -out[(~front).argmax(axis=1)])
+        goes = np.where(back.any(axis=1), behind[back.argmax(axis=1)], 0.0)
+        return float(np.median(np.where(front[:, 0], comes, goes)))
 
 
 def around(f, r):

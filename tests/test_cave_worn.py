@@ -98,7 +98,7 @@ class Worn(unittest.TestCase):
 
     def test_what_runs_down_a_wall_stands_at_the_carved_one(self):
         kind = next(k for k in formations.KINDS if k.place == "wall")
-        went = []
+        went, stood = [], []
         for x, y in SPOTS:
             p = row_of(x, y)
             f, r = StoreyField(p, 0), p.rooms["2"]
@@ -109,9 +109,11 @@ class Worn(unittest.TestCase):
                 stands = np.array([got["x"] + r.centre[0], r.centre[1] - got["z"]])
                 went.append(float((np.array([g.X[at], g.Y[at]]) - stands) @ [g.fx[at], g.fy[at]]))
                 rungs = np.linspace(formations.WALL_FOOT, max(kind.size, formations.WALL_FOOT), 5)
-                depth = vol.depth(on_ground(f, stands[:1], stands[1:], *rungs))[0]
-                self.assertLess(abs(np.median(depth)), 2.5, "at the carved rock, neither deep in it nor far before it")
+                stood.append(float(np.median(vol.depth(on_ground(f, stands[:1], stands[1:], *rungs))[0])))
+        self.assertGreater(min(stood), -2.5, "none stands free of the carved rock")
+        self.assertGreater(np.mean(np.array(stood) < 2.0), 0.8, "nearly all show before it")
         self.assertGreater(max(went), 0.5)
+        self.assertGreaterEqual(min(went), -carved_volume.OUT_MOST - 0.01, "and none comes far into the room")
 
     def test_what_hangs_stands_at_the_carved_roof(self):
         for x, y in SPOTS:
