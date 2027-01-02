@@ -851,7 +851,7 @@ func write_log(line: String, entry: Dictionary) -> void:
 			queue_render()
 		return
 	_log_all.append({"line": linked, "entry": entry, "time": time})
-	if _log_all.size() > scrollback_lines:
+	if _log_all.size() > scrollback_lines + ConsoleLines.SPARE:
 		_log_all = _log_all.slice(_log_all.size() - scrollback_lines)
 	if log_hides(entry):
 		return
