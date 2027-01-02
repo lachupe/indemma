@@ -95,10 +95,11 @@ func run() -> void:
 			var own := walls_of(room, side)
 			check(not own.is_empty(), "room %s %s: the ground wall stands" % [room, Grid.SIDES[side]])
 			walls.append_array(own)
+		var structural := wall_faces(room, plan, walls)
 		for side: int in Grid.SIDES.size():
 			check_side(room, side, TypedRead.dict(finishes, room), walls)
 			check_logs(room, side, TypedRead.dict(finishes, room))
-			check_bounds(room, side, plan, walls)
+			check_bounds(room, side, plan, structural)
 		check_views(room, plan)
 		if not TypedRead.flag(plan, BuildingIndex.UNDER):
 			check_roof(room, plan, buildings.building(buildings.key_held(room)))
@@ -369,6 +370,26 @@ func poured(plan: Dictionary, rows: Array, across: Vector3, normal: Vector3) -> 
 			flat.append(Vector3(vertex.dot(across), vertex.y, vertex.dot(normal)))
 		node.free()
 	return flat
+
+func wall_faces(room: String, plan: Dictionary, walls: PackedVector3Array) -> PackedVector3Array:
+	var kept := walls
+	for row: Dictionary in TypedRead.arr(plan, "miniature_ground"):
+		if TypedRead.text(row, "part") not in ["spice_shelf", "shelf_support"] or TypedRead.text(row, "shape") != "box":
+			continue
+		var local := HouseKitCrown.piece_pose(row, Vector3.ZERO).affine_inverse()
+		var half := HouseKitParts.point(row, "size") * 0.5
+		var rest := PackedVector3Array()
+		for start: int in range(0, kept.size(), 3):
+			var shelf := true
+			for i: int in range(start, start + 3):
+				if (local * kept[i]).abs().distance_to(half) > 0.001:
+					shelf = false
+					break
+			if not shelf:
+				rest.append_array(kept.slice(start, start + 3))
+		check_eq(kept.size() - rest.size(), 36, "room %s: the twelve box triangles of %s are present once" % [room, row["key"]])
+		kept = rest
+	return kept
 
 func check_bounds(room: String, side: int, plan: Dictionary, walls: PackedVector3Array) -> void:
 	var where := "room %s %s" % [room, Grid.SIDES[side]]
