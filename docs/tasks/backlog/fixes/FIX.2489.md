@@ -69,3 +69,7 @@ CityBatches clears only the forms named in LEAVES_CLEARED (near crown and sprays
 - check: mallorn_city_smoke
 - source: fresh agent at the tip; clump cut redone on the committed models, none left in a room in any form; picture from 60 m not taken
 - recorded_by: 5c235dbf-c890-43d7-a356-d05fe72d88a6
+
+## State 2027-01-02
+
+Fixed at fix/lorien-nobake-0102@ba70ad046b, reviewed land. The smoke at the working copy before the last test edit passed every clearing check; its one red was a hard-coded count of cut forms, since corrected. The landing gate at this SHA has not run: the machine is held for package bake0102 (exit 75 twice). Run it after that landing, then hand over.
