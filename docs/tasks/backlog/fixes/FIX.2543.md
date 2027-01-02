@@ -10,6 +10,8 @@ verification: {"test": "tests/props_seeding_smoke.gd: no open-air piece of the r
 topic_plan: "self"
 fast_check: "tests/props_seeding_smoke.gd"
 deep_check: "landing gate"
+implementers: ["bugs-towns"]
+review: {"reviewer": "indemma-reviewer (fresh agent)", "model": "Claude Opus 5.6", "day": "2027-01-02", "sha": "8c349a4e1591", "verdict": "land", "check": ["props_seeding_smoke"], "source": "review report to bugs-towns, 2027-01-02", "topic": {}, "recorded_by": "unregistered"}
 ---
 
 # FIX.2543 — Logs, stumps and stones of the region lie on the floors of built rooms (3914 and about 2900 more)
@@ -44,3 +46,14 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Independent review 2027-01-02 · 8c349a4e1591 · indemma-reviewer (fresh agent)
+
+- reviewer: indemma-reviewer (fresh agent)
+- model: Claude Opus 5.6
+- day: 2027-01-02
+- sha: 8c349a4e1591
+- verdict: land
+- check: props_seeding_smoke
+- source: review report to bugs-towns, 2027-01-02
+- recorded_by: unregistered
