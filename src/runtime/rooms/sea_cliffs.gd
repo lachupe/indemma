@@ -83,6 +83,7 @@ static func column(view: MapRoomView, side: int, along: float, drop: float) -> P
 	var top: float = DrawnGround.in_room(view, edge)
 	var lip: float = LIP * clampf(RoomHedges.hedge_noise(spot * 0.7 + Vector2(3.1, -7.7)) * 0.9 + 0.3, 0.0, 1.0)
 	var slow: float = RoomHedges.hedge_noise(spot * 0.13 + Vector2(-21.3, 4.9)) * 0.5 + 0.5
+	var wander: float = 0.15 if absf(along) < Grid.SIZE * 0.5 - 0.01 else 0.0
 	var points := PackedVector3Array()
 	points.append(edge + Vector3.UP * (top - 0.05))
 	points.append(normal * (Grid.SIZE * 0.5) + tangent * along + Vector3.UP * (top + lip))
@@ -91,7 +92,7 @@ static func column(view: MapRoomView, side: int, along: float, drop: float) -> P
 		var quick: float = RoomHedges.hedge_noise(spot * 0.55 + Vector2(row * 1.7, 11.3)) * 0.5 + 0.5
 		var out: float = JUT * (slow * 0.6 + quick * 0.4) * sin(share * PI * 0.85) + 0.15
 		var height: float = lerpf(top, drop - UNDER_SEA, share) + RoomHedges.hedge_noise(spot * 0.9 + Vector2(row, 2.0)) * 0.25 * (1.0 - share)
-		points.append(normal * (Grid.SIZE * 0.5 + out) + tangent * (along + RoomHedges.hedge_noise(spot + Vector2(row, 5.0)) * 0.15) + Vector3.UP * height)
+		points.append(normal * (Grid.SIZE * 0.5 + out) + tangent * (along + RoomHedges.hedge_noise(spot + Vector2(row, 5.0)) * wander) + Vector3.UP * height)
 	return points
 
 static func side_towards(view: MapRoomView, direction: Vector3) -> int:
