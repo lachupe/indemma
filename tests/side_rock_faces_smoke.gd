@@ -67,8 +67,7 @@ func check_streaks(families: Dictionary) -> void:
 			var worn: Array = streaks_of(SideDraw.drawn_of(family, variant))
 			check(not worn.is_empty() and worn.all(func(much: float) -> bool: return (much > 0.0) == (variant == streaked)),
 				"%s variant %d wears streaks only where it is the streaked one: %s" % [family, variant, worn])
-	var plain := SideDraw.piece_mesh(SideDraw.drawn_of("lip_crag", 0)).surface_get_material(0) as ShaderMaterial
-	var cut: ShaderMaterial = Palette.cut(Palette.streaked(plain), 1.0)
+	var cut: ShaderMaterial = Palette.cut(Palette.streaked(Palette.shade(null, Color.GRAY)), 1.0)
 	check(TypedRead.num_of(cut.get_shader_parameter("streaks"), 0.0) > 0.0, "a streaked rock cut for the camera keeps its streaks")
 
 func run() -> void:

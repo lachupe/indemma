@@ -1489,7 +1489,7 @@ static func piece_mesh(key: String, patches: Dictionary = {}) -> Mesh:
 		elif made != null and base_of(mesh_name) in LEAFY:
 			made = leaves(made, key.ends_with(CLOSING), region, patch)
 		elif made != null and (SideDial.lines(base_of(mesh_name), "core") or not low_tone(mesh_name).is_empty() \
-				or PlantColours.natural_mesh(made)):
+				or streaked(mesh_name) or PlantColours.natural_mesh(made)):
 			made = in_palette(made, low_tone(mesh_name), region, patch)
 		if made != null and streaked(mesh_name):
 			made = in_streaks(made)
