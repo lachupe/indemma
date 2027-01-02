@@ -58,3 +58,7 @@ Blockers / unverified: <explicit, or none>
 ## Found 2027-01-02
 
 1649 'main floor of a small tower', 1704 'A Cluttered Observatory' with a ceiling of glass panes. Outside it is a square block of rough cave rock with battlements among white elven houses, and no glass shows. Picture: storage/tmp/after-bake-0101/more2/roof-1644.png. Needs a bake or a house plan (House kit).
+
+## Cause 2027-01-02
+
+The walls reading of 1649 and 1704 is hewn_rock lent by the cellar 17870 under them (how.walls = building). tower_bodies.py did not know the havens kits, so it clad the tower with that reading and put battlements on it, and it closed the top over 1704 with stone although elven_roofs.json gives it glass. Now a havens tower with no walls stated in its own words is plaster without battlements, and a top room with a glass ceiling gets glass outside over a closed floor.
