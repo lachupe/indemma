@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixes"
 verification: {"test": "Tree is said only over the trunk"}
 topic_plan: "self"
 fast_check: "prop_tooltip_pointer_smoke"
 deep_check: "map_smoke, far_ways_smoke"
+implementers: ["Bugfixes", "ff9fa78b-5f42-53b0-a09d-bdf550cc413f"]
+stage: "in-progress"
+branch: "fix/animal-falls-tree-label-0102"
+worktree: "mume3d-bf-falls-0102"
+assignment: {"session": "ff9fa78b-5f42-53b0-a09d-bdf550cc413f", "name": "Bugfixes", "machine": "archalpha", "worktree": "mume3d-bf-falls-0102", "branch": "fix/animal-falls-tree-label-0102", "started": "2027-01-02T15:04:20Z"}
 ---
 
 # FIX.2567 — The label under the pointer says Tree over open ground: it tests the box of the whole crown
