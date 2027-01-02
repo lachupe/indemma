@@ -80,6 +80,7 @@ static func _attach_stall_bay(group: Node3D, model_path: String) -> bool:
 	mi.mesh = mesh
 	_apply_stall_materials(mi, mesh)
 	if ModelMeshes.is_stand_in(mesh):
+		mi.set_meta(ModelMeshes.LOCAL_RENEWAL, true)
 		KitLoad.late_for(mi, model_path, _swap_stall_mesh.bind(model_path))
 	group.add_child(mi)
 	return true
@@ -157,6 +158,8 @@ static func purpose(room: MapRoomView, catalogue: MapCatalogue) -> String:
 	var dims := catalogue.layout.dims_of(room.id)
 	if dims.x <= 0 or dims.y <= 0:
 		return ""
+	if not barn_stall_spec(room.id).is_empty():
+		return "stable"
 	var name := RoomWords.name_of(catalogue, room.id)
 	if WordLists.rx("house_furniture.STABLE").search(name) != null:
 		return "stable"

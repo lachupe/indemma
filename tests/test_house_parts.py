@@ -193,6 +193,10 @@ class HouseParts(unittest.TestCase):
         self.assertAlmostEqual(float(low[0]), -1.825, places=3)
         self.assertAlmostEqual(float(high[0]), 1.825, places=3)
         self.assertEqual({e["surface"] for e in mesh}, {"timber", "oak", "stone", "wrought_iron"})
+        for each in mesh:
+            tris = each["vertices"][each["triangles"]]
+            signed_vol = float(np.sum(np.einsum("ij,ij->i", tris[:, 0], np.cross(tris[:, 1], tris[:, 2]))) / 6.0)
+            self.assertGreater(signed_vol, 0.0, each["surface"])
 
 
 if __name__ == "__main__":

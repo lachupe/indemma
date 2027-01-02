@@ -174,13 +174,13 @@ class MeshPart:
         c = min(chamfer, (y1 - y0) * 0.35, hz * 0.45)
         prof = [
             (y0, -hz + c),
-            (y0, hz - c),
-            (y0 + c, hz),
-            (y1 - c, hz),
-            (y1, hz - c),
-            (y1, -hz + c),
-            (y1 - c, -hz),
             (y0 + c, -hz),
+            (y1 - c, -hz),
+            (y1, -hz + c),
+            (y1, hz - c),
+            (y1 - c, hz),
+            (y0 + c, hz),
+            (y0, hz - c),
         ]
         left = [(x0, py, pz) for py, pz in prof]
         right = [(x1, py, pz) for py, pz in prof]
@@ -228,10 +228,10 @@ def build_parts() -> dict[str, MeshPart]:
         else:
             timber.oct_prism(px, 0.0, 2.38, 2.44, 0.12, 0.12, 0.10, 0.10, 0.02, 0.018)
 
-    timber.x_chamfer_beam(-1.56, 1.76, 0.0, 0.14, 0.085, 0.02)
+    timber.x_chamfer_beam(-1.56, 1.76, 0.002, 0.14, 0.085, 0.02)
     timber.x_chamfer_beam(-1.56, 1.74, 1.30, 1.44, 0.085, 0.022)
-    timber.x_chamfer_beam(-1.56, 1.74, 2.24, 2.38, 0.092, 0.025)
-    timber.box(1.74, HALF_X, 0.12, 2.38, -0.12, 0.12)
+    timber.x_chamfer_beam(-1.56, 1.74, 2.24, 2.375, 0.092, 0.025)
+    timber.box(1.74, HALF_X, 0.135, 2.365, -0.12, 0.12)
 
     timber.knee_brace(-1.56, 1.88, -1.18, 2.26, 0.095, 0.055)
     timber.knee_brace(-0.08, 1.88, -0.46, 2.26, 0.095, 0.055)

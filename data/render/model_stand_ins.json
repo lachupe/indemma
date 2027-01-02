@@ -72,7 +72,7 @@
     "res://assets/house_parts/alkarambar/inscription.glb": ["panel",[-2.0,0.0,-0.08],[4.0,0.85,0.158],"c3780d438620ba69"],
     "res://assets/house_parts/alkarambar/lancet.glb": ["panel",[-0.59,0.0,-0.12],[1.18,2.68,0.28],"4af0ea77b1fbc4b8"],
     "res://assets/house_parts/alkarambar/pedestal.glb": ["block",[-1.1,0.0,-1.1],[2.2,1.51,2.2],"7f654b32d59b1fdb"],
-    "res://assets/house_parts/barn_stalls/timber-stall-bay.glb": ["block",[-1.825,0.0,-0.145],[3.65,2.54,0.29],"b88d4b7b73c38bd4"],
+    "res://assets/house_parts/barn_stalls/timber-stall-bay.glb": ["block",[-1.825,0.0,-0.145],[3.65,2.54,0.29],"e502793883a5a11a"],
     "res://assets/house_parts/beam-a.glb": ["house",[-1.0,-0.09,-0.05],[2.0,0.18,0.1],"e52a20dc4b60ee1f"],
     "res://assets/house_parts/beam-b.glb": ["house",[-1.0,-0.09,-0.05],[2.0,0.18,0.1],"cb3348ad356fc09a"],
     "res://assets/house_parts/beam-c.glb": ["house",[-1.0,-0.09,-0.05],[2.0,0.18,0.1],"897beb11854ef623"],
