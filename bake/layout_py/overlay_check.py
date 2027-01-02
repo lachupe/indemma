@@ -68,7 +68,8 @@ SPACE_FIELDS = {
 }
 
 PLACEMENT_KEYS = ("at", "facing", "scale")
-WAY_PLACEMENT_KEYS = ("at", "facing", "scale", "reach", "size")
+WAY_PLACEMENT_KEYS = ("at", "facing", "scale", "reach", "size", "drawn_by")
+WAY_DRAWERS = ("city",)
 PLACED_KEYS = ("prop", "at", "facing", "scale", "origin", "evidence", "n", "where", "amount")
 ORIGINS = ("words", "reading", "hand", "seeded", "flag")
 DOOR_LOOKS = ("growth", "rock", "ground", "fence", "wall", "stone", "inlay", "rockdoor")
@@ -477,6 +478,8 @@ def valid_placement(placed, allowed):
         if not isinstance(at, list) or len(at) not in (2, 3) or not all(finite_number(axis) and abs(float(axis)) <= ROOM_HALF for axis in at):
             return False
     if "facing" in placed and not finite_number(placed["facing"]):
+        return False
+    if "drawn_by" in placed and not among(placed["drawn_by"], WAY_DRAWERS):
         return False
     return "scale" not in placed or (finite_number(placed["scale"]) and 0.0 < float(placed["scale"]) <= 4.0)
 

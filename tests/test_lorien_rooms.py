@@ -15,7 +15,9 @@ sys.path[:0] = [str(ROOT)]
 
 import numpy as np  # noqa: E402
 
+from bake.layout_py import overlay_check  # noqa: E402
 from bake.shared import way_shape  # noqa: E402
+from bake.ways import placed_ways  # noqa: E402
 from tests.hill_ground import grounds  # noqa: E402
 from tools.house_lab import lorien_city as city  # noqa: E402
 from tools.house_lab import lorien_flowers, lorien_grounds, lorien_rooms, part_mesh  # noqa: E402
@@ -397,6 +399,24 @@ class LorienRooms(unittest.TestCase):
     def test_a_ladder_that_is_the_way_up_stands_only_once(self):
         self.assertIn("exit up", texts()["mume:10019152"])
         self.assertIn("ladder", read("data/overlays/readings.json")["rooms"]["mume:10019152"]["suppress"])
+
+    def test_a_way_the_city_draws_keeps_only_its_arrow_at_the_foot_of_the_stair(self):
+        placed = {"at": [1.0, 2.0], "facing": 90.0, "drawn_by": "city"}
+        self.assertTrue(overlay_check.valid_placement(placed, overlay_check.WAY_PLACEMENT_KEYS))
+        self.assertFalse(overlay_check.valid_placement({**placed, "drawn_by": "nobody"}, overlay_check.WAY_PLACEMENT_KEYS))
+        anchor = placed_ways.by_hand("exit:up", {"way": "stairs", "at": [0.0, 0.0], "drawn_here": True}, placed)
+        self.assertTrue(way_shape.arrow_only(anchor))
+        self.assertFalse(anchor["drawn_here"])
+        self.assertNotIn("drawn_by", anchor)
+        room = re.search(r"\ncoord (-?\d+) (-?\d+)", texts()["mume:4637073"])
+        middle = city.spot((int(room[1]), int(room[2])))
+        east, north = read("data/overlays/layout_hand.json")["rooms"]["mume:4637073"]["place"]["exit:up"]["at"]
+        arrow = middle + np.array((east, -north))
+        tree = next(np.array(row["at"]) for row in read("data/house_kit/lorien_city.json")["trees"] if row.get("stair"))
+        turn = -(parts.STAIR_STEPS - 0.5) * parts.STEP_TURN
+        foot = tree + np.array((math.cos(turn), -math.sin(turn))) * (parts.STEP_IN + parts.STEP_OUT) / 2
+        self.assertLess(float(np.linalg.norm(arrow - foot)), 2.0)
+        self.assertGreaterEqual(float(np.linalg.norm(arrow - tree)), parts.STEP_OUT)
 
     def test_every_run_of_kerb_stones_is_closed(self):
         for name, paths in (("knot", lorien_grounds.knot_paths()), ("fields", lorien_grounds.field_paths()), ("mirror", lorien_grounds.mirror_paths())):

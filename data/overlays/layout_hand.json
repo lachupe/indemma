@@ -11593,6 +11593,10 @@
 		"mume:4635258": {
 			"position": {"at": [402.0, -60.0, 0.0], "evidence": "Tributary of the Bruinen (7688) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\") (the user, 2026-10-08) (tools/place_by_hand.py, bruinen-shift)", "origin": "hand", "was": [403.0, -60.0, 0.0]}
 		},
+		"mume:4637073": {
+			"place": {"exit:up": {"at": [-7.0, 3.4], "facing": 90.0, "drawn_by": "city"}},
+			"note": "FIX.2539 (At the Home of Celeborn and Galadriel 22009, 2027-01-02): its way up is the stair round the great mallorn (\"A small stair runs up the trunk to the lower levels of the flet\"), which the city draws (data/house_kit/lorien_city.json, the tree with the stair). The room keeps the arrow at that stair's foot and builds no ladder of its own beside the fountain. Undo: drop this row"
+		},
 		"mume:463783": {
 			"local": {"at": [510.0, -173.0, 0.0], "evidence": "MAPEDIT.73 F (\"Why are 115527 and 115528 miniature squeezed in one room? One south of 115481 and west of them is free\"): Pungent Stable a whole cell south of At a Scarred Palisade (115481), west of the kennels (the user, 2026-10-18 (fix10 walk of main baa487dbc)) (tools/place_by_hand.py, fix10)", "origin": "hand", "space": "space:trail-in-the-camp", "was": [510.0, -173.0, 0.0]},
 			"materials": {"culture": "orcish", "evidence": "reading (Y.21): walls timber (building) as Warg Kennels, 1 step away, planks and hardened earth: \"reinforced with wooden planks\"; floor earth (stated) ground mud: \"wet goo covers the floor\"; built by orcish (implied) \"wolves and wargs\"; defiled (stated) \"a mess of blood and wet\"; roof timber (implied, its own words); FEAT.753: the kennels' second room; a roof of hides (115493: \"a roof made of a combination of leather, straws, branches all mixed with a mud sealant\"). Undo: drop this field", "floor": "earth", "how": {"culture": "implied", "floor": "stated", "roof": "implied", "state": "stated"}, "roof": "hide", "state": "defiled"},
