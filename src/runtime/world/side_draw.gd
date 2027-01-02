@@ -250,7 +250,7 @@ func follow_fade(window: MapWindow, here: Vector3) -> void:
 	if fade != null:
 		_fading.camera = camera
 		_fading.subject = fade.last_focus
-		_fading.transparent = window.transparent_walls
+		_fading.see_through = window.transparent_walls
 		_fading.rooms = fade.kit_faded_rooms
 		_fading.layout = window.catalogue.layout
 		_fading.over_rooms = fade.over_rooms

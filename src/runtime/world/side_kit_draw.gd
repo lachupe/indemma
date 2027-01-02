@@ -1808,7 +1808,7 @@ static func count_faded(holder: Node, faded: bool, rooms: Dictionary) -> bool:
 class Fading:
 	var camera: Camera3D = null
 	var subject := Vector3.ZERO
-	var transparent: bool = false
+	var see_through: bool = false
 	var rooms: Dictionary = {}
 	var layout: MapLayout = null
 	var over_rooms: Dictionary = {}
@@ -1822,7 +1822,7 @@ static func fade(built: Dictionary, camera: Camera3D, subject: Vector3, transpar
 	var fading := Fading.new()
 	fading.camera = camera
 	fading.subject = subject
-	fading.transparent = transparent
+	fading.see_through = transparent
 	fading.rooms = rooms
 	fading.layout = layout
 	fading.over_rooms = over_rooms
@@ -1877,7 +1877,7 @@ static func fade_wall(fading: Fading, tile_shown: bool, holder: Node3D) -> void:
 		var span: Array = holder.get_meta("plane_span")
 		var scale: float = drawn_scale(holder, fading.layout)
 		faded = SightCone.Wall.fades(camera, holder.to_global(span[0]), holder.to_global(span[1]), holder.get_meta("plane_normal"), subject,
-			fading.transparent, scale) and not SightCone.under_feet(side_top(holder), subject, scale)
+			fading.see_through, scale) and not SightCone.under_feet(side_top(holder), subject, scale)
 	var doubled: bool = faded and not over and crowned_once(holder_rooms, fading.crowned)
 	var was_doubled: bool = holder.has_meta("crown_owns")
 	if faded == was and over == was_over and doubled == was_doubled and not cut_changed:
