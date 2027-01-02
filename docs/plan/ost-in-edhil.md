@@ -44,6 +44,10 @@ The user asked on 29 December to repeat the Moria Claude study, redesign, check,
 
 **Paused, 2 January 2027** — The user: “We will archive you and pause for some time”. Written by the Arch worker dc73de77. FEAT.937 and FIX.2486 are on main (bake0101b, 0821cb0411) and were looked at in the baked game. FIX.2522, the trench left in the bank at 13361, waits on feat/edhil-dry-bank-0101 @ 5921236edc for the next planned bake. State, first steps and held parts: [worker handover](ost-in-edhil-handover-0102.md).
 
+**Resumed, 2 January 2027** — The user wrote “Restarted on new arch, fable session”. Arch Fable 2df17935 replaces dc73de77. Board 3788cc92f431 and c153e6018998. After the shared package lands with FIX.2522 at 5921236edc and a matching world, the worker checks the dry bank from 13361 north and overhead and from 13386 south in one batch. The bank must reach the edge, water remain visible and the grotto stay sealed. Compare with the five views from 0821cb0411. The archived evidence has a pointer in storage/topics/edhil-1230/MOVED.txt.
+
+**Next design** — Measure the hidden sliding panel between 13386 and 13387. Trace the surface pit and splinters separately. Keep the bed continuous before discovery. Fit one recessed silver-iron leaf flush to the bed with a narrow bevel and a concealed lateral pocket. Verify clearance and states from both sides without moving the bed, changing discovery or touching the west door. Return measurements, causes and bake impact before implementation. Other parts remain held.
+
 ## Evidence and authority
 
 Use private knowledge commit 6494bae, readings/ost-in-edhil-2026-12-29, especially decisions.md, section.md, city.md, plan.csv, routes.csv and flight.csv. The December 28 bake measured 128 city and 23 House footprints, 391 directed targets and four additional neighbours. These counts describe the baseline only. The December 29 kit design changed 24 side assignments across seven rooms. FEAT.860 (surface ruins) landed, with visual verification outstanding. Use today's actual sources and build dates before drawing conclusions.
