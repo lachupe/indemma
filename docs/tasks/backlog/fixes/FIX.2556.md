@@ -12,39 +12,19 @@ verification: {}
 # FIX.2556 — The character's 4K body for the doll and the roster preview is read after the Loading step ended
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: the user, 2027-01-02, "Small fix" with the warning quoted below.
+Outcome: the body of a saved character, as the inventory doll and the roster preview draw it, is in memory when Play opens.
+Constraints: ADR 0404 (amended): a model read after the Loading step is a bug; FEAT.102: a preview draws High.
+Fact and owner: model.preload_list (src/runtime/render/model_preload.gd:listed)
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Opening the inventory doll of a saved character prints no "is read after the Loading step ended" line for its body.
+- The High copies of bodies no saved character uses are not loaded in the Loading step.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
-
-## Decisions and evidence
-
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
-
-## Handoff / resume
-
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+kit_load_smoke, profiles_smoke, architecture_smoke
 
 ## Request and cause 2027-01-02
 
