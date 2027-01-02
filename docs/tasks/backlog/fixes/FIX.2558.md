@@ -10,11 +10,12 @@ verification: {"test": "shown_people_smoke: the snaring roots are in the room un
 topic_plan: "self"
 fast_check: "tests/shown_people_smoke.gd"
 deep_check: "landing gate"
-implementers: ["Bugfixes", "ff9fa78b-5f42-53b0-a09d-bdf550cc413f"]
 stage: "handed-over"
 branch: "fix/death-and-unlisted-0102"
 worktree: "mume3d-bf-session-0102"
 assignment: {"session": "ff9fa78b-5f42-53b0-a09d-bdf550cc413f", "name": "Bugfixes", "machine": "archalpha", "worktree": "mume3d-bf-session-0102", "branch": "fix/death-and-unlisted-0102", "started": "2027-01-02T10:59:14Z"}
+implementers: ["Bugfixes", "ff9fa78b-5f42-53b0-a09d-bdf550cc413f"]
+review: {"reviewer": "indemma-reviewer a2cc5f196b7227df2 (independent, read only)", "model": "opus", "day": "2027-01-02", "sha": "09e4cb487069", "verdict": "land", "check": ["shown_people_smoke"], "source": "storage/topics/bugfixes-session-0102/review.md", "topic": {}, "recorded_by": "ff9fa78b-5f42-53b0-a09d-bdf550cc413f"}
 ---
 
 # FIX.2558 — Roots that snare the player are missing from the room panel: a creature the room shows but Room.Chars leaves out is nowhere in the client
@@ -54,3 +55,14 @@ Blockers / unverified: <explicit, or none>
 - Session log 11:25:26-11:26:14: "A small tangle of roots is here, snaring YOU." with `Room.Chars.Set []`; the roots came into Room.Chars
   only after "k roots". The room's MMapper.Xml.Element names them in a `character` child.
 - All recorded sessions: 1178 creatures in room displays, 14 not in Room.Chars: 5 are roots, 9 left in the same moment.
+
+## Independent review 2027-01-02 · 09e4cb487069 · indemma-reviewer a2cc5f196b7227df2 (independent, read only)
+
+- reviewer: indemma-reviewer a2cc5f196b7227df2 (independent, read only)
+- model: opus
+- day: 2027-01-02
+- sha: 09e4cb487069
+- verdict: land
+- check: shown_people_smoke
+- source: storage/topics/bugfixes-session-0102/review.md
+- recorded_by: ff9fa78b-5f42-53b0-a09d-bdf550cc413f
