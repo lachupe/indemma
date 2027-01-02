@@ -579,6 +579,9 @@ A building seen from open ground takes one of two footings (`plot_house.py`):
   that are no exact quote of the room's text, and names the room, the field and the value.
   A `work_bay` belongs on the outside wall with the stove. A hanging hide frames the opening beside the firebox. It never creates a way.
   A yard gate that already owns its door keeps it. The house has a recessed passage on that side. Check both approaches with the gate open and shut.
+  Before a review run `python3 -m tools.house_lab.precheck [ROOM ...]`: it compares the stored plans and floors with this world and these words, measures each
+  doorway against its way in metres, lists parts the words name that are neither built nor in `not_shown`, and runs the house tests. It only reads and exits
+  1 on a finding; `--write` builds the plans and the floors first. Look at the diff after it.
   A small house is sized by what stands in its room. Count every copy of a numbered furnishing on its stated side. A fixed prop with an explicit
   position only takes one place. Use the baked props with the `add`, `hand` and `suppress` lines of `readings.json`
   and `layout_hand.json` on top, so a plan made before the bake that carries them still holds after it. `python3 -m tools.house_lab.whole_houses [--world DIR]` lays each form twice with the same builder (`whole_plan.py`): inside, on

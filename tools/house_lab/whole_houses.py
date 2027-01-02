@@ -314,6 +314,19 @@ def stale(files: dict[Path, str]) -> list[str]:
     return wrong + [path.name for path in standing() if path not in files]
 
 
+def write(files: dict[Path, str]) -> list[str]:
+    """Stores the houses and returns the names of what changed."""
+    wrong = stale(files)
+    for folder in (PLANS, OUTSIDES):
+        folder.mkdir(exist_ok=True)
+    for path in standing():
+        if path not in files:
+            path.unlink()
+    for path, text in files.items():
+        path.write_text(text, encoding="utf-8")
+    return wrong
+
+
 def main() -> None:
     ask = argparse.ArgumentParser(description="The houses of the land drawn from one plan inside and outside, each by the words of its rooms (data/house_kit/whole_forms.json)")
     ask.add_argument("--world", type=Path, default=laid_town.WORLD, help="the baked world whose rooms and doorways they are planned on")
@@ -329,14 +342,7 @@ def main() -> None:
         if wrong:
             sys.exit(f"not what this world and these words ask for: {', '.join(wrong)}: python3 -m tools.house_lab.whole_houses")
         return
-    for folder in (PLANS, OUTSIDES):
-        folder.mkdir(exist_ok=True)
-    for path in standing():
-        if path not in files:
-            path.unlink()
-    for path, text in files.items():
-        path.write_text(text, encoding="utf-8")
-    print("written:", ", ".join(wrong) or "nothing new")
+    print("written:", ", ".join(write(files)) or "nothing new")
 
 
 if __name__ == "__main__":

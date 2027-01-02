@@ -1,0 +1,80 @@
+import contextlib
+import io
+import sys
+import unittest
+from unittest import mock
+
+from tools.house_lab import precheck, whole_houses, whole_plan
+
+
+def box(part, side, low, high, foot=0.0, head=3.0):
+    along = (low + high) / 2
+    origin = [along, (foot + head) / 2, 8.0] if side in ("north", "south") else [8.0, (foot + head) / 2, along]
+    size = [high - low, head - foot, 0.3] if side in ("north", "south") else [0.3, head - foot, high - low]
+    return {"key": part, "part": part, "shape": "box", "origin": origin, "size": size, "yaw": 0.0, "pitch": 0.0}
+
+
+def house(side, way, opening, size=(1.0, 1.0), **more):
+    rows = [box("wall", side, -8.0, opening[0]), box("gate", side, opening[1], 8.0), box("wall", side, -8.0, 8.0, 2.7, 4.0)]
+    return {"size": list(size), "miniature_ground": rows, "frames": {whole_plan.ROOM: {side: {"way": way, "rows": [0, 1, 2]}}}, **more}
+
+
+class Doorways(unittest.TestCase):
+    def test_an_opening_where_the_way_stands_is_right(self):
+        for side, way, opening in (("north", [3.0, 8.0, 2.0, 2.7], (2.0, 4.0)), ("west", [-8.0, -3.0, 2.0, 2.7], (2.0, 4.0))):
+            with self.subTest(side=side):
+                self.assertEqual(precheck.doorway_apart(house(side, way, opening), side), "")
+
+    def test_in_a_larger_room_the_way_is_measured_over_its_cells(self):
+        """The barn 110385: its record says 2.667 in a room of 1.5 cells, which is 4 m along the wall."""
+        way, size = [-8.0, -2.667, 2.0, 2.7], (1.0, 1.5)
+        self.assertEqual(precheck.doorway_apart(house("west", way, (3.0, 5.0), size), "west"), "")
+        self.assertIn("4.00 m along", precheck.doorway_apart(house("west", way, (1.667, 3.667), size), "west"))
+
+    def test_a_house_drawn_smaller_has_a_doorway_as_much_smaller(self):
+        way = [0.0, 8.0, 2.0, 2.7]
+        self.assertEqual(precheck.doorway_apart(house("north", way, (-0.65, 0.65), scale=0.65), "north"), "")
+        self.assertIn("1.30 m open of 2.00 m", precheck.doorway_apart(house("north", way, (-0.65, 0.65)), "north"))
+
+    def test_an_opening_beside_the_way_or_past_the_wall_is_found(self):
+        self.assertIn("the opening 0.50 m", precheck.doorway_apart(house("north", [0.0, 8.0, 2.0, 2.7], (-1.0, 2.0)), "north"))
+        self.assertIn("past its end", precheck.doorway_apart(house("north", [9.5, 8.0, 2.0, 2.7], (-1.0, 1.0)), "north"))
+
+
+class Details(unittest.TestCase):
+    def found(self, form, props=()):
+        record = {"text": "A hearth warms the room.  A ladder leads up to the loft.", "look": {"baked_props": list(props)}}
+        return [one.said.split('"')[1] for one in precheck.details_unmapped("1", {"not_shown": [], **form}, record)]
+
+    def test_a_part_the_words_name_is_built_stands_or_is_explained(self):
+        self.assertEqual(len(self.found({})), 3)
+        self.assertEqual(len(self.found({"hearth": {"is": True, "ours": "by the wall"}})), 2)
+        self.assertEqual(len(self.found({}, [{"prop": "ladder"}])), 2)
+        self.assertEqual(len(self.found({"not_shown": [{"words": "A ladder leads up to the loft", "why": "the roof is low"}]})), 1)
+
+
+class Lists(unittest.TestCase):
+    def test_a_floor_missing_changed_or_left_over_is_found(self):
+        found = precheck.floors_apart({"1": "planks", "2": "earth", "3": "planks"}, {"1": "planks", "2": "planks", "4": "earth"})
+        self.assertEqual([one.room for one in found], ["2", "3", "4"])
+
+
+class Command(unittest.TestCase):
+    def run_with(self, *given, drift=()):
+        site = mock.Mock(records={}, **{"files.return_value": {}})
+        with (mock.patch.object(sys, "argv", ["precheck", "--no-tests", *given]), mock.patch.object(whole_houses, "from_bake", return_value=site),
+              mock.patch.object(whole_plan, "forms", return_value={}), mock.patch.object(precheck, "looked_at", return_value=list(drift)),
+              mock.patch.object(whole_houses, "write", return_value=[]) as plans, mock.patch.object(precheck.whole_floors, "write") as floors,
+              contextlib.redirect_stdout(io.StringIO())):
+            with self.assertRaises(SystemExit) as ended:
+                precheck.main()
+        return ended.exception.code, plans.called, floors.called
+
+    def test_it_writes_only_when_asked_and_fails_on_a_finding(self):
+        self.assertEqual(self.run_with(), (None, False, False))
+        self.assertEqual(self.run_with("--write"), (None, True, True))
+        self.assertEqual(self.run_with(drift=[precheck.Finding("floors", "1", "x")])[0], "1 findings")
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -181,7 +181,7 @@
    "shutters": {"is": "dark_brown", "ours": "a stained shutter"},
    "shelves": {"is": "north", "words": "long shelves are covered in dried or drying spices", "ours": "the words name the shelves, not their wall"},
    "not_shown": [
-    {"words": "a large but tattered cloth hangs across the western side of the house", "why": "a plan has outer walls only"}
+    {"words": "a large but tattered cloth hangs across the western side of the house, forming a partition for the sleeping area", "why": "a plan has outer walls only"}
    ]
   },
   "10960": {
@@ -596,7 +596,8 @@
    "shutters": {"is": "", "ours": "none: a building for beasts or stores has none"},
    "not_shown": [
     {"words": "the floor of the hayloft lies scattered", "why": "a plan has one floor"},
-    {"words": "an old wooden ladder, most of its rungs now missing, is still fastened to the wall", "why": "the ladder is the room's own thing"}
+    {"words": "an old wooden ladder, most of its rungs now missing, is still fastened to the wall", "why": "the ladder is the room's own thing"},
+    {"words": "the walls of the animal stalls seem to have been demolished on purpose", "why": "the stalls are gone; what is left of them lies in the room's own rubble"}
    ]
   },
   "119768": {
