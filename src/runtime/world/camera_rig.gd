@@ -190,7 +190,9 @@ var least_pitch: float = PITCH_LEAST
 var keep_lift: float = 0.0
 var keep_share: float = 1.0
 var _keep_want := Vector2(0.0, 1.0)
-var _keep_for: Array = []
+var _keep_turn := Vector2.INF
+var _keep_size := Vector2.INF
+var _keep_distance: float = INF
 var _keep_at := Vector3.ZERO
 var _keep_frame: int = -1000
 ## Whether what the camera looked at stood under the land at the last reading (kept() asks nothing there).
@@ -429,15 +431,13 @@ static func calm_step(now: float, goal: float, delta: float, inwards: bool, in_s
 	var moved: float = now + clampf((goal - now) * (1.0 - exp(-rate * delta)), -most, most)
 	return goal if absf(goal - moved) < KEEP_THERE else moved
 
-## Puts the camera where the land asks at once, with no easing: after a cut, and for whoever reads the pose now.
-## What the last reading of the land was for: the target and the distance; [] before any (camera_keep_out_smoke's measure).
 func keep_asked() -> Array:
-	return [] if _keep_for.size() < 3 else [_keep_at, float(_keep_for[2])]
+	return [] if is_inf(_keep_distance) else [_keep_at, _keep_distance]
 
 func settle_keep() -> void:
 	_zoom_goal = -1.0
 	_keep_cut = true
-	_keep_for = []
+	_keep_distance = INF
 	update_camera()
 
 func look_point() -> Vector3:
@@ -594,24 +594,24 @@ func drop_held() -> void:
 	_keep_want.y = minf(1.0, _keep_want.y / share)
 	_keep_goal.y = minf(1.0, _keep_goal.y / share)
 	_keep_asking = 0.0
-	_keep_for = []
+	_keep_distance = INF
 
-## Works out what keeps the camera out of the land, looking at `target` from `distance` at the player's angle
-## (`_keep_want`); _process() eases the lift and the share towards it (keep_ease()), a cut takes it at once. The land is
-## read again only when the angle, the turn or the zoom changed, the target moved or the reading aged.
 func keep_out(target: Vector3, distance: float) -> void:
 	if not land.is_valid():
 		_keep_want = Vector2(0.0, 1.0)
 		keep_lift = 0.0
 		keep_share = 1.0
 		return
-	var key: Array = [yaw, pitch, distance, room_scale, snappedf(camera.v_offset, 0.25)]
+	var turn := Vector2(yaw, pitch)
+	var size := Vector2(room_scale, snappedf(camera.v_offset, 0.25))
 	var frame: int = Engine.get_process_frames()
 	var feet: float = target.y - follow_offset().y
 	var offset := Vector2(camera.h_offset, camera.v_offset)
-	if key != _keep_for or frame - _keep_frame >= KEEP_STALE_FRAMES or frame < _keep_frame \
-			or _keep_at.distance_to(target) > KEEP_STALE_MOVE * room_scale:
-		_keep_for = key
+	if distance != _keep_distance or turn != _keep_turn or size != _keep_size or frame - _keep_frame >= KEEP_STALE_FRAMES \
+			or frame < _keep_frame or _keep_at.distance_to(target) > KEEP_STALE_MOVE * room_scale:
+		_keep_distance = distance
+		_keep_turn = turn
+		_keep_size = size
 		_keep_frame = frame
 		_keep_at = target
 		keep_reads += 1
@@ -620,7 +620,6 @@ func keep_out(target: Vector3, distance: float) -> void:
 		_keep_buried = not is_nan(over_target) and over_target > target.y + clear_for(third) * room_scale
 		var nearest: float = keep_nearest_for(third, distance, room_scale)
 		_keep_want = kept(target, feet, yaw, pitch, distance, room_scale, offset, land, rock, true, nearest, third)
-		# Stopped at the nearest, the land still stands in the line: the land's cut clears it (keeps()).
 		_keep_blocked = _keep_want.y < 1.0 and _keep_want.y * distance <= nearest + KEEP_SPARE
 		keep_usec += Time.get_ticks_usec() - began
 	if _keep_cut:
@@ -630,15 +629,10 @@ func keep_out(target: Vector3, distance: float) -> void:
 		_keep_goal = _keep_want
 		return
 	if third and _keep_player:
-		# Third person turned, tilted or zoomed by the player: what the land asks is the goal at once (no hold), and the
-		# camera eases there (keep_calm()); into the ground it is pushed in at once, below.
 		_keep_goal = _keep_want
 		_keep_asking = 0.0
 	_keep_player = false
 	if keep_lift != _keep_want.x or keep_share != _keep_want.y:
-		# On its way, in either view: the eye itself is never in the land. Under the ground where it stands now, or with
-		# rock between it and where it is going, it is there at once. Third person's calm easing (keep_calm()) holds only
-		# what the land asks of the line, which the land's cut clears meanwhile (WorldTerrain.look()).
 		var now: Vector3 = eye_of(target, yaw, pitch + keep_lift, distance, offset, keep_share)
 		var under: float = float(land.call(now.x, now.z, feet))
 		var inside: bool = not is_nan(under) and now.y < under + clear_for(third) * room_scale * 0.5
@@ -651,11 +645,6 @@ func keep_out(target: Vector3, distance: float) -> void:
 			keep_share = _keep_want.y
 			_keep_goal = _keep_want
 
-## Whether the camera keeps its line to what stands at `feet` clear of the land itself: it has the land to read, looks
-## at that body (within KEEP_ON of it, at full size: a follow eases onto it), the body is not under the land (kept()
-## asks nothing there), the land does not still stand in the line at the nearest the camera comes in to, and what the
-## land asks for is applied. Where it does not, the land's own cut along the line of
-## sight is the last resort (WorldTerrain.look()).
 func keeps(feet: Vector3) -> bool:
 	if not land.is_valid() or _keep_buried or _keep_blocked or _keep_frame < 0:
 		return false
