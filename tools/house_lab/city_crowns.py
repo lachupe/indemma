@@ -966,29 +966,46 @@ def _wall_top(crown: dict) -> float:
     return max(round(p["origin"][1] + p["size"][1] / 2 + float(P.LEVEL), 4) for p in ground)
 
 
+ROOF_UNDER_FLOOR = 0.05
+
+
 def _low_hall(front: str, hall: str, frooms: dict, roof: list[dict]) -> list[dict]:
     fx, fy, fw, fd = frooms[front][:4]
     x, y, wide, deep = frooms[hall][:4]
-    above = [row[0] for row in frooms.values() if row[4] == 1 and min(x + wide, row[0] + row[2]) - max(x, row[0]) > 0.01
-             and min(y + deep, row[1] + row[3]) - max(y, row[1]) > 0.01]
-    west, east = ((at - fx - fw / 2) * CELL_UNITS for at in (x, min([x + wide, *above])))
+    west, east = ((at - fx - fw / 2) * CELL_UNITS for at in (x, x + wide))
     north, south = ((fy + fd / 2 - at) * CELL_UNITS for at in (y + deep, y))
-    if east - west < 1:
-        raise ValueError(f"{hall}: no part of the low hall lies free of the rooms above it")
     slab = next(p for p in roof if p["part"] == "roof_plane")
     rim = next(p for p in roof if p["part"] == "roof_parapet")
-    drop, thick = float(P.LEVEL), rim["size"][0]
-    middle = round(slab["origin"][1] - drop, 4)
-    boxes = (("slab", slab, middle, 0.3, west, east, north, south),
-             ("parapet-west", rim, None, None, west, west + thick, north, south),
-             ("parapet-north", rim, None, None, west + thick, east, north, north + thick))
+    drop, thick, high = float(P.LEVEL), rim["size"][0], 0.3
+    boxes = [("slab", slab, -ROOF_UNDER_FLOOR - high / 2, high, west, east, north, south)]
+    for side, edge, x0, x1, z0, z1 in (("west", (x, y, x, y + deep), west, west + thick, north, south),
+                                       ("east", (x + wide, y, x + wide, y + deep), east - thick, east, north, south),
+                                       ("north", (x, y + deep, x + wide, y + deep), west, east, north, north + thick),
+                                       ("south", (x, y, x + wide, y), west, east, south - thick, south)):
+        if not _walled_along(edge, hall, frooms):
+            boxes.append((f"parapet-{side}", rim, rim["origin"][1] - drop, rim["size"][1], x0, x1, z0, z1))
     out = []
-    for name, like, at, high, x0, x1, z0, z1 in boxes:
+    for name, like, at, tall, x0, x1, z0, z1 in boxes:
         row = {key: value for key, value in like.items() if key not in ("points", "faces", "fall")}
         out.append({**row, "key": f"roof/low-hall/{name}", "shape": "box",
-                    "origin": [round((x0 + x1) / 2, 4), round(rim["origin"][1] - drop, 4) if at is None else at, round((z0 + z1) / 2, 4)],
-                    "size": [round(x1 - x0, 4), rim["size"][1] if high is None else high, round(z1 - z0, 4)]})
+                    "origin": [round((x0 + x1) / 2, 4), round(at, 4), round((z0 + z1) / 2, 4)],
+                    "size": [round(x1 - x0, 4), tall, round(z1 - z0, 4)]})
     return out
+
+
+def _walled_along(edge: tuple[float, float, float, float], hall: str, frooms: dict) -> bool:
+    x0, y0, x1, y1 = edge
+    upright = x0 == x1
+    met = 0.0
+    for key, row in frooms.items():
+        if key == hall or row[4] != 0 or row[8] != "roofed":
+            continue
+        left, low, right, high = row[0], row[1], row[0] + row[2], row[1] + row[3]
+        if upright and min(abs(left - x0), abs(right - x0)) < 0.01:
+            met += max(0.0, min(high, y1) - max(low, y0))
+        elif not upright and min(abs(low - y0), abs(high - y0)) < 0.01:
+            met += max(0.0, min(right, x1) - max(left, x0))
+    return met > (y1 - y0 if upright else x1 - x0) - 0.01
 
 
 def build_fornost_crowns() -> dict:

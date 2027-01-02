@@ -294,7 +294,7 @@ def old_lids(world, bare=frozenset()):
                 if (mixed and house_drawers.lidded(open_storey, elven)) or house_drawers.crowned(open_storey, world) \
                         or (house_drawers.plain_lidded(open_storey, world.plain_lids, world.plain_frames) and (not mixed or beside_lid(world, rooms))):
                     continue
-                rooms = [room for room in rooms if room not in towers]
+                rooms = [room for room in rooms if room not in towers and room not in world.shelled]
             found.update(dict.fromkeys(rooms, kind))
     return found
 
