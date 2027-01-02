@@ -850,6 +850,39 @@ class WorkedRooms(unittest.TestCase):
             f = StoreyField(place([room(1, 10, 10, owner=owner)]), 0)
             self.assertEqual((f.worked, f.whole, f.worked_corners), ([], [], []))
 
+    def test_an_open_worked_mouth_on_a_model_floor_stays_flat_and_grows_no_cave_lip(self):
+        p_model = place([made(1, 10, 10), room(2, 11, 10, owner="built")])
+        p_model.stubs = [("1", R.STEP["east"], "open", "2")]
+        p_model.model_floors = {"2"}
+        f_model = StoreyField(p_model, 0)
+        [(step, side, built_room, _ways)] = mesh.fields.closing_rows(f_model.place, 0)
+        boundary = side[0]
+        self.assertTrue(mesh.worked_side(f_model, side, step, built_room))
+        low, high, sills = mesh.jambs(f_model)
+        self.assertGreater(len(low[1]), 0)
+        self.assertGreater(len(sills[1]), 0)
+        max_x = max(float(part[0][:, 0].max()) for part in (low, high) if len(part[0]))
+        self.assertLessEqual(max_x, boundary + 1e-4)
+
+        p_plain = place([made(1, 10, 10), room(2, 11, 10, owner="built")])
+        p_plain.stubs = [("1", R.STEP["east"], "open", "2")]
+        f_plain = StoreyField(p_plain, 0)
+        [(step_p, side_p, built_p, _ways_p)] = mesh.fields.closing_rows(f_plain.place, 0)
+        self.assertFalse(mesh.worked_side(f_plain, side_p, step_p, built_p))
+        low_p, high_p, _sills_p = mesh.jambs(f_plain)
+        max_x_p = max(float(part[0][:, 0].max()) for part in (low_p, high_p) if len(part[0]))
+        self.assertGreater(max_x_p, boundary + 0.05)
+
+        p_nat = place([room(1, 10, 10, owner="natural"), room(2, 11, 10, owner="built")])
+        p_nat.stubs = [("1", R.STEP["east"], "open", "2")]
+        p_nat.model_floors = {"2"}
+        f_nat = StoreyField(p_nat, 0)
+        [(step_n, side_n, built_n, _ways_n)] = mesh.fields.closing_rows(f_nat.place, 0)
+        self.assertFalse(mesh.worked_side(f_nat, side_n, step_n, built_n))
+        low_n, high_n, _sills_n = mesh.jambs(f_nat)
+        max_x_n = max(float(part[0][:, 0].max()) for part in (low_n, high_n) if len(part[0]))
+        self.assertGreater(max_x_n, boundary + 0.05)
+
 
 if __name__ == "__main__":
     unittest.main()
