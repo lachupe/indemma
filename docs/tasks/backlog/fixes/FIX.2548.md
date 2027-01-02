@@ -11,12 +11,13 @@ worker_size: "small"
 topic_plan: "self"
 fast_check: "tests/test_water_sheet_look.py"
 deep_check: "one view of 7996 from above and one from the bank"
-stage: "in-progress"
-branch: "fix/water-nobake2-0102"
-worktree: "mume3d-bugs-water-0102"
-assignment: {"session": "bugs-water", "name": "bugs-water", "machine": "archalpha", "worktree": "mume3d-bugs-water-0102", "branch": "fix/water-nobake2-0102", "started": "2027-01-02T12:13:32Z"}
-implementers: ["bugs-water"]
 review: {"reviewer": "water-nobake-reviewer", "model": "claude-opus-5-6", "day": "2027-01-02", "sha": "7122af11ca", "verdict": "land", "check": ["test_water_sheet_look.py"], "source": "independent subagent aac00df5b166413c5, read-only, 2027-01-02", "topic": {}, "recorded_by": "unregistered"}
+implementers: ["bugs-water"]
+stage: "handed-over"
+branch: "fix/water-nobake2-0102@7122af11ca"
+worktree: "mume3d-bugs-water-0102"
+stage_note: "No bake. Review LAND on 7122af11ca. Landing gate ran on 4043abe6fe, the same files (git diff empty): 28 Python modules and 8 of 9 smokes pass, red only in old_kit_smoke (room 101801, known: MAPEDIT.1857, red in other branches too). handover_check refuses for the missing gate record of 7122af11ca alone; arch is held for bake0102 since 13:05."
+assignment: {"session": "bugs-water", "name": "bugs-water", "machine": "archalpha", "worktree": "mume3d-bugs-water-0102", "branch": "fix/water-nobake2-0102@7122af11ca", "started": "2027-01-02T12:15:03Z"}
 ---
 
 # FIX.2548 — White water west of the bridge at 7996 is a lattice of hard white bars
