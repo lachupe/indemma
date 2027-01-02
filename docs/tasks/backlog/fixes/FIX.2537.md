@@ -54,3 +54,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Done, 2027-01-02
+
+Cause found: a bank rises to the ground over 3 m, and where the stream swings near its room's edge the next room cut it off, so an upright face of up to 0.57 stood there. The bank now ends at the nearest floor (commit 5ce0c1e0e4). The square corners are the game's side and go with FIX.2542. Whole map: 15 of 617 spaces change, 7 to 54 dry bank points each, no water moved; asked the lead whether the 14 other towns may change. Test: test_frame_course, a bank reaches the floor beside it before its edge. Pictures at 21959 and 21966 are owed after the bake.
