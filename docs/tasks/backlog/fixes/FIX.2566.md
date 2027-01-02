@@ -10,12 +10,13 @@ verification: {"test": "A bashed animal falls by an animation and gets up again"
 topic_plan: "self"
 fast_check: "combat_smoke"
 deep_check: "occupant_bodies_smoke, riding_smoke"
-stage: "in-progress"
-branch: "fix/animal-falls-tree-label-0102"
-worktree: "mume3d-bf-falls-0102"
-assignment: {"session": "ff9fa78b-5f42-53b0-a09d-bdf550cc413f", "name": "Bugfixes", "machine": "archalpha", "worktree": "mume3d-bf-falls-0102", "branch": "fix/animal-falls-tree-label-0102", "started": "2027-01-02T15:04:12Z"}
-implementers: ["Bugfixes", "ff9fa78b-5f42-53b0-a09d-bdf550cc413f"]
 review: {"reviewer": "indemma-reviewer a2cc5f196b7227df2 (independent, read only)", "model": "opus", "day": "2027-01-02", "sha": "7663be286d37", "verdict": "land", "check": ["combat_smoke"], "source": "storage/topics/bugfixes-session-0102/review.md", "topic": {}, "recorded_by": "ff9fa78b-5f42-53b0-a09d-bdf550cc413f"}
+implementers: ["Bugfixes", "ff9fa78b-5f42-53b0-a09d-bdf550cc413f"]
+stage: "handed-over"
+branch: "fix/animal-falls-tree-label-0102@b93ab260c48ed094261efd224129185d2f791c64"
+worktree: "mume3d-bf-falls-0102"
+stage_note: "ready for coordinator, no bake"
+assignment: {"session": "ff9fa78b-5f42-53b0-a09d-bdf550cc413f", "name": "Bugfixes", "machine": "archalpha", "worktree": "mume3d-bf-falls-0102", "branch": "fix/animal-falls-tree-label-0102@b93ab260c48ed094261efd224129185d2f791c64", "started": "2027-01-02T18:37:54Z"}
 ---
 
 # FIX.2566 — A bashed cow, boar or wolf tips over stiffly: no fall is played although the body has one
