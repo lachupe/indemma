@@ -66,3 +66,7 @@ Capture rooms: 119483 119484 14701 103343 103344 103345 12918 12919 12920
 ## Note 2027-01-02
 
 The dark opening over a stair (4ea791f8d0, 15c5398433) is replaced for 3863 by the user's words of 2027-01-02 recorded on FIX.2545.
+
+## Study to use, 2027-01-02
+
+The knowledge repository holds a study no ticket cited: indemma-knowledge studies/dwarven-places-2027-01-01 (103 illustrated studies of dwarven sites outside Moria: register.md, fieldbook.pdf, priority-props.md with 24 first checks, review.md with the construction risks at 7905a77fa8: the lid over the Kizdin Crafts stair 1 to 69, the ramp, Dum Khazdul 97325, 165 hewn dependencies on 102 ways). Read review.md and priority-props.md before the next place.
