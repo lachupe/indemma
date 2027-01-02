@@ -13,51 +13,31 @@ verification: {}
 
 ## Request
 
-Request: <the user's words or a faithful short description>
-Rooms / stable keys: <IDs and names; relevant adjacent rooms>
-Expected result: <what should change in geometry/presentation>
-
-Small compatible requests share one batch owner/worktree and validation report;
-follow the batch workflow in `docs/agent-workflow.md`.
-These three lines are sufficient to file a request. Fill the remaining fields when
-processing it; expand into a separate design only when the change needs one.
+Rooms: 104165 Trail along the Hedge, its east side (to 3413 west); 103415 south and 109502, 3957, which the same words rule reaches.
+Expected result: the Great Hedge goes round the corner its words describe ("bends from west to south here") and closes the east side as it does the north.
 
 ## Acceptance
 
-- <The requested change and how to see it, including nearby geometry that must remain correct.>
+- On the east side of 104165 stands the Great Hedge, as high and as closed as on the north side, with no gap at the corner.
+- The exits of 104165 stay open and every room whose words name no bending barrier keeps its sides as they are.
 
 ## Validation
 
-Capture rooms: <room numbers for manual entries>
-Use the reported camera for its room when available. Specify the relevant side and a view of the entire room.
+Capture rooms: 104165
+The east side, the north side and the whole room.
 
 ## Edit and acceptance
 
-Batch / shared handoff: <IDs or link; owner/worktree>
-Fact and owner: <the hand row this edit writes and the tool that owns it, e.g. room.hand_position: tools/place_by_hand.py>
-Map identity: <when relevant>
-Authoring frame / displayed frame: <when relevant>
-Edit / owned layer entries: <before → after; reason/evidence>
-Undo: <script/diff/journal and this ticket's touched entries>
-Undo restores: <before values; if the journal undoes only the batch, retain a per-ticket inverse>
-Dependencies / unresolved choices: <IDs or none>
-
-Check direction first, then passages, overlaps, frame crossings and miniature
-entrances. Keep the source grid separate from float layout, compare arrows and
-exemptions before/after, and do not overwrite the game's live overlay. One named
-place may be a hand exception; new heuristics/contracts or rebakes are separate scope.
+Cause: the side plan already lays a hedgerow on 104165 east, but only the sentences that name a side decide how it looks. The
+words name west and south, the two ends of the bend, so the east side never heard "great" and got the loose low form.
+Fact and owner: side.what_stands, bake/side_pieces/side_compose.py (round_the_corner). A barrier that bends from one side to another
+stands on the two sides outside that bend, as 109502 says of its rock wall. No hand row.
+Undo: revert the commit on mapedit/rock-bake-0102.
 
 ## Result and handoff
 
-Geometry acceptance: <expected result met, outstanding issue or not checked>
-Focused checks / batch quick gate: <shared report link; relevant verdicts>
-Found refresh: <not needed, pending or completed; designated writer/shared evidence>
-Visual acceptance: <not inspected, requested off-screen or user accepted; named view>
-Branch / SHA / dirty paths: <shared handoff link or record>
-Status / next action / blockers: <per-ticket result>
-
-Reuse the batch's deduplicated checks, one gate and one handoff/landing. Keep this
-ticket's evidence, undo and visual status distinct; headless green alone is not done.
+Branch mapedit/rock-bake-0102. Needs a bake. Over the whole map the plan changes on two edges, both of 103415 (south becomes
+hedgerow instead of bramble, and the words and joins of its east side), whose words name the hedge as well.
 
 ## Found 2027-01-01
 
