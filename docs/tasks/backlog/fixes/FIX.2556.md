@@ -45,3 +45,7 @@ The user pasted the warning for characters/high/creatures/tripo/players/Man_Cler
 ## State 2027-01-02
 
 Branch fix/doll-body-preload-0102 @ 3b9e9daa82, pushed. kit_load_smoke, profiles_smoke, architecture_smoke passed (partial gate). Fresh review: land; findings in <storage>/doll-preload-0102/review.md. The smoke calls keep_figures() itself, so it does not guard the call in StartupWatch. Left, waiting for the run freeze to end: quick_gate --landing on the tip, one real start opening the doll, then PLEASE LAND. No bake needed.
+
+## Proof 2027-01-02
+
+Real headless start with a saved cleric (<storage>/doll-preload-0102/doll_probe.gd, probe.log): High body kept, 0 late reads when the preview stands it; control body of no saved character: 1 late read. Landing gate on 3b9e9daa82: red only in old_kit_smoke, room 101801 (MAPEDIT.1857, known on main); 16 Python modules passed. Independent review: land.
