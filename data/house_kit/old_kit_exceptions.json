@@ -259,8 +259,6 @@
   "1587": {"group": "villages", "draws": ["tent_walls", "roof_stays"]},
   "1588": {"group": "villages", "draws": ["tent_walls", "roof_stays"]},
   "1590": {"group": "villages", "draws": ["tent_walls", "roof_stays"]},
-  "1592": {"group": "villages", "draws": ["house_walls"]},
-  "1593": {"group": "villages", "draws": ["house_walls"]},
   "1596": {"group": "villages", "draws": ["house_walls"]},
   "1598": {"group": "villages", "draws": ["house_walls"]},
   "1599": {"group": "villages", "draws": ["house_walls"]},
