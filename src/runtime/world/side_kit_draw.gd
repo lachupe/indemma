@@ -541,7 +541,8 @@ static func site_facts(catalogue: MapCatalogue, sockets: Dictionary) -> Dictiona
 	for id: String in sockets:
 		var socket: Vector2 = sockets[id]
 		beds[id] = ModelFooting.storey_bed(catalogue, id, socket.x)
-	return {"beds": beds, "courses": planned_courses(catalogue, sockets)}
+	var courses := planned_courses(catalogue, sockets)
+	return {"beds": beds, "courses": courses, SharedSides.HOSTS: SharedSides.hosts(courses)}
 
 static func planned_courses(catalogue: MapCatalogue, sockets: Dictionary) -> Dictionary:
 	var result := {}
