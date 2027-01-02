@@ -388,7 +388,7 @@ func _ready() -> void:
 	actor.marks.set_bond(EntityView.Bond.SELF)
 	if GraphicsSettings.trial_lantern():
 		actor.set_carried_light(CarriedLight.TRIAL)
-		lighting.set_carried_light_color(CarriedLight.light_color(CarriedLight.TRIAL))
+		CarriedLight.apply_to(lighting, CarriedLight.TRIAL)
 	actor.visible = false
 	add_child(ghost)
 	ghost.configure(Color(0.62, 0.9, 1.0), "")

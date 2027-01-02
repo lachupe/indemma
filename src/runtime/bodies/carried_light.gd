@@ -86,6 +86,10 @@ const LANTERN_LIGHT := Color(1.0, 0.76, 0.44)
 const STAFF_LIGHT := Color(0.76, 0.88, 1.0)
 const GEM_LIGHT_BASE := Color(1.0, 0.90, 0.80)
 
+static func apply_to(lighting: MapLighting, entry: Dictionary) -> void:
+	var lantern: bool = entry.get("kind") == "light" and TypedRead.dict(entry, "params").get("style") == "lantern"
+	lighting.set_carried_light_color(light_color(entry), lantern)
+
 static func light_color(entry: Dictionary) -> Color:
 	if entry.is_empty():
 		return Color(-1.0, -1.0, -1.0)
