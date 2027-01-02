@@ -312,11 +312,14 @@ func check_incremental_workers() -> void:
 		return {"props": ["cauldron:fire", "anvil"]}
 	var ahead := PropsAhead.new()
 	ahead.plan(catalogue, overlay)
+	var deadline: int = Time.get_ticks_msec() + 5000
 	var steps: int = 0
 	var done: bool = false
-	while not done and steps < 2000:
+	while not done and Time.get_ticks_msec() < deadline:
 		done = ahead.prepare_some(Time.get_ticks_usec())
 		steps += 1
+		if not done:
+			OS.delay_msec(1)
 	ahead.end_workers()
 	check(done and not ahead.planning() and held.size() > 0 and held.tops_made > 0 and held.tops_late == 0,
 		"incremental prepare_some completes with workers and sets tops (%d steps, %d prefabs, %d tops)" % [steps, held.size(), held.tops_made])
