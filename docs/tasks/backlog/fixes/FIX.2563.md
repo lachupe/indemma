@@ -26,33 +26,17 @@ Outcome: the target key and a name give the game's target, the one the target fr
 ## Acceptance
 
 - Y, the name of someone in the room, Enter: that figure is the target and `$target` is its word.
-- A name nobody in the room answers to: no old target stays, `$target` keeps the word and the transcript says so.
+- A name nobody in the room answers to: `$target` is that word until the target changes, in a fight too, and the transcript says so.
 - Enter on the word as it stands changes nothing.
 
 ## Validation
 
 selection_target_smoke, last_teller_smoke, test_default_bindings.py
 
-## Decisions and evidence
-
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
-
-## Handoff / resume
-
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
-
 ## Facts found 2027-01-02
 
 - Y was `#prompt -value=$target target: #var target=$0`: it wrote only the variable `$target`; TargetState was never told.
-- Now `#target $0`. `#target WORD` with nobody here by that word drops the old pick and keeps the word in `$target`.
+- Now `#target $0`. `#target WORD` with nobody here by that word sets `$target` alone and leaves the pick (review finding T1: dropping it let the opponent take the word's place).
 - The session log holds no client commands, so the press itself cannot be seen there.
 
 ## The door key checked 2027-01-02
