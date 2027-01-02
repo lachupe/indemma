@@ -17,7 +17,7 @@ from bake.planes import building_size
 from bake.room_rules import model_doors
 from bake.room_rules.room_facts import words as room_words
 from bake.room_rules.side_records import house_type, kit_house
-from bake.shared import map_seed, paths
+from bake.shared import map_seed, outer_crowns, paths
 from bake.ways import way_records
 from tools.house_lab import burnt, homes, outer_homes, plain_houses
 
@@ -301,6 +301,14 @@ def listed_outer_homes() -> dict:
     return {space: overrides for space, _, overrides in outer_homes.OPEN_HOMES + outer_homes.OPERABLE_HOMES}
 
 
+def twice_drawn(inside: dict, rows: dict, numbers: dict, plots: dict, baked: dict) -> dict:
+    """The framed rooms whose census model would stand beside their own house. A home on a plot of its own (land_plots.json) keeps its census row as the stamp on the land: only where the plot names this room and replaces this very model, and the baked room has none."""
+    def stamp(key: str, space: str) -> bool:
+        plot = plots.get(space, {})
+        return plot.get("room") == numbers[key] and rows[key]["house_model"] in plot["replaces"] and baked[numbers[key]].get("house_model") == ""
+    return {key: space for key, space in inside.items() if not stamp(key, space)}
+
+
 class PlacesSeenFromOutside(unittest.TestCase):
     def baked(self, name: str) -> str:
         path = os.path.join(ROOT, "data", "world", name)
@@ -327,7 +335,19 @@ class PlacesSeenFromOutside(unittest.TestCase):
         rows = read_json("data", "overlays", "house_census.json")["rooms"]
         inside = {key: framed[numbers[key]] for key, row in rows.items()
                   if str(row.get("house_model", "")).startswith("res://data/house_kit/plain/") and numbers.get(key) in framed}
-        self.assertEqual(inside, {})
+        with gzip.open(self.baked("rooms.json.gz"), "rt", encoding="utf-8") as handle:
+            baked = json.load(handle)["rooms"]
+        self.assertEqual(twice_drawn(inside, rows, numbers, outer_crowns.land_plots(), baked), {})
+
+    def test_a_census_model_is_a_land_stamp_only_where_its_plot_replaces_it_and_the_bake_dropped_it(self) -> None:
+        rows, numbers = {"mume:1": {"house_model": "old.json"}}, {"mume:1": "7"}
+        plots, inside = {"space:hut": {"room": "7", "replaces": ["old.json"]}}, {"mume:1": "space:hut"}
+        self.assertEqual(twice_drawn(inside, rows, numbers, plots, {"7": {"house_model": ""}}), {})
+        for name, wrong_plots, baked in (("still drawn in the bake", plots, {"7": {"house_model": "old.json"}}), ("the bake says nothing of it", plots, {"7": {}}),
+                                         ("no plot", {}, {"7": {"house_model": ""}}), ("another model", {"space:hut": {"room": "7", "replaces": ["new.json"]}}, {"7": {"house_model": ""}}),
+                                         ("another room", {"space:hut": {"room": "8", "replaces": ["old.json"]}}, {"7": {"house_model": ""}})):
+            with self.subTest(name):
+                self.assertEqual(twice_drawn(inside, rows, numbers, wrong_plots, baked), inside)
 
     def test_a_place_in_the_open_is_drawn_by_a_stored_plan_of_its_census_row(self) -> None:
         rows = read_json("data", "overlays", "house_census.json")["rooms"]

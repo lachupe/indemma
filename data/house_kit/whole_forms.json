@@ -1377,6 +1377,7 @@
    "wall_corners": {"is": "wall", "ours": "one covering to the corners"},
    "lining_material": {"is": "plank", "ours": "the same boards within"},
    "lining_colour": {"is": "6f6250", "ours": "the same boards out of the light"},
+   "body": {"is": {"west": 8.46, "east": 8.46, "north": 8.46, "south": 6.4}, "ours": "the inn stands at the south-east corner: the blank south gable stops short of its walls and eaves"},
    "tall": {"is": 3.8, "ours": "room for the doorway and its beam, and lower than the inn beside it"},
    "roof_form": {"is": "gable", "ours": "a whole roof, unlike the inn's"},
    "roof_cover": {"is": {"main": "shingle", "patch": "light_shingle", "on": "east"}, "ours": "old shingles with one section laid anew, paler and without moss; the slope to the yard, where one sees it: someone \"has fixed a section of the roof\""},
