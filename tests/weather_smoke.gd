@@ -755,11 +755,11 @@ func ground_cover() -> void:
 	# Rain soaks the ground round the body, and it dries.
 	weather.receive("Char.Vitals", {"weather": "'"})
 	lighting.sky = SkyRule.OPEN
-	lighting.mix["rain"] = 1.0
+	lighting.set_weather("rain", 1.0)
 	for step: int in range(int(GroundCover.SOAK_SECONDS / 0.25) + 4): ground.advance(0.25)
 	check(ground.estimate("100").w > 0.95 and ground.estimate("102").w > 0.95, "Rain soaks the rooms round the body")
 	check(ground.estimate("104").w == 0.0, "and not beyond")
-	lighting.mix["rain"] = 0.0
+	lighting.set_weather("rain", 0.0)
 	for step: int in range(int(GroundCover.DRY_SECONDS / 2.0 / 0.25)): ground.advance(0.25)
 	var drying: float = ground.estimate("100").w
 	check(drying > 0.3 and drying < 0.7, "and dries over minutes: %.2f half way" % drying)
@@ -767,11 +767,11 @@ func ground_cover() -> void:
 	check(ground.estimate("100").w == 0.0, "until it is dry")
 	# A previewed rain soaks the ground while it is shown, and the game's dry ground comes back.
 	weather.set_preview("rain")
-	lighting.mix["rain"] = 1.0
+	lighting.set_weather("rain", 1.0)
 	for step: int in range(int(GroundCover.SOAK_SECONDS / 0.25) + 4): ground.advance(0.25)
 	check(ground.estimate("100").w > 0.9, "A previewed rain soaks the ground")
 	weather.stop_preview()
-	lighting.mix["rain"] = 0.0
+	lighting.set_weather("rain", 0.0)
 	ground.advance(0.25)
 	check(ground.estimate("100").w == 0.0, "and leaves no puddles in the game once it is over")
 	# The preview shows the same everywhere open.
@@ -833,11 +833,11 @@ func roof_snow() -> void:
 	check(ground.estimate("105").x == 0.0, "A report of no snow in the cold region is believed: %.2f" % ground.estimate("105").x)
 	weather.set_preview("snow")
 	lighting.sky = SkyRule.OPEN
-	lighting.mix["snow"] = 1.0
+	lighting.set_weather("snow", 1.0)
 	ground.advance(GroundCover.REFRESH + 0.1)
 	check(ground.estimate("100").x > 0.4 and ground.estimate("101").x > 0.4, "Snow falling round the body settles: %.2f" % ground.estimate("100").x)
 	check(ground.estimate("105").x == 0.0, "but not where MUME said there was none")
-	lighting.mix["snow"] = 0.0
+	lighting.set_weather("snow", 0.0)
 	weather.stop_preview()
 	ground.advance(GroundCover.REFRESH + 0.1)
 	check(ground.estimate("100").x == 0.0, "and none once it has stopped and nothing was reported")

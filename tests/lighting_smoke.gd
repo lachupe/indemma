@@ -298,12 +298,12 @@ func night_light_checks(lighting: MapLighting, catalogue: MapCatalogue, overlay:
 	var held_hours: Dictionary = lighting.hours.duplicate()
 	lighting.clock = WorldClock.new()
 	lighting.clock.set_preview(12.5, 0.0)
-	lighting.hours["daylight"] = 1.0
+	lighting.set_hour("daylight", 1.0)
 	lighting.snap(BakedRooms.OPEN)
 	lighting.apply_lamps(1.0)
 	check(not lamps[0].visible and is_zero_approx(lamps[0].light_energy) and lamps[1].visible, "A night light is dark by day, where another lamp burns")
-	lighting.hours["daylight"] = 0.0
-	lighting.hours["moon"] = 0.0
+	lighting.set_hour("daylight", 0.0)
+	lighting.set_hour("moon", 0.0)
 	lighting.snap(BakedRooms.OPEN)
 	lighting.apply_lamps(1.0)
 	check(lamps[0].visible and lighting.night_glow() > 0.98 and is_equal_approx(lamps[0].light_energy, lamps[1].light_energy * lighting.night_glow()),
@@ -781,7 +781,7 @@ func window_fill(lighting: MapLighting, catalogue: MapCatalogue, overlay: MapOve
 
 func window_light_checks(lighting: MapLighting, catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	var day: float = lighting.hours["daylight"]
-	lighting.hours["daylight"] = 1.0
+	lighting.set_hour("daylight", 1.0)
 	var bare: Dictionary = window_light(lighting, catalogue, overlay, "3", true, false)
 	var windowed: Dictionary = window_light(lighting, catalogue, overlay, "3")
 	var open_ambient: float = MapLighting.SKIES[BakedRooms.OPEN]["ambient"]
@@ -807,7 +807,7 @@ func window_light_checks(lighting: MapLighting, catalogue: MapCatalogue, overlay
 			"window light: no more sun than a sunlit room, and the sight of the outside stays the sunlit room's (instanced %s): %s against %s" % [
 				instanced, soft, sunlit])
 	stated_daylight_checks(lighting, catalogue, overlay, windowed)
-	lighting.hours["daylight"] = 0.0
+	lighting.set_hour("daylight", 0.0)
 	var night: Dictionary = window_light(lighting, catalogue, overlay, "3")
 	var dusk: Dictionary = window_light(lighting, catalogue, overlay, "3", true, false)
 	check(is_equal_approx(float(night["ambient"]), float(dusk["ambient"])) and night["colour"] == dusk["colour"],
@@ -816,7 +816,7 @@ func window_light_checks(lighting: MapLighting, catalogue: MapCatalogue, overlay
 		var stated: Dictionary = window_light(lighting, catalogue, overlay, room)
 		check(is_equal_approx(float(stated["ambient"]), float(dusk["ambient"])) and stated["colour"] == dusk["colour"],
 			"stated daylight: nothing by night in room %s: %s against %s" % [room, stated["ambient"], dusk["ambient"]])
-	lighting.hours["daylight"] = day
+	lighting.set_hour("daylight", day)
 
 
 func stated_daylight_checks(lighting: MapLighting, catalogue: MapCatalogue, overlay: MapOverlay, windowed: Dictionary) -> void:
@@ -1301,9 +1301,12 @@ func house_day_checks(lighting: MapLighting, catalogue: MapCatalogue, overlay: M
 	var clear_hours: Dictionary = lighting.hours.duplicate()
 	var clear_mix: Dictionary = lighting.mix.duplicate()
 	for state: Array in [["a clear noon", 1.0, 0.0, 0.0], ["a full moon", 0.0, 1.0, 0.0], ["dusk", 0.5, 0.0, 0.0], ["rain at noon", 1.0, 0.0, 0.8]]:
-		lighting.hours["daylight"] = state[1]
-		lighting.hours["moon"] = state[2]
-		lighting.mix["cloud"] = state[3]
+		var state_daylight: float = state[1]
+		lighting.set_hour("daylight", state_daylight)
+		var state_moon: float = state[2]
+		lighting.set_hour("moon", state_moon)
+		var state_cloud: float = state[3]
+		lighting.set_weather("cloud", state_cloud)
 		lighting.enter(catalogue, overlay, "31", true)
 		var open_air: float = lighting.sun.light_energy
 		lighting.enter(catalogue, overlay, house, true)
@@ -1362,9 +1365,12 @@ func day_strength_checks(lighting: MapLighting, catalogue: MapCatalogue, overlay
 	var noon: Dictionary = MapLighting.SKIES[BakedRooms.OPEN]
 	var clear_sky: Dictionary = lighting.mix.duplicate()
 	for dim: Array in [["a full moon", 0.0, 1.0, 0.0], ["dusk", 0.5, 0.0, 0.0], ["rain at noon", 1.0, 0.0, 0.8]]:
-		lighting.hours["daylight"] = dim[1]
-		lighting.hours["moon"] = dim[2]
-		lighting.mix["cloud"] = dim[3]
+		var dim_daylight: float = dim[1]
+		lighting.set_hour("daylight", dim_daylight)
+		var dim_moon: float = dim[2]
+		lighting.set_hour("moon", dim_moon)
+		var dim_cloud: float = dim[3]
+		lighting.set_weather("cloud", dim_cloud)
 		lighting.enter(catalogue, overlay, "31", true)
 		var own: float = float(lighting.current["sun"]) * RenderPath.sun_gain()
 		var share: float = (float(lighting.current["sun"]) + float(lighting.current["ambient"]) * 0.5) / (float(noon["sun"]) + float(noon["ambient"]) * 0.5)

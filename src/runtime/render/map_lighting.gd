@@ -124,7 +124,11 @@ const VOID_FOG_UNDER: float = 12.0
 const VOID_FOG_HEIGHT: float = 0.012
 const OUTSIDE_FILL: float = 0.8
 const SKY_KEYS: Array[String] = ["background", "zenith", "horizon", "fog_color", "exposure", "mist"]
-var current: Dictionary = {}
+var current: Dictionary = {}:
+	set(value):
+		current = value
+		_light_inputs += 1
+		_current_settled = false
 var shown: Dictionary = {}
 var sky_view: Dictionary = {}
 var _sky_current: Dictionary = {}
@@ -135,8 +139,37 @@ var eye_distance: float = 30.0
 
 var clock: WorldClock = null
 var weather: WeatherState = null
-var hours: Dictionary = {"daylight": 1.0, "twilight": 0.0, "warmth": 0.0, "moon": 0.0}
-var mix: Dictionary = {"cloud": 0.0, "rain": 0.0, "snow": 0.0, "storm": 0.0, "blizzard": 0.0, "fog": 0.0, "darkness": 0.0}
+var hours: Dictionary = {"daylight": 1.0, "twilight": 0.0, "warmth": 0.0, "moon": 0.0}:
+	set(value):
+		hours = value
+		_sky_inputs += 1
+var mix: Dictionary = {"cloud": 0.0, "rain": 0.0, "snow": 0.0, "storm": 0.0, "blizzard": 0.0, "fog": 0.0, "darkness": 0.0}:
+	set(value):
+		mix = value
+		_sky_inputs += 1
+		_mix_settled = false
+var _sky_inputs: int = 0
+var _light_inputs: int = 0
+var _mix_settled: bool = false
+var _current_settled: bool = false
+var _sky_settled: bool = false
+var _sky_goal_beyond: bool = false
+const RAIN_OF: Dictionary[String, float] = {"rain": 0.6, "storm": 1.0}
+
+func set_hour(part: String, value: float) -> void:
+	hours[part] = value
+	_sky_inputs += 1
+
+func set_weather(part: String, value: float) -> void:
+	mix[part] = value
+	_sky_inputs += 1
+	_mix_settled = false
+
+func set_shown(part: String, value: Variant) -> void:
+	current[part] = value
+	_light_inputs += 1
+	_current_settled = false
+
 var _weather_asked: Dictionary = {}
 var _weather_goal: Dictionary = {}
 var _weather_rate: float = WALKED_RESPONSE
@@ -341,6 +374,7 @@ func _apply_lighting(lighting: Dictionary) -> void:
 	sun.light_angular_distance = 0.0
 	lantern.light_color = _effective_lantern_color()
 	_applied_at = -INF
+	_flat_stale = true
 
 func _effective_lantern_color() -> Color:
 	if _carried_color.r < 0.0:
@@ -619,6 +653,8 @@ func snap(wanted: String) -> void:
 	follow_daylight(open_now)
 	current = target(sky, open_now).duplicate()
 	_sky_current = sky_goal(open_now, current).duplicate()
+	_sky_settled = false
+	_light_inputs += 1
 	_outside_sun = outside_sun(open_now, current)
 	_outside_open = 1.0 if open_sun_outside() else 0.0
 	_outside_share = 1.0 if outside_seen else 0.0
@@ -781,18 +817,25 @@ func advance(delta: float) -> void:
 	follow_weather(delta)
 	follow_flash(delta)
 	follow_ways_out()
+	var made: int = skies_made
 	var skies: Array = _skies()
 	var open_now: Dictionary = skies[0]
 	var wanted: Dictionary = skies[1]
+	if skies_made != made or _sky_beyond != _sky_goal_beyond:
+		_sky_goal_beyond = _sky_beyond
+		_current_settled = false
+		_sky_settled = false
 	var weight: float = clampf(1.0 - exp(-RESPONSE * delta), 0.0, 1.0)
 	follow_daylight(open_now)
 	_under = eased(_under, 0.0 if sky == BakedRooms.OPEN else 1.0, weight)
 	_outside_sun = eased(_outside_sun, outside_sun(open_now, wanted), weight)
 	_outside_open = eased(_outside_open, 1.0 if open_sun_outside() else 0.0, weight)
 	_outside_share = eased(_outside_share, 1.0 if outside_seen else 0.0, weight)
-	if current != wanted:
+	if not _current_settled:
 		ease_current(wanted, weight)
-	ease_toward(_sky_current, sky_goal(open_now, wanted), weight)
+	if not _sky_settled:
+		_sky_settled = ease_toward(_sky_current, sky_goal(open_now, wanted), weight)
+		_light_inputs += 1
 	follow_light_direction(delta)
 	_lamp_weight = clampf(1.0 - exp(-LAMP_RESPONSE * delta), 0.0, 1.0)
 	if _warm_view != null or _time - _applied_at >= REFRESH or (unlike_applied() and _moved()):
@@ -805,18 +848,29 @@ static func eased(from: float, to: float, weight: float) -> float:
 	return to if absf(next - to) <= SETTLED else next
 
 func ease_current(wanted: Dictionary, weight: float) -> void:
-	ease_toward(current, wanted, weight)
+	var settled: bool = ease_toward(current, wanted, weight)
+	_light_inputs += 1
+	_current_settled = settled
 
-static func ease_toward(held: Dictionary, wanted: Dictionary, weight: float) -> void:
+static func ease_toward(held: Dictionary, wanted: Dictionary, weight: float) -> bool:
+	var settled: bool = true
 	for key: String in wanted:
 		if not held.has(key):
 			held[key] = wanted[key]
 		elif held[key] is Color:
 			var goal: Color = wanted[key]
 			var next: Color = (held[key] as Color).lerp(goal, weight)
-			held[key] = goal if next.is_equal_approx(goal) else next
+			if next.is_equal_approx(goal):
+				held[key] = goal
+			else:
+				held[key] = next
+				settled = false
 		else:
-			held[key] = eased(float(held[key]), float(wanted[key]), weight)
+			var to: float = float(wanted[key])
+			var value: float = eased(float(held[key]), to, weight)
+			held[key] = value
+			settled = settled and value == to
+	return settled and held.size() == wanted.size()
 
 const STEADY: float = 0.001
 const STEADY_FLOOR: float = 0.0001
@@ -832,7 +886,6 @@ var _applied_over_void: bool = false
 var _applied_way_out: bool = false
 var _applied_level_out: bool = false
 var _applied_sky_beyond: bool = false
-var _applied_sky_current: Dictionary = {}
 var _applied_burst: float = 0.0
 var _lamps_bearer := Vector3(INF, INF, INF)
 var _lamps_under: float = -1.0
@@ -850,13 +903,11 @@ var _skies_made: Array = []
 var _skies_sky: String = ""
 var _skies_probe := PackedFloat64Array()
 var _skies_seen := PackedFloat64Array()
-var _skies_hours: Dictionary = {}
-var _skies_mix: Dictionary = {}
+var _skies_inputs: int = -1
 var _state_probe := PackedFloat64Array()
 var _applied_inputs := PackedFloat64Array()
-var _applied_hours: Dictionary = {}
-var _applied_mix: Dictionary = {}
-var _applied_current: Dictionary = {}
+var _applied_sky_inputs: int = -1
+var _applied_light_inputs: int = -1
 var _wanted_weather: Dictionary = {}
 var _sky_state: Dictionary = {}
 
@@ -876,11 +927,10 @@ func _skies() -> Array:
 	_skies_probe[9] = 1.0 if way_out else 0.0
 	_skies_probe[10] = 1.0 if level_out else 0.0
 	_skies_probe[11] = 1.0 if day_lit else 0.0
-	if _skies_made.is_empty() or sky != _skies_sky or _skies_probe != _skies_seen or hours != _skies_hours or mix != _skies_mix:
+	if _skies_made.is_empty() or sky != _skies_sky or _skies_probe != _skies_seen or _sky_inputs != _skies_inputs:
 		_skies_sky = sky
 		_skies_seen = _skies_probe.duplicate()
-		_skies_hours = hours.duplicate()
-		_skies_mix = mix.duplicate()
+		_skies_inputs = _sky_inputs
 		skies_made += 1
 		var open_now: Dictionary = outdoor()
 		_skies_made = [open_now, target(sky, open_now)]
@@ -917,7 +967,7 @@ func probe_state() -> void:
 
 func unlike_applied() -> bool:
 	probe_state()
-	return sky != _applied_sky or _state_probe != _applied_inputs or hours != _applied_hours or mix != _applied_mix or current != _applied_current or _sky_current != _applied_sky_current
+	return sky != _applied_sky or _state_probe != _applied_inputs or _sky_inputs != _applied_sky_inputs or _light_inputs != _applied_light_inputs
 
 func _state() -> PackedFloat64Array:
 	states_made += 1
@@ -962,12 +1012,10 @@ func _remember_applied() -> void:
 	_applied_way_out = way_out
 	_applied_level_out = level_out
 	_applied_sky_beyond = _sky_beyond
-	_applied_sky_current = _sky_current.duplicate()
 	probe_state()
 	_applied_inputs = _state_probe.duplicate()
-	_applied_hours = hours.duplicate()
-	_applied_mix = mix.duplicate()
-	_applied_current = current.duplicate()
+	_applied_sky_inputs = _sky_inputs
+	_applied_light_inputs = _light_inputs
 
 func keep_steady() -> void:
 	apply_sky(_applied_burst)
@@ -1135,10 +1183,17 @@ func warm_piece(next: Array) -> void:
 func follow_hours(delta: float) -> void:
 	var known: bool = clock != null and clock.known()
 	var weight: float = clampf(1.0 - exp(-TIME_RESPONSE * delta), 0.0, 1.0)
-	hours["daylight"] = eased(float(hours["daylight"]), clock.daylight() if known else 1.0, weight)
-	hours["twilight"] = eased(float(hours["twilight"]), clock.twilight() if known else 0.0, weight)
-	hours["warmth"] = eased(float(hours["warmth"]), clock.warmth() if known else 0.0, weight)
-	hours["moon"] = eased(float(hours["moon"]), clock.moon_glow() if known else 0.0, weight)
+	ease_hour("daylight", clock.daylight() if known else 1.0, weight)
+	ease_hour("twilight", clock.twilight() if known else 0.0, weight)
+	ease_hour("warmth", clock.warmth() if known else 0.0, weight)
+	ease_hour("moon", clock.moon_glow() if known else 0.0, weight)
+
+func ease_hour(part: String, wanted: float, weight: float) -> void:
+	var before: float = float(hours[part])
+	var next: float = eased(before, wanted, weight)
+	if next != before:
+		hours[part] = next
+		_sky_inputs += 1
 
 func weather_wanted() -> Dictionary:
 	var wanted: Dictionary = _wanted_weather
@@ -1147,7 +1202,7 @@ func weather_wanted() -> Dictionary:
 	if weather != null and weather.known:
 		var blizzard: bool = weather.blizzard()
 		wanted["cloud"] = weather.cloud_cover()
-		wanted["rain"] = 0.0 if blizzard else {"rain": 0.6, "storm": 1.0}.get(weather.sky, 0.0)
+		wanted["rain"] = 0.0 if blizzard else RAIN_OF.get(weather.sky, 0.0)
 		wanted["snow"] = 1.0 if weather.sky == "snow" or blizzard else 0.0
 		wanted["storm"] = 1.0 if weather.sky == "storm" or blizzard else 0.0
 		wanted["blizzard"] = 1.0 if blizzard else 0.0
@@ -1161,11 +1216,13 @@ func follow_weather(delta: float) -> void:
 	if _weather_goal.is_empty():
 		_weather_goal = wanted.duplicate()
 		_weather_asked = wanted.duplicate()
+		_mix_settled = false
 	if differs(wanted, _weather_asked):
 		_weather_asked = wanted.duplicate()
 		_asked_at = _time
 	if _asked_at >= 0.0 and (previewing or _time - _asked_at >= WEATHER_DELAY):
 		_weather_goal = _weather_asked.duplicate()
+		_mix_settled = false
 		if previewing:
 			_weather_rate = PREVIEW_RESPONSE
 		elif absf(_asked_at - _stepped_at) <= WALK_WINDOW:
@@ -1176,13 +1233,21 @@ func follow_weather(delta: float) -> void:
 	var weight: float = clampf(1.0 - exp(-_weather_rate * delta), 0.0, 1.0)
 	var foggy: float = clampf(1.0 - exp(-_weather_rate * FOG_SHARE * delta), 0.0, 1.0)
 	var slow: float = clampf(1.0 - exp(-DARKNESS_RESPONSE * delta), 0.0, 1.0)
-	if mix == _weather_goal:
+	if _mix_settled:
 		return
+	var settled: bool = mix.size() == _weather_goal.size()
 	for key: String in _weather_goal:
 		var rate: float = weight
 		if key == "darkness": rate = slow
 		elif key == "fog": rate = foggy
-		mix[key] = eased(float(mix[key]), float(_weather_goal[key]), rate)
+		var before: float = float(mix[key])
+		var goal: float = float(_weather_goal[key])
+		var next: float = eased(before, goal, rate)
+		if next != before:
+			mix[key] = next
+			_sky_inputs += 1
+		settled = settled and next == goal
+	_mix_settled = settled
 
 static func differs(a: Dictionary, b: Dictionary) -> bool:
 	for key: String in a:
@@ -1393,13 +1458,30 @@ func darkness() -> float:
 func tint() -> Color:
 	return shown.get("tint", Color(1.0, 1.0, 1.0))
 
+var _flat: Dictionary = {}
+var _flat_stale: bool = true
+var _flat_applied: int = -1
+var _flat_zoom: float = -1.0
+var _flat_shadows: bool = false
+var _flat_visible: bool = false
+var _flat_natural: bool = false
+
 func flat_light() -> Dictionary:
+	if not _flat_stale and applied == _flat_applied and zoom == _flat_zoom and sun.shadow_enabled == _flat_shadows \
+			and sun.visible == _flat_visible and land_natural == _flat_natural:
+		return _flat
+	_flat_stale = false
+	_flat_applied = applied
+	_flat_zoom = zoom
+	_flat_shadows = sun.shadow_enabled
+	_flat_visible = sun.visible
+	_flat_natural = land_natural
 	var ambient: Color = environment.ambient_light_color.srgb_to_linear() * environment.ambient_light_energy
 	var lit: bool = sun.visible and sun.light_energy > 0.0
 	var key := Color(0.0, 0.0, 0.0)
 	if lit:
 		key = sun.light_color.srgb_to_linear() * sun.light_energy
-	return {
+	_flat = {
 		"ambient": Vector3(ambient.r, ambient.g, ambient.b),
 		"sun": Vector3(key.r, key.g, key.b),
 		"way": sun.global_transform.basis.z.normalized(),
@@ -1407,6 +1489,7 @@ func flat_light() -> Dictionary:
 		"natural": land_natural,
 		"relief": 1.0 - closeness(),
 	}
+	return _flat
 
 func weather_presence() -> float:
 	if weather == null or not weather.known:

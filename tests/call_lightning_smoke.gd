@@ -158,7 +158,7 @@ func run() -> void:
 
 	# Where the sky does not reach in, no bolt (MUME refuses the spell there anyway).
 	view.bolt.visible = false
-	lighting.current["exposure"] = 0.0
+	lighting.set_shown("exposure", 0.0)
 	view.on_bolt_called(orc.global_position, 1.0)
 	check(not view.bolt.visible, "no bolt where the sky does not reach in")
 

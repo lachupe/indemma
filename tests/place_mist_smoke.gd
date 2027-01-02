@@ -160,19 +160,19 @@ func synthetic() -> void:
 	lighting.set_ground_mist("on")
 	await frames(2)
 	check(mist.place_sides.size() == 9 and mist.place_instance.visible, "On builds it again")
-	lighting.hours["daylight"] = 0.0
+	lighting.set_hour("daylight", 0.0)
 	await frames(2)
 	check(not mist.place_instance.visible and float(material.get_shader_parameter("opacity")) == 0.0 \
 			and mist.place_sides.size() == 9, "At night it is gone, without building anything again")
-	lighting.hours["daylight"] = 0.35
+	lighting.set_hour("daylight", 0.35)
 	await frames(2)
 	var at_dawn: float = float(material.get_shader_parameter("opacity"))
 	check(at_dawn > 0.0 and at_dawn < 1.0 and mist.place_instance.visible, "At dawn it comes back: %.2f" % at_dawn)
-	lighting.hours["daylight"] = 1.0
-	lighting.mix["fog"] = 0.55
+	lighting.set_hour("daylight", 1.0)
+	lighting.set_weather("fog", 0.55)
 	await frames(2)
 	check(not mist.place_instance.visible, "In the weather's fog it is gone")
-	lighting.mix["fog"] = 0.0
+	lighting.set_weather("fog", 0.0)
 	await frames(2)
 	check(mist.place_instance.visible, "and back once the fog has gone")
 	var knowledge := ProfileKnowledge.new()

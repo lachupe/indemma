@@ -118,8 +118,8 @@ func idle_light_checks(lighting: MapLighting, clock: WorldClock, weather: Weathe
 	check(drawn >= 0 and made(lighting.dome, "worked") - drawn <= 12, "and the dome's colours likewise: %d" % (made(lighting.dome, "worked") - drawn))
 
 	var sky_inputs: Dictionary[String, Callable] = {
-		"the hour": func() -> void: lighting.hours["twilight"] = 0.5,
-		"the weather": func() -> void: lighting.mix["cloud"] = 0.5,
+		"the hour": func() -> void: lighting.set_hour("twilight", 0.5),
+		"the weather": func() -> void: lighting.set_weather("cloud", 0.5),
 		"the sky's kind": func() -> void: lighting.sky = BakedRooms.UNDERGROUND,
 		"a cave's mouth": func() -> void: lighting.mouth = 0.35,
 		"an instance": func() -> void: lighting.in_instance = true,
@@ -139,7 +139,7 @@ func idle_light_checks(lighting: MapLighting, clock: WorldClock, weather: Weathe
 
 	var state_inputs: Dictionary[String, Callable] = {
 		"a flash": func() -> void: lighting.flash = 1.0,
-		"the shown light": func() -> void: lighting.current["ambient"] = 2.0,
+		"the shown light": func() -> void: lighting.set_shown("ambient", 2.0),
 		"the fixed sun": func() -> void: lighting.default_vector = Vector3(1.0, 1.0, 0.0).normalized(),
 		"the atmosphere": func() -> void: lighting.atmosphere_enhanced = not lighting.atmosphere_enhanced,
 		"the land's light": func() -> void: lighting.land_natural = not lighting.land_natural,

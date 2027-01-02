@@ -146,7 +146,7 @@ func drawn_light_never_darkens(lighting: MapLighting, enhanced: bool) -> void:
 			for daylight: float in [0.0, 0.3, 0.7, 1.0]:
 				lighting.hours = {"daylight": daylight, "twilight": 0.0, "warmth": warmth, "moon": moon}
 				var plain: Dictionary = drawn_light(lighting)
-				lighting.hours["twilight"] = WorldClock.TWILIGHT_SHARE
+				lighting.set_hour("twilight", WorldClock.TWILIGHT_SHARE)
 				var lifted: Dictionary = drawn_light(lighting)
 				for key: String in plain:
 					var before: float = plain[key]

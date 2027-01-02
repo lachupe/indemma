@@ -107,12 +107,12 @@ func run() -> void:
 	check_lantern_warmth(lighting, lantern, [lit_torch, ruby, staff, {"kind": "staff", "params": {"glow": CarriedLight.LANTERN_LIGHT}}])
 	lighting.weather = WeatherState.new()
 	root.add_child(lighting.weather)
-	lighting.hours["daylight"] = 0.0
+	lighting.set_hour("daylight", 0.0)
 	check(lighting.lantern_need() == 1.0, "no symbol yet (offline): lit")
 	for pair: Array in [["artificial", 1.0], ["dark", 0.0], ["moon", 0.25], ["sun", 0.7]]:
 		lighting.weather.light = str(pair[0])
 		check(is_equal_approx(lighting.lantern_need(), float(pair[1])), "the symbol %s at night: %s (%s)" % [pair[0], pair[1], lighting.lantern_need()])
-	lighting.hours["daylight"] = 1.0
+	lighting.set_hour("daylight", 1.0)
 	lighting.weather.light = "sun"
 	check(lighting.lantern_need() == 0.0, "the sun by day: no light needed")
 	lighting.weather.free()
