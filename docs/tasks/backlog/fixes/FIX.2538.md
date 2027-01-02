@@ -6,7 +6,10 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "the stream runs into an opening of the wall"}
+topic_plan: "self"
+fast_check: "mallorn_city_smoke"
+deep_check: "the picture at 21959"
 ---
 
 # FIX.2538 — The fountain stream of Caras Galadhon ends straight at the foot of the rampart south of 21959
