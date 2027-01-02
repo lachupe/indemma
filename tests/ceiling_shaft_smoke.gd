@@ -73,7 +73,7 @@ func run() -> void:
 			if grain.y > 0:
 				smeared.append("%s: %d faces" % [id, grain.y])
 		var roofed: bool = covered_above(laid.catalogue, id)
-		var foot: float = foot_tone(ceiling, hole)
+		var foot: float = foot_tone(ceiling, hole, lids)
 		if not roofed:
 			open.append(id)
 		var nearest: float = INF
@@ -196,7 +196,8 @@ func buried(map: MapCatalogue, view: MapRoomView) -> bool:
 		rooms.append(other)
 	return rooms.all(func(id: String) -> bool: return BakedRooms.look_sky(map, id) == BakedRooms.UNDERGROUND)
 
-func foot_tone(ceiling: MeshInstance3D, hole: Rect2) -> float:
+func foot_tone(ceiling: MeshInstance3D, hole: Rect2, lids: Array[Lid]) -> float:
+	var head: float = lids.map(func(lid: Lid) -> float: return lid.height).max()
 	var lowest: float = INF
 	var tone: float = 1.0
 	var around: Rect2 = hole.grow(0.01)
@@ -207,7 +208,8 @@ func foot_tone(ceiling: MeshInstance3D, hole: Rect2) -> float:
 		var order: PackedInt32Array = arrays[Mesh.ARRAY_INDEX] if arrays[Mesh.ARRAY_INDEX] != null else PackedInt32Array(range(points.size()))
 		for t: int in range(0, order.size() - 2, 3):
 			var held: Array[Vector3] = [points[order[t]], points[order[t + 1]], points[order[t + 2]]]
-			if not held.all(func(at: Vector3) -> bool: return around.has_point(Vector2(at.x, at.z)) and on_rim(at, hole)):
+			if not held.all(func(at: Vector3) -> bool: return around.has_point(Vector2(at.x, at.z)) and on_rim(at, hole)) \
+				or not held.any(func(at: Vector3) -> bool: return absf(at.y - head) < 0.01):
 				continue
 			for k: int in range(3):
 				if held[k].y < lowest and not tones.is_empty():
