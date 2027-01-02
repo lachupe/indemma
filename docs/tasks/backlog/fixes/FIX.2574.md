@@ -12,28 +12,24 @@ verification: {}
 # FIX.2574 — Bash on the action bar still goes out when your picked target is lost: exact_target_smoke is red on main
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: found by the Bugfixes session on 2027-01-02 while testing FIX.2563; not reported by the user.
+Outcome: with a lost pick (TargetState.lost) a slot that needs a target sends nothing, as Hit already does; or, if a bare bash at the opponent is wanted there, the test says so.
+Depends on: none
+Constraints: a lost pick sends nothing (the wording of exact_target_smoke, FEAT.719).
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: none new
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The picked target dies while another creature fights the player: bash on the bar sends nothing.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+exact_target_smoke, action_cutover_smoke.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+`exact_target_smoke` fails "a slot that names the target sends nothing" on main c625f2ff3c. Likely cause, read and not run: ActionButtons.resolve_aim() answers "foe_or_obstacle" (bash, burning hands, fireball in data/ui/skills.json) with an empty word and no error when there is no target, so the bare command is sent; "foe" does the same. The branch came with FEAT.942 (0dcd9ae8ad).
 
 ## Handoff / resume
 
