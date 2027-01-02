@@ -12,6 +12,9 @@ from unittest import mock
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "tools")]
 
+from bake.edges import frames as edge_frames  # noqa: E402
+from bake.room_rules.room_facts.layout import Layout  # noqa: E402
+from bake.room_rules.side_records import geometry  # noqa: E402
 from bake.shared import manifest, outer_crowns  # noqa: E402
 from bake.tools import place_walls_census  # noqa: E402
 from bake.ways import way_records  # noqa: E402
@@ -326,6 +329,7 @@ class WholeHouses(unittest.TestCase):
         return roof_pending(said, self.world.rooms[room]["sky"], self.baked_readings, self.current_readings)
 
     def test_a_house_fills_one_roofed_room_and_nothing_else_draws_it(self):
+        layout = whole_houses.room_rects(laid_town.WORLD)
         others = [self.world.bree, self.world.fornost, self.world.room_crowns, self.world.towers]
         baked = {room for plot in laid_town.baked("edges.json.gz")["plots"] for room in plot["rooms"]} - set(self.shared)
         head, _ = place_walls_census.read_pieces(str(laid_town.WORLD / "side_pieces.bin"))
@@ -334,7 +338,11 @@ class WholeHouses(unittest.TestCase):
             room = row["rooms"][0]
             with self.subTest(room=room):
                 rect = self.frames[row["frame"]]["rooms"][room]
-                self.assertEqual(rect[2:4], self.plans[room]["size"])
+                size = layout["sizes"].get(room, (1.0, 1.0))
+                self.assertEqual([edge_frames.laid(value) for value in size], self.plans[room]["size"])
+                centre = layout["centres"].get(room, (rect[0] + rect[2] / 2, rect[1] + rect[3] / 2))
+                placed = Layout({room: {"centre": centre, "size": size}})
+                self.assertEqual(rect[:4], edge_frames.laid_rect(*geometry.piece_rect(placed, room)))
                 self.assertFalse(any(room in table for table in others) or room in baked)
                 self.assertNotIn(room, inside_only)
                 if self.roof_to_come(room):
