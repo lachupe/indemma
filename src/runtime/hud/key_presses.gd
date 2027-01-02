@@ -12,7 +12,8 @@ extends RefCounted
 #   1. a key that no bound combo names (with exactly its modifiers) runs its binding on press;
 #   2. a key a bound combo names waits: let go while the combo's other key is down it runs the combo, and the other key
 #      gives nothing more of its own (pressed again beside the key still held, the combo runs again); let go otherwise
-#      it runs its own binding, only if no other key was pressed while it was down (Hold.spoiled);
+#      it runs its own binding; a key that is not its combo's other key pressed over it sends it at once, before
+#      that key's own command (the user, 2027-01-02, ADR 0625), so rolled keys lose no step;
 #   3. an event word overrides the rule: `press:KEY` runs on press always, `release:KEY` on its release, `hold:KEY` on
 #      press with its command told the release (the Hold's end: HeldKeys);
 #   4. every press taken gets exactly one release (HeldKeys): its key up, a modifier of its chord up, or cancel();
@@ -53,6 +54,7 @@ func press(event: InputEventKey, context: String, keyboard_owner: String = "") -
 	var binding: Dictionary = bindings.press_binding(context, event)
 	var on_release: String = bindings.release_command(context, event)
 	var member: bool = context == InputBindings.PLAY and is_member(event)
+	out["run"].append_array(_overtaken(event))
 	if binding.is_empty() and on_release.is_empty() and not member:
 		held.spoil()
 		return out
@@ -129,6 +131,19 @@ func combo_of(one: InputEventKey, other: InputEventKey) -> String:
 	return ""
 
 ## A hold ended: its end handlers told, and its release command.
+func _overtaken(event: InputEventKey) -> Array[Dictionary]:
+	var run: Array[Dictionary] = []
+	if InputBindings.Chord.modifier_of(event.keycode) != KEY_NONE:
+		return run
+	for hold: HeldKeys.Hold in held.holds:
+		if not hold.collected or hold.ran or hold.spoiled or not combo_of(hold.press, event).is_empty():
+			continue
+		hold.ran = true
+		var command: String = str(bindings.press_binding(hold.context, hold.press).get("command", ""))
+		if not command.is_empty():
+			run.append({"command": command, "context": hold.context, "hold": null})
+	return run
+
 func _finish(hold: HeldKeys.Hold, cancelled: bool) -> Array[Dictionary]:
 	var run: Array[Dictionary] = []
 	hold.finish(cancelled)

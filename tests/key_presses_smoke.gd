@@ -152,19 +152,24 @@ func rules() -> void:
 	presses.press(down("E"), play)
 	check(commands_of(presses.release(up("W"))) == ["wield pounding"], "W let go first: the combo")
 	check(commands_of(presses.release(up("E"))).is_empty(), "and E nothing of its own")
-	# Two waiting keys no combo joins: the one pressed over runs nothing, the later its own.
 	presses.press(down("Q"), play)
-	presses.press(down("W"), play)
-	check(commands_of(presses.release(up("Q"))).is_empty(), "Q, W pressed over it: nothing")
+	check(commands_of(presses.press(down("W"), play)) == ["down"], "W pressed over Q, not its combo's other key: Q runs at once")
+	check(commands_of(presses.release(up("Q"))).is_empty(), "Q let go: nothing more")
 	check(commands_of(presses.release(up("W"))) == ["north"], "W, nothing pressed over it: its own")
-	# A key in no combo pressed while a member waits runs at once; the member, no longer alone, gives nothing.
 	presses.press(down("W"), play)
-	check(commands_of(presses.press(down("D"), play)) == ["east"], "D while W waits: on press")
+	check(commands_of(presses.press(down("D"), play)) == ["north", "east"], "D while W waits: W first, then D, in the order pressed")
 	presses.release(up("D"))
-	check(commands_of(presses.release(up("W"))).is_empty(), "and W nothing when let go")
+	check(commands_of(presses.release(up("W"))).is_empty(), "and W nothing more when let go")
 	presses.press(down("W"), play)
-	presses.press(down("X"), play)
-	check(commands_of(presses.release(up("W"))).is_empty(), "an unbound key pressed over W counts too")
+	check(commands_of(presses.press(down("X"), play)) == ["north"], "an unbound key pressed over W sends W too")
+	check(commands_of(presses.release(up("W"))).is_empty(), "once")
+	presses.release(up("X"))
+	var sent: Array[String] = []
+	for key: String in ["W", "A", "W", "D", "W"]:
+		sent.append_array(commands_of(presses.press(down(key), play)))
+	for key: String in ["W", "A", "D"]:
+		sent.append_array(commands_of(presses.release(up(key))))
+	check(sent.count("north") >= 2 and sent.has("west") and sent.has("east"), "keys rolled over each other lose no step: %s" % [sent])
 	# A chord in no combo runs on every press while its modifier stays down.
 	var alt: InputEventKey = down("Alt")
 	alt.alt_pressed = true
