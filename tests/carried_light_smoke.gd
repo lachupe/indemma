@@ -23,12 +23,15 @@ func carried(view: EntityView) -> Array[Node]:
 	return view.find_children(EntityView.BodyProps.CARRIED_MOUNT, "", true, false)
 
 func check_lantern_warmth(lighting: MapLighting, lantern: Dictionary, other_lights: Array[Dictionary]) -> void:
+	var key: String = "%s/light_lantern_warmth" % GraphicsSettings.SECTION
+	var saved: Variant = ProjectSettings.get_setting(key, null)
 	var original: Color = CarriedLight.LANTERN_LIGHT.srgb_to_linear()
 	var energy: float = lighting.lantern.light_energy
 	var reach: float = lighting.lantern.omni_range
 	CarriedLight.apply_to(lighting, CarriedLight.TRIAL)
 	for warmth: float in [0.0, 0.15, 0.5, 1.0]:
-		lighting._apply_lighting(GraphicsSettings.lighting_for("enhanced", "forward_plus", {"light_lantern_warmth": warmth}))
+		check(GraphicsSettings.set_live_lighting("lantern_warmth", warmth), "apply lantern warmth through live settings")
+		lighting.refresh_lighting()
 		var shown: Color = lighting.lantern.light_color
 		var linear: Color = shown.srgb_to_linear()
 		check(is_equal_approx(linear.get_luminance(), original.get_luminance())
@@ -43,8 +46,11 @@ func check_lantern_warmth(lighting: MapLighting, lantern: Dictionary, other_ligh
 	CarriedLight.apply_to(lighting, {})
 	var fallback: Color = lighting.lantern.light_color
 	CarriedLight.apply_to(lighting, CarriedLight.look("lantern", {"kind": "lantern"}, "belt", false))
-	lighting._apply_lighting(GraphicsSettings.lighting_for("enhanced", "forward_plus", {"light_lantern_warmth": 0.0}))
+	check(GraphicsSettings.set_live_lighting("lantern_warmth", 0.0), "select Neutral with the lantern unlit")
+	lighting.refresh_lighting()
 	check(lighting.lantern.light_color == fallback, "an unlit lantern keeps the prompt fallback")
+	ProjectSettings.set_setting(key, saved)
+	lighting.refresh_lighting()
 
 func run() -> void:
 	var sorter := ItemClassifier.new()
