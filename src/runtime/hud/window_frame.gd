@@ -158,12 +158,14 @@ static func remember(panel: Control) -> void:
 static func bounds_of(panel: Control, over: Rect2 = Rect2()) -> Rect2:
 	var fallback: Rect2 = panel.get_viewport_rect() if panel.is_inside_tree() else Rect2(Vector2.ZERO, Vector2(1600, 900))
 	var span: Rect2 = over if over.has_area() else Rect2(panel.global_position, panel.size)
-	return bounds_in(WindowPlace.hud_of(panel), fallback, bool(panel.get_meta(ABOVE_BARS, false)), span.position.x, span.end.x)
+	var wide_left: bool = panel.has_meta(WindowPlace.WIDE) or panel is SettingsWindow
+	return bounds_in(WindowPlace.hud_of(panel), fallback, bool(panel.get_meta(ABOVE_BARS, false)), span.position.x, span.end.x, wide_left)
 
-static func bounds_in(board: Hud, fallback: Rect2, above_bars: bool = false, from_x: float = -INF, to_x: float = INF) -> Rect2:
+static func bounds_in(board: Hud, fallback: Rect2, above_bars: bool = false, from_x: float = -INF, to_x: float = INF, wide_left: bool = false) -> Rect2:
 	if board != null and board.screen != Vector2.ZERO:
 		var right: float = floorf(board.window_right())
-		var left: float = minf(ceilf(board.window_left()), right)
+		var left_raw: float = board.settings_region().position.x if wide_left else board.window_left()
+		var left: float = minf(ceilf(left_raw), right)
 		var bottom: float = board.screen.y
 		if above_bars:
 			bottom = clampf(board.window_floor(from_x, to_x), 0.0, board.screen.y)

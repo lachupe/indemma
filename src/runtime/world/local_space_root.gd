@@ -783,7 +783,7 @@ static func unstretch_by(view: MapRoomView, stretch: Vector2, scale: float = 1.0
 			if walk is Node3D:
 				carry = (walk as Node3D).basis * carry
 			walk = walk.get_parent()
-		thing.basis = carry.inverse() * (DeckShape.turned(thing, carry, back) if thing.get_parent() == props else back) * carry * thing.basis
+		thing.basis = carry.inverse() * (DeckShape.turned(str(thing.name), thing.basis, carry, back) if thing.get_parent() == props else back) * carry * thing.basis
 	for way: WayObject in WayObject.of_view(view):
 		way.unstretch(back)
 	for child: Node in view.get_children():

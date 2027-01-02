@@ -1,6 +1,8 @@
 class_name CommandRunner
 extends RefCounted
 
+const RoomContentsScript = preload("res://src/runtime/session/room_contents.gd")
+
 signal config_imported(files: PackedStringArray)
 
 # Where a Command meets the game (TODO 9.7, FEAT.365; CONTEXT.md: Command, Alias, Binding, Client command, Prompted
@@ -37,16 +39,22 @@ var engine := CommandEngine.new()
 var prompt := PromptField.new()
 var prompt_openers: Dictionary[String, Callable] = {}
 var tell_candidates := LastTeller.Candidates.new()
-## The Hold of the key binding now running (FEAT.478: a `hold:` binding's command is told its release through it,
-## HeldKeys.Hold.on_end()); null for anything else (a typed line, a click, a menu entry).
 var holding: HeldKeys.Hold = null
-var dialog: KeysDialog = null
+var bindings_page: BindingsPage = null
+var slots_page: SlotsPage = null
+var aliases_page: AliasesPage = null
+var actions_page: ActionsPage = null
+var line_rules_page: LineRulesPage = null
+var variables_page: VariablesPage = null
+var files_page: RulesFilesPage = null
+var slot_popover: SlotPopover = null
 var copy_reset: CharCopyResetDialog = null
 var docs_dialog: ClientDocsDialog = null
 var setup_dialog: SetupDialog = null
 var paths := PathTeller.new()
-## Opens the editor where it stands: the Settings window's Keys and aliases tab (MainMenu.build_places()).
 var open_keys: Callable
+var open_settings_tab: Callable
+var open_keymap_view: Callable
 ## The rules' folder: Godot's user folder, a test's, or a script run's scratch one (ScriptRun, FIX.697).
 var root: String = ScriptRun.players(InputProfile.ROOT)
 ## The character whose profile is laid ("" for none) and what loading said, once.
@@ -56,7 +64,7 @@ var character_display_name: String = ""
 var problems: PackedStringArray = []
 ## The figure picked when $target was last set by the player: a pick since makes $target the game's again.
 var _target_pick: int = -1
-## Whether `$target` was filled from the fight's target (as against typed by the player with #var).
+var _target_at: float = -INF
 var _target_synced: bool = false
 ## The label of the alias button being edited in the Prompted field, "" when one is added.
 var _editing_button: String = ""
@@ -77,6 +85,7 @@ var _bound_about: Dictionary = {}
 var _way_menu: PopupMenu = null
 var _way_commands: Array[String] = []
 var _way_place: Dictionary[String, String] = {}
+var _way_target_door: Dictionary[String, String] = {}
 
 func _init(explorer_ports: Contexts) -> void:
 	HeldNodes.own(self)
@@ -477,7 +486,7 @@ func put_slot(args: String, context: Dictionary) -> void:
 				engine.said.emit("#slot %d: -ask is for a command cell (NAME=COMMAND)." % number, true)
 				return
 			var skill: String = rest.to_lower()
-			row.put(place, skill)
+			ports.ui.hud.action_bar.put_skill_unique(number, skill)
 			engine.said.emit("Slot %d: %s." % [number, skill if not skill.is_empty() else "empty"], false)
 			return
 	engine.said.emit("#slot wants a slot number, 1 to %d, while the skill cells stand." % FightKeys.last_slot(cell_rows()), true)
@@ -626,6 +635,15 @@ func release() -> void:
 	examine_popup = null
 	inspector = null
 	# A cell's question still open holds a lambda of this runner (run_cell()).
+	if slot_popover != null and is_instance_valid(slot_popover):
+		if slot_popover.is_inside_tree():
+			slot_popover.close()
+		else:
+			slot_popover.end_capture()
+		if slot_popover.manage_requested.is_connected(open_slot_workbench):
+			slot_popover.manage_requested.disconnect(open_slot_workbench)
+		slot_popover.bind(null, [], null, null)
+	slot_popover = null
 	prompt.handler = Callable()
 	if _poll.timeout.is_connected(poll_rules):
 		_poll.timeout.disconnect(poll_rules)
@@ -799,9 +817,11 @@ func _begin() -> void:
 	if targets == null:
 		return
 	var pick: int = targets.selected
-	if pick == _target_pick and not _target_synced and engine.vars.has("target"):
+	var at: float = targets.target_at
+	if pick == _target_pick and at == _target_at and not _target_synced and engine.vars.has("target"):
 		return
 	_target_pick = pick
+	_target_at = at
 	var word: String = targets.target_word()
 	if word.is_empty():
 		engine.vars.erase("target")
@@ -839,6 +859,12 @@ func game_var(name: String) -> Variant:
 	if CommandEngine.read_only(name):
 		return read_only_value(name)
 	match name:
+		"selected":
+			return ports.ui.combat.targets.selection_word() if ports.ui.combat != null and ports.ui.combat.targets != null else ""
+		"selected_kind":
+			return str(ports.ui.combat.targets.selection_kind()) if ports.ui.combat != null and ports.ui.combat.targets != null else ""
+		"effort", "cast_effort":
+			return ports.ui.hud.stats.effort_now() if ports.ui.hud != null and ports.ui.hud.stats != null else ""
 		"follower":
 			return ports.ui.hud.orders.address() if ports.ui.hud != null and ports.ui.hud.orders != null else "followers"
 		"me":
@@ -869,10 +895,28 @@ func current_pick() -> int:
 	return ports.ui.combat.targets.selected if ports.ui.combat != null else -1
 
 ## `#var target=...` typed or bound: it stands until the target changes (_begin()).
-func on_var_set(name: String, _value: String, _context: Dictionary) -> void:
+func on_var_set(name: String, value: String, context: Dictionary) -> void:
 	if name == "target":
 		_target_pick = current_pick()
+		_target_at = ports.ui.combat.targets.target_at if ports.ui.combat != null and ports.ui.combat.targets != null else -INF
 		_target_synced = false
+	elif name == "door" and ports.ui.combat != null and ports.ui.combat.targets != null:
+		var clean_door: String = value.strip_edges()
+		if clean_door.is_empty() or clean_door.to_lower() == "exit":
+			if ports.ui.combat.targets.selection_is_door():
+				ports.ui.combat.targets.clear_selection()
+			return
+		var dir: String = TypedRead.text(context, "dir")
+		if dir.is_empty():
+			var parts: PackedStringArray = clean_door.split(" ", false)
+			if not parts.is_empty():
+				dir = DoorStateScript.direction_of(parts[parts.size() - 1])
+		ports.ui.combat.targets.select_thing(TargetState.KIND_DOOR, {
+			"word": clean_door,
+			"raw_word": clean_door,
+			"title": clean_door,
+			"dir": dir,
+		})
 
 func ask(args: String, context: Dictionary) -> void:
 	var colon: int = args.find(":")
@@ -1020,12 +1064,65 @@ func bindings() -> InputBindings:
 	return ports.ui.hud.bindings
 
 var _first_click: Dictionary[String, Variant] = {}
+var _mouse_holds: Dictionary[int, HeldKeys.Hold] = {}
 
 ## A mouse press on the view: the play context's Binding for it run, true; false where none binds it (the view's own
 ## handling goes on: the camera, the room menu, the minimap) or a window is under the pointer (plain UI).
+func cancel_mouse_holds() -> void:
+	var held: Array[HeldKeys.Hold] = []
+	for btn: int in _mouse_holds:
+		held.append(_mouse_holds[btn])
+	_mouse_holds.clear()
+	for hold: HeldKeys.Hold in held:
+		hold.finish(true)
+
+func has_mouse_holds() -> bool:
+	return not _mouse_holds.is_empty()
+
+func _run_mouse_command(command: String, context: Dictionary, hold: HeldKeys.Hold = null) -> void:
+	if hold == null:
+		run(command, context)
+		return
+	var prev: HeldKeys.Hold = holding
+	holding = hold
+	run(command, context)
+	holding = prev
+
+func _track_mouse_hold(button_index: int, context_name: String) -> HeldKeys.Hold:
+	if _mouse_holds.has(button_index):
+		_mouse_holds[button_index].finish(true)
+	var mhold := HeldKeys.Hold.new()
+	mhold.context = context_name
+	mhold.since = Time.get_ticks_msec()
+	if input_controller != null and input_controller.presses_of().held.is_empty() and _mouse_holds.is_empty():
+		input_controller.presses_of().owner = input_controller.keyboard_owner()
+	_mouse_holds[button_index] = mhold
+	return mhold
+
 func mouse(button: InputEventMouseButton) -> bool:
-	if not button.pressed:
+	if bindings_page != null and bindings_page.is_visible_in_tree() and (bindings_page.capture.capturing or bindings_page.capture.mouse_pad.armed):
 		return false
+	if not button.pressed:
+		var handled: bool = false
+		if _mouse_holds.has(button.button_index):
+			var ended: HeldKeys.Hold = _mouse_holds[button.button_index]
+			_mouse_holds.erase(button.button_index)
+			ended.finish(false)
+			handled = true
+		if ports.ui.pickers_open() or ports.ui.profile_open() or input_controller.before_play():
+			return handled
+		var rel_input: String = InputBindings.of_mouse(button)
+		if not rel_input.is_empty():
+			var global_rel: Array = bindings().mouse_binding_in(InputBindings.GLOBAL, rel_input, true)
+			if global_rel[0] and not str(global_rel[1]).is_empty():
+				run(str(global_rel[1]), {"point": button.position})
+				return true
+			if not WorldPointer.covered(ports.ui.viewport()):
+				var play_rel: Array = bindings().mouse_binding_in(InputBindings.PLAY, rel_input, true)
+				if play_rel[0] and not str(play_rel[1]).is_empty():
+					run(str(play_rel[1]), {"point": button.position})
+					return true
+		return handled
 	var first: Dictionary[String, Variant] = {}
 	if button.button_index == MOUSE_BUTTON_LEFT:
 		if button.double_click:
@@ -1033,7 +1130,19 @@ func mouse(button: InputEventMouseButton) -> bool:
 		_first_click = {}
 	if ports.ui.pickers_open() or ports.ui.profile_open():
 		return false
-	if (first.is_empty() and WorldPointer.covered(ports.ui.viewport())) or input_controller.before_play():
+	if input_controller.before_play():
+		return false
+	var global_input: String = InputBindings.of_mouse(button)
+	if not global_input.is_empty():
+		var global_bound: Array = bindings().mouse_binding_in(InputBindings.GLOBAL, global_input, false)
+		if global_bound[0]:
+			var global_cmd: String = str(global_bound[1])
+			if not global_cmd.is_empty() and not (global_cmd in InputBindings.CAMERA_BUTTONS):
+				var global_ctx: Dictionary = {"point": button.position}
+				var mhold: HeldKeys.Hold = _track_mouse_hold(button.button_index, InputBindings.GLOBAL) if str(global_bound[2]) == "hold" else null
+				_run_mouse_command(global_cmd, global_ctx, mhold)
+			return true
+	if first.is_empty() and WorldPointer.covered(ports.ui.viewport()):
 		return false
 	if button.button_index == MOUSE_BUTTON_LEFT and input_controller.flee_held():
 		return false
@@ -1057,23 +1166,26 @@ func mouse(button: InputEventMouseButton) -> bool:
 			and object_at(point, false, {}) == OWN_FIGURE:
 		own_card.press(point)
 	var command: String = ""
+	var when: String = ""
 	var found: bool = false
 	for input: String in [InputBindings.of_mouse(button, on), InputBindings.of_mouse(button)] if not on.is_empty() else [InputBindings.of_mouse(button)]:
 		if input.is_empty():
 			continue
-		var bound: Array = mouse_binding(input)
+		var bound: Array = bindings().mouse_binding_in(InputBindings.PLAY, input, false)
 		if bound[0]:
 			if str(bound[1]) in InputBindings.CAMERA_BUTTONS:
 				return false
 			if button.button_index == MOUSE_BUTTON_RIGHT and bindings().camera_button(button) == MOUSE_BUTTON_RIGHT and not profile_binds(input):
 				return false
 			found = true
-			command = bound[1]
+			command = str(bound[1])
+			when = str(bound[2])
 			break
 	if not found or command.is_empty():
 		return found
 	ports.ui.viewport().gui_release_focus()
-	run(command, context)
+	var hold: HeldKeys.Hold = _track_mouse_hold(button.button_index, InputBindings.PLAY) if when == "hold" else null
+	_run_mouse_command(command, context, hold)
 	return true
 
 ## The figure of the room `args` names (`2.orc`, as `examine` counts), else the clicked one when `args` is empty or
@@ -1088,13 +1200,51 @@ func figure_of(args: String, context: Dictionary) -> int:
 	return ports.session.room_chars.nth_answering(str(target["word"]), TypedRead.int_of(target, "index"))
 
 func select(args: String, context: Dictionary) -> void:
+	if context.has("loot") or context.has("thing") or context.has("item"):
+		_select_room_item(args, context)
+		if context.has("loot") or context.has("thing"):
+			card("", context)
+		return
 	var id: int = figure_of(args, context)
 	if id >= 0:
 		input_controller.select_figure(id)
-	elif context.has("loot") or context.has("thing"):
-		card("", context)
+	elif args.strip_edges().to_lower() == "self" and ports.ui.combat != null:
+		ports.ui.combat.targets.select_self()
+	elif args.strip_edges().to_lower() == "clear" and ports.ui.combat != null:
+		ports.ui.combat.targets.clear_selection()
 	else:
 		engine.said.emit("#select: no such figure here.", true)
+
+func _room_item_info(args: String, context: Dictionary) -> Dictionary:
+	var raw_word: String = args.strip_edges()
+	if raw_word.is_empty():
+		raw_word = TypedRead.text(context, "item")
+	var thing_idx: int = TypedRead.int_of(context, "thing", -1)
+	var title: String = ""
+	if context.has("loot") and context["loot"] is Dictionary:
+		var loot_row: Dictionary = context["loot"]
+		title = TypedRead.text(loot_row, "name", TypedRead.text(loot_row, "line"))
+		if raw_word.is_empty():
+			raw_word = TypedRead.text(loot_row, "target")
+	elif thing_idx >= 0 and session_controller != null and session_controller.readers != null:
+		var obj: Dictionary = session_controller.readers.room_contents.object_at(thing_idx)
+		if not obj.is_empty():
+			title = InfoBar.thing_name(obj)
+	var word: String = TargetState.qualify_word(TargetState.KIND_ROOM_ITEM, raw_word)
+	return {
+		"kind": TargetState.KIND_ROOM_ITEM,
+		"word": word,
+		"raw_word": raw_word,
+		"title": title if not title.is_empty() else raw_word,
+		"thing": thing_idx,
+	}
+
+func _select_room_item(args: String, context: Dictionary) -> void:
+	if ports.ui.combat == null or ports.ui.combat.targets == null:
+		return
+	var info: Dictionary = _room_item_info(args, context)
+	if not str(info["word"]).is_empty() or TypedRead.int_of(info, "thing", -1) >= 0:
+		ports.ui.combat.targets.select_thing(TargetState.KIND_ROOM_ITEM, info)
 
 ## #cycle LIST typed or run from a button (a key's press is KeyPresses' own): the toggle, to the list's partner.
 func cycle(args: String, _context: Dictionary) -> void:
@@ -1143,8 +1293,22 @@ func change(args: String, _context: Dictionary) -> void:
 
 func target(args: String, context: Dictionary) -> void:
 	var word: String = args.strip_edges().to_lower()
+	if word.is_empty() and on_marker(context):
+		ground_loot.open()
+		return
 	var why: String = ""
-	if word.is_empty() or word in TARGET_WORDS:
+	if context.has("loot") or context.has("thing") or (context.has("item") and (word.is_empty() or word == str(context["item"]).to_lower())):
+		var info: Dictionary = _room_item_info(args, context)
+		if ports.ui.combat == null or str(info["word"]).is_empty():
+			why = "nothing to target here"
+		else:
+			ports.ui.combat.targets.target_thing(TargetState.KIND_ROOM_ITEM, info)
+	elif context.has("dir") and context.has("door"):
+		var door_dir: String = TypedRead.text(context, "dir")
+		var door_word: String = ("%s %s" % [TypedRead.text(context, "door"), door_dir]).strip_edges()
+		if ports.ui.combat != null and not door_word.is_empty():
+			ports.ui.combat.targets.target_thing(TargetState.KIND_DOOR, {"word": door_word, "raw_word": door_word, "title": door_word, "dir": door_dir})
+	elif word.is_empty() or word in TARGET_WORDS:
 		why = input_controller.target(word)
 	else:
 		var id: int = figure_of(args, context)
@@ -1230,6 +1394,7 @@ func clear_place_context() -> void:
 		_way_menu.clear()
 		_way_commands.clear()
 		_way_place.clear()
+		_way_target_door.clear()
 
 func door_menu() -> PopupMenu:
 	return _way_menu
@@ -1280,6 +1445,7 @@ func _open_way_menu(one: Dictionary, word: String, dir: String, state: String, p
 	_way_menu.clear()
 	_way_commands.clear()
 	_way_place.clear()
+	_way_target_door.clear()
 	_way_menu.add_separator("%s (%s)" % [word, dir] if not dir.is_empty() else word)
 	var door_row_ui: DoorRow = ports.ui.hud.doors
 	for action: Dictionary in DoorRow.ACTIONS:
@@ -1298,6 +1464,10 @@ func _open_way_menu(one: Dictionary, word: String, dir: String, state: String, p
 	var full_door: String = ("%s %s" % [word, dir]).strip_edges()
 	_way_commands.append("#var door=" + full_door)
 	_way_menu.add_item("Set as current door", set_id)
+	var tgt_id: int = _way_commands.size()
+	_way_target_door = {"dir": dir, "door": word}
+	_way_commands.append("#target")
+	_way_menu.add_item("Set as combat target", tgt_id)
 	var catalogue: MapCatalogue = ports.map.catalogue() if ports.map != null else null
 	if land_zones != null and catalogue != null and not here.is_empty() and not dir.is_empty():
 		var slug: String = land_zones.place_for_entrance(catalogue, here, dir)
@@ -1313,6 +1483,9 @@ func _on_way_menu_item(id: int) -> void:
 	if id < 0 or id >= _way_commands.size():
 		return
 	var cmd: String = _way_commands[id]
+	if cmd == "#target" and not _way_target_door.is_empty():
+		target("", _way_target_door)
+		return
 	if cmd.is_empty():
 		return
 	run_bound(cmd, _way_place if cmd == "#place" else {})
@@ -1338,16 +1511,21 @@ func right_click(point: Vector2) -> bool:
 static func on_marker(context: Dictionary) -> bool:
 	return context.has("loot") and TypedRead.dict(context, "loot").is_empty()
 
+func _thing_word(thing_index: int) -> String:
+	if thing_card == null or thing_card.containers == null or thing_card.containers.contents == null:
+		return ""
+	var contents: RoomContentsScript = thing_card.containers.contents
+	var word: String = contents.target_for(thing_index)
+	if word.is_empty() and session_controller != null and session_controller.readers != null:
+		word = LootRows.plain_target(contents.objects, thing_index, session_controller.readers.classifier())
+	return word
+
+func select_thing_by_index(thing_index: int) -> void:
+	var word: String = _thing_word(thing_index)
+	_select_room_item(word, {"thing": thing_index, "item": word})
+
 func thing_press(thing_index: int, press: InputEventMouseButton) -> bool:
-	var word: String = ""
-	if thing_card != null and thing_card.containers != null and thing_card.containers.contents != null:
-		word = str(thing_card.containers.contents.call("target_for", thing_index))
-		if word.is_empty():
-			var raw_obj: Variant = thing_card.containers.contents.call("object_at", thing_index)
-			var obj: Dictionary = TypedRead.dict_of(raw_obj)
-			word = str(obj.get("target", obj.get("keyword", "")))
-			if word.is_empty():
-				word = InfoBar.thing_name(obj)
+	var word: String = _thing_word(thing_index)
 	return item_press({"point": ports.ui.viewport().get_mouse_position(), "thing": thing_index, "item": word}, press)
 
 func item_press(context: Dictionary, press: InputEventMouseButton) -> bool:
@@ -1536,8 +1714,7 @@ func load_rules(character: String, display_name: String = "") -> void:
 	_stamps = rules_stamps()
 	for line: String in problems:
 		ports.ui.console.write_to("info", "Rules: " + line, "#c4a000")
-	if dialog != null:
-		dialog.character_label = character_display_name
+	_sync_page_labels()
 
 func mark_cells() -> void:
 	if ports.ui.hud == null:
@@ -1582,8 +1759,8 @@ func rules_saved(answer: RuleSave.Answer) -> void:
 		mark_cells()
 		ports.ui.console.write_to("info", "Rules: %s was changed outside too and is read again." % answer.path.get_file())
 	main_menu.lay_keys(main_menu.key_profile())
-	if not answer.taken.is_empty() and dialog != null and dialog.visible:
-		dialog.refresh.call_deferred()
+	if not answer.taken.is_empty():
+		refresh_client_pages.call_deferred()
 
 func rules_stamps() -> Dictionary[String, String]:
 	var stamps: Dictionary[String, String] = {}
@@ -1652,8 +1829,7 @@ func reload_settled() -> void:
 	_reload_waits = false
 	_reload_says = false
 	reload(say)
-	if dialog != null:
-		dialog.refresh()
+	refresh_client_pages()
 
 func file_in_folder(args: String, fallback: String, writing: bool) -> String:
 	var name: String = args.strip_edges()
@@ -1722,9 +1898,15 @@ func export_file(args: String) -> void:
 	DirAccess.make_dir_recursive_absolute(path.get_base_dir())
 	var written: Error = AtomicFile.write_text(path, engine.core.all_text() + ("\n" + engine.character.all_text() if not engine.character.character.is_empty() else ""))
 	if written != OK:
-		engine.said.emit("#export: %s cannot be written (%s)." % [ProjectSettings.globalize_path(path), error_string(written)], true)
+		var err_msg: String = "#export: %s cannot be written (%s)." % [ProjectSettings.globalize_path(path), error_string(written)]
+		engine.said.emit(err_msg, true)
+		if files_page != null:
+			files_page.reload_status.text = err_msg
 		return
-	engine.said.emit("Rules written to %s." % ProjectSettings.globalize_path(path), false)
+	var ok_msg: String = "Rules written to %s." % ProjectSettings.globalize_path(path)
+	engine.said.emit(ok_msg, false)
+	if files_page != null:
+		files_page.reload_status.text = ok_msg
 
 func load_map(path: String) -> void:
 	var map_picker: FileDialog = ports.ui.map_picker
@@ -1759,8 +1941,18 @@ func open_standing(there: bool, path: String) -> void:
 		return
 	var told: String = paths.tell("Rules file", path)
 	engine.said.emit(told, false)
-	if dialog != null:
-		dialog.note.text = told
+	if files_page != null:
+		files_page.reload_status.text = told
+	var active_shells: Array[RuleEditorShell] = [
+		bindings_page.shell if bindings_page != null and bindings_page.is_visible_in_tree() else null,
+		aliases_page.shell if aliases_page != null and aliases_page.is_visible_in_tree() else null,
+		actions_page.shell if actions_page != null and actions_page.is_visible_in_tree() else null,
+		line_rules_page.shell if line_rules_page != null and line_rules_page.is_visible_in_tree() else null,
+		variables_page.shell if variables_page != null and variables_page.is_visible_in_tree() else null,
+	]
+	for page_shell: RuleEditorShell in active_shells:
+		if page_shell != null:
+			page_shell.set_status(told, &"good")
 
 func window(args: String, _values: Dictionary) -> void:
 	var windows: WindowRegistry = ports.ui.hud.menu.windows
@@ -1807,30 +1999,268 @@ func comms_settings() -> String:
 		drawer.settings_bar.visible = not drawer.settings_bar.visible
 	return ""
 
-func open_dialog() -> void:
+func open_dialog(tab: String = "") -> void:
+	if not tab.is_empty() and open_settings_tab.is_valid():
+		var target: String = SettingsWindow.BINDINGS
+		match tab:
+			"slots": target = SettingsWindow.SLOTS
+			"aliases": target = SettingsWindow.ALIASES
+			"actions": target = SettingsWindow.ACTIONS
+			"gags": target = SettingsWindow.LINE_RULES
+			"vars": target = SettingsWindow.VARIABLES
+			"files": target = SettingsWindow.FILES
+		open_settings_tab.call(target)
+		return
 	if open_keys.is_valid():
 		open_keys.call()
 		return
-	if keys_page().get_parent() == null:
-		ports.ui.hud.add_popup(dialog)
-		DialogStack.join(dialog, dialog.close)
-	dialog.open()
+	if open_settings_tab.is_valid():
+		open_settings_tab.call(SettingsWindow.BINDINGS)
 
-func keys_page() -> KeysDialog:
-	if dialog == null:
-		dialog = KeysDialog.new()
-		dialog.bindings = ports.ui.hud.bindings
-		dialog.asked.connect(on_dialog_asked)
-		dialog.file_asked.connect(open_rules_file)
-	dialog.engine = engine
-	dialog.character_label = character_display_name
-	dialog.slots_page.bind(cell_rows(), engine, ports.ui.hud.bindings, ports.ui.hud.quick)
-	return dialog
+func _sync_page_labels() -> void:
+	if bindings_page != null:
+		bindings_page.character_label = character_display_name
+	if aliases_page != null:
+		aliases_page.character_label = character_display_name
+	if actions_page != null:
+		actions_page.character_label = character_display_name
+	if line_rules_page != null:
+		line_rules_page.character_label = character_display_name
+	if variables_page != null:
+		variables_page.character_label = character_display_name
+	if files_page != null:
+		files_page.character_label = character_display_name
+
+func refresh_client_pages() -> void:
+	_sync_page_labels()
+	if bindings_page != null and bindings_page.is_visible_in_tree():
+		bindings_page.refresh()
+	if slots_page != null and slots_page.is_visible_in_tree():
+		slots_page.refresh()
+	if aliases_page != null and aliases_page.is_visible_in_tree():
+		aliases_page.refresh()
+	if actions_page != null and actions_page.is_visible_in_tree():
+		actions_page.refresh()
+	if line_rules_page != null and line_rules_page.is_visible_in_tree():
+		line_rules_page.refresh()
+	if variables_page != null and variables_page.is_visible_in_tree():
+		variables_page.refresh()
+	if files_page != null and files_page.is_visible_in_tree():
+		files_page.refresh()
+
+func ensure_bindings_page() -> BindingsPage:
+	if bindings_page == null:
+		bindings_page = BindingsPage.new()
+		bindings_page.file_asked.connect(open_rules_file)
+		bindings_page.guide_asked.connect(open_client_docs)
+		bindings_page.keymap_asked.connect(func() -> void:
+			if open_keymap_view.is_valid():
+				open_keymap_view.call())
+	bindings_page.slot_name_of = _slot_name_of
+	bindings_page.bind(engine, ports.ui.hud.bindings, character_display_name)
+	return bindings_page
+
+func ensure_slots_page() -> SlotsPage:
+	if slots_page == null:
+		slots_page = SlotsPage.new()
+	slots_page.bind(cell_rows(), engine, ports.ui.hud.bindings, ports.ui.hud.quick, ports.ui.hud.action_bar)
+	return slots_page
+
+func ensure_aliases_page() -> AliasesPage:
+	if aliases_page == null:
+		aliases_page = AliasesPage.new()
+		aliases_page.file_asked.connect(open_rules_file)
+		aliases_page.guide_asked.connect(open_client_docs)
+		aliases_page.assign_slot_asked.connect(assign_alias_to_slot)
+		aliases_page.bind_key_asked.connect(bind_alias_to_key)
+	aliases_page.usages_of = _alias_usages
+	aliases_page.bind(engine, character_display_name)
+	return aliases_page
+
+func ensure_actions_page() -> ActionsPage:
+	if actions_page == null:
+		actions_page = ActionsPage.new()
+		actions_page.file_asked.connect(open_rules_file)
+		actions_page.guide_asked.connect(open_client_docs)
+		actions_page.assign_switch_asked.connect(assign_action_switch_to_slot)
+	actions_page.bind(engine, character_display_name)
+	return actions_page
+
+func ensure_line_rules_page() -> LineRulesPage:
+	if line_rules_page == null:
+		line_rules_page = LineRulesPage.new()
+		line_rules_page.file_asked.connect(open_rules_file)
+	line_rules_page.bind(engine, character_display_name)
+	return line_rules_page
+
+func ensure_variables_page() -> VariablesPage:
+	if variables_page == null:
+		variables_page = VariablesPage.new()
+		variables_page.file_asked.connect(open_rules_file)
+	variables_page.bind(engine, character_display_name)
+	return variables_page
+
+func ensure_files_page() -> RulesFilesPage:
+	if files_page == null:
+		files_page = RulesFilesPage.new()
+		files_page.file_asked.connect(open_rules_file)
+		files_page.asked.connect(on_dialog_asked)
+		files_page.rules_changed.connect(rules_file_changed)
+		files_page.slots_copy_requested.connect(copy_character_slots)
+		files_page.bindings_reset_asked.connect(func() -> void:
+			reset_bindings(func(words: String) -> void:
+				refresh_client_pages()
+				if files_page != null:
+					files_page.reset_done(words)))
+	var played: Dictionary = main_menu.key_profile() if main_menu != null else {}
+	var has_scripts: bool = scripts != null
+	files_page.bind(engine,
+		(func() -> bool: return scripts.allowed) if has_scripts else Callable(),
+		(func(on: bool) -> void: scripts.switch(on)) if has_scripts else Callable(),
+		(func() -> int: return scripts.runs.size()) if has_scripts else Callable(),
+		(func() -> void: scripts.stop_all("stopped from Settings")) if has_scripts else Callable(),
+		root, character_display_name, str(played.get("class", "")), str(played.get("race", "")), character_labels())
+	return files_page
+
+func ensure_slot_popover() -> SlotPopover:
+	if slot_popover == null:
+		slot_popover = SlotPopover.new()
+		slot_popover.manage_requested.connect(open_slot_workbench)
+		ports.ui.hud.mount(slot_popover, Hud.Mount.OVERLAY, slot_popover.close)
+	slot_popover.bind(ports.ui.hud.action_bar, cell_rows(), engine, ports.ui.hud.bindings)
+	return slot_popover
 
 func open_slot(number: int) -> void:
-	var page: KeysDialog = keys_page()
-	open_dialog()
-	page.show_slot(number)
+	var popover: SlotPopover = ensure_slot_popover()
+	popover.open_for(number, ports.ui.hud.action_bar.cell_rect_of(number))
+
+func open_slot_workbench(number: int) -> void:
+	var page: SlotsPage = ensure_slots_page()
+	if open_settings_tab.is_valid():
+		open_settings_tab.call(SettingsWindow.SLOTS)
+	page.refresh()
+	page.pick(number)
+
+func _first_free_slot_number() -> int:
+	for row: ActionButtons in cell_rows():
+		if row == null:
+			continue
+		var free_place: int = row.first_free()
+		if free_place >= 0:
+			return row.first_slot + free_place
+	return 1
+
+func _slot_name_of(slot_num: int) -> String:
+	for row: ActionButtons in cell_rows():
+		if row == null:
+			continue
+		if slot_num >= row.first_slot and slot_num < row.first_slot + row.places:
+			var entry: Dictionary = row.entry_at(slot_num - row.first_slot)
+			if entry.is_empty():
+				return "(empty)"
+			return str(entry.get("name", entry.get("label", "")))
+	return ""
+
+func _alias_usages(alias_name: String) -> PackedStringArray:
+	var needle: String = alias_name.strip_edges().to_lower()
+	var out: PackedStringArray = []
+	if needle.is_empty():
+		return out
+	for row: ActionButtons in cell_rows():
+		if row == null:
+			continue
+		for entry: Dictionary in row.entries:
+			var cmd: String = str(entry.get("command", "")).strip_edges()
+			if _command_calls_alias(cmd, needle):
+				out.append("Slot %d" % (row.first_slot + row.place_of(entry)))
+	if engine != null:
+		var all_binds: Dictionary = engine.effective_bindings()
+		var keys: Array = all_binds.keys()
+		keys.sort()
+		for k: Variant in keys:
+			var key_str: String = str(k)
+			var bound: Array = all_binds[k]
+			if _command_calls_alias(str(bound[0]).strip_edges(), needle):
+				out.append(InputBindings.shown_key(key_str))
+	return out
+
+static func _command_calls_alias(command: String, needle: String) -> bool:
+	if command.is_empty():
+		return false
+	for part: String in CommandEngine.split_commands(command, true):
+		if part.strip_edges().get_slice(" ", 0).to_lower() == needle:
+			return true
+	return false
+
+func assign_alias_to_slot(alias_name: String) -> void:
+	var clean: String = alias_name.strip_edges()
+	if clean.is_empty():
+		return
+	var page: SlotsPage = ensure_slots_page()
+	open_slot_workbench(_first_free_slot_number())
+	var idx: int = page.hold_names.find(SlotsPage.ALIAS_PREFIX + clean)
+	if idx >= 0:
+		page.holds.select(idx)
+		page.holds.item_selected.emit(idx)
+	else:
+		page.customize_as_command()
+		page.label_field.text = clean
+		page.command_field.text = clean
+
+func bind_alias_to_key(alias_name: String) -> void:
+	var clean: String = alias_name.strip_edges()
+	if clean.is_empty():
+		return
+	var page: BindingsPage = ensure_bindings_page()
+	if open_settings_tab.is_valid():
+		open_settings_tab.call(SettingsWindow.BINDINGS)
+	page.open_for_command(clean)
+
+func assign_action_switch_to_slot(action_label: String) -> void:
+	var clean: String = action_label.strip_edges()
+	if clean.is_empty():
+		return
+	var page: SlotsPage = ensure_slots_page()
+	open_slot_workbench(_first_free_slot_number())
+	var switch_cmd: String = "#action !" + clean
+	var idx: int = page.hold_names.find(SlotsPage.SWITCH_PREFIX + switch_cmd)
+	if idx >= 0:
+		page.holds.select(idx)
+		page.holds.item_selected.emit(idx)
+	else:
+		page.customize_as_command()
+		page.label_field.text = clean
+		page.command_field.text = switch_cmd
+
+func copy_character_slots(from_character: String, to_character: String) -> void:
+	var store: ProfileStore = ports.session.profiles() if ports != null and ports.session != null else null
+	if store == null or ports.ui == null or ports.ui.hud == null:
+		return
+	var from_slug: String = ""
+	var to_slug: String = ""
+	for entry: Dictionary in store.list():
+		var slug: String = str(entry.get("slug", ""))
+		var full: Dictionary = store.load_profile(slug)
+		var played_key: String = InputProfile.slug(ProfileStore.plays_of(full) if not full.is_empty() else slug)
+		if played_key == InputProfile.slug(from_character):
+			from_slug = slug
+		if played_key == InputProfile.slug(to_character):
+			to_slug = slug
+	if from_slug.is_empty() or to_slug.is_empty() or from_slug == to_slug:
+		return
+	var live: Dictionary = ports.session.profile() if ports.session != null else {}
+	var dst: Dictionary = live if not live.is_empty() and TypedRead.text(live, "slug") == to_slug else store.load_profile(to_slug)
+	if dst.is_empty():
+		return
+	var err: Error = store.copy_groups(dst, from_slug, PackedStringArray([ProfileStore.GROUP_ACTION_BAR]), false)
+	if err != OK:
+		engine.said.emit("Could not copy action bar slots (%s)." % error_string(err), true)
+		return
+	for row: ActionButtons in cell_rows():
+		if row != null and TypedRead.text(row.profile, "slug") == to_slug:
+			row.open_profile(store, dst)
+	if slots_page != null:
+		slots_page.refresh()
 
 func on_dialog_asked(what: String) -> void:
 	match what:
@@ -1846,8 +2276,7 @@ func open_client_docs(tab_index: int = 0) -> void:
 		docs_dialog.config_root = func() -> String: return root
 		docs_dialog.imported.connect(func(files: PackedStringArray) -> void:
 			reload(true)
-			if dialog != null:
-				dialog.refresh()
+			refresh_client_pages()
 			if setup_dialog != null and setup_dialog.visible:
 				setup_dialog.page.imported(files)
 			config_imported.emit(files)
@@ -1864,8 +2293,7 @@ func open_setup() -> void:
 		setup_dialog.own_asked.connect(open_client_docs.bind(ClientDocsDialog.IMPORT_TAB))
 		setup_dialog.done.connect(func(_words: String) -> void:
 			reload(true)
-			if dialog != null:
-				dialog.refresh())
+			refresh_client_pages())
 	var played: Dictionary = main_menu.key_profile()
 	setup_dialog.open(root, engine.character.character, str(played.get("class", "")), str(played.get("race", "")))
 
@@ -1889,10 +2317,10 @@ func open_copy_reset() -> void:
 		ports.ui.hud.add_popup(copy_reset)
 		DialogStack.join(copy_reset, copy_reset.close)
 		copy_reset.changed.connect(rules_file_changed)
+		copy_reset.slots_copy_requested.connect(copy_character_slots)
 		copy_reset.bindings_reset_asked.connect(func() -> void:
 			reset_bindings(func(words: String) -> void:
-				if dialog != null:
-					dialog.refresh()
+				refresh_client_pages()
 				copy_reset.done(words)))
 		copy_reset.ai_docs_asked.connect(func() -> void:
 			copy_reset.close()
@@ -1905,8 +2333,7 @@ func rules_file_changed(character: String, _words: String) -> void:
 	if InputProfile.slug(character) != InputProfile.slug(engine.character.character):
 		return
 	reload(true)
-	if dialog != null:
-		dialog.refresh()
+	refresh_client_pages()
 
 func reset_bindings(then: Callable = Callable()) -> void:
 	var stood: Dictionary[String, Dictionary] = {}

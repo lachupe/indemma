@@ -4,6 +4,7 @@ extends RefCounted
 
 const WorldSurfaceScript = preload("res://src/shared/map/world_surface.gd")
 const WorldTerrainScript = preload("res://src/runtime/world/world_terrain.gd")
+const TreeFoliage = preload("res://src/runtime/rooms/tree_foliage.gd")
 
 var ports: Contexts
 var map_match: MapMatch
@@ -114,7 +115,7 @@ static func played_files() -> PackedStringArray:
 		if path.begins_with("res://"):
 			out.append(path)
 	var drawn: PackedStringArray = CultureFloors.pictures() + CaveShellDraw.pictures() + RockSkin.pictures() + CaveWallArt.pictures() + LandMaterials.pictures()
-	drawn += WallSurfaces.pictures() + MallornCity.pictures() + HouseScans.pictures() + PackedStringArray(LandTable.GROUND_MAPS.values())
+	drawn += WallSurfaces.pictures() + MallornCity.pictures() + HouseScans.pictures() + PackedStringArray(LandTable.GROUND_MAPS.values()) + TreeFoliage.files()
 	for path: String in drawn:
 		if path.begins_with("res://") and not path in out:
 			out.append(path)
@@ -410,6 +411,7 @@ func watch_startup() -> void:
 				else:
 					var made: Vector2i = tiles.progress()
 					startup.count("tiles", made.x, made.y)
+					startup.tell("tiles", tiles.phase_label())
 			if startup.state_of("distant") == "running":
 				var distant: Vector2i = ports.map.window().horizon.progress()
 				if ports.map.window().horizon.making_any():

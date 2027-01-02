@@ -38,7 +38,7 @@ static func build_segments(view: MapRoomView, catalogue: MapCatalogue, side: int
 		view.side_kits[side] = str(piece[ShellFacts.KIT])
 		view.open_sides[side] = bool(piece[ShellFacts.OPENING])
 		view.mouth_sides[side] = bool(piece[ShellFacts.MOUTH])
-		view.building_sides[side] = bool(piece[ShellFacts.BUILDING])
+		view.building_sides[side] = view.building_beside(side, piece[ShellFacts.ROOMS])
 		view.wide_sides[side] = bool(piece[ShellFacts.WIDE])
 		view.door_entries[side] = piece[ShellFacts.ENTRY] as Dictionary
 		view.door_faces[side] = int(piece[ShellFacts.FACES])
@@ -82,7 +82,7 @@ static func build_segments(view: MapRoomView, catalogue: MapCatalogue, side: int
 	view.cave_sides[side] = str(summary.get(ShellFacts.CAVE, ""))
 	view.open_sides[side] = bool(closed[ShellFacts.OPENED])
 	view.mouth_sides[side] = bool(summary.get(ShellFacts.MOUTH, false))
-	view.building_sides[side] = bool(summary.get(ShellFacts.BUILDING, false))
+	view.building_sides[side] = view.building_beside(side, summary.get(ShellFacts.ROOMS))
 	view.door_entries[side] = summary.get(ShellFacts.ENTRY, {})
 	view.doors_away[side] = bool(summary.get(ShellFacts.AWAY, false))
 	view.wide_sides[side] = bool(summary.get(ShellFacts.WIDE, false))

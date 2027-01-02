@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import numpy as np
 
+from bake.shared import land_mask
 from bake.shared.grid import FINE
 from bake.water.water_verdict import BAND, CELL_LINE_TOL, CHANNEL_LEAST, CHANNEL_MARGIN, _window_min, deck_mask, link_fault, outline_faults, water_links
 
@@ -145,7 +146,8 @@ def _let_go(land, final, sheet, drop):
     want = np.array([np.nanmax(np.where(final[max(j - 1, 0):j + 2, max(i - 1, 0):i + 2] > 0, sheet[max(j - 1, 0):j + 2, max(i - 1, 0):i + 2], np.nan))
                      for j, i in zip(js.tolist(), is_.tolist())], np.float32) + OUTLINE_RISE
     want = np.where(np.isfinite(want), want, land[js, is_].astype(np.float32))
-    land[js, is_] = np.maximum(land[js, is_].astype(np.float32), f16_up(want)).astype(land.dtype)
+    shore = np.maximum(land[js, is_].astype(np.float32), f16_up(want))
+    land_mask.write_points(land, js, is_, shore, floor=f16_up(want))
     final[js, is_] = 0
     return len(js)
 

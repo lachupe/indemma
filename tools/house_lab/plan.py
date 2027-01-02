@@ -129,6 +129,7 @@ class Fixture:
     entered: bool = True
     gable_glass: bool = True
     mended: tuple[str, ...] = ()
+    mended_on: str = ""
 
     @property
     def abut(self) -> tuple[str, ...]:

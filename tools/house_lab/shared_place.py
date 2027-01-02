@@ -9,6 +9,7 @@ from typing import NamedTuple
 
 from bake.room_rules.side_records import plot_house
 from bake.shared.grid import LEVEL_HEIGHT
+from bake.shared.keys import room_key
 from tools.house_lab import checks, whole_plan
 from tools.house_lab import parts as P
 
@@ -133,7 +134,7 @@ def shaped(row: dict) -> None:
 def checked(row: dict, forms: dict, frames: dict, records: dict, drawn: dict[str, list[Drawer]]) -> list[Building]:
     """One row held against the world as it is: a building of one room, or the two halves of one."""
     shaped(row)
-    numbers = {f"mume:{record['look']['server_id']}": room for room, record in records.items() if record.get("look", {}).get("server_id")}
+    numbers = {room_key(None, record["look"]["server_id"]): room for room, record in records.items() if record.get("look", {}).get("server_id")}
     found = [placed(row, key, numbers, forms, frames) for key in row["rooms"]]
     rooms = frames[row["frame"]]["rooms"]
     if set(rooms) == set(found):

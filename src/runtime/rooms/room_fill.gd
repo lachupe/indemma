@@ -33,20 +33,21 @@ class Batch:
 		made.resize(rooms.size())
 		_make = make_of
 
-	func make(k: int) -> void:
+	func make(k: int) -> bool:
 		_lock.lock()
 		var task: Callable = _make
 		if not _halted:
 			_running += 1
 		_lock.unlock()
 		if not task.is_valid():
-			return
+			return false
 		made[k] = task.call(ids[k])
 		_lock.lock()
 		_running -= 1
 		if _halted and _running == 0:
 			_idle.post()
 		_lock.unlock()
+		return true
 
 	func halt() -> void:
 		_lock.lock()
@@ -69,18 +70,22 @@ class WallBatch:
 		var end: int = mini((share + 1) * CLOSE_SHARE, ids.size())
 		var out := WallColumns.Folded.new()
 		for k: int in range(share * CLOSE_SHARE, end):
-			if not made[k] is RoomWalls:
-				make(k)
-			if not made[k] is RoomWalls:
+			if made[k] == null and not make(k):
 				return
+			if made[k] == null:
+				out.add_unmade()
+				continue
 			var walls: RoomWalls = made[k]
 			out.add(walls)
 			made[k] = null
 		folded[share] = out
 
-	func store(walls: WallColumns, k: int) -> void:
-		@warning_ignore("integer_division")
-		walls.keep_folded(ids[k], folded[k / CLOSE_SHARE], k % CLOSE_SHARE)
+	func store(walls: WallColumns, k: int) -> bool:
+		var share: WallColumns.Folded = folded[floori(k / float(CLOSE_SHARE))]
+		if not share.holds(k % CLOSE_SHARE):
+			return false
+		walls.keep_folded(ids[k], share, k % CLOSE_SHARE)
+		return true
 
 var store: TileStore = null
 var stage: int = IDLE
@@ -115,7 +120,6 @@ var _shell_meshes: Dictionary[String, Array] = {}
 var _shell_task: int = -1
 var _to_shell: Array[int] = []
 var prepare: bool = false
-var prepare_walls: bool = false
 var prepare_pieces: bool = false
 var _to_piece: Array[Callable] = []
 var prepare_faces: bool = false
@@ -140,15 +144,16 @@ var dressings_produced: int = 0
 var _walls := WallColumns.new()
 var _to_close: Array[String] = []
 var _closed_at: int = -1
+var _closed_sight: int = -1
 var _closed_configured: int = -1
 var _closed_version: int = -1
 var _facts: WallBatch = null
 var _closing: WallBatch = null
 var dropped_groups := PackedInt64Array()
-var _buildings: WeakRef = null
 var closures_made: int = 0
 var closures_used: int = 0
 var closures_produced: int = 0
+var closures_baked: int = 0
 var read_ms: int = -1
 var slices: int = 0
 var kit_waits: int = 0
@@ -207,10 +212,32 @@ func progress() -> Vector2i:
 		return Vector2i(done, done + _grouped.size() - _next_row + _to_shell.size() + _to_close.size() + _facts_left() + _to_piece.size())
 	return Vector2i(done, done)
 
-func start(catalogue: MapCatalogue, overlay: MapOverlay, near: String, buildings: BuildingIndex = null, available_mb: int = -1, shared: bool = false) -> void:
+func phase_label() -> String:
+	if stage == READING:
+		return "reading tiles"
+	if stage != MAKING:
+		return ""
+	if _next_row < _ground_end:
+		return "floors"
+	if not _to_shell.is_empty():
+		return "cave shells"
+	if (_next_row < _grouped.size() or not _to_piece.is_empty()) and KitLoad.models_awaited():
+		return "waiting for models"
+	if _next_row < _grouped.size():
+		return "dressing"
+	if not _to_piece.is_empty():
+		return "doorway pieces"
+	if props_ahead != null and props_ahead.planning():
+		return "waiting for models" if KitLoad.models_awaited() else "props"
+	if not _to_close.is_empty() or _facts != null or _closing != null:
+		return "wall facts"
+	if face_batch != null:
+		return "wall faces"
+	return ""
+
+func start(catalogue: MapCatalogue, overlay: MapOverlay, near: String, available_mb: int = -1, shared: bool = false) -> void:
 	if stage != IDLE:
 		return
-	_buildings = weakref(buildings) if buildings != null else null
 	var count: int = tile_count()
 	if store == null or count == 0:
 		stage = MISSING
@@ -219,7 +246,6 @@ func start(catalogue: MapCatalogue, overlay: MapOverlay, near: String, buildings
 	_catalogue = weakref(catalogue)
 	_overlay = overlay
 	prepare = PerformanceSwitches.live(PerformanceSwitches.PREPARE_WORLD)
-	prepare_walls = PerformanceSwitches.live(PerformanceSwitches.PREPARE_WALL_FACTS)
 	prepare_pieces = PerformanceSwitches.live(PerformanceSwitches.PREPARE_PIECES)
 	var share: float = PerformanceSwitches.world_share(available_mb, shared, prepare, PerformanceSwitches.world_manual())
 	prepare = share >= 1.0
@@ -256,11 +282,8 @@ func start(catalogue: MapCatalogue, overlay: MapOverlay, near: String, buildings
 			_to_piece.append(formation.bind(str(kind)))
 		queue_pieces(WayObject.prepare(catalogue))
 		_to_piece.reverse()
-	if prepare_faces and not prepare_walls:
-		watch_knowledge(catalogue)
-	if prepare_walls:
-		settle_knowledge(catalogue)
-		_queue_facts(catalogue)
+	settle_knowledge(catalogue)
+	_queue_facts(catalogue)
 
 static func nearest_groups(offsets: PackedInt32Array, rows: PackedInt32Array, count: int, share: float) -> int:
 	if share >= 1.0:
@@ -284,7 +307,8 @@ func queue_pieces(pieces: Array[Callable]) -> void:
 	_to_piece.append_array(pieces)
 
 func _queue_facts(catalogue: MapCatalogue) -> void:
-	_to_close.assign(catalogue.room_table.ids())
+	var baked: WallFacts = _baked(catalogue, _overlay)
+	_to_close = baked.doubtful(catalogue) if baked != null else catalogue.room_table.ids().duplicate()
 	_to_close.reverse()
 
 func start_shells(store_of_shells: TileStore) -> void:
@@ -510,12 +534,13 @@ func _spend(part: StringName, at: int) -> int:
 	spent_usec[part] = spent_usec.get(part, 0) + now - at
 	return now
 
-func held_buildings() -> BuildingIndex:
-	return _buildings.get_ref() as BuildingIndex if _buildings != null else null
+func _baked(catalogue: MapCatalogue, overlay: MapOverlay) -> WallFacts:
+	var facts: WallFacts = WallFacts.held_on(catalogue)
+	return facts if facts != null and overlay != null and facts.stands(catalogue, overlay) else null
 
 func close_some(catalogue: MapCatalogue, until: int, block: bool) -> bool:
 	_reap(block)
-	if catalogue != null and prepare_walls:
+	if catalogue != null:
 		settle_knowledge(catalogue)
 	while catalogue != null and not (_to_close.is_empty() and _facts == null and _closing == null):
 		settle_knowledge(catalogue)
@@ -532,8 +557,7 @@ func close_some(catalogue: MapCatalogue, until: int, block: bool) -> bool:
 			_facts = _next_facts(catalogue, block)
 		while _closing.kept < _closing.ids.size():
 			var id: String = _closing.ids[_closing.kept]
-			if not _walls.has(id):
-				_closing.store(_walls, _closing.kept)
+			if not _walls.has(id) and _closing.store(_walls, _closing.kept):
 				closures_made += 1
 			_closing.kept += 1
 			if until >= 0 and Time.get_ticks_usec() >= until:
@@ -556,11 +580,12 @@ func _start_facts(catalogue: MapCatalogue) -> WallBatch:
 	if ids.is_empty():
 		return null
 	var overlay: MapOverlay = _batch_overlay()
-	var buildings: BuildingIndex = held_buildings()
+	var baked: WallFacts = _baked(catalogue, overlay)
 	facts_batches += 1
 	if facts_from_ms < 0:
 		facts_from_ms = Time.get_ticks_msec()
-	var batch := WallBatch.new(ids, func(id: String) -> RoomWalls: return ShellFacts.of(catalogue, overlay, id, buildings))
+	var batch := WallBatch.new(ids, func(id: String) -> RoomWalls:
+		return null if baked != null and baked.fits(catalogue, id) else ShellFacts.of(catalogue, overlay, id))
 	batch.make(0)
 	batch.group = Workers.start_fan_out(func(share: int) -> void: batch.make_share(share), batch.folded.size(), "RoomFill.facts")
 	return batch
@@ -571,6 +596,8 @@ func _facts_left() -> int:
 
 func halt_batches() -> void:
 	_join_reads()
+	if props_ahead != null:
+		props_ahead.end_workers()
 	halt_knowledge()
 
 func halt_knowledge() -> void:
@@ -606,18 +633,23 @@ func end_batches() -> void:
 	halt_batches()
 	_reap(true)
 
-func shell_facts(catalogue: MapCatalogue, overlay: MapOverlay, id: String, buildings: BuildingIndex) -> RoomWalls:
-	var listed: Array[bool] = ShellFacts.listed_of(id)
-	if listed.has(true) or not prepare_walls or buildings != held_buildings():
+func shell_facts(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> RoomWalls:
+	var listed: Array[bool] = MapRoomView.listed_sides(id)
+	if listed.has(true):
 		closures_produced += 1
-		return ShellFacts.of(catalogue, overlay, id, buildings, listed)
+		return ShellFacts.of(catalogue, overlay, id, listed)
+	var baked: WallFacts = _baked(catalogue, overlay)
+	var stood: RoomWalls = baked.walls(catalogue, id) if baked != null else null
+	if stood != null:
+		closures_baked += 1
+		return stood
 	settle_knowledge(catalogue)
 	var kept: RoomWalls = _walls.walls(id)
 	if kept != null:
 		closures_used += 1
 		return kept
 	closures_produced += 1
-	var made: RoomWalls = ShellFacts.of(catalogue, overlay, id, buildings)
+	var made: RoomWalls = ShellFacts.of(catalogue, overlay, id)
 	_walls.keep(id, made)
 	return made
 
@@ -629,10 +661,14 @@ func settle_knowledge(catalogue: MapCatalogue) -> void:
 		_closed_configured = policy.configured_at
 		_closed_version = catalogue.layout.version
 		_closed_at = policy.map_revision
+		_closed_sight = policy.sight_revision
 		watch_knowledge(catalogue)
-		if prepare_walls and stage == MAKING:
+		if stage == MAKING:
 			_queue_facts(catalogue)
 		return
+	if _closed_sight != policy.sight_revision:
+		_closed_sight = policy.sight_revision
+		_walls.forget_all()
 	if _closed_at == policy.map_revision:
 		return
 	var found: Array[String] = []

@@ -6,6 +6,174 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2027-01-02 — Rocks no longer stick into the north wall of the log barn in Eregion.
+
+## 2027-01-02 — The boulders above the Blue Mountains mine entrance no longer hang over the drop.
+
+## 2027-01-02 — The west side of Along a Stone Wall in the Ettenmoors is closed by rock again.
+
+## 2027-01-02 — The smithy's roof no longer pokes into the common room of the Last Inn.
+
+## 2027-01-02 — On a winding stair your character turns with the steps, also when walking quickly.
+
+## 2027-01-02 — The stables of the Last Inn no longer run into the inn's corner.
+
+## 2027-01-02 — Five houses now fit their existing doorways, with room for the timberwork above the shack, lodge and hut entrances.
+
+## 2027-01-02 — The ground no longer falls away inside a few rooms whose edge stands over a cliff.
+
+## 2027-01-02 — No stretches of field wall hang in the air at the ends of Durin's Chimney's arch.
+
+## 2027-01-02 — Four dwarven halls of the Blue Mountains are cut from the rock, without the old wall panels.
+
+## 2027-01-02 — The forge shrine's racks and mural hang on their own walls, and its forge has a flue.
+
+## 2027-01-02 — Fixed: found doors of iron, bronze and silver no longer glow almost white in dim rooms.
+
+## 2027-01-02 — Ways up and down over rock in caves are climbed over a heap of rubble, a flat-topped rock or the rock of a shaft where a bare rope hung.
+
+## 2027-01-02 — The round doors of hobbit houses stay round and keep their colour when seen from afar, and their knobs and straps look like brass and iron.
+
+## 2027-01-02 — The camp in the Rolling Hills no longer stands with its front in a hill: the ground a camp, village or town stands on is kept free of the cliffs next door.
+
+## 2027-01-02 — Six pairs of Moria's rooms beside Durin's Chimney join again where their exits meet.
+
+## 2027-01-02 — The round doors of hobbit houses stay round and keep their colour when seen from afar.
+
+## 2027-01-02 — The boulders above the mine entrance in the Blue Mountains stand on the ground again; the slope's rim no longer falls away under them.
+
+## 2027-01-02 — Long climbs up a cliff are now paths cut back and forth across the face instead of one tall ladder, wherever the cliff has room for one.
+
+## 2027-01-02 — A cave tunnel that leads to another place ends in the dark instead of opening into the cave next door.
+
+## 2027-01-02 — More underground places are natural rock, no longer ruined masonry.
+
+## 2027-01-02 — More caves are drawn as real caves.
+
+## 2027-01-02 — More underground places are cut out of living rock.
+
+## 2027-01-02 — Fixed: A Farmer's Hut in the Vale has its walls and roof again.
+
+## 2027-01-02 — The hill of Pintsize's Modest Hobbit Home is one round grassy mound that runs out into the ground on every side.
+
+## 2027-01-02 — The round door of Pintsize's Modest Hobbit Home is round from inside too.
+
+## 2027-01-02 — Pintsize's Modest Hobbit Home is a small green hill with a round door and one round window, and a tidy room inside.
+
+## 2027-01-02 — In the Blue Mountains, the unfinished tunnels, Vig's Shop and the mine shaft have walls cut out of the living rock.
+
+## 2027-01-02 — The excavated landing in the Blue Mountains has a floor of smooth bare stone, as its description says, instead of dwarven tiles.
+
+## 2027-01-02 — Sunlit castle yards, battlements, ruins and ships' decks no longer count as roofed.
+
+## 2027-01-02 — The old mountain hut is built of weathered grey logs.
+
+## 2027-01-02 — Wide gates of barns show their hinges over the whole leaf and open without cutting into the wall behind.
+
+## 2027-01-02 — The land beside doors, summits and worn cliff edges no longer shows single points standing up as needles or sunk as holes where the steps that shape it met.
+
+## 2027-01-02 — The hunter's cabin has two small windows beside its door, as the trail before it says.
+
+## 2027-01-02 — The bridge and the arch over Durin's Chimney stand open over the chasm, without the old wall panels at their sides.
+
+## 2027-01-02 — In the Blue Mountains, the excavated landing and the Shrine of Aule have walls cut out of the living rock; the shrine's walls are chiselled like brickwork.
+
+## 2027-01-02 — The shepherd's small shack keeps its short front eave; its walls stand a little higher instead.
+
+## 2027-01-02 — The cloth on the Forest Shelter's door stays when you go in, and shows on the outer side of the open door.
+
+## 2027-01-02 — The door of the Forest Shelter near the Road to Fornost is covered with weathered cloth outside, as its text says.
+
+## 2027-01-02 — The marble doors of Alkarambar have a bronze rosette with a drop ring on both faces.
+
+## 2027-01-02 — The plain plank doors of Bree's rooms have an iron pull ring on both faces, which swings with the door.
+
+## 2027-01-02 — The doors of huts, sheds, halls and byres across the land are no longer hidden under a low eave.
+
+## 2027-01-02 — Country houses keep a low roof line: where the thatch hung before the door its edge is cut a little shorter first, so the walls rise less.
+
+## 2027-01-02 — Two farmhouses and huts no longer show a fixed door in front of a way that stands open.
+
+## 2027-01-02 — The doors of country houses show dark iron hinges and a latch or ring on both faces, fitted to the kind of wall.
+
+## 2027-01-02 — Huts, cabins and farmhouses stand a little higher where their thatch hung before the door.
+
+## 2027-01-02 — The doors of country houses no longer vanish under a low eave; where the thatch hung before the door, the whole house stands a little higher.
+
+## 2027-01-02 — An Excavation and Home of the Grey in the Blue Mountains have real cut stone walls and a vaulted roof instead of the old hewn wall panels, and a stone slab that fits its opening between them.
+
+## 2027-01-02 — The stone of a moving slab now turns with the slab instead of sliding over it, and no light shows round a shut one.
+
+## 2027-01-02 — Fixed: Rubble slopes are heaps of fallen rock instead of bare ropes.
+
+## 2027-01-02 — Fixed: Rubble slopes are heaps from every side, and climbing faces taper into the cave wall.
+
+## 2027-01-02 — Caras Galadhon: the stream's bank beside the hidden garden keeps its wild growth, and the clipped hedges stand on the garden's side only.
+
+## 2027-01-02 — Durin's Chimney looks far deeper round its great pillar.
+
+## 2027-01-02 — In Caras Galadhon the Winding Path now climbs a small hill, with white marble steps set into the path where it is steeper.
+
+## 2027-01-02 — A closed stone door in a wide open way now stands in a hewn frame as well.
+
+## 2027-01-02 — Steep hillsides that block the way now rise as one unbroken wall of rock.
+
+## 2027-01-02 — A closed door of rock now looks like a door, a stone slab in a hewn frame.
+
+## 2027-01-02 — Fixed: Rubble and rock climbs stand under the opening they lead to instead of standing apart from it.
+
+## 2027-01-02 — Fixed: Things and standing places keep clear of a rubble or rock climb where it lies.
+
+## 2027-01-02 — In Lothlorien the Mirror of Galadriel lies within dense clipped garden hedges on its north, east and south sides; the open way in is from the west.
+
+## 2027-01-02 — Quick steps over a model's stair keep to the floors and the stair, however many are given at once.
+
+## 2027-01-02 — Fixed: People and things under a climbable rock no longer stand inside it, and rubble and rock climbs no longer reach out of their room.
+
+## 2027-01-02 — Turning back before the climb at the Carrock no longer sends the character through the air to the top.
+
+## 2027-01-02 — Gaps in cliffs, walls and town edges are closed by bigger rock, fences or stakes instead of bushes.
+
+## 2027-01-02 — Where a rock no longer fits on a steep edge, something that does fit closes the side, so no cliff edge or wall is left with a hole.
+
+## 2027-01-02 — In the Peleryn of the Guards in Caras Galadhon you now look up from the marble benches into the full crown of the mallorn.
+
+## 2027-01-02 — Steep hillsides that block the way now rise as a wall of rock, with white streaks where the description tells of them.
+
+## 2027-01-02 — A closed door of rock now fills its way between tall rocks on both sides.
+
+## 2027-01-02 — Streets and woods between the rooms are dressed again without errors.
+
+## 2027-01-02 — In Caras Galadhon the remade gardens and the mirror walk keep their colours when seen from afar.
+
+## 2027-01-02 — Loose flat pieces of ground no longer float in the rock around caves.
+
+## 2027-01-02 — In Caras Galadhon the loose marble steps on the winding path are gone, and a tall mallorn spreads over the benches of Peleryn.
+
+## 2027-01-02 — The Graceful Bridge at Caras Galadhon and every other arched bridge now meets the ground at both ends; grass no longer covers the foot of the deck.
+
+## 2027-01-02 — In Lothlorien the thick hedges by the Peleryn's post and at the Mirror of Galadriel are dense clipped garden hedges, no longer wild thicket.
+
+## 2027-01-02 — Loose rocks and stones no longer hang in the air on cliff faces; they sit in the rock.
+
+## 2027-01-02 — Five small homes have fitted interiors. Foundations stay on their plots and two barn doors keep their full width.
+
+## 2027-01-02 — The walls of rough and tool-cut caves are broken into squarish, uneven faces of rock.
+
+## 2027-01-02 — Loading a map no longer works out the walls of every room: they come ready from the map's data
+
+## 2027-01-02 — Client Settings, lantern warmth and a calmer start
+
+- New: Client Settings are now pages in the Settings side list (keys, mouse, slots, aliases, actions, gags and marks, variables, files), with more mouse buttons to bind, warnings when a binding overrides another, and help as you type commands.
+- New: a lantern warmth setting in Graphics. The default keeps a little amber; Classic restores the old colour.
+- Starting the game names what it is preparing, and more of that work happens in the background.
+
+## 2027-01-02 — Action-bar slots, targeting and War window
+
+- New: action-bar slots are edited in a popover where you play, with drag and drop across all 24, and a Slots & Quick page with editable quick actions.
+- New: one blue selection across yourself, figures, objects, inventory and doors; red targeting also on room objects and doors; casting speed can be set per spell.
+- Fixed: the War window no longer pulls you back to an old tab when its late reply arrives, and a second empty tab now loads by itself.
+
 ## 2027-01-02 — Windows memory, open doors, house eaves and fewer stutters
 
 - Fixed: on Windows the game now notices when the PC runs low on memory and gives some back.
@@ -128,171 +296,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2027-01-01 — The banks of a stream run on under a low bridge, without brown rectangles beside it.
 
 ## 2027-01-01 — The lawn round the silver basin in the golden wood no longer has smeared lumps of earth on it.
-
-## 2027-01-01 — Loose pieces of battlemented town wall no longer stand in the streets of Fornost, Bree, Tharbad, Rivendell and the Grey Havens: a hedge, a fence, a low wall or open ground is there instead.
-
-## 2027-01-01 — Fixed: fewer rivers and streams run uphill, and fewer banks are left under their water.
-
-## 2027-01-01 — Fixed: a stair behind a door in a cave is drawn as steps again, not as a ladder.
-
-## 2027-01-01 — Changed: the Rohir smith works beneath a hanging hide beside a two-sided stove, and the farmer’s rest house has round windows facing the fields.
-
-## 2027-01-01 — Changed: A Farmer’s Hut in the Vale and the Old Captain’s Home in the Shire have matching walls and roofs inside and out.
-
-## 2027-01-01 — Fixed: a way not yet found through a town wall or palisade no longer shows as a gap in it.
-
-## 2027-01-01 — Changed: the stair of the Cosy Smial at Archet stands in its back corner, with a carved guard round it.
-
-## 2027-01-01 — In the wooden hut wider than one room square, the bed no longer stands in front of the window.
-
-## 2027-01-01 — In the houses wider than one room square, furniture keeps clear of the walls and the doorway by its true place.
-
-## 2027-01-01 — Fixed: the Thirsty Ranger's Inn in Tharbad stands under its own plank roof
-
-## 2027-01-01 — A door hidden from one side only now shows its own metal or timber leaf once found.
-
-## 2027-01-01 — Tharbad sewers: stonework, ceilings and iron brackets closer to the room texts
-
-## 2027-01-01 — Gardens and parks of the Grey Havens and Rivendell are closed by low fences and railings, no longer by bushes alone.
-
-## 2027-01-01 — On a beach people, shopkeepers, arrivals and signs keep to the dry sand.
-
-## 2027-01-01 — The water in the Watery Chute under Tharbad runs, winding down faster and faster
-
-## 2027-01-01 — Hidden doors described as iron, bronze or silver look like metal doors once found.
-
-## 2027-01-01 — No ditch runs from a sunken pond across the level land around it.
-
-## 2027-01-01 — Where a room is tight, a way down described as a slope is now drawn as a slope instead of a hole.
-
-## 2027-01-01 — Changed: the stair of the Cosy Smial at Archet is a carved wooden one.
-
-## 2027-01-01 — A road that crosses a gorge now dips a little between its cliffs instead of dropping to the gorge's floor.
-
-## 2027-01-01 — Hidden doors described as metal or stone no longer turn to wood once found.
-
-## 2027-01-01 — The white bench under the Ancient Trees and a pine in Rivendell's small park stand clear of the ways.
-
-## 2027-01-01 — Ponds in towns and woods have a rounded waterline.
-
-## 2027-01-01 — The small cove at the Grey Havens has a curved sandy beach.
-
-## 2027-01-01 — In Fornost the washing crosses the street, the oil pot tips over its holes, and the floor pictures stand upright for those who walk in.
-
-## 2027-01-01 — The pool, mosaic, coats-of-arms, floor holes and oil pot of Fornost are named rightly under the mouse.
-
-## 2027-01-01 — The arms of the Eketta and Hyarrs families in Fornost bear a sword under stars and a sea-bird over waves.
-
-## 2027-01-01 — In the houses wider than one room square, furniture keeps clear of the walls and the doorway by its true place.
-
-## 2027-01-01 — Changed: the Cosy Smial at Archet has round windows on the village and hobbit furniture, and its cellar is full of wine casks.
-
-## 2027-01-01 — The thermal baths of Fornost have a stone basin of clear, yellowish spring water, under a roof.
-
-## 2027-01-01 — Fixed: a stove or hearth in the houses of the open land stands under its chimney, and the stovepipe reaches it.
-
-## 2027-01-01 — Through the barred holes over the gate of Fornost the torchlit passage below can be seen.
-
-## 2027-01-01 — Over the gate of Fornost an iron pot of oil tips on its axis, worked by a winch.
-
-## 2027-01-01 — Changed: the hay storage is filled with seven heaps of loose hay of different sizes.
-
-## 2027-01-01 — Changed: the hunters' hut on the downs has two bedrolls and a table, and no hearth.
-
-## 2027-01-01 — Fixed: a stove or hearth in the houses of the open land stands under its chimney, and the stovepipe reaches it.
-
-## 2027-01-01 — A bridge beside falling land no longer stops the bake of its water.
-
-## 2027-01-01 — Rows of washing flap on ropes over Short Street in Fornost.
-
-## 2027-01-01 — Ponds, coves and swamps in towns and woods have a shore of their own instead of square edges.
-
-## 2027-01-01 — A wooden door its room calls carved now has a carved oak leaf, as south of 3773
-
-## 2027-01-01 — The arms of Fornost's seven houses are weathered stone inlays in the pavement of Arnor Lane.
-
-## 2027-01-01 — The floor of Fornost's thermal baths shows Ulmo in a worn stone mosaic from wall to wall.
-
-## 2027-01-01 — On a tower top you can walk right up to the parapet.
-
-## 2027-01-01 — The top of a tower no longer flickers round its hatch.
-
-## 2027-01-01 — Tharbad sewers: water swirls down the chute, and the two collapsed tunnel ends are closed from floor to roof
-
-## 2027-01-01 — Fixed: a way not yet found through a town wall or palisade no longer shows as a gap in it.
-
-## 2027-01-01 — Changed: the old barn in the Ettenmoors holds old hay, a barrel and cobwebs.
-
-## 2027-01-01 — Changed: the Beorning farmer's humble home is a low log house with a roof, one stove and a chimney.
-
-## 2027-01-01 — Changed: the pigsty has two rows of fenced boxes, each with its trough.
-
-## 2027-01-01 — A hidden door covered in runes stays stone after you find it.
-
-## 2027-01-01 — Fornost's Market Square and Arnor Lane no longer have a stretch of city wall standing in the middle.
-
-## 2027-01-01 — A door hidden from one side is a plank door once you have found it, and from its open side it has boards, straps and an oak frame.
-
-## 2027-01-01 — A door in a town's portal fills its opening, and a found hidden door with a black plank leaf counts as wood.
-
-## 2027-01-01 — the oxcarts of Fornost's Market Square stand in its corners, clear of the inn's door
-
-## 2027-01-01 — carts and other large things no longer stand squarely before a doorway
-
-## 2027-01-01 — A tent wall between two rooms of different height is no longer drawn twice in the same place.
-
-## 2027-01-01 — Wall posts at the corners of some rooms no longer hang in the air.
-
-## 2027-01-01 — Changed: the dirty cabin has a bed, a table, a barrel and wood by the fireplace.
-
-## 2027-01-01 — Changed: the old mountain hut has a bed of hay, a bench and a cobweb.
-
-## 2027-01-01 — Changed: the hay storage holds three heaps of loose hay instead of many haystacks.
-
-## 2027-01-01 — Changed: the bed in the hideaway in Dunland is low hay instead of a haystack.
-
-## 2027-01-01 — Changed: the hunters' hut on the downs has a hearth, two bedrolls and a table.
-
-## 2027-01-01 — Changed: the farmer's hut at the Midgewaters has a hearth, two beds, a table and a shelf.
-
-## 2027-01-01 — Changed: the small hut in the Lhûn valley has a hearth, beds, a table, a shelf and a chest.
-
-## 2027-01-01 — The Catacombs under Tharbad have a roof, the Tube is a round rusted pipe, and the rope bridge crosses a chasm.
-
-## 2027-01-01 — Changed: the small hut in the Lhûn valley is one log house inside and out, with windows.
-
-## 2027-01-01 — Homes that stand on the street line in Fornost show one wall and one door, their own.
-
-## 2027-01-01 — Fixed: the roofs of joined elven houses follow the rooms below them.
-
-## 2027-01-01 — Rivendell's gardens of flowers have balustrades and field walls, and hedges stand only where growth is named.
-
-## 2027-01-01 — Tharbad: a house wall stands behind the back doors of Chapman's Lane.
-
-## 2027-01-01 — Tharbad: the houses at Main Street and The Black Moon Street close their side without gaps at the ends.
-
-## 2027-01-01 — The slope above the old mine in the Blue Mountains has low boulders at its edge, so the view over the valley is free.
-
-## 2027-01-01 — The slope above the mine entrance in the Blue Mountains has bushes instead of a timbered house.
-
-## 2027-01-01 — Fornost's gardens have fences and hedges, and its two terraces have railings.
-
-## 2027-01-01 — Tharbad: the painted house on Main Street is a burned-out ruin on the side of The Black Moon Street.
-
-## 2027-01-01 — More sides of the Grey Havens end at a low railing, a hedge or a fence instead of a house front with no house behind it.
-
-## 2027-01-01 — Tharbad: the city wall now runs behind the houses at A Small Dark Path and Main Street.
-
-## 2027-01-01 — Rivendell's gardens have hedges and its look-outs balustrades instead of loose house walls, and its wooden houses have timber fronts.
-
-## 2027-01-01 — In the Grey Havens low garden walls stand at the orchard and the elm garden, so both can be seen from the street.
-
-## 2027-01-01 — The check of house walls tells town walls, open-air buildings and planned houses apart.
-
-## 2027-01-01 — The yard of the Warriors' Guild in the Grey Havens is fenced toward the main road.
-
-## 2027-01-01 — Tharbad: low field walls no longer stand in front of the houses at Shadows' Street, Main Street and the South Gate.
-
-## 2027-01-01 — At Starlight Square in the Grey Havens a low railing leaves the garden to the west in sight.
-
-## 2027-01-01 — In the Grey Havens fences close the spring, the vineyard, the yards and the small beach where loose house walls stood.

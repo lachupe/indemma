@@ -77,8 +77,12 @@ const LEAF_SWING: float = PI * 80.0 / 180.0
 const LEAF_DEPTH: float = 0.12
 const BOULDER_ROLL: float = PI / 6.0
 const BOULDER_PIVOT: float = 1.0
-const BOULDER_LAP: float = 1.15
+const BOULDER_LAP: float = 1.35
+const BOULDER_LAP_LEAST: float = 1.2
 const BOULDER_DEPTH: float = 2.2
+
+static func boulder_across(width: float) -> float:
+	return maxf(width * BOULDER_LAP, width + BOULDER_LAP_LEAST)
 
 static func reach_in(leaf: Dictionary, window_depth: float) -> float:
 	var kind := TypedRead.text(leaf, "kind")
@@ -90,7 +94,7 @@ static func reach_in(leaf: Dictionary, window_depth: float) -> float:
 		return 0.0
 	var face: float = TypedRead.num(TypedRead.dict(leaf, "opening"), "depth", 0.0) * 0.5
 	if kind in ROLLED:
-		var far: float = opening.x * (0.5 + BOULDER_LAP * (BOULDER_PIVOT + 0.5))
+		var far: float = opening.x * 0.5 + boulder_across(opening.x) * (BOULDER_PIVOT + 0.5)
 		return far * sin(BOULDER_ROLL) + BOULDER_DEPTH * 0.5 * cos(BOULDER_ROLL)
 	if kind in PARTED:
 		return opening.x * 0.5

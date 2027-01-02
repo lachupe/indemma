@@ -78,6 +78,8 @@ var _last_map_cmd: String = "map"
 var _last_weather_cmd: String = "weather local"
 var war_topic: String = WAR_FIRST_TOPIC
 var _left_war_topics: Dictionary[String, bool] = {}
+var _war_request_topic: String = ""
+var _pending_war_topic: String = ""
 
 func _init() -> void:
 	HeldNodes.own(self)
@@ -274,6 +276,7 @@ func bind(source: TextReaderState, query_source: DialogQueries = null) -> void:
 	state.board_list_updated.connect(_on_board_list_updated)
 	state.document_opened.connect(_on_document_opened)
 	state.document_updated.connect(_on_document_updated)
+	state.reply_completed.connect(_on_reply_completed)
 	state.reply_expired.connect(_on_reply_expired)
 	state.help_subjects_updated.connect(_on_help_subjects_updated)
 	state.pager_changed.connect(_on_pager_changed)
@@ -299,26 +302,52 @@ func _on_document_opened(scope: String, doc: Dictionary) -> void:
 		return
 	if scope == TextReaderState.SCOPE_GLOBAL:
 		if war_page_left(doc):
-			_left_war_topics.erase(TypedRead.text(doc, "topic"))
+			var left_topic: String = TypedRead.text(doc, "topic")
+			_left_war_topics.erase(left_topic)
+			if _war_request_topic == left_topic:
+				_war_request_topic = ""
 			return
 		var target_sec: String = section_for_doc(doc, active_section)
+		if target_sec == "war" and _war_request_topic == TypedRead.text(doc, "topic"):
+			_war_request_topic = ""
 		select_section(target_sec, doc)
 
 func war_page_left(doc: Dictionary) -> bool:
 	var topic: String = TypedRead.text(doc, "topic")
 	return topic != war_topic and _left_war_topics.has(topic)
 
+func _ask_war_topic() -> void:
+	_left_war_topics.erase(war_topic)
+	_pending_war_topic = ""
+	if state != null and state.awaiting_reply():
+		if _war_request_topic != war_topic:
+			_pending_war_topic = war_topic
+		return
+	command_requested.emit(_war_command())
+	_war_request_topic = war_topic if state != null and state.awaiting_reply() else ""
+
+func _flush_pending_war_topic() -> void:
+	if not visible or active_section != "war" or _pending_war_topic.is_empty():
+		return
+	if state == null or state.awaiting_reply():
+		return
+	if _pending_war_topic != war_topic:
+		_pending_war_topic = ""
+		return
+	_ask_war_topic()
+
 func show_war_topic(topic: String) -> void:
 	if not WAR_TOPIC_LABELS.has(topic):
 		return
-	if topic != war_topic and state != null and state.awaiting_reply() and _docs_for_active_section().is_empty():
+	if topic != war_topic and state != null and state.awaiting_reply() and _war_request_topic == war_topic:
 		_left_war_topics[war_topic] = true
 	_left_war_topics.erase(topic)
+	_pending_war_topic = ""
 	war_topic = topic
 	_sync_section_controls()
 	_show_war_page()
 	if _docs_for_active_section().is_empty():
-		command_requested.emit(_war_command())
+		_ask_war_topic()
 
 func _on_war_tab_clicked(index: int) -> void:
 	show_war_topic(WAR_TOPIC_LABELS.keys()[index])
@@ -342,9 +371,17 @@ func _on_document_updated(scope: String, doc: Dictionary) -> void:
 		pane.show_document(doc)
 		_sync_post_nav()
 
+func _on_reply_completed(_scope: String, _section: String, _kind: String, _owner: DialogQuery) -> void:
+	_left_war_topics.clear()
+	_war_request_topic = ""
+	_flush_pending_war_topic()
+
 func _on_reply_expired(scope: String, _section: String) -> void:
+	_left_war_topics.clear()
+	_war_request_topic = ""
 	if scope == TextReaderState.SCOPE_GLOBAL and pane.doc_title.text == PeoplePage.ASKING:
 		select_section(active_section, {}, false)
+	_flush_pending_war_topic()
 
 func _on_help_subjects_updated(_subjects: PackedStringArray) -> void:
 	if active_section == "help":
@@ -402,6 +439,8 @@ func open() -> void:
 func close() -> void:
 	pane.stop_auto_load()
 	_left_war_topics.clear()
+	_war_request_topic = ""
+	_pending_war_topic = ""
 	if state != null:
 		if visible and state.pager_active and state.pager_scope == TextReaderState.SCOPE_GLOBAL:
 			command_requested.emit("q")
@@ -427,6 +466,8 @@ func select_section(section: String, received: Dictionary = {}, load_default: bo
 		pane.stop_auto_load()
 		visible_row_limit = ROW_PAGE
 	active_section = section
+	if section != "war":
+		_pending_war_topic = ""
 	if section == "war" and received.has("topic"):
 		war_topic = TypedRead.text(received, "topic")
 	shell.select_tab(active_section, false)
@@ -511,7 +552,7 @@ func _load_default_for_section() -> void:
 		command_requested.emit(_last_weather_cmd)
 	elif active_section == "war":
 		if _docs_for_active_section().is_empty():
-			command_requested.emit(_war_command())
+			_ask_war_topic()
 
 func refresh_section() -> void:
 	if active_section in TextReaderState.GLOBAL_BOARDS:
@@ -531,8 +572,7 @@ func refresh_section() -> void:
 	elif active_section == "weather":
 		command_requested.emit(_last_weather_cmd)
 	elif active_section == "war":
-		_left_war_topics.erase(war_topic)
-		command_requested.emit(_war_command())
+		_ask_war_topic()
 	else:
 		rebuild_index()
 

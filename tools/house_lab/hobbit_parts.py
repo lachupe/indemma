@@ -18,6 +18,7 @@ if not __package__:
 
 FOLDER = ROOT / "assets" / "house_parts" / "hobbit"
 WAYS = ROOT / "assets" / "house_parts" / "hobbit_way"
+WAY_LEAVES = ("", "-blue", "-brown", "-green", "-grey", "-red", "-sky")
 TABLE = ROOT / "data" / "house_kit" / "hobbit_houses.json"
 SURFACES = ("body", "trim", "accent")
 NEAR, MIDDLE, FAR = LEVELS = ("near", "middle", "far")
@@ -775,9 +776,10 @@ class Bank:
         for x, _ in posts:
             base, out = self.line(x)
             top = self.top(x)
-            share = min(1.0, top / (marks[-1] + 0.2))
+            held = self.spec.get("level_to", 0.0) if top > self.spec.get("level_to", 0.0) + 0.1 else 0.0
+            share = min(1.0, (top - held) / (marks[-1] + 0.2 - held))
             for rows, depth in ((front, 0.0), (back, 0.75)):
-                rows.append([self.spot(base, out, y * share, depth, top) for y in marks] + [self.spot(base, out, top, depth, top)])
+                rows.append([self.spot(base, out, y if 0.0 < held >= y else held + (y - held) * share, depth, top) for y in marks] + [self.spot(base, out, top, depth, top)])
         for k in range(len(posts) - 1):
             bay, low, high, through = posts[k][1], -1, -1, False
             if bay:
@@ -1010,6 +1012,9 @@ def roof_of(table, house, level):
     turf = table["looks"][spec["look"]]["roof"][0] == "turf"
     if "bank" in spec:
         made += Bank(table, {**spec["bank"], "front": [bay for bay in spec["bank"]["front"] if "hall" in spec["bank"] and bay[0].startswith("door")]}, level).brow(level)
+    if spec.get("front") == "timber":
+        from tools.house_lab import hobbit_front
+        made += hobbit_front.weeds(table, spec, level) + hobbit_front.soil(table, spec, level)
     bodies = [(block, loaf(block, table["openings"], turf, level)) for block in spec.get("blocks", [])]
     highest = max((point[1] for _, body in bodies for point in body.points), default=0.0) if level == FAR else math.inf
     for block, body in bodies:
@@ -1040,22 +1045,21 @@ def parts(table):
         made[house + "-glass"] = glass_of(table, house)
         door = next(name for name, _, _ in openings_of(spec) if name.startswith("door"))
         paint = np.array(spec["paint"])
-        made[house + "-leaf"] = hobbit_front.leaf(table["openings"][door]) if spec.get("front") == "timber" else carved_leaf(table["openings"][door], paint) if door == "door-carved" else leaf(table["openings"][door], house, paint)
+        made[house + "-leaf"] = hobbit_front.leaf(table["openings"][door], spec["hewn"].get("seed", "")) if spec.get("front") == "timber" else carved_leaf(table["openings"][door], paint) if door == "door-carved" else leaf(table["openings"][door], house, paint)
     return made
 
 
 def round_way():
-    """The doorway a hand line gives a hobbit home's side, whose opening the bake takes for the way, and the round leaf of both faces that fills it."""
+    """The doorway a hand line gives a hobbit home's side, whose opening the bake takes for the way, and the round leaf of both faces that fills it, once in each finish of the homes' fronts."""
+    from tools.house_lab import hobbit_front
     half, high, wide, tall, deep = 1.0, 2.0, 2.1, 4.15, 0.64
     panel = Solid(smooth=20.0)
     bows = [(half * math.cos(t), high - half + half * math.sin(t)) for t in np.linspace(math.pi, 0.0, 33)]
     low = [(-wide, 0.0), (-half, 0.0), *bows, (half, 0.0), (wide, 0.0)]
     panel.loft([[panel.at(spot) for spot in ((x, y, deep), (x, y, -deep), (x, tall, -deep), (x, tall, deep))] for x, y in low])
-    spec = {"kind": "round", "half": half + 0.03, "high": high + 0.045}
-    front, back = (leaf(spec, "round-way", np.array((0.045, 0.12, 0.04))) for _ in range(2))
-    flat = back.pop()
-    flat.points = [(x, y, 0.065 + (z - 0.065) * 0.4) for x, y, z in flat.points]
-    return {"gate": ([panel], "bree_timber"), "door-leaf": ([*front, *stood([*back, flat], (0.0, 0.0, 0.0), math.pi)], "hobbit_leaf")}
+    spec = {"kind": "round", "half": half + 0.027, "high": high + 0.04}
+    body = hobbit_front.two_faced_leaf(spec, "round way")
+    return {"gate": ([panel], "bree_timber"), **{f"door-leaf{name}": (body, f"hobbit_leaf{name.replace('-', '_')}") for name in WAY_LEAVES}}
 
 
 def main():

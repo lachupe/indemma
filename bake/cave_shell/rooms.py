@@ -389,6 +389,7 @@ class Place:
     framed: list = field(default_factory=list)
     supports: dict = field(default_factory=dict)
     floor_models: list = field(default_factory=list)
+    model_floors: set = field(default_factory=set)
     domes: list = field(default_factory=list)
     isles: list = field(default_factory=list)
     pits: list = field(default_factory=list)
@@ -1322,6 +1323,7 @@ def load_from(inputs) -> Place:
         + chasms.chasms_of(rooms, lines, pilot.get("chasms", []))
     joined.update(frozenset((k, far)) for k, far, _foot, _head in place.passages)
     place.floor_models = floor_models(rooms, names, inputs["floor_rows"])
+    place.model_floors = {str(rid) for row in inputs["floor_rows"] if row.get("drawn") for rid in row.get("floor_of", ()) if str(rid) in rooms}
     shell = [r for r in rooms.values() if r.shell]
     for i, a in enumerate(shell):
         for b in shell[i + 1:]:

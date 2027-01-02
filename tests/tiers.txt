@@ -404,6 +404,8 @@ quiet_looks_smoke fast
 skills_window_smoke fast
 slot_bindings_smoke fast
 slot_switch_smoke fast
+slot_panel_redesign_smoke fast
+targeting_selection_spellcasting_smoke fast
 water_sheet_smoke fast
 sea_beyond_smoke fast
 place_floor_smoke fast
@@ -1068,6 +1070,7 @@ unseen_portal_smoke fast
 dialog_pointer_smoke fast
 dialog_size_smoke fast
 stair_vault_smoke map
+wall_facts_smoke map timeout=600
 model_top_smoke fast
 model_top_walk_smoke map
 loose_stone_smoke fast
@@ -1080,6 +1083,7 @@ hidden_flight_smoke map
 stairs_in_sight_smoke map
 stair_trunks_smoke map
 cave_cap_ways_smoke fast
+client_settings_redesign_smoke fast
 model_floor_smoke fast
 chimney_pier_smoke fast
 chimney_stone_smoke fast
@@ -1089,5 +1093,7 @@ prop_filling_smoke map
 ceiling_shaft_smoke map
 round_opening_floor_smoke map
 stair_landing_smoke map
+hand_conflict_cases_smoke fast
 cave_laid_floor_smoke fast
 seated_slab_smoke fast
+way_grounds_smoke map

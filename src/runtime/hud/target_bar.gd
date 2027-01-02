@@ -488,10 +488,12 @@ func assist_ally() -> Dictionary:
 	if targets == null:
 		return {}
 	var chars: RoomChars = targets.chars
-	if chars != null and targets.selected >= 0 and chars.occupants.has(targets.selected):
-		var mob: Dictionary = chars.occupants[targets.selected]
-		if is_ally(mob):
-			return {"word": chars.target_for(targets.selected), "title": RoomChars.title(mob), "id": targets.selected}
+	if chars != null:
+		for candidate: int in [targets.shown_id(), targets.selected]:
+			if candidate >= 0 and chars.occupants.has(candidate):
+				var mob: Dictionary = chars.occupants[candidate]
+				if is_ally(mob):
+					return {"word": chars.target_for(candidate), "title": RoomChars.title(mob), "id": candidate}
 	var head: Dictionary = group.leader_member() if group != null else {}
 	if head.is_empty() or elsewhere(head):
 		return {}

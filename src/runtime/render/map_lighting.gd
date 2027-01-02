@@ -335,6 +335,7 @@ func _apply_lighting(lighting: Dictionary) -> void:
 	feature_warm.see(FeatureGroups.live_chosen())
 	_ambient_scale = GraphicsSettings.apply_lighting(environment, lighting)
 	atmosphere_enhanced = lighting["atmosphere"] == "enhanced"
+	_lantern_warmth = lighting["lantern_warmth"]
 	land_natural = lighting["land_light"] == "natural"
 	sun.shadow_blur = 1.0
 	sun.light_angular_distance = 0.0
@@ -342,14 +343,21 @@ func _apply_lighting(lighting: Dictionary) -> void:
 	_applied_at = -INF
 
 func _effective_lantern_color() -> Color:
-	if _carried_color.r >= 0.0:
+	if _carried_color.r < 0.0:
+		return ENHANCED_LANTERN_COLOR if atmosphere_enhanced else CLASSIC_LANTERN_COLOR
+	if not _carried_lantern or _lantern_warmth == 1.0:
 		return _carried_color
-	return ENHANCED_LANTERN_COLOR if atmosphere_enhanced else CLASSIC_LANTERN_COLOR
+	var linear := _carried_color.srgb_to_linear()
+	var grey: float = linear.get_luminance()
+	return linear.lerp(Color(grey, grey, grey), 1.0 - _lantern_warmth).linear_to_srgb()
 
-func set_carried_light_color(color: Color) -> void:
+func set_carried_light_color(color: Color, is_lantern: bool) -> void:
 	_carried_color = color
+	_carried_lantern = is_lantern
 	lantern.light_color = _effective_lantern_color()
 
+var _lantern_warmth: float = GraphicsSettings.LIGHTING_DEFAULTS["lantern_warmth"]
+var _carried_lantern: bool = false
 var _carried_color := Color(-1.0, -1.0, -1.0)
 var _night_glow: float = -1.0
 

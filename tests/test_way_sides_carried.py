@@ -44,6 +44,33 @@ class Carried(unittest.TestCase):
         self.assertEqual(self.drifted(staged), [])
         self.assertEqual(self.drifted(lambda row: row.update(drawer="model:space:h", by={"drawer": way_records.MODEL_LEAF_BY})), [])
 
+    def test_what_the_cave_shell_hangs_a_leaf_by_is_no_drift_only_as_the_shell_writes_it(self):
+        """FEAT.932 (bake0102, step 8y): a moving slab's `seat`, an arched leaf's `fixed` and `cut` (way_records.set_shell_slabs())."""
+        shells = {"space:g"}
+
+        def slab(**change):
+            row = json.loads(json.dumps(self.ROW))
+            row["leaf"]["kind"] = "slab"
+            held = {"face": "a", "rim": [[0.0, 2.2], [0.6, 0.0]], "width": 1.2, "height": 2.2}
+            carried = json.loads(json.dumps(row))
+            carried["leaf"]["hinge"] = "a"
+            way_records.set_shell_slabs({"sides": {"schema": 1, "rows": {"k": carried}}}, {"k": held})
+            carried["leaf"].update(change)
+            return [way_rules.drifted({"schema": 1, "rows": {"k": row}}, {"schema": 1, "rows": {"k": carried}}, where) for where in (shells, ())]
+
+        self.assertEqual(slab(), [[], ["k"]], "the seat of a room of the shell, and of no other")
+        for wrong in ({"seat": {"face": "b", "rim": [[0.0, 2.2]]}}, {"seat": {"face": "a"}}, {"fixed": True}, {"material": "iron"}):
+            with self.subTest(wrong=wrong):
+                self.assertEqual(slab(**wrong)[0], ["k"])
+
+        def arched(row):
+            row["leaf"].update(hinge="a", fixed=True, cut={"thick": 0.25})
+            row["faces"]["a"]["window"]["near"] = 0.1
+
+        self.assertEqual((self.drifted(arched, shells), self.drifted(arched)), ([], ["k"]))
+        self.assertEqual(self.drifted(lambda row: row["leaf"].update(hinge="a", cut={"thick": 0.25}), shells), ["k"], "a cut of no hung leaf")
+        self.assertEqual(self.drifted(lambda row: (arched(row), row["faces"]["a"]["window"].pop("near")), shells), ["k"])
+
     def test_a_standing_houses_own_door_is_no_drift_and_any_other_opening_is(self):
         doors = {"res://a/house.json": {"width": 1.5, "height": 2.7}}
         decided = dict(self.ROW, by={"drawer": "WayObject", "window": "the doorway piece's opening"})

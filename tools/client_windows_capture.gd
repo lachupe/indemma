@@ -148,12 +148,12 @@ func setup_page() -> void:
 
 func overridden_aliases() -> void:
 	app.commands.run("#window keys on")
-	var page: KeysDialog = app.commands.keys_page()
-	page.show_tab("aliases")
-	page.overridden_box.button_pressed = true
+	app.main_menu.open_settings(SettingsWindow.ALIASES)
+	var page: AliasesPage = app.commands.aliases_page
+	page.shell.set_show_overridden(true)
 	page.refresh()
 	await take("aliases-overridden")
-	need(page.is_visible_in_tree() and page.tab == "aliases", "Client Settings is open on Aliases")
+	need(page.is_visible_in_tree(), "Client Settings is open on Aliases")
 	app.commands.run("#window keys off")
 
 func starter_choice() -> void:
@@ -182,12 +182,12 @@ func key_columns() -> void:
 	var before: Vector2i = root.size
 	root.size = Vector2i(1280, 720)
 	app.commands.open_dialog()
-	var page: KeysDialog = app.commands.dialog
-	for tab: String in ["bindings", "aliases", "actions"]:
-		page.show_tab(tab)
-		await take("key-columns-" + tab)
-	need(page.is_visible_in_tree(), "Client Settings is open")
-	app.main_menu.settings.visible = false
+	var settings: SettingsWindow = app.main_menu.settings
+	for pair: Array in [[SettingsWindow.BINDINGS, "bindings"], [SettingsWindow.ALIASES, "aliases"], [SettingsWindow.ACTIONS, "actions"]]:
+		settings.open(str(pair[0]))
+		await take("key-columns-" + str(pair[1]))
+	need(settings.is_visible_in_tree(), "Client Settings is open")
+	settings.visible = false
 	root.size = before
 
 func pinned_comms() -> void:

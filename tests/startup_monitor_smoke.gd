@@ -510,8 +510,15 @@ func check_panel() -> void:
 		"details shows one unified Steps list of 16 rows in STAGES order without section headings: %s" % str(shown_order))
 	check(LoadingPanel.status_mark("done") == "✓" and LoadingPanel.status_mark("skipped") == "–" and LoadingPanel.status_mark("failed") == "!"
 		and LoadingPanel.row_state_text({"state": "running", "done": 144, "total": 405, "elapsed_ms": 10000}) == "144 / 405"
+		and LoadingPanel.row_state_text({"id": "tiles", "state": "running", "done": 144, "total": 405, "elapsed_ms": 10000, "live": "props"}) == "144 / 405 · props"
 		and LoadingPanel.row_state_text({"state": "running", "done": 12, "total": 0, "elapsed_ms": 1500}) == "12 · 1.5 s",
 		"done/skipped/failed marks and running progress format without time-left estimates")
+	check(LoadingPanel.bar_words(shot_of({"tiles": {"state": "running", "done": 10, "total": 20, "live": "props"}}), "tiles") == "Preparing world · 10 / 20 · props",
+		"tiles bar shows live sub-stage")
+	var fill := RoomFill.new()
+	check(fill.phase_label().is_empty(), "idle RoomFill has no phase label")
+	fill.stage = RoomFill.READING
+	check(fill.phase_label() == "reading tiles", "reading RoomFill reports reading tiles")
 	var opened: Rect2 = panel.details.get_global_rect()
 	check(opened.end.y <= screen.y - WindowPlace.bottom_band() and opened.position.y >= 0.0 and panel.size.y <= LoadingPanel.LINE + 1.0,
 		"as a window of their own above the line, the line still one line: %s" % str(opened))

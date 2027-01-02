@@ -114,6 +114,34 @@ def bank_slabs(f):
                           under(o, f.storey)) for o in banks]
 
 
+def dry_banks(f):
+    """[((x0, y0, x1, y1), height)] where the mouth of the water under a bridge (rooms.water_past()) opens over a dry cave beside that water: the
+    strip from the rock behind the mouth to BANK_LAP past the bridge's side, and the height of the bank's ground there, BANK_UNDER below the
+    bridge's underside, at which the open cell (slabs_of()) cuts the rock off."""
+    return f.kept("dry_banks", lambda: dry_banks_of(f.place, f.storey))
+
+
+def dry_banks_of(place, storey):
+    out = []
+    for deck, step, side, _room in rooms.water_past(place, storey):
+        back = fields.MOUTH_IN + fields.RIB_HALF
+        for r in place.rooms.values():
+            dry = None if r.storey != storey or r.wet else rooms.on_side(r, step, side)
+            if dry is not None and rooms.overlap(place.rooms[deck], r) is not None:
+                xs = [dry[0] - step[0] * back, dry[0] + step[0] * BANK_LAP, dry[2] - step[0] * back, dry[2] + step[0] * BANK_LAP]
+                ys = [dry[1] - step[1] * back, dry[1] + step[1] * BANK_LAP, dry[3] - step[1] * back, dry[3] + step[1] * BANK_LAP]
+                out.append(((min(xs), min(ys), max(xs), max(ys)), under(place.rooms[deck], storey) - BANK_UNDER))
+    return out
+
+
+def on_dry_banks(f, px, py, ground):
+    """`ground` level at the height of the bank over a dry cave under a bridge (dry_banks()): no water is drawn there, so the water's bed would
+    leave a dry trench between the bridge and the water, and ground over the bridge's underside is cut away."""
+    for (x0, y0, x1, y1), height in dry_banks(f):
+        ground = np.where((px >= x0) & (px <= x1) & (py >= y0) & (py <= y1), height, ground)
+    return ground
+
+
 def open_plane(f, px, py):
     """The height of the rock's top at plan points under the open part of a bridge's cell, its sides included: its ledge beside the water;
     inf elsewhere."""
@@ -298,6 +326,7 @@ def under_lofts(f, px, py, ce):
 CROWN_ROUND = 0.25
 LOFT_SLOPE = 1.0
 DECK_PAST = 2.0 * GRID
+BANK_LAP, BANK_UNDER = 0.3, 0.05
 TUNNEL_SPRING, TUNNEL_CURVE = 0.4, 0.6
 
 
@@ -708,7 +737,7 @@ def floor_field(f, X, Y, CF, seed):
     tunnel, across, bowl = tunnel_section(f, X, Y, CF)
     ground = base + FLOOR_OVER + free * (1.0 - tunnel) * (roll + foot + mounds + aprons.height(f, X, Y)) \
         + level * tunnel * bowl * (1.0 - across) ** 2
-    return pits.sunk(f, X, Y, out_of_water(f, X, Y, water_bed(f, X, Y, ground)), FLOOR_OVER)
+    return pits.sunk(f, X, Y, on_dry_banks(f, X, Y, out_of_water(f, X, Y, water_bed(f, X, Y, ground))), FLOOR_OVER)
 
 
 def out_of_water(f, X, Y, ground):
@@ -1533,6 +1562,16 @@ def framed_side(f, side, built):
     return side_window(f, side, built)[0] is not None
 
 
+def worked_side(f, side, step, built):
+    """Whether the shell room behind `side` (`step` the way into it) is worked stone (f.worked) opening onto a room floored by a drawn model (place.model_floors):
+    its mouth stays straight and takes no natural cave lip."""
+    if not f.worked or built.id not in f.place.model_floors:
+        return False
+    x = ((side[0] + side[2]) / 2.0 + step[0] * GRID) / fields.CELL
+    y = ((side[1] + side[3]) / 2.0 + step[1] * GRID) / fields.CELL
+    return any(r.west <= x <= r.west + r.width and r.south <= y <= r.south + r.height for r in f.worked)
+
+
 def arch_of(f, side, built):
     """(half its width, the height of its head) in plan units of the built room's arch in the middle of `side`, which the rock closes round (rock_round_arch()); None
     where the built room keeps no wall of its own there or nothing stands in its way. The head is measured from the cave's floor, where the way is walked
@@ -1797,7 +1836,7 @@ def jambs(f, seed=SEED, wall=None, cuts=(), rows=None):
 
     shafts = [box for _k, box in shaft_boxes(f.place, f.storey)]
     if rows is None:
-        rows = [(step, side, built.floor, ways, framed_side(f, side, built), bool(ways), along_a_deck(f, side, step),
+        rows = [(step, side, built.floor, ways, framed_side(f, side, built) or worked_side(f, side, step, built), bool(ways), along_a_deck(f, side, step),
                  0.0 if built.id in f.place.banks else joins.PROUD, True, arch_of(f, side, built)) for step, side, built, ways in fields.closing_rows(f.place, f.storey)]
     for step, side, ground, ways, framed, rough, thin, proud, lined, arch in rows:
         if f.window is not None and not (side[0] <= f.window[2] and side[2] >= f.window[0] and side[1] <= f.window[3] and side[3] >= f.window[1]):

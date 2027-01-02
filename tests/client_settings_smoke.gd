@@ -14,12 +14,12 @@ func _initialize() -> void:
 func typed(line: String) -> void:
 	app.console.submit(line)
 
-func row_named(dialog: KeysDialog, named: String) -> int:
-	return dialog.shown.find_custom(func(row: Array) -> bool: return str(row[0]) == named)
+func row_named(rows: Array[Array], named: String) -> int:
+	return rows.find_custom(func(row: Array) -> bool: return str(row[0]) == named)
 
-func file_words(dialog: KeysDialog, id: String) -> String:
-	var at: int = dialog.file_ids.find(id)
-	return dialog.file_picker.get_item_text(at) if at >= 0 else ""
+func scope_words(shell: RuleEditorShell, id: String) -> String:
+	var at: int = shell.scope_ids.find(id)
+	return shell.scope_picker.get_item_text(at) if at >= 0 else ""
 
 func run() -> void:
 	app = load("res://scenes/world.tscn").instantiate()
@@ -47,46 +47,49 @@ func run() -> void:
 	app.commands.open_dialog()
 	await settle(2)
 	var settings: SettingsWindow = app.main_menu.settings
-	var dialog: KeysDialog = app.commands.dialog
-	check(settings.visible and settings.current() == SettingsWindow.CLIENT and settings.pages.get(SettingsWindow.CLIENT) == dialog,
-		"the keys editor is the Client Settings category")
-	check(dialog.tabs.tab_count == 6 and KeysDialog.TABS.size() == 6, "six sub-tabs")
-	for index: int in KeysDialog.TABS.size():
-		dialog.tabs.current_tab = index
+	var bindings_page: BindingsPage = app.commands.bindings_page
+	var aliases_page: AliasesPage = app.commands.aliases_page
+	var actions_page: ActionsPage = app.commands.actions_page
+	var line_rules_page: LineRulesPage = app.commands.line_rules_page
+	var variables_page: VariablesPage = app.commands.variables_page
+	var slots_page: SlotsPage = app.commands.slots_page
+	var files_page: RulesFilesPage = app.commands.files_page
+	check(settings.visible and settings.current() == SettingsWindow.BINDINGS and settings.pages.get(SettingsWindow.BINDINGS) == bindings_page,
+		"the bindings editor is the Keymap & Bindings category")
+	for tab: String in SettingsWindow.CLIENT_TABS:
+		settings.open(tab)
 		await settle()
-		var slots: bool = KeysDialog.TABS[index] == "slots"
-		check(dialog.tab == KeysDialog.TABS[index] and dialog.slots_page.is_visible_in_tree() == slots and dialog.body.is_visible_in_tree() != slots,
-			"%s shows its own pane" % KeysDialog.TAB_WORDS[index])
-		if not slots:
-			check(dialog.detail.is_visible_in_tree() and dialog.list.is_visible_in_tree() and dialog.count_label.text.begins_with("Showing"),
-				"%s: the list and the editor side by side or stacked, with its count" % KeysDialog.TAB_WORDS[index])
-			check(dialog.tabs.get_tab_title(index).begins_with(KeysDialog.TAB_WORDS[index]), "the sub-tab keeps its words: %s" % dialog.tabs.get_tab_title(index))
+		var page_ctrl: Control = settings.pages.get(tab) as Control
+		check(page_ctrl != null and page_ctrl.is_visible_in_tree(), "%s shows its promoted Settings page" % tab)
 
-	dialog.show_tab("aliases")
+	settings.open(SettingsWindow.ALIASES)
 	await settle()
-	dialog.set_layer_filter("core")
-	check(dialog.shown.all(func(row: Array) -> bool: return str(row[3]) == "core") and row_named(dialog, "cr") >= 0,
+	aliases_page.shell.set_scope("core")
+	check(aliases_page.shown.all(func(row: Array) -> bool: return str(row[3]) == "core") and row_named(aliases_page.shown, "cr") >= 0,
 		"the Core filter shows the Core's own rows only")
-	dialog.set_layer_filter("char")
-	check(row_named(dialog, "cr") < 0 and dialog.shown.all(func(row: Array) -> bool: return str(row[3]).begins_with("character")),
+	aliases_page.shell.set_scope("char")
+	check(row_named(aliases_page.shown, "cr") < 0 and aliases_page.shown.all(func(row: Array) -> bool: return str(row[3]).begins_with("character")),
 		"the character's filter shows its rows only")
-	dialog.set_layer_filter("all")
-	check(file_words(dialog, "char").to_lower() == "tester", "the character's file is named after it: %s" % file_words(dialog, "char"))
+	aliases_page.shell.set_scope("all")
+	check(scope_words(aliases_page.shell, "char").to_lower() == "tester",
+		"the character's file is named after it: %s" % scope_words(aliases_page.shell, "char"))
 
-	dialog.new_entry()
-	dialog.input_field.text = "prep"
-	dialog.command_field.text = "cast 'armour'\n#nosuchcommand x\n"
-	dialog.check_syntax()
-	check(not dialog.problems.is_empty() and dialog.save_button.disabled and dialog.syntax_label.text.contains("nosuchcommand"),
-		"the syntax check names an unknown client command and holds Save: %s" % dialog.syntax_label.text)
-	dialog.command_field.text = "cast 'armour'\n#if {1} {\nsay one\n"
-	dialog.check_syntax()
-	check(not dialog.problems.is_empty() and dialog.syntax_label.text.contains("not closed"), "an open brace is named: %s" % dialog.syntax_label.text)
-	dialog.command_field.text = "cast 'armour'\ncast 'bless'\ncast 'shield'"
-	dialog.check_syntax()
-	check(dialog.problems.is_empty() and not dialog.save_button.disabled and dialog.syntax_label.text.begins_with("Syntax OK"),
-		"three steps check clean: %s" % dialog.syntax_label.text)
-	dialog.save_entry()
+	aliases_page.new_entry()
+	aliases_page.name_field.text = "prep"
+	aliases_page.name_field.text_changed.emit("prep")
+	aliases_page.code_box.edit.text = "cast 'armour'\n#nosuchcommand x\n"
+	aliases_page.code_box.edit.text_changed.emit()
+	check(aliases_page.shell.save_button.disabled and aliases_page.shell.status_label.text.contains("nosuchcommand"),
+		"the syntax check names an unknown client command and holds Save: %s" % aliases_page.shell.status_label.text)
+	aliases_page.code_box.edit.text = "cast 'armour'\n#if {1} {\nsay one\n"
+	aliases_page.code_box.edit.text_changed.emit()
+	check(aliases_page.shell.save_button.disabled and aliases_page.shell.status_label.text.contains("not closed"),
+		"an open brace is named: %s" % aliases_page.shell.status_label.text)
+	aliases_page.code_box.edit.text = "cast 'armour'\ncast 'bless'\ncast 'shield'"
+	aliases_page.code_box.edit.text_changed.emit()
+	check(not aliases_page.shell.save_button.disabled and aliases_page.shell.status_label.text.begins_with("Ready"),
+		"three steps check clean: %s" % aliases_page.shell.status_label.text)
+	aliases_page.save_entry()
 	await settle()
 	check(app.commands.engine.alias_of("prep") == "\n  cast 'armour'\n  cast 'bless'\n  cast 'shield'\n",
 		"the lines are saved as a multi-line brace block: %s" % app.commands.engine.alias_of("prep"))
@@ -98,71 +101,72 @@ func run() -> void:
 	var semi_errs: PackedStringArray = semi.read_text("#alias quick_semi={cast 'armour'; cast 'bless'}\n", "semi.txt")
 	check(semi_errs.is_empty() and semi.aliases.get("quick_semi", "") == "cast 'armour'; cast 'bless'",
 		"single-line semicolon syntax still parses cleanly")
-	var at: int = row_named(dialog, "prep")
-	check(at >= 0 and str(dialog.list.get_selected().get_text(1)).begins_with("3 lines"), "its row sums it up as three lines")
-	dialog.pick(at)
-	check(dialog.command_field.get_line_count() == 3 and dialog.command_field.get_line(1) == "cast 'bless'",
-		"picked again, one step a line: %s" % dialog.command_field.text)
-	check(dialog.detail_title.text == "Edit alias · prep", "the editor is titled for it: %s" % dialog.detail_title.text)
-	dialog.filter.text = "cast shield"
-	dialog.refresh()
-	var found: int = row_named(dialog, "prep")
-	check(found >= 0 and KeysDialog.summary(str(dialog.shown[found][2]), "cast shield") == "3 lines · cast 'shield'",
+	var at: int = row_named(aliases_page.shown, "prep")
+	check(at >= 0 and str(aliases_page.shell.list.get_selected().get_text(1)).begins_with("3 lines"), "its row sums it up as three lines")
+	aliases_page.pick(at)
+	check(aliases_page.code_box.edit.get_line_count() == 3 and aliases_page.code_box.edit.get_line(1) == "cast 'bless'",
+		"picked again, one step a line: %s" % aliases_page.code_box.edit.text)
+	check(aliases_page.shell.detail_title.text == "prep", "the editor is titled for it: %s" % aliases_page.shell.detail_title.text)
+	aliases_page.shell.filter.text = "cast shield"
+	aliases_page.refresh()
+	var found: int = row_named(aliases_page.shown, "prep")
+	check(found >= 0 and RuleRows.summary(str(aliases_page.shown[found][2]), "cast shield") == "3 lines · cast 'shield'",
 		"the filter finds words of the alias's own lines, and shows the line it found")
-	dialog.filter.text = ""
-	dialog.refresh()
-	typed("#bind -core F5=score")
-	dialog.show_tab("bindings")
-	await settle()
-	check(dialog.layers_note.text.begins_with("1 of your keys replaces a built-in one") and not dialog.layers_note.text.contains("score")
-		and dialog.layers_note.tooltip_text.contains("F5: score"), "keys over built-in ones are one line, the list on pointing at it: %s" % dialog.layers_note.text)
-	typed("#unbind -core F5")
+	aliases_page.shell.filter.text = ""
+	aliases_page.refresh()
 
-	dialog.show_tab("actions")
+	settings.open(SettingsWindow.ACTIONS)
 	await settle()
-	var hello: int = row_named(dialog, ">hello ^You smile")
-	check(hello >= 0, "the labelled action is listed: %s" % [dialog.shown.map(func(row: Array) -> String: return str(row[0]))])
-	var item: TreeItem = dialog.list.get_root()
+	var hello: int = row_named(actions_page.shown, ">hello ^You smile")
+	check(hello >= 0, "the labelled action is listed: %s" % [actions_page.shown.map(func(row: Array) -> String: return str(row[0]))])
+	var item: TreeItem = actions_page.shell.list.get_root()
 	while item != null and (item.get_metadata(0) == null or int(item.get_metadata(0)) != hello):
 		item = item.get_next_in_tree()
-	check(item != null and item.get_cell_mode(KeysDialog.ON_COLUMN) == TreeItem.CELL_MODE_CHECK and item.is_checked(KeysDialog.ON_COLUMN),
+	check(item != null and item.get_cell_mode(ActionsPage.ON_COL) == TreeItem.CELL_MODE_CHECK and item.is_checked(ActionsPage.ON_COL),
 		"a labelled action has its ON/OFF tick in its row, on")
-	dialog.switch_row(hello, false)
+	actions_page.switch_row(hello, false)
 	await settle()
-	var action: Array = app.commands.engine.effective_actions().filter(func(found: Dictionary) -> bool: return str(found.get("label", "")) == "hello")
+	var action: Array = app.commands.engine.effective_actions().filter(func(a: Dictionary) -> bool: return str(a.get("label", "")) == "hello")
 	check(not action.is_empty() and not bool(action[0]["on"]), "unticked, the action is off where it stands")
 
-	dialog.show_tab("gags")
+	settings.open(SettingsWindow.LINE_RULES)
 	await settle()
-	check(row_named(dialog, ">noise ^Rain falls") >= 0 and not dialog.command_field.visible, "Log, Gags & Marks lists the gag, with no commands field")
+	check(row_named(line_rules_page.shown, ">noise ^Rain falls") >= 0, "Gags, Marks & Reactions lists the gag")
+	check(variables_page != null, "Variables page exists")
 
 	var skills: ActionButtons = app.hud.skill_buttons
 	skills.put(2, "")
 	await settle()
 	skills.open_slot(2)
 	await settle()
-	var page: SlotsPage = dialog.slots_page
-	check(dialog.tab == "slots" and page.is_visible_in_tree() and page.slot == skills.first_slot + 2,
-		"a click on an empty cell opens Slots & Quick on its slot: %d" % page.slot)
-	check(page.cell_buttons.size() == page.slots().size() and page.cell_buttons.has(1) and page.cell_buttons.has(13),
-		"every cell of the bar stands there, the commands row too: %d" % page.cell_buttons.size())
-	page.holds.select(page.hold_names.find(SlotsPage.ALIAS_PREFIX + "prep"))
-	page.show_fields()
-	page.set_slot()
+	check(app.commands.slot_popover != null and app.commands.slot_popover.visible and app.commands.slot_popover.slot == skills.first_slot + 2,
+		"a click on an empty cell opens SlotPopover on its slot")
+	app.commands.slot_popover.manage_button.pressed.emit()
+	await settle()
+	check(settings.current() == SettingsWindow.SLOTS and slots_page.is_visible_in_tree() and slots_page.slot == skills.first_slot + 2,
+		"Manage all opens Slots & Quick on its slot: %d" % slots_page.slot)
+	check(slots_page.cell_buttons.size() == slots_page.slots().size() and slots_page.cell_buttons.has(1) and slots_page.cell_buttons.has(13),
+		"every cell of the bar stands there, the commands row too: %d" % slots_page.cell_buttons.size())
+	slots_page.holds.select(slots_page.hold_names.find(SlotsPage.ALIAS_PREFIX + "prep"))
+	slots_page.show_fields()
+	slots_page.set_slot()
 	await settle()
 	check(str(skills.entry_at(2).get("command", "")) == "prep", "an alias put in the slot: %s" % [skills.entry_at(2)])
-	page.holds.select(page.hold_names.find("kick"))
-	page.show_fields()
-	page.set_slot()
+	slots_page.holds.select(slots_page.hold_names.find("kick"))
+	slots_page.show_fields()
+	slots_page.set_slot()
 	await settle()
 	check(str(skills.entry_at(2).get("name", "")) == "kick", "a skill put in the slot: %s" % [skills.entry_at(2)])
-	page.clear_slot()
+	slots_page.clear_slot()
 	await settle()
 	check(skills.entry_at(2).is_empty(), "Clear slot empties it")
-	await check_slot_editing(dialog, page, skills)
-	check(page.quick_list.get_child_count() > 0, "the quick actions are listed as text, or what makes them")
-	var ai_button: Button = dialog.find_child("AiSetup", true, false) as Button
-	check(ai_button != null and not dialog.foot.open, "AI Setup button is present and fixed-input help starts collapsed")
+	await check_slot_editing(slots_page, skills)
+	check(slots_page.quick_list.get_child_count() > 0, "the quick actions are listed as text, or what makes them")
+
+	settings.open(SettingsWindow.FILES)
+	await settle()
+	var ai_button: Button = files_page.find_child("AiSetup", true, false) as Button
+	check(ai_button != null and ai_button.is_visible_in_tree(), "AI Setup button is present on Files & Setup")
 	ai_button.pressed.emit()
 	await settle()
 	check(app.commands.docs_dialog != null and app.commands.docs_dialog.visible
@@ -185,12 +189,13 @@ func run() -> void:
 		and app.commands.docs_dialog.left_out.text.contains("never closed"),
 		"a file with no line that can be read is not imported, and its line is listed: %s" % app.commands.docs_dialog.left_out.text)
 	app.commands.docs_dialog.close()
+
 	app.commands.load_rules("offline-1", "Bereg")
-	dialog.open()
+	settings.open(SettingsWindow.ALIASES)
 	await settle()
-	check(file_words(dialog, "char") == "Bereg" and dialog.layer_picker.get_item_text(1) == "Bereg"
-		and not dialog.syntax_label.text.contains("offline-1"),
-		"offline character shows display name Bereg instead of offline-1: %s / %s" % [file_words(dialog, "char"), dialog.syntax_label.text])
+	check(scope_words(aliases_page.shell, "char") == "Bereg" and aliases_page.shell.layer_picker.get_item_text(1) == "Bereg"
+		and not aliases_page.shell.status_label.text.contains("offline-1"),
+		"offline character shows display name Bereg instead of offline-1: %s / %s" % [scope_words(aliases_page.shell, "char"), aliases_page.shell.status_label.text])
 	var core_path: String = ConfigTree.core_path(ROOT)
 	typed("#bind -core F9=look")
 	await settle()
@@ -253,18 +258,20 @@ func run() -> void:
 	settings.close()
 	await check_release(core_path)
 	if not failed:
-		print("PASS: Client Settings: six sub-tabs, layer filter, multi-line editor with its syntax check, inline ON/OFF, Slots & Quick in place of the SkillPicker")
+		print("PASS: Client Settings: seven promoted pages, layer filter, multi-line editor with syntax check, inline ON/OFF, Slots & Quick")
 	end_test(1 if failed else 0)
 
-func check_slot_editing(dialog: KeysDialog, page: SlotsPage, skills: ActionButtons) -> void:
+func check_slot_editing(page: SlotsPage, skills: ActionButtons) -> void:
 	page.holds.select(page.hold_names.find("bash"))
 	page.holds.item_selected.emit(page.holds.selected)
-	check(page.command_field.editable and page.command_field.text == "bash" and page.icon_picker.disabled,
-		"a skill shows the line it runs, open to editing: '%s'" % page.command_field.text)
+	check(not page.command_field.editable and page.command_field.text == "bash" and page.icon_picker.disabled
+		and page.type_picker.selected == SlotsPage.TYPE_SKILL and page.customize_button.visible,
+		"a skill shows the line it runs read-only without silent degradation: '%s'" % page.command_field.text)
+	page.customize_button.pressed.emit()
+	check(page.holds.selected == SlotsPage.HOLD_COMMAND and page.type_picker.selected == SlotsPage.TYPE_COMMAND
+		and page.command_field.editable and not page.icon_picker.disabled and page.command_field.text == "bash",
+		"Customize as command explicitly switches the cell to a command: %d '%s'" % [page.holds.selected, page.command_field.text])
 	page.command_field.text = "bash $target"
-	page.command_field.text_changed.emit(page.command_field.text)
-	check(page.holds.selected == SlotsPage.HOLD_COMMAND and not page.icon_picker.disabled and page.command_field.text == "bash $target",
-		"typing in it makes the cell a command: %d '%s'" % [page.holds.selected, page.command_field.text])
 	page.icon_picker.select(page.icon_names.find("rescue"))
 	page.set_slot()
 	await settle()
@@ -282,22 +289,22 @@ func check_slot_editing(dialog: KeysDialog, page: SlotsPage, skills: ActionButto
 	typed("#bind -core F11=score")
 	await settle()
 	page.key_button.pressed.emit()
-	check(dialog.capturing, "Set key waits for the key")
-	press_in(dialog, KEY_F11)
+	check(page.is_capturing(), "Set key waits for the key")
+	press_in(page, KEY_F11)
 	await settle()
 	check(app.commands.engine.binding("play", "F11") == "score" and page.note.text.contains("score"),
 		"a key that runs a line of yours is named, not taken: %s" % page.note.text)
 	page.key_button.pressed.emit()
-	press_in(dialog, KEY_F11)
+	press_in(page, KEY_F11)
 	await settle()
-	check(app.commands.engine.binding("play", "F11") == "#slot %d" % number and page.key_of_slot(number) == "F11" and not dialog.capturing,
+	check(app.commands.engine.binding("play", "F11") == "#slot %d" % number and page.key_of_slot(number) == "F11" and not page.is_capturing(),
 		"pressed again it moves to the slot: %s '%s'" % [app.commands.engine.binding("play", "F11"), page.detail_title.text])
 	for line: String in ["#bind -core global:F10=#slot %d", "#bind -core F10=#slot %d"]:
 		typed(line % number)
 	typed("#bind -core F9=bash dis $target")
 	await settle()
 	page.key_button.pressed.emit()
-	press_in(dialog, KEY_F8)
+	press_in(page, KEY_F8)
 	await settle()
 	var engine: CommandEngine = app.commands.engine
 	var slot_line: String = "#slot %d" % number
@@ -311,12 +318,12 @@ func check_slot_editing(dialog: KeysDialog, page: SlotsPage, skills: ActionButto
 	skills.put(2, "")
 	await settle()
 
-func press_in(dialog: KeysDialog, code: Key) -> void:
+func press_in(target: Control, code: Key) -> void:
 	var key := InputEventKey.new()
 	key.keycode = code
 	key.physical_keycode = code
 	key.pressed = true
-	dialog.get_viewport().push_input(key)
+	target.get_viewport().push_input(key)
 
 func check_release(path: String) -> void:
 	var commands: CommandRunner = app.commands

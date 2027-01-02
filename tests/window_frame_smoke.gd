@@ -34,9 +34,7 @@ const ATTACHED: Dictionary[String, String] = {
 }
 const RATCHET: String = "res://tests/hud_style_ratchet.json"
 ## Windows whose foot offers no default, with the reason (the default mark's count leaves them out).
-const NO_DEFAULT: Dictionary[String, String] = {
-	"keys_dialog": "its foot holds the rules files' tools, each its own act, none the agreeable one; Save in the editor row is marked",
-}
+const NO_DEFAULT: Dictionary[String, String] = {}
 const DISMISS_WORDS: PackedStringArray = ["Cancel", "Back", "Not now", "Keep it", "Keep", "Use the terminal"]
 
 var failed: bool = false

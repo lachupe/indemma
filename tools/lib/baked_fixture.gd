@@ -125,6 +125,23 @@ static func bake(map_path: String, edited_overlay: String, folder: String, layer
 	if not why.is_empty():
 		return "fixture bake failed: " + why
 	_say_left_out(folder)
+	return _write_wall_facts(map_path, folder)
+
+
+static func _write_wall_facts(map_path: String, folder: String) -> String:
+	var world: BakedWorld = BakedWorld.open(map_path, folder)
+	if not world.error.is_empty():
+		return "fixture bake failed: " + world.error
+	world.catalogue.begin_with(UnfoundWays.new())
+	var facts := WallFacts.new()
+	facts.make(world.catalogue, world.overlay, PackedStringArray())
+	WorldPack.forget()
+	if not facts.left_out.is_empty():
+		return "fixture bake failed: the wall facts cannot say %s" % facts.left_out
+	var file := FileAccess.open(folder.path_join(BakeFolder.WALL_FACTS), FileAccess.WRITE)
+	if file == null or not file.store_buffer(facts.bytes()):
+		return "Could not write %s (%s)" % [folder.path_join(BakeFolder.WALL_FACTS), error_string(FileAccess.get_open_error())]
+	file.close()
 	return ""
 
 
@@ -186,7 +203,8 @@ static func _say_left_out(folder: String) -> void:
 
 static func whole_world(folder: String) -> bool:
 	return FileAccess.file_exists(OverlayCompiled.path_in(folder)) and FileAccess.file_exists(BakedLayout.path_in(folder)) \
-		and WorldPack.exists(folder.path_join(BakedEdges.NAME)) and WayRecords.present(folder)
+		and WorldPack.exists(folder.path_join(BakedEdges.NAME)) and WayRecords.present(folder) \
+		and FileAccess.file_exists(folder.path_join(BakeFolder.WALL_FACTS))
 
 
 static func _remove_tree(folder: String) -> void:

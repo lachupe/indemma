@@ -91,12 +91,14 @@ func check_open_roof(map: MapCatalogue) -> void:
 	var held: Variant = map.derived_get(BuildingIndex.PLANS, &"current")
 	var plan := {"whole": true, "small": true, "clear_ceiling": true, "body": [3.0, 2.0, 2.5, 3.5], "wall_top": 2.0}
 	map.derived_set(BuildingIndex.PLANS, &"current", {"finishes": {"10": {"plan": plan}, "11": {"plan": plan}}})
+	map.layout.rects.sizes["10"] = Vector2(0.5, 0.5)
 	check(WholeHouse.metres_per_unit(map, "10").x < 0.9, "a unit of the half-scale room is less than a metre: %s" % WholeHouse.metres_per_unit(map, "10"))
 	for id: String in ["10", "11"]:
 		var metres := WholeHouse.metres_per_unit(map, id)
 		var shade := WholeHouse.shade_over(map, id)
 		var covered := Rect2(Vector2(shade.position.x, shade.position.z) * metres, Vector2(shade.size.x, shade.size.z) * metres)
 		check(covered.is_equal_approx(Rect2(-2.5, -2.0, 4.0, 5.0)), "the shade under the open roof of room %s ends at its walls, in metres: %s" % [id, covered])
+	map.layout.rects.sizes.erase("10")
 	map.derived_set(BuildingIndex.PLANS, &"current", held)
 
 func run() -> void:

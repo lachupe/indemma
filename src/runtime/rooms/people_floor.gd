@@ -8,7 +8,7 @@ const LEAST_AREA: float = 6.0
 const OPEN: String = "open"
 
 static func measured(view: MapRoomView) -> ActiveArea:
-	if TypedRead.flag(view.people_floor, OPEN) and DeckShape.deck_of(view) != null:
+	if TypedRead.flag(view.people_floor, OPEN) and DeckArms.deck_of(view) != null:
 		return null
 	var today: ActiveArea = RoomArea.of(view)
 	var kept: Array = view.get_meta(META, [])
@@ -36,7 +36,7 @@ static func opened_area(record: Dictionary, stand: Vector3) -> ActiveArea:
 	return ActiveArea.zoned(zone, Vector3(at.x, 0.0, at.y), 1.0, [])
 
 static func opened_here(view: MapRoomView) -> PackedVector2Array:
-	if view == null or (view.play_zone.is_empty() and DeckShape.deck_of(view) != null):
+	if view == null or (view.play_zone.is_empty() and DeckArms.deck_of(view) != null):
 		return PackedVector2Array()
 	return opened(view.play_zone, view.people_floor)
 

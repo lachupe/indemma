@@ -93,21 +93,21 @@ func run() -> void:
 	await settle()
 	app.commands.open_dialog()
 	await settle()
-	var dialog: KeysDialog = app.commands.dialog
-	var rows: Array[Array] = dialog.entries()
+	var page: BindingsPage = app.commands.bindings_page
+	var rows: Array[Array] = page.shown
 	var slot_one: Array = rows.filter(func(row: Array) -> bool: return str(row[0]) == "1")
 	check(not slot_one.is_empty() and str(slot_one[0][2]) == "#slot 1", "the window lists slot 1's key with its command: %s" % [slot_one])
 	var gone: Array = rows.filter(func(row: Array) -> bool: return str(row[0]) == "F5" and not str(row[2]).is_empty())
 	check(gone.is_empty(), "a key unbound runs nothing in the list: %s" % [gone])
-	# Move slot 2's F2 to Ctrl+2 in the window.
-	dialog.pick(dialog.entries().map(func(row: Array) -> String: return str(row[0])).find("F2"))
-	dialog.input_field.text = "Ctrl+2"
-	dialog.save_entry()
+	page.pick(page.shown.map(func(row: Array) -> String: return str(row[0])).find("F2"))
+	page.capture.input_field.text = "Ctrl+2"
+	page.capture.input_field.text_changed.emit("Ctrl+2")
+	page.save_entry()
 	await settle()
 	var second: PackedStringArray = keys.hints("#slot 2")
 	check(second.has("Ctrl+2") and not second.has("F2"), "a slot's key moved in the window: the new one added, the old one gone: %s" % [second])
 	check(keys.command_for(InputBindings.PLAY, InputBindings.parse_chord("F2").event()).is_empty(), "F2 is free now")
-	dialog.close()
+	app.main_menu.close_settings()
 	# By hand.
 	typed("#bind Shift+1=#slot 1")
 	await settle()

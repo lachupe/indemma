@@ -269,14 +269,23 @@ func on_release_keys() -> Array[Dictionary]:
 				break
 	return out
 
+static func may_be_global_mouse(spec: Spec) -> bool:
+	if spec == null or not spec.mouse or not spec.on.is_empty():
+		return false
+	if spec.button in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]:
+		return false
+	if spec.button in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+		return spec.ctrl or spec.alt or spec.shift or spec.meta
+	return spec.button in [MOUSE_BUTTON_MIDDLE, MOUSE_BUTTON_XBUTTON1, MOUSE_BUTTON_XBUTTON2, MOUSE_BUTTON_WHEEL_LEFT, MOUSE_BUTTON_WHEEL_RIGHT]
+
 func refusal(key: String, command: String) -> String:
 	var context: String = key.get_slice("|", 0)
 	var input: String = key.substr(key.find("|") + 1)
 	var spec: Spec = parse(input)
 	if spec == null or command.is_empty():
 		return ""
-	if spec.mouse and context != PLAY:
-		return "Mouse bindings use the Play context"
+	if spec.mouse and context != PLAY and not (context == GLOBAL and may_be_global_mouse(spec)):
+		return "Plain Left, Right, Wheel Up/Down and target clicks use the Play context"
 	if command in ["#camera primary", "#camera orbit", "#camera pan"] and (not spec.mouse or CameraPointer.is_wheel(spec.button) or not spec.on.is_empty()):
 		return "Bind a drag to a mouse button without a target"
 	if spec.mouse or is_combo(spec):
@@ -379,16 +388,34 @@ func combos() -> Array[Dictionary]:
 				"meta": spec.meta, "command": command if live(command) else "", "text": spec.text})
 	return out
 
-## [bound at all, command] for a mouse input in the play context.
-func mouse_binding(input: String) -> Array:
+func mouse_binding_in(context: String, input: String, released: bool = false) -> Array:
 	var spec: Spec = parse(input)
 	if spec == null or not spec.mouse:
-		return [false, ""]
-	var key: String = PLAY + "|" + input
-	if not _bound.has(key):
-		return [false, ""]
-	var command: String = _bound[key]["command"]
-	return [true, command if live(command) else ""]
+		return [false, "", ""]
+	if released:
+		var rel_key: String = context + "|release:" + input
+		if not _bound.has(rel_key):
+			return [false, "", ""]
+		var rel_cmd: String = _bound[rel_key]["command"]
+		return [true, rel_cmd if live(rel_cmd) else "", "release"]
+	for prefix: String in ["", "press:", "hold:"]:
+		var key: String = context + "|" + prefix + input
+		if _bound.has(key):
+			var command: String = _bound[key]["command"]
+			return [true, command if live(command) else "", prefix.trim_suffix(":")]
+	return [false, "", ""]
+
+func mouse_binding(input: String) -> Array:
+	var found: Array = mouse_binding_in(PLAY, input, false)
+	return [found[0], found[1]]
+
+func slot_owner(key: String) -> Dictionary:
+	var slot: String = slot_of(key)
+	var holding: String = str(_slots.get(slot, ""))
+	if holding.is_empty() or not _bound.has(holding):
+		return {}
+	var entry: Dictionary = _bound[holding]
+	return {"key": holding, "command": str(entry["command"]), "source": str(entry["source"])}
 
 const CAMERA_BUTTONS: Dictionary[String, MouseButton] = {
 	"#camera primary": MOUSE_BUTTON_LEFT, "#camera orbit": MOUSE_BUTTON_RIGHT, "#camera pan": MOUSE_BUTTON_MIDDLE,
@@ -527,8 +554,6 @@ static func split_context(written: String) -> Array[String]:
 ## The event words (FEAT.478) a binding's input may start with.
 const EVENTS: Array[String] = ["press", "release", "hold"]
 
-## An input as a Spec, or null when it is none. An event word ("release:Alt") is taken off first: a key's only (not
-## a click's, not a combo's).
 static func parse(text: String) -> Spec:
 	var written: String = text.strip_edges()
 	var event: String = ""
@@ -539,7 +564,9 @@ static func parse(text: String) -> Spec:
 	var spec: Spec = _parse_input(written)
 	if spec == null or event.is_empty():
 		return spec
-	if spec.mouse or is_combo(spec):
+	if is_combo(spec):
+		return null
+	if spec.mouse and (spec.double or not spec.on.is_empty() or CameraPointer.is_wheel(spec.button)):
 		return null
 	spec.event = event
 	spec.text = event + ":" + spec.text
@@ -574,7 +601,7 @@ static func _parse_input(written: String) -> Spec:
 				KEY_ALT: spec.alt = true
 				KEY_META: spec.meta = true
 				_: return null
-		if spec.double and spec.button not in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT, MOUSE_BUTTON_MIDDLE]:
+		if spec.double and spec.button not in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT, MOUSE_BUTTON_MIDDLE, MOUSE_BUTTON_XBUTTON1, MOUSE_BUTTON_XBUTTON2]:
 			return null
 	else:
 		if spec.double or not spec.on.is_empty():
@@ -669,7 +696,7 @@ static func of_mouse(event: InputEventMouseButton, on: String = "") -> String:
 	spec.button = event.button_index
 	if not BUTTON_NAMES.has(spec.button):
 		return ""
-	spec.double = event.double_click and spec.button in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT, MOUSE_BUTTON_MIDDLE]
+	spec.double = event.double_click and spec.button in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT, MOUSE_BUTTON_MIDDLE, MOUSE_BUTTON_XBUTTON1, MOUSE_BUTTON_XBUTTON2]
 	spec.ctrl = event.ctrl_pressed
 	spec.shift = event.shift_pressed
 	spec.alt = event.alt_pressed
@@ -685,13 +712,11 @@ static func key_matches(spec: Spec, event: InputEventKey) -> bool:
 static func release_matches(spec: Spec, event: InputEventKey) -> bool:
 	return spec != null and not spec.mouse and spec.combo.is_empty() and spec.event == "release" and spec.chord.matches(event)
 
-## The slot a binding fills in its context (FEAT.478): a key's press side ("", press, hold: one slot, the later layer
-## takes it) and its release side are two; a click and a combo one each.
 static func slot_of(key: String) -> String:
 	var spec: Spec = parse(key.substr(key.find("|") + 1))
 	if spec == null:
 		return key
-	var input: String = spec.chord.text if spec.chord != null else spec.text
+	var input: String = spec.chord.text if spec.chord != null else canonical_of(spec)
 	return "%s|%s|%s" % [key.get_slice("|", 0), "release" if spec.event == "release" else "press", input]
 
 ## Whether an input is a two-key combo (FEAT.45).

@@ -9,10 +9,12 @@ var surface := WorldSurfaceScript.new()
 var error: String = ""
 
 
-static func open(map_path: String) -> BakedWorld:
+static func open(map_path: String, folder: String = "") -> BakedWorld:
 	var world := BakedWorld.new()
 	world.overlay.claim()
 	world.error = parse(world.catalogue, map_path)
+	if not folder.is_empty():
+		world.catalogue.bake_folder = folder
 	if world.error.is_empty():
 		world.error = read_overlay(world.overlay, world.catalogue)
 	if world.error.is_empty():

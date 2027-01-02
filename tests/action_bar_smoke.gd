@@ -74,7 +74,7 @@ func empty_at(row: ActionButtons, place: int) -> Button:
 	return null
 
 func slots() -> SlotsPage:
-	return app.commands.keys_page().slots_page
+	return app.commands.ensure_slots_page()
 
 func hold(what: String) -> void:
 	var page: SlotsPage = slots()
@@ -91,9 +91,13 @@ func clicked_cell_case(skills: ActionButtons, spells: ActionButtons, extras: Act
 	check(not skills.occupied(4) and not skills.occupied(5) and empty_at(skills, 5) != null, "F5 and F6 empty")
 	empty_at(skills, 5).pressed.emit()
 	await settle()
-	check(app.main_menu.settings.visible and app.main_menu.settings.current() == SettingsWindow.CLIENT
-		and app.commands.dialog.tab == "slots" and slots().slot == skills.first_slot + 5,
-		"a click on F6's empty cell opens Slots & Quick on F6: %d" % slots().slot)
+	check(app.commands.slot_popover != null and app.commands.slot_popover.visible and app.commands.slot_popover.slot == skills.first_slot + 5,
+		"a click on F6's empty cell opens SlotPopover on F6: %d" % (app.commands.slot_popover.slot if app.commands.slot_popover != null else -1))
+	app.commands.slot_popover.manage_button.pressed.emit()
+	await settle()
+	check(app.main_menu.settings.visible and app.main_menu.settings.current() == SettingsWindow.SLOTS
+		and slots().slot == skills.first_slot + 5,
+		"Manage all opens Slots & Quick on F6: %d" % slots().slot)
 	hold("kick")
 	slots().set_slot()
 	await settle()
@@ -115,6 +119,8 @@ func clicked_cell_case(skills: ActionButtons, spells: ActionButtons, extras: Act
 	await settle()
 	empty_at(spells, 3).pressed.emit()
 	await settle()
+	app.commands.slot_popover.manage_button.pressed.emit()
+	await settle()
 	hold(SlotsPage.ALIAS_PREFIX + "f")
 	slots().set_slot()
 	await settle()
@@ -125,6 +131,8 @@ func clicked_cell_case(skills: ActionButtons, spells: ActionButtons, extras: Act
 	check(after != null and empty_at(extras, 0) != null, "the commands row shows its empty first cell and the one after its last")
 	var wanted: int = extras.end_place()
 	after.pressed.emit()
+	await settle()
+	app.commands.slot_popover.manage_button.pressed.emit()
 	await settle()
 	hold("")
 	slots().label_field.text = "Wave"
@@ -239,6 +247,8 @@ func prompted_cell_case(extras: ActionButtons) -> void:
 		"a variable the line sets itself, $1 and a definition's are not asked: %s" % [runner.engine.variables_of("#var t=$1;kill $t;#alias x=$y")])
 
 	extras.open_slot(11)
+	await settle()
+	app.commands.slot_popover.manage_button.pressed.emit()
 	await settle()
 	hold("")
 	slots().label_field.text = "Kill"
@@ -362,6 +372,8 @@ func run() -> void:
 
 	skills.open_slot(skills.first_free())
 	await settle()
+	app.commands.slot_popover.manage_button.pressed.emit()
+	await settle()
 	var page: SlotsPage = slots()
 	check(page.hold_names.has(SlotsPage.ALIAS_PREFIX + "f") and page.hold_names.has("kick"),
 		"Slots & Quick offers the player's aliases and the skills and spells: %d choices" % page.hold_names.size())
@@ -376,12 +388,16 @@ func run() -> void:
 	await settle()
 	skills.open_slot(skills.first_free())
 	await settle()
+	app.commands.slot_popover.manage_button.pressed.emit()
+	await settle()
 	hold(SlotsPage.ALIAS_PREFIX + "f")
 	slots().set_slot()
 	await settle()
 	check("f" in names(skills) and clicked(skills, "f") == ["wimpy 999", "flee"], "an alias chosen there puts that alias in the cell")
 	var full: int = skills.first_slot + skills.place_named("f")
 	skills.open_slot(full - skills.first_slot)
+	await settle()
+	app.commands.slot_popover.manage_button.pressed.emit()
 	await settle()
 	slots().clear_slot()
 	await settle()

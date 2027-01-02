@@ -537,17 +537,11 @@ func take_settings() -> void:
 	settings.open(SettingsWindow.DEVELOPER)
 	await take_window("settings-developer-on", settings)
 	app.main_menu.set_developer(false)
-	var keys: KeysDialog = app.commands.keys_page()
-	settings.open(SettingsWindow.CLIENT)
-	for index: int in range(KeysDialog.TABS.size()):
-		keys.tabs.current_tab = index
-		await take_window("settings-keys-%s" % KeysDialog.TABS[index], settings)
-	keys.tabs.current_tab = 0
-	keys.pick(keys.entries().map(func(row: Array) -> String: return str(row[0])).find("F5"))
+	settings.open(SettingsWindow.BINDINGS)
+	var bpage: BindingsPage = app.commands.bindings_page
+	if bpage != null:
+		bpage.pick(bpage.shown.map(func(row: Array) -> String: return str(row[0])).find("F5"))
 	await take_window("settings-keys-picked", settings)
-	keys.foot.set_open(false)
-	await take_window("settings-keys-foot-closed", settings)
-	keys.foot.set_open(true)
 	settings.close()
 	app.main_menu.set_developer(true)
 	app.mob_panel.toggle()

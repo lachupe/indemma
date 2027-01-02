@@ -5,6 +5,7 @@
    "modules": [
     "bake.shared",
     "bake.shared.bc3",
+    "bake.shared.boundary_kinds",
     "bake.shared.call_cache",
     "bake.shared.cave_way_size",
     "bake.shared.channel",
@@ -252,6 +253,7 @@
     "bake.layout_py.room_words_size",
     "bake.layout_py.rule_settings",
     "bake.layout_py.rule_views",
+    "bake.layout_py.settled_icons",
     "bake.layout_py.space_doors",
     "bake.layout_py.space_elevation",
     "bake.layout_py.space_entries",
@@ -1015,6 +1017,7 @@
     "bake.planes.planes_region",
     "bake.planes.rim_level",
     "bake.planes.room_planes",
+    "bake.planes.settled_ground",
     "bake.planes.side_angle",
     "bake.planes.side_kinds",
     "bake.planes.sites",
@@ -1370,6 +1373,7 @@
     "bake.side_pieces.frame_land_file",
     "bake.side_pieces.gap_rule",
     "bake.side_pieces.hold_proofs",
+    "bake.side_pieces.home_clear",
     "bake.side_pieces.kit_batches",
     "bake.side_pieces.land_sides",
     "bake.side_pieces.leaf_frame",
@@ -1996,6 +2000,33 @@
     },
     "room_tiles_export": {
      "code": "room_tiles_export"
+    }
+   }
+  },
+  "wall_facts": {
+   "modules": [
+    "bake.wall_facts",
+    "bake.wall_facts.produce"
+   ],
+   "imports": {},
+   "code": {
+    "wall_facts": {
+     "python": [
+      "bake.wall_facts.produce"
+     ]
+    }
+   },
+   "rows": {
+    "wall_facts": {
+     "code": "wall_facts",
+     "godot": [
+      "bake/wall_facts/produce.gd"
+     ],
+     "data": [
+      "data/world/bake.json",
+      "data/world/map_lineage.json",
+      "data/world/rule_settings.json"
+     ]
     }
    }
   },

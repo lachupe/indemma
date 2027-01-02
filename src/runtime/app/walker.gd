@@ -143,7 +143,7 @@ func floor_rect(id: String) -> Rect2:
 	var placed: Transform3D = ports.map.window().placement(id)
 	var cell: Rect2 = WholeHouse.floor_in(ports.map.catalogue(), id, RoomOccupants.floor_rect_of(placed), placed)
 	var view: MapRoomView = ports.map.window().view_of(id)
-	var deck: Node3D = DeckShape.deck_of(view)
+	var deck: Node3D = DeckArms.deck_of(view)
 	if deck == null:
 		return cell
 	var low := Vector2(INF, INF)
@@ -446,9 +446,10 @@ func turn_along(figure: EntityView, headings: Array[Vector3], reached: Array[flo
 		var heading: Vector3 = headings[k]
 		if heading.length() < 0.01:
 			continue
+		var leg: float = seconds * (reached[k] - reached[k - 1]) / maxf(reached[-1], 0.001)
 		Later.after(figure, seconds * reached[k - 1] / maxf(reached[-1], 0.001), func() -> void:
 			if RoomOccupants.mover(figure).target_position == goal and TypedRead.int_val(figure.get_meta(TURN_STEP, 0)) == step:
-				figure.face_towards(heading))
+				figure.face_towards(heading, minf(leg, EntityView.TURN_SECONDS)))
 
 func walk_into(figure: EntityView, from: String, to: String, duration: float, walked: String = "") -> Vector3:
 	settle_size(figure)

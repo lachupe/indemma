@@ -10,21 +10,34 @@ const DEVELOPER: String = MenuRegistry.DEVELOPER_PAGE
 const INTERFACE: String = "Interface & HUD"
 const GRAPHICS: String = "Graphics"
 const CAMERA: String = "Camera & View"
+const LOG: String = "Log & Transcript"
 const SOUND: String = "Sound & Alerts"
 const GAMEPLAY: String = "Gameplay & Discovery"
 const INPUT: String = "Mouse & Controls"
-const CLIENT: String = "Client Settings"
+const BINDINGS: String = "Keymap & Bindings"
+const SLOTS: String = "Slots & Quick"
+const ALIASES: String = "Aliases"
+const ACTIONS: String = "Actions & Events"
+const LINE_RULES: String = "Gags, Marks & Reactions"
+const VARIABLES: String = "Variables"
+const FILES: String = "Files & Setup"
+const CLIENT: String = BINDINGS
 const CONNECTION: String = "Connection & Proxy"
 const DATA: String = "Profiles & Data"
-const TABS: PackedStringArray = [INTERFACE, GRAPHICS, CAMERA, SOUND, GAMEPLAY, INPUT, CLIENT, CONNECTION, DATA, DEVELOPER]
+const TABS: PackedStringArray = [
+	INTERFACE, GRAPHICS, CAMERA, LOG,
+	SOUND, GAMEPLAY,
+	INPUT, BINDINGS, SLOTS, ALIASES, ACTIONS, LINE_RULES, VARIABLES, FILES,
+	CONNECTION, DATA, DEVELOPER,
+]
+const WORKSPACE_TABS: PackedStringArray = [BINDINGS, ALIASES, ACTIONS, LINE_RULES, VARIABLES]
+const CLIENT_TABS: PackedStringArray = [BINDINGS, SLOTS, ALIASES, ACTIONS, LINE_RULES, VARIABLES, FILES]
 const RAIL_GROUPS: Dictionary[String, String] = {
 	INTERFACE: "Look",
 	SOUND: "Feel",
-	INPUT: "Input",
-	CLIENT: "Client",
+	INPUT: "Controls & Client",
 	CONNECTION: "Account",
 }
-const RAIL_NOTES: Dictionary[String, String] = {CLIENT: "Bindings, Aliases, Actions, Log/Gags, Vars, Slots"}
 const ROW_MOST: float = 1400.0
 const CONTROL_WIDTH: float = 260.0
 const PREVIEW_WIDTH: float = 176.0
@@ -143,12 +156,6 @@ func _init() -> void:
 		mark_on(button)
 		rail.add_child(button)
 		rail_buttons[tab] = button
-		if RAIL_NOTES.has(tab):
-			var under: Label = HudStyle.text(RAIL_NOTES[tab], HudStyle.TINY_SIZE, &"text_dim")
-			under.name = "Note" + tab.replace(" ", "")
-			under.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-			under.custom_minimum_size.x = RAIL_WIDTH - 12.0
-			rail.add_child(under)
 		selector.add_item(tab)
 	selector.item_selected.connect(func(index: int) -> void: show_category(TABS[index]))
 	body.add_child(tabs)
@@ -262,7 +269,7 @@ func add_page(tab: String, page: Control) -> void:
 		return
 	pages[tab] = page
 	var scroll: ScrollContainer = groups.get_parent() as ScrollContainer
-	if tab == CLIENT and scroll != null and scroll.get_parent() == tabs:
+	if tab in WORKSPACE_TABS and scroll != null and scroll.get_parent() == tabs:
 		var at: int = scroll.get_index()
 		tabs.remove_child(scroll)
 		scroll.queue_free()
@@ -348,7 +355,9 @@ func place() -> void:
 	var most: float = area.size.y
 	position = area.position.ceil()
 	var was: Vector2 = size
-	size = Vector2(minf(width, area.end.x - position.x), minf(wanted_height(), most - (position.y - area.position.y))).max(Vector2.ZERO).floor()
+	var avail_h: float = most - (position.y - area.position.y)
+	var target_h: float = avail_h if current() in CLIENT_TABS else minf(wanted_height(), avail_h)
+	size = Vector2(minf(width, area.end.x - position.x), target_h).max(Vector2.ZERO).floor()
 	WindowFrame.settle(self, place)
 	if not size.is_equal_approx(was) and _settling < 3:
 		_settling += 1

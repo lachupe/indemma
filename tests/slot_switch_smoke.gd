@@ -297,9 +297,9 @@ func a_new_target() -> void:
 
 func page() -> void:
 	typed("#action >nap ^You yawn.=sleep")
-	app.commands.open_dialog()
+	app.commands.open_dialog("slots")
 	await settle()
-	var slots: SlotsPage = app.commands.keys_page().slots_page
+	var slots: SlotsPage = app.commands.ensure_slots_page()
 	slots.refresh()
 	slots.pick(1)
 	var at: int = slots.hold_names.find(SlotsPage.SWITCH_PREFIX + "#action !nap")

@@ -378,6 +378,7 @@ func on_room_reset() -> void:
 		targets.drop_pick()
 		if vitals == null or not vitals.engaged():
 			targets.lost = false
+	targets.on_room_changed()
 	targets.track_aim()
 
 func on_room_drawn() -> void:
@@ -394,7 +395,7 @@ func on_room_drawn() -> void:
 func pick_opponent() -> void:
 	if occupants != null:
 		occupants.later(LateWork.DRAWN, RoomOccupantsDrawn.settle.bind(occupants), true)
-	if targets.selected < 0 and vitals != null and vitals.engaged() and not targets.lost:
+	if targets.selected < 0 and targets.target_kind == TargetState.KIND_NONE and vitals != null and vitals.engaged() and not targets.lost:
 		var id: int = targets.opponent_id()
 		if id >= 0:
 			targets.select(id, false)

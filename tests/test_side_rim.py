@@ -126,9 +126,34 @@ class Rim(unittest.TestCase):
         self.assertEqual(look["named"], ["hedgerow"])
 
     def test_a_hand_cliff_stands_boulders_on_the_edge_it_falls_from_and_crags_on_one_meant_to_rise(self):
-        for way, kind in (("down", "boulder_field"), ("up", "crag")):
+        for way, kind in (("down", "boulder_field"), ("up", "lip_crag")):
             result = self.closed(Side(hand="cliff_face", way=way), drop)
-            self.assertEqual({p.kind for p in result["pieces"]["up:north|low:south"]}, {kind})
+            self.assertEqual({p.kind for p in result["pieces"]["up:north|low:south"] if p.role != "small"}, {kind})
+
+    def standing(self, result, over):
+        tall = [p for p in result["pieces"]["up:north|low:south"] if p.z + p.h >= FLOOR + over]
+        return tall, gap_rule.widest(gap_rule.gaps(gap_rule.merge([(p.u - p.ar, p.u + p.ar) for p in tall]), 0.0, 16.0))
+
+    def test_a_cliff_meant_to_rise_over_a_drop_is_one_wall_far_over_eye_height(self):
+        for ground in (drop, slope):
+            with self.subTest(ground=ground.__name__):
+                up = self.closed(Side(hand="cliff_face", way="up"), ground)
+                self.assertEqual(self.standing(up, 2.0 * gap_rule.CLOSE_H)[1], 0.0)
+                down = self.closed(Side(hand="cliff_face", way="down"), ground)
+                self.assertGreater(self.standing(down, 2.0 * gap_rule.CLOSE_H)[1], 0.0)
+
+    def test_the_risen_wall_shows_its_face_to_the_room(self):
+        result = self.closed(Side(hand="cliff_face", way="up"), drop)
+        for p in self.standing(result, 2.0 * gap_rule.CLOSE_H)[0]:
+            self.assertLess(np.sin(p.yaw - np.pi / 2.0), -0.9)
+
+    def test_a_step_in_the_ground_below_opens_no_gap_in_the_risen_wall(self):
+        for near in (6.0, 3.0):
+            with self.subTest(near=near):
+                def stepped(X, Y, near=near):
+                    return np.where(X > 1.0, np.where(Y > 8.0, FLOOR - 5.0, FLOOR), np.where(near < Y, FLOOR - 7.0, FLOOR))
+                result = self.closed(Side(hand="cliff_face", way="up"), stepped)
+                self.assertEqual(self.standing(result, 2.0 * gap_rule.CLOSE_H)[1], 0.0)
 
     def test_every_other_drop_stays_as_it_was(self):
         self.assertEqual(Side(CLIFF).rims(drop), {})
@@ -180,16 +205,18 @@ class Words(unittest.TestCase):
 
 
 class OpenSide(unittest.TestCase):
-    def side(self, terrain="HILLS", beyond="HILLS", low=FLOOR - 5.0, text="", way=False):
+    def side(self, terrain="HILLS", beyond="HILLS", low=FLOOR - 5.0, text="", open_way=False, hand=None, way=None):
         side = Side(text=text, beyond=beyond)
         side.rooms["up"]["terrain"] = terrain
         side.rooms["low"]["floor"] = low
         e = side.edges[0]
         e["stretch"] = [[0.0, 1.0], [0.5, 1.0]]
-        if way:
+        if open_way:
             e.update(kind="open", exit_a=True, exit_b=True)
         side.world = pw.make_world(side.rooms)
         side.world["plates"] = {}
+        if hand:
+            side.world["hand_sides"], side.world["hand_faces"] = {("up", "north"): (hand, "line")}, {("up", "north"): way}
         side.doc = sc.compose(side.world, side.edges)
         return side
 
@@ -212,12 +239,22 @@ class OpenSide(unittest.TestCase):
         self.assertEqual(result["rims"][e["key"]]["kind"], "crag")
         self.assertFalse(result["failures"]["T0"])
 
+    def test_the_rest_of_a_side_meant_to_rise_is_the_same_wall(self):
+        for way, risen in (("up", True), ("down", False)):
+            side = self.side(hand="cliff_face", way=way)
+            (e, rec), = self.north(side)
+            side.edges.append(e)
+            side.doc["sides"][e["key"]] = rec
+            tall = [p for p in side.run(drop)["pieces"][e["key"]] if p.z + p.h >= FLOOR + 2.0 * gap_rule.CLOSE_H]
+            gap = gap_rule.widest(gap_rule.gaps(gap_rule.merge([(p.u - p.ar, p.u + p.ar) for p in tall]), 0.0, 8.0))
+            self.assertEqual(gap == 0.0, risen)
+
     def test_it_stands_in_the_rooms_own_material(self):
         self.assertEqual(self.north(self.side(terrain="FIELD"))[0][1]["blocker"], "drystone_wall")
         self.assertEqual(self.north(self.side(text=HEDGE))[0][1]["blocker"], "hedgerow")
 
     def test_none_on_a_side_with_a_way(self):
-        self.assertFalse(self.north(self.side(way=True)))
+        self.assertFalse(self.north(self.side(open_way=True)))
 
     def test_none_over_water(self):
         self.assertFalse(self.north(self.side(beyond="WATER")))

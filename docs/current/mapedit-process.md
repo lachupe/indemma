@@ -95,7 +95,9 @@ one runs: run it again later). What each step costs: [bake pipeline](bake-pipeli
 ## Shared files
 
 Batches do not edit these; a needed change goes in the hand-over: `data/overlays/layout_hand.json` (written by
-`place_by_hand.py apply`: commit only the specs, the integrator applies them), `data/overlays/found.json`,
+`place_by_hand.py apply`: commit only the specs, the integrator applies them; a changed spec that is not applied is asked
+for conflicts as if applied, on a scratch copy of the layer, so run `tools/hand_conflicts.py changed --base=origin/main`
+before the hand-over), `data/overlays/found.json`,
 the `arrows*.json` specs, `town_icons.json`, `layout_batch.json`, `fix10.json`, `docs/model-requests.md`
 (model wishes become rows sent to the model session), `TODO.md`, `CHANGELOG.md`.
 

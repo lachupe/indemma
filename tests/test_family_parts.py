@@ -838,16 +838,24 @@ class JoinedHouses(unittest.TestCase):
 class HedgeEnds(unittest.TestCase):
     def test_no_face_of_a_modelled_hedge_is_wound_against_its_normals(self):
         with tempfile.TemporaryDirectory() as folder:
-            for name, made in (("hedge-a", hedge_parts.Hedge), ("low-hedge-a", hedge_parts.LowHedge)):
+            for name, made in (("hedge-a", hedge_parts.Hedge), ("low-hedge-a", hedge_parts.LowHedge), ("garden-hedge-a", hedge_parts.GardenHedge), ("garden-hedge-b", hedge_parts.GardenHedge)):
                 path = Path(folder) / f"{name}.glb"
                 path.write_bytes(ring_parts.glb(name, "leaves", *made(name).arrays(), (hedge_parts.PICTURE, hedge_parts.NORMAL)))
                 with self.subTest(made=name):
                     self.assertEqual(part_mesh.turned_away(part_mesh.read(path)), 0)
 
-    def test_the_low_hedges_in_the_project_are_wound_with_their_normals(self):
-        for letter in "ab":
-            with self.subTest(hedge=letter):
-                self.assertEqual(part_mesh.turned_away(part_mesh.read(ROOT / "assets" / "house_parts" / "bree_line" / f"low-hedge-{letter}.glb")), 0)
+    def test_the_gardens_hedges_in_the_project_are_wound_with_their_normals(self):
+        for name in ("low-hedge-a", "low-hedge-b", "garden-hedge-a", "garden-hedge-b"):
+            with self.subTest(hedge=name):
+                self.assertEqual(part_mesh.turned_away(part_mesh.read(ROOT / "assets" / "house_parts" / "bree_line" / f"{name}.glb")), 0)
+
+    def test_a_clipped_hedge_stands_on_the_ground_with_a_level_top(self):
+        for name in ("garden-hedge-a", "garden-hedge-b"):
+            points = hedge_parts.GardenHedge(name).arrays()[0][:, :3]
+            tops = [points[(points[:, 0] >= x) & (points[:, 0] < x + 0.25), 1].max() for x in np.arange(-1.0, 1.0, 0.25)]
+            with self.subTest(hedge=name):
+                self.assertGreaterEqual(points[:, 1].min(), 0.0)
+                self.assertLess(max(tops) - min(tops), 0.1)
 
 
 class DwarvenStairs(unittest.TestCase):

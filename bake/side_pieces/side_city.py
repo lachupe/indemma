@@ -251,6 +251,11 @@ def gem_walls(sockets):
             if isinstance(row, dict) and row.get("laid") and row.get("drawn") and row.get("space") and isinstance(row.get("curtain"), dict)}
 
 
+def model_floors(rows):
+    """The rooms whose floor is a drawn hand model and no ground (`floor_of` of surface.json's `sockets.floor` rows)."""
+    return {str(rid) for row in rows or () if row.get("drawn") for rid in row.get("floor_of") or ()}
+
+
 GEM_MARGIN = 1.0
 
 

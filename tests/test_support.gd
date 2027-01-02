@@ -518,6 +518,7 @@ static func _remove_path(path: String) -> void:
 		DirAccess.remove_absolute(path)
 
 func _finalize() -> void:
+	Workers.end_all()
 	OS.remove_logger(_script_errors)
 	MaterialLibrary.clear()
 	if not Engine.has_meta(RUNNER_META):

@@ -590,6 +590,42 @@ class Footing(unittest.TestCase):
         self.assertFalse(ok[0])
         self.assertTrue(ok[1])
 
+    def loose_on(self, ground, mesh="rock", kind="boulder_field"):
+        g = side_geo(16.0)
+        ps = [sp.Piece(g, mesh, kind, 2.0 + 1.5 * i, -1.0 + 0.3 * i, 0.5 * wr, 0.5 * wr, h, 0.0, 0x857f74, 0.2, 0.5, "x", wr=wr)
+              for i, (wr, h) in enumerate(((0.4, 0.6), (0.7, 1.0), (1.0, 1.3), (1.4, 2.0), (1.1, 0.8), (0.8, 2.2), (0.5, 0.5)))]
+        return ps, sp.stand(ground, ps)[0]
+
+    def test_a_loose_rock_on_steep_ground_sits_in_it_with_all_it_shows_or_is_not_there(self):
+        a = 2 * math.pi * np.arange(48) / 48
+        for slope in (0.3, 0.8, 1.5, 3.0):
+            ground = land(lambda X, Y, slope=slope: 10.0 + slope * X)
+            for mesh in sp.ROCK_MESHES:
+                with self.subTest(slope=slope, mesh=mesh):
+                    for p in self.loose_on(ground, mesh)[1]:
+                        under = ground.at(p.x + p.wr * np.cos(a), p.y + p.wr * np.sin(a))
+                        self.assertLessEqual(p.z - float(under.min()), piece_footing.FLOAT + 0.1 * slope * p.wr)
+                        self.assertLessEqual(p.h, max(2.0 * piece_footing.SLENDER * p.wr, 2.2) + 1e-6)
+
+    def test_a_loose_rock_laid_at_the_edge_of_a_drop_does_not_reach_out_over_it(self):
+        ground = land(lambda X, Y: np.where(X > 20.0, 40.0, 10.0))
+        x, one = np.array([20.9 + 16.0 / 8]), np.ones(1)
+        z, r, h, ok = piece_footing.footing(ground, x, 0 * one, 2.0 * one, 2.0 * one, 0.2 * one, 0.5 * one, 0 * one, 3.0 * one, SEEN=2.0 * one)
+        self.assertTrue(ok[0], "a smaller rock fits on the edge: it is laid, not dropped")
+        self.assertEqual(len(piece_footing.loose_hanging(ground, x, 0 * one, z, 2.0 * r)), 0)
+
+    def test_a_loose_rock_on_flat_ground_stands_as_it_was_laid(self):
+        laid, _ = self.loose_on(flat_ground())
+        was = [(p.r, p.h) for p in laid]
+        _, stood = self.loose_on(flat_ground())
+        self.assertEqual([(p.r, p.h) for p in stood], was)
+
+    def test_the_check_counts_a_loose_rock_hanging_past_its_footing_disc(self):
+        ground, one = land(lambda X, Y: 10.0 + 2.0 * X), np.ones(1)
+        at = float(ground.at(np.zeros(1), np.zeros(1))[0])
+        self.assertEqual(list(piece_footing.loose_hanging(ground, 0 * one, 0 * one, (at - 1.0) * one, 1.0 * one)), [0])
+        self.assertEqual(list(piece_footing.loose_hanging(ground, 0 * one, 0 * one, (at - 2.1) * one, 1.0 * one)), [])
+
     def test_t1_the_check_catches_a_floating_piece(self):
         g = flat_ground()
         off, hero, hang = piece_footing.check_footing(g, np.array([0.0]), np.array([0.0]), np.array([11.0]), np.array([1.0]), np.array([1.0]), np.array([0.5]),
@@ -1639,6 +1675,44 @@ class SecondLook(unittest.TestCase):
         self.assertLess(min(p.h for p in laid(said, town_edge="hedge")), sb.HEDGE_H)
         self.assertGreaterEqual(min(p.h for p in laid(said, town_edge="fence")), sb.HEDGE_H - 1e-6)
 
+    @mock.patch.object(sp, "PLACES", sp.PLACES)
+    def test_a_people_that_keeps_its_hedges_has_them_clipped(self):
+        from bake.side_pieces import side_bodies as sb
+        from bake.side_pieces import side_variants
+        said = "A thick hedge to the north blocks the way."
+
+        def laid(people, text=said, town=False):
+            rooms = {"c%d" % x: room(x, 0, text=text) for x in range(4)}
+            edges = [dict(closed(r, "north"), closure_a={"kind": "hedge"}) for r in rooms]
+            world = pw.make_world(rooms, landmarks=[{"id": "town", "kind": "settlement", "rooms": list(rooms)}] if town else [])
+            world.update(plates={}, places={**side_variants.NOWHERE, "people": dict.fromkeys(rooms, people)}, diked=True)
+            if town:
+                world["town_edge"] = ({}, {"Town": "hedge"})
+            composed = sc.compose(world, edges)
+            return sp.run(world, edges, {"sides": composed["sides"], "runs": composed["runs"]}, flat_ground())["pieces"]
+
+        for people in side_variants.table()["kept_hedges"]:
+            for key, row in laid(people).items():
+                self.assertEqual({p.kind for p in row}, {sb.GARDEN_HEDGE}, people)
+                self.assertGreaterEqual(min(p.h for p in row), sb.HEDGE_H - 1e-6)
+                self.assertEqual(len({round(p.yaw % math.pi, 6) for p in row}), 1, key)
+                line = sorted(p.x for p in row)
+                self.assertLess(max(b - a for a, b in pairwise(line)), 2.2, key)
+        hidden = "A small valley lies hidden here within dense hedges, yet open to the skies above. Mosses lead down to the basin."
+        self.assertEqual({p.kind for row in laid("elven", hidden).values() for p in row}, {sb.GARDEN_HEDGE})
+        bank = {**closed("22531", "east"), "beside": "21967"}
+        beside = {"22531": room(0, 0, "WATER", "The stream flows quietly under the bridge."), "21967": room(1, 0, text=hidden)}
+        world = pw.make_world(beside)
+        world.update(plates={}, places={**side_variants.NOWHERE, "people": dict.fromkeys(beside, "elven")})
+        composed = sc.compose(world, [bank, closed("21967", "east")])
+        pieces = sp.run(world, [bank, closed("21967", "east")], composed, flat_ground())["pieces"]
+        self.assertFalse({"hedgerow", sb.GARDEN_HEDGE} & {p.kind for p in pieces.get(bank["key"], ())})
+        self.assertEqual({p.kind for p in pieces["21967:east|"]}, {sb.GARDEN_HEDGE})
+        for text in ("The fields lie open here, and dense hedges grow far away.", "A path is hidden here within hedges of thorny bushes."):
+            self.assertNotIn(sb.GARDEN_HEDGE, {p.kind for row in laid("elven", text).values() for p in row}, text)
+        for other in (laid("mannish"), laid(None), laid("mannish", hidden), laid("elven", "A hedge runs along the north."), laid("elven", town=True)):
+            self.assertEqual({p.kind for row in other.values() for p in row}, {"hedgerow"})
+
     def test_a_hedge_between_two_rooms_of_a_settlement_is_laid_as_the_lands(self):
         # S4b B6: a hedge or a row of rocks between two of a town's rooms (Bree's lanes) is the bake's course, as on the open land
         rooms = {"c%d" % x: room(x, 0) for x in range(4)}
@@ -1821,6 +1895,17 @@ class CoarseBodies(unittest.TestCase):
             head = json.loads(raw[8:8 + struct.unpack("<I", raw[4:8])[0]])
             self.assertNotIn("faceless", head)
             self.assertLessEqual(set(keys), set(head["edges"]))                # the bake's: no old builder there
+
+    def test_the_rocks_at_a_slopes_foot_lie_before_it_and_not_up_it(self):
+        from bake.side_pieces import side_bodies as sb
+        g, ground = side_geo(16.0), land(lambda X, Y: 10.0 + 2.0 * np.clip(Y, 0.0, None))
+        us, feet = sb.foot_line(sp, g, ground)
+        for body in ("ridge", "escarpment"):
+            for seed in range(8):
+                laid = sb.lay_foot(sp, g, random.Random(seed), body, ground)
+                self.assertGreater(len(laid), 5)
+                for p in laid:
+                    self.assertLessEqual(p.v, float(np.interp(p.u, us, feet)) + 1e-6, (body, seed))
 
     def test_fix496_a_ridge_side_the_land_closes_in_part_is_closed_along_the_rest(self):
         """FIX.496 (the user, 2026-11-13: "north is fully open, though there is no exit at all", MAPEDIT.624 and twelve more): a ridge or escarpment

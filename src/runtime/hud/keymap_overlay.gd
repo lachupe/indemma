@@ -2,9 +2,10 @@ class_name KeymapOverlay
 extends PanelContainer
 
 signal edit_requested
+signal edit_requested_key(key_text: String)
 
-const UNIT: float = 30.0
-const LEAST_UNIT: float = 22.0
+const UNIT: float = 36.0
+const LEAST_UNIT: float = 32.0
 const GAP: float = 2.0
 const CATEGORIES: Array[StringName] = [&"move", &"combat", &"slots", &"dialogs"]
 const WORDS: Dictionary[StringName, String] = {
@@ -20,17 +21,18 @@ const MOVE_WORDS: Array[String] = ["#walk", "#ghost", "#turn", "#view", "#aim", 
 	"#cycle", "n", "s", "e", "w", "u", "d", "north", "south", "east", "west", "up", "down", "open", "close", "lock", "unlock",
 	"pick", "escape", "search", "look", "enter", "leave", "stand", "sit", "rest"]
 const SHORT_BY_SECOND: Array[String] = ["#window", "#walk", "#ghost", "#view", "#turn", "#peek", "#mode", "#dev", "#change",
-	"#target", "#select", "#examine"]
+	"#target", "#select", "#examine", "#camera"]
 const SHORT_LENGTH: int = 5
 const SHORT_WORDS: Dictionary[String, String] = {
 	"forward": "fwd", "inventory": "inv", "narrate": "narr", "target": "tgt", "escape": "esc",
 	"keymap": "keys", "pointer": "ptr", "travel": "go", "reveal": "peek",
+	"primary": "go", "zoom-in": "zoom+", "zoom-out": "zoom-",
 }
 const LABELS: Dictionary[String, String] = {
 	"QuoteLeft": "`", "Minus": "-", "Equal": "=", "BracketLeft": "[", "BracketRight": "]", "Semicolon": ";",
 	"Apostrophe": "'", "Comma": ",", "Period": ".", "Slash": "/", "Escape": "Esc",
 }
-const MOUSE_IDS: Array[String] = ["Mouse Left", "Mouse Middle", "Mouse Right", "Mouse Wheel Up", "Mouse Wheel Down", "Mouse 4", "Mouse 5"]
+const MOUSE_IDS: Array[String] = ["Mouse Left", "Mouse Middle", "Mouse Right", "Mouse Wheel Up", "Mouse Wheel Down", "Mouse Wheel Left", "Mouse Wheel Right", "Mouse 4", "Mouse 5"]
 const IDLE: String = "Hover a key, or click a line below to find its key."
 const BAR_ENTRIES: int = 2
 
@@ -57,15 +59,18 @@ const PAD: Array = [
 	[5.5, [["Keypad 0", 2.0, "0"], ["Keypad Period", 1.0, "."]]],
 ]
 const MOUSE: Array = [
-	[1.5, [["Mouse Left", 1.0, "Lft"], ["Mouse Middle", 1.0, "Mid"], ["Mouse Right", 1.0, "Rgt"]]],
-	[2.5, [["Mouse Wheel Up", 1.5, "Whl Up"], ["Mouse Wheel Down", 1.5, "Whl Dn"]]],
-	[3.5, [["Mouse 4", 1.5, "Mse 4"], ["Mouse 5", 1.5, "Mse 5"]]],
+	[6.85, [
+		["Mouse Left", 2.52, "Left"], ["Mouse Middle", 2.52, "Middle"], ["Mouse Right", 2.52, "Right"],
+		["Mouse Wheel Up", 2.52, "Wheel Up"], ["Mouse Wheel Down", 2.52, "Wheel Down"],
+		["Mouse Wheel Left", 2.52, "Wheel Left"], ["Mouse Wheel Right", 2.52, "Wheel Right"],
+		["Mouse 4", 2.52, "Mouse 4"], ["Mouse 5", 2.52, "Mouse 5"],
+	]],
 ]
-const NAV_X: float = 15.5
-const PAD_X: float = 19.0
-const MOUSE_X: float = 23.7
-const WIDTH_UNITS: float = 26.7
-const HEIGHT_UNITS: float = 6.5
+const NAV_X: float = 15.35
+const PAD_X: float = 18.7
+const MOUSE_X: float = 0.0
+const WIDTH_UNITS: float = 22.7
+const HEIGHT_UNITS: float = 7.85
 
 var bindings: InputBindings = null
 var rows: Array[Dictionary] = []
@@ -93,6 +98,7 @@ class Cap extends Control:
 	signal entered(cap: Cap)
 	signal left(cap: Cap)
 	signal picked(cap: Cap)
+	signal double_picked(cap: Cap)
 
 	var id: String = ""
 	var key_label: String = ""
@@ -114,7 +120,10 @@ class Cap extends Control:
 	func _gui_input(event: InputEvent) -> void:
 		var press := event as InputEventMouseButton
 		if press != null and press.pressed and press.button_index == MOUSE_BUTTON_LEFT:
-			picked.emit(self)
+			if press.double_click:
+				double_picked.emit(self)
+			else:
+				picked.emit(self)
 
 	func _draw() -> void:
 		var ground: Color = HudStyle.ink(self, &"surface_well")
@@ -139,16 +148,26 @@ class Cap extends Control:
 		draw_rect(rect, ground)
 		draw_rect(rect, edge, false, 2.0 if lit else 1.0)
 		var font: Font = get_theme_default_font()
-		draw_string(font, Vector2(4.0, 13.0), key_label, HORIZONTAL_ALIGNMENT_LEFT, size.x - 8.0, HudStyle.TINY_SIZE, ink)
+		var max_w: float = maxf(size.x - 6.0, 4.0)
+		var top_size: int = _fit_size(font, key_label, HudStyle.TINY_SIZE, max_w - (6.0 if custom else 0.0))
+		draw_string(font, Vector2(3.0, 13.0), key_label, HORIZONTAL_ALIGNMENT_LEFT, max_w, top_size, ink)
 		if bound and not short.is_empty():
-			draw_string(font, Vector2(4.0, size.y - 4.0), short, HORIZONTAL_ALIGNMENT_LEFT, size.x - 8.0, HudStyle.TINY_SIZE, ink)
+			var bot_size: int = _fit_size(font, short, HudStyle.TINY_SIZE, max_w)
+			draw_string(font, Vector2(3.0, size.y - 5.0), short, HORIZONTAL_ALIGNMENT_LEFT, max_w, bot_size, ink)
 		if custom:
 			draw_rect(Rect2(size.x - 7.0, 3.0, 4.0, 4.0), Color(HudStyle.ink(self, &"title"), alpha))
+
+	static func _fit_size(font: Font, text: String, start_size: int, max_w: float) -> int:
+		var chosen: int = start_size
+		while chosen > 8 and font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, chosen).x > max_w:
+			chosen -= 1
+		return chosen
 
 func _init() -> void:
 	name = "KeymapOverlay"
 	visible = false
 	WindowPlace.fit(self, &"workspace", true)
+	WindowPlace.set_wide(self)
 	var inputs: HudInputs = HudInputs.on(self, &"hud.keymap_overlay", follow_bindings)
 	inputs.fact(func() -> int: return bindings.laid if visible and bindings != null else -1)
 	HudStyle.window_ground(self, HudStyle.WINDOW_MARGIN)
@@ -222,6 +241,7 @@ func place_row(x_units: float, y_units: float, keys: Array) -> void:
 		cap.entered.connect(hover)
 		cap.left.connect(func(_cap: Cap) -> void: hover(null))
 		cap.picked.connect(pick_cap)
+		cap.double_picked.connect(_on_cap_double_picked)
 		board.add_child(cap)
 		caps.append(cap)
 		if not cap_by_id.has(id):
@@ -321,7 +341,7 @@ func row_of(key: String, command: String, source: String, spec: InputBindings.Sp
 		"key": key, "input": input, "shown": shown, "command": command, "source": source,
 		"category": category_of(command),
 		"ids": ids_of(spec), "plain": not (spec.ctrl or spec.alt or spec.shift or spec.meta),
-		"custom": source.begins_with("character"),
+		"custom": source != "system",
 		"blob": ("%s %s %s" % [shown, command, source]).to_lower(),
 	}
 
@@ -346,9 +366,27 @@ func follow_bindings() -> void:
 func close() -> void:
 	visible = false
 
+func selected_key_query() -> String:
+	if pinned_row >= 0 and pinned_row < rows.size():
+		return str(rows[pinned_row]["input"])
+	if not pinned_cap.is_empty():
+		if pinned_cap in ["Mouse Left", "Mouse Middle", "Mouse Right"] or pinned_cap.begins_with("Mouse Wheel"):
+			return pinned_cap.trim_prefix("Mouse ")
+		return pinned_cap
+	return ""
+
+func _on_cap_double_picked(cap: Cap) -> void:
+	pinned_row = -1
+	pinned_cap = cap.id
+	edit()
+
 func edit() -> void:
+	var wanted: String = selected_key_query()
 	close()
-	edit_requested.emit()
+	if not wanted.is_empty() and not edit_requested_key.get_connections().is_empty():
+		edit_requested_key.emit(wanted)
+	else:
+		edit_requested.emit()
 
 func matches(row: Dictionary) -> bool:
 	var needle: String = filter.text.strip_edges().to_lower()

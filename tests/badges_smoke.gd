@@ -551,6 +551,7 @@ func the_buffer() -> void:
 func the_assist() -> void:
 	say("Char.Vitals", {"opponent": "", "opponent-hits": "", "position": "standing"})
 	director.targets.select(-1)
+	director.targets.clear_selection()
 	bar.refresh()
 	# Step 2b: the words Hit sends and Label it stand between the two.
 	check(bar.visible and assist_words(bar) == "Assist Gandalf" and not assist_off(bar),
@@ -609,6 +610,7 @@ func the_assist() -> void:
 		bar.refresh()
 		check(assist_words(bar) == "Assist Gandalf", "an enemy, a creature or the opponent picked leaves the leader: %d" % id)
 	director.targets.select(-1)
+	director.targets.clear_selection()
 
 	# The leader elsewhere, the player leading, no group: nobody to name.
 	say("Group.Update", {"id": 2, "mapid": 300})
@@ -655,8 +657,8 @@ func the_frames() -> void:
 	sam.gui_input.emit(press(MOUSE_BUTTON_LEFT))
 	sam.gui_input.emit(let_go())
 	bar.refresh()
-	check(director.targets.selected == 22 and since(mark).is_empty() and assist_words(bar) == "Assist Sam" and bar.visible,
-		"a click on a frame picks the member's figure in the room, and the fight line names it: %d" % director.targets.selected)
+	check(director.targets.shown_id() == 22 and director.targets.selected == -1 and since(mark).is_empty() and assist_words(bar) == "Assist Sam" and bar.visible,
+		"a click on a frame blue-selects the member's figure without setting Red Target, and the fight line names it: %d" % director.targets.shown_id())
 	sam.gui_input.emit(press(MOUSE_BUTTON_LEFT, true))
 	bar.refresh()
 	check(since(mark) == ["assist sam"] and bar.waiting("assist") and bar.waiting("assist"),
@@ -668,15 +670,16 @@ func the_frames() -> void:
 	merry.gui_input.emit(press(MOUSE_BUTTON_LEFT))
 	merry.gui_input.emit(let_go())
 	merry.gui_input.emit(press(MOUSE_BUTTON_LEFT, true))
-	check(director.targets.selected == 22 and since(mark).is_empty(), "a member out of the room: a click and a double click do nothing")
+	check(director.targets.shown_id() == 22 and since(mark).is_empty(), "a member out of the room: a click and a double click do nothing")
 	frames.item_of(2).gui_input.emit(press(MOUSE_BUTTON_LEFT, true))
-	check(director.targets.selected == 21 and since(mark) == ["assist gandalf"], "a double click alone picks and assists: %s" % [since(mark)])
+	check(director.targets.shown_id() == 21 and since(mark) == ["assist gandalf"], "a double click alone blue-selects and assists: %s" % [since(mark)])
 	say("MMapper.Combat.Event", {"kind": "assist", "actor": "you", "target": "Gandalf"})
 	sam.gui_input.emit(press(MOUSE_BUTTON_RIGHT))
-	check(frames.menu.visible and frames.menu_for == 3 and director.targets.selected == 21, "the right click still opens the member's menu")
+	check(frames.menu.visible and frames.menu_for == 3 and director.targets.shown_id() == 21, "the right click still opens the member's menu")
 	frames.menu.hide()
 	check(sam.tooltip_text.is_empty(), "no tooltip on a frame")
 	director.targets.select(-1)
+	director.targets.clear_selection()
 
 # -- Out of the game, and a send that refuses ------------------------------------------------------
 

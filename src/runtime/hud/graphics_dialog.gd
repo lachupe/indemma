@@ -29,7 +29,8 @@ const NOTE_FEATURES: String = "Boulders, scree, crags and ruins the room words n
 const NOTE_BARRIER: String = "Thickets and hedges; Light draws fewer stems and no scrub; rooms drawn from now on"
 const LIGHTING_NAMES: Dictionary[String, String] = {"ssao": "Contact shadows", "ssr": "Surface reflections",
 	"ssil": "Screen bounce", "sdfgi": "World bounce", "sdfgi_occlusion": "Block light leaks",
-	"sdfgi_sky": "Bounce skylight", "sdfgi_energy": "Bounce strength", "ambient_fill": "Ambient fill"}
+	"sdfgi_sky": "Bounce skylight", "sdfgi_energy": "Bounce strength", "ambient_fill": "Ambient fill",
+	"lantern_warmth": "Lantern warmth"}
 const LIGHTING_NOTES: Dictionary[String, String] = {
 	"ssao": "Darkens corners and object bases. Low GPU cost",
 	"ssr": "Reflects visible scenery on wet surfaces. Moderate GPU cost",
@@ -38,7 +39,8 @@ const LIGHTING_NOTES: Dictionary[String, String] = {
 	"sdfgi_occlusion": "Reduces light through walls. Can leave dark patches",
 	"sdfgi_sky": "Adds sky colour to indirect light",
 	"sdfgi_energy": "Higher values brighten reflected light",
-	"ambient_fill": "Lower values deepen shaded areas"}
+	"ambient_fill": "Lower values deepen shaded areas",
+	"lantern_warmth": "Changes only the light from your lantern. No extra rendering cost"}
 const LIGHTING_TAILS: Dictionary[String, String] = {"ssao": "SSAO", "ssr": "SSR", "ssil": "SSIL", "sdfgi": "SDFGI",
 	"sdfgi_occlusion": "sdfgi_use_occlusion", "sdfgi_sky": "sdfgi_read_sky_light", "sdfgi_energy": "sdfgi_energy",
 	"ambient_fill": "ambient_light_energy share"}
@@ -329,6 +331,10 @@ func fill_lighting(method: String = RenderPath.method()) -> void:
 		setting_rows[key].set_enabled(not compatible)
 	for row: String in GraphicsSettings.LIGHTING_ROWS:
 		match row:
+			"lantern_warmth":
+				fill(row, GraphicsSettings.LANTERN_WARMTH_CHOICES, ["Neutral (0%)", "Natural (15%)", "Warm (50%)", "Classic (100%)"], lighting[row])
+				notes[row].text = LIGHTING_NOTES[row]
+				continue
 			"sdfgi_energy":
 				fill(row, GraphicsSettings.SDFGI_ENERGY_CHOICES, GraphicsSettings.SDFGI_ENERGY_CHOICES.map(func(each: float) -> String:
 					return "%.1f%s" % [each, " (default)" if is_equal_approx(each, 0.8) else ""]), lighting[row])

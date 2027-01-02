@@ -65,7 +65,7 @@ STAGES = {
     SIDES: Stage("7sy", "verify_sides_verdict", "verify.sides", ("frame_water", "bridge_water", "secret_faces", "art_walls", "own_walls", "side_rows", "support")),
     CAVES: Stage("7ky", "verify_caves_verdict", "verify.caves", ("masonry",)),
     PIECES: Stage("8y", "verify_pieces_verdict", "verify.pieces", ("ground_ways", "layout_pieces", "way_records", "way_sides", "hand_receipts", "door_parts", "standing_houses")),
-    RELEASE: Stage("10", "verify_verdict", "verify", ("far_levels", "land_place", "manifest")),
+    RELEASE: Stage("10", "verify_verdict", "verify", ("far_levels", "land_place", "wall_facts", "manifest")),
 }
 
 
@@ -990,6 +990,14 @@ def verify_secret_faces(w, expect):
     expect(not faults, told("a door hidden from one face only has its faces laid", faults), "secret_faces", len(faults))
 
 
+def verify_wall_facts(w, expect):
+    """The walls the game reads at the start (wall_facts.bin, step 8r) tell no way that is still to be found."""
+    from bake.shared import godot_read
+    from bake.verification import world_rules
+    faults = world_rules.wall_facts_secret_faults(w.edges()["edges"], godot_read.read_file(os.path.join(w.folder, WALL_FACTS_FILE)))
+    expect(not faults, told("a wall of the baked wall facts shows no unfound way", faults), "wall_facts", len(faults))
+
+
 SIDE_HOLDERS = frozenset(("pieces", "land", "twin", "wall", "ring", "model", "mouth", "bridge", "stretch", "knob", "over_wall", "house"))
 
 
@@ -1077,7 +1085,7 @@ def verify_rim_level(w, expect):
     expect(not pits, told("no dry pit at a point the rim rule held", pits), "rim_level", len(pits))
 
 
-EDGE_FILE, WAY_FILE = "edges.json.gz", way_records.NAME
+EDGE_FILE, WAY_FILE, WALL_FACTS_FILE = "edges.json.gz", way_records.NAME, "wall_facts.bin"
 SHIPPED = (
     ("way_records", (WAY_FILE, EDGE_FILE, "heights.json", "water.json"), verify_way_records), ("way_sides", (WAY_FILE, EDGE_FILE, "cave_shell.bin"), verify_way_sides),
     ("edge_table", (EDGE_FILE,), verify_edge_table), ("side_letters", ("heights.json",), verify_side_letters),
@@ -1087,7 +1095,8 @@ SHIPPED = (
     ("side_rows", ("side_pieces.bin", EDGE_FILE), verify_side_rows), ("door_parts", (WAY_FILE,), verify_door_parts),
     ("art_walls", ("side_pieces.bin", EDGE_FILE), verify_art_walls), ("own_walls", ("side_pieces.bin", EDGE_FILE), verify_own_walls),
     ("masonry", ("cave_shell.bin", EDGE_FILE), verify_masonry), ("way_in_words", ("mouth_seats.json", EDGE_FILE), verify_way_in_words),
-    ("water_spikes", ("water_sheet.bin", "water.json"), verify_water_spikes), ("rim_level", ("planes_faces.json",), verify_rim_level))
+    ("water_spikes", ("water_sheet.bin", "water.json"), verify_water_spikes), ("rim_level", ("planes_faces.json",), verify_rim_level),
+    ("wall_facts", (WALL_FACTS_FILE, EDGE_FILE), verify_wall_facts))
 
 
 def verify_gem_thresholds(folder, expect):

@@ -70,12 +70,46 @@ that would drop a space's display or front or shorten its evidence without it ex
   but only older work: a line of another spec or a hand note dated the spec's `who` day or later stays, listed
   "(newer: DATE)" (FIX.560). To take such a line, the spec's `who` must carry the newer request's date.
 - A `position` is dropped as stale when its frame no longer matches: apply again after anything moves the frame.
-- An apply that leaves a spec's room lost (its base moved) or in a clash (two rooms in one place on one height band)
-  puts the layer back and exits 1, as `hand_edits_hold_smoke` would fail: a room standing over another (a pier over its
-  water) needs a storey or an `elevation` a band apart, a bridge's `over`, or half cells side by side.
+- An apply that leaves any room of the map newly lost or newly on another puts the layer back and exits 1 ("One room, one
+  place", below). A room standing over another (a pier over its water) needs a storey, a bridge's `over`, half cells side
+  by side or, inside a space only, an `elevation` a band apart.
 - Put "Undo: drop this line" in every `evidence`; it is how a line is taken back (below).
 - `PLACE_BY_HAND_LAYER=PATH` points the tool at a copy to try on. Never write `data/world_overlay.json`: the bake
   does not read it, so a move put there never reaches the world.
+
+## One room, one place
+
+**For**: whoever places a room learns at once that it stands on another, or that a hand's place is lost (FIX.2523).
+
+```
+tools/hand_conflicts.py check [--layer=FILE]      # the whole map, half a minute, no Godot: exit 1 names every conflict
+tools/hand_conflicts.py changed --base=REV        # only what the branch makes, asked where a file that places rooms changed
+tools/hand_conflicts.py hits                      # what slipped past the tools, and how many
+```
+
+**See**: both rooms, their cells, and the spec or line that placed each. Exit 0 none, 1 conflicts, 3 the check itself crashed (no clash is claimed), 2 not answered: a layer
+states a sky, an environment, a building or a region that found.json does not know yet (`tools/found.gd run` first).
+
+**Who asks**
+- `place_by_hand.py apply` and `move`, before they finish: the whole map, so a base the change moved under another spec's room counts too.
+- `house_waves.py` and `house_spaces.py` before they write lines of their own (`place_by_hand.write_asked()`, the one way for a tool).
+- `geo.gd apply`, `normalise`, `relax` and `undo`: what the script ends in; a step between may stand on another room. `plan` says it.
+- `hand_merge.py` on the joined layer, naming which side changed each line; `land_package.sh` once more when all branches are in (`places.log`).
+- `text_check.py` and the landing gate (`tests/test_hand_layers.py`) on a branch that changed an overlay layer (the text check: the map too), a line written
+  straight into the JSON among them: the answer is to use the tool.
+- The same two and the package's preflight check of places, on a changed spec that is not applied: it is applied to a
+  scratch copy of the layer and that is asked. A spec that moves a base and the one that places the rooms on it again
+  go in one spec.
+
+**Never** write a room's place into `layout_hand.json` by hand or from a new tool past these.
+
+**The net.** `tests/test_hand_layers.py` and `tests/hand_edits_hold_smoke.gd` ask once more, late. Each hit goes into one
+list (`<storage>/placing-hits/hits.json`: the day, the branch, the commit, the rooms, the spec and the commit that wrote each line),
+counted only on `main` or a package's `land/` branch, once for the same kind and rooms; the package's steps output names them.
+The count should stay 0: each hit gets a ticket that names the way in and closes it, never a repair of the rooms alone.
+
+**Ground that went with a building.** A building holds its flat ground. Where a change takes one away or moves it, the same tools name
+what a hand stood in that room and those beside it: a warning, since only a bake shows the land. Look at them after the bake.
 
 ## mapedit_batch.py
 

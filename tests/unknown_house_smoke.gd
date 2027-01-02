@@ -330,7 +330,7 @@ func no_label_of_the_unknown() -> void:
 		view.free()
 
 func told_side(kit: String) -> Dictionary:
-	return {ShellFacts.KIND: "none", ShellFacts.CAVE: "", ShellFacts.KIT: kit, ShellFacts.OPENING: false, ShellFacts.MOUTH: false, ShellFacts.BUILDING: false,
+	return {ShellFacts.KIND: "none", ShellFacts.CAVE: "", ShellFacts.KIT: kit, ShellFacts.OPENING: false, ShellFacts.MOUTH: false,
 		ShellFacts.WIDE: false, ShellFacts.DOOR: false, ShellFacts.ENTRY: {"label": kit}, ShellFacts.FACES: 3, ShellFacts.AWAY: false,
 		ShellFacts.NOBODY: false}
 

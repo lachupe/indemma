@@ -9,7 +9,8 @@ baked world folder (mouth_seats.json, surface.json plates, height_fine.bin, wate
            entered from a room of water (its plate has a `water` level: a river bend under a cliff, a pool under a fall) stands at that water
            by its nature: water at its front is its room, not a fault; its drop still is.
   door     a building's door point further than DOOR from the room side it serves, other than where the seat rule puts it (seat_rule_door():
-           an inside front `back` short of the line, a door off a bridge or a course gate's hut its `gap` past it).
+           an inside front `back` short of the line, a door off a bridge or a course gate's hut its `gap` past it) or a house's own surveyed
+           plot does (plot_door()).
   unseated a way in the bake gave a mouth value but no seat and no reason: the game stands a stand-in there (sill unmeasurable).
 
 Not in the baked data (the game decides at run time, so not measurable here): a legend home's house model and its door (17235 S), the
@@ -116,6 +117,18 @@ def seat_rule_door(brow):
     return any(abs(gap - g) < 0.01 for g in tuple(bf.GAPS) + (bf.COURSE_GAP,))
 
 
+def plot_door(key, brow):
+    """Whether the front of way `key` is a house on a surveyed plot of its own (data/house_kit/land_plots.json) and stands exactly on it: in the
+    middle of its side, its back wall on the plot's far edge (bake/planes/building_fronts.py on_stamp()). The user, 2027-01-02, of the five
+    houses that stand 2.0 to 2.6 from their field's edge this way: "Keep where they are"."""
+    from bake.planes import mouth_land as ml
+    from bake.shared import outer_crowns
+    site = next((site for site in outer_crowns.land_plots().values() if "%s:%s" % (site["front"], site["way"]) == key), None)
+    if site is None or not brow.get("inside") or float(brow.get("along", 0.0)) != 0.0 or "back" not in brow:
+        return False
+    return abs(float(brow["back"]) + float(brow["depth"]) - outer_crowns.plot_deep(site) * ml.CELL) < 0.01
+
+
 def measure_building(over, out, along, brow, wet=None, air=0.0, class_wet=None):
     """{door, under, over_land, wet, air}: a building front's door point from the side (`back` or `gap`; an outside front's door is on the
     line), the land under its footprint (width x depth, inside: back from the line into the room; else out from it) against the floor
@@ -142,7 +155,7 @@ def building_rows(key, piece, b, brow):
         piece, b["door"], b["low"], b["high"], b["door_land"], b["wet"], b.get("class_wet", 0), b["air"],
         "; " + str(brow["no_ground"]) if brow.get("no_ground") else "")
     bad = b["low"] < -DROP or b["wet"] > 0 or b["door_land"] > DOOR_BURY or bool(brow.get("no_ground"))
-    return [row("door", key, piece, b["door"], b["door"] > DOOR and not seat_rule_door(brow), note),
+    return [row("door", key, piece, b["door"], b["door"] > DOOR and not (seat_rule_door(brow) or plot_door(key, brow)), note),
             row("under", key, piece, b["door_land"] if b["door_land"] > DOOR_BURY else min(b["low"], 0.0), bad, note)]
 
 

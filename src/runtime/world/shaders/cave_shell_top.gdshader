@@ -15,6 +15,9 @@ const float ROCK_CREST = 1.14;
 
 uniform bool rock_textured = false;
 uniform int one_surface = -1;
+uniform vec3 one_tone = vec3(1.0);
+uniform vec4 one_overlays = vec4(0.0);
+uniform float one_crystal = 0.0;
 uniform sampler2DArray stone_maps : filter_linear_mipmap_anisotropic, repeat_enable, hint_default_white;
 uniform sampler2DArray stone_normals : filter_linear_mipmap_anisotropic, repeat_enable, hint_default_white;
 const float STONE_MEET = 0.18;
@@ -167,9 +170,9 @@ void fragment() {
 	vec3 eye = stands_shut(looks, pivot);
 	vec2 lens = lens_point(VERTEX, (VIEW_MATRIX * vec4(cut_focus, 1.0)).xyz, PROJECTION_MATRIX[3][3] > 0.5);
 	float lens_pixel = pixel_width(lens);
-	vec3 albedo = palette_albedo(UV).rgb;
-	vec4 overlays = one_surface < 0 ? surface_overlays : vec4(0.0);
-	vec2 dirt_crystal = one_surface < 0 ? surface_rest.xy : vec2(0.0);
+	vec3 albedo = palette_albedo(UV).rgb * (one_surface < 0 ? vec3(1.0) : one_tone);
+	vec4 overlays = one_surface < 0 ? surface_overlays : one_overlays;
+	vec2 dirt_crystal = one_surface < 0 ? surface_rest.xy : vec2(0.0, one_crystal);
 	float wet = overlays.x;
 	float smooth_share = 0.0;
 	float crystal = 0.0;

@@ -133,6 +133,7 @@ data/mapedit_requests/
 /data/world/surface.var
 /data/world/surface_mask.bin
 /data/world/unstacked_ups.json
+/data/world/wall_facts.bin
 /data/world/water.bin
 /data/world/water.json
 /data/world/water.var

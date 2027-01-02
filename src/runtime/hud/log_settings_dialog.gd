@@ -4,6 +4,7 @@ extends PanelContainer
 
 signal changed
 signal reported(text: String)
+signal line_rules_requested
 
 const ALPHAS: PackedFloat32Array = [0.0, 0.15, 0.30, 0.45, 0.55, 0.60, 0.75, 0.86, 0.95, 1.0]
 const TITLE: String = "Log & Transcript"
@@ -34,6 +35,8 @@ var column: VBoxContainer
 var controls: Dictionary[String, Control] = {}
 var said: String = ""
 var _filling: bool = false
+var _embedded: bool = false
+var _embedded_close: Callable
 
 func _init() -> void:
 	name = "LogSettingsDialog"
@@ -97,6 +100,10 @@ func open() -> void:
 	place()
 
 func close() -> void:
+	if _embedded:
+		if _embedded_close.is_valid():
+			_embedded_close.call()
+		return
 	visible = false
 
 func place() -> void:
@@ -182,6 +189,13 @@ func fill_line_rules() -> void:
 		var buttons := HBoxContainer.new()
 		buttons.add_theme_constant_override("separation", HudStyle.GAP)
 		buttons.add_child(button("reload", "Reload rules", reload))
+		if line_rules_requested.get_connections().size() > 0:
+			var manage: Button = button("manage_line_rules", "Manage all line rules…", func() -> void:
+				if not _embedded:
+					close()
+				line_rules_requested.emit())
+			manage.name = "ManageLineRules"
+			buttons.add_child(manage)
 		column.add_child(buttons)
 
 func fill_rules(rules: CommandEngine) -> void:
@@ -258,6 +272,18 @@ func check(quick: bool, key: String, words: String, on: bool, toggled: Callable,
 		column.add_child(made)
 	controls[key] = box
 	return box
+
+func embed(closing: Callable) -> void:
+	_embedded = true
+	_embedded_close = closing
+	visible = true
+	add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+	add_to_group(SettingsWindow.ROWS_PAGE)
+	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	var frame := get_child(0) as VBoxContainer
+	if frame != null and frame.get_child_count() > 0 and frame.get_child(0) is Control:
+		(frame.get_child(0) as Control).visible = false
 
 func button(key: String, words: String, pressed: Callable) -> Button:
 	var made: Button = HudStyle.window_button(null, words, &"", pressed)

@@ -14,6 +14,14 @@ const SURFACES: int = 2
 const LEVELS: int = 2
 const WOOD_ERROR: StringName = &"wood_error"
 
+static func files() -> PackedStringArray:
+	var out := PackedStringArray()
+	for stem: String in MODELS:
+		var path: String = FILE % stem
+		if ResourceLoader.exists(path):
+			out.append(path)
+	return out
+
 static func for_full(entry: Dictionary) -> Dictionary:
 	var stem: String = TypedRead.text(entry, "path").get_file().get_basename()
 	if not stem in MODELS or not ResourceLoader.exists(FILE % stem):

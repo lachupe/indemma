@@ -1,4 +1,6 @@
 # guards: tools/worktree_sweep.py
+import hashlib
+import json
 import os
 import shutil
 import subprocess
@@ -56,9 +58,9 @@ class WorktreeSweep(unittest.TestCase):
         git(path, "commit", "-qm", name)
         self.age(path)
 
-    def sweep(self, *args, code=0):
+    def sweep(self, *args, code=0, env=None):
         done = subprocess.run([sys.executable, "-B", "tools/worktree_sweep.py", *args], cwd=self.main, capture_output=True, text=True,
-                              env={**os.environ, "MUME_STORAGE": str(self.tmp / "storage")})
+                              env={**os.environ, "MUME_STORAGE": str(self.tmp / "storage"), "MUME_STORE_REPO": str(self.tmp / "store"), **(env or {})})
         self.assertEqual(done.returncode, code, done.stdout + done.stderr)
         return done.stdout
 
@@ -207,6 +209,83 @@ class WorktreeSweep(unittest.TestCase):
 
     def test_only_refuses_a_path_that_is_no_worktree(self):
         self.sweep("--only=/nowhere", "--apply", code=2)
+
+    def test_unlanded_branch_stays_even_when_base_is_another_branch(self):
+        path = self.tree("feature")
+        self.commit(path, "feat-file")
+        self.push("feature")
+        git(self.main, "branch", "integration", "feature")
+        self.push("integration")
+        self.sweep("--base=integration", "--apply")
+        self.assertTrue(path.exists())
+        self.assertIn("feature", self.branches())
+
+    def test_ignored_assets_not_in_store_pack_hold_the_worktree(self):
+        with (self.main / ".gitignore").open("a") as rules:
+            rules.write("/assets/props/\n/assets/mountain/\n")
+        (self.main / "data").mkdir(parents=True, exist_ok=True)
+        (self.main / "data/store.json").write_text(json.dumps({
+            "packs": {
+                "props": {"folder": "assets/props", "store": "packs/props"},
+                "mountain": {"folder": "assets/mountain", "store": "packs/mountain"},
+            }
+        }))
+        git(self.main, "add", ".gitignore", "data/store.json")
+        git(self.main, "commit", "-qm", "store-manifest")
+        self.push()
+        store = self.tmp / "store"
+        (store / "packs").mkdir(parents=True)
+        git(store, "init", "-qb", "main")
+        old_mtn = b"old-pack"
+        new_mtn = b"new-pack-v2"
+        backed_bytes = b"1234"
+        (store / "packs/props.json").write_text(json.dumps({
+            "files": {"backed/ok.glb": {"bytes": len(backed_bytes), "sha256": hashlib.sha256(backed_bytes).hexdigest()}}
+        }))
+        (store / "packs/mountain.json").write_text(json.dumps({
+            "files": {"cave_stones_albedo_height.png": {"bytes": len(old_mtn), "sha256": hashlib.sha256(old_mtn).hexdigest()}}
+        }))
+        git(store, "add", ".")
+        git(store, "commit", "-qm", "v1")
+        (store / "packs/mountain.json").write_text(json.dumps({
+            "files": {"cave_stones_albedo_height.png": {"bytes": len(new_mtn), "sha256": hashlib.sha256(new_mtn).hexdigest()}}
+        }))
+        git(store, "add", "packs/mountain.json")
+        git(store, "commit", "-qm", "v2")
+        main_copy = self.main / "assets/props/shared/same.glb"
+        main_copy.parent.mkdir(parents=True)
+        main_copy.write_bytes(b"same-copy")
+        path = self.landed("asset-wt")
+        unpacked = path / "assets/props/own-rock/rock.glb"
+        backed = path / "assets/props/backed/ok.glb"
+        sidecar_imp = path / "assets/props/own-rock/rock.glb.import"
+        sidecar_uid = path / "assets/props/own-rock/rock.glb.uid"
+        older_pack = path / "assets/mountain/cave_stones_albedo_height.png"
+        duplicated = path / "assets/props/shared/same.glb"
+        for f in (unpacked, backed, sidecar_imp, sidecar_uid, older_pack, duplicated):
+            f.parent.mkdir(parents=True, exist_ok=True)
+        unpacked.write_bytes(b"new-model")
+        backed.write_bytes(b"remade-door-model")
+        sidecar_imp.write_text("import")
+        sidecar_uid.write_text("uid")
+        older_pack.write_bytes(old_mtn)
+        duplicated.write_bytes(b"same-copy")
+        self.age(path)
+        said = self.sweep("--apply")
+        self.assertIn("assets/props/own-rock/rock.glb", said)
+        self.assertIn("assets/props/backed/ok.glb", said)
+        self.assertNotIn("rock.glb.import", said)
+        self.assertNotIn("rock.glb.uid", said)
+        self.assertNotIn("cave_stones_albedo_height.png", said)
+        self.assertNotIn("same.glb", said)
+        self.assertTrue(path.exists())
+        unpacked.unlink()
+        said = self.sweep("--apply")
+        self.assertIn("assets/props/backed/ok.glb", said)
+        self.assertTrue(path.exists())
+        backed.write_bytes(backed_bytes)
+        self.sweep("--apply")
+        self.assertFalse(path.exists())
 
 
 if __name__ == "__main__":

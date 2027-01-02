@@ -31,15 +31,15 @@ static func plan(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOverlay
 	if view.plans == null or view.miniature or overlay == null or not view.bridge:
 		return
 	var stable: String = OverlayKeys.stable_key(catalogue, view.id)
-	if PropLooks.bridge_model(stable).is_empty():
+	if BridgeCatalogue.model(stable).is_empty():
 		return
-	var name: String = DeckArms.deck_of(catalogue, overlay, view.id)
-	if PropNames.kind_of(name) != DeckArms.DECK:
+	var name: String = DeckWays.deck_of(catalogue, overlay, view.id)
+	if PropNames.kind_of(name) != DeckWays.DECK:
 		return
 	var slot: Dictionary = PropSlots.span_slot(view, Grid.SIDES.find(PropNames.side_of(name)))
 	if slot.has("turn") or TypedRead.arr(slot, "openings").is_empty():
 		return
-	var piece: String = BridgeModel.piece_of(PropLooks.bridge_look(catalogue, view.id, stable, DeckArms.DECK, PropNames.appearance_of(name), slot))
+	var piece: String = BridgeModel.piece_of(PropLooks.bridge_look(catalogue, view.id, stable, DeckWays.DECK, PropNames.appearance_of(name), slot))
 	if piece.is_empty() or piece in BridgeModel.BUILT or piece in BridgeModel.CORNER_PIECES:
 		return
 	var source: Mesh = NatureMeshes.mesh(piece)
@@ -65,7 +65,7 @@ func take_seat(walk: Dictionary, grown: float, yaw: float, arch: bool) -> void:
 	if not profile.is_empty():
 		var factor: float = ObjectBridges.DECK_LENGTH / (BridgeModel.ROAD_SHARE * maxf(box.size.x, box.size.z))
 		size = Vector3(1, 1, factor) if along_z else Vector3(factor, 1, 1)
-		seat = (profile[0] + profile[-1]) * 0.5
+		seat = Array(profile).min()
 		for i: int in range(profile.size()):
 			profile[i] -= seat
 	var turned := Basis.from_euler(Vector3(0.0, (PI / 2 if along_z else 0.0) + yaw, 0.0)) * Basis.from_scale(size)

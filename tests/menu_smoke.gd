@@ -11,7 +11,7 @@ static var player_tree: PackedStringArray = [
 	"Game › Log off…",
 	"Game › Exit Indemma",
 	"Settings › Graphics",
-	"Settings › Client Settings",
+	"Settings › Keymap & Bindings",
 	"Settings › Log & Transcript",
 	"Settings › Interface & HUD › Palette › Westmarch",
 	"Settings › Interface & HUD › Palette › Imladris",
@@ -86,6 +86,11 @@ static var player_tree: PackedStringArray = [
 	"Settings › Camera & View › Labels in third person: Walking letters at the exits › Small",
 	"Settings › Camera & View › Labels in third person: Walking letters at the exits › Normal",
 	"Settings › Camera & View › Labels in third person: Walking letters at the exits › Large",
+	"Settings › Log & Transcript › Full screen transcript",
+	"Settings › Log & Transcript › Room descriptions in the transcript",
+	"Settings › Log & Transcript › Boards and viewed texts in the transcript",
+	"Settings › Log & Transcript › Stat in the transcript",
+	"Settings › Log & Transcript › Automatic commands in the Log",
 	DISCOVERY + "Discovery mode",
 	DISCOVERY + DiscoveryOptions.LABELS[DiscoveryOptions.DEATHTRAPS],
 	DISCOVERY + DiscoveryOptions.LABELS[DiscoveryOptions.MINIMAP] + " › " + DiscoveryOptions.MINIMAP_NAMES[0],
@@ -133,11 +138,6 @@ static var player_tree: PackedStringArray = [
 	"Settings › Profiles & Data › Do not wait after a fight (developer)",
 	"Settings › Profiles & Data › Player scripts",
 	"Settings › Developer › Developer options",
-	"Settings › Log & Transcript › Full screen transcript",
-	"Settings › Log & Transcript › Room descriptions in the transcript",
-	"Settings › Log & Transcript › Boards and viewed texts in the transcript",
-	"Settings › Log & Transcript › Stat in the transcript",
-	"Settings › Log & Transcript › Automatic commands in the Log",
 	"Minimap › View › High view",
 	"Minimap › View › Third person",
 	"Minimap › View › First person",
@@ -311,7 +311,7 @@ static var moves: Array = [
 	["Game › HUD palette › Claude", "Settings › Interface & HUD › Palette › Westmarch"],
 	["Game › HUD palette › Classic (cool grey)", "Settings › Interface & HUD › Palette › Westmarch"],
 	["Game › HUD palette › ", "Settings › Interface & HUD › Palette › "],
-	["Game › Keys and aliases…", "Settings › Client Settings"],
+	["Game › Keys and aliases…", "Settings › Keymap & Bindings"],
 	["Game › Rules › Open the rules files' folder", "#rules"],
 	["Game › Rules › Import", "#import"],
 	["Game › Rules › Export", "#export"],
@@ -568,8 +568,8 @@ func settings_checks(menu: EdgeMenu, registry: MenuRegistry) -> void:
 	check(app.main_menu.connection_page.is_visible_in_tree(), "the Connection & Proxy tab is the ConnectionPage")
 	settings.open(SettingsWindow.CLIENT)
 	await settle(1)
-	check(app.commands.dialog != null and app.commands.dialog.is_visible_in_tree() and settings.pages.get(SettingsWindow.CLIENT) == app.commands.dialog,
-		"the Client Settings tab is the keys editor")
+	check(app.commands.bindings_page != null and app.commands.bindings_page.is_visible_in_tree() and settings.pages.get(SettingsWindow.BINDINGS) == app.commands.bindings_page,
+		"the Keymap & Bindings tab is the bindings editor")
 	registry.set_developer(true)
 	for tab: String in SettingsWindow.TABS:
 		settings.open(tab)
@@ -608,8 +608,14 @@ func settings_checks(menu: EdgeMenu, registry: MenuRegistry) -> void:
 	var shown: Rect2 = settings.get_rect()
 	check(shown.position.is_equal_approx(area.position) and shown.size.x <= area.size.x + 0.5 and shown.size.y <= area.size.y + 0.5,
 		"the window stands in the free region, from its top: %s" % shown)
-	check(area == app.hud.full_dialog_region() and area.end.y <= app.hud.window_floor(),
-		"both dialog regions end above the bottom HUD: %s" % area)
+	var dialog_area: Rect2 = app.hud.full_dialog_region()
+	var bars_top: float = app.hud.screen.y - maxf(Hud.MARGIN, WindowPlace.bottom_band())
+	if app.hud.bars.is_visible_in_tree():
+		bars_top = minf(bars_top, app.hud.bars.position.y)
+	if app.hud.strip.is_visible_in_tree():
+		bars_top = minf(bars_top, app.hud.strip.position.y)
+	check(dialog_area.end.y <= app.hud.window_floor() and area.end.y <= bars_top and area.position.x <= dialog_area.position.x,
+		"dialog and wide settings regions end above the bottom HUD (ADR 0491, 0622): %s" % area)
 	check(not app.hud.frame.visible or not settings.get_rect().intersects(app.hud.frame.get_rect()), "never over the player's frame (ADR 0344)")
 	settings.close()
 	await settle(1)
@@ -969,25 +975,24 @@ func help_checks(registry: MenuRegistry, _keys: InputBindings) -> void:
 	var settings: SettingsWindow = app.main_menu.settings
 	settings.close()
 	await settle(1)
-	check(registry.run(&"help.keys") and settings.visible and settings.current() == SettingsWindow.CLIENT,
-		"Game › Keys and mouse… opens Settings on the Keys and aliases tab")
-	var page: KeysDialog = app.commands.keys_page()
-	page.tabs.current_tab = KeysDialog.TABS.find("bindings")
+	check(registry.run(&"help.keys") and settings.visible and settings.current() == SettingsWindow.BINDINGS,
+		"Game › Keys and mouse… opens Settings on the Keymap & Bindings tab")
+	var page: BindingsPage = app.commands.bindings_page
 	await settle(1)
-	check(page.list.is_visible_in_tree() and page.foot.is_visible_in_tree() and page.foot.help.text.contains("Space")
-		and page.foot.help.text.contains("right drag orbits") and page.foot.help.text.contains("ghost"),
-		"its Bindings tab shows the list, and at its foot the mouse, Escape and ghost help")
+	check(page.shell.list.is_visible_in_tree() and page.keyboard_button.is_visible_in_tree(),
+		"Keymap & Bindings shows the bindings list and Visual keymap button")
 	for action: String in ["#edit clear", "#camera orbit", "#camera zoom-in"]:
 		check(page.shown.any(func(row: Array) -> bool: return row[2] == action), "the editor lists " + action)
-	var reload_btn: Button = page.find_child("RulesReload", true, false) as Button
-	check(reload_btn != null and reload_btn.is_visible_in_tree(), "the footer's rules files: Reload")
-	var ai_setup: Button = page.find_child("AiSetup", true, false) as Button
-	check(ai_setup != null and ai_setup.is_visible_in_tree(), "the footer opens AI Setup & Convert…")
-	var copy_reset: Button = settings.find_child("CopyReset", true, false) as Button
-	check(copy_reset != null and copy_reset.is_visible_in_tree(), "Client Settings opens Copy / Reset rules…")
-	page.tabs.current_tab = KeysDialog.TABS.find("aliases")
+	settings.open(SettingsWindow.FILES)
 	await settle(1)
-	check(page.list.is_visible_in_tree() and not page.foot.visible, "Aliases shows its list, no foot")
-	page.tabs.current_tab = KeysDialog.TABS.find("bindings")
+	var files_page: RulesFilesPage = app.commands.files_page
+	var reload_btn: Button = files_page.find_child("RulesReload", true, false) as Button
+	check(reload_btn != null and reload_btn.is_visible_in_tree(), "Files & Setup offers Reload")
+	var ai_setup: Button = files_page.find_child("AiSetup", true, false) as Button
+	check(ai_setup != null and ai_setup.is_visible_in_tree(), "Files & Setup opens AI Setup & Convert…")
+	settings.open(SettingsWindow.ALIASES)
+	await settle(1)
+	check(app.commands.aliases_page.shell.list.is_visible_in_tree(), "Aliases shows its list")
+	settings.open(SettingsWindow.BINDINGS)
 	await settle(1)
 	settings.close()

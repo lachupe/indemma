@@ -521,8 +521,19 @@ func check_lighting_profiles(dialog: GraphicsDialog) -> void:
 	dialog.path = cfg
 	var env := Environment.new()
 	var overrides: Dictionary = {"light_ssao": false, "light_ssr": false, "land_light": "map", "light_sdfgi": true,
-		"light_sdfgi_sky": false, "light_sdfgi_occlusion": false, "light_sdfgi_energy": 1.0, "light_ambient_fill": 0.7}
+		"light_lantern_warmth": 1.0, "light_sdfgi_sky": false, "light_sdfgi_occlusion": false, "light_sdfgi_energy": 1.0, "light_ambient_fill": 0.7}
 	var enhanced: Dictionary = GraphicsSettings.lighting_for("enhanced", "forward_plus")
+	check(enhanced["lantern_warmth"] == 0.15, "missing lantern warmth defaults to Natural")
+	for bad: Variant in ["0.5", true, 0.7, -1.0]:
+		check(not GraphicsSettings.write_lighting("lantern_warmth", bad, cfg)
+			and GraphicsSettings.store("light_lantern_warmth", bad, cfg)
+			and GraphicsSettings.lighting_in(cfg)["lantern_warmth"] == 0.15, "invalid lantern warmth defaults to Natural")
+	dialog.refresh()
+	for warmth: float in [0.0, 0.15, 0.5, 1.0]:
+		dialog.picked("lantern_warmth", dialog.values["lantern_warmth"].find(warmth))
+		check(GraphicsSettings.lighting_in(cfg)["lantern_warmth"] == warmth and dialog.selected("lantern_warmth") == warmth, "lantern warmth survives a refresh")
+	GraphicsSettings.forget_start_rows(cfg)
+	check(GraphicsSettings.lighting_in(cfg)["lantern_warmth"] == 0.15, "reset restores Natural lantern warmth")
 	GraphicsSettings.apply_lighting(env, enhanced)
 	check(is_equal_approx(env.adjustment_saturation, 1.0), "Enhanced uses neutral world saturation")
 	check(env.glow_enabled and env.tonemap_mode == Environment.TONE_MAPPER_AGX and env.ssao_enabled and env.ssr_enabled
@@ -549,7 +560,7 @@ func check_lighting_profiles(dialog: GraphicsDialog) -> void:
 		var settings: Dictionary = GraphicsSettings.lighting_in(cfg)
 		var high: bool = name in ["balanced", "full"]
 		check(settings["ssao"] == high and settings["ssr"] == high and not settings["ssil"] and not settings["sdfgi"]
-			and settings["land_light"] == ("natural" if high else "map") and GraphicsSettings.preset_of(GraphicsSettings.preset_rows(cfg)) == name,
+			and settings["lantern_warmth"] == 0.15 and settings["land_light"] == ("natural" if high else "map") and GraphicsSettings.preset_of(GraphicsSettings.preset_rows(cfg)) == name,
 			"preset restores its lighting budget " + name)
 		dialog.refresh()
 		check(dialog.pickers["cascades"].disabled == (not high) and dialog.pickers["tree_shadows"].disabled == (not high),
@@ -562,6 +573,7 @@ func check_lighting_profiles(dialog: GraphicsDialog) -> void:
 		fill = GraphicsSettings.apply_lighting(env, settings)
 		dialog.fill_lighting(method)
 		var forward: bool = method == "forward_plus"
+		check(not dialog.pickers["lantern_warmth"].disabled and dialog.setting_rows["lantern_warmth"].visible, "lantern warmth available on " + method)
 		check(dialog.selected("ssao") == env.ssao_enabled and dialog.selected("ssr") == env.ssr_enabled
 			and dialog.selected("sdfgi") == env.sdfgi_enabled and dialog.selected("ssil") == env.ssil_enabled
 			and env.ssao_enabled == forward and env.ssil_enabled == forward and env.sdfgi_enabled == forward and env.ssr_enabled == forward
@@ -641,7 +653,7 @@ func check_menu() -> void:
 		check(RenderSnapshot.Costs.basis(key).size() == 2, "graphics control with a resource and cost basis: " + key)
 	check(dialog.pickers.keys() == ["preset", "renderer", "window", "size", "fps", "vsync", "dim", "scale", "dynamic_scale", "anti_aliasing",
 		"textures", "characters", "full_textures", "atmosphere", "land_light", "shadows", "cascades", "tree_shadows",
-		"ssao", "ssr", "ssil", "sdfgi", "sdfgi_occlusion", "sdfgi_sky", "sdfgi_energy", "ambient_fill",
+		"lantern_warmth", "ssao", "ssr", "ssil", "sdfgi", "sdfgi_occlusion", "sdfgi_sky", "sdfgi_energy", "ambient_fill",
 		"props", "trees", "house_detail", "water", "features", "barrier", "land", "land_mesh", "fine", "atlas"],
 		"its rows: %s" % str(dialog.pickers.keys()))
 	dialog.path = PATH

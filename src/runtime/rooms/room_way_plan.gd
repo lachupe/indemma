@@ -19,6 +19,7 @@ var carved_rail: bool
 var returning: bool
 var ledge: String
 var stair_kit: String
+var laid_as: Vector2
 var wall_kit: String
 var key: String
 var _taken: Array = []

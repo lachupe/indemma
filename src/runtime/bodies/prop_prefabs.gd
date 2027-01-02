@@ -23,6 +23,21 @@ class Prefab:
 	var appearance: String = ""
 	var pieces: int = 0
 
+class StagedPart:
+	extends RefCounted
+	var entries: Array = []
+	var look: Material
+	var small: float = -1.0
+	var built: Array = []
+	var tops: PackedFloat32Array = PackedFloat32Array()
+
+class StagedPrefab:
+	extends RefCounted
+	var key: String = ""
+	var prefab: Prefab
+	var staged_parts: Array[StagedPart] = []
+	var handed_count: int = 0
+
 const HELD: String = "prop_prefabs"
 
 var enabled: int = -1
@@ -130,8 +145,18 @@ func swap(view: RoomObjectView, prefab: Prefab) -> void:
 	for part: Part in prefab.parts:
 		view.add_child(_drawn(part, view))
 
-func fold(view: RoomObjectView) -> Prefab:
+func has_key(key: String) -> bool:
+	return _prefabs.has(key)
+
+func record_reads(base: String, view: RoomObjectView) -> String:
+	_reads[base] = view.read
+	return _keyed(base, view, view.read)
+
+func stage_fold(key: String, view: RoomObjectView) -> StagedPrefab:
+	var staged := StagedPrefab.new()
+	staged.key = key
 	var prefab := Prefab.new()
+	staged.prefab = prefab
 	var pieces: Array = []
 	var gone: Array[Node] = []
 	_gather(view, Transform3D.IDENTITY, pieces, gone)
@@ -146,7 +171,7 @@ func fold(view: RoomObjectView) -> Prefab:
 			handed.handed = true
 			handed.place = place
 			prefab.parts.append(handed)
-			parts_made += 1
+			staged.handed_count += 1
 			continue
 		var component: Vector3 = piece.get_meta(RoomObjectView.COMPONENT_SIZE, Vector3.ZERO)
 		var bounds: AABB = place * (AABB(Vector3.ZERO, component) if piece.has_meta(RoomObjectView.COMPONENT_SIZE) else piece.get_aabb())
@@ -154,35 +179,69 @@ func fold(view: RoomObjectView) -> Prefab:
 		var tiny: bool = across <= RoomObjectView.DETAIL_PIECE
 		for surface: int in piece.mesh.get_surface_count():
 			var look: Material = piece.material_override if piece.material_override != null else piece.mesh.surface_get_material(surface)
-			var arrays: Array = GpuReadback.arrays(piece.mesh, surface)
+			var arrays: Array = GpuReadback.source_arrays(piece.mesh, surface)
 			var group: String = "%d|%s|%d" % [look.get_instance_id() if look != null else 0, _format(arrays), int(tiny)]
 			if not groups.has(group):
 				groups[group] = []
 				looks[group] = look
 				if tiny:
 					small[group] = 0.0
-			groups[group].append([piece.mesh, surface, place, arrays])
+			groups[group].append([null, surface, place, arrays])
 			if tiny:
 				small[group] = maxf(small[group], across)
-	pieces_folded += pieces.size()
 	prefab.pieces = pieces.size()
 	for node: Node in gone:
 		node.get_parent().remove_child(node)
 		node.free()
 	for group: String in groups:
-		var part := Part.new()
-		part.mesh = _merged(groups[group])
-		part.look = looks[group]
-		part.small = small.get(group, -1.0)
-		prefab.parts.append(part)
-		parts_made += 1
-		bytes += _bytes(part.mesh)
+		var sp := StagedPart.new()
+		sp.entries = groups[group]
+		sp.look = looks[group]
+		sp.small = small.get(group, -1.0)
+		staged.staged_parts.append(sp)
 	prefab.whole = view.get_child_count() == 0 and view.get_groups().is_empty()
 	prefab.place = view.transform
 	prefab.shape_kind = view.shape_kind
 	prefab.appearance = view.appearance
-	for key: StringName in view.get_meta_list():
-		prefab.meta[key] = view.get_meta(key)
+	for meta_key: StringName in view.get_meta_list():
+		prefab.meta[meta_key] = view.get_meta(meta_key)
+	return staged
+
+func commit_staged(staged: StagedPrefab, on_mesh: Callable = Callable()) -> void:
+	if _prefabs.has(staged.key):
+		return
+	var prefab: Prefab = staged.prefab
+	pieces_folded += prefab.pieces
+	parts_made += staged.handed_count
+	for sp: StagedPart in staged.staged_parts:
+		var mesh := ArrayMesh.new()
+		GpuReadback.add_held_owned(mesh, Mesh.PRIMITIVE_TRIANGLES, sp.built)
+		if on_mesh.is_valid():
+			on_mesh.call(mesh, sp.tops)
+		var part := Part.new()
+		part.mesh = mesh
+		part.look = sp.look
+		part.small = sp.small
+		prefab.parts.append(part)
+		parts_made += 1
+		bytes += _bytes(mesh)
+	_prefabs[staged.key] = prefab
+	made += 1
+	folded += 1
+
+func fold(view: RoomObjectView) -> Prefab:
+	var staged: StagedPrefab = stage_fold("", view)
+	var prefab: Prefab = staged.prefab
+	pieces_folded += prefab.pieces
+	parts_made += staged.handed_count
+	for sp: StagedPart in staged.staged_parts:
+		var part := Part.new()
+		part.mesh = _merged(sp.entries)
+		part.look = sp.look
+		part.small = sp.small
+		prefab.parts.append(part)
+		parts_made += 1
+		bytes += _bytes(part.mesh)
 	for part: Part in prefab.parts:
 		view.add_child(_drawn(part, view))
 	return prefab
@@ -209,7 +268,7 @@ static func merged_by_look(parts: Array[Array]) -> Array[Array]:
 		var place: Transform3D = part[1]
 		var look: Material = part[2]
 		for surface: int in drawn.get_surface_count():
-			var arrays: Array = GpuReadback.arrays(drawn, surface)
+			var arrays: Array = GpuReadback.source_arrays(drawn, surface)
 			var group: String = "%d|%s" % [look.get_instance_id(), _format(arrays)]
 			if not groups.has(group):
 				groups[group] = []
@@ -247,19 +306,22 @@ static func _empty(value: Variant) -> bool:
 		return indices.is_empty()
 	return true
 
-static func _merged(entries: Array) -> ArrayMesh:
+static func merged_arrays(entries: Array) -> Array:
 	var tool := SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for entry: Array in entries:
-		var shape: Mesh = entry[0]
-		var surface: int = entry[1]
 		var place: Transform3D = entry[2]
 		var arrays: Array = entry[3]
 		if _even(place.basis):
-			GpuReadback.append(tool, shape, surface, place)
+			GpuReadback.append_arrays(tool, arrays, place)
 		else:
 			GpuReadback.append_arrays(tool, _placed(arrays, place), Transform3D.IDENTITY)
-	return GpuReadback.made(tool)
+	return tool.commit_to_arrays()
+
+static func _merged(entries: Array) -> ArrayMesh:
+	var mesh := ArrayMesh.new()
+	GpuReadback.add_held_owned(mesh, Mesh.PRIMITIVE_TRIANGLES, merged_arrays(entries))
+	return mesh
 
 static func _even(basis: Basis) -> bool:
 	var x: float = basis.x.length()

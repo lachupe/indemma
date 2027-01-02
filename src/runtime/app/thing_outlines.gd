@@ -3,6 +3,7 @@ extends RefCounted
 
 const HOVER_STRENGTH: float = 1.5
 const REVEAL_STRENGTH: float = 0.9
+const MARK_STRENGTH: float = 1.25
 const THING_FILL: float = 0.05
 const PICTURE_LIT: float = 1.25
 
@@ -27,12 +28,40 @@ var _pictures: Dictionary[int, Array] = {}
 var _listed: Array = []
 var _told: Array = []
 var _sources: Array[Signal] = []
+var _targets: TargetState = null
 var _due: bool = false
 
 func bind(ports: Contexts, thing_card: ThingCard, ground_loot: GroundLoot) -> void:
+	unbind()
 	_ports = ports
 	_thing_card = thing_card
 	_ground_loot = ground_loot
+	_targets = ports.ui.combat.targets if ports != null and ports.ui != null and ports.ui.combat != null else null
+	if _targets != null:
+		_targets.selection_changed.connect(_on_mark_changed)
+		_targets.target_changed.connect(_on_target_mark_changed)
+
+func unbind() -> void:
+	if _targets != null:
+		if _targets.selection_changed.is_connected(_on_mark_changed):
+			_targets.selection_changed.disconnect(_on_mark_changed)
+		if _targets.target_changed.is_connected(_on_target_mark_changed):
+			_targets.target_changed.disconnect(_on_target_mark_changed)
+	_targets = null
+	for source: Signal in _sources:
+		if not source.is_null() and source.is_connected(_on_change):
+			source.disconnect(_on_change)
+	_sources.clear()
+	_ports = null
+	_thing_card = null
+	_ground_loot = null
+	_lift()
+
+func _on_mark_changed(_info: Dictionary) -> void:
+	paint()
+
+func _on_target_mark_changed() -> void:
+	paint()
 
 func hover(thing: Thing, named: bool) -> void:
 	if thing != null and thing == _hovered and named == _hovered_named:
@@ -113,6 +142,8 @@ func _paint(things: Array[Thing]) -> void:
 			_lay(thing, REVEAL_STRENGTH if _hovered == null or not _same(thing, _hovered) else HOVER_STRENGTH)
 			for word: Node in thing.words:
 				told.append(word)
+	for marked: Thing in _marked_things():
+		_lay(marked, MARK_STRENGTH)
 	if _hovered != null:
 		_lay(_hovered, HOVER_STRENGTH)
 		for word: Variant in _hovered.words:
@@ -243,6 +274,33 @@ func _room_things() -> Array[Thing]:
 			door.meshes = WorldHover.door_meshes(_ports, TypedRead.text(one, "dir"))
 			out.append(door)
 	return out
+
+func _marked_things() -> Array[Thing]:
+	var out: Array[Thing] = []
+	if _targets == null or _ports == null:
+		return out
+	var sel_thing: Thing = _thing_for_mark(_targets.selection_kind(), _targets.selection_thing_index(), _targets.selection_dir(), BodyMarks.CHOSEN_COLOUR)
+	if sel_thing != null:
+		out.append(sel_thing)
+	var tgt_thing: Thing = _thing_for_mark(_targets.target_kind, _targets.target_thing_index(), _targets.target_dir(), BodyMarks.TARGET_COLOUR)
+	if tgt_thing != null:
+		out.append(tgt_thing)
+	return out
+
+func _thing_for_mark(kind: StringName, thing_idx: int, door_dir: String, colour: Color) -> Thing:
+	if kind == TargetState.KIND_DOOR and not door_dir.is_empty():
+		var meshes: Array[MeshInstance3D] = WorldHover.door_meshes(_ports, door_dir)
+		if meshes.is_empty():
+			return null
+		var door := Thing.new()
+		door.colour = colour
+		door.meshes = meshes
+		return door
+	if kind == TargetState.KIND_ROOM_ITEM and thing_idx >= 0 and _thing_card != null and _thing_card.containers != null:
+		var node: Node3D = _thing_card.containers.node_of(thing_idx)
+		if node != null and is_instance_valid(node):
+			return thing_of({"node": node}, colour)
+	return null
 
 ## A thing from what the container view draws: {"node": its Node3D, "label": its words or null}.
 static func thing_of(drawn: Dictionary, colour: Color) -> Thing:

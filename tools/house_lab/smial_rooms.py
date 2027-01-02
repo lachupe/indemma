@@ -35,6 +35,16 @@ class Measure(NamedTuple):
 CELLED = Measure()
 
 
+class Round(NamedTuple):
+    eye: float = EYE
+    glass: float = GLASS
+    splay: float = SPLAY
+    cell: float = CELL
+
+
+SMALL, GREAT = Round(), Round(2.05, 0.7, 0.87, 1.0)
+
+
 class Look(NamedTuple):
     key: str
     portholes: dict[str, tuple[float, ...]]
@@ -44,6 +54,10 @@ class Look(NamedTuple):
     measure: Measure = CELLED
     roofed: bool = False
     round_door: bool = False
+    great: tuple[str, ...] = ()
+
+    def window(self, side: str) -> Round:
+        return GREAT if side in self.great else SMALL
 
 
 ROOMS = {
@@ -51,6 +65,12 @@ ROOMS = {
                    {"north": (-4.0, 4.0), "south": (-3.2, 0.0, 3.2), "east": (-2.8, 0.6, 3.6), "west": (-3.6, -0.6, 2.8)}, False, "archet"),
     "118125": Look("mume:13642783", {}, {side: (-6.0, -2.0, 2.0, 6.0) for side in SIDES}, True),
     "114933": Look("mume:574955", {"east": (2.73,)}, {"north": (-2.2, 2.2), "south": (-2.2, 2.2), "west": (-2.2, 2.2)}, False, "country", Measure(4.5, 4.6, 5.6, 3.1), True, True),
+    "2461": Look("mume:6081244", {"south": (2.3, 4.0)}, {"north": (-3.4, 0.0, 3.4), "east": (-3.2, 0.0, 3.2), "west": (-3.2, 0.0, 3.2)}, False, "country", Measure(6.0, 6.1, 7.1, 3.4), True, True),
+    "2431": Look("mume:4657997", {"south": (-3.85, -2.35, 2.35, 3.85)}, {"north": (-2.4, 2.4), "east": (-3.4, 0.0, 3.4), "west": (-3.4, 0.0, 3.4)}, False, "country", Measure(5.6, 5.7, 6.7, 3.1), True, True),
+    "2444": Look("mume:9558621", {"south": (2.6,)}, {"north": (-2.6, 2.6), "east": (-2.6, 2.6), "west": (-2.6, 2.6)}, False, "country", Measure(5.2, 5.3, 6.3, 3.1), True, True),
+    "123205": Look("mume:3814744", {"north": (2.7,)}, {"south": (-2.4, 2.4), "east": (-2.4, 2.4), "west": (-2.4, 2.4)}, False, "country", Measure(4.8, 4.9, 5.9, 3.1), True, True),
+    "19452": Look("mume:14378775", {"east": (2.7,)}, {"north": (-2.4, 2.4), "south": (-2.4, 2.4), "west": (-2.4, 2.4)}, False, "country", Measure(4.8, 4.9, 5.9, 3.1), True, True),
+    "104066": Look("mume:15223154", {"west": (-2.6,), "east": (0.0,)}, {"north": (-2.6, 2.6), "south": (-2.6, 2.6), "east": (-2.6, 2.6)}, False, "country", Measure(5.2, 5.3, 6.3, 3.4), True, True, ("east",)),
 }
 
 
@@ -96,17 +116,18 @@ def on_square(centre: tuple[float, float], half: float, turn: float) -> tuple[fl
     return centre[0] + x * grow, centre[1] + y * grow
 
 
-def porthole(wall: Wall, name: str, along: float, view: str) -> None:
-    centre, (stand, face, back, _tall) = (along, EYE), wall.measure
+def porthole(wall: Wall, name: str, along: float, view: str, window: Round = SMALL) -> None:
+    eye, glass, splay, cell = window
+    centre, (stand, face, back, _tall) = (along, eye), wall.measure
     turns = [math.tau * k / TURNS for k in range(TURNS + 1)]
     for k, (one, two) in enumerate(itertools.pairwise(turns)):
-        rim = [on_square(centre, CELL, one), on_square(centre, CELL, two)]
-        wall.hull(f"{name}/round-{k}", "smial_wall", PLASTER, [arc(centre, SPLAY, one), *rim, arc(centre, SPLAY, two)], [arc(centre, GLASS, one), *rim, arc(centre, GLASS, two)], (face, back))
-        ring(wall, f"{name}/frame-{k}", OAK, centre, (one, two), (SPLAY - 0.02, CELL), (stand, face))
-        ring(wall, f"{name}/sash-{k}", POST, centre, (one, two), (GLASS - 0.07, GLASS + 0.03), (back - 0.18, back - 0.12))
-    wall.box(f"{name}/bar-up", "smial_sash", POST, (along - 0.025, along + 0.025), (EYE - GLASS + 0.05, EYE + GLASS - 0.05), (back - 0.19, back - 0.13))
-    wall.box(f"{name}/bar-across", "smial_sash", POST, (along - GLASS + 0.05, along + GLASS - 0.05), (EYE - 0.025, EYE + 0.025), (back - 0.185, back - 0.135))
-    wall.row(f"{name}/glass", "blind_glass", "box", ("glass", ""), wall.spot(along, EYE, back - 0.06), (2 * GLASS, 2 * GLASS, 0.08), view=view)
+        rim = [on_square(centre, cell, one), on_square(centre, cell, two)]
+        wall.hull(f"{name}/round-{k}", "smial_wall", PLASTER, [arc(centre, splay, one), *rim, arc(centre, splay, two)], [arc(centre, glass, one), *rim, arc(centre, glass, two)], (face, back))
+        ring(wall, f"{name}/frame-{k}", OAK, centre, (one, two), (splay - 0.02, cell), (stand, face))
+        ring(wall, f"{name}/sash-{k}", POST, centre, (one, two), (glass - 0.07, glass + 0.03), (back - 0.18, back - 0.12))
+    wall.box(f"{name}/bar-up", "smial_sash", POST, (along - 0.025, along + 0.025), (eye - glass + 0.05, eye + glass - 0.05), (back - 0.19, back - 0.13))
+    wall.box(f"{name}/bar-across", "smial_sash", POST, (along - glass + 0.05, along + glass - 0.05), (eye - 0.025, eye + 0.025), (back - 0.185, back - 0.135))
+    wall.row(f"{name}/glass", "blind_glass", "box", ("glass", ""), wall.spot(along, eye, back - 0.06), (2 * glass, 2 * glass, 0.08), view=view)
 
 
 def ring(wall: Wall, key: str, look: tuple[str, str], centre: tuple[float, float], turn: tuple[float, float], reach: tuple[float, float], out: tuple[float, float]) -> None:
@@ -191,8 +212,9 @@ def side_rows(look: Look, side: str, way: tuple[float, float, float] | None) -> 
     fill = STONE if look.stone else PLASTER
     cut = ROUND_RING if look.round_door else way[1] / 2 if way else 0.0
     hole = [(way[0] - cut, way[0] + cut)] if way else []
-    cells = [(at - CELL, at + CELL) for at in look.portholes.get(side, ())]
-    low, high = EYE - CELL, EYE + CELL
+    window = look.window(side)
+    cells = [(at - window.cell, at + window.cell) for at in look.portholes.get(side, ())]
+    low, high = window.eye - window.cell, window.eye + window.cell
     top = 0.0 if not way else way[2] / 2 + ROUND_RING if look.round_door else way[2]
     if cells or way:
         upper = max(high if cells else 0.0, top)
@@ -207,7 +229,7 @@ def side_rows(look: Look, side: str, way: tuple[float, float, float] | None) -> 
     else:
         wall.box("whole", "smial_wall", fill, ends, (0.0, tall), (face, back))
     for k, at in enumerate(look.portholes.get(side, ())):
-        porthole(wall, f"porthole-{k}", at, look.view)
+        porthole(wall, f"porthole-{k}", at, look.view, window)
     for k, at in enumerate(look.posts.get(side, ())):
         wall.box(f"post-{k}", "smial_post", POST, (at - 0.1, at + 0.1), (0.0, tall - 0.28), (stand, face))
     wall.box("plate", "smial_post", POST, ends if not look.stone else (-stand, stand), (tall - 0.28, tall - 0.08), (stand, face))

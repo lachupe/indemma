@@ -21,6 +21,7 @@ from bake.room_rules import model_doors
 from bake.room_rules.room_facts import world
 from bake.shared import dry_ground, grid, keys, mapxml, overlay_defaults, vocab, way_shape
 from bake.shared import keyed_table
+from bake.shared.boundary_kinds import BOUNDARY_KINDS
 from bake.shared.common import PROJECT
 
 RES = "res://"
@@ -91,7 +92,6 @@ STREET_FLOORS = ("earth", "sand", "gravel", "cobbles", "broken", "paved")
 BOUNDARY_SIDES = ("west", "north", "east", "south")
 PATH_COURSES = ("straight",)
 HILL_COURSE_WIDTH = (1.6, 8.0)
-BOUNDARY_KINDS = ("stone", "rock", "hedge", "none")
 TOWN_EDGE_KINDS = ("stone", "rock", "hedge", "none", "fence", "low_wall", "town_wall")
 ELVEN_ROOFS = ("white_tile", "weathered_shingle")
 ROOF_STATES = ("whole", "holed", "half", "gone", "unknown")

@@ -41,6 +41,7 @@ const ROWS: Dictionary[String, Array] = {
 	"sdfgi_occlusion": ["volume", "Occlusion work requires active SDFGI."],
 	"sdfgi_sky": ["volume", "Sky contribution requires active SDFGI."],
 	"sdfgi_energy": ["parameter", "Changes SDFGI intensity while it is active."],
+	"lantern_warmth": ["parameter", "Changes the carried lantern colour without an extra pass."],
 	"ambient_fill": ["parameter", "Changes ambient illumination."],
 }
 

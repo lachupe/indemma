@@ -28,6 +28,7 @@ var layout: MapLayout
 var land_inputs: LandInputsFile = null
 var discovery: RefCounted = null
 var discovery_lock := Mutex.new()
+var _all_ways := WayKnowledge.new()
 var maze: RefCounted = null
 
 const FINGERPRINT_LETTERS: Dictionary[String, String] = {"north": "N", "south": "S", "east": "E", "west": "W", "up": "U", "down": "D"}
@@ -188,6 +189,14 @@ const SHARED_WITH_SIBLING: Array[String] = ["room_table", "source_path", "source
 	"warnings", "load_ms", "markers", "mob_marks", "fingerprint_census", "_fingerprints", "_keys",
 	"_keys_for", "_by_fingerprint", "_by_fingerprint_for", "_fingerprint_lock", "rule_settings", "lineage_state",
 	"lineage_why", "unresolved_keys"]
+
+func knowledge() -> WayKnowledge:
+	var held: WayKnowledge = discovery as WayKnowledge
+	return held if held != null else _all_ways
+
+func begin_with(ways: WayKnowledge) -> void:
+	assert(discovery == null, "a map is given its knowledge once, before anything asks it")
+	discovery = ways
 
 func sibling() -> MapCatalogue:
 	var other := MapCatalogue.new()
