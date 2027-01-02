@@ -14,12 +14,13 @@ fast_check: "the focused tests on the branch"
 deep_check: "the request camera after the bake"
 reporter: "86c4c606"
 landed: "bfc1280a2243 2026-12-31"
-stage: "in-progress"
-branch: "mapedit/lorien-bake-0102"
-worktree: "bugs-lorien-0102-56b0e3"
-assignment: {"session": "5c235dbf-c890-43d7-a356-d05fe72d88a6", "name": "bugs-lorien", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "bugs-lorien-0102-56b0e3", "branch": "mapedit/lorien-bake-0102", "started": "2027-01-02T08:00:08Z"}
-implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "5c235dbf-c890-43d7-a356-d05fe72d88a6", "Mapedit and map fixes", "bugs-lorien"]
 review: {"reviewer": "lorien-reviewer-2", "model": "opus", "day": "2027-01-02", "sha": "62096dfa0e09", "verdict": "land", "check": ["test_flet_deck.py"], "source": "fresh agent, twice: 0970f2b967 and the tip; boards and rims rebuilt byte for byte, no doubled plane in a deck, picture from the request camera whole", "topic": {}, "recorded_by": "5c235dbf-c890-43d7-a356-d05fe72d88a6"}
+implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "5c235dbf-c890-43d7-a356-d05fe72d88a6", "Mapedit and map fixes", "bugs-lorien"]
+stage: "handed-over"
+branch: "fix/lorien-nobake-0102@62096dfa0e"
+worktree: "mume3d-bugs-lorien-0102"
+stage_note: "Reviewed land at the tip. Landing gate: 5 of 7 smokes, 33 of 34 python modules; the reds (far_levels_smoke rivendell_small, old_kit_smoke and test_old_kit_list 101801) are not touched by the branch; plain main fails far_levels on the same check and test_old_kit_list on the same room on that machine. handover_check refuses for those and for the store's own-rock files."
+assignment: {"session": "5c235dbf-c890-43d7-a356-d05fe72d88a6", "name": "bugs-lorien", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-bugs-lorien-0102", "branch": "fix/lorien-nobake-0102@62096dfa0e", "started": "2027-01-02T11:04:24Z"}
 ---
 
 # MAPEDIT.1815 — here the platforms flicker
