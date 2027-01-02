@@ -60,3 +60,7 @@ Blockers / unverified: needs the side pieces baked again once the rule is in.
 ## Views
 
 Capture rooms: 107778
+
+## Cause and work, 2027-01-02
+
+Cause: nothing carried the streaks a room's words name to the look of its rock. Now bake/side_pieces/side_rim.py streaked_sides() finds the sides whose words name pale streaks on rock (not denied, not far off), and the cliff piece of such a side (family lip_crag) draws its streaked variant: the same model in the palette's rock with streaks in its shader. Laid offline over the whole map: 6 pieces, all on 107778 west. Checks: tests.test_side_variants.StreakedRock, tests.test_side_rim.PaleStreaks, side_rock_faces_smoke (green). Branch mapedit/rock-bake-0102, needs the bake.
