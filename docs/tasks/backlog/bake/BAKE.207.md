@@ -10,12 +10,13 @@ verification: {"measurement": "the laptop's Loading spends at most 2 s in the wa
 topic_plan: "docs/plan/bake-track.md"
 fast_check: "tests/fill_facts_wait_smoke.gd, tests/test_bake_recipe.py"
 deep_check: "parity over the whole map; next bake; one laptop start"
-implementers: ["Bake", "Bake Improvements", "af654083-97a6-5dbc-ba28-41be259894a9", "ff77d8ed-d1ad-58d4-92e5-1f90847e2494"]
 stage: "handed-over"
 branch: "perf/wall-facts-1230@9524ed43d6"
 worktree: "mume3d-wallfacts"
 stage_note: "Merged with bake1231b and main 7905a77fa8, reviewed (VERDICT-FINAL-1231.md), gate passed; waits for the next shared bake"
 assignment: {"session": "ff77d8ed-d1ad-58d4-92e5-1f90847e2494", "name": "Bake Improvements", "machine": "archalpha", "worktree": "mume3d-wallfacts", "branch": "perf/wall-facts-1230@9524ed43d6", "started": "2027-01-01T03:34:14Z"}
+implementers: ["Bake", "Bake Improvements", "af654083-97a6-5dbc-ba28-41be259894a9", "ff77d8ed-d1ad-58d4-92e5-1f90847e2494"]
+review: {"reviewer": "indemma-reviewer-large (review round 0102, fresh read-only agent)", "model": "opus", "day": "2027-01-02", "sha": "e91fd46b5ed2", "verdict": "land", "check": ["wall_facts_smoke", "test_wall_facts.py"], "measured": "wall_facts.bin read in 245 ms on the test machine, step 8r 41 s (bake0102 attempt 5); Loading before and after and memory unmeasured", "remaining": "acceptance 3 (laptop at most 2 s, memory) or the user's word on it; acceptance 2 needs new words; one wall_facts_smoke --every=1 on the landed world; the arrival-wall rule is stated twice (bake/wall_facts/solid_arrivals.gd, src/runtime/rooms/side_pieces.gd) and no test sees a drift; fill_facts_wait_smoke red once in attempt 5, likely its 3 s clock window", "source": "<storage>/topics/reviews-0102/review-207.md", "topic": {}, "recorded_by": "152358c2-323a-54a0-9d6f-df15eb9a95ad"}
 ---
 
 # BAKE.207 — The bake writes every room's wall facts, the game reads them at Loading instead of working out 30,000 rooms
@@ -99,3 +100,16 @@ Built on perf/wall-facts-1230 (with perf/bake-241-1230 merged in). Step 8r write
 ## Note 2027-01-02 (in bake0102)
 
 Rebased perf/wall-facts-1230 onto main 5e33110f7b (e91fd46b5e), resolved 7 merge conflicts and 4 bridge/silver-span callers, gated and handed over. Merged into origin/integration/shared-bake-0102 (b49e336a49, 30e208cfa0) and currently baking in bake0102. Handover: storage/topics/startup-prep-0102/HANDOVER.md.
+
+## Independent review 2027-01-02 · e91fd46b5ed2 · indemma-reviewer-large (review round 0102, fresh read-only agent)
+
+- reviewer: indemma-reviewer-large (review round 0102, fresh read-only agent)
+- model: opus
+- day: 2027-01-02
+- sha: e91fd46b5ed2
+- verdict: land
+- check: wall_facts_smoke, test_wall_facts.py
+- measured: wall_facts.bin read in 245 ms on the test machine, step 8r 41 s (bake0102 attempt 5); Loading before and after and memory unmeasured
+- remaining: acceptance 3 (laptop at most 2 s, memory) or the user's word on it; acceptance 2 needs new words; one wall_facts_smoke --every=1 on the landed world; the arrival-wall rule is stated twice (bake/wall_facts/solid_arrivals.gd, src/runtime/rooms/side_pieces.gd) and no test sees a drift; fill_facts_wait_smoke red once in attempt 5, likely its 3 s clock window
+- source: <storage>/topics/reviews-0102/review-207.md
+- recorded_by: 152358c2-323a-54a0-9d6f-df15eb9a95ad
