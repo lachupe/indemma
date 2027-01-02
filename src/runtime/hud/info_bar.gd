@@ -1303,10 +1303,11 @@ func process_frame_work(delta: float) -> void:
 	if selection.is_valid():
 		var picked: int = int(selection.call())
 		var aimed: int = TypedRead.int_val(target.call(), -1) if target.is_valid() else -1
-		var before: Array = [people_list.picked, people_list.target]
+		var was_picked: Variant = people_list.picked
+		var was_target: Variant = people_list.target
 		people_list.set_picked(picked if picked >= 0 else null)
 		people_list.set_target(aimed if aimed >= 0 else null)
-		if _rows_modern and before != [people_list.picked, people_list.target]:
+		if _rows_modern and (was_picked != people_list.picked or was_target != people_list.target):
 			_rebuild_rows()
 	if thing_selection.is_valid() or thing_target.is_valid():
 		var thing_picked: int = TypedRead.int_val(thing_selection.call(), -1) if thing_selection.is_valid() else -1
