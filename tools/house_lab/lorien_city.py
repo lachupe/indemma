@@ -15,6 +15,7 @@ import numpy as np
 if not __package__:
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
+from bake.inputs import hillside_spec
 from bake.shared import grid, vocab
 from tools.house_lab import lorien_parts as parts
 
@@ -193,6 +194,13 @@ class Ground:
         self.causeway = [(*spot(p[:2]), p[2]) for p in CAUSEWAY]
         self.pieces = [run_outline(run) for _, run in pieces()]
         self.wet = [spot(cell) for cell, row in rooms.items() if row["terrain"] in WET]
+        self.hill = hillside_spec.Hillside(hillside_spec.read()["space:lorien"])
+
+    def hillside(self, x, z):
+        east, north = CENTRE[0] + np.asarray(x, float) / CELL, CENTRE[1] - np.asarray(z, float) / CELL
+        west, south, far_east, far_north = self.hill.area
+        on = (east >= west) & (east <= far_east) & (north >= south) & (north <= far_north)
+        return np.where(on, self.hill.height(np.clip(east, west, far_east), np.clip(north, south, far_north)), 0.0)
 
     def raised(self, x, z):
         out = np.zeros(np.shape(x))
@@ -442,7 +450,7 @@ def lawn(rng, ground, rooms):
         for a, b, wide, flower in beds:
             if math.hypot(x - a, z - b) < wide * (0.6 + 0.5 * rng.random()):
                 kind = flower
-        held[kind].append((x * 20, (max(-0.03, level) if ring < 0 else level) * 100, z * 20, rng.uniform(0, 6283), rng.uniform(750, 1350), 0))
+        held[kind].append((x * 20, ((max(-0.03, level) if ring < 0 else level) + float(ground.hillside(x, z))) * 100, z * 20, rng.uniform(0, 6283), rng.uniform(750, 1350), 0))
     return [{"file": FOLDER + "lawn-" + kind, "wear": "blades", "until": LAWN_TO, "rows": packed(rows)} for kind, rows in held.items()]
 
 

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import base64
 import json
 import math
 import re
@@ -399,6 +400,19 @@ class LorienRooms(unittest.TestCase):
     def test_a_ladder_that_is_the_way_up_stands_only_once(self):
         self.assertIn("exit up", texts()["mume:10019152"])
         self.assertIn("ladder", read("data/overlays/readings.json")["rooms"]["mume:10019152"]["suppress"])
+
+    def test_the_lawn_stands_on_the_hillside_of_its_town(self):
+        hill = hillside_spec.Hillside(hillside_spec.read()["space:lorien"])
+        west, south, east, north = hill.area
+        centre = read("data/house_kit/mallorn_frames.json")["frames"]["space:lorien"]["centre"]
+        found = 0
+        for group in read("data/house_kit/lorien_city.json")["lawn"]:
+            plants = np.frombuffer(base64.b64decode(group["rows"]), "<i2").reshape(-1, 6)
+            x, y = centre[0] + plants[:, 0] / 20.0 / (2 * HALF), centre[1] - plants[:, 2] / 20.0 / (2 * HALF)
+            on = (x > west) & (x < east) & (y > south) & (y < north)
+            found += int(on.sum())
+            self.assertLess(float(np.abs(plants[on, 1] / 100.0 - hill.height(x[on], y[on])).max(initial=0.0)), 0.1, group["file"])
+        self.assertGreater(found, 0)
 
     def test_a_way_the_city_draws_keeps_its_arrows_at_the_foot_and_the_head_of_the_stair(self):
         placed = {"at": [1.0, 2.0], "facing": 90.0, "drawn_by": "city"}
