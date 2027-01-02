@@ -303,7 +303,9 @@ func check_roof(room: String, plan: Dictionary, cluster: Dictionary) -> void:
 	roof.free()
 
 func check_holes(room: String, plan: Dictionary, roof: MapRoof, faces: PackedVector3Array) -> void:
+	var form := TypedRead.dict(TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(FORMS)), "houses"), room)
 	var open := TypedRead.flag(plan, WholeHouse.OPEN_ROOF)
+	check_eq(open, TypedRead.text(TypedRead.dict(form, "ceiling"), "is") == "open", "room %s: the ceiling follows the design" % room)
 	check_eq(roof.is_ceiling, open, "room %s: the roof is its ceiling just where the plan says so" % room)
 	check_eq(HouseKitRoofs.clear_ceiling(map, room), open, "room %s: a ceiling of its own is laid just where the roof is none" % room)
 	if not open:
@@ -319,7 +321,10 @@ func check_holes(room: String, plan: Dictionary, roof: MapRoof, faces: PackedVec
 			spot.x += GRAIN
 		spot.y += GRAIN
 	print("open roof: room %s shows the sky through %.1f square metres" % [room, sky * GRAIN * GRAIN])
-	check(sky > 0, "room %s: one sees the sky through the holes of its roof" % room)
+	if TypedRead.text(TypedRead.dict(form, "roof_broken"), "is").begins_with("holed"):
+		check(sky > 0, "room %s: one sees the sky through the holes of its roof" % room)
+	else:
+		check_eq(sky, 0, "room %s: an intact roof over exposed rafters keeps the sky out" % room)
 	for taken: bool in [true, false]:
 		roof.take_off(taken)
 		check_eq(roof.pieces.any(func(piece: MeshInstance3D) -> bool: return piece.is_visible_in_tree()), not taken, "room %s: the roof %s" % [room, "comes off from above" if taken else "stands again over one who looks up"])
