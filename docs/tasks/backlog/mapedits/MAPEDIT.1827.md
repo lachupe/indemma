@@ -14,12 +14,13 @@ fast_check: "the focused tests on the branch"
 deep_check: "the request camera after the bake"
 reporter: "86c4c606"
 landed: "bfc1280a2243 2026-12-31"
-stage: "in-progress"
-branch: "mapedit/lorien-round-0101"
-worktree: "mume3d-me-banks"
-assignment: {"session": "2e348d3e-1bd7-53f9-a43e-a98404ee970d", "name": "Pull", "machine": "archalpha", "worktree": "mume3d-me-banks", "branch": "mapedit/lorien-round-0101", "started": "2027-01-01T04:58:48Z"}
-implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "Mapedit and map fixes", "Pull"]
 review: {"reviewer": "independent reviewer of the Lorien round", "model": "opus", "day": "2027-01-01", "sha": "878225ba0b0a", "verdict": "land", "check": ["test_side_pieces.py"], "remaining": "lands with the bake; pictures of 21957 and 21967", "source": "<storage>/topics/town-reports-1231/REVIEW-LORIEN-ROUND.md", "topic": {}, "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d"}
+implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "Mapedit and map fixes", "Pull"]
+stage: "handed-over"
+branch: "integration/mapedit-bake-0102@6d5d9790390caac17fa577817455ec0b6c4cefd3"
+worktree: "mume3d-me-banks"
+stage_note: "ready for coordinator"
+assignment: {"session": "2e348d3e-1bd7-53f9-a43e-a98404ee970d", "name": "Pull", "machine": "archalpha", "worktree": "mume3d-me-banks", "branch": "integration/mapedit-bake-0102@6d5d9790390caac17fa577817455ec0b6c4cefd3", "started": "2027-01-02T01:25:49Z"}
 ---
 
 # MAPEDIT.1827 — What are this bushes in the city? Elven city??
