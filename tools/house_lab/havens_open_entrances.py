@@ -244,7 +244,7 @@ def build_library_additions() -> StoneMesh:
     for sz in (-1.0, 1.0):
         z_a, z_b = sorted((sz * 0.60, sz * 0.85))
         m.box(-1.52, 1.52, 3.616, 3.82, z_a, z_b)
-        z_c, z_d = sorted((sz * 0.60, sz * 0.90))
+        z_c, z_d = sorted((sz * 0.595, sz * 0.90))
         m.box(-1.58, 1.58, 3.816, 4.04, z_c, z_d)
         for sx in (-1.0, 1.0):
             z_e, z_f = sorted((sz * 0.84, sz * 0.91))
