@@ -42,3 +42,7 @@ Capture rooms: 7131, 105228 Request: the map edit session's own find in pictures
 7131, the pine in the river: FIX.2550, the client's forest filler did not ask the drawn water. No bake.
 105228, the bushes in the air: FIX.2552, the side step grows hedges on the open sides of a bridge in a place of its own. It lies in bake/side_pieces and needs a bake.
 This ticket is done when both have landed.
+
+## Note 2027-01-02
+
+Correction 2027-01-02: the pine in the river at 7131 is room 7134's own tree (rooms layer), not forest filler. See FIX.2550.
