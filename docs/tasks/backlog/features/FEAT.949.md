@@ -15,7 +15,7 @@ branch: "feat/lantern-warmth-0102"
 worktree: "mume3d-ered-warmth0102"
 assignment: {"session": "01a2ba4d-b192-75e2-bff2-b749acf4a276", "name": "01a2ba4d-b192-75e2-bff2-b749acf4a276", "machine": "archalpha", "worktree": "mume3d-ered-warmth0102", "branch": "feat/lantern-warmth-0102", "started": "2027-01-02T01:12:00Z"}
 implementers: ["01a2ba4d-b192-75e2-bff2-b749acf4a276"]
-review: {"reviewer": "warmth_review", "model": "Codex", "day": "2027-01-02", "sha": "23973eee278a", "verdict": "land", "check": ["graphics_settings_smoke", "carried_light_smoke"], "remaining": "Seven matching captures on landed main", "source": "storage/ered1228/light0102/production-review.md", "topic": {}, "recorded_by": "01a2ba4d-b192-75e2-bff2-b749acf4a276"}
+review: {"reviewer": "warmth_review", "model": "Codex", "day": "2027-01-02", "sha": "bce5358dfc49", "verdict": "land", "check": ["graphics_settings_smoke", "carried_light_smoke"], "remaining": "Seven matching captures on landed main", "source": "storage/ered1228/light0102/production-review.md", "topic": {}, "recorded_by": "01a2ba4d-b192-75e2-bff2-b749acf4a276"}
 ---
 
 # FEAT.949 — Lantern warmth in Graphics settings, Natural at 15% by default
@@ -53,6 +53,18 @@ House Kit implementation with independent reviews. Send the gate to the coordina
 - model: Codex
 - day: 2027-01-02
 - sha: 23973eee278a
+- verdict: land
+- check: graphics_settings_smoke, carried_light_smoke
+- remaining: Seven matching captures on landed main
+- source: storage/ered1228/light0102/production-review.md
+- recorded_by: 01a2ba4d-b192-75e2-bff2-b749acf4a276
+
+## Independent review 2027-01-02 · bce5358dfc49 · warmth_review
+
+- reviewer: warmth_review
+- model: Codex
+- day: 2027-01-02
+- sha: bce5358dfc49
 - verdict: land
 - check: graphics_settings_smoke, carried_light_smoke
 - remaining: Seven matching captures on landed main
