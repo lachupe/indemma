@@ -11,11 +11,12 @@ verification: {"scenario": "door_leaf_fit_smoke: leaves open away from the body'
 topic_plan: "self"
 fast_check: "door_leaf_fit_smoke"
 deep_check: "landing gate"
-implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
 landed: "c4a1403ae112 2027-01-02"
 landed_work: "3eceebf18b4a"
+implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
+review: {"reviewer": "indemma-reviewer-large (review round 0102, fresh read-only agent)", "model": "opus", "day": "2027-01-02", "sha": "f1a7ea0554", "verdict": "land", "check": ["door_leaf_fit_smoke"], "remaining": "src/shared/rooms/active_area.gd does not keep props out of the strip where an open leaf lies; own ticket, wakes bake steps", "source": "<storage>/topics/reviews-0102/review-live-six.md", "landed": "c4a1403ae112 2027-01-02", "topic": {}, "recorded_by": "152358c2-323a-54a0-9d6f-df15eb9a95ad"}
 stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 door_leaf_fit_smoke: leaves open away from the body's room in both copies"
+stage_note: "Missing to close: the rest of the work: src/shared/rooms/active_area.gd does not keep props out of the strip where an open leaf lies; own ticket, wakes bake steps \u00b7 planned: scenario \u00b7 door_leaf_fit_smoke: leaves open away from the body's room in both copies"
 ---
 
 # FIX.2437 — Leaves of ordinary room doors open toward the character, not away as the rule says
@@ -91,3 +92,15 @@ Built: fix/leaves-flat-0101 @ 3eceebf18b, game code only, no bake step. Review 4
 ## Note 2027-01-01
 
 The user, 1 Jan 2027, shown before and after pictures of 111188 north, 110128 north and 102569 west with the question whether the fold-flat doors may go into the next update: "Yes, the doors as in after are good".
+
+## Independent review 2027-01-02 · f1a7ea0554 · indemma-reviewer-large (review round 0102, fresh read-only agent)
+
+- reviewer: indemma-reviewer-large (review round 0102, fresh read-only agent)
+- model: opus
+- day: 2027-01-02
+- sha: f1a7ea0554
+- verdict: land
+- check: door_leaf_fit_smoke
+- remaining: src/shared/rooms/active_area.gd does not keep props out of the strip where an open leaf lies; own ticket, wakes bake steps
+- source: <storage>/topics/reviews-0102/review-live-six.md
+- recorded_by: 152358c2-323a-54a0-9d6f-df15eb9a95ad
