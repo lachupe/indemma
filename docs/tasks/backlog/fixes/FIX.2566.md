@@ -44,14 +44,14 @@ With no clip for "bashed", BodyFade.topple() rolled the whole model over in 0.45
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
+Updated: 2027-01-02, CET
+Commit: f7949cca6b on fix/animal-falls-tree-label-0102
 <!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
      (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Implemented: the death clip as the knockdown, and its reverse as the getting up
+Validation: eleven smokes green at f7949cca6b, map_smoke and far_ways_smoke among them
+Next action: landing gate, then landing
+Blockers / unverified: The look: a picture is due to the user.
 
 ## Independent review 2027-01-02 · f7949cca6bf4 · indemma-reviewer a2cc5f196b7227df2 (independent, read only)
 
