@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Cause and proposal 2027-01-02
+
+The user, 2027-01-02, to 'May the bake land with this one barn test failing, with a ticket to move the rocks in the next bake?': 'LAnd everything'. Since bake0102 nine rock fillers on 14866's closed south side stand at the north wall of the barn space:a-large-foyer-3 (east of 14881): four reach the wall, up to 1.10 m into it, a fifth touches the eave. No moved or smaller barn fits. Fix in the next bake: stage 7s keeps its fillers clear of the barn's measured roof edge; moving five rocks north by 0.13 to 1.65 m is enough in a replay of the generator. Do not drop the edge, move the door or edit side_pieces.bin by hand. Evidence: storage/topics/buildings-study-1231/three-tracks-0102/FOYER.md. Acceptance: tests.test_small_place_outsides is green on the new bake, without the test being changed for this barn.
