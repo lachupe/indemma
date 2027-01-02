@@ -15,6 +15,7 @@ sys.path[:0] = [str(ROOT)]
 
 import numpy as np  # noqa: E402
 
+from bake.inputs import hillside_spec  # noqa: E402
 from bake.layout_py import overlay_check  # noqa: E402
 from bake.shared import way_shape  # noqa: E402
 from tests.hill_ground import grounds  # noqa: E402
@@ -405,7 +406,9 @@ class LorienRooms(unittest.TestCase):
         self.assertFalse(overlay_check.valid_placement({**placed, "drawn_by": "nobody"}, overlay_check.WAY_PLACEMENT_KEYS))
         tree = next(np.array(row["at"]) for row in read("data/house_kit/lorien_city.json")["trees"] if row.get("stair"))
         frames = read("data/house_kit/mallorn_frames.json")["frames"]
-        for key, direction, space, step in (("mume:4637073", "up", "space:lorien", parts.STAIR_STEPS - 0.5), ("mume:4805400", "down", "space:on-a-great-talan", 0.5)):
+        foot = re.search(r"\ncoord (-?\d+) (-?\d+)", texts()["mume:4637073"])
+        buried = float(hillside_spec.Hillside(hillside_spec.read()["space:lorien"]).height(int(foot[1]), int(foot[2]))) / parts.STEP_RISE
+        for key, direction, space, step in (("mume:4637073", "up", "space:lorien", parts.STAIR_STEPS - 0.5 - buried), ("mume:4805400", "down", "space:on-a-great-talan", 0.5)):
             room = re.search(r"\ncoord (-?\d+) (-?\d+)", texts()[key])
             centre = frames[space]["centre"]
             way = read("data/overlays/layout_hand.json")["rooms"][key]["place"]["exit:" + direction]
