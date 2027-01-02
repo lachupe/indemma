@@ -6,7 +6,10 @@ priority: "P1"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"measurement": "Cut test reads at most about 10 textures a pixel in a full town bucket with the same points cut"}
+topic_plan: "docs/plan/shader-track.md"
+fast_check: "Cut grid mirror test and tools/land_shader_size.py --gate"
+deep_check: "Three renderer compile draws and a difference picture of Bree from above"
 ---
 
 # PERF.333 — The land's cut test reads up to 252 textures a pixel in towns: one read a record and smaller buckets
