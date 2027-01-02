@@ -10,11 +10,12 @@ verification: {"scenario": "Both flanks and the plaque turn their worked side to
 topic_plan: "self"
 fast_check: "tests/test_fornost_round2.py"
 deep_check: "The rule reads the worked side from the model; nothing else uses it"
-implementers: ["bugs-towns"]
 stage: "in-progress"
 branch: "mapedit/towns-bake-0102"
 worktree: "mume3d-bugs-towns-0102"
 assignment: {"session": "bugs-towns", "name": "bugs-towns", "machine": "archalpha", "worktree": "mume3d-bugs-towns-0102", "branch": "mapedit/towns-bake-0102", "started": "2027-01-02T09:23:11Z"}
+implementers: ["bugs-towns"]
+review: {"reviewer": "indemma-reviewer agent (towns)", "model": "claude-opus-5-6", "day": "2027-01-02", "sha": "643d1fd9ab", "verdict": "land", "check": ["test_fornost_round2.py"], "source": "storage/topics/bugfix-0102/towns/review.md", "topic": {}, "recorded_by": "unregistered"}
 ---
 
 # FIX.2540 — Fornost 3855 Under the Wall: both side walls and the bronze plaque turn their back to the passage
@@ -50,3 +51,14 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Independent review 2027-01-02 · 643d1fd9ab · indemma-reviewer agent (towns)
+
+- reviewer: indemma-reviewer agent (towns)
+- model: claude-opus-5-6
+- day: 2027-01-02
+- sha: 643d1fd9ab
+- verdict: land
+- check: test_fornost_round2.py
+- source: storage/topics/bugfix-0102/towns/review.md
+- recorded_by: unregistered
