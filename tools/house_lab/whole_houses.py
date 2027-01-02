@@ -11,9 +11,11 @@ ROOT = Path(__file__).resolve().parents[2]
 if not __package__:
     sys.path.insert(0, str(ROOT))
 
+from bake.edges import frames as edge_frames
 from bake.edges.plots_beside import concealed
-from bake.shared import outer_crowns
+from bake.shared import game_file, outer_crowns
 from bake.ways import way_records
+from tools.house_drawers import dict_rows
 from tools.house_lab import drawn_scale, laid_town, shared_place, smial_rooms, whole_plan, whole_record, whole_size
 from tools.house_lab.whole_plan import Seen, Way
 
@@ -116,8 +118,16 @@ def one_row(rooms: dict, members: list[str]) -> None:
             raise NoHouse(f"{west} and {east} do not stand in one west to east row, centred and touching: such a house is not drawn yet")
 
 
+def room_rects(world: Path) -> dict:
+    tables = game_file.read_file(str(world / "layout.var"))["tables"]
+    field = dict_rows(tables["fields"], {"layout/rects"})["layout/rects"]
+    key = str(next(iter(field.values()))["@"])
+    return dict_rows(tables["objects"], {key})[key]
+
+
 class Site:
-    def __init__(self, frames: dict, sides: list[dict], ends: dict, records: dict, plots: Sequence[dict] = ()) -> None:
+    def __init__(self, frames: dict, sides: list[dict], ends: dict, records: dict, plots: Sequence[dict] = (), *, sizes: dict | None = None) -> None:
+        self.sizes = sizes or {}
         self.frames, self.sides, self.ends, self.records = frames, sides, ends, records
         self.frame = {room: frame_of(frames, room) for room in whole_plan.forms()}
         try:
@@ -171,10 +181,16 @@ class Site:
     def scale(self, room: str) -> float:
         return shared_place.scale_of(self.rooms(room)[room])
 
+    def plot_size(self, room: str) -> tuple[float, float]:
+        if room in self.sizes:
+            width, depth = self.sizes[room]
+            return edge_frames.laid(width), edge_frames.laid(depth)
+        return tuple(self.rooms(room)[room][2:4])
+
     def size(self, room: str) -> tuple[float, float]:
         """The cells of a room in its own measure: one drawn smaller is planned as large as it is for the people in it."""
         scale = self.scale(room)
-        return tuple(size if scale == 1.0 else round(size / scale, 4) for size in self.rooms(room)[room][2:4])
+        return tuple(size if scale == 1.0 else round(size / scale, 4) for size in self.plot_size(room))
 
     def inside(self, room: str) -> dict:
         shown, kept = ways_of(self.sides, room)
@@ -191,7 +207,7 @@ class Site:
         if self.scale(room) != 1.0 and room not in self.shared:
             raise NoHouse(f"{room} is drawn at {self.scale(room):g}: only a house in a shared place is drawn smaller yet")
         try:
-            return drawn_scale.plan_at(plan, self.scale(room), tuple(self.rooms(room)[room][2:4]))
+            return drawn_scale.plan_at(plan, self.scale(room), self.plot_size(room))
         except drawn_scale.NoScale as found:
             raise NoHouse(f"{room}: {found}") from None
 
@@ -280,7 +296,8 @@ def outsides() -> dict[str, dict]:
 
 def from_bake() -> Site:
     edges = laid_town.baked("edges.json.gz")
-    return Site(edges["frames"], list(way_records.read_sides(way_records.path_in(laid_town.WORLD)).values()), way_records.read(way_records.path_in(laid_town.WORLD))["ends"], laid_town.baked("rooms.json.gz")["rooms"], edges["plots"])
+    return Site(edges["frames"], list(way_records.read_sides(way_records.path_in(laid_town.WORLD)).values()), way_records.read(way_records.path_in(laid_town.WORLD))["ends"], laid_town.baked("rooms.json.gz")["rooms"], edges["plots"],
+                sizes=room_rects(laid_town.WORLD)["sizes"])
 
 
 def standing() -> list[Path]:
