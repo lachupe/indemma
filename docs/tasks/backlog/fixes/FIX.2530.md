@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Found by the map edit session, 2027-01-02
+
+Seen from above: storage/tmp/after-bake-0101/more2/tower-11586.png shows dark open corners between the round roof and the square wall.
