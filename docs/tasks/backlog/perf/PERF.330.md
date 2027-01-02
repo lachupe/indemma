@@ -66,3 +66,7 @@ Implemented: nothing yet
 Validation: none yet
 Next action: build the counting view (a debug colour for hidden-after-work and for sunk pixels) and take the four views on Forward+ and Mobile
 Blockers / unverified: hidden share unmeasured; draw order of ring 0 against floors on Mobile unverified
+
+## Note 2027-01-02
+
+2027-01-02: branch perf/land-hidden-0102 @ 61912f27e8 (on top of perf/land-cuts-0102 merged with main). land_near takes hidden and returns after the way read and turn; the far walk is skipped for a hidden pixel; the two implicit-level noise reads and shell_lines still run for every pixel, so no textureGrad rewrite was needed and a shown pixel computes what it did. Mobile 5862 instructions. Nothing run in Godot. Owed: the counting probe (being built, tools/ only), its two reviews, one run on Forward+ and Mobile, before/after GPU time (tools/perf_quick.sh), difference pictures. Sunk land under floors is not changed yet: the count of sunk pixels seen and unseen decides.
