@@ -357,7 +357,7 @@ def round_the_corner(text, side, without=None):
     said = []
     for sentence in re.split(r"(?<=[.!?])\s+", " ".join((text or "").lower().split())):
         bend = BENT.search(sentence)
-        if bend and side in opposite_corner(*bend.groups()) and not (without is not None and without.search(sentence)):
+        if bend and side in opposite_corner(*bend.groups()) and not word_lists.denied(sentence, bend.start(), bend.end()) and not (without is not None and without.search(sentence)):
             said.append(sentence[:bend.end()] + ".")
     return " ".join(said)
 

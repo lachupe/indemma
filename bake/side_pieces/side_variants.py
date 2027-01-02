@@ -142,14 +142,14 @@ def choose_of(row, kind, key, x, y, closes, places=None):
         return 0, "one model"
     models = row["models"]
     places = places or NOWHERE
-    if "streaked" in row and places.get("streaked") and any(face in places["streaked"] for face in side_key.sides_of(key)):
-        return row["streaked"], "streaked"
     hand = hand_model(key, models, places)
     if hand is not None:
         return models.index(hand), "hand"
     paired = paired_model(key, row, places)
     if paired is not None:
         return models.index(paired), "hand"
+    if "streaked" in row and places.get("streaked") and any(face in places["streaked"] for face in side_key.sides_of(key)):
+        return row["streaked"], "streaked"
     if row["rule"] != "place":
         chosen, why = fence_set(kind, key, places, row["rule"])
         return models.index(_pick(chosen, str(key))), why

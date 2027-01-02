@@ -568,15 +568,18 @@ class HedgeRoundACorner(unittest.TestCase):
 
     def test_a_great_hedge_that_bends_stands_as_tall_on_both_sides_of_its_corner(self):
         pieces, keys = self.laid("The Great Hedge bends from west to south here, and the trail is forced to bend with it.")
+        lowest = []
         for key in keys:
             hedge = [p for p in pieces[key] if p.kind == "hedgerow" and p.role == "core"]
             self.assertTrue(hedge, key)
-            self.assertGreaterEqual(min(p.z + p.h for p in hedge), 2.4, key)
+            lowest.append(min(p.z + p.h for p in hedge))
+        self.assertGreaterEqual(min(lowest), 2.4)
+        self.assertLess(max(lowest) - min(lowest), 0.5)
 
     def test_the_bend_names_the_two_sides_outside_it(self):
         for text, sides in (("The hedge bends from west to south here.", {"north", "east"}), ("A fence turning from the north to the east.", {"south", "west"}),
                             ("The trail bends from west to south beside the hedge.", set()), ("The hedge runs from west to east.", set()),
-                            ("A hedge curves from north to south.", set())):
+                            ("A hedge curves from north to south.", set()), ("No hedge bends from west to south here.", set())):
             self.assertEqual({s for s in pw.SIDES if sc.round_the_corner(text, s)}, sides, text)
 
 

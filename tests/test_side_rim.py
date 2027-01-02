@@ -68,12 +68,13 @@ class PaleStreaks(unittest.TestCase):
         text = "The view to the west is blocked by a hillside. High up are small cracks, and the rock beneath these is covered in white streaks."
         self.assertEqual(rim.streaked_sides(text), {"west"})
         self.assertEqual(rim.streaked_sides("The cliff to the north is streaked with white. A road leads east."), {"north"})
+        self.assertEqual(rim.streaked_sides("A cliff rises to the north. A road leads east. The rock is covered in white streaks."), {"north"})
         self.assertEqual(rim.streaked_sides("The rock walls carry streaks of pale mineral."), set(pw.SIDES))
 
     def test_no_streaks_where_none_are_named_on_rock(self):
         for text in ("", "A sheer cliff of white rock rises to the west.", "The cliff to the west bears no white streaks.",
                      "The fields are spotted with streaks of white flowers.", "The stone wall to the west is streaked with silver.",
-                     "Dark streaks run down the rock to the west."):
+                     "Dark streaks run down the rock to the west.", "In the distance to the west, white streaks run down a cliff."):
             self.assertEqual(rim.streaked_sides(text), set(), text)
 
 

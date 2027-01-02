@@ -61,6 +61,7 @@ SINKS = re.compile(r"\b(?:drops?|descend\w*|falls?)\b[^.;]*\binto\b")
 PALE = r"(?:white|whitish|pale|chalky|milky)"
 STREAKS = re.compile(r"\b%s\s+(?:[a-z-]+\s+)?(?:streaks?|stains?)\b|\b(?:streaks?|stains?)\s+of\s+(?:[a-z-]+\s+)?%s\b|\bstreaked\s+(?:with|in)\s+%s\b" % (PALE, PALE, PALE))
 OF_ROCK = re.compile(r"\b(?:rocks?|stones?|cliffs?|crags?|walls?|rock ?faces?)\b")
+RISES = re.compile(r"\b(?:hillsides?|hills?|slopes?|ridges?|mountains?|mountainsides?)\b")
 EACH = re.compile(r"\b(?:each|every)\b[^.;]*\b" + IS_ROUND)
 
 
@@ -85,9 +86,12 @@ def says(kind, text, side):
 def streaked_sides(text):
     meant, found = tuple(pw.SIDES), set()
     for sentence in re.split(r"(?<=[.!?])\s+", " ".join((text or "").lower().split())):
+        rock = OF_ROCK.search(sentence)
+        if AWAY.search(sentence) or not (rock or RISES.search(sentence)):
+            continue
         meant = tuple(s for s in pw.SIDES if any(re.search(r"\b%s\b" % n, sentence) for n in side_words.DIRECTION_WORDS[s])) or meant
         streak = STREAKS.search(sentence)
-        if streak and OF_ROCK.search(sentence) and not words.denied(sentence, streak.start(), streak.end()):
+        if rock and streak and not words.denied(sentence, streak.start(), streak.end()):
             found.update(meant)
     return found
 
