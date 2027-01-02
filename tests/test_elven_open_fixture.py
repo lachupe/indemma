@@ -1,8 +1,9 @@
 from __future__ import annotations
 
 import unittest
+from unittest import mock
 
-from tools.house_lab import checks, elven_front, whole_plan, whole_record
+from tools.house_lab import checks, elven_front, whole_houses, whole_plan, whole_record
 from tools.house_lab.whole_openings import SIDES, WALL, on_side
 
 OPEN_CASES = (
@@ -86,6 +87,58 @@ class ElvenOpenFixture(unittest.TestCase):
                                "entrance": {"is": "forked", "ours": "blocker probe"}}
         with self.assertRaises(whole_record.NoPlan):
             whole_record.checked("1687", form_entrance_empty)
+
+    def test_shared_pair_1676_1689_through_site_inside(self):
+        pair_forms = {
+            "1676": open_form("1676", "x", {"west": 8.25, "east": 8.0, "north": 8.0, "south": 8.0}, 5.10),
+            "1689": open_form("1689", "x", {"west": 8.0, "east": 8.25, "north": 8.0, "south": 8.0}, 5.10),
+        }
+        frames = {"space:test-1676-1689": {"rooms": {"1676": [0.0, 0.0, 1.0, 1.0], "1689": [1.0, 0.0, 1.0, 1.0]}}}
+        sides = [
+            {"faces": {"a": {"room": "1676", "dir": "west", "exit": True, "window": {"at": [-8.0, 0.0], "width": 1.7, "height": 3.12}}}, "leaf": {"kind": "none"}},
+            {"faces": {"a": {"room": "1689", "dir": "east", "exit": True, "window": {"at": [8.0, 0.0], "width": 1.7, "height": 3.12}}}, "leaf": {"kind": "none"}},
+        ]
+        records = {
+            "1676": {"text": "faldor's fine weapons", "look": {"baked_props": [{"prop": "counter"}, {"prop": "weapon_rack"}]}},
+            "1689": {"text": "hunter's guild", "look": {"baked_props": [{"prop": "shelf"}, {"prop": "weapon_rack"}]}},
+        }
+        with mock.patch.object(whole_plan, "forms", return_value=pair_forms), mock.patch.object(whole_plan, "shared", return_value=[]):
+            site = whole_houses.Site(frames, sides, {}, records)
+            self.assertEqual(site.touch("1676"), ("east",))
+            self.assertEqual(site.touch("1689"), ("west",))
+            plans = {"1676": site.inside("1676"), "1689": site.inside("1689")}
+
+        self.assertEqual(plans["1676"]["body"], [8.25, 8.0, 8.0, 8.0])
+        self.assertEqual(plans["1689"]["body"], [8.0, 8.25, 8.0, 8.0])
+
+        for rid, open_side, party in (("1676", "west", "east"), ("1689", "east", "west")):
+            plan = plans[rid]
+            ways = [s for s, held in plan["frames"][whole_plan.ROOM].items() if held["way"]]
+            self.assertEqual(ways, [open_side])
+            self.assertEqual(plan["frames"][whole_plan.ROOM][party]["way"], [])
+            ground = plan["miniature_ground"]
+            self.assertEqual([r for r in ground if "leaf" in r["part"] or r["part"].startswith("door_")], [])
+            self.assertEqual([r for r in ground if "arch" in r["part"]], [])
+            self.assertEqual([r for r in ground if r["part"] == "blind_glass"], [])
+            self.assertTrue(any(r["part"] == "gable_light" for r in plan["placements"]))
+
+        s1676 = [dict(r, local={"origin": r["origin"]}) for r in plans["1676"]["placements"] if r["part"] == "roof_plane"]
+        s1689 = [dict(r, local={"origin": r["origin"]}) for r in plans["1689"]["placements"] if r["part"] == "roof_plane"]
+        for z in range(-8, 9):
+            c1 = [c for r in s1676 if (c := checks.hull_section(r, 7.99, float(z)))]
+            c2 = [c for r in s1689 if (c := checks.hull_section(r, -7.99, float(z)))]
+            self.assertTrue(c1 and c2, f"missing roof continuity at z={z}")
+            self.assertAlmostEqual(min(c[0] for c in c1), min(c[0] for c in c2), places=2)
+            self.assertAlmostEqual(max(c[1] for c in c1), max(c[1] for c in c2), places=2)
+
+        bad_1676 = open_form("1676", "x", {"west": 8.25, "east": 8.0, "north": 8.25, "south": 8.25}, 4.97)
+        body_1676 = whole_plan.body_of(bad_1676, (1.0, 1.0), ("east",))
+        with self.assertRaises(ValueError):
+            whole_plan.laid("1676", bad_1676, body_1676, "west", [open_way("west", body_1676)], [], 4.97, whole_plan.INSIDE_WINDOW, ("east",), True)
+
+        for field, value in (("sign", {"side": "west", "emblem": "sword"}), ("ceiling", "open"), ("beams", 3), ("gable_light", "east")):
+            with self.subTest(blocker=field), self.assertRaises(whole_record.NoPlan):
+                whole_record.checked("1689", {**pair_forms["1689"], field: {"is": value, "ours": "blocker probe"}})
 
 
 if __name__ == "__main__":
