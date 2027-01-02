@@ -6,7 +6,11 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "the rails at 2434 follow the arch"}
+worker_size: "small"
+topic_plan: "self"
+fast_check: "tests/bridge_arch_smoke.gd"
+deep_check: "one view of 2434"
 ---
 
 # FIX.2549 — An arched plank bridge keeps straight rails: a merged mesh is not cut before it is bent
