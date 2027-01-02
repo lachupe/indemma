@@ -102,6 +102,8 @@ var key_layer := OptionButton.new()
 var key_button := Button.new()
 var unbind_key_button := Button.new()
 var exchange_bar := HBoxContainer.new()
+var speed_bar := HBoxContainer.new()
+var speed_picker := OptionButton.new()
 var type_picker := OptionButton.new()
 var pick_filter := LineEdit.new()
 var holds := OptionButton.new()
@@ -307,6 +309,19 @@ func _build_detail_card() -> void:
 	customize_button.tooltip_text = "Convert this slot into an editable custom command"
 	customize_button.visible = false
 	run_line.add_child(customize_button)
+	speed_bar.name = "SpeedBar"
+	speed_bar.visible = false
+	speed_bar.add_theme_constant_override("separation", HudStyle.GAP)
+	speed_bar.add_child(HudStyle.text("Casting speed:", HudStyle.SMALL_SIZE, &"text_dim"))
+	speed_picker.name = "CastingSpeed"
+	for item_label: String in ActionBar.EFFORT_LABELS:
+		speed_picker.add_item(item_label)
+	speed_picker.tooltip_text = "Choose whether HUD casting speed affects this spell"
+	speed_picker.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
+	HudStyle.keep_keys_away(speed_picker)
+	speed_picker.item_selected.connect(_on_speed_selected)
+	speed_bar.add_child(speed_picker)
+	detail.add_child(speed_bar)
 	ask_toggle.name = "AskToggle"
 	ask_toggle.text = "Ask"
 	ask_toggle.tooltip_text = "Ask for input before running"
@@ -1006,8 +1021,31 @@ func show_fields() -> void:
 		label_field.text = picked_name()
 		command_field.text = row.command_for({"name": picked_name()}, "") if skill and row != null else ""
 	_filling = was_filling
+	_sync_speed_bar(skill)
 	set_button.disabled = rows.is_empty()
 	key_button.disabled = rows.is_empty() or engine == null
+
+func _sync_speed_bar(skill: bool) -> void:
+	var row: ActionButtons = row_of_slot(slot)
+	var spell_name: String = picked_name()
+	var is_spell_now: bool = skill and row != null and action_bar != null and row.is_spell({"name": spell_name})
+	speed_bar.visible = is_spell_now
+	if is_spell_now:
+		var mode: String = action_bar.spell_effort_of(spell_name)
+		var idx: int = ActionBar.EFFORT_MODES.find(mode)
+		speed_picker.select(idx if idx >= 0 else 1)
+
+func _on_speed_selected(index: int) -> void:
+	if _filling or action_bar == null or not holds_skill():
+		return
+	if index < 0 or index >= ActionBar.EFFORT_MODES.size():
+		return
+	var spell_name: String = picked_name()
+	if action_bar.set_spell_effort(spell_name, ActionBar.EFFORT_MODES[index]):
+		var row: ActionButtons = row_of_slot(slot)
+		if row != null:
+			command_field.text = row.command_for({"name": spell_name}, "")
+		note.text = "Casting speed for %s set to %s." % [spell_name, speed_picker.get_item_text(index)]
 
 func picked_name() -> String:
 	return hold_names[holds.selected] if holds.selected >= 0 and holds.selected < hold_names.size() else ""

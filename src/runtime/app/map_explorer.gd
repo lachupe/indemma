@@ -1035,10 +1035,10 @@ func setup_ui() -> void:
 	zones.setup(hud)
 	thing_card.examine_popup = examine_popup
 	examine_popup.thing_card = thing_card
-	thing_card.changed.connect(func(kind: StringName, key: int) -> void:
-		hud.info.things_list.set_picked(key if kind == ThingCard.THING else null))
 	hud.info.selection = func() -> int: return combat.targets.shown_id()
 	hud.info.target = func() -> int: return combat.targets.selected
+	hud.info.thing_selection = func() -> int: return combat.targets.selection_thing_index()
+	hud.info.thing_target = func() -> int: return combat.targets.target_thing_index()
 	hud.info.set_developer(hud.menu.registry.developer)
 	hud.menu.registry.developer_changed.connect(hud.info.set_developer)
 	add_child(inspector)
@@ -1119,6 +1119,7 @@ func _notification(what: int) -> void:
 	elif what == NOTIFICATION_PREDELETE:
 		QuitClock.mark("the playground is freed (its nodes go next)")
 		if commands != null: commands.release()
+		if world_hover != null and world_hover.outlines != null: world_hover.outlines.unbind()
 		if discovery != null: discovery.release()
 		if camera_controller != null: camera_controller.release()
 		if startup_watch != null: startup_watch.release()

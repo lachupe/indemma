@@ -36,6 +36,8 @@ var exchange_bar := HBoxContainer.new()
 var exchange_label := HudStyle.text("Temporary (by an action)", HudStyle.TINY_SIZE, &"partial")
 var restore_button := Button.new()
 var keep_button := Button.new()
+var speed_bar := HBoxContainer.new()
+var speed_picker := OptionButton.new()
 var tabs := TabBar.new()
 var search_field := LineEdit.new()
 var list_scroll := ScrollContainer.new()
@@ -88,6 +90,20 @@ func _init() -> void:
 	keep_button.name = "KeepExchanged"
 	exchange_bar.add_child(keep_button)
 	column.add_child(exchange_bar)
+	speed_bar.name = "SpeedBar"
+	speed_bar.add_theme_constant_override("separation", HudStyle.GAP_ROW)
+	speed_bar.visible = false
+	speed_bar.add_child(HudStyle.text("Casting speed:", HudStyle.TINY_SIZE, &"text_dim"))
+	speed_picker.name = "CastingSpeed"
+	for item_label: String in ActionBar.EFFORT_LABELS:
+		speed_picker.add_item(item_label)
+	speed_picker.tooltip_text = "Choose whether HUD casting speed affects this spell"
+	speed_picker.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	speed_picker.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
+	HudStyle.keep_keys_away(speed_picker)
+	speed_picker.item_selected.connect(_on_speed_selected)
+	speed_bar.add_child(speed_picker)
+	column.add_child(speed_bar)
 	tabs.name = "ModeTabs"
 	for title: String in TAB_TITLES:
 		tabs.add_tab(title)
@@ -317,8 +333,22 @@ func _refresh_header() -> void:
 	unbind_button.disabled = engine == null
 	clear_button.disabled = entry.is_empty()
 	exchange_bar.visible = row != null and place >= 0 and row.is_exchanged(place)
+	var is_spell_entry: bool = row != null and not entry.is_empty() and row.is_spell(entry) and action_bar != null
+	speed_bar.visible = is_spell_entry
+	if is_spell_entry:
+		var mode: String = action_bar.spell_effort_of(TypedRead.text(entry, "name"))
+		var mode_idx: int = ActionBar.EFFORT_MODES.find(mode)
+		speed_picker.select(mode_idx if mode_idx >= 0 else 1)
 	if action_bar != null:
 		lock_box.set_pressed_no_signal(action_bar.is_locked())
+
+func _on_speed_selected(index: int) -> void:
+	var entry: Dictionary = _entry()
+	if action_bar == null or entry.is_empty() or index < 0 or index >= ActionBar.EFFORT_MODES.size():
+		return
+	var spell_name: String = TypedRead.text(entry, "name")
+	if action_bar.set_spell_effort(spell_name, ActionBar.EFFORT_MODES[index]):
+		_set_note("Casting speed for %s set to %s." % [spell_name, speed_picker.get_item_text(index)])
 
 func _fill_command_fields(entry: Dictionary) -> void:
 	if ActionButtons.is_command(entry):

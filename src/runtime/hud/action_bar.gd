@@ -2,8 +2,11 @@ class_name ActionBar
 extends Node
 
 signal lock_changed(on: bool)
+signal spell_effort_changed(spell: String, mode: String)
 
 const POLL_S: float = 0.5
+const EFFORT_MODES: PackedStringArray = ["hud", "none", "quick", "fast", "normal", "careful", "thorough"]
+const EFFORT_LABELS: PackedStringArray = ["Follow HUD", "Server default", "Fixed: quick", "Fixed: fast", "Fixed: normal", "Fixed: careful", "Fixed: thorough"]
 
 var rows: Array[ActionButtons] = []
 var engine: CommandEngine = null
@@ -61,6 +64,43 @@ func can_drag() -> bool:
 	for row: ActionButtons in rows:
 		if row.gate != null and row.gate.in_fight_self():
 			return false
+	return true
+
+func spell_effort_default(spell_name: String) -> String:
+	var key: String = spell_name.strip_edges().to_lower()
+	for row: ActionButtons in rows:
+		if row.table.has(key):
+			var info: Dictionary = TypedRead.dict(row.table, key)
+			var val: String = TypedRead.text(info, "effort_default", "none")
+			return val if val in EFFORT_MODES else "none"
+	return "none"
+
+func spell_effort_of(spell_name: String) -> String:
+	var key: String = spell_name.strip_edges().to_lower()
+	if key.is_empty():
+		return "none"
+	if not rows.is_empty():
+		var saved: Variant = rows[0].extra("spell_effort", {})
+		if saved is Dictionary and (saved as Dictionary).has(key):
+			var chosen: String = str((saved as Dictionary)[key])
+			if chosen in EFFORT_MODES:
+				return chosen
+	return spell_effort_default(key)
+
+func set_spell_effort(spell_name: String, mode: String) -> bool:
+	var key: String = spell_name.strip_edges().to_lower()
+	if key.is_empty() or mode not in EFFORT_MODES or rows.is_empty():
+		return false
+	var raw: Variant = rows[0].extra("spell_effort", {})
+	var map: Dictionary = (raw as Dictionary).duplicate() if raw is Dictionary else {}
+	if mode == spell_effort_default(key):
+		map.erase(key)
+	else:
+		map[key] = mode
+	rows[0].set_extra("spell_effort", map)
+	for row: ActionButtons in rows:
+		row.refresh()
+	spell_effort_changed.emit(key, mode)
 	return true
 
 func row_of(number: int) -> ActionButtons:

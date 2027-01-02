@@ -213,15 +213,15 @@ func run() -> void:
 	sent.clear()
 	check(column.picked == 0 and not eagle.picked, "to begin with orders go to all")
 	eagle.gui_input.emit(click())
-	check(column.picked == 30 and eagle.picked and not wolf.picked and director.targets.selected == 41 and picks == [30]
-		and column.picked_member().get("name") == "a mother eagle", "a click picks the eagle's figure and makes it the one: %s" % [picks])
+	check(column.picked == 30 and eagle.picked and not wolf.picked and director.targets.shown_id() == 41 and picks == [30]
+		and column.picked_member().get("name") == "a mother eagle", "a click blue-selects the eagle's figure and makes it the one: %s" % [picks])
 	eagle.gui_input.emit(click(MOUSE_BUTTON_LEFT, true))
 	check(column.picked == 30 and sent.is_empty(), "a double click sends nothing, and changes nothing: %s" % [sent])
 	eagle.gui_input.emit(click())
 	check(column.picked == 0 and not eagle.picked and picks == [30, 0], "a click on it again goes back to all")
 	wolf.gui_input.emit(click())
 	horse.gui_input.emit(click())
-	check(column.picked == 32 and horse.picked and not wolf.picked and director.targets.selected == 43, "another line clicked is the one instead")
+	check(column.picked == 32 and horse.picked and not wolf.picked and director.targets.shown_id() == 43, "another line clicked is the one instead")
 	column.followers_block.gui_input.emit(click())
 	check(column.picked == 0 and not horse.picked and picks.back() == 0, "a click on the block beside the lines goes back to all")
 	say("Group.Update", {"id": 30, "mapid": 300})
@@ -335,8 +335,8 @@ func with_the_package() -> void:
 	check(column.orderable().size() == 3 and column.follower_occupant(column.state.member_of(spider_id)) == 46 and column.certain_occupant(column.state.member_of(spider_id)) == 46,
 		"it is one to order, and its figure is the one spider here")
 	spider.gui_input.emit(click())
-	check(column.picked == spider_id and spider.picked and director.targets.selected == 46 and column.picked_member().get("name") == "a hairy spider",
-		"a click makes it the one, and picks its figure")
+	check(column.picked == spider_id and spider.picked and director.targets.shown_id() == 46 and column.picked_member().get("name") == "a hairy spider",
+		"a click makes it the one, and blue-selects its figure")
 	spider.gui_input.emit(click(MOUSE_BUTTON_RIGHT))
 	check(not column.menu.visible and column.picked == spider_id, "the right click opens no menu on a follower and keeps the pick")
 	column.menu.hide()
