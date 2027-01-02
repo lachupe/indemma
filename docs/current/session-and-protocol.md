@@ -805,7 +805,7 @@ other case, a `look` included, whoever is no longer listed leaves, whoever is ne
 and nobody else moves or is rebuilt; `order` becomes the Set's and `occupants_restated` closes it.
 MUME leaves some creatures out of `Room.Chars` until they fight (roots that snare the player). `RoomChars` takes those from the
 room display's `character` names (`ShownPeople`, an id from `FIRST_ID` up): whoever no listed line or name accounts for. They go with
-their leave, flee or death line, the next display without them, or the next room; once MUME lists them they keep their figure.
+their leave, flee or death line (one line, one creature: a line for someone MUME just removed takes nobody else), the next display without them, or the next room; once MUME lists them they keep their figure.
 A corpse is one of the room's things from the death on: `RoomCorpses.left` has `ContainerView` write it at the head of
 `RoomContents.objects` (`leave_corpse()`), where MUME's next room display finds it, and card, menu and tabs follow their thing's row by `place_of()`.
 Only a room display replaces a list the client has changed: contents with `entered` false then bring container states and

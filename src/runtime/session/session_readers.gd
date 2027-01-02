@@ -136,6 +136,7 @@ static func build(reactions: Reactions) -> SessionReaders:
 	readers.actions = ActionModel.new()
 	readers.mob_db = MobDatabase.new()
 	readers.combat_feed = CombatFeed.new()
+	readers.room_chars.watch(readers.combat_feed)
 	readers.char_sheet.timers.watch(readers.combat_feed, readers.group, readers.room_chars)
 	readers.char_moments = CharMoments.new()
 	readers.char_moments.watch(vitals, readers.combat_feed)

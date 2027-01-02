@@ -4,9 +4,13 @@ extends "res://tests/test_support.gd"
 const ROOM: int = 16765941
 const ROOTS_LINE: String = "A small tangle of roots is here, snaring YOU."
 
+const CRY: String = 'MMapper.Combat.Event {"actor":"a tangle of roots","kind":"death","text":"You hear a tangle of roots\'s death cry as it collapses."}'
+const REST: String = 'MMapper.Combat.Event {"actor":"A tangle of roots","kind":"death","text":"A tangle of roots is dead! R.I.P."}'
+
 var failed: bool = false
 var link: MumeLink
 var chars: RoomChars
+var feed: CombatFeed
 var resets: int = 0
 var added: int = 0
 var removed: int = 0
@@ -15,6 +19,7 @@ func run() -> void:
 	snared_checks()
 	listed_checks()
 	leaving_checks()
+	twin_checks()
 	print("shown people smoke %s" % ("FAILED" if failed else "OK"))
 	end_test(1 if failed else 0)
 
@@ -22,6 +27,9 @@ func open_room() -> void:
 	link = MumeLink.new()
 	chars = RoomChars.new()
 	chars.listen(link)
+	feed = CombatFeed.new()
+	feed.listen(link)
+	chars.watch(feed)
 	resets = 0
 	added = 0
 	removed = 0
@@ -31,6 +39,7 @@ func open_room() -> void:
 	enter(ROOM)
 
 func close_room() -> void:
+	feed.free()
 	chars.free()
 	link.free()
 
@@ -109,3 +118,40 @@ func leaving_checks() -> void:
 		link.receive(gone)
 		check(chars.order.is_empty(), "and gone with its line: %s" % gone.left(60))
 		close_room()
+
+func twin_checks() -> void:
+	open_room()
+	link.receive("Room.Chars.Set []")
+	show_twins()
+	link.receive(CRY)
+	link.receive(REST)
+	check(chars.order.size() == 1, "two roots, one dies with a cry and a R.I.P.: the other stays")
+	close_room()
+	for last: String in ["Room.Chars.Set []", "Room.Chars.Remove 1"]:
+		open_room()
+		link.receive("Room.Chars.Set []")
+		show_twins()
+		link.receive('Room.Chars.Set [{"id":1,"name":"tangle of roots","desc":"A tangle of roots is here fighting YOU.","fighting":"you","type":"npc"}]')
+		check(chars.order.size() == 2, "one of two roots starts to fight: still two")
+		link.receive(last)
+		link.receive(CRY)
+		link.receive(REST)
+		check(chars.order.size() == 1, "and its death leaves the other snaring: %s" % last)
+		link.receive(CRY)
+		link.receive(REST)
+		check(chars.order.is_empty(), "until that one dies too")
+		close_room()
+	open_room()
+	link.receive('Room.Chars.Set [{"id":4,"name":"white wolf","desc":"A white wolf is here.","type":"npc"}]')
+	show_twins()
+	resets = 0
+	removed = 0
+	enter(ROOM + 1)
+	check(resets == 0 and removed == 2 and names() == ["white wolf"], "walking on takes the roots away and tells nobody of the wolf again")
+	close_room()
+
+func show_twins() -> void:
+	var line: String = "A tangle of roots is here, snaring YOU."
+	link.receive("MMapper.Xml.Element %s" % JSON.stringify({"attributes": {"id": str(ROOM)}, "category": "room", "tag": "room",
+		"children": [{"category": "entity", "tag": "character", "text": "tangle of roots"}, {"category": "entity", "tag": "character", "text": "tangle of roots"}],
+		"text": "Dense, Tangled Bushes\r\n%s\r\n%s\r\nExits: south, west.\r\n" % [line, line]}))

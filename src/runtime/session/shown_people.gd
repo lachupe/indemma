@@ -9,11 +9,13 @@ const SMALL_WORDS: PackedStringArray = ["a", "an", "the", "of"]
 var ids: Array[int] = []
 var fresh_room: bool = false
 var _known_as: Dictionary[int, int] = {}
+var _listed_gone: PackedStringArray = []
 var _next: int = FIRST_ID
 
 func clear() -> void:
 	ids.clear()
 	_known_as.clear()
+	_listed_gone.clear()
 
 func new_id() -> int:
 	_next += 1
@@ -32,6 +34,19 @@ func forget(id: int) -> void:
 	for mume_id: int in _known_as.keys():
 		if _known_as[mume_id] == id:
 			_known_as.erase(mume_id)
+
+func listed_left(given: String) -> void:
+	_listed_gone.append(given)
+
+func was_listed(given: String) -> bool:
+	for index: int in range(_listed_gone.size()):
+		if alike(given, _listed_gone[index]):
+			_listed_gone.remove_at(index)
+			return true
+	return false
+
+func looked() -> void:
+	_listed_gone.clear()
 
 static func telling_words(given: String) -> PackedStringArray:
 	var words: PackedStringArray = CreatureCatalogue.split_words(given)

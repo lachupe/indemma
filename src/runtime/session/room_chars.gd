@@ -304,8 +304,14 @@ func tell_drawn() -> void:
 func listen(link: MumeLink) -> void:
 	late = link.late
 	PackageRouter.of(link).on_each([Protocol.ROOM_INFO, Protocol.ROOM_CHARS_SET, Protocol.ROOM_CHARS_ADD,
-		Protocol.ROOM_CHARS_UPDATE, Protocol.ROOM_CHARS_REMOVE, Protocol.MMAPPER_XML_ELEMENT, Protocol.MMAPPER_COMBAT_EVENT], receive)
+		Protocol.ROOM_CHARS_UPDATE, Protocol.ROOM_CHARS_REMOVE, Protocol.MMAPPER_XML_ELEMENT], receive)
 	PackageRouter.of(link).on_link_state(on_link_state)
+
+func watch(feed: CombatFeed) -> void:
+	feed.death.connect(func(event: Dictionary) -> void: shown_left(TypedRead.text(event, "actor")))
+	feed.flee.connect(func(event: Dictionary) -> void:
+		if TypedRead.text(event, "phase") == "escaped":
+			shown_left(TypedRead.text(event, "actor")))
 
 func listed() -> bool:
 	return _set_seen and not _room_shown
@@ -349,9 +355,6 @@ func receive(package: String, payload: Variant) -> void:
 		Protocol.MMAPPER_XML_ELEMENT:
 			if payload is Dictionary:
 				take_element(payload)
-		Protocol.MMAPPER_COMBAT_EVENT:
-			if payload is Dictionary:
-				take_combat(payload)
 
 func take_element(element: Dictionary) -> void:
 	match XmlStream.tag(element):
@@ -362,12 +365,8 @@ func take_element(element: Dictionary) -> void:
 			for person: Dictionary in XmlStream.participants(element):
 				shown_left(AnsiText.plain(XmlStream.text(person)))
 
-func take_combat(event: Dictionary) -> void:
-	var kind_of: String = TypedRead.text(event, "kind")
-	if kind_of == Protocol.COMBAT_KIND_DEATH or (kind_of == Protocol.COMBAT_KIND_FLEE and TypedRead.text(event, "phase") == "escaped"):
-		shown_left(TypedRead.text(event, "actor"))
-
 func take_shown(people: Array[Dictionary]) -> void:
+	_shown.looked()
 	var listed: Array[Dictionary] = []
 	for id: int in order:
 		if not id in _shown.ids:
@@ -396,19 +395,16 @@ func take_shown(people: Array[Dictionary]) -> void:
 		tell_reset()
 
 func shown_left(given: String) -> void:
+	if _shown.was_listed(given):
+		return
 	for id: int in _shown.ids:
 		if ShownPeople.alike(given, TypedRead.text(occupants[id], "name")):
 			apply_remove(id)
 			return
 
 func leave_shown() -> void:
-	if _shown.ids.is_empty():
-		return
-	for id: int in _shown.ids:
-		occupants.erase(id)
-		order.erase(id)
-	_shown.ids.clear()
-	tell_reset()
+	for id: int in _shown.ids.duplicate():
+		apply_remove(id)
 
 func adopt_shown(entry: Dictionary) -> void:
 	var mume_id: int = TypedRead.int_of(entry, "id")
@@ -468,6 +464,8 @@ func apply_restated(list: Array) -> void:
 	for entry: Variant in list:
 		if entry is Dictionary:
 			adopt_shown(entry)
+	for entry: Variant in list:
+		if entry is Dictionary:
 			var mob: Dictionary = normalise(entry)
 			var id: int = int(mob.get("id", 0))
 			if id > 0 and not listed.has(id):
@@ -481,6 +479,7 @@ func apply_restated(list: Array) -> void:
 			gone[id] = occupants[id]
 	for id: int in gone:
 		occupants.erase(id)
+		_shown.listed_left(TypedRead.text(gone[id], "name"))
 	order.assign(stated.filter(func(id: int) -> bool: return occupants.has(id)))
 	order.append_array(_shown.ids)
 	_pairs_known = false
@@ -609,6 +608,8 @@ func apply_remove(id: int) -> void:
 	var mob: Dictionary = occupants[id]
 	occupants.erase(id)
 	order.erase(id)
+	if not id in _shown.ids:
+		_shown.listed_left(TypedRead.text(mob, "name"))
 	_shown.forget(id)
 	_pairs_known = false
 	stir(mob)
