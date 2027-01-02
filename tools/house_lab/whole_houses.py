@@ -171,6 +171,16 @@ class Site:
         """The sides on which the walls of a room run to its line."""
         return self.shared[room].flush if room in self.shared else touching(self.rooms(room), room)
 
+    def open_runs(self, room: str) -> dict[str, tuple[float, float]]:
+        """Where a town house that keeps its upper storeys looks past a neighbour who covers only a part of its side."""
+        if "crown_kept" not in whole_plan.forms()[room]:
+            return {}
+        try:
+            runs = {side: shared_place.open_run(self.rooms(room), room, side) for side in self.touch(room)}
+        except shared_place.NoRow as found:
+            raise NoHouse(str(found)) from None
+        return {side: run for side, run in runs.items() if run}
+
     def scale(self, room: str) -> float:
         return shared_place.scale_of(self.rooms(room)[room])
 
@@ -186,7 +196,7 @@ class Site:
         shown, kept = self.ways(room)
         if not shown and not kept:
             raise NoHouse(f"{room} has no doorway")
-        plan = whole_plan.inside(room, self.size(room), shown, kept, self.touch(room))
+        plan = whole_plan.inside(room, self.size(room), shown, kept, self.touch(room), self.open_runs(room))
         if room in self.shared:
             try:
                 shared_place.within_plot(self.shared[room], plan)

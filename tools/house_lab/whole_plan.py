@@ -458,7 +458,7 @@ class Laid(NamedTuple):
     ground: dict[str, list[dict]]
 
 
-def laid(name: str, form: dict, body: Body, front: str, ways: list[Way], kept: list[Way], tall: float, window: Glass, touch: tuple[str, ...] = (), entered: bool = True, cut: float = 0.0, shut: str = "") -> Laid:
+def laid(name: str, form: dict, body: Body, front: str, ways: list[Way], kept: list[Way], tall: float, window: Glass, touch: tuple[str, ...] = (), entered: bool = True, cut: float = 0.0, shut: str = "", open_runs: dict[str, tuple[float, float]] | None = None) -> Laid:
     pattern = choice(form, "wall_pattern")
     if pattern in ("patched", "squared"):
         window = OUTSIDE_WINDOW._replace(span=window.span)
@@ -557,7 +557,7 @@ def laid(name: str, form: dict, body: Body, front: str, ways: list[Way], kept: l
         roof = elven_front.covered(name, body, tall, ridge_of(form, front), {"material": board_of(wall["material"]), "colour": wall["colour"]}, roof)
     if "crown_kept" in form:
         roof = kept_storeys.covered(name, body, tall)
-        kept_storeys.faced(name, ground, body, touch, ways, board_of(wall["material"]), wall["colour"])
+        kept_storeys.faced(name, ground, body, touch, ways, {"wall": {**wall, "material": board_of(wall["material"])}, "lining": {**lining, "material": board_of(lining["material"])}}, open_runs or {})
     if "entrance" in form:
         elven_front.joinery(choice(form, "entrance"), ground)
         for way in ways:
@@ -595,14 +595,14 @@ def seated(ground: dict[str, list[dict]], ways: list[Way]) -> tuple[list[dict], 
     return rows, sides
 
 
-def inside(room: str, size: tuple[float, float], ways: list[Way], kept: list[Way], touch: tuple[str, ...] = ()) -> dict:
+def inside(room: str, size: tuple[float, float], ways: list[Way], kept: list[Way], touch: tuple[str, ...] = (), open_runs: dict[str, tuple[float, float]] | None = None) -> dict:
     form = forms()[room]
     whole_record.checked(room, form)
     asked_for(room, form, touch)
     body, tall = body_of(form, size, touch), float(choice(form, "tall"))
     front = (ways or kept)[0].side
     whole = not small(form)
-    made = laid(room, form, body, front, ways, kept, tall, INSIDE_WINDOW, touch, whole)
+    made = laid(room, form, body, front, ways, kept, tall, INSIDE_WINDOW, touch, whole, open_runs=open_runs)
     if "provisions" in form or "meat_rail" in form:
         pasture_dress.install(made.ground, body, tall, choice(form, "hearth"), choice(form, "provisions"), choice(form, "meat_rail"))
     within = [inner_line(side, body, touch, "splits" in form) for side in Body._fields]

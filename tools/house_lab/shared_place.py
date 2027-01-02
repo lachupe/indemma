@@ -92,6 +92,25 @@ def lap(rect: list, other: list, axis: int) -> float:
     return min(rect[axis] + rect[axis + 2], other[axis] + other[axis + 2]) - max(rect[axis], other[axis])
 
 
+def open_run(rooms: dict, room: str, side: str) -> tuple[float, float] | None:
+    """The run of a shared side no neighbour stands against, in metres of the room along it from its middle; None where they cover it whole."""
+    rect = rooms[room]
+    at = 0 if side in ("north", "south") else 1
+    middle, metres = rect[at] + rect[at + 2] / 2, float(P.CELL) / scale_of(rect)
+    taken = sorted((rooms[other][at], rooms[other][at] + rooms[other][at + 2]) for other in beside(rooms, room).get(side, ()))
+    runs, edge = [], rect[at]
+    for low, high in [*taken, (rect[at] + rect[at + 2],) * 2]:
+        if low - edge > NEAR:
+            runs.append((edge, low))
+        edge = max(edge, high)
+    if not runs:
+        return None
+    if len(runs) > 1:
+        raise NoRow(f"room {room}: its neighbours leave {len(runs)} runs of the {side} side free, and one is drawn")
+    ends = [round((end - middle) * metres * (1 if at == 0 else -1), 4) for end in runs[0]]
+    return min(ends), max(ends)
+
+
 def level(rect: list, other: list) -> bool:
     """Two rooms of one storey: a slope may part their floors by less than half of one."""
     return rect[4] == other[4] and abs(rect[5] - other[5]) < LEVEL_HEIGHT / 2

@@ -1,6 +1,8 @@
 """The form of a Fornost town house that keeps its upper storeys (`crown_kept`): what its crown already says is read from there, so a new house gives only its key, what it sells and who stands against it."""
 from __future__ import annotations
 
+import functools
+import json
 import math
 
 from bake.shared.grid import LEVEL_HEIGHT
@@ -34,12 +36,19 @@ def roof_of(room: str, above: list[dict]) -> dict:
             "roof_ends": said("gable", ROOF), "ridge": said("z" if wide[0] > wide[1] else "x", ROOF)}
 
 
+@functools.cache
+def bare_stone() -> str:
+    """The colour the game gives stone whose row names none."""
+    return json.loads((kept_storeys.CROWNS.parent / "materials.json").read_text(encoding="utf-8"))["materials"]["stone"]["tint"]
+
+
 def form(room: str, key: str, kind: dict) -> dict:
     """The whole form of one house. `kind` is its own row, with the words or the reason it rests on."""
     _, above = kept_storeys.parted(room)
-    stones = {row["colour"] for row in above if row["part"] in (kept_storeys.COURSES, kept_storeys.CORNER)}
+    stones = {row.get("colour", bare_stone()) for row in above if row["part"] in (kept_storeys.COURSES, kept_storeys.CORNER)}
     if len(stones) != 1:
         raise NoPlan(f"{room}: the storeys over it have {len(stones)} stones, and one house is of one")
+    lit = kept_storeys.windows(room)
     worn = bool(kept_storeys.crowns()[room]["old"])
     return {
         "key": key,
@@ -56,8 +65,8 @@ def form(room: str, key: str, kind: dict) -> dict:
         "door": said("house", "a shop door on the market street"),
         "wall_corners": said("wall", "one stone to the corners, as in the storey over it"),
         "wall_pattern": said("", "bare stone has no frame"),
-        "windows": said({}, "the ground storey has none today; the light is in the storey over it"),
-        "shutters": said("", "no window, no shutter"),
+        "windows": said({}, "none of its own: the crown's stand in the ground storey with their frames and shutters" if lit else "the ground storey has none today; the light is in the storey over it"),
+        "shutters": said("", "those of the crown stand with its own windows" if lit else "no window, no shutter"),
         "not_shown": [],
     }
 
