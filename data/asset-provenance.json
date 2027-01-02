@@ -221,12 +221,12 @@
 				{
 					"path": "assets/house_parts/havens_open/temple-open-entrance.glb",
 					"bytes": 164116,
-					"sha256": "65e64fdd3364bb7ae89e9703dd9578a4a04233c93586d3b6f1d5508ab97b7c5e"
+					"sha256": "2e38cdd23d8d49640c0c4e31b4edf96867997972969154966341787f46c7a479"
 				},
 				{
 					"path": "assets/house_parts/havens_open/library-open-entrance.glb",
 					"bytes": 144996,
-					"sha256": "6572b7f9312f1ca7c715a1dbb0c2c9223d1aa497b46a0bf251356f44e9337f26"
+					"sha256": "6532092b7c2b938f2edf875a63b8733c5267c4ef4f75557c43f9d83174a39866"
 				}
 			]
 		},

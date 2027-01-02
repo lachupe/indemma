@@ -184,6 +184,9 @@ class HouseParts(unittest.TestCase):
                 mids = tris.mean(axis=1)
                 mid_in = (np.abs(mids[:, 0]) < 0.85 - 1e-4) & (mids[:, 1] >= -1e-4) & (mids[:, 1] < 2.05 - 1e-4)
                 self.assertFalse(bool(mid_in.any()), key)
+                added = v[1602:]
+                apex_in = (np.abs(added[:, 0]) < 0.85 - 1e-4) & (added[:, 1] < 3.61)
+                self.assertFalse(bool(apex_in.any()), key)
 
     def test_the_held_ends_leave_a_middle_to_stretch(self):
         for name, spec in {**TABLE["bays"]["slots"], **TABLE["pieces"]}.items():
