@@ -571,7 +571,7 @@ static func planned_courses(catalogue: MapCatalogue, sockets: Dictionary) -> Dic
 				var stretch := pieces.stretch_of(catalogue.layout, key, id)
 				var offset := stretch_offset(catalogue.layout, id, side, stretch)
 				var length := (stretch.y - stretch.x) * Grid.SIZE
-				var spans := WholeHouse.spans_on(way, id, length, offset) if whole.has(id) else course_spans(way, id, length, offset)
+				var spans := WholeHouse.spans_on(way, id, length, offset, WholeHouse.metres_per_unit(catalogue, id)) if whole.has(id) else course_spans(way, id, length, offset)
 				if not spans.is_empty():
 					result[key] = {"spans": spans, "way": way}
 					var beside := SharedSides.name_on(pieces, catalogue, key, sockets, whole, length) if whole.has(id) else {}

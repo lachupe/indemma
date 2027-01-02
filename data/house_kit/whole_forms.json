@@ -1463,8 +1463,8 @@
    "not_shown": [{"words": "to allow fresh air to flow through the house", "why": "the drapes are tied back, but no window of the kit stands open"}]
   },
   "9560": {
-   "kind": {"is": "stable", "ours": "Horses, hay and saddles in the room text support a stable."},
-   "state": {"is": "kept", "ours": "Text calls these the cleanest stables, so the fabric stays sound and tidy."},
+   "kind": {"is": "stable", "words": "these stables are arguably the cleanest ones ever seen"},
+   "state": {"is": "kept", "words": "arguably the cleanest ones ever seen"},
    "wall_material": {"is": "plank", "ours": "Dry light boards suit a well-kept farm building of Men; the words name no material."},
    "wall_colour": {"is": "a58c68", "ours": "Weathered honey-brown timber, chosen to show mild outdoor ageing."},
    "lining_colour": {"is": "c9b48c", "ours": "Paler dry boards inside keep the clean room light behind the tack."},
@@ -1482,12 +1482,12 @@
    "roof_form": {"is": "gable", "ours": "Keep a simple rural gable."},
    "roof_ends": {"is": "gable", "ours": "Return the wall boards into the gable."},
    "shutters": {"is": "", "ours": "Leave the working sides unobstructed."},
-   "not_shown": [],
-   "body": {"is": {"west": 7.4, "east": 7.4, "north": 6.6, "south": 7.4}, "ours": "Reserve extra space for the eave on the neighbouring side."}
+   "not_shown": [{"words": "the stable doors", "why": "the way has no leaves on the map: an open passage stands there, with the sign over it"}],
+   "body": {"is": {"west": 7.4, "east": 7.4, "north": 6.6, "south": 7.4}, "ours": "The north wall stands 0.8 m further in than the others, so that its eave stays clear of the neighbour's logs."}
   },
   "9565": {
-   "kind": {"is": "house", "ours": "A modest dwelling, with the central table as its focus."},
-   "state": {"is": "old", "ours": "Rot, mildew, rats and webs support an aged, neglected finish."},
+   "kind": {"is": "house", "words": "hag's house"},
+   "state": {"is": "old", "words": "this overbearing smell of dirt and rot"},
    "wall_material": {"is": "log", "ours": "Old logs, as the room was drawn before; the words name no material."},
    "wall_colour": {"is": "665d4e", "ours": "Muted weathered grey-brown, chosen to sit quietly beneath the elm shade."},
    "lining_colour": {"is": "4b4a3a", "ours": "Darker, faintly green-brown lining suggests mould and damp without added ornament."},
@@ -1507,12 +1507,12 @@
    "roof_form": {"is": "gable", "ours": "Keep a simple rural gable."},
    "roof_ends": {"is": "gable", "ours": "Return the wall boards into the gable."},
    "shutters": {"is": "", "ours": "Leave the working sides unobstructed."},
-   "not_shown": [],
-   "body": {"is": {"west": 5.4, "east": 5.4, "north": 4.8, "south": 4.8}, "ours": "Reserve extra space for the eave on the neighbouring side."}
+   "not_shown": [{"words": "a totally green piece of bread", "why": "the table stands; a piece of bread is no part of a house"}, {"words": "rats scurry about underfoot", "why": "what lives in the room is the game's own, not the plan's"}],
+   "body": {"is": {"west": 5.4, "east": 5.4, "north": 4.8, "south": 4.8}, "ours": "A small house, as far from its line to the north as to the south, where the neighbour stands, so that the ridge runs over the middle of the room."}
   },
   "110385": {
-   "kind": {"is": "barn", "ours": "Text names a spacious barn housing animals, hay, seed and provisions."},
-   "state": {"is": "kept", "ours": "Recently occupied stalls and tended fields suggest upkeep; condition itself is our reading."},
+   "kind": {"is": "barn", "words": "this barn is far larger than most"},
+   "state": {"is": "kept", "ours": "the stalls are in use (\"all showing signs of recent occupation\"); no word tells its condition, so sound is our reading"},
    "wall_material": {"is": "plank", "ours": "Our choice: sawn boarding over heavy frame suits a large mannish farm barn."},
    "wall_colour": {"is": "7a6650", "ours": "Our choice: weathered brown oak boards, softened by road dust and rain."},
    "lining_colour": {"is": "94795a", "ours": "Our choice: sheltered inner boards stay warmer and paler than the weathered exterior."},
@@ -1530,8 +1530,8 @@
    "roof_form": {"is": "gable", "ours": "Keep a simple rural gable."},
    "roof_ends": {"is": "gable", "ours": "Return the wall boards into the gable."},
    "shutters": {"is": "", "ours": "Leave the working sides unobstructed."},
-   "not_shown": [],
-   "body": {"is": {"west": 11.4, "east": 11.4, "north": 8.5, "south": 8.5}, "ours": "Reserve extra space for the eave on the neighbouring side."}
+   "not_shown": [{"words": "seed, and other provisions", "why": "the words say what the barn has room for; the hay they see stands in its south half"}],
+   "body": {"is": {"west": 11.4, "east": 11.4, "north": 8.5, "south": 8.5}, "ours": "As far from its line to the north as to the south, where the farmhouse stands, so that the thatch stays on its plot and the ridge runs over the fence down the middle."}
   }
  },
  "shared": [
@@ -1558,10 +1558,10 @@
   {"rooms": ["mume:7135089"], "frame": "space:centre-of-a-village", "replaces": "elven_roof", "sides": {"north": {"beside": ["mume:4032280"], "stands": "flush"}},
    "source": "the design owner, 2 January 2027: two independent homes under one village roof", "why": "a home of its own, a solid wall between the two and no way through it"},
   {"rooms": ["mume:11889969"], "frame": "space:homestead-road", "replaces": "plot", "sides": {"north": {"beside": ["mume:8902796"], "stands": "clear"}},
-   "source": "House Kit rural building trial, 2 January", "why": "One mapped approach, retain the neighbouring plot and leave the way intact."},
+   "source": "House Kit rural building trial, 2 January", "why": "one way in, and one neighbour to the north: the stables stand beside the large house with a narrow gap between the two, so each keeps its own walls and eave"},
   {"rooms": ["mume:8079938"], "frame": "space:homestead-road", "replaces": "plot", "sides": {"south": {"beside": ["mume:5627725"], "stands": "clear"}},
-   "source": "House Kit rural building trial, 2 January", "why": "One mapped approach, retain the neighbouring plot and leave the way intact."},
+   "source": "House Kit rural building trial, 2 January", "why": "one way in, and one neighbour to the south with open ground between the two, as two small homes stand"},
   {"rooms": ["mume:15142619"], "frame": "space:large-farmhouse", "replaces": "plot", "sides": {"south": {"beside": ["mume:3427432"], "stands": "clear"}},
-   "source": "House Kit rural building trial, 2 January", "why": "One mapped approach, retain the neighbouring plot and leave the way intact."}
+   "source": "House Kit rural building trial, 2 January", "why": "one way in, and the farmhouse to the south keeps its own wall: the barn stands clear of it"}
  ]
 }

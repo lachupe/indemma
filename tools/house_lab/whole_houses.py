@@ -37,14 +37,15 @@ def frame_of(frames: dict, room: str) -> str:
     return held[0]
 
 
-def way_of(face: dict, leaf: bool) -> Way:
+def way_of(face: dict, leaf: bool, size: Sequence[float]) -> Way:
+    """A doorway in the metres of its room. The record tells its place in the room's own frame, which the game stretches over the cells of the room (`way_records.RoomFrame`), and `window` keeps the record as it is: the game knows the way by it."""
     window = face["window"]
-    along = window["at"][0] if face["dir"] in ("north", "south") else -window["at"][1]
+    along = window["at"][0] * size[0] if face["dir"] in ("north", "south") else -window["at"][1] * size[1]
     return Way(face["dir"], along, window["width"], window["height"], (*window["at"], window["width"], window["height"]), leaf)
 
 
-def ways_of(sides: list[dict], room: str) -> tuple[list[Way], list[Way]]:
-    """The doorways of the room as first seen, and those a player finds later."""
+def ways_of(sides: list[dict], room: str, size: Sequence[float]) -> tuple[list[Way], list[Way]]:
+    """The doorways of a room of `size` cells as first seen, and those a player finds later."""
     found: tuple[list[Way], list[Way]] = ([], [])
     for row in sides:
         faces = list(row["faces"].values())
@@ -57,7 +58,7 @@ def ways_of(sides: list[dict], room: str) -> tuple[list[Way], list[Way]]:
                 raise NoHouse(f"{room}: the way {face['dir']} has no doorway in this world")
             if any(way.side == face["dir"] for way in (*found[0], *found[1])):
                 raise NoHouse(f"{room}: two ways share the {face['dir']} wall; a wall has one doorway")
-            found[concealed(faces)].append(way_of(face, row.get("leaf", {}).get("kind", "none") != "none"))
+            found[concealed(faces)].append(way_of(face, row.get("leaf", {}).get("kind", "none") != "none", size))
     return found
 
 
@@ -150,7 +151,7 @@ class Site:
 
     def demands(self, room: str, form: dict) -> tuple:
         """What the size of a room is computed from: its ways, what stands in it, what the client adds, and its stairs."""
-        shown, kept = ways_of(self.sides, room)
+        shown, kept = self.ways(room)
         things = whole_size.things_of(self.records[room], form)
         return shown, kept, things, whole_size.furniture_of(self.records[room], form["kind"]["is"], things), solids_of(self.size(room), self.ends.get(room, {}))
 
@@ -176,8 +177,11 @@ class Site:
         scale = self.scale(room)
         return tuple(size if scale == 1.0 else round(size / scale, 4) for size in self.rooms(room)[room][2:4])
 
+    def ways(self, room: str) -> tuple[list[Way], list[Way]]:
+        return ways_of(self.sides, room, self.size(room))
+
     def inside(self, room: str) -> dict:
-        shown, kept = ways_of(self.sides, room)
+        shown, kept = self.ways(room)
         if not shown and not kept:
             raise NoHouse(f"{room} has no doorway")
         plan = whole_plan.inside(room, self.size(room), shown, kept, self.touch(room))
@@ -200,28 +204,29 @@ class Site:
         home = outer_crowns.kit_plans(str(ROOT)).get(space) or {}
         if not isinstance(home.get("look"), dict) or not home.get("door_side"):
             raise NoHouse(f"{space}: no planned home stands outside")
-        made = whole_plan.outside(home, [Seen(room, self.size(room)) for room in members], {room: [way.side for way in ways_of(self.sides, room)[1]] for room in members})
+        made = whole_plan.outside(home, [Seen(room, self.size(room)) for room in members], {room: [way.side for way in self.ways(room)[1]] for room in members})
         return {"schema": OUTSIDE_SCHEMA, "rooms": members, "key": made["key"], "old": made["old"], **{name: made[name] for name in ("placements", "shut") if name in made}}
 
     def same_ridge(self, room: str, space: str) -> None:
-        shown, kept = ways_of(self.sides, room)
+        shown, kept = self.ways(room)
         door = outer_crowns.kit_plans(str(ROOT))[space]["door_side"]
         inside, outside = (whole_plan.ridge_of(whole_plan.forms()[room], front) for front in ((shown or kept)[0].side, door))
         if inside != outside:
             raise NoHouse(f"{room} is not one house: its ridge runs along {inside} inside, {outside} on the land")
 
     def under(self, room: str) -> dict:
-        shown, kept = ways_of(self.sides, room)
+        held = self.frames[frame_of(self.frames, room)]["rooms"][room]
+        shown, kept = ways_of(self.sides, room, held[2:4])
         if kept:
             raise NoHouse(f"{room} has a way this drawing does not know")
-        ways = {}
+        ways, deep = {}, held[2:4]
         for way in shown:
             east, north, wide, tall = way.window
             ax, az = smial_rooms.ALONG[way.side]
-            ways[way.side] = (east * ax - north * az, wide, tall, way.window)
+            ways[way.side] = (east * deep[0] * ax - north * deep[1] * az, wide, tall, way.window)
         plan = smial_rooms.plan(room, ways)
         sky = "roofed" if smial_rooms.ROOMS[room].roofed else "underground"
-        if self.frames[frame_of(self.frames, room)]["rooms"][room][8] != sky:
+        if held[8] != sky:
             raise NoHouse(f"{room} does not lie {'under a roof' if sky == 'roofed' else 'under the ground'}")
         views_held(room, plan)
         ends_held(room, plan, self.ends.get(room, {}))

@@ -149,16 +149,22 @@ static func all_rooms() -> Dictionary[String, bool]:
 static func takes(room: String) -> bool:
 	return listed().any(func(row: Dictionary) -> bool: return room in TypedRead.arr(row, "rooms"))
 
-static func spans_on(way: Dictionary, id: String, length: float, offset: Vector2) -> Array:
+## How far from the middle of its wall a doorway stands, in metres: its record tells it in the room's own frame, which is stretched over the room.
+static func metres_along(face: Dictionary, side: int, metres: Vector2, offset := Vector2.ZERO) -> float:
+	var at := TypedRead.arr(TypedRead.dict(face, "window"), "at")
+	if at.size() != 2:
+		return 0.0
+	var spot := Vector3((TypedRead.num_of(at[0]) - offset.x) * metres.x, 0.0, (offset.y - TypedRead.num_of(at[1])) * metres.y)
+	return spot.dot(Vector3.UP.cross(RectIndex.side_normal(side)))
+
+static func spans_on(way: Dictionary, id: String, length: float, offset: Vector2, metres := Vector2.ONE) -> Array:
 	var half := length * 0.5
 	var face := Grid.SIZE * 0.5 - 0.5
 	for end: Dictionary in TypedRead.dict(way, "faces").values():
 		var window := TypedRead.dict(end, "window")
-		var at := TypedRead.arr(window, "at")
-		if TypedRead.text(end, "room") != id or WayRecords.unseen(end) or at.size() != 2:
+		if TypedRead.text(end, "room") != id or WayRecords.unseen(end) or TypedRead.arr(window, "at").size() != 2:
 			continue
-		var spot := Vector3(TypedRead.num_of(at[0]) - offset.x, 0.0, offset.y - TypedRead.num_of(at[1]))
-		var along := spot.dot(RectIndex.side_normal(Grid.SIDES.find(TypedRead.text(end, "dir"))).cross(Vector3.UP))
+		var along := -metres_along(end, Grid.SIDES.find(TypedRead.text(end, "dir")), metres, offset)
 		var gap := TypedRead.num(window, "width") * 0.5 + JAMB
 		return [{"from": -half, "to": along - gap, "kind": "wall", "face": face}, {"from": along - gap, "to": along + gap, "kind": "gate", "face": face},
 			{"from": along + gap, "to": half, "kind": "wall", "face": face}]
@@ -414,7 +420,7 @@ static func settle_things(catalogue: MapCatalogue, room: MapRoomView, group: Nod
 		var window := TypedRead.dict(face, "window")
 		var normal := RectIndex.side_normal(side)
 		var across := Vector3.UP.cross(normal)
-		var along := across * WayObject.window_transform({"window": window, "dir": Grid.SIDES[side]}).origin.dot(across)
+		var along := across * metres_along(face, side, metres_per_unit(catalogue, room.id))
 		var out := BuildingIndex.reach_of(TypedRead.arr(plan, INSIDE), normal)
 		var jamb := across * TypedRead.num(window, "width") * 0.5 * scale
 		var deep := normal * (out - DOOR_DEEP * scale)

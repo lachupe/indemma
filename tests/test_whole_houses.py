@@ -92,6 +92,11 @@ def drawn_size(plan: dict, axis: int) -> float:
     return plan["size"][1 - axis] if "scale" in plan else 1.0
 
 
+def cells(plan: dict) -> list[float]:
+    """The size a house is planned at: that of its room in the measure of the people in it."""
+    return [size / drawn_at(plan) for size in plan["size"]]
+
+
 def drawn_way(plan: dict, way: whole_plan.Way) -> whole_plan.Way:
     return way._replace(at=way.at * drawn_at(plan), width=way.width * drawn_at(plan), height=way.height * drawn_at(plan))
 
@@ -111,7 +116,7 @@ def windows_of(rows: list[dict], side: str) -> list[tuple[float, float]]:
 
 
 def plan_ridge(form: dict, room: str, sides: list[dict]) -> str:
-    shown, kept = whole_houses.ways_of(sides, room)
+    shown, kept = whole_houses.ways_of(sides, room, (1.0, 1.0))
     return whole_plan.ridge_of(form, (shown or kept)[0].side)
 
 
@@ -135,7 +140,15 @@ class Refusals(unittest.TestCase):
     def test_a_stair_two_ways_on_a_wall_and_a_way_without_a_doorway_are_refused(self):
         for rows, words in (([self.way("up")], "no stair"), ([self.way("north"), self.way("north")], "two ways"), ([self.way("north", window=None)], "no doorway")):
             with self.subTest(words=words), self.assertRaisesRegex(whole_houses.NoHouse, words):
-                whole_houses.ways_of(rows, self.ROOM)
+                whole_houses.ways_of(rows, self.ROOM, (1.0, 1.0))
+
+    def test_a_doorway_is_measured_over_the_cells_of_its_room(self):
+        """A record tells its place in the room's own frame, east and north, and the game stretches that frame over the room."""
+        for side, at, along in (("west", [-8.0, -2.0], 4.0), ("east", [8.0, 1.0], -2.0), ("north", [3.0, 8.0], 4.5), ("south", [-1.0, -8.0], -1.5)):
+            with self.subTest(side=side):
+                row = self.way(side, window={"at": at, "width": 2.0, "height": 2.7})
+                (way,), _ = whole_houses.ways_of([row], self.ROOM, (1.5, 2.0))
+                self.assertEqual((way.at, way.width, way.window), (along, 2.0, (*at, 2.0, 2.7)))
 
     def test_a_neighbour_without_a_form_is_refused(self):
         rooms = {room: {"rooms": {room: []}} for room in whole_plan.forms()}
@@ -253,6 +266,26 @@ class BesideAModelsWall(unittest.TestCase):
         ends = sorted((round(piece["x"] - west - self.PANEL), round(piece["x"] - west + self.PANEL)) for piece in own)
         self.assertEqual(ends, [(0, 4), (4, 8), (8, 12), (12, 16)])
         self.assertEqual(float(self.rects[self.FARMHOUSE][2]) * 2 * CELL_EDGE, 16.0)
+
+    def test_the_doorway_of_the_barn_stands_where_its_gate_is_baked(self):
+        _west, _east, south = self.line()
+        middle = south + float(self.rects[self.BARN][3]) * CELL_EDGE
+        gate = [middle - piece["y"] for piece in self.pieces if piece["edge"] == self.WEST and "gate" in piece["mesh"]]
+        self.assertEqual(len(gate), 1)
+        self.assertAlmostEqual(gate[0], 4.0, places=2)
+        record = way_records.read_sides(way_records.path_in(laid_town.WORLD))[self.WEST]
+        (way,), _ = whole_houses.ways_of([record], self.BARN, self.plan["size"])
+        self.assertAlmostEqual(way.at, gate[0], places=2)
+        other = next(face["window"]["at"] for face in record["faces"].values() if face["room"] != self.BARN)
+        beside = next(self.rects[face["room"]] for face in record["faces"].values() if face["room"] != self.BARN)
+        self.assertAlmostEqual(middle - ((beside[1] + beside[3] / 2) * 2 * CELL_EDGE + other[1] * beside[3]), gate[0], places=2)
+        stands = [box for row in side_rows(self.plan, "west") if row["key"].endswith("/lintel") for box in [checks.extents(row)]]
+        self.assertTrue(stands)
+        for box in stands:
+            self.assertAlmostEqual((box[2] + box[5]) / 2, gate[0], places=2)
+        hole = {along * STEP for along, up in holes(self.plan, self.plan["miniature_ground"], "west") if up * STEP < 2.0}
+        self.assertAlmostEqual((min(hole) + max(hole)) / 2, gate[0], delta=STEP)
+        self.assertEqual(self.plan["frames"][whole_plan.ROOM]["west"]["way"], [-8.0, -2.667, 2.0, 2.7])
 
     def test_the_farmhouse_s_two_corner_posts_are_baked_on_the_barn_s_other_sides(self):
         west, _east, south = self.line()
@@ -413,7 +446,7 @@ class WholeHouses(unittest.TestCase):
 
     def test_each_wall_is_closed_but_for_the_doorways_first_seen(self):
         for room, plan in self.plans.items():
-            shown, _ = whole_houses.ways_of(self.sides, room)
+            shown, _ = whole_houses.ways_of(self.sides, room, cells(plan))
             for side in SIDES:
                 with self.subTest(room=room, side=side):
                     way = next((way for way in shown if way.side == side), None)
@@ -431,7 +464,7 @@ class WholeHouses(unittest.TestCase):
 
     def test_a_doorway_found_later_opens_only_in_its_own_part(self):
         for room, plan in self.plans.items():
-            _, kept = whole_houses.ways_of(self.sides, room)
+            _, kept = whole_houses.ways_of(self.sides, room, cells(plan))
             with self.subTest(room=room):
                 self.assertEqual({part["side"] for part in plan.get("doors", ())}, {way.side for way in kept})
             for way in kept:
@@ -590,7 +623,7 @@ class WholeHouses(unittest.TestCase):
             asked = whole_plan.rule("windows")
             held = {plan.get("hearth", {}).get("side"), plan.get("shelves")}
             shared = {side for side in SIDES if reach(plan, side) == CELL_EDGE}
-            shown, _ = whole_houses.ways_of(self.sides, room)
+            shown, _ = whole_houses.ways_of(self.sides, room, cells(plan))
             seen: dict[int, list] = {}
             for side in SIDES:
                 rows = side_rows(plan, side)
@@ -684,7 +717,7 @@ class WholeHouses(unittest.TestCase):
         row = self.rows[0]
         room, space = row["rooms"][0], row["frame"]
         site = self.site
-        shown, kept = whole_houses.ways_of(self.sides, room)
+        shown, kept = site.ways(room)
         turned = "west" if (shown or kept)[0].side in ("north", "south") else "north"
         along = mock.patch.dict(whole_plan.forms()[room], {"ridge": {"is": "along the door"}})
         home = mock.patch.object(outer_crowns, "kit_plans", return_value={space: {"door_side": turned}})
@@ -704,7 +737,7 @@ class WholeHouses(unittest.TestCase):
         switched = 0
         for space, drawn in self.outsides.items():
             doorways = {tuple(row["key"].split("/")[:2]) for row in drawn["placements"] if row["key"].endswith("/threshold")}
-            kept = {(room, way.side) for room in drawn["rooms"] for way in whole_houses.ways_of(self.sides, room)[1]}
+            kept = {(room, way.side) for room in drawn["rooms"] for way in self.site.ways(room)[1]}
             shut = drawn.get("shut", [])
             with self.subTest(space=space):
                 self.assertEqual([tuple(row["way"]) for row in shut if "way" in row], sorted(doorways & kept))

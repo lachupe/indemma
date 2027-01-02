@@ -80,6 +80,7 @@ func run() -> void:
 	var rooms := WholeHouse.all_rooms()
 	check(rooms.size() > 0, "whole houses are shipped")
 	check_walk_can_fail()
+	check_doorway_off_the_middle()
 	check_bare_patches()
 	for room: String in rooms:
 		if not map.room_table.has(room):
@@ -184,7 +185,7 @@ func check_side(room: String, side: int, base: Dictionary, house: PackedVector3A
 		var baked := TypedRead.arr(window, "at") + [window["width"], window["height"]]
 		var near := way.size() == 4 and range(4).all(func(at: int) -> bool: return absf(TypedRead.num_of(way[at]) - TypedRead.num_of(baked[at])) <= CENTIMETRE)
 		check(near, "%s: the doorway of the plan is that of the way, %s against %s" % [where, way, baked])
-		var middle := WayObject.window_transform({"window": window, "dir": Grid.SIDES[side]}).origin.dot(across)
+		var middle := WholeHouse.metres_along({"window": window}, side, WholeHouse.metres_per_unit(map, room))
 		var width := TypedRead.num(window, "width") * BuildingIndex.drawn_at(plan)
 		var tall := TypedRead.num(window, "height") * BuildingIndex.drawn_at(plan)
 		clear = Rect2(middle - width * 0.5, 0.0, width, tall)
@@ -739,6 +740,20 @@ func check_fire_under_chimney(room: String, plan: Dictionary, view: MapRoomView)
 	print("chimney: room %s, stove %.2f off, gap %.2f" % [room, offset, gap])
 
 ## The walk measure itself: a bar made up across a room, between its middle and a spot by its wall, must shut the way.
+## A doorway off the middle of a room that is no square cell: its record is in the room's stretched frame, its house in metres.
+func check_doorway_off_the_middle() -> void:
+	var cells := Vector2(1.5, 2.0)
+	for side: int in Grid.SIDES.size():
+		var normal := RectIndex.side_normal(side)
+		var across := Vector3.UP.cross(normal)
+		var spot := normal * Grid.SIZE * 0.5 + across * 2.0
+		var face := {"room": "a", "dir": Grid.SIDES[side], "exit": true, "window": {"at": [spot.x, -spot.z], "width": 2.0, "height": 2.7}}
+		var stretched := 2.0 * (cells.x if absf(across.x) > 0.5 else cells.y)
+		check(is_equal_approx(WholeHouse.metres_along(face, side, cells), stretched), "the %s doorway stands at its place in metres" % Grid.SIDES[side])
+		var spans := WholeHouse.spans_on({"faces": {"a": face}}, "a", Grid.SIZE * (cells.x if absf(across.x) > 0.5 else cells.y), Vector2.ZERO, cells)
+		var gate: Dictionary = spans[1]
+		check(spans.size() == 3 and is_equal_approx((TypedRead.num(gate, "from") + TypedRead.num(gate, "to")) * 0.5, -stretched), "the %s wall opens where its doorway stands" % Grid.SIDES[side])
+
 func check_walk_can_fail() -> void:
 	var inside := Rect2(-4.0, -4.0, 8.0, 8.0)
 	var spots := PackedVector2Array([Vector2.ZERO, Vector2(3.7, 0.0)])
@@ -893,7 +908,7 @@ func check_layout(room: String, plan: Dictionary, view: MapRoomView) -> void:
 		var window := TypedRead.dict(own, "window")
 		var normal := RectIndex.side_normal(side)
 		var across := Vector3.UP.cross(normal)
-		var middle := WayObject.window_transform({"window": window, "dir": Grid.SIDES[side]}).origin.dot(across)
+		var middle := WholeHouse.metres_along(own, side, WholeHouse.metres_per_unit(map, room))
 		var out := BuildingIndex.reach_of(TypedRead.arr(plan, WholeHouse.INSIDE), normal)
 		var doorway := PackedVector2Array()
 		for corner: Vector2 in [Vector2(-0.5, 0.0), Vector2(0.5, 0.0), Vector2(0.5, 1.0), Vector2(-0.5, 1.0)]:
@@ -1041,7 +1056,7 @@ func check_doorway(where: String, room: String, viewer: String, side: int, face:
 		check(not stands, "%s: a wall stands" % where)
 		return
 	var window := TypedRead.dict(face, "window")
-	var at := WayObject.window_transform({"window": window, "dir": Grid.SIDES[side]}).origin.dot(Vector3.UP.cross(normal))
+	var at := WholeHouse.metres_along(face, side, WholeHouse.metres_per_unit(map, room))
 	var plan := WholeHouse.plan_of(map, room)
 	var spot := Vector3.UP.cross(normal) * at + Vector3.UP * TypedRead.num(window, "height") * 0.5 * BuildingIndex.drawn_at(plan)
 	check_eq(not struck(walls, spot, normal, BuildingIndex.reach_of(TypedRead.arr(plan, "body"), normal)), open, "%s: the doorway is open" % where)
