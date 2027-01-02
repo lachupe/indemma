@@ -6,7 +6,10 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "No room inside a shell model has a generated body"}
+topic_plan: "self"
+fast_check: "tests/test_tower_bodies.py"
+deep_check: "tests/tower_bodies_smoke.gd"
 ---
 
 # FIX.2530 — Tower room 11586 in Tharbad has gaps in the corners round the round floor; dark slits north of 112397
