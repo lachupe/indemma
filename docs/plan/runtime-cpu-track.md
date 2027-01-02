@@ -39,7 +39,9 @@ So:
    standing frame is at about 4 ms and has been worked over before (PERF.206).
 2. **The audit's first wave is small.** Figures, plates and labels together (`PERF.324`) cost about 0.1 to 0.15 ms of a standing
    frame; the listed 3D scans of `PERF.325` about as much again. They are worth doing because they are simple, not because they are large.
-3. **Unmeasured so far:** what runs unnamed inside `session` on a step (the package handlers; they are named only with
+3. **Developer mode is in these numbers.** `session.inspector` (1.4-1.6 ms on a step) runs only while the developer menu is on
+   (`GameHands.developer_set()`), as it was in this play; a player's game does not pay it.
+4. **Unmeasured so far:** what runs unnamed inside `session` on a step (the package handlers; they are named only with
    `INDEMMA_FRAME_DETAIL`), and what the timing scopes themselves cost (`FrameBudget.begin()`/`end()`: two `Engine` meta reads,
    a mutex, four array appends and two dictionary writes per pair, some 300 pairs a frame).
 
@@ -62,7 +64,7 @@ So:
 
 ### Order of work (Fable, 2027-01-02)
 
-1. Landed on branch `perf/settled-frames-324`: `BodyHold.to()` writes only what changed and allocates nothing in a standing
+1. Committed on branch `perf/settled-frames-324` (`e32f22dbd0`, not landed yet): `BodyHold.to()` writes only what changed and allocates nothing in a standing
    frame; `LabelKinds.world_per_pixel()` takes the depth by one dot product instead of inverting the camera's transform per
    label; `MapWindow` syncs the edges once a frame, not twice.
 2. Next: one walk with `INDEMMA_FRAME_DETAIL=1` on an idle test machine, to name what `session` does on a step and to price the
