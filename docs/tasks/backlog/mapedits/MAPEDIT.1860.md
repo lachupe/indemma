@@ -62,3 +62,7 @@ ticket's evidence, undo and visual status distinct; headless green alone is not 
 ## Found by the map edit session, 2027-01-02
 
 The chasm mark of FIX.2499 can be used for it. Needs a bake.
+
+## Views
+
+Capture rooms: 11691
