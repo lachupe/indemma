@@ -1,23 +1,21 @@
 ---
 id: "FIX.2523"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 track: "Bugfixing"
 verification: {"test": "test_hand_conflicts.py"}
 worker_size: "medium"
 topic_plan: "self"
 fast_check: "python3 -m unittest tests.test_hand_conflicts tests.test_hand_layers tests.test_hand_merge tests.test_place_by_hand"
 deep_check: "hand_conflict_cases_smoke, geo_tool_smoke, hand_edits_hold_smoke and the landing gate"
-stage: "in-progress"
-branch: "fix/placing-finds-conflicts-0101"
-worktree: "mume3d-bf-1400"
-assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1400", "branch": "fix/placing-finds-conflicts-0101", "started": "2027-01-01T21:32:50Z"}
 implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
-review: {"reviewer": "Antigravity worker 5724e939 (independent, read only)", "model": "antigravity", "day": "2027-01-02", "sha": "7e55ae10f6", "verdict": "land", "check": ["test_hand_conflicts.py", "hand_conflict_cases_smoke"], "source": "storage/topics/bugfixing-1230/review-2523-agy.md", "topic": {}, "recorded_by": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a"}
+landed: "3c6f2b652e24 2027-01-02"
+review: {"reviewer": "Antigravity worker 5724e939 (independent, read only)", "model": "antigravity", "day": "2027-01-02", "sha": "7e55ae10f6", "verdict": "land", "check": ["test_hand_conflicts.py", "hand_conflict_cases_smoke"], "source": "storage/topics/bugfixing-1230/review-2523-agy.md", "topic": {}, "recorded_by": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "landed": "3c6f2b652e24 2027-01-02"}
+closed: "2027-01-02"
 ---
 
 # FIX.2523 — Whoever places or moves a room learns of a conflict at that moment; the later check only counts what slipped through

@@ -1,24 +1,22 @@
 ---
 id: "FIX.2442"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "P1 Bug Triage"
+owner: "unassigned"
 verification: {"test": "wave4_dialogs_smoke covers a refreshed tab left before its reply, a second empty tab clicked before the first reply, and a typed view after a refused request"}
 topic_plan: "self"
 fast_check: "wave4_dialogs_smoke"
 deep_check: "menu_smoke"
 requests: ["FEAT.918"]
 track: "UX & UI"
-review: {"reviewer": "indemma-reviewer fa0efccb", "model": "Gemini Neon", "day": "2027-01-01", "sha": "21f216b7591d", "verdict": "land", "check": ["wave4_dialogs_smoke"], "source": "<storage>/topics/fix2442-0101/review-2442.md", "topic": {}, "recorded_by": "unregistered"}
 implementers: ["90ee6dc4-b7eb-49ef-ac97-6f02dc780513", "P1 Bug Triage"]
-stage: "handed-over"
-branch: "fix/2442-war-tabs-0101@21f216b759"
-worktree: "mume3d"
-stage_note: "No bake, review LAND, wave4_dialogs_smoke 371/371 + 4/5 smokes + 15/15 py pass (only pre-existing 101801 old_kit_smoke red)"
-assignment: {"session": "90ee6dc4-b7eb-49ef-ac97-6f02dc780513", "name": "P1 Bug Triage", "machine": "archalpha", "worktree": "mume3d", "branch": "fix/2442-war-tabs-0101@21f216b759", "started": "2027-01-01T23:14:00Z"}
+landed: "eff5f20dab1d 2027-01-02"
+landed_work: "21f216b7591d"
+review: {"reviewer": "indemma-reviewer fa0efccb", "model": "Gemini Neon", "day": "2027-01-01", "sha": "21f216b7591d", "verdict": "land", "check": ["wave4_dialogs_smoke"], "source": "<storage>/topics/fix2442-0101/review-2442.md", "topic": {}, "recorded_by": "unregistered", "landed": "eff5f20dab1d 2027-01-02"}
+closed: "2027-01-02"
 ---
 
 # FIX.2442 — War window: a late reply pulls the window back to a tab the player left, and a second empty tab never asks

@@ -1,7 +1,7 @@
 ---
 id: "FIX.2526"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -9,7 +9,9 @@ owner: "unassigned"
 verification: {}
 track: "Bugfixing"
 implementers: ["Antigravity worker 5724e939"]
-review: {"reviewer": "Bugfixing main session, review 420 (did not build it)", "model": "opus", "day": "2027-01-01", "sha": "ca7e58dc44", "verdict": "land", "check": ["test_worktree_sweep.py"], "source": "storage/topics/bugfixing-1230/review-392-397.md, Review 420", "topic": {}, "recorded_by": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a"}
+landed: "3c6f2b652e24 2027-01-02"
+review: {"reviewer": "Bugfixing main session, review 420 (did not build it)", "model": "opus", "day": "2027-01-01", "sha": "ca7e58dc44", "verdict": "land", "check": ["test_worktree_sweep.py"], "source": "storage/topics/bugfixing-1230/review-392-397.md, Review 420", "topic": {}, "recorded_by": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "landed": "3c6f2b652e24 2027-01-02"}
+closed: "2027-01-02"
 ---
 
 # FIX.2526 — The worktree sweep removed a worktree whose branch was not on main, with git-ignored models in it

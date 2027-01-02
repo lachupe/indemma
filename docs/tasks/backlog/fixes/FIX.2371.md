@@ -1,7 +1,7 @@
 ---
 id: "FIX.2371"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -12,6 +12,9 @@ topic_plan: "self"
 fast_check: "the named smokes and Python tests"
 deep_check: "nightly run on main"
 implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
+landed: "3c6f2b652e24 2027-01-02"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 Every test the ticket names passes on main or has its own ticket"
 ---
 
 # FIX.2371 — Tests landed red with package wide1230
