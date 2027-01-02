@@ -1,22 +1,20 @@
 ---
 id: "BAKE.249"
 kind: "bake"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "bake"
 renamed_from: []
-owner: "Performance tickets"
+owner: "unassigned"
 verification: {"measurement": "the next full bake: step 8f against 262.9 s of bake1231b, every verify step green"}
 topic_plan: "self"
 fast_check: "tests of cover_field and far_levels"
 deep_check: "next normal bake (no trial, the user)"
-stage: "handed-over"
-branch: "perf/249-far-inputs-0101@ec70bb82df"
-worktree: "mume3d-far-inputs"
-stage_note: "Together with BAKE.248/249 on one branch, gate passed on ec70bb82df. Needs a bake (5, 5h, 7, 7c, 7p, 7s, 8f, 8n), only one that is run anyway."
-assignment: {"session": "d166a7ab-cd58-5fc9-98a4-64cf6941fdbb", "name": "Performance tickets", "machine": "archalpha", "worktree": "mume3d-far-inputs", "branch": "perf/249-far-inputs-0101@ec70bb82df", "started": "2027-01-01T04:48:27Z"}
 implementers: ["Performance tickets", "d166a7ab-cd58-5fc9-98a4-64cf6941fdbb"]
-review: {"reviewer": "fresh reviewer, 1 January evening", "model": "Claude Opus", "day": "2027-01-01", "sha": "2aaf4f500740", "verdict": "land", "check": ["test_step_schedule.py", "test_gate_lists.py", "room_steps_smoke"], "measured": "8f took 642 s on 1 worker in bake0101b; after the change not measured", "remaining": "8f's time in the next full bake", "source": "<storage>/topics/gate-44-0101/REVIEW.md", "topic": {}, "recorded_by": "d166a7ab-cd58-5fc9-98a4-64cf6941fdbb"}
+landed: "dd17b3409c 2027-01-02"
+review: {"reviewer": "fresh reviewer, 1 January evening", "model": "Claude Opus", "day": "2027-01-01", "sha": "2aaf4f500740", "verdict": "land", "check": ["test_step_schedule.py", "test_gate_lists.py", "room_steps_smoke"], "measured": "8f took 642 s on 1 worker in bake0101b; after the change not measured", "remaining": "8f's time in the next full bake", "source": "<storage>/topics/gate-44-0101/REVIEW.md", "topic": {}, "recorded_by": "d166a7ab-cd58-5fc9-98a4-64cf6941fdbb", "landed": "dd17b3409c 2027-01-02"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: 8f's time in the next full bake; a review of what landed (1 commit(s) with changes after the judged 2aaf4f500740) \u00b7 planned: measurement \u00b7 the next full bake: step 8f against 262.9 s of bake1231b, every verify step green"
 ---
 
 # BAKE.249 — Far view (8f): no work for points without cover, pictures held whole, miniatures compared in their own box

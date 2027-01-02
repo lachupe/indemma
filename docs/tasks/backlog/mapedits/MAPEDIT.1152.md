@@ -1,22 +1,19 @@
 ---
 id: "MAPEDIT.1152"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "AGY mapedits+fixes"
+owner: "unassigned"
 request_id: "a32f5afb78dc10a483eb51e7e1c6d249"
 requested_at: "2026-11-20T22:50:00Z"
 covered_by: "FIX.798"
-landed: "369596246582 2026-12-21"
-review: {"reviewer": "6320f229-af25-440d-b993-0a783f7d05d5", "model": "inherit", "day": "2026-12-27", "sha": "b168fe3453", "verdict": "land", "check": ["test_patch_land_join.py", "test_join_case_capture.py", "test_water_bake.py", "test_world_io.py"], "remaining": "28 SW points after banks+backs (behind 757 and 265 R1 bank); no synthetic end-to-end join_tiles() WorldFolder test; post-bake visual check on 17535 (ticket stays open under Root:)", "source": "MAPEDIT.1152 independent re-review subagent 6320f229-af25-440d-b993-0a783f7d05d5 (2026-12-27)", "topic": {}, "recorded_by": "a9a91e17-df8f-46ad-abdc-539d15cf2989"}
 implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "AGY mapedits+fixes", "Tickets Verification", "a9a91e17-df8f-46ad-abdc-539d15cf2989", "e01a0d35-53a7-47bd-8a75-b9555a131ccf", "mapedit refix 1227"]
-stage: "handed-over"
-branch: "mapedit/1152-patch-join-1227@b168fe3453"
-worktree: "mume3d-mapedit-1152"
-stage_note: "Landing gate passed; needs bake step 5"
-assignment: {"session": "a9a91e17-df8f-46ad-abdc-539d15cf2989", "name": "AGY mapedits+fixes", "machine": "archalpha", "worktree": "mume3d-mapedit-1152", "branch": "mapedit/1152-patch-join-1227@b168fe3453", "started": "2026-12-27T10:04:23Z"}
+landed: "b168fe3453 2027-01-02"
+review: {"reviewer": "6320f229-af25-440d-b993-0a783f7d05d5", "model": "inherit", "day": "2026-12-27", "sha": "b168fe3453", "verdict": "land", "check": ["test_patch_land_join.py", "test_join_case_capture.py", "test_water_bake.py", "test_world_io.py"], "remaining": "28 SW points after banks+backs (behind 757 and 265 R1 bank); no synthetic end-to-end join_tiles() WorldFolder test; post-bake visual check on 17535 (ticket stays open under Root:)", "source": "MAPEDIT.1152 independent re-review subagent 6320f229-af25-440d-b993-0a783f7d05d5 (2026-12-27)", "topic": {}, "recorded_by": "a9a91e17-df8f-46ad-abdc-539d15cf2989", "landed": "b168fe3453 2027-01-02"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: 28 SW points after banks+backs (behind 757 and 265 R1 bank); no synthetic end-to-end join_tiles() WorldFolder test; post-bake visual check on 17535 (ticket stays open under Root:)"
 ---
 
 # MAPEDIT.1152 — why is this a hill?

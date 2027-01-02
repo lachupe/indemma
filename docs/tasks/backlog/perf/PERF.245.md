@@ -1,22 +1,20 @@
 ---
 id: "PERF.245"
 kind: "perf"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "perf"
 renamed_from: []
-owner: "Performance tickets"
+owner: "unassigned"
 verification: {"measurement": "Reduce scan CPU with identical sound output. Record update frequency, candidate counts, registry maintenance, memory and frame time."}
 topic_plan: "docs/plan/performance-track.md"
 fast_check: "point_sounds_smoke with moving sources, blocked doors, removal and relocation."
 deep_check: "compare active emitters and gains during periodic and immediate updates, map replacement and repeated room changes."
-review: {"reviewer": "Claude subagent (Opus), fresh context", "model": "Claude Opus", "day": "2027-01-01", "sha": "229eb91abf7a", "verdict": "land", "check": ["drawn_height_smoke", "settled_drape_smoke", "room_ladder_smoke", "portal_draft_smoke"], "measured": "coming back to an area's music 37.6-72.1 ms before, at most 0.06 ms after; a bed 1.91 before, 0.17 after; this commit only repairs a test and measured nothing new", "remaining": "a real laptop log", "source": "storage/topics/hidden-list-0101/REVIEW.md", "topic": {}, "recorded_by": "d166a7ab-cd58-5fc9-98a4-64cf6941fdbb"}
 implementers: ["Performance tickets", "d166a7ab-cd58-5fc9-98a4-64cf6941fdbb"]
-stage: "handed-over"
-branch: "perf/245-sound-steps-0101@fe615dd22c6b115bc968fc4c85633941645e8d40"
-worktree: "mume3d-far-inputs"
-stage_note: "Landing gate 2027-01-01 23:2x on fe615dd22c6b115bc968fc4c85633941645e8d40: only old_kit_smoke (room 101801, on main, MAPEDIT.1857) and test_project_audit (ADR 0620's wording in the ledger, since mended, 27 of 27 pass in a rerun) were red. PERF.245 and PERF.323 land together on this branch."
-assignment: {"session": "d166a7ab-cd58-5fc9-98a4-64cf6941fdbb", "name": "Performance tickets", "machine": "archalpha", "worktree": "mume3d-far-inputs", "branch": "perf/245-sound-steps-0101@fe615dd22c6b115bc968fc4c85633941645e8d40", "started": "2027-01-01T22:21:57Z"}
+landed: "229eb91abf 2027-01-02"
+review: {"reviewer": "Claude subagent (Opus), fresh context", "model": "Claude Opus", "day": "2027-01-01", "sha": "229eb91abf7a", "verdict": "land", "check": ["drawn_height_smoke", "settled_drape_smoke", "room_ladder_smoke", "portal_draft_smoke"], "measured": "coming back to an area's music 37.6-72.1 ms before, at most 0.06 ms after; a bed 1.91 before, 0.17 after; this commit only repairs a test and measured nothing new", "remaining": "a real laptop log", "source": "storage/topics/hidden-list-0101/REVIEW.md", "topic": {}, "recorded_by": "d166a7ab-cd58-5fc9-98a4-64cf6941fdbb", "landed": "229eb91abf 2027-01-02"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: a real laptop log \u00b7 planned: measurement \u00b7 Reduce scan CPU with identical sound output. Record update frequency, candidate counts, registry maintenance, memory and frame time."
 ---
 
 # PERF.245 — Track marked sound nodes by room while preserving graph hearing

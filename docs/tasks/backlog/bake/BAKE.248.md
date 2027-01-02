@@ -1,22 +1,20 @@
 ---
 id: "BAKE.248"
 kind: "bake"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "bake"
 renamed_from: []
-owner: "Performance tickets"
+owner: "unassigned"
 verification: {"measurement": "the next full bake: step 5 against 501.7 s and 1,295 processor seconds of bake1231b, every verify step green, no undeclared read or write"}
 topic_plan: "self"
 fast_check: "tests/test_beside.py and the tests of the touched bake modules"
 deep_check: "next normal bake (no trial, the user)"
-review: {"reviewer": "fresh reviewer, 31 December", "model": "Claude Opus", "day": "2026-12-31", "sha": "5ba0ebece562", "verdict": "land", "check": ["test_beside.py", "test_coarse_bodies.py", "test_constraint_pieces.py", "test_land_sides.py", "test_land_hand_over.py"], "remaining": "findings F0 to F2, F4 to F7 and F9 fixed on d980f76e40; F3 (the surface writer's memory) and the seconds from the next bake's log", "source": "<storage>/topics/land-step-1231/REVIEW.md", "topic": {}, "recorded_by": "d166a7ab-cd58-5fc9-98a4-64cf6941fdbb"}
 implementers: ["Performance tickets", "d166a7ab-cd58-5fc9-98a4-64cf6941fdbb", "worker of Performance tickets"]
-stage: "handed-over"
-branch: "perf/249-far-inputs-0101@ec70bb82df"
-worktree: "mume3d-under-body"
-stage_note: "Together with BAKE.248/249 on one branch, gate passed on ec70bb82df. Needs a bake (5, 5h, 7, 7c, 7p, 7s, 8f, 8n), only one that is run anyway."
-assignment: {"session": "d166a7ab-cd58-5fc9-98a4-64cf6941fdbb", "name": "Performance tickets", "machine": "archalpha", "worktree": "mume3d-under-body", "branch": "perf/249-far-inputs-0101@ec70bb82df", "started": "2027-01-01T04:48:24Z"}
+landed: "d980f76e40 2027-01-02"
+review: {"reviewer": "fresh reviewer, 31 December", "model": "Claude Opus", "day": "2026-12-31", "sha": "5ba0ebece562", "verdict": "land", "check": ["test_beside.py", "test_coarse_bodies.py", "test_constraint_pieces.py", "test_land_sides.py", "test_land_hand_over.py"], "remaining": "findings F0 to F2, F4 to F7 and F9 fixed on d980f76e40; F3 (the surface writer's memory) and the seconds from the next bake's log", "source": "<storage>/topics/land-step-1231/REVIEW.md", "topic": {}, "recorded_by": "d166a7ab-cd58-5fc9-98a4-64cf6941fdbb", "landed": "d980f76e40 2027-01-02"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: findings F0 to F2, F4 to F7 and F9 fixed on d980f76e40; F3 (the surface writer's memory) and the seconds from the next bake's log; a review of what landed (it judged 5ba0ebece562, the work is d980f76e40) \u00b7 planned: measurement \u00b7 the next full bake: step 5 against 501.7 s and 1,295 processor seconds of bake1231b, every verify step green, no undeclared read or write"
 ---
 
 # BAKE.248 — Land step (5): the side answers and the coarse bodies beside other work, kept states saved in the background, the room constraints built once

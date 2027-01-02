@@ -1,20 +1,18 @@
 ---
 id: "MAPEDIT.751"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "AGY mapedits+fixes"
+owner: "unassigned"
 request_id: "72e75dfca2122748bb07a85269dc0cd5"
 requested_at: "2026-11-14T16:43:14Z"
-review: {"reviewer": "0bb0640f-4da6-4d4e-960a-9ec2f0f9d41f", "model": "inherit", "day": "2026-12-27", "sha": "ddb548d154", "verdict": "land", "check": ["test_side_pieces.py", "test_wall_slopes.py", "test_side_stones.py", "test_side_sparse.py", "test_closed_sides_look.py"], "remaining": "cause (b) side_rise.FALL=1.5 ditch height on 117141 west; post-bake visual check", "source": "storage/reviews/MAPEDIT.751-ddb548d154.md", "topic": {}, "recorded_by": "a9a91e17-df8f-46ad-abdc-539d15cf2989"}
 implementers: ["13927d6c-bc79-4fc5-b259-a0a893c88531", "5ca783d7-c4f8-40ba-9cc1-e11b40cb304e", "8e6e850d-ae1f-4f81-a3ea-1b8d1f3321f9", "920c6d17-8ad0-4929-8bcc-6df922eaad44", "AGY mapedits+fixes", "Mapedit orphans", "Mapedits", "a9a91e17-df8f-46ad-abdc-539d15cf2989", "mapedit-745"]
-stage: "handed-over"
-branch: "mapedit/751-ditch-side-gap-1227@ddb548d154"
-worktree: "mume3d-mapedit-751"
-stage_note: "Side tests and landing gate passed; needs bake 7s"
-assignment: {"session": "a9a91e17-df8f-46ad-abdc-539d15cf2989", "name": "AGY mapedits+fixes", "machine": "archalpha", "worktree": "mume3d-mapedit-751", "branch": "mapedit/751-ditch-side-gap-1227@ddb548d154", "started": "2026-12-27T09:59:16Z"}
+landed: "ddb548d154 2027-01-02"
+review: {"reviewer": "0bb0640f-4da6-4d4e-960a-9ec2f0f9d41f", "model": "inherit", "day": "2026-12-27", "sha": "ddb548d154", "verdict": "land", "check": ["test_side_pieces.py", "test_wall_slopes.py", "test_side_stones.py", "test_side_sparse.py", "test_closed_sides_look.py"], "remaining": "cause (b) side_rise.FALL=1.5 ditch height on 117141 west; post-bake visual check", "source": "storage/reviews/MAPEDIT.751-ddb548d154.md", "topic": {}, "recorded_by": "a9a91e17-df8f-46ad-abdc-539d15cf2989", "landed": "ddb548d154 2027-01-02"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: cause (b) side_rise.FALL=1.5 ditch height on 117141 west; post-bake visual check"
 ---
 
 # MAPEDIT.751 — exit west is fully open

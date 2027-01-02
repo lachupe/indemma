@@ -1,22 +1,20 @@
 ---
 id: "MAPEDIT.1591"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "Tharbad reshaping"
+owner: "unassigned"
 verification: {"visual": "Use the free space north of the Grocery without blocking the roof descent. Fit the inn cellar entrance north of the bar and retain both directions, the grate, and all doors."}
 topic_plan: "self"
 fast_check: "Offline map and geometry checks"
 deep_check: "Inspect whole rooms and approaches after bake"
-stage: "handed-over"
-branch: "mapedit/tharbad-inn-29"
-worktree: "mume3d-tharbad-inn-29"
-stage_note: "Combined Tharbad branch. Verify after bake per <storage>/topics/tharbad-29/postbake.md. Grocery and inn entrances, cellar transition, grate, regeneration of the miniature on baked inputs."
-assignment: {"session": "01a2bf6d-8c74-79d2-83a6-f602c358202f", "name": "Tharbad reshaping", "machine": "archalpha", "worktree": "mume3d-tharbad-inn-29", "branch": "mapedit/tharbad-inn-29", "started": "2026-12-29T08:43:11Z"}
 implementers: ["01a2bf6d-8c74-79d2-83a6-f602c358202f", "Tharbad reshaping"]
-review: {"reviewer": "secondtown29-codex", "model": "gpt-6.3-astra", "day": "2026-12-29", "sha": "9ac244c13505", "verdict": "land", "check": ["test_roof_walk.py", "test_tharbad_small_baked.py", "test_specs_apply.py"], "remaining": "Post-bake inspection. Grocery and inn entrances, cellar transition, grate, regeneration of the miniature on baked inputs.", "source": "storage/topics/tharbad-29/second-town29.md", "topic": {}, "recorded_by": "01a2bf6d-8c74-79d2-83a6-f602c358202f"}
+landed: "ae4b7761c9 2027-01-02"
+review: {"reviewer": "secondtown29-codex", "model": "gpt-6.3-astra", "day": "2026-12-29", "sha": "9ac244c13505", "verdict": "land", "check": ["test_roof_walk.py", "test_tharbad_small_baked.py", "test_specs_apply.py"], "remaining": "Post-bake inspection. Grocery and inn entrances, cellar transition, grate, regeneration of the miniature on baked inputs.", "source": "storage/topics/tharbad-29/second-town29.md", "topic": {}, "recorded_by": "01a2bf6d-8c74-79d2-83a6-f602c358202f", "landed": "ae4b7761c9 2027-01-02"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: Post-bake inspection. Grocery and inn entrances, cellar transition, grate, regeneration of the miniature on baked inputs.; a review of what landed (258 commit(s) with changes after the judged 9ac244c13505); camera unclear: the text of MAPEDIT.1591 names request e0bdb73e4dd2807844e528144244ba40, request e2d39e29085570c6dbf9795c5b7db869; say whose request it is with task_index.py set MAPEDIT.1591 --request=ID, or --drop-request=ID --note=WHY where it is only quoted"
 ---
 
 # MAPEDIT.1591 — Tharbad — Grocery north wall and inn staircase to the cellars

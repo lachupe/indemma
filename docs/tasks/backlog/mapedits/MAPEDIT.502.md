@@ -1,20 +1,18 @@
 ---
 id: "MAPEDIT.502"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "AGY mapedits+fixes"
+owner: "unassigned"
 request_id: "e58848d262e6dcb314b998df7999ddb6"
 requested_at: "2026-11-07T17:38:26Z"
-review: {"reviewer": "2e95ccff-51ec-40a7-bf52-032782e903d8", "model": "inherit", "day": "2026-12-27", "sha": "8db4b36ffd", "verdict": "land", "check": ["test_coarse_bodies.py"], "remaining": "post-bake visual check on 5370 (incl. stone pieces) and 5323", "source": "storage/reviews/FIX.1374-MAPEDIT.502-8db4b36ffd.md", "topic": {}, "recorded_by": "a9a91e17-df8f-46ad-abdc-539d15cf2989"}
 implementers: ["5ca783d7-c4f8-40ba-9cc1-e11b40cb304e", "920c6d17-8ad0-4929-8bcc-6df922eaad44", "AGY mapedits+fixes", "Mapedit orphans", "Mapedits", "a9a91e17-df8f-46ad-abdc-539d15cf2989"]
-stage: "handed-over"
-branch: "fix/1374-north-border-hills-1227@8db4b36ffd"
-worktree: "mume3d-fix-1374"
-stage_note: "Landing gate passed; needs bake steps 5, 7, 7c, 7s, 8f"
-assignment: {"session": "a9a91e17-df8f-46ad-abdc-539d15cf2989", "name": "AGY mapedits+fixes", "machine": "archalpha", "worktree": "mume3d-fix-1374", "branch": "fix/1374-north-border-hills-1227@8db4b36ffd", "started": "2026-12-27T09:50:34Z"}
+landed: "8db4b36ffd 2027-01-02"
+review: {"reviewer": "2e95ccff-51ec-40a7-bf52-032782e903d8", "model": "inherit", "day": "2026-12-27", "sha": "8db4b36ffd", "verdict": "land", "check": ["test_coarse_bodies.py"], "remaining": "post-bake visual check on 5370 (incl. stone pieces) and 5323", "source": "storage/reviews/FIX.1374-MAPEDIT.502-8db4b36ffd.md", "topic": {}, "recorded_by": "a9a91e17-df8f-46ad-abdc-539d15cf2989", "landed": "8db4b36ffd 2027-01-02"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: post-bake visual check on 5370 (incl. stone pieces) and 5323"
 ---
 
 # MAPEDIT.502 — the hill here, to the north. They look real strange with this stone pieces, which look like they wer

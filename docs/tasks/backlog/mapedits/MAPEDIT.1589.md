@@ -1,22 +1,20 @@
 ---
 id: "MAPEDIT.1589"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "Tharbad reshaping"
+owner: "unassigned"
 verification: {"visual": "Narrow lane, green climb, south steps, north landing closed, all exits preserved"}
 topic_plan: "self"
 fast_check: "Offline map and geometry checks"
 deep_check: "Inspect lane, roof and landing after bake"
-review: {"reviewer": "secondlane-codex", "model": "gpt-6.3-astra", "day": "2026-12-29", "sha": "b863e3607c6a", "verdict": "land", "check": ["test_built_floor.py", "test_hill_doors.py", "test_way_kinds.py", "built_floor_smoke", "way_mouth_smoke"], "remaining": "Visual check of vine, steps, landing and workshop after bake", "source": "<storage>/topics/tharbad-29/second-review.md", "topic": {}, "recorded_by": "01a2bf6d-8c74-79d2-83a6-f602c358202f"}
 implementers: ["01a2bf6d-8c74-79d2-83a6-f602c358202f", "Tharbad reshaping"]
-stage: "handed-over"
-branch: "mapedit/tharbad-inn-29"
-worktree: "mume3d-tharbad-lane-29"
-stage_note: "Replacement handover includes previous d1402365e5 and newer main covered-bridge rule. No further changes to lane, crossing or docks. Visual acceptance remains open pending package bake and approaches per <storage>/topics/tharbad-29/postbake.md."
-assignment: {"session": "01a2bf6d-8c74-79d2-83a6-f602c358202f", "name": "Tharbad reshaping", "machine": "archalpha", "worktree": "mume3d-tharbad-lane-29", "branch": "mapedit/tharbad-inn-29", "started": "2026-12-29T09:06:30Z"}
+landed: "7da158e1a2 2027-01-02"
+review: {"reviewer": "secondlane-codex", "model": "gpt-6.3-astra", "day": "2026-12-29", "sha": "b863e3607c6a", "verdict": "land", "check": ["test_built_floor.py", "test_hill_doors.py", "test_way_kinds.py", "built_floor_smoke", "way_mouth_smoke"], "remaining": "Visual check of vine, steps, landing and workshop after bake", "source": "<storage>/topics/tharbad-29/second-review.md", "topic": {}, "recorded_by": "01a2bf6d-8c74-79d2-83a6-f602c358202f", "landed": "7da158e1a2 2027-01-02"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: Visual check of vine, steps, landing and workshop after bake; a review of what landed (10 commit(s) with changes after the judged b863e3607c6a); camera unclear: the text of MAPEDIT.1589 names request c95825a3b8abdc22d54540c311c61c88, request 68c1ac3b5c91efda93e10257aa57b548, request 11135cdfe619920e073c0d3890f464f5, request de67531218393d0a49ab023e87026688; say whose request it is with task_index.py set MAPEDIT.1589 --request=ID, or --drop-request=ID --note=WHY where it is only quoted"
 ---
 
 # MAPEDIT.1589 — Tharbad — narrow Chapman’s Lane, climb the inn vine, step down to the landing

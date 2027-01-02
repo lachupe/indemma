@@ -1,22 +1,20 @@
 ---
 id: "MAPEDIT.1581"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "01a2ba48-15a0-7892-b09f-ea0ded9eaa7f"
+owner: "unassigned"
 verification: {"visual": "Clear narrow streets, fitted windows, grounded trees and connected tower approach"}
 topic_plan: "self"
 fast_check: "Check street fit and watchtower geometry"
 deep_check: "Compare street views with nb5"
-review: {"reviewer": "Codex fitreview and fitsecond", "model": "Codex", "day": "2026-12-28", "sha": "c24c1c90b2c3", "verdict": "land", "check": ["lane_bend_smoke", "kit_stair_smoke", "test_wall_wear.py", "test_havens_open_walls.py"], "remaining": "Check applied wall fields and verify rendered fronts after shared bake.", "source": "Two static reviews of code and map specification. storage/readings/havens-fit/review.md and second.md.", "topic": {}, "recorded_by": "01a2ba48-15a0-7892-b09f-ea0ded9eaa7f"}
 implementers: ["01a2ba48-15a0-7892-b09f-ea0ded9eaa7f"]
-stage: "handed-over"
-branch: "feat/havens-street-fit-1228"
-worktree: "mume3d-havens-fit-1228"
-stage_note: "feat/havens-street-fit-1228 @ f644639eb4, landing gate passed 1834 s, submitted for next bake with ten runtime views checked."
-assignment: {"session": "01a2ba48-15a0-7892-b09f-ea0ded9eaa7f", "name": "01a2ba48-15a0-7892-b09f-ea0ded9eaa7f", "machine": "archalpha", "worktree": "mume3d-havens-fit-1228", "branch": "feat/havens-street-fit-1228", "started": "2026-12-28T15:31:44Z"}
+landed: "ca45776726 2027-01-02"
+review: {"reviewer": "Codex fitreview and fitsecond", "model": "Codex", "day": "2026-12-28", "sha": "c24c1c90b2c3", "verdict": "land", "check": ["lane_bend_smoke", "kit_stair_smoke", "test_wall_wear.py", "test_havens_open_walls.py"], "remaining": "Check applied wall fields and verify rendered fronts after shared bake.", "source": "Two static reviews of code and map specification. storage/readings/havens-fit/review.md and second.md.", "topic": {}, "recorded_by": "01a2ba48-15a0-7892-b09f-ea0ded9eaa7f", "landed": "ca45776726 2027-01-02"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: Check applied wall fields and verify rendered fronts after shared bake.; a review of what landed (12 commit(s) with changes after the judged c24c1c90b2c3)"
 ---
 
 # MAPEDIT.1581 — Grey Havens street fit, windows, Valinor stair and tree clearances

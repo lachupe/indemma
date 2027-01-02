@@ -1,22 +1,20 @@
 ---
 id: "FEAT.794"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "feature"
 renamed_from: []
-owner: "Graphics"
+owner: "unassigned"
 verification: {"visual": "The Shire foreground has a fine fruit tree crown with readable branches through zoom"}
 topic_plan: "docs/plan/visuals-track.md"
 fast_check: "far_levels_smoke"
 deep_check: "tree_kit_switch_smoke"
 track: "Hardening"
 implementers: ["01a2af97-804c-7922-99be-aa7a1a71ddcc", "Graphics"]
-stage: "handed-over"
-branch: "feat/794-foliage-1226"
-worktree: "mume3d-foliage794"
-stage_note: "18 Full replacements, verified source archives. Light stock. Preserve for follow-up on 66px oak density and small-instance reach. No final laptop or continuous zoom validation yet."
-assignment: {"session": "01a2af97-804c-7922-99be-aa7a1a71ddcc", "name": "Graphics", "machine": "archalpha", "worktree": "mume3d-foliage794", "branch": "feat/794-foliage-1226", "started": "2026-12-26T09:29:05Z"}
+landed: "6c0de4ec9a 2027-01-02"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
 ---
 
 # FEAT.794 — Shire orchard crowns at Full quality and through zoom, starting with the left apple tree

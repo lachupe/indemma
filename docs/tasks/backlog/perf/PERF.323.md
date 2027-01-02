@@ -1,22 +1,20 @@
 ---
 id: "PERF.323"
 kind: "perf"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "perf"
 renamed_from: []
-owner: "Performance tickets"
-review: {"reviewer": "Claude subagent (Opus), fresh context", "model": "Claude Opus", "day": "2027-01-01", "sha": "2be457dc7f34", "verdict": "land", "check": ["found_land_smoke"], "measured": "making the list 1.6 ms a frame before, 0 after", "remaining": "none", "source": "storage/topics/hidden-list-0101/REVIEW.md", "topic": {}, "recorded_by": "d166a7ab-cd58-5fc9-98a4-64cf6941fdbb"}
+owner: "unassigned"
 verification: {"measurement": "land in a settled view stays under 0.5 ms a frame"}
 topic_plan: "docs/plan/performance-track.md"
 fast_check: "found_land_smoke"
 deep_check: "the land line of a settled view in a frames log"
 implementers: ["Performance tickets", "d166a7ab-cd58-5fc9-98a4-64cf6941fdbb"]
-stage: "handed-over"
-branch: "perf/245-sound-steps-0101@fe615dd22c6b115bc968fc4c85633941645e8d40"
-worktree: "mume3d-under-body"
-stage_note: "Lands with PERF.245 on this branch. Landing gate on fe615dd22c6b115bc968fc4c85633941645e8d40: only old_kit_smoke (room 101801, on main, MAPEDIT.1857) and test_project_audit (ADR 0620's wording in the ledger, since mended, 27 of 27 pass in a rerun) were red."
-assignment: {"session": "d166a7ab-cd58-5fc9-98a4-64cf6941fdbb", "name": "Performance tickets", "machine": "archalpha", "worktree": "mume3d-under-body", "branch": "perf/245-sound-steps-0101@fe615dd22c6b115bc968fc4c85633941645e8d40", "started": "2027-01-01T22:22:13Z"}
+landed: "2be457dc7f 2027-01-02"
+review: {"reviewer": "Claude subagent (Opus), fresh context", "model": "Claude Opus", "day": "2027-01-01", "sha": "2be457dc7f34", "verdict": "land", "check": ["found_land_smoke"], "measured": "making the list 1.6 ms a frame before, 0 after", "remaining": "none", "source": "storage/topics/hidden-list-0101/REVIEW.md", "topic": {}, "recorded_by": "d166a7ab-cd58-5fc9-98a4-64cf6941fdbb", "landed": "2be457dc7f 2027-01-02"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: none \u00b7 planned: measurement \u00b7 land in a settled view stays under 0.5 ms a frame"
 ---
 
 # PERF.323 — The list of hidden ways is built anew every frame

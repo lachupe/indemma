@@ -1,22 +1,20 @@
 ---
 id: "PERF.300"
 kind: "perf"
-status: "open"
+status: "needs-verification"
 priority: "P3"
 area: "perf"
 renamed_from: []
-owner: "Performance tickets"
+owner: "unassigned"
 verification: {"scenario": "728 builds in steps under 15 ms"}
 topic_plan: "self"
 fast_check: "the room build timing of FIX.2147"
 deep_check: "the same timing over all rooms with props and no floor record"
-stage: "handed-over"
-branch: "perf/245-sound-steps-0101@a998394102a8b03d226b2ee75700f4a5cf9527ea"
-worktree: "mume3d-far-inputs"
-stage_note: "Part 3: ground reads kept per corner, quiet village houses laid ahead, drafts let go when the window or a settlement leaves the tree. Gate PASSED, review LAND. Left: houses renewed by a find, first loads, a play check with a window."
-assignment: {"session": "d166a7ab-cd58-5fc9-98a4-64cf6941fdbb", "name": "Performance tickets", "machine": "archalpha", "worktree": "mume3d-far-inputs", "branch": "perf/245-sound-steps-0101@a998394102a8b03d226b2ee75700f4a5cf9527ea", "started": "2027-01-01T16:27:26Z"}
 implementers: ["Performance tickets", "d166a7ab-cd58-5fc9-98a4-64cf6941fdbb"]
-review: {"reviewer": "fresh reviewer, 1 January evening", "model": "Claude Opus", "day": "2027-01-01", "sha": "2aaf4f500740", "verdict": "land", "check": ["test_step_schedule.py", "test_gate_lists.py", "room_steps_smoke"], "measured": "8f took 642 s on 1 worker in bake0101b; after the change not measured", "remaining": "8f's time in the next full bake", "source": "<storage>/topics/gate-44-0101/REVIEW.md", "topic": {}, "recorded_by": "d166a7ab-cd58-5fc9-98a4-64cf6941fdbb"}
+landed: "2aaf4f5007 2027-01-02"
+review: {"reviewer": "fresh reviewer, 1 January evening", "model": "Claude Opus", "day": "2027-01-01", "sha": "2aaf4f500740", "verdict": "land", "check": ["test_step_schedule.py", "test_gate_lists.py", "room_steps_smoke"], "measured": "8f took 642 s on 1 worker in bake0101b; after the change not measured", "remaining": "8f's time in the next full bake", "source": "<storage>/topics/gate-44-0101/REVIEW.md", "topic": {}, "recorded_by": "d166a7ab-cd58-5fc9-98a4-64cf6941fdbb", "landed": "2aaf4f5007 2027-01-02"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: 8f's time in the next full bake \u00b7 planned: scenario \u00b7 728 builds in steps under 15 ms"
 ---
 
 # PERF.300 — Room 728 takes about 70 ms to build in one go and has no baked floor row

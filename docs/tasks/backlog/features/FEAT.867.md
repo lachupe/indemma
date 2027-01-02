@@ -1,22 +1,20 @@
 ---
 id: "FEAT.867"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "f4f9633d-52e8-5090-b45b-3bb6686d665e"
+owner: "unassigned"
 verification: {"live": "The same text in another character set, with accents or other line breaks, is no difference."}
 topic_plan: "self"
 fast_check: "a smoke with an equal, an accented, a rewrapped, a dark and a changed room"
 deep_check: "storage/topics/sharing-1228/roomdiff.py over the recorded play, then one live walk"
-review: {"reviewer": "indemma-reviewer (sharing-1228)", "model": "opus", "day": "2026-12-28", "sha": "26eec82746e0", "verdict": "land", "check": ["changed_rooms_smoke"], "source": "<storage>/topics/sharing-1228/review-865-866-867.md", "topic": {}, "recorded_by": "f4f9633d-52e8-5090-b45b-3bb6686d665e"}
 implementers: ["f4f9633d-52e8-5090-b45b-3bb6686d665e"]
-stage: "handed-over"
-branch: "feat/867-changed-rooms"
-worktree: "mume3d-changed-rooms"
-stage_note: "PLEASE LAND feat/867-changed-rooms @ 26eec82746: gate and review green, 2026-12-28."
-assignment: {"session": "f4f9633d-52e8-5090-b45b-3bb6686d665e", "name": "f4f9633d-52e8-5090-b45b-3bb6686d665e", "machine": "archalpha", "worktree": "mume3d-changed-rooms", "branch": "feat/867-changed-rooms", "started": "2026-12-28T12:51:56Z"}
+landed: "7254593129 2027-01-02"
+review: {"reviewer": "indemma-reviewer (sharing-1228)", "model": "opus", "day": "2026-12-28", "sha": "26eec82746e0", "verdict": "land", "check": ["changed_rooms_smoke"], "source": "<storage>/topics/sharing-1228/review-865-866-867.md", "topic": {}, "recorded_by": "f4f9633d-52e8-5090-b45b-3bb6686d665e", "landed": "7254593129 2027-01-02"}
+stage: "live"
+stage_note: "Missing to close: a review of what landed (3 commit(s) with changes after the judged 26eec82746e0) \u00b7 planned: live \u00b7 The same text in another character set, with accents or other line breaks, is no difference."
 ---
 
 # FEAT.867 — Rooms MUME describes differently from our map are recorded and sent for review, under consent
