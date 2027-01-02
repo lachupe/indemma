@@ -12,28 +12,27 @@ verification: {}
 # FIX.2576 — The game can crash (signal 11) when a wall piece is cut on a background thread as a room loads
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: reported by another session from an off-screen capture on 2027-01-02; taken at the request of the session Orga small, before release 0.6.3.
+Outcome: the first wall pieces cut on worker threads cannot bring the game down. No baked data changes.
+Depends on: none
+Constraints: godot#124010 as in docs/current/architecture.md (Workers, FanOut); no retry or delay that only hides it.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: none new
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The cutter, freshly compiled and run by 8 threads at once, survives many rounds; whether the old one dies in the same run is noted below.
+- The pieces drawn are the same as before.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Fast: kit_box_piece_smoke. Deeper: side_draw_smoke, wall_kits_smoke, way_object_rows_smoke.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+The propagate_notification error is not the cause: SceneTree sends NOTIFICATION_CRASH to the root from the thread that crashed, so it is the crash handler's own print (as in FIX.855 and FIX.2129).
+Cause, read in Godot 4.7.2's gdscript_vm.cpp (OPCODE_OPERATOR): the first run of an untyped operator writes its operand types before the function to call, and other threads read both without the lock (godot#124010). way_object.gd:1707 compares `arrays[...] != null`, such an operator. SideKitDraw.cut_ahead() starts several cuts at once with no first-run key, so two workers can meet there on the first room after the start. That this hit the reported run is inferred: same one-line C++ trace as FIX.2129, once, on the first room.
+Fix: cut_ahead() runs the whole cut once on the main thread before its first worker (as DeckJob.warm() does), and cut_to_window() tests types instead of comparing with null.
 
 ## Handoff / resume
 
