@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "Tree is said only over the trunk"}
+topic_plan: "self"
+fast_check: "prop_tooltip_pointer_smoke"
+deep_check: "map_smoke, far_ways_smoke"
 ---
 
 # FIX.2567 — The label under the pointer says Tree over open ground: it tests the box of the whole crown
