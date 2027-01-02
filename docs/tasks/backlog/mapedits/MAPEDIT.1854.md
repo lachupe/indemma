@@ -92,3 +92,7 @@ First review at 77a8e02812: hold. The crown buried all 228 plants of the lawn at
 - check: test_lorien_rooms.py
 - source: fresh read-only agent started by bugs-lorien, wrote none of the code; range 5eef7dc514..70083b157c, after lorien-reviewer-5 held 77a8e02812
 - recorded_by: 5c235dbf-c890-43d7-a356-d05fe72d88a6
+
+## Merge with the no-bake pack, 2027-01-02
+
+Branch mapedit/lorien-bake2-0102 @ 2d4c6a41d5 holds the bake branch and the no-bake pack. lorien_city.json is generated again: 228 lawn plants 1.6 higher against the pack, nothing else. The bake of 2027-01-02 raised eight path rooms, and the city writer and the miniature's tool took only floor 0 for ground; both now use on_ground(). Open: test_a_rebuild_gives_the_same_model is red on main c625f2ff3c too, because the committed miniature is older than the baked land of 2026-12-31 (0.165 at most, in height); the miniature must be built again after the next bake.
