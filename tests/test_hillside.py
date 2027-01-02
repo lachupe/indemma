@@ -381,12 +381,56 @@ class Streams(unittest.TestCase):
 
     def test_the_water_is_never_higher_than_its_banks(self):
         for tilt in (0.0, 0.5, -0.5):
-            land = self.land(self.hill(tilt))
-            surface, dry = self.surface(land), land.water == 0
-            for axis, step in ((0, 1), (0, -1), (1, 1), (1, -1)):
-                beside = np.roll(surface, step, axis)
-                shore = dry & np.isfinite(beside) & (land.kind != fl.ROCK)
-                self.assertTrue((land.height[shore] >= beside[shore] - 1e-3).all(), tilt)
+            self.assertLessEqual(self.over_its_banks(self.land(self.hill(tilt))), 1e-3, tilt)
+
+    def over_its_banks(self, land):
+        surface, dry, most = self.surface(land), land.water == 0, 0.0
+        for axis, step in ((0, 1), (0, -1), (1, 1), (1, -1)):
+            beside = np.roll(surface, step, axis)
+            shore = dry & np.isfinite(beside) & (land.kind != fl.ROCK)
+            most = max(most, float((beside - land.height)[shore].max()))
+        return most
+
+    def course(self, high, wet, more=(), decks=(), box=(-2, 0, 4, 5)):
+        west, south, east, north = box
+        cells = {"field %d %d" % (x, y): (x, y) for x in range(west, east + 1) for y in range(south, north + 1)
+                 if (x, y) not in wet and (x, y) not in [deck[:2] for deck in dict(decks).values()]}
+        cells.update({"stream %d" % n: cell for n, cell in enumerate(wet)})
+        xs, ys = np.arange(west - 0.5, east + 0.6, 0.5), np.arange(south - 0.5, north + 0.6, 0.5)
+        hill = hillside_spec.Hillside(statement(area=[float(xs[0]), float(ys[0]), float(xs[-1]), float(ys[-1])], rooms=[*cells, *dict(decks)], ramps={}, over=[],
+                                                lines=[{"x": float(x), "points": [[float(y), float(high(x, y))] for y in ys]} for x in xs]))
+        rooms = {rid: [x - 0.5, y - 0.5, 1.0, 1.0, 0, float(hill.height(x, y)), 1.0, "----", "open", *(("WATER", "river") if rid.startswith("stream") else ("FIELD", "")), ""]
+                 for rid, (x, y) in cells.items()}
+        rooms.update({rid: [x - 0.5, y - 0.5, 1.0, 1.0, 0, floor, 1.0, "----", "open", "CITY", "", ""] for rid, (x, y, floor) in dict(decks).items()})
+        rooms.update(more)
+        facts = {rid: {"name": "A White Bridge" if rid in dict(decks) else "A Small Stream", "text": "" if rid in dict(decks) else "The stream flows south."} for rid in rooms if "field" not in rid}
+        return fl.make(rooms, facts, hill=hill), rooms
+
+    def test_water_stays_in_its_banks_round_a_bend_and_on_a_steep_slope(self):
+        bend = [(0, 5), (0, 4), (0, 3), (1, 3), (2, 3), (2, 2), (2, 1), (2, 0)]
+        for name, high, wet in (("bend", lambda x, y: 0.9 * y - 0.4 * x, bend), ("steep", lambda x, y: 2.8 * y, [(0, y) for y in range(5, -1, -1)])):
+            self.assertLessEqual(self.over_its_banks(self.course(high, wet)[0]), 1e-3, name)
+
+    def test_it_never_rises_under_a_bridge_however_high_its_deck(self):
+        for floor in (0.0, 1.0, 3.0):
+            land, _ = self.course(lambda x, y: max(0.0, y - 1.5), [(0, y) for y in (5, 4, 3, 2, 0)], decks={"bridge": (0, 1, floor)})
+            surface = self.surface(land)
+            px, _ = fl.point_axes(land.west, land.north, land.wide, land.deep)
+            rows = [row[np.isfinite(row)] for row in surface[:, np.abs(px - 0.5) < 0.5]]
+            highest = [float(row.max()) for row in rows if len(row)]
+            self.assertEqual(highest, sorted(highest, reverse=True), floor)
+
+    def test_it_runs_on_under_a_bridge_on_the_slope(self):
+        for above in (0.0, 1.5):
+            land, _ = self.course(lambda x, y: 0.9 * y, [(0, y) for y in (5, 4, 2, 1, 0)], decks={"bridge": (0, 3, 2.7 + above)})
+            self.assertEqual(len({body["course"] for body in land.bodies}), 1)
+            px, py = fl.point_axes(land.west, land.north, land.wide, land.deep)
+            self.assertTrue((land.water[np.ix_(np.abs(py - 3.5) < 0.6, np.abs(px - 0.5) < 0.5)] > 0).any(axis=1).all(), above)
+
+    def test_it_falls_over_the_edge_of_its_hill_into_a_river_below(self):
+        below = {"river": [-4.5, -0.5, 1.0, 1.0, -1, 0.0, 1.0, "----", "open", "WATER", "river", "east"]}
+        land, rooms = self.course(lambda x, y: 0.9 * (y - 2), [(0, y) for y in (5, 4, 3, 2)], more=below, box=(-2, 2, 2, 5))
+        self.assertFalse({key: found for key, found in fl.water_faults(land, rooms).items() if found})
 
     def test_it_falls_in_small_steps_and_never_rises_downstream(self):
         land = self.land()
