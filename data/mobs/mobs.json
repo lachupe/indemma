@@ -1961,6 +1961,11 @@
    }
   },
   "bartender and cook": {
+   "model": {
+    "archetype": "man",
+    "at": "2027-01-01",
+    "by": "hand"
+   },
    "race": "man",
    "sources": {
     "examined": [
@@ -1983,11 +1988,6 @@
     "sides": {
      "race": "name"
     }
-   },
-   "model": {
-    "archetype": "man",
-    "at": "2027-01-01",
-    "by": "hand"
    }
   },
   "bass": {
@@ -3915,6 +3915,11 @@
   },
   "bree guard": {
    "aggro_group": "bree-guards",
+   "model": {
+    "archetype": "soldier",
+    "at": "2027-01-01",
+    "by": "hand"
+   },
    "names": [
     "a Bree guard"
    ],
@@ -4035,11 +4040,6 @@
      "race": "name",
      "side": "name"
     }
-   },
-   "model": {
-    "archetype": "soldier",
-    "at": "2027-01-01",
-    "by": "hand"
    }
   },
   "bree guard's quartermaster": {
@@ -12896,6 +12896,11 @@
    }
   },
   "elven gatekeeper": {
+   "model": {
+    "archetype": "elf",
+    "at": "2027-01-01",
+    "by": "hand"
+   },
    "race": "elf",
    "side": "free",
    "sources": {
@@ -12923,11 +12928,6 @@
      "race": "name",
      "side": "name"
     }
-   },
-   "model": {
-    "archetype": "elf",
-    "at": "2027-01-01",
-    "by": "hand"
    }
   },
   "elven girl": {
@@ -16307,6 +16307,17 @@
    "room": [],
    "side": "neutral",
    "sources": {
+    "examined": [
+     {
+      "at": "2027-01-02",
+      "description": "This is a sort of wild swine, but much bigger than her tame relatives. She has\na thick, brown hide and two sharp tusks on her lower jaw.",
+      "equipment": [],
+      "keywords": [
+       "boar"
+      ],
+      "with": "examine boar"
+     }
+    ],
     "seen": [
      {
       "first_seen": "2026-09-27",
@@ -17162,6 +17173,11 @@
   },
   "gatekeeper of bree": {
    "aggro_group": "bree-guards",
+   "model": {
+    "archetype": "soldier",
+    "at": "2027-01-01",
+    "by": "hand"
+   },
    "race": "man",
    "side": "free",
    "sources": {
@@ -17185,11 +17201,6 @@
      "race": "name",
      "side": "name"
     }
-   },
-   "model": {
-    "archetype": "soldier",
-    "at": "2027-01-01",
-    "by": "hand"
    }
   },
   "gathrain": {
@@ -19186,6 +19197,11 @@
    }
   },
   "grey-cloaked elven huntsman": {
+   "model": {
+    "archetype": "elf",
+    "at": "2027-01-01",
+    "by": "hand"
+   },
    "race": "elf",
    "side": "free",
    "sources": {
@@ -19236,11 +19252,6 @@
      "race": "name",
      "side": "name"
     }
-   },
-   "model": {
-    "archetype": "elf",
-    "at": "2027-01-01",
-    "by": "hand"
    }
   },
   "grey-cloaked man": {
@@ -20225,6 +20236,11 @@
    }
   },
   "harry": {
+   "model": {
+    "archetype": "soldier",
+    "at": "2027-01-01",
+    "by": "hand"
+   },
    "sources": {
     "examined": [
      {
@@ -20247,11 +20263,6 @@
       "with": "examine harry"
      }
     ]
-   },
-   "model": {
-    "archetype": "soldier",
-    "at": "2027-01-01",
-    "by": "hand"
    }
   },
   "harry the bree gatekeeper": {
@@ -20284,6 +20295,11 @@
   },
   "harry the gatekeeper": {
    "aggro_group": "bree-guards",
+   "model": {
+    "archetype": "soldier",
+    "at": "2027-01-01",
+    "by": "hand"
+   },
    "names": [
     "Harry the Gatekeeper"
    ],
@@ -20405,11 +20421,6 @@
       "pb": "GO"
      }
     ]
-   },
-   "model": {
-    "archetype": "soldier",
-    "at": "2027-01-01",
-    "by": "hand"
    }
   },
   "haughty elm": {
@@ -23081,6 +23092,11 @@
    }
   },
   "innkeeper": {
+   "model": {
+    "archetype": "man",
+    "at": "2027-01-01",
+    "by": "hand"
+   },
    "names": [],
    "race": "man",
    "room": [],
@@ -23131,11 +23147,6 @@
     "sides": {
      "race": "name"
     }
-   },
-   "model": {
-    "archetype": "man",
-    "at": "2027-01-01",
-    "by": "hand"
    }
   },
   "insolent scholar": {

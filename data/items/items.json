@@ -11593,7 +11593,8 @@
    "line": "A woody evergreen plant grows here, with many stems reaching upward.",
    "rooms": [
     "mume:8642706",
-    "mume:11568071"
+    "mume:11568071",
+    "mume:9519576"
    ],
    "with": "examine woody"
   },
