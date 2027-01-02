@@ -107,6 +107,20 @@ func run() -> void:
 	for index: int in range(before.size()):
 		check(after[index] - before[index] == 1, "%s repaints for a room told in another order (%d)" % [
 			pieces()[index].owner_name, after[index] - before[index]])
+	var looked: Array[int] = []
+	var step: Callable = func(_delta: float) -> bool:
+		looked.append(Engine.get_process_frames())
+		return true
+	for inputs: HudInputs in pieces():
+		check(inputs.driver == hud and not inputs.is_processing(), "%s under a Hud is run by the Hud alone" % inputs.owner_name)
+	hud.target.inputs.animate(step)
+	await settle(IDLE_FRAMES)
+	var twice: int = 0
+	for index: int in range(1, looked.size()):
+		if looked[index] == looked[index - 1]:
+			twice += 1
+	check(looked.size() >= IDLE_FRAMES - 1 and twice == 0, "a piece under a Hud is looked at once a frame (%d steps in %d frames, %d frames twice)" % [
+		looked.size(), IDLE_FRAMES, twice])
 	hud.queue_free()
 	await settle(2)
 	end_test(1 if failed else 0)

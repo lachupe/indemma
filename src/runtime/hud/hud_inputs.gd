@@ -55,6 +55,9 @@ func _enter_tree() -> void:
 		driver.pieces.append(self)
 	set_process(driver == null)
 
+func _ready() -> void:
+	set_process(driver == null)
+
 func _exit_tree() -> void:
 	if driver != null:
 		driver.pieces.erase(self)
