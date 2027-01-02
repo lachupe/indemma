@@ -15,7 +15,7 @@ branch: "fix/death-and-unlisted-0102"
 worktree: "mume3d-bf-session-0102"
 assignment: {"session": "ff9fa78b-5f42-53b0-a09d-bdf550cc413f", "name": "Bugfixes", "machine": "archalpha", "worktree": "mume3d-bf-session-0102", "branch": "fix/death-and-unlisted-0102", "started": "2027-01-02T12:33:27Z"}
 implementers: ["Bugfixes", "ff9fa78b-5f42-53b0-a09d-bdf550cc413f"]
-review: {"reviewer": "indemma-reviewer a2cc5f196b7227df2 (independent, read only)", "model": "opus", "day": "2027-01-02", "sha": "89c02d134e34", "verdict": "land", "check": ["selection_target_smoke", "last_teller_smoke", "test_default_bindings.py"], "source": "storage/topics/bugfixes-session-0102/review.md", "topic": {}, "recorded_by": "ff9fa78b-5f42-53b0-a09d-bdf550cc413f"}
+review: {"reviewer": "indemma-reviewer a2cc5f196b7227df2 (independent, read only)", "model": "opus", "day": "2027-01-02", "sha": "4dae25bd26be", "verdict": "land", "check": ["selection_target_smoke", "last_teller_smoke", "test_default_bindings.py"], "source": "storage/topics/bugfixes-session-0102/review.md", "topic": {}, "recorded_by": "ff9fa78b-5f42-53b0-a09d-bdf550cc413f"}
 ---
 
 # FIX.2563 — The target key (Y) writes only $target and sets no target
@@ -54,6 +54,17 @@ T8: the pick is known by a label or is a thing, $target holds another typed word
 - model: opus
 - day: 2027-01-02
 - sha: 89c02d134e34
+- verdict: land
+- check: selection_target_smoke, last_teller_smoke, test_default_bindings.py
+- source: storage/topics/bugfixes-session-0102/review.md
+- recorded_by: ff9fa78b-5f42-53b0-a09d-bdf550cc413f
+
+## Independent review 2027-01-02 · 4dae25bd26be · indemma-reviewer a2cc5f196b7227df2 (independent, read only)
+
+- reviewer: indemma-reviewer a2cc5f196b7227df2 (independent, read only)
+- model: opus
+- day: 2027-01-02
+- sha: 4dae25bd26be
 - verdict: land
 - check: selection_target_smoke, last_teller_smoke, test_default_bindings.py
 - source: storage/topics/bugfixes-session-0102/review.md
