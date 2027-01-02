@@ -386,6 +386,8 @@ var room_below: float = 600.0
 var items: Dictionary[int, Control] = {}
 var tiers: Dictionary[int, StringName] = {}
 var shown: Array[int] = []
+var _delivering: bool = false
+var _stale: bool = false
 var left_out: int = 0
 var more: Chip
 var waiting_chips: Array[Chip] = []
@@ -476,6 +478,7 @@ func watch(group: GroupState, router: PackageRouter = null) -> void:
 	if router != null:
 		router.on_position(func(payload: Dictionary) -> void:
 			set_player_room(maxi(MumeLink.server_id(payload), 0)))
+		router.on_delivery(delivery_began, delivery_ended)
 	refresh()
 
 func on_joined(id: int, member: Dictionary) -> void:
@@ -924,9 +927,21 @@ func fits(players: int) -> Vector2i:
 	return Vector2i(cards, int(grid["columns"]) * int(grid["rows"]))
 
 func refresh() -> void:
+	if _delivering:
+		_stale = true
+		return
+	_stale = false
 	FrameBudget.begin(&"hud.group_frames")
 	lay_out()
 	FrameBudget.end(&"hud.group_frames")
+
+func delivery_began() -> void:
+	_delivering = true
+
+func delivery_ended() -> void:
+	_delivering = false
+	if _stale:
+		refresh()
 
 func lay_out() -> void:
 	watch_room()
