@@ -696,7 +696,8 @@ func explore(xml_path: String, overlay_path: String) -> void:
 	for id: String in ["2", "21", "20", "10"]:
 		DiscoveryPolicy.of(app.catalogue).visit(id)
 	check(not app.catalogue.drawn("11") and not app.catalogue.drawn("13"), "The other rooms of the cavern are not drawn")
-	envelope_node.process_frame_work()
+	for asked: int in WindowSeen.WAIT_MOST + 1:
+		envelope_node.process_frame_work()
 	envelope_node.finish()
 	plan = envelope_node.plans.values()[0] if envelope_node.plans.size() == 1 else {}
 	ids = (plan.get("group", []) as Array).map(func(member: Dictionary) -> String: return str(member["id"]))
@@ -715,7 +716,8 @@ func explore(xml_path: String, overlay_path: String) -> void:
 			and not facts.open_wide(app.catalogue, app.overlay, {"opening": true}, ["13"]),
 			"Its sides toward the rooms not entered stay walled")
 	DiscoveryPolicy.of(app.catalogue).visit("13")
-	envelope_node.process_frame_work()
+	for asked: int in WindowSeen.WAIT_MOST + 1:
+		envelope_node.process_frame_work()
 	envelope_node.finish()
 	plan = envelope_node.plans.values()[0] if envelope_node.plans.size() == 1 else {}
 	ids = (plan.get("group", []) as Array).map(func(member: Dictionary) -> String: return str(member["id"]))

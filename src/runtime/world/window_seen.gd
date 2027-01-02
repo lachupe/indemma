@@ -25,7 +25,8 @@ func moved(window: MapWindow) -> bool:
 func due(window: MapWindow) -> bool:
 	if not moved(window):
 		return false
-	if (window.budget.mode == FrameBudget.Mode.STEP or window.budget.yield_scenery()) and _waited < WAIT_MOST:
+	if not elsewhere(window) and (window.budget.mode == FrameBudget.Mode.STEP or window.budget.yield_scenery()) \
+			and _waited < WAIT_MOST:
 		_waited += 1
 		return false
 	_waited = 0
@@ -34,6 +35,10 @@ func due(window: MapWindow) -> bool:
 	revision = window.revision
 	views = window.views_serial
 	return true
+
+func elsewhere(window: MapWindow) -> bool:
+	return not is_same(window.catalogue, catalogue) or not is_same(window.overlay, overlay) or window.active_frame != frame \
+		or window.origin != origin
 
 func behind(hook: WindowHook) -> bool:
 	return hook.is_inside_tree() and hook.attached != null and hook.attached.catalogue != null and moved(hook.attached)

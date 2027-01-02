@@ -85,6 +85,11 @@ func run() -> void:
 	while not seen.due(window) and refused <= WindowSeen.WAIT_MOST:
 		refused += 1
 	check(refused == WindowSeen.WAIT_MOST, "and is served after %d frames refused whatever the frame: %d" % [WindowSeen.WAIT_MOST, refused])
+	window.refresh("1")
+	var stood: Vector3i = window.origin
+	window.origin = stood + Vector3i(1, 0, 0)
+	check(seen.due(window), "in another place nothing waits, in a step frame too")
+	window.origin = stood
 	window.budget.begin_frame(FrameBudget.Mode.REST)
 	seen.take(window)
 	seen.forget()
