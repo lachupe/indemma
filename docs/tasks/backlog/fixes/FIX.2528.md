@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "Pictures of 4975 north, 13337 west, 9220 east, 7809 north: the door reads as its metal and no brighter than the wall"}
+topic_plan: "self"
+fast_check: "scripts_compile_smoke"
+deep_check: "the pictures after landing"
 ---
 
 # FIX.2528 — Metal doors of a plated leaf glow almost white in lamplight (4975 north, 13337 west)
@@ -22,6 +25,8 @@ Constraints: runtime colours only, no bake
 - In rooms 4975 north, 13337 west, 9220 east and 7809 north the door is no brighter than the wall round it and reads as its metal.
 
 ## Validation
+
+Capture rooms: 4975, 13337, 9220, 7809
 
 Pictures on fix/metal-tones-0102: 4975 north (silver) and 13337 west (bronze) are good. 9220, 7809 and 5581 were not taken, the run was cut off.
 
