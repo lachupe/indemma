@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+track: "House kit"
 ---
 
 # FIX.2534 — Weathertop's Great Hall: its black basalt columns stand pale and stretched
