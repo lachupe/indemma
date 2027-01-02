@@ -6,7 +6,10 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "the stream of a made-up hillside falls with its slope"}
+topic_plan: "self"
+fast_check: "test_hillside"
+deep_check: "Caras Galadhon after the bake of MAPEDIT.1854"
 ---
 
 # FIX.2535 — A stream cannot run down a stated hillside: a town's water has one level and the slope leaves every water point out
