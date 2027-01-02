@@ -6,7 +6,10 @@ priority: "P3"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "21792 west way and 3184 show arches and 2434 shows its railing, after the bake"}
+topic_plan: "self"
+fast_check: "the bridge model test named at review"
+deep_check: "pictures of 21792 west, 3184 and 2434 after the bake"
 ---
 
 # MAPEDIT.1858 — Bridges 21792 (west way) and 3184 are flat grey slabs where the words tell of arches
