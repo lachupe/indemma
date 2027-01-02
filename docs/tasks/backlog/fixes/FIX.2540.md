@@ -15,7 +15,7 @@ branch: "mapedit/towns-bake-0102"
 worktree: "mume3d-bugs-towns-0102"
 assignment: {"session": "bugs-towns", "name": "bugs-towns", "machine": "archalpha", "worktree": "mume3d-bugs-towns-0102", "branch": "mapedit/towns-bake-0102", "started": "2027-01-02T09:23:11Z"}
 implementers: ["bugs-towns"]
-review: {"reviewer": "indemma-reviewer agent (towns)", "model": "claude-opus-5-6", "day": "2027-01-02", "sha": "643d1fd9ab", "verdict": "land", "check": ["test_fornost_round2.py"], "source": "storage/topics/bugfix-0102/towns/review.md", "topic": {}, "recorded_by": "unregistered"}
+review: {"reviewer": "indemma-reviewer (fresh agent)", "model": "Claude Opus 5.6", "day": "2027-01-02", "sha": "fc4b1e879921", "verdict": "land", "check": ["test_fornost_round2.py"], "source": "review report of the tip to bugs-towns, 2027-01-02", "topic": {}, "recorded_by": "unregistered"}
 ---
 
 # FIX.2540 — Fornost 3855 Under the Wall: both side walls and the bronze plaque turn their back to the passage
@@ -61,4 +61,15 @@ Blockers / unverified: <explicit, or none>
 - verdict: land
 - check: test_fornost_round2.py
 - source: storage/topics/bugfix-0102/towns/review.md
+- recorded_by: unregistered
+
+## Independent review 2027-01-02 · fc4b1e879921 · indemma-reviewer (fresh agent)
+
+- reviewer: indemma-reviewer (fresh agent)
+- model: Claude Opus 5.6
+- day: 2027-01-02
+- sha: fc4b1e879921
+- verdict: land
+- check: test_fornost_round2.py
+- source: review report of the tip to bugs-towns, 2027-01-02
 - recorded_by: unregistered
