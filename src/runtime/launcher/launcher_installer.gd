@@ -1,42 +1,6 @@
 class_name LauncherInstaller
 extends RefCounted
 
-# Brings an install up to the remote release (FEAT.424; ADRs 0193 and 0207; the plan is LauncherPlan's). The install
-# root is the folder of the executable, where PackLoader reads packs/manifest.json; the launcher never writes
-# user://packs/.
-#
-# One run:
-#   lock     .update/lock names the launcher's process; a second launcher on the same folder is refused while it lives
-#   finish   a switch broken half way (its journal) is finished first; when it cannot be (a file held open by a
-#            running game), its done steps are undone, last first, and the journal deleted (the install whole on the
-#            release it was), nothing else happens: "close the game and Retry"
-#   read     the base and the delta manifest, each verified against its detached signature (LauncherSignature) before
-#            anything is planned; unsigned or badly signed is refused. A delta that cannot be read (as opposed to one
-#            that is not there, a 404) while a delta is installed stops the run: the install never falls back to the
-#            base's older packs because the delta's host hiccuped
-#   adopt    a file already in place (or already fetched in this run, the launcher's copy of the executable) whose size
-#            and sha256 match is used as it is, per file
-#   fetch    each other file goes to .update/<file>.<sha12>.part (named by its sum, so that a part of another release is
-#            never resumed; parts and staged files no plan names are deleted at the start), is checked whole against
-#            its size and sha256 (on frames: the window keeps drawing, VERIFYING), and is renamed to
-#            .update/<file>.<sha12>. A short part stays for the next run; a longer one or a whole one with the wrong
-#            sum is deleted. Nothing is switched unless every file arrived; there must be room for about twice the
-#            download first. A file listed with zstd chunks (slice 4, tools/release/compress.py) is fetched chunk by
-#            chunk instead: each chunk to .update/<folder>/<chunk>.<chunk sha12>.part (resumed, named by its own sum),
-#            checked against its size and sha256, unpacked in memory to its known size and added to the file's
-#            .part, then deleted; the whole file is then checked as above. A broken run resumes at the first chunk the
-#            file's part does not hold whole (a half-added tail is cut off). Room needed: the chunks still to come plus
-#            the unpacked bytes still to write
-#   switch   a journal (.update/switch.json) lists the moves; each file the release replaces or drops is moved to
-#            .previous/ (also how the running program's files make way on Windows: a running file can be renamed),
-#            each verified file renamed into place, the installed manifest written last, the journal deleted. A
-#            step that fails undoes the switch (see finish). A remote release whose signed serial is below the
-#            installed manifest's `newest` is not installed (LauncherPlan, rollback protection)
-#
-# .previous/ holds the release before the switch (previous.json: its manifest, the files kept, the files added) until
-# the game has started on the new one (PackLoader writes .previous/started), so the launcher can Go back to it
-# (go_back(): the same journalled switch the other way; the installed manifest then holds the newer release back).
-
 const WORK: String = ".update"
 const JOURNAL: String = "switch.json"
 const LOCK: String = "lock"
@@ -388,9 +352,6 @@ func _signature_problem(source: LauncherSource, manifest: LauncherSource.Reply, 
 	return "%s: the manifest's signature is not good: refused" % source.describe()
 
 
-## Why the disk cannot take the plan's downloads, or "". A plain file needs about twice what is still to come; a file
-## fetched as chunks needs the chunks still to come (compressed) plus the unpacked bytes still to write (the user,
-## 2026-12-02: "Make sure we have a free space check before downloading").
 func _room_problem(plan: LauncherPlan) -> String:
 	var need: int = 0
 	for fetch: LauncherPlan.Fetch in plan.fetches:

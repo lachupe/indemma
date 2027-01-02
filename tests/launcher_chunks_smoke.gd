@@ -118,7 +118,7 @@ func world_release(name: String, serial: int, world: Dictionary) -> String:
 
 
 func world_delta(base_build: String, new_build: String) -> String:
-	var flat: String = new_build + "-delta"
+	var flat: String = ProjectSettings.globalize_path(test_path(new_build.get_file() + "-delta"))
 	python(["-c", MAKE_DELTA, release_tools(), base_build.path_join(ReleaseManifest.PATH),
 		new_build.path_join(ReleaseManifest.PATH), new_build.path_join("chunks"), flat, str(CHUNK_BYTES)],
 		"delta.py made a delta")
@@ -134,7 +134,7 @@ func world_entry(flat: String) -> ReleaseManifest.Entry:
 
 
 func instructions_of(base_build: String, new_build: String) -> PackedByteArray:
-	var path: String = new_build + ".patch"
+	var path: String = ProjectSettings.globalize_path(test_path(new_build.get_file() + ".patch"))
 	python([release_tools().path_join("patch.py"), "make", base_build.path_join(WORLD), new_build.path_join(WORLD), path],
 		"patch.py made instructions")
 	return FileAccess.get_file_as_bytes(path)
@@ -259,7 +259,128 @@ func rebuilds_packs() -> void:
 	install = await base_install("strange")
 	await update(install, offer_instructions(delta_two, "strange", strange), false, "not unpacking instructions",
 		"a bad magic")
+	await refuses_damaged_bounds(delta_two, instructions)
+	await rechecks_room(delta_two, damaged)
 	await resumes_rebuilds(delta_two, instructions)
+
+
+func refuses_damaged_bounds(delta: String, instructions: PackedByteArray) -> void:
+	var pack: int = instructions.decode_u64(8)
+	var head: int = instructions.decode_u64(16)
+	var listed: int = instructions.decode_u64(24)
+	var length: int = instructions.size()
+	var directory: int = LauncherRebuild.PREFIX_BYTES + head
+	var table: int = directory + listed
+	var header: int = LauncherRebuild.PREFIX_BYTES
+	var relative: bool = instructions.decode_u32(header + 20) & LauncherRebuild.RELATIVE_OFFSETS != 0
+	var file_base: int = instructions.decode_u64(header + 24) if relative else 0
+	var fields: Array[int] = []
+	var places: Array[int] = []
+	var at: int = directory + 4
+	for index: int in instructions.decode_u32(directory):
+		var entry: int = at + 4 + instructions.decode_u32(at)
+		if instructions.decode_u64(entry + 8) > 0:
+			fields.append(entry)
+			places.append(table + index * LauncherRebuild.PLACE_BYTES)
+		at = entry + LauncherRebuild.ENTRY_BYTES
+	var last: int = fields[0]
+	for entry: int in fields:
+		if instructions.decode_u64(entry) > instructions.decode_u64(last):
+			last = entry
+	var other: int = fields[1] if fields[0] == last else fields[0]
+	var carried: Array[int] = []
+	carried.assign(places.filter(func(place: int) -> bool: return instructions.decode_u64(place) != 0))
+	var held: Array[int] = []
+	held.assign(places.filter(func(place: int) -> bool: return instructions.decode_u64(place) == 0))
+	check(not carried.is_empty() and not held.is_empty(), "the instructions both carry entries and count on held ones")
+
+	var wide: Array[Array] = [
+		["H 0", 16, 0, "cut short"],
+		["H past the file", 16, length + 1, "cut short"],
+		["H all ones", 16, -1, "cut short"],
+		["D 0", 24, 0, "not the end of the pack"],
+		["D past the file", 24, length + 1, "cut short"],
+		["D all ones", 24, -1, "cut short"],
+		["H and D together past the file", 24, length - LauncherRebuild.PREFIX_BYTES, "cut short"],
+		["P 0", 8, 0, "the release's has"],
+		["P one more", 8, pack + 1, "the release's has"],
+		["P all ones", 8, -1, "the release's has"],
+		["an entry offset past the end", last, pack, "past its end"],
+		["an entry offset all ones", last, -1, "cannot be rebuilt"],
+		["an entry size of the whole pack", last + 8, pack, "past its end"],
+		["an entry size all ones", last + 8, -1, "past its end"],
+		["an entry that ends past P", last + 8, pack - file_base - instructions.decode_u64(last) + 1, "past its end"],
+		["an entry size 0", last + 8, 0, "sha256 is not the one named"],
+		["two entries at one offset", last, instructions.decode_u64(other), "entries overlap"],
+		["an entry back at the first offset", last, 0, "entries overlap"],
+		["an entry into the directory", last, pack - listed - instructions.decode_u64(last + 8) + 1 - file_base,
+			"overlap the directory"],
+		["a carried entry's place 0", carried[0], 0, "not in the installed pack"],
+		["a carried entry's place past the file", carried[0], length + 1, "cut short"],
+		["a carried entry's place all ones", carried[0], -1, "cut short"],
+		["a carried entry's place in the head", carried[0], 1, "cut short"],
+		["a held entry's place past the file", held[0], length + 1, "cut short"]]
+	var narrow: Array[Array] = [
+		["no entries", directory, 0, "bytes after its last entry"],
+		["one entry more than there are", directory, instructions.decode_u32(directory) + 1, "directory is cut short"],
+		["entries all ones", directory, 0xffffffff, "directory is cut short"],
+		["a name of no bytes", directory + 4, 0, "does not read"],
+		["a name past the file", directory + 4, length + 1, "directory is cut short"],
+		["a name all ones", directory + 4, 0xffffffff, "directory is cut short"]]
+	var number: int = 0
+	for row: Array in wide + narrow:
+		var what: String = row[0]
+		var position: int = row[1]
+		var value: int = row[2]
+		var why: String = row[3]
+		var bad: PackedByteArray = instructions.duplicate()
+		if number < wide.size():
+			bad.encode_u64(position, value)
+		else:
+			bad.encode_u32(position, value)
+		var name: String = "bound-%d" % number
+		number += 1
+		var install: String = await base_install(name)
+		await update(install, offer_instructions(delta, name, bad), false, why, what)
+
+
+func rechecks_room(delta: String, damaged: PackedByteArray) -> void:
+	var entry: ReleaseManifest.Entry = world_entry(delta)
+	var whole: int = entry.bytes
+	for chunk: ReleaseManifest.Chunk in entry.parts[0].chunks:
+		whole += chunk.bytes
+	check(whole > entry.bytes, "the whole pack comes as chunks")
+
+	var install: String = await base_install("no-room")
+	write_bytes(install.path_join(WORLD), damaged)
+	var before: String = LauncherInstaller.sha256_of(install.path_join(WORLD))
+	var installer: LauncherInstaller = installer_with_room(install, [1 << 40, whole - 1])
+	var result: LauncherInstaller.Result = await installer.install(LauncherFolderSource.new(base_flat),
+		LauncherFolderSource.new(delta), PLATFORM, false)
+	check("cannot be rebuilt" in "; ".join(installer.said), "no room: the update fell back to the whole pack")
+	check(not result.ok and "free disk" in "; ".join(result.refused),
+		"too little room for the whole pack is refused: %s" % "; ".join(result.refused))
+	check_eq(LauncherInstaller.sha256_of(install.path_join(WORLD)), before, "no room: the installed pack stays")
+	check_eq(ReleaseManifest.read(install).release, "w1", "no room: nothing is switched")
+
+	install = await base_install("just-room")
+	write_bytes(install.path_join(WORLD), damaged)
+	installer = installer_with_room(install, [1 << 40, whole])
+	result = await installer.install(LauncherFolderSource.new(base_flat), LauncherFolderSource.new(delta), PLATFORM,
+		false)
+	check(result.ok and "cannot be rebuilt" in "; ".join(installer.said),
+		"with room for the whole pack the fallback completes: %s" % "; ".join(result.refused))
+	check_eq(LauncherInstaller.sha256_of(install.path_join(WORLD)), entry.sha256, "just room: the pack is the release's")
+
+
+func installer_with_room(install: String, answers: Array[int]) -> LauncherInstaller:
+	var installer: LauncherInstaller = installer_of(install)
+	installer.space_left = func() -> int:
+		var left: int = answers[0]
+		if answers.size() > 1:
+			answers.remove_at(0)
+		return left
+	return installer
 
 
 func resumes_rebuilds(delta: String, instructions: PackedByteArray) -> void:

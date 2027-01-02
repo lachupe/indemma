@@ -125,14 +125,12 @@ func write(path: String) -> bool:
 		disk_failed = true
 		return _unfit("the rebuilt pack cannot be written")
 	var whole: bool = await _write_all(installed, instructions, into)
-	if whole:
-		into.flush()
-		if into.get_error() != OK:
-			disk_failed = true
-			whole = _unfit("the rebuilt pack cannot be written")
 	into.close()
 	installed.close()
 	instructions.close()
+	if whole and FileAccess.get_size(path) < _pack_bytes:
+		disk_failed = true
+		return _unfit("the rebuilt pack cannot be written")
 	return whole
 
 

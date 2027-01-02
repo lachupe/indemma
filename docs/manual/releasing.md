@@ -235,6 +235,25 @@ downloads anything, and every entry's place before it writes anything. A pack th
 installed file that is no Godot pack, another version of the instructions) is said in the log and fetched whole from
 `chunks`; the whole download's `.part` in `.update/` marks that choice, so a later run goes on with it. The new pack is
 written to `.update/<file>.<sha12>.rebuilt`; one left by a killed run is deleted and written again, the instructions kept.
+A disk that fills while it is written, seen by a failed write or a file shorter than P, refuses the update and keeps the
+instructions. Instructions that cannot be had (missing on the server, a wrong chunk sum) refuse it like any other file;
+they do not turn to the whole pack.
+
+## What one launcher run does
+
+ADR 0468 holds the rules (folders, signatures, an unreachable server, the switch, Go back); `launcher_installer.gd` runs
+them in this order: take `.update/lock`, finish a switch broken half way, read and verify the manifests, plan, adopt the
+files already in place (size and sha256 match), fetch the rest, switch.
+
+- A file goes to `.update/<file>.<sha12>.part`, named by its sum, so a part of another release is never resumed; parts
+  and staged files no plan names are deleted at the start. A short part stays for the next run; a longer one, or a whole
+  one with the wrong sum, is deleted. A checked file is renamed to `.update/<file>.<sha12>`. Nothing is switched unless
+  every file arrived.
+- A file with chunks is fetched chunk by chunk, each to its own part named by the chunk's sum, checked, unpacked and
+  added to the file's `.part`. A broken run resumes at the first chunk that part does not hold whole.
+- Free space is counted before anything is downloaded: a plain file needs twice what is still to come; a chunked one the
+  chunks still to come plus the unpacked bytes still to write; a pack rebuilt from instructions the instructions' room
+  plus the whole new pack. It is counted again when a rebuild turns to the whole pack.
 
 ## The release notes ("What's new")
 
