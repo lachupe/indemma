@@ -10,11 +10,12 @@ verification: {"scenario": "Lent cave walls do not dress an elven tower, and a g
 topic_plan: "self"
 fast_check: "tests/test_tower_bodies.py"
 deep_check: "tests/tower_bodies_smoke.gd"
-implementers: ["bugs-towns"]
 stage: "in-progress"
 branch: "mapedit/towns-bake-0102"
 worktree: "mume3d-bugs-towns-0102"
 assignment: {"session": "bugs-towns", "name": "bugs-towns", "machine": "archalpha", "worktree": "mume3d-bugs-towns-0102", "branch": "mapedit/towns-bake-0102", "started": "2027-01-02T09:17:51Z"}
+implementers: ["bugs-towns"]
+review: {"reviewer": "indemma-reviewer agent (towns)", "model": "claude-opus-5-6", "day": "2027-01-02", "sha": "643d1fd9ab", "verdict": "land", "check": ["test_tower_bodies.py"], "source": "storage/topics/bugfix-0102/towns/review.md", "topic": {}, "recorded_by": "unregistered"}
 ---
 
 # FIX.2529 — Grey Havens: the tower house of A Large Foyer (1649, 1704) is clad in rough cave rock outside, beside 1644
@@ -62,3 +63,14 @@ Blockers / unverified: <explicit, or none>
 ## Cause 2027-01-02
 
 The walls reading of 1649 and 1704 is hewn_rock lent by the cellar 17870 under them (how.walls = building). tower_bodies.py did not know the havens kits, so it clad the tower with that reading and put battlements on it, and it closed the top over 1704 with stone although elven_roofs.json gives it glass. Now a havens tower with no walls stated in its own words is plaster without battlements, and a top room with a glass ceiling gets glass outside over a closed floor.
+
+## Independent review 2027-01-02 · 643d1fd9ab · indemma-reviewer agent (towns)
+
+- reviewer: indemma-reviewer agent (towns)
+- model: claude-opus-5-6
+- day: 2027-01-02
+- sha: 643d1fd9ab
+- verdict: land
+- check: test_tower_bodies.py
+- source: storage/topics/bugfix-0102/towns/review.md
+- recorded_by: unregistered
