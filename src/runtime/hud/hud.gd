@@ -111,6 +111,7 @@ var frame_effects := CharacterEffects.new()
 var stats := StatsBar.new()
 var messages := FloatingMessages.new()
 var _layout_once := LayoutOnce.new(layout, "hud")
+var pieces: Array[HudInputs] = []
 var console: ConsolePanel
 var session_open: Callable
 var panels_shown: bool = true
@@ -707,6 +708,11 @@ func process_frame_work(delta: float) -> void:
 	notice_left = maxf(notice_left - delta, 0.0)
 	refresh_console()
 	step_room(delta)
+	var at: int = 0
+	while at < pieces.size():
+		if pieces[at].process_mode != Node.PROCESS_MODE_DISABLED:
+			pieces[at].look(delta)
+		at += 1
 
 func room_target() -> float:
 	var least: float = info.get_combined_minimum_size().y

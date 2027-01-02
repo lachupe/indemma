@@ -23,6 +23,7 @@ signal picked(old: int, id: int)
 signal shown_changed(old: int, id: int)
 signal selection_changed(info: Dictionary)
 signal target_changed
+signal fight_changed
 
 var shown: int = -1
 var selected: int = -1
@@ -31,7 +32,11 @@ var target_kind: StringName = KIND_NONE
 var target_object: Dictionary = {}
 var target_at: float = -INF
 var own_pick: bool = false
-var lost: bool = false
+var lost: bool = false:
+	set(value):
+		if value != lost:
+			lost = value
+			fight_changed.emit()
 var aimed: Dictionary = {}
 var label_press: CommandPress = null
 var label_word: String = ""
@@ -41,17 +46,67 @@ var _last_word: String = ""
 var pick_clock: Callable = func() -> float: return Time.get_ticks_msec() / 1000.0
 var _quiet_since: float = -1.0
 
-var chars: RoomChars
-var vitals: CharVitals
+var chars: RoomChars:
+	set(value):
+		if is_instance_valid(chars):
+			chars.people_changed.disconnect(_told)
+			chars.people_drawn.disconnect(_told)
+		chars = value
+		if chars != null:
+			chars.people_changed.connect(_told)
+			chars.people_drawn.connect(_told)
+		fight_changed.emit()
+var vitals: CharVitals:
+	set(value):
+		if is_instance_valid(vitals):
+			vitals.vitals_changed.disconnect(_told)
+			vitals.status_changed.disconnect(_told)
+			vitals.character_named.disconnect(_told)
+		vitals = value
+		if vitals != null:
+			vitals.vitals_changed.connect(_told)
+			vitals.status_changed.connect(_told)
+			vitals.character_named.connect(_told)
+		fight_changed.emit()
 var occupants: RoomOccupants
-var sides: FightSides
-var group: GroupState
+var sides: FightSides:
+	set(value):
+		if is_instance_valid(sides):
+			sides.changed.disconnect(_told)
+		sides = value
+		if sides != null:
+			sides.changed.connect(_told)
+		fight_changed.emit()
+var group: GroupState:
+	set(value):
+		if is_instance_valid(group):
+			group.member_joined.disconnect(_told)
+			group.member_updated.disconnect(_told)
+			group.member_left.disconnect(_told)
+			group.group_reset.disconnect(_told)
+			group.departure_changed.disconnect(_told)
+		group = value
+		if group != null:
+			group.member_joined.connect(_told)
+			group.member_updated.connect(_told)
+			group.member_left.connect(_told)
+			group.group_reset.connect(_told)
+			group.departure_changed.connect(_told)
+		fight_changed.emit()
 var feed: CombatFeed
 var actor: EntityView
 var player_words: Callable = Callable()
 
 func pick_now() -> float:
 	return float(pick_clock.call())
+
+func _init() -> void:
+	picked.connect(_told)
+	target_changed.connect(_told)
+	selection_changed.connect(_told)
+
+func _told(_first: Variant = null, _second: Variant = null, _third: Variant = null) -> void:
+	fight_changed.emit()
 
 func state_words() -> String:
 	return str(player_words.call()) if player_words.is_valid() else ""
@@ -88,6 +143,7 @@ func _pick(id: int, own: bool, now_lost: bool) -> void:
 	target_object = {}
 	target_at = pick_now() if id >= 0 else -INF
 	if id == selected:
+		fight_changed.emit()
 		if had_object:
 			target_changed.emit()
 		return
@@ -136,6 +192,7 @@ func show(id: int) -> void:
 		shown_changed.emit(old, id)
 	if id != old or prev_kind != StringName(str(selection.get("kind", ""))):
 		selection_changed.emit(selection)
+	fight_changed.emit()
 
 func select_self() -> void:
 	var old: int = shown

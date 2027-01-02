@@ -121,9 +121,8 @@ func _init() -> void:
 		_views[tab].label.install_effect(HighlightPulse.new())
 	live.install_effect(HighlightPulse.new())
 	inputs = HudInputs.on(self, &"features.console_panel", sync_bars)
-	inputs.follow(func() -> Object: return transcript.get_v_scroll_bar() if is_instance_valid(transcript) else null,
-		["changed", "value_changed"])
-	inputs.fact(func() -> Variant: return [visible, expanded, split, channel])
+	hear_scroll(null, transcript)
+	visibility_changed.connect(inputs.touch)
 
 func _ready() -> void:
 	var monospace: Font = HudStyle.monospace()
@@ -1372,6 +1371,7 @@ func show_channel(tab: String) -> void:
 		tabs.current_tab = CHANNELS.find(tab)
 	mark_unread(tab, false)
 	transcript.visible = false
+	hear_scroll(transcript, _views[tab].label)
 	transcript = _views[tab].label
 	transcript.visible = true
 	set_split(not transcript.scroll_following)
@@ -1399,6 +1399,7 @@ func set_expanded(on: bool) -> void:
 	if expanded == on:
 		return
 	expanded = on
+	inputs.touch()
 	ground_style()
 	update_expand_button()
 	show_wanted()
@@ -1542,6 +1543,13 @@ func on_left_bar(value: float) -> void:
 	bar.value = value
 	follow_if_at_end()
 
+func hear_scroll(was: RichTextLabel, now: RichTextLabel) -> void:
+	if is_instance_valid(was):
+		inputs.forget(was.get_v_scroll_bar().changed)
+		inputs.forget(was.get_v_scroll_bar().value_changed)
+	inputs.hear(now.get_v_scroll_bar().changed)
+	inputs.hear(now.get_v_scroll_bar().value_changed)
+
 func sync_bars() -> void:
 	if is_instance_valid(transcript) and visible:
 		sync_left_bar()
@@ -1569,6 +1577,7 @@ func set_split(on: bool) -> void:
 	if split == on:
 		return
 	split = on
+	inputs.touch()
 	divider.visible = on
 	live.visible = on
 	if on:

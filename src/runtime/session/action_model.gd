@@ -61,6 +61,7 @@ extends RefCounted
 signal changed(actions: PackedStringArray)
 ## The facts were taken again, whether or not an answer changed.
 signal updated
+signal revised
 ## A report of a wrong block was made (report_wrong_block()).
 signal reported(line: String)
 ## A press (press()) met a block or a useless answer: `answer` is state_of()'s with `action`, `target`, `sent`
@@ -132,9 +133,10 @@ var answer_seconds: float = 3.0
 var same_seconds: float = 1.5
 ## How many refusals of MUME's were heard, a sentence that came both ways counted once.
 var refusals_heard: int = 0
-## Counts up whenever an answer may have changed (the facts, a timed state, a refusal learnt or grown old): what a
-## control that keeps the answers it drew compares.
-var revision: int = 0
+var revision: int = 0:
+	set(value):
+		revision = value
+		revised.emit()
 ## The last answer `noticed` carried, for the report of a wrong block; empty for none.
 var last_notice: Dictionary = {}
 var report_prefix: String = "[action-rules]"

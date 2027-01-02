@@ -38,6 +38,7 @@ func _init() -> void:
 	_inputs.fact(driving)
 	_inputs.fact(func() -> Variant: return ctx.body.room() if ctx != null else "")
 	_inputs.fact(func() -> Variant: return ctx != null and ctx.session.gate.in_fight_self())
+	_inputs.process_mode = Node.PROCESS_MODE_DISABLED
 
 func bind(contexts: Contexts, subjects: ThingCard, runner: Callable) -> void:
 	ctx = contexts
@@ -88,6 +89,8 @@ func open() -> bool:
 	_room = ctx.body.room()
 	_camera_at = camera_transform()
 	visible = true
+	_inputs.process_mode = Node.PROCESS_MODE_INHERIT
+	_inputs.touch()
 	place()
 	return true
 
@@ -95,6 +98,7 @@ func close() -> void:
 	if not visible:
 		return
 	visible = false
+	_inputs.process_mode = Node.PROCESS_MODE_DISABLED
 	shown = ""
 
 func camera_transform() -> Transform3D:

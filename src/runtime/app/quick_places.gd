@@ -13,9 +13,9 @@ var _laid: Dictionary[String, Array] = {}
 func start(on_bar: QuickButtons, room: Callable) -> void:
 	bar = on_bar
 	inputs = HudInputs.on(bar, &"hud.quick_places", sync)
-	inputs.follow(func() -> Object: return bar, ["cleared"])
-	inputs.follow(chars, ["occupant_added", "occupant_updated", "occupant_removed", "occupants_reset"])
-	inputs.follow(objects, ["objects_changed"])
+	inputs.hear(bar.cleared)
+	inputs.fact(people)
+	inputs.fact(things)
 	inputs.fact(is_playing)
 	inputs.fact(room)
 
@@ -25,6 +25,20 @@ func release() -> void:
 	names_of = Callable()
 	chars = Callable()
 	objects = Callable()
+
+func people() -> RoomChars:
+	var found: Variant = chars.call() if chars.is_valid() else null
+	var now: RoomChars = found if is_instance_valid(found) else null
+	if now != null:
+		inputs.hear(now.people_changed)
+	return now
+
+func things() -> GroundItems:
+	var found: Variant = objects.call() if objects.is_valid() else null
+	var now: GroundItems = found if is_instance_valid(found) else null
+	if now != null:
+		inputs.hear(now.objects_changed)
+	return now
 
 func is_playing() -> bool:
 	var now: bool = playing.is_valid() and playing.call()

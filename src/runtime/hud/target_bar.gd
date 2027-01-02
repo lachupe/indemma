@@ -23,9 +23,11 @@ var group: GroupState
 var pk_switch: PkSwitch = null
 var bindings: InputBindings:
 	set(value):
+		if bindings != null and inputs != null:
+			inputs.forget(bindings.laid_changed)
 		bindings = value
-		if inputs != null:
-			inputs.touch()
+		if bindings != null and inputs != null:
+			inputs.hear(bindings.laid_changed)
 const COMMANDS: Dictionary[StringName, String] = {
 	&"flee": "flee", LOOK: "look", &"attack": "kill $target", &"assist": "#assist", &"save": "#rescue worst", &"rescue": "#rescue",
 	&"label.target": "#target label", &"target.label.a": "#target a", &"target.label.b": "#target b",
@@ -93,15 +95,8 @@ func _init() -> void:
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(row)
 	inputs = HudInputs.on(self, &"hud.target_bar", refresh)
-	inputs.follow_fight(func() -> Object: return targets)
-	inputs.follow(func() -> Object: return model, ["changed"])
 	inputs.fact(func() -> bool: return gate != null and gate.playing())
-	inputs.fact(func() -> int: return model.revision if model != null else -1)
-	inputs.fact(func() -> int: return bindings.laid if bindings != null else -1)
-	inputs.fact(func() -> Variant: return [targets.target_id(), targets.state_words()] if targets != null else null)
-	inputs.fact(func() -> Array: return [waiting("assist"), waiting("rescue")])
-	inputs.fact(pk_active)
-	inputs.fact(has_ff)
+	inputs.fact(func() -> String: return targets.state_words() if targets != null else "")
 	inputs.fact(target_view_state)
 	HudStyle.soft_button(flee, FLEE_TEXT)
 	flee.name = "Flee"
@@ -171,22 +166,32 @@ func full_width() -> float:
 	return width + (ground.get_margin(SIDE_LEFT) + ground.get_margin(SIDE_RIGHT) if ground != null else 0.0)
 
 func bind(source: TargetState, sender: Callable, session_gate: SessionGate, group_state: GroupState = null) -> void:
+	if targets != null:
+		inputs.forget(targets.fight_changed)
 	targets = source
+	if targets != null:
+		inputs.hear(targets.fight_changed)
 	send = sender
 	gate = session_gate
 	if gate != null and not gate.vitals_source.is_valid():
 		gate.vitals_source = func() -> CharVitals: return targets.vitals if targets != null else null
 	group = group_state
+	inputs.touch()
 	if targets != null and not targets.aim_refused.is_connected(on_aim_refused):
 		targets.aim_refused.connect(on_aim_refused)
 
 func bind_actions(source: ActionModel) -> void:
 	if model != null and model.noticed.is_connected(on_noticed):
 		model.noticed.disconnect(on_noticed)
+		inputs.forget(model.revised)
+		inputs.forget(model.changed)
 	model = source
 	if model != null:
 		model.noticed.connect(on_noticed)
+		inputs.hear(model.revised)
+		inputs.hear(model.changed)
 	_shown = ""
+	inputs.touch()
 
 func bind_pk(switch: PkSwitch) -> void:
 	pk_switch = switch
@@ -198,6 +203,7 @@ func pk_active() -> bool:
 	return pk_switch != null and pk_switch.active()
 
 func _on_pk_changed(_on: bool) -> void:
+	inputs.touch()
 	refresh()
 
 func allowed(action: StringName, facts: Dictionary = {}) -> bool:
@@ -289,6 +295,7 @@ func press_target(label: String) -> void:
 func bind_keys(table: InputBindings) -> void:
 	bindings = table
 	_shown = ""
+	inputs.touch()
 
 func _enter_tree() -> void:
 	var above: Node = get_parent()
@@ -328,7 +335,7 @@ func request_assist(word: String) -> void:
 	var facts: Dictionary = about(int(ally.get("id", -1))) if str(ally.get("word", "")) == word else {}
 	if not allowed(&"assist", facts if facts.has("id") else {"kind": "ally"}):
 		return
-	if CommandButton.send(assist, dispatch.bind("assist " + word)):
+	if sent(assist, dispatch.bind("assist " + word)):
 		refresh()
 
 func press_rescue() -> void:
@@ -345,7 +352,7 @@ func request_rescue(word: String, facts: Dictionary = {}) -> void:
 		return
 	if not allowed(&"rescue", facts if not facts.is_empty() else {"kind": "ally"}):
 		return
-	if CommandButton.send(rescue_button(), dispatch.bind("rescue " + word)):
+	if sent(rescue_button(), dispatch.bind("rescue " + word)):
 		refresh()
 
 
@@ -414,7 +421,7 @@ func press_save() -> void:
 		return
 	if pk_active():
 		if not waiting("rescue") and allowed(&"rescue", rescue_about()):
-			if CommandButton.send(rescue_button(), dispatch.bind("rescue")):
+			if sent(rescue_button(), dispatch.bind("rescue")):
 				refresh()
 		return
 	var one: Dictionary = save_candidate()
@@ -432,6 +439,12 @@ func key_rescue_word() -> String:
 
 func rescue_button() -> Button:
 	return buffer if buffer.visible and not save.visible else save
+
+func sent(button: Control, command: Callable) -> bool:
+	if not CommandButton.send(button, command):
+		return false
+	inputs.hear(CommandButton.joined(button).press.changed)
+	return true
 
 func waiting(key: String) -> bool:
 	return CommandButton.awaits(assist) if key == "assist" else CommandButton.awaits(save) or CommandButton.awaits(buffer)

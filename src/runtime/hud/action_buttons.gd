@@ -170,11 +170,19 @@ var door_source: Callable = Callable()
 var drag_allowed: Callable = Callable()
 var bindings: InputBindings:
 	set(value):
+		if bindings != null and inputs != null:
+			inputs.forget(bindings.laid_changed)
 		bindings = value
+		if bindings != null and inputs != null:
+			inputs.hear(bindings.laid_changed)
 		touched()
 var engine: CommandEngine:
 	set(value):
+		if is_instance_valid(engine) and inputs != null:
+			inputs.forget(engine.changed)
 		engine = value
+		if engine != null and inputs != null:
+			inputs.hear(engine.changed)
 		touched()
 var slots: Dictionary[int, int] = {}
 var casting_slot: bool = false:
@@ -485,14 +493,7 @@ func _init(which: String = "skills") -> void:
 		first_slot = 1 + 2 * 6
 	visible = false
 	inputs = HudInputs.on(self, &"hud.action_buttons", update)
-	inputs.follow_fight(func() -> Object: return targets)
-	inputs.follow(func() -> Object: return model, ["changed"])
-	inputs.follow(func() -> Object: return known, ["changed"])
-	inputs.follow(func() -> Object: return engine, ["changed"])
 	inputs.fact(playing)
-	inputs.fact(character)
-	inputs.fact(func() -> int: return model.revision if model != null else -1)
-	inputs.fact(func() -> int: return bindings.laid if bindings != null else -1)
 	load_table()
 
 func load_table() -> void:
@@ -606,7 +607,12 @@ static func short_of(entry: Dictionary) -> String:
 	return (word if word.length() <= WHOLE_LETTERS else word.left(CUT_LETTERS)).capitalize()
 
 func bind(source: TargetState, sender: Callable, session_gate: SessionGate) -> void:
+	if targets != null:
+		inputs.forget(targets.fight_changed)
 	targets = source
+	if targets != null:
+		inputs.hear(targets.fight_changed)
+	touched()
 	send = sender
 	gate = session_gate
 	if gate != null and not gate.vitals_source.is_valid():
@@ -615,10 +621,15 @@ func bind(source: TargetState, sender: Callable, session_gate: SessionGate) -> v
 func bind_actions(source: ActionModel) -> void:
 	if model != null and model.noticed.is_connected(on_noticed):
 		model.noticed.disconnect(on_noticed)
+		inputs.forget(model.revised)
+		inputs.forget(model.changed)
 	model = source
 	if model != null:
 		model.noticed.connect(on_noticed)
+		inputs.hear(model.revised)
+		inputs.hear(model.changed)
 	_asked = ""
+	touched()
 
 func touched() -> void:
 	if inputs != null:
@@ -1171,10 +1182,13 @@ func use_command(entry: Dictionary) -> void:
 func bind_skills(source: KnownSkills) -> void:
 	if known != null and known.changed.is_connected(rebuild):
 		known.changed.disconnect(rebuild)
+		inputs.forget(known.changed)
 	known = source
+	touched()
 	if known == null:
 		return
 	known.changed.connect(rebuild)
+	inputs.hear(known.changed)
 	if add == null:
 		add = Button.new()
 		HudStyle.soft_button(add, ADD_WORD)
@@ -1196,6 +1210,7 @@ func bind_skills(source: KnownSkills) -> void:
 func open_profile(with: ProfileStore, chosen: Dictionary) -> void:
 	store = with
 	profile = chosen
+	touched()
 	rebuild()
 
 func one() -> String:

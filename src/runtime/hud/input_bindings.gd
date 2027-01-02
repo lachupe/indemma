@@ -1,6 +1,8 @@
 class_name InputBindings
 extends RefCounted
 
+signal laid_changed
+
 const DIALOG: String = "dialog"
 const TEXT: String = "text"
 const LINE: String = "line"
@@ -178,7 +180,10 @@ static func normal(command: String) -> String:
 var group_of: Callable = Callable()
 ## Whether developer commands answer: only while the developer options are on.
 var developer: bool = true
-var laid: int = 0
+var laid: int = 0:
+	set(value):
+		laid = value
+		laid_changed.emit()
 ## key ("context|Input") -> {"command", "source", "spec"}, in the order the layers gave them.
 var _bound: Dictionary[String, Dictionary] = {}
 var _chords: Dictionary[String, Array] = {}

@@ -53,12 +53,7 @@ func _init() -> void:
 		if doors != null and playing():
 			doors.toggle_actions())
 	_inputs = HudInputs.on(self, &"hud.variables_line", refresh)
-	_inputs.follow_fight(func() -> Object: return targets)
 	_inputs.fact(playing)
-	_inputs.fact(func() -> Variant:
-		if targets == null:
-			return null
-		return [targets.selection_kind(), targets.selection_title(), targets.target_kind, targets.target_title()])
 	_inputs.fact(func() -> Variant:
 		if doors == null or doors.model == null:
 			return null
@@ -66,27 +61,15 @@ func _init() -> void:
 	hide()
 
 func bind(source: TargetState, door_actions: DoorRow, session_gate: SessionGate) -> void:
-	if targets != null and targets != source:
-		if targets.selection_changed.is_connected(_on_selection_or_target):
-			targets.selection_changed.disconnect(_on_selection_or_target)
-		if targets.target_changed.is_connected(_on_target_changed):
-			targets.target_changed.disconnect(_on_target_changed)
+	if targets != null:
+		_inputs.forget(targets.fight_changed)
 	targets = source
 	if targets != null:
-		if not targets.selection_changed.is_connected(_on_selection_or_target):
-			targets.selection_changed.connect(_on_selection_or_target)
-		if not targets.target_changed.is_connected(_on_target_changed):
-			targets.target_changed.connect(_on_target_changed)
+		_inputs.hear(targets.fight_changed)
 	doors = door_actions
 	gate = session_gate
 	_inputs.touch()
 	refresh()
-
-func _on_selection_or_target(_info: Dictionary) -> void:
-	_inputs.touch()
-
-func _on_target_changed() -> void:
-	_inputs.touch()
 
 func playing() -> bool:
 	return gate != null and gate.playing()
