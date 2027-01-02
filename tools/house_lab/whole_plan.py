@@ -534,7 +534,7 @@ def laid(name: str, form: dict, body: Body, front: str, ways: list[Way], kept: l
             raise NoPlan(f"gable_light is {choice(form, 'gable_light')!r}: the next room stands against this wall")
         roof = open_roof.lit(roof, body, choice(form, "gable_light"), tall, choice(form, "roof_pitch"))
     if "roof_kept" in form:
-        roof = elven_front.covered(name, body, tall, ridge_of(form, front), {"material": board_of(wall["material"]), "colour": wall["colour"]}, roof)
+        roof = elven_front.covered(name, body, tall, ridge_of(form, front), {"material": board_of(wall["material"]), "colour": wall["colour"]}, roof, choice(form, "hearth", ""))
     if "entrance" in form:
         elven_front.joinery(choice(form, "entrance"), ground)
         for way in ways:

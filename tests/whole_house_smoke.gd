@@ -13,6 +13,9 @@ const FRAME_REACH: float = 0.6
 const CENTIMETRE: float = 0.01
 const TILES: float = SidePieces.TILE
 const LOG: String = "vale_log"
+const DRAPE: String = "drape"
+const ON_WALL: Array[String] = ["spice_shelf", "shelf_support", DRAPE]
+const MILLIMETRE: float = 0.001
 const CASING: float = 0.3
 const STANDS_IN: float = 0.05
 const WALL_ZONE: float = 1.0
@@ -373,24 +376,64 @@ func poured(plan: Dictionary, rows: Array, across: Vector3, normal: Vector3) -> 
 	return flat
 
 func wall_faces(room: String, plan: Dictionary, walls: PackedVector3Array) -> PackedVector3Array:
-	var kept := walls
+	var bounds: Array[AABB] = []
+	var corners: Array[PackedVector3Array] = []
+	var due := 0
+	var people := WholeHouse.inside_of(plan).grow((EntityView.BODY_WIDTH * 0.5 - WholeHouse.BODY_IN) * BuildingIndex.drawn_at(plan))
 	for row: Dictionary in TypedRead.arr(plan, "miniature_ground"):
-		if TypedRead.text(row, "part") not in ["spice_shelf", "shelf_support"] or TypedRead.text(row, "shape") != "box":
+		if TypedRead.text(row, "part") not in ON_WALL or TypedRead.text(row, "shape") not in ["box", "hull"]:
 			continue
-		var local := HouseKitCrown.piece_pose(row, Vector3.ZERO).affine_inverse()
-		var half := HouseKitParts.point(row, "size") * 0.5
-		var rest := PackedVector3Array()
-		for start: int in range(0, kept.size(), 3):
-			var shelf := true
-			for i: int in range(start, start + 3):
-				if (local * kept[i]).abs().distance_to(half) > 0.001:
-					shelf = false
-					break
-			if not shelf:
-				rest.append_array(kept.slice(start, start + 3))
-		check_eq(kept.size() - rest.size(), 36, "room %s: the twelve box triangles of %s are present once" % [room, row["key"]])
-		kept = rest
+		var piece := piece_corners(row)
+		var bound := AABB(piece[0], Vector3.ZERO)
+		for corner: Vector3 in piece:
+			bound = bound.expand(corner)
+		corners.append(piece)
+		bounds.append(bound.grow(MILLIMETRE))
+		due += piece_triangles(row) * 3
+		if TypedRead.text(row, "part") == DRAPE:
+			var hangs := Rect2(bound.position.x, bound.position.z, bound.size.x, bound.size.z)
+			check(not people.intersects(hangs), "room %s: %s hangs clear of people along the wall, at %s of %s" % [room, row["key"], hangs, people])
+	if corners.is_empty():
+		return walls
+	var kept := PackedVector3Array()
+	for start: int in range(0, walls.size(), 3):
+		var face := walls.slice(start, start + 3)
+		if not lies_on_piece(face, bounds, corners):
+			kept.append_array(face)
+	check_eq(walls.size() - kept.size(), due, "room %s: the triangles of the shelves and drapes on its walls are present once" % room)
 	return kept
+
+func piece_corners(row: Dictionary) -> PackedVector3Array:
+	var found := PackedVector3Array()
+	if TypedRead.text(row, "shape") == "box":
+		var size := HouseKitParts.point(row, "size")
+		for at: int in 8:
+			found.append(AABB(size * -0.5, size).get_endpoint(at))
+	else:
+		for at: Array in TypedRead.arr(row, "points"):
+			found.append(Vector3(TypedRead.num_of(at[0]), TypedRead.num_of(at[1]), TypedRead.num_of(at[2])))
+	return HouseKitCrown.piece_pose(row, Vector3.ZERO) * found
+
+func piece_triangles(row: Dictionary) -> int:
+	if TypedRead.text(row, "shape") == "box":
+		return 12
+	var count := 0
+	for face: Array in TypedRead.arr(row, "faces"):
+		count += face.size() - 2
+	return count
+
+func lies_on_piece(face: PackedVector3Array, bounds: Array[AABB], corners: Array[PackedVector3Array]) -> bool:
+	for at: int in bounds.size():
+		if bounds[at].has_point(face[0]) and bounds[at].has_point(face[1]) and bounds[at].has_point(face[2]) \
+				and Array(face).all(func(point: Vector3) -> bool: return is_corner(point, corners[at])):
+			return true
+	return false
+
+func is_corner(point: Vector3, corners: PackedVector3Array) -> bool:
+	for corner: Vector3 in corners:
+		if point.distance_to(corner) <= MILLIMETRE:
+			return true
+	return false
 
 func check_bounds(room: String, side: int, plan: Dictionary, walls: PackedVector3Array) -> void:
 	var where := "room %s %s" % [room, Grid.SIDES[side]]
@@ -690,6 +733,8 @@ func check_things(room: String, plan: Dictionary, view: MapRoomView) -> void:
 		check(not WholeHouse.before_glass(view, {"position": at}, 0.0), "room %s: %s stands before a window, at %s" % [room, record["name"], at])
 		if not dims.is_equal_approx(Vector2.ONE):
 			check_off_glass(room, view, record, dims)
+	if WholeHouse.is_small(map, room):
+		check_drawn_to_walls(room, plan, WholeHouse.metres_per_unit(map, room))
 	if not dims.is_equal_approx(Vector2.ONE):
 		check_glass_kept(room, plan, view, dims)
 	for layout: Node in view.get_children():
@@ -715,6 +760,19 @@ func check_off_glass(room: String, view: MapRoomView, record: Dictionary, dims: 
 			check(stands.dot(ahead) + radius < wall - WholeHouse.GLASS_NEAR or aside >= radius,
 				"room %s: %s stands before the %s window, %.2f m from the middle and %.2f m beside the glass" % [room, record["name"], Grid.SIDES[side], stands.dot(ahead), aside])
 
+func check_drawn_to_walls(room: String, plan: Dictionary, metres: Vector2) -> void:
+	for side: int in Grid.SIDES.size():
+		var normal := RectIndex.side_normal(side)
+		var unit := metres.x if absf(normal.x) > 0.5 else metres.y
+		var line := minf(BuildingIndex.reach_of(TypedRead.arr(plan, WholeHouse.INSIDE), normal), WholeHouse.INNER * unit)
+		var drawn := WholeHouse.drawn_in(plan, normal * WholeHouse.INNER)
+		check(absf(drawn.dot(normal) * unit - line) <= CENTIMETRE, "room %s %s: what stands at the wall of the cell is drawn at %.2f m, the wall of the small house stands at %.2f" % [room, Grid.SIDES[side], drawn.dot(normal) * unit, line])
+		check(WholeHouse.drawn_from(plan, drawn).is_equal_approx(normal * WholeHouse.INNER), "room %s %s: a place in the small house leads back to its slot" % [room, Grid.SIDES[side]])
+
+func slot_at(plan: Dictionary, metres: Vector3, stretch: Vector3) -> Dictionary:
+	var at := metres / stretch
+	return {"position": WholeHouse.drawn_from(plan, at) if TypedRead.flag(plan, BuildingIndex.SMALL) else at}
+
 func check_glass_kept(room: String, plan: Dictionary, view: MapRoomView, dims: Vector2) -> void:
 	var stretch := Vector3(dims.x, 1.0, dims.y)
 	var panes := 0
@@ -726,8 +784,8 @@ func check_glass_kept(room: String, plan: Dictionary, view: MapRoomView, dims: V
 			panes += 1
 			var middle := near + across * pane.get_center().x
 			var aside := middle + across * pane.size.x
-			check(WholeHouse.before_glass_drawn(view, {"position": middle / stretch}, 0.0), "room %s: a spot under the %s window is kept free" % [room, Grid.SIDES[side]])
-			check(not WholeHouse.before_glass_drawn(view, {"position": aside / stretch}, 0.0), "room %s: a spot beside the %s window may be used" % [room, Grid.SIDES[side]])
+			check(WholeHouse.before_glass_drawn(view, slot_at(plan, middle, stretch), 0.0), "room %s: a spot under the %s window is kept free" % [room, Grid.SIDES[side]])
+			check(not WholeHouse.before_glass_drawn(view, slot_at(plan, aside, stretch), 0.0), "room %s: a spot beside the %s window may be used" % [room, Grid.SIDES[side]])
 	print("glass: room %s, %d windows" % [room, panes])
 
 func check_fire_under_chimney(room: String, plan: Dictionary, view: MapRoomView) -> void:
@@ -828,7 +886,7 @@ func footprints(view: MapRoomView) -> Array[Dictionary]:
 			var floor_height := DrawnGround.in_room(view, view.basis.inverse() * middle)
 			if high - floor_height <= FLAT or low - floor_height >= OVERHEAD:
 				continue
-			found.append({"name": str(holder.get_meta("name", holder.name)), "hull": Geometry2D.convex_hull(spots)})
+			found.append({"name": str(holder.get_meta("name", holder.name)), "hull": Geometry2D.convex_hull(spots), "hung": holder.has_meta("hung")})
 	return found
 
 func away(point: Vector2, hull: PackedVector2Array) -> float:
@@ -919,11 +977,17 @@ func check_layout(room: String, plan: Dictionary, view: MapRoomView) -> void:
 	var things := footprints(view)
 	var spare := INF
 	var scale := BuildingIndex.drawn_at(plan)
-	check(not WholeHouse.is_small(map, room) or dims == Vector2.ONE or scale < 1.0, "room %s: a small house stands in a room of one cell or is drawn smaller, this one is %s" % [room, dims])
+	var body := WholeHouse.inside_of({WholeHouse.INSIDE: plan["body"]})
 	for thing: Dictionary in things:
 		var hull: PackedVector2Array = thing["hull"]
+		var middle := Vector2.ZERO
 		for point: Vector2 in hull:
+			middle += point / hull.size()
 			spare = minf(spare, minf(minf(point.x - inside.position.x, inside.end.x - point.x), minf(point.y - inside.position.y, inside.end.y - point.y)))
+		if TypedRead.flag(thing, "hung"):
+			check(inside.grow(STANDS_IN).has_point(middle), "room %s: %s hangs in the room, not in its wall, at %s of %s" % [room, thing["name"], middle, inside])
+			check(Array(hull).all(func(point: Vector2) -> bool: return body.has_point(point)), "room %s: %s comes through the wall it hangs on" % [room, thing["name"]])
+			continue
 		check(Array(hull).all(func(point: Vector2) -> bool: return inside.grow(STANDS_IN).has_point(point)), "room %s: %s reaches outside the walls" % [room, thing["name"]])
 	var spots := PackedVector2Array([Vector2.ZERO])
 	for pair: Array in WayRecords.sides_of(map, room):

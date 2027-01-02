@@ -299,6 +299,11 @@ def old_lids(world, bare=frozenset()):
     return found
 
 
+def still_old(rooms, whole):
+    """The rooms the one front of a place is charged to: those without a whole house, or all of them where none is left."""
+    return [room for room in rooms if room not in whole] or rooms
+
+
 def draws(world, folder, whole, bare=frozenset()):
     found = collections.defaultdict(set)
     walls = Walls(world, folder)
@@ -309,7 +314,7 @@ def draws(world, folder, whole, bare=frozenset()):
         found[room].add(kind)
     for row in house_drawers.icons(world):
         if row["drawer"] in KINDS and row["drawer"] != "legend_home":
-            for room in row["rooms"]:
+            for room in still_old(row["rooms"], whole):
                 found[room].add(row["drawer"])
     for room, old in legend_homes(world).items():
         if old:

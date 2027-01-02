@@ -35,6 +35,16 @@ class OldPlacesOfThisWorld(unittest.TestCase):
 
 
 class OldPlacesList(unittest.TestCase):
+    def test_the_front_of_a_place_is_charged_to_its_rooms_without_a_whole_house(self):
+        for whole, want in ((set(), ["1", "2"]), ({"1"}, ["2"]), ({"1", "2"}, ["1", "2"])):
+            with self.subTest(whole=whole):
+                self.assertEqual(old_kit.still_old(["1", "2"], whole), want, "a front that only whole houses are left to answer for stays on the list")
+
+    def test_no_whole_house_is_on_the_list(self):
+        with open(os.path.join(ROOT, "data", "house_kit", "whole_houses.json"), encoding="utf-8") as handle:
+            whole = {str(room) for house in json.load(handle)["houses"] for room in house["rooms"]}
+        self.assertEqual(sorted(whole & old_kit.listed_in(ROOT).keys()), [])
+
     def test_a_place_leaves_the_list_and_never_joins_it(self):
         row = {"group": "houses", "draws": ["house_walls", "roof_older"]}
         listed = {"1": row, "2": {"group": "forts", "draws": ["roof_stays"]}}

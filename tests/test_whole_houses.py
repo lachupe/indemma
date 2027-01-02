@@ -32,6 +32,7 @@ ROOFING = {"roof_plane", "gable", "thatch_eave", "mono_wall"}
 GLASS = "glass"
 CENTIMETRE = 0.01
 CELL_EDGE = 8.0
+PIPE_BEHIND, PIPE_ASIDE, PIPE_THICK = 0.38, 0.22, 0.07
 LEAF = re.compile(r"leaf|barn-door/(left|right)|stable-door/(left|right)")
 WOOD = r"wood|plank|board|log"
 SAYS = {
@@ -661,6 +662,31 @@ class WholeHouses(unittest.TestCase):
                     self.assertTrue(form["hearth"].get("words") or form["hearth"].get("drawn"))
                     x, z = plan["hearth"]["at"]
                     self.assertLess(max(abs(stacks[0]["origin"][0] - x), abs(stacks[0]["origin"][2] - z)), 0.9)
+
+    def test_the_pipe_of_a_stove_at_the_hearth_rises_inside_the_stack(self):
+        looked = 0
+        for room, plan in self.plans.items():
+            if "hearth" not in plan or "stove_depth" in plan["hearth"]:
+                continue
+            stack = checks.extents(next(row for row in plan["placements"] if row["part"] == "chimney"))
+            lies, sign = SIDES[plan["hearth"]["side"]]
+            at = 0 if lies else 2
+            fire = (plan["hearth"]["at"][0], 0.0, plan["hearth"]["at"][1])
+            out = sorted(sign * (stack[end] - fire[at]) for end in (at, at + 3))
+            across = [stack[2 - at] - fire[2 - at], stack[5 - at] - fire[2 - at]]
+            looked += 1
+            with self.subTest(room=room):
+                self.assertLessEqual(out[0], PIPE_BEHIND - PIPE_THICK)
+                self.assertGreaterEqual(out[1], PIPE_BEHIND + PIPE_THICK)
+                self.assertLessEqual(across[0], -PIPE_ASIDE - PIPE_THICK)
+                self.assertGreaterEqual(across[1], PIPE_ASIDE + PIPE_THICK)
+        self.assertGreater(looked, 0)
+
+    def test_a_carved_piece_is_drawn_by_its_points(self):
+        for room, plan in self.plans.items():
+            for row in plan["placements"] + plan["miniature_ground"]:
+                if "points" in row:
+                    self.assertIn(row["shape"], ("hull", "profile"), f"{room}: {row['key']}")
 
     def test_no_window_stands_behind_the_hearth_or_the_shelves(self):
         for room, plan in self.plans.items():

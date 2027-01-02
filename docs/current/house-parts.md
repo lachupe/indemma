@@ -617,7 +617,7 @@ A building seen from open ground takes one of two footings (`plot_house.py`):
   `puddle` (`{"at": [x, z], "wide": w}`) lays standing water in a wet rim on an earthen floor (`tools/house_lab/floor_water.py`); one under a wall or before a way is an error.
   The lean-to of the practice yard (21421) is a course of `fort_courts.json`, made by `tools/house_lab/yard_shelter.py` from the stable's west wall. `tests/test_shabby_well_pair.py`.
   `roof_kept` (`elven_roof`) leaves a home its own share of the village roof of the elves instead of a roof of its own: every piece stays as the village has it, only the gable takes the colour of the walls, and `tall` has to meet
-  the roof's underside. It takes no other roof work, ceiling, sign or beams; a hearth gets a slim stack. `entrance` (`forked` or `leafed`, with the leaf of a house) carves the doorway: an arched head in the plane of the leaves, which swing
+  the roof's underside. It takes no other roof work, ceiling, sign or beams; a hearth gets a slim stack, its face towards the room where the full chimney has it, so that the pipe of a stove still rises into it. `entrance` (`forked` or `leafed`, with the leaf of a house) carves the doorway: an arched head in the plane of the leaves, which swing
   both ways, and two forked posts or two leafed stems beside the way; all timber of the home takes the entrance's tone. `drapes` (`{"colours": [...]}`) hangs a tied pair at each window within, one colour a window in turn.
   `tools/house_lab/elven_front.py`, `tests/test_elven_front.py`.
 - **Whole house in a shared place**: a room of a village or a street takes a whole house by one hand row in `shared` of `data/house_kit/whole_forms.json`, beside its form: its stable key (`rooms`),

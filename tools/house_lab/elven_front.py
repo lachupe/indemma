@@ -47,7 +47,7 @@ def share(room: str) -> list[dict]:
     return [{**row, "key": f"roof/{row['key']}"} for row in roofs()[room]["placements"]]
 
 
-def covered(room: str, body, tall: float, axis: str, wall: dict, made: list[dict]) -> list[dict]:
+def covered(room: str, body, tall: float, axis: str, wall: dict, made: list[dict], hearth: str) -> list[dict]:
     """Its share of the village roof in place of its own, the gables on its walls and in their covering, and only the head of its chimney over the slope."""
     rows = share(room)
     slopes = [dict(row, local={"origin": row["origin"]}) for row in rows if row["part"] == "roof_plane"]
@@ -56,7 +56,7 @@ def covered(room: str, body, tall: float, axis: str, wall: dict, made: list[dict
         under = min(cut[0] for row in slopes if (cut := checks.hull_section(row, spot[0], spot[2])))
         if not 0.0 <= under - tall <= SEAT:
             raise NoPlan(f"{room}: tall is {tall:g}: the village roof passes the {side} wall at {under:.2f} m")
-    return [standing(row, tall, wall) if row["part"] == "gable" else row for row in rows] + chimney(made, rows)
+    return [standing(row, tall, wall) if row["part"] == "gable" else row for row in rows] + chimney(made, rows, hearth)
 
 
 def standing(row: dict, tall: float, wall: dict) -> dict:
@@ -64,13 +64,15 @@ def standing(row: dict, tall: float, wall: dict) -> dict:
     return moulded({**row, **wall}, *hull.cut(points, row["faces"], [(0.0, -1.0, 0.0, SEAT - tall)]))
 
 
-def chimney(made: list[dict], roof: list[dict]) -> list[dict]:
-    """A slim stack where the chimney of the house would come through the village roof."""
+def chimney(made: list[dict], roof: list[dict], hearth: str) -> list[dict]:
+    """A slim stack where the chimney of the house would come through the village roof. It keeps that chimney's face towards the room, for the pipe of a stove rises close behind it."""
     held = {row["part"]: row for row in made if row["part"].startswith("chimney")}
     if not held:
         return []
     stack = held["chimney"]
-    x, _, z = stack["origin"]
+    along, sign, _ = SIDES[hearth]
+    at, inward = (0 if along == "x" else 2), sign * (stack["size"][0] - STACK) / 2
+    x, _, z = (round(v - inward, 4) if i == at else v for i, v in enumerate(stack["origin"]))
     through = next(c + px * x + pz * z for poly, (c, px, pz) in (roof_flashing.slope_of(row) for row in roof if row["part"] == "roof_plane") if hull.contains(poly, x, z))
     foot, top = through - STACK, through + STACK_OVER
     stack = {**stack, "origin": [x, round((foot + top) / 2, 4), z], "size": [STACK, round(top - foot, 4), STACK]}
@@ -81,7 +83,7 @@ def chimney(made: list[dict], roof: list[dict]) -> list[dict]:
 
 def shape(side: str, key: str, part: str, made: tuple, finish: tuple[str, str], role: str = "detail") -> dict:
     row = box(side, key, part, 0.0, 0.0, 0.0, (0.0, 0.0, 0.0), *finish, role=role)
-    return {**moulded(row, *made), "yaw": 0.0}
+    return {**moulded(row, *made), "shape": "hull", "yaw": 0.0}
 
 
 def slab(side: str, poly: list[tuple[float, float]], near: float, far: float) -> tuple:
