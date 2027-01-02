@@ -17380,7 +17380,6 @@
       "src/runtime/hud/login_dialog.gd",
       "src/runtime/hud/minimap.gd",
       "src/runtime/hud/mode_letters.gd",
-      "src/runtime/hud/order_bar.gd",
       "src/runtime/hud/peeks.gd",
       "src/runtime/hud/quick_buttons.gd",
       "src/runtime/hud/quick_strip.gd",
