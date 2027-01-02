@@ -41,3 +41,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Decision of the user 2027-01-02
+
+The user, 2027-01-02, asked "How should the stair opening in the ceiling of 3863 look?": "Dim, not black. Soften the opening and fix the pale strip beside it". (Relayed by the lead session of the bug fixing track.) For 3863 this replaces the dark opening of 2027-01-01. That one came from two commits of FEAT.897, 4ea791f8d0 and 15c5398433; no ticket or ADR was found that holds it as a choice of the user or as a rule, so no ADR changes. The user spoke about 3863 only; the other rooms under the same rule wait for an answer.
