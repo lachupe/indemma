@@ -216,6 +216,18 @@
 			"added": "2027-01-02",
 			"notes": [
 				"Original geometry for temple-open-entrance.glb and library-open-entrance.glb reusing the honed Grey Havens stone material. Regenerate with python3 -m tools.house_lab.havens_open_entrances."
+			],
+			"files": [
+				{
+					"path": "assets/house_parts/havens_open/temple-open-entrance.glb",
+					"bytes": 164116,
+					"sha256": "243c78bef9cd9bf8092c2c33d8386cae26e84ec38b50fac86166b3dfb62e4fa8"
+				},
+				{
+					"path": "assets/house_parts/havens_open/library-open-entrance.glb",
+					"bytes": 144996,
+					"sha256": "9eb4f6a3969f8b259d9bc0fa029f8bfb59973eb6856eebcaf40c5d984594ddf3"
+				}
 			]
 		},
 		{

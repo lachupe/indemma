@@ -1545,8 +1545,6 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 						profile = HavensCarving.profile(facts, catalogue.layout, edge_rooms)
 					var hone := not profile.is_empty() and TypedRead.text(facts, "path").begins_with(HavensCarving.STONE)
 					material = material_of(shape, str(row[0]), cave_look(row[1], cave_rock, facts), int(row[2]), facts, hone)
-					if open_mesh != null:
-						profile = ""
 				layer.material_override = material
 				layer.set_meta("opaque_material", material)
 				DrawReach.cast(layer)

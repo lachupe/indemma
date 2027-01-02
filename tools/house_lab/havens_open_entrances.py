@@ -1,190 +1,349 @@
 from __future__ import annotations
 
-import argparse
+import json
 import math
-from itertools import pairwise
+import struct
 from pathlib import Path
 
-import numpy as np
-
-from tools.house_lab.log_parts import packed
-
 ROOT = Path(__file__).resolve().parents[2]
-FOLDER = ROOT / "assets" / "house_parts" / "havens_open"
-BAY_HALF = 2.05
-WALL_TOP = 4.15
-WALL_HALF_Z = 0.58
-OPEN_HALF = 0.85
-SPRING_Y = 3.12
-ARCH_RISE = 0.36
-UV_U0, UV_U1 = 0.34, 0.84
-UV_V0, UV_V1 = 0.04, 0.56
-LONG = {"x": 0, "y": 1, "z": 2}
+GATE_GLB = ROOT / "assets/house_parts/grey_havens/gate.glb"
+OUT_DIR = ROOT / "assets/house_parts/havens_open"
+
+UV_U0, UV_U1 = 0.34, 0.74
+UV_V0, UV_V1 = 0.04, 0.44
+
+
+def read_gate_base() -> tuple[list[tuple[float, float, float]], list[tuple[float, float, float]], list[tuple[float, float]], list[int]]:
+    raw = GATE_GLB.read_bytes()
+    jlen = struct.unpack_from("<I", raw, 12)[0]
+    doc = json.loads(raw[20:20 + jlen].decode("utf-8"))
+    body = raw[28 + jlen:]
+    prim = doc["meshes"][0]["primitives"][0]
+    accs = doc["accessors"]
+    bvs = doc["bufferViews"]
+
+    def read_vec(acc_idx: int, width: int) -> list[tuple[float, ...]]:
+        a = accs[acc_idx]
+        bv = bvs[a["bufferView"]]
+        off = bv.get("byteOffset", 0) + a.get("byteOffset", 0)
+        stride = bv.get("byteStride", width * 4)
+        fmt = f"<{width}f"
+        return [struct.unpack_from(fmt, body, off + i * stride) for i in range(a["count"])]
+
+    a_idx = accs[prim["indices"]]
+    bv_idx = bvs[a_idx["bufferView"]]
+    off_idx = bv_idx.get("byteOffset", 0) + a_idx.get("byteOffset", 0)
+    ctype = a_idx["componentType"]
+    if ctype == 5123:
+        indices = list(struct.unpack_from(f"<{a_idx['count']}H", body, off_idx))
+    else:
+        indices = list(struct.unpack_from(f"<{a_idx['count']}I", body, off_idx))
+
+    positions = [(p[0], p[1], p[2]) for p in read_vec(prim["attributes"]["POSITION"], 3)]
+    normals = [(n[0], n[1], n[2]) for n in read_vec(prim["attributes"]["NORMAL"], 3)]
+    uvs = [(t[0], t[1]) for t in read_vec(prim["attributes"]["TEXCOORD_0"], 2)]
+    return positions, normals, uvs, indices
 
 
 class StoneMesh:
-    def __init__(self, name: str):
-        self.name = name
-        self.rows: list[tuple] = []
-        self.faces: list[tuple[int, int, int]] = []
+    def __init__(self) -> None:
+        self.positions: list[tuple[float, float, float]] = []
+        self.normals: list[tuple[float, float, float]] = []
+        self.uvs: list[tuple[float, float]] = []
+        self.indices: list[int] = []
 
-    def prism(self, outline: list[tuple[float, float]], low: float, high: float, axis: str, tone: float = 1.0) -> None:
-        along = LONG[axis]
-        across = [a for a in range(3) if a != along]
+    def _swatch_uv(self, u: float, v: float) -> tuple[float, float]:
+        su = UV_U0 + (abs(u * 0.25) % 1.0) * (UV_U1 - UV_U0)
+        sv = UV_V0 + (abs(v * 0.25) % 1.0) * (UV_V1 - UV_V0)
+        return (su, sv)
 
-        def spot(at: float, corner: tuple[float, float]) -> np.ndarray:
-            out = np.zeros(3)
-            out[along], out[across[0]], out[across[1]] = at, corner[0], corner[1]
-            return out
-
-        centre = spot((low + high) / 2, tuple(np.mean(outline, axis=0)))
-        walked = 0.0
-        for a, b in pairwise([*outline, outline[0]]):
-            step = math.dist(a, b)
-            self.face([spot(low, a), spot(high, a), spot(high, b), spot(low, b)], centre, [(low * 0.5, walked * 0.5), (high * 0.5, walked * 0.5), (high * 0.5, (walked + step) * 0.5), (low * 0.5, (walked + step) * 0.5)], tone)
-            walked += step
-        for at in (low, high):
-            self.face([spot(at, corner) for corner in outline], centre, [(corner[0] * 0.5, corner[1] * 0.5) for corner in outline], tone * 0.94)
-
-    def box(self, x0: float, x1: float, y0: float, y1: float, z0: float, z1: float, tone: float = 1.0) -> None:
-        self.prism([(x0, z0), (x1, z0), (x1, z1), (x0, z1)], y0, y1, "y", tone)
-
-    def face(self, points: list[np.ndarray], centre: np.ndarray, uvs: list[tuple[float, float]], tone: float) -> None:
-        normal = np.cross(points[1] - points[0], points[2] - points[0])
-        if np.dot(normal, points[0] - centre) < 0:
-            points, uvs, normal = points[::-1], uvs[::-1], -normal
-        length = float(np.linalg.norm(normal))
-        if length < 1e-8:
+    def add_quad(
+        self,
+        p0: tuple[float, float, float],
+        p1: tuple[float, float, float],
+        p2: tuple[float, float, float],
+        p3: tuple[float, float, float],
+    ) -> None:
+        ux, uy, uz = p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2]
+        vx, vy, vz = p2[0] - p0[0], p2[1] - p0[1], p2[2] - p0[2]
+        nx = uy * vz - uz * vy
+        ny = uz * vx - ux * vz
+        nz = ux * vy - uy * vx
+        ln = math.sqrt(nx * nx + ny * ny + nz * nz)
+        if ln < 1e-9:
             return
-        normal = normal / length
-        first = len(self.rows)
-        u_vals = [uv[0] for uv in uvs]
-        v_vals = [uv[1] for uv in uvs]
-        u_min, v_min = min(u_vals), min(v_vals)
-        u_span = max(max(u_vals) - u_min, 1e-6)
-        v_span = max(max(v_vals) - v_min, 1e-6)
-        scale = min((UV_U1 - UV_U0) / max(u_span, 2.5), (UV_V1 - UV_V0) / max(v_span, 2.5))
-        for point, uv in zip(points, uvs, strict=True):
-            su = UV_U0 + (uv[0] - u_min) * scale
-            sv = UV_V0 + (uv[1] - v_min) * scale
-            self.rows.append((*point, *normal, tone, tone, tone, 1.0, su, sv))
-        self.faces.extend((first, first + i, first + i + 1) for i in range(1, len(points) - 1))
+        nx, ny, nz = nx / ln, ny / ln, nz / ln
+        anx, any_, anz = abs(nx), abs(ny), abs(nz)
+        base = len(self.positions)
+        for px, py, pz in (p0, p1, p2, p3):
+            self.positions.append((px, py, pz))
+            self.normals.append((nx, ny, nz))
+            if any_ >= anx and any_ >= anz:
+                u, v = px, pz
+            elif anx >= anz:
+                u, v = pz, py
+            else:
+                u, v = px, py
+            self.uvs.append(self._swatch_uv(u, v))
+        self.indices.extend((base, base + 1, base + 2, base, base + 2, base + 3))
 
-    def glb(self) -> bytes:
-        rows = np.array(self.rows, float)
-        pos = rows[:, 0:3].astype("<f4")
-        blocks = [("POSITION", pos, 5126, "VEC3", {"min": pos.min(0).tolist(), "max": pos.max(0).tolist()}),
-                  ("NORMAL", rows[:, 3:6].astype("<f4"), 5126, "VEC3", {}),
-                  ("COLOR_0", np.round(rows[:, 6:10] * 255).astype("u1"), 5121, "VEC4", {"normalized": True}),
-                  ("TEXCOORD_0", rows[:, 10:12].astype("<f4"), 5126, "VEC2", {}),
-                  ("", np.array(self.faces, "<u4").reshape(-1), 5125, "SCALAR", {})]
-        return packed(self.name, blocks, {"name": "stone", "pbrMetallicRoughness": {"baseColorFactor": [0.92, 0.91, 0.87, 1.0], "metallicFactor": 0.0, "roughnessFactor": 0.82}}, {})
+    def add_tri(
+        self,
+        p0: tuple[float, float, float],
+        p1: tuple[float, float, float],
+        p2: tuple[float, float, float],
+    ) -> None:
+        ux, uy, uz = p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2]
+        vx, vy, vz = p2[0] - p0[0], p2[1] - p0[1], p2[2] - p0[2]
+        nx = uy * vz - uz * vy
+        ny = uz * vx - ux * vz
+        nz = ux * vy - uy * vx
+        ln = math.sqrt(nx * nx + ny * ny + nz * nz)
+        if ln < 1e-9:
+            return
+        nx, ny, nz = nx / ln, ny / ln, nz / ln
+        anx, any_, anz = abs(nx), abs(ny), abs(nz)
+        base = len(self.positions)
+        for px, py, pz in (p0, p1, p2):
+            self.positions.append((px, py, pz))
+            self.normals.append((nx, ny, nz))
+            if any_ >= anx and any_ >= anz:
+                u, v = px, pz
+            elif anx >= anz:
+                u, v = pz, py
+            else:
+                u, v = px, py
+            self.uvs.append(self._swatch_uv(u, v))
+        self.indices.extend((base, base + 1, base + 2))
+
+    def box(self, x0: float, x1: float, y0: float, y1: float, z0: float, z1: float) -> None:
+        x0, x1 = (x0, x1) if x0 < x1 else (x1, x0)
+        y0, y1 = (y0, y1) if y0 < y1 else (y1, y0)
+        z0, z1 = (z0, z1) if z0 < z1 else (z1, z0)
+        self.add_quad((x0, y0, z1), (x1, y0, z1), (x1, y1, z1), (x0, y1, z1))
+        self.add_quad((x1, y0, z0), (x0, y0, z0), (x0, y1, z0), (x1, y1, z0))
+        self.add_quad((x1, y0, z1), (x1, y0, z0), (x1, y1, z0), (x1, y1, z1))
+        self.add_quad((x0, y0, z0), (x0, y0, z1), (x0, y1, z1), (x0, y1, z0))
+        self.add_quad((x0, y1, z1), (x1, y1, z1), (x1, y1, z0), (x0, y1, z0))
+        self.add_quad((x0, y0, z0), (x1, y0, z0), (x1, y0, z1), (x0, y0, z1))
+
+    def frustum_ring(
+        self,
+        bot: list[tuple[float, float, float]],
+        top: list[tuple[float, float, float]],
+    ) -> None:
+        n = len(bot)
+        for i in range(n):
+            j = (i + 1) % n
+            self.add_quad(bot[i], bot[j], top[j], top[i])
+        tc = (sum(p[0] for p in top) / n, sum(p[1] for p in top) / n, sum(p[2] for p in top) / n)
+        bc = (sum(p[0] for p in bot) / n, sum(p[1] for p in bot) / n, sum(p[2] for p in bot) / n)
+        for i in range(n):
+            j = (i + 1) % n
+            self.add_tri(tc, top[i], top[j])
+            self.add_tri(bc, bot[j], bot[i])
+
+    def oct_prism(
+        self,
+        cx: float,
+        cz: float,
+        y0: float,
+        y1: float,
+        rx0: float,
+        rz0: float,
+        rx1: float,
+        rz1: float,
+        bv0: float,
+        bv1: float,
+    ) -> None:
+        def ring(y: float, rx: float, rz: float, bv: float) -> list[tuple[float, float, float]]:
+            bx = max(rx - bv, 0.0)
+            bz = max(rz - bv, 0.0)
+            return [
+                (cx - bx, y, cz + rz),
+                (cx + bx, y, cz + rz),
+                (cx + rx, y, cz + bz),
+                (cx + rx, y, cz - bz),
+                (cx + bx, y, cz - rz),
+                (cx - bx, y, cz - rz),
+                (cx - rx, y, cz - bz),
+                (cx - rx, y, cz + bz),
+            ]
+
+        self.frustum_ring(ring(y0, rx0, rz0, bv0), ring(y1, rx1, rz1, bv1))
+
+    def branch_strut(
+        self,
+        x0: float,
+        y0: float,
+        x1: float,
+        y1: float,
+        thick: float,
+        z0: float,
+        z1: float,
+    ) -> None:
+        dx, dy = x1 - x0, y1 - y0
+        ln = math.hypot(dx, dy)
+        nx, ny = -dy / ln * (thick * 0.5), dx / ln * (thick * 0.5)
+        if ny < 0.0:
+            nx, ny = -nx, -ny
+        c0 = (x0 - nx, y0 - ny)
+        c1 = (x1 - nx, y1 - ny)
+        c2 = (x1 + nx, y1 + ny)
+        c3 = (x0 + nx, y0 + ny)
+        front = [(x, y, z1) for x, y in (c0, c1, c2, c3)]
+        back = [(x, y, z0) for x, y in (c0, c1, c2, c3)]
+        if (c1[0] - c0[0]) * (c2[1] - c0[1]) - (c1[1] - c0[1]) * (c2[0] - c0[0]) < 0.0:
+            front.reverse()
+            back.reverse()
+        self.frustum_ring(back, front)
 
 
-def chamfered_rect(x0: float, x1: float, z0: float, z1: float, cut: float) -> list[tuple[float, float]]:
-    return [
-        (x0 + cut, z0), (x1 - cut, z0),
-        (x1, z0 + cut), (x1, z1 - cut),
-        (x1 - cut, z1), (x0 + cut, z1),
-        (x0, z1 - cut), (x0, z0 + cut),
-    ]
+def build_temple_additions() -> StoneMesh:
+    m = StoneMesh()
+    for sx in (-1.0, 1.0):
+        cx = sx * 1.03
+        for sz in (-1.0, 1.0):
+            cz_base = sz * 0.67
+            m.oct_prism(cx, cz_base, 0.002, 0.24, 0.19, 0.14, 0.175, 0.13, 0.03, 0.025)
+            m.oct_prism(cx, cz_base, 0.242, 0.42, 0.165, 0.12, 0.14, 0.105, 0.025, 0.02)
+            m.oct_prism(cx, cz_base, 0.422, 2.18, 0.135, 0.10, 0.13, 0.095, 0.025, 0.025)
+            for rib in (-0.065, 0.0, 0.065):
+                z_lo, z_hi = sorted((sz * 0.755, sz * 0.785))
+                m.box(cx + rib - 0.016, cx + rib + 0.016, 0.46, 2.14, z_lo, z_hi)
+            m.oct_prism(cx, cz_base, 2.182, 2.26, 0.155, 0.115, 0.155, 0.115, 0.025, 0.025)
+            m.oct_prism(cx, cz_base, 2.262, 2.46, 0.145, 0.11, 0.195, 0.145, 0.025, 0.03)
+            m.oct_prism(cx, cz_base, 2.462, 2.54, 0.205, 0.15, 0.195, 0.145, 0.03, 0.028)
+            z_lo, z_hi = sorted((sz * 0.78, sz * 0.835))
+            m.branch_strut(cx, 2.28, cx, 2.66, 0.042, z_lo, z_hi)
+            m.branch_strut(cx, 2.30, cx - sx * 0.13, 2.62, 0.036, z_lo, z_hi)
+            m.branch_strut(cx, 2.30, cx + sx * 0.14, 2.60, 0.036, z_lo, z_hi)
+    for sz in (-1.0, 1.0):
+        z_lo, z_hi = sorted((sz * 0.69, sz * 0.80))
+        m.oct_prism(0.0, (z_lo + z_hi) * 0.5, 3.54, 3.74, 0.13, 0.055, 0.095, 0.05, 0.025, 0.02)
+        m.oct_prism(0.0, (z_lo + z_hi) * 0.5, 3.742, 3.92, 0.09, 0.048, 0.035, 0.03, 0.02, 0.01)
+    return m
 
 
-def add_shared_base(made: StoneMesh) -> None:
-    for sign in (-1.0, 1.0):
-        x_in, x_out = sorted((sign * 1.255, sign * BAY_HALF))
-        made.box(x_in, x_out, 0.42, 3.98, -WALL_HALF_Z, WALL_HALF_Z, 0.98)
-        sk_in, sk_out = sorted((sign * 1.32, sign * BAY_HALF))
-        made.box(sk_in, sk_out, 0.0, 0.42, -0.63, 0.63, 0.92)
-        made.box(*sorted((sign * 1.255, sign * 1.32)), 0.34, 0.42, -WALL_HALF_Z, WALL_HALF_Z, 0.98)
-        p_in, p_out = sorted((sign * OPEN_HALF, sign * 1.32))
-        made.prism(chamfered_rect(p_in, p_out, -0.76, 0.76, 0.03), 0.0, 0.34, "y", 0.90)
-        c_in, c_out = sorted((sign * (OPEN_HALF + 0.015), sign * 1.295))
-        made.prism(chamfered_rect(c_in, c_out, -0.73, 0.73, 0.025), 0.34, 0.48, "y", 0.94)
-        s_in, s_out = sorted((sign * (OPEN_HALF + 0.03), sign * 1.26))
-        made.prism(chamfered_rect(s_in, s_out, -0.70, 0.70, 0.025), 0.48, 2.86, "y", 1.0)
-        for rib in (-0.11, 0.0, 0.11):
-            cx = sign * 1.07 + rib
-            for face_z in (-1.0, 1.0):
-                z0, z1 = sorted((face_z * 0.695, face_z * 0.722))
-                made.box(cx - 0.022, cx + 0.022, 0.52, 2.82, z0, z1, 0.95)
-        n_in, n_out = sorted((sign * (OPEN_HALF + 0.02), sign * 1.28))
-        made.prism(chamfered_rect(n_in, n_out, -0.72, 0.72, 0.02), 2.86, 2.94, "y", 0.93)
-        k_in, k_out = sorted((sign * OPEN_HALF, sign * 1.32))
-        made.prism(chamfered_rect(k_in, k_out, -0.75, 0.75, 0.025), 2.94, SPRING_Y, "y", 0.96)
-    made.box(-2.00, 2.00, 3.98, WALL_TOP, -0.64, 0.64, 0.94)
+def build_library_additions() -> StoneMesh:
+    m = StoneMesh()
+    for sx in (-1.0, 1.0):
+        cx = sx * 1.18
+        for sz in (-1.0, 1.0):
+            cz = sz * 0.74
+            m.oct_prism(cx, cz, 0.002, 0.26, 0.29, 0.20, 0.27, 0.19, 0.04, 0.035)
+            m.oct_prism(cx, cz, 0.262, 0.46, 0.255, 0.18, 0.23, 0.165, 0.035, 0.03)
+            m.oct_prism(cx, cz, 0.462, 3.12, 0.215, 0.155, 0.205, 0.15, 0.04, 0.04)
+            for rib in (-0.095, 0.0, 0.095):
+                z_lo, z_hi = sorted((sz * 0.88, sz * 0.915))
+                m.box(cx + rib - 0.022, cx + rib + 0.022, 0.52, 3.06, z_lo, z_hi)
+            m.oct_prism(cx, cz, 3.122, 3.22, 0.235, 0.17, 0.235, 0.17, 0.035, 0.035)
+            m.oct_prism(cx, cz, 3.222, 3.44, 0.225, 0.165, 0.285, 0.20, 0.035, 0.04)
+            m.oct_prism(cx, cz, 3.442, 3.54, 0.30, 0.21, 0.29, 0.205, 0.04, 0.035)
+    for sz in (-1.0, 1.0):
+        z_a, z_b = sorted((sz * 0.60, sz * 0.85))
+        m.box(-1.52, 1.52, 3.542, 3.74, z_a, z_b)
+        z_c, z_d = sorted((sz * 0.60, sz * 0.90))
+        m.box(-1.58, 1.58, 3.742, 3.92, z_c, z_d)
+        for sx in (-1.0, 1.0):
+            z_e, z_f = sorted((sz * 0.84, sz * 0.91))
+            m.box(sx * 1.18 - 0.18, sx * 1.18 + 0.18, 3.58, 3.72, z_e, z_f)
+        z_k0, z_k1 = sorted((sz * 0.84, sz * 0.91))
+        m.box(-0.16, 0.16, 3.56, 3.74, z_k0, z_k1)
+    return m
 
 
-def temple() -> StoneMesh:
-    made = StoneMesh("temple-open-entrance")
-    add_shared_base(made)
-    for sign in (-1.0, 1.0):
-        cx = sign * 1.085
-        for face_z in (-1.0, 1.0):
-            z0, z1 = sorted((face_z * 0.745, face_z * 0.785))
-            made.box(cx - 0.024, cx + 0.024, 2.945, 3.13, z0, z1, 0.90)
-            bz0, bz1 = sorted((face_z * 0.745, face_z * 0.780))
-            for branch in (-1.0, 1.0):
-                bx0 = cx + branch * 0.024
-                bx1 = cx + branch * 0.145
-                outline = [
-                    (bx0, 2.948), (bx0 + branch * 0.03, 2.948),
-                    (bx1, 3.10), (bx1 - branch * 0.03, 3.12),
-                ]
-                made.prism(outline, bz0, bz1, "z", 0.89)
-    steps = 8
-    inner_pts = []
-    outer_pts = []
-    ring_r_out = 0.24
-    for i in range(steps + 1):
-        ang = math.pi * (1.0 - i / steps)
-        ix = OPEN_HALF * math.cos(ang)
-        iy = SPRING_Y + ARCH_RISE * math.sin(ang)
-        ox = (OPEN_HALF + ring_r_out) * math.cos(ang)
-        oy = SPRING_Y + (ARCH_RISE + ring_r_out) * math.sin(ang)
-        inner_pts.append((ix, iy))
-        outer_pts.append((ox, oy))
-    for i in range(steps):
-        p0, p1 = inner_pts[i], inner_pts[i + 1]
-        q0, q1 = outer_pts[i], outer_pts[i + 1]
-        made.prism([p0, p1, q1, q0], -0.71, 0.71, "z", 0.96)
-        if q0[0] <= q1[0]:
-            spandrel = [q0, q1, (q1[0], 3.98), (q0[0], 3.98)]
-        else:
-            spandrel = [q1, q0, (q0[0], 3.98), (q1[0], 3.98)]
-        made.prism(spandrel, -WALL_HALF_Z, WALL_HALF_Z, "z", 0.98)
-    for sign in (-1.0, 1.0):
-        x0, x1 = sorted((sign * (OPEN_HALF + ring_r_out), sign * 1.255))
-        made.box(x0, x1, SPRING_Y, 3.98, -WALL_HALF_Z, WALL_HALF_Z, 0.98)
-    key = [(-0.09, SPRING_Y + ARCH_RISE - 0.02), (0.09, SPRING_Y + ARCH_RISE - 0.02), (0.12, SPRING_Y + ARCH_RISE + ring_r_out + 0.06), (-0.12, SPRING_Y + ARCH_RISE + ring_r_out + 0.06)]
-    made.prism(key, -0.75, 0.75, "z", 0.91)
-    return made
+def write_merged_glb(additions: StoneMesh, name: str, out_path: Path) -> tuple[int, int]:
+    pos, nrm, uv, idx = read_gate_base()
+    base_tris = len(idx) // 3
+    offset = len(pos)
+    pos.extend(additions.positions)
+    nrm.extend(additions.normals)
+    uv.extend(additions.uvs)
+    idx.extend(i + offset for i in additions.indices)
+    total_tris = len(idx) // 3
 
+    pos_raw = b"".join(struct.pack("<3f", *p) for p in pos)
+    nrm_raw = b"".join(struct.pack("<3f", *n) for n in nrm)
+    uv_raw = b"".join(struct.pack("<2f", *t) for t in uv)
+    idx_raw = b"".join(struct.pack("<H", i) for i in idx)
 
-def library() -> StoneMesh:
-    made = StoneMesh("library-open-entrance")
-    add_shared_base(made)
-    made.prism(chamfered_rect(-1.38, 1.38, -0.71, 0.71, 0.015), SPRING_Y, 3.24, "y", 0.95)
-    made.prism(chamfered_rect(-1.42, 1.42, -0.74, 0.74, 0.02), 3.24, 3.48, "y", 0.98)
-    made.prism(chamfered_rect(-1.46, 1.46, -0.77, 0.77, 0.02), 3.48, 3.58, "y", 0.94)
-    for sign in (-1.0, 1.0):
-        for offset in (1.28, 1.36):
-            cx = sign * offset
-            for face_z in (-1.0, 1.0):
-                z0, z1 = sorted((face_z * 0.735, face_z * 0.768))
-                made.box(cx - 0.022, cx + 0.022, 3.25, 3.47, z0, z1, 0.90)
-    made.box(-1.255, 1.255, 3.58, 3.98, -WALL_HALF_Z, WALL_HALF_Z, 0.98)
-    return made
+    chunks: list[bytes] = []
+    bvs: list[dict] = []
+
+    def push(raw: bytes, target: int) -> int:
+        byte_off = sum(len(c) for c in chunks)
+        pad = (-len(raw)) % 4
+        chunks.append(raw + b"\x00" * pad)
+        bv_idx = len(bvs)
+        bvs.append({"buffer": 0, "byteOffset": byte_off, "byteLength": len(raw), "target": target})
+        return bv_idx
+
+    pos_bv = push(pos_raw, 34962)
+    nrm_bv = push(nrm_raw, 34962)
+    uv_bv = push(uv_raw, 34962)
+    idx_bv = push(idx_raw, 34963)
+    body = b"".join(chunks)
+
+    mins = [min(p[k] for p in pos) for k in range(3)]
+    maxs = [max(p[k] for p in pos) for k in range(3)]
+    doc = {
+        "asset": {"version": "2.0", "generator": "Indemma havens_open_entrances"},
+        "scene": 0,
+        "scenes": [{"nodes": [0]}],
+        "nodes": [{"name": name, "mesh": 0}],
+        "meshes": [{
+            "name": name,
+            "primitives": [{
+                "attributes": {"POSITION": 0, "NORMAL": 1, "TEXCOORD_0": 2},
+                "indices": 3,
+                "material": 0,
+            }],
+        }],
+        "materials": [{
+            "name": "stone",
+            "doubleSided": True,
+            "pbrMetallicRoughness": {
+                "baseColorFactor": [0.92, 0.92, 0.90, 1.0],
+                "roughnessFactor": 0.8,
+                "metallicFactor": 0.0,
+            },
+        }],
+        "bufferViews": bvs,
+        "accessors": [
+            {
+                "bufferView": pos_bv,
+                "componentType": 5126,
+                "count": len(pos),
+                "type": "VEC3",
+                "min": [round(v, 5) for v in mins],
+                "max": [round(v, 5) for v in maxs],
+            },
+            {"bufferView": nrm_bv, "componentType": 5126, "count": len(nrm), "type": "VEC3"},
+            {"bufferView": uv_bv, "componentType": 5126, "count": len(uv), "type": "VEC2"},
+            {"bufferView": idx_bv, "componentType": 5123, "count": len(idx), "type": "SCALAR"},
+        ],
+        "buffers": [{"byteLength": len(body)}],
+    }
+    j = json.dumps(doc, separators=(",", ":")).encode("utf-8")
+    j += b" " * ((-len(j)) % 4)
+    total = 12 + 8 + len(j) + 8 + len(body)
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out_path.write_bytes(
+        struct.pack("<4sII", b"glTF", 2, total)
+        + struct.pack("<II", len(j), 0x4E4F534A)
+        + j
+        + struct.pack("<II", len(body), 0x004E4942)
+        + body
+    )
+    return base_tris, total_tris
 
 
 def main() -> None:
-    ask = argparse.ArgumentParser(description="Model the reusable pale stone open entrances for Grey Havens")
-    ask.add_argument("--out", default=str(FOLDER))
-    out = Path(ask.parse_args().out)
-    out.mkdir(parents=True, exist_ok=True)
-    for builder in (temple, library):
-        part = builder()
-        (out / f"{part.name}.glb").write_bytes(part.glb())
+    tb, tt = write_merged_glb(build_temple_additions(), "temple-open-entrance", OUT_DIR / "temple-open-entrance.glb")
+    lb, lt = write_merged_glb(build_library_additions(), "library-open-entrance", OUT_DIR / "library-open-entrance.glb")
+    print(f"temple-open-entrance.glb: {tt} tris (base {tb} + {tt - tb})")
+    print(f"library-open-entrance.glb: {lt} tris (base {lb} + {lt - lb})")
 
 
 if __name__ == "__main__":
