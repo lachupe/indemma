@@ -30,7 +30,9 @@ OUT_MOST = 0.6            # units forward a thing comes where the rock stands ou
 WALL_REACH = 4.0          # units the carved wall is looked for behind the plain one
 ROOF_LOOK = 2.2           # units over the ground from which the roof is looked for
 DRIPS = 0.064             # share of the spots 0.4 units apart where one may hang
-WAY_CLEAR, MIDDLE_CLEAR = 1.6, 2.2     # units off a walking line and a room's middle where no dripstone stands
+WAY_CLEAR, MIDDLE_CLEAR = 1.3, 1.9     # units off a walking line and a room's middle where no rock comes in lower than HEAD over the ground
+HEAD, CLEAR_EASE = 3.0, 0.6
+FIGURE = (0.4, 1.2, 2.0)   # units over the ground at which rock stops a figure
 
 
 def shift(a, ax, n, fill):
@@ -141,6 +143,7 @@ class Volume:
         self.top = plan(top_at(f, *flat))
         self.lost = most(np.where(self.F < 0.0, self.roof, -99.0), 6.0) - LOST_FROM
         self.thick = self.solid(flat, X.shape).astype("f4")
+        self.free = plan(off_ways(f, *flat))
 
     def solid(self, flat, shape):
         """How deep the rock round the hollow is: as far as its own far side, the sky over its edge, a built room or another storey's hollow."""
@@ -163,7 +166,7 @@ class Volume:
 
     def eased(self, theirs, share):
         """This volume as `theirs` of the same grid where `share` (x, y) is 0, its own where it is 1."""
-        for name in ("phi", "scale", "thick", "share", "F", "floor", "roof", "lost", "top", "edge"):
+        for name in ("phi", "scale", "thick", "share", "F", "floor", "roof", "lost", "top", "edge", "free"):
             own, other = getattr(self, name), getattr(theirs, name)
             by = share[:, :, None] if own.ndim == 3 else share
             setattr(self, name, (other + (own - other) * by).astype(own.dtype))
@@ -219,7 +222,9 @@ class Volume:
 
     def depth(self, at):
         """(how deep points lie in the carved rock, how wet it is) before the dripstones."""
-        return carve_depth(at + [0, 0, self.level], self.read(self.phi, at), self.read(self.scale, at), self.read(self.thick, at))
+        phi = self.read(self.phi, at)
+        depth, wet = carve_depth(at + [0, 0, self.level], phi, self.read(self.scale, at), self.read(self.thick, at))
+        return cleared(depth, phi, self.read_plan(self.free, at), at[:, 2] - self.read_plan(self.floor, at)), wet
 
 
 def distance(phi):
@@ -245,6 +250,22 @@ def noise(p, seed):
     return out
 
 
+def off_ways(f, x, y):
+    """Units plan points lie off the storey's walking lines and its rooms' middles, past what each keeps clear."""
+    off = f.near_lines(x, y, f.lines) - WAY_CLEAR if f.lines else np.full(len(x), 99.0)
+    for r in f.members:
+        off = np.minimum(off, np.hypot(x - r.centre[0], y - r.centre[1]) - MIDDLE_CLEAR)
+    return off
+
+
+def cleared(depth, phi, free, over):
+    """`depth` with the rock that comes in over a way or a room's middle, lower than HEAD `over` the ground, taken away as far as the plain wall."""
+    keep = np.maximum(np.maximum(free, over - HEAD), phi)
+    ease = np.clip(0.5 + 0.5 * (depth - keep) / CLEAR_EASE, 0.0, 1.0)
+    low = depth + (keep - depth) * ease - CLEAR_EASE * ease * (1.0 - ease)
+    return np.where(free < 2.0, np.minimum(depth, low), depth)
+
+
 class Block:
     """The carved depths of one block on the fine grid."""
 
@@ -257,12 +278,14 @@ class Block:
         cut = tuple(slice(a - b, c - b + 1) for a, b, c in zip(lo, vol.low, hi, strict=True))
         phi, scale, thick = (finer(a[cut]) for a in (vol.phi, vol.scale, vol.thick))
         self.scale = scale
+        free, ground = (finer(a[cut[:2]]) for a in (vol.free, vol.floor))
         at = np.nonzero((phi > -REACH * scale - 0.5) & (phi < np.minimum(5.0, 0.45 * thick) + 0.5) & (scale > 0.0))
         self.depth, self.wet = phi, np.zeros(phi.shape, "f4")
         for k in range(0, len(at[0]), 400000):
             some = tuple(a[k:k + 400000] for a in at)
             p = (np.stack(some, axis=1) + self.first) * FINE
-            self.depth[some], self.wet[some] = carve_depth(p + [0, 0, vol.level], phi[some], scale[some], thick[some])
+            depth, self.wet[some] = carve_depth(p + [0, 0, vol.level], phi[some], scale[some], thick[some])
+            self.depth[some] = cleared(depth, phi[some], free[some[:2]], p[:, 2] - ground[some[:2]])
         for drip in drips:
             self.hang(*drip)
 
@@ -344,20 +367,12 @@ class Block:
 
 
 def finer(a):
-    for ax in range(3):
+    for ax in range(a.ndim):
         q = np.arange((a.shape[ax] - 1) * TIMES + 1)
         i = np.minimum(q // TIMES, a.shape[ax] - 2)
-        t = (q / TIMES - i).astype("f4").reshape([-1 if k == ax else 1 for k in range(3)])
+        t = (q / TIMES - i).astype("f4").reshape([-1 if k == ax else 1 for k in range(a.ndim)])
         a = np.take(a, i, ax) * (1 - t) + np.take(a, i + 1, ax) * t
     return a.astype("f4")
-
-
-def standing(f, x, y):
-    """Whether a dripstone may stand at plan points: off the walking lines and the rooms' middles."""
-    off = f.near_lines(x, y, f.lines + f.secret_lines) - WAY_CLEAR if f.lines or f.secret_lines else np.full(len(x), np.inf)
-    for r in f.members:
-        off = np.minimum(off, np.hypot(x - r.centre[0], y - r.centre[1]) - MIDDLE_CLEAR)
-    return off > 0.0
 
 
 def told_by(i, j, storey, seed):
@@ -377,8 +392,7 @@ def dripstones(vol):
     share = vol.read_plan(vol.scale.max(axis=2), np.stack([x, y], axis=1))
     some = np.flatnonzero(share > 0.6)
     z = np.arange(vol.z[0], vol.z[-1], FINE)
-    stood = np.zeros(len(x), bool)
-    stood[some] = standing(vol.f, x[some], y[some])
+    clear = vol.read_plan(vol.free, np.stack([x, y], axis=1))
     made = []
     for k in some:
         at = np.stack([np.full(len(z), x[k]), np.full(len(z), y[k]), z], axis=1)
@@ -395,9 +409,13 @@ def dripstones(vol):
             if gap < 2.5:
                 continue
             long = min(0.5 - 0.9 * np.log(max(told[3][k] * told[4][k], 1e-6)), gap * 0.5, 6.0)
+            if clear[k] < 0.5:
+                long = min(long, p[2] - ground - HEAD)
+                if long < 0.3:
+                    continue
             wide = 0.16 + 0.115 * long * (0.7 + 0.6 * told[5][k])
             made.append((p, long, wide, -1))
-            if stood[k] and foot <= ground + 1e-6 and long > 0.7 and told[4][k] < 0.55 and float(vol.depth(np.array([[x[k], y[k], ground + 1.0]]))[0][0]) > -3.0:
+            if clear[k] > wide * 1.5 and foot <= ground + 1e-6 and long > 0.7 and told[4][k] < 0.55 and float(vol.depth(np.array([[x[k], y[k], ground + 1.0]]))[0][0]) > -3.0:
                 made.append((np.array([x[k], y[k], ground - 0.25]), min(long * (0.5 + 0.6 * told[3][k]), 2.4) + 0.25, wide * 1.5, 1))
     return made
 
@@ -444,10 +462,16 @@ class Around:
         share = self.vol.read(self.vol.share, np.stack([x, y, plain - 0.5], axis=1))
         return np.where(share > CALM, self.up_to(x, y, low, plain + OVER), plain)
 
-    def nearest(self, x, y, heights):
-        """How far plan points lie from the carved rock at `heights` over the ground: under 0 in it."""
+    def room_left(self, x, y, plain):
+        """How far plan points lie from the rock a figure meets there, `plain` from the plain wall: under 0 in it."""
         ground = self.vol.read_plan(self.vol.floor, np.stack([x, y], axis=1))
-        return np.min([-self.vol.depth(np.stack([x, y, ground + h], axis=1))[0] for h in heights], axis=0)
+        comes, stands = np.full(len(x), -np.inf), np.full(len(x), -np.inf)
+        for high in FIGURE:
+            at = np.stack([x, y, ground + high], axis=1)
+            depth, phi = self.vol.depth(at)[0], self.vol.read(self.vol.phi, at)
+            comes, stands = np.maximum(comes, np.where(self.vol.read(self.vol.scale, at) > 0.0, depth - phi, 0.0)), np.maximum(stands, depth)
+        left = plain - comes
+        return np.where((stands > 0.0) & (comes > 0.0), np.minimum(left, -stands), left)
 
     def back(self, x, y, into, heights):
         """Units a thing set against the plain wall at (x, y) goes back to stand at the carved one, `into` the way into the hollow."""
@@ -456,3 +480,22 @@ class Around:
         at = np.stack([np.stack([x - into[0] * far, y - into[1] * far, np.full(len(far), ground + h)], axis=1) for h in heights])
         rock = self.vol.depth(at.reshape(-1, 3))[0].reshape(len(heights), -1) >= 0.0
         return max(float(np.median(np.where(rock.any(axis=1), far[rock.argmax(axis=1)], 0.0))), -OUT_MOST)
+
+
+def around(f, r):
+    """The Around of a room, None where no rock round it is carved."""
+    def made():
+        rock = Around(f, r) if worn.on(f) else None
+        return rock if rock is not None and rock.any else None
+    return f.kept(("around", r.id), made)
+
+
+def room_field(f, r):
+    """mesh.room_field() of a room, its depths those of the carved rock."""
+    west, north, depths, floors = mesh.room_field(f, r)
+    rock = around(f, r)
+    if rock is None:
+        return west, north, depths, floors
+    LX, LZ = np.meshgrid(west + np.arange(depths.shape[1]), north + np.arange(depths.shape[0]))
+    left = rock.room_left((r.centre[0] + LX).ravel(), (r.centre[1] - LZ).ravel(), depths.ravel())
+    return west, north, left.reshape(depths.shape), floors

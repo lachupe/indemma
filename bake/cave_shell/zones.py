@@ -13,7 +13,7 @@ import os
 import numpy as np
 
 from bake import play_zones
-from bake.cave_shell import pits
+from bake.cave_shell import carved_volume, pits
 
 CLEAR = 0.6         # units a standing cell keeps from the rock and from a drop: a figure's half width and a little
 LEAST = 6           # standing cells a zone needs, else the room keeps today's area
@@ -25,7 +25,9 @@ def floor_mask(f, r):
     ax = np.arange(-hx + 0.5, hx, 1.0)
     az = np.arange(-hy + 0.5, hy, 1.0)
     LX, LZ = np.meshgrid(ax, az)
-    depth = np.minimum.reduce([-f(cx + LX, cy - LZ), pits.off(f, cx + LX, cy - LZ), f.shaft(cx + LX, cy - LZ)])
+    plain, rock = -f(cx + LX, cy - LZ), carved_volume.around(f, r)
+    left = plain if rock is None else np.minimum(plain, rock.room_left((cx + LX).ravel(), (cy - LZ).ravel(), plain.ravel()).reshape(plain.shape))
+    depth = np.minimum.reduce([left, pits.off(f, cx + LX, cy - LZ), f.shaft(cx + LX, cy - LZ)])
     open_ = depth >= CLEAR
     piece = largest_piece(open_)
     if piece.sum() < LEAST:

@@ -11,7 +11,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from bake.cave_shell import carved_volume, isles, mesh, pits, worn
+from bake.cave_shell import carved_volume, isles, mesh, pits
 from bake.cave_shell import rooms as room_data
 from bake.cave_shell.field import segment
 from bake.cave_shell.query import STAND, WAY_HALF
@@ -24,7 +24,6 @@ GAP = 0.35            # units between two pieces
 ROOF_LEAN = 2.0       # units a natural wall curls in by its top: what hangs keeps this far in
 WALL_BAND = (0.35, 1.1)
 WALL_FOOT = 1.2       # units over the ground from which what runs down a wall is set against the rock
-CARVED_LOOKS = (0.4, 1.2, 2.0)   # units over the ground the carved rock is looked for at, so that nothing grows inside it
 SINK = 0.12           # how far a foot goes into the floor
 ROOF_SINK = 0.25      # how far a top goes into the ceiling
 COLUMN_STRETCH = (0.75, 1.5)
@@ -130,14 +129,12 @@ class RoomGrid:
 
     def carved(self, r):
         """The carved rock round the room, its roof and walls read into the grid; None where none is carved."""
-        if not worn.on(self.f):
-            return None
-        rock = carved_volume.Around(self.f, r)
-        if not rock.any:
+        rock = carved_volume.around(self.f, r)
+        if rock is None:
             return None
         x, y = self.X.ravel(), self.Y.ravel()
         self.roof = rock.roof(x, y, (self.roof + r.floor).ravel()).reshape(self.X.shape) - r.floor
-        self.clear = np.minimum(self.depth, rock.nearest(x, y, CARVED_LOOKS).reshape(self.X.shape))
+        self.clear = np.minimum(self.depth, rock.room_left(x, y, self.depth.ravel()).reshape(self.X.shape))
         return rock
 
 

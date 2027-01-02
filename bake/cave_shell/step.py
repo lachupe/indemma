@@ -21,7 +21,7 @@ os.environ.setdefault("OMP_NUM_THREADS", "1")
 os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
 
 from bake.shared import call_cache, code_ran, fault
-from bake.cave_shell import blocks, carved, carved_mesh, formations, isles, laid_floors, mesh, openings, packing, pits, ways, rooms as room_data, secrets, shaft_edge, tone, worked_slabs, worked_walls, worn, zones
+from bake.cave_shell import blocks, carved, carved_mesh, carved_volume, formations, isles, laid_floors, mesh, openings, packing, pits, ways, rooms as room_data, secrets, shaft_edge, tone, worked_slabs, worked_walls, worn, zones
 from bake.tiles import pack
 from bake.cave_shell.field import StoreyField
 from bake.cave_shell.frame_rule import shell_takes
@@ -243,7 +243,7 @@ def openings_task(place_bytes, spots, storey, cuts, aprons):
 def rooms_part(place_bytes, spots, storey, cuts, plans, aprons, lo, hi):
     f = storey_field(placed(place_bytes, spots), storey, cuts, aprons)
     members = f.members[lo:hi]
-    return {"standing": zones.rows_of(f, members), "maps": [(r.id, *mesh.room_field(f, r), plans[r.id]) for r in members if not r.wet]}
+    return {"standing": zones.rows_of(f, members), "maps": [(r.id, *carved_volume.room_field(f, r), plans[r.id]) for r in members if not r.wet]}
 
 
 def grown_task(place_bytes, spots, storey, plans):
