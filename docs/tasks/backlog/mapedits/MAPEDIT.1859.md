@@ -46,3 +46,7 @@ This ticket is done when both have landed.
 ## Note 2027-01-02
 
 Correction 2027-01-02: the pine in the river at 7131 is room 7134's own tree (rooms layer), not forest filler. See FIX.2550.
+
+## Note 2027-01-02
+
+105228 is not covered by the rule of FIX.2550 (what grows on land asks the drawn water). That rule acts on a room's own props in PropLand, and only in rooms of open water. 105228 and 105229 are INDOORS and have no baked props (look.baked_props is null in rooms.json.gz). What hangs there are 30 thickets and tufts of side_pieces.bin in the frame space:rivendell-2, on sides of 105229 whose record says open_by bridge. So 105228 needs FIX.2552 in bake/side_pieces, with a bake. 7131 needs FIX.2550, without one.
