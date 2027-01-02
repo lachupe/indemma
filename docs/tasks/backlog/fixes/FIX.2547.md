@@ -12,36 +12,21 @@ verification: {}
 # FIX.2547 — The meadow of the Calacirian ends in a bare pale wall standing in the sea
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Outcome: the land at the Calacirian meets the sea as the words have it, not as a bare wall.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+## Evidence 2027-01-02
+
+Capture rooms: 1831
+
+Request: FIX.2533, "1831: bare pale wall slab stands in the sea".
+Seen in the picture of 1831: the meadow's south side falls straight from the floor to the sea in one pale undressed face, beside the causeway. space:valinor has its sea at -10.4 and the meadow about ten units over it, with no ground between; the face is the land's step between a ROOM and a WATER point.
+Words of 1831: "The Calacirian is the head of the deep ravine delved in ages past to allow the light of the Two Trees to shine upon Eldamar."
+Not settled: whether the coast of Valinor should have land south of the meadow (frame_coast, a hand row) or the face should be dressed as a cliff. The first follows the words of a ravine.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- From above at 1831 no bare flat face stands in the sea.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
-
-## Decisions and evidence
-
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
-
-## Handoff / resume
-
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+One view of 1831 from above after the bake.

@@ -12,36 +12,22 @@ verification: {}
 # FIX.2546 — A dark hole with torn ground beside the keep of Fornost: open ground given to the cellar's rock
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Outcome: the ground west of the keep at 3769 is whole.
+Fact and owner: bake/side_pieces/frame_land.py (the bake's land of a place of its own)
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+## Request and cause 2027-01-02
+
+Capture rooms: 3769, 3773
+
+Request: FIX.2533, "3769/3773: torn terrain and a dark hole west of the keep".
+Cause, read from the live world's frame_land.bin: in space:fornost-erain 218 points of open ground, cells x 225.5 to 227.5 and y -6.25 to -4.5, have kind ROCK, storey -1 and height -4.6 beside ground at 0. The client draws no land over ROCK, so a hole stays and the surroundings show through it as torn triangles. The rooms beside it on storey -1 are 17731 and 17732 (hand rows mm:17731, mm:17732). frame_land.py spreads each room's floor over the ground around it, and the lowest neighbour wins (np.fmin), so the cellar takes the open ground west of itself although the room over it stands at 0.
+Rule to hold: ground under the open sky takes its storey from a room that stands on the ground, never from a room under it.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- From above at 3769 the ground west of the keep is closed and level with the ground around it.
+- The cellar rooms 17731 and 17732 keep their rock when their own storey is shown.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
-
-## Decisions and evidence
-
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
-
-## Handoff / resume
-
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+A rule test in tests/test_frame_land.py; one view of 3769 from above after the bake.

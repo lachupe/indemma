@@ -12,36 +12,21 @@ verification: {}
 # FIX.2548 — White water west of the bridge at 7996 is a lattice of hard white bars
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Outcome: the rapids read as broken water from above, not as a lattice.
+Fact and owner: src/runtime/world/shaders/water_surface_body.gdshaderinc
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+## Evidence 2027-01-02
+
+Capture rooms: 7996
+
+Request: FIX.2533, "7996: white blocks of foam".
+Seen from above west of the bridge. In the shader two stretched noises lie at right angles to each other, `lines` along the current and `ridge` across it, each cut to white with a narrow smoothstep and joined with max(). Where both are white the result is a grid of bars. The breaking crests were asked for in MAPEDIT.1567, so they must stay.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- From above the rapids show crests across the current and no square grid.
+- The view from the bank keeps its breaking crests.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
-
-## Decisions and evidence
-
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
-
-## Handoff / resume
-
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+One view from above and one from the bank, before and after.
