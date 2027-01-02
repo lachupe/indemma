@@ -1,10 +1,12 @@
 class_name LandCutGrid
 extends RefCounted
 
-const BUCKET: float = 128.0
-const ENTRY: int = 5
+const BUCKET: float = 32.0
+const TEXEL: int = 4
+const ENTRY_TEXELS: int = 2
+const ENTRY: int = ENTRY_TEXELS * TEXEL
 const ROW: int = 190
-const RECORDS_A_ROW: int = 38
+const RECORDS_A_ROW: int = ROW / ENTRY_TEXELS
 const HELD_BITS: int = 6
 const HELD_MOST: int = 63
 
@@ -14,6 +16,8 @@ var deep: int = 0
 var count: int = 0
 var buckets := PackedFloat32Array()
 var records := PackedFloat32Array()
+var _filled := PackedInt32Array()
+var _image: Image = null
 
 static func of(cuts: Array) -> LandCutGrid:
 	var made := LandCutGrid.new()
@@ -26,23 +30,23 @@ static func of(cuts: Array) -> LandCutGrid:
 	made.box = Vector4(bounds.position.x, bounds.position.y, BUCKET, 0.0)
 	made.wide = floori(bounds.size.x / BUCKET) + 1
 	made.deep = floori(bounds.size.y / BUCKET) + 1
-	var held: Array[PackedInt32Array] = []
-	held.resize(made.wide * made.deep)
+	var held: Dictionary[int, Array] = {}
 	for at: int in range(cuts.size()):
 		var first: Vector2i = made.bucket_of((cuts[at][0] as Rect2).position)
 		var last: Vector2i = made.bucket_of((cuts[at][0] as Rect2).end)
 		for row: int in range(first.y, mini(last.y, made.deep - 1) + 1):
 			for col: int in range(first.x, mini(last.x, made.wide - 1) + 1):
-				held[row * made.wide + col].append(at)
-	made.buckets.resize(held.size())
-	for bucket: int in range(held.size()):
+				held.get_or_add(row * made.wide + col, []).append(at)
+	made.buckets.resize(made.wide * made.deep)
+	for bucket: int in held:
 		var kept: int = mini(held[bucket].size(), HELD_MOST)
 		if kept < held[bucket].size():
 			push_error("LandCutGrid: bucket %d holds %d cuts, the shader reads %d" % [bucket, held[bucket].size(), HELD_MOST])
 		made.buckets[bucket] = float(((made.records.size() / ENTRY) << HELD_BITS) | kept)
+		made._filled.append(bucket)
 		for place: int in range(kept):
 			var rect: Rect2 = cuts[held[bucket][place]][0]
-			made.records.append_array([rect.position.x, rect.position.y, rect.end.x, rect.end.y, float(cuts[held[bucket][place]][1])])
+			made.records.append_array([rect.position.x, rect.position.y, rect.end.x, rect.end.y, float(cuts[held[bucket][place]][1]), 0.0, 0.0, 0.0])
 	return made
 
 func bucket_of(at: Vector2) -> Vector2i:
@@ -58,16 +62,16 @@ func rows_at(_width: int) -> int:
 	return bucket_rows() + record_rows()
 
 func image_at(width: int) -> Image:
-	var rows: int = rows_at(width)
-	var padded := PackedFloat32Array()
-	padded.resize(width * rows)
-	for at: int in range(buckets.size()):
-		padded[at / ROW * width + at % ROW] = buckets[at]
-	var below: int = bucket_rows()
-	for at: int in range(records.size() / ENTRY):
-		for part: int in range(ENTRY):
-			padded[(below + at / RECORDS_A_ROW) * width + at % RECORDS_A_ROW * ENTRY + part] = records[at * ENTRY + part]
-	return Image.create_from_data(width, rows, false, Image.FORMAT_RF, padded.to_byte_array())
+	if _image != null and _image.get_width() == width:
+		return _image
+	_image = Image.create_empty(width, rows_at(width), false, Image.FORMAT_RGBAF)
+	for at: int in _filled:
+		_image.set_pixel(at % ROW, at / ROW, Color(buckets[at], 0.0, 0.0, 0.0))
+	var padded: PackedFloat32Array = records.duplicate()
+	padded.resize(record_rows() * ROW * TEXEL)
+	var below := Image.create_from_data(ROW, record_rows(), false, Image.FORMAT_RGBAF, padded.to_byte_array())
+	_image.blit_rect(below, Rect2i(Vector2i.ZERO, below.get_size()), Vector2i(0, bucket_rows()))
+	return _image
 
 func cuts_at(at: Vector2) -> Array[Array]:
 	var found: Array[Array] = []

@@ -64,7 +64,7 @@ vec3 atlas_colour(vec3 atlas_base, vec3 atlas_slope, float atlas_road, float atl
 }
 
 uniform ivec4 land_cut_shape = ivec4(0);
-uniform vec4 land_cut_box = vec4(0.0, 0.0, 128.0, 0.0);
+uniform vec4 land_cut_box = vec4(0.0, 0.0, 32.0, 0.0);
 uniform int land_cut_count = 0;
 
 int zone_cell(ivec2 c) {
@@ -84,7 +84,7 @@ float zone_lattice(vec2 p) {
 	return mix(mix(v.x, v.y, f.x), mix(v.z, v.w, f.x), f.y);
 }
 
-const uint CUT_RECORDS_A_ROW = 38u;
+const uint CUT_RECORDS_A_ROW = 95u;
 const uint CUT_ROW = 190u;
 bool in_land_cut(vec2 p) {
 	ivec2 bucket = ivec2(floor((p - land_cut_box.xy) / land_cut_box.z));
@@ -96,12 +96,12 @@ bool in_land_cut(vec2 p) {
 	int first = told >> 6;
 	int held = told & 63;
 	for (int k = first; k < first + held; k++) {
-		ivec2 e = ivec2(int(uint(k) % CUT_RECORDS_A_ROW) * 5, land_cut_shape.w + int(uint(k) / CUT_RECORDS_A_ROW));
-		vec4 r = vec4(texelFetch(land_window, e, 0).r, texelFetch(land_window, e + ivec2(1, 0), 0).r, texelFetch(land_window, e + ivec2(2, 0), 0).r, texelFetch(land_window, e + ivec2(3, 0), 0).r);
+		ivec2 e = ivec2(int(uint(k) % CUT_RECORDS_A_ROW) * 2, land_cut_shape.w + int(uint(k) / CUT_RECORDS_A_ROW));
+		vec4 r = texelFetch(land_window, e, 0);
 		if (p.x <= r.x || p.y <= r.y || p.x >= r.z || p.y >= r.w) {
 			continue;
 		}
-		float round_by = texelFetch(land_window, e + ivec2(4, 0), 0).r;
+		float round_by = texelFetch(land_window, e + ivec2(1, 0), 0).r;
 		vec2 half_size = (r.zw - r.xy) * 0.5;
 		float small = min(half_size.x, half_size.y);
 		float radius = round_by * small;

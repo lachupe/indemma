@@ -39,10 +39,10 @@ func detail_at(texel: Vector2i) -> float:
 func compose() -> void:
 	var width: int = maxi(SIDE, sight_side)
 	var rows: int = cuts.rows_at(width)
-	var made := Image.create_empty(width, SIDE + rows + sight_side, false, Image.FORMAT_RF)
+	var made := Image.create_empty(width, SIDE + rows + sight_side, false, Image.FORMAT_RGBAF)
 	if detail != null:
 		var mask: Image = detail.duplicate()
-		mask.convert(Image.FORMAT_RF)
+		mask.convert(Image.FORMAT_RGBAF)
 		made.blit_rect(mask, Rect2i(Vector2i.ZERO, mask.get_size().min(Vector2i(SIDE, SIDE))), Vector2i.ZERO)
 	if rows > 0:
 		made.blit_rect(cuts.image_at(width), Rect2i(0, 0, width, rows), Vector2i(0, SIDE))
@@ -51,7 +51,9 @@ func compose() -> void:
 		values.resize(sight_marks.size())
 		for at: int in range(sight_marks.size()):
 			values[at] = float(sight_marks[at]) / 255.0
-		made.blit_rect(Image.create_from_data(sight_side, sight_side, false, Image.FORMAT_RF, values.to_byte_array()), Rect2i(0, 0, sight_side, sight_side), Vector2i(0, SIDE + rows))
+		var seen := Image.create_from_data(sight_side, sight_side, false, Image.FORMAT_RF, values.to_byte_array())
+		seen.convert(Image.FORMAT_RGBAF)
+		made.blit_rect(seen, Rect2i(0, 0, sight_side, sight_side), Vector2i(0, SIDE + rows))
 	image = made
 	if _materials.is_empty():
 		return

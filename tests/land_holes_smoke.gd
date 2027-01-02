@@ -76,6 +76,7 @@ func run() -> void:
 	land.set_cuts(&"ways", [] as Array[Rect2])
 	check(land.cuts_for_shader().count == 0 and land.cuts_for_shader().buckets.is_empty(), "no cuts: no grid")
 	check_window(full)
+	check_town_cuts()
 
 	var hidden := MapRoomView.new()
 	hidden.id = "2"
@@ -201,11 +202,53 @@ func check_window(grid: LandCutGrid) -> void:
 	var below: int = side + grid.bucket_rows()
 	for at: int in range(grid.records.size()):
 		var record: int = at / LandCutGrid.ENTRY
-		cut_differ += 0 if window.image.get_pixel(record % LandCutGrid.RECORDS_A_ROW * LandCutGrid.ENTRY + at % LandCutGrid.ENTRY, below + record / LandCutGrid.RECORDS_A_ROW).r == grid.records[at] else 1
+		var part: int = at % LandCutGrid.ENTRY
+		var texel: Color = window.image.get_pixel(record % LandCutGrid.RECORDS_A_ROW * LandCutGrid.ENTRY_TEXELS + part / LandCutGrid.TEXEL,
+			below + record / LandCutGrid.RECORDS_A_ROW)
+		cut_differ += 0 if texel[part % LandCutGrid.TEXEL] == grid.records[at] else 1
 	check(window.image.get_height() == side + grid.rows_at(side) and cut_differ == 0,
 		"below the mask, its rows hold the cut buckets and records float for float (%d differ)" % cut_differ)
 	window.forget_detail()
 	check(window.image.get_pixel(0, 0).r == 0.0 and window.image.get_height() == side + grid.rows_at(side), "a forgotten mask leaves the cuts")
+
+func check_town_cuts() -> void:
+	var cuts: Array = []
+	var corner := Vector2(-200.0, 40.0)
+	for row: int in range(8):
+		for col: int in range(8):
+			cuts.append([Rect2(corner + Vector2(col, row) * MapRoomView.SIZE, Vector2.ONE * MapRoomView.SIZE), 0.0])
+	for rect: Rect2 in [Rect2(-194.0, 46.0, 20.0, 12.0), Rect2(-145.0, 95.0, 34.0, 34.0), Rect2(-80.0, 40.0, 7.0, 90.0), Rect2(260.0, 300.0, 16.0, 16.0)]:
+		cuts.append([rect, WorldTerrainScript.HOLE_ROUND])
+	var grid: LandCutGrid = LandCutGrid.of(cuts)
+	var differ: Array[Vector2] = []
+	for y: int in range(8, 85):
+		for x: int in range(-54, 72):
+			var at := Vector2(x, y) * 4.0
+			var plain: Array[Array] = []
+			for cut: Array in cuts:
+				var rect: Rect2 = cut[0]
+				if at.x > rect.position.x and at.y > rect.position.y and at.x < rect.end.x and at.y < rect.end.y:
+					plain.append(cut)
+			var found: Array[Array] = grid.cuts_at(at)
+			var same: bool = found.size() == plain.size()
+			for cut: Array in plain:
+				same = same and found.any(func(hit: Array) -> bool: return near(hit[0], cut[0]) and is_equal_approx(float(hit[1]), float(cut[1])))
+			if not same:
+				differ.append(at)
+	check(differ.is_empty(), "in a town of adjoining rooms the grid cuts the same points as a walk over every cut (differs at %s)" % [differ])
+	var touching: PackedInt32Array = []
+	touching.resize(grid.buckets.size())
+	for cut: Array in cuts:
+		var first: Vector2i = grid.bucket_of((cut[0] as Rect2).position)
+		var last: Vector2i = grid.bucket_of((cut[0] as Rect2).end)
+		for row: int in range(first.y, mini(last.y, grid.deep - 1) + 1):
+			for col: int in range(first.x, mini(last.x, grid.wide - 1) + 1):
+				touching[row * grid.wide + col] += 1
+	var wrong: Array[int] = []
+	for bucket: int in range(touching.size()):
+		if touching[bucket] > LandCutGrid.HELD_MOST or roundi(grid.buckets[bucket]) & LandCutGrid.HELD_MOST != touching[bucket]:
+			wrong.append(bucket)
+	check(wrong.is_empty(), "no bucket holds more cuts than the shader reads, and each holds all that touch it (buckets %s)" % [wrong])
 
 func add_room(map: MapCatalogue, id: String, cell: Vector3i, exits: Dictionary, server: String = "") -> void:
 	var built: Dictionary = {}
