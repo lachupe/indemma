@@ -353,7 +353,7 @@ func update_foreground_sight(camera: Camera3D, focus: Vector3) -> void:
 	var catalogue: MapCatalogue = window.catalogue
 	var active: bool = window.transparent_walls and window.view_regime() == ViewRegime.MAP and catalogue != null
 	if active and not window.current.is_empty() and not window.sight_rooms.is_empty() and catalogue.layout.room_table.has(window.current):
-		for id: String in foreground_upper_sight(catalogue.layout, window.views, window.current, window.sight_rooms, camera, focus, hidden_sight_rooms, window, over_rooms):
+		for id: String in foreground_upper_sight(catalogue.layout, window.views, window.current, window.sight_rooms, camera, focus, hidden_sight_rooms, window, over_rooms, TileStore.kept_on(catalogue)):
 			next_hidden[id] = true
 			var view: MapRoomView = window.views.get(id) as MapRoomView
 			if view != null and view.is_inside_tree():
@@ -368,15 +368,22 @@ func update_foreground_sight(camera: Camera3D, focus: Vector3) -> void:
 			view.visible = false
 			_hidden_sight[vid] = wanted[vid]
 
+static func room_stand_height(layout: MapLayout, id: String) -> float:
+	if layout.ground != null:
+		return layout.ground.stand_height(id)
+	return float(layout.storey_of(id)) * Grid.LEVEL_HEIGHT
+
 static func foreground_upper_sight(layout: MapLayout, views: Dictionary, current: String, seen: Array[String],
-		camera: Camera3D, focus: Vector3, already_hidden: Dictionary = {}, owner_window: MapWindow = null, over: Dictionary = {}) -> Array[String]:
+		camera: Camera3D, focus: Vector3, already_hidden: Dictionary = {}, owner_window: MapWindow = null, over: Dictionary = {}, shells: TileStore = null) -> Array[String]:
 	var found: Array[String] = []
+	if shells == null:
+		return found
 	var frame: StringName = layout.frame_of(current)
-	var here_storey: int = layout.storey_of(current)
+	var here_height: float = room_stand_height(layout, current)
 	for id: String in seen:
-		if id == current or over.has(id) or not layout.room_table.has(id):
+		if id == current or over.has(id) or not shells.owns(id) or not layout.room_table.has(id):
 			continue
-		if layout.frame_of(id) != frame or layout.storey_of(id) <= here_storey or layout.model_floor(id):
+		if layout.frame_of(id) != frame or room_stand_height(layout, id) <= here_height + Grid.LEVEL_HEIGHT * 0.5 or layout.model_floor(id):
 			continue
 		var pos: Vector3
 		var view: MapRoomView = views.get(id) as MapRoomView

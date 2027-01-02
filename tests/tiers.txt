@@ -1083,6 +1083,7 @@ cave_cap_ways_smoke fast
 model_floor_smoke fast
 chimney_pier_smoke fast
 chimney_stone_smoke fast
+moria_sight_regression_smoke fast
 street_row_smoke fast
 prop_filling_words_smoke fast
 prop_filling_smoke map
