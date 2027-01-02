@@ -521,10 +521,12 @@ def compare(args: argparse.Namespace) -> int:
         agree = sum(1 for row in after if row["leg"] != "total" and row["leg"] in legs_before
                     and (float(row[column] or 0) - float(legs_before[row["leg"]][column] or 0)) * (b - a) > 0)
         legs = sum(1 for row in after if row["leg"] != "total")
-        better = (change < 0) == lower_better
-        verdict = ("better" if better else "worse") if abs(change) > threshold and agree >= max(legs - 1, 1) else \
-            "rerun" if abs(change) > args.noise else "no matter"
-        print("  %-12s %10.2f -> %10.2f  %+6.1f %%  legs agree %d/%d  %s" % (column, a, b, change, agree, legs, verdict))
+        from_zero = a == 0 and b != 0
+        better = (b < a) == lower_better
+        verdict = ("better" if better else "worse") if (from_zero or abs(change) > threshold) and agree >= max(legs - 1, 1) else \
+            "rerun" if from_zero or abs(change) > args.noise else "no matter"
+        moved = "from zero" if from_zero else "%+6.1f %%" % change
+        print("  %-12s %10.2f -> %10.2f  %s  legs agree %d/%d  %s" % (column, a, b, moved, agree, legs, verdict))
     return 0
 
 

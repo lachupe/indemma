@@ -714,6 +714,25 @@ class PerfTourTable(unittest.TestCase):
         self.add("after", [5, 5, 5, 25, 25], "bbb")
         self.assertEqual(self.verdicts("before", "after")["stay_median"], "rerun")
 
+    def test_a_rise_from_zero_is_worse(self) -> None:
+        self.add("nothing", [0, 0, 0], "aaa")
+        self.add("still_nothing", [0, 0, 0], "bbb")
+        self.add("something", [5, 5, 5], "ccc")
+        self.assertEqual(self.verdicts("nothing", "something")["stay_median"], "worse")
+        self.assertEqual(self.verdicts("nothing", "still_nothing")["stay_median"], "no matter")
+        self.assertEqual(self.verdicts("something", "nothing")["stay_median"], "better")
+        out = io.StringIO()
+        with redirect_stdout(out):
+            perf_tour.compare(SimpleNamespace(before="nothing", after="something", machine="", noise=5.0, table=self.table))
+        line = next(line for line in out.getvalue().splitlines() if line.split()[0] == "stay_median")
+        self.assertIn("0.00 ->       5.00  from zero", line)
+        self.assertNotIn("%", line)
+
+    def test_a_rise_from_zero_in_one_leg_asks_for_a_rerun(self) -> None:
+        self.add("nothing", [0, 0, 0, 0, 0], "aaa")
+        self.add("one_leg", [0, 0, 0, 0, 5], "bbb")
+        self.assertEqual(self.verdicts("nothing", "one_leg")["stay_median"], "rerun")
+
 
 class PerfTourHeld(unittest.TestCase):
     """PERF.50: the held columns are added at the end; a table written before them keeps its rows, gains the header,
