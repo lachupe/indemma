@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Found by the map edit session, 2027-01-02
+
+water_surface_body.gdshaderinc, about line 184; was under MAPEDIT.1822.
