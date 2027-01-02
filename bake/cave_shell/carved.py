@@ -16,17 +16,25 @@ from bake.cave_shell import mesh, surface, worn
 from bake.cave_shell.carved_mesh import borders, joined, pieces, skirt, split_at, thinned
 from bake.cave_shell.carved_volume import COARSE, MARGIN, OVER, SIDE, UNDER, Block, dripstones, most, sampled, top_at, volume_of
 from bake.cave_shell.distinct import distinct
+from bake.shared.noise import smoothstep
 
 ROCK = ("walls", "walls_high", "ceiling", "dark")
 TOP = ("rim", "cap", "bed", "hill")
 CORE = 16 * SIDE            # coarse cells a side of a window
 LEAST_PART = 80.0           # square units of a piece of rock that hangs free, under which it is left out
 GONE, KEPT = 0.12, 0.02     # shares of the form over which a plain wall gives way to the carved rock, and over which that is laid
-DARKEST = 0.3               # how light the deepest crevice stays
+DARKEST, LIGHTEST = 0.35, 1.3   # how light the deepest crevice stays, and how much lighter than the plain wall rock that stands out is
+LOST, FADES = 0.04, 5.0     # how light a roof the words call unseen stays, and the units under it over which the rock fades
 HOLLOW_FULL, HOLLOW_PAST, ROOF_OVER = 2.0, 4.0, 1.5     # units round a lower hollow within which the rock over it is lifted, and how far over its roof
 TOP_STEP, TOP_PAST, TOP_LAP = 0.3, 7.0, 0.05
 TOP_LONGEST = 1.6
+STANDS = 0.2                # units before the carved rock over which a plain wall near a seam gives way to it
+INTO_ROCK, SUNK = 0.7, 0.3  # units into the rock a seam's strip goes, where it finds as much there
 LAID = 0.3                  # units within which of a grid's point the plain floor covers it
+
+
+def lit(shade):
+    return DARKEST + (LIGHTEST - DARKEST) * shade
 
 
 class Sheet:
@@ -35,6 +43,7 @@ class Sheet:
     def __init__(self, parts):
         self.rows, self.at = [], 0
         self.floors, self.tops = [], []
+        self.sunk = {name: np.zeros(len(parts[name][0])) for name in ROCK if name in parts}
         self.gone = {name: np.zeros(len(parts[name][0]), bool) for name in (*ROCK, "rim", "cap") if name in parts}
 
     def add(self, vol, blocks):
@@ -74,7 +83,7 @@ def carved(f, parts):
     rock = np.concatenate([sampled(parts[name][0], np.asarray(parts[name][2]).reshape(-1, 3), COARSE * 0.7) for name in have])
     rock = np.stack([rock[:, 0], -rock[:, 2], rock[:, 1]], axis=1)
     ground = plan_of(sampled(parts["floor"][0], np.asarray(parts["floor"][2]).reshape(-1, 3), LAID / 2.0)) if "floor" in parts else np.zeros((0, 3))
-    sheet = Sheet(parts)
+    sheet, inward = Sheet(parts), {name: plan_of(parts[name][1]) for name in have}
     for core, window in windows(rock):
         vol = volume_of(f, window, rock)
         if not vol.any:
@@ -87,7 +96,9 @@ def carved(f, parts):
         for name in have:
             p = plan_of(parts[name][0])
             mine = in_core(core, p)
-            sheet.gone[name][mine] = vol.read(vol.share, p[mine]) > GONE
+            share, depth = vol.read(vol.share, p[mine]), vol.depth(p[mine])[0]
+            sheet.gone[name][mine] = (share > GONE) | (share > KEPT) & (depth < -STANDS)
+            sheet.sunk[name][mine] = np.clip(vol.depth(p[mine] - INTO_ROCK * inward[name][mine])[0] / SUNK, 0.0, 1.0)
         sheet.floors.append(more_floor(ground, vol, core))
         cut_top(vol, core, parts, sheet)
     if not sheet.rows:
@@ -105,8 +116,7 @@ def carved(f, parts):
     used, tri = np.unique(tri, return_inverse=True)
     v, n, shade, lost, tri = v[used], n[used], shade[used], lost[used], tri.reshape(-1, 3)
     v, (n, shade, lost), low, high = split_at(v, [n, shade, lost], tri, v[:, 2] - top_at(f, v[:, 0], v[:, 1]))
-    over = np.minimum(v[:, 2] - lost, (mesh.unseen_share(f, v[:, 0], v[:, 1]) - 0.5) * 20.0)
-    v, (n, shade), high, dark = split_at(v, [n, shade], high, over)
+    shade = lit(shade) * (1.0 - (1.0 - LOST) * mesh.unseen_share(f, v[:, 0], v[:, 1]) * smoothstep(-FADES, 0.0, v[:, 2] - lost))
     n = n / np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-9)
     shell, normal = (np.stack([a[:, 0], a[:, 2], -a[:, 1]], axis=1) for a in (v, n))
     out, rest, was = dict(parts), [], []
@@ -116,13 +126,13 @@ def carved(f, parts):
         was.append((pv, pn, pt))
         rest.append((pv, pn, pt[~sheet.gone[name][pt].all(axis=1)]))
         out[name] = kept(*rest[-1])
-    for name, new in (("walls", low), ("walls_high", high), ("dark", dark)):
+    for name, new in (("walls", low), ("walls_high", high)):
         add(out, name, shell, normal, new)
-    for pv, pn, pt in (skirt([(shell, normal, np.concatenate([low, high, dark]))]), skirt(rest, was)):
+    for pv, pn, pt in (skirt([(shell, normal, np.concatenate([low, high]))]), skirt(rest, was, [sheet.sunk[name] for name in have])):
         over = pv[pt, 1].mean(axis=1) > top_at(f, pv[pt, 0].mean(axis=1), -pv[pt, 2].mean(axis=1))
         add(out, "walls", pv, pn, pt[~over])
         add(out, "walls_high", pv, pn, pt[over])
-    f.carved_shade = Shade(shell, DARKEST + (1.0 - DARKEST) * shade)
+    f.carved_shade = Shade(shell, shade)
     for more in sheet.floors:
         add(out, "floor", *more)
     for name, rule in (("rim", "any"), ("cap", "all")):

@@ -137,11 +137,13 @@ def open_edges(rows):
     return v, n, e, np.sort(np.rint(v[e] * 64).astype(np.int64), axis=1).reshape(-1, 6)
 
 
-def skirt(rows, before=None):
+def skirt(rows, before=None, share=None):
     """A strip two triangles wide seen from both sides, SKIRT back into the rock from each open edge of a surface that was none `before`:
-    where the carved rock and the plain wall it meets stand a little apart, the eye meets rock between them."""
-    rows = [(v, n, np.asarray(t).reshape(-1, 3)) for v, n, t in rows if len(t)]
-    if not rows:
+    where the carved rock and the plain wall it meets stand a little apart, the eye meets rock between them. `share`: how
+    much of SKIRT each point's strip goes."""
+    share = np.ones(sum(len(v) for v, _n, _t in rows)) if share is None else np.concatenate(share)
+    rows = [(v, n, np.asarray(t).reshape(-1, 3)) for v, n, t in rows]
+    if not any(len(t) for _v, _n, t in rows):
         return np.zeros((0, 3)), np.zeros((0, 3)), np.zeros((0, 3), int)
     v, n, e, key = open_edges(rows)
     if before is not None and len(e):
@@ -150,7 +152,7 @@ def skirt(rows, before=None):
     used, e = np.unique(e, return_inverse=True)
     e, k = e.reshape(-1, 2), len(used)
     strip = np.concatenate([np.stack([e[:, 0], e[:, 1], e[:, 1] + k], axis=1), np.stack([e[:, 0], e[:, 1] + k, e[:, 0] + k], axis=1)])
-    return np.concatenate([v[used], v[used] - n[used] * SKIRT]), np.concatenate([n[used], n[used]]), np.concatenate([strip, strip[:, ::-1]])
+    return np.concatenate([v[used], v[used] - n[used] * SKIRT * share[used, None]]), np.concatenate([n[used], n[used]]), np.concatenate([strip, strip[:, ::-1]])
 
 
 def joined(part, more):

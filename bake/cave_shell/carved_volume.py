@@ -18,7 +18,7 @@ MARGIN = 20               # coarse cells round a window as far as which a depth,
 UNDER = 1.5               # units the rock goes on under the ground
 OVER = 7.0                # units of rock over the highest roof
 REACH = 6.5               # units into a hollow as far as which the form reaches
-CALM = 0.35
+CALM, RISES = 0.35, 0.35  # share of the form up to which the plain wall is kept, and over which it comes in whole
 WITHIN = 1.2              # units inside a hollow from which its rooms say how its rock is carved
 TIGHT = 0.1
 BROAD = 3.5               # units of a hollow's depth over 1.2 from which the rock is carved whole
@@ -201,8 +201,8 @@ class Volume:
         openness = most(inside, 4.0)
         narrow = (inside > 0) & (most(inside, 2.4) < 1.75) & (self.z[None, None] > self.floor[:, :, None])
         fade = np.clip(soft(1.0 - np.clip(most(narrow.astype(float), 3.0), 0, 1), 10), 0, 1)
-        scale = np.clip(soft(np.clip((openness - 1.2) / BROAD, 0, 1), 6), 0, 1) * fade ** 1.5
-        return np.maximum(scale, TIGHT) * np.clip((self.share - CALM) / (1.0 - CALM), 0.0, 1.0)
+        scale = np.clip(soft(np.clip((openness - 1.2) / BROAD, 0, 1), 6), 0, 1) * fade
+        return np.maximum(scale, TIGHT) * np.clip((self.share - CALM) / RISES, 0.0, 1.0)
 
     def read(self, field, at):
         """`field` between the grid's points, at points (n, 3)."""
