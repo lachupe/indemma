@@ -5,7 +5,7 @@ static func cut_of(row: Dictionary, face: String) -> Dictionary:
 	var leaf := TypedRead.dict(row, "leaf")
 	var faces := TypedRead.dict(row, "faces")
 	var hinged := TypedRead.dict(faces, TypedRead.text(leaf, "hinge"))
-	if hinged.is_empty() or TypedRead.text(hinged, "frame") != TypedRead.text(TypedRead.dict(faces, face), "frame"):
+	if hinged.is_empty() or TypedRead.dict(faces, face).is_empty():
 		return {}
 	return TypedRead.dict(leaf, "cut")
 

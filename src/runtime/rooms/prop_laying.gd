@@ -547,6 +547,7 @@ func _lay_item(index: int, until: int) -> bool:
 			holder.set_meta(RoomTrees.CLIMBED, true)
 	if not fitted_column and not place_kind in ["span", "water"] and not bool(slot.get("portal", false)) and not holder.has_meta("hung") and on_host.is_empty():
 		MapProps.seat(holder, room)
+		MapProps.raise_flue(holder, room, catalogue, overlay, TypedRead.dict(TypedRead.dict(spec, "appearances"), appearance))
 	if stable and kind == "hay":
 		hay_piles += 1
 	holder.name = kind

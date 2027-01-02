@@ -1,8 +1,8 @@
 class_name SharedSides
 extends RefCounted
 
-const BESIDE := "beside"
-const SPANS := "spans"
+const BESIDE := HouseDoor.BESIDE
+const SPANS := HouseDoor.SPANS
 const JOINTS := "joints"
 const OWNER_META: StringName = &"side_kit_owner"
 const SHOWN_META: StringName = &"side_kit_shown_by"

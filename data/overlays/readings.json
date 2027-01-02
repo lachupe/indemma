@@ -1774,6 +1774,7 @@
 		},
 		"mume:7260918": {
 			"hand": [{"prop": "wall_lantern", "n": 2, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: lanterns over the miniatures"}, {"prop": "shelf", "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: more miniatures on a shelf"}],
+			"suppress": ["mine_cart"],
 			"curated": true
 		},
 		"mume:1007607": {
@@ -2696,7 +2697,8 @@
 			"curated": true
 		},
 		"mm:119451": {
-			"hand": [{"prop": "tool_rack:smith", "n": 2, "evidence": "by hand, FEAT.285 curator pass (the set-2 models, the user 2026-11-30: \"Do all models you need\"); the words: \"Tool racks along the eastern wall are neatly kept and well organized\""}],
+			"hand": [{"prop": "tool_rack:smith@east", "n": 2, "evidence": "by hand, FEAT.285 curator pass (the set-2 models, the user 2026-11-30: \"Do all models you need\"); the words: \"Tool racks along the eastern wall are neatly kept and well organized\""}, {"prop": "smithy:vented@west", "evidence": "by hand, FEAT.932 (the forge with its flue over the derived one); the words: \"A large forge stands along the western wall, ablaze and venting through the ceiling above\""}],
+			"suppress": ["smithy", "tool_rack"],
 			"curated": true
 		},
 		"mume:11976926": {

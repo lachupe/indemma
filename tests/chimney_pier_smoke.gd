@@ -411,3 +411,4 @@ func check_arch() -> void:
 			check_eq(TypedRead.flag(level, "splits"), arch and split, "%s opens beside its road (the arch's road splits: %s)" % [level["name"], split])
 			var tower: bool = level["middle"] == Vector2(30.0, 0.0)
 			check_eq(tower, arch and not split, "%s stands round its own column: %s" % [level["name"], level["middle"]])
+	pieces.erase(STAIR)

@@ -861,9 +861,13 @@ func uncount(part: Node) -> void:
 	var row_pieces := TypedRead.int_val(part.get_meta(StreetRow.COUNT_META, 0))
 	instances -= row_pieces
 	layers -= row_pieces
+	for holder: Node in [part] + part.get_children():
+		var pieces_held := TypedRead.int_val(holder.get_meta(SideKitDraw.PIECES_META, 0))
+		instances -= pieces_held
+		layers -= pieces_held
 	for child: Node in part.find_children("*", "MultiMeshInstance3D", true, false):
 		var layer := child as MultiMeshInstance3D
-		if layer != null:
+		if layer != null and not layer.get_parent().has_meta(SideKitDraw.PIECES_META):
 			instances -= layer.multimesh.instance_count
 			layers -= 1
 

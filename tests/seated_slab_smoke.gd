@@ -26,7 +26,7 @@ func run() -> void:
 	the_floor_a_cut_leaf_sweeps_is_kept_clear()
 	its_sweep_is_kept_clear_once_the_way_is_known()
 	a_cut_leaf_shuts_its_arch_and_turns_one_way()
-	a_cut_leaf_is_closed_and_stays_in_its_own_place()
+	a_cut_leaf_is_closed_and_seen_from_both_rooms()
 	end_test(1 if failed else 0)
 
 func row_of(rim: Array = SQUARE, found_leaf: String = "") -> Dictionary:
@@ -258,7 +258,7 @@ func a_cut_leaf_shuts_its_arch_and_turns_one_way() -> void:
 	check_eq(way.find_children("*", "CollisionShape3D", true, false).size(), 1, "one box bars the way")
 	way.free()
 
-func a_cut_leaf_is_closed_and_stays_in_its_own_place() -> void:
+func a_cut_leaf_is_closed_and_seen_from_both_rooms() -> void:
 	var row := cut_row()
 	var edges: Dictionary[String, int] = {}
 	var arrays: Array = GpuReadback.arrays(CutLeaf.mesh(row["leaf"]["cut"]), 0)
@@ -275,4 +275,4 @@ func a_cut_leaf_is_closed_and_stays_in_its_own_place() -> void:
 	check(edges.values().all(func(count: int) -> bool: return count == 2), "the leaf is closed")
 	check(not CutLeaf.cut_of(row, "b").is_empty(), "the room across in the same place sees it")
 	row["faces"]["b"]["frame"] = "elsewhere"
-	check(CutLeaf.cut_of(row, "b").is_empty(), "a place of its own hangs its own leaf")
+	check_eq(CutLeaf.cut_of(row, "b"), row["leaf"]["cut"], "and so does the room across in another place")

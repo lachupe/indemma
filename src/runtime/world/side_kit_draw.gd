@@ -1321,6 +1321,12 @@ static func stand_whole(holder: Node3D, pieces: SidePieces, catalogue: MapCatalo
 			holder.set_meta("plane_span", span)
 			holder.set_meta("plane_normal", normal)
 
+const PIECES_META: StringName = &"side_kit_pieces"
+
+static func counted(holder: Node3D, count: int) -> Vector2i:
+	holder.set_meta(PIECES_META, count)
+	return Vector2i(count, count)
+
 func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: MapCatalogue) -> Vector2i:
 	var all_finishes := BuildingIndex.resolved(catalogue, "finishes")
 	var all_sockets := BuildingIndex.resolved(catalogue, "sockets")
@@ -1378,7 +1384,7 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 			if fence_height > 0.0:
 				holder.visible = inside_shows(holder, here, standing, undrawn)
 				node.add_child(holder)
-				made += Vector2i(2, 2)
+				made += counted(holder, 2)
 			else:
 				holder.free()
 			continue
@@ -1389,7 +1395,7 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 			stand_whole(holder, pieces, catalogue, edge, tile, whole, house_finishes, blind)
 			holder.visible = inside_shows(holder, here, standing, undrawn)
 			node.add_child(holder)
-			made += Vector2i(holder.get_child_count(), holder.get_child_count())
+			made += counted(holder, holder.get_child_count())
 			continue
 		if not OldKit.wall_stands(catalogue, edge, own_groups, pieces.kit_meshes, neighbour):
 			holder.free()

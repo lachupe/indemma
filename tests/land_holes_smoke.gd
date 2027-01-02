@@ -125,7 +125,8 @@ func check_court_cuts() -> void:
 		RoomTown.build_town(view)
 		var court := TypedRead.dict(courts, room)
 		var hole := LandHoles.opening_of(view)
-		check(hole.has_area() and LandHoles.of_views({room: view}).size() == 1, "the surfaced court opens its crossing in the land")
+		var crossing := court.has("cut")
+		check(hole.has_area() == crossing and LandHoles.of_views({room: view}).size() == int(crossing), "the surfaced court %s opens its crossing in the land, and no other court cuts it" % room)
 		var fading := 0
 		for course: Dictionary in TypedRead.arr(court, "courses"):
 			var side := Grid.SIDES.find(TypedRead.text(course, "side"))
@@ -133,7 +134,7 @@ func check_court_cuts() -> void:
 				var members := TypedRead.arr(view.side_followers, side)
 				check(not members.is_empty(), "each curtain follows the camera fade of its own side")
 				fading += members.size()
-		check(view.get_child_count() > fading, "the crossing stays under the traveller when both curtains fade")
+		check(not crossing or view.get_child_count() > fading, "the crossing stays under the traveller when both curtains fade")
 		view.queue_free()
 
 func cave_land() -> FrameLandFile:
@@ -243,7 +244,7 @@ func cave_map(extra: Dictionary = {}, grounds: Dictionary = {}, servers: Diction
 	var secret := {"secret": true, "seamless": false, "delayed": false, "label": ""}
 	var rows: Dictionary = {}
 	for letter: String in at:
-		rows[letter + "1"] = {"exits": {"down": {"visible": true, "target": letter + "0"}}}
+		rows[letter + "1"] = {"exits": {"down": {"visible": true, "target": letter + "0"}}, "deck_over": ""}
 		rows[letter + "1"].merge(extra.get(letter + "1", {}))
 	BakedFixture.room_rows(map, rows)
 	BakedFixture.edge_rows(map, {"exit_doors": {"s1:down": secret}})

@@ -6,6 +6,8 @@ const AXIS: StringName = &"house_axis"
 const OUT: StringName = &"house_out"
 const WAY: StringName = &"house_way"
 const OPEN_DEGREES: float = 80.0
+const BESIDE := "beside"
+const SPANS := "spans"
 
 static func group_of(room: String, direction: String) -> StringName:
 	return StringName("house_door:%s:%s" % [room, direction])
@@ -90,11 +92,11 @@ static func wall_laid(catalogue: MapCatalogue, way: String, id: String, side: in
 
 static func course_of(catalogue: MapCatalogue, edge: String, room: String = "") -> Dictionary:
 	var course := TypedRead.dict(BuildingIndex.resolved(catalogue, "courses"), edge)
-	var named := TypedRead.dict(course, SharedSides.BESIDE)
+	var named := TypedRead.dict(course, BESIDE)
 	if not named.has(room):
 		return course
 	var own := TypedRead.dict(named, room)
-	return {} if SharedSides.is_baked(own) else own
+	return own if own.has(SPANS) else {}
 
 static func laid_spans(catalogue: MapCatalogue, pieces: SidePieces, edge: String, room: String = "") -> Array:
 	var course := course_of(catalogue, edge, room)
