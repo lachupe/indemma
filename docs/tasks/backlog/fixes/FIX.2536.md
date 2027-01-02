@@ -71,3 +71,7 @@ Not a trunk. 22531 is In the Shadow of a Bridge, and the scene dump finds the br
 - check: mallorn_city_smoke
 - source: fresh agent, twice: 0970f2b967 and the tip; one trunk and stair at every distance, one box for all forms
 - recorded_by: 5c235dbf-c890-43d7-a356-d05fe72d88a6
+
+## The grey block has its own ticket, 2027-01-02
+
+FIX.2562 holds the grey block at 22531 with its evidence, for the bridge work. This ticket is about the trunks and the stair only.
