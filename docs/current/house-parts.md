@@ -617,6 +617,12 @@ A building seen from open ground takes one of two footings (`plot_house.py`):
   the roof's underside. It takes no other roof work, ceiling, sign or beams; a hearth gets a slim stack. `entrance` (`forked` or `leafed`, with the leaf of a house) carves the doorway: an arched head in the plane of the leaves, which swing
   both ways, and two forked posts or two leafed stems beside the way; all timber of the home takes the entrance's tone. `drapes` (`{"colours": [...]}`) hangs a tied pair at each window within, one colour a window in turn.
   `tools/house_lab/elven_front.py`, `tests/test_elven_front.py`.
+- **A town house whose upper storeys stay** (`crown_kept`, first at the Small Bakery 3882 in Fornost): only the ground storey is drawn from the plan.
+  Every row of the town crown over its seam is kept piece for piece, one storey up, and keeps its key, because the game reads the storey of a window from it.
+  The walls below have to end at the seam and stand on the line of the walls above, in the same stone. To the street they carry the crown's courses, its band, its corner stones and the curbs of
+  its doorway; a wall against a neighbour has none of them. A corner goes with its north or south wall, its piece of the band too, so each side stays closed when it is drawn alone.
+  `tools/house_lab/kept_storeys.py`, `tests/test_kept_storeys.py`. `tools/house_lab/fornost_profile.py` writes such a form and its shared row: stone, wear and roof are read from the crown, and a new house
+  gives only its key, its kind and the rooms beside it. `tests/test_fornost_profile.py` builds the six houses it is made for together.
 - **Whole house in a shared place**: a room of a village or a street takes a whole house by one hand row in `shared` of `data/house_kit/whole_forms.json`, beside its form: its stable key (`rooms`),
   its `frame`, the drawer that gives the room up (`replaces`: `plot`, `bree_crown`, `fornost_crown`, `elven_roof`, `old_roof`), and for each side another roofed room touches, which rooms stand `beside` and
   whether the house `stands` `flush` or `clear`. `tools/house_lab/shared_place.py` holds the row against the baked world and refuses it, by key and room, where anything no longer fits; no piece may

@@ -1457,7 +1457,7 @@ static func crowns_on(roof: MapRoof, anchor_id: String) -> Array[Dictionary]:
 			var anchor_cell: Vector3i = roof.cells[maxi(roof.rooms.find(anchor_id), 0)]
 			for i: int in roof.rooms.size():
 				var rid: String = roof.rooms[i]
-				if used.has(rid) or not outside.has(rid):
+				if used.has(rid) or crowns.has(rid) or not outside.has(rid):
 					continue
 				var crown := TypedRead.dict(outside, rid)
 				for member: String in TypedRead.arr(crown, "rooms"):
