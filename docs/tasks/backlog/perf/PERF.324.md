@@ -60,3 +60,7 @@ Implemented: nothing yet
 Validation: not run
 Next action: Fable records design call 1, then a fixer implements and measures settled crowded-room frame scopes before and after.
 Blockers / unverified: none
+
+## Note 2027-01-02
+
+Fable, 2027-01-02: measured in the user's play log of today: bodies.entity_view 73-90 us, bodies.steady_label 21-58 us, bodies.nameplate under 10 us a standing frame. First slice on perf/settled-frames-324 (e32f22dbd0): BodyHold.to() without allocations or repeated writes, world_per_pixel() by a dot product.
