@@ -12,23 +12,18 @@ verification: {}
 # FIX.2563 — The target key (Y) writes only $target and sets no target
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: the user, 2027-01-02, in chat: "Bind for setting target did not set one, it probably sets wrong variable"
+Outcome: the target key and a name give the game's target, the one the target frame, Tab and the fight buttons use.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Y, the name of someone in the room, Enter: that figure is the target and `$target` is its word.
+- A name nobody in the room answers to: no old target stays, `$target` keeps the word and the transcript says so.
+- Enter on the word as it stands changes nothing.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+selection_target_smoke, last_teller_smoke, test_default_bindings.py
 
 ## Decisions and evidence
 
@@ -45,3 +40,9 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Facts found 2027-01-02
+
+- Y was `#prompt -value=$target target: #var target=$0`: it wrote only the variable `$target`; TargetState was never told.
+- Now `#target $0`. `#target WORD` with nobody here by that word drops the old pick and keeps the word in `$target`.
+- The session log holds no client commands, so the press itself cannot be seen there.
