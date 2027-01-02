@@ -58,3 +58,7 @@ The wall is straight there: piece b at (24.5, 71.93) of data/house_kit/lorien_ci
 ## Decision by the user, 2027-01-02
 
 Asked: "How should the Lórien fountain stream leave through the city wall south of 21959?" The user's answer, relayed by the lead session: "Arched stone outlet. Low arch with a dark passage and a grate; you see the look before it is made". So nothing goes into the game's files and nothing is handed over until the user has approved a picture.
+
+## Reuse check and trial draft, 2027-01-02
+
+Reuse: nothing fits. Door_Leaf_Iron_Grate is a door leaf of 1.39 x 2.2 m, tharbad-sewer-landing a flat platform of 3.5 x 6.4 m, and the Rivendell and Tharbad arches are other towns' stone; the stream is about 7.6 m wide at the wall and no model is rescaled. Draft with the city's own generator, outside the game's assets, in <storage>/topics/bugfix-0102/lorien/outlet (outlet_trial.py makes it, outlet_shots.gd stands it in the running game): one low arch 7.2 m clear, its crown 1.9 m over the water, white stone (lorien_stone) with a silver line and a small star on the keystone, a closed grate of dark iron (lorien_chain), a vault that darkens with depth; the same mouth on the outer side at the fosse's water, between two short walls. Seen so far only in a plain preview, not in the game. Nothing is in the game's files; the user has not seen it.
