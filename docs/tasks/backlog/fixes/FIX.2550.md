@@ -6,7 +6,11 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "the river at 7131 is clear of trees"}
+worker_size: "small"
+topic_plan: "self"
+fast_check: "tests/forest_filler_smoke.gd"
+deep_check: "one view of 7131 from above looking south-west"
 ---
 
 # FIX.2550 — Filler trees stand in the river: they ask the coarse land picture for water, not the water that is drawn
