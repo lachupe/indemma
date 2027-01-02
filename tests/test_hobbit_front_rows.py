@@ -137,6 +137,22 @@ class FrontRows(unittest.TestCase):
             self.assertLess((spots[:, 1] - [front.bank.top(x) for x in spots[:, 0]]).max(), -0.1)
             self.assertEqual(self.front("first", level).boards(), [])
 
+    def test_a_bed_is_boarded_earth_with_leaves_in_straight_rows_clear_of_the_step(self) -> None:
+        spec = copy.deepcopy(FIRST)
+        beds = spec["hewn"]["beds"] = [[0.55, 2.95, 1.35, 2.35], [-4.05, -2.5, 0.75, 1.75]]
+        for level in hobbit_parts.LEVELS:
+            earth = [solid for solid in hobbit_front.soil(self.table, spec, level) if np.array(solid.points)[:, 1].min() < 0.0]
+            for (low, high, near, far), solid in zip(beds, earth, strict=True):
+                spots = np.array(solid.points)
+                self.assertTrue((spots[:, 0] > low).all() and (spots[:, 0] < high).all() and (spots[:, 2] > near).all() and (spots[:, 2] < far).all(), level)
+                solid.settled()
+            self.assertEqual(hobbit_front.soil(self.table, FIRST, level), [])
+            self.assertEqual(len(hobbit_front.Front(self.table, spec, level).beds()), 0 if level == FAR else 4 * len(beds))
+        boards = points(hobbit_front.Front(self.table, spec, NEAR).beds())
+        step = points(hobbit_front.Front(self.table, spec, NEAR).step())
+        clear = (boards[:, 2] > step[:, 2].max() + 0.05) | (boards[:, 0] < step[:, 0].min() - 0.05)
+        self.assertTrue(clear.all())
+
     def test_the_seed_lays_other_stones_in_the_same_wall(self) -> None:
         other = copy.deepcopy(FIRST)
         other["hewn"]["seed"] = "other"

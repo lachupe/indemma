@@ -1013,7 +1013,7 @@ def roof_of(table, house, level):
         made += Bank(table, {**spec["bank"], "front": [bay for bay in spec["bank"]["front"] if "hall" in spec["bank"] and bay[0].startswith("door")]}, level).brow(level)
     if spec.get("front") == "timber":
         from tools.house_lab import hobbit_front
-        made += hobbit_front.weeds(table, spec, level)
+        made += hobbit_front.weeds(table, spec, level) + hobbit_front.soil(table, spec, level)
     bodies = [(block, loaf(block, table["openings"], turf, level)) for block in spec.get("blocks", [])]
     highest = max((point[1] for _, body in bodies for point in body.points), default=0.0) if level == FAR else math.inf
     for block, body in bodies:

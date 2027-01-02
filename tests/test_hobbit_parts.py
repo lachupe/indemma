@@ -13,7 +13,7 @@ from tools.house_lab import hobbit_parts, hobbit_view, part_mesh
 ROOT = Path(__file__).resolve().parents[1]
 TABLE = json.loads(hobbit_parts.TABLE.read_text(encoding="utf-8"))
 MATERIALS = json.loads((ROOT / "data" / "house_kit" / "materials.json").read_text(encoding="utf-8"))["materials"]
-WHOLE, SHARES = 16000, {"near": 1.0, "middle": 0.5, "far": 0.17}
+WHOLE, SHARES = 19000, {"near": 1.0, "middle": 0.5, "far": 0.17}
 
 
 class HobbitParts(unittest.TestCase):

@@ -9,7 +9,7 @@ from pathlib import Path
 import numpy as np
 
 from tools import house_waves
-from tools.house_lab import hobbit_parts
+from tools.house_lab import hobbit_parts, hobbit_plans
 from tools.house_lab.hobbit_parts import turned
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -20,6 +20,8 @@ EXTENT, SPACING, ROAD = 70.0, 0.5, 2.3
 PLACES = {"great-house": ((-10.0, -20.4), 0.0), "stone-hall": ((8.0, -9.4), 0.0), "stone-cottage": ((12.5, 9.2), math.pi - 0.12), "white-cottage": ((29.0, 9.2), math.pi), "wing-cottage": ((43.0, 9.2), math.pi + 0.1), "burrow": ((24.5, -6.4), -0.14)}
 DOORS = {"great-house": (4.0, 14.6), "stone-hall": (0.0, 3.9), "stone-cottage": (0.0, 3.6), "white-cottage": (0.0, 3.7), "wing-cottage": (0.0, 2.6), "burrow": (0.0, 0.6), "modest-hole": (-1.0, 0.9), "modest-hole-timber": (-1.0, 0.9)}
 EVENING, NOON, MORNING = -48, 20, 130
+ROW = ("pintsizes-home", "large-smial-home", "comfortable-smial-home", "demure-hobbit-home", "twofoots-house", "deserted-smial-home", "baradocs-home")
+HILL_ROW, HILL = -8.0, {"deserted-smial-home": (-8.0, 36.0), "baradocs-home": (40.0, 36.0), "twofoots-house": (-24.0, 52.0)}
 VIEWS = (
     "street:-24,1.4,4,2.4,-7,%d,0.2" % EVENING,
     "great-front:-7,6.5,-9,3.2,-11,%d,0.6" % EVENING,
@@ -73,7 +75,7 @@ def standing(table, places):
 
 def soil_at(x, z, lot, places):
     away = abs(z - 0.5 * math.sin(x / 11.0)) - ROAD
-    paths = []
+    paths = [math.inf]
     for name, ((px, pz), turn) in places:
         door, front = DOORS[name]
         dx, dz = turned(door, front, turn)
@@ -159,14 +161,59 @@ def hill_fronts():
     return {"origin": [0.0, 0.0], "parts": stood_parts, "props": [model], "land": land(places)}, views
 
 
+def home_at(spec, table, x, z, side=""):
+    """A hill home as its plan draws it, its cell's middle at a place, its door on its own side or on the one asked."""
+    own = spec["door"]["side"]
+    side = side or own
+    quarters = hobbit_plans.QUARTERS[side] - hobbit_plans.QUARTERS[own]
+    numbers, parts = {level: number for number, level in enumerate(hobbit_parts.LEVELS, 1)}, []
+    for row in hobbit_plans.outer_row(hobbit_plans.plan(table, spec["plan"]), {**spec, "door": {**spec["door"], "side": side}})["placements"]:
+        if row["part"] == "window_pane":
+            continue
+        body = {"material": row["material"], "colour": row.get("colour", "")}
+        look = {surface: [held["material"], held.get("colour", "")] for surface, held in {"body": body, **row["surfaces"]}.items()}
+        at = [round(x + row["origin"][0], 3), row["origin"][1], round(z + row["origin"][2], 3)]
+        made = {"at": at, "turn": round(math.radians(row["yaw"]), 4), "about": [x, 2.0, z]}
+        parts.append({"file": "house_parts/" + row.get("file", row["part"]), **made, "look": look, "levels": [numbers[row["only"]]] if "only" in row else [1, 2, 3]})
+        if row["key"] == "roof/near":
+            parts.append({"file": f"{PARTS}{spec['plan']}-glass", **made, "look": {"body": ["glass", ""]}, "levels": [1, 2]})
+    props = []
+    for prop in spec.get("props", ()):
+        dx, dz = turned(*prop["at"], quarters * math.pi / 2)
+        props.append({"piece": prop["model"].removeprefix("res://assets/").removesuffix(".glb"), "at": [round(x + dx, 2), 0.0, round(z + dz, 2)], "height": prop["tall"], "turn": 0.0, "tint": "none"})
+    return parts, props
+
+
+def hill_homes():
+    """Every hill home's front side by side, then the three homes of one hill on the cells they have to each other."""
+    table, homes = json.loads(hobbit_parts.TABLE.read_text(encoding="utf-8")), hobbit_plans.fronts()
+    parts, props, views = [], [], []
+    def stand(name, x, z, side=""):
+        for made, held in zip(home_at(homes[name], table, x, z, side), (parts, props), strict=True):
+            held += made
+    for number, name in enumerate(ROW):
+        house, x = table["houses"][homes[name]["plan"]], -51.0 + 17.0 * number
+        stand(name, x, HILL_ROW, "south")
+        aside, front = house.get("stands_aside", 0.0), HILL_ROW + house["stands_forward"]
+        door = x + aside + next(at for bay, at, _ in house["bank"]["front"] if bay.startswith("door"))
+        views += ["%s-ten:%.1f,%.1f,%.1f,1.5,%.1f,%d,0" % (name, x + aside - 2.5, front + 9.7, x + aside, front, EVENING), "%s-door:%.1f,%.1f,%.1f,1.3,%.1f,%d,0" % (name, door - 1.4, front + 3.9, door + 0.2, front, EVENING)]
+    for name, (x, z) in HILL.items():
+        stand(name, x, z)
+    views += ["row-left:-34,16,-34,1.5,-6,%d,2" % EVENING, "row-right:30,16,30,1.5,-6,%d,2" % EVENING, "row-above:0,30,0,0,-8,%d,30" % EVENING, "row-behind:0,-44,0,1,-8,%d,16" % MORNING,
+              "row-middle@2:-34,16,-34,1.5,-6,%d,2" % EVENING, "row-far@3:-34,16,-34,1.5,-6,%d,2" % EVENING,
+              "hill-from-south:8,68,8,1,40,%d,9" % EVENING, "hill-way-west:20,36,-2,1.5,36,%d,0" % MORNING, "hill-way-east:14,36,34,1.5,36,%d,0" % EVENING, "hill-above:8,64,6,0,40,%d,34" % EVENING]
+    return {"origin": [0.0, 0.0], "parts": parts, "props": props, "land": land([])}, views
+
+
 def main():
     parser = argparse.ArgumentParser(description="Writes the scene of the hobbit houses for tools/house_lab/ring_view.gd")
     parser.add_argument("--out", type=Path, default=SCENE)
     parser.add_argument("--fronts", type=Path, help="write the three fronts of the hill home to this file instead, and print their views")
+    parser.add_argument("--homes", type=Path, help="write every hill home side by side and the homes of one hill to this file instead, and print their views")
     args = parser.parse_args()
-    if args.fronts:
-        held, views = hill_fronts()
-        args.fronts.write_text(json.dumps(held, separators=(",", ":")) + "\n", encoding="utf-8")
+    if args.fronts or args.homes:
+        held, views = hill_fronts() if args.fronts else hill_homes()
+        (args.fronts or args.homes).write_text(json.dumps(held, separators=(",", ":")) + "\n", encoding="utf-8")
         print(" ".join("--view=" + view for view in views))
         return
     args.out.write_text(json.dumps(scene(), separators=(",", ":")) + "\n", encoding="utf-8")

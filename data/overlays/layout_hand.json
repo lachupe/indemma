@@ -5863,6 +5863,10 @@
 		"mume:14378587": {
 			"position": {"at": [511.0, -153.0, 0.0], "evidence": "MAPEDIT.995 (the user, 2026-11-18): \"this \"plane\" may go back into the world. Needs proper baking, hills on the southern side, etc. With that place i mean all rooms south, south west, east up to exits down.\": Rocky Hills 115147 of the Barren Hillocks back in the world, the twelve rooms as they lie to each other, Barren Hillocks 115146 south of its hidden way at 115237 (510,-152). Undo: drop this line (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand", "was": [509.0, -158.0, 0.0]}
 		},
+		"mume:14378775": {
+			"doorway_kits": {"east": "hobbit_round_door"},
+			"note": "FEAT.943: a hobbit home's door is round on both faces. The bake takes the opening of its way from this doorway (2.0 x 2.0, arched) instead of the square 2.0 x 2.7 of the board gate, and the kit's own round leaf fills it. Undo: drop this line"
+		},
 		"mume:14382118": {
 			"local": {"at": [357.0, -32.0, 0.0], "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone. (the user, 2026-11-25) (tools/place_by_hand.py, mapedit-20261221-trolls)", "origin": "hand", "space": "space:the-troll-warrens", "was": [365.0, -21.0, 0.0]}
 		},
@@ -6724,6 +6728,10 @@
 		},
 		"mume:15092718": {
 			"local": {"at": [357.0, -32.0, -2.0], "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone. (the user, 2026-11-25) (tools/place_by_hand.py, mapedit-20261221-trolls)", "origin": "hand", "space": "space:the-troll-warrens", "was": [365.0, -21.0, -2.0]}
+		},
+		"mume:15223154": {
+			"doorway_kits": {"west": "hobbit_round_door"},
+			"note": "FEAT.943: a hobbit home's door is round on both faces. The bake takes the opening of its way from this doorway (2.0 x 2.0, arched) instead of the square 2.0 x 2.7 of the board gate, and the kit's own round leaf fills it. Undo: drop this line"
 		},
 		"mume:2979603": {
 			"place": {"exit:up": {"at": [-4.2, 6.8], "facing": 90.0}},
@@ -10761,6 +10769,10 @@
 		"mume:3814097": {
 			"wall_kit": "tharbad_town"
 		},
+		"mume:3814744": {
+			"doorway_kits": {"north": "hobbit_round_door"},
+			"note": "FEAT.943: a hobbit home's door is round on both faces. The bake takes the opening of its way from this doorway (2.0 x 2.0, arched) instead of the square 2.0 x 2.7 of the board gate, and the kit's own round leaf fills it. Undo: drop this line"
+		},
 		"mume:3819258": {
 			"local": {"at": [606.0, -54.0, -2.0], "evidence": "FEAT.776 room scale: its words: \"the tunnel is only as high and as wide as the gate is\". today x 605.5 y -55.5 1x1 storey -3. Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, nether-route)", "origin": "hand", "space": "space:nether-route", "was": [615.0, -55.0, -2.0]},
 			"size": {"cells": [0.625, 1.0], "evidence": "FEAT.776 room scale; the size its position's evidence gives (tools/place_by_hand.py, nether-route)", "in": "local", "origin": "hand"}
@@ -11604,6 +11616,10 @@
 		"mume:4657439": {
 			"local": {"at": [381.0, -177.0, -1.0], "evidence": "FEAT.776 dirty-cave layout (A Dark Cavern, 21417): its words: \"The filthy cavern is wide, its walls jagged, covered with slimy algae of some sort.\". today x 380.5 y -177.5 1x1 storey -1; after x 380.25 y -177.75 1.5x1.5 (low corner, cells, north larger y). Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, dirty-cave-scale)", "origin": "hand", "space": "space:dirty-cave", "was": [381.0, -177.0, -1.0]},
 			"size": {"cells": [1.5, 1.5], "evidence": "FEAT.776 dirty-cave layout (A Dark Cavern, 21417); the size its position's evidence gives (tools/place_by_hand.py, dirty-cave-scale)", "in": "local", "origin": "hand"}
+		},
+		"mume:4657997": {
+			"doorway_kits": {"south": "hobbit_round_door"},
+			"note": "FEAT.943: its hill has a round front: the bake takes the opening of its way from this doorway (2.0 x 2.0, arched); the way has no door, so no leaf hangs in it. Undo: drop this line"
 		},
 		"mume:4659826": {
 			"local": {"at": [340.0, -200.0, 0.0], "evidence": "MAPEDIT.968 (the user, 2026-11-17, at At the Bottom of a Long Shaft 13743: \"actually, relayout this whole instance.\"): Dirty Tunnel 13755 east of Dusty Intersection, top level. Undo: drop this line (the user, 2026-11-17 (MAPEDIT.965, 966, 967, 968; pack-1119, helper B)) (tools/place_by_hand.py, hand-20261119-misty-mine)", "origin": "hand", "space": "space:deep-corridor-within-the-mine", "was": [340.0, -199.0, 0.0]}
@@ -13065,8 +13081,8 @@
 			"culture": "orcish"
 		},
 		"mume:6081244": {
-			"local": {"at": [157, -61.5, 0.0], "space": "space:white-square", "was": [157.0, -61.0, 0.0]},
-			"size": {"cells": [1.0, 2.0], "in": "local"}
+			"doorway_kits": {"south": "hobbit_round_door"},
+			"note": "FEAT.943: \"the round doorways\" and the round front of its hill: the bake takes the opening of its way from this doorway (2.0 x 2.0, arched); the way has no door, so no leaf hangs in it. Undo: drop this line"
 		},
 		"mume:6083965": {
 			"local": {"at": [35.0, -36.5, -3.0], "evidence": "the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285: Felak Uzbadul 27 from storey -2 to -3: the great cavern one storey under the homes street, as its words have it (from 63: \"fifty feet or so above you there is a large opening in the south wall\"; street 97310/97311: \"no wall to the north, only an opening into an enormous cavern\"); the grand hall and west quarter on the cavern floor, the lower city and Felak-Azan one storey further down under it (readings/blue-mountains-halls-2026-11-15/levels-and-room-size-2026-11-24.md); then Gabil Felak at its size (the user, 2026-11-28: \"we should always try to solve size with well size. Scale is last resort\", ADR 0089): the cavern's 4 x 3 rooms at 2 x 2 cells each, the space round it stretched evenly (west 2, east 2, north 3 cells; rooms across the stretch widen), on the cavern storey and every storey under it, the mountains' upper floors and the spiral's base with their rooms; every way still meets (the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285) (tools/place_by_hand.py, bm-halls-levels)", "origin": "hand", "space": "space:the-dwarven-halls-of-the-blue-mountains", "was": [33.0, -39.0, -2.0]},
@@ -16751,6 +16767,10 @@
 			"local": {"at": [159.75, -53.0, 0.0], "evidence": "FIX.834 (Fix.834 worker, 2026-12-03; Fable call A 2026-12-03): the Dining Hall (110147), west of the Filthy Entrance (110145, moved half a cell west on the line above), drawn half a cell wide (x 159.5..160) between 2457's way north (x 159) and 2456's way north into 110145 (x 160..160.5): its south wall stands beside both ways, on neither; its way east into 110145 is kept. Undo: drop this line. (Fix.834 worker, Fable call A 2026-12-03) (tools/place_by_hand.py, fix834-layout-1)", "origin": "hand", "space": "space:filthy-entrance", "was": [159.0, -53.0, 0.0]},
 			"size": {"cells": [0.5, 1.0], "evidence": "FIX.834 (Fix.834 worker, 2026-12-03; Fable call A 2026-12-03); the size its position's evidence gives (tools/place_by_hand.py, fix834-layout-1)", "in": "local", "origin": "hand"}
 		},
+		"mume:9558621": {
+			"doorway_kits": {"south": "hobbit_round_door"},
+			"note": "FEAT.943: its hill has a round front: the bake takes the opening of its way from this doorway (2.0 x 2.0, arched); the way has no door, so no leaf hangs in it. Undo: drop this line"
+		},
 		"mume:9566749": {
 			"wall_kit": "old_stone_ruined"
 		},
@@ -17713,15 +17733,17 @@
 		},
 		"space:a-comfortable-smial": {
 			"display": "instance",
-			"evidence": "MAPEDIT.1461 (the user, 2026-12-17, at In a Small Hobbit Hole 2430: \"When I enter the hobbits house, its all broken miniature inside. Make all three instances inside.\"): A Comfortable Smial 2431, north of East of Hobbiton 2427, made a clean instance inside space:small-street with the Shire long-burrow model outside and normal walls inside, replacing the broken miniature boundaries. Undo: drop this line (the user, 2026-12-17 (MAPEDIT.1461)) (tools/place_by_hand.py, hand-mapedit.1461-small-street-instances)",
+			"evidence": "MAPEDIT.1461 (the user, 2026-12-17, at In a Small Hobbit Hole 2430: \"When I enter the hobbits house, its all broken miniature inside. Make all three instances inside.\"): A Comfortable Smial 2431, north of East of Hobbiton 2427, made a clean instance inside space:small-street with the Shire long-burrow model outside and normal walls inside, replacing the broken miniature boundaries. Undo: drop this line (the user, 2026-12-17 (MAPEDIT.1461)) (tools/place_by_hand.py, hand-mapedit.1461-small-street-instances); 2027-01-02, FEAT.943 (decided for the work on hobbit homes after the user's \"New trial is great\" on the front of 114933, open to the user's no): the hill outside is now our own, 12 x 7 m, as deep as the model that stood there, so the street before it keeps its width. Undo: give the line its `model` res://assets/props/meshy-houses/Hobbit_Long_Burrow.glb and `icon` house again, and drop `house_apart`, `house_model`, `portals`, the room's `doorway_kits` line, the row in tools/house_lab/hobbit_rows.json and the room in tools/house_lab/smial_rooms.py",
 			"family": "house",
 			"front": "mume:2325856 north",
-			"icon": "house",
-			"model": "res://assets/props/meshy-houses/Hobbit_Long_Burrow.glb",
+			"house_apart": true,
+			"house_model": true,
+			"icon": "hut",
 			"name": "A Comfortable Smial",
 			"number": 1836,
 			"origin": "hand",
 			"parent": "space:small-street",
+			"portals": {"mume:2325856 north": {"at": [162.0, -61.71875], "size": [0.75, 0.4375]}},
 			"rooms": ["mume:4657997"]
 		},
 		"space:a-crude-camp": {
@@ -17801,6 +17823,21 @@
 			"number": 1788,
 			"origin": "hand",
 			"rooms": ["mume:1444696"]
+		},
+		"space:a-deserted-smial": {
+			"display": "instance",
+			"evidence": "2027-01-02, FEAT.943 (decided for the work on hobbit homes after the user's \"New trial is great\" on the front of 114933, open to the user's no): A Deserted Smial 19452 is a house of its own, entered from 2457 by its west way, so that its hill stands outside and its room is as large as a home within; its way, its direction and its plot stay as they were. Undo: drop this line with the room's `doorway_kits` line, give the room back to space:hobbiton-hill, drop its row from tools/house_lab/hobbit_rows.json and its room from tools/house_lab/smial_rooms.py, and write both again",
+			"family": "house",
+			"front": "mume:6440781 west",
+			"house_apart": true,
+			"house_model": true,
+			"icon": "hut",
+			"name": "A Deserted Smial",
+			"number": 1949,
+			"origin": "hand",
+			"parent": "space:hobbiton-hill",
+			"portals": {"mume:6440781 west": {"at": [158.0, -55.0], "size": [1.0, 1.0]}},
+			"rooms": ["mume:14378775"]
 		},
 		"space:a-dim-hallway": {
 			"display": "instance",
@@ -18042,6 +18079,21 @@
 			"evidence": "FEAT.92 hand fix: its rooms are space:end-of-a-corridor-halls, one instance (the user, 2026-10-23) (tools/place_by_hand.py, feat92-hand-round)",
 			"origin": "hand",
 			"state": "rejected"
+		},
+		"space:a-large-smial": {
+			"display": "instance",
+			"evidence": "2027-01-02, FEAT.943 (decided for the work on hobbit homes after the user's \"New trial is great\" on the front of 114933, open to the user's no): A Large Smial 2461 is a house of its own, entered from 2462 by its north way, so that its hill stands outside and its room is as large as a home within; its way and its direction stay as they were, and it stands on the half of its plot that lies at the way. It was the one room of its square with a plot of two cells. Undo: drop this line with the room's `doorway_kits` line, give the room back to space:white-square, drop its row from tools/house_lab/hobbit_rows.json and its room from tools/house_lab/smial_rooms.py, and write both again",
+			"family": "house",
+			"front": "mume:11173232 north",
+			"house_apart": true,
+			"house_model": true,
+			"icon": "hut",
+			"name": "A Large Smial",
+			"number": 1952,
+			"origin": "hand",
+			"parent": "space:white-square",
+			"portals": {"mume:11173232 north": {"at": [157.0, -62.0], "size": [1.0, 1.0]}},
+			"rooms": ["mume:6081244"]
 		},
 		"space:a-lonely-hill": {
 			"display": "instance",
@@ -19910,6 +19962,21 @@
 			"origin": "hand",
 			"state": "rejected"
 		},
+		"space:demure-hobbit-home": {
+			"display": "instance",
+			"evidence": "2027-01-02, FEAT.943 (decided for the work on hobbit homes after the user's \"New trial is great\" on the front of 114933, open to the user's no): Demure Hobbit Home 123205 is a house of its own, entered from 123196 by its south way, so that its hill stands outside and its room is as large as a home within; its way, its direction and its plot stay as they were. Undo: drop this line with the room's `doorway_kits` line, give the room back to space:farthing-lane, drop its row from tools/house_lab/hobbit_rows.json and its room from tools/house_lab/smial_rooms.py, and write both again",
+			"family": "house",
+			"front": "mume:8480258 south",
+			"house_apart": true,
+			"house_model": true,
+			"icon": "hut",
+			"name": "Demure Hobbit Home",
+			"number": 1951,
+			"origin": "hand",
+			"parent": "space:farthing-lane",
+			"portals": {"mume:8480258 south": {"at": [155.0, -64.0], "size": [1.0, 1.0]}},
+			"rooms": ["mume:3814744"]
+		},
 		"space:dense-tangled-bushes": {
 			"evidence": "MAPEDIT.631 (the user, 2026-11-13: \"this whole instance fits perfectly into the world. Only the other exit down (E E N D) should be an instance, the rest fits\"): the rules' space of the ten tangled-bush rooms (Dense, Tangled Bushes 117268 to Wild Roses 117278) is turned down, so they stay rooms of the world at their own cells; the tunnel under them is space:dead-end-in-a-narrowing-tunnel. FIX.593: this was the line's `remove` of all ten rooms, which left the space with no rooms once FIX.592 split the tunnel off. Undo: drop this line (spec hand-20261114-fornost-road) (the user, 2026-11-13 (mapedit requests of the walk; batch 2 of 2026-11-14, the Road to Fornost)) (tools/place_by_hand.py, hand-20261114-fornost-road)",
 			"origin": "hand",
@@ -20701,6 +20768,7 @@
 			"number": 1790,
 			"origin": "hand",
 			"portals": {"mume:4824327 west": {"evidence": "MAPEDIT.1414 (the user, 2026-12-17: \"Yes, removed. But SOME instance entrance is needed.\"): the way west from Hobbiton Village 2423 into Farthing Lane is a small arch of two living trees grown together (Grown_Arch_Living), after the lane's own words \"Neatly tended hedgerows frame the lane\"; the old village icon the user called ugly on 2026-12-08 stays gone. Undo: look none", "look": "model"}},
+			"remove": ["mume:3814744"],
 			"rooms": ["mume:8480258", "mume:11967208", "mume:6098649", "mume:10615818", "mume:197358", "mume:9724161", "mume:14409966", "mume:14498643", "mume:12042013", "mume:3814744"]
 		},
 		"space:feera-s-private-library": {
@@ -21316,6 +21384,7 @@
 			"number": 1440,
 			"origin": "hand",
 			"parent": "",
+			"remove": ["mume:9558621", "mume:14378775", "mume:15223154"],
 			"rooms": ["mume:1424457", "mume:10779128", "mume:957132", "mume:11458390", "mume:12117014", "mume:3184262", "mume:11020430", "mume:14304629", "mume:9558621", "mume:4011649", "mume:5851365", "mume:11860748", "mume:4023136", "mume:11477454", "mm:2454", "mume:10822577", "mume:198208", "mume:6440781", "mume:1622461", "mume:14378775", "mume:15223154"]
 		},
 		"space:hobbitonsquare": {
@@ -21341,6 +21410,21 @@
 			"front": "mume:603054 east",
 			"origin": "hand",
 			"portals": {"mume:603054 east": {"at": [270.375, -179.0], "size": [0.25, 0.5]}}
+		},
+		"space:home-of-baradoc": {
+			"display": "instance",
+			"evidence": "2027-01-02, FEAT.943 (decided for the work on hobbit homes after the user's \"New trial is great\" on the front of 114933, open to the user's no): The Home of Baradoc 104066 is a house of its own, entered from 2456 by its east way, so that its hill stands outside and its room is as large as a home within; its way, its direction and its plot stay as they were. Undo: drop this line with the room's `doorway_kits` line, give the room back to space:hobbiton-hill, drop its row from tools/house_lab/hobbit_rows.json and its room from tools/house_lab/smial_rooms.py, and write both again",
+			"family": "house",
+			"front": "mume:198208 east",
+			"house_apart": true,
+			"house_model": true,
+			"icon": "hut",
+			"name": "The Home of Baradoc",
+			"number": 1950,
+			"origin": "hand",
+			"parent": "space:hobbiton-hill",
+			"portals": {"mume:198208 east": {"at": [161.0, -55.0], "size": [1.0, 1.0]}},
+			"rooms": ["mume:15223154"]
 		},
 		"space:homestead-road": {
 			"evidence": "FEAT.752 (the user, 2026-12-24, on the Beorning village in the Vale of Anduin: \"Start 2 parallel sessions on lorien city and vale city (near beorn)\"): the outer line of Ingrove. Undo: drop this line",
@@ -27422,6 +27506,21 @@
 			"origin": "hand",
 			"rooms": ["mume:12720272"]
 		},
+		"space:twofoot-s-house": {
+			"display": "instance",
+			"evidence": "2027-01-02, FEAT.943 (decided for the work on hobbit homes after the user's \"New trial is great\" on the front of 114933, open to the user's no): Twofoot's House 2444 is a house of its own, entered from its garden 2445 by its north way, so that its hill stands outside and its room is as large as a home within; its way, its direction and its plot stay as they were. Undo: drop this line with the room's `doorway_kits` line, give the room back to space:hobbiton-hill, drop its row from tools/house_lab/hobbit_rows.json and its room from tools/house_lab/smial_rooms.py, and write both again",
+			"family": "house",
+			"front": "mume:4011649 north",
+			"house_apart": true,
+			"house_model": true,
+			"icon": "hut",
+			"name": "Twofoot's House",
+			"number": 1948,
+			"origin": "hand",
+			"parent": "space:hobbiton-hill",
+			"portals": {"mume:4011649 north": {"at": [157.0, -56.0], "size": [1.0, 1.0]}},
+			"rooms": ["mume:9558621"]
+		},
 		"space:under-an-overhang": {
 			"evidence": "MAPEDIT.158 (the user, 2026-10-26, at Under an Overhang 7408: \"this whole level of Under and Overhang fits perfectly in the actual world. No need to make it an instance.\"): the rule's cave (S-8) of 7407, 7447, 7448, 7408, 7410 Cave and 116024 A Damp Cave turned down; the six rooms stand in the world in their own MMapper cells (404..407,-65; 407,-64; 406,-66), all free. Undo: drop this entry (tools/place_by_hand/mapedit150_158.json) (the user, 2026-10-26) (tools/place_by_hand.py, mapedit150-158)",
 			"origin": "hand",
@@ -27783,6 +27882,7 @@
 			"origin": "hand",
 			"parent": "",
 			"portals": {"mume:2944614 east": {"at": [161.0, -77.25], "size": [1.0, 2.5]}},
+			"remove": ["mume:6081244"],
 			"rooms": ["mume:11173232", "mume:6081244", "mume:1456144", "mume:9849985"]
 		},
 		"space:whitewashed-kitchen": {

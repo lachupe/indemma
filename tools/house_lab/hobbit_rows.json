@@ -124,6 +124,268 @@
 				}
 			],
 			"evidence": "114933 Pintsize's Modest Hobbit Home: \"A small, round window is the only source of light in this tiny hobbit hovel\"; 114930: \"Low shrubs and bushes grow along the path\""
+		},
+		"large-smial-home": {
+			"plan": "large-smial",
+			"rooms": [
+				"2461"
+			],
+			"door": {
+				"room": "2461",
+				"side": "south",
+				"to": "2462"
+			},
+			"space": "space:a-large-smial",
+			"props": [
+				{
+					"model": "res://assets/props/meshy-stone-towers-garden/Towers_Shrub_Bushy_Round.glb",
+					"at": [-2.35, 4.75],
+					"across": 1.0,
+					"deep": 1.0,
+					"tall": 0.8
+				},
+				{
+					"model": "res://assets/props/meshy-stone-towers-garden/Towers_Primrose_Yellow.glb",
+					"at": [2.1, 5.35],
+					"across": 0.55,
+					"deep": 0.55,
+					"tall": 0.35
+				},
+				{
+					"model": "res://assets/props/meshy-stone-towers-garden/Towers_Primrose_Red.glb",
+					"at": [2.85, 5.3],
+					"across": 0.55,
+					"deep": 0.55,
+					"tall": 0.35
+				},
+				{
+					"model": "res://assets/props/meshy-stone-towers-garden/Towers_Shrub_Bushy_Dense.glb",
+					"at": [6.6, 4.9],
+					"across": 1.2,
+					"deep": 1.2,
+					"tall": 0.9
+				}
+			],
+			"evidence": "2461 A Large Smial: \"a large and comfortable smial, home to a well-off hobbit\"; \"polished molding lines the round doorways\"; its way south has no door, so the leaf stands open"
+		},
+		"comfortable-smial-home": {
+			"plan": "comfortable-smial",
+			"rooms": [
+				"2431"
+			],
+			"door": {
+				"room": "2431",
+				"side": "south",
+				"to": "2427"
+			},
+			"space": "space:a-comfortable-smial",
+			"props": [
+				{
+					"model": "res://assets/props/meshy-stone-towers-garden/Towers_Primrose_Yellow.glb",
+					"at": [1.75, 2.75],
+					"across": 0.5,
+					"deep": 0.5,
+					"tall": 0.3
+				},
+				{
+					"model": "res://assets/props/meshy-stone-towers-garden/Towers_Primrose_Purple.glb",
+					"at": [-1.75, 2.75],
+					"across": 0.5,
+					"deep": 0.5,
+					"tall": 0.3
+				},
+				{
+					"model": "res://assets/props/meshy-stone-towers-garden/Towers_Shrub_Bushy_Round.glb",
+					"at": [-5.25, 1.9],
+					"across": 0.9,
+					"deep": 0.9,
+					"tall": 0.7
+				}
+			],
+			"evidence": "2431 A Comfortable Smial: \"Many small windows\"; its way south has no door, so the leaf stands open; 7 m deep, as the model that stood there, so that the street keeps its width"
+		},
+		"demure-hobbit-home": {
+			"plan": "demure-home",
+			"rooms": [
+				"123205"
+			],
+			"door": {
+				"room": "123205",
+				"side": "north",
+				"to": "123196"
+			},
+			"space": "space:demure-hobbit-home",
+			"way": "123196:south|123205:north",
+			"way_opening": [
+				2.0,
+				2.0
+			],
+			"leaf_kind": "kit",
+			"props": [
+				{
+					"model": "res://assets/props/meshy-stone-towers-garden/Towers_Shrub_Bushy_Round.glb",
+					"at": [3.1, -5.2],
+					"across": 1.0,
+					"deep": 1.0,
+					"tall": 0.75
+				},
+				{
+					"model": "res://assets/props/meshy-stone-towers-garden/Towers_Primrose_Yellow.glb",
+					"at": [-2.0, -5.45],
+					"across": 0.5,
+					"deep": 0.5,
+					"tall": 0.3
+				}
+			],
+			"evidence": "123205 Demure Hobbit Home: \"Built into a hill near the riverbank\", clean and cozy, nothing out of the ordinary"
+		},
+		"twofoots-house": {
+			"plan": "twofoot-house",
+			"rooms": [
+				"2444"
+			],
+			"door": {
+				"room": "2444",
+				"side": "south",
+				"to": "2445"
+			},
+			"space": "space:twofoot-s-house",
+			"props": [
+				{
+					"model": "res://assets/props/meshy-stone-towers-garden/Towers_Broadleaf_Plant_A.glb",
+					"at": [1.85, 5.15],
+					"across": 0.5,
+					"deep": 0.5,
+					"tall": 0.5
+				},
+				{
+					"model": "res://assets/props/meshy-stone-towers-garden/Towers_Broadleaf_Plant_A.glb",
+					"at": [2.4, 5.15],
+					"across": 0.5,
+					"deep": 0.5,
+					"tall": 0.5
+				},
+				{
+					"model": "res://assets/props/meshy-stone-towers-garden/Towers_Broadleaf_Plant_A.glb",
+					"at": [2.95, 5.15],
+					"across": 0.5,
+					"deep": 0.5,
+					"tall": 0.5
+				},
+				{
+					"model": "res://assets/props/meshy-stone-towers-garden/Towers_Broadleaf_Plant_A.glb",
+					"at": [3.5, 5.15],
+					"across": 0.5,
+					"deep": 0.5,
+					"tall": 0.5
+				},
+				{
+					"model": "res://assets/props/meshy-stone-towers-garden/Towers_Plantain_Rosette.glb",
+					"at": [-2.72, 4.55],
+					"across": 0.42,
+					"deep": 0.42,
+					"tall": 0.32
+				},
+				{
+					"model": "res://assets/props/meshy-stone-towers-garden/Towers_Plantain_Rosette.glb",
+					"at": [-2.27, 4.55],
+					"across": 0.42,
+					"deep": 0.42,
+					"tall": 0.32
+				},
+				{
+					"model": "res://assets/props/meshy-stone-towers-garden/Towers_Plantain_Rosette.glb",
+					"at": [-1.82, 4.55],
+					"across": 0.42,
+					"deep": 0.42,
+					"tall": 0.32
+				}
+			],
+			"evidence": "2444 Twofoot's House: a poor home, well maintained; 2445, the garden before it: \"The rows of vegetables are straight\"; its way south has no door, so the leaf stands open"
+		},
+		"deserted-smial-home": {
+			"plan": "deserted-smial",
+			"rooms": [
+				"19452"
+			],
+			"door": {
+				"room": "19452",
+				"side": "east",
+				"to": "2457"
+			},
+			"space": "space:a-deserted-smial",
+			"way": "2457:west|19452:east",
+			"way_opening": [
+				2.0,
+				2.0
+			],
+			"leaf_kind": "kit",
+			"props": [
+				{
+					"model": "res://assets/props/meshy-stone-towers-garden/Towers_Twiggy_Shrub_A.glb",
+					"at": [5.3, 2.9],
+					"across": 1.1,
+					"deep": 1.1,
+					"tall": 1.0
+				},
+				{
+					"model": "res://assets/props/meshy-stone-towers-garden/Towers_Grass_Tuft_B.glb",
+					"at": [5.5, -1.75],
+					"across": 0.6,
+					"deep": 0.6,
+					"tall": 0.45
+				},
+				{
+					"model": "res://assets/props/meshy-stone-towers-garden/Towers_Fern_Dark.glb",
+					"at": [5.3, -3.9],
+					"across": 0.9,
+					"deep": 0.9,
+					"tall": 0.6
+				}
+			],
+			"evidence": "19452 A Deserted Smial: dust and cobwebs, walls that need painting, a roof in disrepair"
+		},
+		"baradocs-home": {
+			"plan": "baradoc-home",
+			"rooms": [
+				"104066"
+			],
+			"door": {
+				"room": "104066",
+				"side": "west",
+				"to": "2456"
+			},
+			"space": "space:home-of-baradoc",
+			"way": "2456:east|104066:west",
+			"way_opening": [
+				2.0,
+				2.0
+			],
+			"leaf_kind": "kit",
+			"props": [
+				{
+					"model": "res://assets/props/meshy-stone-towers-garden/Towers_Shrub_Bushy_Dense.glb",
+					"at": [-5.1, -4.0],
+					"across": 1.2,
+					"deep": 1.2,
+					"tall": 0.9
+				},
+				{
+					"model": "res://assets/props/meshy-stone-towers-garden/Towers_Primrose_Red.glb",
+					"at": [-5.45, 2.0],
+					"across": 0.5,
+					"deep": 0.5,
+					"tall": 0.3
+				},
+				{
+					"model": "res://assets/props/meshy-stone-towers-garden/Towers_Purple_Flower_Spikes.glb",
+					"at": [-5.3, 2.75],
+					"across": 0.5,
+					"deep": 0.5,
+					"tall": 0.55
+				}
+			],
+			"evidence": "104066 The Home of Baradoc: a round door \"grassy green with a knob in the centre\""
 		}
 	},
 	"rows": {

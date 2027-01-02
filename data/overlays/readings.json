@@ -10807,6 +10807,56 @@
 				{"prop": "shelf", "pieces": ["smial_wine_rack"], "anchor": "floor", "at": [-4.6, -7.0], "facing": 180.0, "height": 1.71, "tint": "none", "evidence": "by hand: FEAT.927, the smial's cellar (118125): \"An oaken wine rack stands here\": the rack with its bottles. Undo: drop this line"}
 			]
 		},
+		"mume:6081244": {
+			"suppress": ["chair", "rug"],
+			"hand": [
+				{"prop": "rug", "pieces": ["single_carpet_ornate"], "anchor": "floor", "at": [0.0, 0.78], "facing": 90.0, "height": 0.073, "tint": "none", "evidence": "by hand: FEAT.943, A Large Smial (2461): \"Comfortable furniture rests on soft carpeting\": the soft carpet before the door. Undo: drop this line"},
+				{"prop": "chair", "pieces": ["bmh_fur_armchair"], "anchor": "floor", "at": [-2.21, 3.38], "facing": 135.0, "height": 1.0, "tint": "none", "evidence": "by hand: FEAT.943, A Large Smial (2461): \"Comfortable furniture rests on soft carpeting\": an easy chair on the far side of the carpet. Undo: drop this line"},
+				{"prop": "chair", "pieces": ["bmh_fur_armchair"], "anchor": "floor", "at": [2.21, 3.38], "facing": 225.0, "height": 1.0, "tint": "none", "evidence": "by hand: FEAT.943, A Large Smial (2461): \"Comfortable furniture rests on soft carpeting\": the other easy chair. Undo: drop this line"},
+				{"prop": "table", "pieces": ["ingrove_simple_table"], "anchor": "floor", "at": [0.0, 4.68], "facing": 0.0, "height": 0.62, "tint": "none", "evidence": "by hand: FEAT.943, A Large Smial (2461): \"Comfortable furniture rests on soft carpeting\": a low table between the two. Undo: drop this line"},
+				{"prop": "bench", "pieces": ["made_settle"], "anchor": "floor", "at": [-7.12, 0.78], "facing": 90.0, "height": 1.15, "tint": "none", "evidence": "by hand: FEAT.943, A Large Smial (2461): \"Comfortable furniture rests on soft carpeting\": a high-backed settle against the wall. Undo: drop this line"},
+				{"prop": "bench", "pieces": ["made_settle"], "anchor": "floor", "at": [7.12, 0.78], "facing": 270.0, "height": 1.15, "tint": "none", "evidence": "by hand: FEAT.943, A Large Smial (2461): \"Comfortable furniture rests on soft carpeting\": its twin across the room. Undo: drop this line"}
+			]
+		},
+		"mume:4657997": {
+			"suppress": ["hearth", "shelf"],
+			"hand": [
+				{"prop": "hearth", "pieces": ["single_hearth_stone"], "anchor": "floor", "at": [0.0, 7.06], "facing": 180.0, "height": 1.6, "tint": "none", "evidence": "by hand: FEAT.943, A Comfortable Smial (2431): \"A stone fireplace against a wall is ready to provide warmth in the winter when needed\": the fireplace, laid but not lit, under the chimney of the hill. Undo: drop this line"},
+				{"prop": "chair", "pieces": ["bmh_fur_armchair"], "anchor": "floor", "at": [2.47, 3.53], "facing": 305.0, "height": 1.0, "tint": "none", "evidence": "by hand: FEAT.943, A Comfortable Smial (2431): \"a comfortable hobbit hole\": an easy chair beside the fireplace. Undo: drop this line"},
+				{"prop": "shelf", "pieces": ["single_shelf_weathered_timber"], "anchor": "floor", "at": [-5.23, 7.15], "facing": 180.0, "height": 1.75, "tint": "none", "evidence": "by hand: FEAT.943, A Comfortable Smial (2431): \"A large pantry is visible, and, in classic hobbit tradition, very well stocked\": the pantry: a shelf of crocks. Undo: drop this line"},
+				{"prop": "shelf", "pieces": ["single_shelf_weathered_timber"], "anchor": "floor", "at": [-7.15, 2.26], "facing": 90.0, "height": 1.75, "tint": "none", "evidence": "by hand: FEAT.943, A Comfortable Smial (2431): \"A large pantry is visible, and, in classic hobbit tradition, very well stocked\": the pantry: its second shelf round the corner. Undo: drop this line"},
+				{"prop": "barrel", "pieces": ["rustic_barrel"], "anchor": "floor", "at": [-7.09, 0.14], "facing": 90.0, "height": 0.8, "tint": "none", "evidence": "by hand: FEAT.943, A Comfortable Smial (2431): \"A large pantry is visible, and, in classic hobbit tradition, very well stocked\": the pantry: a barrel. Undo: drop this line"}
+			]
+		},
+		"mume:9558621": {
+			"suppress": ["table", "shelf"],
+			"hand": [
+				{"prop": "table", "pieces": ["made_table_trestle"], "anchor": "floor", "at": [-3.56, 0.0], "facing": 0.0, "height": 0.88, "tint": "none", "evidence": "by hand: FEAT.943, Twofoot's House (2444): \"large table, comfortable chairs, large kitchen, huge cupboards\": the large table. Undo: drop this line"},
+				{"prop": "chair", "pieces": ["ingrove_simple_chair"], "anchor": "floor", "at": [-5.03, 0.85], "facing": 90.0, "height": 0.9, "tint": "none", "evidence": "by hand: FEAT.943, Twofoot's House (2444): \"large table, comfortable chairs, large kitchen, huge cupboards\": a chair at the table. Undo: drop this line"},
+				{"prop": "chair", "pieces": ["ingrove_simple_chair"], "anchor": "floor", "at": [-5.03, -0.85], "facing": 90.0, "height": 0.9, "tint": "none", "evidence": "by hand: FEAT.943, Twofoot's House (2444): \"large table, comfortable chairs, large kitchen, huge cupboards\": a chair at the table. Undo: drop this line"},
+				{"prop": "chair", "pieces": ["ingrove_simple_chair"], "anchor": "floor", "at": [-2.09, 0.85], "facing": 270.0, "height": 0.9, "tint": "none", "evidence": "by hand: FEAT.943, Twofoot's House (2444): \"large table, comfortable chairs, large kitchen, huge cupboards\": a chair at the table. Undo: drop this line"},
+				{"prop": "chair", "pieces": ["ingrove_simple_chair"], "anchor": "floor", "at": [-2.09, -0.85], "facing": 270.0, "height": 0.9, "tint": "none", "evidence": "by hand: FEAT.943, Twofoot's House (2444): \"large table, comfortable chairs, large kitchen, huge cupboards\": a chair at the table. Undo: drop this line"},
+				{"prop": "counter", "pieces": ["ingrove_flour_kitchen_counter"], "anchor": "floor", "at": [1.86, 7.05], "facing": 180.0, "height": 0.85, "tint": "none", "evidence": "by hand: FEAT.943, Twofoot's House (2444): \"large table, comfortable chairs, large kitchen, huge cupboards\": the kitchen: a long worktop along the far wall. Undo: drop this line"},
+				{"prop": "shelf", "pieces": ["single_shelf_weathered_timber"], "anchor": "floor", "at": [7.13, 1.55], "facing": 270.0, "height": 1.9, "tint": "none", "evidence": "by hand: FEAT.943, Twofoot's House (2444): \"large table, comfortable chairs, large kitchen, huge cupboards\": one of the two cupboards. Undo: drop this line"},
+				{"prop": "shelf", "pieces": ["single_shelf_weathered_timber"], "anchor": "floor", "at": [-3.1, 7.13], "facing": 180.0, "height": 1.9, "tint": "none", "evidence": "by hand: FEAT.943, Twofoot's House (2444): \"large table, comfortable chairs, large kitchen, huge cupboards\": the other cupboard. Undo: drop this line"}
+			]
+		},
+		"mume:3814744": {
+			"hand": [
+				{"prop": "rug", "pieces": ["vis612_woven_rug_floor"], "anchor": "floor", "at": [0.0, 0.0], "facing": 90.0, "height": 0.04, "tint": "none", "evidence": "by hand: FEAT.943, Demure Hobbit Home (123205): \"Rather mundane by hobbit standards, it is clean and cozy\": a plain woven rug. Undo: drop this line"},
+				{"prop": "bed", "pieces": ["made_bed_box"], "anchor": "floor", "at": [-6.72, -4.11], "facing": 90.0, "height": 0.75, "tint": "none", "evidence": "by hand: FEAT.943, Demure Hobbit Home (123205): \"Rather mundane by hobbit standards, it is clean and cozy\": a made bed against the wall, as in any hobbit home. Undo: drop this line"},
+				{"prop": "table", "pieces": ["ingrove_simple_table"], "anchor": "floor", "at": [4.45, -2.05], "facing": 90.0, "height": 0.72, "tint": "none", "evidence": "by hand: FEAT.943, Demure Hobbit Home (123205): \"Rather mundane by hobbit standards, it is clean and cozy\": a small table. Undo: drop this line"},
+				{"prop": "chair", "pieces": ["ingrove_simple_chair"], "anchor": "floor", "at": [2.99, -2.05], "facing": 90.0, "height": 0.9, "tint": "none", "evidence": "by hand: FEAT.943, Demure Hobbit Home (123205): \"Rather mundane by hobbit standards, it is clean and cozy\": its chair. Undo: drop this line"}
+			]
+		},
+		"mume:15223154": {
+			"suppress": ["table"],
+			"hand": [
+				{"prop": "table", "pieces": ["ingrove_simple_table"], "anchor": "floor", "at": [4.18, 0.0], "facing": 90.0, "height": 0.74, "tint": "none", "evidence": "by hand: FEAT.943, The Home of Baradoc (104066): \"Teacups and biscuits lie strewn on the modest table\": the modest table, before the large window. Undo: drop this line"},
+				{"prop": "chair", "pieces": ["ingrove_simple_chair"], "anchor": "floor", "at": [2.94, 0.0], "facing": 90.0, "height": 0.9, "tint": "none", "evidence": "by hand: FEAT.943, The Home of Baradoc (104066): \"Teacups and biscuits lie strewn on the modest table\": a chair at the table, turned to the garden. Undo: drop this line"},
+				{"prop": "hearth", "pieces": ["single_hearth_stone"], "anchor": "floor", "at": [0.0, 7.06], "facing": 180.0, "height": 1.6, "tint": "none", "evidence": "by hand: FEAT.943, The Home of Baradoc (104066): \"one can hear the kettle steeping more tea\": the fireplace for the kettle. Undo: drop this line"}
+			]
+		},
 		"mume:574955": {
 			"suppress": ["bed", "shelf"],
 			"hand": [

@@ -16,6 +16,7 @@ SASH_HALF = 0.5
 POST_WIDE, POST_OUT, BEAM_PAST = 0.3, 0.19, 0.34
 WALL_CUT = 1.14
 CLAY = (0.86, 0.5, 0.36)
+EARTH, BED_TALL = (0.85, 0.46, 0.7), 0.16
 
 
 class Hewn(Solid):
@@ -307,6 +308,16 @@ class Front:
                     made.append(board.closed(rings, hearts))
         return made
 
+    def beds(self):
+        """Boards on edge round each garden bed before the front, as (from, to, near, far); far off the earth alone stands for a bed."""
+        made = []
+        for k, (low, high, near, far) in enumerate(self.hewn.get("beds", []) if self.level != FAR else []):
+            for one, two, out in (((low, near), (high, near), (0.0, 1.0)), ((low, far), (high, far), (0.0, 1.0)), ((low, near), (low, far), (1.0, 0.0)), ((high, near), (high, far), (1.0, 0.0))):
+                board = Hewn()
+                ends = [((x, BED_TALL / 2, z), (0.0, 1.0, 0.0), (out[0], 0.0, out[1]), 1.0) for x, z in (one, two)]
+                made.append(board.member(ends, plain(BED_TALL + 0.16, -0.025, 0.025), (0.8, 0.95), 1.3 * k + out[0]))
+        return made
+
     def gaps(self, xs, foot):
         """The pieces of a board over the places `xs` that the openings leave, as (lower edge, upper edge)."""
         pieces = [(np.full(len(xs), foot), np.array([self.bank.top(x) - 0.2 for x in xs]))]
@@ -454,7 +465,7 @@ class Front:
         cut = {**self.openings, name: {"kind": "circle", "half": WALL_CUT, "high": 2 * WALL_CUT}}
         bays = [[name, at, self.door[1] - WALL_CUT], *(self.panes if self.level != FAR else ())]
         wall = hobbit_parts.Bank({"openings": cut}, {**bank, "front": bays}, self.level).build()
-        made = [wall, *(self.blockwork() if self.level == FAR else [*self.stones(), self.bank.floor()]), *self.timbers(), *self.pads(), *self.doorway(), *(solid for number in panes for solid in self.light(number)), *self.step()]
+        made = [wall, *(self.blockwork() if self.level == FAR else [*self.stones(), self.bank.floor()]), *self.timbers(), *self.pads(), *self.doorway(), *(solid for number in panes for solid in self.light(number)), *self.step(), *self.beds()]
         for x, z, low, high in self.spec["flue"]:
             made += self.chimney(x, z, low, high)
         return made + [solid for number in panes if self.level == FAR for solid in self.far_window(number)]
@@ -467,6 +478,23 @@ def weeds(table, spec, level):
         _, way = front.bank.line(x)
         spots.append((tuple(front.put(x, 0.0, out)), (way[0], 0.0, way[1])))
     return hobbit_parts.blades("weeds" + front.seed, spots)
+
+
+def soil(table, spec, level):
+    """The earth of the garden beds before the front, with leaves in straight rows on it."""
+    front, made = Front(table, spec, level), []
+    for number, (low, high, near, far) in enumerate(front.hewn.get("beds", [])):
+        corners = [(low + 0.03, near + 0.03), (high - 0.03, near + 0.03), (high - 0.03, far - 0.03), (low + 0.03, far - 0.03)]
+        body = Solid("body", smooth=20.0)
+        middle = ((low + high) / 2, (near + far) / 2)
+        body.loft([[body.at((x + (middle[0] - x) * inset, y, z + (middle[1] - z) * inset), np.array(EARTH) * light) for x, z in reversed(corners)]
+                   for inset, y, light in ((0.0, -0.1, 0.7), (0.0, BED_TALL - 0.05, 0.8), (0.12, BED_TALL + 0.03, 1.0))])
+        made.append(body)
+        if level == NEAR:
+            lines = np.linspace(near, far, max(1, round((far - near) / 0.36)) * 2 + 1)[1::2]
+            steps = np.linspace(low, high, max(1, round((high - low) / 0.26)) * 2 + 1)[1::2]
+            made += hobbit_parts.blades(f"bed {number}{front.seed}", [((x, BED_TALL, z), (0.0, 0.0, 1.0)) for z in lines for x in steps])
+    return made
 
 
 def walls(table, spec, level):
