@@ -14440,6 +14440,28 @@
    "state": "settled"
   },
   {
+   "id": "release.pack_instructions",
+   "sees": "how much an update downloads for a changed pack: the unpacking instructions that rebuild it from the installed one (their format and how entries are matched), the whole pack only when that cannot be done",
+   "stage": "release",
+   "owner": "tools/release/patch.py:make",
+   "record": "",
+   "readers": [
+    "tools/release/delta.py:add_patches",
+    "src/runtime/launcher/launcher_rebuild.gd",
+    "src/runtime/launcher/launcher_installer.gd:_rebuild"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_release_patch.py",
+    "tests/test_release_delta.py",
+    "tests/launcher_chunks_smoke.gd"
+   ],
+   "drawn_check": "tests/launcher_chunks_smoke.gd (packs rebuilt by the launcher from the release tools' instructions are the release's byte for byte; every pack that cannot be rebuilt is fetched whole)",
+   "ticket": "FEAT.950",
+   "state": "settled"
+  },
+  {
    "id": "release.notes",
    "sees": "the \"What's new\" text of a release, shown by the launcher while it offers, downloads and has installed the update: its sections (the main changes, in more detail, thank you), its plain words and the rule that no ticket number or unasked name stands in it",
    "stage": "launcher",

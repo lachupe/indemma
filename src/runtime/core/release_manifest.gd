@@ -49,6 +49,7 @@ class Entry:
 	var godot: String = ""
 	## Every file of the entry: `parts` as listed, or the entry's one file.
 	var parts: Array[Part] = []
+	var patch: Part = null
 	## The entry's object as read.
 	var raw: Dictionary = {}
 
@@ -208,6 +209,9 @@ static func parse(text: String, where: String = "manifest") -> ReleaseManifest:
 				entry.parts.append(_part(part_raw))
 		elif not entry.file.is_empty():
 			entry.parts.append(_part(raw))
+			if raw.has("patch"):
+				var patch_raw: Dictionary = raw["patch"] if raw["patch"] is Dictionary else {}
+				entry.patch = _part(patch_raw)
 		manifest.entries.append(entry)
 	return manifest
 

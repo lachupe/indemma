@@ -472,17 +472,22 @@ func _on_fetching(index: int, fetch: LauncherPlan.Fetch, part: String) -> void:
 	bytes_before = 0 if index == 0 else bytes_before + current_bytes
 	disk_bytes_before = 0 if index == 0 else disk_bytes_before + current_disk_bytes
 	current_part = part
-	current_bytes = fetch.download_size()
-	current_disk_bytes = fetch.disk_size()
 	fetch_index = index
 	fetch_count = installer.current_plan.fetches.size()
-	bytes_total = installer.current_plan.download_bytes()
-	disk_bytes_total = installer.current_plan.disk_bytes()
+	_measure(fetch)
 	notes = installer.current_plan.release_notes
 	_go(Step.FETCHING)
 
 
+func _measure(fetch: LauncherPlan.Fetch) -> void:
+	current_bytes = fetch.download_size()
+	current_disk_bytes = fetch.disk_size()
+	bytes_total = installer.current_plan.download_bytes()
+	disk_bytes_total = installer.current_plan.disk_bytes()
+
+
 func _on_downloading() -> void:
+	_measure(installer.current_plan.fetches[fetch_index])
 	_go(Step.FETCHING)
 
 

@@ -54,6 +54,7 @@ const GAME_MARK: String = ".game-running"
 ## next start; one that does not match (a power cut before the disk had the data) is deleted, so the plan fetches it.
 const UNPROVEN: String = "unproven.json"
 const PART: String = ".part"
+const REBUILT: String = ".rebuilt"
 const MACOS_INSTALL_FOLDER: String = "indemma-game"
 const APP_PROGRAM_FOLDER: String = ".app/Contents/MacOS"
 const CHUNK: int = 1 << 20
@@ -114,6 +115,7 @@ var _progress_done: int = 0
 var _progress_part: String = ""
 var _disk_done: int = 0
 var _disk_active: int = 0
+var _rebuilding: LauncherRebuild = null
 
 
 ## "Update automatically" was turned off during this run (LauncherRun.set_automatic): no further file is fetched and
@@ -242,6 +244,7 @@ func _install(base: LauncherSource, delta: LauncherSource, platform: String, win
 		result.refused.append_array(plan.problems)
 		_say("cannot install: " + "; ".join(plan.problems))
 		return result
+	_keep_whole_downloads(plan)
 	clean_work(plan)
 	if plan.held:  # also a release older than the newest installed (plan.older)
 		result.ok = true
@@ -399,8 +402,11 @@ func _room_problem(plan: LauncherPlan) -> String:
 	return ""
 
 
-## The disk space one fetch still needs (see _room_problem).
 func room_for(fetch: LauncherPlan.Fetch) -> int:
+	if file_size(root.path_join(staged(fetch))) == fetch.bytes:
+		return 0
+	if fetch.patch != null:
+		return room_for(fetch.patch) + fetch.bytes
 	var have: int = maxi(0, file_size(root.path_join(staged(fetch)) + PART))
 	if fetch.chunks.is_empty():
 		return 2 * maxi(0, fetch.bytes - have)
@@ -436,21 +442,31 @@ func _adopt(plan: LauncherPlan, result: Result) -> void:
 	plan.restart = remaining.any(func(fetch: LauncherPlan.Fetch) -> bool: return fetch.running)
 
 
-## Deletes what .update/ holds that this plan does not name (parts of another release, staged files nobody switched,
-## what a Go back replaced), but the journal and the lock.
+func _keep_whole_downloads(plan: LauncherPlan) -> void:
+	for fetch: LauncherPlan.Fetch in plan.fetches:
+		if fetch.patch != null and FileAccess.file_exists(root.path_join(staged(fetch)) + PART):
+			fetch.patch = null
+
+
 func clean_work(plan: LauncherPlan) -> void:
 	var wanted: Dictionary[String, bool] = {WORK.path_join(JOURNAL): true, WORK.path_join(LOCK): true,
 		WORK.path_join(UNPROVEN): true}
 	for fetch: LauncherPlan.Fetch in plan.fetches:
-		wanted[staged(fetch)] = true
-		wanted[staged(fetch) + PART] = true
-		for chunk: ReleaseManifest.Chunk in fetch.chunks:
-			wanted[chunk_part(fetch, chunk)] = true
+		_want_downloads(fetch, wanted)
+		if fetch.patch != null:
+			_want_downloads(fetch.patch, wanted)
 	for file: String in _files_under(WORK):
 		if not wanted.has(file):
 			DirAccess.remove_absolute(root.path_join(file))
 			_say("removed a leftover %s" % file)
 	_remove_empty_folders(WORK)
+
+
+static func _want_downloads(fetch: LauncherPlan.Fetch, wanted: Dictionary[String, bool]) -> void:
+	wanted[staged(fetch)] = true
+	wanted[staged(fetch) + PART] = true
+	for chunk: ReleaseManifest.Chunk in fetch.chunks:
+		wanted[chunk_part(fetch, chunk)] = true
 
 
 ## Finishes a switch whose journal is there: the moves not yet done, the removals, the manifest. "" when there was none
@@ -775,7 +791,7 @@ func progress_in_file() -> int:
 
 
 func disk_progress_in_file() -> int:
-	return _disk_done + _disk_active
+	return _disk_done + _disk_active + (_rebuilding.written if _rebuilding != null else 0)
 
 
 func size_in_install(file: String) -> int:
@@ -828,7 +844,7 @@ func _fetch_one(fetch: LauncherPlan.Fetch, source: LauncherSource) -> String:
 	_disk_active = 0
 	if file_size(done) == fetch.bytes:
 		_progress_done = fetch.download_size()
-		_disk_done = fetch.bytes if not fetch.chunks.is_empty() else 0
+		_disk_done = fetch.disk_size() - fetch.bytes
 		if await hash_of(done, fetch.file) == fetch.sha256:
 			return _keep(fetch, done)
 		_progress_done = 0
@@ -838,13 +854,21 @@ func _fetch_one(fetch: LauncherPlan.Fetch, source: LauncherSource) -> String:
 	if _have.has(fetch.sha256) and DirAccess.copy_absolute(_have[fetch.sha256], part) == OK \
 			and file_size(part) == fetch.bytes:
 		_progress_done = fetch.download_size()
-		_disk_done = fetch.bytes if not fetch.chunks.is_empty() else 0
+		_disk_done = fetch.disk_size() - fetch.bytes
 		if await hash_of(part, fetch.file) == fetch.sha256:
 			return _rename_checked(fetch, part, done)
 		_progress_done = 0
 		_disk_done = 0
 	if source == null:
 		return "%s: no source for the %s" % [fetch.file, fetch.source]
+	if fetch.patch != null:
+		var problem: String = await _rebuild(fetch, source, done)
+		if fetch.patch != null:
+			return problem
+		var room: String = _room_problem(current_plan)
+		if not room.is_empty():
+			return room
+		downloading.emit()
 	if not fetch.chunks.is_empty():
 		return await _fetch_chunks(fetch, source, part, done)
 	_progress_part = part
@@ -868,6 +892,55 @@ func _fetch_one(fetch: LauncherPlan.Fetch, source: LauncherSource) -> String:
 		DirAccess.remove_absolute(part)
 		return "%s %s: its sha256 is not the one named; deleted" % [fetch.name, fetch.file]
 	return _rename_checked(fetch, part, done)
+
+
+func _rebuild(fetch: LauncherPlan.Fetch, source: LauncherSource, done: String) -> String:
+	var rebuild := LauncherRebuild.new()
+	if not await rebuild.read_installed(root.path_join(fetch.file)):
+		_take_whole(fetch, rebuild.problem)
+		return ""
+	var refused: String = await _fetch_one(fetch.patch, source)
+	if not refused.is_empty():
+		return refused
+	var instructions: String = root.path_join(staged(fetch.patch))
+	var pack: String = done + REBUILT
+	verifying.emit(fetch.file)
+	if await rebuild.read_instructions(instructions, fetch.bytes):
+		_rebuilding = rebuild
+		var whole: bool = await rebuild.write(pack)
+		_rebuilding = null
+		if whole:
+			_disk_done += rebuild.written
+			if await hash_of(pack, fetch.file) == fetch.sha256:
+				refused = _rename_checked(fetch, pack, done)
+				if refused.is_empty():
+					_drop(instructions)
+				return refused
+			rebuild.problem = "the rebuilt pack's sha256 is not the one named"
+	_drop(pack)
+	if rebuild.disk_failed:
+		return "%s %s: could not be written to the disk (full?); the download is kept" % [fetch.name, fetch.file]
+	_take_whole(fetch, rebuild.problem)
+	return ""
+
+
+func _take_whole(fetch: LauncherPlan.Fetch, why: String) -> void:
+	_drop(root.path_join(staged(fetch.patch)))
+	fetch.patch = null
+	_progress_done = 0
+	_progress_part = ""
+	_disk_done = 0
+	_disk_active = 0
+	var begun: FileAccess = AtomicFile.open_part(root.path_join(staged(fetch)) + PART)
+	if begun != null:
+		begun.close()
+	_say("note: %s cannot be rebuilt from the installed pack (%s): fetching it whole, %s" % [fetch.file, why,
+		String.humanize_size(fetch.download_size())])
+
+
+static func _drop(path: String) -> void:
+	if FileAccess.file_exists(path):
+		DirAccess.remove_absolute(path)
 
 
 func _fetch_chunks(fetch: LauncherPlan.Fetch, source: LauncherSource, part: String, done: String) -> String:

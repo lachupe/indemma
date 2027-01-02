@@ -29,10 +29,12 @@ class Fetch:
 	var running: bool = false
 	## The file is made executable once checked (the engine's files off Windows: the manifest carries no file modes).
 	var executable: bool = false
-	## The file's zstd chunks, fetched one by one and unpacked into it (slice 4); empty: the file is fetched as it is.
 	var chunks: Array[ReleaseManifest.Chunk] = []
+	var patch: Fetch = null
 
 	func download_size() -> int:
+		if patch != null:
+			return patch.download_size()
 		if chunks.is_empty():
 			return bytes
 		var total: int = 0
@@ -41,6 +43,8 @@ class Fetch:
 		return total
 
 	func disk_size() -> int:
+		if patch != null:
+			return patch.disk_size() + bytes * 2
 		if chunks.is_empty():
 			return bytes
 		return bytes * 2
@@ -119,6 +123,16 @@ static func make(installed: ReleaseManifest, base: ReleaseManifest, delta: Relea
 		for part: ReleaseManifest.Part in entry.parts:
 			if not safe_path(part.file):
 				unsafe.append(part.file)
+		var remotes: Array[ReleaseManifest.Part] = []
+		remotes.assign(entry.parts)
+		var patch: ReleaseManifest.Part = entry.patch
+		if patch != null and not (part_has_sums(patch) and safe_path(patch.file) and not "/" in patch.file):
+			plan.notes.append("%s %s: its unpacking instructions are not usable: fetched whole" % [entry.name,
+				entry.version])
+			patch = null
+		if patch != null:
+			remotes.append(patch)
+		for part: ReleaseManifest.Part in remotes:
 			var flats: Dictionary[String, String] = {part.file.get_file(): part.sha256}
 			for chunk: ReleaseManifest.Chunk in part.chunks:
 				flats[chunk.file] = chunk.sha256
@@ -139,19 +153,15 @@ static func make(installed: ReleaseManifest, base: ReleaseManifest, delta: Relea
 		var running: bool = is_running_program(entry.name)
 		var any: bool = false
 		for part: ReleaseManifest.Part in entry.parts:
-			if not changed and size_of.call(part.file) == part.bytes:
+			var size: int = size_of.call(part.file)
+			if not changed and size == part.bytes:
 				continue
-			var fetch := Fetch.new()
-			fetch.name = entry.name
-			fetch.version = entry.version
-			fetch.source = source_of[entry.name]
-			fetch.remote = part.file.get_file()
-			fetch.file = part.file
-			fetch.bytes = part.bytes
-			fetch.sha256 = part.sha256
+			var fetch: Fetch = _fetch_of(entry, part, source_of[entry.name], part.file)
+			if patch != null and size >= 0:
+				fetch.patch = _fetch_of(entry, patch, source_of[entry.name],
+					part.file.get_base_dir().path_join(patch.file))
 			fetch.running = running
 			fetch.executable = is_engine(entry.name) and not windows
-			fetch.chunks = part.chunks
 			plan.fetches.append(fetch)
 			any = true
 		if any:
@@ -191,6 +201,19 @@ static func make(installed: ReleaseManifest, base: ReleaseManifest, delta: Relea
 	return plan
 
 
+static func _fetch_of(entry: ReleaseManifest.Entry, part: ReleaseManifest.Part, source: String, file: String) -> Fetch:
+	var fetch := Fetch.new()
+	fetch.name = entry.name
+	fetch.version = entry.version
+	fetch.source = source
+	fetch.remote = part.file.get_file()
+	fetch.file = file
+	fetch.bytes = part.bytes
+	fetch.sha256 = part.sha256
+	fetch.chunks = part.chunks
+	return fetch
+
+
 ## The most a chunk may unpack to (it is unpacked in memory): 256 MiB; compress.py writes 64 MiB.
 const MAX_CHUNK: int = 1 << 28
 
@@ -223,25 +246,22 @@ static func is_for(name: String, manifest_platform: String, platform: String) ->
 	return true
 
 
-## Every file of the entry names its size and sha256, and each of its chunks its name, size, sha256 and unpacked size,
-## the unpacked sizes adding up to the file's.
 static func has_sums(entry: ReleaseManifest.Entry) -> bool:
-	if entry.parts.is_empty():
+	return not entry.parts.is_empty() and entry.parts.all(part_has_sums)
+
+
+static func part_has_sums(part: ReleaseManifest.Part) -> bool:
+	if part.file.is_empty() or part.bytes < 0 or part.sha256.is_empty():
 		return false
-	for part: ReleaseManifest.Part in entry.parts:
-		if part.file.is_empty() or part.bytes < 0 or part.sha256.is_empty():
+	if part.chunks.is_empty():
+		return true
+	var unpacked: int = 0
+	for chunk: ReleaseManifest.Chunk in part.chunks:
+		if chunk.file.is_empty() or "/" in chunk.file or "\\" in chunk.file or chunk.bytes < 0 \
+				or chunk.sha256.is_empty() or chunk.raw_bytes < 0 or chunk.raw_bytes > MAX_CHUNK:
 			return false
-		if part.chunks.is_empty():
-			continue
-		var unpacked: int = 0
-		for chunk: ReleaseManifest.Chunk in part.chunks:
-			if chunk.file.is_empty() or "/" in chunk.file or "\\" in chunk.file or chunk.bytes < 0 \
-					or chunk.sha256.is_empty() or chunk.raw_bytes < 0 or chunk.raw_bytes > MAX_CHUNK:
-				return false
-			unpacked += chunk.raw_bytes
-		if unpacked != part.bytes:
-			return false
-	return true
+		unpacked += chunk.raw_bytes
+	return unpacked == part.bytes
 
 
 ## The engine's entry (its executables and libraries), of any platform.

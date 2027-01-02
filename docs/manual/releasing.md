@@ -229,6 +229,13 @@ file base when the header's flags hold 2.
 A player on the base can always rebuild; one on an earlier delta can unless an entry went back to the base's bytes after
 that delta had changed or dropped it (the instructions count on the base holding it): step 2 then fetches the whole pack.
 
+**The launcher** (`src/runtime/launcher/launcher_rebuild.gd` reads the packs, `launcher_installer.gd` decides) plans the
+instructions for every pack that carries them and has a file installed. It reads the installed pack's directory before it
+downloads anything, and every entry's place before it writes anything. A pack that cannot be rebuilt (step 2, step 5, an
+installed file that is no Godot pack, another version of the instructions) is said in the log and fetched whole from
+`chunks`; the whole download's `.part` in `.update/` marks that choice, so a later run goes on with it. The new pack is
+written to `.update/<file>.<sha12>.rebuilt`; one left by a killed run is deleted and written again, the instructions kept.
+
 ## The release notes ("What's new")
 
 Every named release has a text for players, one markdown file named by its version in `data/release-notes/` (ADR 0296, FEAT.558), shown by the launcher while
@@ -341,8 +348,6 @@ launcher goes on as usual. A running game refuses the wipe.
 5. From now on deltas are built against v2.0.0.
 
 ## Gaps (to build; each a ticket)
-- **The launcher's rebuild** (FEAT.950): the delta carries unpacking instructions; until a launcher reads them, every
-  player fetches the whole packs.
 - **One command for a base**: `tools/release/update.sh` covers an update; a base release still runs its steps one by one.
 - **Rollback to an older commit**: `promote.py` only moves `release` forward; a re-release of an old commit under a new
   version needs a `--rerelease` path (the tag on the old commit's tree, a new serial).
