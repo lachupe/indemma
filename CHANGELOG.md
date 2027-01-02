@@ -6,6 +6,12 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2027-01-02 — Client Settings, lantern warmth and a calmer start
+
+- New: Client Settings are now pages in the Settings side list (keys, mouse, slots, aliases, actions, gags and marks, variables, files), with more mouse buttons to bind, warnings when a binding overrides another, and help as you type commands.
+- New: a lantern warmth setting in Graphics. The default keeps a little amber; Classic restores the old colour.
+- Starting the game names what it is preparing, and more of that work happens in the background.
+
 ## 2027-01-02 — Action-bar slots, targeting and War window
 
 - New: action-bar slots are edited in a popover where you play, with drag and drop across all 24, and a Slots & Quick page with editable quick actions.
@@ -290,9 +296,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2027-01-01 — Tharbad: the city wall now runs behind the houses at A Small Dark Path and Main Street.
 
 ## 2027-01-01 — Rivendell's gardens have hedges and its look-outs balustrades instead of loose house walls, and its wooden houses have timber fronts.
-
-## 2027-01-01 — In the Grey Havens low garden walls stand at the orchard and the elm garden, so both can be seen from the street.
-
-## 2027-01-01 — The check of house walls tells town walls, open-air buildings and planned houses apart.
-
-## 2027-01-01 — The yard of the Warriors' Guild in the Grey Havens is fenced toward the main road.
