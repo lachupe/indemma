@@ -5,12 +5,17 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "bugs-water"
 verification: {"visual": "the river at 7131 is clear of trees"}
 worker_size: "small"
 topic_plan: "self"
 fast_check: "tests/forest_filler_smoke.gd"
 deep_check: "one view of 7131 from above looking south-west"
+implementers: ["bugs-water"]
+stage: "in-progress"
+branch: "fix/water-nobake-0102"
+worktree: "mume3d-bugs-water-0102"
+assignment: {"session": "bugs-water", "name": "bugs-water", "machine": "archalpha", "worktree": "mume3d-bugs-water-0102", "branch": "fix/water-nobake-0102", "started": "2027-01-02T09:42:10Z"}
 ---
 
 # FIX.2550 — Filler trees stand in the river: they ask the coarse land picture for water, not the water that is drawn
