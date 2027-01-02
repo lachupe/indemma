@@ -6,21 +6,19 @@ runs out and the plain wall goes on. The floor stays as it is and runs on under 
 at a time, and a hidden way's patch in the same windows, so that its rock meets the tiles'."""
 from __future__ import annotations
 
-import os
-import time
-
 import numpy as np
 
 from bake.cave_shell import field as fields
 from bake.cave_shell import mesh, pits, surface, ways, worn
 from bake.cave_shell.carved_mesh import borders, joined, mended, pieces, skirt, split_at, thinned
-from bake.cave_shell.carved_volume import COARSE, MARGIN, OVER, ROCK, SIDE, UNDER, Block, dripstones, most, points_of, rock_points, sampled, shift, top_at, volume_of
+from bake.cave_shell.carved_volume import COARSE, MARGIN, OVER, ROCK, SIDE, UNDER, Block, dripstones, most, off_drip, points_of, rock_points, sampled, shift, top_at, volume_of
 from bake.cave_shell.distinct import distinct
 from bake.shared.noise import smoothstep
 
 TOP = ("rim", "cap", "bed", "hill")
 CORE = 16 * SIDE            # coarse cells a side of a window
 PATCH_ROUND = 6.0           # units round a hidden way's patch as far as which its rock is carved
+ON_DRIP = 0.1              # units off a dripstone's own form within which a point is of it
 LEAST_PART = 80.0           # square units of a piece of rock that hangs free, under which it is left out
 GONE, KEPT = 0.12, 0.02     # shares of the form over which a plain wall gives way to the carved rock, and over which that is laid
 DARKEST, LIGHTEST = 0.35, 1.3   # how light the deepest crevice stays, and how much lighter than the plain wall rock that stands out is
@@ -110,23 +108,18 @@ def carved(f, parts):
     have = [name for name in ROCK if name in parts and len(parts[name][2])]
     if not worn.on(f) or not have:
         return parts
-    clock = time.time()
-
-    def say(*words):
-        if os.environ.get("CARVED_SAY"):
-            print("carved", f.place.frame, f.storey, *words, "%.1f s" % (time.time() - clock), flush=True)
     rock = f.kept("rock_points", lambda: points_of(parts))
     ground = plan_of(sampled(parts["floor"][0], np.asarray(parts["floor"][2]).reshape(-1, 3), LAID / 2.0)) if "floor" in parts else np.zeros((0, 3))
     sheet, inward = Sheet(parts), {name: plan_of(parts[name][1]) for name in have}
+    standing = []
     for core, window in windows(rock, None if f.tiles is None else rock_points(f.tiles)):
         vol = volume_of(f, window, rock)
         if not vol.any:
             continue
-        say("volume", vol.shape)
         drips = dripstones(vol)
+        standing += [drip for drip in drips if drip[3] > 0 and in_core(core, drip[0][None])[0]]
         sheet.add(vol, (Block(vol, i, j, drips) for i in range(core[0] // SIDE, core[2] // SIDE) for j in range(core[1] // SIDE, core[3] // SIDE)
                         if block_lies(vol, i, j) and in_reach(f, [(i, j)])[0]))
-        say("blocks", len(sheet.rows), "dripstones", len(drips))
         for name in have:
             p = plan_of(parts[name][0])
             mine = in_core(core, p)
@@ -143,15 +136,14 @@ def carved(f, parts):
     v, n, (shade, share, lost), tri = sheet.joined()
     if not len(tri):
         return parts
-    say("fine", len(tri))
     floor = mesh.floor_field(f, v[:, 0], v[:, 1], f(v[:, 0], v[:, 1]), mesh.seed_of(f))
     tri = tri[(v[tri, 2] > floor[tri] - UNDER).any(axis=1)]
     label = pieces(len(v), tri)
     area = np.linalg.norm(np.cross(v[tri[:, 1]] - v[tri[:, 0]], v[tri[:, 2]] - v[tri[:, 0]]), axis=1) / 2
     size = np.bincount(label[tri[:, 0]], weights=area, minlength=len(v))
+    size[label[of_drips(v, standing)]] = np.inf
     tri = tri[(size[label[tri[:, 0]]] > LEAST_PART) & (share[tri] > KEPT).any(axis=1)]
     tri = thinned(v, shade, borders(len(v), tri), tri)
-    say("thinned", len(tri))
     used, tri = np.unique(tri, return_inverse=True)
     v, n, shade, lost, tri = v[used], n[used], shade[used], lost[used], tri.reshape(-1, 3)
     v, (n, shade, lost), low, high = split_at(v, [n, shade, lost], tri, v[:, 2] - top_at(f, v[:, 0], v[:, 1]))
@@ -186,8 +178,6 @@ def carved(f, parts):
     for more in sheet.tops:
         add(out, "cap", *more)
     out = mended(f, parts, out, gone, lambda parts, *more: add(parts, *more) or parts)
-    say("mended")
-    say("parts", {k: len(p[2]) for k, p in out.items()})
     return out
 
 
@@ -204,6 +194,16 @@ def backed(vol, p, inward):
         found[left[rock]] = True
         out[left[rock]] = vol.read(vol.share, at[rock]) > KEPT
     return out
+
+
+def of_drips(v, drips):
+    """Which points lie on dripstones."""
+    order = np.argsort(v[:, 0], kind="stable")
+    x, found = v[order, 0], []
+    for at, long, wide, way in drips:
+        near = order[np.searchsorted(x, at[0] - 2 * wide):np.searchsorted(x, at[0] + 2 * wide)]
+        found.append(near[np.abs(off_drip(*v[near].T, at, long, wide, way)) < ON_DRIP])
+    return np.concatenate([np.zeros(0, int), *found])
 
 
 def plan_of(v):

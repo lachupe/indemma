@@ -41,6 +41,8 @@ LOW_OUT, OUT_RISES = 0.9, 1.5     # units rock comes in before the plain wall un
 OPENED_BY = (1.0, 2.5)     # units off an opening up to which a hidden way's patch has its own rock, and from which the tiles'
 DUG_BY = (0.3, 1.0)        # units a patch's hollow differs from the tiles' from which its own rock begins to be taken, and has
 FIGURE = (0.4, 1.2, 2.0)   # units over the ground at which rock stops a figure
+STUMP = 0.3               # units over the ground at which the lowest standing dripstone is in a figure's way
+DRIP_NEAR = 4.0           # units round a room as far as which a dripstone may narrow it
 
 
 def shift(a, ax, n, fill):
@@ -331,6 +333,17 @@ def cleared(depth, phi, free, over):
     return np.where(free < 2.0, eased_under(depth, np.maximum(np.maximum(free, over - HEAD), phi)), depth)
 
 
+def off_drip(X, Y, Z, at, long, wide, way):
+    """Units points lie off one of dripstones(), under 0 in it."""
+    t = (Z - at[2]) * way / long
+    bend = 0.1 * np.sin(t * 3 + at[0])
+    rad = np.hypot(X - at[0] - bend, Y - at[1] - bend * 0.5)
+    tt = np.clip(t, 0, 1)
+    cone = (rad - wide * (1 - tt) ** (0.75 if way < 0 else 0.45) * (1 + 0.1 * np.sin(t * long * 7 + at[1]))) * 0.96
+    cone = np.maximum(cone, (t - 1) * long)
+    return np.where(t < 0, np.maximum(rad - wide * 1.4, 0) - t * long * 0.3 - 0.05, cone)
+
+
 class Block:
     """The carved depths of one block on the fine grid."""
 
@@ -363,13 +376,7 @@ class Block:
         if (b <= a).any():
             return
         X, Y, Z = np.meshgrid(*((np.arange(a[k], b[k]) + self.first[k]) * FINE for k in range(3)), indexing="ij")
-        t = (Z - at[2]) * way / long
-        bend = 0.1 * np.sin(t * 3 + at[0])
-        rad = np.hypot(X - at[0] - bend, Y - at[1] - bend * 0.5)
-        tt = np.clip(t, 0, 1)
-        cone = (rad - wide * (1 - tt) ** (0.75 if way < 0 else 0.45) * (1 + 0.1 * np.sin(t * long * 7 + at[1]))) * 0.96
-        cone = np.maximum(cone, (t - 1) * long)
-        cone = np.where(t < 0, np.maximum(rad - wide * 1.4, 0) - t * long * 0.3 - 0.05, cone)
+        cone = off_drip(X, Y, Z, at, long, wide, way)
         box = tuple(slice(p, q) for p, q in zip(a, b, strict=True))
         was, g = self.depth[box], 0.3
         m = np.clip(0.5 + 0.5 * (-cone - was) / g, 0, 1)
@@ -446,14 +453,17 @@ def told_by(i, j, storey, seed):
     return np.rint(cell_hash(i, j, storey * 64.0 + seed) * 16777215.0) / 16777215.0
 
 
-def dripstones(vol):
-    """[(foot or root, length, width, -1 hanging or 1 standing)] of a storey, each told by its own spot alone."""
+def dripstones(vol, within=None):
+    """[(foot or root, length, width, -1 hanging or 1 standing)] of a storey, each told by its own spot alone; of those alone `within` (low x,
+    low y, high x, high y) where it is given."""
     cell = 0.4
     low, size = np.floor(vol.low[:2] * COARSE / cell).astype(int), np.ceil(vol.shape[:2] * COARSE / cell).astype(int)
     I, J = (a.ravel() for a in np.meshgrid(np.arange(size[0]) + low[0], np.arange(size[1]) + low[1], indexing="ij"))
     told = [told_by(I, J, vol.f.storey, seed) for seed in range(71, 77)]
     x, y = (I + told[0]) * cell, (J + told[1]) * cell
     near = told[2] < DRIPS
+    if within is not None:
+        near &= (x > within[0]) & (y > within[1]) & (x < within[2]) & (y < within[3])
     x, y, told = x[near], y[near], [t[near] for t in told]
     share = vol.read_plan(vol.scale.max(axis=2), np.stack([x, y], axis=1))
     some = np.flatnonzero(share > 0.6)
@@ -547,6 +557,12 @@ class Around:
         past = MARGIN + int(np.ceil(WALL_REACH / COARSE))
         self.vol = volume_of(f, (*np.floor(np.array([cx - hx, cy - hy]) / COARSE).astype(int) - past, *np.ceil(np.array([cx + hx, cy + hy]) / COARSE).astype(int) + past))
         self.any = self.vol.any
+        self.drips = dripstones(self.vol, (cx - hx - DRIP_NEAR, cy - hy - DRIP_NEAR, cx + hx + DRIP_NEAR, cy + hy + DRIP_NEAR)) if self.any else []
+
+    def off_drips(self, x, y, high):
+        """How far plan points `high` over the ground lie from the nearest dripstone."""
+        z = self.vol.read_plan(self.vol.floor, np.stack([x, y], axis=1)) + high
+        return np.minimum.reduce([np.full(len(x), np.inf), *(off_drip(x, y, z, *drip) for drip in self.drips)])
 
     def up_to(self, x, y, low, high, step=0.2):
         """The height of the first rock over each plan point from `low` up, `high` at the most."""
@@ -573,7 +589,8 @@ class Around:
             depth, phi = self.vol.depth(at)[0], self.vol.read(self.vol.phi, at)
             comes, stands = np.maximum(comes, np.where(self.vol.read(self.vol.scale, at) > 0.0, depth - phi, 0.0)), np.maximum(stands, depth)
         left = plain - comes
-        return np.where((stands > 0.0) & (comes > 0.0), np.minimum(left, -stands), left)
+        left = np.where((stands > 0.0) & (comes > 0.0), np.minimum(left, -stands), left)
+        return np.minimum.reduce([left, *(self.off_drips(x, y, high) for high in (STUMP, *FIGURE))])
 
     def back(self, x, y, into, heights):
         """Units a thing set against the plain wall at (x, y) goes back to stand at the carved one, `into` the way into the hollow."""

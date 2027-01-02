@@ -51,7 +51,7 @@ FLOOR_MB = {
     "far_levels": 200,
     "far_packed": 200,
     "edges": 1110,
-    "cave_shell": 1024,
+    "cave_shell": 3000,
     "planes_tiles": 1000,
     "planes_windows": 1000,
     "surface_tiles": 1500,

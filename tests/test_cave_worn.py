@@ -12,7 +12,7 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from unittest import mock
 
-from bake.cave_shell import carved, carved_mesh, carved_volume, formations, mesh, step, worn  # noqa: E402
+from bake.cave_shell import carved, carved_mesh, carved_volume, formations, mesh, step, worn, zones  # noqa: E402
 from bake.cave_shell.field import StoreyField  # noqa: E402
 from tests.test_cave_shell import place, room  # noqa: E402
 
@@ -148,6 +148,24 @@ class Worn(unittest.TestCase):
         told = carved.carve(g, plain)
         for name in bare:
             np.testing.assert_array_equal(bare[name][0], told[name][0], name)
+
+    def test_nobody_stands_in_a_dripstone_that_is_drawn(self):
+        met = 0
+        for spot in (SPOTS[0], SPOTS[2]):
+            f, _plain, after = built(row_of(*spot))
+            drawn = np.concatenate([after[name][0] for name in ("walls", "walls_high") if name in after])
+            for r in f.members:
+                rock, (rows, _stand) = carved_volume.around(f, r), zones.floor_mask(f, r)
+                for at, long, wide, way in rock.drips:
+                    i, j = int(np.floor(at[0] - r.centre[0] + r.half[0])), int(np.floor(r.centre[1] - at[1] + r.half[1]))
+                    if way < 0 or not (0 <= i < len(rows[0]) and 0 <= j < len(rows)):
+                        continue
+                    met += 1
+                    near = np.hypot(drawn[:, 0] - at[0], -drawn[:, 2] - at[1]) < wide + 0.3
+                    self.assertTrue((near & (np.abs(drawn[:, 1] - at[2] - long / 2) < long / 2)).any(), "the dripstone is drawn")
+                    self.assertEqual(rows[j][i], "0", "a figure would stand in it")
+                    self.assertLess(rock.room_left(at[:1], at[1:2], np.array([9.0]))[0], 0.0)
+        self.assertGreater(met, 4)
 
     def test_what_reads_the_rock_reads_what_is_drawn(self):
         for x, y in SPOTS:
