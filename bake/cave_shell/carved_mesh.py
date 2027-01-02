@@ -214,7 +214,7 @@ def blocked(f, plain, parts):
         if not len(mine):
             continue
         was = near(pv, pt, low, high)
-        found += [tuple(np.round((a + b) / 2, 1).tolist()) for a, b in zip(line[:-1], line[1:], strict=True)
+        found += [tuple(np.round((a + b) / 2, 1).tolist()) for a, b in itertools.pairwise(line)
                   if (upright or abs(b[1] - a[1]) <= WALK_STEEP * np.hypot(b[0] - a[0], b[2] - a[2])) and met(v, mine, a, b) and not met(pv, was, a, b)]
     return found
 

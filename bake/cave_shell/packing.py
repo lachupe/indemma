@@ -84,7 +84,7 @@ def halved(v, n, tri, most=MOST_POINTS):
 
 def pack_tile(batches, tones=None, layers=None):
     rows = []
-    for batch, v, n, tri in ((batch, *part) for batch in sorted(batches) for part in halved(*batches[batch])):
+    for batch, v, n, tri in [(name, *part) for name in sorted(batches) for part in halved(*batches[name])]:
         v = np.asarray(v, float)
         if layers is not None:
             surfaces = np.asarray(layers(v, batch in FLOOR_BATCHES), np.int64).reshape(len(v), LAYER_BYTES)
