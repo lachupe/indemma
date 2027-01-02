@@ -10,11 +10,12 @@ verification: {"scenario": "the stream of a made-up hillside falls with its slop
 topic_plan: "self"
 fast_check: "test_hillside"
 deep_check: "Caras Galadhon after the bake of MAPEDIT.1854"
-implementers: ["5c235dbf-c890-43d7-a356-d05fe72d88a6", "bugs-lorien"]
 stage: "in-progress"
 branch: "mapedit/lorien-bake-0102"
 worktree: "mume3d-bugs-lorien-0102"
 assignment: {"session": "5c235dbf-c890-43d7-a356-d05fe72d88a6", "name": "bugs-lorien", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-bugs-lorien-0102", "branch": "mapedit/lorien-bake-0102", "started": "2027-01-02T12:24:02Z"}
+implementers: ["5c235dbf-c890-43d7-a356-d05fe72d88a6", "bugs-lorien"]
+review: {"reviewer": "lorien-reviewer-6", "model": "opus", "day": "2027-01-02", "sha": "70083b157cb5", "verdict": "land", "check": ["test_hillside.py"], "source": "fresh read-only agent started by bugs-lorien, wrote none of the code; range 5eef7dc514..70083b157c, after lorien-reviewer-5 held 77a8e02812", "topic": {}, "recorded_by": "5c235dbf-c890-43d7-a356-d05fe72d88a6"}
 ---
 
 # FIX.2535 — A stream cannot run down a stated hillside: a town's water has one level and the slope leaves every water point out
@@ -70,3 +71,14 @@ First review at 77a8e02812: hold. Four faults, all fixed in 1e26d0e9a8 with a te
 ## Second review, 2027-01-02
 
 Land at 70083b157c. Known limits, on made-up towns only, none on the map: two bridges in a row, and a bridge the hillside does not name whose deck is level with or below the uphill room, part the stream (the level case as before); a stream falling into a full lower river leaves one point 0.14 to 0.24 under water (less than before); over 255 reaches stop the bake with a message that names no town (bake rule 1.8 wants the name).
+
+## Independent review 2027-01-02 · 70083b157cb5 · lorien-reviewer-6
+
+- reviewer: lorien-reviewer-6
+- model: opus
+- day: 2027-01-02
+- sha: 70083b157cb5
+- verdict: land
+- check: test_hillside.py
+- source: fresh read-only agent started by bugs-lorien, wrote none of the code; range 5eef7dc514..70083b157c, after lorien-reviewer-5 held 77a8e02812
+- recorded_by: 5c235dbf-c890-43d7-a356-d05fe72d88a6
