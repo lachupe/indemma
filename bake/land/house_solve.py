@@ -10,8 +10,8 @@ land and stay out of the solve. Held, they would be new nodes on their map cells
 A roof room that leads only down stands over the room under it, as the rules' L-4 stands it for a room of the world (stand_over())."""
 from __future__ import annotations
 
-from bake.inputs import hand_layers
-from bake.shared import outer_crowns
+from bake.inputs import core_claims, hand_layers
+from bake.shared import grid, outer_crowns
 
 
 def stand_over(rooms, held_rooms):
@@ -133,6 +133,32 @@ def record(rooms, world_rooms, spaces, realised):
     return {"house_rooms": sorted(rooms, key=int), "house_vacated": [list(c) for c in sorted(vacated_cells(world_rooms, spaces, realised))]}
 
 
+def clear_plots(rows, box, left):
+    """Each yard's stand area in `rows` (heights.json `rooms`, in place) ends at the inner line of the plot its house keeps (`left`: the rooms that
+    leave the land): nobody is stood inside the house. A point on the line itself stays the yard's. `inset` takes the points, so the room's block
+    is the same. Returns the yards that gave points."""
+    gave = []
+    for site in outer_crowns.land_plots().values():
+        row = rows.get(site["front"]) or {}
+        if site["room"] not in left or not row.get("core"):
+            continue
+        west, south, wide, high, _level = site["plot"]
+        side = "nesw".index(site["way"][0])
+        where, span = (grid.east_cells, 0) if side % 2 else (grid.north_cells, 2)
+        line, beyond = (south, west, south + high, west + wide)[side], 1 if side < 2 else -1
+        first, past = row["core"][span:span + 2]
+        keep = [i for i in range(first, past) if beyond * (where(box, i) - line) <= core_claims.EPS]
+        if len(keep) == past - first:
+            continue
+        if not keep:
+            raise ValueError(f"{site['front']}: the plot of {site['room']} leaves it no stand area")
+        row["core"] = [*row["core"][:span], keep[0], keep[-1] + 1, *row["core"][span + 2:]]
+        if row.get("inset"):
+            row["inset"] = [n + (past - first - len(keep) if k == side else 0) for k, n in enumerate(row["inset"])]
+        gave.append(site["front"])
+    return sorted(gave)
+
+
 def leave(world):
     """The held rooms' rows out of heights.json (in place, once), `vacated` taking the cells they left. The join calls it after every pass that
     holds the land at the rooms' floors and before the pads are cut (bake/planes/mouth_land.py), so each neighbour keeps the floor it has with no house
@@ -144,6 +170,7 @@ def leave(world):
     doc["vacated"] = doc.pop("house_vacated")
     for room in rooms:
         doc["rooms"].pop(room, None)
+    clear_plots(doc["rooms"], world.load("world.json")["box"], rooms)
     doc["overlaps"] = [row for row in doc.get("overlaps") or () if not rooms & {str(r) for r in row}]
     world.dump("heights.json", doc, end="\n", separators=(",", ":"))
     return len(rooms)

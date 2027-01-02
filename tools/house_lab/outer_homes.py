@@ -60,6 +60,8 @@ OPERABLE_HOMES: tuple[tuple[str, str, dict], ...] = (
     ("space:shepherd-s-home", "hut", {"body": (5.8, 4.4), "drip": whole_plan.forms()["110528"]["roof_overhang"]["is"], "wall": "board", "shutter": "637057", "chimney": "left", "window_sides": ("right",), "note": "The west light faces away from the stove. The door retains muted green paint."}),
     ("space:herder-s-lodge", "cabin", {"body": (5.8, 4.6), "wall": "log", "chimney": "", "window_sides": ("back",), "note": "A single shuttered opening looks south over the crevice."}),
     ("space:inside-a-cottage", "cottage", {"body": (6.4, 5.0), "drip": whole_plan.forms()["104543"]["roof_overhang"]["is"], "verge": whole_plan.forms()["104543"]["roof_verge"]["is"], "wall": "stone", "chimney": "", "window_sides": (), "note": "Rough stone under slate; the cold chimney stands on the back wall of its whole house. The slate hangs 0.30 m out, clear of the road."}),
+    ("space:lumberjack-s-hut-2", "hut", {"body": (6.0, 5.0), "drip": whole_plan.forms()["118007"]["roof_overhang"]["is"], "verge": whole_plan.forms()["118007"]["roof_verge"]["is"], "wall": "board", "chimney": "back", "window_sides": ("left",), "note": "Sawn boards under shingles; the picture window looks west, the fire stands on the north wall."}),
+    ("space:an-abandoned-hut-2", "hut", {"body": (5.8, 5.0), "drip": whole_plan.forms()["105513"]["roof_verge"]["is"], "verge": whole_plan.forms()["105513"]["roof_overhang"]["is"], "wall": "board", "boards": whole_plan.forms()["105513"]["wall_colour"]["is"], "chimney": "", "window_sides": ("front",), "note": "Old grey boards with cracks between them; its gable stands over the door and keeps clear of the trail, the eaves hang over the two sides."}),
     ("space:house-99026", "cabin", {"porch": False, "chimney": "", "note": "a small house used to rest from field work, with ways to the south and east yards"}),
     ("space:a-farmer-s-hut", "hut", {}),
     ("space:house-13125", "cabin", {}),
@@ -189,7 +191,7 @@ def overridden(look: homes.Look, overrides: dict, space: str, door_side: str) ->
     elif overrides.get("wall") == "log":
         look = replace(look, wall="log", paint="")
     elif overrides.get("wall") == "board":
-        look = replace(look, wall="board", paint=homes.pick(homes.table()["paints"]["board"], space, "paint"))
+        look = replace(look, wall="board", paint=overrides.get("boards") or homes.pick(homes.table()["paints"]["board"], space, "paint"))
     if "body" in overrides:
         look = replace(look, ends=("gable", "gable"), porch=False, extra="", shutter=overrides.get("shutter", look.shutter))
     if overrides.get("privy"):

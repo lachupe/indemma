@@ -187,6 +187,20 @@ class ValeMiniatureLandmarks(unittest.TestCase):
         watch_x, watch_z = small.town_to_bed(data, *data["watchtower"]["centre"])
         self.assertFalse(any(overlaps((watch_x - .48, watch_z - .48, watch_x + .48, watch_z + .48), g[:4]) for g in geometries.values()))
 
+    def test_a_house_keeps_its_miniature_when_a_whole_house_takes_over_its_plot(self):
+        plots = json.loads(gzip.decompress((WORLD / "edges.json.gz").read_bytes()))["plots"]
+        whole = {rid for house in json.loads(small.WHOLE_HOUSES.read_text())["houses"] for rid in house["rooms"]}
+        roofed = {rid for house in baked()["houses"] for rid in house["rooms"]}
+        left = [plot for plot in plots if not whole & set(plot["rooms"])]
+        standing = small.houses_standing(left, roofed)
+        self.assertEqual(sorted(rid for house, _plan in standing for rid in house["rooms"] if rid in roofed), sorted(roofed))
+        for house, plan in standing:
+            if house in left:
+                continue
+            form = small.SmallLogHouse(plan, next(h["roof"] for h in baked()["houses"] if h["rooms"] == house["rooms"]), small.house_tones({}), 0.0, house["rooms"][0])
+            self.assertEqual({side for side, face in form.wall.items() if face > 0.0}, {"west", "east", "north", "south"})
+            self.assertTrue(form.build(0))
+
     def test_installed_terrain_supports_houses_and_watchtree_at_all_lods(self):
         if not (WORLD / "frame_land.bin").is_file():
             self.skipTest("no baked frame land")

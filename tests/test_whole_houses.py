@@ -16,7 +16,7 @@ from bake.shared import manifest, outer_crowns  # noqa: E402
 from bake.tools import place_walls_census  # noqa: E402
 from bake.ways import way_records  # noqa: E402
 from tools import house_drawers  # noqa: E402
-from tools.house_lab import checks, door_view, homes, laid_town, split_boards, whole_houses, whole_plan, whole_record, whole_size  # noqa: E402
+from tools.house_lab import checks, door_view, floor_water, homes, laid_town, split_boards, whole_houses, whole_plan, whole_record, whole_size  # noqa: E402
 
 STEP, JOINT = 0.1, 0.02
 SIDES = {"north": (0, -1), "south": (0, 1), "east": (1, 1), "west": (1, -1)}
@@ -32,12 +32,12 @@ SAYS = {
     "kind": {"tavern": r"tavern|\bbar\b|\binn\b"}, "wall_material": {"plank": WOOD, "log": r"\blog|\btrees\b", "stone": r"stone", "plaster": r"plaster|daub"}, "lining_material": {"plank": WOOD, "log": WOOD, "stone": r"stone", "plaster": r"plaster|daub"},
     "roof_cover": {"thatch": r"thatch|straw", "shingle": r"shingle", "slate": r"slate", "tile": r"tile"}, "roof_ends": {"gable": r"peaked|gable"}, "roof_form": {"low": r"\blow\b"},
     "wall_colour": r"white|grey|brown|paint|\bred\b", "lining_colour": r"white|grey|brown|paint", "wall_pattern": r"plank|board|log|post|beam", "tall": r"small|low|high|large|claustrophobic",
-    "state": r"kept|clean|tidy|neat|comfortabl|worn|\bold\b|sagging|crumbled|disrepair|chewed|\bdirty\b|\brot(ted)?\b|abandoned|run-down|broken down|dilapidated|\bdecay\b|\bdusty\b|\bcracks\b|\bcracked\b",
+    "state": r"kept|clean|tidy|neat|comfortabl|worn|\bold\b|sagging|crumbled|disrepair|chewed|\bdirty\b|\brot(ted)?\b|abandoned|run-down|broken down|dilapidated|\bdecay\b|\bdusty\b|\bcracks\b|\bcracked\b|all that remains|taken its toll",
     "hearth": r"fireplace|hearth|chimney", "shelves": r"shel(f|ves)|cabinet|pantry", "beams": r"\bbeams?\b|\brafters\b|\broof timbers\b",
     "body": r"\bsmall\b|\blength\b|\bnarrow\b|\btiny\b|\blittle\b", "size": r"\bsmall\b|\blength\b|\btiny\b|\blittle\b", "door": r"door", "shutters": r"shutter|simple|sparse", "roof_broken": r"roof.*damaged|\bholes?\b",
 }
 COUNT_OF = {"no": 0, "a": 1, "one": 1, "two": 2, "three": 3, "four": 4}
-WINDOWS_COUNTED = re.compile(r"\b(no|a|one|two|three|four)\b(?:,? (?:small|large|narrow|little|round|square))* windows?\b")
+WINDOWS_COUNTED = re.compile(r"\b(no|a|one|two|three|four)\b(?:,? (?:small|large|narrow|little|round|square|tiny|picture))* windows?\b")
 
 
 def boxes(rows: list[dict], parts: set[str]) -> list[tuple]:
@@ -269,6 +269,27 @@ class WholeHouses(unittest.TestCase):
         self.assertEqual([len(land), len(room)], [2, 2])
         self.assertTrue(all(key.startswith("126/east/") for key in land) and all(key.startswith("east/") for key in room))
 
+    def test_a_broad_window_is_the_widest_and_a_tiny_one_the_smallest(self):
+        for plain in (whole_plan.INSIDE_WINDOW, whole_plan.OUTSIDE_WINDOW):
+            tiny, narrow, broad = (whole_plan.shaped(plain, shape) for shape in ("tiny", "narrow", "broad"))
+            self.assertTrue(tiny.wide < narrow.wide < plain.wide < broad.wide)
+            self.assertTrue(tiny.head < plain.head == broad.head == narrow.head)
+            self.assertTrue(tiny.span < plain.span == narrow.span < broad.span)
+            self.assertEqual({tiny.foot, narrow.foot, broad.foot}, {plain.foot})
+
+    def test_a_puddle_lies_flat_on_the_floor_clear_of_the_walls_and_the_ways(self):
+        within = [4.0, 4.0, 4.0, 4.0]
+        way = whole_plan.Way("north", 2.0, 1.1, 2.1, (), False, False)
+        rows = floor_water.lying({"at": [2.3, -2.3], "wide": 1.9}, within, [])
+        for row in rows:
+            low, high = checks.extents(row)[1], checks.extents(row)[4]
+            self.assertGreaterEqual(low, -0.05)
+            self.assertLess(high, 0.03)
+        self.assertNotIn("glass", {row["material"] for row in rows})
+        for said, ways in (({"at": [3.5, -2.3], "wide": 1.9}, []), ({"at": [2.3, -2.3], "wide": 1.9}, [way])):
+            with self.assertRaises(whole_plan.NoPlan):
+                floor_water.lying(said, within, ways)
+
     def test_the_tiny_shack_at_its_old_floor_is_refused(self):
         site, room = self.site, "14358"
         with self.assertRaisesRegex(whole_houses.NoHouse, "below the least|exhausted"):
@@ -486,7 +507,7 @@ class WholeHouses(unittest.TestCase):
                 self.assertEqual(len(stacks), int("hearth" in plan))
                 form = whole_plan.forms()[room]
                 if re.search(r"fireplace|hearth|chimney", text):
-                    self.assertIn("hearth", form)
+                    self.assertTrue("hearth" in form or any(re.search(r"fireplace|hearth", said["words"]) for said in form["not_shown"]))
                 if stacks:
                     self.assertTrue(form["hearth"].get("words") or form["hearth"].get("drawn"))
                     x, z = plan["hearth"]["at"]
@@ -531,6 +552,10 @@ class WholeHouses(unittest.TestCase):
                 found = [along for along, _ in windows_of(side_rows(plan, side), side)]
                 seen += bool(found)
                 with self.subTest(room=room, side=side):
+                    if found and whole_plan.shape_of(whole_plan.forms()[room], side) == "broad":
+                        wide = whole_plan.shaped(glass, "broad").span
+                        self.assertGreaterEqual(min(map(abs, found)) - wide / 2, whole_plan.DOOR_SPANS[0] / 2 + whole_plan.APART)
+                        continue
                     self.assertIn(found, ([], [off], [-off, off]))
         self.assertGreater(seen, 1)
 
