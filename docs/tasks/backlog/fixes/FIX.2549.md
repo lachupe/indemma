@@ -13,9 +13,9 @@ fast_check: "tests/bridge_arch_smoke.gd"
 deep_check: "one view of 2434"
 implementers: ["bugs-water"]
 stage: "in-progress"
-branch: "fix/water-nobake-0102"
+branch: "fix/water-nobake2-0102"
 worktree: "mume3d-bugs-water-0102"
-assignment: {"session": "bugs-water", "name": "bugs-water", "machine": "archalpha", "worktree": "mume3d-bugs-water-0102", "branch": "fix/water-nobake-0102", "started": "2027-01-02T09:42:03Z"}
+assignment: {"session": "bugs-water", "name": "bugs-water", "machine": "archalpha", "worktree": "mume3d-bugs-water-0102", "branch": "fix/water-nobake2-0102", "started": "2027-01-02T12:13:36Z"}
 ---
 
 # FIX.2549 — An arched plank bridge keeps straight rails: a merged mesh is not cut before it is bent
