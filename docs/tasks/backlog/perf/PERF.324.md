@@ -15,8 +15,8 @@ track: "Performance track"
 implementers: ["0e3bba12-b4e9-5f31-b2cb-4f2002981f2c", "Fable runtime CPU"]
 stage: "in-progress"
 branch: "perf/settled-frames-324"
-worktree: "mume3d-perf-cpu"
-assignment: {"session": "0e3bba12-b4e9-5f31-b2cb-4f2002981f2c", "name": "Fable runtime CPU", "machine": "archalpha", "worktree": "mume3d-perf-cpu", "branch": "perf/settled-frames-324", "started": "2027-01-02T11:38:54Z"}
+worktree: "mume3d-far-inputs"
+assignment: {"session": "0e3bba12-b4e9-5f31-b2cb-4f2002981f2c", "name": "Fable runtime CPU", "machine": "archalpha", "worktree": "mume3d-far-inputs", "branch": "perf/settled-frames-324", "started": "2027-01-02T11:38:54Z"}
 ---
 
 # PERF.324 — Stop settled-frame figure, skeleton-modifier, and label CPU churn (BodyHold, BodyLife, GripReach, LabelKinds)
