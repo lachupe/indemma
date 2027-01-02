@@ -12,9 +12,9 @@ fast_check: "tests/frame_shore_smoke.gd"
 deep_check: "tests/instance_floors_smoke.gd, one view of 1714 from above"
 implementers: ["bugs-water"]
 stage: "in-progress"
-branch: "fix/water-nobake-0102"
+branch: "fix/water-nobake2-0102"
 worktree: "mume3d-bugs-water-0102"
-assignment: {"session": "bugs-water", "name": "bugs-water", "machine": "archalpha", "worktree": "mume3d-bugs-water-0102", "branch": "fix/water-nobake-0102", "started": "2027-01-02T09:26:15Z"}
+assignment: {"session": "bugs-water", "name": "bugs-water", "machine": "archalpha", "worktree": "mume3d-bugs-water-0102", "branch": "fix/water-nobake2-0102", "started": "2027-01-02T12:13:26Z"}
 ---
 
 # FIX.2542 — The sea's shore in the Grey Havens is saw-toothed where its bank is over one unit high
