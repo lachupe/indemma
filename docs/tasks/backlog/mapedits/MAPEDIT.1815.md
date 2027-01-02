@@ -167,3 +167,7 @@ Hold at 9dded3c863 by a fresh agent: crown-ring could not be rebuilt, the far le
 - check: test_flet_deck.py
 - source: fresh agent, twice: 0970f2b967 and the tip; boards and rims rebuilt byte for byte, no doubled plane in a deck, picture from the request camera whole
 - recorded_by: 5c235dbf-c890-43d7-a356-d05fe72d88a6
+
+## The proving picture, 2027-01-02
+
+Picture from the request camera, room 22031: storage/topics/bugfix-0102/lorien/shots/after/flet.png on the test machine, sha256 2c7c6592fb93..., taken 10:49 with the branch at a5b0ca82ed. Its flet-deck.glb is the one of 49d4eb280e and is unchanged up to 62096dfa0e, the SHA handed over (the commit between changes only stand-in rows). To be seen: solid boards joined corner to corner, no open slits and no doubled faces. The fix changes the model assets/props/house_parts/lorien/flet-deck.glb, not baked room data. So the package must find room 22031 unchanged; that is expected and no reason to reopen. The proof is this picture and test_flet_deck.py. A still does not show flicker itself: the test holds that no two faces of the deck lie in one plane over each other.
