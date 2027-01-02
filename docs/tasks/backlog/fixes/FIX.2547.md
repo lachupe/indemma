@@ -54,3 +54,7 @@ Asked: "What should the rest of the Valinor coast get instead of the bare pale w
 ## South shore added, 2027-01-02
 
 Branch fix/rock-sea-cliff-0102 @ 783fc94972. Three more sides join the hand list: 1818 south, 1820 west and south. No way leaves through them. Words: 1818 and 1820 name nothing against a cliff; 1821 beside them speaks of "sheer shores" and "cliffs". Left out: 1822, whose words say "This narrow strand before the mountains of Aman"; its land also steps down half a cell beyond its west side, not at the room. Land and water of all 617 frames again byte-identical. The cover measurement covers the three sides and the corner of 1820; the pictures owed after the bake include 1818 and 1820.
+
+## Review of the south shore sides, 2027-01-02
+
+Reviewer, read-only @ 783fc94972: 1818 south and 1820 west and south accepted, 1822 rightly left out, land run confirmed. Still HOLD until side_kinds_smoke is green and the cover measurement shows no bare face on all ten sides and the corners, the concave corner of 1818 and 1820 included. Remaining after the bake: all ten sides hold sea_cliff and the smoke prints no NOT LOOKED AT; pictures of 1831 from above and from the causeway, of the corner of 1818 and 1820, and of the east end of 1820 south, where the cliff runs into lower dry land beside 1822.
