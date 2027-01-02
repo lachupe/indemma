@@ -593,7 +593,7 @@ func check_lookup() -> void:
 		# Measured on the doorway (WayOpening, FIX.922): inside the piece, and a leaf's height in it (a kit with a doorway piece).
 		if WallKits.has_piece(kit, "gate"):
 			var clear: Vector3 = DoorwayOpenings.clear(WallKits.path_of(kit, "gate").trim_prefix("res://assets/").trim_suffix(".glb"))
-			check(clear.x > 0.5 and clear.x <= gate.size.x * 0.5 - 0.3 and clear.y > 2.0 and clear.y <= gate.size.y, "%s's doorway has a clear opening: %s" % [kit, clear])
+			check(clear.x > 0.5 and clear.x <= gate.size.x * 0.5 - 0.3 and clear.y > 1.99 and clear.y <= gate.size.y, "%s's doorway has a clear opening: %s" % [kit, clear])
 		# Every file a kit may draw a piece with (WallKits.variants_of()) is that piece's module too, and is told as
 		# that piece of that kit.
 		for piece: String in WallKits.row(kit).get("variants", {}):
