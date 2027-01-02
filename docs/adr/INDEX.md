@@ -336,6 +336,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - [0592 — The player picks per kind what is sent and what is examined](0592-the-player-picks-per-kind-what-is-sent-and-what-is-examined.md) · accepted · data, hud, settings
 - [0594 — The high view does not go out by itself](0594-the-high-view-does-not-go-out-by-itself.md) · accepted · camera, ui, settings
 - [0585 — In Moria a window or shaft to the outside gives daylight even in a room marked dark](0585-in-moria-a-window-or-shaft-to-the-outside-gives-daylight-even-in-a-roo.md) · accepted · caves, rendering, art
+- [0624 — Every stair opening in a ceiling is dim, not black](0624-every-stair-opening-in-a-ceiling-is-dim-not-black.md) · accepted · rendering, caves, houses
 - [0589 — Moria is hewn and polished stone, square tiles only where a room names them](0589-moria-is-hewn-and-polished-stone-square-tiles-only-where-a-room-names.md) · accepted · caves, culture, dwarves, floors, art
 - [0590 — The Doors of Durin have no window above them](0590-the-doors-of-durin-have-no-window-above-them.md) · accepted · caves, art
 - [0598 — A combo fires as the first of its two keys is let go; a key of a combo runs alone only](0598-a-combo-fires-as-the-first-of-its-two-keys-is-let-go-a-key-of-a-combo.md) · accepted · ui, input, hud, client
@@ -374,7 +375,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **caches**: 0289, 0291
 - **camera**: 0069, 0092, 0113, 0114, 0311, 0373, 0376, 0377, 0381, 0594, 0602
 - **canyons**: 0168, 0451, 0499
-- **caves**: 0083, 0091, 0095, 0106, 0136, 0150, 0456, 0479, 0490, 0492, 0494, 0506, 0558, 0559, 0583, 0585, 0589, 0590, 0610, 0617, 0618, 0619
+- **caves**: 0083, 0091, 0095, 0106, 0136, 0150, 0456, 0479, 0490, 0492, 0494, 0506, 0558, 0559, 0583, 0585, 0589, 0590, 0610, 0617, 0618, 0619, 0624
 - **ceilings**: 0186, 0190
 - **channel**: 0201
 - **cities**: 0128, 0135, 0154, 0167, 0171, 0174, 0375, 0382, 0384, 0385, 0386, 0502, 0505, 0530, 0548
@@ -418,7 +419,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **hand**: 0210, 0332, 0487, 0620
 - **heights**: 0005, 0017, 0018, 0103, 0168, 0180, 0203, 0377, 0443, 0451, 0466, 0471, 0543, 0586
 - **hills**: 0443, 0499
-- **houses**: 0062, 0085, 0128, 0134, 0135, 0146, 0163, 0215, 0216, 0231, 0259, 0382, 0384, 0386, 0425, 0439, 0482, 0487, 0505, 0530, 0531, 0542, 0548, 0568, 0570, 0616, 0621
+- **houses**: 0062, 0085, 0128, 0134, 0135, 0146, 0163, 0215, 0216, 0231, 0259, 0382, 0384, 0386, 0425, 0439, 0482, 0487, 0505, 0530, 0531, 0542, 0548, 0568, 0570, 0616, 0621, 0624
 - **hud**: 0116, 0125, 0184, 0191, 0227, 0246, 0276, 0347, 0381, 0393, 0433, 0469, 0470, 0483, 0488, 0489, 0491, 0520, 0554, 0556, 0564, 0565, 0569, 0571, 0574, 0577, 0579, 0580, 0581, 0584, 0592, 0593, 0595, 0598, 0606, 0608, 0609, 0612, 0613, 0622
 - **icons**: 0158, 0167, 0171
 - **input**: 0165, 0213, 0272, 0347, 0463, 0480, 0481, 0483, 0520, 0534, 0554, 0556, 0564, 0574, 0579, 0582, 0598, 0611, 0612, 0613, 0622
@@ -472,7 +473,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **references**: 0075, 0124
 - **release**: 0183, 0209, 0220, 0221, 0254, 0274, 0296, 0312, 0457, 0464, 0465, 0468, 0472, 0474, 0475, 0477, 0537, 0555, 0572, 0614
 - **render**: 0271, 0465, 0477, 0478, 0527, 0536, 0539, 0561, 0576, 0611
-- **rendering**: 0031, 0069, 0092, 0106, 0114, 0116, 0258, 0264, 0268, 0270, 0372, 0373, 0376, 0377, 0538, 0552, 0563, 0585, 0600, 0602
+- **rendering**: 0031, 0069, 0092, 0106, 0114, 0116, 0258, 0264, 0268, 0270, 0372, 0373, 0376, 0377, 0538, 0552, 0563, 0585, 0600, 0602, 0624
 - **repositories**: 0470, 0514
 - **requests**: 0438
 - **review**: 0437
