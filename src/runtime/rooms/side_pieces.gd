@@ -764,7 +764,7 @@ func lit(edge: int, map: MapCatalogue) -> bool:
 	return known == 1
 
 func lit_from(map: MapCatalogue, room: String, beyond: String) -> bool:
-	return map.drawn(room) and not (BakedRooms.sky(map, room) == BakedRooms.OPEN and away(map, beyond))
+	return map.drawn(room) and not (away(map, beyond) and BakedRooms.sky(map, room) == BakedRooms.OPEN)
 
 func away(map: MapCatalogue, room: String) -> bool:
 	if not map.discovering():
