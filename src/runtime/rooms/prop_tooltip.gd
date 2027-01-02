@@ -16,6 +16,8 @@ const WIDTH: float = 280.0
 const ENGINE_POINTER_DEVICE: int = -2
 const DOORWAY_HALF: float = 2.5
 const SIGHT_STEP: float = 0.25
+const CROWN_OPENS: float = 0.2
+const TRUNK_SHOWN: float = 3.0
 
 var panel: PanelContainer
 var label: Label
@@ -111,11 +113,11 @@ static func pick(camera: Camera3D, views: Dictionary, point: Vector2, extras: Ar
 			continue
 		for child: Node in view.get_node("Props").get_children():
 			var holder := child as Node3D
-			if holder == null or not holder.has_meta("extent"):
+			if holder == null or not holder.has_meta("extent") or not holder.is_visible_in_tree():
 				continue
 			if bool(holder.get_meta("scenery", false)):
 				continue
-			var extent: AABB = holder.get_meta("extent")
+			var extent: AABB = pointed_box(holder, camera.global_basis.z.y > CROWN_OPENS)
 			var rect: Rect2 = screen_rect(camera, holder.global_transform, extent)
 			if rect.size == Vector2.ZERO or not rect.grow(SLACK).has_point(point):
 				continue
@@ -125,7 +127,7 @@ static func pick(camera: Camera3D, views: Dictionary, point: Vector2, extras: Ar
 				best_room = id
 				best_distance = distance
 	for extra: Node3D in extras:
-		if extra == null or not extra.has_meta("extent"):
+		if extra == null or not extra.has_meta("extent") or not extra.is_visible_in_tree():
 			continue
 		var rect: Rect2 = screen_rect(camera, extra.global_transform, extra.get_meta("extent"))
 		if rect.size == Vector2.ZERO or not rect.grow(SLACK).has_point(point):
@@ -138,6 +140,15 @@ static func pick(camera: Camera3D, views: Dictionary, point: Vector2, extras: Ar
 	if best == null:
 		return {}
 	return {"holder": best, "room": best_room}
+
+static func pointed_box(holder: Node3D, from_above: bool) -> AABB:
+	var extent: AABB = holder.get_meta("extent")
+	if not holder.has_meta(TreeStand.TRUNK):
+		return extent
+	var scale: float = maxf(absf(holder.scale.x), 0.001)
+	var reach: float = minf(extent.size.y * TreeStand.TRUNK_SHARE, float(holder.get_meta(TreeStand.TRUNK)) / scale)
+	var tall: float = minf(extent.size.y, TRUNK_SHOWN / scale) if from_above else extent.size.y
+	return AABB(Vector3(-reach, extent.position.y, -reach), Vector3(reach * 2.0, tall, reach * 2.0))
 
 static func view_at(views: Dictionary, point: Vector3) -> MapRoomView:
 	for id: String in views:

@@ -76,11 +76,37 @@ func run() -> void:
 	check(not await rest(tooltip, camera, catalogue, extras), "a cover shown under the resting pointer puts the label away")
 	cover.visible = false
 	root.update_mouse_cursor_state()
+	trees(camera, world)
 	await walls(tooltip, camera, world)
 	world.queue_free()
 	tooltip.queue_free()
 	layer.queue_free()
 	end_test(1 if failed else 0)
+
+func trees(camera: Camera3D, world: Node3D) -> void:
+	var view := MapRoomView.new()
+	world.add_child(view)
+	var props := Node3D.new()
+	props.name = "Props"
+	view.add_child(props)
+	var tree := Node3D.new()
+	tree.set_meta("extent", AABB(Vector3(-3.0, 0.0, -3.0), Vector3(6.0, 6.0, 6.0)))
+	tree.set_meta("kind", "tree")
+	tree.set_meta(TreeStand.TRUNK, 0.8)
+	tree.scale = Vector3.ONE * 2.0
+	props.add_child(tree)
+	var views: Dictionary = {"1": view}
+	var was: Transform3D = camera.global_transform
+	camera.look_at_from_position(Vector3(0.0, 22.0, 22.0), Vector3.ZERO)
+	check(not PropTooltip.pick(camera, views, camera.unproject_position(Vector3(0.0, 1.0, 0.0))).is_empty(), "the trunk of a tree is named")
+	check(PropTooltip.pick(camera, views, camera.unproject_position(Vector3(4.5, 0.0, 4.5))).is_empty(), "open ground under its crown is not the tree")
+	check(PropTooltip.pick(camera, views, camera.unproject_position(Vector3(0.0, 11.0, 0.0))).is_empty(), "nor is the opened crown seen from above")
+	camera.look_at_from_position(Vector3(0.0, 2.0, 30.0), Vector3(0.0, 6.0, 0.0))
+	check(not PropTooltip.pick(camera, views, camera.unproject_position(Vector3(0.0, 11.0, 0.0))).is_empty(), "the top of a tree seen from the ground is named")
+	tree.visible = false
+	check(PropTooltip.pick(camera, views, camera.unproject_position(Vector3(0.0, 1.0, 0.0))).is_empty(), "a tree that is not drawn is not named")
+	camera.global_transform = was
+	view.free()
 
 func walls(tooltip: PropTooltip, camera: Camera3D, world: Node3D) -> void:
 	var path: String = test_path("tooltip_walls")
