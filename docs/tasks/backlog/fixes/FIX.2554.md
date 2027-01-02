@@ -6,7 +6,11 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "the planks at 110637 lie over the water"}
+worker_size: "small"
+topic_plan: "self"
+fast_check: "tests/waterfront_smoke.gd"
+deep_check: "one view of 110637"
 ---
 
 # FIX.2554 — The Broad Pier's planks lie under the water
