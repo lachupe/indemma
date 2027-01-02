@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import ctypes
+import itertools
 
 import numpy as np
 
@@ -17,6 +18,7 @@ RAYS = 128
 BEHIND = 2.0              # units ahead past a triangle's back within which rock still stops the eye
 EYE = 1.7
 EYES_APART, MENDS = 4.0, 3
+CUT_CLEAR = 1.5           # units off the cut of a hidden way's patch within which no plain rock is put back
 WALK_STEP, WALK_HIGH = 1.5, (0.6, 1.2, 2.0)     # units between the points of a way, and over the ground, at which it is looked along
 WALK_STEEP = 2.0          # units up a unit along over which a way's line meets a cliff nobody walks
 WALK_STOPS = ("walls", "walls_high", "ceiling", "dark", "rim", "cap")
@@ -114,6 +116,17 @@ def first_met(v, tri, eye, way):
     return int(far.argmin()) if np.isfinite(far).any() else -1
 
 
+def off_cut(f, v, tri):
+    """Which triangles lie off the edges a hidden way's patch is cut at, where its rock is the tiles'; all, of the tiles."""
+    tri = np.asarray(tri).reshape(-1, 3)
+    if f.tiles is None:
+        return np.ones(len(tri), bool)
+    x0, y0, x1, y1 = f.cut_box
+    x, y = v[tri][:, :, 0], -v[tri][:, :, 2]
+    inside = [off.min(axis=1) for k, off in enumerate((x - x0, y - y0, x1 - x, y1 - y)) if k not in f.cut_far]
+    return np.minimum.reduce([np.full(len(tri), np.inf), *inside]) > CUT_CLEAR
+
+
 def mended(f, plain, parts, gone, laid):
     """`parts` with the triangles of the plain rock put back through which an eye (eyes()) sees out: toward rock that keeps its form the carved one
     may run out before it meets the plain. Their numbers stay in `f.carved_plates` (open_rays()). `gone`: {part: which of its triangles gave way}; `laid`(name, points, normals, triangles) adds to parts."""
@@ -121,7 +134,7 @@ def mended(f, plain, parts, gone, laid):
     f.carved_plates = plates = {}
     if not names:
         return parts
-    looks = eyes(f)
+    looks, free = eyes(f), {n: off_cut(f, *plain[n][::2]) for n in names}
     for _ in range(MENDS):
         back = {n: np.zeros(len(gone[n]), bool) for n in names}
         open_ = []
@@ -133,7 +146,7 @@ def mended(f, plain, parts, gone, laid):
             for name in names:
                 v, _n, tri = plain[name]
                 tri = np.asarray(tri).reshape(-1, 3)
-                some = np.flatnonzero(gone[name] & ~back[name])
+                some = np.flatnonzero(gone[name] & ~back[name] & free[name])
                 for face, j, i in rays:
                     right, up, ahead = WAYS_SEEN[face]
                     k = first_met(v, tri[some], eye, ahead + right * ((i + 0.5) * 2 / RAYS - 1) - up * ((j + 0.5) * 2 / RAYS - 1))
@@ -146,7 +159,7 @@ def mended(f, plain, parts, gone, laid):
             tri = np.asarray(tri).reshape(-1, 3)
             touched = np.zeros(len(v), bool)
             touched[tri[back[name]]] = True
-            more = gone[name] & touched[tri].any(axis=1)
+            more = gone[name] & touched[tri].any(axis=1) & free[name]
             gone[name] &= ~more
             parts = laid(parts, name, v, n, tri[more])
             if more.any():

@@ -35,6 +35,7 @@ ROOF_LOOK = 2.2           # units over the ground from which the roof is looked 
 DRIPS = 0.064             # share of the spots 0.4 units apart where one may hang
 WAY_CLEAR, MIDDLE_CLEAR = 1.3, 1.9     # units off a walking line and a room's middle where no rock comes in lower than HEAD over the ground
 HEAD, CLEAR_EASE = 3.0, 0.6
+LOW_OUT, OUT_RISES = 0.9, 1.5     # units rock comes in before the plain wall under HEAD, and how much more a unit of height over it
 OPENED_BY = (1.0, 2.5)     # units off an opening up to which a hidden way's patch has its own rock, and from which the tiles'
 FIGURE = (0.4, 1.2, 2.0)   # units over the ground at which rock stops a figure
 
@@ -285,12 +286,17 @@ def off_ways(f, x, y):
     return off
 
 
-def cleared(depth, phi, free, over):
-    """`depth` with the rock that comes in over a way or a room's middle, lower than HEAD `over` the ground, taken away as far as the plain wall."""
-    keep = np.maximum(np.maximum(free, over - HEAD), phi)
+def eased_under(depth, keep):
     ease = np.clip(0.5 + 0.5 * (depth - keep) / CLEAR_EASE, 0.0, 1.0)
-    low = depth + (keep - depth) * ease - CLEAR_EASE * ease * (1.0 - ease)
-    return np.where(free < 2.0, np.minimum(depth, low), depth)
+    return np.minimum(depth, depth + (keep - depth) * ease - CLEAR_EASE * ease * (1.0 - ease))
+
+
+def cleared(depth, phi, free, over):
+    """`depth` with the rock lower than HEAD `over` the ground taken away as far as LOW_OUT before the plain wall, so that a room keeps its
+    floor, and over a way or a room's middle as far as the plain wall itself."""
+    above = np.maximum(over - HEAD, 0.0)
+    depth = eased_under(depth, phi + LOW_OUT + OUT_RISES * above)
+    return np.where(free < 2.0, eased_under(depth, np.maximum(np.maximum(free, over - HEAD), phi)), depth)
 
 
 class Block:

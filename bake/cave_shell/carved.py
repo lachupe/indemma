@@ -14,7 +14,7 @@ import numpy as np
 from bake.cave_shell import field as fields
 from bake.cave_shell import mesh, pits, surface, ways, worn
 from bake.cave_shell.carved_mesh import borders, joined, mended, pieces, skirt, split_at, thinned
-from bake.cave_shell.carved_volume import COARSE, MARGIN, OVER, SIDE, UNDER, Block, dripstones, most, sampled, top_at, volume_of
+from bake.cave_shell.carved_volume import COARSE, MARGIN, OVER, SIDE, UNDER, Block, dripstones, most, sampled, shift, top_at, volume_of
 from bake.cave_shell.distinct import distinct
 from bake.shared.noise import smoothstep
 
@@ -273,6 +273,8 @@ def bed_under(floors, v, n, tri):
     corner = at.min(axis=0) - 1
     grid = np.full(tuple(at.max(axis=0) - corner + 2), np.inf)
     grid[tuple((at - corner).T)] = low
+    for ax in range(2):
+        grid = np.minimum(grid, np.minimum(shift(grid, ax, 1, np.inf), shift(grid, ax, -1, np.inf)))
     down = v[:, 1].copy()
     for _ in range(BED_TURNS):
         p = v.copy()
