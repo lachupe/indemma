@@ -10,11 +10,12 @@ verification: {"scenario": "No leaf of any crown form, near, middle or far, stan
 topic_plan: "self"
 fast_check: "mallorn_city_smoke"
 deep_check: "a picture of the library from 60 m with the roofs open"
-implementers: ["5c235dbf-c890-43d7-a356-d05fe72d88a6", "bugs-lorien"]
 stage: "in-progress"
 branch: "fix/lorien-nobake-0102"
 worktree: "mume3d-bugs-lorien-0102"
 assignment: {"session": "5c235dbf-c890-43d7-a356-d05fe72d88a6", "name": "bugs-lorien", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-bugs-lorien-0102", "branch": "fix/lorien-nobake-0102", "started": "2027-01-02T11:12:19Z"}
+implementers: ["5c235dbf-c890-43d7-a356-d05fe72d88a6", "bugs-lorien"]
+review: {"reviewer": "lorien-reviewer-4", "model": "opus", "day": "2027-01-02", "sha": "ba70ad046b13", "verdict": "land", "check": ["mallorn_city_smoke"], "source": "fresh agent at the tip; clump cut redone on the committed models, none left in a room in any form; picture from 60 m not taken", "topic": {}, "recorded_by": "5c235dbf-c890-43d7-a356-d05fe72d88a6"}
 ---
 
 # FIX.2489 — Lórien: beyond 48 m the simpler mallorn crown reaches into the library and the hall again
@@ -57,3 +58,14 @@ Blockers / unverified: <explicit, or none>
 ## Cause 2027-01-02
 
 CityBatches clears only the forms named in LEAVES_CLEARED (near crown and sprays), so the middle and far crowns keep the leaves that stand in the library and the hall. Their meshes fall apart into clumps like the near one (391 and 59), so the same clearing works: 107 and 19 clumps stand in the two rooms. Fix: every form that carries leaves is cleared, no list of names.
+
+## Independent review 2027-01-02 · ba70ad046b13 · lorien-reviewer-4
+
+- reviewer: lorien-reviewer-4
+- model: opus
+- day: 2027-01-02
+- sha: ba70ad046b13
+- verdict: land
+- check: mallorn_city_smoke
+- source: fresh agent at the tip; clump cut redone on the committed models, none left in a room in any form; picture from 60 m not taken
+- recorded_by: 5c235dbf-c890-43d7-a356-d05fe72d88a6
