@@ -266,6 +266,13 @@ func shell_plane(frame: StringName, storey: int) -> Dictionary:
 		said = {"west": float(s["west"]), "north": float(s["north"]), "per": per, "wide": int(s["wide"]) * per, "deep": int(s["deep"]) * per, "plane": plane}
 	return _keep(key, said)
 
+func sea_level(frame: StringName) -> float:
+	var lowest: float = NAN
+	for found: Dictionary in entry(frame).get("bodies", []):
+		if str(found.get("kind", "")) == "sea":
+			lowest = float(found["level"]) if is_nan(lowest) else minf(lowest, float(found["level"]))
+	return lowest
+
 func wet_at(frame: StringName, lattice: Vector2, body_id: int) -> bool:
 	var index: int = index_of(frame, lattice)
 	return index >= 0 and plane_at_index(frame, 1, index) != ROCK and plane_at_index(frame, 3, index) == body_id

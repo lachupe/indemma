@@ -49,16 +49,15 @@ static func applies(view: MapRoomView, side: int, door: bool) -> bool:
 	return not door and view._catalogue != null and view._overlay != null \
 		and BakedRooms.on_side(view._catalogue, view.id, "sea_cliff", side)
 
-## How far under this room's floor the sea beside its side `side` lies (negative), in the room's frame: in an instance's
-## frame the frame's sea (SeaLevel.of_room()); in the world the floor of the rooms of water across that side, else of any
-## water beside the room (RoomFloor.water_beside()), else the land drawn beyond the side; at least LEAST_DROP.
 static func sea_drop(view: MapRoomView, side: int) -> float:
 	var catalogue: MapCatalogue = view._catalogue
 	var layout: MapLayout = catalogue.layout
 	var frame: StringName = layout.frame_of(view.id)
 	var drop: float = NAN
 	if frame != MapLayout.WORLD:
-		var level: float = SeaRead.of_room(catalogue.layout, view.id)
+		var level: float = FrameLandFile.of(catalogue).sea_level(frame)
+		if is_nan(level):
+			level = SeaRead.of_room(layout, view.id)
 		if not is_nan(level):
 			drop = level - SpaceRead.floor_in_frame(layout, view.id, frame)
 	else:
