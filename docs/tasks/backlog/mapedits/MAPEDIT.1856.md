@@ -10,11 +10,12 @@ verification: {"visual": "The Great Hedge closes the east side of 104165 as high
 topic_plan: "self"
 fast_check: "tests.test_side_pieces"
 deep_check: "side smokes with a picture of room 104165 east and north"
-implementers: ["75624235-bf03-4a6b-bbab-62597aee6bd6", "bugs-rock"]
 stage: "in-progress"
 branch: "mapedit/rock-bake-0102"
 worktree: "mume3d-rock-0102"
 assignment: {"session": "75624235-bf03-4a6b-bbab-62597aee6bd6", "name": "bugs-rock", "machine": "archalpha", "worktree": "mume3d-rock-0102", "branch": "mapedit/rock-bake-0102", "started": "2027-01-02T09:26:56Z"}
+implementers: ["75624235-bf03-4a6b-bbab-62597aee6bd6", "bugs-rock"]
+review: {"reviewer": "rock-review", "model": "opus", "day": "2027-01-02", "sha": "4e60126732", "verdict": "land", "check": ["test_side_pieces.py"], "source": "storage/topics/bugfix-0102/rock/review-0102.md", "topic": {}, "recorded_by": "unregistered"}
 ---
 
 # MAPEDIT.1856 — Trail along the Hedge 104165: the east side has no exit but may look walkable
@@ -58,3 +59,14 @@ Capture rooms: 104165
 ## Cause and work, 2027-01-02
 
 Laid offline over the whole map: the east side of 104165 now has 14 hedge pieces with tops 1013 to 1060 (raw), the north side 1016 to 1054; before, the east stood at 585 to 861. 103415 south became hedge where it was bramble and rock. Check: tests.test_side_pieces.HedgeRoundACorner.
+
+## Independent review 2027-01-02 · 4e60126732 · rock-review
+
+- reviewer: rock-review
+- model: opus
+- day: 2027-01-02
+- sha: 4e60126732
+- verdict: land
+- check: test_side_pieces.py
+- source: storage/topics/bugfix-0102/rock/review-0102.md
+- recorded_by: unregistered
