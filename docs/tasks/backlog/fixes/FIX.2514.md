@@ -1,14 +1,17 @@
 ---
 id: "FIX.2514"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
 track: "Bugfixing"
-review: {"reviewer": "Antigravity worker 5724e939 (independent, read only)", "model": "antigravity", "day": "2027-01-01", "sha": "cf16995928", "verdict": "land", "check": ["test_sky_record.py", "room_sky_smoke"], "remaining": "the .uid of record_sky.gd, the refresh of data/overlays/found.json, room_sky_smoke and found_tool_smoke, the bake", "source": "storage/topics/bugfixing-1230/review-2514-agy.md", "topic": {}, "recorded_by": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a"}
+landed: "cf1699592814 2027-01-02"
+review: {"reviewer": "Antigravity worker 5724e939 (independent, read only)", "model": "antigravity", "day": "2027-01-01", "sha": "cf16995928", "verdict": "land", "check": ["test_sky_record.py", "room_sky_smoke"], "remaining": "the .uid of record_sky.gd, the refresh of data/overlays/found.json, room_sky_smoke and found_tool_smoke, the bake", "source": "storage/topics/bugfixing-1230/review-2514-agy.md", "topic": {}, "recorded_by": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "landed": "cf1699592814 2027-01-02"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: the .uid of record_sky.gd, the refresh of data/overlays/found.json, room_sky_smoke and found_tool_smoke, the bake; the builder's name, to know the review is independent (ticket_review.py attribute FIX.2514 --session=NAME)"
 ---
 
 # FIX.2514 — 60 sunlit rooms (castle yards, battlements, roofless ruins) are recorded as roofed: the sky record leaves out the sunlight the rest of the bake reads

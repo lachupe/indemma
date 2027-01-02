@@ -1,22 +1,21 @@
 ---
 id: "FEAT.643"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 track: "Bugfixing"
 verification: {"test": "the contract in test_land_mask finds no raw masked write of the land and each moved pass makes no needle on made-up land"}
 topic_plan: "self"
 fast_check: "PYTHONPATH=tests python3 -m unittest test_land_mask"
 deep_check: "the next land bake counts no needle added beside rooms by a step of the join"
-stage: "in-progress"
-branch: "fix/one-land-writer-0101"
-worktree: "mume3d-bf-1400"
-assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1400", "branch": "fix/one-land-writer-0101", "started": "2027-01-01T14:46:34Z"}
 implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
-review: {"reviewer": "Opus reviewer, review 421 (independent, read only)", "model": "opus", "day": "2027-01-01", "sha": "c5f68ef198", "verdict": "land", "check": ["test_land_mask.py", "test_land_stages.py", "test_abrupt_face.py", "test_canyon_walls.py"], "remaining": "the next bake's count that no stage adds a needle or a pit", "source": "storage/topics/bugfixing-1230/review-392-397.md, Review 421", "topic": {}, "recorded_by": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a"}
+landed: "98ee009dc9df 2027-01-02"
+review: {"reviewer": "Opus reviewer, review 421 (independent, read only)", "model": "opus", "day": "2027-01-01", "sha": "c5f68ef198", "verdict": "land", "check": ["test_land_mask.py", "test_land_stages.py", "test_abrupt_face.py", "test_canyon_walls.py"], "remaining": "the next bake's count that no stage adds a needle or a pit", "source": "storage/topics/bugfixing-1230/review-392-397.md, Review 421", "topic": {}, "recorded_by": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "landed": "98ee009dc9df 2027-01-02"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: the next bake's count that no stage adds a needle or a pit; a review of what landed (5 commit(s) with changes after the judged c5f68ef198)"
 ---
 
 # FEAT.643 — Move the remaining raw masked land writes onto land_mask.write() and delete the ratchet

@@ -1,11 +1,11 @@
 ---
 id: "MAPEDIT.1828"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "Pull"
+owner: "unassigned"
 request_id: "4caf59e915e6968a765e9358a2f0e2fa"
 requested_at: "2026-12-30T21:53:43Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
@@ -13,14 +13,11 @@ topic_plan: "self"
 fast_check: "the focused tests on the branch"
 deep_check: "the request camera after the bake"
 reporter: "86c4c606"
-landed: "620dd8a96c97 2026-12-31"
-review: {"reviewer": "independent reviewer of the Lorien round", "model": "opus", "day": "2027-01-01", "sha": "4e1fd8734fb4", "verdict": "land", "check": ["test_lorien_rooms.py", "test_hand_flights.py"], "remaining": "lands with the bake; stair_trunks_smoke, miniature remade, pictures", "source": "<storage>/topics/town-reports-1231/REVIEW-LORIEN-ROUND.md", "topic": {}, "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d"}
 implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "Mapedit and map fixes", "Pull"]
-stage: "handed-over"
-branch: "integration/mapedit-bake-0102@6d5d9790390caac17fa577817455ec0b6c4cefd3"
-worktree: "mume3d-me-banks"
-stage_note: "ready for coordinator"
-assignment: {"session": "2e348d3e-1bd7-53f9-a43e-a98404ee970d", "name": "Pull", "machine": "archalpha", "worktree": "mume3d-me-banks", "branch": "integration/mapedit-bake-0102@6d5d9790390caac17fa577817455ec0b6c4cefd3", "started": "2027-01-02T01:25:53Z"}
+landed: "aac63a04ea42 2027-01-02"
+review: {"reviewer": "independent reviewer of the Lorien round", "model": "opus", "day": "2027-01-01", "sha": "4e1fd8734fb4", "verdict": "land", "check": ["test_lorien_rooms.py", "test_hand_flights.py"], "remaining": "lands with the bake; stair_trunks_smoke, miniature remade, pictures", "source": "<storage>/topics/town-reports-1231/REVIEW-LORIEN-ROUND.md", "topic": {}, "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d", "landed": "aac63a04ea42 2027-01-02"}
+stage: "shots"
+stage_note: "landed 2027-01-02; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: the rest of the work: lands with the bake; stair_trunks_smoke, miniature remade, pictures; a review of what landed (3 commit(s) with changes after the judged 4e1fd8734fb4); the picture check (the request stores a camera)"
 ---
 
 # MAPEDIT.1828 — What is this slab stair? we cannot use this crap model, really

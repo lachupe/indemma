@@ -1,14 +1,17 @@
 ---
 id: "BAKE.241"
 kind: "bake"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "bake"
 renamed_from: []
 owner: "unassigned"
 verification: {}
 implementers: ["ff77d8ed-d1ad-58d4-92e5-1f90847e2494"]
-review: {"reviewer": "fresh-reviewer-1231", "model": "Claude Opus", "day": "2026-12-31", "sha": "3c3c8b0ace", "verdict": "land", "check": ["test_planes_keep.py", "test_planes_tiles.py", "test_constraint_pieces.py", "test_stage_folder.py", "test_socket_bed.py"], "source": "<storage>/bake-improve-1230/review/VERDICT-FINAL-1231.md", "topic": {}, "recorded_by": "ff77d8ed-d1ad-58d4-92e5-1f90847e2494"}
+landed: "2d412c348099 2027-01-02"
+review: {"reviewer": "fresh-reviewer-1231", "model": "Claude Opus", "day": "2026-12-31", "sha": "3c3c8b0ace", "verdict": "land", "check": ["test_planes_keep.py", "test_planes_tiles.py", "test_constraint_pieces.py", "test_stage_folder.py", "test_socket_bed.py"], "source": "<storage>/bake-improve-1230/review/VERDICT-FINAL-1231.md", "topic": {}, "recorded_by": "ff77d8ed-d1ad-58d4-92e5-1f90847e2494", "landed": "2d412c348099 2027-01-02"}
+stage: "live"
+stage_note: "Missing to close: a review of what landed (41 commit(s) with changes after the judged 3c3c8b0ace)"
 ---
 
 # BAKE.241 — Land step (5): one line of land_hand.json makes every tile again, and with all pieces kept the planes stage still takes 133 s

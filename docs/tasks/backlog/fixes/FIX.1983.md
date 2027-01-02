@@ -1,21 +1,20 @@
 ---
 id: "FIX.1983"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 verification: {"scenario": "The named sides read right in a picture and the same case is counted over the map"}
 topic_plan: "self"
 fast_check: "a unit test on the rule"
 deep_check: "views after the bake"
-landed: "1d677f42229a 2026-12-28"
 implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-stage: "in-progress"
-branch: "fix/rock-climbs-c-0102"
-worktree: "mume3d-bf-2490"
-assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2490", "branch": "fix/rock-climbs-c-0102", "started": "2027-01-01T22:25:19Z"}
+landed: "c3273b662df5 2027-01-02"
+landed_work: "c3273b662df5"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 The named sides read right in a picture and the same case is counted over the map"
 ---
 
 # FIX.1983 — Hidden ways into rooms of no building are covered by planks or gates that may give them away

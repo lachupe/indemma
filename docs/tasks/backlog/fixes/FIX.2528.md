@@ -1,22 +1,21 @@
 ---
 id: "FIX.2528"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Pull"
+owner: "unassigned"
 verification: {"visual": "Pictures of 4975 north, 13337 west, 9220 east, 7809 north: the door reads as its metal and no brighter than the wall"}
 topic_plan: "self"
 fast_check: "scripts_compile_smoke"
 deep_check: "the pictures after landing"
-stage: "handed-over"
-branch: "integration/mapedit-bake-0102@6d5d9790390caac17fa577817455ec0b6c4cefd3"
-worktree: "mume3d"
-stage_note: "ready for coordinator"
-assignment: {"session": "2e348d3e-1bd7-53f9-a43e-a98404ee970d", "name": "Pull", "machine": "archalpha", "worktree": "mume3d", "branch": "integration/mapedit-bake-0102@6d5d9790390caac17fa577817455ec0b6c4cefd3", "started": "2027-01-02T01:26:06Z"}
 implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "Pull"]
-review: {"reviewer": "indemma-reviewer (review round 0102, fresh read-only agent)", "model": "opus", "day": "2027-01-02", "sha": "c9fdca4fcca8", "verdict": "land", "remaining": "pictures of the iron doors 9220 east and 7809 north with the new tone; no test guards the values (no named check exists)", "source": "<storage>/topics/reviews-0102/review-2528-1063.md", "topic": {}, "recorded_by": "152358c2-323a-54a0-9d6f-df15eb9a95ad"}
+landed: "c9fdca4fcca8 2027-01-02"
+landed_work: "6d5d9790390c"
+review: {"reviewer": "indemma-reviewer (review round 0102, fresh read-only agent)", "model": "opus", "day": "2027-01-02", "sha": "c9fdca4fcca8", "verdict": "land", "remaining": "pictures of the iron doors 9220 east and 7809 north with the new tone; no test guards the values (no named check exists)", "source": "<storage>/topics/reviews-0102/review-2528-1063.md", "topic": {}, "recorded_by": "152358c2-323a-54a0-9d6f-df15eb9a95ad", "landed": "c9fdca4fcca8 2027-01-02"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: pictures of the iron doors 9220 east and 7809 north with the new tone; no test guards the values (no named check exists); a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
 ---
 
 # FIX.2528 — Metal doors of a plated leaf glow almost white in lamplight (4975 north, 13337 west)

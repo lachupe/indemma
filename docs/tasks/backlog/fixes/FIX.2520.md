@@ -1,13 +1,16 @@
 ---
 id: "FIX.2520"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
-review: {"reviewer": "Opus reviewer, review 419 (independent, read only)", "model": "opus", "day": "2027-01-01", "sha": "c377d44ab5", "verdict": "land", "check": ["test_planes_tiles.py", "test_word_cliffs.py", "entrances_smoke"], "remaining": "the next bake, then the baked check green", "source": "storage/topics/bugfixing-1230/review-392-397.md, Review 419", "topic": {}, "recorded_by": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a"}
+landed: "c377d44ab5d6 2027-01-02"
+review: {"reviewer": "Opus reviewer, review 419 (independent, read only)", "model": "opus", "day": "2027-01-01", "sha": "c377d44ab5", "verdict": "land", "check": ["test_planes_tiles.py", "test_word_cliffs.py", "entrances_smoke"], "remaining": "the next bake, then the baked check green", "source": "storage/topics/bugfixing-1230/review-392-397.md, Review 419", "topic": {}, "recorded_by": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "landed": "c377d44ab5d6 2027-01-02"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: the next bake, then the baked check green; the builder's name, to know the review is independent (ticket_review.py attribute FIX.2520 --session=NAME)"
 ---
 
 # FIX.2520 — The camp in the Rolling Hills stands with its east front in the slope (117802 east): its walk was lowered, the hill beside it was not

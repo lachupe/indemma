@@ -1,24 +1,22 @@
 ---
 id: "MAPEDIT.1063"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "Pull"
+owner: "unassigned"
 request_id: "85c7504fd6add3495bfcf90753131fbe"
 requested_at: "2026-11-19T00:38:04Z"
 verification: {"visual": "107778 west, 8107 north, 8348 south after the bake: door, frame and cliff"}
 topic_plan: "self"
 fast_check: "covered_side_leaf_smoke, test_side_rim.py"
 deep_check: "the three pictures after the bake"
-stage: "handed-over"
-branch: "integration/mapedit-bake-0102@6d5d9790390caac17fa577817455ec0b6c4cefd3"
-worktree: "mume3d-me-cavedoor"
-stage_note: "ready for coordinator"
-assignment: {"session": "2e348d3e-1bd7-53f9-a43e-a98404ee970d", "name": "Pull", "machine": "archalpha", "worktree": "mume3d-me-cavedoor", "branch": "integration/mapedit-bake-0102@6d5d9790390caac17fa577817455ec0b6c4cefd3", "started": "2027-01-02T01:25:57Z"}
 implementers: ["13927d6c-bc79-4fc5-b259-a0a893c88531", "2e348d3e-1bd7-53f9-a43e-a98404ee970d", "5ca783d7-c4f8-40ba-9cc1-e11b40cb304e", "7c9c9544-631c-59f0-8b4a-404938212f80", "920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedit orphans", "Mapedits", "Pull", "Ten map edits 1227"]
-review: {"reviewer": "indemma-reviewer (review round 0102, fresh read-only agent)", "model": "opus", "day": "2027-01-02", "sha": "00ac16f9a702", "verdict": "hold", "check": ["covered_side_leaf_smoke", "test_side_rim.py"], "remaining": "the south half of 107778 west has no wall in the baked side pieces (one low rock where the builder's run had 5 wall pieces); pictures of 8107 north and 8348 south from the landed bake; streaks are FIX.2512", "source": "<storage>/topics/reviews-0102/review-2528-1063.md", "holders": ["independent reviewer of the cave and door", "indemma-reviewer (review round 0102, fresh read-only agent)"], "topic": {}, "recorded_by": "152358c2-323a-54a0-9d6f-df15eb9a95ad"}
+landed: "aac63a04ea42 2027-01-02"
+review: {"reviewer": "indemma-reviewer (review round 0102, fresh read-only agent)", "model": "opus", "day": "2027-01-02", "sha": "00ac16f9a702", "verdict": "hold", "check": ["covered_side_leaf_smoke", "test_side_rim.py"], "remaining": "the south half of 107778 west has no wall in the baked side pieces (one low rock where the builder's run had 5 wall pieces); pictures of 8107 north and 8348 south from the landed bake; streaks are FIX.2512", "source": "<storage>/topics/reviews-0102/review-2528-1063.md", "holders": ["independent reviewer of the cave and door", "indemma-reviewer (review round 0102, fresh read-only agent)"], "topic": {}, "recorded_by": "152358c2-323a-54a0-9d6f-df15eb9a95ad", "landed": "aac63a04ea42 2027-01-02"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: the south half of 107778 west has no wall in the baked side pieces (one low rock where the builder's run had 5 wall pieces); pictures of 8107 north and 8348 south from the landed bake; streaks are FIX.2512; a closing verdict (the review of 2027-01-02 by independent reviewer of the cave and door, indemma-reviewer (review round 0102, fresh read-only agent) says hold)"
 ---
 
 # MAPEDIT.1063 — totally missing the door and blocked exit here. rocks are not representing enough

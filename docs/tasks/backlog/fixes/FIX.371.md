@@ -1,19 +1,17 @@
 ---
 id: "FIX.371"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
-landed: "624ae509c11d 2026-12-20"
-review: {"reviewer": "indemma-reviewer-1225", "model": "claude-sonnet-5-6", "day": "2026-12-25", "sha": "1c4a0d0ef8", "verdict": "hold", "check": ["test_long_climb_ramp.py"], "source": "storage/verify-queue/review-repaired-1225.md", "holders": ["indemma-reviewer-1225"], "topic": {}, "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+owner: "unassigned"
 track: "Bugfixing"
 implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "98eadd96-ad25-5797-8023-ee0843e66119", "Bugfixing", "Tickets Verification"]
-stage: "in-progress"
-branch: "fix/long-climbs-0101"
-worktree: "mume3d-bf-2505"
-assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2505", "branch": "fix/long-climbs-0101", "started": "2027-01-01T19:46:50Z"}
+landed: "98ee009dc9df 2027-01-02"
+review: {"reviewer": "indemma-reviewer-1225", "model": "claude-sonnet-5-6", "day": "2026-12-25", "sha": "1c4a0d0ef8", "verdict": "hold", "check": ["test_long_climb_ramp.py"], "source": "storage/verify-queue/review-repaired-1225.md", "holders": ["indemma-reviewer-1225"], "topic": {}, "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec", "landed": "98ee009dc9df 2027-01-02"}
+stage: "live"
+stage_note: "Missing to close: a closing verdict (the review of 2026-12-25 by indemma-reviewer-1225 says hold)"
 ---
 
 # FIX.371 — Long climb ways (33 units, Below a Ledge 8551 up to 8563) drawn as a spiky cliff with a stair: needs a believable ramp or switchback

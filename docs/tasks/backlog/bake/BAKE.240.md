@@ -1,14 +1,17 @@
 ---
 id: "BAKE.240"
 kind: "bake"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "bake"
 renamed_from: []
 owner: "unassigned"
 verification: {}
 implementers: ["ff77d8ed-d1ad-58d4-92e5-1f90847e2494"]
-review: {"reviewer": "fresh-reviewer-1230", "model": "Claude Opus", "day": "2026-12-30", "sha": "a4b0bfa30a", "verdict": "land", "check": ["test_side_idle.py"], "measured": "idle step 7s 163-213 s of user CPU before, 71-78 s after", "source": "<storage>/bake-improve-1230/review/VERDICT-2.md", "topic": {}, "recorded_by": "ff77d8ed-d1ad-58d4-92e5-1f90847e2494"}
+landed: "2d412c348099 2027-01-02"
+review: {"reviewer": "fresh-reviewer-1230", "model": "Claude Opus", "day": "2026-12-30", "sha": "a4b0bfa30a", "verdict": "land", "check": ["test_side_idle.py"], "measured": "idle step 7s 163-213 s of user CPU before, 71-78 s after", "source": "<storage>/bake-improve-1230/review/VERDICT-2.md", "topic": {}, "recorded_by": "ff77d8ed-d1ad-58d4-92e5-1f90847e2494", "landed": "2d412c348099 2027-01-02"}
+stage: "live"
+stage_note: "Missing to close: a review of what landed (399 commit(s) with changes after the judged a4b0bfa30a)"
 ---
 
 # BAKE.240 — Side pieces (7s): with every piece read back the step still works 140 s on one core

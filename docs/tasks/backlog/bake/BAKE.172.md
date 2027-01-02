@@ -1,7 +1,7 @@
 ---
 id: "BAKE.172"
 kind: "bake"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "bake"
 renamed_from: []
@@ -11,7 +11,10 @@ topic_plan: "self"
 fast_check: "tests/test_solve_regions.py"
 deep_check: "next normal bake"
 implementers: ["ff77d8ed-d1ad-58d4-92e5-1f90847e2494"]
-review: {"reviewer": "fresh-reviewer-1230", "model": "Claude Opus", "day": "2026-12-30", "sha": "92a259760f", "verdict": "land", "check": ["test_solve_regions.py"], "source": "<storage>/bake-improve-1230/review/VERDICT-KEPT.md", "topic": {}, "recorded_by": "ff77d8ed-d1ad-58d4-92e5-1f90847e2494"}
+landed: "2d412c348099 2027-01-02"
+review: {"reviewer": "fresh-reviewer-1230", "model": "Claude Opus", "day": "2026-12-30", "sha": "92a259760f", "verdict": "land", "check": ["test_solve_regions.py"], "source": "<storage>/bake-improve-1230/review/VERDICT-KEPT.md", "topic": {}, "recorded_by": "ff77d8ed-d1ad-58d4-92e5-1f90847e2494", "landed": "2d412c348099 2027-01-02"}
+stage: "live"
+stage_note: "Missing to close: a review of what landed (43 commit(s) with changes after the judged 92a259760f) \u00b7 planned: scenario \u00b7 a room no window solved stops the step by its name"
 ---
 
 # BAKE.172 — A house room moved with its front into another block gets no height, silently: it must stop the bake by name

@@ -1,22 +1,21 @@
 ---
 id: "FIX.2509"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Pull"
+owner: "unassigned"
 verification: {"visual": "After the next bake no loose rock hangs on the cliff beside the Wolf Gate (the two 8345 views of MAPEDIT.1814)"}
 topic_plan: "self"
 fast_check: "tests.test_side_pieces"
 deep_check: "bake side check T0/T1, pictures of 8345"
-review: {"reviewer": "a01320c429029d2fd", "model": "opus", "day": "2027-01-01", "sha": "0964d1fab2f8", "verdict": "land", "check": ["test_side_pieces.py", "test_wall_slopes.py"], "remaining": "look at 8345 and 16351 after the bake; T1_loose_hangs in a real bake; time on a quiet machine", "source": "<storage>/topics/town-reports-1231/REVIEW-rocks-round3.md", "topic": {}, "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d"}
 implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "Pull"]
-stage: "handed-over"
-branch: "integration/mapedit-bake-0102@6d5d9790390caac17fa577817455ec0b6c4cefd3"
-worktree: "mume3d-me-rocks"
-stage_note: "ready for coordinator"
-assignment: {"session": "2e348d3e-1bd7-53f9-a43e-a98404ee970d", "name": "Pull", "machine": "archalpha", "worktree": "mume3d-me-rocks", "branch": "integration/mapedit-bake-0102@6d5d9790390caac17fa577817455ec0b6c4cefd3", "started": "2027-01-02T01:26:02Z"}
+landed: "0964d1fab2f8 2027-01-02"
+landed_work: "6d5d9790390c"
+review: {"reviewer": "a01320c429029d2fd", "model": "opus", "day": "2027-01-01", "sha": "0964d1fab2f8", "verdict": "land", "check": ["test_side_pieces.py", "test_wall_slopes.py"], "remaining": "look at 8345 and 16351 after the bake; T1_loose_hangs in a real bake; time on a quiet machine", "source": "<storage>/topics/town-reports-1231/REVIEW-rocks-round3.md", "topic": {}, "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d", "landed": "0964d1fab2f8 2027-01-02"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: look at 8345 and 16351 after the bake; T1_loose_hangs in a real bake; time on a quiet machine; a review of what landed (3 commit(s) with changes after the judged 0964d1fab2f8); camera unclear: the text of FIX.2509 names MAPEDIT.1814; say whose request it is with task_index.py set FIX.2509 --request=ID, or --drop-request=ID --note=WHY where it is only quoted"
 ---
 
 # FIX.2509 — Loose rocks, stones and scree hang in the air on cliff faces (63,326 pieces map-wide), seen beside the Wolf Gate at 8345
