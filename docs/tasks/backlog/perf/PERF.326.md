@@ -55,3 +55,7 @@ Implemented: nothing yet
 Validation: not run
 Next action: Fable confirms whether to split `indemma-libs` regex/telnet cleanup and `mumesync` cleanup or land together as one `indemma-libs` PR + `mumecore_godot` rebuild.
 Blockers / unverified: none
+
+## Note 2027-01-02
+
+Fable, 2027-01-02: optimize() gains nothing per line: Qt 6 JIT-compiles each pattern at first use. Drop that item; the 3x target needs a timed replay of a recorded session before any work (no measurement exists yet).
