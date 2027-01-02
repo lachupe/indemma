@@ -449,7 +449,7 @@ def storey_world(base, frame_rooms, rids, models=(), stands=None):
                  model_paths=base.get("model_paths") or {},
                  model_off=base.get("model_off") or frozenset(),
                  shells=base.get("shells") or {},
-                 way_sides=base.get("way_sides") or {}, span_sides=base.get("span_sides") or {},
+                 way_sides=base.get("way_sides") or {},
                  gem_walls=base.get("gem_walls") or {},
                  ring_courses=base.get("ring_courses") or {},
                  gate_assemblies=base.get("gate_assemblies"),
@@ -1045,7 +1045,7 @@ def lay(map_path, table, overlays_dir, land_dir, city=frozenset(), town=None, ed
     base["model_off"] = side_small.model_off(table)
     base["shells"] = table.get("shells") or {}
     base["rock"] = rock or {}
-    base["way_sides"], base["span_sides"] = way_records.sides(table), side_small.span_sides(table["edges"], side_small.span_rooms())
+    base["way_sides"] = way_records.sides(table)
     base["hand_sides"] = side_hand.hand_sides(overlays_dir)
     base["hand_open"] = side_hand.hand_open(map_path, overlays_dir)
     base["hand_parapets"] = side_hand.hand_parapets(map_path, overlays_dir)

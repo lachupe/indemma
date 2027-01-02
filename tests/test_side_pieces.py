@@ -1310,31 +1310,34 @@ class UserRemarks(unittest.TestCase):
         self.assertLessEqual(west["cx"] - west["hl"], deck["cx"] - CELL / 2.0, "it reaches the deck room's west line")
         self.assertEqual(sm.deck_sides(ways, edges), sm.deck_sides([deck], edges), "an approach has no deck sides of its own")
 
-    def test_a_span_in_a_frame_draws_its_own_sides(self):
+    def test_a_side_open_by_a_bridge_gets_no_growth_in_any_frame(self):
         rooms = {"g%d" % x: room(x, 0) for x in range(3)}
         stated = {"kind": "none", "open_by": "bridge"}
-        across = [dict(closed("g1", side), closure_a=stated) for side in ("north", "south")]
-        banks = [closed(r, side) for r in ("g0", "g2") for side in ("north", "south")]
         ways = [{"a": "g%d" % x, "b": "g%d" % (x + 1), "dir_a": "east", "dir_b": "west", "kind": "open", "key": "g%d:east|g%d:west" % (x, x + 1)}
                 for x in range(2)]
-        edges = across + banks + ways
-        spans = sm.span_sides(edges, {"g1"})
-        self.assertEqual(set(spans), {e["key"] for e in across})
-        self.assertEqual(sm.span_sides(edges, set()), {}, "a platform's rails are side pieces: only a span draws its own")
-        self.assertEqual(sm.span_sides([closed("g1", "north"), *ways], {"g1"}), {}, "a side not stated open by the bridge keeps its closer")
-        walled = dict(across[0], b="h", dir_b="south", closure_b={"kind": "wall"})
-        self.assertEqual(sm.span_sides([walled, *ways], {"g1"}), {}, "a neighbour's own wall on the side stays")
-        turned = [dict(closed("g1", side), closure_a=stated) for side in ("south", "west")] + [
-            {"a": "g1", "b": "g2", "dir_a": "east", "dir_b": "west", "kind": "open", "key": "g1:east|g2:west"},
-            {"a": "g1", "b": "n", "dir_a": "north", "dir_b": "south", "kind": "open", "key": "g1:north|n:south"}]
-        self.assertEqual(sm.span_sides(turned, {"g1"}), {}, "a bridge that turns has no two sides across its way")
-        world = pw.make_world(rooms)
-        world.update(plates={}, framed=True, span_sides=spans)
-        doc = sc.compose(world, edges)
-        laid = sp.run(world, edges, {"sides": doc["sides"], "runs": doc["runs"]}, flat_ground())
-        for e in across:
-            self.assertFalse(laid["pieces"].get(e["key"]), e["key"])
-        self.assertTrue(any(laid["pieces"].get(e["key"]) for e in banks), "the banks keep their growth")
+        open_sides = [dict(closed("g1", side), closure_a=stated) for side in ("north", "south")]
+        banks = [closed(r, side) for r in ("g0", "g2") for side in ("north", "south")]
+        edges = open_sides + banks + ways
+
+        def laid(framed, change=None):
+            world = pw.make_world(rooms)
+            world.update(plates={}, framed=framed)
+            doc = sc.compose(world, edges)
+            for e in open_sides:
+                doc["sides"][e["key"]].update(change or {})
+            return sp.run(world, edges, {"sides": doc["sides"], "runs": doc["runs"]}, flat_ground())
+
+        for framed in (False, True):
+            result = laid(framed)
+            for e in open_sides:
+                self.assertFalse(result["pieces"].get(e["key"]), (framed, e["key"]))
+                self.assertEqual(result["held"].get(e["key"]), "bridge")
+            self.assertTrue(any(result["pieces"].get(e["key"]) for e in banks), "the banks keep their growth")
+        with mock.patch.object(sk, "lay", return_value=[]):
+            railed = laid(True, {"blocker": sk.KIT})
+        self.assertFalse({railed["held"].get(e["key"]) for e in open_sides} & {"bridge"}, "a kit's railing is the bridge's own and stays")
+        walled = dict(closed("g1", "north"), b="h", dir_b="south", closure_a=stated, closure_b={"kind": "wall"})
+        self.assertEqual(sm.bridge_open_sides([walled, *banks, *ways]), set(), "a neighbour's own wall and an unstated side stay")
 
     def test_t9_a_bridge_end_is_never_blocked(self):
         rooms = {"g%d" % x: room(x, 0) for x in range(6)}
