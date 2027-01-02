@@ -161,7 +161,7 @@ One link, two ways to MMapper's packages (ADR 0170; `LinkTransport`). The parse,
 `XmlStream` reads `MMapper.Xml.Element`, one closed element with its children, just after its line's terminal output.
 Signals: `combat_event`, `entity_seen`, `speech_heard`, `movement_seen`, `magic_seen`, `achievement_earned`. Read:
 speech, blows and achievements copied to the transcript's tabs; `object` fills the ground pile (`GroundItems`);
-`move_in`/`move_out` say which way figures walk. The fight never uses these blow elements. Unknown tags: `unknown`.
+`move_in`/`move_out` say which way figures walk. The `room` element's people fill what `Room.Chars` leaves out (`ShownPeople`). The fight never uses these blow elements. Unknown tags: `unknown`.
 
 ## Transcript filter and quiet reads
 
@@ -391,7 +391,7 @@ else `move_refused`, and `refused` for the engaged one), `bash` (`bash_dodged`, 
 (`own_cast`, `cast_refused`), `affect`, `self`. An unknown kind, phase or reason is counted in `unrouted`. A quiet
 feed is not a quiet fight: MUME's text varies with the player's settings, and one log is not a spec.
 
-**Combat messages.** Facts come from GMCP (`Char.Vitals`, `Room.Chars`, `Group`); only events come from text,
+**Combat messages.** A death cry and the "is dead! R.I.P." right after it are one death (`CombatFeed`). Facts come from GMCP (`Char.Vitals`, `Room.Chars`, `Group`); only events come from text,
 through MMapper. **Glued prefixes**: a prompt with no go-ahead
 before a message is stripped for the Line rules (`LineFates`); a player's blow whose name still resolves to nobody
 plays at the opponent. **Spell lines**: a blow whose `detail` is in `CombatDirector.SPELLS` is released from the
@@ -803,6 +803,9 @@ restated (`apply_restated()`). It is another room's when a `Room.Info` since the
 when that id is 0, when it is the first Set, or after the link was lost; names and people do not count, so a like room is still another. In every
 other case, a `look` included, whoever is no longer listed leaves, whoever is new arrives, whoever changed is updated,
 and nobody else moves or is rebuilt; `order` becomes the Set's and `occupants_restated` closes it.
+MUME leaves some creatures out of `Room.Chars` until they fight (roots that snare the player). `RoomChars` takes those from the
+room display's `character` names (`ShownPeople`, an id from `FIRST_ID` up): whoever no listed line or name accounts for. They go with
+their leave, flee or death line, the next display without them, or the next room; once MUME lists them they keep their figure.
 A corpse is one of the room's things from the death on: `RoomCorpses.left` has `ContainerView` write it at the head of
 `RoomContents.objects` (`leave_corpse()`), where MUME's next room display finds it, and card, menu and tabs follow their thing's row by `place_of()`.
 Only a room display replaces a list the client has changed: contents with `entered` false then bring container states and

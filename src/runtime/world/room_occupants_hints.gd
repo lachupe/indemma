@@ -12,7 +12,7 @@ extends RefCounted
 ## already started walking is turned round to use the right side.
 static func movement_seen(occ: RoomOccupants, element: Dictionary) -> void:
 	var tag: String = XmlStream.tag(element)
-	if tag != "move_in" and tag != "move_out":
+	if tag != "move_in" and tag != Protocol.XML_TAG_MOVE_OUT:
 		return
 	var direction: String = RoomOccupants.movement_direction(element)
 	if direction.is_empty():

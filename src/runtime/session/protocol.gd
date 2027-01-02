@@ -242,6 +242,7 @@ const XML_TAG_PLAYER: String = "player"
 const XML_TAG_ENEMY: String = "enemy"
 const XML_TAG_FAMILIAR: String = "familiar"
 const XML_TAG_OBJECT: String = "object"
+const XML_TAG_MOVE_OUT: String = "move_out"
 
 ## The room a Room.Info names: MUME's own id as a String, "" where there is none (a room entered in the dark
 ## or in fog comes without one). JSON gives the number as a float, which is written as the integer; a String

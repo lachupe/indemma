@@ -304,7 +304,7 @@ func tell_drawn() -> void:
 func listen(link: MumeLink) -> void:
 	late = link.late
 	PackageRouter.of(link).on_each([Protocol.ROOM_INFO, Protocol.ROOM_CHARS_SET, Protocol.ROOM_CHARS_ADD,
-		Protocol.ROOM_CHARS_UPDATE, Protocol.ROOM_CHARS_REMOVE], receive)
+		Protocol.ROOM_CHARS_UPDATE, Protocol.ROOM_CHARS_REMOVE, Protocol.MMAPPER_XML_ELEMENT, Protocol.MMAPPER_COMBAT_EVENT], receive)
 	PackageRouter.of(link).on_link_state(on_link_state)
 
 func listed() -> bool:
@@ -326,7 +326,10 @@ func receive(package: String, payload: Variant) -> void:
 	match package:
 		Protocol.ROOM_INFO:
 			var id: String = Protocol.room_id_of(payload if payload is Dictionary else {})
-			_room_shown = _room_shown or id in NO_ROOM or id != _room_id
+			if id in NO_ROOM or id != _room_id:
+				_room_shown = true
+				_shown.fresh_room = true
+				leave_shown()
 			_room_id = id
 		Protocol.ROOM_CHARS_SET:
 			var list: Array = payload if payload is Array else []
@@ -342,7 +345,79 @@ func receive(package: String, payload: Variant) -> void:
 			apply_update(payload if payload is Dictionary else {})
 		Protocol.ROOM_CHARS_REMOVE:
 			if payload is float or payload is int:
-				apply_remove(int(payload))
+				apply_remove(_shown.known_as(int(payload)))
+		Protocol.MMAPPER_XML_ELEMENT:
+			if payload is Dictionary:
+				take_element(payload)
+		Protocol.MMAPPER_COMBAT_EVENT:
+			if payload is Dictionary:
+				take_combat(payload)
+
+func take_element(element: Dictionary) -> void:
+	match XmlStream.tag(element):
+		ShownPeople.ROOM_TAG:
+			if not _room_id in NO_ROOM and XmlStream.attribute(element, "id") == _room_id and not XmlStream.is_truncated(element):
+				take_shown(ShownPeople.in_room(element))
+		Protocol.XML_TAG_MOVE_OUT:
+			for person: Dictionary in XmlStream.participants(element):
+				shown_left(AnsiText.plain(XmlStream.text(person)))
+
+func take_combat(event: Dictionary) -> void:
+	var kind_of: String = TypedRead.text(event, "kind")
+	if kind_of == Protocol.COMBAT_KIND_DEATH or (kind_of == Protocol.COMBAT_KIND_FLEE and TypedRead.text(event, "phase") == "escaped"):
+		shown_left(TypedRead.text(event, "actor"))
+
+func take_shown(people: Array[Dictionary]) -> void:
+	var listed: Array[Dictionary] = []
+	for id: int in order:
+		if not id in _shown.ids:
+			listed.append(occupants[id])
+	var missing: Array[Dictionary] = ShownPeople.unlisted(people, listed)
+	for id: int in _shown.ids.duplicate():
+		var index: int = missing.find_custom(func(person: Dictionary) -> bool:
+			return ShownPeople.alike(TypedRead.text(person, "name"), TypedRead.text(occupants[id], "name")))
+		if index < 0:
+			apply_remove(id)
+			continue
+		var again: Dictionary = missing.pop_at(index)
+		apply_update(again.merged({"id": id}))
+	var fresh: bool = _shown.fresh_room
+	_shown.fresh_room = false
+	if missing.is_empty():
+		return
+	for person: Dictionary in missing:
+		var mob: Dictionary = person.merged({"id": _shown.new_id(), "type": TYPE_NPC, "position": "standing"})
+		if fresh:
+			occupants[mob["id"]] = mob
+			order.append(mob["id"])
+		else:
+			admit(TypedRead.int_of(mob, "id"), mob)
+	if fresh:
+		tell_reset()
+
+func shown_left(given: String) -> void:
+	for id: int in _shown.ids:
+		if ShownPeople.alike(given, TypedRead.text(occupants[id], "name")):
+			apply_remove(id)
+			return
+
+func leave_shown() -> void:
+	if _shown.ids.is_empty():
+		return
+	for id: int in _shown.ids:
+		occupants.erase(id)
+		order.erase(id)
+	_shown.ids.clear()
+	tell_reset()
+
+func adopt_shown(entry: Dictionary) -> void:
+	var mume_id: int = TypedRead.int_of(entry, "id")
+	if mume_id <= 0 or occupants.has(_shown.known_as(mume_id)):
+		return
+	for id: int in _shown.ids:
+		if ShownPeople.alike(TypedRead.text(entry, "name"), TypedRead.text(occupants[id], "name")):
+			_shown.adopt(mume_id, id)
+			return
 
 ## Leaving a room does not produce Remove messages for everyone in it, so the room is
 ## cleared here rather than waiting for MUME to take the old occupants away one by one.
@@ -351,6 +426,8 @@ func apply_set(list: Array) -> void:
 	check_order(list)
 	_stirred.clear()
 	_added_since_set = false
+	_shown.clear()
+	_shown.fresh_room = true
 	occupants.clear()
 	order.clear()
 	for entry: Variant in list:
@@ -361,6 +438,10 @@ func apply_set(list: Array) -> void:
 				occupants[id] = mob
 				if not id in order:
 					order.append(id)
+	tell_reset()
+
+func tell_reset() -> void:
+	leave_late_room()
 	_pairs_known = false
 	late.put(LateWork.NEW_ROOM, late_reset.emit)
 	occupants_reset.emit()
@@ -374,6 +455,7 @@ var _pairs_known: bool = false
 var _set_seen: bool = false
 var _room_id: String = ""
 var _room_shown: bool = false
+var _shown := ShownPeople.new()
 
 func leave_late_room() -> void:
 	for old: StringName in [LateWork.NEW_ROOM, LateWork.PEOPLE, LateWork.PARTY, LateWork.DRAWN]:
@@ -385,6 +467,7 @@ func apply_restated(list: Array) -> void:
 	var stated: Array[int] = []
 	for entry: Variant in list:
 		if entry is Dictionary:
+			adopt_shown(entry)
 			var mob: Dictionary = normalise(entry)
 			var id: int = int(mob.get("id", 0))
 			if id > 0 and not listed.has(id):
@@ -392,11 +475,14 @@ func apply_restated(list: Array) -> void:
 				stated.append(id)
 	var gone: Dictionary[int, Dictionary] = {}
 	for id: int in order:
+		if id in _shown.ids:
+			continue
 		if not listed.has(id) or differs(occupants[id].get("name"), listed[id].get("name")):
 			gone[id] = occupants[id]
 	for id: int in gone:
 		occupants.erase(id)
 	order.assign(stated.filter(func(id: int) -> bool: return occupants.has(id)))
+	order.append_array(_shown.ids)
 	_pairs_known = false
 	for id: int in gone:
 		stir(gone[id])
@@ -461,6 +547,7 @@ func place_in_order(id: int) -> void:
 		order.append(id)
 
 func apply_add(payload: Dictionary) -> void:
+	adopt_shown(payload)
 	var mob: Dictionary = normalise(payload)
 	var id: int = int(mob.get("id", 0))
 	if id <= 0:
@@ -481,6 +568,7 @@ func admit(id: int, mob: Dictionary) -> void:
 	people_changed.emit()
 
 func apply_update(payload: Dictionary) -> void:
+	adopt_shown(payload)
 	var incoming: Dictionary = normalise(payload)
 	var id: int = int(incoming.get("id", 0))
 	if id <= 0:
@@ -521,6 +609,7 @@ func apply_remove(id: int) -> void:
 	var mob: Dictionary = occupants[id]
 	occupants.erase(id)
 	order.erase(id)
+	_shown.forget(id)
 	_pairs_known = false
 	stir(mob)
 	occupant_removed.emit(id, mob)
@@ -530,7 +619,7 @@ func apply_remove(id: int) -> void:
 ## Keeps the documented fields and nothing else, and flattens the string arrays MUME uses
 ## for flags and labels so that consumers do not each have to handle both shapes.
 func normalise(payload: Dictionary) -> Dictionary:
-	var mob: Dictionary = {"id": int(payload.get("id", 0))}
+	var mob: Dictionary = {"id": _shown.known_as(int(payload.get("id", 0)))}
 	for key: Variant in payload:
 		var field: String = str(key)
 		if field == "id":
@@ -544,6 +633,8 @@ func normalise(payload: Dictionary) -> Dictionary:
 			for item: Variant in value:
 				words.append(str(item))
 			mob[field] = words
+		elif (value is int or value is float) and _shown.known_as(int(value)) != int(value):
+			mob[field] = _shown.known_as(int(value))
 		else:
 			mob[field] = value
 	return mob
