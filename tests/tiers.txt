@@ -868,6 +868,7 @@ house_garden_gate_smoke fast
 storey_rendering_smoke fast
 sight_thinned_smoke fast
 rock_floor_detail_smoke capture xvfb --rendering-method forward_plus --rendering-driver vulkan
+pressed_piece_light_smoke capture xvfb --rendering-method forward_plus --rendering-driver vulkan
 info_window_smoke fast
 door_leaf_fit_smoke fast
 named_house_lid_smoke fast
