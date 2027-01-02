@@ -1,0 +1,14 @@
+{
+  "lift": 4.6,
+  "turn_deg": 6.6666666667,
+  "start_deg": 186.6666666667,
+  "risers": [[49, 0.138]],
+  "level": 0,
+  "radius": {"bearing": 4.9, "core": 5.36, "walk": 6.5, "outer": 7.7},
+  "corbels": [[7.7, 0.4], [6.9, 0.75], [6.1, 1.1]],
+  "haunches": {"every": 3, "first": 2, "reach": 7.2, "lip": 0.62, "depth": 2.8, "width": 0.6},
+  "core": {"sides": 16, "bottom": 0.7, "top": 6.85, "courses": 10, "recess": 0.03},
+  "approach": [[-8.2, 0.0], [-7.3, -0.45]],
+  "leave": [[-6.35, 2.3], [-7.2, 1.5]],
+  "deck": {"height": 6.9}
+}

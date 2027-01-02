@@ -47,6 +47,17 @@ def loose(name, arches):
     return pb.kind_of(name) in arches and '@' not in str(name)
 
 
+def floor_span_arch(gem):
+    """Whether a gem whose piece name contains `arch` is a structural floor/bridge span carrying a walkable road between approaches,
+    not a freestanding doorway archway (ADR 0427): it sits on `socket: "floor"`, supplies `floor_of` for at least two rooms, and
+    reaches `over` at least one approach room beyond its own `floor_of`."""
+    if gem.get('socket') != 'floor':
+        return False
+    floors = set(gem.get('floor_of') or ())
+    approaches = set(gem.get('over') or ()) - floors
+    return len(floors) >= 2 and bool(approaches)
+
+
 def arch_framed(row):
     look = row[4] if len(row) > 4 and isinstance(row[4], dict) else {}
     frame = look.get('frame', 'none')
@@ -338,7 +349,7 @@ class NeverALoneArch(unittest.TestCase):
             gems = json.load(f)['gems']
         bad = []
         for gem in gems:
-            if ARCH_MODEL.search(str(gem.get('piece', ''))) or ARCH_MODEL.search(str(gem.get('model', ''))):
+            if (ARCH_MODEL.search(str(gem.get('piece', ''))) or ARCH_MODEL.search(str(gem.get('model', '')))) and not floor_span_arch(gem):
                 bad.append((gem['id'], gem.get('piece') or gem.get('model')))
             size = gem.get('size')
             half = [v / 2 for v in size] if isinstance(size, list) else (0.0, 0.0)
@@ -356,6 +367,13 @@ class NeverALoneArch(unittest.TestCase):
         for name in ('urgent_stone_arch_elven', 'amonsul_arch_fragment', 'p1_gate_arch', 'prop:urgent-stone-arch-mannish'):
             self.assertTrue(ARCH_MODEL.search(name), name)
         self.assertIsNone(ARCH_MODEL.search('mapedit_models_dwarven_guard_tower_arched'))
+
+    def test_floor_span_arch_guard_keeps_lone_arches_refused(self):
+        self.assertFalse(floor_span_arch({'id': 'g1', 'socket': 'ground', 'piece': 'stone_arch', 'floor_of': ['a', 'b'], 'over': ['c']}))
+        self.assertFalse(floor_span_arch({'id': 'g2', 'socket': 'floor', 'piece': 'stone_arch'}))
+        self.assertFalse(floor_span_arch({'id': 'g3', 'socket': 'floor', 'piece': 'stone_arch', 'floor_of': ['a'], 'over': ['b']}))
+        self.assertFalse(floor_span_arch({'id': 'g4', 'socket': 'floor', 'piece': 'stone_arch', 'floor_of': ['a', 'b'], 'over': ['a', 'b']}))
+        self.assertTrue(floor_span_arch({'id': 'g5', 'socket': 'floor', 'piece': 'stone_arch', 'floor_of': ['a', 'b'], 'over': ['b', 'c']}))
 
     def test_no_kind_draws_a_ring_of_free_arches(self):
         with open(RULES, encoding='utf-8') as f:

@@ -36,7 +36,7 @@ Out: the files the game loads from `data/world/` (the land, water, paint, cover,
 room tiles, far levels and their records), `manifest.json` (what was made from what) and `verified.json` (the verify's
 stamp). The store push (step 12) uploads them as the world pack.
 
-In between: [the steps](../contracts/bake-rules.md#9-the-steps), three of which start Godot. A cold release took about 65 minutes on the test machine while the land was laid twice (until BAKE.102); most of it is
+In between: [the steps](../contracts/bake-rules.md#9-the-steps), four of which start Godot. A cold release took about 65 minutes on the test machine while the land was laid twice (until BAKE.102); most of it is
 four steps (`3` edges, `5h` the heights, `5` the land, `8f` the far levels).
 
 ```
@@ -46,7 +46,7 @@ begin (the map, overlays, readings into the store)
   5                                       the land, laid once
   6e 6c 6w                                asked of the land: edge answers, cave shell members, way ends
   7 7p 7v 7c 7y 7s 7sy 7k 7ky             what stands on it: answered edges, paint, cover, sides, cave shell, and their verifies
-  8s 8w 8 8o 8i 8x 8y 8g 8f 8n 8t 8tp 8te  on the final world: ways, layout, ground, far levels, place pictures, room tiles
+  8s 8w 8 8o 8i 8x 8y 8g 8f 8n 8t 8tp 8te 8r  on the final world: ways, layout, ground, far levels, place pictures, room tiles, wall facts
   8u 8ue                                  the floor pictures
   8c 8ce 8m                               the side tiles' rows, the packed room table
   9 10 11 12                              manifest, verify, place into data/world, store push
@@ -198,7 +198,7 @@ from the cold proof of their split on 12-13; steps ported off Godot on 12-13 fro
 | 8s | ways seated | Python (`bake/layout_py`) | ~75 s, every room decided (author's measurement outside a bake, 2 workers) | the final world files; store `land_answer`, `people`, `layout_stair`, rooms, shell, props, `way_end`, `way_shell_seat` | store `seat.baked_*`, `way_ground_seat`, `way_height` |
 | 8w | way records | Python | 6-10 s | store way kinds, `room_fact`, seat layout, `door`, `edge`, `props_room`, `heights_report`, 7s's receipt book, the surface piece | `ways.json.gz`/`.var`, `hand_receipts.json` **E** |
 | 8 | found land, layout | Python (`bake/layout_py`) | ~125 s | every world file but 7k's and `ground.bin`, 8w, 2p/3l files; props, `shell_room` | `overlay.var` **E**; store `baked_layout`, `baked_ground`, `baked_room`, `baked_space` |
-| 8p | people's floor | Python | 90 s on a loaded machine | store `land_surface.land`, `room_fact`, `room.pm`, `entry`, baked layout and ground; the layout and play zone hand files | `people_floors.json`/`.var` **E** |
+| 8p | people's floor | Python | 90 s on a loaded machine | store `land_surface.land`, `room_fact`, `room.pm`, `entry`, baked layout and ground; the layout and play zone hand files; `play_zones.json` | `people_floors.json`/`.var` **E** |
 | 8o | ground owners | Python | 5 s | world files; store `world_edges.world`, baked layout | `ground_owners.json.gz` **E** |
 | 8i | land inputs | Python | 10-13 s | world files; store baked layout | `land_inputs.bin` **E**; store tiles |
 | 8x | layout export | Python | 8-10 s | store baked layout | `layout.var`, `room_rows.bin` **E**; store `baked_export` |
@@ -209,6 +209,7 @@ from the cold proof of their split on 12-13; steps ported off Godot on 12-13 fro
 | 8t | room tiles produced | Godot shards (`bake/room_tiles/produce.gd`) | 177 s | world files, 8's `overlay.var` (the props in it), 8x, 3r, 8w, features; 7s's side tile pieces in the store (the closing pieces props keep clear of; every run reads them all: decoding 6528 takes 0.4 s, FIX.1456) | store `room_tiles.in`, `.ground`, `.trees`, `.floor_numbers`, `.file`, `.held` |
 | 8tp | room tiles packed | Python | 38 s | store room tile kinds | store `room_tiles.tile`, `.tile_of` |
 | 8te | room tiles export | Python | 1 s | store room tile kinds | `room_tiles.bin` **E** |
+| 8r | wall facts | Godot (`bake/wall_facts/produce.gd`) | 46 s, 24 s of it the rooms (by hand, outside a bake) | world files (the land, 7's `edges.var`, 7s's `side_pieces.bin` and `frame_land.bin`), 3r, 8's `overlay.var`, 8w, 8x | `wall_facts.bin` **E** |
 | 8u | floor pictures | Python, Mesa software renderer | not timed | store `room_tiles.floor_numbers`, its GLSL, `data/render/floor_tiles.json` | store `floor_picture` |
 | 8ue | floor pictures export | Python | not timed | store `floor_picture` | `floor_pictures.bin` **E** |
 | 8m | room table | Python | 4 s | the map seed | `map.var` **E** |
@@ -222,7 +223,7 @@ when its code stamp changes). Its stamp rows (RTL1, 32 bytes each; the found lay
 runtime checks only the rooms.var input digest for preloading and leaves code validation to the bake. After editing the room producer's code, rebake (8t) to see the change in baked rooms (2026-12-14,
 Bake reshaping's decision for the user to confirm).
 
-In numbers: 46 release steps; 3 start Godot: 8g and 8f by decision ([the rules of the bake](../contracts/bake-rules.md), 1.6), 8t
+In numbers: 48 release steps; 4 start Godot: 8g, 8f and 8r by decision ([the rules of the bake](../contracts/bake-rules.md), 1.6), 8t
 until it is Python (FEAT.586). 1 and 1s are authoring tools outside the release (ADR 0352); 11 and 12 are outside the folder rule.
 
 ## 3. The steps
@@ -489,8 +490,8 @@ Both pieces belong to the step `planes.land`: a changed code file or table that 
 | a neighbour failed | the tile sees the land that stood there, and is solved again if that is another one |
 | a tile vanished, a new one, another colour order | the list of the tiles is an input of every tile: all are solved |
 
-**Rim sides.** Where a hand line stands something on a drop's edge (`side_hand.rim_sides()`), the solve holds the room's points from its
-middle to that side's line at its plane, and with no room across the second and third points past the line at the land's own lower level
+**Rim sides.** Where a hand closes a side on a drop's edge, by a line of `sides_hand.json` or by a room's `boundaries` in `layout_hand.json`
+(rock, hedge, stone; a line speaks first; `side_hand.rim_sides()`), the solve holds the room's points from its middle to that side's line at its plane, and with no room across the second and third points past the line at the land's own lower level
 (`bake/planes/rim_level.py`, FIX.1455). Each tile records the held points of its own cells and their heights; the stage writes them to
 `planes_faces.json` `rim_level`, and the verify judges those points alone.
 
@@ -651,6 +652,12 @@ Which step writes a world file: `recipe.world_file()` (step 5, or the step `TAIL
   room with a play zone, a room with a bridge deck, a water room and an indoor room get none; nor does a room whose stand
   point is off the floor, under deep water or too steep (the step prints how many). The game keeps such a room's people in
   today's area.
+- **The hand's floors**: a room in `open_floors` of `play_zones_hand.json` gets that row's outline and `"open": true` in place of a
+  measured one, indoor rooms too (`bake/open_floors.py`, FEAT.924). The outline is the line a body's centre may reach. `body` is the
+  radius in map units it was drawn for, at least 0.6, the largest the game stands there. The step stops, with each row, room and
+  reason, when such a room has a play zone or a bridge deck, when its stand point (the hand's player spot, else the middle; a row
+  names none) is off the floor, or when the openings of two open floors joined by an exit do not meet in map units. What a row says alone
+  (a list or a key nothing reads, an outline that crosses itself, has no area or leaves the room) is refused before the bake too (`tools/input_guards.py`).
 - **When**: after 8, which decides where each room is drawn and how large; the land's heights are final since 5. It reads
   pieces alone, so it can run again without the land.
 
@@ -766,6 +773,26 @@ Which step writes a world file: `recipe.world_file()` (step 5, or the step `TAIL
   [the rules of the bake](../contracts/bake-rules.md)). The file format: appendix.
 - **Tickets**: PERF.36, FEAT.603.
 
+### 8r: the wall facts
+
+- **8r** (`bake/wall_facts/produce.py`, one Godot run of `produce.gd`): what each side of every drawn room is built as (kind, opening, door,
+  height, material, the pieces of a long side), by the game's own `ShellFacts` with nothing found (`UnfoundWays`), into `wall_facts.bin`
+  (`WallFacts`, `src/shared/rooms/wall_facts.gd`).
+- **Read by** the game while it opens the map (`BakedMapLoad`). It works a room out itself only where a question that the file recorded
+  for the room now has another answer (a found way, a visited room) or a listed opening changes it.
+- **Hard part**: no wall in the file may show a secret. Every row is made with nothing found; a room that asked about an unfound way carries
+  the question beside the row, so the file does list those ways, as `edges.var` already does. Step 10 checks the walls (the check `wall_facts`):
+  a face hidden from its room names no exit; a way hidden from both its rooms opens, has a door or mouth, or lacks its wall only where
+  the edge's own answer for the unfound way says so (a room without any wall, and a front where the house itself stands, tell nothing by it).
+  Ways up and down are not in the file: a wall that asks about one stops the step.
+- **The solid arrivals**: a closed, laid wall where a way only arrives. The step reads them from the header of `side_pieces.bin` through the
+  game's own reader (`SidePiecesFile`, which refuses another schema).
+- **Whole map each run**, 24 s of rules: Godot's start and the reading of the world take as long, and the side of one room asks its
+  neighbours. The step does not run when nothing it reads changed.
+- **Traps**: a change of the wall rules in `src/shared/rooms` wakes this step, and the game shows it only after the bake. A room whose
+  questions the file cannot hold stops the step by name.
+- **Tickets**: BAKE.207.
+
 ### 8u, 8ue: the floor pictures
 
 - **8u** (`bake/floor_pictures/produce.py`): reads only the store kind `room_tiles.floor_numbers`, its own GLSL (`land.*`, `water.*`), the
@@ -823,7 +850,7 @@ Which step writes a world file: `recipe.world_file()` (step 5, or the step `TAIL
 | Source | Why it exists | Still needed? |
 |---|---|---|
 | 6e, 6w, 8s and 8 each run the Godot layout | the layout is game code; each step needs it on a land | No: 6e and 6w lay out the same state on the same land (the land plan's dumps: every boundary equal); 8s and 8 both use the final land. Two runs would do. |
-| Godot steps (8g, 8f, 8t) | the game runs the same code live (GroundRaster, the land shader, RoomFloor) | 8g and 8f: yes, by decision (rule 1.6 of [the rules of the bake](../contracts/bake-rules.md)). 8t: no, it is to become Python (FEAT.586). |
+| Godot steps (8g, 8f, 8r, 8t) | the game runs the same code live (GroundRaster, the land shader, ShellFacts, RoomFloor) | 8g, 8f and 8r: yes, by decision (rule 1.6 of [the rules of the bake](../contracts/bake-rules.md)). 8t: no, it is to become Python (FEAT.586). |
 | Files beside pieces | the migration (FEAT.586): Godot reads files, the land stages read files | No: two truths for one fact. 2p, 3, 3l and 3r write both; 5 writes 4.5 GB of intermediates. |
 | The props bridge | Godot steps cannot read the store | Only while a Godot step reads props: 6e, 6w, 8s and 8 (8t reads them in 8's `overlay.var`). |
 | Three code keys | the runner, `needs.py` and the transformers each grew their own | One would do (candidate 6). |
@@ -875,7 +902,7 @@ The plan and the tickets are in [the bake track](../plan/bake-track.md); this is
   1/1s out of release (FEAT.605, ADR 0352), 3l, 6e, 6w, 8s and 8 (FEAT.599, FEAT.601); step 7's tail is split into 7p,
   7v, 7c, 7s and 7k (FEAT.604) with resumable checkpoints; 8f redraws by the shader's bytes and the driver (FEAT.602,
   ADR 0350), fed by 8g.
-- **Still Godot on main**: 8g and 8f by decision, 8t until it is Python (FEAT.586).
+- **Still Godot on main**: 8g, 8f and 8r by decision, 8t until it is Python (FEAT.586).
 - **Still writing files that other steps read**: 3r (`rooms.var` for Godot 8t), 5 and the steps on its land (`7`/`7p`/`7c`/`7s`/`7k`, plus `8w`'s `ways.json.gz`/`.var` for 8 and 8t) (FEAT.586). 2p, 3l and 6e hand off through the piece store only.
 
 ## Stale places in older docs

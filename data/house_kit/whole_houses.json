@@ -376,6 +376,126 @@
    "key": "mume:11987493",
    "frame": "space:house-3079",
    "design": "3079"
+  },
+  {
+   "rooms": [
+    "110528"
+   ],
+   "key": "mume:11583915",
+   "frame": "space:shepherd-s-home",
+   "design": "110528"
+  },
+  {
+   "rooms": [
+    "104817"
+   ],
+   "key": "mume:14224467",
+   "frame": "space:herder-s-lodge",
+   "design": "104817"
+  },
+  {
+   "rooms": [
+    "21422"
+   ],
+   "key": "mume:10140795",
+   "frame": "space:a-shabby-stone-well",
+   "design": "21422"
+  },
+  {
+   "rooms": [
+    "21418"
+   ],
+   "key": "mume:7251412",
+   "frame": "space:a-shabby-stone-well",
+   "design": "21418"
+  },
+  {
+   "rooms": [
+    "21419"
+   ],
+   "key": "mume:11453381",
+   "frame": "space:a-shabby-stone-well",
+   "design": "21419"
+  },
+  {
+   "rooms": [
+    "104543"
+   ],
+   "key": "mume:12087566",
+   "frame": "space:inside-a-cottage",
+   "design": "104543"
+  },
+  {
+   "rooms": [
+    "1592"
+   ],
+   "key": "mume:2117307",
+   "frame": "space:elven-village-2",
+   "design": "1592"
+  },
+  {
+   "rooms": [
+    "1593"
+   ],
+   "key": "mume:12093608",
+   "frame": "space:elven-village-2",
+   "design": "1593"
+  },
+  {
+   "rooms": [
+    "118007"
+   ],
+   "key": "mume:4934551",
+   "frame": "space:lumberjack-s-hut-2",
+   "design": "118007"
+  },
+  {
+   "rooms": [
+    "105513"
+   ],
+   "key": "mume:1354132",
+   "frame": "space:an-abandoned-hut-2",
+   "design": "105513"
+  },
+  {
+   "rooms": [
+    "9557"
+   ],
+   "key": "mume:4059881",
+   "frame": "space:homestead-road",
+   "design": "9557"
+  },
+  {
+   "rooms": [
+    "17233"
+   ],
+   "key": "mume:8224734",
+   "frame": "space:village-square-of-dwaling",
+   "design": "17233"
+  },
+  {
+   "rooms": [
+    "5771"
+   ],
+   "key": "mume:4209506",
+   "frame": "space:the-inn-at-the-last-bridge",
+   "design": "5771"
+  },
+  {
+   "rooms": [
+    "5772"
+   ],
+   "key": "mume:5546695",
+   "frame": "space:the-inn-at-the-last-bridge",
+   "design": "5772"
+  },
+  {
+   "rooms": [
+    "120949"
+   ],
+   "key": "mume:12150025",
+   "frame": "space:cosy-farmhouse",
+   "design": "120949"
   }
  ],
  "under": [
@@ -394,12 +514,70 @@
    "key": "mume:13642783",
    "frame": "space:cosy-smial",
    "design": "118125"
+  },
+  {
+   "rooms": [
+    "114933"
+   ],
+   "key": "mume:574955",
+   "frame": "space:pintsize-s-modest-hobbit-home-home",
+   "design": "114933"
+  },
+  {
+   "rooms": [
+    "2461"
+   ],
+   "key": "mume:6081244",
+   "frame": "space:a-large-smial",
+   "design": "2461"
+  },
+  {
+   "rooms": [
+    "2431"
+   ],
+   "key": "mume:4657997",
+   "frame": "space:a-comfortable-smial",
+   "design": "2431"
+  },
+  {
+   "rooms": [
+    "2444"
+   ],
+   "key": "mume:9558621",
+   "frame": "space:twofoot-s-house",
+   "design": "2444"
+  },
+  {
+   "rooms": [
+    "123205"
+   ],
+   "key": "mume:3814744",
+   "frame": "space:demure-hobbit-home",
+   "design": "123205"
+  },
+  {
+   "rooms": [
+    "19452"
+   ],
+   "key": "mume:14378775",
+   "frame": "space:a-deserted-smial",
+   "design": "19452"
+  },
+  {
+   "rooms": [
+    "104066"
+   ],
+   "key": "mume:15223154",
+   "frame": "space:home-of-baradoc",
+   "design": "104066"
   }
  ],
  "outsides": {
   "space:a-farmer-s-hut": "101801",
   "space:a-small-farmhouse": "650-649",
+  "space:an-abandoned-hut-2": "105513",
   "space:an-old-mountain-hut": "8558",
+  "space:herder-s-lodge": "104817",
   "space:house-103449": "103449",
   "space:house-10960": "10960",
   "space:house-10991": "10991",
@@ -442,6 +620,9 @@
   "space:house-7360": "7360",
   "space:house-973": "973",
   "space:house-99026": "99026",
-  "space:humble-home": "9547"
+  "space:humble-home": "9547",
+  "space:inside-a-cottage": "104543",
+  "space:lumberjack-s-hut-2": "118007",
+  "space:shepherd-s-home": "110528"
  }
 }

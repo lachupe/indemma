@@ -7,6 +7,14 @@
         "mume:5562478", "mume:11424510", "mume:14906072", "mume:5774663", "mume:11206464", "mume:11341479",
         "mume:11830608", "mume:13312517", "mume:5102650", "mume:667641"
       ]
+    },
+    {
+      "name": "Durin's Chimney stair",
+      "rooms": ["mume:6868746", "mume:9631024"]
+    },
+    {
+      "name": "Durin's Chimney arch",
+      "rooms": ["mume:6868746", "mume:9631024", "mume:4419893", "mume:8649321", "mume:2486650"]
     }
   ]
 }

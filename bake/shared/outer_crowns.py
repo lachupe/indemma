@@ -55,3 +55,28 @@ def door_along(space, room, side, project=PROJECT):
         return None
     east, _up, south = leaf["origin"]
     return float(east) if side in ("north", "south") else -float(south)
+
+
+INTO = {"west": (-1, 0), "north": (0, 1), "east": (1, 0), "south": (0, -1)}
+BACK = {"west": "east", "north": "south", "east": "west", "south": "north"}
+FACING = {"south": 0, "west": 90, "north": 180, "east": 270}
+
+
+def plot_deep(site):
+    """How far, in cells, a land plot reaches from the field's side its way goes through back into the field."""
+    return site["plot"][2 if INTO[site["way"]][0] else 3]
+
+
+def plot_on_side(site, field):
+    """Whether the plot lies inside `field` (x, y, wide, deep), against the side its way goes through and at the middle of it."""
+    x, y, wide, deep, _ = site["plot"]
+    east, north = INTO[site["way"]]
+    at = (x + wide / 2 - field[0] - field[2] / 2, y + deep / 2 - field[1] - field[3] / 2)
+    return at == (east * (field[2] - wide) / 2, north * (field[3] - deep) / 2)
+
+
+@code_ran.memo()
+def land_plots():
+    """Single-room houses that keep their miniature as a land stamp under a separate playable frame. `way`: the side of the field the house is entered through."""
+    with open(os.path.join(PROJECT, "data/house_kit/land_plots.json"), encoding="utf-8") as handle:
+        return json.load(handle)["spaces"]

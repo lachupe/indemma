@@ -115,6 +115,19 @@ class Sweep(unittest.TestCase):
         land[:] = 0.0
         self.assertEqual(g.hold(land, "doors"), 0)
 
+    def test_a_crests_top_strip_is_told_from_a_canyons_bed(self):
+        part = np.array([[af.BED, af.BED, af.WALL, af.LIP, af.FREE]], np.int8)
+        height = np.array([[9.0, 3.0, 8.0, 7.0, 0.0]], np.float32)
+        none = np.zeros(part.shape, bool)
+        ctx = types.SimpleNamespace(canyon_held=part != af.FREE, hill_held=none, rim_held=none, region=~none, canyon_part=part, canyon_v=height, h_style=height,
+                                    crest_part=np.array([[af.BED, af.FREE, af.WALL, af.FREE, af.FREE]], np.int8),
+                                    crest_v=np.array([[9.0, 0.0, 8.0, 0.0, 0.0]], np.float32), j0=5, i0=7, canyon_report={})
+        rows, _ = cp.result(ctx)
+        self.assertEqual(rows["crest"].tolist(), [True, False, True, False])
+        self.assertEqual(rows["soft"].tolist(), [False, False, True, False])
+        ctx.crest_part = None
+        self.assertFalse(cp.result(ctx)[0]["crest"].any())
+
     def test_a_brook_bank_is_earth_and_gentle(self):
         self.assertEqual(af.material("bank", [None])[0], "clay")
         self.assertEqual(af.angle("bank", None, "")[0], af.ANGLE_BANK)

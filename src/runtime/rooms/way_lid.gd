@@ -64,11 +64,11 @@ static func aside_hinge(gap_half: float, near: float, far: float) -> Vector3:
 
 ## Turns a hung leaf to `angle` from shut. What a swing's tween calls on every step.
 static func turn_leaf(_view: MapRoomView, angle: float, leaf: MeshInstance3D) -> void:
-	# Swung away (set_door_open()), it turns the other way about its edge on the far face of its place shut
-	# (Door.transform_at()).
 	var door: Door = Door.of(leaf)
 	door.angle = angle
 	leaf.transform = door.transform_at(angle)
+	for stone: ShaderMaterial in door.stones:
+		stone.set_shader_parameter(&"stone_turn", door.stone_turn())
 	if door.lift_holder != null:
 		door.lift_holder.visible = not is_equal_approx(angle, door.open_angle)
 	if door.laid != null:
@@ -304,11 +304,12 @@ static func hang_own_leaf(view: MapRoomView, surface: Node3D, turn: Transform3D,
 		material = Palette.shade(mesh.surface_get_material(0) as StandardMaterial3D, WallKits.OWN_COLOUR * Color(0.74, 0.80, 0.80), 0.0)
 	var corner := Transform3D(Basis(), -Vector3(bounds.end.x, bounds.position.y, bounds.position.z))
 	var reach: float = bounds.size.x * across
+	var metals: Dictionary[String, Mesh] = HouseKitCrown.leaf_metals(mesh)
 	for index: int in range(leaves):
 		var left: bool = index == 1
 		var leaf := MeshInstance3D.new()
 		leaf.name = PAIR_LEAF if left else "DoorLeaf"
-		leaf.mesh = mesh
+		leaf.mesh = metals.get(HouseKitCrown.BOARDS, mesh)
 		leaf.material_override = material
 		leaf.set_meta("opaque_material", material)
 		leaf.set_meta("fitted", Vector2(across, tall))
@@ -318,6 +319,10 @@ static func hang_own_leaf(view: MapRoomView, surface: Node3D, turn: Transform3D,
 		hang_leaf(view, leaf, turn, Vector3.UP if left else Vector3.DOWN, hinge,
 			Vector3(-scale.x if left else scale.x, scale.y, scale.z), corner, DOOR_SWING)
 		hang_ring(leaf, HouseKitCrown.leaf_ring(own.path), scale)
+		for kind: String in metals:
+			if kind != HouseKitCrown.BOARDS:
+				var held := HouseKitCrown.add_shared(leaf, kind.capitalize(), metals[kind], HouseScans.material_for(kind))
+				held.set_meta(OUTSIDE_BOUNDS, true)
 
 const RING_MESH: StringName = &"leaf_ring"
 static func hang_ring(leaf: MeshInstance3D, ring: Dictionary, scale: Vector3) -> void:

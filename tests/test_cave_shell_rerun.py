@@ -35,7 +35,7 @@ class Rerun(unittest.TestCase):
                 runs.append((files, {kind: reader.all_bytes(kind) for kind in shell_pieces.KINDS}, reader.seqs(shell_pieces.KINDS), counts))
         (*first, cold), (*second, warm) = runs
         for kind, made in first[1].items():
-            self.assertTrue(made, kind)
+            self.assertEqual(bool(made), kind != shell_pieces.SLAB, kind)
         self.assertEqual(first, second)
         self.assertEqual(cold[0], 0)
         self.assertEqual(warm, (cold[1], 0))

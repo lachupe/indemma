@@ -1,6 +1,6 @@
 """The ground records of GroundChoice (tools/found_gd/ground/ground_choice.gd records): what LayoutFacts.fill stores as layout.grounds, one record a
 room in GDScript's key order (f, g, e, rl, hr, ed, rf, ls, s, h, x, w, q, H, O, S, st, rg, ac, ct, ab, gw, pc, dk, bf, fd, hb, then
-ground_facts: gc, gt, mh, lo, wg, cg, sp, gr, bg, cr), each key one function of the live state. `Records` answers the same keys live to
+ground_facts: gc, gt, mh, lo, wg, cg, sp, gr, bg, cr, and mf: the room's whole floor is a model's, FEAT.939), each key one function of the live state. `Records` answers the same keys live to
 the way rules' LandLayout (the front stairs, 3l); `records` writes them all (the land steps' 9f), `way_records` the keys the ways steps read
 (6w, 8s), the land heights round a room (`ed`) only where its drawn floor asks for them. The room rules' World `w` (sky, sides,
 grounds) and the way rules `laid` (the ways step's GroundAsks: gw, pc) are asked only by the keys that need them."""
@@ -18,7 +18,7 @@ from bake.shared import piece_runner
 from bake.shared import relief_height as rm
 
 ORDER = ("f", "g", "e", "rl", "hr", "ed", "rf", "ls", "s", "h", "x", "w", "q", "H", "O", "S", "st", "rg", "ac", "ct", "ab", "gw", "pc", "dk",
-         "bf", "fd", "hb", "gc", "gt", "mh", "lo", "wg", "cg", "sp", "gr", "bg", "cr")
+         "bf", "fd", "hb", "gc", "gt", "mh", "lo", "wg", "cg", "sp", "gr", "bg", "cr", "mf")
 WAY_KEYS = ("f", "g", "e", "rl", "ed", "s", "h", "x", "w", "q", "S", "bf", "fd", "hb")
 SURFACED_WAY_KEYS = tuple(key for key in WAY_KEYS if key != "ed")
 
@@ -59,7 +59,8 @@ class Grounds:
                      "H": self.house, "O": self.own_ground, "S": self.surfaced, "st": self.settled, "rg": self.rings, "ac": self.across,
                      "ct": self.controls, "ab": self.banks, "gw": self.way_sides, "pc": self.climbs, "dk": self.deck, "bf": self.baked,
                      "fd": self.faces, "hb": self.beside_on_hill, "gc": self.colour, "gt": self.kind, "mh": self.marsh, "lo": self.open, "wg": self.world_grid,
-                     "cg": self.cell_grounds, "sp": self.spans, "gr": self.rects, "bg": self.blend, "cr": self.around}
+                     "cg": self.cell_grounds, "sp": self.spans, "gr": self.rects, "bg": self.blend, "cr": self.around,
+                     "mf": self.model_floor}
         self.surfaced_asks = dict(self.asks, rl=self.relief_alone)
 
     def world(self):
@@ -167,6 +168,13 @@ class Grounds:
         if not self.reads.sky.indoor(rid) or self.world().floors.natural_terrain(rid) or ground_choice.house(self.view.state, self.layout, rid):
             return True
         return None
+
+    def model_floor(self, rid):
+        surface = ground_choice.land_of(self.layout).surface
+        gem = surface.model_floor_of(rid) if surface is not None else None
+        if gem and self.surfaced(rid):
+            raise ValueError("gems_hand.json %s: floor_of names %s, whose ground the land draws: the floor would lie there twice" % (gem, rid))
+        return True if gem else None
 
     def settled(self, rid):
         layout = self.layout

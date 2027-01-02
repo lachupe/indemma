@@ -40,6 +40,7 @@ static func of(catalogue: MapCatalogue, id: String, miniature: bool, vertical_ex
 		kept.append_array(of_buildings(catalogue, id))
 		return kept
 	kept.append_array(of_ways(vertical_exits, anchors))
+	kept.append_array(slab_swings(catalogue, id))
 	kept.append_array(MallornFrames.kept_clear(id))
 	for side: int in range(4):
 		var inner: Dictionary = SpaceRead.inner_footprint(catalogue.layout, id, side)
@@ -100,13 +101,14 @@ static func flight_plate(piece: String, middle: Vector2, item: Dictionary) -> Ar
 	var grown: float = TypedRead.num(item, "height", native) / native if native > 0.0 else 1.0
 	var size: Vector2 = Vector2(TypedRead.num(row, "width"), TypedRead.num(row, "depth")) * grown + Vector2.ONE * FLIGHT_MARGIN * 2.0
 	var turned := Basis(Vector3.UP, deg_to_rad(180.0 - TypedRead.num(item, "facing")))
+	var back: float = TypedRead.num(row, "depth") * grown * 0.5 if bool(row.get("foot_at_origin", false)) else 0.0
 	var across: int = ceili(size.x / FLIGHT_CELL)
 	var along: int = ceili(size.y / FLIGHT_CELL)
 	var cell := Vector2(size.x / across, size.y / along)
 	var found: Array[Rect2] = []
 	for i: int in range(across):
 		for j: int in range(along):
-			var low: Vector2 = -size * 0.5 + Vector2(i, j) * cell
+			var low: Vector2 = -size * 0.5 - Vector2(0.0, back) + Vector2(i, j) * cell
 			var corner: Vector3 = turned * Vector3(low.x, 0.0, low.y)
 			var rect := Rect2(Vector2(corner.x, corner.z) + middle, Vector2.ZERO)
 			for step: Vector2 in [Vector2(cell.x, 0.0), Vector2(0.0, cell.y), cell]:
@@ -253,8 +255,43 @@ static func of_buildings(catalogue: MapCatalogue, id: String) -> Array[Rect2]:
 		kept.append(Rect2(low, high - low))
 	return kept
 
-static func of_ways(vertical_exits: Array[String], anchors: Dictionary) -> Array[Rect2]:
+static func slab_swings(catalogue: MapCatalogue, id: String) -> Array[Rect2]:
 	var kept: Array[Rect2] = []
+	if not WayRecords.held(catalogue):
+		return kept
+	for pair: Variant in WayRecords.sides_of(catalogue, id):
+		var row: Dictionary = TypedRead.dict(WayRecords.sides(catalogue), str((pair as Array)[0]))
+		var leaf: Dictionary = TypedRead.dict(row, "leaf")
+		var seat: Dictionary = TypedRead.dict(leaf, "seat")
+		var cut: Dictionary = TypedRead.dict(leaf, "cut")
+		var stands: String = TypedRead.text(leaf, "hinge") if seat.is_empty() else TypedRead.text(seat, "face")
+		if seat.is_empty() and cut.is_empty() or stands != str((pair as Array)[1]) or catalogue.side_concealed(row):
+			continue
+		var face: Dictionary = TypedRead.dict(TypedRead.dict(row, "faces"), stands)
+		kept.append(cut_swing(face, cut) if seat.is_empty() else slab_swing(face, seat))
+	return kept
+
+static func cut_swing(face: Dictionary, cut: Dictionary) -> Rect2:
+	var wide: float = 0.0
+	for point: Variant in TypedRead.arr(cut, "front"):
+		wide = maxf(wide, 2.0 * TypedRead.num_of((point as Array)[0]))
+	var near: float = TypedRead.num(TypedRead.dict(face, "window"), "near")
+	return swept(face, AABB(Vector3(-wide * 0.5, 0.0, -near - wide), Vector3(wide, 1.0, wide + TypedRead.num(cut, "thick"))))
+
+static func slab_swing(face: Dictionary, seat: Dictionary) -> Rect2:
+	var hinge: float = TypedRead.num(seat, "hinge")
+	var reach: float = TypedRead.num(seat, "reach")
+	return swept(face, AABB(Vector3(-hinge, 0.0, -TypedRead.num(seat, "out") - reach), Vector3(2.0 * hinge + TypedRead.num(seat, "thick"), 1.0, reach)))
+
+static func swept(face: Dictionary, box: AABB) -> Rect2:
+	var at: Array = TypedRead.arr(TypedRead.dict(face, "window"), "at")
+	var out: Vector3 = RectIndex.side_normal(Grid.SIDES.find(TypedRead.text(face, "dir")))
+	var stands := Transform3D(Basis(Vector3.UP.cross(out), Vector3.UP, out), Vector3(TypedRead.num_of(at[0]), 0.0, -TypedRead.num_of(at[1])))
+	var found: AABB = stands * box
+	return Rect2(found.position.x, found.position.z, found.size.x, found.size.z)
+
+static func of_ways(vertical_exits: Array[String], anchors: Dictionary) -> Array[Rect2]:
+	var kept: Array[Rect2] = RoomSpots.route_kept(TypedRead.dict(anchors, RoomSpots.ROCK_KEPT))
 	for direction: String in vertical_exits:
 		var anchor: Dictionary = anchors.get("exit:" + direction, {})
 		if anchor.is_empty():

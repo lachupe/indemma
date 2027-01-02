@@ -88,8 +88,8 @@ func run() -> void:
 		and CultureFloors.look_of("dwarven", "grand") != 0
 		and CultureFloors.look_of("dwarven", "grand") != CultureFloors.look_of("dwarven", "common"),
 		"Elven and dwarven floors have looks, with a distinct grand dwarven floor")
-	check(RoomMaterials.closed_sides(hall, "40") == Vector4(1, 1, 0, 1)
-		and RoomMaterials.closed_sides(hall, "41") == Vector4(0, 1, 1, 1),
+	check(MaterialFacts.closed_sides(hall, "40") == Vector4(1, 1, 0, 1)
+		and MaterialFacts.closed_sides(hall, "41") == Vector4(0, 1, 1, 1),
 		"The floor border opens on both sides of the east-west exit")
 	var rock_overlay := MapOverlay.new()
 	rock_overlay.set_room_entry("40", {"masonry": "natural"})

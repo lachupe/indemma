@@ -69,19 +69,19 @@ static func describe(pieces: Array[Dictionary]) -> String:
 
 func planned() -> void:
 	# Two rooms of one cell across a side two cells long, the way into the east one.
-	var two: Array[Dictionary] = MapRoomView.plan_side(Vector2(-0.5, 1.5), [["2", Vector2(-0.5, 0.5)], ["3", Vector2(0.5, 1.5)]],
+	var two: Array[Dictionary] = SideRuns.plan_side(Vector2(-0.5, 1.5), [["2", Vector2(-0.5, 0.5)], ["3", Vector2(0.5, 1.5)]],
 		["3"] as Array[String], 1.0, 1.0)
 	check(two.size() == 2 and covers(two, Vector2(-0.5, 1.5)) and two[0]["rooms"] == ["2"] and not two[0]["open"] and not two[0]["way"]
 		and two[1]["rooms"] == ["3"] and two[1]["open"] and two[1]["way"],
 		"A side two cells long: a wall against the west room, the opening into the east one: " + describe(two))
 	# Nobody across a side two cells long, no way out: a boundary, a piece a cell.
-	var bare: Array[Dictionary] = MapRoomView.plan_side(Vector2(0.5, 2.5), [], [] as Array[String], NAN, 1.0)
+	var bare: Array[Dictionary] = SideRuns.plan_side(Vector2(0.5, 2.5), [], [] as Array[String], NAN, 1.0)
 	check(bare.size() == 2 and covers(bare, Vector2(0.5, 2.5)) and bare.all(func(piece: Dictionary) -> bool:
 		return (piece["rooms"] as Array).is_empty() and not piece["open"] and not piece["way"]),
 		"A side with nobody across it is a boundary, a piece a cell: " + describe(bare))
 	# Cuts a sliver apart -- rooms' sides a few ten-thousandths of a cell off each other or off the side's ends, as a space's
 	# solved layout leaves them -- are one cut: the pieces still run end to end, none dropped (FIX.252).
-	var sliver: Array[Dictionary] = MapRoomView.plan_side(Vector2(-0.5, 0.5), [["4", Vector2(-0.5, 0.16667)],
+	var sliver: Array[Dictionary] = SideRuns.plan_side(Vector2(-0.5, 0.5), [["4", Vector2(-0.5, 0.16667)],
 		["5", Vector2(0.16670, 0.49997)]], [] as Array[String], NAN, 1.0)
 	check(covers(sliver, Vector2(-0.5, 0.5)), "Rooms across whose sides are a sliver apart cut the side end to end: " + describe(sliver))
 	var marked: Array[Dictionary] = SideGaps.mark([{"from": -105.5, "to": -104.833664, "rooms": [], "way": false, "open": false,
@@ -91,13 +91,13 @@ func planned() -> void:
 	check(covers(marked, Vector2(-105.5, -104.5)) and bool(marked[0].get("unclaimed", false)),
 		"A gap a sliver short of a piece's end marks the whole piece unclaimed and drops none (room 117667's west side): " + describe(marked))
 	# A room two cells wide across the whole of it, joined: one opening at the middle, a cell wide, the rest wall.
-	var wide: Array[Dictionary] = MapRoomView.plan_side(Vector2(-0.5, 1.5), [["7", Vector2(-0.5, 1.5)]], ["7"] as Array[String], 0.5, 1.0)
+	var wide: Array[Dictionary] = SideRuns.plan_side(Vector2(-0.5, 1.5), [["7", Vector2(-0.5, 1.5)]], ["7"] as Array[String], 0.5, 1.0)
 	var openings: Array[Dictionary] = wide.filter(func(piece: Dictionary) -> bool: return piece["open"])
 	check(covers(wide, Vector2(-0.5, 1.5)) and openings.size() == 1 and is_equal_approx(openings[0]["from"], 0.0)
 		and is_equal_approx(openings[0]["to"], 1.0) and wide.filter(func(piece: Dictionary) -> bool: return piece["closed"]).size() == 2,
 		"A joined room as long as the side: one opening at the middle of what it shares, walled either side: " + describe(wide))
 	# A room sharing half a cell of a side a cell long: nobody either side of it, the opening no wider than what it shares.
-	var narrow: Array[Dictionary] = MapRoomView.plan_side(Vector2(-0.5, 0.5), [["9", Vector2(-0.25, 0.25)]], ["9"] as Array[String], 0.0, 1.0)
+	var narrow: Array[Dictionary] = SideRuns.plan_side(Vector2(-0.5, 0.5), [["9", Vector2(-0.25, 0.25)]], ["9"] as Array[String], 0.0, 1.0)
 	var gap: Array[Dictionary] = narrow.filter(func(piece: Dictionary) -> bool: return piece["open"])
 	check(covers(narrow, Vector2(-0.5, 0.5)) and narrow.size() == 3 and gap.size() == 1
 		and float(gap[0]["to"]) - float(gap[0]["from"]) <= 0.5 + 0.0001 and (narrow[0]["rooms"] as Array).is_empty()
@@ -105,7 +105,7 @@ func planned() -> void:
 		"An opening is never wider than the stretch the room it leads to shares: " + describe(narrow))
 	# The way out leads nowhere drawn across: its piece is where it leaves, the rest boundary; a room of half scale in
 	# pieces half a cell long.
-	var away: Array[Dictionary] = MapRoomView.plan_side(Vector2(0.0, 2.0), [], [] as Array[String], 1.5, 0.5)
+	var away: Array[Dictionary] = SideRuns.plan_side(Vector2(0.0, 2.0), [], [] as Array[String], 1.5, 0.5)
 	check(covers(away, Vector2(0.0, 2.0)) and away.filter(func(piece: Dictionary) -> bool: return piece["way"]).size() == 1
 		and away.all(func(piece: Dictionary) -> bool: return float(piece["to"]) - float(piece["from"]) <= 0.5 + 0.0001),
 		"A way that leads elsewhere is built where it leaves; at half scale the pieces are half a cell: " + describe(away))

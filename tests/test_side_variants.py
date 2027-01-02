@@ -161,6 +161,13 @@ class HandAndStability(unittest.TestCase):
         row = sv.families()["thicket"]
         self.assertEqual(sv.choose("thicket", "hedge", "1:north|", 3.3, 4.4, True), (int(row["closed"]), "closes"))
 
+    def test_a_kind_with_its_own_models_draws_only_those_and_no_other_kind_does(self):
+        row = sv.families()["thicket"]
+        own = {row["models"].index(name) for name in row["kinds"]["garden_hedge"]}
+        spots = [(kind, closes, sv.choose("thicket", kind, "1:north|", 2.0 * i, 1.0, closes)[0]) for i in range(24) for kind in ("garden_hedge", "hedgerow") for closes in (False, True)]
+        self.assertEqual({at for kind, _, at in spots if kind == "garden_hedge"}, own)
+        self.assertFalse({at for kind, _, at in spots if kind != "garden_hedge"} & own)
+
     def test_one_model_is_variant_zero(self):
         self.assertEqual(sv.choose("log", "fallen_log", "1:north|", 1.0, 2.0, False)[0], 0)
 

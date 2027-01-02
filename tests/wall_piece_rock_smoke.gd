@@ -29,6 +29,7 @@ func run() -> void:
 	check_own_guest_is_no_neighbour()
 	check_notes_only_wall_seats()
 	check_a_frame_fits_under_the_drawn_rock()
+	check_a_flue_goes_up_into_the_drawn_rock()
 	check_hung_in_steps_it_takes_the_seat_it_takes_at_once()
 	end_test(1 if failed else 0)
 
@@ -50,6 +51,24 @@ func check_a_frame_fits_under_the_drawn_rock() -> void:
 	check(absf(roof + MapProps.CEILING_INTO - 3.52) < TOLERANCE,
 		"A wide frame reaches the lowest rock over its beam, not the rock over its middle: %.2f" % (roof + MapProps.CEILING_INTO))
 	room.free()
+
+func check_a_flue_goes_up_into_the_drawn_rock() -> void:
+	var look: Dictionary = {"flue": {"at": [1.0, 0.0], "from": 2.0, "wide": 0.1}}
+	for under: String in [BakedRooms.ROOFED, BakedRooms.OPEN]:
+		var room: MapRoomView = made_up_room()
+		room.sky = under
+		CaveRoomField.of(room).rock = sloping_roof
+		var holder := Node3D.new()
+		room.add_child(holder)
+		MapProps.raise_flue(holder, room, null, null, look)
+		var flue := holder.get_node_or_null("Flue") as Node3D
+		check((flue != null) == (under != BakedRooms.OPEN), "A flue stands only under a roof: %s" % under)
+		if flue != null:
+			var pipe := (flue.get_child(0) as MeshInstance3D)
+			var box: AABB = pipe.transform * pipe.get_aabb()
+			check(absf(box.position.y - 2.0) < TOLERANCE, "It starts at the forge's own pipe: %.2f" % box.position.y)
+			check(box.end.y > 3.8 and box.end.y < 4.0, "and ends inside the rock: %.2f" % box.end.y)
+		room.free()
 
 func made_up_room() -> MapRoomView:
 	var field := CaveRoomField.new()

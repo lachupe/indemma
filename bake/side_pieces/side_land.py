@@ -35,6 +35,7 @@ from collections import Counter
 
 import numpy as np
 
+from bake.shared import land_mask
 from bake.shared.common import is_deck
 from bake.shared.grid import CELL_UNITS, FINE
 from bake.side_pieces import walk_step
@@ -392,24 +393,40 @@ def lay(land, way, half, target, orig):
     """Lays the way's `target` profile (sampled as ts(half)) across its strip: each point goes from the land as it came (`orig`, {(row, col):
     height}, filled on a point's first touch) toward the target at its place along the way by the strip's weight, so the way reads as a trodden
     track 2.6 wide with soft shoulders; no point moves over MOST, a held or wet point never, and no dry point goes under the bank rule's want
-    (banks.wanted(): a cut beside water left a ledge, trial 4 at 110749) or a closed side's bank (land.bank). Returns the points set."""
+    (banks.wanted(): a cut beside water left a ledge, trial 4 at 110749) or a closed side's bank (land.bank). The tread itself (weight 1, its target in reach) keeps
+    its height where a needle or pit is settled; its shoulder and the free land beside the strip give way (they join `orig`). Returns the points set."""
     got = patch(land, way, half)
     if got is None:
         return 0
     jj, ii, tt, wgt, vv = got
     want = np.interp(np.clip(tt, -half, half), ts(half), target)
-    floor = land.bank_want(jj, ii)
+    top, left = max(int(jj.min()) - 1, 0), max(int(ii.min()) - 1, 0)
+    win = top, min(int(jj.max()) + 2, land.fine.shape[0]), left, min(int(ii.max()) + 2, land.fine.shape[1])
+    box = slice(win[0], win[1]), slice(win[2], win[3])
+    before = land.fine[box].copy()
+    rows, columns = np.meshgrid(np.arange(*win[:2]), np.arange(*win[2:]), indexing="ij")
+    floor = land.bank_want(rows.ravel(), columns.ravel()).reshape(before.shape)
     if land.bank is not None:
-        floor = np.fmax(floor, land.bank[jj, ii])
+        floor = np.fmax(floor, land.bank[box])
+    new, least = before.copy(), np.minimum(before.astype(np.float64), floor)
+    keep = land.held[box] | land.wet[box]
+    if land.loose is not None:
+        keep |= land.loose[box]
     n = 0
-    for j, i, h, w, v, f in zip(jj.tolist(), ii.tolist(), want.tolist(), wgt.tolist(), vv.tolist(), floor.tolist()):
+    for j, i, h, w, v in zip(jj.tolist(), ii.tolist(), want.tolist(), wgt.tolist(), vv.tolist(), strict=True):
         if (j, i) not in orig:
             if land.held[j, i] or land.wet[j, i]:
                 continue
             orig[(j, i)] = float(land.fine[j, i])
         o = orig[(j, i)]
-        land.fine[j, i] = max(o + max(-MOST, min(MOST, (h - o) * w)), min(o, f))
+        q = j - top, i - left
+        least[q] = min(o, floor[q])
+        new[q] = max(o + max(-MOST, min(MOST, (h - o) * w)), least[q])
+        keep[q] = w > 0.999 and abs(h - o) <= MOST
         n += 1
+    land_mask.write(land.fine, new, win=win, keep=keep, floor=least)
+    for j, i in np.argwhere(land.fine[box] != before).tolist():
+        orig.setdefault((int(j) + top, int(i) + left), float(before[j, i]))
     return n
 
 
@@ -425,8 +442,14 @@ def treads(way, half, risers, sign, width):
 
 
 def restore(land, orig):
-    for (j, i), v in orig.items():
-        land.fine[j, i] = v
+    """The points a try changed (`orig`, lay()'s) as they were before it."""
+    if not orig:
+        return
+    j, i = np.array(list(orig)).T
+    win = j0, j1, i0, i1 = int(j.min()), int(j.max()) + 1, int(i.min()), int(i.max()) + 1
+    before = land.fine[j0:j1, i0:i1].copy()
+    before[j - j0, i - i0] = list(orig.values())
+    land_mask.lay_window(land.fine, win, before)
     orig.clear()
 
 

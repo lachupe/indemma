@@ -383,7 +383,7 @@ class WorldSurface:
         self.fine_info, self.room_heights, self.space_heights, self.room_fixed, self.fine_error = {}, {}, {}, {}, ""
         self.heights_doc = None
         self.owned, self.owned_source, self.owned_cells, self.surface_info, self.plates = b"", "off", 0, {}, {}
-        self.sockets, self._socket_rooms, self._failed_rooms, self._floor_rooms = [], {}, {}, {}
+        self.sockets, self._socket_rooms, self._failed_rooms, self._floor_rooms, self._model_floors = [], {}, {}, {}, {}
         self.side_banks, self.massif_rooms, self.sea_mask_current, self.land_cells, self.notes = None, {}, False, None, []
         self.water_levels, self.water_flows = gv.PackedFloat32Array(), gv.PackedVector2Array()
         self.water_marsh, self.water_sea = b"", b""
@@ -464,7 +464,7 @@ class WorldSurface:
     def load_ownership(self, source):
         src = _as_source(source)
         self.owned, self.owned_source, self.owned_cells, self.plates = b"", "off", 0, {}
-        self.sockets, self._socket_rooms, self._failed_rooms, self._floor_rooms = [], {}, {}, {}
+        self.sockets, self._socket_rooms, self._failed_rooms, self._floor_rooms, self._model_floors = [], {}, {}, {}, {}
         self._faces = None
         cells = self.width * self.height
         mask = req(self.surface_info, "mask", dict, src.label)
@@ -496,7 +496,7 @@ class WorldSurface:
         self.read_sockets(req(parsed, "sockets", dict, doc_path), doc_path)
 
     def read_sockets(self, document, where="surface.json"):
-        self.sockets, self._socket_rooms, self._failed_rooms, self._floor_rooms = [], {}, {}, {}
+        self.sockets, self._socket_rooms, self._failed_rooms, self._floor_rooms, self._model_floors = [], {}, {}, {}, {}
         rows = req(document, "list", list, where)
         for row in rows:
             if not isinstance(row, dict):
@@ -516,12 +516,17 @@ class WorldSurface:
                 if "drawn" in row and bool(row["drawn"]):
                     for rid in req(row, "rooms", dict, where):
                         self._floor_rooms.setdefault(str(rid), []).append(row)
+                    for rid in req(row, "floor_of", list, where) if "floor_of" in row else ():
+                        self._model_floors[str(rid)] = str(row["id"])
 
     def floor_gem_is_way(self, rid, direction):
         return any("is_way" in row and str(row["is_way"]) == direction for row in self.floor_gems_of(rid))
 
     def floor_gems_of(self, rid):
         return self._floor_rooms[rid] if rid in self._floor_rooms else []
+
+    def model_floor_of(self, rid):
+        return self._model_floors.get(rid)
 
     def socket_of(self, rid):
         return self._socket_rooms[rid] if rid in self._socket_rooms else {}

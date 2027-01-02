@@ -46,8 +46,8 @@ func run() -> void:
 
 
 func look_of(id: String) -> String:
-	var name := DeckArms.deck_of(app.catalogue, app.overlay, id)
-	return PropLooks.bridge_look(app.catalogue, id, OverlayKeys.stable_key(app.catalogue, id), DeckArms.DECK, PropNames.appearance_of(name), {})
+	var name := DeckWays.deck_of(app.catalogue, app.overlay, id)
+	return PropLooks.bridge_look(app.catalogue, id, OverlayKeys.stable_key(app.catalogue, id), DeckWays.DECK, PropNames.appearance_of(name), {})
 
 
 func room_checks(id: String, look: String) -> bool:

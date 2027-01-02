@@ -44,14 +44,14 @@ static func refuse(catalogue: MapCatalogue, rooms: Array, drawer: String) -> boo
 			push_error("room %s asks for the old %s and is not on the list of old places: nothing is drawn, it needs a plan or a whole model" % [room, drawer])
 	return false
 
-static func wall_stands(catalogue: MapCatalogue, edge: String, groups: Dictionary, meshes: Dictionary) -> bool:
+static func wall_stands(catalogue: MapCatalogue, edge: String, groups: Dictionary, meshes: Dictionary, owner: String = "") -> bool:
 	if groups.is_empty() or not shipped(catalogue):
 		return true
 	var houses := whole(catalogue)
 	var planned := SidePieces.sides_of(edge).filter(func(face: Array) -> bool: return TypedRead.int_val(face[1]) >= 0 and houses.has(str(face[0])))
-	if not planned.is_empty():
+	if owner.is_empty() and not planned.is_empty():
 		return refuse(catalogue, planned.map(func(face: Array) -> String: return str(face[0])), WALLS)
-	var rooms := Array(SidePieces.rooms_of(edge)).filter(func(room: String) -> bool: return not room.is_empty())
+	var rooms := Array(SidePieces.rooms_of(edge)).filter(func(room: String) -> bool: return not room.is_empty()) if owner.is_empty() else [owner]
 	if rooms.any(func(room: String) -> bool: return listed(room, WALLS)):
 		return true
 	if groups.values().all(func(row: Array) -> bool: return free_standing(row, meshes)):

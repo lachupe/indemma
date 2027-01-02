@@ -104,6 +104,7 @@ NOT_INPUT_GUARDS = {
     "bake.land.read_stage:read_stage": "the recipe's sources on this machine: tools/preflight.py map-bound and the store check own them",
     "bake.land.readings:read_reading_facts": "reads step 2's reading facts in the store, made earlier in the release",
     "bake.room_tiles.produce:run": "the room tiles' shards disagree, an output check",
+    "bake.wall_facts.produce:run": "the wall facts' Godot run failed or wrote no file, an output check",
     "bake.shared.keys:require_map_lineage": "tools/preflight.py map-bound and map-lineage run it",
     "bake.shared.paths:require": "a run input missing on this machine, named by its caller",
     "bake.shared.step_record:entry_file": "a step's recorded code is missing, a recipe fault the recipe tests hold",

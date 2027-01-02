@@ -56,6 +56,12 @@ class TheKitPiecesOfOneSide(unittest.TestCase):
         self.assertGreater(len(kits), 1)
         self.assertEqual(one_wall.mixed([kit_piece(kits[0]), kit_piece(kits[1])]), one_wall.TWO_KITS)
 
+    def test_a_round_door_stands_in_bree_board_and_in_its_worn_form(self):
+        """FEAT.943: the door of the worn home 19452 stands in grimy boards, the other homes' doors in Bree's (bake0102, step 7s)."""
+        for walls, door in (("finish_grimy_board", "hobbit_round_door_grey"), ("bree_board_blind", "hobbit_round_door_green")):
+            pieces = [kit_piece(walls, piece) for piece in ("wall", "wall_half", "wall_detail", "corner")]
+            self.assertEqual(one_wall.mixed(pieces + [kit_piece(door, "gate")]), "", (walls, door))
+
     def test_a_mirrored_copy_is_the_same_piece(self):
         kit = next(name for name in wall_kits.kits() if wall_kits.has_piece(name, "wall"))
         self.assertEqual(one_wall.mixed([kit_piece(kit), kit_piece(kit) + ":m"]), "")

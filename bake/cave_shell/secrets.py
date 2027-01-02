@@ -12,8 +12,8 @@ from itertools import combinations
 
 import numpy as np
 
-from bake.cave_shell import mesh, packing, panel, rooms as R, surface, tone, ways
-from bake.cave_shell.field import COLLAR, CUT_BLEND, PASSAGE_PAST, STUB_PAST, StoreyField, holds_its_ways, walk_to
+from bake.cave_shell import blocks, laid_floors, mesh, packing, panel, rooms as R, surface, tone, ways, worked_walls
+from bake.cave_shell.field import COLLAR, CUT_BLEND, PASSAGE_PAST, StoreyField, holds_its_ways, level_ways, stub_lines, walk_to, way_past
 
 INWARD = 6.5      # units the patch reaches into the room from its side, at least
 LEAN_CLEAR = 3.5  # units past where the tiles' hollow begins along the way that it reaches, at least: the rock closing the way leans out
@@ -21,7 +21,7 @@ LEAN_CLEAR = 3.5  # units past where the tiles' hollow begins along the way that
                   # top behind as a shard hanging over the room (FIX.655: 110035, whose hollow ends just short of the room's middle)
 ACROSS = 6.5      # units either side of the way
 LAP = 0.4         # how far the patch runs under the rock it replaces, but for its far end
-END_PAST = STUB_PAST + 0.6   # past the side, for a way that leaves the shell
+END_PAST = 0.6   # past the end of a way that leaves the shell (field.way_past())
 WINDOW = 6.0      # units round the patch over which its field is meshed (mesh.build() closes the outline at the window's border)
 PASSAGE_ROUND = PASSAGE_PAST + 1.0   # units round a side passage's hollow, its melt into the rooms'
 CLEAR_IN = 1.5    # units in from its edges at which a patch is all but its own field (field.CUT_BLEND)
@@ -138,9 +138,38 @@ def level_box(place, row, main=None):
     r, o = place.rooms[room], place.rooms.get(other)
     side = R.shared_side(r, o) if o is not None and o.shell and o.storey == r.storey else None
     meets = side is not None and R.step_to(r, side) == (int(direction[0]), int(direction[1]))
-    past = R.CELL if R.end_of(place, room, other, direction) == R.OPEN_END else END_PAST
+    past = R.CELL if R.end_of(place, room, other, direction) == R.OPEN_END else way_past(place, r, other, direction) + END_PAST
     box, far = bounds(r, direction, 0.0 if meets else past, reach(main, r, direction))
-    return box, far, meets
+    return around(box, bays_of(place, (room, row[2]), main)), far, meets
+
+
+def storey_of(place, storey, main):
+    """`main`, or the storey's field where that is None and a room of worked stone there is told to have bays (worked_walls.chosen())."""
+    return StoreyField(place, storey) if main is None and any(r.work in worked_walls.BAYED and r.storey == storey for r in place.rooms.values()) else main
+
+
+def bays_of(place, way, main):
+    """The strips (worked_walls.taken_by()) of the bays `way` (room, direction) goes through: its patch has the room without them."""
+    room = place.rooms[way[0]]
+    if main is None or room.work not in worked_walls.BAYED:
+        return []
+    if way in place.hidden_passages:
+        return worked_walls.taken_by(main, room, collars=[worked_walls.passage_box(room, place.hidden_passages[way])])
+    if way in place.way_spots:
+        x0, y0, x1, y1 = ways.hole_box(place.way_spots[way], room)
+        by = ways.OPENING_WOBBLE + COLLAR
+        return worked_walls.taken_by(main, room, collars=[(x0 - by, y0 - by, x1 + by, y1 + by)])
+    row = next(row for row in place.secrets if row[0] == way[0] and row[2] == way[1])
+    step = tuple(row[1])
+    return [strip for own in level_ways(place, room.storey, [row])
+            if own[0] == room.id and own[1] == step and (own[2] is None or own[2].id == str(row[3]))
+            for strip in worked_walls.taken_by(main, room, worked_walls.level_opening(main, own), stub_lines(room, row[1], way_past(place, room, row[3], row[1])))]
+
+
+def around(box, strips):
+    """The box round `box` and the boxes `strips`."""
+    held = [box, *strips]
+    return (min(b[0] for b in held), min(b[1] for b in held), max(b[2] for b in held), max(b[3] for b in held))
 
 
 def overlap(a, b, laps=2):
@@ -211,8 +240,9 @@ def boxes_of(place, storey, main=None):
     """{(room, direction): the box of its patch} of the storey's hidden ways, level or not. A way up's or down's ends
     short of another room's patch that lies over it: at the side of its room, or where that patch begins, whichever comes first and leaves the
     way clear (least_box()). Where neither does, the two lie over each other and have a joint patch (wanted())."""
+    main = storey_of(place, storey, main)
     level = {(row[0], row[2]): level_box(place, row, main)[0] for row in place.secrets if place.rooms[row[0]].storey == storey}
-    own = {way: way_box(place, way) for way in hidden_ways(place, storey)}
+    own = {way: around(way_box(place, way), bays_of(place, way, main)) for way in hidden_ways(place, storey)}
     out = dict(level)
     for way, box in own.items():
         kept, r, least = list(box), place.rooms[way[0]], least_box(place, way)
@@ -231,11 +261,12 @@ def boxes_of(place, storey, main=None):
 
 def wanted(place, storey, main=None):
     """[((room, direction), ...)] of every patch of a storey: one a hidden way, and one for each set of a room's hidden ways two of whose
-    patches lie over each other, the rooms taken together whose patches do, where a way up or down is one of the two. Its ways are seated
-    (ways.seat())."""
+    patches lie over each other, the rooms taken together whose patches do, where a way up or down or one that goes through a bay (bays_of()) is
+    one of the two. Its ways are seated (ways.seat())."""
+    main = storey_of(place, storey, main)
     boxes = boxes_of(place, storey, main)
     out = [(way,) for way in boxes]
-    upright = set(hidden_ways(place, storey))
+    upright = set(hidden_ways(place, storey)) | {way for way in boxes if bays_of(place, way, main)}
     touching = [(a, b) for a, b in combinations(boxes, 2) if (a in upright or b in upright or a[0] == b[0]) and overlap(boxes[a], boxes[b], 2 if a[0] == b[0] else 1)]
     together = {way[0]: (way[0],) for way in boxes}
     for (a, _), (b, _) in touching:
@@ -273,6 +304,7 @@ def field_with(place, some, main=None):
     storey: the tiles' field with those ways cut, and a way up or down in it as one that shows. A level way into a room whose own way back
     is hidden and not of `some` is cut as far as the side between them: past it, in a patch that reaches there, stands the tiles' rock."""
     storey = place.rooms[some[0][0]].storey
+    main = storey_of(place, storey, main)
     boxes = boxes_of(place, storey, main)
     each = {room: [pick(boxes[way][i] for way in some if way[0] == room) for i, pick in enumerate((min, min, max, max))] for room, _word in some}
     upright = {way for way in some if way in place.way_spots or way in place.hidden_passages}
@@ -304,6 +336,8 @@ def field_with(place, some, main=None):
     f = StoreyField(place.found(upright) if upright else place, storey, cut=(cut, box, far, held), tiles=tiles,
                     window=(box[0] - WINDOW, box[1] - WINDOW, box[2] + WINDOW, box[3] + WINDOW))
     f.level_only = not upright
+    if f.worked:
+        f.before = tiles
     return f, box, far, sharp
 
 
@@ -400,7 +434,7 @@ def patches(place, storey, grown=(), main=None, which=None):
         whole = mesh.open_voids(mesh.build(f), f)
         if main is not None and "floor" in whole:
             whole["floor"] = meet_floor(whole["floor"], f, main, box, far)
-        parts = crop(panel.opened(ways.opened(whole, panel.withheld(f.place), storey), f.place, storey), box, sharp)
+        parts = crop(panel.opened(blocks.cut(f, ways.opened(whole, panel.withheld(f.place), storey)), f.place, storey), box, sharp)
         if not parts:
             continue
         keys = ["%s:%s" % way for way in some]
@@ -415,6 +449,6 @@ def patches(place, storey, grown=(), main=None, which=None):
                 level_row(place, f, *some[0], row, parts, main)
             elif place.other_end(some[0]):
                 passage_row(place, f, some[0], row, main)
-        raw = packing.pack_tile(packing.one_block(parts), lambda v, f=f: surface.at(f, v), lambda v, floor, f=f: tone.layers_at(f, v[:, 0], -v[:, 2], floor))
+        raw = packing.pack_tile(packing.one_block(laid_floors.lay(f, parts)), lambda v, f=f: surface.at(f, v), lambda v, floor, f=f: tone.layers_at(f, v[:, 0], -v[:, 2], floor))
         out.append(("+".join(keys), row, raw))
     return out

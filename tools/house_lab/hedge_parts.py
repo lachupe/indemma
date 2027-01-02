@@ -20,6 +20,7 @@ PICTURE, NORMAL = "green.png", "green_normal.png"
 
 class Hedge(Part):
     skin_line, count, sprays_count, most, leaf_size = SKIN, ROWS, SPRAYS, (WIDE, TOP), (0.5, 0.82)
+    lean, proud = (0.25, 0.85), 0.13
 
     def __init__(self, name):
         super().__init__(name)
@@ -115,8 +116,8 @@ class Hedge(Part):
             fall = np.array((rng.uniform(-0.8, 0.8), rng.uniform(-0.3, 0.3) if flat else rng.uniform(-0.9, 0.5), rng.uniform(-0.6, 0.6) if flat else 0.0))
             fall -= out * (fall @ out)
             proud = rng.random() ** 1.5
-            aim = unit(fall if np.linalg.norm(fall) > 0.05 else np.array((0.0, -1.0, 0.0))) + out * rng.uniform(0.25, 0.85)
-            self.spray(root + out * (0.02 + 0.13 * proud), aim, out, rng.uniform(*self.leaf_size), self.tone(root) * (0.74 + 0.36 * proud))
+            aim = unit(fall if np.linalg.norm(fall) > 0.05 else np.array((0.0, -1.0, 0.0))) + out * rng.uniform(*self.lean)
+            self.spray(root + out * (0.02 + self.proud * proud), aim, out, rng.uniform(*self.leaf_size), self.tone(root) * (0.74 + 0.36 * proud))
 
     def ends(self):
         rng = self.rng
@@ -200,6 +201,7 @@ class LowHedge(Hedge):
     share = 0.5
     skin_line = ((-0.1, 0.5), (0.45, 0.62), (1.0, 0.64), (1.5, 0.58), (1.86, 0.44), (2.0, 0.16))
     count, sprays_count, ends_count, most, leaf_size = 11, 250, 14, (0.98, 2.62), (0.34, 0.6)
+    ends_high = 1.75
 
     def at(self, x, y, across):
         side, half = (1 if across > 0 else -1), abs(across)
@@ -214,7 +216,7 @@ class LowHedge(Hedge):
         rng = self.rng
         for way in (-1.0, 1.0):
             for i in range(self.ends_count):
-                y = 0.15 + 1.75 * (i + rng.random()) / self.ends_count
+                y = 0.15 + self.ends_high * (i + rng.random()) / self.ends_count
                 half = float(np.interp(y, [p[0] for p in self.skin_line], [p[1] for p in self.skin_line]))
                 root = np.array((way * (LONG / 2 + rng.uniform(0.06, 0.12)), y, rng.uniform(-0.9, 0.9) * half))
                 aim = unit((0.0, rng.uniform(-0.7, 0.9), rng.uniform(-0.8, 0.8)))
@@ -242,11 +244,40 @@ class LowHedge(Hedge):
         return rows, order
 
 
+class GardenHedge(LowHedge):
+    """Two metres of a kept garden's hedge, over a man's height: upright clipped faces and a level top, close-leaved, its ends the same on every length."""
+    skin_line = ((0.0, 0.86), (0.35, 0.9), (1.2, 0.92), (2.2, 0.92), (3.3, 0.9), (4.1, 0.86), (4.26, 0.74), (4.3, 0.34))
+    count, sprays_count, ends_count, most, leaf_size = 19, 620, 30, (1.0, 4.42), (0.3, 0.46)
+    lean, proud, ends_high = (0.08, 0.3), 0.06, 3.9
+
+    def at(self, x, y, across):
+        side, half = (1 if across > 0 else -1), abs(across)
+        return np.array((x, y, side * (half + 0.22 * self.swell(x, y, side))))
+
+    def tone(self, at):
+        return Hedge.tone(self, (at[0], at[1] * 1.1, at[2]))
+
+    def skirt(self):
+        rng = self.rng
+        for side in (-1, 1):
+            for i in range(16):
+                x = -LONG / 2 + (i + rng.random()) * LONG / 16
+                self.spray(np.array((x, rng.uniform(-0.08, 0.05), side * rng.uniform(0.74, 0.88))), (rng.uniform(-0.5, 0.5), 1.0, side * rng.uniform(0.0, 0.12)), (0.0, 0.3, side), rng.uniform(*self.leaf_size), self.tone((x, 0.2, 0.0)) * 0.8)
+
+    def arrays(self):
+        rows, order = super().arrays()
+        rows[:, 1] = np.maximum(rows[:, 1], 0.0)
+        a, b, c = (rows[order[:, i], :3] for i in range(3))
+        faces = np.cross(b - a, c - a)
+        said = rows[order, 3:6].sum(1)
+        return rows, order[(faces * said).sum(1) > 1e-7]
+
+
 def main():
-    parser = argparse.ArgumentParser(description="Models the lengths of Bree's great hedge and of a garden's low one (docs/current/house-parts.md); its leaves are drawn by tools/blender/bree_line.py")
+    parser = argparse.ArgumentParser(description="Models the lengths of Bree's great hedge and of the gardens' low and kept ones (docs/current/house-parts.md); its leaves are drawn by tools/blender/bree_line.py")
     parser.add_argument("--out", required=True)
     args = parser.parse_args()
-    for name, made in (*(("hedge-" + letter, Hedge) for letter in "abcd"), *(("low-hedge-" + letter, LowHedge) for letter in "ab")):
+    for name, made in (*(("hedge-" + letter, Hedge) for letter in "abcd"), *(("low-hedge-" + letter, LowHedge) for letter in "ab"), *(("garden-hedge-" + letter, GardenHedge) for letter in "ab")):
         rows, order = made(name).arrays()
         with open(os.path.join(args.out, name + ".glb"), "wb") as handle:
             handle.write(glb(name, "leaves", rows, order, (PICTURE, NORMAL)))

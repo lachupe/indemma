@@ -3446,13 +3446,15 @@
 			"room": "104817 Herder's Lodge (the Northern Anduin Vale)",
 			"pieces": [
 				{
-					"medium": "framed_painting",
+					"medium": "painting",
 					"cover": "small",
 					"height": "eye_level",
 					"culture": "mannish",
 					"picture": "man-centre-farm-cattle",
+					"also": ["man-centre-rabbits"],
 					"sides": [
-						"any"
+						"east",
+						"west"
 					],
 					"quote": "a few paintings of farm animals attached to the walls"
 				}
@@ -7465,7 +7467,7 @@
 					"culture": "dwarven",
 					"picture": "bm-aule-seven-fathers",
 					"sides": [
-						"any"
+						"west"
 					],
 					"quote": "A large mural was beautifully painted near the forge of seven well-formed dwarves that are sleeping peacefully, while a craftsmen guards them protectively"
 				}

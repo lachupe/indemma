@@ -12,14 +12,14 @@ from bake.inputs import open_air
 from bake.shared import world_io
 from bake.shared.grid import CELL_UNITS, LEVEL_HEIGHT
 from bake.side_pieces import side_pieces_file
+from bake.side_pieces.home_clear import EAVE, VERGE
 from tools import see_through
-from tools.house_lab import homes
+from tools.house_lab import homes, parts
 
 OUTWARD = {"north": (0.0, 1.0), "south": (0.0, -1.0), "east": (1.0, 0.0), "west": (-1.0, 0.0)}
 FALL = homes.FOOT_DEEP - 0.2
 RISE = homes.FOOT
 DOORSTEP = 0.2
-EAVE, VERGE = 0.45, 0.6
 PATH_WIDE = 2.2
 FAR = 16.0
 PORCH = (1.5, 1.7)
@@ -115,10 +115,11 @@ def doorway_problem(site: Site, look: homes.Look, world: World) -> str:
     return ""
 
 
-def problem(site: Site, look: homes.Look, world: World) -> str:
+def problem(site: Site, look: homes.Look, world: World, *, roof: tuple[float, float, float] | None = None) -> str:
     wide, deep = body_of(look)
     low, high = -look.shift - wide / 2, -look.shift + wide / 2
     over = (EAVE, VERGE) if look.front == "long" else (VERGE, EAVE)
+    front, rear, verge = roof or (over[0], over[0], over[1])
     for along in grid(low, high):
         for out in grid(-deep, 0.0):
             step = world.ground(*site.spot(along, out)) - site.land
@@ -126,16 +127,16 @@ def problem(site: Site, look: homes.Look, world: World) -> str:
                 return f"the land falls {-step:.1f} under the foot"
             if step > (DOORSTEP if out > -0.5 and abs(along) < 1.0 else RISE):
                 return f"the land stands {step:.1f} over the floor"
-    for along in grid(low - over[1], high + over[1]):
-        for out in grid(-deep - over[0], over[0]):
+    for along in grid(low - verge, high + verge):
+        for out in grid(-deep - rear, front):
             spot = site.spot(along, out)
             if abs(along) > PATH_WIDE and world.route(*spot) < 0.0 and all(off_turn(spot, site.door, way) > PATH_WIDE for way in site.ways):
                 return "the roof stands over a road"
     for mesh, x, y, half in world.pieces:
         along, out = site.local(x, y)
         reach = half * LEAN if mesh in SOFT else half
-        eave, verge = (0.0, 0.0) if mesh in SOFT else over
-        if mesh not in SMALL and low - verge - reach < along < high + verge + reach and -deep - eave - reach < out < eave + reach:
+        ahead, behind, edge = (0.0, 0.0, 0.0) if mesh in SOFT else (front, rear, verge)
+        if mesh not in SMALL and low - edge - reach < along < high + edge + reach and -deep - behind - reach < out < ahead + reach:
             return f"{mesh} stands in it"
     mine = site.row(look)
     for other, row in world.homes.items():
@@ -166,7 +167,15 @@ def looks(kind: str, seed: str, text: str, sides: tuple[str, ...] = ("back", "le
             yield replace(first, length=length, shift=shift)
 
 
-def chosen(site: Site, kind: str, text: str, world: World, *, depth: float | None = None) -> homes.Look:
+def chosen(site: Site, kind: str, text: str, world: World, *, depth: float | None = None, body: tuple[float, float] | None = None,
+           drip: float | None = None, verge: float | None = None) -> homes.Look:
+    if body:
+        look = replace(homes.look_of(kind, site.space, text, facing=site.side), length=body[0], depth=body[1], shift=0.0, front="long")
+        eave = float(parts.COVERINGS["shingle"].eave_default)
+        roof = (drip if drip is not None else eave, eave, verge if verge is not None else float(parts.COUNTRY_HOUSE.roof.verge))
+        if issue := problem(site, look, world, roof=roof):
+            raise ValueError(f"{site.space}: {kind} cannot stand on its measured footprint: {issue}")
+        return replace(look, open_sides=open_sides(site, look, world))
     why = []
     for at, plain in enumerate(looks(kind, site.space, text, facing=site.side)):
         if depth is not None:

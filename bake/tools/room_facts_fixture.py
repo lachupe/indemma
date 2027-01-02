@@ -35,7 +35,7 @@ from bake.edges import edge_pieces
 from bake.rooms import transform_rooms
 from bake.shared import exit_rule, game_file, game_rows, godot_variant, store
 from bake.tools import fixture_edges
-from bake.edges import per_room
+from bake.edges import per_room, plots
 from bake.layout_py import godot_values as gv
 from bake.layout_rooms.kinds import STAIRS_SCHEMA
 from bake.room_rules.room_facts import overlay as overlay_mod
@@ -314,7 +314,10 @@ def edge_table(given, land=None):
     step = edges.Step(catalogue_of(given), overlay_mod.Overlay(overlay_data(given), given.get("found") or {}),
                       People(given.get("people") or {}), layout_of(given, land))
     step.prepare()
-    made = per_room.run(step)
+    lacking = []
+    made = per_room.run(step, lacking=lacking)
+    if lacking:
+        raise plots.NoPlot("the fixture asks for plot house designs nobody built: %s" % " ".join(sorted(set(lacking))))
     transform_edges.checked(step, made.pieces)
     return per_room.table_of(step, made.pieces)
 

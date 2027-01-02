@@ -507,7 +507,7 @@ def floor_turn(gem, ways):
 
 def cells_under(at, box):
     spans = [range(int((at[a] - box[a] + CELL / 2.0 + 1e-6) // CELL), int((at[a] + box[a] + CELL / 2.0 - 1e-6) // CELL) + 1) for a in (0, 1)]
-    return [(e, n) for e in spans[0] for n in spans[1] if (e, n) != (0, 0)]
+    return [(e, n) for e in spans[0] for n in spans[1]]
 
 
 def floor_row(row, id_of, pieces, map_rooms):
@@ -525,6 +525,9 @@ def floor_row(row, id_of, pieces, map_rooms):
             out["rooms"][id_of[key]] = place
     if len(places) != 1 or any(p != "on" for p in places.values()):
         fails.append(socket_fit.fault("R7", next(iter(out["rooms"]), None), "a floor socket names exactly one room, `on`: it stands on that room's floor"))
+    if row.get("floor_of"):
+        out["floor_of"] = sorted({id_of[key] for key in row["floor_of"] if key in id_of and id_of[key] in map_rooms})
+        fails.extend(socket_fit.fault("R7", key, "`floor_of` names no room of the map") for key in row["floor_of"] if key not in id_of or id_of[key] not in map_rooms)
     gem = pieces.get(row.get("piece")) if row.get("piece") else None
     if row.get("piece") and gem is None:
         fails.append(socket_fit.fault("R7", None, "piece %s has no gem block (tools/meshy_kit/install.py)" % row["piece"]))
@@ -551,9 +554,20 @@ def floor_row(row, id_of, pieces, map_rooms):
         for key in row["over"]:
             if key not in id_of or id_of[key] not in map_rooms:
                 fails.append(socket_fit.fault("R7", key, "not a room of the map"))
-        for step_east, step_north in cells_under(at, box):
+        reached = cells_under(at, box)
+        past = {(east, north) for east, north in row.get("past") or ()}
+        if past and (0, 0) not in reached:
+            fails.append(socket_fit.fault("R2", room, "a model with `past` stands over its own room's cell, and this one does not reach it"))
+        for step_east, step_north in sorted(past.difference(reached)):
+            fails.append(socket_fit.fault("R2", room, "`past` names the cell %d east and %d north of the room's, which the model does not reach" % (
+                step_east, step_north)))
+        for step_east, step_north in reached:
             x, y, z = m["x"] + step_east, m["y"] + step_north, m["z"]
-            if not any((map_rooms[i]["x"], map_rooms[i]["y"], map_rooms[i]["z"]) == (x, y, z) for i in named):
+            if (step_east, step_north) in past:
+                if any((r["x"], r["y"], r["z"]) == (x, y, z) for r in map_rooms.values()):
+                    fails.append(socket_fit.fault("R2", room, "`past` names the cell %d east and %d north of the room's, which holds a room" % (
+                        step_east, step_north)))
+            elif (step_east, step_north) != (0, 0) and not any((map_rooms[i]["x"], map_rooms[i]["y"], map_rooms[i]["z"]) == (x, y, z) for i in named):
                 fails.append(socket_fit.fault("R2", room, "the model reaches the cell %d east and %d north of the room's, which `over` does not name" % (
                     step_east, step_north)))
     else:

@@ -190,6 +190,7 @@ func run() -> void:
 	planned_bays()
 	a_rooms_own_leaf()
 	homes_on_the_land()
+	shared_side()
 	print("hidden_house_side_smoke: %s" % ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
 
@@ -346,6 +347,63 @@ func street_face_after_a_visit_inside() -> void:
 	check(framed(stood), "a frame planned round no way stands in the street")
 	DiscoveryPolicy.of(plain).visit("home")
 	check_eq(seen_from(plain, "lane"), stood, "and it stands after the visit inside")
+
+func doorway_part(room: String, side: String, far: float) -> Dictionary:
+	var beam := {"key": "head", "part": "sill_beam", "shape": "box", "role": "exterior", "origin": [0.0, 2.6, far], "size": [5.0, 0.3, 0.3], "material": "timber"}
+	return {"side": side, "out": 0.0, "ground": [beam], "frames": {room: {side: {"way": [0.0, far, 1.4, 2.4], "out": 0.0, "rows": [0]}}}, "ways": [room], "front": "", "hung": []}
+
+func make_whole(plan: Dictionary, room: String) -> void:
+	var frames := {}
+	for side: String in Grid.SIDES:
+		frames[side] = {"way": [], "out": 0.0, "rows": [0]}
+	plan.merge({"key": room, "rooms": [room], "whole": true, "body": [8.0, 8.0, 8.0, 8.0], "frames": {room: frames}}, true)
+
+func shared_side_town(row: Dictionary) -> MapCatalogue:
+	var map := town(row)
+	var sockets: Dictionary = BuildingIndex.resolved(map, "sockets")
+	sockets["lane"] = Vector2(0.0, 4.6)
+	var finishes: Dictionary = BuildingIndex.resolved(map, "finishes")
+	var home: Dictionary = finishes["home"]["plan"]
+	var lane := home.duplicate(true)
+	make_whole(lane, "lane")
+	if not row.is_empty():
+		home[HouseWays.DOORS] = [doorway_part("home", "north", 8.0)]
+		lane[HouseWays.DOORS] = [doorway_part("lane", "south", -8.0)]
+	finishes["lane"] = {"material": "plank", "lining": "plaster", "colour": "4e8a4e", "offset": [0.0, 0.0], "plan": lane}
+	var courses: Dictionary = BuildingIndex.resolved(map, "courses")
+	var course := TypedRead.dict(courses, DOOR_EDGE).duplicate()
+	courses[DOOR_EDGE] = course
+	course[SharedSides.BESIDE] = {"home": {"spans": course["spans"], "way": course["way"]}}
+	DiscoveryPolicy.of(map).configure(map, {}, true)
+	return map
+
+func own_wall(map: MapCatalogue, room: String) -> Array:
+	var tile := built(map)
+	var out := []
+	for at: int in tile.get_child_count():
+		var holder := tile.get_child(at)
+		if holder.get_meta(SharedSides.OWNER_META) == "home" and InsideOnly.shows(holder, room):
+			out.append_array(drawn(tile, at))
+	tile.free()
+	return out
+
+func shared_side() -> void:
+	for kind: Array in [["covered", "covered"], ["open", "covered"]]:
+		var map := shared_side_town(way_row(str(kind[0]), str(kind[1])))
+		var closed := shared_side_town({})
+		var said := "a shared side, %s and %s" % kind
+		for visited: String in ["", "lane", "home"]:
+			if not visited.is_empty():
+				DiscoveryPolicy.of(map).visit(visited)
+				DiscoveryPolicy.of(closed).visit(visited)
+			var wall := own_wall(map, "lane")
+			var state := "%s, %s" % [said, "nothing visited" if visited.is_empty() else visited + " visited"]
+			check(framed(wall), "%s: the neighbour's wall has its frame" % state)
+			check_eq(wall, own_wall(closed, "lane"), "%s: the opening follows what the player knows" % state)
+		DiscoveryPolicy.of(map).learn("home", "north")
+		var found := own_wall(map, "lane")
+		check(framed(found), "%s, found: the neighbour's wall has a frame" % said)
+		check(found != own_wall(closed, "lane"), "%s, found: the opening follows what the player knows" % said)
 
 func outside_callers_after_a_visit_inside() -> void:
 	var map := town(way_row("", "covered"))
