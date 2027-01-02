@@ -10,6 +10,7 @@ const DeviceHeap = preload("res://src/runtime/render/device_heap.gd")
 const CutoutMips = preload("res://src/runtime/render/cutout_mips.gd")
 const HOLD_MS: int = 4000
 const INSPECT_MS: int = 250
+const REST_MS: int = 1000
 const YIELD_ROOM: int = 128 << 20
 const YIELD_EASE_MS: int = 2000
 const YIELD_SLOWEST: int = 3
@@ -38,6 +39,10 @@ class Round:
 		settled = begun
 		begun = now
 
+	func again(now: int) -> void:
+		cursor = 0
+		begun = now
+
 var memory := Budget.new()
 var main_view: Viewport
 var viewpoint: Vector3
@@ -63,6 +68,9 @@ var paging: Image
 var attached: bool = false
 var upgrades: int = 0
 var downgrades: int = 0
+var quiet_since: int = 0
+var looked_from := Transform3D()
+var looked_through := Projection()
 
 func start(tree: SceneTree) -> void:
 	if attached or GraphicsSettings.live_full_textures() or RenderPath.method() == "gl_compatibility" or RenderingServer.get_rendering_device() == null:
@@ -105,6 +113,7 @@ func stop(tree: SceneTree) -> void:
 	wanted.clear()
 	resident.clear()
 	scenery_round = Round.new()
+	quiet_since = 0
 
 func _get_recognized_extensions() -> PackedStringArray:
 	return PackedStringArray(["ctex"])
@@ -170,6 +179,7 @@ func observe(node: Node) -> void:
 	if tracked.has(id):
 		return
 	tracked[id] = true
+	quiet_since = Time.get_ticks_msec()
 	if node is MeshInstance3D and (node as MeshInstance3D).skin != null:
 		figures.append(id)
 	else:
@@ -295,12 +305,33 @@ func lapsed(detail: Detail, now: int) -> bool:
 static func looked_since(ids: Array[int], turn: Round, seen: int) -> bool:
 	return ids.is_empty() or seen < turn.settled
 
+func at_rest(eye: Camera3D, now: int) -> bool:
+	var from: Transform3D = eye.global_transform
+	var through: Projection = eye.get_camera_projection()
+	if from != looked_from or through != looked_through:
+		looked_from = from
+		looked_through = through
+		quiet_since = now
+	if not actors.is_empty() or not wanted.is_empty():
+		quiet_since = now
+	if not (all_looked(figures, figure_round) and all_looked(watching, scenery_round)):
+		return false
+	if now - maxi(figure_round.begun, scenery_round.begun) < REST_MS:
+		return true
+	quiet_since = now
+	figure_round.again(now)
+	scenery_round.again(now)
+	return false
+
+func all_looked(ids: Array[int], turn: Round) -> bool:
+	return ids.is_empty() or turn.settled >= quiet_since
+
 func tick(eye: Camera3D) -> void:
 	if page_task >= 0 and actors.is_empty() and wanted.is_empty() and resident.is_empty() and Workers.is_done(page_task):
 		Workers.wait_and_forget(page_task)
 		page_task = -1
 		paging = null
-	if not attached or eye == null:
+	if not attached or eye == null or at_rest(eye, Time.get_ticks_msec()):
 		return
 	var budget: FrameBudget = FrameBudget.shared()
 	var priority: int = 1 if not actors.is_empty() else 4
@@ -317,7 +348,10 @@ func tick(eye: Camera3D) -> void:
 	if not actors.is_empty() or not wanted.is_empty() or not resident.is_empty():
 		var used: int = RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED)
 		memory.refresh(now, used)
+		var changes: int = upgrades + downgrades
 		waiting = advance(now, used, saved_usec + allowance - (Time.get_ticks_usec() - started))
+		if waiting or upgrades + downgrades != changes:
+			quiet_since = now
 	scan(watching, scenery_round, planes, now, started + mini(allowance >> 1, 350))
 	var spent: int = Time.get_ticks_usec() - started
 	saved_usec = clampi(saved_usec + allowance - spent, -UPLOAD_MOST_USEC, UPLOAD_MOST_USEC if waiting else 0)
