@@ -12,17 +12,18 @@ verification: {}
 # FIX.2538 — The fountain stream of Caras Galadhon ends straight at the foot of the rampart south of 21959
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the stream ends straight at the rampart (list of FIX.2533, picture lorien-21959.png)
+Outcome: the stream visibly leaves the city: an arched culvert or grated outlet in the green wall where 21959 runs on to 21960
+Depends on: none
+Constraints: a room's words decide the look
+The words: "running swiftly southward in eager anticipation towards its union with the greater waters of the world. Towering above is the great wall" (21959). The rampart is the city's own model (`tools/house_lab/lorien_city.py`, kinds of wall pieces); it has a gate piece and no outlet piece.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: the city's wall, `tools/house_lab/lorien_city.py`
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- From 21959 the water runs into an opening in the rampart that fits the stream.
+- The same opening shows on the outer side, over the fosse.
 
 ## Validation
 

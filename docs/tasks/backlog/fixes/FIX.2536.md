@@ -12,17 +12,18 @@ verification: {}
 # FIX.2536 — The great mallorn's trunk in Caras Galadhon is a smooth grey block from forty metres
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: a trunk in the gold wood that reads as a smooth grey block (list of FIX.2533, picture lorien-22531-e.png)
+Outcome: from a room's own ground the trunk of a great mallorn has its roots and bark; the coarse trunk stands only where the difference cannot be made out
+Depends on: none
+Constraints: a room's words decide the look
+Cause: CityBatches.trees() draws the modelled bole (8797 triangles, foot 11.6 m wide) up to near_to, 48 m, and then bole-far (140 triangles, foot 7.8 m wide, no roots). The engine measures the distance to the middle of the mesh, 22 m up, so the change comes 42 m from the foot, where the trunk fills a third of the picture. The model has far levels of its own that are never used.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: the city's trees, `src/runtime/world/city_batches.gd`
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- A great tree of the city is drawn with its modelled trunk up to mid_to, and exactly one trunk is drawn at every distance.
+- The stair of the great tree and its steps change together with its trunk.
 
 ## Validation
 

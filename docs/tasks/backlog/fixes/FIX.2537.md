@@ -12,17 +12,18 @@ verification: {}
 # FIX.2537 — The garden stream of Caras Galadhon has square stepped banks with brown cut faces beside the bridge 21966
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: stepped square banks with brown cut faces at 21959 and 21966; brown planks on the banks (FIX.2531)
+Outcome: the banks meet the bridge and the garden as grass that falls to the water, with no square corner and no upright brown face
+Depends on: none
+Constraints: a room's words decide the look
+Cause, as far as read: the land of a town is laid on a lattice and the bridge room keeps its square rectangle; the corners of bank and rectangle stay unrounded and the step between them is closed by an upright face in the soil colour. The code is `bake/side_pieces` (frame_land, frame_course), another session's files.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: the town's land, `bake/side_pieces/frame_land.py`
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- At 21959, 21965 and 21966 no upright brown face stands between the grass and the water.
+- The shore runs on under the bridge without a square corner.
 
 ## Validation
 

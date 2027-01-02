@@ -12,17 +12,18 @@ verification: {}
 # FIX.2539 — A plains lookout on a ladder stands beside the fountain 22010 in Caras Galadhon
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: a crude platform on a ladder by the pool (list of FIX.2533, picture lorien-22010.png)
+Outcome: nothing of rough brown timber stands beside the white fountain
+Depends on: none
+Constraints: a room's words decide the look
+Cause: not found yet; the scene is being asked which node it is.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: props of a room
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- No lookout, ladder or rough timber deck stands between the fountain 22010 and the pavilion 119481.
+- The pavilion, the fountain and the board of 22009 stay.
 
 ## Validation
 
