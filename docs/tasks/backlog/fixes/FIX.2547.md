@@ -34,3 +34,7 @@ One view of 1831 from above after the bake.
 ## Decision of the user, 2027-01-02
 
 Asked: "What should replace the bare pale wall in the sea at 1831?" The user's answer, relayed by the lead session: "Natural sea cliff. Dress the drop as natural rock; the meadow's shape stays as it is".
+
+## Work, 2027-01-02 (bugs-rock)
+
+Cause: no side of the meadow was on the sea's hand list, so the land's own step to the sea stood undressed. Branch fix/rock-sea-cliff-0102 @ fa6e3dbe3b, cut from mapedit/rock-bake-0102 @ 518ecc0f6b; needs the bake. Seven sides join data/overlays/sea_sides_hand.json as sea_cliff: 1831 north, west, south; 1829, 1830, 1816, 1815 north. On each the land steps down right at the room's edge, where the cliff face hangs. A cliff top no longer counts as a sea front of its frame (side_records/boundary.py): without that the list would have raised Valinor's sea from -10.4 to -1.2. Proof: frame_land run with and without, the land and water of all 617 frames byte-identical. Cliff faces meeting at a corner share their end column (sea_cliffs.gd). Checks: test_sea_cliff_no_waterfront.py, side_kinds_smoke (not run yet). Same pale face, not changed, not the meadow: the strand 1782 to 1789, the south shore 1818, 1820, 1822, and the walls of Tirion and Alqualonde. Owed after the bake: 1831 from above and from the causeway at eye level.
