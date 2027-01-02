@@ -6,7 +6,10 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "selection_target_smoke: Y and a name select that figure"}
+topic_plan: "self"
+fast_check: "tests/selection_target_smoke.gd"
+deep_check: "landing gate"
 ---
 
 # FIX.2563 — The target key (Y) writes only $target and sets no target
