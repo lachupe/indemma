@@ -121,13 +121,13 @@ void fragment() {
 			foam = max(foam, smoothstep(0.62, 0.78, lines + (chop.x - 0.5) * 0.39) * 0.4 * swift * (1.0 - whitewater));
 			if (whitewater > 0.001) {
 				vec3 churn = carried_waves(p * 0.8 + vec2(11.0, 3.0), flow_direction * 1.1, 0.9, 1.1, TIME, waves_level + log2(0.8));
-				float torn = smoothstep(0.50, 0.66, lines + (churn.x - 0.5) * 0.45);
 				if (flowing_body) {
-					vec2 front = vec2(streak_at.x * 0.12, streak_at.y * 3.0);
-					float ridge = carried_waves(front, vec2(0.0, pace * 1.14), 0.84, 2.8, TIME, waves_level - 0.98).x;
-					float breaker = smoothstep(0.52, 0.69, ridge + (churn.x - 0.5) * 0.42);
-					foam = max(foam, max(breaker, torn) * whitewater);
+					vec2 bent = vec2(churn.x - 0.5, swell.x - 0.5) * vec2(1.5, 3.0);
+					vec2 front = vec2(streak_at.x * 0.17, streak_at.y * 3.16) + bent;
+					float crests = carried_waves(front, vec2(0.0, pace * 1.2), 1.0, 2.8, TIME, waves_level).x;
+					foam = max(foam, smoothstep(0.51, 0.65, crests + (chop.x - 0.5) * 0.45) * whitewater);
 				} else {
+					float torn = smoothstep(0.50, 0.66, lines + (churn.x - 0.5) * 0.45);
 					float crest = smoothstep(0.6, 0.95, sin(dot(p, along) * 1.7 + churn.x * 6.0) * 0.5 + 0.5);
 					foam = max(foam, torn * 0.8 * whitewater);
 					foam = max(foam, crest * smoothstep(0.43, 0.64, churn.x) * 0.55 * whitewater);
