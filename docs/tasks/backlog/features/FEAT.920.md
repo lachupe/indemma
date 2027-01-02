@@ -124,3 +124,7 @@ Asked at the user's word ('Align with codex sessions, i think Moria session was 
 ## Moria's answer, addition, 2027-01-02
 
 Moria, board 8411f6c70273: include the actual shaft models in the carve exclusion check: 37520/37521 crossing, 37813 stair, 37770/37771 split arch. The 34316-34313 road is separate.
+
+## Decisions by Fable, 2027-01-02
+
+Decided by Fable, 2027-01-02 (this session runs on Fable; the user answered 'Go on' twice to the open question, and the project rule leaves design questions that neither reverse the user's words nor change what is seen to Fable, recorded as Fable's). Source: <storage>/topics/reviews-0102/ fable-920.md. (1) Rollout: one pilot place first, space:sloping-corridor of the approved picture, with measured bake minutes, megabytes and frame cost and the user's look in the game; the other natural rooms follow only after it. Not all at once. (2) Moria's 187 natural rooms stay as landed until Moria's rebuild; the carve treats Moria's listed rooms and shaft models as protected (Moria's answer above). (3) Rock standing into a room: up to 0.9 in under head height with a free lane of 2.6, written into the ticket as the rule replacing 'no way narrows'. Still the user's: the stone's colour and light (the game's grey, dark rock against the warm, bright approved picture), asked separately.
