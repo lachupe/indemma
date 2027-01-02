@@ -25,9 +25,7 @@ Outcome: a kill fells the creature that died and no other; its look-alikes stand
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Checks: rooster_death_smoke (twin_checks), combat_smoke, containers_smoke, fight_sounds_smoke.
 
 ## Decisions and evidence
 
