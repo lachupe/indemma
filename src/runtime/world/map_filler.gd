@@ -51,6 +51,11 @@ var _square_seen := Rect2()
 var _chunks_seen: int = -1
 var _meshes: Dictionary[String, Mesh] = {}
 var _facts: Dictionary = {}
+var _facts_sent: Dictionary = {}
+var _facts_changed: bool = true
+var _looks_sent: Dictionary = {}
+var _dial_sent: Dictionary = {}
+var _dial_sent_of: Dictionary = {}
 var _jobs := JobQueue.new()
 var _asked: Dictionary[Vector2i, bool] = {}
 var _renewing: Dictionary[Vector2i, bool] = {}
@@ -83,7 +88,7 @@ func process_frame_work() -> void:
 		return
 	visible = shown and window.details_shown and stands_in(window)
 	if visible:
-		_levels.follow(window, DistanceDial.numbers(_catalogue))
+		_levels.follow(window, _dial)
 	if visible and not window.budget.yield_scenery():
 		take_posed()
 		if window.budget.yield_scenery():
@@ -156,6 +161,8 @@ func refresh(window: MapWindow) -> void:
 			NatureMeshes.follow_build()
 			_trees_seen = trees
 			_looks = NatureKit.trial_looks()
+			_looks_sent = _looks.duplicate(true)
+			_looks_sent.make_read_only()
 			_shadows = shadows_now()
 			forget_meshes()
 		clear_chunks()
@@ -379,6 +386,7 @@ func forget_asked() -> void:
 func forget_meshes() -> void:
 	_meshes.clear()
 	_facts.clear()
+	_facts_changed = true
 	for layer: MultiMeshInstance3D in shadow_layers.values():
 		layer.queue_free()
 	shadow_layers.clear()
@@ -395,7 +403,7 @@ func pose_now(chunk: Vector2i, wanted: Dictionary, cached: bool = true) -> Dicti
 		if names.is_empty():
 			break
 		learn(names)
-		job["facts"] = _facts.duplicate(true)
+		job["facts"] = facts_sent()
 		posed = FillerPose.pose_chunk(job)
 	return posed
 
@@ -403,6 +411,7 @@ func chunk_job(chunk: Vector2i, wanted: Dictionary, cached: bool) -> Dictionary:
 	var stand: Dictionary = ground_under()
 	var density: Dictionary = ForestStand.numbers()
 	var rows: Array = []
+	var specs: Dictionary[String, Dictionary] = {}
 	var cells: Array = (_by_chunk.get(chunk, []) as Array).duplicate()
 	cells.sort()
 	for value: Variant in cells:
@@ -414,11 +423,27 @@ func chunk_job(chunk: Vector2i, wanted: Dictionary, cached: bool) -> Dictionary:
 		if entry.is_empty():
 			continue
 		var region: String = entry[1]
-		rows.append([cell, entry.duplicate(), beyond, (band.specs.get(region, {}) as Dictionary).duplicate(true),
-			FillerRanks.trees_of(density, region, seed_name(entry[3]))])
-	return {"chunk": chunk, "cells": rows, "tier": wanted.duplicate(), "dial": DistanceDial.numbers(_catalogue).duplicate(true),
-		"looks": _looks.duplicate(true), "word": _detail_word(), "ground": stand["ground"], "classes": stand["classes"], "surface": stand["surface"],
-		"facts": _facts.duplicate(true), "pieces": _pieces.get(chunk) if cached else null}
+		if not specs.has(region):
+			specs[region] = (band.specs.get(region, {}) as Dictionary).duplicate(true)
+		rows.append([cell, entry.duplicate(), beyond, specs[region], FillerRanks.trees_of(density, region, seed_name(entry[3]))])
+	return {"chunk": chunk, "cells": rows, "tier": wanted.duplicate(), "dial": dial_sent(),
+		"looks": _looks_sent, "word": _detail_word(), "ground": stand["ground"], "classes": stand["classes"], "surface": stand["surface"],
+		"facts": facts_sent(), "pieces": _pieces.get(chunk) if cached else null}
+
+func facts_sent() -> Dictionary:
+	if _facts_changed:
+		_facts_changed = false
+		_facts_sent = _facts.duplicate(true)
+		_facts_sent.make_read_only()
+	return _facts_sent
+
+func dial_sent() -> Dictionary:
+	var dial: Dictionary = DistanceDial.numbers(_catalogue)
+	if not is_same(dial, _dial_sent_of) or _dial_sent.is_empty():
+		_dial_sent_of = dial
+		_dial_sent = dial.duplicate(true)
+		_dial_sent.make_read_only()
+	return _dial_sent
 
 func ground_under() -> Dictionary:
 	var layout: MapLayout = _catalogue.layout
@@ -432,6 +457,7 @@ func learn(names: PackedStringArray) -> void:
 	for fact: String in names:
 		if _facts.has(fact):
 			continue
+		_facts_changed = true
 		if fact.begins_with(FillerPose.FACT_KIND):
 			var kind: String = fact.trim_prefix(FillerPose.FACT_KIND)
 			_facts[fact] = {"height": NatureKit.height_of(kind), "radius": NatureMeshes.drawn_radius_of(kind) if NatureKit.has(kind) else 0.5}
@@ -583,6 +609,7 @@ func mesh_for(key: String) -> Mesh:
 
 func _forget_fact(key: String) -> void:
 	_facts.erase(key)
+	_facts_changed = true
 
 func _make_mesh(key: String) -> Mesh:
 	var region: String = key.get_slice("|", 0)
