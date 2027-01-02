@@ -6,7 +6,10 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "No leaf of any crown form, near, middle or far, stands in the library or the hall"}
+topic_plan: "self"
+fast_check: "mallorn_city_smoke"
+deep_check: "a picture of the library from 60 m with the roofs open"
 ---
 
 # FIX.2489 — Lórien: beyond 48 m the simpler mallorn crown reaches into the library and the hall again
