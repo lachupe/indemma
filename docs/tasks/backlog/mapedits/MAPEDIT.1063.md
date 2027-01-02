@@ -14,6 +14,10 @@ worktree: "mume3d-me-cavedoor"
 assignment: {"session": "2e348d3e-1bd7-53f9-a43e-a98404ee970d", "name": "Pull", "machine": "archalpha", "worktree": "mume3d-me-cavedoor", "branch": "mapedit/cave-door-0101", "started": "2027-01-01T05:17:25Z"}
 implementers: ["13927d6c-bc79-4fc5-b259-a0a893c88531", "2e348d3e-1bd7-53f9-a43e-a98404ee970d", "5ca783d7-c4f8-40ba-9cc1-e11b40cb304e", "7c9c9544-631c-59f0-8b4a-404938212f80", "920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedit orphans", "Mapedits", "Pull", "Ten map edits 1227"]
 review: {"reviewer": "independent reviewer of the cave and door", "model": "opus", "day": "2027-01-01", "sha": "012d23674770", "verdict": "hold", "check": ["covered_side_leaf_smoke", "test_side_rim.py"], "remaining": "door part LAND; west cliff: evidence for step 8t, a picture, white streaks", "source": "<storage>/topics/town-reports-1231/REVIEW-CAVE-DOOR.md", "holders": ["independent reviewer of the cave and door"], "topic": {}, "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d"}
+verification: {"visual": "107778 west, 8107 north, 8348 south after the bake: door, frame and cliff"}
+topic_plan: "self"
+fast_check: "covered_side_leaf_smoke, test_side_rim.py"
+deep_check: "the three pictures after the bake"
 ---
 
 # MAPEDIT.1063 — totally missing the door and blocked exit here. rocks are not representing enough
@@ -90,6 +94,11 @@ Outcome / batch / undo / visual acceptance: pending.
 Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): Rocky Hills 107778's closed west side ("The view to the west is blocked by a steeply ascending hillside ... the rock wall") is a hand side line of kind cliff (data/overlays/sides_hand.json, line mapedit1063-rocky-hills-west). Undo: drop that line.
 
 Left 2026-11-19: needs code: its north door to Steep Hillside 107779 is not drawn, a matter for the doors and sides drawing (FIX.375 track). Visual acceptance: pending.
+
+## Acceptance
+
+- At 107778 a door stands in the west side and the way out is seen to be open or shut, not blocked by rock.
+- The rock round it reads as a cliff.
 
 ## Acceptance 2026-11-20: broken
 
