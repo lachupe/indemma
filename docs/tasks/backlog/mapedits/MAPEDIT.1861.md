@@ -10,11 +10,12 @@ verification: {"scenario": "The low hall's slab covers the whole hall, whatever 
 topic_plan: "self"
 fast_check: "tests/test_fornost_baths.py"
 deep_check: "tests/fornost_crowns_smoke.gd"
-implementers: ["bugs-towns"]
 stage: "in-progress"
 branch: "mapedit/towns-bake-0102"
 worktree: "mume3d-bugs-towns-0102"
 assignment: {"session": "bugs-towns", "name": "bugs-towns", "machine": "archalpha", "worktree": "mume3d-bugs-towns-0102", "branch": "mapedit/towns-bake-0102", "started": "2027-01-02T09:17:43Z"}
+implementers: ["bugs-towns"]
+review: {"reviewer": "indemma-reviewer agent (towns)", "model": "claude-opus-5-6", "day": "2027-01-02", "sha": "643d1fd9ab", "verdict": "land", "check": ["test_fornost_baths.py"], "source": "storage/topics/bugfix-0102/towns/review.md", "topic": {}, "recorded_by": "unregistered"}
 ---
 
 # MAPEDIT.1861 — Fornost bath 3915: the roof covers only the west half of the pool
@@ -76,3 +77,14 @@ Seen from outside in the 3919, 119803, 3923 and 3856 overviews; from inside ther
 ## Cause 2027-01-02
 
 tools/house_lab/city_crowns.py cut the low hall's roof where the upstairs bedchamber 102590 stands, as if that room covered the rest. From the street, rooms on storeys above the shown one are not drawn, so the east half lay open. The roof now spans the whole hall, 5 cm under the floor of the room above.
+
+## Independent review 2027-01-02 · 643d1fd9ab · indemma-reviewer agent (towns)
+
+- reviewer: indemma-reviewer agent (towns)
+- model: claude-opus-5-6
+- day: 2027-01-02
+- sha: 643d1fd9ab
+- verdict: land
+- check: test_fornost_baths.py
+- source: storage/topics/bugfix-0102/towns/review.md
+- recorded_by: unregistered
