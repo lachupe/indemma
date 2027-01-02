@@ -6,11 +6,12 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "vertical-0101"
-implementers: ["01a2cf17-7478-7b72-a844-a31a55044b70", "vertical-0101"]
 stage: "in-progress"
 branch: "feat/vertical-pair-0101"
 worktree: "mume3d-vertical-pair"
 assignment: {"session": "vertical-0101", "name": "vertical-0101", "machine": "archalpha", "worktree": "mume3d-vertical-pair", "branch": "feat/vertical-pair-0101", "started": "2027-01-01T14:57:36Z"}
+implementers: ["01a2cf17-7478-7b72-a844-a31a55044b70", "vertical-0101"]
+review: {"reviewer": "Fable review of the review round 0102 (fresh read-only agent)", "model": "Fable 5.2", "day": "2027-01-02", "sha": "a73b509f9e", "verdict": "hold", "remaining": "S2 rules page and its ADR are not written (ADR 0506 still open; the rule in fact is bake/ways/kinds.py derive()); pilots cover 251 of 2,581 pairs, indoor houses only, three pictures fail on sight; the branch does not merge (ceiling_shaft.gd of FEAT.897 owns the shaft) and works in the House kit's ground; an in-memory diff of old against new kind for all pairs; the user's six decisions. Keep the branch as a record, rebuild the half-storey threshold and tools/way_pairs.py on main, drop the rest", "source": "<storage>/topics/reviews-0102/fable-272.md", "holders": ["Fable review of the review round 0102 (fresh read-only agent)"], "topic": {}, "recorded_by": "152358c2-323a-54a0-9d6f-df15eb9a95ad"}
 ---
 
 # FEAT.272 — Ways up and down drawn as real things from the room's words (hole, hatch, ladder, cut steps, tree, well), never a flat decal
@@ -250,3 +251,15 @@ Pilot on feat/vertical-pair-0101 @ 14a8efc22f. Private knowledge findings/vertic
 ## 2027-01-01 · Five paired openings and upper landings
 
 Paired indoor section trial at feat/vertical-pair-0101 @ a73b509f9e. Timber recesses at the upper floor cut, miniature stair pitch and lip, approach checks and bounded landing turn. Private study findings/vertical-0101 @ c85f3633, studies/vertical-2027-01-01/sections.html and sections.md. 32 Godot captures across five pairs. Verified constructed openings on both pilots, synthetic cottage discovery, shut, open, reclose and reset. Direct approach crosses 139 of 163 measured stair cuts, none of 88 ladders. Eleven Python catalogue tests and four uncached Godot suites passed. Keep open for layout trial, blocked approaches, real motion, lining, winding stair and secret art, fresh baked tiles and first look before landing. No release bake or full gate for this pilot.
+
+## Independent review 2027-01-02 · a73b509f9e · Fable review of the review round 0102 (fresh read-only agent)
+
+- reviewer: Fable review of the review round 0102 (fresh read-only agent)
+- model: Fable 5.2
+- day: 2027-01-02
+- sha: a73b509f9e
+- verdict: hold
+- remaining: S2 rules page and its ADR are not written (ADR 0506 still open; the rule in fact is bake/ways/kinds.py derive()); pilots cover 251 of 2,581 pairs, indoor houses only, three pictures fail on sight; the branch does not merge (ceiling_shaft.gd of FEAT.897 owns the shaft) and works in the House kit's ground; an in-memory diff of old against new kind for all pairs; the user's six decisions. Keep the branch as a record, rebuild the half-storey threshold and tools/way_pairs.py on main, drop the rest
+- source: <storage>/topics/reviews-0102/fable-272.md
+- holders: Fable review of the review round 0102 (fresh read-only agent)
+- recorded_by: 152358c2-323a-54a0-9d6f-df15eb9a95ad
