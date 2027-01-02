@@ -2,7 +2,7 @@
 id: "FIX.2560"
 kind: "fix"
 status: "open"
-priority: "P1"
+priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
