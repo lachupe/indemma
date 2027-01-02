@@ -103,6 +103,23 @@ func sea_cliff_checks() -> void:
 			floor_y, floor_top])
 		check(box.position.y <= sea + 0.01, "sea cliff %s %s: its foot at or under the sea (%.2f <= %.2f)" % [id, pair[1],
 			box.position.y, sea])
+		end_checks(view, side)
+
+func end_checks(view: MapRoomView, side: int) -> void:
+	var tangent := Vector3(-view.normals[side].z, 0.0, view.normals[side].x)
+	var found: Dictionary[Vector3i, bool] = face_points(view, side)
+	for end: float in [-1.0, 1.0]:
+		var next: int = SeaCliffs.side_towards(view, tangent * end)
+		if next >= 0 and BakedRooms.on_side(app.catalogue, view.id, "sea_cliff", next):
+			continue
+		var held: int = 0
+		var loose: int = 0
+		for point: Vector3i in found:
+			var along: float = Vector3(point).dot(tangent) * end * 0.01
+			held += int(absf(along - Grid.SIZE * 0.5) <= 0.011)
+			loose += int(along > Grid.SIZE * 0.5 - 0.3 and absf(along - Grid.SIZE * 0.5) > 0.011)
+		check(held >= SeaCliffs.ROWS + 2 and loose == 0, "sea cliff %s %s: its end stands on the seam from the top to the foot (%d points on it, %d off it)" % [
+			view.id, Grid.SIDES[side], held, loose])
 
 func face_points(view: MapRoomView, side: int) -> Dictionary[Vector3i, bool]:
 	var found: Dictionary[Vector3i, bool] = {}
@@ -137,6 +154,7 @@ func sea_corner_checks() -> void:
 		if frame != MapLayout.WORLD:
 			var level: float = FrameLandFile.of(app.catalogue).sea_level(frame) - SpaceRead.floor_in_frame(layout, id, frame)
 			for side: int in [first, second]:
+				end_checks(view, side)
 				var lowest: int = 0
 				for point: Vector3i in face_points(view, side):
 					lowest = mini(lowest, point.y)
