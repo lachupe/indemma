@@ -275,3 +275,7 @@ Logging Shed 118092 to attic 118093. Private knowledge findings/vertical-0101 @ 
 ## 2027-01-02 · House Kit and Moria handoff
 
 User: “Looks great, continue. Align with moria and house kit workers! They might be able to integrate your work right now”. Private knowledge findings/vertical-0101 @9d36892b studies/vertical-2027-01-02/integration.md and precheck.py. House Kit Rivendell owns the decision after house-precheck lands and Combe parent split analysis finishes (861264581389). Delivered rectangles, clear approaches and door constraints cfe8ad96e969. In-memory ways_of and ends_held at c625f2ff3c passed unlined bounds, no real house form checked. Moria handoff 2ed36072f8f0 and 5914f07bc2dd preserves authored routes. No Walker overlap, no game edits, no bake. Keep archived pilot out of main.
+
+## 2027-01-02 · Moria stair measurements
+
+Moria requested the surviving two flights for architectural acceptance (c9353a248936). Delivered e4248df9acb5, storage/moria-m4/landed26/vertical/README.md. Four placed meshes at c625f2ff3c / world 799b9b7677. Centred body passes both directions. Single-file transfer starts losing outside support at 0.80 m. Keep arch soffit, 2.043 m minimum over interpolated route. No shared geometry or lane changes.
