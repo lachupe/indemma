@@ -13,23 +13,17 @@ track: "Bugfixing"
 # FIX.2561 — In a big crowd the death of a creature without a drawn figure still fells a living one of its name
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: the independent review of FIX.2557, 2027-01-02, finding 3; the user's words behind it stand in FIX.2557.
+Outcome: a death line never fells a living creature, also when the dead one had no drawn figure.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- With the dead creature not drawn, its living look-alike stays standing and visible.
+- The kill still gives one notice.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+rooster_death_smoke
 
 ## Decisions and evidence
 
