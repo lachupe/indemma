@@ -1336,7 +1336,7 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 		holder.set_meta("rooms", edge_rooms)
 		var kit_rooms := pieces.inside_rooms(catalogue, edge)
 		if not kit_rooms.is_empty():
-			holder.set_meta(InsideOnly.META, kit_rooms)
+			InsideOnly.tag(holder, kit_rooms)
 			mark_wall(holder, edge_rooms)
 			holder.visible = inside_shows(holder, here, "", undrawn)
 		if lines.has(edge):
@@ -1374,7 +1374,7 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 			continue
 		var upper_rooms := upper_inside(edge_rooms, finishes) if kit_rooms.is_empty() else PackedStringArray()
 		if not upper_rooms.is_empty():
-			holder.set_meta(InsideOnly.META, upper_rooms)
+			InsideOnly.tag(holder, upper_rooms)
 			mark_wall(holder, edge_rooms)
 			holder.visible = inside_shows(holder, here, "", undrawn)
 		var finish: ShaderMaterial = wall_finish(edge, finishes) if kit_rooms.is_empty() else null
@@ -1693,14 +1693,7 @@ static func mark_wall(holder: Node, edge_rooms: PackedStringArray) -> void:
 		holder.set_meta(InsideOnly.WALL, edge_rooms)
 
 static func inside_shows(holder: Node, room: String, standing_in: String = "", undrawn_by: Callable = Callable()) -> bool:
-	return InsideOnly.shows(holder, room, standing_in, undrawn_by)
-
-static func follow_inside(built: Dictionary, room: String, standing_in: String = "", undrawn_by: Callable = Callable()) -> void:
-	for tile: Variant in built:
-		for holder: Node in (built[tile] as Node).get_children():
-			if holder.has_meta(InsideOnly.META) or holder.has_meta(InsideOnly.BLIND):
-				(holder as Node3D).visible = inside_shows(holder, room, standing_in, undrawn_by)
-				InsideOnly.look_again(holder)
+	return InsideOnly.judged(holder, room, standing_in, undrawn_by)
 
 const FADE_OVER: Dictionary[String, Array] = {"tharbad/gate-tower": [Vector3(0.74, 1.0, 1.0), Vector3(1.0, 0.46, 0.32)]}
 const OPEN_FORMS: Dictionary[String, Dictionary] = {"tharbad/gate-tower": {

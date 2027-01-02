@@ -420,22 +420,20 @@ func follow_body(body: String) -> void:
 				affected[tile] = true
 	remask(affected.keys())
 
-var _leaves_for: Array = []
+var _leaves_stale: bool = true
 
 func follow_inside(room: String, standing: String = "", undrawn: Callable = Callable(), lids: int = 0) -> void:
 	_room_now = room if standing.is_empty() else standing
-	if is_inside_tree():
-		var leaves_for: Array = [room, _room_now, lids]
-		InsideOnly.follow(get_tree(), room, _room_now, undrawn, leaves_for != _leaves_for)
-		_leaves_for = leaves_for
 	_kits.undrawn = undrawn
-	if room == _kits.here and _room_now == _kits.standing and lids == _lids:
-		return
-	_lids = lids
-	_kits.here = room
-	_kits.standing = _room_now
-	_fade_key = []
-	SideKitDraw.follow_inside(built, room, _room_now, undrawn)
+	if room != _kits.here or _room_now != _kits.standing or lids != _lids:
+		_lids = lids
+		_kits.here = room
+		_kits.standing = _room_now
+		_fade_key = []
+		_leaves_stale = true
+	if is_inside_tree():
+		InsideOnly.follow(get_tree(), room, _room_now, undrawn, _leaves_stale)
+		_leaves_stale = false
 
 func shows(edge: int) -> bool:
 	return pieces.stands(edge, catalogue) and pieces.drawn_with(edge, catalogue, _body)

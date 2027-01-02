@@ -180,15 +180,18 @@ static func roofed(catalogue: MapCatalogue, room: String) -> PackedStringArray:
 	rooms.append_array(SidePieces.taken_off_with(catalogue, own))
 	return rooms
 
-static func follow(tree: SceneTree, room: String, standing: String = "", undrawn: Callable = Callable(), whole: bool = true) -> void:
+static func judged(leaf: Node, room: String, standing: String = "", undrawn: Callable = Callable()) -> bool:
 	var here: String = room if standing.is_empty() else standing
+	return shows(leaf, here if leaf.has_meta(WayObject.LEAF_KIND) or leaf.has_meta(STANDING) else room, here, undrawn)
+
+static func follow(tree: SceneTree, room: String, standing: String = "", undrawn: Callable = Callable(), whole: bool = true) -> void:
 	var changed: Array[Node] = tree.get_nodes_in_group(CHANGED)
 	for leaf: Node in changed:
 		leaf.remove_from_group(CHANGED)
-	var judged: Array[Node] = tree.get_nodes_in_group(LEAVES) if whole else changed
-	for leaf: Node in judged:
+	var leaves: Array[Node] = tree.get_nodes_in_group(LEAVES) if whole else changed
+	for leaf: Node in leaves:
 		if not leaf.is_in_group(LEAVES):
 			continue
-		var shown: bool = shows(leaf, here if leaf.has_meta(WayObject.LEAF_KIND) or leaf.has_meta(STANDING) else room, here, undrawn)
+		var shown: bool = judged(leaf, room, standing, undrawn)
 		if (leaf as Node3D).visible != shown:
 			(leaf as Node3D).visible = shown
