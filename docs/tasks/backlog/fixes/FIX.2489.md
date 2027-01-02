@@ -5,11 +5,16 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "bugs-lorien"
 verification: {"scenario": "No leaf of any crown form, near, middle or far, stands in the library or the hall"}
 topic_plan: "self"
 fast_check: "mallorn_city_smoke"
 deep_check: "a picture of the library from 60 m with the roofs open"
+implementers: ["5c235dbf-c890-43d7-a356-d05fe72d88a6", "bugs-lorien"]
+stage: "in-progress"
+branch: "fix/lorien-nobake-0102"
+worktree: "mume3d-bugs-lorien-0102"
+assignment: {"session": "5c235dbf-c890-43d7-a356-d05fe72d88a6", "name": "bugs-lorien", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-bugs-lorien-0102", "branch": "fix/lorien-nobake-0102", "started": "2027-01-02T11:12:19Z"}
 ---
 
 # FIX.2489 — Lórien: beyond 48 m the simpler mallorn crown reaches into the library and the hall again
