@@ -272,7 +272,7 @@ static func fire_place(catalogue: MapCatalogue, room: String, kind: String) -> V
 	var hearth := TypedRead.dict(plan_of(catalogue, room), HEARTH)
 	var at := TypedRead.arr(hearth, "at")
 	var place := Vector3(TypedRead.num_of(at[0]), 0.0, TypedRead.num_of(at[1]))
-	if kind == STOVE:
+	if kind == STOVE and not hearth.has("stove_depth"):
 		place += RectIndex.side_normal(Grid.SIDES.find(TypedRead.text(hearth, "side"))) * STOVE_BACK
 	var dims := catalogue.layout.dims_of(room) if catalogue.layout != null else Vector2.ONE
 	return place / Vector3(dims.x, 1.0, dims.y)
@@ -287,13 +287,25 @@ static func chimney_box(plan: Dictionary) -> AABB:
 	return AABB()
 
 static func raise_pipe(catalogue: MapCatalogue, room: String, group: Node3D, items: Array[Dictionary]) -> void:
-	var chimney := chimney_box(plan_of(catalogue, room))
-	if not chimney.has_volume() or fire_of(items) != STOVE:
+	var plan := plan_of(catalogue, room)
+	var chimney := chimney_box(plan)
+	var fitted := TypedRead.dict(plan, HEARTH).has("stove_depth")
+	if not chimney.has_volume() or (not fitted and fire_of(items) != STOVE):
 		return
 	for holder: Node in group.get_children():
 		if str(holder.get_meta("kind", "")) != STOVE:
 			continue
 		var stove := holder as Node3D
+		if fitted and stove.has_meta("exact"):
+			# The broad clay stove has its own crown. Continue its central flue into the stack.
+			var extent: AABB = stove.get_meta("extent")
+			var bottom := extent.end.y - 0.03 / stove.scale.y
+			var top := (chimney.position.y + PIPE_IN - stove.position.y) / stove.scale.y
+			if top > bottom and not stove.has_node("Flue"):
+				var half := 0.26 / stove.scale.x
+				var flue := AABB(Vector3(-half, bottom, -half), Vector3(half * 2.0, top - bottom, half * 2.0))
+				HouseKitCrown.add_course(stove, "Flue", [flue], MaterialLibrary.standard(Color("593a2e"), 0.9))
+			continue
 		for view: Node in stove.get_children():
 			if view is RoomObjectView:
 				ObjectVariety.raise_stove_pipe(view as RoomObjectView, (chimney.position.y + PIPE_IN - stove.position.y) / stove.scale.y)
@@ -346,14 +358,24 @@ static func gather(catalogue: MapCatalogue, room: String, group: Node3D, records
 	var plan := plan_of(catalogue, room)
 	if not TypedRead.flag(plan, BuildingIndex.SMALL):
 		return
+	# A fitted stove is measured from the inside wall already, unlike ordinary floor items.
+	var fitted := TypedRead.dict(plan, HEARTH).has("stove_depth")
+	var seat := fire_place(catalogue, room, STOVE) if fitted else Vector3.ZERO
 	for piece: Node in group.get_children():
 		if piece is Node3D and not piece.has_meta("art"):
-			(piece as Node3D).position = drawn_in(plan, (piece as Node3D).position)
+			var at := (piece as Node3D).position
+			if fitted and piece.get_meta("kind", "") == STOVE and piece.has_meta("exact"):
+				(piece as Node3D).position = Vector3(seat.x, at.y, seat.z)
+			else:
+				(piece as Node3D).position = drawn_in(plan, at)
 	for record: Dictionary in records:
 		if record.has("art"):
 			continue
 		var at: Vector3 = record["position"]
-		record["position"] = drawn_in(plan, at)
+		if fitted and record.get("kind") == STOVE and record.get("exact", false):
+			record["position"] = Vector3(seat.x, at.y, seat.z)
+		else:
+			record["position"] = drawn_in(plan, at)
 
 static func drawn_in(plan: Dictionary, at: Vector3) -> Vector3:
 	return Vector3(nearer(at.x, line_in_room(plan, Vector3(signf(at.x), 0.0, 0.0))), at.y, nearer(at.z, line_in_room(plan, Vector3(0.0, 0.0, signf(at.z)))))

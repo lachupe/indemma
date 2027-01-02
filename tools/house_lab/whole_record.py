@@ -100,6 +100,7 @@ FIELDS: dict[str, tuple[Callable[[object], bool], str]] = {
     "trough": (lambda value: isinstance(value, dict) and set(value) == {"at", "long"} and isinstance(value["at"], list) and len(value["at"]) == 2 and all(map(number, value["at"])) and number(value["long"]) and value["long"] > 0, "a place `at` and how `long` it is"),
     "shutters": one_of("", *P.PAINTS),
     "hearth": SIDE,
+    "stove_depth": METRES,
     "chimney": SIDE,
     "shelves": SIDE,
     "work_bay": SIDE,
@@ -169,6 +170,8 @@ def checked(room: str, form: dict, text_of: Callable[[str], str] | None = None) 
         raise refused(room, "trunk_tables", form["trunk_tables"]["is"], "no trunk stands in the wall to cut them from")
     if "windows" in form and "window_shape" in form and ("shape" in form["windows"] or any(isinstance(said, dict) and "shape" in said for said in form["windows"]["is"].values())):
         raise refused(room, "window_shape", form["window_shape"]["is"], "windows already says the shape")
+    if "stove_depth" in form and "hearth" not in form:
+        raise refused(room, "stove_depth", form["stove_depth"]["is"], "the stove needs a hearth")
     if "chimney" in form and form["chimney"]["is"] == form.get("hearth", {}).get("is"):
         raise refused(room, "chimney", form["chimney"]["is"], "the hearth of this wall has its own")
     if isinstance(form.get("roof_cover", {}).get("is"), dict) and form.get("wall_pattern", {}).get("is") in ("patched", "squared"):

@@ -1315,6 +1315,7 @@
    "ridge": {"is": "along the door", "ours": "the eave runs over the doorway"},
    "windows": {"is": {"north": {"count": 1, "shape": "square"}, "south": {"count": 1, "shape": "square"}}, "ours": "one small light on each free wall; the stove has the east"},
    "door": {"is": "house", "words": "as soon as leaving the doorway"},
+   "stove_depth": {"is": 2.4, "drawn": "the large clay stove against the inside wall is 2.4 m deep, with the flue on its crown"},
    "hearth": {"is": "east", "drawn": "the room draws a stove, which needs a chimney; the wall across from the way in is the last thing one comes to"},
    "shutters": {"is": "dark_brown", "ours": "a stained shutter"},
    "not_shown": [{"words": "a clothes line threatens to decapitate anyone taller than a hobbit", "why": "the line, the table and the chairs are props of the room"}]

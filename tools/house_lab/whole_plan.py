@@ -279,7 +279,7 @@ def fixture_of(name: str, form: dict, body: Body, front: str, ways: list[Way], k
     hearth = choice(form, "hearth", "")
     chimney = None
     if hearth:
-        x, z = hearth_at(form, body, STACK_IN)
+        x, z = hearth_at(form, body, WALL + choice(form, "stove_depth") / 2 if "stove_depth" in form else STACK_IN)
         chimney = (exact(x + body.west), exact(z + body.north))
     axis = ridge_of(form, front)
     material = board_of(wall["material"])
@@ -598,7 +598,10 @@ def inside(room: str, size: tuple[float, float], ways: list[Way], kept: list[Way
                 row["view"] = view
                 row["plains"] = choice(form, "plains", False)
     if "hearth" in form:
-        found["hearth"] = {"side": form["hearth"]["is"], "at": [round(v, 2) for v in hearth_at(form, body, HEARTH_IN + WALL - STANDS_OUT)]}
+        inset = WALL + choice(form, "stove_depth") / 2 if "stove_depth" in form else HEARTH_IN + WALL - STANDS_OUT
+        found["hearth"] = {"side": form["hearth"]["is"], "at": [round(v, 2) for v in hearth_at(form, body, inset)]}
+        if "stove_depth" in form:
+            found["hearth"]["stove_depth"] = choice(form, "stove_depth")
     if "shelves" in form:
         found["shelves"] = form["shelves"]["is"]
     if "bare_earth" in form:
