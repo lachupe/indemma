@@ -5,12 +5,17 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "House Kit Worker"
 track: "House kit"
 verification: {"scenario": "In rooms 79996-79999, 80000, 80002 and 80003 each column the words call black, basalt or sable is the dark stacked pillar, foot on the floor and head in the vault by measurement"}
 topic_plan: "self"
 fast_check: "headless column smoke: a single and a set column of a kit hall use the same stacked parts"
 deep_check: "landing gate; whole-room look after the next package"
+implementers: ["House Kit Worker", "eb7dd2b7-7266-4e57-be98-6f3921c7e01c"]
+stage: "in-progress"
+branch: "fix/weathertop-columns-0102"
+worktree: "mume3d-hk-columns"
+assignment: {"session": "eb7dd2b7-7266-4e57-be98-6f3921c7e01c", "name": "House Kit Worker", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-hk-columns", "branch": "fix/weathertop-columns-0102", "started": "2027-01-02T03:21:03Z"}
 ---
 
 # FIX.2534 — Weathertop's Great Hall: its black basalt columns stand pale and stretched
