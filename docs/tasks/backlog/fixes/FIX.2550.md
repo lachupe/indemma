@@ -40,3 +40,7 @@ Rule to hold: whether growth may stand at a point is asked of the drawn water, b
 ## Validation
 
 tests/forest_filler_smoke.gd; one view of 7131 from above, looking south-west. No bake.
+
+## Note 2027-01-02
+
+Correction 2027-01-02: the filler did not plant the pine at 7131 and its water rule is withdrawn (8a774f5845): its test stays green without it. Hiding one layer at a time shows the pine belongs to the rooms layer: it is the tree of the WATER room 7134 (words: under the pine forest). Cause: PropLand.on_water() guesses a river room's bank from its painted rim and never asks the drawn water, while logs (FIX.1900) already ask it through FloatingGrid.wet_at().
