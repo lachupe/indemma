@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Cause as read, 2027-01-02
+
+Found by bugs-lorien while drawing FIX.2538; filed on the lead session's word. CityBatches.stream() (src/runtime/world/city_batches.gd) lays each strip's triangles so that their underside faces up, for a line that runs west to east, so the water shader takes its not-FRONT_FACING branch: a paler colour and 0.6 opacity in place of 0.9 to 0.97. CityBatches.river() uses the same order, so the far river is to be checked too. Seen: the fosse's bed shows brown through the water in storage/topics/bugfix-0102/lorien/outlet/shots/before-outside.png. NOT yet proved: the next trial run of FIX.2538 draws the fosse as it is (trial-*) and turned (fosse-*). Wanted: the top side of every water sheet of the city faces up, held by a rule test on the triangles of every sheet. No bake. It changes the look of the whole fosse. Not in the branch of FIX.2538.
