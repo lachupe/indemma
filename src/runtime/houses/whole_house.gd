@@ -297,7 +297,6 @@ static func raise_pipe(catalogue: MapCatalogue, room: String, group: Node3D, ite
 			continue
 		var stove := holder as Node3D
 		if fitted and stove.has_meta("exact"):
-			# The broad clay stove has its own crown. Continue its central flue into the stack.
 			var extent: AABB = stove.get_meta("extent")
 			var bottom := extent.end.y - 0.03 / stove.scale.y
 			var top := (chimney.position.y + PIPE_IN - stove.position.y) / stove.scale.y
@@ -358,7 +357,6 @@ static func gather(catalogue: MapCatalogue, room: String, group: Node3D, records
 	var plan := plan_of(catalogue, room)
 	if not TypedRead.flag(plan, BuildingIndex.SMALL):
 		return
-	# A fitted stove is measured from the inside wall already, unlike ordinary floor items.
 	var fitted := TypedRead.dict(plan, HEARTH).has("stove_depth")
 	var seat := fire_place(catalogue, room, STOVE) if fitted else Vector3.ZERO
 	for piece: Node in group.get_children():
