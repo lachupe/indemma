@@ -6,7 +6,10 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "An incapacitated animal lies on the ground"}
+topic_plan: "self"
+fast_check: "combat_smoke"
+deep_check: "rooster_death_smoke, occupant_bodies_smoke, riding_smoke"
 ---
 
 # FIX.2565 — Dying and incapacitated animals stand on their feet: their lying pose borrows a standing clip
