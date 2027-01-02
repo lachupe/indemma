@@ -6,7 +6,10 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "The first wall cuts on workers do not crash"}
+topic_plan: "self"
+fast_check: "kit_box_piece_smoke"
+deep_check: "side_draw_smoke, wall_kits_smoke, way_object_rows_smoke"
 ---
 
 # FIX.2576 — The game can crash (signal 11) when a wall piece is cut on a background thread as a room loads
