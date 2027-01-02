@@ -4,6 +4,8 @@ extends Node3D
 var file: TileStore = null
 var _built: Dictionary[String, Node3D] = {}
 var _asked: Dictionary[String, bool] = {}
+var _unmade: Dictionary[Vector3i, String] = {}
+var _unmade_stale: bool = true
 var _jobs := JobQueue.new()
 var _shown: Array = []
 var _holes_for: Array = []
@@ -63,6 +65,7 @@ func follow(shells: TileStore, frame: String, own: Array[int], origin: Vector3i,
 	var state: Array = [frame, storeys, origin]
 	if changed or state != _shown:
 		_shown = state.duplicate(true)
+		_unmade_stale = true
 		place_all()
 	if file != null and file.frames.has(frame):
 		var fill: RoomFill = RoomFill.of(window.catalogue) if window != null and window.catalogue != null else null
@@ -85,32 +88,47 @@ func place(key: String) -> void:
 	_built[key].visible = cut[0] == str(_shown[0]) and storey in storeys
 	_built[key].position = Vector3(-origin.x * Grid.SIZE, (storey - origin.z) * Grid.LEVEL_HEIGHT, origin.y * Grid.SIZE)
 
-func ask_near(frame: String, storeys: Array[int], at: Vector3, fill: RoomFill = null) -> void:
+func list_unmade(frame: String, storeys: Array[int]) -> void:
+	_unmade_stale = false
+	_unmade.clear()
 	var rows: Dictionary = file.frames[frame]["storeys"]
-	var wanted: Array = []
 	for storey: int in storeys:
 		var cells: Dictionary = rows.get(str(storey), {})
 		for cell: String in cells:
 			var key: String = "%s|%d|%s" % [frame, storey, cell]
-			if _built.has(key) or _asked.has(key):
-				continue
-			var tx: int = cell.get_slice(",", 0).to_int()
-			var tz: int = cell.get_slice(",", 1).to_int()
-			var off := Vector2(maxf(maxf(tx * file.tile - at.x, at.x - (tx + 1) * file.tile), 0.0),
-				maxf(maxf(tz * file.tile - at.z, at.z - (tz + 1) * file.tile), 0.0))
-			if off.length() > LOAD_REACH:
-				continue
-			var ready: Array = fill.shell_meshes(key) if fill != null else []
-			if not ready.is_empty():
-				attach(ready, key)
-			else:
-				wanted.append([off.length_squared(), key, cells[cell]])
-	if _asked.size() >= ASKED_MOST:
+			if not _built.has(key) and not _asked.has(key):
+				_unmade[Vector3i(cell.get_slice(",", 0).to_int(), cell.get_slice(",", 1).to_int(), storey)] = cell
+
+func ask_near(frame: String, storeys: Array[int], at: Vector3, fill: RoomFill = null) -> void:
+	if _unmade_stale:
+		list_unmade(frame, storeys)
+	if _unmade.is_empty():
 		return
-	wanted.sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) < float(b[0]))
-	for row: Array in wanted.slice(0, ASKED_MOST - _asked.size()):
-		_asked[row[1]] = true
-		_jobs.run(&"cave_shell", _jobs.stamp(&"cave_shell"), CaveShellMeshes.batches_of.bind(file, row[2]), take_up.bind(str(row[1])))
+	var rows: Dictionary = file.frames[frame]["storeys"]
+	var wanted: Array = []
+	var made: Array[Vector3i] = []
+	for tile: Vector3i in _unmade:
+		var off := Vector2(maxf(maxf(tile.x * file.tile - at.x, at.x - (tile.x + 1) * file.tile), 0.0),
+			maxf(maxf(tile.y * file.tile - at.z, at.z - (tile.y + 1) * file.tile), 0.0))
+		if off.length() > LOAD_REACH:
+			continue
+		var cell: String = _unmade[tile]
+		var key: String = "%s|%d|%s" % [frame, tile.z, cell]
+		var ready: Array = fill.shell_meshes(key) if fill != null else []
+		if not ready.is_empty():
+			attach(ready, key)
+			made.append(tile)
+		else:
+			var cells: Dictionary = rows[str(tile.z)]
+			wanted.append([off.length_squared(), key, cells[cell], tile])
+	if _asked.size() < ASKED_MOST:
+		wanted.sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) < float(b[0]))
+		for row: Array in wanted.slice(0, ASKED_MOST - _asked.size()):
+			_asked[row[1]] = true
+			_jobs.run(&"cave_shell", _jobs.stamp(&"cave_shell"), CaveShellMeshes.batches_of.bind(file, row[2]), take_up.bind(str(row[1])))
+			made.append(row[3])
+	for tile: Vector3i in made:
+		_unmade.erase(tile)
 
 func stand_parapets(frame: String, storeys: Array[int]) -> void:
 	var rows: Dictionary = TypedRead.dict(file.frames[frame], "parapets")
@@ -265,6 +283,7 @@ func dress(meshes: Array, colour: String) -> void:
 
 func take_up(batches: Variant, key: String) -> void:
 	if not _asked.erase(key) or not batches is Array:
+		_unmade_stale = true
 		return
 	attach(CaveShellMeshes.meshes_of(batches), key)
 
@@ -332,6 +351,7 @@ func material_for(batch: int, colour: String) -> Material:
 	return material_of(colour)
 
 func forget(frame: String) -> void:
+	_unmade_stale = true
 	_formations.forget(frame)
 	_secrets.forget(frame)
 	for key: String in _asked.keys():
