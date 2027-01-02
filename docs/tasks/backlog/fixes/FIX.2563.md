@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixes"
 verification: {"test": "selection_target_smoke: Y and a name select that figure"}
 topic_plan: "self"
 fast_check: "tests/selection_target_smoke.gd"
 deep_check: "landing gate"
+implementers: ["Bugfixes", "ff9fa78b-5f42-53b0-a09d-bdf550cc413f"]
+stage: "in-progress"
+branch: "fix/death-and-unlisted-0102"
+worktree: "mume3d-bf-session-0102"
+assignment: {"session": "ff9fa78b-5f42-53b0-a09d-bdf550cc413f", "name": "Bugfixes", "machine": "archalpha", "worktree": "mume3d-bf-session-0102", "branch": "fix/death-and-unlisted-0102", "started": "2027-01-02T12:33:27Z"}
 ---
 
 # FIX.2563 — The target key (Y) writes only $target and sets no target
