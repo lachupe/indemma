@@ -5,11 +5,16 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "bugs-lorien"
 verification: {"scenario": "no upright brown face on the banks"}
 topic_plan: "self"
 fast_check: "test_hillside"
 deep_check: "pictures at 21959 and 21966 after the bake"
+implementers: ["5c235dbf-c890-43d7-a356-d05fe72d88a6", "bugs-lorien"]
+stage: "in-progress"
+branch: "mapedit/lorien-bake-0102"
+worktree: "mume3d-bugs-lorien-0102"
+assignment: {"session": "5c235dbf-c890-43d7-a356-d05fe72d88a6", "name": "bugs-lorien", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-bugs-lorien-0102", "branch": "mapedit/lorien-bake-0102", "started": "2027-01-02T12:24:09Z"}
 ---
 
 # FIX.2537 — The garden stream of Caras Galadhon has square stepped banks with brown cut faces beside the bridge 21966
