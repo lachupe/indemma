@@ -31,13 +31,18 @@ const KINDS: Dictionary = {
 	"campfire": {"sparks": 10, "smoke": 6, "glow": 0.14, "halo": 2.2, "speed": 0.95, "body": 0.85},
 	"brazier": {"sparks": 7, "smoke": 3, "glow": 0.12, "halo": 2.2, "speed": 1.1, "body": 0.95},
 }
-## How far away each part is still drawn, in world units: the flame far enough to mark a fire on the
-## map at room framing, its sparks, smoke and glow only close in.
 const FLAME_REACH: float = 110.0
 const SPARK_REACH: float = 45.0
 const SMOKE_REACH: float = 60.0
 const GLOW_REACH: float = 70.0
 
+const EMITTERS: StringName = &"fire_emitters"
+const EMITTER_MARGIN: float = 32.0
+const EYE_STEP: float = 4.0
+const FOLLOW_MSEC: int = 500
+
+static var _followed_at := Vector3.INF
+static var _followed_msec: int = 0
 static var _flames: Dictionary[String, ShaderMaterial] = {}
 static var _quad: QuadMesh
 static var _dots: Dictionary[String, QuadMesh] = {}
@@ -64,6 +69,27 @@ static func warm_drawn() -> Array[Dictionary]:
 	for fire_kind: String in KINDS:
 		drawn.append({"piece": make(fire_kind, 1.0, 1.0)})
 	return drawn
+
+static func follow(eye: Camera3D) -> void:
+	if eye == null:
+		return
+	var at: Vector3 = eye.global_position
+	var now: int = Time.get_ticks_msec()
+	if now - _followed_msec < FOLLOW_MSEC and at.distance_squared_to(_followed_at) < EYE_STEP * EYE_STEP:
+		return
+	_followed_at = at
+	_followed_msec = now
+	var seen: Viewport = eye.get_viewport()
+	for node: Node in eye.get_tree().get_nodes_in_group(EMITTERS):
+		var emitter := node as CPUParticles3D
+		if emitter.get_viewport() != seen:
+			continue
+		var near: bool = emitter.global_position.distance_to(at) <= emitter.visibility_range_end + EMITTER_MARGIN
+		if near == emitter.visible:
+			continue
+		emitter.visible = near
+		if near:
+			emitter.restart()
 
 func build(fire_kind: String, width: float, height: float) -> void:
 	kind = fire_kind if KINDS.has(fire_kind) else "torch"
@@ -99,7 +125,6 @@ func add_glow(across: float, at: float, strength: float) -> void:
 	DrawReach.camera_end(glow, GLOW_REACH)
 	add_child(glow)
 
-## Sparks thrown up off the flame, each a speck that rises, slows and dies out red.
 func add_sparks(count: int, width: float, height: float) -> void:
 	var sparks := CPUParticles3D.new()
 	sparks.name = "Sparks"
@@ -118,8 +143,6 @@ func add_sparks(count: int, width: float, height: float) -> void:
 	sparks.gravity = Vector3(0.0, -height * 0.25, 0.0)
 	sparks.damping_min = height * 0.4
 	sparks.damping_max = height * 0.9
-	# The size is the quad's own: the scale a particle is given is not applied to a billboarded one in
-	# the Compatibility renderer, and sparks drawn at a unit across were a blaze of light round the fire.
 	sparks.scale_amount_min = 0.6
 	sparks.scale_amount_max = 1.0
 	sparks.color_ramp = spark_ramp()
@@ -127,9 +150,9 @@ func add_sparks(count: int, width: float, height: float) -> void:
 	sparks.material_override = spark_material()
 	DrawReach.none(sparks)
 	DrawReach.camera_end(sparks, SPARK_REACH)
+	sparks.add_to_group(EMITTERS)
 	add_child(sparks)
 
-## A thin smoke rising off the top of the flame, spreading and thinning as it goes.
 func add_smoke(count: int, width: float, height: float) -> void:
 	var smoke := CPUParticles3D.new()
 	smoke.name = "Smoke"
@@ -160,6 +183,7 @@ func add_smoke(count: int, width: float, height: float) -> void:
 	smoke.material_override = smoke_material()
 	DrawReach.none(smoke)
 	DrawReach.camera_end(smoke, SMOKE_REACH)
+	smoke.add_to_group(EMITTERS)
 	add_child(smoke)
 
 # -- Shared pieces ----------------------------------------------------------------------------------

@@ -893,6 +893,7 @@ func process_frame_work(delta: float) -> void:
 		input_controller._context_button = MOUSE_BUTTON_NONE
 	var eye: Camera3D = get_viewport().get_camera_3d()
 	texture_stream.tick(eye)
+	FireView.follow(eye)
 	var heading: float = NAN
 	if eye != null:
 		var ahead: Vector3 = -eye.global_transform.basis.z
