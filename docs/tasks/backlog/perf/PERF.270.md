@@ -80,3 +80,7 @@ Handed over 2026-12-31: perf/270-wall-facts-1231 @ 0e863b0035. Follows: perf/270
 ## Note 2026-12-31
 
 Handed over 2026-12-31: perf/270-first-view-1231 @ 26c5db4d53 (contains perf/270-wall-facts-1231), gate 21 of 21. Owed after landing: a laptop log of one start (Room floors, first view's frame, prop shapes).
+
+## Note 2027-01-02 (startup prep landed)
+
+Landed on main (52a67ade7f / 3ea7e1d927, branch perf/270-startup-prep-0102 @ c1f2222009, runtime only, no bake): (1) preloaded TreeFoliage.files() in StartupWatch.played_files() to eliminate the 5 late leaf-crown .res reads (MODELS_LATE); (2) renamed the tiles stage display label from 'Room floors' to 'Preparing world' with live RoomFill.phase_label() sub-stages in StartupWatch and LoadingPanel; (3) added GpuReadback.source_arrays/add_held_owned/surface_triangles and offloaded PropPrefabs.merged_arrays() and FloorClear.tops() triangle scans onto parallel worker fan-outs in PropsAhead (plus laid_mound tops). Handover for Fable session: storage/topics/startup-prep-0102/HANDOVER.md. Owed after bake0102 (BAKE.207) lands: one fresh edit-machine startup.jsonl measurement to verify total wall and main-thread reduction and decide if pieces (5-13 s) or looks (1.5-4 s) need follow-up tickets.
