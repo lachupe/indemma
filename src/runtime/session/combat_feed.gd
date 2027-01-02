@@ -142,12 +142,18 @@ func listen(link: MumeLink) -> void:
 
 var thrown: bool = false
 
+const DEATH_CRY: String = "death cry"
+
+var _cried: String = ""
+
 func receive(_package: String, payload: Variant) -> void:
 	if not payload is Dictionary:
 		return
 	var event: Dictionary = payload
 	var phase: String = str(event.get("phase", ""))
 	var actor: String = str(event.get("actor", ""))
+	var cried: String = _cried
+	_cried = ""
 	match str(event.get("kind", "")):
 		Protocol.COMBAT_KIND_BLOW:
 			if phase == "attempt" and str(event.get("detail", "")) in RANGED_READY:
@@ -216,6 +222,10 @@ func receive(_package: String, payload: Variant) -> void:
 		Protocol.COMBAT_KIND_EXPERIENCE:
 			return
 		Protocol.COMBAT_KIND_DEATH:
+			if TypedRead.text(event, "text").contains(DEATH_CRY):
+				_cried = actor.to_lower()
+			elif not cried.is_empty() and actor.to_lower() == cried:
+				return
 			death.emit(event)
 			if is_you(actor):
 				you_died.emit(event)

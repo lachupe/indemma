@@ -20,6 +20,7 @@ func run() -> void:
 	fail_on_signal_errors = true
 	await fallback_checks()
 	await death_order_checks()
+	await twin_checks()
 	print("rooster death smoke %s" % ("FAILED" if failed else "OK"))
 	end_test(1 if failed else 0)
 
@@ -52,6 +53,55 @@ func fallback_checks() -> void:
 	view.queue_free()
 	knight.queue_free()
 	await process_frame
+
+func twin_checks() -> void:
+	var link := MumeLink.new()
+	var chars := RoomChars.new()
+	chars.listen(link)
+	var feed := CombatFeed.new()
+	feed.listen(link)
+	var vitals := CharVitals.new()
+	var occupants := RoomOccupants.new()
+	root.add_child(occupants)
+	occupants.bind(chars)
+	var actor := EntityView.new()
+	root.add_child(actor)
+	var director := CombatDirector.new()
+	root.add_child(director)
+	director.bind(feed, vitals, chars, occupants, actor)
+	occupants.set_anchor(Vector3.ZERO)
+	occupants.set_viewer(Vector3(0, 0, 4), Vector3(0, 0, -1), true, Rect2(-8, -8, 16, 16))
+	link.receive('Room.Info {"area":"the Old East Road","name":"Plateau on the Plains","id":16291270}')
+	link.receive('Room.Chars.Set [{"id":5,"name":"black wolf","fighting":"you","flags":["opponent"],"position":"fighting","type":"npc"},' +
+		'{"id":3,"name":"black wolf","fighting":"you","position":"fighting","type":"npc"},' +
+		'{"id":2,"name":"black wolf","fighting":"you","position":"fighting","type":"npc"}]')
+	var deaths: Array[String] = []
+	feed.death.connect(func(event: Dictionary) -> void: deaths.append(str(event["text"])))
+	var dying: EntityView = occupants.views[5]
+	var living: EntityView = occupants.views[3]
+	link.receive("Room.Chars.Remove 5")
+	link.receive('MMapper.Combat.Event {"actor":"a black wolf","kind":"death","text":"You hear a black wolf\'s death cry as it collapses."}')
+	link.receive('MMapper.Combat.Event {"actor":"A black wolf","kind":"death","text":"A black wolf is dead! R.I.P."}')
+	check(deaths.size() == 1, "a death cry and its R.I.P. are one death: %s" % str(deaths))
+	check(dying.target() == "die" and occupants.corpses.of_view(dying) != null, "the wolf taken out lies dead")
+	check(occupants.views.get(3) == living and living.target() != "die" and not occupants.is_dead(3) and occupants.corpses.of_view(living) == null,
+		"its living twin still stands and fights")
+	await create_timer(RoomOccupants.DEAD_LINGER_SECONDS + RoomOccupants.UNSEEN_FADE_SECONDS + 0.2).timeout
+	check(is_instance_valid(living) and living.target() != "die" and is_zero_approx(living.fade), "and stays in sight")
+	link.receive("Room.Chars.Remove 3")
+	link.receive("Room.Chars.Remove 2")
+	for _each: int in range(2):
+		link.receive('MMapper.Combat.Event {"actor":"a black wolf","kind":"death","text":"You hear a black wolf\'s death cry as it collapses."}')
+		link.receive('MMapper.Combat.Event {"actor":"A black wolf","kind":"death","text":"A black wolf is dead! R.I.P."}')
+	check(deaths.size() == 3, "two twins dying together are two deaths: %d" % deaths.size())
+	occupants.queue_free()
+	director.queue_free()
+	actor.queue_free()
+	await process_frame
+	feed.free()
+	chars.free()
+	vitals.free()
+	link.free()
 
 func death_order_checks() -> void:
 	var link := MumeLink.new()
