@@ -366,8 +366,9 @@ func check_variables_files_dirty_guard() -> void:
 	settings.open(SettingsWindow.VARIABLES)
 	await settle(2)
 	vars_page = app.commands.variables_page
-	vars_page.ref_toggle.pressed.emit()
-	await settle(1)
+	if not vars_page.ref_well.visible:
+		vars_page.ref_toggle.pressed.emit()
+		await settle(1)
 	check(vars_page.ref_well.visible and vars_page.ref_values.has("selected") and vars_page.ref_values.has("effort")
 		and "selected" in CommandCodeBox.BUILTIN_VARS and "effort" in CommandCodeBox.BUILTIN_VARS,
 		"Variables reference and CommandCodeBox expose FEAT.942 selected and effort variables")
