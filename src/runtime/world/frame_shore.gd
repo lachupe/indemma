@@ -33,7 +33,7 @@ static func contour(corners: PackedFloat32Array, heights: PackedFloat32Array, ki
 			var natural := is_finite(level)
 			for n: int in round_corner:
 				if waters[n] == 0:
-					if kinds[n] != FrameLandFile.OPEN or heights[n] < lowest or heights[n] > level + spacing * 0.5:
+					if kinds[n] != FrameLandFile.OPEN or heights[n] < lowest or heights[n] > level + FrameLand.slope_most(spacing):
 						natural = false
 				elif kinds[n] != FrameLandFile.WATER:
 					natural = false
