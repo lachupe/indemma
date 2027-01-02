@@ -42,3 +42,7 @@ Cause: no side of the meadow was on the sea's hand list, so the land's own step 
 ## Review, 2027-01-02
 
 An independent review of fa6e3dbe3b found no code fault and holds the landing for the proof: side_kinds_smoke green and, after the bake, 1831 from above with no land face showing through. Branch now @ a632cb7d73. The pale slab is the land's own face in the chalk family; the cliff is drawn in the cliff rock's tone when heights.json has no chalk face for the room. 1815 and 1816 name a low stone wall along the coast: nothing distinct was drawn for it on their north sides before, and the cliff's edge rocks stand there now; 1815's south side keeps its course.
+
+## Before and after the landing, 2027-01-02
+
+Agreed with the reviewer. Before: side_kinds_smoke green, and the cover measurement (job rock-cliff, storage/topics/bugfix-0102/rock/cover.gd) with no bare face left on the seven sides and the two western corners of 1831, seen straight on, aslant and from above. After the bake, named as remaining in the verdict so the ticket stays open: all seven sides hold sea_cliff in the bake and the smoke looks at both corners of 1831; 1831 from above and from the causeway at eye level, with tone and the meeting at grass and water. Left as a note by the lead, not built: the low stone wall 1815 and 1816 name along the coast.
