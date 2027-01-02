@@ -202,6 +202,23 @@
 			]
 		},
 		{
+			"id": "house-timber-window",
+			"name": "Deep timber window of the ordinary whole houses",
+			"author": "Project geometry from tools/house_lab/timber_window.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/timber-window.glb",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2027-01-02",
+			"notes": [
+				"Original geometry, no picture: it wears the rough_wood scan of the house materials. Regenerate with python3 -m tools.house_lab.timber_window."
+			]
+		},
+		{
 			"id": "alkarambar",
 			"name": "Alkarambar marble doors, columns and sanctuary carvings",
 			"author": "Project geometry from tools/house_lab/alkarambar_parts.py",

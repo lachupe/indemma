@@ -32,6 +32,7 @@
   "113698": {
    "key": "mume:15571698",
    "kind": {"is": "farmhouse", "words": "wooden farm house"},
+   "window_frame": {"is": "timber", "ours": "the deep timber window, tried on this house before any other"},
    "state": {"is": "kept", "words": "tidy and well-kept"},
    "wall_material": {"is": "plank", "words": "the walls, ceiling and floor are constructed from tight-fitting but unfinished wooden planks"},
    "wall_colour": {"is": "a5967c", "ours": "bare wood without paint"},
@@ -165,6 +166,7 @@
    "key": "mume:9028567",
    "kind": {"is": "farmhouse", "words": "in a small farm house"},
    "size": {"is": "small", "words": "entering this small dwelling"},
+   "window_frame": {"is": "timber", "ours": "the deep timber window, tried on this house before any other"},
    "state": {"is": "kept", "ours": "no word speaks of wear"},
    "wall_material": {"is": "plaster", "ours": "daub between posts; the words name no wall"},
    "wall_colour": {"is": "dfd2b8", "ours": "pale daub"},

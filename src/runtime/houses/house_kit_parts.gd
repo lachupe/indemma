@@ -45,8 +45,8 @@ class Fill:
 	var lanterns := PackedVector3Array()
 	var waits := PackedStringArray()
 
-	func take(rows: PackedInt32Array, parts: Array[Dictionary]) -> void:
-		var level := HouseKitParts.level_of(parts)
+	func take(rows: PackedInt32Array, parts: Array[Dictionary], form: bool = false) -> void:
+		var level := HouseKitParts.level_of(parts, false, form)
 		for at: int in rows:
 			taken[at] = level
 
@@ -581,9 +581,13 @@ static func _fill_bay(out: Fill, rows: Array, bay: Bay, kit: Dictionary, stock: 
 	var hold := triple(TypedRead.arr(slot, "hold") + [0.0])
 	var pose := Transform3D(turn, foot + turn * Vector3(over.x, (low + high) * 0.5, 0.0))
 	var surfaces := TypedRead.dict(slot, "surfaces")
-	out.take(given, parts)
+	var far_surfaces := TypedRead.arr(slot, "far")
+	out.take(given, parts, not far_surfaces.is_empty())
 	for shape: Dictionary in parts:
-		var laid := lay(fitted(shape, made, hold, Vector3(clear.x, clear.y, 1.0)), pose)
+		var sized := fitted(shape, made, hold, Vector3(clear.x, clear.y, 1.0))
+		var laid := lay(sized, pose)
+		if far_surfaces.has(shape["surface"]):
+			laid.far = facing_out(sized)
 		var source: Variant = surfaces.get(shape["surface"])
 		var finish := TypedRead.dict_of(source) if source is Dictionary else row_at(rows, bay, str(source))
 		_finish(laid, finish if not finish.is_empty() else lintel)
