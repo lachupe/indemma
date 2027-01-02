@@ -1097,3 +1097,5 @@ hand_conflict_cases_smoke fast
 cave_laid_floor_smoke fast
 seated_slab_smoke fast
 way_grounds_smoke map
+sliding_panel_map_smoke map
+sliding_panel_smoke fast
