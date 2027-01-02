@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "bugs-towns"
 verification: {"scenario": "The low hall's slab covers the whole hall, whatever room stands over it", "visual": "No part of the pool lies open from outside"}
 topic_plan: "self"
 fast_check: "tests/test_fornost_baths.py"
 deep_check: "tests/fornost_crowns_smoke.gd"
+implementers: ["bugs-towns"]
+stage: "in-progress"
+branch: "mapedit/towns-bake-0102"
+worktree: "mume3d-bugs-towns-0102"
+assignment: {"session": "bugs-towns", "name": "bugs-towns", "machine": "archalpha", "worktree": "mume3d-bugs-towns-0102", "branch": "mapedit/towns-bake-0102", "started": "2027-01-02T09:17:43Z"}
 ---
 
 # MAPEDIT.1861 — Fornost bath 3915: the roof covers only the west half of the pool
