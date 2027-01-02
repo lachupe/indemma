@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "Opening the inventory doll of a saved character prints no 'read after the Loading step ended' line"}
+topic_plan: "self"
+fast_check: "kit_load_smoke saved_figures_kept: a saved character's High body asked after the step is no late read"
+deep_check: "none: the same KitLoad path serves every kept model"
 ---
 
 # FIX.2556 — The character's 4K body for the doll and the roster preview is read after the Loading step ended
