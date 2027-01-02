@@ -92,7 +92,8 @@ bool in_land_cut(vec2 p) {
 		return false;
 	}
 	uint span = uint(bucket.y * land_cut_shape.x + bucket.x);
-	int told = int(texelFetch(land_window, ivec2(int(span % CUT_ROW), land_cut_shape.z + int(span / CUT_ROW)), 0).r + 0.5);
+	uint texel = span >> 2u;
+	int told = int(texelFetch(land_window, ivec2(int(texel % CUT_ROW), land_cut_shape.z + int(texel / CUT_ROW)), 0)[int(span & 3u)] + 0.5);
 	int first = told >> 6;
 	int held = told & 63;
 	for (int k = first; k < first + held; k++) {

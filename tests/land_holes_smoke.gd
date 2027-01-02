@@ -198,7 +198,7 @@ func check_window(grid: LandCutGrid) -> void:
 	check(differ == 0, "the land's window holds the detail mask texel for texel as its own R8 texture had it (%d differ)" % differ)
 	var cut_differ: int = 0
 	for at: int in range(grid.buckets.size()):
-		cut_differ += 0 if window.image.get_pixel(at % LandCutGrid.ROW, side + at / LandCutGrid.ROW).r == grid.buckets[at] else 1
+		cut_differ += 0 if window.image.get_pixel(at / LandCutGrid.TEXEL % LandCutGrid.ROW, side + at / LandCutGrid.TEXEL / LandCutGrid.ROW)[at % LandCutGrid.TEXEL] == grid.buckets[at] else 1
 	var below: int = side + grid.bucket_rows()
 	for at: int in range(grid.records.size()):
 		var record: int = at / LandCutGrid.ENTRY

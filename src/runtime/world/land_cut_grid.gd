@@ -16,7 +16,6 @@ var deep: int = 0
 var count: int = 0
 var buckets := PackedFloat32Array()
 var records := PackedFloat32Array()
-var _filled := PackedInt32Array()
 var _image: Image = null
 
 static func of(cuts: Array) -> LandCutGrid:
@@ -43,7 +42,6 @@ static func of(cuts: Array) -> LandCutGrid:
 		if kept < held[bucket].size():
 			push_error("LandCutGrid: bucket %d holds %d cuts, the shader reads %d" % [bucket, held[bucket].size(), HELD_MOST])
 		made.buckets[bucket] = float(((made.records.size() / ENTRY) << HELD_BITS) | kept)
-		made._filled.append(bucket)
 		for place: int in range(kept):
 			var rect: Rect2 = cuts[held[bucket][place]][0]
 			made.records.append_array([rect.position.x, rect.position.y, rect.end.x, rect.end.y, float(cuts[held[bucket][place]][1]), 0.0, 0.0, 0.0])
@@ -53,7 +51,7 @@ func bucket_of(at: Vector2) -> Vector2i:
 	return Vector2i(floori((at.x - box.x) / box.z), floori((at.y - box.y) / box.z))
 
 func bucket_rows() -> int:
-	return ceili(float(buckets.size()) / ROW)
+	return ceili(float(buckets.size()) / (ROW * TEXEL))
 
 func record_rows() -> int:
 	return ceili(float(records.size() / ENTRY) / RECORDS_A_ROW)
@@ -65,13 +63,17 @@ func image_at(width: int) -> Image:
 	if _image != null and _image.get_width() == width:
 		return _image
 	_image = Image.create_empty(width, rows_at(width), false, Image.FORMAT_RGBAF)
-	for at: int in _filled:
-		_image.set_pixel(at % ROW, at / ROW, Color(buckets[at], 0.0, 0.0, 0.0))
-	var padded: PackedFloat32Array = records.duplicate()
-	padded.resize(record_rows() * ROW * TEXEL)
-	var below := Image.create_from_data(ROW, record_rows(), false, Image.FORMAT_RGBAF, padded.to_byte_array())
-	_image.blit_rect(below, Rect2i(Vector2i.ZERO, below.get_size()), Vector2i(0, bucket_rows()))
+	_blit(buckets, bucket_rows(), 0)
+	_blit(records, record_rows(), bucket_rows())
 	return _image
+
+func _blit(values: PackedFloat32Array, rows: int, below: int) -> void:
+	if rows == 0:
+		return
+	var padded: PackedFloat32Array = values.duplicate()
+	padded.resize(rows * ROW * TEXEL)
+	var part := Image.create_from_data(ROW, rows, false, Image.FORMAT_RGBAF, padded.to_byte_array())
+	_image.blit_rect(part, Rect2i(Vector2i.ZERO, part.get_size()), Vector2i(0, below))
 
 func cuts_at(at: Vector2) -> Array[Array]:
 	var found: Array[Array] = []
