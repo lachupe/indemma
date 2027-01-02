@@ -346,8 +346,8 @@ func _ready() -> void:
 	group.view.changed.connect(queue_layout)
 	group.block_moved.connect(queue_layout)
 	frame.hold_effects(frame_effects)
-	frame_effects.minimum_size_changed.connect(func() -> void: layout())
-	effects.minimum_size_changed.connect(func() -> void: layout())
+	frame_effects.minimum_size_changed.connect(queue_layout)
+	effects.minimum_size_changed.connect(queue_layout)
 	menu_back.name = "MenuBack"
 	menu_back.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_menu_panel_pregame = HudStyle.panel(&"surface_dense", 0.0, true)
@@ -498,10 +498,10 @@ func attach(transcript: ConsolePanel, panels: Array[Control]) -> void:
 	log_layer.move_child(transcript_ground, 0)
 	console.set_expanded(view_mode != "log")
 	console.visibility_changed.connect(queue_layout)
-	console.minimum_size_changed.connect(func() -> void: layout())
+	console.minimum_size_changed.connect(queue_layout)
 	console.summoned.connect(func() -> void:
 		console.visible = true
-		layout())
+		queue_layout())
 	console.notice_written.connect(func() -> void:
 		if not console.visible:
 			notice_left = NOTICE_SECONDS
@@ -696,7 +696,7 @@ func refresh_console() -> void:
 	var shown: bool = console_wanted()
 	if shown != console.visible:
 		console.visible = shown
-		layout()
+		queue_layout()
 
 func _process(delta: float) -> void:
 	FrameBudget.begin(&"hud")
@@ -732,7 +732,7 @@ func step_room(delta: float) -> void:
 	var target: float = room_target()
 	if console != null and console.expanded and console.visible and info.visible and not transcript_covers_screen() \
 			and info.position.y + room_kept_height() + EDGE_PAD > console.position.y + 0.5 and dock_limits().y > dock_limits().x:
-		layout()
+		queue_layout()
 		return
 	if target >= room_height_now - 0.5:
 		_room_shrink_wait = 0.0
@@ -748,7 +748,7 @@ func step_room(delta: float) -> void:
 func set_room_height(height: float) -> void:
 	room_height_now = height
 	if view_auto():
-		layout()
+		queue_layout()
 		return
 	info.size.y = room_height_now
 	DockGrip.place_edges(room_grips, info.get_rect(), false, info.visible)
@@ -847,27 +847,24 @@ func ensure_popup_layer() -> void:
 func add_left_panel(panel: Control) -> void:
 	base.add_child(panel)
 	left_side.append(panel)
-	panel.visibility_changed.connect(func() -> void: layout())
-	if is_inside_tree():
-		layout.call_deferred()
+	panel.visibility_changed.connect(queue_layout)
+	queue_layout()
 
 func add_side_panel(panel: Control) -> void:
 	base.add_child(panel)
 	side.append(panel)
 	panel.set_meta(WindowFrame.ABOVE_BARS, true)
 	WindowFrame.adopt(panel, layout)
-	panel.visibility_changed.connect(func() -> void: layout())
-	if is_inside_tree():
-		layout.call_deferred()
+	panel.visibility_changed.connect(queue_layout)
+	queue_layout()
 
 func add_skill(control: Control) -> void:
 	skills.add_child(control)
 	control.visibility_changed.connect(func() -> void:
 		refresh_skills()
-		layout())
+		queue_layout())
 	refresh_skills()
-	if is_inside_tree():
-		layout.call_deferred()
+	queue_layout()
 
 func refresh_skills() -> void:
 	skills.visible = any_visible(skills)
