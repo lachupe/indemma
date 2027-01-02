@@ -248,7 +248,9 @@ func build(cluster: Dictionary, look: Dictionary) -> void:
 	draft = null
 
 func old_cells(covered: Array[Vector3i]) -> Array[Vector3i]:
-	return covered.filter(func(cell: Vector3i) -> bool: return OldKit.stands(map_catalogue, rooms_at(cell), old_drawer))
+	return covered.filter(func(cell: Vector3i) -> bool:
+		var under := rooms_at(cell)
+		return not (not under.is_empty() and under.all(BuildingIndex.shelled)) and OldKit.stands(map_catalogue, under, old_drawer))
 
 func rooms_at(cell: Vector3i) -> Array[String]:
 	var found: Array[String] = []

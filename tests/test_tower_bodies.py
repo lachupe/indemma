@@ -325,6 +325,7 @@ class TowerRule(unittest.TestCase):
     def test_rooms_inside_a_shell_model_get_no_second_body(self):
         at = laid(room(1, "A Tower", 0, roofed=True, stable="mm:1"), room(2, "A Tower", 1, roofed=True), room(3, "A Tower", 3, roofed=True), room(4, "A Tower", 5, roofed=True))
         held = towers.in_shells(at, {"mm:1": 15.5})
+        self.assertEqual(set(towers.shelled(at, {"mm:1": 15.5})), {r.id for r in held.values() if r.bodied})
         self.assertEqual({r.id for r in held.values() if r.bodied}, {"1", "2", "3"})
         self.assertEqual({r.id for r in towers.in_shells(at, {}).values() if r.bodied}, set())
 
@@ -606,7 +607,7 @@ class TowerTown(unittest.TestCase):
 
     def test_the_table_is_what_the_rule_makes_today(self):
         made = towers.plans(self.at)[0]
-        self.assertEqual(towers.TABLE_PATH.read_text(encoding="utf-8"), towers.text_of(made, towers.unceiled(made, self.at)))
+        self.assertEqual(towers.TABLE_PATH.read_text(encoding="utf-8"), towers.text_of(made, towers.unceiled(made, self.at), towers.shelled(self.at, towers.shells())))
 
     def test_no_body_wall_crosses_a_floor(self):
         self.assertEqual(through_floors(self.table, self.at), [])

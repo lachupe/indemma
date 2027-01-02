@@ -545,6 +545,9 @@ func register_hillside_home(room: String, plan: Dictionary) -> void:
 static func roofless(catalogue: MapCatalogue, id: String) -> bool:
 	return BakedRooms.roof_state(catalogue, id) == ROOF_GONE or TypedRead.arr(TypedRead.dict_of(JsonFile.fixed(TOWERS_PATH)), "unceiled").has(id)
 
+static func shelled(id: String) -> bool:
+	return TypedRead.arr(TypedRead.dict_of(JsonFile.fixed(TOWERS_PATH)), "shelled").has(id)
+
 static func tower_bodies() -> Dictionary:
 	return TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(TOWERS_PATH)), "crowns")
 

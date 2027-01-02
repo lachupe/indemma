@@ -915,7 +915,7 @@ def shells() -> dict[str, float]:
     return held
 
 
-def in_shells(at: dict, tall: dict[str, float]) -> dict:
+def shelled(at: dict, tall: dict[str, float]) -> list[str]:
     inside: dict[tuple, tuple[int, float]] = {}
     for room in at.values():
         if room.stable in tall and room.cell[2] >= 0:
@@ -926,7 +926,12 @@ def in_shells(at: dict, tall: dict[str, float]) -> dict:
         foot, top = inside.get(spot_of(room), (0, 0.0))
         return foot <= room.cell[2] < top
 
-    return {spot: replace(room, bodied=True) if covered(room) else room for spot, room in at.items()}
+    return sorted((room.id for room in at.values() if covered(room)), key=int)
+
+
+def in_shells(at: dict, tall: dict[str, float]) -> dict:
+    held = set(shelled(at, tall))
+    return {spot: replace(room, bodied=True) if room.id in held else room for spot, room in at.items()}
 
 
 def land(world_data: Path):
@@ -1051,9 +1056,9 @@ def merged(rooms: list[Room], towering: set[tuple] = frozenset()) -> Room:
                    hide=first.hide or any(r.hide for r in rest), floors=tuple(ground_plan(r) for r in rest))
 
 
-def text_of(table: dict, unroofed: list[str]) -> str:
+def text_of(table: dict, unroofed: list[str], roofed: list[str]) -> str:
     lines = [f'{json.dumps(anchor)}: {json.dumps(plan, separators=(",", ":"))}' for anchor, plan in sorted(table.items(), key=lambda item: int(item[0]))]
-    return '{"crowns": {\n' + ",\n".join(lines) + '\n},\n"unceiled": ' + json.dumps(unroofed, separators=(",", ":")) + "}\n"
+    return '{"crowns": {\n' + ",\n".join(lines) + '\n},\n"unceiled": ' + json.dumps(unroofed, separators=(",", ":")) + ',\n"shelled": ' + json.dumps(roofed, separators=(",", ":")) + "}\n"
 
 
 def main(argv: list[str]) -> int:
@@ -1063,12 +1068,12 @@ def main(argv: list[str]) -> int:
     table, refused = plans(at)
     if "--check" in argv:
         held = TABLE_PATH.read_text(encoding="utf-8") if TABLE_PATH.exists() else ""
-        if held == text_of(table, unceiled(table, at)):
+        if held == text_of(table, unceiled(table, at), shelled(at, shells())):
             return 0
         print(f"{TABLE_PATH.relative_to(ROOT)} has drifted: run python3 tools/house_lab/tower_bodies.py")
         return 1
     unroofed = unceiled(table, at)
-    TABLE_PATH.write_text(text_of(table, unroofed), encoding="utf-8")
+    TABLE_PATH.write_text(text_of(table, unroofed, shelled(at, shells())), encoding="utf-8")
     by_id = {r.id: r for r in at.values()}
     for anchor, plan in sorted(table.items(), key=lambda item: int(item[0])):
         room = by_id[anchor]
