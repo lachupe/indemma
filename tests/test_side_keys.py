@@ -149,14 +149,14 @@ class MemoComputesWhatChanged(unittest.TestCase):
         self.store.close()
         self.tmp.cleanup()
 
-    def context(self, recs, fine, rims=None):
+    def context(self, recs, fine, rims=None, homes=None):
         geos = {}
         for k, x in (("near", 0.0), ("far", 400.0)):
             geos[k] = sp.Geo(k, (x, 0.0), (x + 16.0, 0.0), (0.0, 1.0), -2.0, 2.0, {"wave": 9.0, "swell": 13.0, "phase": 0.0, "amp": 0.5})
         ground = sp.Ground(fine, 0, 10, 40, 20, 8)
         return types.SimpleNamespace(world={"rooms": {}}, ground=ground, geos=geos, by_key={k: {"key": k} for k in geos}, sides=recs,
                                      trimmed={}, taken={}, towered={}, village_ways={}, gate_yield=frozenset(), tower_gate=frozenset(), materials={},
-                                     index={}, walls={}, openings={}, homes={}, rims=rims or {})
+                                     index={}, walls={}, openings={}, homes=homes or {}, rims=rims or {})
 
     def module(self):
         calls = self.calls
@@ -169,8 +169,8 @@ class MemoComputesWhatChanged(unittest.TestCase):
             return {"stones": [p], "rec": c.sides[key], "given": list(given)}
         return types.SimpleNamespace(candidates=candidates)
 
-    def run_memo(self, recs, fine, rims=None):
-        c, mod = self.context(recs, fine, rims), self.module()
+    def run_memo(self, recs, fine, rims=None, homes=None):
+        c, mod = self.context(recs, fine, rims, homes), self.module()
         memo = side_keys.Memo(self.store)
         memo.view(c)
         del self.calls[:]
@@ -247,6 +247,13 @@ class MemoComputesWhatChanged(unittest.TestCase):
         sk.LOOKS[:] = []
         _, calls = self.run_memo({"near": {"look": "z"}, "far": {"look": "y"}}, raised)
         self.assertEqual(calls, ["far"])
+
+    def test_a_house_beside_a_side_lays_that_side_again(self):
+        fine, recs = np.zeros((160, 320), np.float32), {"near": {"look": "x"}, "far": {"look": "y"}}
+        self.run_memo(recs, fine)
+        for house in ((0.0, 0.0, 1.0, 0.0, -3.25, 3.25, -0.6, 11.0), (0.0, 0.0, 1.0, 0.0, -3.0, 3.0, -0.6, 9.0)):
+            self.assertEqual(self.run_memo(recs, fine, homes={"near": [house]})[1], ["near"])
+            self.assertEqual(self.run_memo(recs, fine, homes={"near": [house]})[1], [])
 
     def test_moving_a_front_reuses_the_distant_side_and_frame_and_matches_cold_bytes(self):
         from contextlib import closing

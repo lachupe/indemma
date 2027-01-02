@@ -1,6 +1,7 @@
 """The house behind a portal and the loose rocks that close a side beside it. A filler rock of a closed side that would stand in the house's wall or
 under its eave is moved across the side to the nearest place clear of the roof; the side keeps every stone, and the house its stored plan
 (data/house_kit/outer/homes.json, tools/house_lab/outer_homes.py, which refuses a site with rock in it: home_site.problem())."""
+import copy
 import json
 import os
 
@@ -79,23 +80,19 @@ def stands_in(x, y, r, box):
 
 def clear(sp, g, pieces, found, ground, ways):
     """`pieces` of side `g`, each filler rock that stands in a house of `found` moved across the side to the nearest place that is clear of it, of
-    the ways and of water and carries it. One that finds none stays."""
-    for p in pieces:
-        if p.role != "filler" or p.mesh not in sp.ROCK_MESHES or not any(stands_in(p.x, p.y, p.wr, box) for box in found):
-            continue
-        was = p.v, p.x, p.y, p.z, p.r, p.h
-        for n in range(1, int(MOST / STEP) + 1):
-            if any(moved(sp, g, p, was, was[0] + way * n * STEP, found, ground, ways) for way in (1, -1)):
-                break
-    return pieces
+    the ways and of water and carries it. One that finds none stays as it was."""
+    return [moved(sp, g, p, found, ground, ways) or p
+            if p.role == "filler" and p.mesh in sp.ROCK_MESHES and any(stands_in(p.x, p.y, p.wr, box) for box in found) else p for p in pieces]
 
 
-def moved(sp, g, p, was, v, found, ground, ways):
-    x, y = g.xy(p.u, v)
-    if any(stands_in(x, y, p.wr + SPARE, box) for box in found):
-        return False
-    p.v, p.x, p.y = v, x, y
-    if not sp.out_of_band(g, p) and not sp.clear_ways([p], ways, ground)[1] and sp.stand(ground, [p], side=g)[0] and sp.sw.out_of_water([p], ground)[0]:
-        return True
-    p.v, p.x, p.y, p.z, p.r, p.h = was
-    return False
+def moved(sp, g, p, found, ground, ways):
+    for n in range(1, int(MOST / STEP) + 1):
+        for way in (1, -1):
+            there = copy.copy(p)
+            there.v = p.v + way * n * STEP
+            there.x, there.y = g.xy(p.u, there.v)
+            if any(stands_in(there.x, there.y, p.wr + SPARE, box) for box in found) or sp.out_of_band(g, there):
+                continue
+            if not sp.clear_ways([there], ways, ground)[1] and sp.stand(ground, [there], side=g)[0] and sp.sw.out_of_water([there], ground)[0]:
+                return there
+    return None
