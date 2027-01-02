@@ -52,3 +52,7 @@ Implemented: nothing yet
 Validation: not run
 Next action: Fable checks `python3 -m bake.needs` reach on `src/shared/rooms/nature_kit.gd` and `src/shared/core/workers.gd`, then dispatches a small fixer branch.
 Blockers / unverified: none
+
+## Note 2027-01-02
+
+Fable, 2027-01-02: no race in the game. entry_of() uses the shared table only when the main loop answers held_entries; only the bake's bake/room_tiles/produce.gd does, and it starts no thread. In the game each call reads entry_read() and mutates nothing. Left: no cache in the game, Workers._s.waited. Both files are loaded by bake steps: goes with a planned bake. Priority lowered to P3 (Fable's decision).
