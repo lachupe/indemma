@@ -12,17 +12,17 @@ verification: {}
 # FIX.2531 — A loose ladder stands beside a ladder exit at 21957, wooden planks lie on the Lorien rampart and stream banks
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: "A loose ladder stands beside a ladder exit at 21957, wooden planks lie on the Lorien rampart and stream banks" (map edit session, from pictures of 2027-01-01)
+Outcome: one ladder at the way up of 21957, and banks at 21965 and 21966 that read as earth and grass, not as boards
+Depends on: none
+Constraints: a room's words decide the look
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: props of a room (the hand layer's `suppress`); the bank faces belong to `bake/side_pieces`
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Room 21957 shows one ladder, the one that is climbed to the flet.
+- No face that reads as a plank lies on the stream banks or the rampart at 21965 and 21966.
 
 ## Validation
 

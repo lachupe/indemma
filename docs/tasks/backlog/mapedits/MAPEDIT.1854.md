@@ -13,9 +13,9 @@ verification: {}
 
 ## Request
 
-Request: <the user's words or a faithful short description>
-Rooms / stable keys: <IDs and names; relevant adjacent rooms>
-Expected result: <what should change in geometry/presentation>
+Request: the ground sinks back at 22014, 22011, 22009 and 21994 to 21996 where the words climb to the hill's crown (found while building the hill of 21969)
+Rooms / stable keys: 22014, 22011, 22009, 22010, 21994, 21995, 21996 in Caras Galadhon (space:lorien)
+Expected result: the ground keeps rising along the path the words climb, up to a level crown, and falls again on the far side
 
 Small compatible requests share one batch owner/worktree and validation report;
 follow the batch workflow in `docs/agent-workflow.md`.
@@ -24,7 +24,9 @@ processing it; expand into a separate design only when the change needs one.
 
 ## Acceptance
 
-- <The requested change and how to see it, including nearby geometry that must remain correct.>
+- Along every walked way the words call a climb, the ground of the next room is higher, never lower, until the crown.
+- 21996, 22010 and 22009 stand on the crown.
+- Everything that stands on the ground there (fountain, stream, pavilion, trees, stairs) still meets it, and no way is steeper than the hill's own limit.
 
 ## Validation
 
