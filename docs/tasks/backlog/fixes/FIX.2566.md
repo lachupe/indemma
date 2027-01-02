@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixes"
 verification: {"test": "A bashed animal falls by an animation and gets up again"}
 topic_plan: "self"
 fast_check: "combat_smoke"
 deep_check: "occupant_bodies_smoke, riding_smoke"
+implementers: ["Bugfixes", "ff9fa78b-5f42-53b0-a09d-bdf550cc413f"]
+stage: "in-progress"
+branch: "fix/animal-falls-tree-label-0102"
+worktree: "mume3d-bf-falls-0102"
+assignment: {"session": "ff9fa78b-5f42-53b0-a09d-bdf550cc413f", "name": "Bugfixes", "machine": "archalpha", "worktree": "mume3d-bf-falls-0102", "branch": "fix/animal-falls-tree-label-0102", "started": "2027-01-02T15:04:12Z"}
 ---
 
 # FIX.2566 — A bashed cow, boar or wolf tips over stiffly: no fall is played although the body has one
