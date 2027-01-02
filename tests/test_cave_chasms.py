@@ -109,7 +109,8 @@ class Chasms(unittest.TestCase):
 
     def test_the_rock_cut_away_beside_a_chasm_shows_its_bed_and_never_a_hole(self):
         self.assertEqual(holes_under_the_rock(self.field, self.parts), [])
-        self.assertGreater(lowest_open_edge(self.parts["bed"]), -DEPTH / 2.0)
+        plain = step.plain_parts(self.field, self.place, 0)          # carved rock draws it down under the ground that runs on beneath it
+        self.assertGreater(lowest_open_edge(plain["bed"]), -DEPTH / 2.0)
 
     def test_the_bed_stays_under_the_rock_it_opens(self):
         plain = beside([])
