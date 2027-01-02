@@ -1145,7 +1145,7 @@ def prepare(world, edges, doc, ground, flat=(), bridges=(), support=None, beside
     crowned = crown_cells.faced(world, edges)
     plots = dict({k: st.ICON for k, sid in touching.items() if sid in framed_minis}, **{k: GEM_HELD for k in gem_lines})
     takers, taken, plot_spans = world.get("takers") or [], {}, {}
-    city = interface | (gems - gem_lines); seated = {k: sid for k, sid in touching.items() if sid not in framed_minis}; deck = sm.deck_sides(bridges, edges) - city
+    city = interface | (gems - gem_lines); seated = {k: sid for k, sid in touching.items() if sid not in framed_minis}; spanned = world.get("span_sides") or {}; deck = (sm.deck_sides(bridges, edges) | set(spanned)) - city
     made_fine, landed, held, why, lone, inside, unreached, laid_inside = set(), set(), {}, {}, {}, {}, set(), set()
     over = world.get("over") or sm.model_rooms(world, edges)
     buildings = world.get("buildings") or {}
@@ -1171,7 +1171,7 @@ def prepare(world, edges, doc, ground, flat=(), bridges=(), support=None, beside
             counts["city_sides_without_pieces"] += 1; continue
         if key in deck and e and not rec.get("same_as") and ("blocker" in rec or "entrance" in rec or sb.body_of(rec)):
             dg = geo_of(world, e, rec, runs)
-            if dg is None or not hold_proofs.holds_cover(sm.deck_spans(bridges, e, dg), dg.L):
+            if key not in spanned and (dg is None or not hold_proofs.holds_cover(sm.deck_spans(bridges, e, dg), dg.L)):
                 unproven[key] = "bridge"
             held[key] = "bridge"; counts["bridge_deck_sides"] += 1; continue
         if key in seated and e and key not in city and not side_miniature.kept(rec):
@@ -2773,7 +2773,7 @@ def stage(map_path, out_dir, overlays_dir, shell, frames_to=None, book=None, mem
     side_open.mark_rooms(world["rooms"], world["room_marks"])
     world["plates"], world["slabs"] = sc.load_plates(map_path, world), sk.slab_floors(world_io.surface_of(folder))
     world["vacated"] = {(int(c[0]), int(c[1])) for c in heights.get("vacated") or ()}
-    world["way_sides"] = way_records.sides(table)
+    world["way_sides"], world["span_sides"] = way_records.sides(table), sm.span_sides(table["edges"], sm.span_rooms())
     side_miniature.load(world, table, overlays_dir); sc_city.footprints(world, folder)
     doc = plan_of(out_dir)
     edges = side_miniature.unbodied(world, portals.split(world, table, table["edges"], world.setdefault("off", set(doc["off"])), dropped := {}, through := {}))

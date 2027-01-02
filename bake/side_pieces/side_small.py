@@ -22,7 +22,7 @@ from collections import defaultdict
 import numpy as np
 
 from bake.edges import edge_pieces
-from bake.shared import common, secret_faces, side_key
+from bake.shared import common, keyed_table, secret_faces, side_key
 from bake.layout_py.overlay_check import MODEL_BUILT
 from bake.planes.building_size import drawn_box, model_size, named_fit
 from bake.room_rules import model_doors
@@ -30,6 +30,8 @@ from bake.side_pieces import side_frame as fr, side_kits as sk, side_water as sw
 from bake.side_plan import side_stand as sstand
 
 FULL = 0.999
+BRIDGES = "data/props/bridges.json"
+LEVEL = ("north", "south", "east", "west")
 
 
 def scales_of(table):
@@ -1126,6 +1128,24 @@ def deck_sides(bridges, edges):
             if e.get(dk) in across.get(str(e.get(rk)), ()):
                 out.add(e["key"])
     return out
+
+
+def span_rooms():
+    with open(keyed_table.path_of(BRIDGES), encoding="utf-8") as handle:
+        return {str(row["map_id"]) for row in json.load(handle)["rooms"].values() if row.get("role") == "span"}
+
+
+def span_sides(edges, spans):
+    exits = defaultdict(set)
+    for e in edges:
+        for rk, dk in (("a", "dir_a"), ("b", "dir_b")):
+            if str(e.get(rk)) in spans and e.get("kind") not in ("closed", "void") and e.get(dk) in LEVEL:
+                exits[str(e[rk])].add(e[dk])
+    across = {rid: parapet_sides(dirs) for rid, dirs in exits.items() if dirs <= {"north", "south"} or dirs <= {"east", "west"}}
+    return {e["key"]: str(e[rk]) for e in edges if e.get("kind") in ("closed", "void")
+            for rk, dk, ck in (("a", "dir_a", "closure_a"), ("b", "dir_b", "closure_b"))
+            if e.get(dk) in across.get(str(e.get(rk)), ()) and (e.get(ck) or {}).get("open_by") == "bridge"
+            and all((e.get(c) or {}).get("kind", "none") == "none" for c in ("closure_a", "closure_b"))}
 
 
 def deck_spans(bridges, e, g):
