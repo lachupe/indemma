@@ -217,7 +217,7 @@ func forget_fall() -> void:
 	_lows.clear()
 
 func learn_fall() -> void:
-	if not view.is_inside_tree() or not is_instance_valid(view.skeleton):
+	if view.clips.has("fly") or not view.is_inside_tree() or not is_instance_valid(view.skeleton):
 		return
 	var parts: Array[MeshInstance3D] = []
 	for node: Node in view.skeleton.find_children("*", "MeshInstance3D", true, false):

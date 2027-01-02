@@ -883,6 +883,16 @@ func beast_bash_checks() -> void:
 	check(view.fader.lift > 0.05 and absf(lowest) < 0.02, "its body lies on the ground, not in it: lowest %.3f m, lifted %.3f m" % [lowest, view.fader.lift])
 	check(fallen_still(view), "and measuring it leaves it lying")
 	await end_fight(room)
+	await bird_fall_checks()
+
+func bird_fall_checks() -> void:
+	var bird := EntityView.new()
+	root.add_child(bird)
+	bird.configure_creature(CreatureCatalogue.load_default().resolve("a falcon"), "a falcon")
+	bird.set_pose("incapacitated")
+	await until_idle(bird)
+	check(bird.clips.has("fly") and fallen_still(bird) and is_zero_approx(bird.fader.lift), "a fallen bird is not propped up on its wing: %.3f" % bird.fader.lift)
+	bird.free()
 
 func skinned_parts(view: EntityView) -> Array[MeshInstance3D]:
 	var parts: Array[MeshInstance3D] = []
