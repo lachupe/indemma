@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Found by the map edit session, 2027-01-02
+
+Seen in pictures of 2027-01-01: storage/tmp/after-bake-0101/more/lorien-21966.png and lorien-21965.png (brown planks at the bank).
