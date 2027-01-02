@@ -6,7 +6,7 @@ from __future__ import annotations
 import copy
 import os
 
-from bake.shared import keys
+from bake.shared import keys, outer_crowns
 from bake.shared import found_layer, paths
 from bake.shared.common import PROJECT
 from bake.shared.overlay_defaults import DEFAULTS, FOUND, GROUPS, HAND, PROPS_AFTER
@@ -173,6 +173,13 @@ def bind_rooms(candidate, catalogue, own=False):
         else:
             entry.update(bound[target])
             bound[target] = entry
+    for site in outer_crowns.land_plots().values():
+        room = bound.get(site["room"])
+        if room:
+            if "house_model" in room and room["house_model"] not in site["replaces"]:
+                raise ValueError(f"{site['room']}: competing whole house and in-place model {room['house_model']}")
+            room.pop("house_model", None)
+            room.pop("house_in_place", None)
     candidate["rooms"] = bound
 
 

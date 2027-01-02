@@ -455,8 +455,8 @@ const MEMORIALS: Dictionary = {
 }
 ## The rooms that only see a memorial standing in the room beside them: no statue of their own.
 const MEMORIAL_VIEWS: Array[String] = ["8005", "8007", "8014", "114372", "119187", "119189", "42130", "42137", "42140", "42131", "42129", "41099", "42141", "42139"]
-## The Blackened Hall's nine rooms share one raised vault.
-const BLACKENED_HALL: Array[String] = ["42138", "42130", "42137", "42140", "42131", "42129", "41099", "42141", "42139"]
+## The Blackened Hall's seven rooms with no floor over them share one raised vault.
+const BLACKENED_HALL: Array[String] = ["42138", "42137", "42140", "42131", "41099", "42141", "42139"]
 
 ## The largest `scale` of a room's hand lines that stand `prop` (1.0 when none says one).
 func hand_scale(resolved: Dictionary, prop: String) -> float:
@@ -542,7 +542,7 @@ func check_memorials(map_path: String) -> void:
 		var outline: Dictionary = RoomCeiling.outline_of(map, overlay, id)
 		crowns[snappedf(float(outline["edge"]) + float(outline["rise"]), 0.05)] = true
 	print("the Blackened Hall's vault: crowns at %s" % str(crowns.keys()))
-	check(crowns.size() == 1 and float(crowns.keys()[0]) >= 9.05, "The Blackened Hall's nine rooms share one raised vault over the bearer: %s" % str(crowns.keys()))
+	check(crowns.size() == 1 and float(crowns.keys()[0]) >= 9.05, "The Blackened Hall's seven rooms with no floor over them share one raised vault over the bearer: %s" % str(crowns.keys()))
 
 ## The rooms of Durin's Chimney that stood its central tower by hand, one a level of the chasm, until MAPEDIT.22.
 const CHIMNEY_TOWER_ROOMS: Array[String] = ["37216", "37771", "37521", "37452", "34315", "37894", "37960"]

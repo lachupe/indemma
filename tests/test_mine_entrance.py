@@ -22,8 +22,8 @@ from tests.test_cave_shell import segment_hits
 ROOT = Path(__file__).resolve().parents[1]
 ROOM, HALL = "36", "Entrance to the Mines"
 KEY = "mume:14220688"
-LADDER = (-6.1, 0.0)
-SHAFT = (-7.05, -0.9, -5.45, 0.9)
+LADDER = (-6.4, 0.0)
+SHAFT = (-7.35, -0.9, -5.75, 0.9)
 LADDER_HALF = (0.6, 0.45)
 GATE = "house_parts/dwarven/gate-wide"
 BODY, HEAD, EVERY = 0.45, 2.2, 0.25

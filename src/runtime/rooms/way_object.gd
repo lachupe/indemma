@@ -24,6 +24,7 @@ const SOFT_LEAVES: Array[String] = ["cloth", "curtain", "growth", "thicket"]
 const GROWTH_LEAVES: Array[String] = ["thicket", "branches", "burrow"]
 const OPEN_BEHIND: Array[String] = [NOTHING, "course:fence", "course:hedgerow", "course:drystone_wall", "course:palisade", "course:ruined_wall", "course:broken_wall"]
 const TIMBER: Color = Color(0.36, 0.24, 0.14)
+const SLAB_STONE: Color = Color(0.42, 0.38, 0.35)
 const SUPPORT_THICKNESS: float = 0.30
 const SUPPORT_CLEARANCE: float = 0.005
 const SUPPORT_BEAM_SPAN: float = 1.1
@@ -712,7 +713,7 @@ func draw_state(open: bool, found: bool) -> void:
 		if now != LEAF:
 			return
 		if open or (hung_kind() == leaf_kind() and (not secret_way() or hung_found() == found)):
-			keep_to_own_room(keeps_to_own_room(row, face, open, found))
+			keep_to_own_room(keeps_to_own_room(row, face, open, found), open)
 			swing(open, true)
 			return
 	var ajar: bool = now == shown and stands_open()
@@ -738,7 +739,7 @@ func draw_state(open: bool, found: bool) -> void:
 			fade_with_side(cover_node())
 		LEAF:
 			fade_with_side(leaf_node(found))
-			keep_to_own_room(keeps_to_own_room(row, face, open, found))
+			keep_to_own_room(keeps_to_own_room(row, face, open, found), open)
 			if ajar:
 				swing(true, false)
 			swing(open, ajar)
@@ -786,30 +787,53 @@ static func ring_cover_of(row_in: Dictionary, f: String) -> Dictionary:
 static func seen_through(row_in: Dictionary, f: String) -> bool:
 	return TypedRead.text(course_cover_of(row_in, f), "mesh") in SEEN_THROUGH
 
-static func cover_height(row_in: Dictionary, f: String) -> float:
-	var top: float = 0.0
-	for stone: Variant in TypedRead.arr(course_cover_of(row_in, f), "stones"):
-		if stone is Array and (stone as Array).size() > 6:
-			top = maxf(top, float((stone as Array)[3]) + float((stone as Array)[6]))
-	return top if top > 0.0 else INF
+static func cover_reach(row_in: Dictionary, f: String, low: float, high: float, side: float) -> float:
+	var face_row: Dictionary = TypedRead.dict(TypedRead.dict(row_in, "faces"), f)
+	var window: Dictionary = TypedRead.dict(face_row, "window")
+	var hole: float = TypedRead.num(window, "width") * 0.5 + COVER_TOLERANCE
+	var at: Array = TypedRead.arr(window, "at")
+	var off: float = Vector3(float(at[0]), 0.0, -float(at[1])).dot(window_transform(face_row).basis.x) if at.size() > 1 else 0.0
+	var flanks: Array = TypedRead.arr(face_row, "flanks")
+	var wall: float = float(flanks.min()) if not flanks.is_empty() and low + off >= -side - COVER_TOLERANCE and high + off <= side + COVER_TOLERANCE else 0.0
+	var stones: Array = TypedRead.arr(course_cover_of(row_in, f), "stones")
+	if stones.is_empty():
+		return maxf(wall, TypedRead.num(window, "height") if low >= -hole and high <= hole else 0.0)
+	var span := Vector2(INF, -INF)
+	for stone: Array in stones:
+		span = Vector2(minf(span.x, float(stone[2]) - float(stone[5]) * 0.5), maxf(span.y, float(stone[2]) + float(stone[5]) * 0.5))
+	var least: float = INF
+	var steps: int = ceili((high - low) / REACH_STEP) + 1
+	for i: int in range(steps + 1):
+		var x: float = lerpf(low, high, float(i) / steps)
+		var top: float = 0.0
+		for stone: Array in stones:
+			if absf(x - float(stone[2])) <= float(stone[5]) * 0.5 + COVER_TOLERANCE:
+				top = maxf(top, float(stone[3]) + float(stone[6]))
+		least = minf(least, wall if x < span.x - COVER_TOLERANCE or x > span.y + COVER_TOLERANCE else top)
+	return least
 
-func keep_to_own_room(kept: bool) -> void:
+func keep_to_own_room(kept: bool, open: bool) -> void:
 	keep_label(kept)
 	var node: Node3D = get_node_or_null(LEAF_NODE) as Node3D
-	if node == null or kept == kept_back:
+	if node == null:
 		return
-	kept_back = kept
-	if kept:
-		set_back(node)
-		var across: String = covered_across(row, face)
-		if hides_leaf(node, across):
-			InsideOnly.tag(node, PackedStringArray([own_room()]))
-		else:
-			InsideOnly.untag(node)
-			node.visible = true
+	if kept != kept_back:
+		kept_back = kept
+		stand_back(node, kept)
+	var known: bool = _discovery.row_known(row) if _discovery != null else not kept
+	var alone: bool = keeps_to_own_room(row, face, open, known) and hides_leaf(node, covered_across(row, face))
+	if alone == node.has_meta(InsideOnly.META):
+		return
+	if alone:
+		InsideOnly.tag(node, PackedStringArray([own_room()]))
 	else:
 		InsideOnly.untag(node)
 		node.visible = true
+
+func stand_back(node: Node3D, kept: bool) -> void:
+	if kept:
+		set_back(node)
+	else:
 		for piece: MeshInstance3D in _whole:
 			piece.mesh = _whole[piece]
 		_whole.clear()
@@ -821,19 +845,26 @@ func keep_to_own_room(kept: bool) -> void:
 		body.position.z = minf(0.0, leaf_end(row, face) - end) if kept else 0.0
 
 func hides_leaf(node: Node3D, across: String) -> bool:
-	return seen_through(row, across) or leaf_top(node) * transform.basis.y.length() > cover_height(row, across) * scale_across(across) + COVER_TOLERANCE
+	if seen_through(row, across):
+		return true
+	var tall: float = transform.basis.y.length()
+	var side: float = side_across(across)
+	var stands: Dictionary[MeshInstance3D, Transform3D] = shut_places(node, node.transform)
+	for piece: MeshInstance3D in stands:
+		var box: AABB = stands[piece] * piece.mesh.get_aabb()
+		if box.end.y * tall > cover_reach(row, across, -box.end.x, -box.position.x, side) * scale_across(across) + COVER_TOLERANCE:
+			return true
+	return false
+
+func side_across(across: String) -> float:
+	var face_row: Dictionary = TypedRead.dict(TypedRead.dict(row, "faces"), across)
+	var dims: Vector2 = Vector2.ONE if _catalogue == null or _catalogue.layout == null else _catalogue.layout.dims_of(TypedRead.text(face_row, "room"))
+	return Grid.SIZE * 0.5 * (dims.x if TypedRead.text(face_row, "dir") in ["north", "south"] else dims.y)
 
 func scale_across(across: String) -> float:
 	if _catalogue == null or _catalogue.layout == null:
 		return 1.0
 	return MapLayout.room_scale(_catalogue.layout, TypedRead.text(TypedRead.dict(TypedRead.dict(row, "faces"), across), "room"))
-
-func leaf_top(node: Node3D) -> float:
-	var stands: Dictionary[MeshInstance3D, Transform3D] = shut_places(node, Transform3D(Basis.IDENTITY, node.position))
-	var top: float = 0.0
-	for piece: MeshInstance3D in stands:
-		top = maxf(top, (stands[piece] * piece.mesh.get_aabb()).end.y)
-	return top
 
 func keep_label(kept: bool) -> void:
 	if label == null or label.has_meta(InsideOnly.META) == kept:
@@ -1375,6 +1406,8 @@ func room_view() -> MapRoomView:
 
 func leaf_kind() -> String:
 	var leaf: Dictionary = seated_leaf(row, face)
+	if not SeatedSlab.seat_of(leaf).is_empty():
+		return TypedRead.text(leaf, "kind")
 	var found_as: String = str(WayLid.FOUND_AS.get(str(leaf.get("found_leaf", "")), ""))
 	if not found_as.is_empty() and secret_way() and is_found():
 		return found_as
@@ -1642,6 +1675,8 @@ const SEEN_THROUGH: Array[String] = ["fence"]
 
 const COVER_TOLERANCE: float = 0.05
 
+const REACH_STEP: float = 0.1
+
 const CUT_LEAST: float = 0.001
 
 const ON_THE_CUT: float = 0.0001
@@ -1861,6 +1896,14 @@ func leaf_node(found: bool = false) -> Node3D:
 	if standing_in and WayRecords.hangs_own_gate(row, seat):
 		hang_own_gate(node, TypedRead.dict(leaf, "hung"), seat)
 		return node
+	var slab_seat := SeatedSlab.seat_of(leaf)
+	if not slab_seat.is_empty():
+		hang_seated_slab(node, slab_seat, seat)
+		return node
+	var cut := CutLeaf.cut_of(row, seat)
+	if not cut.is_empty():
+		hang_cut_leaf(node, cut, seat)
+		return node
 	var great := TypedRead.dict(HouseKitCrown.gate_model(str(row.get("key", ""))), "leaves")
 	if not great.is_empty():
 		great_leaves(node, great)
@@ -1931,11 +1974,41 @@ func leaf_node(found: bool = false) -> Node3D:
 			var mesh_piece := piece as MeshInstance3D
 			WayLid.hang_leaf(view, mesh_piece, Transform3D.IDENTITY, Vector3.DOWN if right else Vector3.UP, hinge, Vector3.ONE,
 				Transform3D(Basis(), -hinge) * mesh_piece.transform, WayLid.DOOR_SWING)
+	if TypedRead.flag(leaf, "fixed"):
+		for hung: MeshInstance3D in hung_leaves(node):
+			Door.of(hung).fixed = true
 	if not kind in SOFT_LEAVES:
 		node.add_child(collider(board, middle))
 	if knob != null:
 		CaveMouth.knob_seat_leaves(node, knob, Vector2(board.x, board.y), view)
 	return node
+
+func hang_seated_slab(node: Node3D, slab_seat: Dictionary, seat: String) -> void:
+	var faces_of := TypedRead.dict(row, "faces")
+	var stands := TypedRead.text(slab_seat, "face")
+	var stones: Dictionary[bool, Material] = {}
+	for f: String in faces_of:
+		var stone: Material = RockMass.shell_face(_catalogue, TypedRead.text(TypedRead.dict(faces_of, f), "room"))
+		stones[f == stands] = stone if stone != null else Palette.shade(null, SLAB_STONE, 1.0, 0.0, Palette.DETAIL_NONE)
+	node.set_meta("hinge", stands)
+	SeatedSlab.hang(room_view(), node, slab_seat, room_zero(), seat != stands, stones.get(true), stones.get(false, stones.get(true)))
+
+func hang_cut_leaf(node: Node3D, cut: Dictionary, seat: String) -> void:
+	var stands := hinge_of(row)
+	var hinged := TypedRead.dict(TypedRead.dict(row, "faces"), stands)
+	var stone: Material = RockMass.shell_face(_catalogue, TypedRead.text(hinged, "room"))
+	node.set_meta("hinge", stands)
+	CutLeaf.hang(room_view(), node, cut, TypedRead.num(TypedRead.dict(hinged, "window"), "near"), room_zero(), seat != stands,
+		stone if stone != null else Palette.shade(null, SLAB_STONE, 1.0, 0.0, Palette.DETAIL_NONE))
+
+func room_zero() -> float:
+	return -hinge_floor() if standing_in else -position.y / maxf(transform.basis.y.length(), 0.001)
+
+func hinge_floor() -> float:
+	var hinge := TypedRead.dict(TypedRead.dict(row, "faces"), hinge_of(row))
+	var room := TypedRead.text(hinge, "room")
+	var tall: float = MapLayout.room_scale(_catalogue.layout, room)
+	return unbuilt_floor(_catalogue, room, window_transform(hinge, tall).origin) / tall
 
 func open_flat(node: Node3D, seat: String) -> void:
 	var here := TypedRead.dict(TypedRead.dict(row, "faces"), seat)

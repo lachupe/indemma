@@ -142,7 +142,7 @@ static func bridge_look(catalogue: MapCatalogue, id: String, key: String, kind: 
 ## (bridge_fit()) goes in `slot` (BridgeModel.FIT_SLOT), which MapProps.place() hands to BridgeModel.stand().
 static func catalogue_look(key: String, said: String, slot: Dictionary = {}) -> String:
 	# A bridge the catalogue draws by a model of its own (BridgeModel, FIX.491): the model is its deck, whatever the words' token said.
-	var model: String = bridge_model(key)
+	var model: String = BridgeCatalogue.model(key)
 	if not model.is_empty():
 		var fit: Dictionary = bridge_fit(key)
 		fit["openings"] = TypedRead.arr(slot, "openings").duplicate()
@@ -165,14 +165,6 @@ static func catalogue_look(key: String, said: String, slot: Dictionary = {}) -> 
 		return "two_logs"
 	return str(CATALOGUE_LOOKS.get(kind, said))
 
-## The model the catalogue draws the bridge of the room keyed `key` by (its record's `model`: a piece of
-## data/props/imported_pieces.json), "" for the built deck. The only way a bridge model is drawn (BridgeModel).
-static func bridge_model(key: String) -> String:
-	var row := bridge_room(key)
-	return str(row.get("model", row.get("built_model", "")))
-
-## How the catalogue fits the model of the bridge in the room keyed `key` to its crossing (BridgeCatalogue.FIT_SCALE, FIT_YAW): the
-## keys its record has, empty where it has none (the model as installed, along the crossing).
 static func bridge_fit(key: String) -> Dictionary:
 	var room: Dictionary = bridge_room(key)
 	var fit: Dictionary = {}

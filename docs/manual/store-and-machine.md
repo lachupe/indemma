@@ -17,7 +17,7 @@ new `indemma*` names. To see the parent folder run `python3 tools/store_paths.py
 | [indemma](https://github.com/lachupe/indemma) | Game, tools, bake, engineering docs, ADRs and ticket records. The tracked [map seed](../current/map-seed.md) owns rooms and exits. Reviewed game data and asset manifests live in `data/`. | `git remote get-url origin`, `python3 tools/store_paths.py map` |
 | [indemma-libs](https://github.com/lachupe/indemma-libs) | Shared C++ core, text parsing, protocol and position sync. The Godot wrapper lives in Indemma. | `python3 tools/native_libs.py libs-dir` for the local build. CI uses main or the selected ref. |
 | [MMapper fork](https://github.com/lachupe/MMapper/tree/mume3d) | Separate mapper and protocol adapter. Its `mume3d` branch pins the shared libraries as a submodule. The [protocol contract](../specs/mmapper_frontend_protocol_spec.md) lives in Indemma. | In MMapper run `git remote -v` and `git submodule status external/indemma-libs`. A leading + means the checkout differs from the pin. The fork is `lachupe` in the shared checkout. Never push to upstream. |
-| [indemma-store](https://github.com/lachupe/indemma-store) (private) | Asset library, map exports for import, Arda and bake inputs. Each baked world is a file on its draft release `baked-worlds`. Indemma pins files and pack manifests in `data/store.json`. | `python3 tools/store_paths.py repo`, `tools/store.sh check`. Only store tools change the files. The [release set](#the-library-and-the-release-set-assetspy) chooses what ships. |
+| [indemma-release-kit](https://github.com/lachupe/indemma-release-kit) (private; its clone's folder is `indemma-store`) | Asset library, map exports for import, Arda and bake inputs. Each baked world is a file on its draft release `baked-worlds`. Indemma pins files and pack manifests in `data/store.json`. | `python3 tools/store_paths.py repo`, `tools/store.sh check`. Only store tools change the files. The [release set](#the-library-and-the-release-set-assetspy) chooses what ships. |
 | [indemma-knowledge](https://github.com/lachupe/indemma-knowledge) (private) | Game and lore studies, questions, methods, prompts, findings and illustrations. Start a study here. Commit the data the game consumes to Indemma. | `python3 tools/store_paths.py knowledge`. Check the branch before citing a finding. Public sharing requires a separate reviewed extract (ADR 0141). |
 | [indemma-status](https://github.com/lachupe/indemma-status) (private) | [Board](status-board.md) events, messages, answers, topic notes and machine snapshots. Tools write this repository. A board click leaves the ticket record unchanged until applied. | `tools/status.py setup` on first use, then `tools/status.py board`. The usual sibling can be overridden with `INDEMMA_STATUS_REPO`. |
 | `keep/` outside Git | Paid or irreplaceable originals, picture inboxes, vendor kits, raw reading runs and archives. Preserve these files. | `python3 tools/store_paths.py keep`. Backups are manual. |
@@ -43,7 +43,7 @@ file as `--prompt FILE` to the corresponding `tools/readings_group.py` command.
 ## store.sh
 
 **For**: the files kept out of Indemma's git (maps, bake outputs, model and texture packs) in the private repository
-`indemma-store`, cloned beside the checkout; `data/store.json` is the record in git. Subcommands live in
+`indemma-release-kit`, cloned beside the checkout as `indemma-store`; `data/store.json` is the record in git. Subcommands live in
 `tools/store_check.py`'s header.
 
 ```

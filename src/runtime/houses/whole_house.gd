@@ -14,7 +14,9 @@ const PIPE_IN: float = 0.3
 const SHELF := "shelf"
 const SHELVES := "shelves"
 const SMALL_PLAN := "small_plan"
+const OPEN_ROOF := "clear_ceiling"
 const INSIDE := "inside"
+const STANDING := "stands"
 const HEARTH_ROOM: float = 1.6
 const INNER: float = 7.5
 const WALL_THICK: float = 1.0
@@ -73,12 +75,35 @@ static func plan_of(catalogue: MapCatalogue, room: String) -> Dictionary:
 static func is_small(catalogue: MapCatalogue, room: String) -> bool:
 	return TypedRead.flag(plan_of(catalogue, room), BuildingIndex.SMALL)
 
+static func is_open(catalogue: MapCatalogue, room: String) -> bool:
+	return TypedRead.flag(plan_of(catalogue, room), OPEN_ROOF)
+
+static func shade_over(catalogue: MapCatalogue, room: String) -> AABB:
+	if not is_open(catalogue, room):
+		return AABB()
+	var metres := metres_per_unit(catalogue, room)
+	var stood := stands_on(catalogue, room)
+	var walls := Rect2(stood.position / metres, stood.size / metres)
+	if not walls.has_area():
+		walls = Rect2(-Vector2.ONE * Grid.SIZE * 0.5, Vector2.ONE * Grid.SIZE)
+	return AABB(Vector3(walls.position.x, TypedRead.num(plan_of(catalogue, room), "wall_top"), walls.position.y), Vector3(walls.size.x, 0.0, walls.size.y))
+
 static func inside_of(plan: Dictionary) -> Rect2:
 	var lines := TypedRead.arr(plan, INSIDE)
 	if lines.size() != 4:
 		return Rect2()
 	var low := -Vector2(TypedRead.num_of(lines[0]), TypedRead.num_of(lines[2]))
 	return Rect2(low, Vector2(TypedRead.num_of(lines[1]), TypedRead.num_of(lines[3])) - low)
+
+static func stands_within(plan: Dictionary) -> Array[Rect2]:
+	var found: Array[Rect2] = []
+	for row: Array in TypedRead.arr(plan, STANDING):
+		found.append(Rect2(TypedRead.num_of(row[0]), TypedRead.num_of(row[1]), TypedRead.num_of(row[2]), TypedRead.num_of(row[3])))
+	return found
+
+static func line_in_room(plan: Dictionary, normal: Vector3) -> float:
+	var plot := BuildingIndex.plot_of(plan)
+	return BuildingIndex.reach_of(TypedRead.arr(plan, INSIDE), normal) / (plot.x if absf(normal.x) > 0.5 else plot.y)
 
 static func metres_per_unit(catalogue: MapCatalogue, room: String) -> Vector2:
 	if catalogue.layout == null:
@@ -102,7 +127,7 @@ static func floor_in(catalogue: MapCatalogue, room: String, cell: Rect2, placeme
 	return Rect2(flat(middle) - size * 0.5, size)
 
 static func kept_inside(catalogue: MapCatalogue, room: String, at: Vector3) -> Vector3:
-	var inside := inside_in_room(catalogue, room, BODY_IN)
+	var inside := inside_in_room(catalogue, room, BODY_IN * BuildingIndex.drawn_at(plan_of(catalogue, room)))
 	if not inside.has_area():
 		return at
 	return Vector3(clampf(at.x, inside.position.x, inside.end.x), at.y, clampf(at.z, inside.position.y, inside.end.y))
@@ -224,8 +249,8 @@ static func set_in(catalogue: MapCatalogue, room: String, facing: String) -> flo
 		return 0.0
 	var normal := RectIndex.side_normal(Grid.SIDES.find(facing))
 	var half := BuildingIndex.plot_of(plan) * Grid.SIZE * 0.5
-	var gap := (half.x if absf(normal.x) > 0.5 else half.y) + HouseKitCrown.PROUD - BuildingIndex.reach_of(TypedRead.arr(plan, "body"), normal)
-	return maxf(gap, 0.0)
+	var gap := (half.x if absf(normal.x) > 0.5 else half.y) + HouseKitCrown.PROUD * BuildingIndex.drawn_at(plan) - BuildingIndex.reach_of(TypedRead.arr(plan, "body"), normal)
+	return maxf(gap, 0.0) / (BuildingIndex.plot_of(plan).x if absf(normal.x) > 0.5 else BuildingIndex.plot_of(plan).y)
 
 static func fire_of(items: Array[Dictionary]) -> String:
 	for kind: String in [HEARTH, STOVE]:
@@ -247,7 +272,7 @@ static func fire_place(catalogue: MapCatalogue, room: String, kind: String) -> V
 	var hearth := TypedRead.dict(plan_of(catalogue, room), HEARTH)
 	var at := TypedRead.arr(hearth, "at")
 	var place := Vector3(TypedRead.num_of(at[0]), 0.0, TypedRead.num_of(at[1]))
-	if kind == STOVE:
+	if kind == STOVE and not hearth.has("stove_depth"):
 		place += RectIndex.side_normal(Grid.SIDES.find(TypedRead.text(hearth, "side"))) * STOVE_BACK
 	var dims := catalogue.layout.dims_of(room) if catalogue.layout != null else Vector2.ONE
 	return place / Vector3(dims.x, 1.0, dims.y)
@@ -262,13 +287,24 @@ static func chimney_box(plan: Dictionary) -> AABB:
 	return AABB()
 
 static func raise_pipe(catalogue: MapCatalogue, room: String, group: Node3D, items: Array[Dictionary]) -> void:
-	var chimney := chimney_box(plan_of(catalogue, room))
-	if not chimney.has_volume() or fire_of(items) != STOVE:
+	var plan := plan_of(catalogue, room)
+	var chimney := chimney_box(plan)
+	var fitted := TypedRead.dict(plan, HEARTH).has("stove_depth")
+	if not chimney.has_volume() or (not fitted and fire_of(items) != STOVE):
 		return
 	for holder: Node in group.get_children():
 		if str(holder.get_meta("kind", "")) != STOVE:
 			continue
 		var stove := holder as Node3D
+		if fitted and stove.has_meta("exact"):
+			var extent: AABB = stove.get_meta("extent")
+			var bottom := extent.end.y - 0.03 / stove.scale.y
+			var top := (chimney.position.y + PIPE_IN - stove.position.y) / stove.scale.y
+			if top > bottom and not stove.has_node("Flue"):
+				var half := 0.26 / stove.scale.x
+				var flue := AABB(Vector3(-half, bottom, -half), Vector3(half * 2.0, top - bottom, half * 2.0))
+				HouseKitCrown.add_course(stove, "Flue", [flue], MaterialLibrary.standard(Color("593a2e"), 0.9))
+			continue
 		for view: Node in stove.get_children():
 			if view is RoomObjectView:
 				ObjectVariety.raise_stove_pipe(view as RoomObjectView, (chimney.position.y + PIPE_IN - stove.position.y) / stove.scale.y)
@@ -306,6 +342,11 @@ static func held_for(catalogue: MapCatalogue, room: String, items: Array[Diction
 	if not seat.is_empty():
 		var at: Vector3 = fire_place(catalogue, room, kind) if gathered else seat["position"]
 		held.append(Vector3(at.x, at.z, HEARTH_ROOM))
+	if gathered:
+		var plan := plan_of(catalogue, room)
+		var plot := BuildingIndex.plot_of(plan)
+		for stood: Rect2 in stands_within(plan):
+			held.append_array(PropSlots.rect_footprints(Rect2(stood.position / plot, stood.size / plot)))
 	return held
 
 static func toward(catalogue: MapCatalogue, room: String, kind: String, asked: String) -> String:
@@ -316,22 +357,29 @@ static func gather(catalogue: MapCatalogue, room: String, group: Node3D, records
 	var plan := plan_of(catalogue, room)
 	if not TypedRead.flag(plan, BuildingIndex.SMALL):
 		return
+	var fitted := TypedRead.dict(plan, HEARTH).has("stove_depth")
+	var seat := fire_place(catalogue, room, STOVE) if fitted else Vector3.ZERO
 	for piece: Node in group.get_children():
 		if piece is Node3D and not piece.has_meta("art"):
-			(piece as Node3D).position = drawn_in(plan, (piece as Node3D).position)
+			var at := (piece as Node3D).position
+			if fitted and piece.get_meta("kind", "") == STOVE and piece.has_meta("exact"):
+				(piece as Node3D).position = Vector3(seat.x, at.y, seat.z)
+			else:
+				(piece as Node3D).position = drawn_in(plan, at)
 	for record: Dictionary in records:
 		if record.has("art"):
 			continue
 		var at: Vector3 = record["position"]
-		record["position"] = drawn_in(plan, at)
+		if fitted and record.get("kind") == STOVE and record.get("exact", false):
+			record["position"] = Vector3(seat.x, at.y, seat.z)
+		else:
+			record["position"] = drawn_in(plan, at)
 
 static func drawn_in(plan: Dictionary, at: Vector3) -> Vector3:
-	var inside := TypedRead.arr(plan, INSIDE)
-	return Vector3(nearer(at.x, BuildingIndex.reach_of(inside, Vector3(signf(at.x), 0.0, 0.0))), at.y, nearer(at.z, BuildingIndex.reach_of(inside, Vector3(0.0, 0.0, signf(at.z)))))
+	return Vector3(nearer(at.x, line_in_room(plan, Vector3(signf(at.x), 0.0, 0.0))), at.y, nearer(at.z, line_in_room(plan, Vector3(0.0, 0.0, signf(at.z)))))
 
 static func drawn_from(plan: Dictionary, drawn: Vector3) -> Vector3:
-	var inside := TypedRead.arr(plan, INSIDE)
-	return Vector3(farther(drawn.x, BuildingIndex.reach_of(inside, Vector3(signf(drawn.x), 0.0, 0.0))), drawn.y, farther(drawn.z, BuildingIndex.reach_of(inside, Vector3(0.0, 0.0, signf(drawn.z)))))
+	return Vector3(farther(drawn.x, line_in_room(plan, Vector3(signf(drawn.x), 0.0, 0.0))), drawn.y, farther(drawn.z, line_in_room(plan, Vector3(0.0, 0.0, signf(drawn.z)))))
 
 static func farther(drawn: float, reach: float) -> float:
 	var inner := minf(reach, INNER)
@@ -354,22 +402,27 @@ static func settle(catalogue: MapCatalogue, room: MapRoomView, group: Node3D, re
 	group.set_meta("settled_usec", Time.get_ticks_usec() - began)
 
 static func settle_things(catalogue: MapCatalogue, room: MapRoomView, group: Node3D, records: Array, furniture: Array) -> void:
-	var inside := inside_of(plan_of(catalogue, room.id))
+	var plan := plan_of(catalogue, room.id)
+	var inside := inside_of(plan)
+	var scale := BuildingIndex.drawn_at(plan)
 	if inside.size == Vector2.ZERO:
 		return
 	var dims := catalogue.layout.dims_of(room.id) if catalogue.layout != null else Vector2.ONE
-	var things := standing(room, group, dims, false)
+	var things := standing(room, group, dims, false, scale)
 	var fixed: Array[Rect2] = []
 	for layout: Node in furniture:
-		for thing: Dictionary in standing(room, layout as Node3D, dims, true):
+		for thing: Dictionary in standing(room, layout as Node3D, dims, true, scale):
 			var stood: Array[Rect2] = thing["boxes"]
 			fixed.append_array(stood)
+	var stood_still := stands_within(plan)
+	fixed.append_array(stood_still)
 	var wells: Array[Rect2] = []
 	for hole: Rect2 in RoomExits.stairwells(room):
 		wells.append(Rect2(hole.position * dims, hole.size * dims))
 	var spots: Array[Vector2] = []
-	var kept: Array[Rect2] = []
-	var lanes: Array[Rect2] = [Rect2(Vector2.ZERO, Vector2.ZERO).grow(LANE)]
+	var kept: Array[Rect2] = stood_still.duplicate()
+	var lane := LANE * scale
+	var lanes: Array[Rect2] = [Rect2(Vector2.ZERO, Vector2.ZERO).grow(lane)]
 	for pair: Array in WayRecords.sides_of(catalogue, room.id):
 		var face := TypedRead.dict(TypedRead.dict(TypedRead.dict(WayRecords.sides(catalogue), str(pair[0])), "faces"), str(pair[1]))
 		var side: int = Grid.SIDES.find(TypedRead.text(face, "dir"))
@@ -379,18 +432,18 @@ static func settle_things(catalogue: MapCatalogue, room: MapRoomView, group: Nod
 		var normal := RectIndex.side_normal(side)
 		var across := Vector3.UP.cross(normal)
 		var along := across * WayObject.window_transform({"window": window, "dir": Grid.SIDES[side]}).origin.dot(across)
-		var out := BuildingIndex.reach_of(TypedRead.arr(plan_of(catalogue, room.id), INSIDE), normal)
-		var jamb := across * TypedRead.num(window, "width") * 0.5
-		var deep := normal * (out - DOOR_DEEP)
+		var out := BuildingIndex.reach_of(TypedRead.arr(plan, INSIDE), normal)
+		var jamb := across * TypedRead.num(window, "width") * 0.5 * scale
+		var deep := normal * (out - DOOR_DEEP * scale)
 		kept.append(between(flat(along - jamb + normal * out), flat(along + jamb + deep)).grow(-SLACK))
 		var spot := flat(along) + flat(normal) * metres_per_unit(catalogue, room.id) * entry_reach(catalogue, room.id, side, Grid.SIZE * 0.5)
 		spots.append(spot)
-		lanes.append(between(spot, flat(along)).grow(LANE))
-		lanes.append(between(flat(along), Vector2.ZERO).grow(LANE))
+		lanes.append(between(spot, flat(along)).grow(lane))
+		lanes.append(between(flat(along), Vector2.ZERO).grow(lane))
 	for well: Rect2 in wells:
 		kept.append(well)
-		lanes.append(between(Vector2(well.get_center().x, 0.0), Vector2.ZERO).grow(LANE))
-		lanes.append(between(well.get_center(), Vector2(well.get_center().x, 0.0)).grow(LANE))
+		lanes.append(between(Vector2(well.get_center().x, 0.0), Vector2.ZERO).grow(lane))
+		lanes.append(between(well.get_center(), Vector2(well.get_center().x, 0.0)).grow(lane))
 	var moved := clear_away(inside, kept, things, records, dims)
 	if not moved and not stands_in(lanes, things):
 		return
@@ -399,7 +452,7 @@ static func settle_things(catalogue: MapCatalogue, room: MapRoomView, group: Nod
 	for thing: Dictionary in things:
 		var stood: Array[Rect2] = thing["boxes"]
 		boxes.append_array(stood)
-	if not walks(inside, boxes, spots, wells):
+	if not walks(inside, boxes, spots, wells, scale):
 		kept.append_array(lanes)
 		clear_away(inside, kept, things, records, dims)
 
@@ -418,7 +471,7 @@ static func flat(at: Vector3) -> Vector2:
 static func between(one: Vector2, other: Vector2) -> Rect2:
 	return Rect2(one, Vector2.ZERO).expand(other)
 
-static func standing(room: MapRoomView, group: Node3D, dims: Vector2, fitted: bool) -> Array[Dictionary]:
+static func standing(room: MapRoomView, group: Node3D, dims: Vector2, fitted: bool, scale: float = 1.0) -> Array[Dictionary]:
 	var stretch := Vector3(dims.x, 1.0, dims.y)
 	var found: Array[Dictionary] = []
 	var guests_of: Dictionary[String, Array] = {}
@@ -437,7 +490,7 @@ static func standing(room: MapRoomView, group: Node3D, dims: Vector2, fitted: bo
 		if holder is MeshInstance3D:
 			meshes.append(holder)
 		var pose := group.transform * holder.transform
-		pose = Transform3D(pose.basis.scaled(stretch) if fitted else pose.basis, pose.origin * stretch)
+		pose = Transform3D(pose.basis.scaled(stretch) if fitted else pose.basis * scale, pose.origin * stretch)
 		var boxes: Array[Rect2] = []
 		for node: Node in meshes:
 			var drawn := node as MeshInstance3D
@@ -445,7 +498,7 @@ static func standing(room: MapRoomView, group: Node3D, dims: Vector2, fitted: bo
 				continue
 			var box: AABB = pose * NatureMeshes.relative_transform(drawn, holder) * drawn.get_aabb()
 			var floor_height := DrawnGround.in_room(room, box.get_center() / stretch)
-			if box.end.y - floor_height > FLAT and box.position.y - floor_height < EntityView.HEIGHT:
+			if box.end.y - floor_height > FLAT and box.position.y - floor_height < EntityView.HEIGHT * scale:
 				boxes.append(Rect2(flat(box.position), flat(box.size)))
 		if not boxes.is_empty():
 			var guests: Array[Node3D] = []
@@ -532,8 +585,8 @@ static func place_for(inside: Rect2, kept: Array[Rect2], others: Array[Rect2], b
 				return Vector2(row.y, row.z)
 	return near
 
-static func walks(inside: Rect2, boxes: Array[Rect2], spots: Array[Vector2], wells: Array[Rect2]) -> bool:
-	var half := EntityView.BODY_WIDTH * 0.5
+static func walks(inside: Rect2, boxes: Array[Rect2], spots: Array[Vector2], wells: Array[Rect2], scale: float = 1.0) -> bool:
+	var half := EntityView.BODY_WIDTH * 0.5 * scale
 	var open := inside.grow(-half)
 	var wide := int(open.size.x / WALK_STEP) + 1
 	var deep := int(open.size.y / WALK_STEP) + 1

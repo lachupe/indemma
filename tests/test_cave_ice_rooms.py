@@ -7,6 +7,7 @@ does not lie on ice either.
 import os
 import sys
 import unittest
+from functools import partial
 from types import SimpleNamespace
 from unittest import mock
 
@@ -15,6 +16,7 @@ import numpy as np
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 from bake.cave_shell import surface, tone  # noqa: E402
+from bake.cave_shell.field import StoreyField, columns  # noqa: E402
 
 ICE_AT, ROCK_AT, HALF = (0.0, 0.0), (0.0, 16.0), (8.0, 8.0)
 SIDE = 8.0
@@ -26,7 +28,11 @@ def room(centre, stone, tint):
 
 
 def field(*members):
-    return SimpleNamespace(members=list(members), clearance=lambda px, py: np.ones(px.shape))
+    inner = columns([(*r.centre, r.half[0] * 0.6, r.half[1] * 0.6) for r in members], 4)
+    f = SimpleNamespace(members=list(members), clearance=lambda px, py: np.ones(px.shape), worked=[], shapes=SimpleNamespace(inner=inner))
+    for name in ("apart", "lent", "height_weights", "stone_weights"):
+        setattr(f, name, partial(getattr(StoreyField, name), f))
+    return f
 
 
 class IceRoomsTest(unittest.TestCase):

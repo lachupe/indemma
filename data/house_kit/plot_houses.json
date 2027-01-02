@@ -22,7 +22,7 @@
  },
  "joined": {
   "most_cells": 2,
-  "why": "Rooms under one roof only in a town and only by a row here (ADR 0501). The user, 2026-12-22: 'in a city this makes more sense then outside. Outside a house coverind 2-3 rooms will look too big'. Two cells are House kit's limit.",
+  "why": "Rooms under one roof only by a row here (ADR 0621). The user, 2026-12-22: 'in a city this makes more sense then outside. Outside a house coverind 2-3 rooms will look too big'; 2027-01-01: 'We fix this with scaling. Khuzur experience showed, that this is required some times when standing still. So 2 rooms gets my ok. 3 room houses should be checked', '3 map rooms that is'. Two cells are House kit's limit.",
   "houses": [
    {"rooms": ["mume:6085130", "mume:7731901"], "room": "3906, 103261", "source": "The user, 2026-12-22: 'IF it works, sure, join them. Unless the house will look too big'; chosen by House kit.", "why": "Olly's Tavern and its 'Cluttered Back Room', where 'idle customers' sit. The back room's only way is into the tavern. Together one cell."},
    {"rooms": ["mume:13131583", "mume:15795058"], "room": "3926, 102616", "source": "The user, 2026-12-22: 'IF it works, sure, join them. Unless the house will look too big'; chosen by House kit.", "why": "The Crown of Arnor and the 'Dining Hall of the Crown': 'the room extends further east, where food and drinks are being served'. Together one cell."},
@@ -43,6 +43,11 @@
   "mume:13998700": {"room": "11537", "roof": "walkhip", "why": "The Grocery under High above the City 11581: 'it is easy to watch who walks on the street below'."},
   "mume:4289277": {"room": "11532", "roof": "walkplanks", "why": "The Thirsty Ranger under Upon the Rooftops 11584: 'The roof is made of wooden planks and a small hatch opens to a ladder leading below.'"},
   "mume:93037": {"room": "11533", "roof": "walkplanks", "why": "The entrance of the Thirsty Ranger, under the same roof as 11532."}
+ },
+ "looks": {
+  "mume:3805938": {"room": "3956", "paint": "lime_grey", "accent": "walnut", "pattern": "posts", "why": "In an Overgrown House: 'The doors to the east and south have long since rotted'. Grey lime and bare timber suit a house nobody tends (FEAT.941, the architect's study)."},
+  "mume:5703727": {"room": "17210", "paint": "walnut", "why": "A Small Shack: 'The walls and the roof of this small shack are of a dark wood' (FEAT.941, the architect's study)."},
+  "mume:11648730": {"room": "110116", "paint": "walnut", "accent": "leaf_green", "why": "Gate-Watchers' Hut: 'this small dwelling is obviously used as the gate-guards' resting place'. Dark walnut boards, and a green accent so that it shares only its thatch with the house beside it (FEAT.944, the architect's design)."}
  },
  "waits": {
   "mume:13947197": {"room": "11558", "why": "The Golden Knife, four rooms on two storeys: it waits for House kit's limit on joined houses."},

@@ -79,7 +79,7 @@ class LorienGuardWallsTest(unittest.TestCase):
         keys = _room_keys({"21958", "22043", "22044", "22045", "22046"})
         self.assertEqual(keys["21958"], "mume:6532217")
         lh = json.loads((ROOT / "data/overlays/layout_hand.json").read_text(encoding="utf-8"))["rooms"]
-        self.assertNotIn(keys["21958"], lh)
+        self.assertFalse({"side_kinds", "wall_kit"} & set(lh.get(keys["21958"], {})))
         spec = json.loads((ROOT / "tools/place_by_hand/lorien_guard_walls.json").read_text(encoding="utf-8"))
         self.assertNotIn("map:21958", [r["room"] for r in spec["rooms"]])
 

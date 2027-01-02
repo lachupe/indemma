@@ -18,6 +18,7 @@ import numpy as np
 
 from bake.water import water_verdict as V
 from bake.land import valleys
+from bake.shared import land_mask
 from bake.shared.common import f16_up
 from bake.shared.grid import FINE
 
@@ -222,7 +223,7 @@ def settle(land, final, sheet, held, passes=3, gentle=(), away=None, pieces=None
 
 def _pass(land, final, sheet, held, base, soft, away=None, pieces=None, k=0):
     """Raises `land` (float16, rows north to south; changed in place) so no dry point within the reach stands under `want`, off the `held` points
-    (bool: plates' stands and cores, decks, doors) and the water. `sheet`: water_verdict.sheet_grid(). Returns {"raised": points, "most": the
+    (bool: plates' stands and cores, decks, doors) and the water; a raised point that stands alone is never let down under that. `sheet`: water_verdict.sheet_grid(). Returns {"raised": points, "most": the
     highest raise, "ledge": dry points within the reach that stand more than DROP_MOST under their want (left), "held": points under their
     want that `held` kept, "cells": {(row // FINE, column // FINE): [points, most]} where the land was raised}. Band by band (V.BAND rows,
     MARGIN more read each side): a band reads only its window and writes only its rows, so each is an object of `pieces` (settle())."""
@@ -251,8 +252,8 @@ def _pass(land, final, sheet, held, base, soft, away=None, pieces=None, k=0):
         ledge += b_ledge
         if not len(flat):
             continue
-        block = land[r0:r1]
-        block[np.unravel_index(flat, block.shape)] = values
+        at, columns = np.unravel_index(flat, (r1 - r0, land.shape[1]))
+        land_mask.write_points(land, at + r0, columns, values, floor=values)
         raised += len(flat)
         for key, n, d in b_cells:
             c = cells.setdefault(key, [0, 0.0])

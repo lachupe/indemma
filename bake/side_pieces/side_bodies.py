@@ -24,6 +24,7 @@ from bake.coarse_plan import plan_world as pw
 from bake.shared.grid import CELL_UNITS as CELL
 from bake.inputs import sky as room_sky
 from bake.side_pieces import gap_rule
+from bake.side_pieces import side_variants
 from bake.side_pieces import tree_heights
 from bake.side_pieces import walk_step
 from bake.shared import code_ran, side_key
@@ -54,6 +55,7 @@ GREAT_HEDGE = re.compile(r"\bgreat hedge\b", re.I)
 HEDGE_NAMED = re.compile(r"\bhedg(?:e|es|erow|erows)\b")
 SENTENCE = re.compile(r"(?<=[.!?])\s+")
 LOOSE_GROWTH = re.compile(r"\b(?:bush(?:es|y)?|shrubs?|scattered)\b")
+GARDEN_HEDGE, GARDEN_LENGTH, GARDEN_REACH = "garden_hedge", 2.0, 1.12
 TALL_HEDGE = re.compile(r"\b(?:great|tall|high|huge|large|towering|thick|dense|impassable|impenetrable)\b(?:[ ,]+[a-z-]+){0,2}?[ ,]+(?:hedges?|hedgerows?)\b"
                         r"|\bhedge(?:row)?s?\b[^.;]{0,30}\b(?:towers?|looms?)\b")
 
@@ -196,7 +198,7 @@ FOOT_ROCK = {"ridge": ("crag", "rockfall"), "escarpment": ("rockfall", "boulder_
 FOOT_SCREE_EVERY = 1.6
 FOOT_ROCK_W = (1.2, 2.2)
 FOOT_SCREE_W = (0.5, 0.9)
-FOOT_IN = (-0.9, 0.3)
+FOOT_IN = (-0.9, 0.0)
 
 
 def lay_foot(sp, g, rng, body, ground):
@@ -348,11 +350,31 @@ def solid_hedge(sp, world, e, kind, by=""):
 
 def hedge_said(sp, world, e):
     faces = sp.sc.faces_of(world, e) if e else ()
-    return [s for _, room, face in faces for s in SENTENCE.split(sp.sc.sentences_for(room, face)) if HEDGE_NAMED.search(s)]
+    return [s for rid, room, face in faces for s in SENTENCE.split(sp.sc.sentences_for(room, face, None, sp.sc.enclosing_heard(world, e, rid))) if HEDGE_NAMED.search(s)]
 
 
 def great_hedge(sp, world, e, kind, by=""):
     return solid_hedge(sp, world, e, kind, by) and any(GREAT_HEDGE.search(s) for s in hedge_said(sp, world, e))
+
+
+def hedge_kind(sp, world, e, kind, by=""):
+    """The course a side's solid hedge is laid in: GARDEN_HEDGE, clipped and kept, where a room beside it is of a people that keeps its hedges
+    (data/props/side_families.json `kept_hedges`) and no town's ring runs there; else `kind`."""
+    if by == "town_edge" or not solid_hedge(sp, world, e, kind, by):
+        return kind
+    people = (world.get("places") or {}).get("people", {})
+    return GARDEN_HEDGE if any(people.get(rid) in side_variants.table()["kept_hedges"] for rid, _, _ in sp.sc.faces_of(world, e)) else kind
+
+
+def lay_garden_hedge(sp, g, rng, height=HEDGE_H):
+    """A clipped hedge in straight lengths end to end, each reaching over the next by its leaves."""
+    n = max(1, int(round(g.L / GARDEN_LENGTH)))
+    width = g.L / n * GARDEN_REACH
+    return [sp.make(g, rng, GARDEN_HEDGE, "core", (i + 0.5) * g.L / n, width, 0.0, height / sp.piece_height(GARDEN_HEDGE, width)) for i in range(n)]
+
+
+def lay_solid(sp, g, rng, e, kind, mounds):
+    return lay_garden_hedge(sp, g, rng) if kind == GARDEN_HEDGE else lay_hedge(sp, g, rng, e, mounds)
 
 
 def lay_hedge(sp, g, rng, e, mounds=True, height=HEDGE_H):

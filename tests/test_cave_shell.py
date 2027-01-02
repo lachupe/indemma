@@ -189,6 +189,14 @@ class Rules(unittest.TestCase):
         self.assertAlmostEqual((y0 + y1) / 2.0, cy + 2.0)
         self.assertGreater(y1 - y0, x1 - x0)
 
+    def test_a_model_is_no_second_floor_where_the_rock_draws_one(self):
+        rooms = {"1": room(1, 10, 10), "2": room(2, 11, 10, owner="built")}
+        row = {"id": "gem.test", "drawn": True, "rooms": {"2": "on"}, "floor_of": ["2"]}
+        self.assertEqual(R.floor_models(rooms, {}, [row]), [])
+        with self.assertRaisesRegex(ValueError, "gem.test: floor_of names 1"):
+            R.floor_models(rooms, {}, [dict(row, floor_of=["1", "2"])])
+        self.assertEqual(R.floor_models(rooms, {}, [dict(row, floor_of=["1"], drawn=False)]), [])
+
     def test_a_vast_place_has_its_heart_in_the_hollow_past_its_rooms(self):
         p = place([room(1, 10, 10, hall="h", reach={"e": 80.0, "s": 80.0})])
         f = StoreyField(p, 0)
@@ -1404,6 +1412,37 @@ class Rules(unittest.TestCase):
                         mid = v[tri].mean(axis=1)
                         past = (mid[:, 0] - sx) * dx + (-mid[:, 2] - sy) * dy
                         self.assertGreater(float(past.min()), STUB_PAST - 0.5, "the dark is the way's end alone")
+
+    def test_a_blind_way_never_opens_into_a_cave_it_does_not_lead_to(self):
+        steps = {"north": (0, 1), "east": (1, 0), "south": (0, -1), "west": (-1, 0)}
+        for side, (dx, dy) in steps.items():
+            for both in (False, True):
+                with self.subTest(side=side, both=both):
+                    one, two = room(1, 10, 10), room(2, 10 + dx, 10 + dy)
+                    p = place([one, two])
+                    p.stubs.append(("1", (dx, dy), "open", "98"))
+                    if both:
+                        p.stubs.append(("2", (-dx, -dy), "open", "99"))
+                    f = StoreyField(p, 0)
+                    (x, y), past = R.side_point(one, (dx, dy)), np.linspace(-6.0, 6.0, 97)
+                    line = f(x + dx * past, y + dy * past)
+                    self.assertLess(float(line[past < -2.0].max()), 0.0, "the way is there")
+                    self.assertGreater(float(line[np.abs(past) < 0.4].min()), 0.0, "rock stands between the two caves")
+                    parts = mesh.build(f)
+                    for height in (1.1, 1.8):
+                        for a, b in ((one, two), (two, one)) if both else ((one, two),):
+                            start, end = ((r.centre[0], height, -r.centre[1]) for r in (a, b))
+                            self.assertIn(first_hit(parts, start, end), ENDS)
+                    for along in np.arange(-3.0, 3.1, 0.5):
+                        for over in (-0.5, -0.3, -0.1, 0.1, 0.3, 0.5):
+                            at = (x + dx * over + abs(dy) * along, -(y + dy * over + abs(dx) * along))
+                            self.assertIsNotNone(first_hit(parts, (at[0], 9.0, at[1]), (at[0], 0.5, at[1])), "the rock between them has a top")
+
+    def test_the_wall_behind_a_blind_way_is_no_dark_end(self):
+        p = place([room(1, 10, 10), room(2, 11, 10)])
+        p.stubs.append(("1", (1, 0), "open", "98"))
+        (x0, y0), (x1, y1) = p.rooms["1"].centre, p.rooms["2"].centre
+        self.assertNotIn(first_hit(mesh.build(StoreyField(p, 0)), (x1, 1.1, -y1), (x0, 1.1, -y0)), ENDS)
 
     def test_a_way_that_leads_on_has_no_dark_end(self):
         cave = room(1, 10, 10)

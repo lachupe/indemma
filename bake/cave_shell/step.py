@@ -21,7 +21,7 @@ os.environ.setdefault("OMP_NUM_THREADS", "1")
 os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
 
 from bake.shared import call_cache, code_ran, fault
-from bake.cave_shell import formations, isles, mesh, openings, packing, pits, ways, rooms as room_data, secrets, shaft_edge, surface, tone, zones
+from bake.cave_shell import blocks, formations, isles, laid_floors, mesh, openings, packing, pits, ways, rooms as room_data, secrets, shaft_edge, surface, tone, worked_slabs, worked_walls, zones
 from bake.tiles import pack
 from bake.cave_shell.field import StoreyField
 from bake.cave_shell.frame_rule import shell_takes
@@ -63,13 +63,13 @@ def in_bake(out, map_path, say=print):
         say("  cave shell: " + line.strip())
 
 
-def zoned(out, say=print, map_path=None):
+def zoned(out, store_path, say=print, map_path=None):
     """After the shell: OUT/cave_shell.bin read whole (verify()), then OUT/play_zones.json from the hand layer and the shell's
-    play_zones_cave.json (bake/play_zones.py write()) and its game twin play_zones.var."""
+    play_zones_cave.json (bake/play_zones.py write()), its game twin play_zones.var and the zoned rooms as pieces (play_zones.put())."""
     from bake import play_zones
     from bake.shared import game_rows
     say(verify(out))
-    play_zones.write(out, say, map_path=map_path)
+    play_zones.put(store_path, play_zones.write(out, say, map_path=map_path))
     game_rows.write(os.path.join(out, play_zones.FILE))
 
 
@@ -94,8 +94,8 @@ def storey_parts(f, place, storey):
 
 def built_parts(f, place, storey):
     """The mesh parts of one storey whose ways up are seated: the shell's, a void's column left open down, its ways up and down opened
-    (ways.opened())."""
-    return ways.opened(mesh.open_voids(mesh.build(f), f), place, storey)
+    (ways.opened()), tool-cut walls broken into faces (blocks.cut())."""
+    return blocks.cut(f, ways.opened(mesh.open_voids(mesh.build(f), f), place, storey))
 
 
 PLAN_ROOMS = 25
@@ -202,6 +202,8 @@ def tiles_task(place_bytes, spots, storey, cuts, aprons):
     holes, folds = mesh.loose_edges(f, parts)
     out["loose"] = [[round(float(c), 1) for c in m] for m in holes]
     out["folds"] = len(folds)
+    if f.worked:
+        out["unfit"] = worked_walls.unfit(f)
     out["parapets"] = openings.lips(isles.of(f), isles.floor_of(f), parts.get("floor"))
     out["pools"] = pits.waters(f, mesh.FLOOR_OVER)
     out["tones"] = {}
@@ -213,6 +215,8 @@ def tiles_task(place_bytes, spots, storey, cuts, aprons):
             mean = secrets.door_tone(f, parts, room, word, door["other"], clear)
             if mean:
                 out["tones"][key] = mean
+    parts = laid_floors.lay(f, parts)
+    out["laid"] = sorted(name for name in parts if name in packing.LAID)
     for (tx, tz), batches in sorted(packing.tiles_of(parts).items()):
         raw = packing.pack_tile(batches, lambda v: surface.at(f, v), lambda v, floor: tone.layers_at(f, v[:, 0], -v[:, 2], floor))
         out["tiles"].append(("%d,%d" % (tx, tz), pack.compress(raw), len(raw)))
@@ -222,7 +226,7 @@ def tiles_task(place_bytes, spots, storey, cuts, aprons):
 def openings_task(place_bytes, spots, storey, cuts, aprons):
     f = storey_field(placed(place_bytes, spots), storey, cuts, aprons)
     place = f.place
-    out = {"halls": mesh.hearts(f), "clears": {}, "windows": mesh.plain_widths(f, place, storey), "seams": mesh.seam_roofs(f)}
+    out = {"halls": mesh.hearts(f), "clears": {}, "windows": mesh.plain_widths(f, place, storey), "seams": mesh.seam_roofs(f), "slabs": worked_slabs.facts(f)}
     for key, door in place.doors.items():
         room = place.rooms[key.split(":")[0]]
         if room.storey == storey and "clear" not in door:
@@ -430,8 +434,10 @@ def _run(out, only=None, edges=None, map_path=None, jobs=None, ways_store=None, 
     widths = {}
     crossings = {}
     supports = {}
+    slabs = {}
     loose = {}
     folds = 0
+    unfit = []
 
     def put(packed, raw_size):
         nonlocal at
@@ -460,6 +466,7 @@ def _run(out, only=None, edges=None, map_path=None, jobs=None, ways_store=None, 
             for key, mean in part["tones"].items():
                 doors[key].setdefault("tone", mean)
             widths.update(part.get("windows", {}))
+            slabs.update(part.get("slabs", {}))
             for room, sides in part["seams"].items():
                 row["seams"].setdefault(room, {}).update(sides)
             if part.get("parapets"):
@@ -468,6 +475,8 @@ def _run(out, only=None, edges=None, map_path=None, jobs=None, ways_store=None, 
                 row.setdefault("pools", {})[str(storey)] = part["pools"]
             triangles += part["triangles"]
             folds += part.get("folds", 0)
+            header["materials"] = packing.materials(header["materials"][len(packing.MATERIALS):] or part.get("laid", ()))
+            unfit += part.get("unfit", [])
             if part.get("loose"):
                 loose.setdefault(frame, []).extend(part["loose"])
             cells = {}
@@ -491,14 +500,14 @@ def _run(out, only=None, edges=None, map_path=None, jobs=None, ways_store=None, 
     zones.write(out, standing)
     if ways_store is not None:
         from bake.ways import shell_pieces
-        shell_pieces.step(ways_store, seated, widths, crossings, supports)
+        shell_pieces.step(ways_store, seated, widths, crossings, supports, slabs)
     rooms = sum(len(row["rooms"]) for row in header["frames"].values())
     if store is not None:
         store.prune()
     return "cave_shell.bin: %d frames, %d rooms, %d triangles (hollow: 0 holes, %d folded edges), %d tiles, %d KB (header %d KB, unpacked %d KB, largest tile %d KB); %d workers, %.0f s, slowest task %.0f s %s; %s" % (
         len(header["frames"]), rooms, triangles, folds, tiles, os.path.getsize(path) // 1024, header_bytes // 1024, raw_total // 1024, largest // 1024,
         count, time.perf_counter() - started, bake.slowest[0][0] if bake.slowest else 0.0, bake.slowest[0][1] if bake.slowest else "",
-        "no task store" if store is None else "%d tasks read back from the store, %d baked" % (bake.read_back, bake.baked)) + long_tasks(bake.long)
+        "no task store" if store is None else "%d tasks read back from the store, %d baked" % (bake.read_back, bake.baked)) + long_tasks(bake.long) + left_out(unfit)
 
 
 def hollow_closed(loose):
@@ -510,6 +519,15 @@ def hollow_closed(loose):
         count, len(loose), "; ".join("%s %d (first at %s)" % (k, len(v), v[0]) for k, v in sorted(loose.items(), key=lambda kv: -len(kv[1]))[:5]))
     if not fault.tell(words):
         raise ValueError(words)
+
+
+def left_out(rows):
+    """The summary's words on what does not fit the rooms of worked stone (worked_walls.unfit()), "" where all does."""
+    if not rows:
+        return ""
+    sides = {step: side for side, step in room_data.STEP.items()}
+    return "; %d things left out of rooms of worked stone: %s" % (len(rows), ", ".join(" ".join(w for w in (str(k), sides.get(tuple(step), ""), what + ":", why) if w)
+                                                                                 for k, step, what, why in sorted(rows)))
 
 
 def long_tasks(rows):
@@ -547,7 +565,8 @@ if __name__ == "__main__":
     from bake.shared import paths as store_paths
     from bake.shared import world_io
     edges = world_io.EdgesPiece(args.edges_piece) if args.edges_piece else args.edges
-    print(run(args.out, json.load(open(args.frames)) if args.frames else None, edges, args.map, args.jobs, args.ways_store or (store_paths.bake_store() if args.zones else None), args.ways_from))
+    ways_store = args.ways_store or (store_paths.bake_store() if args.zones else None)
+    print(run(args.out, json.load(open(args.frames)) if args.frames else None, edges, args.map, args.jobs, ways_store, args.ways_from))
     if args.zones:
-        zoned(args.out, map_path=args.map)
+        zoned(args.out, ways_store, map_path=args.map)
     sys.exit(0)

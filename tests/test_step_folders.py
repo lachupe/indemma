@@ -1388,7 +1388,8 @@ class VerifyDataFiles(unittest.TestCase):
         from bake.verification import checks
         read = sorted([os.path.relpath(path, manifest.PROJECT) for path in (count_bands.TABLE, checks.OWN_BANDS)] + [checks.MOUTHS_HAND])
         for tag in [row.tag for row in checks.STAGES.values()]:
-            self.assertEqual(sorted(recipe.RELEASE_STEPS[tag].data), read, tag)
+            plots = ["data/house_kit/land_plots.json"] if tag == "7y" else []    # the seat census: a house on its surveyed plot
+            self.assertEqual(sorted(recipe.RELEASE_STEPS[tag].data), sorted(read + plots), tag)
 
 
 class DataReads(unittest.TestCase):

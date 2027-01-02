@@ -163,5 +163,32 @@ def layout_rects(map_path, store_file=None):
     from bake.room_rules.room_facts.catalogue import Catalogue
     raw_layout = _store_pieces(store_file, _layout_rooms)
     ids = Catalogue.read(os.path.abspath(map_path)).ids
-    return {ids[k]: {"frame": str(lr["frame"]), "cell": [int(c) for c in lr["cell"][:3]], "rect": layout_rect(lr)}
-            for k, lr in raw_layout.items() if k in ids}
+    return land_rects({ids[k]: lr for k, lr in raw_layout.items() if k in ids})
+
+
+def land_rects(layout):
+    """Use the verified 3l portal as the land rectangle where the playable room has its own frame."""
+    from bake.shared import grid, outer_crowns
+    result = {rid: {"frame": str(lr["frame"]), "cell": [int(c) for c in lr["cell"][:3]], "rect": layout_rect(lr)}
+              for rid, lr in layout.items()}
+    for key, site in outer_crowns.land_plots().items():
+        room, front = site["room"], site["front"]
+        if room not in result:
+            continue
+        field = result.get(front)
+        if result[room]["frame"] != key or not field or field["frame"] != WORLD or field["cell"][2] != 0:
+            raise NoSettleInput(f"{key}: changed 3l house or field frame")
+        doors = [p for p in layout[front].get("portals", []) if p["space"] == key]
+        if len(doors) != 1 or doors[0]["dir"] != site["way"] or doors[0]["look"] != "model" or doors[0]["by"] != "front":
+            raise NoSettleInput(f"{key}: expected one 3l {site['way']} portal from {front}")
+        into = doors[0]["into"]
+        if into["members"] != [room] or into["front"] != {"room": front, "dir": site["way"], "to": room} or into["display"] != "portal":
+            raise NoSettleInput(f"{key}: changed 3l portal destination")
+        if len(into.get("at", [])) != 2 or len(into.get("fit", [])) != 2 or into.get("facing") != outer_crowns.FACING[site["way"]]:
+            raise NoSettleInput(f"{key}: missing or turned 3l portal footprint")
+        wide, deep = (v / grid.CELL_UNITS for v in into["fit"])
+        rect = [into["at"][0] - wide / 2, into["at"][1] - deep / 2, wide, deep]
+        if rect + [0] != site["plot"] or field["rect"][2:] != [1, 1] or not outer_crowns.plot_on_side(site, field["rect"]):
+            raise NoSettleInput(f"{key}: changed 3l portal bounds {rect} on field {field['rect']}")
+        result[room] = {"frame": WORLD, "cell": list(field["cell"]), "rect": rect}
+    return result

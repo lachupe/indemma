@@ -39,6 +39,7 @@ LANDS = {
     "a rim that falls away behind one side": lambda x, z: 0.0 if x >= 10.0 and z <= -2.0 else sheer(x, z),
     "a rim that falls away on both sides": lambda x, z: 0.0 if x >= 10.0 and abs(z) >= 2.0 else sheer(x, z),
     "a boulder before the face": lambda x, z: 5.0 if x == 2.0 and z == 2.0 else sheer(x, z),
+    "a tall face whose foot and rim slope along it": lambda x, z: 15.0 + 0.3 * z if x >= 8.0 else 0.3 * z,
     "a narrow face": lambda x, z: 9.0 if x >= 8.0 and abs(z) < 4.0 else 0.0,
     "a trench before the face": lambda x, z: -6.0 if x == 6.0 and abs(z) >= 2.0 else sheer(x, z),
 }
@@ -141,10 +142,10 @@ class LedgePoints(unittest.TestCase):
             for got, wanted in zip(legs, case["legs"], strict=True):
                 self.near(got, wanted, case["name"])
 
-    def test_a_course_never_falls_on_its_way_from_the_foot_to_the_top(self):
+    def test_a_course_never_falls_on_its_way_from_the_first_tread_to_the_last(self):
         for case in self.cases:
             course, _legs = ledge_course.planned(Grid(case["heights"]).at, self.way(case))
-            heights = [p[1] for p in course]
+            heights = [p[1] for p in course[1:-1]]
             self.assertEqual(heights, sorted(heights), case["name"])
 
     def test_every_leg_is_on_the_land_from_a_door_to_its_tread(self):

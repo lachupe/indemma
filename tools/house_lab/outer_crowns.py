@@ -12,7 +12,7 @@ if not __package__:
 from bake.room_rules.side_records import kit_house
 from bake.ways import way_records
 
-from tools.house_lab import alkarambar, beorn_hall, bree
+from tools.house_lab import alkarambar, beorn_hall, bree, door_iron
 from tools.house_lab import parts as P
 from tools.house_lab import home_site, homes, plan
 from tools.house_lab.plan import Face, Look, Opening, Shared, room
@@ -288,7 +288,7 @@ def home_kind(names: list[str], kind: str) -> str:
 
 def home_plan(look: homes.Look, seed: str, old: bool, space: str, members: list[str], rows: dict) -> dict:
     key, face, row, size = _entry_of(space, members, rows)
-    return homes.laid(homes.fitted(look, size), seed, face["dir"]) | {"old": old, "rooms": members, "way": key, "way_opening": size, "leaf_kind": row["leaf"]["kind"]}
+    return homes.laid(homes.fitted(look, size, row["leaf"]["kind"]), seed, face["dir"]) | {"old": old, "rooms": members, "way": key, "way_opening": size, "leaf_kind": row["leaf"]["kind"]}
 
 
 def site_of(space: str, record: dict, members: list[str], rows: dict) -> home_site.Site:
@@ -334,7 +334,8 @@ def authored_crowns() -> dict:
 
 
 def khuzur_plan(rows: dict) -> dict:
-    return portal_plan(_khuzur_fixture(), ["15120", "15121"], KHUZUR, rows)
+    doc = portal_plan(_khuzur_fixture(), ["15120", "15121"], KHUZUR, rows)
+    return doc | {"placements": [door_iron.stepped(row, doc["leaf_kind"]) if row["part"] == "door_leaf" else row for row in doc["placements"]]}
 
 
 def build_outer_crowns() -> dict:

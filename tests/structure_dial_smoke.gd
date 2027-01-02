@@ -283,15 +283,17 @@ func khuzur_portal_rule() -> void:
 	check(khuzur.icon.has_meta(HouseKitCrown.DOOR_FOOT_META), "Khuzur portal carries DOOR_FOOT_META")
 	var door_local: Vector3 = khuzur.icon.get_meta(HouseKitCrown.DOOR_FOOT_META)
 	var boards: Array[MeshInstance3D] = []
+	var hinges: Dictionary[Vector3, bool] = {}
 	var closed := AABB()
 	for leaf: MeshInstance3D in khuzur.icon.pieces:
 		if not leaf.has_meta(HouseDoor.LEAF):
 			continue
+		hinges[leaf.transform.origin] = true
 		HouseDoor.hang(leaf)
 		var bounds := leaf.transform * leaf.get_aabb()
 		closed = bounds if boards.is_empty() else closed.merge(bounds)
 		boards.append(leaf)
-	check(not boards.is_empty() and boards.size() == DoorwayOpenings.leaves("plank", closed.size.x), "The kit hangs the same number of leaves as the room opening")
+	check(not boards.is_empty() and hinges.size() == DoorwayOpenings.leaves("plank", closed.size.x), "The kit hangs the same number of leaves as the room opening")
 	check(is_equal_approx(closed.position.y, door_local.y) and is_equal_approx(closed.get_center().x, door_local.x), "The closed door meets its threshold")
 	WayLid.swing_leaves(null, boards, true, false)
 	for leaf: MeshInstance3D in boards:

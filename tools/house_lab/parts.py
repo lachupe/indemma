@@ -225,6 +225,8 @@ NARROW_PARTS = tuple(p for p in TIMBER_PARTS if p.family in ("bay", "infill", "p
 )
 COUNTRY_PARTS = tuple(p for p in TIMBER_PARTS if p.family in ("bay", "infill", "passage")) + (
     Part("window_country", "aperture", q("2.0"), opening=Opening(q("1.2"), q("1.3"), q("2.7")), projection=(q("0.1"), q(0))),
+    Part("window_country_broad", "aperture", q("2.8"), opening=Opening(q("2"), q("1.3"), q("2.7")), projection=(q("0.1"), q(0))),
+    Part("window_country_tiny", "aperture", q("0.9"), opening=Opening(q("0.48"), q("1.3"), q("1.8")), projection=(q("0.1"), q(0))),
     Part("window_country_slim", "aperture", q("1.2"), opening=Opening(q("0.8"), q("1.3"), q("2.7")), projection=(q("0.1"), q(0))),
     Part("door_country", "aperture", q("2.4"), opening=Opening(q("1.5"), q(0), q("2.7")), projection=(q("0.1"), q(0))),
     Part("gate_country", "aperture", q("4.0"), opening=Opening(q("2.9"), q(0), q("3.3")), projection=(q("0.1"), q(0))),
@@ -315,7 +317,7 @@ KITS: dict[str, Kit] = {
                        ("window_narrow_slit",)),
 }
 KITS[COUNTRY_FAMILY] = replace(KITS[NARROW_FAMILY], posts={"outside": "post_country_outside", "inside": "post_country_inside",
-                               "tee": "post_country_tee", "cross": "post_country_cross", "along": None, "free": None}, apertures={"window": ("window_country", "window_country_slim"), "door": ("door_country", "gate_country")}, extras=())
+                               "tee": "post_country_tee", "cross": "post_country_cross", "along": None, "free": None}, apertures={"window": ("window_country", "window_country_slim", "window_country_tiny", "window_country_broad"), "door": ("door_country", "gate_country")}, extras=())
 COLUMNS: dict[str, str] = {"square": "column", "round": "column_round", "fluted": "column_fluted", "tree": "column_tree",
                             "ringed": "column_ringed"}
 POST_PARTS = tuple(sorted({name for kit in KITS.values() for name in kit.posts.values() if name is not None}
@@ -342,7 +344,7 @@ MATERIALS: dict[str, str] = {
     "wall": "plaster", "wall_half": "plaster", "plain_end": "plaster", "secret_panel": "plaster", "secret_leaf": "plaster",
     "backing": "rubble", "window": "timber", "door": "timber", "gate": "timber", "post_outside": "timber", "post_inside": "timber",
     "post_tee": "timber", "post_cross": "timber",
-    "window_narrow": "timber", "window_narrow_wide": "timber", "window_narrow_slit": "timber", "door_narrow": "timber", "window_country": "timber", "window_country_slim": "timber", "door_country": "timber", "gate_country": "timber", "post_slim_outside": "timber", "post_slim_inside": "timber",
+    "window_narrow": "timber", "window_narrow_wide": "timber", "window_narrow_slit": "timber", "door_narrow": "timber", "window_country": "timber", "window_country_slim": "timber", "window_country_tiny": "timber", "window_country_broad": "timber", "door_country": "timber", "gate_country": "timber", "post_slim_outside": "timber", "post_slim_inside": "timber",
     "post_slim_tee": "timber", "post_slim_cross": "timber",
     "post_country_outside": "timber", "post_country_inside": "timber", "post_country_tee": "timber", "post_country_cross": "timber",
     "open_passage": "timber", "door_leaf": "plank", "blind_glass": "glass", "floor": "boards", "ceiling": "boards",

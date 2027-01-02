@@ -13,6 +13,7 @@
   built    the shell stays out of a room whose builder's kit stays, but for the way into it, where that room stands at the cave's height:
            where a cave room beside it passes wholly over or under it (passes()), the part of its footprint nearer that room than any
            cave room at its height is the cave's (built_beside()), and the rock there stays under its floor (mesh.roof_limit())
+  worked   a room of worked stone keeps its whole rectangle less its walls, straight and square (worked.py), whatever its neighbours' rock does
   ends     where a way leaves the shell its wall never stands across it: into a built room beside it the wall is left out along their
            shared side (openings()), and a way out's flat end stands upright (way_ends()). The built room draws no side there (the way's
            edge is the shell's gap), so the shell closes its rock along the rest of that side itself: the wall's cut ends stand upright on
@@ -34,7 +35,7 @@ from bake.land import face_line
 from bake.cave_shell import chasms, isles, joins, openings as holes_through, outline, pits, shaft_edge
 from bake.cave_shell import rooms as R
 from bake.cave_shell.rooms import CELL
-from bake.cave_shell import trunk_hollow
+from bake.cave_shell import trunk_hollow, worked, worked_doors
 from bake.cave_shell.space import PLAN_MOST, WALK_CLEAR
 from bake.cave_shell.ways import SEAT_CLEAR
 from bake.side_pieces.shell_rock import EDGE_OUT, MASSIF_GROW
@@ -74,7 +75,8 @@ class Finish:
     share of the natural offset and size change of a room, `melt` how far a way flares into a room, `soft` the share of the outline's
     smoothing it takes; `rise` how much its roof rises away from the walls and `lump` how big its lumps are (mesh.roof_field()), `column`
     how deep basalt's columns stand (column_ribs()), `notch` how deep water's lines are cut along its walls (mesh.water_lines()), `slab`
-    how high its broken roof's slabs have fallen out (mesh.roof_field())."""
+    how high its broken roof's slabs have fallen out (mesh.roof_field()), `block`
+    how many units deep the flat faces of rock cut by tools are set back (blocks.cut())."""
     wander: float
     fine: float
     corner: float
@@ -88,11 +90,13 @@ class Finish:
     column: float = 0.0
     notch: float = 0.0
     slab: float = 0.0
+    block: float = 0.0
 
 
 FINISHES = {"natural": Finish(0.55, 1.10, 0.80, 0.68, 0.44, 1.00, 2.0, 1.00),
-            "rough": Finish(0.12, 0.25, 0.30, 0.62, 0.40, 0.25, 0.7, 0.35),
-            "finished": Finish(0.03, 0.06, 0.12, 0.70, 0.40, 0.05, 0.3, 0.10),
+            "rough": Finish(0.12, 0.25, 0.30, 0.62, 0.40, 0.25, 0.7, 0.35, block=0.6),
+            "finished": Finish(0.03, 0.06, 0.12, 0.70, 0.40, 0.05, 0.3, 0.10, block=0.35),
+            worked.FORM: Finish(0.0, 0.0, 0.0, 1.0, 0.40, 0.0, 0.01, 0.0, rise=0.0, lump=0.0),
             "burrow": Finish(0.30, 0.75, 0.55, 0.70, 0.46, 0.60, 1.6, 1.00, rise=0.2, lump=1.7),
             "tree": Finish(0.35, 0.40, 0.95, 0.66, 0.42, 0.50, 1.8, 1.00, rise=1.6, lump=0.35),
             "columnar": Finish(0.10, 0.12, 0.25, 0.66, 0.42, 0.30, 1.0, 0.15, rise=1.3, lump=0.3, column=0.7),
@@ -309,8 +313,8 @@ def lowest(out, rows, group):
 
 class Hollows:
     """Hollows of ways, a row each, from `rows` [(points, radius, square, end)]: a way's is the nearest of the straight pieces between its
-    points, a tube, or in dug rock (`square`) a box with small corners where the piece runs along an axis; `end` ((x, y, dx, dy) or None)
-    ends it flat STUB_PAST past (x, y) along (dx, dy)."""
+    points, a tube, or in dug rock (`square`) a box with small corners where the piece runs along an axis; `end` ((x, y, dx, dy, past) or None)
+    ends it flat `past` beyond (x, y) along (dx, dy)."""
 
     def __init__(self, rows):
         boxes, box_of, tubes, tube_of, radii = [], [], [], [], []
@@ -328,7 +332,7 @@ class Hollows:
         self.tubes, self.tube_of = segments(tubes), groups(tube_of)
         self.radii, = columns(radii, 1)
         self.ended = np.asarray([i for i, row in enumerate(rows) if row[3] is not None], int)
-        self.ends = columns([row[3] for row in rows if row[3] is not None], 4)
+        self.ends = columns([row[3] for row in rows if row[3] is not None], 5)
 
     def __call__(self, x, y):
         out = np.full((self.count, x.size), FAR)
@@ -337,15 +341,50 @@ class Hollows:
         lowest(out, rect_rows(self.boxes, x, y), self.box_of)
         lowest(out, segment_rows(self.tubes, x, y) - self.radii, self.tube_of)
         if len(self.ended):
-            bx, by, dx, dy = self.ends
-            out[self.ended] = np.maximum(out[self.ended], (x - bx) * dx + (y - by) * dy - STUB_PAST)
+            bx, by, dx, dy, past = self.ends
+            out[self.ended] = np.maximum(out[self.ended], (x - bx) * dx + (y - by) * dy - past)
         return out
 
 
-def stub_lines(room, direction):
+def blind_past(place, room, other, step):
+    """How far beyond `room`'s side its way across `step` to `other` runs where it ends blind: STUB_PAST, or as
+    much short of the side where a cave room lies right across it that the way does not lead to, or that has an exit of its own on that side
+    to another room (Place.shut)."""
+    if opens_across(place, room, other, step):
+        return STUB_PAST
+    at, wide = R.side_point(room, step), end_half(room)
+    near = [r for r in place.on(room.storey) if r.id != room.id and lies_across(room, r, step)]
+    return -STUB_PAST if any(meets_way(R.shared_side(room, r), at, wide) for r in near) else STUB_PAST
+
+
+def way_past(place, room, other, step):
+    """How far beyond `room`'s side its way across `step` to `other` runs (blind_past() where it ends blind)."""
+    return blind_past(place, room, other, step) if R.end_of(place, room.id, other, step) == R.OUT_END else STUB_PAST
+
+
+def opens_across(place, room, other, step):
+    """Whether `room`'s way across `step` leads into the cave room `other` right across that side and is not shut (Place.shut)."""
+    o = place.rooms.get(str(other))
+    return o is not None and o.shell and o.storey == room.storey and lies_across(room, o, step) \
+        and (room.id, (int(step[0]), int(step[1]))) not in place.shut
+
+
+def lies_across(room, other, step):
+    side = R.shared_side(room, other)
+    return side is not None and R.step_to(room, side) == (int(step[0]), int(step[1]))
+
+
+def meets_way(side, at, wide):
+    return side[0] - wide < at[0] < side[2] + wide and side[1] - wide < at[1] < side[3] + wide
+
+
+def stub_lines(room, direction, past=STUB_PAST):
     """The walking line of a way out of `room` as its straight pieces [(x0, y0, x1, y1)]: from its middle to where the way crosses its
-    side (rooms.way_leg())."""
+    side (rooms.way_leg()), or WALK_CLEAR short of an end `past` that lies before the side."""
     points = R.way_leg(room, direction)
+    if past < 0.0:
+        (x, y), back = points[-1], past - WALK_CLEAR
+        points = [*points[:-1], (x + direction[0] * back, y + direction[1] * back)]
     return [(*p, *q) for p, q in zip(points[:-1], points[1:], strict=True)]
 
 
@@ -360,15 +399,15 @@ def through(room, direction, past):
     return points + [end]
 
 
-def stub(room, direction, end=R.OUT_END):
-    """The hollow of a way out of `room` (a row of Hollows): along its walking line, ended flat STUB_PAST beyond the room's side; toward an
+def stub(room, direction, end=R.OUT_END, past=STUB_PAST):
+    """The hollow of a way out of `room` (a row of Hollows): along its walking line, ended flat `past` beyond the room's side; toward an
     open room a round mouth MOUTH_REACH beyond it, through the rock's whole edge."""
     radius = room.way
     if end == R.OPEN_END:
         return through(room, direction, max(MOUTH_REACH - radius, 0.0)), radius, False, None
     bx, by = R.side_point(room, direction)
     dx, dy = direction
-    return through(room, direction, STUB_PAST + radius), radius, room.form not in ROUND_FORMS, (bx, by, dx, dy)
+    return through(room, direction, past + radius), radius, room.form not in ROUND_FORMS, (bx, by, dx, dy, past)
 
 
 def mouth_line(room, direction):
@@ -517,11 +556,11 @@ def end_half(room):
     return room.way + 0.6
 
 
-def way_end(room, direction):
-    """The flat end (x0, y0, x1, y1) of a way out of `room`: across its walking line STUB_PAST past the room's side."""
+def way_end(room, direction, past=STUB_PAST):
+    """The flat end (x0, y0, x1, y1) of a way out of `room`: across its walking line `past` beyond the room's side (blind_past())."""
     bx, by = R.side_point(room, direction)
     dx, dy = direction
-    ex, ey = bx + dx * STUB_PAST, by + dy * STUB_PAST
+    ex, ey = bx + dx * past, by + dy * past
     wide = end_half(room)
     return (ex - abs(dy) * wide, ey - abs(dx) * wide, ex + abs(dy) * wide, ey + abs(dx) * wide)
 
@@ -655,10 +694,10 @@ def link_radius(ra, rb):
     return radius, melt, ra.form not in ROUND_FORMS and rb.form not in ROUND_FORMS
 
 
-def level_ways(place, storey):
+def level_ways(place, storey, secrets=None):
     """[(shell room id, step, the room across or None, half the width of the shell's own hollow there, where it crosses the side)] of the
     level ways of `storey`'s shell rooms as the shell plans them: its links between shell rooms that share a side (both ends), its ways
-    out and its hidden ways."""
+    out and its hidden ways (Place.secrets), or `secrets` in their place. A way out over an open end (Place.open_ends) takes the room's whole side."""
     out = []
     for a, b, _kind, _path in place.links:
         ra, rb = place.rooms[a], place.rooms[b]
@@ -668,11 +707,12 @@ def level_ways(place, storey):
         radius, at = link_radius(ra, rb)[0], R.crossing_of(ra, side)
         out.append((a, R.step_to(ra, side), rb, radius, at))
         out.append((b, R.step_to(rb, side), ra, radius, at))
-    for k, step, _kind, other in list(place.stubs) + [(k, s, "secret", o) for k, s, _d, o in place.secrets]:
+    for k, step, _kind, other in list(place.stubs) + [(k, s, "secret", o) for k, s, _d, o in (place.secrets if secrets is None else secrets)]:
         r = place.rooms[k]
         if r.storey == storey:
             step = (int(step[0]), int(step[1]))
-            out.append((k, step, place.rooms.get(str(other)), r.way, R.side_point(r, step)))
+            half = max(r.half) * 2.0 if (k, step) in place.open_ends and worked.keeps_size(r) else r.way
+            out.append((k, step, place.rooms.get(str(other)), half, R.side_point(r, step)))
     return out
 
 
@@ -727,8 +767,8 @@ def necks(place, storey):
         upright = bool(step[0])
         out_step = step[0] if upright else step[1]
         line = cx + step[0] * hx if upright else cy + step[1] * hy
-        half = max(float(window.get("depth") or 0.0) / 2.0, RIB_HALF)
         across = o is not None and o.shell and o.storey == storey and R.shared_side(r, o) is not None and R.step_to(r, R.shared_side(r, o)) == step
+        half = max(float(window.get("depth") or 0.0) / 2.0, RIB_HALF) if across or not worked.keeps_size(r) else RIB_HALF / 2.0
         lo, hi = (cy - hy, cy + hy) if upright else (cx - hx, cx + hx)
         opens = sorted((at - w, at + w) for (up, on, at), w in spans.items() if up == upright and abs(on - line) < 1e-3 and at + w > lo and at - w < hi)
         mid = line if across else line - out_step * half
@@ -774,6 +814,23 @@ def crowns(place, storey):
         deep = max(band - LINTEL_IN, 0.1)
         hx, hy = (deep, wide) if step[0] else (wide, deep)
         out.append(((x - hx, y - hy, x + hx, y + hy), max(r.way_frame.shape(float(window["height"])), CROWN_LEAST)))
+    return out
+
+
+def dressed_heads(f):
+    """{plan box of crowns(): (its head's outline (worked_doors.HEADS), the middle along the wall, half its width)} of the framed openings in the wall
+    of a room of worked stone: their head has that outline through the whole wall."""
+    framed, out = framed_by_side(f.place), {}
+    origin = f.grid_origin()
+    worked_rooms = {r.id for r in f.worked}
+    for k, step, other, _radius, at in level_ways(f.place, f.storey):
+        window = window_of(framed, k, step, other)
+        if window is not None and (k in worked_rooms or (other is not None and other.id in worked_rooms)):
+            for box, _height in f.crowns:
+                if abs((box[0] + box[2]) / 2.0 - at[0]) + abs((box[1] + box[3]) / 2.0 - at[1]) < 1e-6:
+                    a = 1 if step[0] else 0
+                    jambs = worked.boxed(box, step, origin)
+                    out[box] = (worked_doors.head_of(window), (jambs[a] + jambs[a + 2]) / 2.0, (jambs[a + 2] - jambs[a]) / 2.0)
     return out
 
 
@@ -1124,6 +1181,8 @@ class Shapes:
         self.rects = rects([row[1:6] for row in made if not row[0]])
         self.middles = columns([(*r.centre, 0.0) for r in members], 3)
         self.inner = columns([(*r.centre, r.half[0] * 0.6, r.half[1] * 0.6) for r in members], 4)
+        self.plans = columns([(*r.centre, *r.half) for r in members], 4)
+        self.is_worked = np.array([[worked.is_worked(r)] for r in members], bool)
         self.columnar = any(FINISHES[r.form].column for r in members)
         self.lines, self.prepared, self.guarded = segments(f.lines + f.approach_lines), segments(f.prepared), segments(f.guarded())
         links = [(path, *link_radius(rooms[a], rooms[b])) for a, b, _way, path in f.links]
@@ -1141,6 +1200,12 @@ class Shapes:
         self.vaults = rects([vault_row(dome.box) for dome in f.place.domes if dome.storey == f.storey])
         self.halls_within = [segments(sides) for sides in isles.outlines(f)]
         self.over = rects([outline_row(*box) for box in f.void_ledges])
+        self.worked, self.whole = (columns([(*r.centre, *r.half) for r in held], 4) for held in (f.worked, f.whole))
+        self.worked_open, self.worked_ways = ([rects([outline_row(*box) for box in f.worked_openings(worked.WALL + out, cut)]) for cut in (False, True)]
+                                              for out in (worked.OPEN_PAST, worked.OPEN_IN))
+        self.built_open = [rects([outline_row(*box) for box in f.built_openings(cut)]) for cut in (False, True)]
+        apart = [row for row, (a, b, _way, _path) in zip(links, f.links, strict=True) if f.whole and R.shared_side(rooms[a], rooms[b]) is None]
+        self.apart = Hollows([(path, radius, square, None) for path, radius, _melt, square in apart])
         self.mouths = rects([outline_row(*box) for _step, _side, box, _height in f.water_mouths])
         self.pits, self.ovals = columns(pits.rings(f), 3), pits.ovals(f)
         self.chasms, self.joins = [chasm.hollow for chasm in chasms.on(f)], rects([outline_row(*box) for box in chasms.joins(f)])
@@ -1149,6 +1214,9 @@ class Shapes:
         self.neck_halves, = columns([half for _side, _windows, half in f.necks], 1)
         self.windows = rects([outline_row(*window) for _side, windows, _half in f.necks for window in windows])
         self.window_of = groups([i for i, (_side, windows, _half) in enumerate(f.necks) for _window in windows])
+        self.returns = [rects([outline_row(*box) for boxes in rows for box in boxes]) for rows in f.neck_returns]
+        self.return_of = [groups([i for i, boxes in enumerate(rows) for _box in boxes]) for rows in f.neck_returns]
+        self.paths_apart = [len(f.cuts) + i for i, (a, b, _path) in enumerate(f.cut_paths) if R.shared_side(a, b) is None]
         opened = {frozenset((r.id, str(o))) for r, _d, _w, o in f.cuts}
         self.ribs = segments([side for _a, _b, side in f.ribs if side not in f.mouth_ribs])
         self.ribs_cut = segments([side for a, b, side in f.ribs if frozenset((a, b)) not in opened and side not in f.mouth_ribs])
@@ -1163,7 +1231,7 @@ class Shapes:
     @staticmethod
     def ways_out(f, stubs, paths=()):
         """(the Hollows of the ways out `stubs` of the field, then of the hidden `paths`, how each melts in)."""
-        rows = [stub(r, direction, f.end(r, o, direction)) for r, direction, _way, o in stubs] + [path_hollow(*row) for row in paths]
+        rows = [stub(r, direction, f.end(r, o, direction), f.past(r, o, direction)) for r, direction, _way, o in stubs] + [path_hollow(*row) for row in paths]
         return Hollows(rows), [FINISHES[r.form].melt for r, _d, _w, _o in stubs] + [min(FINISHES[a.form].melt, FINISHES[b.form].melt) for a, b, _path in paths]
 
     def reach(self, f):
@@ -1201,11 +1269,15 @@ class StoreyField:
         only round it. `tiles`: the field the tiles are built of, where `place` has a hidden way up or down shown (rooms.Place.found()): what a
         patch's edges ease out to."""
         place = R.seen_from(place, storey)
+        R.set_untold_crossings(place)
         self.place, self.storey, self.seed, self.window, self.tiles = place, storey, seed, window, tiles
         self.members = place.on(storey)
         self._shapes, self._kept = {}, {}
+        self.before = None
         self._read, self._finishes = {}, {}
         self.reaching = any(r.reach for r in self.members)
+        self.worked = [r for r in self.members if worked.is_worked(r)]
+        self.whole = [r for r in self.worked if worked.keeps_size(r)]
         self.beside_built = built_beside(place, storey)
         self.trunk = not self.beside_built and trunk_hollow.whole(self.members)
         self.built = [b for b, level, passing in self.beside_built if level or not passing]
@@ -1228,7 +1300,7 @@ class StoreyField:
         self.approach_lines = [(*p, *q) for _r, points in self.approaches for p, q in pairwise(points)]
         self.collars = collars(place, storey)
         self.kept_collars = collars(place, storey, kept=True)
-        self.lines += [line for r, d, _, _ in self.stubs for line in stub_lines(r, d)]
+        self.lines += [line for r, d, _w, o in self.stubs for line in stub_lines(r, d, self.past(r, o, d))]
         self.lines += [mouth_line(r, d) for r, d, _w, o in self.stubs if self.end(r, o, d) == R.OPEN_END]
         self.passages = [(place.rooms[k], foot, head, (0.0, 1.0)) for k, _far, foot, head in getattr(place, "passages", []) if k in ids]
         self.stepped = {(foot, head) for _k, _far, foot, head in getattr(place, "stepped", ())}
@@ -1240,12 +1312,6 @@ class StoreyField:
         self.lines += [passage_line(foot, head, span) for _r, foot, head, span in self.passages]
         lipped = {(foot, head) for _k, _far, foot, head in getattr(place, "lips", ())}
         self.lips = [lip_side(r, foot, head) for r, foot, head, _span in self.passages if (foot, head) in lipped]
-        self.necks = necks(place, storey)
-        self.ways_seated = all(anchor.get("seated") for (k, _d), anchor in getattr(place, "way_spots", {}).items() if k in ids)
-        self.crowns = crowns(place, storey)
-        self.prepared = [prepared_side(r, side) for r in self.members if r.owner == "natural" for side in r.art_sides]
-        self.prepared += [stretch for side, windows, _half in self.necks for stretch in framed_stretches(side, windows)]
-        self.secret_lines = [line for k, d, _, _ in place.secrets if k in ids for line in stub_lines(place.rooms[k], d)]
         self.cuts = [(place.rooms[k], d, "secret", o) for k, d, o in cut[0]] if cut is not None else []
         self.cut_box, self.cut_far = (cut[1], np.atleast_1d(np.array(cut[2], int))) if cut is not None else (None, None)
         self.cut_held = {frozenset(pair): side for *pair, side in (cut[3] if cut is not None and len(cut) > 3 else ())}
@@ -1255,18 +1321,27 @@ class StoreyField:
             t = min(max((at - foot[axis]) / ((head[axis] - foot[axis]) or 1.0), 0.0), 1.0)
             kept = (0.0, t) if (head[axis] - foot[axis]) * sign > 0 else (t, 1.0)
             self.lines[self.lines.index(passage_line(foot, head))] = passage_line(foot, head, kept)
+        self.necks, self.neck_returns, self.worked_corners = necks(place, storey), ([], []), []
+        if self.worked:
+            self.dress_necks()
+        self.ways_seated = all(anchor.get("seated") for (k, _d), anchor in getattr(place, "way_spots", {}).items() if k in ids)
+        self.crowns = self.shown_crowns(crowns(place, storey)) if self.worked else crowns(place, storey)
+        self.dressed_heads = dressed_heads(self) if self.worked else {}
+        self.prepared = [prepared_side(r, side) for r in self.members if r.owner == "natural" for side in r.art_sides]
+        self.prepared += [stretch for side, windows, _half in self.necks for stretch in framed_stretches(side, windows)]
+        self.secret_lines = [line for k, d, _, o in place.secrets if k in ids for line in stub_lines(place.rooms[k], d, self.past(place.rooms[k], o, d))]
         self.cut_paths = [(r, place.rooms[o], R.walking_path(r, place.rooms[o])) for r, d, _w, o in self.cuts if self.beside_shell(r, o, d)]
-        self.cut_lines = [line for r, d, _, _ in self.cuts for line in stub_lines(r, d)]
+        self.cut_lines = [line for r, d, _w, o in self.cuts for line in stub_lines(r, d, self.past(r, o, d))]
         ways = self.stubs + self.cuts
         self.mouths = [(r, d, R.across(place, r.id, o, d)) for r, d, _w, o in ways if self.end(r, o, d) == R.OPEN_END]
         self.openings = [s for s in (into_built(place, r.id, o, d) for r, d, _w, o in ways) if s is not None]
         self.openings += [side for k, _other, side, _at in passage_openings(place) if k in ids]
         holed = [(r, d, o) for r, d, _w, o in ways if holes_through.covers(isles.of(self), *R.side_point(r, d), d)]
         self.unwalled = [side for side in self.openings if side not in [into_built(place, r.id, o, d) for r, d, o in holed]]
-        self.holed_lines = {line for r, d, o in holed for line in [*stub_lines(r, d), *([mouth_line(r, d)] if self.end(r, o, d) == R.OPEN_END else [])]}
-        blind = [(r, d) for r, d, _w, o in ways if R.end_of(place, r.id, o, d) == R.OUT_END and not self.beside_shell(r, o, d)]
-        self.way_ends = [way_end(r, d) for r, d in blind]
-        self.blind_ends = [(R.side_point(r, d), d, end_half(r)) for r, d in blind]
+        self.holed_lines = {line for r, d, o in holed for line in [*stub_lines(r, d, self.past(r, o, d)), *([mouth_line(r, d)] if self.end(r, o, d) == R.OPEN_END else [])]}
+        blind = [(r, d, self.past(r, o, d)) for r, d, _w, o in ways if self.end(r, o, d) == R.OUT_END and not self.beside_shell(r, o, d)]
+        self.way_ends = [way_end(r, d, past) for r, d, past in blind]
+        self.blind_ends = [(R.side_point(r, d), d, end_half(r), past) for r, d, past in blind]
         self.shaft = shaft_edge.ShaftEdge(place.open_over(storey))
         self.void_ledges = void_ledges(self)
         self.lofts = lofts(self, ways)
@@ -1275,10 +1350,11 @@ class StoreyField:
     def end(self, r, other, direction):
         return R.end_of(self.place, r.id, other, direction)
 
+    def past(self, r, other, direction):
+        return way_past(self.place, r, other, direction)
+
     def beside_shell(self, r, other, direction):
-        o = self.place.rooms.get(other)
-        side = R.shared_side(r, o) if o is not None and o.shell and o.storey == r.storey else None
-        return side is not None and R.step_to(r, side) == (int(direction[0]), int(direction[1]))
+        return opens_across(self.place, r, other, direction)
 
     def kept(self, name, make):
         """What `make`() gives, made once a field: the field alone holds it, never its place or its rooms, whose pickle names a kept task."""
@@ -1314,6 +1390,28 @@ class StoreyField:
         cx, cy, hx, hy = self.shapes.inner
         return np.hypot(np.maximum(np.abs(x - cx) - hx, 0), np.maximum(np.abs(y - cy) - hy, 0))
 
+    def lent(self, x, y):
+        """How much of its share in the storey's blends each room keeps at a block of points, a row a room: all of it, but a room of worked
+        stone less the farther it lies past the nearest room, none from worked.LENDS on."""
+        if not self.worked:
+            return 1.0
+        cx, cy, hx, hy = self.shapes.plans
+        past = np.maximum(np.maximum(np.abs(x - cx) - hx, np.abs(y - cy) - hy), 0.0)
+        return np.where(self.shapes.is_worked, worked.lent(past - past.min(axis=0)), 1.0)
+
+    def weights(self, x, y):
+        """How much each of the storey's rooms weighs in its finish at a block of points, a row a room."""
+        return 1.0 / (self.apart(x, y) ** 4 + 1.0) * self.lent(x, y)
+
+    def height_weights(self, x, y):
+        """The same in its heights."""
+        out = self.apart(x, y)
+        return 1.0 / (out * out + 1.0) ** 2 * self.lent(x, y)
+
+    def stone_weights(self, px, py):
+        """The same in its stone's colours, at plan points."""
+        return in_blocks(self.height_weights, px, py)
+
     def blended(self, px, py, name):
         """A Finish field `name` at plan points: the nearest rooms' finishes, blended over a few units."""
         return self.blends(px, py, (name,))[0]
@@ -1333,20 +1431,108 @@ class StoreyField:
 
     def made_finishes(self, x, y, names):
         """finishes() made."""
-        weights = 1.0 / (self.apart(x, y) ** 4 + 1.0)
+        weights = self.weights(x, y)
         total = running(weights)
         out = [running(weights * self.kept(("finish", name), lambda name=name: columns([getattr(FINISHES[r.form], name) for r in self.members], 1)[0])) / total
                for name in names]
         if self.prepared:
             share = np.exp(-(nearest(segment_rows, self.shapes.prepared, x, y) / PREPARED_REACH) ** 2)
             out = [value * (1.0 - share) + share * getattr(FINISHES["finished"], name) for value, name in zip(out, names, strict=True)]
+        if self.worked:
+            share = worked.eased(worked.past(self.shapes.worked, x, y))
+            out = [value * (1.0 - share) + share * getattr(FINISHES[worked.FORM], name) for value, name in zip(out, names, strict=True)]
         return out
+
+    def grid_origin(self):
+        xs, ys = self.grid()
+        return float(xs[0]), float(ys[0])
+
+    def dress_necks(self):
+        """The storey's necks with their openings off the grid's own lines (worked.boxed()), what of their bands stands out of the walls of the
+        rooms that keep their size, and those rooms' corners (worked.standing_out())."""
+        origin = self.grid_origin()
+        self.necks = [(side, [worked.boxed(window, (side[0] == side[2], side[1] == side[3]), origin) for window in windows], half)
+                      for side, windows, half in self.necks]
+        standing = [worked.standing_out(self.necks, self.whole, origin, self.unfound(cut)) for cut in (False, True)]
+        self.neck_returns, self.worked_corners = [boxes for boxes, _corners in standing], standing[1][1]
+        for box in self.worked_openings(worked.WALL) + self.built_openings():
+            self.worked_corners += [(x, y) for x in (box[0], box[2]) for y in (box[1], box[3])]
+
+    def built_openings(self, cut=True):
+        """What the open_ways() of the rooms that keep their size open in the rock up to a built room's own wall, BUILT_PAST into it: on the side's line itself the
+        outline has no point of the hollow to turn at, and an opening as narrow as its door closed to a wedge."""
+        if not self.whole:
+            return []
+        framed = framed_by_side(self.place)
+        ways = [way for way in self.open_ways(cut) if way[2] is not None
+                and frozenset((way[0], way[2].id)) not in self.cut_held and into_built(self.place, way[0], way[2].id, way[1]) is not None]
+        return worked.openings_of(self.place.rooms, ways, lambda *side: window_of(framed, *side), worked.BUILT_PAST, self.grid_origin())
+
+    def built_spans(self, side):
+        """[(from, to)] along the side (x0, y0, x1, y1) of a built room what the built_openings() open in it, in order."""
+        a = 1 if side[0] == side[2] else 0
+        line, lo, hi = side[1 - a], min(side[a], side[a + 2]), max(side[a], side[a + 2])
+        return sorted((max(box[a], lo) - lo, min(box[a + 2], hi) - lo) for box in self.built_openings()
+                      if box[1 - a] < line < box[3 - a] and box[a + 2] > lo and box[a] < hi)
+
+    def open_ways(self, cut=True):
+        """level_ways() of the storey as the tiles draw them, with those the field has cut (`cut`) too."""
+        own = {(r.id, tuple(d), str(o)) for r, d, _w, o in self.cuts} if cut else set()
+        return level_ways(self.place, self.storey, [row for row in self.place.secrets if (row[0], tuple(row[1]), str(row[3])) in own])
+
+    def unfound(self, cut=True):
+        """Where the level ways that are not of open_ways() cross their rooms' sides."""
+        own = {(r.id, tuple(d), str(o)) for r, d, _w, o in self.cuts} if cut else set()
+        return [R.side_point(self.place.rooms[k], step) for k, step, _word, o in self.place.secrets
+                if self.place.rooms[k].storey == self.storey and (k, tuple(step), str(o)) not in own]
+
+    def shown_crowns(self, rows):
+        """The crowns() `rows` without those of the ways into or out of a room of worked stone that are not of open_ways()."""
+        walls = [(r.centre, r.half) for r in self.worked]
+        shut = [(x, y) for x, y in self.unfound() if any(abs(x - cx) < hx + 1e-3 and abs(y - cy) < hy + 1e-3 for (cx, cy), (hx, hy) in walls)]
+        return [row for row in rows for box in [row[0]]
+                if not any(abs((box[0] + box[2]) / 2.0 - x) + abs((box[1] + box[3]) / 2.0 - y) < 1e-6 for x, y in shut)]
+
+    def worked_openings(self, out, cut=True):
+        """What the open_ways() of the rooms that keep their size open in the rock of their sides, `out` past them (worked.openings_of()), a way
+        held shut past its side (secrets.field_with()) no further than that."""
+        if not self.whole:
+            return []
+        framed, found = framed_by_side(self.place), []
+        for way in self.open_ways(cut):
+            held = self.cut_held.get(frozenset((way[0], way[2].id))) if way[2] is not None else None
+            for box in worked.openings_of(self.place.rooms, [way], lambda *side: window_of(framed, *side), out, self.grid_origin()):
+                kept = box if held is None else worked.short_of(box, *held)
+                found += [] if kept is None else [kept]
+        return found
+
+    def worked_off(self, px, py):
+        """How far plan points lie past the sides of the nearest room of worked stone (worked.past()); FAR where the storey has none."""
+        if not self.worked:
+            return np.full(np.shape(px), FAR)
+        return in_blocks(lambda x, y: worked.past(self.shapes.worked, x, y), px, py)
+
+    def in_worked(self, x, y, d, ways, cut):
+        """The field `d` with the rooms that keep their size in it (worked.walled()): open where their level ways cross their sides, where the
+        hollows of `ways` run, and where a pit, a chasm, an open shaft, a vault or a way that stays where it stands opens the rock."""
+        shapes = self.shapes
+        opened = np.minimum.reduce([nearest(rect_rows, table, x, y) for table in
+                                    (shapes.seats, shapes.joins, shapes.over, shapes.mouths, shapes.vaults)])
+        for rows in (*ways, shapes.apart(x, y)):
+            opened = np.minimum(opened, np.minimum.reduce(rows, axis=0, initial=FAR))
+        for hollow in [lambda x, y: nearest(ring_rows, shapes.pits, x, y), *shapes.ovals, *shapes.chasms,
+                       *(lambda x, y, sides=sides: inside_line(sides, x, y) for sides in shapes.halls_within)]:
+            opened = np.minimum(opened, hollow(x, y))
+        if self.shaft:
+            opened = np.minimum(opened, self.shaft.read(x, y))
+        return worked.walled(worked.past(shapes.whole, x, y), d, opened, nearest(rect_rows, shapes.worked_open[cut], x, y),
+                             nearest(rect_rows, shapes.worked_ways[cut], x, y))
 
     def tunnelled(self, px, py):
         return in_blocks(self.tunnels, px, py)
 
     def tunnels(self, x, y):
-        weights = 1.0 / (self.apart(x, y) ** 4 + 1.0)
+        weights = self.weights(x, y)
         bore, bowl = self.kept("bores", lambda: columns([(r.bore, r.bowl) for r in self.members], 2))
         inside = weights * (bore > 0)
         within = np.maximum(running(inside), 1e-12)
@@ -1387,6 +1573,10 @@ class StoreyField:
         grow = 1.0 + jitter * 0.16 * (float(value_noise(np.array(cx / 3.7 + 1.3), np.array(cy / 3.7 + 2.9))) - 0.5) * 2
         ox = jitter * (float(value_noise(np.array(cx / 5.1 + s), np.array(cy / 5.1))) - 0.5) * 1.6
         oy = jitter * (float(value_noise(np.array(cx / 5.1), np.array(cy / 5.1 + s))) - 0.5) * 1.6
+        if worked.is_worked(r) and r.shape == "circle":
+            return True, cx, cy, min(hx, hy) - RIB_HALF, 0.0, 0.0
+        if worked.keeps_size(r):
+            return False, cx, cy, hx - worked.WALL, hy - worked.WALL, 0.0
         if r.shape == "circle":
             return True, cx, cy, min(hx, hy) * 0.78, 0.0, 0.0
         if r.bore:
@@ -1492,7 +1682,7 @@ class StoreyField:
     def neck_rock(self, px, py):
         """How deep each point stands in the rock of the storey's necks (necks()): positive inside a band and outside its openings. The
         field's last word on a framed side: a way up or down's collar never opens it (cut_into()) and none is seated in it (ways.seat())."""
-        return in_blocks(self.necked, px, py)
+        return in_blocks(lambda x, y: self.necked(x, y, True), px, py)
 
     def neck_swell(self, x, y):
         """How much thicker a neck's band stands than its frame asks, as uneven as its rooms' rock wanders (Finish.wander: a cut hall's runs
@@ -1505,11 +1695,16 @@ class StoreyField:
         clear = np.minimum(clear, nearest(rect_rows, self.shapes.collars, x, y))
         share = np.clip((clear - SWELL_FROM) / (SWELL_TO - SWELL_FROM), 0.0, 1.0)
         rough = 0.65 * value_noise(x / 2.7 + self.seed, y / 2.7 + 1.9) + 0.35 * value_noise(x / 1.2 + 6.1, y / 1.2 - self.seed)
+        if self.worked:
+            share = share * (1.0 - worked.eased(worked.past(self.shapes.worked, x, y)))
         return share * share * (3.0 - 2.0 * share) * SWELL * self.finishes(x, y, ("wander",))[0] * np.clip(rough * 1.5 - 0.2, 0.0, 1.0)
 
-    def necked(self, x, y):
+    def necked(self, x, y, cut):
         """neck_rock() of a block of points."""
         band = self.shapes.neck_halves + self.neck_swell(x, y) - segment_rows(self.shapes.neck_sides, x, y)
+        if self.whole and len(self.necks):
+            beside = -lowest(np.full(band.shape, FAR), rect_rows(self.shapes.returns[cut], x, y), self.shapes.return_of[cut])
+            band = np.where(worked.past(self.shapes.whole, x, y) <= 0.0, np.minimum(band, beside), band)
         lowest(band, rect_rows(self.shapes.windows, x, y), self.shapes.window_of)
         return np.maximum.reduce(band, axis=0, initial=-FAR)
 
@@ -1538,9 +1733,12 @@ class StoreyField:
             d = np.minimum(d, np.minimum.reduce(rows, axis=0, initial=FAR))
         d = np.minimum(d, nearest(segment_rows, shapes.guarded, x, y) - WALK_CLEAR)
         d = np.minimum(d, nearest(rect_rows, shapes.collars, x, y))
-        d = np.maximum(d, self.necked(x, y))
+        if self.whole:
+            d = self.in_worked(x, y, d, [open_ways[1], *(rows[shapes.paths_apart] for rows in open_ways[2:])], cut)
+        d = np.maximum(d, self.necked(x, y, cut))
         d = np.minimum(d, nearest(rect_rows, shapes.kept_collars, x, y))
-        return np.maximum(d, -self.shut(x, y))
+        d = np.maximum(d, -self.shut(x, y))
+        return np.minimum(d, nearest(rect_rows, shapes.built_open[cut], x, y)) if self.whole else d
 
     def shut(self, x, y):
         """Negative where a built room keeps the cave out at plan points (shut_by())."""

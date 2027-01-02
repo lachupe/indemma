@@ -176,6 +176,13 @@ def gem_fault(row):
     over = row.get("over", [])
     if "over" in row and (row["socket"] != "floor" or not isinstance(over, list) or not over or any(not isinstance(v, str) or not v for v in over)):
         return "over is not a list of rooms a floor model may stand over"
+    past = row.get("past", [])
+    if "past" in row and ("over" not in row or not isinstance(past, list) or not past or any(
+            not isinstance(c, list) or len(c) != 2 or any(not isinstance(v, int) or isinstance(v, bool) for v in c) for c in past)):
+        return "past is not a list of the [east, north] cells without a room that a floor model with `over` reaches"
+    floors = row.get("floor_of", [])
+    if "floor_of" in row and (row["socket"] != "floor" or not isinstance(floors, list) or not floors or any(not isinstance(v, str) or ":" not in v for v in floors)):
+        return "floor_of is not a list of rooms whose whole floor a floor model is"
     size = row.get("size")
     if size is not None and size != "auto" and (not isinstance(size, list) or len(size) != 2 or not all(_number(v) and v > 0 for v in size)):
         return "size is neither auto nor [width, depth] in units"
@@ -396,8 +403,9 @@ def _read_at(real, size, mtime, path):
         room_rows(path, data.get("rooms", {}))
     if "open_water_sides" in data:
         room_rows(path, data["open_water_sides"], metadata=("_comment",))
-    for row in data.get("play_zones") or ():
-        room_rows(path, row.get("rooms", {}))
+    for field in ("play_zones", "open_floors"):
+        for row in data.get(field) or ():
+            room_rows(path, row.get("rooms", {}))
     return data
 
 

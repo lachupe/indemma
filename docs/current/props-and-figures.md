@@ -19,6 +19,7 @@ The ground they stand on is in [ground-and-ways.md](ground-and-ways.md).
 | `src/runtime/rooms/people_floor.gd` | `PeopleFloor`: the floor the room's people stand on, from the bake's record |
 | `src/runtime/rooms/prop_laying.gd` | `PropLaying`: a room's furniture laid in steps, each item in its slot (`MapProps.build()` runs them all at once) |
 | `src/runtime/rooms/map_props.gd` | `MapProps`: footprints and building each prop's own nodes |
+| `src/runtime/rooms/floor_route.gd` | `FloorRoute`: the shortest way on a floor that ends in a drop, and over to the next room |
 | `src/runtime/bodies/object_view.gd` | `RoomObjectView`: the procedural shapes no pack supplies (well, hearth, bed, bridge decks, mine cart ...) |
 | `src/runtime/ground/placement.gd` | `Placement.place(node, spot, footing)`: the one placement for everything on the land |
 | `src/runtime/rooms/prop_arrangement.gd` | `PropArrangement`: how many of a thing the words say, and how they stand (columns) |
@@ -227,6 +228,16 @@ ways. `FigureFloor.in_middle()` stays today's area, on that floor, and
 `RoomArea.hold_in()` keeps the player in today's area and then on the floor. Bystanders fill today's area and its ways
 first; the rest of a measured floor is taken at full size and spacing only when they do not all fit there, before anyone
 stands closer or smaller. A fight may use the whole measured floor from the start.
+
+A record with `"open": true`, in `people_floors.json` or on a play zone, marks a floor that ends in a drop (FEAT.924). Its outline is always
+the floor, however small it is and wherever the room's middle lies: there is no fall back to the wide circle, and whoever would stand off it
+stands at the nearest place on it. The walk keeps to it too (`FloorRoute`, `src/runtime/rooms/floor_route.gd`): a step goes round the inner corners
+and crosses to the next room where both floors reach the side, and the room's people walk in, out and about the same way. A side the outline
+does not reach is left from the outline's nearest point. Every stop lies on the floor of its own room; where two floors meet at different
+heights the figure steps from one to the other at the side. Quick steps keep the whole unfinished way, and a step between two ordinary rooms in it
+keeps its road or doorway. A Shift step is taken only when its whole line lies on the floor, so it cannot cut an inner corner; from a place off
+the outline the line counts from the nearest place on it, and a step that does not reach the floor goes only nearer to it. Rooms without the
+mark stand and walk as before. Step 8p writes the mark for the rooms of `open_floors` in `data/overlays/play_zones_hand.json`.
 
 The heap comes to be known after the people: MUME's position of a room comes first, its `MMapper.Room.Contents` later.
 The first listing since the room was entered lays the heap under the crowd as if it had lain there all along, so whoever

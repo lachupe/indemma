@@ -161,6 +161,8 @@ func _gather() -> void:
 	items = ZoneDressing.kept(catalogue, room.id, items, fates)
 	if MallornFrames.laid(room.id):
 		items = PropFates.lose(items, fates, "the parts of the city draw this room", func(_item: Dictionary) -> bool: return true)
+	if catalogue.layout.model_floor(room.id):
+		items = PropFates.lose(items, fates, "the room's floor is a model: only hand props stand on it", func(item: Dictionary) -> bool: return item["origin"] != "hand")
 	items = MallornFlet.undrawn(items, fates, key)
 	if TerrainPlacing.words_rock_is_a_top(catalogue, room.id):
 		items = PropFates.lose(items, fates, "the top of a single boulder or rock carries no stone", func(item: Dictionary) -> bool: return item["origin"] != "hand" and MapProps.rock_item(item))
@@ -545,6 +547,7 @@ func _lay_item(index: int, until: int) -> bool:
 			holder.set_meta(RoomTrees.CLIMBED, true)
 	if not fitted_column and not place_kind in ["span", "water"] and not bool(slot.get("portal", false)) and not holder.has_meta("hung") and on_host.is_empty():
 		MapProps.seat(holder, room)
+		MapProps.raise_flue(holder, room, catalogue, overlay, TypedRead.dict(TypedRead.dict(spec, "appearances"), appearance))
 	if stable and kind == "hay":
 		hay_piles += 1
 	holder.name = kind

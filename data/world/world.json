@@ -10,7 +10,7 @@
 		"bytes": 20151852
 	},
 	"found": {
-		"data": "read:152cd56bad0e68ddd066eab08a5a37e2050c0ee7a3c038cb3e3da892757a2f6b"
+		"data": "read:46961a194e72405e5833983a83b2021c830543d2ee7e0baece0b0846775cf30c"
 	},
 	"spaces_from": "found",
 	"sources": {
@@ -73,8 +73,8 @@
 		"units": "world units above the sea",
 		"min": -13.445,
 		"max": 314.5,
-		"sha256": "8f204013c51c44153c0377cc90ba4292090b836660e1a5c93045aa26887b1a92",
-		"bytes": 52353569
+		"sha256": "d5deac6d1531f1bd7fb1361153623d6a152d67e17aac25ebb3c4438bf3d2bd00",
+		"bytes": 52355249
 	},
 	"doors": {
 		"what": "the portals' doors (bake/edges/door_sites.py doors_of()): each threshold lies at its room's floor (doors.hold()), which bake/tools/verify.py reads back (doors.faults())",
@@ -327,6 +327,17 @@
 						-144
 					]
 				]
+			},
+			{
+				"space": "space:a-farmer-s-hut",
+				"room": "101788",
+				"side": "south",
+				"icon": "hut",
+				"x": 489,
+				"y": -79.5,
+				"cx": 489,
+				"cy": -79,
+				"cells": []
 			},
 			{
 				"space": "space:a-flooded-escape-tunnel",
@@ -7764,9 +7775,9 @@
 			}
 		],
 		"held": {
-			"doors": 406,
+			"doors": 407,
 			"held": 322,
-			"points_moved": 4701,
+			"points_moved": 4670,
 			"most": 46.04
 		}
 	},
@@ -7838,8 +7849,8 @@
 				"height": 1904,
 				"per_cell": 8,
 				"format": "RGBA8 a fine point, deflated: R the plate (the room's floor share), G the walked path's distance from its centre line over its half width / 4 (0.25 its edge, 1 four half widths and more), B the path's kind and wear (a trail 0..0.5, a road 0.65, cobbles 0.9), A wet ground",
-				"sha256": "50d9910335af7d140e488337302be9112b41b486a05a1b5383bd8e1a04579963",
-				"bytes": 2709725
+				"sha256": "f7484cf719a95ddcfc049cdeae23777f54f3bffc4f6c1e6aa6e8dff72225647f",
+				"bytes": 2710018
 			},
 			"ways": {
 				"file": "paint_ways.bin",
@@ -7847,14 +7858,14 @@
 				"height": 1904,
 				"per_cell": 8,
 				"format": "RGBA8 a fine point, deflated, the same points as paint.bin: RG the offset from the point to the nearest walked route's centre line in units (east, south; 128 + 16 a unit), B that route's half width (32 a unit), A 255 where a route is that near (0: none)",
-				"sha256": "957a9ce149accb6f3d1bbf4e8401ba66de64fe70693594f35499f52cb9af93ef",
-				"bytes": 4316827
+				"sha256": "de09a60f92baf938ae91eaa9895a6eba0c5cea95ed487771a2a9015f5e95133f",
+				"bytes": 4316581
 			},
 			"stats": {
 				"plate_affinity": 0.231,
-				"plate_edges": 356301,
+				"plate_edges": 356274,
 				"path_affinity": 0.679,
-				"path_edges": 416387
+				"path_edges": 416367
 			},
 			"site_roads": [
 				{
@@ -7894,9 +7905,9 @@
 		"document": "surface.json",
 		"corridors": "corridors.bin",
 		"tiles": 873,
-		"plates": 20932,
-		"corridor_count": 32077,
-		"steep_walks": 601,
+		"plates": 20930,
+		"corridor_count": 32075,
+		"steep_walks": 600,
 		"cuts_made": {
 			"portal": 40,
 			"side": 2097,
@@ -55867,7 +55878,7 @@
 		"canyons": {
 			"by_window": {
 				"0,-1": {
-					"bodies": 268,
+					"bodies": 264,
 					"members": 47,
 					"sunk": 23,
 					"sink": {
@@ -56073,7 +56084,7 @@
 					"walks_broken": []
 				},
 				"1,-2": {
-					"bodies": 268,
+					"bodies": 264,
 					"members": 102,
 					"sunk": 48,
 					"sink": {
@@ -56501,7 +56512,7 @@
 					"walks_broken": []
 				},
 				"1,-1": {
-					"bodies": 268,
+					"bodies": 264,
 					"members": 122,
 					"sunk": 63,
 					"sink": {
@@ -57007,7 +57018,7 @@
 					"walks_broken": []
 				},
 				"1,0": {
-					"bodies": 268,
+					"bodies": 264,
 					"members": 26,
 					"sunk": 20,
 					"sink": {
@@ -57147,7 +57158,7 @@
 					"walks_broken": []
 				},
 				"2,-3": {
-					"bodies": 268,
+					"bodies": 264,
 					"members": 19,
 					"sunk": 10,
 					"sink": {
@@ -57251,7 +57262,7 @@
 					"walks_broken": []
 				},
 				"2,-2": {
-					"bodies": 268,
+					"bodies": 264,
 					"members": 206,
 					"sunk": 79,
 					"sink": {
@@ -58290,7 +58301,7 @@
 					]
 				},
 				"2,-1": {
-					"bodies": 268,
+					"bodies": 264,
 					"members": 235,
 					"sunk": 96,
 					"sink": {
@@ -59512,7 +59523,7 @@
 					]
 				},
 				"3,-2": {
-					"bodies": 268,
+					"bodies": 264,
 					"members": 190,
 					"sunk": 91,
 					"sink": {
@@ -60539,7 +60550,7 @@
 					]
 				},
 				"3,-1": {
-					"bodies": 268,
+					"bodies": 264,
 					"members": 230,
 					"sunk": 113,
 					"sink": {
@@ -61767,7 +61778,7 @@
 					]
 				},
 				"4,-2": {
-					"bodies": 268,
+					"bodies": 264,
 					"members": 85,
 					"sunk": 64,
 					"sink": {
@@ -62207,7 +62218,7 @@
 					"walks_broken": []
 				},
 				"4,-1": {
-					"bodies": 268,
+					"bodies": 264,
 					"members": 103,
 					"sunk": 71,
 					"sink": {
@@ -266511,7 +266522,7 @@
 					"elevation": {
 						"moved": 3,
 						"taken": 4,
-						"waiting": 712
+						"waiting": 715
 					},
 					"face_line": {
 						"taken": 27,

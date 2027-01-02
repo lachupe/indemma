@@ -14,6 +14,7 @@ Two writes, one rule (a walked spot is never deeper than wading depth under the 
 bake/tools/walk_depth.py measures it on the shipped world; tests/test_walk_depth_ratchet.py holds the count."""
 import numpy as np
 
+from bake.shared import land_mask
 from bake.shared.common import f16_up
 from bake.shared.grid import FINE, UNIT
 
@@ -73,5 +74,6 @@ def walked_beds(fine, sheet, blocks, depth):
         want = f16_up(np.where(wet, sh - depth, -np.inf))
         lift = wet & (land < want)
         raised += int(lift.sum())
-        land[lift] = want[lift]
+        window = rs.start, rs.stop, cs.start, cs.stop
+        land_mask.write(fine, np.where(lift, want, land), win=window, floor=np.where(wet, want, np.nan), own_only=True)
     return raised

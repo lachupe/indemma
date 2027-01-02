@@ -281,6 +281,7 @@ func add_props(view: MapRoomView) -> void:
 	_props.append(view.get_instance_id())
 	_props_step[view.get_instance_id()] = 0
 	_await_faces(view)
+	_await_skins(view)
 
 func props_await_faces(view: MapRoomView) -> bool:
 	return _waiting.has(view.get_instance_id())
@@ -335,6 +336,18 @@ func _finish_jobs() -> void:
 	jobs.drain()
 	while jobs.pending() > 0:
 		jobs.poll()
+
+func _await_skins(view: MapRoomView) -> void:
+	var make: Callable = ShellSkin.wanted(view, window.catalogue)
+	if make.is_valid():
+		var key: int = view.get_instance_id()
+		jobs.run(StringName("skins:%d" % key), 0, make, _take_skins.bind(key))
+
+func _take_skins(made: Dictionary[String, Dictionary], key: int) -> void:
+	var view := instance_from_id(key) as MapRoomView
+	if view != null:
+		ShellSkin.take(view, window.catalogue, made)
+
 
 func follow_wanted(wanted: Dictionary[String, bool]) -> void:
 	for id: String in _building.keys():

@@ -1036,7 +1036,7 @@ def side_strips_step(ctx):
     side_w = np.zeros((H, W))
     side_t = np.zeros((H, W))
     free_land = (owner < 0) & ~(vacated := cells_mask(ctx.pc.vacated_cells, ex_c, ny_c, owner))
-    decks = cells_mask(ctx.pc.deck_cells, ex_c, ny_c, owner)
+    decks = cells_mask(ctx.pc.deck_cells | ctx.pc.settled_cells, ex_c, ny_c, owner)
     rock_w = np.zeros((H, W))
     side_recs, lines = [], {}
     side_wet = pf.dilate(pf.water_window(runs_today, levels_today, j0, j1, i0, i1)[0] | (wetc > 0.45), 2)

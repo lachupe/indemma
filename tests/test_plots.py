@@ -378,6 +378,70 @@ class Looks(unittest.TestCase):
             self.assertEqual(plots.looks(rows, [house(first, joined=True), house(second)])["mume:" + second], alone)
 
 
+class OwnLooks(unittest.TestCase):
+    """One room's house may state its paint, its accent and its pattern; every other house keeps the look it has."""
+    ROWS: ClassVar[dict] = {str(x): row(x, 0) for x in range(6)}
+    HOUSES: ClassVar[list] = [house(room) for room in ROWS]
+
+    def looks(self, rows, houses=None):
+        table = {**plots.plot_house.table(), "looks": rows}
+        with mock.patch.object(plots.plot_house, "table", return_value=table):
+            return plots.looks(self.ROWS, houses or self.HOUSES)
+
+    def refused(self, row, *told, houses=None):
+        with self.assertRaises(plots.NoPlot) as found:
+            self.looks({"mume:2": row}, houses)
+        for word in told:
+            self.assertIn(word, str(found.exception))
+
+    def test_the_stated_choices_are_worn_and_nothing_else_changes(self):
+        alone = [house("2")]
+        before = self.looks({}, alone)["mume:2"]
+        options = plots.looks_of(alone[0])
+        for paint, accent, pattern in itertools.product(options["paints"], options["accents"], options["patterns"]):
+            look = self.looks({"mume:2": {"paint": paint, "accent": accent, "pattern": pattern, "why": "told"}}, alone)["mume:2"]
+            self.assertEqual((options["paints"][look[1]], options["accents"][look[2]], options["patterns"][look[3]]), (paint, accent, pattern))
+            self.assertEqual((look[0], look[4]), (before[0], before[4]))
+        only = self.looks({"mume:2": {"pattern": "posts", "why": "told"}}, alone)["mume:2"]
+        self.assertEqual((*only[:3], only[4]), (*before[:3], before[4]))
+
+    def test_the_other_houses_keep_their_look_whatever_one_house_states(self):
+        before, pattern = self.looks({}), {"mume:2": {"pattern": "posts", "why": "told"}}
+        after = self.looks(pattern)
+        self.assertEqual({key: look for key, look in after.items() if key != "mume:2"}, {key: look for key, look in before.items() if key != "mume:2"})
+        self.assertEqual(after, self.looks(pattern, self.HOUSES[::-1]))
+
+    def test_a_look_its_people_or_its_wall_do_not_have_is_refused(self):
+        self.refused({"paint": "walnut", "why": "told"}, "mume:2", "paint", "walnut", "lime_grey")
+        self.refused({"accent": "gold", "why": "told"}, "accent", "gold", "ox_red")
+        self.refused({"roof": "thatch", "why": "told"}, "roof", "no such choice")
+        self.refused({"paint": "lime"}, "why")
+        self.refused({"why": "told"}, "paint")
+
+    def test_a_look_that_finds_no_house_or_names_another_room_is_refused(self):
+        def held(rows):
+            with mock.patch.object(plots.plot_house, "table", return_value={**plots.plot_house.table(), "looks": rows}):
+                plots.every_look_worn(self.HOUSES)
+        held({"mume:2": {"room": "2", "paint": "lime", "why": "told"}})
+        for rows, told in (({"mume:gone": {"room": "77", "paint": "no such", "why": "told"}}, ("mume:gone", "77")), ({"mume:2": {"room": "3", "paint": "lime", "why": "told"}}, ("mume:2", "3"))):
+            with self.subTest(rows=rows), self.assertRaises(plots.NoPlot) as found:
+                held(rows)
+            for word in told:
+                self.assertIn(word, str(found.exception))
+
+    def test_a_look_too_like_its_neighbour_is_refused(self):
+        seen = {one["key"]: plots.seen_look(one, self.looks({})[one["key"]]) for one in self.HOUSES}
+        _roof, (_wall, paint), accent = seen["mume:3"]
+        self.refused({"paint": paint, "accent": accent, "why": "told"}, "mume:2", "its neighbour")
+        self.assertIn("mume:2", self.looks({"mume:2": {"paint": paint, "accent": accent, "why": "told"}}, [house("2"), house("5")]))
+
+    def test_every_shipped_look_names_its_room_and_has_its_reason(self):
+        catalogue = Catalogue.read(paths.map_path())
+        for key, stated in plots.plot_house.table()["looks"].items():
+            self.assertEqual(catalogue.ids.get(key), stated["room"], key)
+            self.assertTrue(stated["why"], key)
+
+
 class Table(unittest.TestCase):
     ROWS: ClassVar[dict] = {"1": row(0, 0), "2": row(1, 0), "3": row(0, -1, sky="open")}
     WAYS = (way("1", "south", "3"), way("1", "east", "2"))
@@ -1012,10 +1076,35 @@ class Footing(unittest.TestCase):
         halves = {"1": {"centre": (0.25, 0.5), "size": (0.5, 1.0)}, "2": {"centre": (0.75, 0.5), "size": (0.5, 1.0)}}
         large = {"1": {"centre": (0.5, 0.5), "size": (1.0, 1.0)}, "2": {"centre": (1.75, 0.5), "size": (1.5, 1.0)}}
         apart = {**halves, "2": {"centre": (1.75, 0.5), "size": (0.5, 1.0)}}
-        for views, facts, why in ((halves, {"icon": "village"}, "outside a town"), (large, {}, "more than 2 cells"), (apart, {}, "one rectangle"), (halves, {"floors": {"2": 1.0}}, "one floor"),
+        for views, facts, why in ((large, {}, "more than 2 cells"), (apart, {}, "one rectangle"), (halves, {"floors": {"2": 1.0}}, "one floor"),
                                   (halves, {"why": ""}, "its reason"), (halves, {"source": ""}, "its source"), (halves, {"rooms": ["mume:1"]}, "two rooms")):
             with self.subTest(why=why), self.assertRaisesRegex(plot_house.BadJoin, why):
                 self.joined(views, **facts)
+
+    def test_two_rooms_are_one_house_outside_a_town_too_and_three_are_shown_first(self):
+        halves = {"1": {"centre": (0.25, 0.5), "size": (0.5, 1.0)}, "2": {"centre": (0.75, 0.5), "size": (0.5, 1.0)}}
+        three = {room: {"centre": (at, 0.5), "size": (0.5, 1.0)} for room, at in (("1", 0.25), ("2", 0.75), ("3", 1.25))}
+        rooms = ["mume:1", "mume:2", "mume:3"]
+        self.assertEqual(self.joined(halves, icon="village"), ["1", "2"])
+        self.assertEqual(self.joined(halves, icon=None), ["1", "2"])
+        self.assertEqual(self.joined(three, rooms=rooms), ["1", "2", "3"])
+        with self.assertRaisesRegex(plot_house.BadJoin, "shown to the user first"):
+            self.joined(three, icon="village", rooms=rooms)
+
+    def test_two_rooms_outside_a_town_may_be_drawn_smaller_if_both_are(self):
+        def small(first, second):
+            return {"1": {"centre": (0.5, 0.325), "size": (0.65, 0.65), "scale": first}, "2": {"centre": (0.5, 0.975), "size": (0.65, 0.65), "scale": second}}
+        self.assertEqual(self.joined(small(0.65, 0.65), icon="village"), ["1", "2"])
+        for views, icon, why in ((small(0.65, 1.0), "village", "one scale"), (small(0.65, 0.65), "town", "full scale")):
+            with self.subTest(icon=icon), self.assertRaisesRegex(plot_house.BadJoin, why):
+                self.joined(views, icon=icon)
+
+    def test_rooms_of_two_places_or_of_the_open_land_are_never_joined(self):
+        row = {"rooms": ["mume:1", "mume:2"], "source": "a person", "why": "one house"}
+        for frames in (("space:one", "space:other"), (plot_house.WORLD, plot_house.WORLD)):
+            ground = {room: plot_house.Ground(room, frame, (at, 0.0, 1.0, 1.0), 1.0, 0.0) for room, frame, at in zip(("1", "2"), frames, (0.0, 1.0), strict=True)}
+            with self.subTest(frames=frames), self.assertRaisesRegex(plot_house.BadJoin, "no one place"):
+                plot_house.rooms_of_join(row, {"mume:1": "1", "mume:2": "2"}, ground.get, lambda frame: "village")
 
     def test_the_kind_comes_from_every_room_that_says_it_is_a_house(self):
         views = {"1": {"exits": {"east": ["2"], "up": ["3"]}}, "2": {}, "3": {"storey": 1}}
@@ -1237,7 +1326,7 @@ class NeededGardenHome(unittest.TestCase):
               mock.patch.object(plot_house, "legend_record", return_value={"front": "3 north"}),
               mock.patch.object(plot_house, "record_front", return_value=("9", "3")),
               mock.patch.object(plot_house, "part", return_value={"design": "garden", "key": "k"}),
-              mock.patch.object(plot_houses.plots, "table", return_value=[])):
+              mock.patch.object(plot_houses.plots, "every_look_worn"), mock.patch.object(plot_houses.plots, "table", return_value=[])):
             plot_houses.needed()
         self.assertEqual(asked, [("space:fornost-erain", "space:garden-home")])
 

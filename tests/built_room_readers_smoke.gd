@@ -38,7 +38,7 @@ func make_side_pieces(map: MapCatalogue) -> void:
 		"looks": [["afab98", 0.2]],
 	}
 	var header := {
-		"schema": SidePieces.SCHEMA,
+		"schema": SidePiecesFile.SCHEMA,
 		"inside_only": {},
 		"meshes": ["rock", "kit:house_parts/bree/stone-wall"],
 		"side_index": {

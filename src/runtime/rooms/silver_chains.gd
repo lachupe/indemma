@@ -39,9 +39,9 @@ static func build(ceiling: MeshInstance3D, room: MapRoomView, catalogue: MapCata
 
 
 static func hung_deck(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverlay) -> Dictionary:
-	var name := DeckArms.deck_of(catalogue, overlay, room.id)
-	if PropNames.kind_of(name) != DeckArms.DECK:
+	var name := DeckWays.deck_of(catalogue, overlay, room.id)
+	if PropNames.kind_of(name) != DeckWays.DECK:
 		return {}
 	var slot := PropSlots.span_slot(room, Grid.SIDES.find(PropNames.side_of(name)))
-	var look := PropLooks.bridge_look(catalogue, room.id, OverlayKeys.stable_key(catalogue, room.id), DeckArms.DECK, PropNames.appearance_of(name), slot)
+	var look := PropLooks.bridge_look(catalogue, room.id, OverlayKeys.stable_key(catalogue, room.id), DeckWays.DECK, PropNames.appearance_of(name), slot)
 	return slot if look == SilverSpan.LOOK and not slot.has("turn") else {}

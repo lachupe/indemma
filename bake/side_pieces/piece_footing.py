@@ -18,6 +18,7 @@ SKY = 8
 ROUNDED = 0.01
 OVERHANG_MOST = 0.1
 SLIVER = 1e-3
+SLENDER = 2.2
 PAST_SLOT = 0.05
 SAMPLES = 9
 RING = np.arange(8) * (math.pi / 4.0)
@@ -25,39 +26,60 @@ RING_X = np.concatenate([[0.0], np.cos(RING)])
 RING_Y = np.concatenate([[0.0], np.sin(RING)])
 
 
-def footing(ground, X, Y, R, H, BLO, BHI, LIFT, GROW=None, MOST=None, rounds=5, steep=False, YAW=None, ALONG=None):
+def footing(ground, X, Y, R, H, BLO, BHI, LIFT, GROW=None, MOST=None, rounds=5, steep=False, YAW=None, ALONG=None, SEEN=None):
     """T1 placement for columns of pieces: the base z of each, shrinking a piece that cannot stand (its hull spans more ground than it may bury) up to
     `rounds` times by 0.8 in size, then dropping it. On a slope a piece first grows taller (up to GROW times) and sinks deeper, as a rock embedded in
     a hillside does, before it shrinks. In a quad a cut splits it is footed from the quad's lowest corner to its highest. A lifted piece (LIFT > 0, a lintel) stands that far over the highest ground under it.
     MOST: how high over the ground at its middle each piece may top out: it neither stands nor grows taller than that (side_rise.most_of()).
     `steep`: a piece also grows by what its own bury share BLO takes off its reach up a slope (a side's last fillers: what else would be dropped).
     `ALONG` (with `YAW`): the pieces that are a long module facing YAW, footed along their length and not on a disc (see check_footing()).
+    `SEEN`: how many times wider than its footing disc each piece is drawn. A loose piece (SEEN > 1) sinks to the lowest ground under all it shows,
+    and where that buries its middle deeper than its share BHI it grows no slenderer than SLENDER, then shrinks: rock hangs off no face and stands as no spike on one.
     Returns (z, R, H, ok); the z of a not-ok piece is meaningless."""
     n = len(X)
     z = np.zeros(n)
     ok = np.zeros(n, bool)
     R, H = np.array(R, float), np.array(H, float)
+    own = H.copy()
     todo = np.arange(n)
     for _ in range(rounds):
         if not len(todo):
             break
-        px = X[todo, None] + R[todo, None] * RING_X[None, :]
-        py = Y[todo, None] + R[todo, None] * RING_Y[None, :]
+        loose = np.zeros(len(todo), bool) if SEEN is None else (SEEN[todo] > 1.0) & (LIFT[todo] <= 0)
+        wide = R[todo] * np.where(loose, SEEN[todo], 1.0) if loose.any() else R[todo]
+        px, py = ring(X[todo], Y[todo], R[todo])
         if ALONG is not None:
             line = ALONG[todo]
             t = R[todo, None] * RING_X[None, :]
             px[line] = X[todo][line, None] + t[line] * np.cos(YAW[todo][line])[:, None]
             py[line] = Y[todo][line, None] + t[line] * np.sin(YAW[todo][line])[:, None]
+        if loose.any():
+            px, py = (np.concatenate(both, axis=1) for both in zip((px, py), ring(X[todo], Y[todo], wide), strict=True))
         G = ground.at(px, py)
         low, high = ground.cut_span(px, py) if hasattr(ground, "cut_span") else (G, G)
-        gc, gmin, gmax = G[:, 0], np.fmin(G, low).min(axis=1), np.fmax(G, high).max(axis=1)
+        disc = len(RING_X)
+        under, over = np.fmin(G, low), np.fmax(G, high)[:, :disc]
+        gc, gmin, gmax = G[:, 0], under[:, :disc].min(axis=1), over.max(axis=1)
+        laid, shown = gmin, gmin
+        if loose.any():
+            drawn, lowest = G[:, disc:].min(axis=1), under[:, disc:].min(axis=1)
+            gmin, shown = np.where(loose, np.fmin(gmin, lowest), gmin), np.where(loose, drawn, gmin)
         if MOST is not None:
             H[todo] = lowered(H[todo], BLO[todo], MOST[todo], gc - gmin - 0.03)
+        slim = np.maximum(own[todo], 2.0 * SLENDER * wide + shown - gmin)
+        H[todo] = np.where(loose, np.minimum(H[todo], slim), H[todo])
+        if GROW is not None and loose.any():
+            sunk = np.minimum(gc - BLO[todo] * H[todo], laid + 0.03) - np.minimum(gc - BLO[todo] * H[todo], gmin + 0.03)
+            slim = np.minimum(H[todo] * GROW[todo], slim)
+            H[todo] = np.where(loose, np.maximum(H[todo], np.minimum(H[todo] + sunk, slim)), H[todo])
+            if MOST is not None:
+                H[todo] = lowered(H[todo], BLO[todo], MOST[todo], gc - gmin - 0.03)
         h = H[todo]
         zz = np.minimum(gc - BLO[todo] * h, gmin + 0.03)
         zz = np.where(LIFT[todo] > 0, gmax + LIFT[todo], zz)
         zz = np.round(zz, 2)
-        good = (LIFT[todo] > 0) | (zz >= gmax - BHI[todo] * h + 0.01)
+        face = loose & (gc - gmin > BHI[todo] * h)
+        good = (LIFT[todo] > 0) | (zz >= gmax - BHI[todo] * h + 0.01) & ~face
         if GROW is not None:
             need = np.nonzero(~good & (GROW[todo] > 1.0))[0]
             if len(need):
@@ -65,19 +87,31 @@ def footing(ground, X, Y, R, H, BLO, BHI, LIFT, GROW=None, MOST=None, rounds=5, 
                 h2 = np.minimum(H[t] * GROW[t], (gmax[need] - (gmin[need] + 0.03)) / BHI[t] + 0.02)
                 if steep:
                     h2 = np.minimum(H[t] * GROW[t], np.maximum(h2 + ROUNDED / BHI[t], (gmax[need] - gc[need] + 0.01 + ROUNDED) / np.maximum(BHI[t] - BLO[t], 0.01)))
+                h2 = np.where(loose[need], np.minimum(h2 + ROUNDED / BHI[t], slim[need]), h2)
                 if MOST is not None:
                     h2 = lowered(h2, BLO[t], MOST[t], gc[need] - gmin[need] - 0.03)
                 z2 = np.round(np.minimum(gc[need] - BLO[t] * h2, gmin[need] + 0.03), 2)
-                fit = (z2 >= gmax[need] - BHI[t] * h2 + 0.01) & (h2 >= H[t])
+                fit = (z2 >= gmax[need] - BHI[t] * h2 + 0.01) & (h2 >= H[t]) & ~(loose[need] & (gc[need] - gmin[need] > BHI[t] * h2))
                 H[t[fit]] = h2[fit]
                 zz[need[fit]] = z2[fit]
                 good[need[fit]] = True
         z[todo[good]] = zz[good]
         ok[todo[good]] = True
-        todo = todo[~good]
+        todo, again = todo[~good], loose[~good]
         R[todo] *= 0.8
-        H[todo] *= 0.9
+        own[todo] *= 0.9
+        H[todo] = np.where(again, own[todo], 0.9 * H[todo])
     return z, R, H, ok
+
+
+def ring(X, Y, R):
+    """The points a disc of radius R round (X, Y) is read at."""
+    return X[:, None] + R[:, None] * RING_X[None, :], Y[:, None] + R[:, None] * RING_Y[None, :]
+
+
+def loose_hanging(ground, X, Y, Z, WIDE):
+    """The loose pieces, drawn WIDE in radius, whose base stands over the ground under some part of what they show."""
+    return np.nonzero((Z[:, None] - np.asarray(ground.at(*ring(X, Y, WIDE)), float) > FLOAT + 1e-6).any(axis=1))[0]
 
 
 def lowered(h, blo, most, sunk):

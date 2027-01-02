@@ -16,7 +16,7 @@ from bake.room_rules.room_facts import sky as room_sky  # noqa: E402
 from bake.room_rules.side_records import door_models, kit_house  # noqa: E402
 from tests.test_edges_doors import way, world  # noqa: E402
 from tests.test_edges_houses import town  # noqa: E402
-from tools.house_lab import plain_houses  # noqa: E402
+from tools.house_lab import door_view, plain_houses  # noqa: E402
 
 COMPASS = {"west": (-1, 0), "north": (0, -1), "east": (1, 0), "south": (0, 1)}
 FACES = {"front": (0, 1), "back": (0, -1), "right": (1, 0), "left": (-1, 0)}
@@ -60,6 +60,17 @@ class Designs(unittest.TestCase):
                 self.assertEqual(kept, json.loads(json.dumps(plain_houses.built(name))))
                 self.assertEqual(model_doors.standing_house(kit_house.FOLDER + name + ".json"), {k: kept[k] for k in ("size", "faces", "doorways")})
                 self.assertEqual(building_size.model_size(kit_house.FOLDER + name + ".json"), tuple(kept["size"]))
+
+    def test_no_eave_hangs_before_a_doorway_or_its_casing(self):
+        for name in STORED:
+            design = kit_house.Design.read(name)
+            middle = tuple(float(side) / 2 for side in plain_houses.fixture_of(design).size)
+            leaves = plain_houses.built_from(design, middle, plain_houses.AS_MADE).leaves
+            with self.subTest(name=name), open(os.path.join(ROOT, "data", "house_kit", "plain", name + ".json"), encoding="utf-8") as handle:
+                rows = json.load(handle)["placements"]
+                doors = plain_houses.doorways(rows, leaves)
+                self.assertEqual(len(doors), sum(len(faces) for faces in design.cells.values()))
+                self.assertEqual(door_view.lacking(rows, doors), 0.0)
 
     def test_a_ruin_stands_in_stone_with_a_gable_and_timber_and_closes_round_the_person_inside(self):
         for name in (n for n in STORED if n.startswith("ruin-stone-")):

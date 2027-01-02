@@ -371,8 +371,8 @@ def fault(form: dict, body: Body, ways: list[Way], kept: list[Way], things: list
     """Which demand a house of this body fails, or nothing."""
     try:
         room = Room(form, body, ways, kept, solids)
-    except whole_plan.NoPlan:
-        return "walls: no real pier beside a doorway and its windows"
+    except whole_plan.NoPlan as found:
+        return f"walls: no real pier beside a doorway and its windows: {found}"
     if not room.walked([]):
         return "walk: no clear way from a doorway to the middle of the bare floor"
     for at in range(1, len(things) + 1):
@@ -424,14 +424,14 @@ def of_its_kind(things: list[Thing], kind: str) -> list[Thing]:
 
 def walls_of(form: dict, ways: list[Way], kept: list[Way]) -> float:
     """The least side whose walls carry their doorways and windows with a pier beside them."""
-    side = FIRST
+    side, last = FIRST, ""
     while side <= LAST + 1e-6:
         try:
             Room(form, square(side), ways, kept)
             return round(side, 1)
-        except whole_plan.NoPlan:
-            side += STEP
-    raise whole_plan.NoPlan(f"no wall up to {LAST} m carries its doorways and windows")
+        except whole_plan.NoPlan as found:
+            side, last = side + STEP, str(found)
+    raise whole_plan.NoPlan(f"no wall up to {LAST} m carries its doorways and windows: {last}")
 
 
 class Sized(NamedTuple):

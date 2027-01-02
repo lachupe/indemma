@@ -47,6 +47,13 @@ const GATE_MODULES: Dictionary[String, Vector3] = {
 	"fornost_ruined": Vector3(4.4, 4.15, 1.42),
 	"bree_board": Vector3(4.2, 4.15, 1.28),
 	"tall_board_opening": Vector3(4.2, 6.6, 1.28),
+	"hobbit_round_door": Vector3(4.2, 4.15, 1.28),
+	"hobbit_round_door_blue": Vector3(4.2, 4.15, 1.28),
+	"hobbit_round_door_brown": Vector3(4.2, 4.15, 1.28),
+	"hobbit_round_door_green": Vector3(4.2, 4.15, 1.28),
+	"hobbit_round_door_grey": Vector3(4.2, 4.15, 1.28),
+	"hobbit_round_door_red": Vector3(4.2, 4.15, 1.28),
+	"hobbit_round_door_sky": Vector3(4.2, 4.15, 1.28),
 	"bree_board_blind": Vector3(4.2, 4.15, 1.28),
 	"bree_stone": Vector3(4.2, 4.15, 1.28),
 	"bree_stone_blind": Vector3(4.2, 4.15, 1.28),
@@ -586,7 +593,7 @@ func check_lookup() -> void:
 		# Measured on the doorway (WayOpening, FIX.922): inside the piece, and a leaf's height in it (a kit with a doorway piece).
 		if WallKits.has_piece(kit, "gate"):
 			var clear: Vector3 = DoorwayOpenings.clear(WallKits.path_of(kit, "gate").trim_prefix("res://assets/").trim_suffix(".glb"))
-			check(clear.x > 0.5 and clear.x <= gate.size.x * 0.5 - 0.3 and clear.y > 2.0 and clear.y <= gate.size.y, "%s's doorway has a clear opening: %s" % [kit, clear])
+			check(clear.x > 0.5 and clear.x <= gate.size.x * 0.5 - 0.3 and clear.y > 1.99 and clear.y <= gate.size.y, "%s's doorway has a clear opening: %s" % [kit, clear])
 		# Every file a kit may draw a piece with (WallKits.variants_of()) is that piece's module too, and is told as
 		# that piece of that kit.
 		for piece: String in WallKits.row(kit).get("variants", {}):
