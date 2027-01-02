@@ -13,6 +13,7 @@ if not __package__:
 
 from bake.edges.plots_beside import concealed
 from bake.shared import outer_crowns
+from bake.side_pieces import side_pieces_file
 from bake.ways import way_records
 from tools.house_lab import drawn_scale, laid_town, shared_place, smial_rooms, whole_plan, whole_record, whole_size
 from tools.house_lab.whole_plan import Seen, Way
@@ -118,11 +119,12 @@ def one_row(rooms: dict, members: list[str]) -> None:
 
 
 class Site:
-    def __init__(self, frames: dict, sides: list[dict], ends: dict, records: dict, plots: Sequence[dict] = ()) -> None:
+    def __init__(self, frames: dict, sides: list[dict], ends: dict, records: dict, plots: Sequence[dict] = (), covered: dict[str, list] | None = None) -> None:
         self.frames, self.sides, self.ends, self.records = frames, sides, ends, records
         self.frame = {room: frame_of(frames, room) for room in whole_plan.forms()}
         try:
             self.shared = shared_place.buildings(whole_plan.shared(), whole_plan.forms(), frames, records, plots)
+            shared_place.beside_models(self.shared, covered or {}, sides)
         except shared_place.NoRow as found:
             raise NoHouse(str(found)) from None
         for space in sorted(set(self.frame.values())):
@@ -285,7 +287,8 @@ def outsides() -> dict[str, dict]:
 
 def from_bake() -> Site:
     edges = laid_town.baked("edges.json.gz")
-    return Site(edges["frames"], list(way_records.read_sides(way_records.path_in(laid_town.WORLD)).values()), way_records.read(way_records.path_in(laid_town.WORLD))["ends"], laid_town.baked("rooms.json.gz")["rooms"], edges["plots"])
+    covered = side_pieces_file.read(str(laid_town.WORLD / "side_pieces.bin"))[0]["inside_only"]
+    return Site(edges["frames"], list(way_records.read_sides(way_records.path_in(laid_town.WORLD)).values()), way_records.read(way_records.path_in(laid_town.WORLD))["ends"], laid_town.baked("rooms.json.gz")["rooms"], edges["plots"], covered)
 
 
 def standing() -> list[Path]:

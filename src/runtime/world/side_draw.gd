@@ -376,7 +376,8 @@ func follow_discovery() -> void:
 	told.assign(rooms.keys())
 	var none: Array[String] = []
 	var near := told + BuildingIndex.houses_seen_from(catalogue, told) + DiscoveryNeighbours.behind_hidden_ways(catalogue, told, none)
-	for room: String in near + HouseKitRoofs.housemates(near):
+	near += HouseKitRoofs.housemates(near)
+	for room: String in near + SharedSides.hosts_of(catalogue, near):
 		for tile: Vector4i in pieces.tiles_of_room(room):
 			if built.has(tile):
 				affected[tile] = true
@@ -441,10 +442,14 @@ func mask_of(tile: Vector4i, posed: Dictionary) -> PackedByteArray:
 	var courses := BuildingIndex.resolved(catalogue, "courses")
 	for k: int in edges.size():
 		var edge: int = edges[k]
-		if edge >= 0 and grade_edge(tile, edge) and shows(edge):
+		if edge < 0 or not grade_edge(tile, edge):
+			continue
+		if shows(edge):
 			mask[k] = SharedSides.shown_by(catalogue, pieces.edges[edge], HOUSE_SHOWN) if courses.has(pieces.edges[edge]) else BANKS_SHOWN | (0 if pieces.shell_gap(edge, tile.x) else ROWS_SHOWN)
 			if opened(pieces.edges[edge]):
 				mask[k] = (mask[k] & ~BANKS_SHOWN) | OPENED
+		elif pieces.closed[edge] == 1 and pieces.drawn_with(edge, catalogue, _body):
+			mask[k] = SharedSides.lent_by(catalogue, pieces.edges[edge])
 	return mask
 
 func opened(edge: String) -> bool:
