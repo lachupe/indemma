@@ -5,18 +5,18 @@ status: "open"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "Client settings redesign"
+owner: "Client Settings redesign"
 verification: {"test": "client_settings_redesign_smoke, client_settings_smoke, keys_capture_smoke, rule_editor_smoke, settings_window_smoke, log_settings_smoke, keymap_overlay_smoke, slot_panel_redesign_smoke, test_hud_style_contract, test_hud_window_rules"}
 topic_plan: "self"
 fast_check: "client_settings_redesign_smoke, client_settings_smoke, keys_capture_smoke, settings_window_smoke"
 deep_check: "quick_gate --landing"
-stage: "in-progress"
-branch: "feat/client-settings-redesign"
-worktree: "mume3d-client-settings"
-stage_note: "Implementing approved client settings redesign."
-assignment: {"session": "Client settings redesign", "name": "Client settings redesign", "machine": "archalpha", "worktree": "mume3d-client-settings", "branch": "feat/client-settings-redesign", "started": "2027-01-01T19:25:42Z"}
-implementers: ["Client settings redesign"]
 review: {"reviewer": "indemma-reviewer-large (pro)", "day": "2027-01-02", "sha": "5e085f2b7103", "verdict": "land", "check": ["test_hud_window_rules.py"], "source": "<storage>/reviews/feat-946-final-5e085f2b71.md", "topic": {}, "recorded_by": "unregistered"}
+implementers: ["Client Settings redesign", "Client settings redesign", "bf8736aa-757a-4f89-aa34-e73351f72e9b"]
+stage: "handed-over"
+branch: "feat/client-settings-redesign@3f92ad611009a433a8cfe78c337d62f4cd1db85f"
+worktree: "mume3d-client-settings"
+stage_note: "Redesigned Client Settings into promoted Settings rail pages + embedded Log & Transcript (ADR 0622), safe key/combo/mouse capture, global/hold/release mouse upgrades, live slot_owner/built-in override warnings, #/$ autocomplete + inline ? help, wide Settings/KeymapOverlay bounds, and integrated the 6 approved FEAT.948 UX conveniences on top of FEAT.940 + FEAT.942. Independent LAND review on 5e085f2b71; merged main (f982487dbd) -> 3f92ad6110; landing gate 22/23 Godot + 26/26 Python passed (only red: pre-existing origin/main old_kit_smoke room 101801)."
+assignment: {"session": "bf8736aa-757a-4f89-aa34-e73351f72e9b", "name": "Client Settings redesign", "machine": "archalpha", "worktree": "mume3d-client-settings", "branch": "feat/client-settings-redesign@3f92ad611009a433a8cfe78c337d62f4cd1db85f", "started": "2027-01-02T01:35:16Z"}
 ---
 
 # FEAT.946 — Client settings redesign: unified Settings rail, safe key/combo/mouse capture, structured rule editors, and Files & Setup
