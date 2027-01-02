@@ -733,6 +733,8 @@ func record_seen(id: int, mob: Dictionary) -> void:
 	var filed: String = filed_under(key)
 	_by_id[id] = filed
 	var before: Dictionary = seen_of(filed)
+	if before.has("first_seen") and not news(before, "names", shown) and not news(before, "rooms", room) and not fields_new(before, mob):
+		return
 	var seen: Dictionary = before.duplicate(true)
 	JsonStore.remember(seen, "names", shown, NAME_LIMIT)
 	if not seen.has("first_seen"):
@@ -752,6 +754,8 @@ func record_update(id: int, mob: Dictionary, fields: PackedStringArray) -> void:
 		record_seen(id, mob)
 		return
 	var before: Dictionary = seen_of(filed)
+	if not ("name" in fields and news(before, "names", str(mob.get("name", "")).strip_edges())) and not fields_new(before, mob):
+		return
 	var seen: Dictionary = before.duplicate(true)
 	if "name" in fields:
 		JsonStore.remember(seen, "names", str(mob.get("name", "")).strip_edges(), NAME_LIMIT)
@@ -775,6 +779,22 @@ func store_seen(key: String, seen: Dictionary, before: Dictionary) -> void:
 	mobs[key] = own
 	index_seen(key)
 	touch(key, was)
+
+static func news(seen: Dictionary, field: String, value: String) -> bool:
+	if value.is_empty():
+		return false
+	var values: Array = seen.get(field, [])
+	return not value in values
+
+static func fields_new(seen: Dictionary, mob: Dictionary) -> bool:
+	if news(seen, "room", str(mob.get("desc", "")).strip_edges()):
+		return true
+	var labels: Variant = mob.get("labels")
+	if labels is PackedStringArray or labels is Array:
+		for label: Variant in labels:
+			if news(seen, "labels", str(label)):
+				return true
+	return false
 
 func absorb_fields(seen: Dictionary, mob: Dictionary) -> void:
 	var line: String = str(mob.get("desc", "")).strip_edges()

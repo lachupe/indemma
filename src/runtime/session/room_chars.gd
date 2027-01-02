@@ -358,9 +358,9 @@ func apply_set(list: Array) -> void:
 			var mob: Dictionary = normalise(entry)
 			var id: int = int(mob.get("id", 0))
 			if id > 0:
-				occupants[id] = mob
-				if not id in order:
+				if not occupants.has(id):
 					order.append(id)
+				occupants[id] = mob
 	_pairs_known = false
 	late.put(LateWork.NEW_ROOM, late_reset.emit)
 	occupants_reset.emit()

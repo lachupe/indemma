@@ -72,11 +72,31 @@ var _late_counts: Dictionary[String, bool] = {}
 var _moves_heard_at: float = -1.0
 var default_clock := SessionClock.new()
 var clock: Callable = default_clock.seconds
+var _delivering: bool = false
+var _told_due: bool = false
 
 func listen(link: MumeLink) -> void:
 	PackageRouter.of(link).on_each([Protocol.CHAR_VITALS, Protocol.CHAR_STATUS_VARS,
 		Protocol.MMAPPER_CHAR_LEVEL, Protocol.CHAR_NAME, Protocol.MMAPPER_CHAR_SCORE, Protocol.ROOM_INFO,
 		Protocol.MMAPPER_COMBAT_EVENT], receive)
+
+func delivery_began() -> void:
+	_delivering = true
+
+func delivery_ended() -> void:
+	_delivering = false
+	if _told_due:
+		tell_now()
+
+func tell() -> void:
+	if _delivering:
+		_told_due = true
+		return
+	tell_now()
+
+func tell_now() -> void:
+	_told_due = false
+	vitals_changed.emit()
 
 func now() -> float:
 	return float(clock.call())
@@ -92,7 +112,7 @@ func expire_stale_moves() -> void:
 		return
 	_moves_heard_at = -1.0
 	if outdate(vitals, "mp"):
-		vitals_changed.emit()
+		tell()
 
 func receive(package: String, payload: Variant) -> void:
 	if not payload is Dictionary:
@@ -103,7 +123,7 @@ func receive(package: String, payload: Variant) -> void:
 			vitals.merge(fields, true)
 			note_pools(fields, Protocol.CHAR_VITALS)
 			note_floor()
-			vitals_changed.emit()
+			tell()
 		Protocol.CHAR_STATUS_VARS:
 			if fields.has("name"):
 				name_heard(str(fields["name"]))
@@ -131,10 +151,10 @@ func receive(package: String, payload: Variant) -> void:
 			if moved:
 				advance_pool("mp")
 				if outdate(vitals, "mp"):
-					vitals_changed.emit()
+					tell()
 		Protocol.MMAPPER_COMBAT_EVENT:
 			if hits_you(fields) and now() - float(_pool_heard_at.get("hp", -INF)) >= PULSE_SECONDS and outdate(vitals, "hp"):
-				vitals_changed.emit()
+				tell()
 		Protocol.MMAPPER_CHAR_LEVEL:
 			level_heard(fields)
 		Protocol.CHAR_NAME:
@@ -153,7 +173,7 @@ func name_heard(name: String) -> void:
 	if another and not character.is_empty():
 		drop_character()
 		character_switched.emit()
-		vitals_changed.emit()
+		tell_now()
 	character = name
 	if another:
 		character_named.emit()
@@ -178,7 +198,7 @@ func level_heard(fields: Dictionary) -> void:
 		if floors != null and not character.is_empty():
 			floors.remember_level_start(character, at + 1, xp + needed)
 	note_floor()
-	vitals_changed.emit()
+	tell()
 	status_changed.emit()
 
 ## Where `at` begins, as MUME's figures said it (this session's or the profile's), or -1.
@@ -284,7 +304,7 @@ func wimpy_serial() -> int:
 	return sheet.wimpy_serial if sheet != null else 0
 
 func _wimpy_changed() -> void:
-	vitals_changed.emit()
+	tell()
 
 
 ## The hit points now and at most, as figures, or -1 while MUME has not given one.
@@ -359,7 +379,7 @@ func apply_counts(fields: Dictionary, source: String) -> void:
 	if not counts.is_empty():
 		vitals.merge(counts, true)
 		note_pools(counts, source)
-		vitals_changed.emit()
+		tell()
 
 func apply_marked_vitals(fields: Dictionary, snapshot: Dictionary) -> void:
 	var accepted: Dictionary[String, Variant] = {}
@@ -399,7 +419,7 @@ func drop_character() -> void:
 func clear() -> void:
 	drop_character()
 	character = ""
-	vitals_changed.emit()
+	tell_now()
 	status_changed.emit()
 
 ## Where the current level began, from what this session has seen and what the profile remembers

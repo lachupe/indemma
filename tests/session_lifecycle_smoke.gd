@@ -17,11 +17,11 @@ const LINK_ORDER: Array[String] = [
 ]
 ## The same for MMapper's session state.
 const SESSION_ORDER: Array[String] = [
-	"hold_present", "coin_loot.gd", "collector.gd", "quiet_read.gd", "transcript_filter.gd", "important_log.gd", "session_gate.gd", "char_level_request.gd",
+	"char_vitals.gd", "hold_present", "group_frames.gd", "coin_loot.gd", "collector.gd", "quiet_read.gd", "transcript_filter.gd", "important_log.gd", "session_gate.gd", "char_level_request.gd",
 	"known_skills.gd",
 	"char_stat_request.gd", "teleport_look.gd", "session_controller.gd", "account_screen.gd", "session_controller.gd", "startup_watch.gd", "client_events.gd", "inventory.gd",
 	"text_dialogs.gd", "trade_state.gd", "door_state.gd", "live_capture.gd", "profiles_controller.gd", "start_controller.gd", "log_off_controller.gd",
-	"release_present",
+	"char_vitals.gd", "release_present", "group_frames.gd",
 ]
 
 var failed: bool = false

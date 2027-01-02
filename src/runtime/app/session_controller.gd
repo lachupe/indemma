@@ -137,6 +137,7 @@ func setup_link() -> void:
 	install_sink()
 	setup_verbs()
 	ports.ui.add_node(ports.session.link_now())
+	PackageRouter.of(ports.session.link_now()).on_delivery(vitals.delivery_began, vitals.delivery_ended)
 	PackageRouter.of(ports.session.link_now()).on_delivery(ports.ui.hold_present, ports.ui.release_present)
 	lifecycle.link = ports.session.link_now()
 	lifecycle.bind_forget(readers, forget_features)
