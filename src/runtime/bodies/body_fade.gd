@@ -31,6 +31,7 @@ var _toppling: Tween
 var side: float = 1.0
 var lift: float = 0.0
 var _lows := PackedFloat32Array()
+var _fall_learnt: bool = false
 
 func _init(figure: EntityView) -> void:
 	view = figure
@@ -200,7 +201,8 @@ func lie_still() -> void:
 func ride_fall(delta: float) -> void:
 	if view.animator == null or view.model == null or (view.fall_clip.is_empty() and is_zero_approx(lift)):
 		return
-	if _lows.is_empty() and not view.fall_clip.is_empty() and view.actions.acting.is_empty():
+	if not _fall_learnt and not view.fall_clip.is_empty() and view.actions.acting.is_empty() and view.is_inside_tree():
+		_fall_learnt = true
 		learn_fall()
 	var wanted: float = move_toward(lift, 0.0, delta * SETTLE_SPEED)
 	if not _lows.is_empty() and view.animator.assigned_animation == view.fall_clip:
@@ -214,10 +216,11 @@ func ride_fall(delta: float) -> void:
 
 func forget_fall() -> void:
 	lift = 0.0
-	_lows.clear()
+	_lows = PackedFloat32Array()
+	_fall_learnt = false
 
 func learn_fall() -> void:
-	if view.clips.has("fly") or not view.is_inside_tree() or not is_instance_valid(view.skeleton):
+	if view.clips.has("fly") or not is_instance_valid(view.skeleton):
 		return
 	var parts: Array[MeshInstance3D] = []
 	for node: Node in view.skeleton.find_children("*", "MeshInstance3D", true, false):

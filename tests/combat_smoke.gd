@@ -884,6 +884,7 @@ func beast_bash_checks() -> void:
 	check(fallen_still(view), "and measuring it leaves it lying")
 	await end_fight(room)
 	await bird_fall_checks()
+	await pack_fall_checks()
 
 func bird_fall_checks() -> void:
 	var bird := EntityView.new()
@@ -893,6 +894,27 @@ func bird_fall_checks() -> void:
 	await until_idle(bird)
 	check(bird.clips.has("fly") and fallen_still(bird) and is_zero_approx(bird.fader.lift), "a fallen bird is not propped up on its wing: %.3f" % bird.fader.lift)
 	bird.free()
+
+func pack_fall_checks() -> void:
+	var look: Dictionary = CreatureCatalogue.load_default().resolve("a grey wolf")
+	var pack: Array[EntityView] = [EntityView.new(), EntityView.new()]
+	for wolf: EntityView in pack:
+		root.add_child(wolf)
+		wolf.configure_creature(look, "a grey wolf")
+	await process_frame
+	await process_frame
+	pack[0].rebody(look, "a grey wolf")
+	var began: int = Time.get_ticks_usec()
+	pack[0].fader.measured_lows(skinned_parts(pack[0]))
+	print("one wolf's fall measured in %.1f ms" % ((Time.get_ticks_usec() - began) / 1000.0))
+	for wolf: EntityView in pack:
+		wolf.set_pose("incapacitated")
+	for wolf: EntityView in pack:
+		await until_idle(wolf)
+	check(pack[0].fader.lift > 0.05 and is_equal_approx(pack[0].fader.lift, pack[1].fader.lift),
+		"a wolf given its body anew leaves the pack lying on the ground: %.3f and %.3f" % [pack[0].fader.lift, pack[1].fader.lift])
+	for wolf: EntityView in pack:
+		wolf.free()
 
 func skinned_parts(view: EntityView) -> Array[MeshInstance3D]:
 	var parts: Array[MeshInstance3D] = []
