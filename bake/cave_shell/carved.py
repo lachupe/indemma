@@ -141,6 +141,8 @@ def carved(f, parts):
     if not sheet.rows:
         return parts
     v, n, (shade, share, lost), tri = sheet.joined()
+    if not len(tri):
+        return parts
     say("fine", len(tri))
     floor = mesh.floor_field(f, v[:, 0], v[:, 1], f(v[:, 0], v[:, 1]), mesh.seed_of(f))
     tri = tri[(v[tri, 2] > floor[tri] - UNDER).any(axis=1)]
