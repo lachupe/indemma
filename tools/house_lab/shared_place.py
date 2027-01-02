@@ -10,7 +10,7 @@ from typing import NamedTuple
 from bake.room_rules.side_records import plot_house
 from bake.shared.keys import room_key
 from bake.shared.grid import LEVEL_HEIGHT
-from tools.house_lab import checks, whole_plan
+from tools.house_lab import checks, elven_front, whole_plan
 from tools.house_lab import parts as P
 
 KIT = Path(__file__).resolve().parents[2] / "data" / "house_kit"
@@ -224,9 +224,10 @@ def buildings(rows: list[dict], forms: dict, frames: dict, records: dict, plots:
 
 
 def within_plot(building: Building, plan: dict) -> None:
-    """Nothing of the house passes the line to a neighbour, and over a street hangs no more than a free wall and its eave."""
+    """Nothing of the house passes the line to a neighbour, and over a street hangs no more than a free wall and its eave. A village roof that is kept reaches as far as it did."""
     half = {"west": plan["size"][0], "east": plan["size"][0], "north": plan["size"][1], "south": plan["size"][1]}
-    rows = plan["placements"] + plan["miniature_ground"] + [row for part in plan.get("doors", ()) for row in part["ground"]]
+    standing = {row["key"] for row in elven_front.share(building.room)} if "roof_kept" in whole_plan.forms().get(building.room, {}) else set()
+    rows = [row for row in plan["placements"] if row["key"] not in standing] + plan["miniature_ground"] + [row for part in plan.get("doors", ()) for row in part["ground"]]
     for side, (at, sign) in OUT.items():
         stands = building.sides.get(side)
         line = half[side] * float(P.CELL) / 2

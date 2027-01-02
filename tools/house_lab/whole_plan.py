@@ -13,6 +13,7 @@ from tools.house_lab import (
     broken_roof,
     door_iron,
     door_view,
+    elven_front,
     floor_water,
     homes,
     living_wood,
@@ -532,6 +533,12 @@ def laid(name: str, form: dict, body: Body, front: str, ways: list[Way], kept: l
         if choice(form, "gable_light") in touch:
             raise NoPlan(f"gable_light is {choice(form, 'gable_light')!r}: the next room stands against this wall")
         roof = open_roof.lit(roof, body, choice(form, "gable_light"), tall, choice(form, "roof_pitch"))
+    if "roof_kept" in form:
+        roof = elven_front.covered(name, body, tall, ridge_of(form, front), {"material": board_of(wall["material"]), "colour": wall["colour"]}, roof)
+    if "entrance" in form:
+        elven_front.joinery(choice(form, "entrance"), ground)
+        for way in ways:
+            ground[way.side] += elven_front.entrance(choice(form, "entrance"), way, body.line(way.side))
     if "ceiling" in form:
         roof = open_roof.opened(form, body, tall, ridge_of(form, front), roof)
     return Laid(doc, roof, ground)
@@ -585,6 +592,9 @@ def inside(room: str, size: tuple[float, float], ways: list[Way], kept: list[Way
             made.ground[side] += rows
     if "mirror" in form:
         made.ground[choice(form, "mirror")] += living_wood.mirror(choice(form, "mirror"), within, [*ways, *kept], touch)
+    if "drapes" in form:
+        for side, line in zip(Body._fields, within, strict=True):
+            made.ground[side] += elven_front.drapes(choice(form, "drapes"), made.ground[side], side, line)
     ground, sides = seated(made.ground, ways)
     lining, wall = group(form, "lining"), group(form, "wall")
     crown = broken_roof.shut({"placements": made.roof + beams(form, body, tall)})

@@ -496,6 +496,22 @@
    "key": "mume:12150025",
    "frame": "space:cosy-farmhouse",
    "design": "120949"
+  },
+  {
+   "rooms": [
+    "112969"
+   ],
+   "key": "mume:4032280",
+   "frame": "space:centre-of-a-village",
+   "design": "112969"
+  },
+  {
+   "rooms": [
+    "113220"
+   ],
+   "key": "mume:7135089",
+   "frame": "space:centre-of-a-village",
+   "design": "113220"
   }
  ],
  "under": [

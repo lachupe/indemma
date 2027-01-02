@@ -1411,6 +1411,56 @@
    "door": {"is": "barn", "ours": "a heavy beam over the doorway; the gate is the way's own"},
    "shutters": {"is": "", "ours": "a barn has none"},
    "not_shown": [{"words": "a large, wooden wagon rests on four giant wheels", "why": "the wagon is a prop of the room"}, {"words": "there are trails cut into the ground of the barn beneath them", "why": "the plan has no ruts; they would have to lie under the wagon, whose place the room's furnishing chooses"}]
+  },
+  "112969": {
+   "key": "mume:4032280",
+   "kind": {"is": "house", "words": "small house"},
+   "state": {"is": "kept", "ours": "a lived-in home, light and in order"},
+   "wall_material": {"is": "plank", "words": "the walls are made from a light golden-brown wood"},
+   "wall_colour": {"is": "d9a866", "words": "light golden-brown wood"},
+   "lining_material": {"is": "carved_wood", "words": "the walls are made from a light golden-brown wood that bears a glassy finish"},
+   "lining_colour": {"is": "dcae6c", "words": "light golden-brown wood"},
+   "body": {"is": {"west": 8.25, "east": 8.25, "north": 8.25, "south": 8.0}, "ours": "flush on the line to the home beside it, and elsewhere under the gable and the eaves of the village roof"},
+   "roof_kept": {"is": "elven_roof", "ours": "the design owner, 2 January 2027: match the roof pitch and eaves of the elven homes beside it; its share of the village roof stays as it is"},
+   "roof_form": {"is": "gable", "ours": "to keep the one village roof the two homes stand under"},
+   "roof_cover": {"is": "shingle", "ours": "to keep the one village roof the two homes stand under"},
+   "roof_pitch": {"is": 45, "ours": "to keep the one village roof the two homes stand under"},
+   "roof_ends": {"is": "gable", "ours": "to keep the one village roof the two homes stand under"},
+   "ridge": {"is": "z", "ours": "to keep the one village roof the two homes stand under"},
+   "tall": {"is": 4.97, "ours": "the walls run up behind the carved eaves to the underside of the village roof"},
+   "door": {"is": "house", "ours": "a pair of leaves hangs in the doorway"},
+   "wall_corners": {"is": "wall", "ours": "one covering to the corners"},
+   "wall_pattern": {"is": "boards", "ours": "plain between its supports"},
+   "entrance": {"is": "forked", "ours": "the design owner, 2 January 2027: slim forked supports, and another front than the home beside it"},
+   "windows": {"is": {"west": 2, "north": 2}, "ours": "light from the village and from the free gable; the stove has the east wall"},
+   "shutters": {"is": "", "ours": "light within; the elven homes beside it have none"},
+   "hearth": {"is": "east", "drawn": "the small stove that \"sits against the east wall\" needs a chimney"},
+   "not_shown": []
+  },
+  "113220": {
+   "key": "mume:7135089",
+   "kind": {"is": "house", "ours": "tidy house is its name"},
+   "state": {"is": "kept", "words": "the residents of this house keep it spotless"},
+   "wall_material": {"is": "plaster", "ours": "the pale plaster of the gables that stand there"},
+   "wall_colour": {"is": "efdfbf", "ours": "the same"},
+   "lining_material": {"is": "carved_wood", "ours": "pale joinery to match the furniture: \"every piece of furniture matches with the rest\""},
+   "lining_colour": {"is": "e6d6b4", "ours": "the same"},
+   "body": {"is": {"west": 8.25, "east": 8.25, "north": 8.0, "south": 8.25}, "ours": "flush on the line to the home beside it, and elsewhere under the gable and the eaves of the village roof"},
+   "roof_kept": {"is": "elven_roof", "ours": "the design owner, 2 January 2027: match the roof pitch and eaves of the elven homes beside it; its share of the village roof stays as it is"},
+   "roof_form": {"is": "gable", "ours": "to keep the one village roof the two homes stand under"},
+   "roof_cover": {"is": "shingle", "ours": "to keep the one village roof the two homes stand under"},
+   "roof_pitch": {"is": 45, "ours": "to keep the one village roof the two homes stand under"},
+   "roof_ends": {"is": "gable", "ours": "to keep the one village roof the two homes stand under"},
+   "ridge": {"is": "z", "ours": "to keep the one village roof the two homes stand under"},
+   "tall": {"is": 4.97, "ours": "the walls run up behind the carved eaves to the underside of the village roof"},
+   "door": {"is": "house", "ours": "a pair of leaves hangs in the doorway"},
+   "wall_corners": {"is": "wall", "ours": "one covering to the corners"},
+   "wall_pattern": {"is": "boards", "ours": "plain between its supports"},
+   "entrance": {"is": "leafed", "ours": "the design owner, 2 January 2027: restrained leaf carving, and another front than the home beside it"},
+   "windows": {"is": {"west": 2, "south": 2, "east": 2}, "ours": "\"colourful drapes adorn the windows\": windows in every free wall, for the fresh air to flow through"},
+   "shutters": {"is": "", "ours": "it has drapes"},
+   "drapes": {"is": {"colours": ["3f7f86", "b0523c"]}, "words": "colourful drapes adorn the windows, drawn back by ties of the same material"},
+   "not_shown": []
   }
  },
  "shared": [
@@ -1431,6 +1481,10 @@
   {"rooms": ["mume:5546695"], "frame": "space:the-inn-at-the-last-bridge", "replaces": "plot", "sides": {},
    "source": "the site's design, 2 January 2027", "why": "one room with one way, touched by no other roofed room"},
   {"rooms": ["mume:12150025"], "frame": "space:cosy-farmhouse", "replaces": "plot", "sides": {},
-   "source": "the site's design, 2 January 2027", "why": "one room with one way, touched by no other roofed room"}
+   "source": "the site's design, 2 January 2027", "why": "one room with one way, touched by no other roofed room"},
+  {"rooms": ["mume:4032280"], "frame": "space:centre-of-a-village", "replaces": "elven_roof", "sides": {"south": {"beside": ["mume:7135089"], "stands": "flush"}},
+   "source": "the design owner, 2 January 2027: two independent homes under one village roof", "why": "a home of its own, a solid wall between the two and no way through it"},
+  {"rooms": ["mume:7135089"], "frame": "space:centre-of-a-village", "replaces": "elven_roof", "sides": {"north": {"beside": ["mume:4032280"], "stands": "flush"}},
+   "source": "the design owner, 2 January 2027: two independent homes under one village roof", "why": "a home of its own, a solid wall between the two and no way through it"}
  ]
 }
