@@ -70,3 +70,7 @@ Validation: the Python tests above pass. The landing gate on 5921236edc (storage
 test_old_kit_list, room 101801, red on main too (MAPEDIT.1857)
 Next action: the coordinator takes it into the next planned bake; then the look from 13361 north, from above and from 13386
 Blockers / unverified: not baked, not seen in the game
+
+## Track paused, 2027-01-02
+
+The worker's session is archived. Nobody holds the look after the bake: three views, see docs/plan/ost-in-edhil-handover-0102.md. Merges cleanly with main as of today.
