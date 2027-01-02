@@ -6,6 +6,7 @@ from tools.house_lab.whole_openings import WALL, box
 
 SHELF_TOP = 2.03
 PIPE_GAP = 0.4
+BRACKET = 0.14
 
 
 def shelves(face: float, middle: float) -> list:
@@ -17,8 +18,8 @@ def shelves(face: float, middle: float) -> list:
                         (end - PIPE_GAP, 0.08, 0.6), "oak", "896342", role="interior"))
         for j, at in enumerate((PIPE_GAP + 0.12, end - 0.12)):
             along = middle + sign * at
-            rows.append(box("east", f"herbs/support-{sign}-{j}", "shelf_support", along, SHELF_TOP - 0.19, face - 0.18,
-                            (0.075, 0.22, 0.36), "timber", "60432c", role="interior"))
+            rows.append(box("east", f"herbs/support-{sign}-{j}", "shelf_support", along, SHELF_TOP - 0.08 - BRACKET / 2, face - 0.18,
+                            (0.075, BRACKET, 0.36), "timber", "60432c", role="interior"))
     return rows
 
 
