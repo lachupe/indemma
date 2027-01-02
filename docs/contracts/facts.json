@@ -13790,12 +13790,14 @@
   },
   {
    "id": "shell.worn",
-   "sees": "which rooms' natural rock is carved into bays, hollows, cracks and broken slabs, and how much: every natural room of bare rock, water-worn rock by 0.7; none where the words call the walls round or smooth and nowhere rough, in basalt's columns, earth, ice, wood or web, or in a room `uncarved` of data/cave_shell_pilot.json names; none by an opening, a way's end, a bridge's faces, a face dressed for wall art or the floor, and no rock comes into the hollow lower than 2.3 over the ground",
+   "sees": "which rooms' natural rock is carved into bays, hollows, cracks and broken slabs, and how much: every natural room of bare rock, water-worn rock by 0.7; none where the words call the walls round or smooth and nowhere rough, in basalt's columns, earth, ice, wood or web, or in a room `uncarved` of data/cave_shell_pilot.json names; none by an opening, a way's end, a bridge's faces, a face dressed for wall art or the floor, and no rock comes in over a way or a room's middle lower than 3.0 over the ground",
    "stage": "3 bake Python",
    "owner": "bake/cave_shell/worn.py:share",
    "record": "cave_shell.bin: the points of the parts walls, walls_high, ceiling, dark, rim and cap; the formations hang from the same roof (mesh.roof_field())",
    "readers": [
-    "bake/cave_shell/worn_mesh.py",
+    "bake/cave_shell/carved.py",
+    "bake/cave_shell/carved_volume.py",
+    "bake/cave_shell/carved_mesh.py",
     "bake/cave_shell/mesh.py",
     "bake/cave_shell/formations.py"
    ],
@@ -13804,7 +13806,7 @@
    "guards": [
     "tests/test_cave_worn.py"
    ],
-   "drawn_check": "tests/test_cave_worn.py test_the_carved_rock_stays_closed_and_out_of_a_figures_way and test_what_hangs_stands_at_the_carved_roof",
+   "drawn_check": "tests/test_cave_worn.py test_the_carved_rock_shows_no_way_out_and_goes_back_from_the_plain_wall and test_what_hangs_stands_at_the_carved_roof",
    "ticket": "FEAT.920",
    "state": "open"
   },
