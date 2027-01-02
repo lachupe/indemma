@@ -12,36 +12,22 @@ verification: {}
 # FIX.2550 — Filler trees stand in the river: they ask the coarse land picture for water, not the water that is drawn
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Outcome: no filler tree stands in drawn water.
+Fact and owner: src/runtime/world/filler_pose.gd, forest_band.gd, filler_ranks.gd
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+## Request and cause 2027-01-02
+
+Capture rooms: 7131
+
+Request: MAPEDIT.1859, "a tree stands in the river at 7131".
+Cause: none of the baked side pieces round 7131 stands in the water (read from side_pieces.bin). The tree comes from the forest filler in the client, which plants empty cells and asks for water only in the land classes' picture (b over WATER_CLASS). The drawn river is wider than that picture's water at its banks. CoverSettle, which lays bushes and stones, asks the drawn water as well (GroundHeight.water_near against the ground).
+Rule to hold: whether growth may stand at a point is asked of the drawn water, by one function, for filler trees and for cover.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- No filler tree's foot is under drawn water.
+- The river at 7131 is clear of trees.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
-
-## Decisions and evidence
-
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
-
-## Handoff / resume
-
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+tests/forest_filler_smoke.gd; one view of 7131 from above, looking south-west. No bake.

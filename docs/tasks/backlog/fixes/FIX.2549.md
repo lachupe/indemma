@@ -12,36 +12,23 @@ verification: {}
 # FIX.2549 — An arched plank bridge keeps straight rails: a merged mesh is not cut before it is bent
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Outcome: the rails and edge beams of an arched bridge rise with its deck.
+Fact and owner: src/runtime/rooms/bridge_arch.gd (cut)
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+## Request and cause 2027-01-02
+
+Capture rooms: 2434
+
+Request: MAPEDIT.1858, "2434 lacks its railing".
+Seen: the deck rises two units in its middle, its posts rise with it, the rails and the edge beam run straight and pass under the deck.
+Cause: BridgeArch.bend moves a piece's points, so a long piece is cut into short stretches first. cut() knows BoxMesh and CylinderMesh. PropPrefabs folds the boxes of one look into one ArrayMesh, and cut() gives an ArrayMesh back as it came: a rail of sixteen units has points at its two ends only, where the arch lifts nothing.
+Rule to hold: whatever mesh is bent, none of its edges runs further along the deck than SEGMENT.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- At 2434 the rails follow the arch.
+- A bent merged mesh has no edge longer along the deck than BridgeArch.SEGMENT.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
-
-## Decisions and evidence
-
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
-
-## Handoff / resume
-
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+tests/bridge_arch_smoke.gd on a folded plank deck; one view of 2434. No bake.
