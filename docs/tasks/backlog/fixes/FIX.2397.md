@@ -183,12 +183,10 @@ a trial against a local bare repository made from the real store, before anythin
 
 ### TAKE OVER HERE (2027-01-02, written in case the session "Repository size review" runs out of tokens)
 
-**State, 2027-01-02 10:00.** Part 1 (steps 3 to 7) is done: the private `indemma-release-kit` holds 8 commits, newest 8eff8f8e444e, built from the old store's 387258b7e3e9, and the same 8 bundles
-(3917 MB) on its draft release. Compared on a fresh clone from GitHub: 187514 files of five releases, main, bake0102's branch and the newest content, 0 bad, none twice (3.6 GB clone).
-Step 11 is done beforehand: an empty worktree pulled from a fresh clone of it, every file the record names is there, the bake came from the release file (67 files, 0 bad).
-Filling took 11 min, the bundles 14 min, the clone 2 min, the pull 2 min.
-Part 2 (steps 8 to 13) waits for package bake0102 on main; the landing session says when (board 5af523dfbeca, 6c790128462b). Then: `bash $S/part2.sh` checks (the old store unmoved, the new bundle copied,
-main's packs in the new store), `bash $S/part2.sh go` changes arch over and writes the record on branch `fix/2397-store-address` (the docs are committed there already). Then commit, gate, hand over.
+**State, 2027-01-02 17:25.** Arch is changed over (17:08, after bake0102 landed as c625f2ff3c and the landing session's GO, board b2c02e8995a0): its store clone belongs to `indemma-release-kit`, the old
+history in it is `refs/archive/main` (387258b7e3e9). Branch `fix/2397-store-address` @ c4d7e18fa7 holds the record (two lines: address, store commit 8eff8f8e444e; every pack version the same) and the doc
+pages; `verify-record` right, non-bake, landing gate running (job `store-address-gate`). Next: PLEASE LAND to 927ad807 at once, then steps 12 to 14. Until it is on main, store pushes and landings with a bake refuse.
+Filled and checked in the morning: 187514 files compared on a fresh clone from GitHub, 0 bad; 10 bundles on the draft release; an empty worktree pulled from it, the bake from its release file.
 
 **What the user said.**
 - 2026-12-30: private repository, name `indemma-release-kit`; the general plan is agreed.
