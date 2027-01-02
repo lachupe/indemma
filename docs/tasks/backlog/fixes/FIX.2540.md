@@ -10,12 +10,13 @@ verification: {"scenario": "Both flanks and the plaque turn their worked side to
 topic_plan: "self"
 fast_check: "tests/test_fornost_round2.py"
 deep_check: "The rule reads the worked side from the model; nothing else uses it"
-stage: "in-progress"
-branch: "mapedit/towns-bake-0102"
-worktree: "mume3d-bugs-towns-0102"
-assignment: {"session": "bugs-towns", "name": "bugs-towns", "machine": "archalpha", "worktree": "mume3d-bugs-towns-0102", "branch": "mapedit/towns-bake-0102", "started": "2027-01-02T09:23:11Z"}
-implementers: ["bugs-towns"]
 review: {"reviewer": "indemma-reviewer (fresh agent)", "model": "Claude Opus 5.6", "day": "2027-01-02", "sha": "fc4b1e879921", "verdict": "land", "check": ["test_fornost_round2.py"], "source": "review report of the tip to bugs-towns, 2027-01-02", "topic": {}, "recorded_by": "unregistered"}
+implementers: ["bugs-towns", "local_bugs-towns-0102"]
+stage: "handed-over"
+branch: "mapedit/towns-bake-0102@fc4b1e8799"
+worktree: "mume3d-bugs-towns-0102"
+stage_note: "Reviewed LAND. Needs the bake. tower_bodies and roof_walk smokes pass on this tip."
+assignment: {"session": "local_bugs-towns-0102", "name": "bugs-towns", "machine": "archalpha", "worktree": "mume3d-bugs-towns-0102", "branch": "mapedit/towns-bake-0102@fc4b1e8799", "started": "2027-01-02T16:45:13Z"}
 ---
 
 # FIX.2540 — Fornost 3855 Under the Wall: both side walls and the bronze plaque turn their back to the passage
