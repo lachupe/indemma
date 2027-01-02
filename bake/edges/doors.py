@@ -830,10 +830,18 @@ class Doors:
         door = {"flags": list(entry.get("door_flags", ())), "names": [door_name(step, edge["a"], edge["dir_a"]), door_name(step, edge["b"], edge["dir_b"])],
                 "called": name, "family": "", "look": "", "secret": p.secret_door(entry), "cover": ""}
         door["family"] = door_look.vertical_family(name, door["names"])
-        for part, value in door_look.of({"door": door, "vertical": direction, "in_rock": self.floor_of_rock(edge)}).items():
+        for part, value in door_look.of({"door": door, "vertical": direction, "in_rock": self.floor_of_rock(edge), "panel": self.sunk_panel(edge)}).items():
             door.setdefault(part, value)
         door.pop("named", None)
         return door
+
+    def sunk_panel(self, edge):
+        step = self.step
+        faces = ((str(edge.get("a", "")), edge.get("dir_a", "")), (str(edge.get("b", "")), edge.get("dir_b", "")))
+        if not all(rid in step.catalogue.rooms and step.floors.water_terrain(rid) in vocab.terrain("water_and_under") for rid, _way in faces):
+            return {}
+        return {"readings": [door_read(step, rid, way) for rid, way in faces],
+                "texts": [step.catalogue.field(rid, "description", "") for rid, _way in faces]}
 
     def floor_of_rock(self, edge):
         upper = str(edge["a"] if edge["dir_a"] == "down" else edge["b"])

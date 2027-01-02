@@ -153,7 +153,7 @@ static func finish_room(view: MapRoomView, started: Started) -> Vector3:
 		arrow = carry.affine_inverse() * (ground.transform * (at + Vector3.UP * 0.9))
 		if covered:
 			LandHoles.mark(view, carry * way.transform, anchor)
-		else:
+		elif not anchor.has(WayShape.PANEL):
 			var watery: bool = catalogue.layout.water_down(view.id, direction)
 			GroundWayBuilder.mouth(ground, at, watery).set_meta(&"way_direction", direction)
 	return arrow

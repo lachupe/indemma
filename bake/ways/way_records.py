@@ -1024,6 +1024,8 @@ def set_shell(doc, seated):
         end[SEATED_BY] = "shell"
         if a.get("column_apart"):
             end["column_apart"] = a["column_apart"]
+        if a.get("panel"):
+            end["panel"] = dict(a["panel"])
     for _k, d, end in ends(doc):
         if d == "down" and follows_up(end) and end.get("far") in moved:
             end["at"] = list(moved[end["far"]]) + list(end["at"][2:])

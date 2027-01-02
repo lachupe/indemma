@@ -211,6 +211,8 @@ static func decode(record: Dictionary, direction: String) -> Dictionary:
 	place["facing"] = float(place.get("facing", 0.0))
 	if bool(record.get("shell_cut", false)):
 		place["shell_cut"] = true
+	if record.has(WayShape.PANEL):
+		place[WayShape.PANEL] = record[WayShape.PANEL]
 	for field: String in [WayShape.FLOOR_RISE, WayShape.REACH]:
 		if record.has(field):
 			place[field] = float(record[field])

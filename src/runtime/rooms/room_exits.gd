@@ -480,7 +480,10 @@ static func build_vertical_door(view: MapRoomView, catalogue: MapCatalogue, entr
 	if str(door_lid.get("leaf", "")).is_empty():
 		WayLid.count(view, WayLid.UNBAKED)
 	var lidless: bool = str(door_lid.get("leaf", "")) == "none"
-	if not lidless and not hang_lid(view, hatch, door_lid, direction, center, opening, shell) and (WayMouth.stand_in_lid(anchor) or not KnownExits.covered(catalogue, view.id, direction)):
+	if SlidingPanel.draws(door_lid):
+		if not KnownExits.covered(catalogue, view.id, direction):
+			hang_panel(view, hatch, anchor)
+	elif not lidless and not hang_lid(view, hatch, door_lid, direction, center, opening, shell) and (WayMouth.stand_in_lid(anchor) or not KnownExits.covered(catalogue, view.id, direction)):
 		for edge: float in ([] if seamless else [-1.0, 1.0]):
 			view.box(hatch, center + Vector3.RIGHT * edge * (opening.x / 2.0 + 0.07), Vector3(0.14, 0.16, opening.y), material)
 		var stony: Material = stone_lid(view, catalogue, door_lid, direction, seamless)
@@ -496,6 +499,11 @@ static func build_vertical_door(view: MapRoomView, catalogue: MapCatalogue, entr
 	if not text.is_empty():
 		door_name_label(text, center + Vector3.UP * 0.6, Color("aad6d5") if secret else Color("d0c9ae"), hatch,
 			view.find_child(WAY_ARROW + direction, true, false) as SteadyLabel)
+
+static func hang_panel(view: MapRoomView, hatch: Node3D, anchor: Dictionary) -> void:
+	var leaf: MeshInstance3D = SlidingPanel.leaf(view, hatch, anchor)
+	if leaf != null:
+		leaf.name = "DoorLeaf"
 
 static func close_opening(view: MapRoomView, catalogue: MapCatalogue, hatch: Node3D, anchor: Dictionary, direction: String, place: Dictionary) -> Dictionary:
 	var unstretched: Dictionary = anchor.duplicate()

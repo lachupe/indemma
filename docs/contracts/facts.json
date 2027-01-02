@@ -3366,7 +3366,7 @@
   },
   {
    "id": "way.lid",
-   "sees": "where a way up or down's lid (hatch, trapdoor) lies: on the way's end, as the way's record stands it; a way down's over exactly its opening (way.opening; over the shell's hole where the shell cut it), shut; through a shell's cut the lid closes the whole outline the shell opened, its size from the shell's hole and its wobble (WayShape.whole_hatch(), laid by RoomExits.close_opening()), with a sheet in the hole where the made lid does not fill it; a hidden one shows nothing until found (ADR 0327); over a room's way head model (a hand's ruin) over the model's own mouth, on its rim and turned with it (its piece's `mouth`, WayModel.mouth(); FIX.1092), over a space's stairwell model laid on the land by its whole footprint (Placement.lay_on_land(): leaned to the land, no point of its rim over it); a way up's shown only with the cover over its room, taken off with the house's lid while the body is inside (WindowRoofs.follow_way_lids(); FIX.1087); its make is a small lid of planks with iron straps and a ring (PlankLid), stone only where the found leaf is of the rock or the way is seamless (FIX.1655)",
+   "sees": "where a way up or down's lid (hatch, trapdoor) lies: on the way's end, as the way's record stands it; a way down's over exactly its opening (way.opening; over the shell's hole where the shell cut it), shut; through a shell's cut the lid closes the whole outline the shell opened, its size from the shell's hole and its wobble (WayShape.whole_hatch(), laid by RoomExits.close_opening()), with a sheet in the hole where the made lid does not fill it; a hidden one shows nothing until found (ADR 0327); over a room's way head model (a hand's ruin) over the model's own mouth, on its rim and turned with it (its piece's `mouth`, WayModel.mouth(); FIX.1092), over a space's stairwell model laid on the land by its whole footprint (Placement.lay_on_land(): leaned to the land, no point of its rim over it); a way up's shown only with the cover over its room, taken off with the house's lid while the body is inside (WindowRoofs.follow_way_lids(); FIX.1087); its make is a small lid of planks with iron straps and a ring (PlankLid), stone only where the found leaf is of the rock or the way is seamless (FIX.1655); a sliding panel's leaf lies apart from it, on the bed (way.panel)",
    "stage": "6 game",
    "owner": "src/shared/map/way_shape.gd:hatch",
    "record": "data/world/ways.json.gz (the end's at and facing: the way's frame the lid lies in)",
@@ -9870,8 +9870,34 @@
    "state": "settled"
   },
   {
+   "id": "way.panel",
+   "sees": "a sliding panel in the bed between two rooms under water, one over the other (Ost-in-Edhil's silverpanel, 13386 and 13387): a hidden door up or down whose reading says an alloy of silver and iron and which one of the two rooms calls a sliding panel (door_look.sliding_panel()) is one metal leaf, the same from both rooms. The cave shell fits it once: the leaf under the lowest bed of its whole slide, a square rebate for it in the bed, one square shaft narrower than the leaf by OVERLAP a side whose dark end lies at the other room's own cut; cut in the two patches of the hidden way only, never in the tiles. The way records carry the leaf (side, bevel, thick, top over the room's floor, travel); the game lays it there and slides it east in the world into the rock (FIX.2572)",
+   "stage": "3 bake Python",
+   "owner": "bake/cave_shell/panel.py:fit",
+   "record": "data/world/ways.json.gz (the two ends' `panel`); data/world/cave_shell.bin (the two patches)",
+   "readers": [
+    "bake/cave_shell/secrets.py:patches",
+    "bake/cave_shell/ways.py:seated",
+    "bake/ways/way_records.py:set_shell",
+    "bake/ways/way_encode.py:decode",
+    "src/shared/map/way_records.gd:decode",
+    "src/runtime/rooms/sliding_panel.gd:leaf",
+    "src/runtime/rooms/way_builder.gd:finish_room"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_cave_shell_panel.py",
+    "tests/test_door_look_panel.py",
+    "tests/sliding_panel_smoke.gd"
+   ],
+   "drawn_check": "tests/sliding_panel_map_smoke.gd (from each of the two rooms: one leaf under the surface, no rails, no ring over the water, sliding east; nothing until found)",
+   "ticket": "FIX.2572",
+   "state": "settled"
+  },
+  {
    "id": "way.mouth",
-   "sees": "what the end of a way up or down looks like: where the record says shell_cut the cave shell is the one drawer of the opening (its edge on its own round line, its lining, its dark bottom and the stones on its rim) and the game draws only what one goes by inside it and a lid the bake gave the door (never a natural slope's ramp, never a stand-in hatch); elsewhere its opening (an irregular dark ring in natural rooms, the straight kerbed well in rough and built ones), the stones on its rim, the piece standing over the rim or hanging from the roof; the way's one marker is the glyph over it (MapRoomView.way_arrow), never a second arrow on the floor",
+   "sees": "what the end of a way up or down looks like: where the record says shell_cut the cave shell is the one drawer of the opening (its edge on its own round line, its lining, its dark bottom and the stones on its rim) and the game draws only what one goes by inside it and a lid the bake gave the door (never a natural slope's ramp, never a stand-in hatch); a way down through a sliding panel (way.panel) has no dark ring and no stones over its water; elsewhere its opening (an irregular dark ring in natural rooms, the straight kerbed well in rough and built ones), the stones on its rim, the piece standing over the rim or hanging from the roof; the way's one marker is the glyph over it (MapRoomView.way_arrow), never a second arrow on the floor",
    "stage": "6 game",
    "owner": "src/runtime/rooms/way_mouth.gd:opening",
    "record": "data/world/ways.json.gz (the end's kind, opening, arrow point via WayShape.mouth(), material, shell_cut)",
@@ -22769,7 +22795,7 @@
   },
   {
    "id": "cave.hidden_way_rock",
-   "sees": "whether the rock of a cave opens round a hidden way up or down: never in the tiles; in its patch, drawn once the way is found (ADR 0504). The ground alone lies level where the way will stand, found or not, as at a hidden door (FIX.725, mesh.level_boxes()): the game reads its floors from the tiles. Where such a way ends at the top of a face, its patch ends open there and its row's `lip` names the lower end: it draws once the upper room has been walked or that end is known (CaveSecretFaces.opened())",
+   "sees": "whether the rock of a cave opens round a hidden way up or down: never in the tiles; in its patch, drawn once the way is found (ADR 0504), which is its own storey's: a storey that borrows the room as a level neighbour makes none (secrets.hidden_ways(), FIX.2572). The ground alone lies level where the way will stand, found or not, as at a hidden door (FIX.725, mesh.level_boxes()): the game reads its floors from the tiles. Where such a way ends at the top of a face, its patch ends open there and its row's `lip` names the lower end: it draws once the upper room has been walked or that end is known (CaveSecretFaces.opened())",
    "stage": "cave shell",
    "owner": "bake/cave_shell/field.py:unfound",
    "record": "a row of the shell's `secrets`, a joint one (`ways`) where the patches of ways overlap, of one room or of two across a side (a way back not found stays shut in it)",

@@ -21,7 +21,7 @@ os.environ.setdefault("OMP_NUM_THREADS", "1")
 os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
 
 from bake.shared import call_cache, code_ran, fault
-from bake.cave_shell import formations, isles, mesh, openings, packing, pits, ways, rooms as room_data, secrets, shaft_edge, surface, tone, zones
+from bake.cave_shell import formations, isles, mesh, openings, packing, panel, pits, ways, rooms as room_data, secrets, shaft_edge, surface, tone, zones
 from bake.tiles import pack
 from bake.cave_shell.field import StoreyField
 from bake.cave_shell.frame_rule import shell_takes
@@ -148,6 +148,7 @@ def frame_prep(inputs):
     doors = copy.deepcopy(place.doors)
     ways.seat({storey: StoreyField(place, storey) for storey in place.storeys()}, place)
     ways.floor_rises(place)
+    panel.fit(place, inputs["mine"])
     spots = [(storey, copy.deepcopy(place.way_spots)) for storey in place.storeys()]
     hidden = {storey: hidden_sets(place, storey) for storey, _ in spots}
     words = {step: word for word, step in room_data.STEP.items()}

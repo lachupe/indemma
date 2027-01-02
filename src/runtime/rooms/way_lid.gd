@@ -380,7 +380,7 @@ static func fitted(bounds: AABB, turn: Basis, size: Vector3) -> Transform3D:
 # The lids' dispatch (moved from DoorLeafDispatch with the side leaves gone to WayObject, FIX.794).
 ## The lids of a way up or down (the bake's lid leaves): the plank lid between rails (hatch over a way up, trapdoor over a way down),
 ## a carpet, growth, a boulder, a coffin, an altar.
-const LIDS: Array[String] = ["hatch", "trapdoor", "carpet", "growth", "boulder", "coffin", "altar"]
+const LIDS: Array[String] = ["hatch", "trapdoor", "carpet", "growth", "boulder", "coffin", "altar", SlidingPanel.LEAF]
 const FOUND_AS: Dictionary = {"branches": "branches", "boulder": "boulder", "rock": "rockdoor", "stonedoor": "slab", "board": "plank", "kit": "kit"}
 ## The materials of a stone leaf (a kit leaf of them is hung in the grey of stone).
 const STONY: Array[String] = ["stone", "rock", "marble", "granite"]

@@ -102,7 +102,7 @@ func uncovered(map: MapCatalogue, view: MapRoomView, id: String, direction: Stri
 	var pieces: Array[Node] = hung(view, direction)
 	var record: Dictionary = (WayRecords.of(map).rooms.get(id, {}) as Dictionary).get(direction, {})
 	var off: Array = record.get("opening_off", [])
-	if pieces.is_empty() or off.size() < 4:
+	if pieces.is_empty() or off.size() < 4 or record.has(WayShape.PANEL):
 		return 0.0
 	for piece: Node in pieces.duplicate():
 		pieces.append_array(piece.find_children("*", "MeshInstance3D", true, false))

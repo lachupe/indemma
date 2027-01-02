@@ -45,8 +45,10 @@ FURNITURE_PIECES = (
     {"words": "fireplace|hearth", "piece": "hearth", "width": 0.9, "height": 1.6, "depth": 0.5, "lie": 0},
     {"words": "", "piece": "crate", "width": 0.45, "height": 1.3, "depth": 0.4, "lie": 0},
 )
+SLIDING_PANEL = "sliding_panel"
 LEAF_MATERIAL = {"thicket": "growth", "branches": "growth", "log": "growth", "growth": "growth", "boulder": "rock", "heap": "rock",
-                 "plug": "rock", "inlay": "rock", "rockdoor": "rock", "burrow": "earth", "cloth": "cloth", "carpet": "cloth"}
+                 "plug": "rock", "inlay": "rock", "rockdoor": "rock", "burrow": "earth", "cloth": "cloth", "carpet": "cloth",
+                 SLIDING_PANEL: "silver"}
 WAY_ONLY_NAMES = "^passage(?:way)?s?$"
 WORD_LEAVES = {"growth": "thicket", "cloth": "cloth", "rock": "boulder"}
 BUILT_LEAVES = ("plank", "kit", "pair", "timber_gate", "slab")
@@ -265,9 +267,23 @@ def vertical_leaf(family, name, direction, by):
     return "hatch" if direction == "up" else "trapdoor"
 
 
+def sliding_panel(facts):
+    """Whether a hidden door up or down lies under water on both sides (`panel`: the exit readings and the words of its two rooms, given for no
+    other door), is read as an alloy of silver and iron, and is called a sliding panel by one of the two rooms."""
+    panel = facts.get("panel", {})
+    if not facts.get("door", {}).get("secret", False):
+        return False
+    alloy = any(stated(row, OPEN_KINDS) and words.rx("door_look.LEAF_METAL").search(str(row.get("material", "")).lower())
+                and words.rx("door_look.SILVER_IRON").search(str(row.get("look", "")).lower()) for row in panel.get("readings", ()))
+    return alloy and any(words.rx("door_look.SLIDING_PANEL").search(" ".join(str(text).lower().split())) for text in panel.get("texts", ()))
+
+
 def leaf_of(facts, by):
     door = facts.get("door", {})
     vertical = str(facts.get("vertical", ""))
+    if vertical and sliding_panel(facts):
+        by["leaf"] = "a hidden way between two rooms under water, read as silver and iron, that a room calls a sliding panel (sliding_panel())"
+        return {"leaf": SLIDING_PANEL}
     if vertical:
         return {"leaf": vertical_leaf(str(door.get("family", "")), str(door.get("called", "")), vertical, by)}
     made = made_of(facts)
@@ -415,6 +431,9 @@ def material_of(facts, leaf, by):
     if leaf == "none":
         by["material"] = "no leaf hangs"
         return ""
+    if leaf == SLIDING_PANEL:
+        by["material"] = "the alloy the exit's reading states (sliding_panel())"
+        return LEAF_MATERIAL[leaf]
     if boundary.stone_door(name):
         by["material"] = "the name's stone (map_presentation.STONE_DOOR)"
         return "marble" if name.startswith("marble") else "granite" if name.startswith("granite") else "stone"
@@ -527,6 +546,9 @@ def plain_from_one_side(facts):
 def found_of(facts, leaf, by):
     door = facts.get("door", {})
     if leaf == "none" or not door.get("secret", False) or facts.get("city_gate", False) or facts.get("own_gate", False):
+        return {}
+    if leaf == SLIDING_PANEL:
+        by["found_leaf"] = "the bed conceals a sliding panel until it is found: found, it stays itself"
         return {}
     if leaf in OWN_CONCEALING:
         by["found_leaf"] = "D4: a %s leaf is of the room's own stuff: found, it stays itself (OWN_CONCEALING)" % leaf

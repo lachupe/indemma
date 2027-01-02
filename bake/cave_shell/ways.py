@@ -780,9 +780,10 @@ def opened(whole, place, storey):
 
 def seated(place):
     """{(room, direction): anchor} of the frame's ways as seated: what the parent writes back into the way records (way_records.set_shell())."""
+    from bake.cave_shell import panel
     from bake.ways import way_records
     return {key: dict({"at": a["at"], "hidden": bool(a.get("hidden")), "support": a.get("support"),
                        "stays": bool(a.get("stays")), "floor_rise": a.get("floor_rise", 0.0)},
-                      **({"column_apart": a["column_apart"]} if a.get("column_apart") else {}),
+                      **({"column_apart": a["column_apart"]} if a.get("column_apart") else {}), **panel.record_of(a),
                       **(way_records.arrow_of(a) if a.get("stays") else {}))
             for key, a in place.way_spots.items()}

@@ -204,6 +204,8 @@ def decode(record, direction):
     place["facing"] = float(place.get("facing", 0.0))
     if record.get("shell_cut", False):
         place["shell_cut"] = True
+    if "panel" in record:
+        place["panel"] = dict(record["panel"])
     for field in (ws.FLOOR_RISE, ws.REACH):
         if field in record:
             place[field] = float(record[field])
