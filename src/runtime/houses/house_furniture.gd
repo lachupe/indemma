@@ -9,14 +9,132 @@ class Layout extends Node3D:
 		return (Vector2(size.y, size.x) if turned else size) / metres
 
 	func fit(group: Node3D, turned: bool) -> void:
-		var basis := Basis(Vector3.UP, PI / 2 if turned else 0.0)
-		group.basis = basis.scaled(Vector3(1.0 / metres.x, 1, 1.0 / metres.y))
+		fit_yaw(group, PI / 2 if turned else 0.0)
+
+	func fit_yaw(group: Node3D, yaw: float) -> void:
+		group.basis = Basis.from_scale(Vector3(1.0 / metres.x, 1.0, 1.0 / metres.y)) * Basis(Vector3.UP, yaw)
 
 const Ceiling = preload("res://src/runtime/rooms/room_ceiling.gd")
+const BARN_STALLS_PATH := "res://data/house_kit/barn_stalls.json"
+const STALL_FINISH: Dictionary[String, String] = {
+	"timber": "604431",
+	"oak": "98714e",
+	"stone": "9c9589",
+	"wrought_iron": "3a3734",
+}
 const WALL_LIMIT := Grid.SIZE * 0.5 - 0.82
 const STALL_HEIGHT := 2.44
 const STALL_DEPTH := 3.65
 const SPACING := 0.55
+
+static func barn_stall_spec(room_id: String) -> Dictionary:
+	var doc := JsonFile.fixed(BARN_STALLS_PATH)
+	if not doc is Dictionary:
+		return {}
+	return TypedRead.dict(TypedRead.dict(doc as Dictionary, "rooms"), room_id)
+
+static func _load_stall_mesh(model_path: String) -> Mesh:
+	if not ResourceLoader.exists(model_path):
+		return null
+	var packed := ResourceLoader.load(model_path) as PackedScene
+	if packed == null:
+		return null
+	var root := packed.instantiate()
+	var found: Mesh = _first_mesh(root)
+	root.free()
+	return found
+
+static func _first_mesh(node: Node) -> Mesh:
+	if node is MeshInstance3D:
+		return (node as MeshInstance3D).mesh
+	for child: Node in node.get_children():
+		var found := _first_mesh(child)
+		if found != null:
+			return found
+	return null
+
+static func _stall_bay_mesh(model_path: String) -> Mesh:
+	return ModelMeshes.of("barn_stall:" + model_path, _load_stall_mesh.bind(model_path))
+
+static func _attach_stall_bay(group: Node3D, model_path: String) -> bool:
+	var mesh := _stall_bay_mesh(model_path)
+	if mesh == null:
+		return false
+	var mi := MeshInstance3D.new()
+	mi.name = "TimberStallBay"
+	mi.mesh = mesh
+	for surface: int in mesh.get_surface_count():
+		var base := mesh.surface_get_material(surface)
+		var mat_name := base.resource_name if base != null else ""
+		if STALL_FINISH.has(mat_name):
+			mi.set_surface_override_material(surface, HouseScans.shared_for(mat_name, STALL_FINISH[mat_name]))
+	group.add_child(mi)
+	return true
+
+static func _side_axis(side_name: String) -> Vector3:
+	match side_name:
+		"west":
+			return Vector3.LEFT
+		"north":
+			return Vector3.FORWARD
+		"south":
+			return Vector3.BACK
+		_:
+			return Vector3.RIGHT
+
+static func _side_yaw(side_name: String) -> float:
+	match side_name:
+		"west":
+			return PI
+		"north":
+			return PI * 0.5
+		"south":
+			return -PI * 0.5
+		_:
+			return 0.0
+
+static func _build_barn_stalls(room: MapRoomView, furniture: Layout, area: ActiveArea, taken: Array[Vector3],
+		spots: Array[Vector3], catalogue: MapCatalogue, overlay: MapOverlay, spec: Dictionary, scale: float) -> void:
+	var model_path := TypedRead.text(spec, "model")
+	if model_path.is_empty():
+		return
+	var side_name := TypedRead.text(spec, "side", "east")
+	var across := _side_axis(side_name)
+	var yaw := _side_yaw(side_name)
+	var along := Vector3.BACK if across.x != 0.0 else Vector3.RIGHT
+	var dims := furniture.metres
+	var depth := TypedRead.num(spec, "depth", STALL_DEPTH)
+	var stall_height := TypedRead.num(spec, "height", STALL_HEIGHT)
+	var bay_width := TypedRead.num(spec, "bay_width", 3.3)
+	var inset := depth * 0.5 / (dims.x if across.x != 0.0 else dims.y)
+	var spacing := bay_width / (dims.y if across.x != 0.0 else dims.x)
+	var bays := floori(6.6 / spacing)
+	var turned := across.z != 0.0
+	for index: int in range(-bays, bays + 1):
+		var at := across * (WALL_LIMIT - 0.035 - inset) + along * spacing * index
+		var foot := area.stand.lerp(at, scale)
+		var height := Ceiling.height_over(room, catalogue, overlay, foot) - DrawnGround.in_room(room, foot)
+		if inset * 2.0 + 1.2 * area.play_scale < WALL_LIMIT and height >= stall_height * scale:
+			_try_stall_bay(room, furniture, area, taken, spots, at, turned, yaw, Vector2(depth, 0.29), model_path)
+
+static func _try_stall_bay(room: MapRoomView, furniture: Layout, area: ActiveArea, taken: Array[Vector3],
+		spots: Array[Vector3], at: Vector3, turned: bool, yaw: float, size: Vector2, model_path: String) -> bool:
+	var span := furniture.local_size(size, turned)
+	var rect := Rect2(Vector2(at.x, at.z) - span * 0.5, span)
+	if (furniture.within.has_area() and not furniture.within.encloses(rect)) or not free_area(rect, area, taken, room):
+		return false
+	var group := Node3D.new()
+	group.name = "StallBay"
+	furniture.add_child(group, true)
+	group.position = at
+	Placement.place(group, Placement.spot(Placement.under_ground(room, furniture)), Placement.Footing.SLOPE)
+	furniture.fit_yaw(group, yaw)
+	if not _attach_stall_bay(group, model_path):
+		divider(group)
+	var footprint := samples(rect)
+	taken.append_array(footprint)
+	spots.append_array(footprint)
+	return true
 
 static func purpose(room: MapRoomView, catalogue: MapCatalogue) -> String:
 	if room.sky != BakedRooms.ROOFED or room.miniature or room.bridge or PlayZone.dressing_in(room.play_zone) == PlayZone.BARE:
@@ -245,22 +363,26 @@ static func build(room: MapRoomView, props: Node3D, use: String, occupied: Array
 	room.add_child(furniture)
 	var spots: Array[Vector3] = []
 	if use == "stable":
-		var east := area.way_distance(Vector3.RIGHT * 6.0) + area.way_distance(Vector3.LEFT * 6.0)
-		var north := area.way_distance(Vector3.BACK * 6.0) + area.way_distance(Vector3.FORWARD * 6.0)
-		var across := Vector3.RIGHT if east >= north else Vector3.BACK
-		if minf(dims.x, dims.y) < 1.0:
-			across = Vector3.RIGHT if dims.x > dims.y else Vector3.BACK
-		var along := across.cross(Vector3.UP)
-		var inset := STALL_DEPTH * 0.5 / (dims.x if across.x != 0 else dims.y)
-		var spacing := 3.3 / (dims.y if across.x != 0 else dims.x)
-		var bays := floori(6.6 / spacing)
-		for side: float in [-1, 1]:
-			for index: int in range(-bays, bays + 1):
-				var at := across * side * (WALL_LIMIT - 0.035 - inset) + along * spacing * index
-				var foot := area.stand.lerp(at, scale)
-				var height := Ceiling.height_over(room, catalogue, overlay, foot) - DrawnGround.in_room(room, foot)
-				if inset * 2 + 1.2 * area.play_scale < WALL_LIMIT and height >= STALL_HEIGHT * scale:
-					try_group(room, furniture, area, taken, spots, "StallDivider", at, across.z != 0.0, Vector2(STALL_DEPTH, 0.22))
+		var barn_spec := barn_stall_spec(room.id)
+		if not barn_spec.is_empty():
+			_build_barn_stalls(room, furniture, area, taken, spots, catalogue, overlay, barn_spec, scale)
+		else:
+			var east := area.way_distance(Vector3.RIGHT * 6.0) + area.way_distance(Vector3.LEFT * 6.0)
+			var north := area.way_distance(Vector3.BACK * 6.0) + area.way_distance(Vector3.FORWARD * 6.0)
+			var across := Vector3.RIGHT if east >= north else Vector3.BACK
+			if minf(dims.x, dims.y) < 1.0:
+				across = Vector3.RIGHT if dims.x > dims.y else Vector3.BACK
+			var along := across.cross(Vector3.UP)
+			var inset := STALL_DEPTH * 0.5 / (dims.x if across.x != 0 else dims.y)
+			var spacing := 3.3 / (dims.y if across.x != 0 else dims.x)
+			var bays := floori(6.6 / spacing)
+			for side: float in [-1, 1]:
+				for index: int in range(-bays, bays + 1):
+					var at := across * side * (WALL_LIMIT - 0.035 - inset) + along * spacing * index
+					var foot := area.stand.lerp(at, scale)
+					var height := Ceiling.height_over(room, catalogue, overlay, foot) - DrawnGround.in_room(room, foot)
+					if inset * 2 + 1.2 * area.play_scale < WALL_LIMIT and height >= STALL_HEIGHT * scale:
+						try_group(room, furniture, area, taken, spots, "StallDivider", at, across.z != 0.0, Vector2(STALL_DEPTH, 0.22))
 	else:
 		if not seated:
 			for table: AABB in tables:

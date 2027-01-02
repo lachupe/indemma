@@ -1,0 +1,11 @@
+{
+  "rooms": {
+    "112901": {
+      "model": "res://assets/house_parts/barn_stalls/timber-stall-bay.glb",
+      "side": "east",
+      "bay_width": 3.3,
+      "depth": 3.65,
+      "height": 2.44
+    }
+  }
+}

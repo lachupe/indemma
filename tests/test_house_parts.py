@@ -174,6 +174,26 @@ class HouseParts(unittest.TestCase):
                 want = least[:2] + [deep if deep is not None else max(least[2], 0.04)]
                 self.assertTrue(all(w >= 2 * h - 1e-9 for w, h in zip(want, spec["hold"], strict=False)), name)
 
+    def test_barn_stall_bay_is_closed_grounded_and_scoped(self):
+        table = json.loads((ROOT / "data/house_kit/barn_stalls.json").read_text(encoding="utf-8"))
+        rooms = table["rooms"]
+        self.assertEqual(set(rooms), {"112901"})
+        entry = rooms["112901"]
+        self.assertEqual(entry["side"], "east")
+        self.assertEqual(entry["model"], "res://assets/house_parts/barn_stalls/timber-stall-bay.glb")
+        glb = ROOT / entry["model"].removeprefix("res://")
+        mesh = part_mesh.read(glb)
+        self.assertEqual(part_mesh.open_edges(mesh), 0)
+        self.assertEqual(part_mesh.turned_away(mesh), 0)
+        self.assertLessEqual(part_mesh.triangles(mesh), 2000)
+        low, high = part_mesh.bounds(mesh)
+        self.assertAlmostEqual(float(low[1]), 0.0, places=4)
+        self.assertGreaterEqual(float(high[1]), 2.4)
+        self.assertLessEqual(float(high[1]), 2.7)
+        self.assertGreaterEqual(float(high[0] - low[0]), 3.6)
+        self.assertLessEqual(float(high[0] - low[0]), 3.85)
+        self.assertEqual({e["surface"] for e in mesh}, {"timber", "oak", "stone", "wrought_iron"})
+
 
 if __name__ == "__main__":
     unittest.main()
