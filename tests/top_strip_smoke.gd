@@ -187,9 +187,9 @@ func real_strip() -> void:
 	check(stats.card_layer.layer > hud.top.layer and ping.card_layer.layer > hud.top.layer,
 		"explanation panels draw above the minimap and compass")
 
-	var steady: Array[Vector2] = []
+	var steady := PackedFloat32Array()
 	for index: int in 100:
-		steady.append(Vector2(index, 50.0 if index >= 98 else 10.0))
+		steady.append(50.0 if index >= 98 else 10.0)
 	stats.show_frames(steady, {})
 	check(stats.rows == PackedStringArray(["93 fps", "50 ms"]), "average FPS, and the time 99 of 100 frames stay under: %s" % stats.rows)
 	var delays: DelayField = stats.delay_field
@@ -209,9 +209,9 @@ func real_strip() -> void:
 	stats.toggle()
 	check(delays.visible, "and come back with it")
 	await settle(2)
-	var quick: Array[Vector2] = [Vector2(0.0, 0.001)]
-	var stuck: Array[Vector2] = [Vector2(0.0, 5000.0)]
-	for frames: Array[Vector2] in [quick, stuck]:
+	var quick := PackedFloat32Array([0.001])
+	var stuck := PackedFloat32Array([5000.0])
+	for frames: PackedFloat32Array in [quick, stuck]:
 		stats.show_frames(frames, {})
 		await settle(2)
 		check(Vector3(stats.size.x, ping.size.x, hud.top_strip.size.x).is_equal_approx(widths), "the FPS field keeps its width: %s" % stats.rows)

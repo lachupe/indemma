@@ -176,7 +176,7 @@ func play_windows() -> void:
 		"the release sample keeps text timing separate and leaves unknown threats unknown")
 	check(FrameStats.play_tip(sample).contains("47.0") and FrameStats.play_tip(sample).contains("44.5"),
 		"the explanation converts microseconds to milliseconds")
-	var told: String = FrameStats.explanation([] as Array[Vector2], sample, "the delays")
+	var told: String = FrameStats.explanation(PackedFloat32Array(), sample, "the delays")
 	check(told.contains("the delays") and told.find("the delays") < told.find("Peak ms"), "the delays stand before the last second's peaks: %s" % told)
 	measured.received_text(1, 1950000)
 	probe.sample_play(2000000, -1, 0, 12000)

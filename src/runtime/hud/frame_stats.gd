@@ -8,8 +8,13 @@ const REFRESH_MS: int = 1000
 const LONG_MS: float = 100.0
 const SLOW_SHARE: float = 0.99
 const CAP: float = 999.0
+const KEPT: int = 4096
 
-var _frames: Array[Vector2] = []
+var _at_ms := PackedInt64Array()
+var _took_ms := PackedFloat32Array()
+var _first: int = 0
+var _count: int = 0
+var _shown := PackedFloat32Array()
 var _last_usec: int = 0
 var _written_ms: int = 0
 var _play: Dictionary
@@ -20,17 +25,23 @@ static func attach(hud: Hud) -> FrameStats:
 	made.visible = made.saved_shown()
 	hud.attach_capture_mark(made, TopStrip.Mark.FPS)
 	hud.attach_capture_mark(made.delay_field, TopStrip.Mark.DELAY)
-	made.visibility_changed.connect(made.show_delay_field)
-	made.show_delay_field()
+	made.visibility_changed.connect(made.sync_shown)
+	made.sync_shown()
 	return made
 
-func show_delay_field() -> void:
+func sync_shown() -> void:
 	delay_field.visible = visible
+	set_process(visible)
+	_last_usec = Time.get_ticks_usec()
+	_count = 0
+	show_frames(PackedFloat32Array(), {})
 
 func _init() -> void:
 	super()
 	name = "FrameStats"
-	show_frames([] as Array[Vector2], {})
+	_at_ms.resize(KEPT)
+	_took_ms.resize(KEPT)
+	show_frames(PackedFloat32Array(), {})
 
 func _ready() -> void:
 	super()
@@ -58,23 +69,41 @@ func process_frame_work(_delta: float) -> void:
 	var took: float = (at_usec - _last_usec) / 1000.0
 	_last_usec = at_usec
 	var now: int = at_usec / 1000
-	_frames.append(Vector2(now, took))
-	while not _frames.is_empty() and _frames[0].x < now - WINDOW_MS:
-		_frames.pop_front()
+	keep(now, took)
 	if not visible or now - _written_ms < REFRESH_MS:
 		return
 	_written_ms = now
 	var budget: FrameBudget = FrameBudget.shared()
 	delay_field.show_delays(DelayMeter.of_frame(), at_usec)
-	show_frames(_frames, budget.recent_play if budget != null else {})
+	show_frames(kept_times(), budget.recent_play if budget != null else {})
 
-func show_frames(frames: Array[Vector2], play: Dictionary) -> void:
-	_frames = frames
+func keep(now_ms: int, took: float) -> void:
+	if _count == KEPT:
+		_first = (_first + 1) % KEPT
+		_count -= 1
+	var at: int = (_first + _count) % KEPT
+	_at_ms[at] = now_ms
+	_took_ms[at] = took
+	_count += 1
+	while _count > 0 and _at_ms[_first] < now_ms - WINDOW_MS:
+		_first = (_first + 1) % KEPT
+		_count -= 1
+
+func kept_times() -> PackedFloat32Array:
+	var times := PackedFloat32Array()
+	times.resize(_count)
+	for index: int in range(_count):
+		times[index] = _took_ms[(_first + index) % KEPT]
+	return times
+
+func show_frames(frames: PackedFloat32Array, play: Dictionary) -> void:
+	var times: PackedFloat32Array = frames.duplicate()
+	times.sort()
+	_shown = times
 	_play = play
-	if frames.is_empty():
+	if times.is_empty():
 		show_reading("— fps", "— ms", &"text", &"text")
 		return
-	var times: Array[float] = sorted_times(frames)
 	var mean: float = mean_of(times)
 	var fps: float = 1000.0 / mean if mean > 0.0 else 0.0
 	show_reading("%d fps" % roundi(minf(fps, CAP)), "%d ms" % roundi(minf(percentile(times, SLOW_SHARE), CAP)), &"text",
@@ -84,27 +113,20 @@ func widest_texts() -> PackedStringArray:
 	return PackedStringArray(["999 fps", "999 ms", "— fps", "— ms"])
 
 func words() -> String:
-	return explanation(_frames, _play, delay_field.tooltip_text)
+	return explanation(_shown, _play, delay_field.tooltip_text)
 
-static func sorted_times(frames: Array[Vector2]) -> Array[float]:
-	var times: Array[float] = []
-	for frame: Vector2 in frames:
-		times.append(frame.y)
-	times.sort()
-	return times
-
-static func mean_of(times: Array[float]) -> float:
+static func mean_of(times: PackedFloat32Array) -> float:
 	var total: float = 0.0
 	for took: float in times:
 		total += took
 	return total / times.size() if not times.is_empty() else 0.0
 
-static func percentile(times: Array[float], share: float) -> float:
+static func percentile(times: PackedFloat32Array, share: float) -> float:
 	if times.is_empty():
 		return 0.0
 	return times[clampi(ceili(times.size() * share) - 1, 0, times.size() - 1)]
 
-static func warns(times: Array[float], play: Dictionary) -> bool:
+static func warns(times: PackedFloat32Array, play: Dictionary) -> bool:
 	if not times.is_empty() and times[times.size() - 1] > LONG_MS:
 		return true
 	for path: String in ["send_us", "show_us", "text_us", "room_us"]:
@@ -112,12 +134,11 @@ static func warns(times: Array[float], play: Dictionary) -> bool:
 			return true
 	return false
 
-static func explanation(frames: Array[Vector2], play: Dictionary, delays: String) -> String:
+static func explanation(times: PackedFloat32Array, play: Dictionary, delays: String) -> String:
 	var said: PackedStringArray = []
-	if frames.is_empty():
+	if times.is_empty():
 		said.append("No frames yet")
 	else:
-		var times: Array[float] = sorted_times(frames)
 		var mean: float = mean_of(times)
 		said.append("%.0f fps · %d frames, %d s" % [1000.0 / mean if mean > 0.0 else 0.0, times.size(), WINDOW_MS / 1000])
 		said.append("Frame ms: avg %.1f · median %.1f · 99%% %.1f · max %.1f" % [
