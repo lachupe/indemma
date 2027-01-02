@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Evidence 2027-01-02
+
+Seen once, in an off-screen capture of main c625f2ff3c (RTX 3060 Ti, Forward+), on the first room after the start, 118003 (Quiet Glade), while its land was built: first 'ERROR: /root: The caller thread can't call the function propagate_notification() on this node', then signal 11. Both backtraces are the same worker: way_object.gd:1707 cut_to_window, side_kit_draw.gd:181 ended_square, :170 cut_module, :162 _cut_into, workers.gd:92 _timed. So a wall module cut off the main thread. Memory was short at the time (swap 6.3 GB, 4 GB free), which may matter. The same list's second half ran to the end in a new process without it; a retake of the same first views is running and shows whether it repeats. Cause not known. Log: storage/topics/crash-wall-cut-0102/godot-first-run.log.
