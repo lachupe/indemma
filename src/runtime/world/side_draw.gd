@@ -187,32 +187,117 @@ func _process(_delta: float) -> void:
 					FrameBudget.end(&"side_draw.looks")
 					window.budget.spent(&"side_draw.looks", Time.get_ticks_usec() - started)
 			FrameBudget.begin(&"side_draw.fade")
-			var fade: WallFade = window.wall_fade
-			var camera: Camera3D = fade.last_camera if fade != null and is_instance_valid(fade.last_camera) else null
-			var over_rooms: Dictionary = fade.over_rooms if fade != null else {}
-			var cut_rooms: Dictionary = fade.cut_rooms if fade != null else {}
-			var crowned: Dictionary[String, bool] = {}
-			if fade != null:
-				crowned = fade.crowned_rooms()
-			var key: Array = fade_key(camera, fade.last_focus if camera != null else Vector3.ZERO, window.transparent_walls, here, window.current,
-					fade.over_serial if fade != null else 0, fade.cuts_serial if fade != null else 0)
-			key.append(crowned.hash())
-			if key != _fade_key:
-				_fade_key = key
-				if fade != null:
-					if SideKitDraw.fade(built, camera, fade.last_focus, window.transparent_walls, fade.kit_faded_rooms, window.catalogue.layout, over_rooms, cut_rooms, crowned):
-						fade.kit_walls_changed()
-				if window.catalogue.room_table.has(window.current):
-					SideKitDraw.fade_over(built, window.to_global(here), camera if window.transparent_walls else null)
+			follow_fade(window, here)
 			FrameBudget.end(&"side_draw.fade")
 	FrameBudget.end(&"side_draw")
 
-var _fade_key: Array = []
-var tiles_version: int = 0
+const NEAR_SLACK: float = 16.0
+const NEAR_OVERHANG: float = 32.0
 
-func fade_key(camera: Camera3D, focus: Vector3, transparent: bool, here: Vector3, room: String, over: int = 0, cuts: int = 0) -> Array:
-	var lens: Array = [camera.global_transform, camera.projection, camera.size, camera.fov] if camera != null else []
-	return [lens, focus, transparent, here, room, _frame, _storeys, _origin, tiles_version, over, cuts]
+var tiles_version: int = 0
+var _fade_again: bool = true
+var _fade_camera: int = 0
+var _fade_lens := Transform3D.IDENTITY
+var _fade_projection: Camera3D.ProjectionType = Camera3D.PROJECTION_PERSPECTIVE
+var _fade_size: float = 0.0
+var _fade_fov: float = 0.0
+var _fade_focus := Vector3.ZERO
+var _fade_transparent: bool = false
+var _fade_here := Vector3.ZERO
+var _fade_room: String = ""
+var _fade_tiles: int = -1
+var _fade_over: int = 0
+var _fade_cuts: int = 0
+var _fade_crowned: int = 0
+var _fading := SideKitDraw.Fading.new()
+var _near_walls: Dictionary[Node3D, bool] = {}
+var _near_stale: bool = true
+var _near_from := Vector3.INF
+var _over_walls: Array[Node3D] = []
+
+func follow_fade(window: MapWindow, here: Vector3) -> void:
+	var fade: WallFade = window.wall_fade
+	var camera: Camera3D = fade.last_camera if fade != null and is_instance_valid(fade.last_camera) else null
+	var focus: Vector3 = fade.last_focus if camera != null else Vector3.ZERO
+	var camera_id: int = camera.get_instance_id() if camera != null else 0
+	var over: int = fade.over_serial if fade != null else 0
+	var cuts: int = fade.cuts_serial if fade != null else 0
+	var crowned: Dictionary[String, bool] = {}
+	if fade != null:
+		crowned = fade.crowned_rooms()
+	var crowned_key: int = crowned.hash()
+	var moved: bool = focus != _fade_focus or (camera != null and (camera.global_transform != _fade_lens or camera.projection != _fade_projection
+			or camera.size != _fade_size or camera.fov != _fade_fov))
+	var changed: bool = (_fade_again or camera_id != _fade_camera or window.transparent_walls != _fade_transparent or here != _fade_here
+			or window.current != _fade_room or tiles_version != _fade_tiles or over != _fade_over or cuts != _fade_cuts or crowned_key != _fade_crowned)
+	if not moved and not changed:
+		return
+	_fade_again = false
+	_fade_camera = camera_id
+	_fade_focus = focus
+	if camera != null:
+		_fade_lens = camera.global_transform
+		_fade_projection = camera.projection
+		_fade_size = camera.size
+		_fade_fov = camera.fov
+	_fade_transparent = window.transparent_walls
+	_fade_here = here
+	_fade_room = window.current
+	_fade_tiles = tiles_version
+	_fade_over = over
+	_fade_cuts = cuts
+	_fade_crowned = crowned_key
+	if fade != null:
+		_fading.camera = camera
+		_fading.subject = fade.last_focus
+		_fading.transparent = window.transparent_walls
+		_fading.rooms = fade.kit_faded_rooms
+		_fading.layout = window.catalogue.layout
+		_fading.over_rooms = fade.over_rooms
+		_fading.cut_rooms = fade.cut_rooms
+		_fading.crowned = crowned
+		_fading.changed = false
+		if changed and not (fade.over_rooms.is_empty() and fade.cut_rooms.is_empty()):
+			SideKitDraw.fade_tiles(_fading, built)
+		else:
+			fade_near()
+		if _fading.changed:
+			fade.kit_walls_changed()
+	if window.catalogue.room_table.has(window.current):
+		SideKitDraw.fade_over_walls(_over_walls, window.to_global(here), camera if window.transparent_walls else null)
+
+func fade_near() -> void:
+	var subject: Vector3 = _fading.subject
+	if _near_stale or _fading.camera == null or Vector2(subject.x - _near_from.x, subject.z - _near_from.z).length() > NEAR_SLACK:
+		_near_stale = _fading.camera == null
+		_near_from = subject
+		_near_walls.clear()
+		if _fading.camera != null:
+			list_near(subject)
+	for holder: Node3D in _near_walls:
+		var node := holder.get_parent() as Node3D
+		if node != null:
+			SideKitDraw.fade_wall(_fading, node.visible, holder)
+	if _fading.marked.is_empty():
+		return
+	for holder: Node3D in _fading.marked.keys():
+		var node := holder.get_parent() as Node3D
+		if node != null and not _near_walls.has(holder):
+			SideKitDraw.fade_wall(_fading, node.visible, holder)
+
+func list_near(subject: Vector3) -> void:
+	var reach: float = SideKitDraw.FADE_REACH + NEAR_SLACK
+	var tile_reach: float = reach + NEAR_OVERHANG + SidePieces.TILE * 0.5 * sqrt(2.0)
+	var middle := Vector3(SidePieces.TILE * 0.5, 0.0, -SidePieces.TILE * 0.5)
+	for tile: Vector4i in built:
+		var node: Node3D = built[tile]
+		var at: Vector3 = node.to_global(middle)
+		if Vector2(at.x - subject.x, at.z - subject.z).length() > tile_reach:
+			continue
+		for child: Node in node.get_children():
+			var holder := child as Node3D
+			if holder != null and SideKitDraw.near_wall(holder, subject, reach):
+				_near_walls[holder] = true
 
 func follow_frame(frame: int, storeys: Array[int], doors: Array[String] = []) -> void:
 	if frame == _frame and storeys == _storeys and doors == _grade_doors:
@@ -231,7 +316,7 @@ func follow_frame(frame: int, storeys: Array[int], doors: Array[String] = []) ->
 				_grade_tiles[tile] = true
 				if tile not in affected:
 					affected.append(tile)
-	_fade_key = []
+	_fade_again = true
 	for key: Vector4i in built:
 		built[key].visible = shown_tile(key)
 	if not affected.is_empty():
@@ -247,6 +332,8 @@ func follow_origin(origin: Vector3i) -> void:
 	if origin == _origin:
 		return
 	_origin = origin
+	_fade_again = true
+	_near_stale = true
 	for tile: Vector4i in built:
 		built[tile].position = tile_position(tile)
 
@@ -430,10 +517,11 @@ func follow_inside(room: String, standing: String = "", undrawn: Callable = Call
 		_lids = lids
 		_kits.here = room
 		_kits.standing = _room_now
-		_fade_key = []
+		_fade_again = true
 		_leaves_stale = true
 	if is_inside_tree():
-		InsideOnly.follow(get_tree(), room, _room_now, undrawn, _leaves_stale)
+		if InsideOnly.follow(get_tree(), room, _room_now, undrawn, _leaves_stale) > 0:
+			_fade_again = true
 		_leaves_stale = false
 
 func shows(edge: int) -> bool:
@@ -548,7 +636,7 @@ func mask_holder(holder: Node, mask: PackedByteArray) -> void:
 	holder.set_meta(SideKitDraw.MASKED_META, not shown)
 	for layer: Node in holder.get_children():
 		(layer as Node3D).visible = shown and not layer.has_meta("crown_owns")
-	_fade_key = []
+	_fade_again = true
 
 func kit_prepared(posed: Dictionary) -> Dictionary:
 	var groups: Dictionary = {}
@@ -860,6 +948,13 @@ func uncount(part: Node) -> void:
 func unfade(holder: Node) -> void:
 	if bool(holder.get_meta("faded", false)) and attached != null and attached.wall_fade != null:
 		SideKitDraw.count_faded(holder, false, attached.wall_fade.kit_faded_rooms)
+	var wall := holder as Node3D
+	if wall == null:
+		return
+	_near_stale = true
+	_fading.marked.erase(wall)
+	if wall.has_meta(SideKitDraw.OVER_HOLDER):
+		_over_walls.erase(wall)
 
 func renew(tile: Vector4i) -> void:
 	outdated_tiles.erase(tile)
@@ -1007,7 +1102,13 @@ func _add_bank(tile: Vector4i, node: Node3D, bank: Array) -> int:
 	return int(bank[3])
 
 func _add_kits(node: Node3D, prepared: Dictionary) -> int:
+	var kept: int = node.get_child_count()
 	var made: Vector2i = _kits.build(pieces, node, prepared, catalogue)
+	_near_stale = true
+	for at: int in range(kept, node.get_child_count()):
+		var wall := node.get_child(at) as Node3D
+		if wall != null and wall.has_meta(SideKitDraw.OVER_HOLDER):
+			_over_walls.append(wall)
 	instances += made.x
 	layers += made.y
 	return 0

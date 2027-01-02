@@ -184,14 +184,17 @@ static func judged(leaf: Node, room: String, standing: String = "", undrawn: Cal
 	var here: String = room if standing.is_empty() else standing
 	return shows(leaf, here if leaf.has_meta(WayObject.LEAF_KIND) or leaf.has_meta(STANDING) else room, here, undrawn)
 
-static func follow(tree: SceneTree, room: String, standing: String = "", undrawn: Callable = Callable(), whole: bool = true) -> void:
+static func follow(tree: SceneTree, room: String, standing: String = "", undrawn: Callable = Callable(), whole: bool = true) -> int:
 	var changed: Array[Node] = tree.get_nodes_in_group(CHANGED)
 	for leaf: Node in changed:
 		leaf.remove_from_group(CHANGED)
 	var leaves: Array[Node] = tree.get_nodes_in_group(LEAVES) if whole else changed
+	var turned: int = 0
 	for leaf: Node in leaves:
 		if not leaf.is_in_group(LEAVES):
 			continue
 		var shown: bool = judged(leaf, room, standing, undrawn)
 		if (leaf as Node3D).visible != shown:
 			(leaf as Node3D).visible = shown
+			turned += 1
+	return turned

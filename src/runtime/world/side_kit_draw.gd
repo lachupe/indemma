@@ -1734,44 +1734,53 @@ static func mark_over(holder: Node3D, layer: Node3D, parts: Array) -> void:
 	holder.set_meta(OVER_HOLDER, true)
 
 static func fade_over(built: Dictionary, subject: Vector3, camera: Camera3D = null) -> void:
-	var body := subject + Vector3.UP * FADE_BODY
-	var eye := eye_of(camera, body)
+	var holders: Array[Node3D] = []
 	for tile: Variant in built:
 		var node: Node3D = built[tile]
 		for holder: Node in node.get_children():
-			if not holder.has_meta(OVER_HOLDER):
+			if holder.has_meta(OVER_HOLDER):
+				holders.append(holder as Node3D)
+	fade_over_walls(holders, subject, camera)
+
+static func fade_over_walls(holders: Array[Node3D], subject: Vector3, camera: Camera3D = null) -> void:
+	var body := subject + Vector3.UP * FADE_BODY
+	var eye := eye_of(camera, body)
+	for holder: Node3D in holders:
+		var node := holder.get_parent() as Node3D
+		if node == null:
+			continue
+		var shown: bool = node.visible and holder.visible
+		for child: Node in holder.get_children():
+			if not child.has_meta("fades_over"):
 				continue
-			var shown: bool = node.visible and (holder as Node3D).visible
-			for child: Node in holder.get_children():
-				if not child.has_meta("fades_over"):
-					continue
-				var layer := child as MultiMeshInstance3D
-				var inside: bool = false
-				var under: bool = false
-				var open: Array = TypedRead.arr_of(child.get_meta("open_form", []))
-				var sights: Array[PackedVector3Array] = []
-				var multi: MultiMesh = layer.multimesh if layer != null else null
-				var box: AABB = multi.mesh.get_aabb() if multi != null and multi.mesh != null else AABB()
-				var parts: Array[AABB] = parts_of(box, TypedRead.arr_of(child.get_meta("fades_over")))
-				var poses: Array[Transform3D] = []
-				if shown:
-					poses.assign(BatchPoses.of(layer))
-				for pose: Transform3D in poses:
-					var into: Transform3D = (layer.global_transform * pose).affine_inverse()
-					var seen: Vector3 = into * eye if eye.is_finite() else eye
-					under = under or (not open.is_empty() and stands_before(parts[0], into * subject, into * body, Vector3.INF))
-					if eye.is_finite():
-						sights.append(PackedVector3Array([seen, into * body]))
-					for part: AABB in parts:
-						inside = inside or stands_before(part, into * subject, into * body, seen)
-				if not open.is_empty():
-					lift_lid(layer, open, under, sights)
-					inside = inside and not under
-				if inside == bool(layer.get_meta("over_faded", false)):
-					continue
-				layer.set_meta("over_faded", inside)
-				if Chamber.opaque_of(layer) != null:
-					PieceSurfaces.fade(layer, PieceSurfaces.IN_WAY, inside)
+				continue
+			var layer := child as MultiMeshInstance3D
+			var inside: bool = false
+			var under: bool = false
+			var open: Array = TypedRead.arr_of(child.get_meta("open_form", []))
+			var sights: Array[PackedVector3Array] = []
+			var multi: MultiMesh = layer.multimesh if layer != null else null
+			var box: AABB = multi.mesh.get_aabb() if multi != null and multi.mesh != null else AABB()
+			var parts: Array[AABB] = parts_of(box, TypedRead.arr_of(child.get_meta("fades_over")))
+			var poses: Array[Transform3D] = []
+			if shown:
+				poses.assign(BatchPoses.of(layer))
+			for pose: Transform3D in poses:
+				var into: Transform3D = (layer.global_transform * pose).affine_inverse()
+				var seen: Vector3 = into * eye if eye.is_finite() else eye
+				under = under or (not open.is_empty() and stands_before(parts[0], into * subject, into * body, Vector3.INF))
+				if eye.is_finite():
+					sights.append(PackedVector3Array([seen, into * body]))
+				for part: AABB in parts:
+					inside = inside or stands_before(part, into * subject, into * body, seen)
+			if not open.is_empty():
+				lift_lid(layer, open, under, sights)
+				inside = inside and not under
+			if inside == bool(layer.get_meta("over_faded", false)):
+				continue
+			layer.set_meta("over_faded", inside)
+			if Chamber.opaque_of(layer) != null:
+				PieceSurfaces.fade(layer, PieceSurfaces.IN_WAY, inside)
 
 static func lift_lid(whole: MultiMeshInstance3D, open: Array, under: bool, sights: Array[PackedVector3Array]) -> void:
 	whole.multimesh.visible_instance_count = 0 if under else -1
@@ -1796,86 +1805,121 @@ static func count_faded(holder: Node, faded: bool, rooms: Dictionary) -> bool:
 		changed = changed or (n == 1 and faded) or (n <= 0 and not faded)
 	return changed
 
+class Fading:
+	var camera: Camera3D = null
+	var subject := Vector3.ZERO
+	var transparent: bool = false
+	var rooms: Dictionary = {}
+	var layout: MapLayout = null
+	var over_rooms: Dictionary = {}
+	var cut_rooms: Dictionary = {}
+	var crowned: Dictionary[String, bool] = {}
+	var marked: Dictionary[Node3D, bool] = {}
+	var changed: bool = false
+
 static func fade(built: Dictionary, camera: Camera3D, subject: Vector3, transparent: bool, rooms: Dictionary = {}, layout: MapLayout = null,
 		over_rooms: Dictionary = {}, cut_rooms: Dictionary = {}, crowned: Dictionary[String, bool] = {}) -> bool:
-	var changed: bool = false
+	var fading := Fading.new()
+	fading.camera = camera
+	fading.subject = subject
+	fading.transparent = transparent
+	fading.rooms = rooms
+	fading.layout = layout
+	fading.over_rooms = over_rooms
+	fading.cut_rooms = cut_rooms
+	fading.crowned = crowned
+	fade_tiles(fading, built)
+	return fading.changed
+
+static func fade_tiles(fading: Fading, built: Dictionary) -> void:
 	for tile: Variant in built:
 		var node: Node3D = built[tile]
 		for child: Node in node.get_children():
 			var holder := child as Node3D
-			if holder == null:
-				continue
-			var masked: bool = bool(holder.get_meta(MASKED_META, false))
-			var drawn: bool = node.visible and holder.visible and not masked
-			var was_marked: bool = holder.has_meta(FADE_MARKS)
-			var near: bool = drawn and camera != null and holder.has_meta("plane_span")
-			if near:
-				var at: Vector3 = holder.to_global(holder.get_meta("plane_center"))
-				near = Vector2(at.x - subject.x, at.z - subject.z).length() <= FADE_REACH
-			if not near and not was_marked and (not drawn or (over_rooms.is_empty() and cut_rooms.is_empty())):
-				continue
-			var holder_rooms: PackedStringArray = holder.get_meta("rooms", PackedStringArray())
-			var over: bool = false
-			if drawn and not over_rooms.is_empty():
-				for id: String in holder_rooms:
-					if over_rooms.has(id):
-						over = true
-						break
-			var cut_y: float = WallFade.STOREY_UNCUT
-			if drawn and not cut_rooms.is_empty():
-				for id: String in holder_rooms:
-					if cut_rooms.has(id):
-						cut_y = minf(cut_y, float(cut_rooms[id]))
-			var was_cut: float = float(holder.get_meta("storey_cut_y", WallFade.STOREY_UNCUT)) if was_marked else WallFade.STOREY_UNCUT
-			var cut_changed: bool = not is_equal_approx(cut_y, was_cut)
-			var was: bool = was_marked and bool(holder.get_meta("faded", false))
-			var was_over: bool = was_marked and bool(holder.get_meta("over_deck", false))
-			var faded: bool = false
-			if near:
-				var span: Array = holder.get_meta("plane_span")
-				faded = SightCone.Wall.fades(camera, holder.to_global(span[0]), holder.to_global(span[1]), holder.get_meta("plane_normal"), subject,
-					transparent, drawn_scale(holder, layout)) and not SightCone.under_feet(side_top(holder), subject, drawn_scale(holder, layout))
-			var doubled: bool = faded and not over and crowned_once(holder_rooms, crowned)
-			var was_doubled: bool = holder.has_meta("crown_owns")
-			if faded == was and over == was_over and doubled == was_doubled and not cut_changed:
-				continue
-			if doubled:
-				holder.set_meta("crown_owns", true)
-			elif was_doubled:
-				holder.remove_meta("crown_owns")
-			if cut_changed:
-				holder.set_meta("storey_cut_y", cut_y)
-			if faded != was:
-				holder.set_meta("faded", faded)
-				changed = count_faded(holder, faded, rooms) or changed
-			if over != was_over:
-				holder.set_meta("over_deck", over)
-			var cut_active: bool = cut_y < WallFade.STOREY_UNCUT * 0.5
-			if faded or over or doubled or cut_active:
-				holder.set_meta(FADE_MARKS, true)
-			elif was_marked:
-				holder.remove_meta(FADE_MARKS)
-			for layer: Node in holder.get_children():
-				var mesh := layer as GeometryInstance3D
-				if mesh != null and fades_itself(mesh):
-					continue
-				if mesh != null and mesh.has_meta(SidePieces.GLASS_META):
-					mesh.visible = not (faded or over or doubled or masked)
-					continue
-				var opaque: Material = Chamber.opaque_of(mesh) if mesh != null else null
-				if opaque == null:
-					continue
-				if doubled and mesh.visible:
-					mesh.set_meta("crown_owns", true)
-					mesh.visible = false
-				elif not doubled and mesh.has_meta("crown_owns"):
-					mesh.remove_meta("crown_owns")
-					mesh.visible = not masked
-				var cuts: bool = cut_active and (over or faded or Palette.cuts(opaque as ShaderMaterial))
-				PieceSurfaces.claim(mesh, PieceSurfaces.DECK, WallFade.DECK_OPACITY if over else null)
-				PieceSurfaces.fade(mesh, PieceSurfaces.IN_WAY, faded)
-				PieceSurfaces.claim(mesh, PieceSurfaces.CUT_AT, cut_y if cuts else null)
-	return changed
+			if holder != null:
+				fade_wall(fading, node.visible, holder)
+
+static func near_wall(holder: Node3D, subject: Vector3, reach: float) -> bool:
+	if not holder.has_meta("plane_span"):
+		return false
+	var at: Vector3 = holder.to_global(holder.get_meta("plane_center"))
+	return Vector2(at.x - subject.x, at.z - subject.z).length() <= reach
+
+static func fade_wall(fading: Fading, tile_shown: bool, holder: Node3D) -> void:
+	var camera: Camera3D = fading.camera
+	var subject: Vector3 = fading.subject
+	var over_rooms: Dictionary = fading.over_rooms
+	var cut_rooms: Dictionary = fading.cut_rooms
+	var masked: bool = bool(holder.get_meta(MASKED_META, false))
+	var drawn: bool = tile_shown and holder.visible and not masked
+	var was_marked: bool = holder.has_meta(FADE_MARKS)
+	var near: bool = drawn and camera != null and near_wall(holder, subject, FADE_REACH)
+	if not near and not was_marked and (not drawn or (over_rooms.is_empty() and cut_rooms.is_empty())):
+		return
+	var holder_rooms: PackedStringArray = holder.get_meta("rooms", PackedStringArray())
+	var over: bool = false
+	if drawn and not over_rooms.is_empty():
+		for id: String in holder_rooms:
+			if over_rooms.has(id):
+				over = true
+				break
+	var cut_y: float = WallFade.STOREY_UNCUT
+	if drawn and not cut_rooms.is_empty():
+		for id: String in holder_rooms:
+			if cut_rooms.has(id):
+				cut_y = minf(cut_y, float(cut_rooms[id]))
+	var was_cut: float = float(holder.get_meta("storey_cut_y", WallFade.STOREY_UNCUT)) if was_marked else WallFade.STOREY_UNCUT
+	var cut_changed: bool = not is_equal_approx(cut_y, was_cut)
+	var was: bool = was_marked and bool(holder.get_meta("faded", false))
+	var was_over: bool = was_marked and bool(holder.get_meta("over_deck", false))
+	var faded: bool = false
+	if near:
+		var span: Array = holder.get_meta("plane_span")
+		var scale: float = drawn_scale(holder, fading.layout)
+		faded = SightCone.Wall.fades(camera, holder.to_global(span[0]), holder.to_global(span[1]), holder.get_meta("plane_normal"), subject,
+			fading.transparent, scale) and not SightCone.under_feet(side_top(holder), subject, scale)
+	var doubled: bool = faded and not over and crowned_once(holder_rooms, fading.crowned)
+	var was_doubled: bool = holder.has_meta("crown_owns")
+	if faded == was and over == was_over and doubled == was_doubled and not cut_changed:
+		return
+	if doubled:
+		holder.set_meta("crown_owns", true)
+	elif was_doubled:
+		holder.remove_meta("crown_owns")
+	if cut_changed:
+		holder.set_meta("storey_cut_y", cut_y)
+	if faded != was:
+		holder.set_meta("faded", faded)
+		fading.changed = count_faded(holder, faded, fading.rooms) or fading.changed
+	if over != was_over:
+		holder.set_meta("over_deck", over)
+	var cut_active: bool = cut_y < WallFade.STOREY_UNCUT * 0.5
+	if faded or over or doubled or cut_active:
+		holder.set_meta(FADE_MARKS, true)
+		fading.marked[holder] = true
+	elif was_marked:
+		holder.remove_meta(FADE_MARKS)
+		fading.marked.erase(holder)
+	for layer: Node in holder.get_children():
+		var mesh := layer as GeometryInstance3D
+		if mesh != null and fades_itself(mesh):
+			continue
+		if mesh != null and mesh.has_meta(SidePieces.GLASS_META):
+			mesh.visible = not (faded or over or doubled or masked)
+			continue
+		var opaque: Material = Chamber.opaque_of(mesh) if mesh != null else null
+		if opaque == null:
+			continue
+		if doubled and mesh.visible:
+			mesh.set_meta("crown_owns", true)
+			mesh.visible = false
+		elif not doubled and mesh.has_meta("crown_owns"):
+			mesh.remove_meta("crown_owns")
+			mesh.visible = not masked
+		var cuts: bool = cut_active and (over or faded or Palette.cuts(opaque as ShaderMaterial))
+		PieceSurfaces.claim(mesh, PieceSurfaces.DECK, WallFade.DECK_OPACITY if over else null)
+		PieceSurfaces.fade(mesh, PieceSurfaces.IN_WAY, faded)
+		PieceSurfaces.claim(mesh, PieceSurfaces.CUT_AT, cut_y if cuts else null)
 
 static func crowned_once(holder_rooms: PackedStringArray, crowned: Dictionary) -> bool:
 	var found: int = 0
