@@ -168,7 +168,7 @@ func on_package(package: String, payload: Variant) -> void:
 			if payload is Dictionary:
 				_time = payload as Dictionary
 		Protocol.MMAPPER_WEATHER_EVENT, Protocol.MMAPPER_WEATHER_GROUND:
-			if payload is Dictionary:
+			if payload is Dictionary and watching():
 				add_seen("weather", "%s %s" % [package.get_slice(".", 2).to_lower(), JSON.stringify(payload)])
 		Protocol.MMAPPER_XML_ELEMENT:
 			if payload is Dictionary:
@@ -178,7 +178,7 @@ func on_package(package: String, payload: Variant) -> void:
 ## one's is begun or brought up to date.
 func on_room_info(fields: Dictionary) -> void:
 	_last_room_info = fields
-	var server: int = server_id(fields.get("id"))
+	var server: int = MumeLink.id_number(fields.get("id"))
 	var key: String = RoomKey.server(str(server)) if server >= 0 else ""
 	if key != here:
 		flush(here)
@@ -246,7 +246,7 @@ func note_exit(given: String, exit: Variant) -> void:
 	var door: Variant = (exit as Dictionary).get("name")
 	var flags: Variant = (exit as Dictionary).get("flags", [])
 	var noted: Dictionary = {"door": str(door) if door is String else "", "flags": flags if flags is Array else []}
-	var to: int = server_id((exit as Dictionary).get("id"))
+	var to: int = MumeLink.id_number((exit as Dictionary).get("id"))
 	if to >= 0:
 		noted["to"] = RoomKey.server(str(to))
 	_exits[direction] = noted
@@ -256,7 +256,7 @@ func note_exit(given: String, exit: Variant) -> void:
 func on_look(fields: Dictionary) -> void:
 	if not active():
 		return
-	var server: int = server_id(fields.get("room"))
+	var server: int = MumeLink.id_number(fields.get("room"))
 	var key: String = RoomKey.server(str(server)) if server >= 0 else here
 	var direction: String = str(LETTERS.get(str(fields.get("dir", "")).to_lower(), ""))
 	if not rooms.has(key) or direction.is_empty():
@@ -292,7 +292,7 @@ func on_look(fields: Dictionary) -> void:
 
 ## MMapper.Room.Door: the doors' names and states as MUME told the player, for this room only.
 func on_doors(fields: Dictionary) -> void:
-	var server: int = server_id(fields.get("room"))
+	var server: int = MumeLink.id_number(fields.get("room"))
 	var key: String = RoomKey.server(str(server)) if server >= 0 else ""
 	if not active() or key.is_empty() or not rooms.has(key) or not fields.get("doors") is Array:
 		return
@@ -322,8 +322,11 @@ func on_element(element: Dictionary) -> void:
 	else:
 		_pending_display = {"name": name, "text": text}
 
+func watching() -> bool:
+	return here_in_zone and rooms.has(here)
+
 func saw_person(given: Variant) -> void:
-	if not given is Dictionary:
+	if not given is Dictionary or not watching():
 		return
 	var person: Dictionary = given
 	var line: String = str(person.get("name", "")).strip_edges()
@@ -335,14 +338,14 @@ func saw_person(given: Variant) -> void:
 
 func on_contents(fields: Dictionary) -> void:
 	var listed: Variant = fields.get("objects", [])
-	if not listed is Array:
+	if not listed is Array or not watching():
 		return
 	for given: Variant in listed:
 		if given is Dictionary and not str((given as Dictionary).get("line", "")).is_empty():
 			add_seen("objects", str((given as Dictionary)["line"]))
 
 func add_seen(kind: String, line: String) -> void:
-	if not here_in_zone or not rooms.has(here) or line.strip_edges().is_empty():
+	if not watching() or line.strip_edges().is_empty():
 		return
 	var seen: Dictionary = rooms[here].get("seen", {})
 	var lines: Array = seen.get(kind, [])
@@ -518,10 +521,3 @@ func flush(key: String) -> void:
 ## Whether MUME's area name is the zone's: case and the first "the" aside.
 func in_zone(area: String) -> bool:
 	return not zone.is_empty() and not area.is_empty() and slug(area) == slug(zone)
-
-static func server_id(raw: Variant) -> int:
-	if raw is float or raw is int:
-		return int(raw)
-	if raw is String and (raw as String).is_valid_int():
-		return int(raw)
-	return -1

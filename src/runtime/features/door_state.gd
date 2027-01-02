@@ -334,8 +334,7 @@ func is_open(server_id: String, direction: String) -> bool:
 
 func read_room_info(payload: Variant) -> void:
 	var fields: Dictionary = payload if payload is Dictionary else {}
-	var raw: Variant = fields.get("id")
-	var said: String = str(int(raw)) if raw is float or raw is int else str(raw) if raw is String else ""
+	var said: String = Protocol.room_id_of(fields)
 	var states: Dictionary[String, bool] = exit_states(fields.get("exits"))
 	if said.is_empty():
 		forget()
