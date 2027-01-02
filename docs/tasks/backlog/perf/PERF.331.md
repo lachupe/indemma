@@ -6,7 +6,10 @@ priority: "P1"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"measurement": "Near-land GPU time down on the 37-tile spread and five road tiles with equal 8-bit output", "judgement": "Part B changes seen beside today by the user"}
+topic_plan: "docs/plan/shader-track.md"
+fast_check: "PERF.261 harness: reads and time by stage, 8-bit outputs equal"
+deep_check: "Three renderer compile draws and the user's look for each part B change"
 ---
 
 # PERF.331 — Near land reads 45 to 105 textures a pixel: cut the reads that do not change the picture, then the ones that need a look
