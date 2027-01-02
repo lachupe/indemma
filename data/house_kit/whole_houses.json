@@ -536,6 +536,22 @@
    "key": "mume:15142619",
    "frame": "space:large-farmhouse",
    "design": "110385"
+  },
+  {
+   "rooms": [
+    "1740"
+   ],
+   "key": "mume:7642973",
+   "frame": "space:the-grey-havens",
+   "design": "1740"
+  },
+  {
+   "rooms": [
+    "1741"
+   ],
+   "key": "mume:6753139",
+   "frame": "space:the-grey-havens",
+   "design": "1741"
   }
  ],
  "under": [

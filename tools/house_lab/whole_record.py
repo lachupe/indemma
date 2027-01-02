@@ -94,7 +94,7 @@ FIELDS: dict[str, tuple[Callable[[object], bool], str]] = {
     "roof_kept": one_of("elven_roof"),
     "entrance": one_of("forked", "leafed"),
     "drapes": (lambda value: isinstance(value, dict) and set(value) == {"colours"} and isinstance(value["colours"], list) and bool(value["colours"]) and all(map(colour, value["colours"])), "the colours its pairs of drapes take in turn"),
-    "door": one_of("house", "barn", "stable", "empty", "painted"),
+    "door": one_of("house", "barn", "stable", "empty", "open", "painted"),
     "sign": (lambda value: isinstance(value, dict) and set(value) == {"side", "emblem"} and value["side"] in SIDES and value["emblem"] in plot_house.table()["signs"], "a side and the emblem of a painted sign"),
     "trunks": (lambda value: isinstance(value, list) and len(value) > 1 and all(map(colour, value)) and len(set(value)) == len(value), "two or more tones, each six hexadecimal digits in lower case"),
     "trunk_tables": (lambda value: bool(value) and by_side(lambda count: whole(count) and count > 0)(value), "a whole number from 1 for each named side"),

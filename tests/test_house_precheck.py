@@ -66,6 +66,11 @@ class Details(unittest.TestCase):
 
 
 class Lists(unittest.TestCase):
+    def test_shelves_are_explained_by_a_shelf_that_stands(self):
+        record = {"text": "The shelves are stocked.", "look": {"baked_props": [{"prop": "shelf"}]}}
+        self.assertEqual(list(precheck.details_unmapped("1", {"not_shown": []}, record)), [])
+        self.assertTrue(list(precheck.details_unmapped("1", {"not_shown": []}, {**record, "look": {}})))
+
     def test_a_floor_missing_changed_or_left_over_is_found(self):
         found = precheck.floors_apart({"1": "planks", "2": "earth", "3": "planks"}, {"1": "planks", "2": "planks", "4": "earth"})
         self.assertEqual([one.room for one in found], ["2", "3", "4"])

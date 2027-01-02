@@ -99,7 +99,7 @@ def details_unmapped(room: str, form: dict, record: dict) -> Iterator[Finding]:
         if field and field in form:
             continue
         for at in re.finditer(words, said, re.IGNORECASE):
-            if not {at[0].lower(), at[0].lower().removesuffix("s")} & stands and not any(low <= at.start() and at.end() <= high for low, high in told):
+            if not {at[0].lower(), at[0].lower().removesuffix("s"), re.sub("ves$", "f", at[0].lower())} & stands and not any(low <= at.start() and at.end() <= high for low, high in told):
                 yield Finding("details", room, f'"{said[max(0, at.start() - 30):at.end() + 20]}": nothing is built for it and not_shown does not name it')
 
 

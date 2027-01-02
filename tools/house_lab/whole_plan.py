@@ -319,7 +319,7 @@ def side_of(key: str, body: Body) -> str:
 def door_rows(form: dict, side: str, way: Way, face: float) -> list[dict]:
     """What stands round a doorway. The leaf is the way's own, hung and turned by the game, so nothing here is a leaf."""
     kind, half = choice(form, "door"), way.width / 2
-    if kind == "empty" and way.leaf:
+    if kind in ("empty", "open") and way.leaf:
         raise NoPlan(f"the words say that nothing hangs in the {side} doorway, but the way of the world has a leaf")
     rows = [box(side, "threshold", "sill_beam", way.at, (SILL_TOP - SILL_DEEP) / 2, face - WALL / 2, (way.width + JAMBS, SILL_TOP + SILL_DEEP, WALL + 0.02), "stone")]
     if kind in ("barn", "stable"):

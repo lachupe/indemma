@@ -11,6 +11,7 @@ from tools.house_lab import checks, elven_front, parts, whole_houses, whole_plan
 ROOT = Path(__file__).resolve().parents[1]
 OUT = {"west": (0, -1), "east": (3, 1), "north": (2, -1), "south": (5, 1)}
 SMALL, TIDY = "112969", "113220"
+STORE, ARMS = "1740", "1741"
 SUPPORT = {elven_front.FORKED: "post", elven_front.LEAFED: "stem"}
 CELL = float(parts.CELL)
 NEAR = 0.01
@@ -87,6 +88,24 @@ class ElvenFronts(unittest.TestCase):
             with self.subTest(x=x):
                 self.assertAlmostEqual(ends[0][0], ends[1][0], places=2)
                 self.assertAlmostEqual(ends[0][1], ends[1][1], places=2)
+
+    def test_the_two_shops_are_open_to_both_streets_and_closed_to_each_other(self):
+        for room, party in ((STORE, "north"), (ARMS, "south")):
+            plan = self.plans[room]
+            held = plan["frames"][whole_plan.ROOM]
+            ground = plan["miniature_ground"]
+            at, sign = OUT[party]
+            with self.subTest(room=room):
+                self.assertEqual({side for side in held if held[side]["way"]}, {"west", "east"})
+                self.assertEqual(plan["body"][whole_plan.Body._fields.index(party)], plan["size"][1] * CELL / 2)
+                self.assertLessEqual(max(checks.extents(ground[i])[at] * sign for i in held[party]["rows"]), plan["size"][1] * CELL / 2 + NEAR)
+                self.assertFalse([row["key"] for row in ground if "hinge" in row["key"]], "a passage that never had a leaf has no hinges")
+                for side in ("west", "east"):
+                    low, high = -held[side]["way"][2] / 2 + NEAR, held[side]["way"][2] / 2 - NEAR
+                    inside = [row["key"] for row in (ground[i] for i in held[side]["rows"])
+                              if checks.extents(row)[2] < high and checks.extents(row)[5] > low and checks.extents(row)[1] < held[side]["way"][3] - NEAR and checks.extents(row)[4] > 0.3]
+                    self.assertEqual(inside, [], f"the {side} passage is free")
+        self.assertNotEqual(self.forms[STORE]["wall_material"]["is"], self.forms[ARMS]["wall_material"]["is"])
 
     def test_the_village_roof_stays_piece_for_piece(self):
         for room, form, plan in self.homes("roof_kept"):

@@ -342,8 +342,6 @@
   "1736": {"group": "houses", "draws": ["house_walls", "roof_older"]},
   "1737": {"group": "cities", "draws": ["house_walls"]},
   "1739": {"group": "cities", "draws": ["street_walls"]},
-  "1740": {"group": "cities", "draws": ["house_walls"]},
-  "1741": {"group": "cities", "draws": ["house_walls"]},
   "1745": {"group": "cities", "draws": ["street_walls"]},
   "1747": {"group": "cities", "draws": ["street_walls"]},
   "1748": {"group": "houses", "draws": ["house_walls", "roof_older"]},

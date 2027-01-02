@@ -1538,6 +1538,52 @@
    "shutters": {"is": "", "ours": "Leave the working sides unobstructed."},
    "not_shown": [{"words": "seed, and other provisions", "why": "the words say what the barn has room for; the hay they see stands in its south half"}],
    "body": {"is": {"west": 11.4, "east": 11.4, "north": 8.5, "south": 8.5}, "ours": "As far from its line to the north as to the south, where the farmhouse stands, so that the thatch stays on its plot and the ridge runs over the fence down the middle."}
+  },
+  "1740": {
+   "key": "mume:7642973",
+   "kind": {"is": "shop", "ours": "a shop by its name"},
+   "state": {"is": "kept", "ours": "stocked shelves and fresh bread: a shop well looked after"},
+   "wall_material": {"is": "plaster", "ours": "pale plaster, as the gables over it"},
+   "wall_colour": {"is": "d3d9d6", "ours": "a pale grey of the sea mist"},
+   "lining_material": {"is": "plank", "ours": "timber to carry the shelves"},
+   "lining_colour": {"is": "a3a59b", "ours": "weathered driftwood, quieter than the walls"},
+   "wall_pattern": {"is": "posts", "ours": "slim posts part the wide bays"},
+   "tall": {"is": 4.98, "ours": "the walls run up behind the eaves to the underside of the village roof"},
+   "roof_cover": {"is": "shingle", "ours": "to keep the one village roof the two shops stand under"},
+   "roof_pitch": {"is": 45, "ours": "to keep the one village roof the two shops stand under"},
+   "ridge": {"is": "z", "ours": "to keep the one village roof the two shops stand under"},
+   "windows": {"is": {}, "ours": "the words tell of none, and daylight comes through the two open doorways"},
+   "wall_corners": {"is": "wall", "ours": "one covering to the corners"},
+   "body": {"is": {"west": 8.25, "east": 8.25, "north": 8.0, "south": 8.25}, "ours": "flush on the line to the shop beside it, and elsewhere under the gable and the eaves of the village roof"},
+   "shutters": {"is": "", "ours": "it has no windows"},
+   "roof_form": {"is": "gable", "ours": "to keep the one village roof the two shops stand under"},
+   "roof_ends": {"is": "gable", "ours": "to keep the one village roof the two shops stand under"},
+   "not_shown": [],
+   "door": {"is": "open", "ours": "both ways are open passages that never had a leaf"},
+   "roof_kept": {"is": "elven_roof", "ours": "its share of the village roof stays as it is"}
+  },
+  "1741": {
+   "key": "mume:6753139",
+   "kind": {"is": "shop", "ours": "a shop by its name"},
+   "state": {"is": "kept", "ours": "a busy shop with full racks"},
+   "wall_material": {"is": "stone", "ours": "pale stone, to tell the arms shop from the store beside it"},
+   "wall_colour": {"is": "b9c3c2", "ours": "pale stone of the coast"},
+   "lining_material": {"is": "plank", "ours": "timber, as the wooden counter"},
+   "lining_colour": {"is": "9c8f7e", "ours": "driftwood brown"},
+   "wall_pattern": {"is": "blocks", "ours": "stone is laid in courses"},
+   "tall": {"is": 4.98, "ours": "the walls run up behind the eaves to the underside of the village roof"},
+   "roof_cover": {"is": "shingle", "ours": "to keep the one village roof the two shops stand under"},
+   "roof_pitch": {"is": 45, "ours": "to keep the one village roof the two shops stand under"},
+   "ridge": {"is": "z", "ours": "to keep the one village roof the two shops stand under"},
+   "windows": {"is": {}, "ours": "the words tell of none, and daylight comes through the two open doorways"},
+   "wall_corners": {"is": "wall", "ours": "one covering to the corners"},
+   "body": {"is": {"west": 8.25, "east": 8.25, "north": 8.25, "south": 8.0}, "ours": "flush on the line to the shop beside it, and elsewhere under the gable and the eaves of the village roof"},
+   "shutters": {"is": "", "ours": "it has no windows"},
+   "roof_form": {"is": "gable", "ours": "to keep the one village roof the two shops stand under"},
+   "roof_ends": {"is": "gable", "ours": "to keep the one village roof the two shops stand under"},
+   "not_shown": [],
+   "door": {"is": "open", "ours": "both ways are open passages that never had a leaf"},
+   "roof_kept": {"is": "elven_roof", "ours": "its share of the village roof stays as it is"}
   }
  },
  "shared": [
@@ -1568,6 +1614,10 @@
   {"rooms": ["mume:8079938"], "frame": "space:homestead-road", "replaces": "plot", "sides": {"south": {"beside": ["mume:5627725"], "stands": "clear"}},
    "source": "House Kit rural building trial, 2 January", "why": "one way in, and one neighbour to the south with open ground between the two, as two small homes stand"},
   {"rooms": ["mume:15142619"], "frame": "space:large-farmhouse", "replaces": "plot", "sides": {"south": {"beside": ["mume:3427432"], "stands": "clear"}},
-   "source": "House Kit rural building trial, 2 January", "why": "one way in, and the farmhouse to the south keeps its own wall: the barn stands clear of it"}
+   "source": "House Kit rural building trial, 2 January", "why": "one way in, and the farmhouse to the south keeps its own wall: the barn stands clear of it"},
+  {"rooms": ["mume:7642973"], "frame": "space:the-grey-havens", "replaces": "elven_roof", "sides": {"north": {"beside": ["mume:6753139"], "stands": "flush"}},
+   "source": "House Kit town building trial, 2 January", "why": "the general store: a street passage west and east, and a solid wall on the line to the arms shop"},
+  {"rooms": ["mume:6753139"], "frame": "space:the-grey-havens", "replaces": "elven_roof", "sides": {"south": {"beside": ["mume:7642973"], "stands": "flush"}},
+   "source": "House Kit town building trial, 2 January", "why": "the arms shop: a street passage west and east, and a solid wall on the line to the general store"}
  ]
 }
