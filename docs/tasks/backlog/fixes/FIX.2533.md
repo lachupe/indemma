@@ -61,3 +61,7 @@ The broken path edging at 21967 is the open, unclosed ends of the kerb runs of m
 ## Split 2027-01-02 (towns)
 
 3915 roof: MAPEDIT.1861. 3855: FIX.2540. Sign and notice board in 3914: FIX.2541.
+
+## Split 2027-01-02 (towns, second part)
+
+Log in 3914: FIX.2543. 17857: FIX.2544. 3863: FIX.2545.
