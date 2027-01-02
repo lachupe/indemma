@@ -57,3 +57,7 @@ Split into FIX.2536 (trunk at 22531), FIX.2537 (banks at 21959, 21966), FIX.2538
 ## 21967, 2027-01-02
 
 The broken path edging at 21967 is the open, unclosed ends of the kerb runs of mirror-walk.glb. Commit b00b4bbf0e (in today's bake, integration/shared-bake-0102) closes every run of stones at its ends and joins the ring at its start; the walk was rebuilt with it. Nothing more to do than one picture of 21967 after that bake.
+
+## Split 2027-01-02 (towns)
+
+3915 roof: MAPEDIT.1861. 3855: FIX.2540. Sign and notice board in 3914: FIX.2541.
