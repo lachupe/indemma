@@ -5,11 +5,16 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "bugs-lorien"
 verification: {"scenario": "the stream of a made-up hillside falls with its slope"}
 topic_plan: "self"
 fast_check: "test_hillside"
 deep_check: "Caras Galadhon after the bake of MAPEDIT.1854"
+implementers: ["5c235dbf-c890-43d7-a356-d05fe72d88a6", "bugs-lorien"]
+stage: "in-progress"
+branch: "mapedit/lorien-bake-0102"
+worktree: "mume3d-bugs-lorien-0102"
+assignment: {"session": "5c235dbf-c890-43d7-a356-d05fe72d88a6", "name": "bugs-lorien", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-bugs-lorien-0102", "branch": "mapedit/lorien-bake-0102", "started": "2027-01-02T12:24:02Z"}
 ---
 
 # FIX.2535 — A stream cannot run down a stated hillside: a town's water has one level and the slope leaves every water point out
