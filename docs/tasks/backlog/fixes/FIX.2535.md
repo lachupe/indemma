@@ -66,3 +66,7 @@ Commits 7ae4db6e2f and c4630074ed on mapedit/lorien-bake-0102. Stream rooms the 
 ## After the first review, 2027-01-02
 
 First review at 77a8e02812: hold. Four faults, all fixed in 1e26d0e9a8 with a test each in test_hillside.Streams: a stream ending in a waterfall stopped the bake; water stood up to 0.19 over its bank at two points of Lorien (a bank started from its own reach's level, not from the highest water beside it); the top of a raised deck was taken for ground, so the water rose under it; a bridge in the middle of the slope parted the stream. Whole map again: only Lorien's land changes, no water over a bank there. Second review at 70083b157c is running.
+
+## Second review, 2027-01-02
+
+Land at 70083b157c. Known limits, on made-up towns only, none on the map: two bridges in a row, and a bridge the hillside does not name whose deck is level with or below the uphill room, part the stream (the level case as before); a stream falling into a full lower river leaves one point 0.14 to 0.24 under water (less than before); over 255 reaches stop the bake with a message that names no town (bake rule 1.8 wants the name).
