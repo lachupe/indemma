@@ -15,6 +15,7 @@ stage: "in-progress"
 branch: "fix/edhil-silver-panel-0102"
 worktree: "mume3d-edhil-panel"
 assignment: {"session": "2df17935-ca0a-5be5-bd43-f9da1a2ce625", "name": "2df17935-ca0a-5be5-bd43-f9da1a2ce625", "machine": "archalpha", "worktree": "mume3d-edhil-panel", "branch": "fix/edhil-silver-panel-0102", "started": "2027-01-02T15:34:30Z"}
+worker_size: "large"
 ---
 
 # FIX.2572 — The hidden panel on the bed of the Fluvial Aqueduct is a plank lid on the water over a black square (13386 down, 13387 up)
