@@ -72,3 +72,7 @@ ticket's evidence, undo and visual status distinct; headless green alone is not 
 ## Found 2027-01-02
 
 Seen from outside in the 3919, 119803, 3923 and 3856 overviews; from inside there is a plank ceiling. Left over from MAPEDIT.1843 (closed on the user's word). Needs a bake. Pictures: storage/topics/mapedit-handover-0102/pictures/req2.
+
+## Cause 2027-01-02
+
+tools/house_lab/city_crowns.py cut the low hall's roof where the upstairs bedchamber 102590 stands, as if that room covered the rest. From the street, rooms on storeys above the shown one are not drawn, so the east half lay open. The roof now spans the whole hall, 5 cm under the floor of the room above.
