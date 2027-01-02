@@ -70,3 +70,7 @@ Blockers / unverified: bucket occupancy in a real town and the share of the fram
 ## Note 2027-01-02
 
 2027-01-02: branch perf/land-cuts-0102 @ fb21258933 (pushed, on top of fix/land-gate-0102). Window is four-channel float; a cut is two texels (rectangle; rounding read only on a hit); buckets 32 units, four spans a texel. Worst case a pixel 548 -> 359 reads (the counter takes 63 cuts a bucket; real occupancy unmeasured). 5872 instructions. Upload a compose: about 0.8 MB of bucket rows (estimate). Nothing run in Godot yet: owed shader_compile_smoke on three renderers, land_holes_smoke, one difference picture of Bree from above, bucket occupancy, then HELD_MOST and the reads gate lowered to what is measured. Second review running.
+
+## Note 2027-01-02
+
+2027-01-02, measured by the probe at the 32-unit grid: open country 15970: 35 cuts, 23 of 21,663 buckets filled, most in one bucket 12, mean 1.91; Bree 117635 and cave 105888: 27 cuts, 16 filled, most 12, mean 2.25; cave mouth 8604: 29 cuts, 20 of 25,317 filled, most 12. So a pixel tests at most 12 records (24 reads with hits) where the gate's worst case counts 63. The bucket rows are about 21,663 / 4 texels, about 87 KB a compose, not the megabytes estimated. The cuts are those near the player, not every room of a town: the ticket's '252 reads in a town bucket' was the code's limit, not what these views hold. Still owed: the same counts at the old 128-unit grid, the pictures main against branch, the gate.
