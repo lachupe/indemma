@@ -14,11 +14,12 @@ fast_check: "the focused tests on the branch"
 deep_check: "the request camera after the bake"
 reporter: "86c4c606"
 landed: "bfc1280a2243 2026-12-31"
-implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "5c235dbf-c890-43d7-a356-d05fe72d88a6", "Mapedit and map fixes", "bugs-lorien"]
 stage: "in-progress"
 branch: "mapedit/lorien-bake-0102"
 worktree: "bugs-lorien-0102-56b0e3"
 assignment: {"session": "5c235dbf-c890-43d7-a356-d05fe72d88a6", "name": "bugs-lorien", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "bugs-lorien-0102-56b0e3", "branch": "mapedit/lorien-bake-0102", "started": "2027-01-02T08:00:08Z"}
+implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "5c235dbf-c890-43d7-a356-d05fe72d88a6", "Mapedit and map fixes", "bugs-lorien"]
+review: {"reviewer": "lorien-reviewer-2", "model": "opus", "day": "2027-01-02", "sha": "62096dfa0e09", "verdict": "land", "check": ["test_flet_deck.py"], "source": "fresh agent, twice: 0970f2b967 and the tip; boards and rims rebuilt byte for byte, no doubled plane in a deck, picture from the request camera whole", "topic": {}, "recorded_by": "5c235dbf-c890-43d7-a356-d05fe72d88a6"}
 ---
 
 # MAPEDIT.1815 — here the platforms flicker
@@ -154,3 +155,14 @@ The landing a293b5b0093c names it in a `Fixes:` trailer, but its rooms (22031) p
 ## First review, 2027-01-02
 
 Hold at 9dded3c863 by a fresh agent: crown-ring could not be rebuilt, the far levels check asked for 4 m detail that is only seen from kilometres, rim sides still lay over each other at the corners. All three changed in the next commit; a second look follows.
+
+## Independent review 2027-01-02 · 62096dfa0e09 · lorien-reviewer-2
+
+- reviewer: lorien-reviewer-2
+- model: opus
+- day: 2027-01-02
+- sha: 62096dfa0e09
+- verdict: land
+- check: test_flet_deck.py
+- source: fresh agent, twice: 0970f2b967 and the tip; boards and rims rebuilt byte for byte, no doubled plane in a deck, picture from the request camera whole
+- recorded_by: 5c235dbf-c890-43d7-a356-d05fe72d88a6
