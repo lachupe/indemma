@@ -202,6 +202,23 @@
 			]
 		},
 		{
+			"id": "havens-open-entrances",
+			"name": "Grey Havens pale stone open entrances (Small Temple 110117 and Small Library 1697)",
+			"author": "Project geometry from tools/house_lab/havens_open_entrances.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/havens_open",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2027-01-02",
+			"notes": [
+				"Original geometry for temple-open-entrance.glb and library-open-entrance.glb reusing the honed Grey Havens stone material. Regenerate with python3 -m tools.house_lab.havens_open_entrances."
+			]
+		},
+		{
 			"id": "alkarambar",
 			"name": "Alkarambar marble doors, columns and sanctuary carvings",
 			"author": "Project geometry from tools/house_lab/alkarambar_parts.py",

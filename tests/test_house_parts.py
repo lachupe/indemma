@@ -162,6 +162,32 @@ class HouseParts(unittest.TestCase):
         self.assertLessEqual(shown, 60)
         self.assertEqual(spec["surfaces"]["accent"]["material"], "glass")
 
+    def test_havens_open_entrances_are_closed_open_walkable_and_scoped(self):
+        table = json.loads((ROOT / "data" / "house_kit" / "open_entrances.json").read_text(encoding="utf-8"))
+        edges = table["edges"]
+        self.assertEqual(set(edges), {"1616:east|110117:west", "1637:west|1697:east"})
+        for key, entry in edges.items():
+            self.assertEqual(entry["replaces"], "kit:house_parts/grey_havens/gate", key)
+            path = ROOT / entry["path"].removeprefix("res://")
+            mesh = part_mesh.read(path)
+            self.assertEqual(part_mesh.open_edges(mesh), 0, key)
+            self.assertEqual(part_mesh.turned_away(mesh), 0, key)
+            self.assertLessEqual(part_mesh.triangles(mesh), 1000, key)
+            lo, hi = part_mesh.bounds(mesh)
+            self.assertAlmostEqual(float(lo[1]), 0.0, places=4, msg=key)
+            self.assertAlmostEqual(float(hi[1]), 4.15, places=4, msg=key)
+            for each in mesh:
+                v = each["vertices"]
+                inside = (np.abs(v[:, 0]) < 0.85 - 1e-4) & (v[:, 1] >= -1e-4) & (v[:, 1] < 3.12 - 1e-4)
+                self.assertFalse(bool(inside.any()), key)
+                tris = v[each["triangles"]]
+                mids = tris.mean(axis=1)
+                mid_in = (np.abs(mids[:, 0]) < 0.85 - 1e-4) & (mids[:, 1] >= -1e-4) & (mids[:, 1] < 3.12 - 1e-4)
+                self.assertFalse(bool(mid_in.any()), key)
+                uv = each["coords"]
+                self.assertTrue(bool(((uv[:, 0] >= 0.32) & (uv[:, 0] <= 0.86)).all()), key)
+                self.assertTrue(bool(((uv[:, 1] >= 0.02) & (uv[:, 1] <= 0.58)).all()), key)
+
     def test_the_held_ends_leave_a_middle_to_stretch(self):
         for name, spec in {**TABLE["bays"]["slots"], **TABLE["pieces"]}.items():
             for made, hold in zip(spec["made"], spec["hold"], strict=False):

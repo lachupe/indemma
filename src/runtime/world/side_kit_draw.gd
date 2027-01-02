@@ -29,6 +29,10 @@ var undrawn := Callable()
 var frame_cuts := HouseKitParts.Cuts.new()
 
 
+const OPEN_ENTRANCES_PATH: String = "res://data/house_kit/open_entrances.json"
+var _open_entrances := {}
+var _open_entrances_loaded: bool = false
+
 static func is_kit(mesh_name: String) -> bool:
 	return mesh_name.begins_with("kit:")
 
@@ -36,6 +40,19 @@ func use(pieces: SidePieces) -> void:
 	cuts_done(true)
 	_built = built_meshes(pieces) if pieces != null else {}
 	_looks_done = false
+
+func open_entrance_mesh(edge: String, mesh_name: String) -> Mesh:
+	if not _open_entrances_loaded:
+		_open_entrances_loaded = true
+		_open_entrances = TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(OPEN_ENTRANCES_PATH)), "edges")
+	var entry := TypedRead.dict(_open_entrances, edge)
+	if entry.is_empty() or TypedRead.text(entry, "replaces") != mesh_name:
+		return null
+	var path := TypedRead.text(entry, "path")
+	if path.is_empty():
+		return null
+	return CaveKit.loaded("open_entrance/" + path.get_file().get_basename(), path)
+
 
 func mesh_of(mesh_name: String, facts: Dictionary) -> Mesh:
 	if facts.has("look"):
@@ -1507,11 +1524,13 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 				var shape: Mesh = laid[0]
 				if shape == null:
 					continue
+				var open_mesh: Mesh = open_entrance_mesh(edge, str(row[0])) if not ModelMeshes.is_stand_in(shape) else null
+				var drawn_shape: Mesh = open_mesh if open_mesh != null else shape
 				var rows: PackedFloat32Array = (laid[1] as Array)[4]
 				var count := rows.size() / 12
 				var multi := MultiMesh.new()
 				multi.transform_format = MultiMesh.TRANSFORM_3D
-				multi.mesh = shape
+				multi.mesh = drawn_shape
 				multi.instance_count = count
 				multi.buffer = rows
 				var batch_scale := TypedRead.num_of(laid[1][5])
@@ -1526,6 +1545,8 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 						profile = HavensCarving.profile(facts, catalogue.layout, edge_rooms)
 					var hone := not profile.is_empty() and TypedRead.text(facts, "path").begins_with(HavensCarving.STONE)
 					material = material_of(shape, str(row[0]), cave_look(row[1], cave_rock, facts), int(row[2]), facts, hone)
+					if open_mesh != null:
+						profile = ""
 				layer.material_override = material
 				layer.set_meta("opaque_material", material)
 				DrawReach.cast(layer)

@@ -1,0 +1,17 @@
+{
+ "schema": "house-kit-open-entrances-1",
+ "edges": {
+  "1616:east|110117:west": {
+   "replaces": "kit:house_parts/grey_havens/gate",
+   "path": "res://assets/house_parts/havens_open/temple-open-entrance.glb",
+   "room": "110117",
+   "kind": "temple"
+  },
+  "1637:west|1697:east": {
+   "replaces": "kit:house_parts/grey_havens/gate",
+   "path": "res://assets/house_parts/havens_open/library-open-entrance.glb",
+   "room": "1697",
+   "kind": "library"
+  }
+ }
+}
