@@ -228,11 +228,12 @@ static func bind_clips(view: EntityView) -> void:
 			view.clips[str(row[0])] = found
 	var named: Dictionary[String, String] = view.clips.duplicate()
 	for pose: String in EntityView.POSE_FALLBACK:
-		var lenders: Dictionary[String, String] = named if pose == "bashed" else view.clips
+		var floored: bool = pose in ["bashed", "down"]
+		var lenders: Dictionary[String, String] = named if floored else view.clips
 		var fallback: String = EntityView.POSE_FALLBACK[pose]
 		var tried: Array[String] = [pose]
 		while not view.clips.has(pose) and not fallback.is_empty() and not fallback in tried \
-				and (pose != "bashed" or fallback in EntityView.LYING_POSES):
+				and (not floored or fallback in EntityView.LYING_POSES):
 			if lenders.has(fallback):
 				view.clips[pose] = lenders[fallback]
 			tried.append(fallback)
@@ -290,6 +291,22 @@ static func row_clip(row: Array, available: Dictionary[String, String]) -> Strin
 		if available.has(str(row[index])):
 			return available[str(row[index])]
 	return ""
+
+static func fall_by_death(view: EntityView) -> void:
+	view.fall_clip = ""
+	if view.animator == null or view.clips.has("down") or view.clips.has("bashed"):
+		return
+	var clip: String = str(view.action_clips.get("die", ""))
+	if clip.is_empty():
+		return
+	view.fall_clip = clip
+	view.action_clips["knockdown"] = clip
+	view.variants.erase("knockdown")
+	var length: float = view.animator.get_animation(clip).length
+	for up: String in ["idle", "sit", "rest", "sleep"]:
+		for lying: String in ["down", "bashed"]:
+			view.transitions["%s>%s" % [up, lying]] = [clip, 0.0, length]
+			view.transitions["%s>%s" % [lying, up]] = [clip, length, 0.0]
 
 ## Takes a creature's own names for what it does, state or action to clip name (appearance["clips"]),
 ## over what bind_clips() found. A name the body has no clip by is ignored.

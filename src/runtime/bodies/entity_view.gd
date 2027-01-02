@@ -530,6 +530,7 @@ var _pose: String = "idle"
 var clips: Dictionary[String, String] = {}
 ## Action name to the clip that answers it, for the one-shots in ACTION_CLIPS.
 var action_clips: Dictionary[String, String] = {}
+var fall_clip: String = ""
 ## The clips this body was given for itself (its appearance's "clips", override_clips()): state or action -> clip.
 var own_clips: Dictionary[String, String] = {}
 ## True while this figure is in a fight, which swaps its idle for a guard where it has one.
@@ -637,6 +638,7 @@ func configure_creature(appearance: Dictionary, title: String) -> void:
 	if own is Dictionary:
 		var own_clips: Dictionary = own
 		BodyModel.override_clips(self, own_clips)
+	BodyModel.fall_by_death(self)
 	_worn.clear()
 	var worn: Variant = appearance.get("accessories", [])
 	if worn is Array:

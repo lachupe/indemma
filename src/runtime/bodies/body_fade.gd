@@ -130,7 +130,7 @@ func can_lie(pose: String) -> bool:
 		return false
 	if pose == "die":
 		return view.action_clips.has("die") or not str(view.clips.get("die", "")).is_empty()
-	return not str(view.clips.get(pose, "")).is_empty() or view.animator.has_animation(pose)
+	return not str(view.clips.get(pose, "")).is_empty() or view.animator.has_animation(pose) or not view.fall_clip.is_empty()
 
 ## Falls the figure over where its body cannot lie down by a clip, or stands it up again: what BodyActions._resume()
 ## asks first. Returns whether the figure lies fallen so.

@@ -858,8 +858,23 @@ func beast_bash_checks() -> void:
 	var word: FloatingText = text_of(director, "Bashed!")
 	check(word != null and is_equal_approx(word.size, FloatingText.LARGE), "the player's own bash is said large")
 	await until_idle(view)
-	check(view.fader.toppled(), "a beast with no clip to lie by falls onto its side when bashed: %s" % view.shown)
+	check(not view.fall_clip.is_empty() and not view.fader.toppled(), "a beast with no clip to lie by falls by its own death clip, not stiffly: %s" % view.shown)
+	check(view.shown == "bashed" and fallen_still(view), "and lies at the end of it while bashed: %s" % view.shown)
+	room["feed"].receive("MMapper.Combat.Event", {"kind": "bash", "phase": "recovered", "target": "a grey wolf"})
+	await until_idle(view)
+	view.set_pose("incapacitated")
+	view.actions.resume()
+	check(view.actions.acting == "transition", "incapacitated, it goes down by that fall")
+	await until_idle(view)
+	check(view.target() == "down" and fallen_still(view), "and lies there, not on its feet: %s" % view.shown)
+	view.set_pose("standing")
+	await until_idle(view)
+	check(view.shown == "idle" and view.animator.current_animation != view.fall_clip, "well again, it is on its feet: %s" % view.shown)
 	await end_fight(room)
+
+func fallen_still(view: EntityView) -> bool:
+	return view.animator.assigned_animation == view.fall_clip and not view.animator.is_playing() \
+		and is_equal_approx(view.animator.current_animation_position, view.animator.get_animation(view.fall_clip).length)
 
 func bash_checks() -> void:
 	var room: Dictionary = await fight_room(["a burly orc"])

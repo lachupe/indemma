@@ -360,7 +360,7 @@ func _finished(token: int, action: String) -> void:
 		view.dead = true
 		view.shown = "die"
 		return
-	if action == "knockdown" and str(view.action_clips[action]).to_lower().ends_with("hit_knockback"):
+	if action == "knockdown" and (str(view.action_clips[action]).to_lower().ends_with("hit_knockback") or not view.fall_clip.is_empty()):
 		# The knockback ends flat on the back, which is where the lying pose begins.
 		view.shown = "bashed"
 	var then: String = EntityView.FOLLOWED_BY.get(action, "")
@@ -486,6 +486,10 @@ func play(pose: String, blend: float = EntityView.BLEND_SECONDS) -> void:
 	elif pose == "idle" and view.holds_torch_up() and view.clips.has("idle_torch"):
 		pose = "idle_torch"
 	var clip: String = str(view.clips.get(pose, pose if view.animator.has_animation(pose) else ""))
+	if pose in ["down", "bashed"] and clip.is_empty() and not view.fall_clip.is_empty():
+		hold(view.fall_clip, view.animator.get_animation(view.fall_clip).length)
+		view.shown = pose
+		return
 	set_speed(view.gait_scale if gait and view.moving() and not swimming else 1.0)
 	if not clip.is_empty() and view.animator.current_animation != clip:
 		var span: Vector2 = EntityView.LOOPED_SPANS.get(clip.get_file().split("|")[-1].to_lower(), Vector2.ZERO)
