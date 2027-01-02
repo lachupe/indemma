@@ -350,10 +350,19 @@ func roofs_of(window: MapWindow, chunk: Vector2i, size: int) -> Array[Rect2]:
 			out.append(Rect2((rooms[id] as Vector2) + floor_rect.position, floor_rect.size))
 	return out
 
+var _ways_file_of: MapCatalogue = null
+var _ways_file: bool = false
+
 func swings_of(catalogue: MapCatalogue) -> bool:
-	var has_ways: bool = catalogue != null and (catalogue.has_meta(&"way_records")
-		or WorldPack.exists(MapBake.in_map(catalogue, WayRecords.NAME)))
-	return has_ways and WayRecords.ours(catalogue)
+	if catalogue == null:
+		return false
+	if not catalogue.has_meta(&"way_records"):
+		if catalogue != _ways_file_of:
+			_ways_file_of = catalogue
+			_ways_file = WorldPack.exists(MapBake.in_map(catalogue, WayRecords.NAME))
+		if not _ways_file:
+			return false
+	return WayRecords.ours(catalogue)
 
 func area_near(window: MapWindow, id: String, swings: bool) -> ActiveArea:
 	var view: MapRoomView = window.views.get(id) as MapRoomView
