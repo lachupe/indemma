@@ -36,3 +36,9 @@ Seen in pictures of 2027-01-01 while MAPEDIT.1819 (water under bridges) was chec
 ## Request 2027-01-02
 
 Capture rooms: 7131, 105228 Request: the map edit session's own find in pictures. A tree stands in the river at 7131, bushes hang in the air at 105228. Solve it for growth at water as a class.
+
+## Split by cause 2027-01-02
+
+7131, the pine in the river: FIX.2550, the client's forest filler did not ask the drawn water. No bake.
+105228, the bushes in the air: FIX.2552, the side step grows hedges on the open sides of a bridge in a place of its own. It lies in bake/side_pieces and needs a bake.
+This ticket is done when both have landed.

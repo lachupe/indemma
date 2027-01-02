@@ -36,3 +36,8 @@ Seen in pictures of 2027-01-01 (storage/tmp/cave-door, verify-0101*). Also 2434:
 ## Request 2027-01-02
 
 Capture rooms: 21792, 3184, 2434 Request: the map edit session's own find in pictures. Bridges 21792 (west way) and 3184 are flat grey slabs although the words tell of arches; 2434 lacks its railing and the toy hill model.
+
+## Cause and change 2027-01-02
+
+21792 west, 96230 and 21954: nothing read the row's own word `arch`; a flag and the bridge's kind decided instead. BridgeCatalogue.arches() now reads the word and the flags are gone. 3184 had no model and was drawn as a grey slab; it takes br1219_stone_arch, with its undo in the row. Branch mapedit/water-bake-0102 @ bc6e5533f5 (data/props/bridges.json is a bake input, so it needs the next bake).
+2434: its rails were there but ran straight under the arched deck: FIX.2549, no bake. The hill miniature of Hobbiton is drawn beside 2434, seen in a picture of the live map; nothing to do there.
