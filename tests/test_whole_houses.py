@@ -11,6 +11,7 @@ from pathlib import Path
 from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
+PLOTS = ROOT / "data/house_kit/plots"
 sys.path[:0] = [str(ROOT), str(ROOT / "tools")]
 
 from bake.shared import manifest, outer_crowns  # noqa: E402
@@ -234,22 +235,26 @@ class WholeHouses(unittest.TestCase):
         self.assertEqual(whole_houses.stale(self.site.files()), [], "python3 -m tools.house_lab.whole_houses")
 
     def test_houses_that_meet_at_a_corner_keep_out_of_each_other(self):
-        seen = 0
+        edges = laid_town.baked("edges.json.gz")
+        kit = {plot["rooms"][0]: plot["design"] for plot in edges["plots"] if len(plot["rooms"]) == 1 and plot["rooms"][0] not in self.plans}
+        whole = kits = 0
         for frame in self.site.frames.values():
             own = [room for room in frame["rooms"] if room in self.plans]
-            for one, other in itertools.combinations(own, 2):
+            beside = [room for room in frame["rooms"] if room in kit]
+            for one, other in [*itertools.combinations(own, 2), *itertools.product(own, beside)]:
                 a, b = frame["rooms"][one], frame["rooms"][other]
                 apart = [(b[at] + b[at + 2] / 2 - a[at] - a[at + 2] / 2) for at in (0, 1)]
                 if a[4] != b[4] or any(abs(abs(gap) - (a[at + 2] + b[at + 2]) / 2) > 0.01 for at, gap in enumerate(apart)):
                     continue
-                seen += 1
+                whole, kits = whole + (other in self.plans), kits + (other in kit)
                 east, south = apart[0] * CELL_UNITS, -apart[1] * CELL_UNITS
-                near, far = (drawn_boxes(self.plans[room]) for room in (one, other))
+                drawn = self.plans.get(other) or json.loads((PLOTS / (kit[other] + ".json")).read_text())
+                near, far = drawn_boxes(self.plans[one]), drawn_boxes(drawn)
                 far = [(key, (box[0] + east, box[1], box[2] + south, box[3] + east, box[4], box[5] + south)) for key, box in far]
                 with self.subTest(houses=(one, other)):
                     self.assertEqual([(key, met) for key, box in near for met, held in far
                                       if min(min(box[at + 3], held[at + 3]) - max(box[at], held[at]) for at in range(3)) > CENTIMETRE], [])
-        self.assertGreater(seen, 0)
+        self.assertGreater(min(whole, kits), 0)
 
     def quoted(self, room: str, words: str) -> bool:
         return whole_record.quoted(words, self.world.rooms[room]["text"])
