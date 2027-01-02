@@ -9886,13 +9886,13 @@
 		"mume:4059881": {
 			"suppress": ["table", "clothesline", "stove"],
 			"hand": [
-				{"prop": "table", "pieces": ["ingrove_simple_table"], "anchor": "floor", "at": [-4.2, 2.35], "facing": 90, "height": 0.78, "tint": "none", "evidence": "by hand: FEAT.633 (Ingrove I4, 9557 Simple Abode, 2026-12-26): \"As soon as leaving the doorway, the dining table blocks the path.\""},
-				{"prop": "chair", "pieces": ["ingrove_simple_chair"], "anchor": "floor", "at": [-4.2, 3.6], "facing": 180, "height": 0.96, "tint": "none", "evidence": "by hand: FEAT.633 (Ingrove I4, 9557 Simple Abode, 2026-12-26): \"As soon as leaving the doorway, the dining table blocks the path.\""},
-				{"prop": "chair", "pieces": ["ingrove_simple_chair"], "anchor": "floor", "at": [-5.25, 2.35], "facing": 90, "height": 0.96, "tint": "none", "evidence": "by hand: FEAT.633 (Ingrove I4, 9557 Simple Abode, 2026-12-26): \"As soon as leaving the doorway, the dining table blocks the path.\""},
-				{"prop": "banner", "pieces": ["ingrove_family_clothesline"], "anchor": "ceiling", "at": [-1.0, 0.0], "facing": 90, "drop": 0.0, "height": 2.52, "tint": "none", "evidence": "by hand: FEAT.633 (Ingrove I4, 9557 Simple Abode, 2026-12-26): \"a clothes line threatens to decapitate anyone taller than a hobbit... clothes on the line clearly belong to children as well as adults.\""},
-				{"prop": "stove", "pieces": ["ingrove_huge_brown_stove"], "anchor": "floor", "at": [4.2, 0.0], "facing": 270, "height": 2.95, "tint": "none", "evidence": "by hand: FEAT.633 (Ingrove I4, 9557 Simple Abode, 2026-12-26): \"a huge, brown stove takes up most of the room.\""}
+				{"prop": "table", "pieces": ["ingrove_simple_table"], "anchor": "floor", "at": [-2.6, 1.15], "facing": 90, "height": 0.78, "tint": "none", "evidence": "by hand: FEAT.633 (Ingrove I4, 9557 Simple Abode, 2026-12-26): \"As soon as leaving the doorway, the dining table blocks the path.\""},
+				{"prop": "chair", "pieces": ["ingrove_simple_chair"], "anchor": "floor", "at": [-2.6, 2.4], "facing": 180, "height": 0.96, "tint": "none", "evidence": "by hand: FEAT.633 (Ingrove I4, 9557 Simple Abode, 2026-12-26): \"As soon as leaving the doorway, the dining table blocks the path.\""},
+				{"prop": "chair", "pieces": ["ingrove_simple_chair"], "anchor": "floor", "at": [-1.8, 1.4], "facing": 270, "height": 0.96, "tint": "none", "evidence": "by hand: FEAT.633 (Ingrove I4, 9557 Simple Abode, 2026-12-26): \"As soon as leaving the doorway, the dining table blocks the path.\""},
+				{"prop": "banner", "pieces": ["ingrove_family_clothesline"], "anchor": "ceiling", "at": [-0.8, 0.0], "facing": 90, "drop": 0.0, "height": 2.05, "tint": "none", "evidence": "by hand: FEAT.633 (Ingrove I4, 9557 Simple Abode, 2026-12-26): \"a clothes line threatens to decapitate anyone taller than a hobbit... clothes on the line clearly belong to children as well as adults.\""},
+				{"prop": "stove", "pieces": ["ingrove_huge_brown_stove"], "anchor": "floor", "at": [3.2, 0.0], "facing": 270, "height": 2.95, "tint": "none", "evidence": "by hand: FEAT.633 (Ingrove I4, 9557 Simple Abode, 2026-12-26): \"a huge, brown stove takes up most of the room.\""}
 			],
-			"note": "FEAT.633 Ingrove I4: Simple Abode (9557) offset dining table/chairs, rafter-hung family clothesline (bottom 1.63 m > StandClear.HIGH) and huge brown stove clearing west doorway and stand (0,0)."
+			"note": "FEAT.633 Ingrove I4: Simple Abode (9557) offset dining table/chairs, rafter-hung family clothesline (bottom 1.65 m > StandClear.HIGH) and huge brown stove clearing west doorway and stand (0,0). FEAT.944 (2027-01-02): stood closer together inside the tiny house of its own, 8.8 x 7.4 m within (data/house_kit/whole_forms.json 9557); the table stands half before the doorway, with the way round it on its north side."
 		},
 		"mume:6456255": {
 			"suppress": ["bed", "clothesline"],

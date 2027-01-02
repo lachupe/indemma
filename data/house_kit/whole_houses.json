@@ -456,6 +456,14 @@
    "key": "mume:1354132",
    "frame": "space:an-abandoned-hut-2",
    "design": "105513"
+  },
+  {
+   "rooms": [
+    "9557"
+   ],
+   "key": "mume:4059881",
+   "frame": "space:homestead-road",
+   "design": "9557"
   }
  ],
  "under": [
