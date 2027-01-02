@@ -60,3 +60,7 @@ Status / next action / blockers: <per-ticket result>
 
 Reuse the batch's deduplicated checks, one gate and one handoff/landing. Keep this
 ticket's evidence, undo and visual status distinct; headless green alone is not done.
+
+## Cause, 2027-01-02
+
+The hill of MAPEDIT.1828 (commit 3e75ad95d0) ends at 22014 and 22011 on purpose, so that everything round it stays at the town's own ground. Going on to the crown is stopped by the stream, not by the hill. The path climbs to 1.05 m at 22013, so the crown (21996, 22010, 22009) must be about 1.6 m high. 22010 holds a level fountain and touches the pavilion 119481, the home 22009 touches the stream 22008, and the pavilion touches the stream too. The words have the stream leave the crown and hurry down the slope (22008, 21972, 21973). But frame_land.make() gives a water body one level (height = min(floor, body level) less the bed) and frame_hill.lay() skips every water point, so a stream room on the hillside would be a level ditch 1.6 m deep below its walker. 22009 would have to fall 1.6 m within half a room (grade 0.2, limit 0.175) at the foot of the great mallorn. Raising only 22014, 21994 and 21995 would move the dip to the fork 21996, which the words call the crown, and make it worse. Left: streams that run down a stated hillside (own ticket), then the crown as one statement in data/overlays/layout_hand.json, and the stair of the great mallorn and the tree ladders of 21982, 21986 and 21997, whose feet data/house_kit/mallorn_frames.json puts at the town's zero.
