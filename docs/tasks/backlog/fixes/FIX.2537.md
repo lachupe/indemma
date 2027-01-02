@@ -6,7 +6,10 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "no upright brown face on the banks"}
+topic_plan: "self"
+fast_check: "test_hillside"
+deep_check: "pictures at 21959 and 21966 after the bake"
 ---
 
 # FIX.2537 — The garden stream of Caras Galadhon has square stepped banks with brown cut faces beside the bridge 21966
