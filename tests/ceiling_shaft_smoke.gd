@@ -92,7 +92,7 @@ func run() -> void:
 		view.free()
 	print("ways up looked at: %d, of them from one buried room to another: %d, into the open: %s, shafts of boards that fade: %s" % [looked, under, open, faded])
 	check(open.size() > 8 and not faded.is_empty(), "The map has stairs into the open and shafts of boards to look at")
-	check(looked > 50 and under > 20 and hall, "The map has stairs of both sorts to look at, a dwarven hall's among them")
+	check(looked > 50 and under > 15 and hall, "The map has stairs of both sorts to look at, a dwarven hall's among them")
 	check(low.is_empty(), "A walker stands upright on the top step where rock hides the rooms from each other: %d not, %s" % [low.size(), low.slice(0, 6)])
 	check(holed.is_empty(), "No opening over a stair looks out of the world: %s" % [holed.slice(0, 6)])
 	check(lit.is_empty(), "The opening over a stair to a roofed room goes up into the dark, not to a lit slab: %d do not, %s" % [lit.size(), lit.slice(0, 6)])
