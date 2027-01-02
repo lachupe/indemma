@@ -6,7 +6,10 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "no timber lookout at the fountain"}
+topic_plan: "self"
+fast_check: "test_lorien_rooms"
+deep_check: "the picture at 22010"
 ---
 
 # FIX.2539 — A plains lookout on a ladder stands beside the fountain 22010 in Caras Galadhon
