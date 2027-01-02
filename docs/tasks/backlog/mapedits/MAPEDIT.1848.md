@@ -50,3 +50,7 @@ Branch mapedit/1848-landing-timber-0101 @ f1f3cbb9c0: casks in 11655 only; bale,
 ## Note 2026-12-31
 
 User “Just mame sure the models do NOT look like this plastic pieces. Only if we aim to replace them, then fill a meshy request right away”. Waits on model: prop:tharbad-pipeweed-bale Waits on model: prop:tharbad-rope-head Meshy entries docs/model-requests.md. Keep existing textured piers and casks subject to camera checks. No plastic stand-ins.
+
+## Study to use, 2027-01-02
+
+The knowledge repository holds a draft no ticket cited: indemma-knowledge proposals/tharbad-narrow-2026-12-29 (Tharbad street and roof study, asked by the user: narrower streets, filler buildings, roof level; Snake Alley, the inn block with a 6 m inn and 10 m street, 96 m2 more on roofs 11582 and 11584; Tharbad.html compares handover and proposal). It is a draft for discussion and changes what the user sees: nothing of it is built without the user's word on the pictures.
