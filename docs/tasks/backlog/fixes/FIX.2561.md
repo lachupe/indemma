@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Facts 2027-01-02
+
+Found in the independent review of FIX.2557; older than that fix. CombatStates.on_death() (src/runtime/world/combat_states.gd) asks RoomOccupants.dying_departure(name) and, when nobody by that name is departing, falls back to dir.figure(name). Case: a crowd larger than what is drawn, MUME sends Room.Chars.Remove 5 for a wolf that had no figure, then the death line 'A black wolf': the living, drawn wolf 3 falls. Not seen in a log. Direction: MUME always removes the dead before the line (all 19 logged pairs), so a listed creature of that name that has just left is the dead one even without a figure; then no figure falls. ShownPeople.was_listed keeps such a list for RoomChars. Acceptance: with the dead one not drawn, its living look-alike stays standing, and the kill still gives one notice.
