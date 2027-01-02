@@ -22,8 +22,11 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- In 79996, 79997, 79998, 79999, 80000, 80002 and 80003 every column the words call black, basalt or sable is the dark stacked pillar, its foot on the floor and its head in the vault by measurement.
+- No shaft is stretched beyond the rounding of one shaft, whether the column is named alone or in a set.
+- 80001, whose words name no column, gets none of its own.
+- Halls whose words name no dark column keep the columns they have. The rooms the change reaches are listed on this ticket.
+- No new use of the hewn wall kits, no new model, no paid call.
 
 ## Validation
 
