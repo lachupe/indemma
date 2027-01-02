@@ -66,3 +66,7 @@ Implemented: nothing yet
 Validation: none yet
 Next action: a fixer builds 1 and 2 with the CPU mirror test; the Godot checks wait for a free slot
 Blockers / unverified: bucket occupancy in a real town and the share of the frame are unmeasured
+
+## Note 2027-01-02
+
+2027-01-02: branch perf/land-cuts-0102 @ fb21258933 (pushed, on top of fix/land-gate-0102). Window is four-channel float; a cut is two texels (rectangle; rounding read only on a hit); buckets 32 units, four spans a texel. Worst case a pixel 548 -> 359 reads (the counter takes 63 cuts a bucket; real occupancy unmeasured). 5872 instructions. Upload a compose: about 0.8 MB of bucket rows (estimate). Nothing run in Godot yet: owed shader_compile_smoke on three renderers, land_holes_smoke, one difference picture of Bree from above, bucket occupancy, then HELD_MOST and the reads gate lowered to what is measured. Second review running.
