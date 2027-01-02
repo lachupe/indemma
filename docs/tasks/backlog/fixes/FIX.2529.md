@@ -6,7 +6,10 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "Lent cave walls do not dress an elven tower, and a glass ceiling is glass outside"}
+topic_plan: "self"
+fast_check: "tests/test_tower_bodies.py"
+deep_check: "tests/tower_bodies_smoke.gd"
 ---
 
 # FIX.2529 — Grey Havens: the tower house of A Large Foyer (1649, 1704) is clad in rough cave rock outside, beside 1644
