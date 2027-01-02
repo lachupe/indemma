@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixes"
 verification: {"test": "An incapacitated animal lies on the ground"}
 topic_plan: "self"
 fast_check: "combat_smoke"
 deep_check: "rooster_death_smoke, occupant_bodies_smoke, riding_smoke"
+implementers: ["Bugfixes", "ff9fa78b-5f42-53b0-a09d-bdf550cc413f"]
+stage: "in-progress"
+branch: "fix/animal-falls-tree-label-0102"
+worktree: "mume3d-bf-falls-0102"
+assignment: {"session": "ff9fa78b-5f42-53b0-a09d-bdf550cc413f", "name": "Bugfixes", "machine": "archalpha", "worktree": "mume3d-bf-falls-0102", "branch": "fix/animal-falls-tree-label-0102", "started": "2027-01-02T15:04:05Z"}
 ---
 
 # FIX.2565 — Dying and incapacitated animals stand on their feet: their lying pose borrows a standing clip
