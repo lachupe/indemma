@@ -5,11 +5,16 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "bugs-lorien"
 verification: {"scenario": "no timber lookout at the fountain"}
 topic_plan: "self"
 fast_check: "test_lorien_rooms"
 deep_check: "the picture at 22010"
+implementers: ["5c235dbf-c890-43d7-a356-d05fe72d88a6", "bugs-lorien"]
+stage: "in-progress"
+branch: "fix/lorien-nobake-0102"
+worktree: "mume3d-bugs-lorien-0102"
+assignment: {"session": "5c235dbf-c890-43d7-a356-d05fe72d88a6", "name": "bugs-lorien", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-bugs-lorien-0102", "branch": "fix/lorien-nobake-0102", "started": "2027-01-02T09:21:39Z"}
 ---
 
 # FIX.2539 — A plains lookout on a ladder stands beside the fountain 22010 in Caras Galadhon
