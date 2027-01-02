@@ -5,6 +5,7 @@ const BESIDE := HouseDoor.BESIDE
 const SPANS := HouseDoor.SPANS
 const JOINTS := "joints"
 const VIEWERS := "viewers"
+const HOSTS := "corner_hosts"
 const OWNER_META: StringName = &"side_kit_owner"
 const SHOWN_META: StringName = &"side_kit_shown_by"
 const FACED: Array[String] = ["kit_wall", "kit_lining"]
@@ -133,13 +134,29 @@ static func lent_by(catalogue: MapCatalogue, edge: String) -> int:
 			shown |= bit_of(catalogue, edge, room)
 	return shown
 
+static func hosts(courses: Dictionary) -> Dictionary:
+	var found := {}
+	for edge: String in courses:
+		var beside := TypedRead.dict(TypedRead.dict(courses, edge), BESIDE)
+		if beside.is_empty():
+			continue
+		var ends := SidePieces.rooms_of(edge)
+		for room: String in beside:
+			if room in ends:
+				continue
+			if not found.has(room):
+				found[room] = PackedStringArray()
+			if not ends[0] in (found[room] as PackedStringArray):
+				found[room] = (found[room] as PackedStringArray) + PackedStringArray([ends[0]])
+	return found
+
 static func hosts_of(catalogue: MapCatalogue, rooms: Array) -> Array[String]:
+	var carried := BuildingIndex.resolved(catalogue, HOSTS)
 	var found: Array[String] = []
-	for edge: String in BuildingIndex.resolved(catalogue, "courses"):
-		for room: String in guests_on(catalogue, edge):
-			if room in rooms:
-				found.append(SidePieces.rooms_of(edge)[0])
-				break
+	for room: String in rooms:
+		for host: String in carried.get(room, PackedStringArray()):
+			if not host in found:
+				found.append(host)
 	return found
 
 static func bit_of(catalogue: MapCatalogue, edge: String, room: String) -> int:

@@ -412,6 +412,7 @@ func corner_posts_of_a_neighbour() -> void:
 	var course := TypedRead.dict(courses, PLAIN_EDGE).duplicate()
 	courses[PLAIN_EDGE] = course
 	course[SharedSides.BESIDE] = {"lane": {SharedSides.JOINTS: [Vector3.ZERO], SharedSides.VIEWERS: PackedStringArray(["lane"])}}
+	BuildingIndex.in_use(map)[SharedSides.HOSTS] = SharedSides.hosts(courses)
 	check_eq(SharedSides.hosts_of(map, ["lane"]), ["home"] as Array[String], "the side that carries a neighbour's posts is looked at again with the neighbour")
 	check_eq(SharedSides.hosts_of(map, ["yard"]), [] as Array[String], "a room at the side itself asks for no other")
 	var draw := SideDraw.new()
