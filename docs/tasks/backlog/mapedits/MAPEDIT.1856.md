@@ -6,7 +6,10 @@ priority: "P3"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "The Great Hedge closes the east side of 104165 as high as the north side, with no gap at the corner"}
+topic_plan: "self"
+fast_check: "tests.test_side_pieces"
+deep_check: "side smokes with a picture of room 104165 east and north"
 ---
 
 # MAPEDIT.1856 — Trail along the Hedge 104165: the east side has no exit but may look walkable
