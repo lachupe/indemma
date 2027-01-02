@@ -79,11 +79,10 @@ class FenceRule(unittest.TestCase):
 
 
 class StreakedRock(unittest.TestCase):
-    ROOMS = {"1": {"text": "The rock wall to the west is covered in white streaks."}, "2": {"text": "A rock wall rises to the east."}}
-
     def test_only_the_named_side_wears_the_streaked_variant_of_the_same_model(self):
         row = sv.families()["lip_crag"]
-        place = sv.with_streaks(places(), self.ROOMS)
+        rooms = {"1": {"text": "The rock wall to the west is covered in white streaks."}, "2": {"text": "A rock wall rises to the east."}}
+        place = sv.with_streaks(places(), rooms)
         self.assertEqual(len(set(row["models"])), 1)
         for x in range(9):
             self.assertEqual(sv.choose("lip_crag", "lip_crag", "1:west|9:east", x, 1.0, True, place), (row["streaked"], "streaked"))
