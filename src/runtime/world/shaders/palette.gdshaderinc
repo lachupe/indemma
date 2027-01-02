@@ -118,6 +118,10 @@ vec4 surface_weight(int part, int a, int b, float share) {
 }
 #endif
 
+vec3 placed_normal(vec3 normal, mat3 piece, mat3 turning) {
+	return normal / vec3(dot(turning[0], piece[0]), dot(turning[1], piece[1]), dot(turning[2], piece[2]));
+}
+
 void vertex() {
 #ifdef TUFT_SINK
 	VERTEX *= tuft_keep(MODEL_MATRIX[3].xyz, INV_VIEW_MATRIX[3].xyz);
@@ -143,6 +147,7 @@ void vertex() {
 #ifdef PALETTE_CROWN
 	crown_vertex(VERTEX, NORMAL);
 #endif
+	NORMAL = placed_normal(NORMAL, mat3(MODEL_MATRIX), MODEL_NORMAL_MATRIX);
 	VERTEX = dial_vertex(VERTEX, dial_anchor(MODEL_MATRIX, INSTANCE_CUSTOM), INSTANCE_CUSTOM);
 #ifdef HELD
 	if (held_gone(MODEL_MATRIX, MAIN_CAM_INV_VIEW_MATRIX[3].xyz)) {
