@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Found 2027-01-02
+
+1649 'main floor of a small tower', 1704 'A Cluttered Observatory' with a ceiling of glass panes. Outside it is a square block of rough cave rock with battlements among white elven houses, and no glass shows. Picture: storage/tmp/after-bake-0101/more2/roof-1644.png. Needs a bake or a house plan (House kit).
