@@ -12,17 +12,18 @@ verification: {}
 # FIX.2530 — Tower room 11586 in Tharbad has gaps in the corners round the round floor; dark slits north of 112397
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
+Request: see "Found by the map edit session, 2027-01-02" below.
+Outcome: a tower that has a shell model of its own gets no generated square body round it. The slits north of 112397 are rock and belong to FIX.2254, not to this ticket.
 Depends on: <IDs if any>
 Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: the tower bodies, data/house_kit/tower_bodies.json, written by tools/house_lab/tower_bodies.py
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- From above, the Tharbad tower (11491, 116238, 11586) shows one round wall and no dark corners.
+- No room of any space with a shell model, and no room inside that shell's height, has a body in data/house_kit/tower_bodies.json.
+- The bodies of all other towers stay as they are.
 
 ## Validation
 

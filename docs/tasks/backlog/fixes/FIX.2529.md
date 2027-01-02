@@ -12,17 +12,18 @@ verification: {}
 # FIX.2529 — Grey Havens: the tower house of A Large Foyer (1649, 1704) is clad in rough cave rock outside, beside 1644
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
+Request: see "Found 2027-01-02" below.
+Outcome: the tower house is a pale elven house with its glass ceiling showing outside. No new model; towers whose words name stone keep stone.
 Depends on: <IDs if any>
 Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: the tower bodies, data/house_kit/tower_bodies.json, written by tools/house_lab/tower_bodies.py
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Outside, 1649/1704 is pale plaster without battlements, like the houses beside it.
+- From above, the glass panes of 1704 show in its roof.
+- The stone towers 1648/1705, 1733/1781, Elostirion and the Mindon keep their look.
 
 ## Validation
 

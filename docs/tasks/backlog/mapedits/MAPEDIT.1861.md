@@ -13,9 +13,9 @@ verification: {}
 
 ## Request
 
-Request: <the user's words or a faithful short description>
-Rooms / stable keys: <IDs and names; relevant adjacent rooms>
-Expected result: <what should change in geometry/presentation>
+Request: the roof of the Fornost bath hall covers only the west half of the pool (left over from MAPEDIT.1843).
+Rooms / stable keys: 3915 (the pool), 3914 (the bath house in front of it), 102590 (the bedchamber over the east half).
+Expected result: from outside, one low flat roof covers the whole pool hall, under the floor of the bedchamber.
 
 Small compatible requests share one batch owner/worktree and validation report;
 follow the batch workflow in `docs/agent-workflow.md`.
@@ -24,21 +24,23 @@ processing it; expand into a separate design only when the change needs one.
 
 ## Acceptance
 
-- <The requested change and how to see it, including nearby geometry that must remain correct.>
+- From the street and from above, no part of the pool of 3915 lies open.
+- The low roof stays under the floor of 102590, so nothing shows inside that room.
+- A rim stands only on the side where no roofed room joins the hall.
 
 ## Validation
 
-Capture rooms: <room numbers for manual entries>
+Capture rooms: 3915 3919
 Use the reported camera for its room when available. Specify the relevant side and a view of the entire room.
 
 ## Edit and acceptance
 
 Batch / shared handoff: <IDs or link; owner/worktree>
-Fact and owner: <the hand row this edit writes and the tool that owns it, e.g. room.hand_position: tools/place_by_hand.py>
+Fact and owner: the Fornost crowns in data/house_kit/fornost_crowns.json, written by tools/house_lab/city_crowns.py
 Map identity: <when relevant>
 Authoring frame / displayed frame: <when relevant>
-Edit / owned layer entries: <before → after; reason/evidence>
-Undo: <script/diff/journal and this ticket's touched entries>
+Edit / owned layer entries: the low hall's slab goes from half the hall to the whole hall; no hand layer row changes.
+Undo: revert the commit and run tools/house_lab/city_crowns.py again.
 Undo restores: <before values; if the journal undoes only the batch, retain a per-ticket inverse>
 Dependencies / unresolved choices: <IDs or none>
 
