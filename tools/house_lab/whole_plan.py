@@ -16,6 +16,7 @@ from tools.house_lab import (
     elven_front,
     floor_water,
     homes,
+    kept_storeys,
     living_wood,
     open_roof,
     pasture,
@@ -39,6 +40,7 @@ SCHEMA = "whole-house-2"
 CELL = float(P.CELL)
 STANDS_OUT = 0.46
 SKIN, PARTY_BACK = 0.3, 0.2
+CLEAN = 0.001
 ROOM = "0.0"
 STACK_IN = 1.1
 HEARTH_IN = 1.3
@@ -406,6 +408,24 @@ def trimmed(row: dict, side: str, body: Body, touch: tuple[str, ...]) -> dict | 
     return row
 
 
+def squared(row: dict, body: Body, touch: tuple[str, ...]) -> list[dict]:
+    """The filling of a corner where two walls to neighbours meet: both are thin, so it ends at their inner faces and leaves no stub in the corner of the room."""
+    meet = [next((side for side in pair if side in touch and row["origin"][at] * SIDES[side][1] > 0), None) for at, pair in ((0, ("west", "east")), (2, ("north", "south")))]
+    if "/fill-" not in row["key"] or None in meet:
+        return [row]
+    spans = []
+    for at, side in zip((0, 2), meet, strict=True):
+        sign = SIDES[side][1]
+        near, far = sorted((row["origin"][at] + end * row["size"][at] / 2) * sign for end in (-1, 1))
+        spans.append((near, max(near, min(far, body.line(side) - SKIN - PARTY_BACK)), far, sign))
+    (x_near, x_face, x_far, x_sign), (z_near, z_face, z_far, z_sign) = spans
+    if x_near == x_face or z_near == z_face:
+        return [row]
+    parts = (("", x_near, x_far, z_face, z_far), ("/return", x_face, x_far, z_near, z_face))
+    return [{**row, "key": row["key"] + tail, "origin": [round(x_sign * (x0 + x1) / 2, 4), row["origin"][1], round(z_sign * (z0 + z1) / 2, 4)], "size": [round(x1 - x0, 4), row["size"][1], round(z1 - z0, 4)]}
+            for tail, x0, x1, z0, z1 in parts if x1 - x0 > CLEAN and z1 - z0 > CLEAN]
+
+
 def cold_chimney(form: dict, body: Body, doc: dict, roof: list[dict], fixture: plan.Fixture, ways: list[Way]) -> tuple[list[dict], list[dict]]:
     """A chimney that stands outside only: its breast against the middle of the wall up to the eaves, its stack on past the roof with lead round it. No part of it is a flue the game lights or lets smoke from."""
     side = choice(form, "chimney")
@@ -480,7 +500,7 @@ def laid(name: str, form: dict, body: Body, front: str, ways: list[Way], kept: l
         if skinned and "trunks" in form:
             ground[side] += living_wood.upright(row, side, within, choice(form, "trunks"))
         else:
-            ground[side] += logged(row, side, within, small(form), skin.get("logs", LOG_COLOUR)) if skinned else [row]
+            ground[side] += logged(row, side, within, small(form), skin.get("logs", LOG_COLOUR)) if skinned else squared(row, body, touch)
     for way in ways:
         if way.compact:
             frame_door(ground, body, way, tall)
@@ -535,6 +555,9 @@ def laid(name: str, form: dict, body: Body, front: str, ways: list[Way], kept: l
         roof = open_roof.lit(roof, body, choice(form, "gable_light"), tall, choice(form, "roof_pitch"))
     if "roof_kept" in form:
         roof = elven_front.covered(name, body, tall, ridge_of(form, front), {"material": board_of(wall["material"]), "colour": wall["colour"]}, roof)
+    if "crown_kept" in form:
+        roof = kept_storeys.covered(name, body, tall)
+        kept_storeys.dressed(ground, board_of(wall["material"]), wall["colour"])
     if "entrance" in form:
         elven_front.joinery(choice(form, "entrance"), ground)
         for way in ways:

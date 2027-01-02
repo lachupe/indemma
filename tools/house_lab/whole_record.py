@@ -92,6 +92,7 @@ FIELDS: dict[str, tuple[Callable[[object], bool], str]] = {
     "gable_light": SIDE,
     "ridge": one_of("along the door", "through the door", "x", "z"),
     "roof_kept": one_of("elven_roof"),
+    "crown_kept": one_of("fornost_crown"),
     "entrance": one_of("forked", "leafed"),
     "drapes": (lambda value: isinstance(value, dict) and set(value) == {"colours"} and isinstance(value["colours"], list) and bool(value["colours"]) and all(map(colour, value["colours"])), "the colours its pairs of drapes take in turn"),
     "door": one_of("house", "barn", "stable", "empty", "painted"),
@@ -180,6 +181,8 @@ def checked(room: str, form: dict, text_of: Callable[[str], str] | None = None) 
         raise refused(room, "roof_verge", form["roof_verge"]["is"], "roof_ends is no gable")
     if "roof_kept" in form and (taken := next((field for field in ("roof_broken", "roof_verge", "roof_overhang", "ceiling", "gable_light", "chimney", "sign", "beams") if field in form), "")):
         raise refused(room, "roof_kept", form["roof_kept"]["is"], f"{taken} belongs to a roof of its own")
+    if "crown_kept" in form and (taken := next((field for field in ("roof_kept", "roof_broken", "roof_verge", "roof_overhang", "ceiling", "gable_light", "hearth", "chimney", "sign", "beams") if field in form), "")):
+        raise refused(room, "crown_kept", form["crown_kept"]["is"], f"{taken} belongs to a roof of its own")
     if "entrance" in form and form.get("door", {}).get("is") != "house":
         raise refused(room, "entrance", form["entrance"]["is"], "it is carved round a pair of leaves, and door is no house")
     if "splits" in form and (form["wall_material"]["is"], form["lining_material"]["is"]) != ("plank", "plank"):
